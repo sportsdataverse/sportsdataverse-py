@@ -40,6 +40,8 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "nll",
+    "wagr",
     "champion_data",
     "afl",
     "squiggle",

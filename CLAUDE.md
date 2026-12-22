@@ -209,10 +209,12 @@ sportsdataverse/
   cricket/    # ESPN cricket + bundled win-probability models
   lacrosse/   # ESPN lacrosse (league-parameterized: PLL, NLL, men's and women's college; probed endpoint allowlist)
               #   + the PLL stats API family pll_* (runtime only; pll_runtime sends the stats site's Referer, no key)
+              #   + nll_* (the NLL's own feed, runtime only: one route, data_type names the query; season is the END year)
   golf/       # ESPN golf (league-parameterized: pga, lpga, liv, eur, champions-tour, ntw, tgl, wtgl, men's / women's olympics)
               #   + golf_espn_parsers (field-of-players leaderboard)
               #   + the PGA TOUR GraphQL family pgatour_* (runtime only; pgatour_runtime posts pgatour_queries/*.graphql)
               #   + lpga_* (LPGA and Epson Tour, tour="epson") and dpworld_* (page data: no leaderboards), runtime only
+              #   + wagr_* (World Amateur Golf Ranking, the college golf source; runtime only, credit line required)
   tennis/     # ESPN tennis (league-parameterized: atp, wta; one event is a whole tournament, one competition a match)
               #   + tennis_espn_parsers (text event ids such as 189-2026 stay String; tournament_id is the Int64)
               #   + the WTA API family wta_* (runtime only; wta_runtime reads every page, 100 rows each)
@@ -315,7 +317,7 @@ The rest follow the same contract, one per provider family, among them `provider
 `hockeytech/_parsers.py`, `odds/the_odds_api_parsers.py`,
 `mlb/mlb_statcast_parsers.py`, `soccer/` (`soccer_espn`, `asa`, `fotmob`, `uefa`,
 `fifa`, `mls/mls_api`, `nwsl/nwsl_api`), `basketball/euroleague/euroleague_parsers.py`,
-`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the seventeen league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld}_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/fivb_parsers.py`, `providers/{champion_data,ncaa_gql}/*_parsers.py`), and the NCAA HTML parsers
+`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), the nineteen league-feed parsers built on `_league_feeds.py` (`golf/{lpga,dpworld,wagr}_parsers.py`, `lacrosse/nll_parsers.py`, `tennis/wta_parsers.py`, `basketball/unrivaled/unrivaled_parsers.py`, `racing/{nascar,indycar,motogp}_parsers.py`, `mma/ufc_parsers.py`, `boxing/{boxerbook,open_boxing}_parsers.py`, `rugby/world_rugby_parsers.py`, `rugby_league/nrl_parsers.py`, `australian_football/{afl,squiggle}_parsers.py`, `volleyball/fivb_parsers.py`, `providers/{champion_data,ncaa_gql}/*_parsers.py`), and the NCAA HTML parsers
 `mbb/mbb_ncaa_team_parsers.py` + `wbb/wbb_ncaa_team_parsers.py`, plus the international
 basketball and European hockey families under `basketball/` and `hockey/`.
 
@@ -1418,7 +1420,7 @@ TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the ve
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), the leagues' own feeds (NASCAR `nascar`,
 IndyCar `indycar`, MotoGP `motogp`, UFC `ufc`, World Rugby `world_rugby`, NRL `nrl`, AFL `afl`, FIVB `fivb`, NCAA.com `ncaa_gql`,
-Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`) with Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`): live calls
+Champion Data `champion_data`, LPGA and Epson Tour `lpga`, DP World Tour `dpworld`, WTA `wta`, Unrivaled `unrivaled`, National Lacrosse League `nll`, World Amateur Golf Ranking `wagr`) with Squiggle (`squiggle`), Boxerbook (`boxerbook`) and Open Boxing (`open_boxing`): live calls
 only, never bulk-pulled or published; `cbs_napi`, `yahoo_shangrila`, `fox_api`,
 HockeyTech, the European hockey leagues (the eSports
 hokejovyzapis S3 feeds `del_esports` / `icehl_esports` / `eihl_esports` / `metal_esports`,
@@ -1465,7 +1467,7 @@ The parts worth repeating here:
 - **Schema sources are four shapes**: `schemas/<name>.yaml`,
   `schemas/<name>/<league>.yaml`, `schemas/native/<stem>/` and
   `schemas/autodoc/<league>/`.
-- **`FLAT_APIS` has 99 families**, not three.
+- **`FLAT_APIS` has 101 families**, not three.
 - **The documented leagues come from `docs/src/data/leagues.json`**, written by
   `render_leagues_json()`; `docs/sidebars.ts` reads that file and hard-codes nothing.
 - **Returns-table descriptions go in `manual_column_descriptions.yaml`**, never in

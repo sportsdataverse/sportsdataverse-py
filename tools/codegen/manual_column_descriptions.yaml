@@ -107458,3 +107458,275 @@ pgatour_university_points:
   fedexcup_points: FedExCup points the graduate has in the list.
   korn_ferry_points: Korn Ferry Tour points the graduate has in the list.
   combined_points: FedExCup and Korn Ferry Tour points together, which order the list.
+nll_schedule:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  phase: 'Part of the season: ``REG`` for the regular season, ``PO`` for the playoffs.'
+  week: Week of the season, counted on through the playoffs.
+  week_name: Name of the week or playoff round, as nll.com shows it.
+  match_id: The league's id for the match.
+  match_type: Kind of match, such as Regular Season or Quarter Final.
+  start_time: Start time in UTC. Some early seasons store placeholder or morning times.
+  start_time_local: Start time at the venue; missing in some early seasons.
+  venue_id: The league's id for the venue.
+  venue: Name of the venue, as it is called now.
+  time_zone: Time zone of the venue.
+  home_team_id: The league's id for the home team.
+  home_team: Full name of the home team.
+  home_code: Short code of the home team.
+  home_score: Goals the home team has scored.
+  away_team_id: The league's id for the away team.
+  away_team: Full name of the away team.
+  away_code: Short code of the away team.
+  away_score: Goals the away team has scored.
+  status: State of the match, such as Complete.
+  period: Quarter of the match; overtime counts on from 5.
+  winner_id: Team id of the winner; null until the match is over.
+nll_standings:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  position: Place in the table, first is 1.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  clinch: What the team has clinched, as the feed marks it (such as y); null when nothing.
+  games_played: Matches the team has played.
+  wins: Matches the team has won.
+  losses: Matches the team has lost.
+  win_percentage: Share of matches won, from 0 to 1.
+  goals_for: Goals the team has scored.
+  goals_against: Goals the team has allowed.
+  goal_difference: Goals scored less goals allowed.
+nll_teams:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  city: City or region the team is named for.
+  nickname: Team's nickname, without its city.
+  code: Short code of the team.
+  first_season: First season the feed gives for the team; null when it has none.
+  website: Address of the team's site.
+  logo: Address of the team's logo image.
+nll_players:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  team_id: The league's id for the team.
+  team_code: Short code of the player's team.
+  jersey_number: Number the player wears.
+  position: Playing position, as a letter code (such as F, D, T or G).
+  role: Role of the person on the roster, such as Player.
+  shoots: Hand the player shoots with, ``L`` or ``R``.
+  height: Height in feet and inches, as the feed writes it.
+  height_inches: Height in inches.
+  weight_pounds: Weight in pounds.
+  birth_date: Date of birth of the player.
+  hometown: Where the player is from.
+  rookie_or_veteran: The feed's rookie or veteran mark; often missing.
+  matches: Matches the player has played.
+  headshot: Address of the player's photo.
+nll_match:
+  season: Season, named by the year it ends in (2027 is 2026-27).
+  match_id: The league's id for the match.
+  match_type: Kind of match, such as Regular Season or Quarter Final.
+  competition: Full name of the season's competition.
+  week: Week of the season, counted on through the playoffs.
+  start_time: Start time in UTC. Some early seasons store placeholder or morning times.
+  start_time_local: Start time at the venue; missing in some early seasons.
+  venue_id: The league's id for the venue.
+  venue: Name of the venue, as it is called now.
+  time_zone: Time zone of the venue.
+  home_team_id: The league's id for the home team.
+  home_team: Full name of the home team.
+  home_code: Short code of the home team.
+  home_score: Goals the home team has scored.
+  away_team_id: The league's id for the away team.
+  away_team: Full name of the away team.
+  away_code: Short code of the away team.
+  away_score: Goals the away team has scored.
+  result: Result in words, as the feed writes it.
+  status: State of the match, such as Complete.
+  period: Quarter of the match; overtime counts on from 5.
+  winner_id: Team id of the winner; null until the match is over.
+  attendance: People at the match; null when the feed has none.
+  duration: How long the match lasted, as the feed writes it.
+nll_match_team_stats:
+  match_id: The league's id for the match.
+  home_away: 'Which side the team was: ``home`` or ``away``.'
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  score: Goals the team scored in the match.
+  q1: Goals in the first quarter.
+  q2: Goals in the second quarter.
+  q3: Goals in the third quarter.
+  q4: Goals in the fourth quarter.
+  ot1: Goals in the first overtime; null without one.
+  ot2: Goals in the second overtime; null without one.
+  shots_on_goal: Shots on goal in the match.
+  faceoffs: Faceoffs taken in the match, both teams together.
+  faceoffs_won: Faceoffs the team won.
+  power_plays: Power plays the team had.
+  power_play_goals: Goals the team scored on power plays.
+  penalty_minutes: Penalty minutes in the match.
+nll_match_player_stats:
+  match_id: The league's id for the match.
+  team_id: The league's id for the team.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  jersey_number: Number the player wears.
+  goals: Goals the player scored; null when the feed records none.
+  assists: Assists by the player; null when the feed records none.
+  points: Goals plus assists; null when the feed records none.
+  shots_on_goal: Shots on goal in the match.
+  loose_balls: Loose balls the player picked up; null when the feed records none.
+  turnovers: Turnovers by the player; null when the feed records none.
+  caused_turnovers: Turnovers the player forced; null when the feed records none.
+  blocked_shots: Shots the player blocked; null when the feed records none.
+  penalty_minutes: Penalty minutes in the match.
+  saves: Saves by a goalkeeper; null for the other players.
+  goals_allowed: Goals a goalkeeper let in; null for the other players.
+  goalkeeper_seconds: Seconds a goalkeeper played; null for the other players.
+  goalkeeper_win: 1 when the goalkeeper is credited with the win.
+  goalkeeper_loss: 1 when the goalkeeper is charged with the loss.
+nll_match_goals:
+  match_id: The league's id for the match.
+  period: Quarter of the match; overtime counts on from 5.
+  time_remaining: Clock at the time, in minutes and seconds left in the quarter.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  power_play_goal: Whether the goal came on a power play.
+  home_score: Goals the home team has scored.
+  away_score: Goals the away team has scored.
+nll_match_penalties:
+  match_id: The league's id for the match.
+  period: Quarter of the match; overtime counts on from 5.
+  time_remaining: Clock at the time, in minutes and seconds left in the quarter.
+  team_id: The league's id for the team.
+  team: Name of the team, as the feed gives it.
+  player_id: The league's id for the player.
+  player: Full name of the player.
+  penalty: What the penalty was called for.
+  length: Length of the penalty, as the feed writes it.
+wagr_rankings:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  rank: Place in the ranking; null for a player who is not ranked.
+  previous_rank: Place in the ranking a week earlier; null for a new entry.
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country the player represents.
+  points_average: 'Ranking points divided by the divisor: what the ranking orders players by.'
+  divisor: Number the player's points are divided by, counting older events for less.
+wagr_event_types:
+  event_type_id: Id of the type of event, as ``wagr_events`` takes it.
+  event_type: Type of event, such as Collegiate or Junior.
+wagr_countries:
+  country_id: The ranking's id for the country.
+  country: Name of the country.
+  region_id: The ranking's id for the region.
+  region: Region of the world the country is in.
+wagr_events:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  country: Country the event was played in.
+  courses: Names of the courses played.
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  winner_ids: Player ids of the winners, several when a title is shared.
+  winners: Names of the winners, in the order of ``winner_ids``.
+wagr_event:
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  format: How the event was played, such as Strokeplay.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  country: Country the event was played in.
+  region: Region of the world the country is in.
+  city: City the event was played in; often missing.
+  organizer: Body that ran the event, such as US Collegiate Golf.
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  stroke_play_rounds: Rounds of stroke play in the event.
+  match_play_rounds: Rounds of match play in the event.
+wagr_event_results:
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  start_date: First day of the event.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  country: Country the player represents.
+  total_score: Strokes over all rounds; null in match play.
+  round_scores: Strokes in each round played, in order.
+  ranking_points: Ranking points the player earned in the event.
+wagr_player:
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  gender: 'Whose ranking the player is in: ``men`` or ``women``.'
+  country: Country the player represents.
+  hometown: Where the player is from; often missing.
+  school: College or school of the player; often missing.
+  graduation_year: Year the player is due to graduate; often missing.
+  professional: Whether the player has turned professional.
+  rank: Place in the ranking; null for a player who is not ranked.
+  best_rank: Best place the player has held in the ranking.
+  points_average: 'Ranking points divided by the divisor: what the ranking orders players by.'
+  divisor: Number the player's points are divided by, counting older events for less.
+  counting_events: Counting events the player has played.
+  wins: Counting events the player has won.
+  top_tens: Counting events the player has finished in the top ten.
+wagr_player_events:
+  player_id: The ranking's id for the player.
+  event_id: The ranking's id for the event.
+  event: Name of the event.
+  event_type: Type of event, such as Collegiate or Junior.
+  format: How the event was played, in short, such as S/P for stroke play.
+  country: Country the event was played in.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  power: 'Strength of the field: the higher, the more ranking points on offer.'
+  ranking_points: Ranking points the player earned in the event.
+  divisor: How much the event counts in the divisor; it falls as the event ages.
+wagr_player_ranking_history:
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  ranking_year: Year of the ranking week the row belongs to.
+  ranking_week: Number of the ranking week in its year, 1 to 53.
+  rank: Place in the ranking that week.
+  event_id: The ranking's id for the event played that week; null in a week without one.
+  event: Name of the event played that week; null in a week without one.
+  finish_position: Finish in the event, as the ranking writes it (match play has words, such as Participant).
+  ranking_points: Ranking points the player earned in the event.
+wagr_number_ones:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  country: Country the player represents.
+  weeks_at_number_one: Weeks the player has been ranked first.
+  current_number_one: Whether the player is ranked first now.
+  first_ranked_year: Year of the first ranking the player was in.
+  first_ranked_week: Week of the first ranking the player was in.
+  turned_pro_year: Year of the ranking week the player turned professional; null for an amateur.
+  turned_pro_week: Week of the year the player turned professional; null for an amateur.
+wagr_turned_pro:
+  gender: 'Whose ranking or event it is: ``men`` or ``women``.'
+  player_id: The ranking's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country the player represents.
+  best_rank: Best place the player has held in the ranking.
+  turned_pro_date: Date the player turned professional.
+  first_ranked_year: Year of the first ranking the player was in.
+  first_ranked_week: Week of the first ranking the player was in.

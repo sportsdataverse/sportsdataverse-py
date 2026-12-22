@@ -1,0 +1,747 @@
+{
+ "items": [
+  {
+   "code": "PO01",
+   "id": 32848,
+   "matches": [
+    {
+     "id": 720162576,
+     "weekOrder": 1,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 10,
+        "score": 10
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      },
+      "home": {
+       "score": {
+        "goals": 7,
+        "score": 7
+       },
+       "id": 543,
+       "code": "VAN",
+       "name": "Vancouver",
+       "nickname": "Warriors",
+       "displayName": "Vancouver Warriors"
+      }
+     },
+     "date": {
+      "startDate": "2026-04-24",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-04-25T02:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 21,
+      "name": "Quarter Final",
+      "code": "QTR"
+     },
+     "venue": {
+      "id": 625,
+      "code": "RA",
+      "name": "Rogers Arena",
+      "timeZone": "America/Fort_Nelson"
+     },
+     "winningSquadId": 544
+    },
+    {
+     "id": 720161553,
+     "weekOrder": 2,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 10,
+        "score": 10
+       },
+       "id": 509,
+       "code": "BUF",
+       "name": "Buffalo",
+       "nickname": "Bandits",
+       "displayName": "Buffalo Bandits"
+      },
+      "home": {
+       "score": {
+        "goals": 17,
+        "score": 17
+       },
+       "id": 539,
+       "code": "GA",
+       "name": "Georgia",
+       "nickname": "Swarm",
+       "displayName": "Georgia Swarm"
+      }
+     },
+     "date": {
+      "startDate": "2026-04-25",
+      "startTime": "19:30:00",
+      "utcMatchStart": "2026-04-25T23:30:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 21,
+      "name": "Quarter Final",
+      "code": "QTR"
+     },
+     "venue": {
+      "id": 645,
+      "code": "GSA",
+      "name": "Gas South Arena",
+      "timeZone": "US/Eastern"
+     },
+     "winningSquadId": 539
+    },
+    {
+     "id": 720161809,
+     "weekOrder": 3,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 16,
+        "score": 16
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      },
+      "home": {
+       "score": {
+        "goals": 13,
+        "score": 13
+       },
+       "id": 540,
+       "code": "SSK",
+       "name": "Saskatchewan",
+       "nickname": "Rush",
+       "displayName": "Saskatchewan Rush"
+      }
+     },
+     "date": {
+      "startDate": "2026-04-25",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-04-26T01:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 21,
+      "name": "Quarter Final",
+      "code": "QTR"
+     },
+     "venue": {
+      "id": 644,
+      "code": "STC",
+      "name": "SaskTel Centre",
+      "timeZone": "Canada/Saskatchewan"
+     },
+     "winningSquadId": 515
+    },
+    {
+     "id": 720162049,
+     "weekOrder": 4,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 13,
+        "score": 13
+       },
+       "id": 542,
+       "code": "SD",
+       "name": "San Diego",
+       "nickname": "Seals",
+       "displayName": "San Diego Seals"
+      },
+      "home": {
+       "score": {
+        "goals": 12,
+        "score": 12
+       },
+       "id": 525,
+       "code": "COL",
+       "name": "Colorado",
+       "nickname": "Mammoth",
+       "displayName": "Colorado Mammoth"
+      }
+     },
+     "date": {
+      "startDate": "2026-04-25",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-04-26T01:00:00.000Z"
+     },
+     "status": {
+      "period": 5,
+      "periodSecs": 59,
+      "periodDisplay": "Full Time",
+      "periodTime": "00:59",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 21,
+      "name": "Quarter Final",
+      "code": "QTR"
+     },
+     "venue": {
+      "id": 626,
+      "code": "BA",
+      "name": "Ball Arena",
+      "timeZone": "US/Mountain"
+     },
+     "winningSquadId": 542
+    }
+   ],
+   "name": "NLL Playoffs Final Round 1",
+   "number": 22,
+   "phaseNumber": 1,
+   "season_id": "225"
+  },
+  {
+   "code": "PO02",
+   "id": 32868,
+   "matches": [
+    {
+     "id": 720175873,
+     "weekOrder": 1,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 12,
+        "score": 12
+       },
+       "id": 542,
+       "code": "SD",
+       "name": "San Diego",
+       "nickname": "Seals",
+       "displayName": "San Diego Seals"
+      },
+      "home": {
+       "score": {
+        "goals": 14,
+        "score": 14
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-01",
+      "startTime": "19:30:00",
+      "utcMatchStart": "2026-05-01T23:30:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 615,
+      "code": "TDC",
+      "name": "TD Coliseum",
+      "timeZone": "Canada/Eastern"
+     },
+     "winningSquadId": 515
+    },
+    {
+     "id": 720177938,
+     "weekOrder": 2,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 12,
+        "score": 12
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      },
+      "home": {
+       "score": {
+        "goals": 7,
+        "score": 7
+       },
+       "id": 539,
+       "code": "GA",
+       "name": "Georgia",
+       "nickname": "Swarm",
+       "displayName": "Georgia Swarm"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-02",
+      "startTime": "19:30:00",
+      "utcMatchStart": "2026-05-02T23:30:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 645,
+      "code": "GSA",
+      "name": "Gas South Arena",
+      "timeZone": "US/Eastern"
+     },
+     "winningSquadId": 544
+    },
+    {
+     "id": 720178707,
+     "weekOrder": 3,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 6,
+        "score": 6
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      },
+      "home": {
+       "score": {
+        "goals": 11,
+        "score": 11
+       },
+       "id": 542,
+       "code": "SD",
+       "name": "San Diego",
+       "nickname": "Seals",
+       "displayName": "San Diego Seals"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-03",
+      "startTime": "15:00:00",
+      "utcMatchStart": "2026-05-03T22:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 646,
+      "code": "PA",
+      "name": "Pechanga Arena",
+      "timeZone": "US/Pacific"
+     },
+     "winningSquadId": 542
+    },
+    {
+     "id": 720191521,
+     "weekOrder": 4,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 21,
+        "score": 21
+       },
+       "id": 539,
+       "code": "GA",
+       "name": "Georgia",
+       "nickname": "Swarm",
+       "displayName": "Georgia Swarm"
+      },
+      "home": {
+       "score": {
+        "goals": 10,
+        "score": 10
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-09",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-05-09T22:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 648,
+      "code": "SC",
+      "name": "Scotiabank Centre",
+      "timeZone": "Canada/Atlantic"
+     },
+     "winningSquadId": 539
+    },
+    {
+     "id": 720192257,
+     "weekOrder": 5,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 8,
+        "score": 8
+       },
+       "id": 542,
+       "code": "SD",
+       "name": "San Diego",
+       "nickname": "Seals",
+       "displayName": "San Diego Seals"
+      },
+      "home": {
+       "score": {
+        "goals": 14,
+        "score": 14
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-09",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-05-09T23:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 615,
+      "code": "TDC",
+      "name": "TD Coliseum",
+      "timeZone": "Canada/Eastern"
+     },
+     "winningSquadId": 515
+    },
+    {
+     "id": 720191522,
+     "weekOrder": 6,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 11,
+        "score": 11
+       },
+       "id": 539,
+       "code": "GA",
+       "name": "Georgia",
+       "nickname": "Swarm",
+       "displayName": "Georgia Swarm"
+      },
+      "home": {
+       "score": {
+        "goals": 15,
+        "score": 15
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-10",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-05-10T22:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 13,
+      "name": "Semi Final",
+      "code": "SEMI"
+     },
+     "venue": {
+      "id": 648,
+      "code": "SC",
+      "name": "Scotiabank Centre",
+      "timeZone": "Canada/Atlantic"
+     },
+     "winningSquadId": 544
+    }
+   ],
+   "name": "NLL Playoffs Final Round 2",
+   "number": 23,
+   "phaseNumber": 2
+  },
+  {
+   "code": "PO03",
+   "id": 32928,
+   "matches": [
+    {
+     "id": 720200451,
+     "weekOrder": 1,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 11,
+        "score": 11
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      },
+      "home": {
+       "score": {
+        "goals": 13,
+        "score": 13
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-15",
+      "startTime": "19:30:00",
+      "utcMatchStart": "2026-05-15T23:30:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 15,
+      "name": "Final",
+      "code": "FIN"
+     },
+     "venue": {
+      "id": 615,
+      "code": "TDC",
+      "name": "TD Coliseum",
+      "timeZone": "Canada/Eastern"
+     },
+     "winningSquadId": 515
+    },
+    {
+     "id": 720207905,
+     "weekOrder": 2,
+     "squads": {
+      "away": {
+       "score": {
+        "goals": 12,
+        "score": 12
+       },
+       "id": 515,
+       "code": "TOR",
+       "name": "Toronto",
+       "nickname": "Rock",
+       "displayName": "Toronto Rock"
+      },
+      "home": {
+       "score": {
+        "goals": 7,
+        "score": 7
+       },
+       "id": 544,
+       "code": "HFX",
+       "name": "Halifax",
+       "nickname": "Thunderbirds",
+       "displayName": "Halifax Thunderbirds"
+      }
+     },
+     "date": {
+      "startDate": "2026-05-17",
+      "startTime": "19:00:00",
+      "utcMatchStart": "2026-05-17T22:00:00.000Z"
+     },
+     "status": {
+      "period": 4,
+      "periodSecs": 900,
+      "periodDisplay": "Full Time",
+      "periodTime": "15:00",
+      "remainingSecs": 0,
+      "remainingDisplay": "Full Time",
+      "remainingTime": "00:00",
+      "id": 22,
+      "name": "Complete",
+      "code": "COMP",
+      "typeId": 4,
+      "typeName": "Complete"
+     },
+     "type": {
+      "id": 15,
+      "name": "Final",
+      "code": "FIN"
+     },
+     "venue": {
+      "id": 648,
+      "code": "SC",
+      "name": "Scotiabank Centre",
+      "timeZone": "Canada/Atlantic"
+     },
+     "winningSquadId": 515
+    }
+   ],
+   "name": "NLL Playoffs Final Round 3",
+   "number": 24,
+   "phaseNumber": 3
+  }
+ ],
+ "_request": {
+  "data_type": "schedule",
+  "phase": "PO",
+  "season_id": 225,
+  "mode": "full",
+  "season": 2026
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "items": [
+  {
+   "countryId": 148,
+   "countryName": "Afghanistan",
+   "regionName": "Asia",
+   "regionId": 2,
+   "id": "148",
+   "name": "Afghanistan"
+  },
+  {
+   "countryId": 147,
+   "countryName": "Aland Islands",
+   "regionName": "Europe",
+   "regionId": 5,
+   "id": "147",
+   "name": "Aland Islands"
+  },
+  {
+   "countryId": 149,
+   "countryName": "Albania",
+   "regionName": "Europe",
+   "regionId": 5,
+   "id": "149",
+   "name": "Albania"
+  },
+  {
+   "countryId": 51,
+   "countryName": "Algeria",
+   "regionName": "Africa",
+   "regionId": 1,
+   "id": "51",
+   "name": "Algeria"
+  },
+  {
+   "countryId": 150,
+   "countryName": "American Samoa",
+   "regionName": "Oceania",
+   "regionId": 3,
+   "id": "150",
+   "name": "American Samoa"
+  }
+ ],
+ "_request": {}
+}

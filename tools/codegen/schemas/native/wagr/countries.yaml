@@ -1,0 +1,15 @@
+schema: wagr_countries
+kind: dataframe
+columns:
+- name: country_id
+  type: integer
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: region_id
+  type: integer
+  description: ''
+- name: region
+  type: character
+  description: ''

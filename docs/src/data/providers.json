@@ -1,5 +1,5 @@
 {
-  "total": 105,
+  "total": 107,
   "sports": [
     {
       "label": "Football",
@@ -604,6 +604,16 @@
           "key": "dpworld",
           "label": "DP World Tour page data",
           "href": "https://www.europeantour.com/dpworld-tour/"
+        },
+        {
+          "key": "wagr",
+          "label": "World Amateur Golf Ranking",
+          "href": "https://www.wagr.com"
+        },
+        {
+          "key": "nll",
+          "label": "National Lacrosse League stats feed",
+          "href": "https://www.nll.com"
         },
         {
           "key": "wta",

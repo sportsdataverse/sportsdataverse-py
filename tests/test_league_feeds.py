@@ -16,10 +16,11 @@ from typing import Any
 import pandas as pd
 import polars as pl
 import pytest
+import requests
 import yaml
 
 from sportsdataverse import _league_feeds as lf
-from sportsdataverse.errors import AssetFetchError, SchemaDriftWarning
+from sportsdataverse.errors import AssetFetchError, NoDataError, SchemaDriftWarning
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "tests" / "fixtures"
@@ -41,6 +42,8 @@ FAMILIES = (
     "dpworld",
     "wta",
     "unrivaled",
+    "nll",
+    "wagr",
 )
 _DOCS = {
     stem: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{stem}.yaml").read_text(encoding="utf-8"))
@@ -558,6 +561,149 @@ def test_unrivaled_standings_balance():
     assert table["wins"].sum() == table["losses"].sum()
     assert table["points_for"].sum() == table["points_against"].sum()
     assert (table["points_for"] - table["points_against"]).to_list() == table["point_differential"].to_list()
+
+
+# -- the National Lacrosse League and the amateur golf ranking -------------------------------------------------------
+
+
+def test_nll_match_statistics_agree_with_the_score():
+    match = _frame("nll", "match").row(0, named=True)
+    final = {match["home_team_id"]: match["home_score"], match["away_team_id"]: match["away_score"]}
+    for team in _frame("nll", "match_team_stats").iter_rows(named=True):
+        assert (
+            sum(team[q] or 0 for q in ("q1", "q2", "q3", "q4", "ot1", "ot2")) == team["score"] == final[team["team_id"]]
+        )
+    goals = _frame("nll", "match_goals")
+    assert dict(goals.group_by("team_id").len().iter_rows()) == final
+    assert goals.row(-1, named=True)["home_score"] == match["home_score"]
+    players = _frame("nll", "match_player_stats").group_by("team_id").agg(pl.col("goals", "goals_allowed").sum())
+    scored = {row["team_id"]: row["goals"] for row in players.iter_rows(named=True)}
+    allowed = {row["team_id"]: row["goals_allowed"] for row in players.iter_rows(named=True)}
+    assert scored == final
+    assert allowed == {match["home_team_id"]: match["away_score"], match["away_team_id"]: match["home_score"]}
+
+
+def test_nll_penalty_minutes_add_up():
+    minutes = {t["team_id"]: t["penalty_minutes"] for t in _frame("nll", "match_team_stats").iter_rows(named=True)}
+    called = _frame("nll", "match_penalties").with_columns(pl.col("length").str.extract(r"(\d+)").cast(pl.Int64))
+    assert dict(called.group_by("team_id").agg(pl.col("length").sum()).iter_rows()) == minutes
+
+
+def test_nll_season_is_the_end_year(monkeypatch):
+    url, rt = "https://nllstatsapp.aordev.com/", _runtime("nll")
+    week = [{"season_id": "200", "matches": [{"id": 450}]}]
+    fake = _answer(monkeypatch, week, week, week)
+    raw = rt._get(url, {"data_type": "schedule", "season": 2001, "week": None})
+    assert fake.calls[0][1] == {"data_type": "schedule", "season_id": "200", "phase": "REG", "mode": "full"}
+    assert raw["_request"]["season"] == 2001
+    rt._get(url, {"data_type": "schedule", "season": 2001, "phase": "PO", "week": 22})
+    assert fake.calls[1][1] == {"data_type": "schedule", "season_id": "200", "phase": "PO", "week": "22"}
+
+    class _Today(dt.date):
+        now = dt.date(2026, 8, 31)
+
+        @classmethod
+        def today(cls) -> dt.date:
+            return cls.now
+
+    monkeypatch.setattr(rt.dt, "date", _Today)
+    assert rt._current_season() == 2026
+    _Today.now = dt.date(2026, 9, 1)
+    assert rt._current_season() == 2027
+    with pytest.raises(ValueError, match="phase must be one of"):
+        rt._get(url, {"data_type": "schedule", "phase": "PRE"})
+    assert len(fake.calls) == 2
+
+
+@pytest.mark.parametrize(
+    "kind, body",
+    [
+        ("schedule", [{"season_id": "226"}]),
+        ("standings", None),
+        ("teams", {"map": None}),
+        ("players", {"map": None}),
+        ("match", {"details": None}),
+    ],
+)
+def test_nll_answer_without_rows_is_no_data(monkeypatch, kind, body):
+    _answer(monkeypatch, body)
+    with pytest.raises(NoDataError, match=f"no {kind}"):
+        _runtime("nll")._get("https://nllstatsapp.aordev.com/", {"data_type": kind, "season": 2027, "match_id": 1})
+
+
+_WAGR = "https://worldgolfranking2021api.wagr.com/api/wagr"
+
+
+def test_wagr_round_scores_add_up_to_the_total():
+    results = _frame("wagr", "event_results")
+    assert results.select((pl.col("round_scores").list.sum() == pl.col("total_score")).all()).item()
+    event = _frame("wagr", "event").row(0, named=True)
+    assert results["round_scores"].list.len().max() == event["stroke_play_rounds"]
+    assert results["event_id"].unique().to_list() == [event["event_id"]]
+
+
+@pytest.mark.parametrize(
+    "route, men, women",
+    [
+        ("rankings/getRankings", {"rankingsType": "0"}, {"rankingsType": "1"}),
+        ("events/getEvents", {"gender": "M"}, {"gender": "F"}),
+        ("playernumberones/getPlayerNumberOnes", {"gender": "0"}, {"gender": "1"}),
+        ("playersturnedpro/getPlayersTurnedPro", {"gender": "0"}, {"gender": "1"}),
+    ],
+)
+def test_wagr_gender_is_spelled_the_way_each_route_wants(monkeypatch, route, men, women):
+    """The API takes the wrong spelling without complaint and answers with the men."""
+    rt = _runtime("wagr")
+    for gender, want in (("men", men), ("women", women)):
+        fake = _answer(monkeypatch, {"events": []})
+        raw = rt._get(f"{_WAGR}/{route}", {"gender": gender})
+        sent = fake.calls[0][1]
+        assert want.items() <= sent.items() and {k for k in sent if k in ("gender", "rankingsType")} == set(want)
+        assert raw["_request"]["gender"] == gender
+    with pytest.raises(ValueError, match="men or women"):
+        rt._get(f"{_WAGR}/{route}", {"gender": "M"})
+
+
+def test_wagr_reads_every_page_and_only_the_page_asked_for(monkeypatch):
+    rt, url = _runtime("wagr"), f"{_WAGR}/events/getEvents"
+
+    def page(*ids: int, total: int = 1001) -> dict[str, Any]:
+        return {"events": [{"eventId": i} for i in ids], "eventsTableSettings": {"totalNumberOfEvents": total}}
+
+    fake = _answer(monkeypatch, page(1), page(2), page(3))
+    raw = rt._get(url, {"gender": "men", "year": 2026, "pageNumber": None, "pageSize": 100})
+    assert [e["eventId"] for e in raw["events"]] == [1, 2, 3]
+    assert [(c[1]["pageNumber"], c[1]["pageSize"]) for c in fake.calls] == [("1", "500"), ("2", "500"), ("3", "500")]
+    fake = _answer(monkeypatch, page(9))
+    rt._get(url, {"gender": "men", "year": 2026, "pageNumber": 4, "pageSize": 100})
+    assert (fake.calls[0][1]["pageNumber"], fake.calls[0][1]["pageSize"]) == ("4", "100")
+    _answer(monkeypatch, page(1, total=5001))
+    with pytest.raises(ValueError, match="11 pages of 500"):
+        rt._get(url, {"gender": "men", "year": 2026})
+    _answer(monkeypatch, page(1), page())
+    with pytest.raises(AssetFetchError, match="page 2 of 3 without rows"):
+        rt._get(url, {"gender": "men", "year": 2026})
+
+
+def test_wagr_unknown_player_and_event_are_no_data(monkeypatch):
+    rt = _runtime("wagr")
+    _answer(monkeypatch, {"playerId": 0, "name": ""})
+    with pytest.raises(NoDataError, match="no player 5"):
+        rt._get(f"{_WAGR}/playerprofile/getPlayerById", {"profileId": 5})
+
+    asked = []
+
+    def send(self: Any, method: str, url: str, **kwargs: Any) -> requests.Response:
+        asked.append(kwargs["allow_redirects"])
+        resp = requests.Response()
+        resp.status_code, resp.url = 302, url
+        resp.headers["location"] = f"https://sorry.wagr.com/{'404' if '/events/' in url else '500'}.html"
+        return resp
+
+    monkeypatch.setattr(requests.Session, "request", send)
+    assert rt.SESSION.get("https://www.wagr.com/events/1").status_code == 404
+    assert rt.SESSION.get(f"{_WAGR}/playerprofile/getPlayerEvents").status_code == 302
+    assert asked == [False, False]
 
 
 # -- the page readers ----------------------------------------------------------------------------------------------

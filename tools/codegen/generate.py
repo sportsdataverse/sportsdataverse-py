@@ -397,6 +397,8 @@ _NO_R_DICT_FAMILIES = frozenset(
         "dpworld",
         "wta",
         "unrivaled",
+        "nll",
+        "wagr",
     },
 )
 
@@ -2649,6 +2651,8 @@ FLAT_APIS = [
     ("dpworld", "golf"),  # DP World Tour page data (www.europeantour.com)
     ("wta", "tennis"),  # WTA API (api.wtatennis.com)
     ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
+    ("nll", "lacrosse"),  # National Lacrosse League stats feed (nllstatsapp.aordev.com)
+    ("wagr", "golf"),  # World Amateur Golf Ranking (wagr.com)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -3442,6 +3446,8 @@ _FLAT_API_DOC = {
     "dpworld": "DP World Tour page data (europeantour.com; runtime only, no key)",
     "wta": "WTA API (api.wtatennis.com; runtime only, no key)",
     "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
+    "nll": "National Lacrosse League stats feed (nllstatsapp.aordev.com; runtime only, no key)",
+    "wagr": "World Amateur Golf Ranking (wagr.com; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",

@@ -1,0 +1,33 @@
+schema: wagr_event_results
+kind: dataframe
+columns:
+- name: event_id
+  type: integer
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: start_date
+  type: date
+  description: ''
+- name: finish_position
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: total_score
+  type: integer
+  description: ''
+- name: round_scores
+  type: list
+  description: ''
+- name: ranking_points
+  type: number
+  description: ''

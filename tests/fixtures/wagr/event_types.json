@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "id": 4,
+   "category": "All Ages"
+  },
+  {
+   "id": 5,
+   "category": "Collegiate"
+  },
+  {
+   "id": 1,
+   "category": "Junior"
+  },
+  {
+   "id": 3,
+   "category": "MidAm"
+  },
+  {
+   "id": 6,
+   "category": "Other"
+  },
+  {
+   "id": 2,
+   "category": "Senior"
+  }
+ ],
+ "_request": {}
+}

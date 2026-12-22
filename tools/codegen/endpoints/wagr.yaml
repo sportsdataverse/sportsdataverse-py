@@ -1,0 +1,263 @@
+api: wagr
+docstring:
+  example_import: true
+  notes:
+  - 'Source: World Amateur Golf Ranking (wagr.com), owned by R&A Rules Limited and the USGA. Its terms
+    let anyone reproduce the ranking with that credit. They bar altering it, or making another ranking
+    from it, without written permission.'
+  - 'Runtime only: each call reads the undocumented API or the event page behind wagr.com. sdv-py publishes
+    no data from it and ships no bulk tooling. Requests from one process are spaced at least half a second
+    apart. No key.'
+  - 'This is the source for college golf: ``wagr_events(event_type=5)`` lists the counting college events
+    and ``wagr_event_results`` has each player''s rounds. Results hold only the players the ranking counted,
+    and there are no team scores.'
+  - Player and event ids are the ranking's own.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such event or player. The API answers a server error for the
+    events of an unknown player, so ``wagr_player_events`` raises ``AssetFetchError`` there.'
+  - 'ValueError: an unknown ``gender``, a request of more than 10 pages of 500 rows, or an argument the
+    API rejected (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or an event page without its data.'
+  see_also:
+  - name: World Amateur Golf Ranking
+    note: ranking, events and players
+    url: https://www.wagr.com/
+  - name: pgatour_university_ranking
+    note: the PGA TOUR University ranking of college seniors
+    url: https://py.sportsdataverse.org/docs/golf/
+endpoints:
+- example_args:
+    gender: women
+    page_size: 25
+  extra_params:
+  - default: men
+    description: '``men`` or ``women``.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: Ranking year, for a past ranking; omitted, the current one.
+    name: year
+    query_key: year
+    type: int
+  - description: Week of ``year``, 1 to 53.
+    name: week
+    query_key: week
+    type: int
+  - description: A player's first or last name; both together find nobody.
+    name: player_name
+    query_key: playerName
+    type: str
+  - default: 1
+    description: Page, counted from 1.
+    name: page
+    query_key: pageNumber
+    type: int
+  - default: 100
+    description: Rows a page.
+    name: page_size
+    query_key: pageSize
+    type: int
+  parser: parse_wagr_rankings
+  path: /rankings/getRankings
+  returns_schema: native/wagr/rankings
+  short: rankings
+  summary: 'The ranking for one week, a page at a time: rank, last rank and points average.'
+- parser: parse_wagr_event_types
+  path: /getEventTypes
+  returns_schema: native/wagr/event_types
+  short: event_types
+  summary: The types of event and their ids, for ``wagr_events``.
+- parser: parse_wagr_countries
+  path: /getCountries
+  returns_schema: native/wagr/countries
+  short: countries
+  summary: The countries the ranking knows, with their regions.
+- example_args:
+    event_type: 5
+    gender: men
+    week: 40
+    year: 2026
+  extra_params:
+  - default: men
+    description: '``men`` or ``women``.'
+    name: gender
+    query_key: gender
+    type: str
+  - description: Ranking year; omitted, this year.
+    name: year
+    query_key: year
+    type: int
+  - description: 'Type of event: 5 is college golf (see ``wagr_event_types``); omitted, every type.'
+    name: event_type
+    query_key: eventType
+    type: int
+  - description: Ranking week of ``year``; omitted, the whole year.
+    name: week
+    query_key: week
+    type: int
+  - description: Part of an event's name.
+    name: search
+    query_key: searchText
+    type: str
+  - description: One page, counted from 1; omitted, every page.
+    name: page
+    query_key: pageNumber
+    type: int
+  - default: 100
+    description: Rows a page, with ``page``.
+    name: page_size
+    query_key: pageSize
+    type: int
+  parser: parse_wagr_events
+  path: /events/getEvents
+  returns_schema: native/wagr/events
+  short: events
+  summary: 'A year''s counting events: dates, courses, field strength and winners.'
+- example_args:
+    event_id: 272227
+  host: https://www.wagr.com
+  parser: parse_wagr_event
+  path: /events/{event_id}
+  path_params:
+  - description: Event id, from ``wagr_events``.
+    name: event_id
+    type: int
+  returns_schema: native/wagr/event
+  short: event
+  summary: 'One event: dates, format, organizer, rounds and field strength.'
+- example_args:
+    event_id: 272227
+  host: https://www.wagr.com
+  parser: parse_wagr_event_results
+  path: /events/{event_id}
+  path_params:
+  - description: Event id, from ``wagr_events``.
+    name: event_id
+    type: int
+  returns_schema: native/wagr/event_results
+  short: event_results
+  summary: 'One event''s players: finish, score by round and ranking points.'
+- example_args:
+    player_id: 34568
+  extra_params:
+  - description: Player id, from ``wagr_rankings`` or ``wagr_event_results``.
+    name: player_id
+    query_key: profileId
+    required: true
+    type: int
+  parser: parse_wagr_player
+  path: /playerprofile/getPlayerById
+  returns_schema: native/wagr/player
+  short: player
+  summary: 'One player: rank, best rank, points average, wins and school.'
+- example_args:
+    events: '2025'
+    player_id: 34568
+  extra_params:
+  - description: Player id, from ``wagr_rankings`` or ``wagr_event_results``.
+    name: player_id
+    query_key: profileId
+    required: true
+    type: int
+  - default: Counting
+    description: '``Counting`` for the events in the current ranking, a year such as ``2025``, or ``All``.'
+    name: events
+    query_key: tab
+    type: str
+  - description: One page, counted from 1; omitted, every page.
+    name: page
+    query_key: pageNumber
+    type: int
+  - default: 100
+    description: Rows a page, with ``page``.
+    name: page_size
+    query_key: pageSize
+    type: int
+  parser: parse_wagr_player_events
+  path: /playerprofile/getPlayerEvents
+  returns_schema: native/wagr/player_events
+  short: player_events
+  summary: 'A player''s events: finish, field strength and ranking points.'
+- example_args:
+    first_year: 2026
+    last_year: 2026
+    player_id: 34568
+  extra_params:
+  - description: Player id, from ``wagr_rankings`` or ``wagr_event_results``.
+    name: player_id
+    query_key: playerId
+    required: true
+    type: int
+  - description: First ranking year.
+    name: first_year
+    query_key: minYear
+    required: true
+    type: int
+  - description: Last ranking year.
+    name: last_year
+    query_key: maxYear
+    required: true
+    type: int
+  parser: parse_wagr_player_ranking_history
+  path: /playerprofile/getPlayerRankingGraphData
+  returns_schema: native/wagr/player_ranking_history
+  short: player_ranking_history
+  summary: A player's rank week by week, with the event played that week.
+- example_args:
+    gender: women
+  extra_params:
+  - default: men
+    description: '``men`` or ``women``.'
+    name: gender
+    query_key: gender
+    type: str
+  - default: 1
+    description: Page, counted from 1.
+    name: page
+    query_key: pageNumber
+    type: int
+  - default: 100
+    description: Rows a page.
+    name: page_size
+    query_key: pageSize
+    type: int
+  parser: parse_wagr_number_ones
+  path: /playernumberones/getPlayerNumberOnes
+  returns_schema: native/wagr/number_ones
+  short: number_ones
+  summary: The players who have been ranked first, by weeks at number one.
+- example_args:
+    gender: men
+    page_size: 25
+  extra_params:
+  - default: men
+    description: '``men`` or ``women``.'
+    name: gender
+    query_key: gender
+    type: str
+  - default: 1
+    description: Page, counted from 1.
+    name: page
+    query_key: pageNumber
+    type: int
+  - default: 100
+    description: Rows a page.
+    name: page_size
+    query_key: pageSize
+    type: int
+  parser: parse_wagr_turned_pro
+  path: /playersturnedpro/getPlayersTurnedPro
+  returns_schema: native/wagr/turned_pro
+  short: turned_pro
+  summary: Ranked amateurs who turned professional, latest first, a page at a time.
+getter_module: sportsdataverse.golf.wagr_runtime
+host: https://worldgolfranking2021api.wagr.com/api/wagr
+module: wagr
+name_pattern: wagr_{short}
+parser_module: golf.wagr_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: wagr_
