@@ -80,7 +80,7 @@ Event competition.
 | `venue_id` | Int64 | ESPN numeric identifier of the venue (e.g., 5777). |
 | `venue_guid` | String | Globally unique identifier (UUID) ESPN assigns to the venue. |
 | `venue_full_name` | String | Full name of the venue (e.g., "Fiserv Forum"). |
-| `venue_short_name` | String | Short venue name. |
+| `venue_short_name` | String | Venue name shortened for narrow tables. |
 | `venue_address_city` | String | City where the venue is located (e.g., "Milwaukee"). |
 | `venue_address_state` | String | State or region abbreviation where the venue is located (e.g., "WI"). |
 | `venue_grass` | Boolean | Whether the venue's playing surface is natural grass. |

@@ -69,7 +69,7 @@ Athlete core.
 | `leagues_$ref` | String | URL of the ESPN Core API list of promotions the fighter appears in. |
 | `default_league_$ref` | String | URL of the ESPN Core API promotion ESPN files the fighter under. |
 | `weight_class_id` | Int64 | ESPN id of the fighter's weight class. |
-| `weight_class_text` | String | Weight class. |
+| `weight_class_text` | String | Weight class the fighter competes in, as text. |
 | `weight_class_short_name` | String | Short name of the weight class. |
 | `weight_class_slug` | String | URL slug of the weight class. |
 | `stance_id` | Int64 | ESPN id of the stance. |
@@ -77,7 +77,7 @@ Athlete core.
 | `association_id` | Int64 | ESPN id of the fighter's gym. |
 | `association_name` | String | Gym the fighter trains at. |
 | `association_location_country` | String | Country of the gym. |
-| `nickname` | String | Ring name. |
+| `nickname` | String | Nickname the fighter is announced under. |
 | `styles` | String | JSON-encoded list of the fighter's fighting styles. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -166,9 +166,9 @@ A fighter's career record, with the wins and losses by knockout and submission.
 | `record_name` | String | Name of the record (e.g. "Overall"). |
 | `record` | String | Wins, losses and draws as ESPN writes them (e.g. "10-1-0"). |
 | `win_percentage` | Float64 | Share of bouts won, from 0 to 1. |
-| `wins` | Int64 | Bouts won. |
-| `losses` | Int64 | Bouts lost. |
-| `draws` | Int64 | Bouts drawn. |
+| `wins` | Int64 | Bouts the fighter has won, in the record named by the row. |
+| `losses` | Int64 | Bouts the fighter has lost, in the record named by the row. |
+| `draws` | Int64 | Bouts the fighter has drawn, in the record named by the row. |
 | `no_contests` | Int64 | Bouts ruled a no contest. |
 | `ko_tko_wins` | Int64 | Wins by knockout or technical knockout; part of wins. |
 | `ko_tko_losses` | Int64 | Losses by knockout or technical knockout; part of losses. |

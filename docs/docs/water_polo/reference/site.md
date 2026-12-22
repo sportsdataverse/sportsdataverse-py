@@ -413,7 +413,7 @@ Team.
 | `team_location` | String | Location portion of the team name, usually the city or region (e.g., "Chicago"). |
 | `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
 | `team_name` | String | Team nickname without the location. |
-| `team_nickname` | String | Team nickname. |
+| `team_nickname` | String | Nickname ESPN gives the team, often the same as its name. |
 | `team_record_items` | String | JSON-encoded list of the team's record entries (e.g., overall, home, road), each with a summary and stats. |
 | `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |
 | `team_slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |

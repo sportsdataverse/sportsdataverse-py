@@ -502,8 +502,8 @@ Teams site.
 | `team_is_active` | Boolean | True while ESPN lists the team as active. |
 | `team_is_all_star` | Boolean | ESPN's flag for an all-star team. |
 | `team_logos` | String | JSON-encoded list of the team's logo images. |
-| `team_name` | String | Team name. |
-| `team_short_display_name` | String | Short team name. |
+| `team_name` | String | Name of the team as ESPN lists it. |
+| `team_short_display_name` | String | Team name shortened for narrow tables. |
 | `team_slug` | String | URL slug of the team. |
 | `team_uid` | String | ESPN uid of the team. |
 
@@ -604,7 +604,7 @@ Standings.
 | `group_name` | String | Table the team is in (e.g. "Six Nations"). |
 | `group_abbreviation` | String | Table abbreviation. |
 | `team_id` | Int64 | ESPN numeric identifier for the team. |
-| `team_name` | String | Team name. |
+| `team_name` | String | Name of the team as ESPN lists it. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Team name as ESPN shows it. |
 | `team_location` | String | Team location; null when ESPN sends none. |
@@ -618,24 +618,24 @@ Standings.
 | `games_behind` | Float64 | Games behind the leader. |
 | `games_played` | Float64 | Matches played. |
 | `league_win_percent` | Float64 | Share of conference or league games won, 0 to 1. |
-| `games_lost` | Float64 | Games lost. |
+| `games_lost` | Float64 | Matches the team has lost this season. |
 | `playoff_seed` | Float64 | Place in the table. |
 | `points_difference` | Float64 | Points scored minus points conceded. |
 | `points` | Float64 | Competition points. |
 | `points_against` | Float64 | Goals conceded. |
 | `points_for` | Float64 | Goals (or runs) scored by the team. |
 | `streak` | Float64 | Current run: wins in a row, negative for losses. |
-| `games_drawn` | Float64 | Games drawn. |
+| `games_drawn` | Float64 | Matches the team has drawn this season. |
 | `win_percent` | Float64 | Share of games won, 0 to 1. |
-| `games_won` | Float64 | Games won. |
-| `bonus_points` | Float64 | Bonus points. |
-| `games_bye` | Float64 | Byes. |
+| `games_won` | Float64 | Matches the team has won this season. |
+| `bonus_points` | Float64 | Table points earned as bonuses on top of the results. |
+| `games_bye` | Float64 | Rounds in which the team had a bye. |
 | `bonus_points_losing` | Float64 | Bonus points for losing by a small margin. |
 | `rank` | Float64 | Position within the group/table. |
 | `tries_against` | Float64 | Tries conceded. |
 | `bonus_points_try` | Float64 | Bonus points for scoring enough tries. |
 | `tries_difference` | Float64 | Tries scored minus tries conceded. |
-| `tries_for` | Float64 | Tries scored. |
+| `tries_for` | Float64 | Tries the team has scored this season. |
 | `overall` | String | Overall record summary as published by ESPN. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

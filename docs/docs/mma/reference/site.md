@@ -34,7 +34,7 @@ Scoreboard.
 |---|---|---|
 | `event_id` | Int64 | ESPN event id for the match. |
 | `event_name` | String | Card name (e.g. "UFC 322: Della Maddalena vs. Makhachev"). |
-| `event_short_name` | String | Card short name. |
+| `event_short_name` | String | Abbreviated name of the card the bout is on. |
 | `event_date` | String | Start of the card as ESPN sends it (ISO 8601, UTC). |
 | `event_status` | String | Card status name (e.g. "STATUS_FINAL"). |
 | `season` | Int64 | Season the card belongs to. |

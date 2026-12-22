@@ -286,10 +286,10 @@ Season athlete.
 | `type` | String | Sport type of the record: "racing". |
 | `guid` | String | ESPN guid of the driver. |
 | `alternate_id` | Int64 | Second id ESPN keeps for the driver. |
-| `first_name` | String | First name. |
+| `first_name` | String | Driver's first name as ESPN lists it. |
 | `middle_name` | String | Middle name; empty when ESPN has none. |
-| `last_name` | String | Last name. |
-| `full_name` | String | Full name. |
+| `last_name` | String | Driver's last name as ESPN lists it. |
+| `full_name` | String | Driver's full name as ESPN lists it. |
 | `display_name` | String | Name as ESPN shows it. |
 | `short_name` | String | Short name (e.g. "M. Verstappen"). |
 | `date_of_birth` | String | Date of birth as ESPN sends it (ISO 8601, UTC). |
@@ -299,7 +299,7 @@ Season athlete.
 | `active` | Boolean | True while ESPN lists the driver as active. |
 | `abbreviation` | String | Three-letter code of the driver (e.g. "VER"). |
 | `vehicles` | String | JSON-encoded list of the driver's cars: number, manufacturer, engine, chassis and team. |
-| `birth_place_city` | String | City of birth. |
+| `birth_place_city` | String | City the driver was born in. |
 | `headshot_href` | String | URL of the headshot image. |
 | `headshot_alt` | String | Alt text of the headshot image. |
 | `flag_href` | String | URL of the flag image ESPN shows for the player. |
@@ -438,9 +438,9 @@ Season manufacturer.
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API manufacturer. |
 | `id` | Int64 | ESPN manufacturer id; 0 is ESPN's "None" entry. |
-| `name` | String | Manufacturer name. |
+| `name` | String | Manufacturer as ESPN names it, e.g. Chevrolet. |
 | `display_name` | String | Name as ESPN shows it. |
-| `short_display_name` | String | Short name. |
+| `short_display_name` | String | Manufacturer name shortened for narrow tables. |
 | `abbreviation` | String | Abbreviation; often empty. |
 | `event_log_$ref` | String | URL of the ESPN Core API manufacturer's event log. |
 

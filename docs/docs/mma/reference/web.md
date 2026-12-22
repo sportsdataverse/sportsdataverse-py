@@ -33,8 +33,8 @@ A fighter's record bout by bout, across every promotion ESPN covers.
 | `event_id` | Int64 | ESPN event id of the card. |
 | `bout_id` | Int64 | ESPN competition id of the bout. |
 | `league_id` | Int64 | ESPN id of the promotion. |
-| `event_name` | String | Card name. |
-| `event_short_name` | String | Card short name. |
+| `event_name` | String | Name of the card the bout was on, e.g. the UFC event title. |
+| `event_short_name` | String | Abbreviated name of the card the bout was on. |
 | `event_date` | String | Date of the bout as ESPN sends it (ISO 8601, UTC). |
 | `opponent_id` | Int64 | ESPN athlete id of the opponent. |
 | `opponent_name` | String | Name of the opponent. |

@@ -554,7 +554,7 @@ Season team.
 | `slug` | String | URL-friendly lowercase hyphenated team identifier (e.g., "chicago-bulls"). |
 | `location` | String | Geographic location of the team, usually the city (e.g., "Chicago"). |
 | `name` | String | Team nickname without the location (e.g., "Bulls"). |
-| `nickname` | String | Team nickname. |
+| `nickname` | String | Nickname ESPN gives the team, often the same as its name. |
 | `abbreviation` | String | Short abbreviation for the team, typically three letters (e.g., "CHI"). |
 | `display_name` | String | Full team name combining location and nickname (e.g., "Chicago Bulls"). |
 | `short_display_name` | String | Shortened display name of the team, usually the nickname (e.g., "Bulls"). |

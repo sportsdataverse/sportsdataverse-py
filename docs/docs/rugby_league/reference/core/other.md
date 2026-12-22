@@ -458,11 +458,11 @@ Venue.
 | `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
 | `guid` | String | ESPN globally unique identifier (UUID string) for the venue. |
 | `full_name` | String | Full official name of the venue (e.g., "Burke-Tarr Stadium"). |
-| `short_name` | String | Short venue name. |
+| `short_name` | String | Venue name shortened for narrow tables. |
 | `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
 | `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 | `images` | String | JSON-encoded list of venue images; often empty. |
-| `address_city` | String | City. |
+| `address_city` | String | City or town the venue is in. |
 | `address_state` | String | State or region; for rugby, sometimes the country. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

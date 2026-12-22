@@ -149,7 +149,7 @@ The competitions of one event: tennis matches, the bouts of a fight card or raci
 | `fighter_2_id` | Int64 | ESPN athlete id of the second fighter ESPN lists. |
 | `winner` | Int64 | Fighter who won: 1 for the fighter_1 columns, 2 for fighter_2. Null before a result, and for a draw or a no contest. |
 | `venue_id` | Int64 | ESPN numeric identifier of the venue (e.g., 5777). |
-| `venue` | String | Venue name. |
+| `venue` | String | Full name of the arena the bout is held in. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

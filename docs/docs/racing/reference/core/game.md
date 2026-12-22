@@ -438,7 +438,7 @@ A driver's status in one session (running, retired, laps down); Formula 1 only.
 | `type_state` | String | State of the session: "pre", "in" or "post". |
 | `type_completed` | Boolean | True once the driver's session is over. |
 | `type_description` | String | Status in words. |
-| `type_detail` | String | Status detail. |
+| `type_detail` | String | ESPN's longer text for the status, e.g. how the result came about. |
 | `type_short_detail` | String | Short status detail. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

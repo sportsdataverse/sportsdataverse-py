@@ -437,9 +437,9 @@ Venue.
 | `shape` | String | Shape of the track (e.g. "Super Speedway Tri-Oval"). |
 | `length` | Float64 | Lap length, in miles for the captured American tracks. |
 | `alternate_id` | Int64 | Second id ESPN keeps for the venue. |
-| `address_city` | String | City. |
+| `address_city` | String | City or town the track is in. |
 | `address_state` | String | State or region; for rugby, sometimes the country. |
-| `address_country` | String | Country. |
+| `address_country` | String | Country the track is in. |
 | `country_flag_href` | String | URL of the country's flag image. |
 | `country_flag_alt` | String | Country the flag stands for. |
 | `country_flag_rel` | String | JSON-encoded list of link tags on the flag image. |
@@ -519,8 +519,8 @@ One circuit, with its length, turns, race distance and lap record holder.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API circuit. |
-| `id` | Int64 | ESPN circuit id. |
-| `full_name` | String | Circuit name. |
+| `id` | Int64 | ESPN's numeric circuit id, the circuit_id of an event or a session. |
+| `full_name` | String | Full name of the circuit as ESPN prints it. |
 | `type` | String | Kind of circuit (e.g. "Street"). |
 | `length` | String | Lap length with its unit (e.g. "5.303 km"). |
 | `distance` | String | Race distance with its unit. |
@@ -531,8 +531,8 @@ One circuit, with its length, turns, race distance and lap record holder.
 | `fastest_lap_time` | String | Lap record, as minutes:seconds. |
 | `fastest_lap_year` | Int64 | Year the lap record was set. |
 | `diagrams` | String | JSON-encoded list of circuit diagram images. |
-| `address_city` | String | City. |
-| `address_country` | String | Country. |
+| `address_city` | String | City or town the circuit is in. |
+| `address_country` | String | Country the circuit is in. |
 | `fastest_lap_driver_$ref` | String | URL of the ESPN Core API driver who holds the lap record. |
 | `track_$ref` | String | URL of the ESPN Core API venue record of the track. |
 

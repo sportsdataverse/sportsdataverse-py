@@ -471,9 +471,9 @@ Teams site.
 | `team_is_active` | Boolean | True while ESPN lists the team as active. |
 | `team_is_all_star` | Boolean | ESPN's flag for an all-star team. |
 | `team_logos` | String | JSON-encoded list of the team's logo images. |
-| `team_name` | String | Team name. |
-| `team_nickname` | String | Team nickname. |
-| `team_short_display_name` | String | Short team name. |
+| `team_name` | String | Name of the team as ESPN lists it. |
+| `team_nickname` | String | Nickname ESPN gives the team, often the same as its name. |
+| `team_short_display_name` | String | Team name shortened for narrow tables. |
 | `team_slug` | String | URL slug of the team. |
 | `team_uid` | String | ESPN uid of the team. |
 
@@ -529,7 +529,7 @@ Team.
 | `team_logos` | String | JSON-encoded list of team logo image nodes, each with href, width, height, rel and last-updated timestamp. |
 | `team_name` | String | Team nickname without the location. |
 | `team_next_event` | String | JSON-encoded list of the team's upcoming scheduled event(s). |
-| `team_nickname` | String | Team nickname. |
+| `team_nickname` | String | Nickname ESPN gives the team, often the same as its name. |
 | `team_short_display_name` | String | Shortened team display name, typically the nickname (e.g., "Bulls"). |
 | `team_slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |
 | `team_standing_summary` | String | Text summary of the team's current standing, such as its rank within its division or conference. |
@@ -632,7 +632,7 @@ Standings.
 | `group_name` | String | Table the team is in (e.g. "Six Nations"). |
 | `group_abbreviation` | String | Table abbreviation. |
 | `team_id` | Int64 | ESPN numeric identifier for the team. |
-| `team_name` | String | Team name. |
+| `team_name` | String | Name of the team as ESPN lists it. |
 | `team_abbreviation` | String | Team abbreviation. |
 | `team_display_name` | String | Team name as ESPN shows it. |
 | `team_location` | String | Team location; null when ESPN sends none. |

@@ -351,7 +351,7 @@ Team core.
 | `slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |
 | `location` | String | Geographic location portion of the team name (e.g., "Chicago"). |
 | `name` | String | Team nickname without the location (e.g., "Bulls"). |
-| `nickname` | String | Team nickname. |
+| `nickname` | String | Nickname ESPN gives the team, often the same as its name. |
 | `abbreviation` | String | Short uppercase team code used by ESPN (e.g., "CHI"). |
 | `display_name` | String | Full team name combining location and nickname (e.g., "Chicago Bulls"). |
 | `short_display_name` | String | Shortened display name of the team, typically the nickname (e.g., "Bulls"). |
@@ -462,7 +462,7 @@ Venue.
 | `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
 | `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 | `images` | String | JSON-encoded list of venue images; often empty. |
-| `address_city` | String | City. |
+| `address_city` | String | City or town the venue is in. |
 | `address_state` | String | State or region; for rugby, sometimes the country. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

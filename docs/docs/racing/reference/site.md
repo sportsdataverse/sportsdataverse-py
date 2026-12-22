@@ -41,7 +41,7 @@ Scoreboard.
 | `season` | Int64 | Season the race belongs to. |
 | `season_type` | Int64 | ESPN season-type id of the event's season: 1 preseason, 2 regular season, 3 postseason, 4 offseason for the US leagues; soccer competitions carry their own competition-specific ids (e.g. 13481). |
 | `circuit_id` | Int64 | ESPN circuit id; null when ESPN names no circuit. |
-| `circuit` | String | Circuit name. |
+| `circuit` | String | Full name of the circuit the event is run at. |
 | `circuit_city` | String | City of the circuit. |
 | `circuit_country` | String | Country of the circuit. |
 | `session_id` | Int64 | ESPN competition id of the session; the wrappers' cid argument. NASCAR and IndyCar reuse the event id. |
@@ -53,7 +53,7 @@ Scoreboard.
 | `broadcast` | String | Every network name of the competition in feed order, deduped and ", "-joined (an entry with no names gives its market); "" when the game lists no broadcast. |
 | `position` | Int64 | Place in the session's order, 1 the best; null when ESPN gives none. |
 | `athlete_id` | Int64 | ESPN athlete id of the driver. |
-| `athlete_name` | String | Driver's name. |
+| `athlete_name` | String | Full name of the driver in the row. |
 | `athlete_country` | String | Country the driver represents, from the flag ESPN shows. |
 | `winner` | Boolean | True for the driver ESPN flags as the winner. Null when ESPN flags nobody, as in several 2026 NASCAR races. |
 
@@ -157,9 +157,9 @@ Teams site.
 | `team_is_active` | Boolean | True while ESPN lists the team as active. |
 | `team_is_all_star` | Boolean | ESPN's flag for an all-star team. |
 | `team_location` | String | Team location; for a constructor, its name again. |
-| `team_name` | String | Team name. |
-| `team_nickname` | String | Team nickname. |
-| `team_short_display_name` | String | Short team name. |
+| `team_name` | String | Name of the team as ESPN lists it. |
+| `team_nickname` | String | Nickname ESPN gives the team, often the same as its name. |
+| `team_short_display_name` | String | Team name shortened for narrow tables. |
 | `team_slug` | String | URL slug of the team. |
 | `team_uid` | String | ESPN uid of the team. |
 

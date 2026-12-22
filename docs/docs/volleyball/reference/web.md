@@ -29,12 +29,12 @@ Athlete overview.
 | col_name | type | description |
 |---|---|---|
 | `next_game_display_name` | String | Heading of the block (e.g. "Previous Game"). |
-| `next_game_league_id` | Int64 | ESPN league id. |
+| `next_game_league_id` | Int64 | ESPN's numeric id of the league the next match is in. |
 | `next_game_league_uid` | String | ESPN uid of the league. |
-| `next_game_league_name` | String | League name. |
-| `next_game_league_short_name` | String | Short league name. |
+| `next_game_league_name` | String | Full name of the league the next match is in. |
+| `next_game_league_short_name` | String | Abbreviated name of the league the next match is in. |
 | `next_game_league_abbreviation` | String | League abbreviation. |
-| `next_game_league_slug` | String | League slug. |
+| `next_game_league_slug` | String | ESPN slug of the league the next match is in. |
 | `next_game_league_events` | String | JSON-encoded list of the matches in the block. |
 | `game_log_display_name` | String | Heading of the game log block. |
 

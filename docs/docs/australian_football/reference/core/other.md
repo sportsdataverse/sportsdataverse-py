@@ -289,7 +289,7 @@ Team core.
 | `uid` | String | ESPN universal identifier string encoding sport, league and team (e.g., "s:40~l:46~t:4"). |
 | `slug` | String | Lowercase hyphenated URL slug for the team (e.g., "chicago-bulls"). |
 | `name` | String | Team nickname without the location (e.g., "Bulls"). |
-| `nickname` | String | Team nickname. |
+| `nickname` | String | Nickname ESPN gives the team, often the same as its name. |
 | `abbreviation` | String | Short uppercase team code used by ESPN (e.g., "CHI"). |
 | `display_name` | String | Full team name combining location and nickname (e.g., "Chicago Bulls"). |
 | `short_display_name` | String | Shortened display name of the team, typically the nickname (e.g., "Bulls"). |
@@ -390,11 +390,11 @@ Venue.
 | `id` | Int64 | Numeric identifier of the venue in the source's own id system. |
 | `guid` | String | ESPN globally unique identifier (UUID string) for the venue. |
 | `full_name` | String | Full official name of the venue (e.g., "Burke-Tarr Stadium"). |
-| `short_name` | String | Short venue name. |
+| `short_name` | String | Venue name shortened for narrow tables. |
 | `grass` | Boolean | Whether the venue's playing surface is natural grass (true) or artificial turf (false). |
 | `indoor` | Boolean | Whether the venue is an indoor (enclosed or domed) stadium (true) or an outdoor one (false). |
 | `images` | String | JSON-encoded list of venue images; often empty. |
-| `address_zip_code` | String | Postal code. |
+| `address_zip_code` | String | Postal code of the venue's address. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
