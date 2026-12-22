@@ -60,7 +60,7 @@ _MARKERS = tuple(
             r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|value="\4" selected'
             r'|name="stat_seq" value="\5.0"|id="rankings_table"',
         ),
-        *(  # nothing on a coach's page names the coach's id
+        *(  # only the tabs of a coach of several sports name the coach's id: not checked
             (rf"people/\d+\?sport_code={code}", f'id="coach_history_data_table"|>{name} Head Coaching Positions<')
             for code, name in _SPORT_NAMES.items()
         ),
@@ -92,6 +92,11 @@ _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_
 _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_seq=[\d.]+)[\"']")
 _FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
 _TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
+#: A coach of several sports has a tab for each in place of the sport's name; the one shown is not a link.
+_SPORT_TAB_RE = re.compile(r"> (Head Coaching Positions)</div>.*?[>|]\s*(\w[^<>|]*?)\s*\|", re.DOTALL)
+#: A team with no season statistics: the site sends its scoreboard of the day instead.
+_NO_STATS_RE = re.compile(r"teams/\d+/season_to_date_stats")
+_SCOREBOARD = " application contests/livestream_scoreboards "
 _COACH_RE = re.compile(r"/people/(\d+)")
 #: A schedule page's season list: the school's team id in each season it played.
 _SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
@@ -255,10 +260,11 @@ def capture_pages(
 ) -> dict[str, int]:
     """Fetch and store every page of *paths* that is not on disk yet.
 
-    A page the site says it does not have is stored empty, so a resume does not ask again. A cut-off page is
-    not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place. Once
-    only bad ones are left every run halts: a caller that restarts it must stop when a run stores nothing new.
-    Each page is looked up on disk again just before its turn, so several processes can work through one list.
+    A page the site says it does not have is stored empty, so a resume does not ask again, but not if the run
+    halts before another page arrives. A cut-off page is not stored. Pages are fetched in random order, so two bad
+    ones do not halt every run at the same place. Once only bad ones are left every run halts: a caller that
+    restarts it must stop when a run stores nothing new. Each page is looked up on disk again just before its turn,
+    so several processes can work through one list.
 
     Args:
         paths: Site paths, e.g. from :func:`season_page_paths` or :func:`team_page_paths`.
@@ -292,6 +298,7 @@ def capture_pages(
         return counts
     random.shuffle(todo)
     denied = without_page = 0  # both in a row
+    missing: list[str] = []  # stored once a page shows that the site works: in an outage it may claim to have none
     with _opened(fetcher_factory) as fetcher:
         for path in todo:
             if max_pages is not None and counts["captured"] + counts["unavailable"] >= max_pages:
@@ -299,21 +306,42 @@ def capture_pages(
             if _stored(page_file(out, path)):  # another process got it meanwhile
                 counts["skipped"] += 1
                 continue
-            outcome, html = _ask_page(fetcher, path, partial(_is_whole, marker=markers[path]))
+            outcome, html = _ask_page(fetcher, path, partial(_is_answer, path=path, marker=markers[path]))
+            if outcome == "page" and not _is_whole(html, markers[path]):
+                outcome, html = "none", "the site sent its scoreboard"
+                logger.info("no page at %s: %s", path, html)
             denied = denied + 1 if outcome == "failed" else 0
             without_page = 0 if outcome == "page" else without_page + 1
             if denied >= _FAILURES_IN_A_ROW or without_page >= _OUTAGE:
+                counts["unavailable"] -= len(missing)
                 reason = "BAN-SUSPECT" if denied >= _FAILURES_IN_A_ROW else "OUTAGE"
                 raise SystemExit(f"{reason}: page capture halted at {path} after {counts}: {html}")
             if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and _INDEX_RE.fullmatch(path)):
                 counts["failed"] += 1
                 continue
-            _store(page_file(out, path), html if outcome == "page" else "")
             counts["captured" if outcome == "page" else "unavailable"] += 1
+            if outcome != "page":
+                missing.append(path)
+                continue
+            _store(page_file(out, path), html)
+            _store_missing(out, missing)
+            missing.clear()
+    _store_missing(out, missing)  # fewer than _OUTAGE, at the end of the list or at max_pages
     return counts
 
 
+def _store_missing(out: str | Path, paths: Iterable[str]) -> None:
+    for path in paths:
+        if not _stored(page_file(out, path)):  # another process may have got the page meanwhile
+            _store(page_file(out, path), "")
+
+
+def _is_answer(html: str, path: str, marker: str) -> bool:
+    return _is_whole(html, marker) or bool(_NO_STATS_RE.fullmatch(path) and _is_whole(html, _SCOREBOARD))
+
+
 def _is_whole(html: str, marker: str) -> bool:
+    html = _SPORT_TAB_RE.sub(r">\2 \1<", html, count=1)
     found = all(part in html for part in marker.split("|"))
     return found and len(html) > _MIN_BYTES // 2 and html.rstrip().endswith("</html>")
 

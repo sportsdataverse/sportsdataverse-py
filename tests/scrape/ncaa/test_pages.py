@@ -240,6 +240,45 @@ def test_only_a_large_page_of_its_own_kind_is_stored(tmp_path, path):
     assert stores(_page(path))
 
 
+def _coach_page(*tabs: str) -> str:
+    """A coach of several sports, copied from people/12690 (2026-12-22): every tab but the shown one is a link."""
+    card = '<div class="card-header"> Head Coaching Positions</div>\n  <div class="card-body">\n         \n         '
+    table = '\n    <table id="coach_history_data_table" class="mytbl dataTable"><td>Baseball | Football |</td>'
+    return f"<html>{_FILLER}{card}{chr(10).join(f'{tab}{chr(10)}          | ' for tab in tabs[:-1])}{tabs[-1]}{table}</html>"
+
+
+def _tab(code: str, name: str) -> str:
+    return f'<a href="/people/12690?sport_code={code}">{name}</a>'
+
+
+def _stores(tmp_path, path: str, page: str) -> bool:
+    return P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))["captured"] == 1
+
+
+_MEN, _WOMEN, _ALL = "Men&#39;s Basketball", "Women&#39;s Basketball", '<a href="/people/12690">All</a>'
+
+
+@pytest.mark.parametrize(
+    ("code", "tabs"),
+    [
+        ("MBB", (_tab("MFB", "Football"), _MEN, _tab("WBB", _WOMEN), _tab("MBA", "Baseball"), _ALL)),
+        ("MBB", (_MEN, _tab("MBA", "Baseball"), _ALL)),
+        ("MBA", (_tab("MBB", _MEN), "Baseball", _ALL)),
+        ("MFB", ("Football", _tab("MBB", _MEN), _ALL)),
+        ("WBB", (_tab("MBB", _MEN), _WOMEN, _ALL)),
+    ],
+)
+def test_a_coach_of_several_sports_is_stored_only_for_the_sport_shown(tmp_path, code, tabs):
+    for sport in ("MBB", "WBB", "MBA", "MFB"):
+        assert _stores(tmp_path, f"people/12690?sport_code={sport}", _coach_page(*tabs)) == (sport == code), sport
+
+
+def test_a_coach_page_of_all_sports_together_is_refused(tmp_path):
+    page = _coach_page(_tab("MBB", _MEN), _tab("MBA", "Baseball"), "All")
+    for sport in ("MBB", "WBB", "MBA", "MFB"):
+        assert not _stores(tmp_path, f"people/12690?sport_code={sport}", page), sport
+
+
 def test_two_failures_in_a_row_halt_the_run_and_close_the_browser(tmp_path):
     paths = [f"teams/history/MBB/{i}" for i in range(5)]
     site = _Site(dict.fromkeys(paths, AssetFetchError("denied")))
@@ -276,6 +315,77 @@ def test_ten_pages_in_a_row_without_one_halt_the_run(tmp_path, monkeypatch, answ
 def test_an_index_page_is_never_remembered_as_missing(tmp_path, path):
     assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({}))["failed"] == 1
     assert P.stored_page(tmp_path, path) is None
+
+
+_SCOREBOARD = '<div class="card-body application contests/livestream_scoreboards p-0">'  # teams/247704, 2026-12-22
+
+
+def test_the_scoreboard_in_place_of_a_teams_statistics_means_it_has_none(tmp_path):
+    site = _Site({_STATS: f"<html>{_FILLER}{_SCOREBOARD}</html>"})
+    counts = P.capture_pages([_STATS], out=tmp_path, fetcher_factory=lambda: site)
+    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, _STATS)) == (1, 0, "")
+    assert P.capture_pages([_STATS], out=tmp_path, fetcher_factory=lambda: site)["skipped"] == 1
+
+
+@pytest.mark.parametrize(
+    ("path", "page"),
+    [
+        ("teams/history/MBB/657", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
+        ("people/44632?sport_code=MBB", f"<html>{_FILLER}{_SCOREBOARD}</html>"),
+        (_PASSING, f"<html>{_FILLER}{_SCOREBOARD}</html>"),  # the team's own page linked to it
+        (_STATS, f"<html>{_FILLER}{_SCOREBOARD}"),
+        (_STATS, f"<html>{_SCOREBOARD}</html>"),
+        (_STATS, f'<html>{_FILLER}<a href="/contests/livestream_scoreboards">Scoreboard</a></html>'),
+    ],
+)
+def test_any_other_scoreboard_answer_is_a_failure(tmp_path, path, page):
+    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))
+    assert (counts["unavailable"], counts["failed"], P.stored_page(tmp_path, path)) == (0, 1, None)
+
+
+@pytest.mark.parametrize("answer", ["scoreboard", "404"])
+def test_an_outage_leaves_no_page_recorded_as_missing(tmp_path, monkeypatch, answer):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    kind = "teams/{}/season_to_date_stats" if answer == "scoreboard" else "people/{}?sport_code=MBB"
+    paths = [kind.format(i) for i in range(20)]
+    pages = dict.fromkeys(paths, f"<html>{_FILLER}{_SCOREBOARD}</html>") if answer == "scoreboard" else {}
+    pages[paths[2]] = _page(
+        paths[2]
+    )  # the site works until here: the two before it are missing, the rest is the outage
+    with pytest.raises(SystemExit, match="OUTAGE.*'captured': 1, 'skipped': 0, 'unavailable': 2, 'failed': 0"):
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: _Site(pages))
+    stored = [P.stored_page(tmp_path, path) for path in paths]
+    assert stored == ["", "", pages[paths[2]], *[None] * 17]
+
+
+def test_a_missing_page_never_replaces_the_page_another_process_stored(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    site = _Site({_STATS: f"<html>{_FILLER}{_SCOREBOARD}</html>", _LIST: _page(_LIST)})
+
+    def fetch_html(path: str, *, force: bool = False) -> str:
+        if path == _LIST:  # by now the first page waits to be recorded as missing
+            P._store(P.page_file(tmp_path, _STATS), _page(_STATS))
+        return _Site.fetch_html(site, path, force=force)
+
+    monkeypatch.setattr(site, "fetch_html", fetch_html)
+    P.capture_pages([_STATS, _LIST], out=tmp_path, fetcher_factory=lambda: site)
+    assert P.stored_page(tmp_path, _STATS) == _page(_STATS)
+
+
+def test_missing_pages_are_not_recorded_when_the_session_fails_after_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    paths = [f"people/{i}?sport_code=MBB" for i in range(3)]
+    site = _Site({path: "cut off" for path in paths[1:]})
+    with pytest.raises(SystemExit, match="BAN-SUSPECT.*'unavailable': 0"):
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+    assert P.stored_page(tmp_path, paths[0]) is None
+
+
+def test_missing_pages_are_recorded_when_the_page_limit_ends_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    paths = [f"people/{i}?sport_code=MBB" for i in range(3)]
+    P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: _Site({}), max_pages=2)
+    assert [P.stored_page(tmp_path, path) for path in paths] == ["", "", None]
 
 
 def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
