@@ -321,7 +321,8 @@ def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate(monkeypat
 _NOT_AVAILABLE = (
     "Box score not available",
     "Play by play not available",
-    "Situational stats not available",  # this one and the next: the site's tab labels, not seen live
+    "Situational stats not available",  # this one and those below: the site's tab labels, not seen live
+    "Umpires not available",
     "Drives not available",
 )
 

@@ -3,7 +3,9 @@
 Two steps, both resumed from the files on disk:
 
 1. The season's scoreboards, one page per day, through :mod:`.pages`. Each states the season's first and last day,
-   so no calendar is needed, and links every contest of its day; a canceled or postponed game has no link.
+   so no calendar is needed, and links the contests of its day. A game
+   without a link has no page on the site: canceled and postponed ones, and in older seasons a few that were played
+   (18 of 230 on 2012-04-14 in softball).
 2. Each contest's box score and every other tab that page links to, as one bundle (:mod:`.bundle`). Which tabs a
    contest has depends on the sport and the year (umpires only when a crew was entered, ``drives`` in football), and
    the site says so itself: each tab links to all the others and never to itself. Checked 2026-12-22 on 112 real
@@ -18,14 +20,16 @@ from __future__ import annotations
 import logging
 import random
 import re
+import zlib
 from collections.abc import Callable, Iterable
 from datetime import datetime, timedelta, timezone
 from functools import partial
+from itertools import islice
 from pathlib import Path
 from typing import Any
 
 from ._storage import page_lock
-from .bundle import bundle_path, is_captured, read_bundle, write_bundle
+from .bundle import RAW_TREE, bundle_path, read_bundle, write_bundle
 from .capture import _FAILURES_IN_A_ROW, _MIN_BYTES, _ask_page, _opened, _page_urls, _parse_shard, _vendor_fetcher
 from .pages import _OUTAGE, capture_pages, stored_page
 from .scoreboard import _CONTEST_RE, _as_date, _scoreboard_path
@@ -116,29 +120,30 @@ def _ask(fetcher: Any, contest_id: str, tab: str) -> tuple[str, str]:
     return _ask_page(fetcher, f"contests/{contest_id}/{tab}", partial(_is_tab, contest_id=contest_id, tab=tab))
 
 
-def _fetch_game(fetcher: Any, contest_id: str) -> tuple[str, dict[str, str]]:
+def _fetch_game(fetcher: Any, contest_id: str, known: dict[str, str] | None = None) -> tuple[str, dict[str, str]]:
     """Every tab of one contest: ``(outcome, pages)``, the outcome as in :func:`.capture._ask_page`.
 
     ``"page"`` comes with all of them, and ``"no_page"`` with an empty one for each tab the site said it does not
-    have. After any other outcome the contest is incomplete and must not be stored.
+    have. After any other outcome the contest is incomplete and must not be stored. Pages in *known* are kept, and
+    only the blank ones are asked for.
     """
-    pages: dict[str, str] = {}
+    pages = dict(known or {})
+    html = next(filter(None, pages.values()), "")
     for first in _FIRST_TABS:
-        outcome, html = _ask(fetcher, contest_id, first)
+        if html:
+            break
+        outcome, page = _ask(fetcher, contest_id, first)
         if outcome not in ("page", "no_page", "not_yet"):
             return outcome, pages
-        pages[first] = html if outcome == "page" else ""
-        if outcome == "page":
-            break
-    else:
+        pages[first] = html = page if outcome == "page" else ""
+    if not html:
         return "no_page", pages
-    # Twice: a tab the site links to and then says is not available may only be out for a moment.
-    for tab in game_tabs(html, contest_id) * 2:
+    for tab in game_tabs(html, contest_id):
         if pages.get(tab):
             continue
         outcome, page = _ask(fetcher, contest_id, tab)
         if outcome not in ("page", "not_yet"):  # a 404 for a tab the site links to is not believed
-            return "failed" if outcome == "no_page" else outcome, pages
+            return "not_served" if outcome == "no_page" else outcome, pages
         pages[tab] = page if outcome == "page" else ""
     return "page", pages
 
@@ -154,10 +159,9 @@ def capture_games(
     """Fetch and store every contest that has no bundle yet, each with all the tabs the site has for it.
 
     Bundles go to ``{out}/raw/{season}/{contest_id}.json.gz``. For finished seasons only: a page the site says it does
-    not have is stored as ``""`` and never asked for again. A contest without any page is stored that way too, but
-    only once another contest's page arrives after it, if need be one asked for again to find out: in an outage the
-    site may claim to have none. Contests are taken in random order and looked up on disk again just before their
-    turn, so several processes can share one list.
+    not have is stored as ``""`` and never asked for again, so a contest with one waits until the site is shown to
+    work and is then asked for it once more: in an outage the site may claim to have none. Contests are taken in
+    random order and looked up on disk again just before their turn, so several processes can share one list.
 
     A contest the site never serves whole stays open, and once only such are left every run stores nothing: a caller
     that restarts it must stop when a run stores nothing new.
@@ -174,9 +178,8 @@ def capture_games(
         ``{"captured": n, "skipped": n, "unavailable": n, "failed": n}``; ``unavailable`` contests have no page.
 
     Raises:
-        SystemExit: Two contests in a row failed (the session is the problem), or ten in a row brought no page for any
-            reason and the site did not serve a stored contest again either (the site is). Re-run after a cooldown
-            to resume.
+        SystemExit: Two contests in a row failed (the session is the problem), or the site does not serve a page
+            again that it has served before (the site is). Re-run after a cooldown to resume.
 
     Example:
         Quick start::
@@ -188,74 +191,109 @@ def capture_games(
     See Also:
         :func:`~sportsdataverse.scrape.ncaa.bundle.read_bundle`: Reads a stored contest back.
     """
-    root, league, label = Path(out).resolve().parent, Path(out).resolve().name, str(season)
+    folder = Path(out).resolve() / RAW_TREE / str(season)
     ids = list(dict.fromkeys(contest_ids))
-    todo = [contest_id for contest_id in ids if not is_captured(root, league, label, contest_id)]
+    todo = [contest_id for contest_id in ids if not _file(folder, contest_id).exists()]
     counts = {"captured": 0, "skipped": len(ids) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts
-
     random.shuffle(todo)
-    denied = without_page = 0  # both in a row
-    fetched: dict[str, dict[str, str]] = {}  # a contest without a page waits here until the site is shown to work
+    denied = unserved = 0  # both in a row
+    waiting: dict[str, dict[str, str]] = {}  # contests with a blank
     with _opened(fetcher_factory) as fetcher:
         for contest_id in todo:
-            if max_games is not None and counts["captured"] + counts["unavailable"] + len(fetched) >= max_games:
+            if max_games is not None and counts["captured"] + counts["unavailable"] + len(waiting) >= max_games:
                 break
-            if is_captured(root, league, label, contest_id):
+            if _file(folder, contest_id).exists():
                 counts["skipped"] += 1
                 continue
             outcome, pages = _fetch_game(fetcher, contest_id)
-            if outcome in ("page", "no_page"):
-                fetched[contest_id] = pages
-            else:
-                counts["failed"] += 1
+            _sort_in(folder, contest_id, outcome, pages, waiting, counts)
             denied = denied + 1 if outcome == "failed" else 0
-            without_page = 0 if outcome == "page" else without_page + 1
-            if reason := _halt_reason(denied, without_page, partial(_serves_games, fetcher, root, league, label, ids)):
-                raise SystemExit(f"{reason}: game capture halted at contest_id={contest_id} after {counts}")
-            if without_page % _OUTAGE == 0:  # a page arrived, now or when the site was asked for a stored contest
-                _store_games(root, league, label, fetched, counts)
-        if fetched and _serves_games(fetcher, root, league, label, ids):
-            _store_games(root, league, label, fetched, counts)
+            unserved = 0 if outcome == "page" else unserved + (outcome == "not_served")
+            if denied >= _FAILURES_IN_A_ROW:
+                raise SystemExit(f"BAN-SUSPECT: game capture halted at contest_id={contest_id} after {counts}")
+            if len(waiting) >= _OUTAGE or unserved >= _OUTAGE:
+                _settle(fetcher, folder, ids, waiting, counts)
+                unserved = 0
+        if waiting:
+            _settle(fetcher, folder, ids, waiting, counts)
     return counts
 
 
-def _halt_reason(denied: int, without_page: int, site_works: Callable[[], bool]) -> str | None:
-    """Why a run must stop after this many contests in a row, if it must."""
-    if denied >= _FAILURES_IN_A_ROW:
-        return "BAN-SUSPECT"
-    return "OUTAGE" if without_page and without_page % _OUTAGE == 0 and not site_works() else None
+def _sort_in(folder: Path, contest_id: str, outcome: str, pages: dict, waiting: dict, counts: dict[str, int]) -> None:
+    """Store a contest whose pages are all there, let one with a blank wait, count one that failed."""
+    if outcome not in ("page", "no_page"):
+        counts["failed"] += 1
+    elif all(pages.values()):
+        _store_game(folder, contest_id, pages, counts)
+    else:
+        waiting[contest_id] = pages
 
 
-def _serves_games(fetcher: Any, root: Path, league: str, season: str, contest_ids: list[str]) -> bool:
-    """Whether the site serves game pages now: it is asked again for one that is stored. ``False`` if none is."""
-    for contest_id in random.sample(contest_ids, len(contest_ids)):
-        if is_captured(root, league, season, contest_id):
-            pages = read_bundle(bundle_path(root, league, season, contest_id))["pages"]
-            if tab := next((tab for tab, html in pages.items() if html), None):
-                return _ask(fetcher, contest_id, tab)[0] == "page"
-    return False
+def _settle(fetcher: Any, folder: Path, contest_ids: list[str], waiting: dict, counts: dict[str, int]) -> None:
+    """Ask again for the blanks of the *waiting* contests, store what comes, and empty *waiting*.
+
+    In an outage the site may claim to have nothing. So it must first serve each tab in question for a contest that
+    is stored with it; only a blank that is still one after that is believed. A tab no stored contest has is
+    believed on the second answer, except where the contest has no page at all.
+
+    Raises:
+        SystemExit: The site does not serve such a tab now. Nothing of *waiting* is stored.
+    """
+    blank = {tab for pages in waiting.values() for tab, page in pages.items() if not page}
+    served = {tab: _serves(fetcher, folder, contest_ids, tab) for tab in sorted(blank or _FIRST_TABS)}
+    some_pages = bool(waiting) and all(any(pages.values()) for pages in waiting.values())
+    if False in served.values() or not (some_pages or any(served.get(tab) for tab in _FIRST_TABS)):
+        raise SystemExit(f"OUTAGE: game capture halted after {counts}, tabs served: {served}")
+    for contest_id, pages in waiting.items():
+        outcome, pages = _fetch_game(fetcher, contest_id, pages)
+        if outcome in ("page", "no_page"):
+            _store_game(folder, contest_id, pages, counts)
+        else:
+            counts["failed"] += 1
+    waiting.clear()
 
 
-def _store_games(root: Path, league: str, season: str, fetched: dict[str, dict[str, str]], counts: dict) -> None:
-    """Store and count every contest of *fetched*, and empty it."""
-    for contest_id, pages in fetched.items():
-        kind = "captured" if any(pages.values()) else "unavailable"
-        counts[kind if _store_game(root, league, season, contest_id, pages) else "skipped"] += 1
-    fetched.clear()
+def _serves(fetcher: Any, folder: Path, contest_ids: list[str], tab: str) -> bool | None:
+    """Whether the site serves *tab* now, asked for a contest stored with it; ``None`` if none is.
+
+    ponytail: looks at 50 stored contests, so a tab fewer than one in 50 have may count as one none has.
+    """
+    files = (_file(folder, contest_id) for contest_id in random.sample(contest_ids, len(contest_ids)))
+    for file in islice(filter(Path.exists, files), 50):
+        if (_stored_pages(file) or {}).get(tab):
+            return _ask(fetcher, file.name.partition(".")[0], tab)[0] == "page"
+    return None
 
 
-def _store_game(root: Path, league: str, season: str, contest_id: str, pages: dict[str, str]) -> bool:
-    """Write the bundle, unless another process stored the contest meanwhile; pages replace a blank one."""
-    path = bundle_path(root, league, season, contest_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with page_lock(path):  # one per season folder: a write takes milliseconds
-        if path.exists() and not (any(pages.values()) and not any(read_bundle(path)["pages"].values())):
-            return False
-        now = datetime.now(timezone.utc).isoformat()
-        write_bundle(root, league, season, contest_id, pages, _page_urls(contest_id, tuple(pages)), now)
-    return True
+def _file(folder: Path, contest_id: str) -> Path:
+    return bundle_path(folder.parents[2], folder.parents[1].name, folder.name, contest_id)
+
+
+def _stored_pages(file: Path) -> dict[str, str] | None:
+    """The pages of a bundle; ``None`` if there is none or it is damaged."""
+    try:
+        return read_bundle(file)["pages"]
+    except FileNotFoundError:
+        return None
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
+        logger.warning("%s is damaged, delete it to fetch the contest again: %s", file, exc)
+        return None
+
+
+def _store_game(folder: Path, contest_id: str, pages: dict[str, str], counts: dict[str, int]) -> None:
+    """Write and count the bundle, unless another process stored one with as many pages meanwhile."""
+    file = _file(folder, contest_id)
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with page_lock(file):  # one per season: a write takes milliseconds
+        theirs = _stored_pages(file)
+        if theirs is not None and sum(map(bool, theirs.values())) >= sum(map(bool, pages.values())):
+            counts["skipped"] += 1
+            return
+        now, urls = datetime.now(timezone.utc).isoformat(), _page_urls(contest_id, tuple(pages))
+        write_bundle(folder.parents[2], folder.parents[1].name, folder.name, contest_id, pages, urls, now)
+    counts["captured" if any(pages.values()) else "unavailable"] += 1
 
 
 def _main(argv: list[str] | None = None) -> None:
@@ -283,10 +321,7 @@ def _main(argv: list[str] | None = None) -> None:
         return _vendor_fetcher(args.vendor, args.vendor_root, shard_i=i, shard_n=n)
 
     for _ in range(2):  # the season's own page, then the days it names
-        try:
-            capture_pages(scoreboard_paths(args.out, season_id), out=args.out, fetcher_factory=factory)
-        except SystemExit as halt:  # two days that never load must not keep the other days' games from being fetched
-            logger.warning("%s", halt)
+        _capture_scoreboards(args.out, season_id, factory)
     ids = season_contest_ids(args.out, season_id)
     try:
         counts = capture_games(ids, args.season, out=args.out, fetcher_factory=factory, max_games=args.max_games)
@@ -294,12 +329,18 @@ def _main(argv: list[str] | None = None) -> None:
     finally:  # also when the run halts: what is left is on disk
         boards = scoreboard_paths(args.out, season_id)
         boards_left = 1 if len(boards) == 1 else sum(stored_page(args.out, path) is None for path in boards)
-        root = Path(args.out).resolve()
-        left = sum(not is_captured(root.parent, root.name, str(args.season), contest_id) for contest_id in ids)
-        print(
-            f"season={args.season} games={len(ids)} boards_left={boards_left} remaining={left + boards_left}",
-            flush=True,
-        )
+        ids = season_contest_ids(args.out, season_id)  # after the count: another process may have stored a day
+        folder = Path(args.out).resolve() / RAW_TREE / str(args.season)
+        left = boards_left + sum(not _file(folder, contest_id).exists() for contest_id in ids)
+        print(f"season={args.season} games={len(ids)} boards_left={boards_left} remaining={left}", flush=True)
+
+
+def _capture_scoreboards(out: str, season_division_id: int, fetcher_factory: Callable[[], Any]) -> None:
+    """Two days that never load halt a page capture; that must not keep the other days' games back."""
+    try:
+        capture_pages(scoreboard_paths(out, season_division_id), out=out, fetcher_factory=fetcher_factory)
+    except SystemExit as halt:
+        logger.warning("%s", halt)
 
 
 if __name__ == "__main__":

@@ -193,7 +193,8 @@ def test_a_tab_the_site_says_it_has_not_is_stored_blank(tmp_path):
     site = _Site({**_game("1"), "contests/1/situational_stats": _NOT_POSTED})
     assert _capture(site, ["1"], tmp_path)["captured"] == 1
     pages = _stored(tmp_path, "1")["pages"]
-    assert pages["situational_stats"] == "" and tuple(pages) == _TABS
+    assert pages["situational_stats"] == "" and set(pages) == set(_TABS)
+    assert site.asked.count("contests/1/situational_stats") == 2  # once more after the other games
 
 
 @pytest.mark.parametrize("tab", ["box_score", "team_stats"])
@@ -241,7 +242,8 @@ def test_games_without_pages_at_the_end_of_the_list_are_not_believed_in_an_outag
     site = _Site(_game("1"))
     _capture(site, ["1"], tmp_path)
     site.pages = _no_pages("1", "2", "3")
-    assert _capture(site, ["1", "2", "3"], tmp_path)["unavailable"] == 0
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _capture(site, ["1", "2", "3"], tmp_path)
     assert not is_captured(tmp_path, "softball", "2025", "2")
     site.pages |= _game("1")  # the site is back: a stored game loads again
     assert _capture(site, ["1", "2", "3"], tmp_path)["unavailable"] == 2
@@ -252,6 +254,101 @@ def test_a_season_with_only_games_without_pages_left_can_finish(tmp_path):
     site = _Site({**_game("1"), **_no_pages(*rest)})
     _capture(site, ["1"], tmp_path)
     assert _capture(site, ["1", *rest], tmp_path) == {"captured": 0, "skipped": 1, "unavailable": 25, "failed": 0}
+
+
+def _out_until(site: _Site, tabs: tuple, answers: int) -> None:
+    """The site says "not available" for *tabs* until it was asked *answers* times for one of them."""
+    fetch, asked = site.fetch_html, []
+
+    def fetch_html(path: str, *, force: bool = False) -> str:
+        html = fetch(path, force=force)
+        if path.endswith(tabs):
+            asked.append(path)
+            if len(asked) <= answers:
+                raise _NOT_POSTED
+        return html
+
+    site.fetch_html = fetch_html
+
+
+@pytest.mark.parametrize("tabs", [_TABS, ("team_stats", "situational_stats")], ids=["whole site", "two tabs"])
+@pytest.mark.parametrize("answers", [1, 5, 12, 18])
+def test_what_a_short_outage_hid_is_not_stored_as_blank(tmp_path, tabs, answers):
+    ids = [str(n) for n in range(1, 16)]
+    site = _Site({path: page for i in ("0", *ids) for path, page in _game(i).items()})
+    _capture(site, ["0"], tmp_path)
+    _out_until(site, tabs, answers)
+    for _ in range(3):  # a run may halt, and the next one resumes
+        try:
+            _capture(site, ["0", *ids], tmp_path)
+        except SystemExit as halt:
+            assert "OUTAGE" in str(halt)
+    assert all(all(_stored(tmp_path, i)["pages"].values()) for i in ids)
+
+
+def test_a_tab_that_stays_out_halts_the_run_and_stores_no_blank(tmp_path):
+    ids = [str(n) for n in range(1, 16)]
+    site = _Site({path: page for i in ("0", *ids) for path, page in _game(i).items()})
+    _capture(site, ["0"], tmp_path)
+    _out_until(site, ("team_stats",), 10**6)
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _capture(site, ["0", *ids], tmp_path)
+    assert not any(is_captured(tmp_path, "softball", "2025", i) for i in ids)
+    assert "contests/10/box_score" in site.asked and "contests/11/box_score" not in site.asked  # it stops early
+
+
+def test_a_tab_no_game_of_the_season_has_does_not_stop_it(tmp_path):
+    ids = [str(n) for n in range(25)]
+    site = _Site({path: page for i in ids for path, page in _game(i).items()})
+    site.pages |= {f"contests/{i}/situational_stats": _NOT_POSTED for i in ids}
+    assert _capture(site, ids, tmp_path)["captured"] == 25
+
+
+def test_games_with_a_dead_link_do_not_keep_the_others_back(tmp_path):
+    """A linked tab that is always a 404 is the site's fault, not the session's: the run goes on, the game stays open."""
+    dead = [str(n) for n in range(1, 13)]
+    site = _Site({path: page for i in ("0", *dead) for path, page in _game(i).items()})
+    for i in dead:
+        del site.pages[f"contests/{i}/team_stats"]
+    site.pages |= _no_pages("99")
+    _capture(site, ["0"], tmp_path)
+    assert _capture(site, ["0", *dead, "99"], tmp_path) == {"captured": 0, "skipped": 1, "unavailable": 1, "failed": 12}
+    assert sum(path.startswith("contests/0/") for path in site.asked) == len(_TABS) + 4  # two checks of the site
+
+
+def test_a_server_that_only_fails_halts_the_run(tmp_path):
+    ids = [str(n) for n in range(20)]
+    site = _Site({f"contests/{i}/box_score": _PageServerError("HTTP 500") for i in ids})
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _capture(site, ids, tmp_path)
+    assert len(site.asked) == 10
+
+
+@pytest.mark.parametrize("damage", [b"", b"garbage", None])
+def test_a_damaged_file_is_not_what_the_site_is_judged_by(tmp_path, monkeypatch, damage):
+    monkeypatch.setattr(G.random, "sample", lambda items, n: list(items))
+    site = _Site({**_game("1"), **_game("2"), **_no_pages("9")})
+    _capture(site, ["1", "2"], tmp_path)
+    file = tmp_path / "softball" / "raw" / "2025" / "1.json.gz"
+    file.write_bytes(file.read_bytes()[:-20] if damage is None else damage)
+    assert _capture(site, ["1", "2", "9"], tmp_path)["unavailable"] == 1
+
+
+def test_a_day_another_process_stored_meanwhile_counts_as_open(tmp_path, monkeypatch, capsys):
+    """This run knows no game of the first day; it must not call the season finished."""
+    site = _season_site()
+    path = next(p for p in site.pages if "02%2F06%2F2025" in p)
+    right, site.pages[path] = site.pages[path], AssetFetchError("denied")
+    fetch = site.fetch_html
+
+    def racing(asked: str, *, force: bool = False) -> str:
+        if asked.startswith("contests/"):
+            G.capture_pages([path], out=tmp_path / "softball", fetcher_factory=_Site({path: right}))
+        return fetch(asked, force=force)
+
+    site.fetch_html = racing
+    _run(monkeypatch, site, tmp_path)
+    assert "games=3 boards_left=0 remaining=1" in capsys.readouterr().out
 
 
 def test_games_are_taken_in_random_order(tmp_path, shuffled):
@@ -286,19 +383,20 @@ def test_a_game_another_process_stored_meanwhile_is_not_overwritten(tmp_path):
     def racing(path: str, *, force: bool = False) -> str:
         if path == "contests/1/play_by_play":  # the other process finishes both games just before this one
             for contest_id in "12":
-                G.write_bundle(tmp_path, "softball", "2025", contest_id, {"box_score": "theirs"}, {}, "t")
+                G.write_bundle(tmp_path, "softball", "2025", contest_id, dict.fromkeys(_TABS, "theirs"), {}, "t")
         return fetch(path, force=force)
 
     site.fetch_html = racing
     assert _capture(site, ["1", "2"], tmp_path)["skipped"] == 2
-    assert _stored(tmp_path, "1")["pages"] == {"box_score": "theirs"}
+    assert _stored(tmp_path, "1")["pages"] == dict.fromkeys(_TABS, "theirs")
     assert not any(path.startswith("contests/2/") for path in site.asked)
 
 
-def test_pages_replace_a_blank_of_another_process_and_never_the_other_way(tmp_path):
-    root = tmp_path.resolve()
-    full, blank = {"box_score": "page"}, {"box_score": "", "play_by_play": ""}
-    assert G._store_game(root, "softball", "2025", "1", blank)
-    assert G._store_game(root, "softball", "2025", "1", full)
-    assert not G._store_game(root, "softball", "2025", "1", blank)
+def test_more_pages_replace_fewer_of_another_process_and_never_the_other_way(tmp_path):
+    folder = tmp_path.resolve() / "softball" / "raw" / "2025"
+    none, some, full = ({"box_score": a, "team_stats": b} for a, b in (("", ""), ("page", ""), ("page", "page")))
+    counts = dict.fromkeys(("captured", "skipped", "unavailable"), 0)
+    for pages in (none, some, full, some, none, full):
+        G._store_game(folder, "1", pages, counts)
     assert _stored(tmp_path, "1")["pages"] == full
+    assert counts == {"captured": 2, "skipped": 3, "unavailable": 1}

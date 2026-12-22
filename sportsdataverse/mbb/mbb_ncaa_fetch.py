@@ -484,7 +484,8 @@ def _is_challenge(text: str) -> bool:
 #: ponytail: only the first two were seen live, the others are the site's tab labels; an unknown phrasing
 #: just falls back to the stub rule.
 _NOT_AVAILABLE_RE = re.compile(
-    r"^\s*(?:box score|play by play|(?:individual|team|situational) stats|officials|drives) not available\.?\s*$", re.I
+    r"^\s*(?:box score|play by play|(?:individual|team|situational) stats|officials|umpires|drives) not available\.?\s*$",
+    re.I,
 )
 
 
