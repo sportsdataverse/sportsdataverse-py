@@ -33,15 +33,10 @@ _REAL = {
     r"rankings/national_ranking\?academic_year=(.+)&division=(.+)&ranking_period=(.+)&sport_code=(\w+)&stat_seq=(.+)": (
         '<option value="{3}" selected>Sport</option><option value="{0}" selected ><option value="{1}" selected >'
         '<option value="{2}" selected ><input id="sport_year_div_stat_seq" type="hidden" name="stat_seq" value="{4}">'
-        '<table id="rankings_table">'
+        '<table id="rankings_table"><th width="5%" align="left">Rank</th>'
     ),
-    r"people/\d+\?sport_code=MBB": "<legend>Men&#39;s Basketball Head Coaching Positions</legend>"
+    r"people/\d+\?sport_code=\w+": '<div class="card-header">Baseball Head Coaching Positions</div>'
     '<table id="coach_history_data_table" class="mytbl dataTable">',
-    **{
-        rf"people/\d+\?sport_code={code}": f"<legend>{name} Head Coaching Positions</legend>"
-        '<table id="coach_history_data_table" class="mytbl dataTable">'
-        for code, name in (("WBB", "Women&#39;s Basketball"), ("MBA", "Baseball"), ("MFB", "Football"))
-    },
     r"teams/(\d+)/season_to_date_stats": '<option selected="selected" value="{0}">2025-26</option>'
     '<table id="stat_grid" class="small_font dataTable"><input type="hidden" name="year_stat_category_id" value="15767"/>'
     '<a class="nav-link active" href="/teams/{0}/season_to_date_stats?year_stat_category_id=15767">Rushing</a>'
@@ -234,7 +229,7 @@ def test_only_a_large_page_of_its_own_kind_is_stored(tmp_path, path):
         # nothing on these pages names the id asked for; and a team's first page may show any category
         same = _kind(other) == _kind(path) and path.startswith(("reports/", "selection_rankings/", "people/"))
         assert other == path or same or other.startswith(f"{path}?") or not stores(_page(other)), other
-    assert "<table" not in _page(path) or not stores(re.sub("<table[^>]*>", "", _page(path)))
+    assert "<table" not in _page(path) or not stores(re.sub("<(table|th)[^>]*>(Rank</th>)?", "", _page(path)))
     assert not stores(_page(path).replace(_FILLER, ""))
     assert not P.page_file(tmp_path, path).exists()
     assert stores(_page(path))
@@ -268,14 +263,34 @@ _MEN, _WOMEN, _ALL = "Men&#39;s Basketball", "Women&#39;s Basketball", '<a href=
         ("WBB", (_tab("MBB", _MEN), _WOMEN, _ALL)),
     ],
 )
-def test_a_coach_of_several_sports_is_stored_only_for_the_sport_shown(tmp_path, code, tabs):
+def test_a_coach_page_is_stored_unless_it_has_a_tab_for_the_sport_asked_for(tmp_path, code, tabs):
+    page = _coach_page(*tabs)
+    assert _stores(tmp_path, f"people/12690?sport_code={code}", page)
     for sport in ("MBB", "WBB", "MBA", "MFB"):
-        assert _stores(tmp_path, f"people/12690?sport_code={sport}", _coach_page(*tabs)) == (sport == code), sport
+        stored = _stores(tmp_path / sport, f"people/12690?sport_code={sport}", page)
+        assert stored != (f"sport_code={sport}" in page), sport
+
+
+def test_a_coach_without_the_sport_asked_for_is_stored(tmp_path):
+    """The lists of men's basketball coaches link to people/19882, whose page holds one baseball season (2026-12-22)."""
+    path = "people/19882?sport_code=MBB"
+    assert "Baseball Head Coaching Positions" in _page(path)
+    assert _stores(tmp_path, path, _page(path))
+
+
+def test_an_older_streak_list_is_stored_though_its_table_has_no_id(tmp_path):
+    """Copied from the 2008-09 winning streaks of men's basketball (2026-12-22)."""
+    path = (
+        "rankings/national_ranking?academic_year=2009.0&division=1.0&ranking_period=29.0&sport_code=MBB&stat_seq=194.0"
+    )
+    page = _page(path).replace('<table id="rankings_table">', '<table width="100%" class="mytbl">')
+    assert "rankings_table" not in page
+    assert _stores(tmp_path, path, page)
 
 
 def test_a_coach_page_of_all_sports_together_is_refused(tmp_path):
     page = _coach_page(_tab("MBB", _MEN), _tab("MBA", "Baseball"), "All")
-    for sport in ("MBB", "WBB", "MBA", "MFB"):
+    for sport in ("MBB", "MBA"):  # the two the coach has a tab for
         assert not _stores(tmp_path, f"people/12690?sport_code={sport}", page), sport
 
 
