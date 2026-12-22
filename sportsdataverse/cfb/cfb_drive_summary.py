@@ -187,16 +187,25 @@ def _clock_intervals(periods: set[int] | str | None) -> list[tuple[int, int]] | 
     ]
 
 
-def _unique_by_id(drives: list) -> list:
-    """Drives in order with repeated ids dropped (drives without an id are kept)."""
-    seen: set = set()
+def _unique_by_id(drives: list, ot_periods: dict | None = None) -> list:
+    """Keep the first slot for each drive, preferring the most complete surviving OT record."""
+
+    def surviving(drive):
+        if not ot_periods or not _overtime_only(drive):
+            return 0
+        return len({str(p.get("id")) for p in drive["plays"]} & ot_periods.keys())
+
+    seen = {}
     unique = []
     for drive in drives:
         key = drive.get("id") if isinstance(drive, dict) else None
         if key is not None:
             if key in seen:
+                slot = seen[key]
+                if surviving(drive) > surviving(unique[slot]):
+                    unique[slot] = drive
                 continue
-            seen.add(key)
+            seen[key] = len(unique)
         unique.append(drive)
     return unique
 
@@ -209,6 +218,17 @@ _OT_RESULTS = {
 }
 
 
+def _ot_goal_line(drive, plays):
+    """Read the opponent's abbreviation from a spot in this possession, even if the TD lacks one."""
+    offense = (drive.get("team") or {}).get("abbreviation")
+    for play in plays:
+        start = play.get("start") or {}
+        side, _, yard = (start.get("possessionText") or "").rpartition(" ")
+        if side and side != offense and yard.isdigit() and int(yard) == start.get("yardsToEndzone"):
+            return f"{side} 0"
+    return None
+
+
 def _ot_part(drive, plays, rows):
     """Recover the chart fields for one complete possession inside a combined ESPN drive."""
     result = _OT_RESULTS[rows[0]["fixed_drive_result"]]
@@ -216,12 +236,15 @@ def _ot_part(drive, plays, rows):
     snaps = [(p, r) for p, r in zip(plays, rows, strict=True) if r["start.down"] in (1, 2, 3, 4)]
     finish = snaps[-1][0]
     end = finish.get("start" if kick else "end") or {}
+    end_spot = end.get("possessionText")
+    if result == "TD":
+        end_spot = _ot_goal_line(drive, plays) or end_spot
     start = plays[0].get("start") or {}
     return {
         **drive,
         "plays": plays,
         "start": {**start, "text": start.get("possessionText")},
-        "end": {**end, "text": end.get("possessionText")},
+        "end": {**end, "text": end_spot},
         "description": None,
         "result": result,
         "isScore": result in {"TD", "FG"},
@@ -330,13 +353,6 @@ def create_drive_summary(
         if drives.get("current"):
             flat.append(drives["current"])
         drives = flat
-    # A live ESPN summary repeats drives.current inside drives.previous (NFL
-    # 401872931, 2026-09-14), so previous + [current] -- here or in a caller that
-    # flattened the grouping itself -- counted that drive twice: an extra drive for
-    # its team, an extra chart row, and every per-drive average skewed. Keep each
-    # drive id once, first occurrence, so game order holds.
-    if isinstance(drives, list):
-        drives = _unique_by_id(drives)
     if not drives or not isinstance(frame, pl.DataFrame) or frame.height == 0:
         return None
 
@@ -349,11 +365,14 @@ def create_drive_summary(
 
     home_id, away_id = str(home_id), str(away_id)
     team_ids = {home_id, away_id}
+    ot = pl.DataFrame()
     ot_periods = None
     if {"id", "period", "period.number"} <= set(frame.columns):
         ot = frame.filter(pl.col("period.number") >= 5)
         ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
-        drives = _overtime_drives(drives, ot)
+    # A live feed can repeat drives.current in drives.previous with different play membership.
+    # Choose the record before splitting it, so two real possessions can still share a drive id.
+    drives = _overtime_drives(_unique_by_id(drives, ot_periods), ot)
 
     def blank():
         return {

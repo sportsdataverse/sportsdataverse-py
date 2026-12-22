@@ -663,9 +663,25 @@ def test_combined_overtime_drive_matches_the_original_possessions(game_id, first
         actual = proc.create_drive_summary(proc.plays_frame, drives, periods={period})
         (row,) = [r for r in actual["chart"] if r["team_id"] == team]
         assert (row["plays"], row["yards"], row["result"]) == expected
+        (source,) = [r for r in reference["chart"] if r["team_id"] == team]
+        assert row["end_spot"] == source["end_spot"] == (first, second)[period - 5]["end"]["text"]
         assert actual["teams"][team] == reference["teams"][team]
         assert actual["longPlays"] == reference["longPlays"]
         assert [r["period"] for r in actual["scores"]] == [period, period]
+
+
+def test_a_repeated_live_drive_uses_the_record_with_surviving_plays():
+    """TCU's second possession was labelled period 5 and the surviving plays put it in period 6."""
+    proc, _ = _run(401112081)
+    drives = _summary(401112081)["drives"]["previous"]
+    current = next(d for d in drives if d["id"] == "40111208126")
+    stale = {**current, "plays": [{**p, "id": "0"} for p in current["plays"]]}
+    reference = proc.create_drive_summary(proc.plays_frame, [current], periods={6})
+    assert len(reference["chart"]) == 1
+    for live in ({"previous": [stale], "current": current}, [stale, current], [current, stale]):
+        actual = proc.create_drive_summary(proc.plays_frame, live, periods={6})
+        assert actual["chart"] == reference["chart"]
+        assert proc.create_drive_summary(proc.plays_frame, live, periods={5}) is None
 
 
 def test_a_stale_overtime_filing_is_a_documented_drop():
@@ -752,6 +768,25 @@ def test_stale_overtime_validation_with_missing_text_columns(missing):
     stale = {401282717105000001, 401282717105000002, 401282717105000003, 401282717105000004, 401282717105000006}
     processed = set(_plays(401282717)["id"].to_list())
     assert _stale_overtime_filings(summary, stale, processed) == (set() if "text" in missing else stale)
+
+
+def test_adjacent_texted_copy_uses_the_same_witness_as_the_processor():
+    from sportsdataverse.validation.pbp_invariants import _stale_overtime_filings
+
+    summary = _summary(401282717)
+    plays = next(d for d in summary["drives"]["previous"] if d["id"] == "40128271727")["plays"]
+    index = next(i for i, p in enumerate(plays) if p["id"] == "401282717106000227")
+    # Make room for an earlier copy of the captured second-down snap.
+    plays[index - 1].update(id="401282717106000225", sequenceNumber="106000225")
+    plays.insert(index, dict(plays[index], id="401282717106000226", sequenceNumber="106000226"))
+    proc = CFBPlayProcess(gameId=401282717, join_participants=False, odds_override=ODDS)
+    proc.espn_cfb_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    processed = set(proc.plays_frame["id"].to_list())
+    assert 401282717106000226 not in processed and 401282717106000227 in processed
+    stale = {401282717105000004}
+    assert _stale_overtime_filings(summary, stale, processed) == stale
+    assert _stale_overtime_filings(summary, stale, processed - {401282717106000227}) == set()
 
 
 def test_the_invariant_drops_textless_echoes_before_it_rebuilds_the_filing():

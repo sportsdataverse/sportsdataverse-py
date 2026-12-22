@@ -1355,8 +1355,8 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
     The same rule as the processor (``cfb_pbp._overtime_refilings``, behind ``_drop_overtime_refilings``), run
     on the raw drives: a filing's rows are excused only while every later snap that witnesses it is in the
     processed frame (``processed``), so a frame that lost the later filing too gets no pass. A missing team or
-    drive id stays missing (it never matches), and textless echoes go first (``cfb_pbp._drop_textless_echoes``),
-    as in the processor.
+    drive id stays missing (it never matches). Run the processor's ordering and copy removal first so both
+    sides use the same surviving play when ESPN sends textless echoes or adjacent texted copies.
     """
     drives = (summary or {}).get("drives") or {}
     rows = []
@@ -1372,6 +1372,8 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
                     {
                         "id": str(p.get("id")),
                         "drive.id": _id_or_none(drive.get("id")),
+                        "clock.displayValue": (p.get("clock") or {}).get("displayValue"),
+                        "sequenceNumber": p.get("sequenceNumber"),
                         "start.team.id": _id_or_none((start.get("team") or {}).get("id")),
                         "start.down": start.get("down"),
                         "start.distance": start.get("distance"),
@@ -1389,14 +1391,20 @@ def _stale_overtime_filings(summary: dict[str, Any] | None, candidates: set[int]
     if not rows:
         return set()
     # imported here: the CFB processor is heavy, and only an unexplained overtime drop needs it
-    from sportsdataverse.cfb.cfb_pbp import _drop_textless_echoes, _overtime_refilings
+    from sportsdataverse.cfb._play_prep import add_game_clock
+    from sportsdataverse.cfb.cfb_pbp import _drop_espn_play_copies, _overtime_refilings, _sort_plays_ot_aware
 
-    # the processor drops textless echoes first; left in, an echo's null words leave its filing a match short
-    # A feed can omit every description or play type. Keep those columns nullable strings
-    # so the same text filters run even when Polars would infer Null.
-    raw = pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"text": pl.String, "type.text": pl.String})
-    frame = _drop_textless_echoes(raw)
-    ids = frame["id"].to_list()
+    # A feed can omit every description, play type or clock. Preserve nullable strings for the processor.
+    strings = dict.fromkeys(("text", "type.text", "clock.displayValue"), pl.String)
+    raw = pl.DataFrame(rows, infer_schema_length=None, schema_overrides=strings)
+    ot = raw.filter(pl.col("period.number").cast(pl.Int32, strict=False) >= 5).with_columns(
+        pl.col("id").cast(pl.Int64, strict=False), pl.col("sequenceNumber").cast(pl.Int32, strict=False)
+    )
+    if ot.is_empty():
+        return set()
+    ordered = _sort_plays_ot_aware(add_game_clock(ot))
+    frame = _drop_espn_play_copies(ordered)
+    ids = frame["id"].cast(pl.String).fill_null("").to_list()
     excused: set[str] = set()
     for dropped, witnesses in _overtime_refilings(frame):
         if all(ids[i].isdigit() and int(ids[i]) in processed for i in witnesses):

@@ -17687,8 +17687,8 @@
   group: cfb-overtime-feed
   finding: cfb-overtime-feed
   file: sportsdataverse/validation/pbp_invariants.py
-  snippet: "frame = _drop_textless_echoes(raw)"
-  mutant: "frame = raw"
+  snippet: "frame = _drop_espn_play_copies(ordered)"
+  mutant: "frame = ordered"
   test: tests/cfb/test_cfb_overtime_feed.py -k "textless_echoes"
   expected: kill
   note: >-
