@@ -602,8 +602,8 @@ its tie-break rule first.
 
 ## Where to next
 
-- `sportsdataverse.basketball` has more than twenty other homes, among them Germany (`scb`), Italy (`lba`), Turkey (`tbf`), Japan
-  (`bleague`), Korea (`kbl`), China (`cba`) and FIBA's own events (`fiba_hub`). Each has reference pages in the sidebar.
+- [Italy, Germany, Korea, Canada and more](27_basketball_leagues_intro.md) have a tour of their own. Japan (`bleague`), China (`cba`)
+  and FIBA's own events (`fiba_hub`) have reference pages in the sidebar.
 - EuroLeague play-by-play and box scores: [`euroleague_game_pbp`](../euroleague/reference/euroleague/game.md#euroleague_game_pbp) and
   [`euroleague_game_boxscore`](../euroleague/reference/euroleague/game.md#euroleague_game_boxscore).
 - Closer to home: the [NBA](04_nba_intro.md), the [WNBA](08_wnba_intro.md), and college basketball for [men](06_mbb_intro.md) and

@@ -670,7 +670,7 @@ deadline.filter(pl.col("title")).select("year", "league", "team", "rank_wins", "
     │ 2017 ┆ OHL    ┆ Erie Otters            ┆ 2         ┆ 1          │
     │ 2017 ┆ QMJHL  ┆ Saint John, Sea Dogs   ┆ 2         ┆ 3          │
     │ 2017 ┆ WHL    ┆ Seattle Thunderbirds   ┆ 10        ┆ 11         │
-    │ 2018 ┆ OHL    ┆ Hamilton Bulldogs      ┆ 4         ┆ 5          │
+    │ 2018 ┆ OHL    ┆ Hamilton Bulldogs      ┆ 5         ┆ 5          │
     │ 2018 ┆ QMJHL  ┆ Acadie-Bathurst, Titan ┆ 9         ┆ 4          │
     │ …    ┆ …      ┆ …                      ┆ …         ┆ …          │
     │ 2025 ┆ QMJHL  ┆ Moncton, Wildcats      ┆ 1         ┆ 1          │
@@ -705,8 +705,8 @@ deadline.with_columns(place=pl.col("rank_wins").clip(1, 7)).group_by("place").ag
     │ 1     ┆ 24    ┆ 7      ┆ 0.3    │
     │ 2     ┆ 24    ┆ 5      ┆ 0.21   │
     │ 3     ┆ 24    ┆ 1      ┆ 0.04   │
-    │ 4     ┆ 24    ┆ 3      ┆ 0.12   │
-    │ 5     ┆ 24    ┆ 2      ┆ 0.08   │
+    │ 4     ┆ 24    ┆ 2      ┆ 0.08   │
+    │ 5     ┆ 24    ┆ 3      ┆ 0.12   │
     │ 6     ┆ 24    ┆ 1      ┆ 0.04   │
     │ 7     ┆ 341   ┆ 5      ┆ 0.02   │
     └───────┴───────┴────────┴────────┘
@@ -828,9 +828,9 @@ race.filter((pl.col("league") == "OHL") & (pl.col("year") == 2026)).sort("behind
     │ Windsor Spitfires  ┆ 4         ┆ 1.6             ┆ 0.14   ┆ within half a goal ┆ 2          │
     │ Ottawa 67's        ┆ 1         ┆ 1.32            ┆ 0.42   ┆ within half a goal ┆ 1          │
     │ Flint Firebirds    ┆ 3         ┆ 1.07            ┆ 0.67   ┆ half a goal to 1.5 ┆ 1          │
-    │ Soo Greyhounds     ┆ 7         ┆ 0.8             ┆ 0.94   ┆ half a goal to 1.5 ┆ 1          │
+    │ Soo Greyhounds     ┆ 6         ┆ 0.8             ┆ 0.94   ┆ half a goal to 1.5 ┆ 1          │
     │ Kitchener Rangers  ┆ 5         ┆ 0.78            ┆ 0.97   ┆ half a goal to 1.5 ┆ 4          │
-    │ Barrie Colts       ┆ 6         ┆ 0.48            ┆ 1.27   ┆ half a goal to 1.5 ┆ 3          │
+    │ Barrie Colts       ┆ 7         ┆ 0.48            ┆ 1.27   ┆ half a goal to 1.5 ┆ 3          │
     │ London Knights     ┆ 9         ┆ 0.29            ┆ 1.45   ┆ half a goal to 1.5 ┆ 0          │
     └────────────────────┴───────────┴─────────────────┴────────┴────────────────────┴────────────┘
 

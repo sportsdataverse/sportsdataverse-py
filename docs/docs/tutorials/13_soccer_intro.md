@@ -451,15 +451,15 @@ shots.group_by("team_id", "result").len().sort("team_id", "len", descending=[Fal
     │ ---     ┆ ---        ┆ --- │
     │ str     ┆ str        ┆ u32 │
     ╞═════════╪════════════╪═════╡
-    │ 771     ┆ GOAL       ┆ 3   │
     │ 771     ┆ SAVED      ┆ 3   │
+    │ 771     ┆ GOAL       ┆ 3   │
     │ 771     ┆ BLOCKED    ┆ 1   │
     │ 771     ┆ OFF_TARGET ┆ 1   │
     │ 785     ┆ OFF_TARGET ┆ 8   │
     │ 785     ┆ BLOCKED    ┆ 4   │
     │ 785     ┆ GOAL       ┆ 2   │
-    │ 785     ┆ SAVED      ┆ 1   │
     │ 785     ┆ OWN_GOAL   ┆ 1   │
+    │ 785     ┆ SAVED      ┆ 1   │
     └─────────┴────────────┴─────┘
 
 
@@ -716,4 +716,6 @@ lists them in its [open-data repository](https://github.com/statsbomb/open-data/
 - Every function is documented under **Soccer → Reference** in the sidebar.
 - Other event providers (Opta, Wyscout, Sportec and more) load through kloppy; pass the dataset to
   `soccer_events_to_frame(dataset)` or `soccer_spadl(dataset)`.
+- [Soccer beyond ESPN](25_soccer_sources_intro.md): expected goals for MLS and the NWSL, transfer fees, and results back to
+  the 1990s.
 - In R, [worldfootballR](https://jaseziv.github.io/worldfootballR/) covers the European leagues.

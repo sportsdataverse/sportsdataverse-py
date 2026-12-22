@@ -593,8 +593,8 @@ shifts.filter(pl.col("player_id").is_in(skater_ids)).group_by("player_id", "firs
     ╞════════════╪═══════════╪═══════╪════════════════╪═════════════════╡
     │ Haley      ┆ Winn      ┆ 30    ┆ 26.8           ┆ 54.0            │
     │ Megan      ┆ Keller    ┆ 30    ┆ 26.7           ┆ 53.0            │
-    │ Renata     ┆ Fast      ┆ 26    ┆ 24.7           ┆ 47.0            │
     │ Sophie     ┆ Jaques    ┆ 30    ┆ 24.7           ┆ 53.0            │
+    │ Renata     ┆ Fast      ┆ 26    ┆ 24.7           ┆ 47.0            │
     │ Lee        ┆ Stecklein ┆ 28    ┆ 24.7           ┆ 51.0            │
     └────────────┴───────────┴───────┴────────────────┴─────────────────┘
 

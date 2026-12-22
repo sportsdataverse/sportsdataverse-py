@@ -660,9 +660,7 @@ To run it on another league you need goals and expected goals for both teams in 
 
 ## Where to next
 
-- More of Europe under `sportsdataverse.hockey`: Austria's [`icehl`](../icehl/index.md), Britain's [`eihl`](../eihl/index.md),
-  Czechia's [`elh`](../elh/index.md), Switzerland's [`nl`](../nl/index.md) and [`sihf`](../sihf/index.md), France's
-  [`magnus`](../magnus/index.md), Sweden's second league [`ha`](../ha/index.md) and Russia's [`vhl`](../vhl/index.md).
+- [Swiss, Czech, French, Austrian and British hockey](28_more_european_hockey_intro.md) have a tour of their own.
 - Closer to home: the [NHL](07_nhl_intro.md), the [PWHL](10_pwhl_intro.md), the
   [minor and junior leagues](11_junior_hockey_intro.md), and [college sports](15_other_espn_leagues_intro.md).
 - Rinks and team colors: [sdvplot](https://sdvplot.sportsdataverse.org) and

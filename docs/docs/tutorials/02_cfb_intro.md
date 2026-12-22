@@ -119,8 +119,8 @@ points.group_by("conference_game").agg(
     │ ---             ┆ ---   ┆ ---            ┆ ---           │
     │ bool            ┆ u32   ┆ f64            ┆ f64           │
     ╞═════════════════╪═══════╪════════════════╪═══════════════╡
-    │ true            ┆ 547   ┆ 15.3           ┆ 53.1          │
     │ false           ┆ 387   ┆ 23.7           ┆ 52.5          │
+    │ true            ┆ 547   ┆ 15.3           ┆ 53.1          │
     └─────────────────┴───────┴────────────────┴───────────────┘
 
 
@@ -228,7 +228,7 @@ snaps.group_by(offense="start.pos_team.name").agg(plays=pl.len(), epa_per_play=p
     │ UConn              ┆ 998   ┆ 0.205        │
     │ Indiana            ┆ 1181  ┆ 0.201        │
     │ Air Force          ┆ 933   ┆ 0.196        │
-    │ Cincinnati         ┆ 896   ┆ 0.194        │
+    │ USC                ┆ 951   ┆ 0.194        │
     └────────────────────┴───────┴──────────────┘
 
 
@@ -360,7 +360,7 @@ rosters.filter(pl.col("team_location") == "Indiana").group_by("position").agg(pl
     │ Linebacker        ┆ 10      │
     │ Running Back      ┆ 7       │
     │ Place Kicker      ┆ 6       │
-    │ Quarterback       ┆ 5       │
+    │ Tight End         ┆ 5       │
     └───────────────────┴─────────┘
 
 
@@ -441,8 +441,8 @@ lines.filter((pl.col("season") == SEASON) & (pl.col("market_type") == "spread"))
     │ ---                            ┆ ---        ┆ ---    ┆ ---   │
     │ str                            ┆ str        ┆ f64    ┆ u32   │
     ╞════════════════════════════════╪════════════╪════════╪═══════╡
-    │ Arkansas-Pine Bluff@Texas Tech ┆ Texas Tech ┆ -54.5  ┆ 1     │
     │ Bethune-Cookman@Miami          ┆ Miami      ┆ -54.5  ┆ 1     │
+    │ Arkansas-Pine Bluff@Texas Tech ┆ Texas Tech ┆ -54.5  ┆ 1     │
     │ Samford@Texas A&M              ┆ Texas A&M  ┆ -54.2  ┆ 3     │
     │ Grambling@Ohio State           ┆ Ohio State ┆ -53.5  ┆ 2     │
     │ Samford@Baylor                 ┆ Baylor     ┆ -52.0  ┆ 3     │
@@ -856,4 +856,6 @@ records.filter((pl.col("season") == 2026) & (pl.col("wins") >= 10)).sort("extra"
 - [All college football functions](../cfb/index.md)
 - [NFL tutorial](../tutorials/03_nfl_intro.md): the same play-by-play ideas on Sundays
 - [Betting odds tutorial](../tutorials/12_odds_intro.md): live lines
+- [Recruiting tutorial](../tutorials/30_recruiting_intro.md): how much of winning is decided by talent
+- [Yahoo and Fox tutorial](../tutorials/29_yahoo_fox_intro.md): 100 season stats for every team in one call
 - In R, use [cfbfastR](https://cfbfastR.sportsdataverse.org)
