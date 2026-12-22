@@ -13,6 +13,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.football._nfl_usage_yards import is_full_game
 from sportsdataverse.football.usage_box import create_usage_box
 
 _SOURCE = json.loads((Path(__file__).parents[1] / "fixtures/nfl_usage_yards_401873139.json").read_text(encoding="utf8"))
@@ -93,3 +94,12 @@ def test_unresolved_second_lateral_prevents_partial_transfer(name: str | None) -
     players = {row["player_id"]: row for row in box["player_usage"]}
     assert players["2991662"]["receiving_yards"] == 43
     assert players["4569173"]["receiving_yards"] == 33
+
+
+def test_only_complete_processing_frame_can_use_official_lines() -> None:
+    assert is_full_game(_PLAYS, _PLAYS)
+    assert is_full_game(_PLAYS.reverse(), _PLAYS)
+    assert not is_full_game(_PLAYS.head(1), _PLAYS)
+    assert not is_full_game(_PLAYS, _PLAYS.to_dicts())
+    assert not is_full_game(_PLAYS.drop("id"), _PLAYS)
+    assert not is_full_game(pl.concat([_PLAYS.head(1), _PLAYS.head(_PLAYS.height - 1)]), _PLAYS)

@@ -18,6 +18,17 @@ _Names = dict[tuple[str, str], set[str]]
 _Event = list[tuple[_Key, int, float]]
 
 
+def is_full_game(plays: pl.DataFrame, reference: object) -> bool:
+    """Only the complete processing frame may use full-game official lines."""
+    if plays is reference:
+        return True
+    if not isinstance(reference, pl.DataFrame) or plays.height != reference.height:
+        return False
+    if "id" not in plays.columns or "id" not in reference.columns:
+        return False
+    return plays["id"].sort().equals(reference["id"].sort())
+
+
 def _name(value: str) -> str:
     parts = value.casefold().replace(".", " ").split()
     return parts[0][0] + " " + " ".join(parts[1:]) if len(parts) > 1 else ""
