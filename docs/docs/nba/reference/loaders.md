@@ -14,6 +14,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Dataset | Release tag | Pipeline |
 |---|---|---|
 | `load_nba_pbp` | [espn_nba_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_pbp) | — |
+| `load_nba_percentiles` | [espn_nba_percentiles](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_percentiles) | — |
 | `load_nba_player_boxscore` | [espn_nba_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_player_boxscores) | — |
 | `load_nba_schedule` | [espn_nba_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_schedules) | — |
 | `load_nba_team_boxscore` | [espn_nba_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_boxscores) | — |
@@ -155,6 +156,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Function | Summary |
 |---|---|
 | [load_nba_pbp](loaders/other.md#load_nba_pbp) | Release: espn_nba_pbp · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_pbp/play_by_play_{season}.parquet` · dataset … |
+| [load_nba_percentiles](loaders/other.md#load_nba_percentiles) | Release: espn_nba_percentiles · asset … |
 | [load_nba_schedule](loaders/other.md#load_nba_schedule) | Release: espn_nba_schedules · asset … |
 | [load_nba_game_rosters](loaders/other.md#load_nba_game_rosters) | Release: espn_nba_game_rosters · asset … |
 | [load_nba_officials](loaders/other.md#load_nba_officials) | Release: espn_nba_officials · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_officials/officials_{season}.parquet` · … |

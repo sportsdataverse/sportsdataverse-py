@@ -6,1011 +6,474 @@ sidebar_position: 4
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/06_mbb_intro.ipynb
 ---
 
-# 🏀 Men's college basketball with `sportsdataverse-py`
+# 🏀 Men's college basketball
 
 > This page is the executed notebook [`06_mbb_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/06_mbb_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/06_mbb_intro.ipynb) to run it yourself.
 
-Welcome to **Selection-Sunday-grade** hoops data! 🎉 In a handful of lines of
-Python you're about to pull NCAA Division I men's basketball — full schedules,
-play-by-play, standings, rosters, statistical leaders and multi-season parquet
-archives — and get it all back as tidy **polars** DataFrames ready to model.
+Every Division I game since 2001-02 from the SportsDataverse releases, opponent-adjusted team ratings, and scores, polls and
+play-by-play from ESPN. No key needed.
 
-`sportsdataverse.mbb` leads with two premium sources:
+If you know the R package [hoopR](https://hoopR.sportsdataverse.org), the names will look familiar. The page ends with a
+[recipe](#recipe-which-upsets-belong-in-your-bracket): your bracket is due on Thursday morning, so which of the lower seeds
+are worth picking?
 
-- 🟥 **ESPN** (`espn_mbb_*`) — the site + core APIs behind ESPN.com: live
-  scoreboards, schedules, standings, rankings, box scores, win probability and
-  play-by-play.
-- 🦊 **FoxSports** (`fox_mbb_*`) — FoxSports' league-leader, standings, roster,
-  boxscore and odds feeds.
-
-Plus 📦 **release loaders** (`load_mbb_*`) that hand you whole seasons of
-play-by-play, box scores, shots and schedules from the data repo in one call.
-
-R user? The men's-basketball companion is
-[hoopR](https://hoopR.sportsdataverse.org) (NBA + NCAA). Let's tip off! 🏀
-
-## 🧰 The toolbox
-
-Every accessor returns a tidy **polars** `DataFrame` by default — pass
-`return_as_pandas=True` for pandas. The richest live surfaces are ESPN and Fox;
-the `load_*` loaders read pre-built parquet from the data release (rock-solid,
-no live API). Click any name for the full reference.
-
-| Function | What it gives you | Source |
-|---|---|---|
-| [`espn_mbb_teams`](../mbb/reference/additional/highlights.md#espn_mbb_teams) | Every D-I team (grab `team_id`s) | 🟥 ESPN ⭐ |
-| [`espn_mbb_schedule`](../mbb/reference/additional/highlights.md#espn_mbb_schedule) | Games + results for a date / window | 🟥 ESPN ⭐ |
-| [`espn_mbb_scoreboard`](../mbb/reference/site/other.md#espn_mbb_scoreboard) | Rich scoreboard for a date (status, lines, odds) | 🟥 ESPN ⭐ |
-| [`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) | Conference standings, one row per team | 🟥 ESPN ⭐ |
-| [`espn_mbb_rankings`](../mbb/reference/site/other.md#espn_mbb_rankings) | AP / Coaches poll (in-season) | 🟥 ESPN ⭐ |
-| [`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary) | Full game summary: box, plays, win prob | 🟥 ESPN ⭐ |
-| [`espn_mbb_team_roster`](../mbb/reference/site/team.md#espn_mbb_team_roster) | A team's roster | 🟥 ESPN ⭐ |
-| [`espn_mbb_pbp`](../mbb/reference/additional/highlights.md#espn_mbb_pbp) | Event-level play-by-play for a game | 🟥 ESPN ⭐ |
-| [`espn_mbb_game_rosters`](../mbb/reference/additional/highlights.md#espn_mbb_game_rosters) | Who dressed + started for one game | 🟥 ESPN ⭐ |
-| [`espn_mbb_player_stats`](../mbb/reference/additional/highlights.md#espn_mbb_player_stats) | A player's season stat line | 🟥 ESPN ⭐ |
-| [`fox_mbb_league_leaders`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_league_leaders) | Stat leaders (scoring, rebounds, …) | 🦊 Fox ⭐ |
-| [`fox_mbb_standings`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_standings) | Fox conference standings for a team | 🦊 Fox ⭐ |
-| [`fox_mbb_team_roster`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_team_roster) | Fox roster for a team | 🦊 Fox |
-| [`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) | One team's full season schedule | 🟥 ESPN ⭐ |
-| [`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) | Conference / group catalog | 🟥 ESPN ⭐ |
-| [`load_mbb_schedule`](../mbb/reference/loaders/schedule.md#load_mbb_schedule) | Whole-season schedule parquet | 📦 loader |
-| [`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore) | Season player box scores | 📦 loader |
-| [`load_mbb_team_boxscore`](../mbb/reference/loaders/team.md#load_mbb_team_boxscore) | Season team box scores | 📦 loader |
-| [`load_mbb_pbp`](../mbb/reference/loaders/other.md#load_mbb_pbp) | Season play-by-play parquet | 📦 loader |
-| [`most_recent_mbb_season`](../mbb/reference/additional/highlights.md#most_recent_mbb_season) | Current season-year helper | 🛠️ helper |
-
-⭐ = premium live source.
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
+pip install sportsdataverse matplotlib
 ```
 
-No API key needed — ESPN, Fox and the parquet loaders are all open. 😊
+| You want | Use |
+|---|---|
+| A season of box scores | [`load_mbb_team_boxscore`](../mbb/reference/loaders/team.md#load_mbb_team_boxscore), [`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore) |
+| A season of games or plays | [`load_mbb_schedule`](../mbb/reference/loaders/schedule.md#load_mbb_schedule), [`load_mbb_pbp`](../mbb/reference/loaders/other.md#load_mbb_pbp) |
+| Opponent-adjusted team ratings | [`load_mbb_ratings`](../mbb/reference/loaders/other.md#load_mbb_ratings) |
+| Scores, polls and standings right now | [`espn_mbb_scoreboard`](../mbb/reference/site/other.md#espn_mbb_scoreboard), [`espn_mbb_rankings`](../mbb/reference/site/other.md#espn_mbb_rankings), [`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) |
+| One team | [`espn_mbb_team_roster`](../mbb/reference/site/team.md#espn_mbb_team_roster), [`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) |
+| One game | [`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary), [`espn_mbb_pbp`](../mbb/reference/additional/highlights.md#espn_mbb_pbp), [`espn_mbb_game_rosters`](../mbb/reference/additional/highlights.md#espn_mbb_game_rosters) |
+| Ratings from other sites | [`torvik_ratings`](../mbb/reference/torvik.md#torvik_ratings), [`kenpom_ratings`](../mbb/reference/kenpom/other.md#kenpom_ratings) |
+
+A season is named by the year it ends, so 2026 is 2025-26.
 
 
 ```python
+import matplotlib.pyplot as plt
 import polars as pl
-import sportsdataverse as sdv
+from sportsdataverse import mbb
 
-pl.Config.set_tbl_rows(10)
-print("most recent MBB season:", sdv.mbb.most_recent_mbb_season())
+SEASON = 2026
 ```
 
-    most recent MBB season: 2027
+## Which teams were best?
 
-
-ESPN's *live* endpoints (scoreboard, rankings, standings, a single game's
-play-by-play) are seasonal — in the offseason a poll or scoreboard can come
-back empty. So we use a tiny `safe()` helper: you get the frame when the feed
-is up, and a friendly one-liner when it isn't — never a scary traceback. 🛟
-The `load_*` parquet loaders are stable year-round, so we call those directly.
+[`load_mbb_ratings`](../mbb/reference/loaders/other.md#load_mbb_ratings) has points scored and allowed per 100 possessions,
+adjusted for the opponents. `adj_em` is the difference between the two. It identifies teams by id only, so take the names
+from the team box scores.
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
+team_box = mbb.load_mbb_team_boxscore([SEASON])
+names = team_box.select(pl.col("team_id").cast(pl.Int64), team="team_short_display_name").unique()
 
-def safe(label, thunk):
-    """Run a live call defensively; return its result or None with a note."""
-    try:
-        out = thunk()
-        ok = out is not None and (not hasattr(out, "height") or out.height)
-        print(f"{'✅' if ok else 'ℹ️ '} {label}{'' if ok else ' — no rows right now'}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
+ratings = mbb.load_mbb_ratings([SEASON]).with_columns(pl.col("team_id").cast(pl.Int64)).join(names, on="team_id")
+ratings.sort("rank").select("rank", "team", "games", pl.col("adj_o", "adj_d", "adj_em", "adj_tempo").round(1)).head()
 ```
 
-## 🏟️ Every team in Division I
 
-Start with [`espn_mbb_teams`](../mbb/reference/additional/highlights.md#espn_mbb_teams) —
-one row per program, with the `team_id` you'll pass into roster, schedule and
-summary calls. This is a plain catalog fetch, so it's reliable year-round.
+
+
+    shape: (5, 7)
+    ┌──────┬──────────┬───────┬───────┬───────┬────────┬───────────┐
+    │ rank ┆ team     ┆ games ┆ adj_o ┆ adj_d ┆ adj_em ┆ adj_tempo │
+    │ ---  ┆ ---      ┆ ---   ┆ ---   ┆ ---   ┆ ---    ┆ ---       │
+    │ i64  ┆ str      ┆ i64   ┆ f64   ┆ f64   ┆ f64    ┆ f64       │
+    ╞══════╪══════════╪═══════╪═══════╪═══════╪════════╪═══════════╡
+    │ 1    ┆ Michigan ┆ 40    ┆ 132.9 ┆ 85.5  ┆ 47.4   ┆ 71.5      │
+    │ 2    ┆ Duke     ┆ 38    ┆ 131.9 ┆ 86.5  ┆ 45.4   ┆ 66.3      │
+    │ 3    ┆ Arizona  ┆ 39    ┆ 130.2 ┆ 86.8  ┆ 43.4   ┆ 70.5      │
+    │ 4    ┆ Illinois ┆ 37    ┆ 134.5 ┆ 93.7  ┆ 40.8   ┆ 66.1      │
+    │ 5    ┆ Florida  ┆ 35    ┆ 129.5 ┆ 89.2  ┆ 40.4   ┆ 70.7      │
+    └──────┴──────────┴───────┴───────┴───────┴────────┴───────────┘
+
+
+
+The box scores have the raw numbers. The best three-point shooting teams, adding up makes and attempts before dividing:
 
 
 ```python
-teams = sdv.mbb.espn_mbb_teams()
-print("teams:", teams.shape)
-teams.select(["team_id", "team_location", "team_name", "team_abbreviation", "team_is_active"]).head()
+team_box.group_by("team_short_display_name").agg(
+    games=pl.len(),
+    made=pl.col("three_point_field_goals_made").sum(),
+    attempts=pl.col("three_point_field_goals_attempted").sum(),
+).filter(pl.col("games") >= 25).with_columns(three_pct=(100 * pl.col("made") / pl.col("attempts")).round(1)).sort(
+    "three_pct", descending=True
+).head()
 ```
-
-    teams: (365, 14)
-
 
 
 
 
     shape: (5, 5)
-    ┌─────────┬───────────────────┬──────────────┬───────────────────┬────────────────┐
-    │ team_id ┆ team_location     ┆ team_name    ┆ team_abbreviation ┆ team_is_active │
-    │ ---     ┆ ---               ┆ ---          ┆ ---               ┆ ---            │
-    │ i64     ┆ str               ┆ str          ┆ str               ┆ bool           │
-    ╞═════════╪═══════════════════╪══════════════╪═══════════════════╪════════════════╡
-    │ 2000    ┆ Abilene Christian ┆ Wildcats     ┆ ACU               ┆ true           │
-    │ 2005    ┆ Air Force         ┆ Falcons      ┆ AF                ┆ true           │
-    │ 2006    ┆ Akron             ┆ Zips         ┆ AKR               ┆ true           │
-    │ 2010    ┆ Alabama A&M       ┆ Bulldogs     ┆ AAMU              ┆ true           │
-    │ 333     ┆ Alabama           ┆ Crimson Tide ┆ ALA               ┆ true           │
-    └─────────┴───────────────────┴──────────────┴───────────────────┴────────────────┘
+    ┌─────────────────────────┬───────┬──────┬──────────┬───────────┐
+    │ team_short_display_name ┆ games ┆ made ┆ attempts ┆ three_pct │
+    │ ---                     ┆ ---   ┆ ---  ┆ ---      ┆ ---       │
+    │ str                     ┆ u32   ┆ i32  ┆ i32      ┆ f64       │
+    ╞═════════════════════════╪═══════╪══════╪══════════╪═══════════╡
+    │ Belmont                 ┆ 32    ┆ 349  ┆ 865      ┆ 40.3      │
+    │ Yale                    ┆ 31    ┆ 263  ┆ 664      ┆ 39.6      │
+    │ Saint Louis             ┆ 35    ┆ 379  ┆ 958      ┆ 39.6      │
+    │ Cornell                 ┆ 28    ┆ 362  ┆ 922      ┆ 39.3      │
+    │ Liberty                 ┆ 34    ┆ 351  ┆ 893      ┆ 39.3      │
+    └─────────────────────────┴───────┴──────┴──────────┴───────────┘
 
 
 
-## 📅 Schedule & scores for a date window
-
-[`espn_mbb_schedule`](../mbb/reference/additional/highlights.md#espn_mbb_schedule) takes a
-single `dates=YYYYMMDD` or a `'YYYYMMDD-YYYYMMDD'` window and returns one row
-per game with final scores. Here's championship day of the 2024 tournament.
+How Michigan won the title, by filtering the same file:
 
 
 ```python
-sched = safe(
-    "schedule 2024-04-08",
-    lambda: sdv.mbb.espn_mbb_schedule(dates=20240408),
+team_box.filter(pl.col("team_id") == 130).sort("game_date").select(
+    "game_date", "opponent_team_short_display_name", "team_score", "opponent_team_score", "team_winner"
+).tail(6)
+```
+
+
+
+
+    shape: (6, 5)
+    ┌────────────┬─────────────────────────────────┬────────────┬─────────────────────┬─────────────┐
+    │ game_date  ┆ opponent_team_short_display_na… ┆ team_score ┆ opponent_team_score ┆ team_winner │
+    │ ---        ┆ ---                             ┆ ---        ┆ ---                 ┆ ---         │
+    │ date       ┆ str                             ┆ i32        ┆ i32                 ┆ bool        │
+    ╞════════════╪═════════════════════════════════╪════════════╪═════════════════════╪═════════════╡
+    │ 2026-03-19 ┆ Howard                          ┆ 101        ┆ 80                  ┆ true        │
+    │ 2026-03-21 ┆ Saint Louis                     ┆ 95         ┆ 72                  ┆ true        │
+    │ 2026-03-27 ┆ Alabama                         ┆ 90         ┆ 77                  ┆ true        │
+    │ 2026-03-29 ┆ Tennessee                       ┆ 95         ┆ 62                  ┆ true        │
+    │ 2026-04-04 ┆ Arizona                         ┆ 91         ┆ 73                  ┆ true        │
+    │ 2026-04-06 ┆ UConn                           ┆ 69         ┆ 63                  ┆ true        │
+    └────────────┴─────────────────────────────────┴────────────┴─────────────────────┴─────────────┘
+
+
+
+## Players
+
+The player file includes everyone on the roster, so drop the rows with no minutes. True shooting percentage counts threes and
+free throws, so it is a fairer measure of a scorer than field goal percentage.
+
+
+```python
+player_box = mbb.load_mbb_player_boxscore([SEASON]).filter(pl.col("minutes") > 0)
+player_box.group_by("athlete_id", "athlete_display_name", "team_short_display_name").agg(
+    games=pl.len(),
+    points=pl.col("points").mean().round(1),
+    rebounds=pl.col("rebounds").mean().round(1),
+    true_shooting=(
+        50 * pl.col("points").sum() / (pl.col("field_goals_attempted") + 0.44 * pl.col("free_throws_attempted")).sum()
+    ).round(1),
+).filter(pl.col("games") >= 20).drop("athlete_id").sort("points", descending=True).head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌──────────────────────┬─────────────────────────┬───────┬────────┬──────────┬───────────────┐
+    │ athlete_display_name ┆ team_short_display_name ┆ games ┆ points ┆ rebounds ┆ true_shooting │
+    │ ---                  ┆ ---                     ┆ ---   ┆ ---    ┆ ---      ┆ ---           │
+    │ str                  ┆ str                     ┆ u32   ┆ f64    ┆ f64      ┆ f64           │
+    ╞══════════════════════╪═════════════════════════╪═══════╪════════╪══════════╪═══════════════╡
+    │ AJ Dybantsa          ┆ BYU                     ┆ 35    ┆ 25.5   ┆ 6.8      ┆ 60.9          │
+    │ Dior Johnson         ┆ Tarleton St             ┆ 20    ┆ 24.0   ┆ 3.2      ┆ 65.6          │
+    │ Jordan Riley         ┆ East Carolina           ┆ 30    ┆ 23.6   ┆ 6.0      ┆ 50.6          │
+    │ Darius Acuff Jr.     ┆ Arkansas                ┆ 36    ┆ 23.5   ┆ 3.1      ┆ 61.1          │
+    │ P.J. Haggerty        ┆ Kansas St               ┆ 31    ┆ 23.4   ┆ 5.3      ┆ 56.3          │
+    └──────────────────────┴─────────────────────────┴───────┴────────┴──────────┴───────────────┘
+
+
+
+Every loader takes `return_as_pandas=True` if you would rather work in pandas. The players with the most double-doubles:
+
+
+```python
+box = mbb.load_mbb_player_boxscore([SEASON], return_as_pandas=True)
+box["double_doubles"] = (box[["points", "rebounds", "assists", "steals", "blocks"]] >= 10).sum(axis=1) >= 2
+box.groupby(["athlete_display_name", "team_short_display_name"])["double_doubles"].sum().nlargest(5).reset_index()
+```
+
+
+
+
+      athlete_display_name team_short_display_name  double_doubles
+    0       Cameron Boozer                    Duke              22
+    1   Delrecco Gillespie              Kent State              22
+    2     Hannes Steinbach              Washington              22
+    3         Justin Neely          UNC Greensboro              20
+    4          Aidan Kehoe                    Navy              19
+
+
+
+## Every play of a season
+
+Almost three million rows, one per play. Who scored the most in the last two minutes of the second half and in overtime?
+
+
+```python
+pbp = mbb.load_mbb_pbp([SEASON])
+print(pbp.shape)
+players = player_box.select("athlete_id", "athlete_display_name", "team_short_display_name").unique("athlete_id")
+pbp.filter(
+    (pl.col("period_number") >= 2) & (pl.col("start_game_seconds_remaining") <= 120) & (pl.col("scoring_play") == True)
+).group_by(athlete_id="athlete_id_1").agg(points=pl.col("score_value").sum()).join(players, on="athlete_id").select(
+    "athlete_display_name", "team_short_display_name", "points"
+).sort("points", descending=True).head()
+```
+
+    (2915731, 165)
+
+
+
+
+
+    shape: (5, 3)
+    ┌───────────────────────┬─────────────────────────┬────────┐
+    │ athlete_display_name  ┆ team_short_display_name ┆ points │
+    │ ---                   ┆ ---                     ┆ ---    │
+    │ str                   ┆ str                     ┆ i32    │
+    ╞═══════════════════════╪═════════════════════════╪════════╡
+    │ Nasir Whitlock        ┆ Lehigh                  ┆ 104    │
+    │ Brody Robinson        ┆ Oakland                 ┆ 90     │
+    │ Tariq Francis         ┆ Rutgers                 ┆ 89     │
+    │ Chance Gladden        ┆ Boston U                ┆ 84     │
+    │ Dominique Daniels Jr. ┆ CA Baptist              ┆ 84     │
+    └───────────────────────┴─────────────────────────┴────────┘
+
+
+
+## Live from ESPN
+
+These functions ask ESPN when you call them. `dates` takes a day as `YYYYMMDD`; leave it out for today. This is the 2026
+Final Four:
+
+
+```python
+mbb.espn_mbb_scoreboard(dates="20260404").select(
+    "game_id", "away_display_name", "away_score", "home_display_name", "home_score", "status_type_detail"
 )
-(sched.select(["id", "home_display_name", "away_display_name", "home_score", "away_score"]).head()
- if sched is not None and sched.height else "schedule unavailable")
 ```
 
-    ✅ schedule 2024-04-08
 
 
 
+    shape: (4, 6)
+    ┌───────────┬────────────────────┬────────────┬───────────────────┬────────────┬───────────────────┐
+    │ game_id   ┆ away_display_name  ┆ away_score ┆ home_display_name ┆ home_score ┆ status_type_detai │
+    │ ---       ┆ ---                ┆ ---        ┆ ---               ┆ ---        ┆ l                 │
+    │ i64       ┆ str                ┆ str        ┆ str               ┆ str        ┆ ---               │
+    │           ┆                    ┆            ┆                   ┆            ┆ str               │
+    ╞═══════════╪════════════════════╪════════════╪═══════════════════╪════════════╪═══════════════════╡
+    │ 401858383 ┆ Oklahoma Sooners   ┆ 82         ┆ Baylor Bears      ┆ 69         ┆ Final             │
+    │ 401858384 ┆ West Virginia      ┆ 87         ┆ Creighton         ┆ 70         ┆ Final             │
+    │           ┆ Mountaineers       ┆            ┆ Bluejays          ┆            ┆                   │
+    │ 401856599 ┆ Michigan           ┆ 91         ┆ Arizona Wildcats  ┆ 73         ┆ Final             │
+    │           ┆ Wolverines         ┆            ┆                   ┆            ┆                   │
+    │ 401856598 ┆ Illinois Fighting  ┆ 62         ┆ UConn Huskies     ┆ 71         ┆ Final             │
+    │           ┆ Illini             ┆            ┆                   ┆            ┆                   │
+    └───────────┴────────────────────┴────────────┴───────────────────┴────────────┴───────────────────┘
 
 
-    shape: (1, 5)
-    ┌───────────┬───────────────────┬─────────────────────┬────────────┬────────────┐
-    │ id        ┆ home_display_name ┆ away_display_name   ┆ home_score ┆ away_score │
-    │ ---       ┆ ---               ┆ ---                 ┆ ---        ┆ ---        │
-    │ i64       ┆ str               ┆ str                 ┆ str        ┆ str        │
-    ╞═══════════╪═══════════════════╪═════════════════════╪════════════╪════════════╡
-    │ 401638645 ┆ UConn Huskies     ┆ Purdue Boilermakers ┆ 75         ┆ 60         │
-    └───────────┴───────────────────┴─────────────────────┴────────────┴────────────┘
-
-
-
-## 📊 The rich scoreboard
-
-[`espn_mbb_scoreboard`](../mbb/reference/site/other.md#espn_mbb_scoreboard) is the
-deluxe version: for a given date it returns status, broadcast, betting lines and
-team line scores — 50 columns wide. Defaults to polars; we peek at a tidy slice.
 
 
 ```python
-sb = safe(
-    "scoreboard 2024-04-08",
-    lambda: sdv.mbb.espn_mbb_scoreboard(dates=20240408, return_as_pandas=False),
-)
-if sb is not None and getattr(sb, "height", 0):
-    keep = ["game_id", "short_name", "status_type_description",
-            "home_team_short_display_name", "away_team_short_display_name"]
-    out = sb.select([c for c in keep if c in sb.columns]).head()
-else:
-    out = "scoreboard empty right now (offseason)"
-out
+polls = mbb.espn_mbb_rankings()
+polls.select("poll_name", "week_display", "rank", "previous_rank", "team_location", "record_summary").head()
 ```
 
-    ✅ scoreboard 2024-04-08
 
 
 
+    shape: (5, 6)
+    ┌───────────┬──────────────┬──────┬───────────────┬────────────────┬────────────────┐
+    │ poll_name ┆ week_display ┆ rank ┆ previous_rank ┆ team_location  ┆ record_summary │
+    │ ---       ┆ ---          ┆ ---  ┆ ---           ┆ ---            ┆ ---            │
+    │ str       ┆ str          ┆ i64  ┆ i64           ┆ str            ┆ str            │
+    ╞═══════════╪══════════════╪══════╪═══════════════╪════════════════╪════════════════╡
+    │ AP Top 25 ┆ Week 8       ┆ 1    ┆ 1             ┆ Illinois       ┆ 11-1           │
+    │ AP Top 25 ┆ Week 8       ┆ 2    ┆ 2             ┆ Texas          ┆ 12-0           │
+    │ AP Top 25 ┆ Week 8       ┆ 3    ┆ 3             ┆ Houston        ┆ 12-1           │
+    │ AP Top 25 ┆ Week 8       ┆ 4    ┆ 5             ┆ LSU            ┆ 11-0           │
+    │ AP Top 25 ┆ Week 8       ┆ 5    ┆ 4             ┆ Michigan State ┆ 11-1           │
+    └───────────┴──────────────┴──────┴───────────────┴────────────────┴────────────────┘
 
 
-    shape: (1, 3)
-    ┌───────────┬─────────────┬─────────────────────────┐
-    │ game_id   ┆ short_name  ┆ status_type_description │
-    │ ---       ┆ ---         ┆ ---                     │
-    │ i64       ┆ str         ┆ str                     │
-    ╞═══════════╪═════════════╪═════════════════════════╡
-    │ 401638645 ┆ PUR VS CONN ┆ Final                   │
-    └───────────┴─────────────┴─────────────────────────┘
-
-
-
-## 🏆 Conference standings
-
-[`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) returns one
-row per team for a season with wins, losses, win pct, point differential and
-conference grouping. Great for a quick power look across the league.
 
 
 ```python
-standings = safe(
-    "standings 2024",
-    lambda: sdv.mbb.espn_mbb_standings(season=2024, return_as_pandas=False),
-)
-if standings is not None and getattr(standings, "height", 0):
-    keep = ["team_display_name", "group_name", "wins", "losses",
-            "win_percent", "point_differential"]
-    out = (standings.select([c for c in keep if c in standings.columns])
-           .sort("win_percent", descending=True).head(10))
-else:
-    out = "standings unavailable"
-out
+standings = mbb.espn_mbb_standings(season=SEASON)
+standings.filter(pl.col("group_name") == "Big Ten Conference").select(
+    "team_display_name", "wins", "losses", "avg_points_for", "avg_points_against"
+).sort("wins", descending=True).head()
 ```
 
-    ✅ standings 2024
 
 
 
-
-
-    shape: (10, 6)
-    ┌───────────────────────┬───────────────────────┬──────┬────────┬─────────────┬────────────────────┐
-    │ team_display_name     ┆ group_name            ┆ wins ┆ losses ┆ win_percent ┆ point_differential │
-    │ ---                   ┆ ---                   ┆ ---  ┆ ---    ┆ ---         ┆ ---                │
-    │ str                   ┆ str                   ┆ f64  ┆ f64    ┆ f64         ┆ f64                │
-    ╞═══════════════════════╪═══════════════════════╪══════╪════════╪═════════════╪════════════════════╡
-    │ McNeese Cowboys       ┆ Southland Conference  ┆ 17.0 ┆ 1.0    ┆ 0.9444444   ┆ 308.0              │
-    │ Vermont Catamounts    ┆ America East          ┆ 15.0 ┆ 1.0    ┆ 0.9375      ┆ 179.0              │
-    │                       ┆ Conference            ┆      ┆        ┆             ┆                    │
-    │ Saint Mary's Gaels    ┆ West Coast Conference ┆ 15.0 ┆ 1.0    ┆ 0.9375      ┆ 312.0              │
-    │ UConn Huskies         ┆ Big East Conference   ┆ 18.0 ┆ 2.0    ┆ 0.9         ┆ 277.0              │
-    │ South Florida Bulls   ┆ American Conference   ┆ 16.0 ┆ 2.0    ┆ 0.8888889   ┆ 124.0              │
-    │ Colgate Raiders       ┆ Patriot League        ┆ 16.0 ┆ 2.0    ┆ 0.8888889   ┆ 217.0              │
-    │ App State             ┆ Sun Belt Conference   ┆ 16.0 ┆ 2.0    ┆ 0.8888889   ┆ 198.0              │
-    │ Mountaineers          ┆                       ┆      ┆        ┆             ┆                    │
-    │ Gonzaga Bulldogs      ┆ West Coast Conference ┆ 14.0 ┆ 2.0    ┆ 0.875       ┆ 305.0              │
-    │ Princeton Tigers      ┆ Ivy League            ┆ 12.0 ┆ 2.0    ┆ 0.857143    ┆ 136.0              │
-    │ North Carolina Tar    ┆ Atlantic Coast        ┆ 17.0 ┆ 3.0    ┆ 0.85        ┆ 210.0              │
-    │ Heels                 ┆ Conference            ┆      ┆        ┆             ┆                    │
-    └───────────────────────┴───────────────────────┴──────┴────────┴─────────────┴────────────────────┘
+    shape: (5, 5)
+    ┌──────────────────────────┬──────┬────────┬────────────────┬────────────────────┐
+    │ team_display_name        ┆ wins ┆ losses ┆ avg_points_for ┆ avg_points_against │
+    │ ---                      ┆ ---  ┆ ---    ┆ ---            ┆ ---                │
+    │ str                      ┆ f64  ┆ f64    ┆ f64            ┆ f64                │
+    ╞══════════════════════════╪══════╪════════╪════════════════╪════════════════════╡
+    │ Michigan Wolverines      ┆ 19.0 ┆ 1.0    ┆ 85.95          ┆ 70.9               │
+    │ Nebraska Cornhuskers     ┆ 15.0 ┆ 5.0    ┆ 75.1           ┆ 66.2               │
+    │ Michigan State Spartans  ┆ 15.0 ┆ 5.0    ┆ 76.95          ┆ 68.4               │
+    │ Illinois Fighting Illini ┆ 15.0 ┆ 5.0    ┆ 81.65          ┆ 70.8               │
+    │ Wisconsin Badgers        ┆ 14.0 ┆ 6.0    ┆ 82.05          ┆ 77.75              │
+    └──────────────────────────┴──────┴────────┴────────────────┴────────────────────┘
 
 
 
-## 🍳 Cookbook: common MBB tasks
-
-Now the fun part — real tasks you'll reach for constantly, each built on a
-premium ESPN or Fox wrapper. Every recipe is guarded so a transient or
-offseason hiccup prints a note instead of breaking the page.
-
-### Recipe 1 — National scoring leaders 🥇 (FoxSports)
-
-[`fox_mbb_league_leaders`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_league_leaders)
-serves the leaderboard direct from FoxSports — pick a `category` (`scoring`,
-`rebounds`, `assists`, …) and `who` (`player` or `team`). No IDs needed.
+Team functions take a `team_id`, which [`espn_mbb_teams`](../mbb/reference/additional/highlights.md#espn_mbb_teams) lists. Michigan is
+130.
 
 
 ```python
-leaders = safe(
-    "fox scoring leaders",
-    lambda: sdv.mbb.fox_mbb_league_leaders(category="scoring", who="player"),
-)
-if leaders is not None and getattr(leaders, "height", 0):
-    keep = ["players", "gp", "mpg", "ppg", "pts"]
-    out = leaders.select([c for c in keep if c in leaders.columns]).head(10)
-else:
-    out = "Fox leaders unavailable right now"
-out
+mbb.espn_mbb_teams().select("team_id", "team_location", "team_name", "team_abbreviation").head()
 ```
 
-    ✅ fox scoring leaders
 
 
 
+    shape: (5, 4)
+    ┌─────────┬───────────────────┬──────────────┬───────────────────┐
+    │ team_id ┆ team_location     ┆ team_name    ┆ team_abbreviation │
+    │ ---     ┆ ---               ┆ ---          ┆ ---               │
+    │ i64     ┆ str               ┆ str          ┆ str               │
+    ╞═════════╪═══════════════════╪══════════════╪═══════════════════╡
+    │ 2000    ┆ Abilene Christian ┆ Wildcats     ┆ ACU               │
+    │ 2005    ┆ Air Force         ┆ Falcons      ┆ AF                │
+    │ 2006    ┆ Akron             ┆ Zips         ┆ AKR               │
+    │ 2010    ┆ Alabama A&M       ┆ Bulldogs     ┆ AAMU              │
+    │ 333     ┆ Alabama           ┆ Crimson Tide ┆ ALA               │
+    └─────────┴───────────────────┴──────────────┴───────────────────┘
 
 
-    shape: (10, 5)
-    ┌─────────┬─────┬──────┬──────┬──────┐
-    │ players ┆ gp  ┆ mpg  ┆ ppg  ┆ pts  │
-    │ ---     ┆ --- ┆ ---  ┆ ---  ┆ ---  │
-    │ str     ┆ str ┆ str  ┆ str  ┆ str  │
-    ╞═════════╪═════╪══════╪══════╪══════╡
-    │ 1       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 2       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 3       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 4       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 5       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 6       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 7       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 8       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 9       ┆ 16  ┆ null ┆ null ┆ null │
-    │ 10      ┆ 16  ┆ null ┆ null ┆ null │
-    └─────────┴─────┴──────┴──────┴──────┘
-
-
-
-### Recipe 2 — Look up a team's roster 👥 (ESPN)
-
-Grab a `team_id` from `espn_mbb_teams`, then
-[`espn_mbb_team_roster`](../mbb/reference/site/team.md#espn_mbb_team_roster) returns
-the current roster. Here we resolve UConn (the 2024 champs) by abbreviation so
-the recipe is self-contained.
 
 
 ```python
-row = teams.filter(pl.col("team_abbreviation") == "CONN")
-tid = int(row["team_id"][0]) if row.height else 41  # 41 = UConn fallback
-roster = safe(
-    f"roster team_id={tid}",
-    lambda: sdv.mbb.espn_mbb_team_roster(team_id=tid, return_as_pandas=False),
-)
-if roster is not None and getattr(roster, "height", 0):
-    keep = ["full_name", "jersey", "display_height", "display_weight"]
-    out = roster.select([c for c in keep if c in roster.columns]).head(12)
-else:
-    out = "roster unavailable right now"
-out
+mbb.espn_mbb_team_roster(team_id=130).select(
+    "id", "full_name", "jersey", "position_abbreviation", "display_height"
+).head()
 ```
 
-    ✅ roster team_id=41
 
 
 
+    shape: (5, 5)
+    ┌─────────┬───────────────────┬────────┬───────────────────────┬────────────────┐
+    │ id      ┆ full_name         ┆ jersey ┆ position_abbreviation ┆ display_height │
+    │ ---     ┆ ---               ┆ ---    ┆ ---                   ┆ ---            │
+    │ i64     ┆ str               ┆ str    ┆ str                   ┆ str            │
+    ╞═════════╪═══════════════════╪════════╪═══════════════════════╪════════════════╡
+    │ 5310822 ┆ Malachi Brown     ┆ 15     ┆ G                     ┆ 6' 6"          │
+    │ 4869764 ┆ Elliot Cadeau     ┆ 3      ┆ G                     ┆ 6' 1"          │
+    │ 5210435 ┆ Lincoln Cosby     ┆ 5      ┆ F                     ┆ 6' 10"         │
+    │ 5292584 ┆ Quinn Costello    ┆ 8      ┆ F                     ┆ 6' 10"         │
+    │ 5239559 ┆ Howard Eisley Jr. ┆ 7      ┆ G                     ┆ 6' 0"          │
+    └─────────┴───────────────────┴────────┴───────────────────────┴────────────────┘
 
 
-    shape: (12, 4)
-    ┌──────────────────┬────────┬────────────────┬────────────────┐
-    │ full_name        ┆ jersey ┆ display_height ┆ display_weight │
-    │ ---              ┆ ---    ┆ ---            ┆ ---            │
-    │ str              ┆ str    ┆ str            ┆ str            │
-    ╞══════════════════╪════════╪════════════════╪════════════════╡
-    │ Egor Amosov      ┆ 17     ┆ 6' 8"          ┆ 236 lbs        │
-    │ Solo Ball        ┆ 1      ┆ 6' 4"          ┆ 190 lbs        │
-    │ Junior County    ┆ 0      ┆ 6' 5"          ┆ 205 lbs        │
-    │ Silas Demary Jr. ┆ 5      ┆ 6' 4"          ┆ 191 lbs        │
-    │ Elmir Dzafic     ┆ 29     ┆ 7' 0"          ┆ 276 lbs        │
-    │ …                ┆ …      ┆ …              ┆ …              │
-    │ Nik Khamenia     ┆ 4      ┆ 6' 8"          ┆ 225 lbs        │
-    │ Colben Landrew   ┆ 3      ┆ 6' 6"          ┆ 236 lbs        │
-    │ Nils Machowski   ┆ 21     ┆ 6' 4"          ┆ 190 lbs        │
-    │ Braylon Mullins  ┆ 24     ┆ 6' 6"          ┆ 198 lbs        │
-    │ Jaye Nash        ┆ 7      ┆ 6' 2"          ┆ 193 lbs        │
-    └──────────────────┴────────┴────────────────┴────────────────┘
-
-
-
-### Recipe 3 — Season scoring leaderboard from parquet 📦
-
-The `load_*` loaders pull whole seasons from the data release — perfect for
-analysis that shouldn't depend on a live endpoint.
-[`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore)
-gives every player-game; we aggregate to a per-player points-per-game board.
 
 
 ```python
-pbox = sdv.mbb.load_mbb_player_boxscore(seasons=[2024])
-print("player box rows:", pbox.shape)
-(pbox
-    .filter(pl.col("points").is_not_null())
-    .group_by(["athlete_display_name", "team_short_display_name"])
-    .agg(
-        pl.len().alias("g"),
-        pl.col("points").cast(pl.Float64, strict=False).mean().round(1).alias("ppg"),
-    )
-    .filter(pl.col("g") >= 20)
-    .sort("ppg", descending=True)
-    .head(10))
+mbb.espn_mbb_team_schedule(team_id=130, season=SEASON).select("id", "date", "short_name").head()
 ```
 
-    player box rows: (198586, 66)
 
 
 
-
-
-    shape: (10, 4)
-    ┌──────────────────────┬─────────────────────────┬─────┬──────┐
-    │ athlete_display_name ┆ team_short_display_name ┆ g   ┆ ppg  │
-    │ ---                  ┆ ---                     ┆ --- ┆ ---  │
-    │ str                  ┆ str                     ┆ u32 ┆ f64  │
-    ╞══════════════════════╪═════════════════════════╪═════╪══════╡
-    │ Zach Edey            ┆ Purdue                  ┆ 39  ┆ 25.2 │
-    │ Tommy Bruner         ┆ Denver                  ┆ 34  ┆ 24.0 │
-    │ Terrence Shannon Jr. ┆ Illinois                ┆ 32  ┆ 23.0 │
-    │ Tyler Thomas         ┆ Hofstra                 ┆ 33  ┆ 22.5 │
-    │ Xavier Johnson       ┆ S Illinois              ┆ 32  ┆ 22.2 │
-    │ David Jones          ┆ Memphis                 ┆ 32  ┆ 21.8 │
-    │ Tyson Acuff          ┆ E Michigan              ┆ 27  ┆ 21.7 │
-    │ Dalton Knecht        ┆ Tennessee               ┆ 36  ┆ 21.7 │
-    │ Tucker DeVries       ┆ Drake                   ┆ 34  ┆ 21.6 │
-    │ Jordan Sears         ┆ UT Martin               ┆ 32  ┆ 21.6 │
-    └──────────────────────┴─────────────────────────┴─────┴──────┘
+    shape: (5, 3)
+    ┌───────────┬───────────────────┬──────────────┐
+    │ id        ┆ date              ┆ short_name   │
+    │ ---       ┆ ---               ┆ ---          │
+    │ i64       ┆ str               ┆ str          │
+    ╞═══════════╪═══════════════════╪══════════════╡
+    │ 401826083 ┆ 2025-11-04T01:30Z ┆ OAK @ MICH   │
+    │ 401817529 ┆ 2025-11-11T23:30Z ┆ WAKE VS MICH │
+    │ 401812252 ┆ 2025-11-15T02:00Z ┆ MICH @ TCU   │
+    │ 401822996 ┆ 2025-11-19T23:30Z ┆ MTSU @ MICH  │
+    │ 401823764 ┆ 2025-11-25T03:30Z ┆ SDSU VS MICH │
+    └───────────┴───────────────────┴──────────────┘
 
 
 
-### Recipe 4 — Play-by-play slice for one game 🎬 (ESPN)
+[`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) has the conference ids,
+[`espn_mbb_leaders`](../mbb/reference/web.md#espn_mbb_leaders) the national leaders, and
+[`espn_mbb_player_gamelog`](../mbb/reference/web.md#espn_mbb_player_gamelog) one player's season.
 
-[`espn_mbb_pbp`](../mbb/reference/additional/highlights.md#espn_mbb_pbp) with `return_parsed=False` returns a dict;
-its `plays` list is event-level. We frame it and pull just the scoring plays of
-the 2024 national championship (UConn vs. Purdue, `game_id=401638636`).
+### One game
+
+[`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary) has the box score, plays, officials, odds and more for a game.
+It returns a dictionary of tables. The 2026 national championship, Michigan 69, UConn 63:
 
 
 ```python
-pbp = safe("pbp 401638636", lambda: sdv.mbb.espn_mbb_pbp(game_id=401638636, return_parsed=False))
-if isinstance(pbp, dict) and pbp.get("plays"):
-    plays = pl.DataFrame(pbp["plays"], infer_schema_length=None)
-    keep = ["period.number", "clock.displayValue", "text", "scoringPlay",
-            "homeScore", "awayScore"]
-    out = (plays.select([c for c in keep if c in plays.columns])
-           .filter(pl.col("scoringPlay") == True)  # noqa: E712
-           .head(10))
-else:
-    out = "play-by-play unavailable right now"
-out
+summary = mbb.espn_mbb_summary(event_id=401856600)
+print(", ".join(name for name, table in summary.items() if table.height))
+summary["boxscore_player"].select(
+    "athlete_display_name", "team_abbreviation", "minutes", "points", "rebounds", "assists"
+).head()
 ```
 
-    ✅ pbp 401638636
+    boxscore_player, boxscore_team, plays, winprobability, leaders, game_info, officials, header, standings, broadcasts, format, pickcenter, news
 
 
 
 
 
-    shape: (10, 6)
-    ┌───────────────┬────────────────────┬───────────────────────┬─────────────┬───────────┬───────────┐
-    │ period.number ┆ clock.displayValue ┆ text                  ┆ scoringPlay ┆ homeScore ┆ awayScore │
-    │ ---           ┆ ---                ┆ ---                   ┆ ---         ┆ ---       ┆ ---       │
-    │ i64           ┆ str                ┆ str                   ┆ bool        ┆ i64       ┆ i64       │
-    ╞═══════════════╪════════════════════╪═══════════════════════╪═════════════╪═══════════╪═══════════╡
-    │ 1             ┆ 19:27              ┆ Ryan Kalkbrenner made ┆ true        ┆ 0         ┆ 2         │
-    │               ┆                    ┆ Layup. A…             ┆             ┆           ┆           │
-    │ 1             ┆ 18:24              ┆ Dalton Knecht made    ┆ true        ┆ 2         ┆ 2         │
-    │               ┆                    ┆ Jumper.               ┆             ┆           ┆           │
-    │ 1             ┆ 17:04              ┆ Mason Miller made     ┆ true        ┆ 2         ┆ 5         │
-    │               ┆                    ┆ Three Point …         ┆             ┆           ┆           │
-    │ 1             ┆ 16:48              ┆ Dalton Knecht made    ┆ true        ┆ 3         ┆ 5         │
-    │               ┆                    ┆ Free Throw.           ┆             ┆           ┆           │
-    │ 1             ┆ 16:34              ┆ Baylor Scheierman     ┆ true        ┆ 3         ┆ 7         │
-    │               ┆                    ┆ made Jumper.          ┆             ┆           ┆           │
-    │ 1             ┆ 15:34              ┆ Josiah-Jordan James   ┆ true        ┆ 6         ┆ 7         │
-    │               ┆                    ┆ made Three…           ┆             ┆           ┆           │
-    │ 1             ┆ 14:45              ┆ Josiah-Jordan James   ┆ true        ┆ 9         ┆ 7         │
-    │               ┆                    ┆ made Three…           ┆             ┆           ┆           │
-    │ 1             ┆ 14:19              ┆ Baylor Scheierman     ┆ true        ┆ 9         ┆ 9         │
-    │               ┆                    ┆ made Jumper.          ┆             ┆           ┆           │
-    │ 1             ┆ 14:07              ┆ Jordan Gainey made    ┆ true        ┆ 11        ┆ 9         │
-    │               ┆                    ┆ Jumper. Ass…          ┆             ┆           ┆           │
-    │ 1             ┆ 13:39              ┆ Baylor Scheierman     ┆ true        ┆ 11        ┆ 12        │
-    │               ┆                    ┆ made Three P…         ┆             ┆           ┆           │
-    └───────────────┴────────────────────┴───────────────────────┴─────────────┴───────────┴───────────┘
+    shape: (5, 6)
+    ┌──────────────────────┬───────────────────┬─────────┬────────┬──────────┬─────────┐
+    │ athlete_display_name ┆ team_abbreviation ┆ minutes ┆ points ┆ rebounds ┆ assists │
+    │ ---                  ┆ ---               ┆ ---     ┆ ---    ┆ ---      ┆ ---     │
+    │ str                  ┆ str               ┆ str     ┆ str    ┆ str      ┆ str     │
+    ╞══════════════════════╪═══════════════════╪═════════╪════════╪══════════╪═════════╡
+    │ Alex Karaban         ┆ CONN              ┆ 40      ┆ 17     ┆ 11       ┆ 2       │
+    │ Tarris Reed Jr.      ┆ CONN              ┆ 34      ┆ 13     ┆ 14       ┆ 0       │
+    │ Braylon Mullins      ┆ CONN              ┆ 36      ┆ 11     ┆ 7        ┆ 2       │
+    │ Silas Demary Jr.     ┆ CONN              ┆ 21      ┆ 2      ┆ 2        ┆ 2       │
+    │ Solo Ball            ┆ CONN              ┆ 16      ┆ 11     ┆ 0        ┆ 0       │
+    └──────────────────────┴───────────────────┴─────────┴────────┴──────────┴─────────┘
 
 
 
-### Recipe 5 — Best net scoring margin 📊 (parquet)
-
-[`load_mbb_team_boxscore`](../mbb/reference/loaders/team.md#load_mbb_team_boxscore) gives one row per team-game with the opponent's score attached, so a single group-by ranks every program by points scored minus points allowed — the cleanest one-number power proxy. Pure parquet, no live endpoint.
+[`espn_mbb_pbp`](../mbb/reference/additional/highlights.md#espn_mbb_pbp) returns the whole game page. With `return_parsed=False` you
+get the dictionary, and `plays` holds the play-by-play:
 
 
 ```python
-tbox = sdv.mbb.load_mbb_team_boxscore(seasons=[2024])
-print("team box rows:", tbox.shape)
-(tbox
-    .group_by("team_display_name")
-    .agg(
-        pl.len().alias("g"),
-        pl.col("team_score").cast(pl.Float64, strict=False).mean().round(1).alias("ppg"),
-        pl.col("opponent_team_score").cast(pl.Float64, strict=False).mean().round(1).alias("opp_ppg"),
-    )
-    .with_columns((pl.col("ppg") - pl.col("opp_ppg")).round(1).alias("net_margin"))
-    .filter(pl.col("g") >= 25)
-    .sort("net_margin", descending=True)
-    .head(10))
+game = mbb.espn_mbb_pbp(game_id=401856600, return_parsed=False)
+plays = pl.DataFrame(game["plays"], infer_schema_length=None)
+plays.filter(pl.col("scoringPlay") == True).select(
+    "period.number", "clock.displayValue", "text", "awayScore", "homeScore"
+).tail()
 ```
 
-    team box rows: (12480, 86)
 
 
 
-
-
-    shape: (10, 5)
-    ┌─────────────────────┬─────┬──────┬─────────┬────────────┐
-    │ team_display_name   ┆ g   ┆ ppg  ┆ opp_ppg ┆ net_margin │
-    │ ---                 ┆ --- ┆ ---  ┆ ---     ┆ ---        │
-    │ str                 ┆ u32 ┆ f64  ┆ f64     ┆ f64        │
-    ╞═════════════════════╪═════╪══════╪═════════╪════════════╡
-    │ UConn Huskies       ┆ 40  ┆ 81.4 ┆ 63.4    ┆ 18.0       │
-    │ McNeese Cowboys     ┆ 34  ┆ 80.0 ┆ 62.2    ┆ 17.8       │
-    │ Houston Cougars     ┆ 37  ┆ 73.5 ┆ 57.6    ┆ 15.9       │
-    │ Gonzaga Bulldogs    ┆ 35  ┆ 84.5 ┆ 69.1    ┆ 15.4       │
-    │ Arizona Wildcats    ┆ 36  ┆ 87.1 ┆ 72.1    ┆ 15.0       │
-    │ Auburn Tigers       ┆ 35  ┆ 83.1 ┆ 68.3    ┆ 14.8       │
-    │ Saint Mary's Gaels  ┆ 34  ┆ 74.0 ┆ 59.2    ┆ 14.8       │
-    │ Iowa State Cyclones ┆ 37  ┆ 75.3 ┆ 61.5    ┆ 13.8       │
-    │ James Madison Dukes ┆ 36  ┆ 83.2 ┆ 69.6    ┆ 13.6       │
-    │ Purdue Boilermakers ┆ 39  ┆ 82.3 ┆ 69.0    ┆ 13.3       │
-    └─────────────────────┴─────┴──────┴─────────┴────────────┘
+    shape: (5, 5)
+    ┌───────────────┬────────────────────┬─────────────────────────────────┬───────────┬───────────┐
+    │ period.number ┆ clock.displayValue ┆ text                            ┆ awayScore ┆ homeScore │
+    │ ---           ┆ ---                ┆ ---                             ┆ ---       ┆ ---       │
+    │ i64           ┆ str                ┆ str                             ┆ i64       ┆ i64       │
+    ╞═══════════════╪════════════════════╪═════════════════════════════════╪═══════════╪═══════════╡
+    │ 2             ┆ 0:53               ┆ Alex Karaban makes free throw … ┆ 59        ┆ 67        │
+    │ 2             ┆ 0:53               ┆ Alex Karaban makes free throw … ┆ 60        ┆ 67        │
+    │ 2             ┆ 0:37               ┆ Solo Ball makes 26-foot three … ┆ 63        ┆ 67        │
+    │ 2             ┆ 0:13               ┆ Trey McKenney makes free throw… ┆ 63        ┆ 68        │
+    │ 2             ┆ 0:13               ┆ Trey McKenney makes free throw… ┆ 63        ┆ 69        │
+    └───────────────┴────────────────────┴─────────────────────────────────┴───────────┴───────────┘
 
 
 
-### Recipe 6 — Best 3-point shooting teams 🎯 (parquet)
+## Other sources
 
-Same team-box parquet, different question: sum makes and attempts across the season, then divide. A `min attempts` filter keeps small-sample flukes off the board so the leaders are real volume shooters.
+**Bart Torvik's T-Rank and KenPom.** barttorvik.com is free but refuses most cloud servers, including the one that builds this
+page. KenPom needs a subscription: put your login in `KENPOM_EMAIL` and `KENPOM_PASSWORD`. Run both from your own computer:
+
+```python
+mbb.torvik_ratings(year=2026)
+mbb.kenpom_ratings(season=2026)
+```
+
+**stats.ncaa.org.** The `ncaa_mbb_*` functions read schedules, box scores, play-by-play and lineups from the NCAA's own
+site, as [bigballR](https://github.com/jflancer/bigballR) does in R. The site blocks addresses that ask too often, so set
+up a proxy first and keep the requests few. The NCAA's team ids come with the package:
 
 
 ```python
-(tbox
-    .group_by("team_display_name")
-    .agg(
-        pl.col("three_point_field_goals_made")
-          .cast(pl.Float64, strict=False).sum().alias("tpm"),
-        pl.col("three_point_field_goals_attempted")
-          .cast(pl.Float64, strict=False).sum().alias("tpa"),
-    )
-    .with_columns((pl.col("tpm") / pl.col("tpa") * 100).round(1).alias("three_pct"))
-    .filter(pl.col("tpa") >= 500)
-    .sort("three_pct", descending=True)
-    .select(["team_display_name", "tpm", "tpa", "three_pct"])
-    .head(10))
+mbb.ncaa_mbb_team_ids().filter(pl.col("season") == "2025-26").head()
 ```
-
-
-
-
-    shape: (10, 4)
-    ┌─────────────────────────┬───────┬───────┬───────────┐
-    │ team_display_name       ┆ tpm   ┆ tpa   ┆ three_pct │
-    │ ---                     ┆ ---   ┆ ---   ┆ ---       │
-    │ str                     ┆ f64   ┆ f64   ┆ f64       │
-    ╞═════════════════════════╪═══════╪═══════╪═══════════╡
-    │ Kentucky Wildcats       ┆ 327.0 ┆ 800.0 ┆ 40.9      │
-    │ Purdue Boilermakers     ┆ 318.0 ┆ 788.0 ┆ 40.4      │
-    │ Dayton Flyers           ┆ 310.0 ┆ 777.0 ┆ 39.9      │
-    │ UNC Greensboro Spartans ┆ 322.0 ┆ 812.0 ┆ 39.7      │
-    │ Samford Bulldogs        ┆ 351.0 ┆ 889.0 ┆ 39.5      │
-    │ Colorado Buffaloes      ┆ 254.0 ┆ 649.0 ┆ 39.1      │
-    │ Northwestern Wildcats   ┆ 278.0 ┆ 713.0 ┆ 39.0      │
-    │ Baylor Bears            ┆ 301.0 ┆ 773.0 ┆ 38.9      │
-    │ McNeese Cowboys         ┆ 257.0 ┆ 671.0 ┆ 38.3      │
-    │ Wright State Raiders    ┆ 218.0 ┆ 569.0 ┆ 38.3      │
-    └─────────────────────────┴───────┴───────┴───────────┘
-
-
-
-### Recipe 7 — Most efficient scorers ⚡ (true shooting %)
-
-Points-per-game rewards volume; **true shooting %** rewards *efficiency* — it folds threes and free throws into one rate via `TS% = PTS / (2 · (FGA + 0.44·FTA))`. We compute it straight from [`load_mbb_player_boxscore`](../mbb/reference/loaders/player.md#load_mbb_player_boxscore), keeping only high-usage scorers.
-
-
-```python
-pbox = sdv.mbb.load_mbb_player_boxscore(seasons=[2024])
-(pbox
-    .filter(pl.col("points").is_not_null())
-    .group_by(["athlete_display_name", "team_abbreviation"])
-    .agg(
-        pl.len().alias("g"),
-        pl.col("points").cast(pl.Float64, strict=False).sum().alias("pts"),
-        pl.col("field_goals_attempted").cast(pl.Float64, strict=False).sum().alias("fga"),
-        pl.col("free_throws_attempted").cast(pl.Float64, strict=False).sum().alias("fta"),
-    )
-    .with_columns(
-        (pl.col("pts") / (2 * (pl.col("fga") + 0.44 * pl.col("fta"))) * 100)
-        .round(1).alias("ts_pct"))
-    .filter((pl.col("g") >= 25) & (pl.col("pts") >= 400))
-    .sort("ts_pct", descending=True)
-    .select(["athlete_display_name", "team_abbreviation", "g", "pts", "ts_pct"])
-    .head(10))
-```
-
-
-
-
-    shape: (10, 5)
-    ┌──────────────────────┬───────────────────┬─────┬───────┬────────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ g   ┆ pts   ┆ ts_pct │
-    │ ---                  ┆ ---               ┆ --- ┆ ---   ┆ ---    │
-    │ str                  ┆ str               ┆ u32 ┆ f64   ┆ f64    │
-    ╞══════════════════════╪═══════════════════╪═════╪═══════╪════════╡
-    │ Jayson Kent          ┆ INST              ┆ 38  ┆ 514.0 ┆ 73.3   │
-    │ Aubin Gateretse      ┆ STET              ┆ 35  ┆ 407.0 ┆ 71.2   │
-    │ Lynn Kidd            ┆ VT                ┆ 33  ┆ 434.0 ┆ 70.7   │
-    │ Reed Sheppard        ┆ UK                ┆ 33  ┆ 411.0 ┆ 70.5   │
-    │ Vladislav Goldin     ┆ FAU               ┆ 34  ┆ 534.0 ┆ 69.1   │
-    │ Ryan Kalkbrenner     ┆ CREI              ┆ 35  ┆ 604.0 ┆ 68.9   │
-    │ Cedric Coward        ┆ EWU               ┆ 32  ┆ 494.0 ┆ 68.3   │
-    │ Jaylin Williams      ┆ AUB               ┆ 34  ┆ 422.0 ┆ 68.2   │
-    │ Zach Edey            ┆ PUR               ┆ 39  ┆ 983.0 ┆ 67.3   │
-    │ Chaz Lanier          ┆ UNF               ┆ 32  ┆ 629.0 ┆ 67.3   │
-    └──────────────────────┴───────────────────┴─────┴───────┴────────┘
-
-
-
-### Recipe 8 — One conference's power board 🏟️ (ESPN, join)
-
-[`espn_mbb_conferences`](../mbb/reference/site/other.md#espn_mbb_conferences) is the group catalog; [`espn_mbb_standings`](../mbb/reference/site/other.md#espn_mbb_standings) carries a `group_name` per team. Filter standings to a single league — here the Big 12 — to get a clean intra-conference pecking order.
-
-
-```python
-confs = safe("conferences", lambda: sdv.mbb.espn_mbb_conferences())
-if confs is not None and getattr(confs, "height", 0):
-    print("some conferences:",
-          confs.filter(pl.col("is_conference"))["name"].to_list()[:8])
-st = safe("standings 2024", lambda: sdv.mbb.espn_mbb_standings(season=2024))
-if st is not None and getattr(st, "height", 0) and "group_name" in st.columns:
-    keep = ["team_display_name", "wins", "losses", "win_percent", "point_differential"]
-    out = (st.filter(pl.col("group_name").str.contains("Big 12"))
-             .select([c for c in keep if c in st.columns])
-             .sort("win_percent", descending=True)
-             .head(12))
-    out = out if out.height else st.select(
-        [c for c in keep if c in st.columns]).sort(
-        "win_percent", descending=True).head(12)
-else:
-    out = "standings unavailable right now"
-out
-```
-
-    ✅ conferences
-    some conferences: ['NCAA Division I', 'Non-NCAA Division I']
-    ✅ standings 2024
-
-
-
-
-
-    shape: (12, 5)
-    ┌────────────────────────┬──────┬────────┬─────────────┬────────────────────┐
-    │ team_display_name      ┆ wins ┆ losses ┆ win_percent ┆ point_differential │
-    │ ---                    ┆ ---  ┆ ---    ┆ ---         ┆ ---                │
-    │ str                    ┆ f64  ┆ f64    ┆ f64         ┆ f64                │
-    ╞════════════════════════╪══════╪════════╪═════════════╪════════════════════╡
-    │ Houston Cougars        ┆ 15.0 ┆ 3.0    ┆ 0.8333333   ┆ 191.0              │
-    │ Iowa State Cyclones    ┆ 13.0 ┆ 5.0    ┆ 0.7222222   ┆ 71.0               │
-    │ Baylor Bears           ┆ 11.0 ┆ 7.0    ┆ 0.6111111   ┆ 52.0               │
-    │ Texas Tech Red Raiders ┆ 11.0 ┆ 7.0    ┆ 0.6111111   ┆ 39.0               │
-    │ BYU Cougars            ┆ 10.0 ┆ 8.0    ┆ 0.5555556   ┆ 19.0               │
-    │ …                      ┆ …    ┆ …      ┆ …           ┆ …                  │
-    │ TCU Horned Frogs       ┆ 9.0  ┆ 9.0    ┆ 0.5         ┆ 21.0               │
-    │ Oklahoma Sooners       ┆ 8.0  ┆ 10.0   ┆ 0.444444    ┆ -33.0              │
-    │ Kansas State Wildcats  ┆ 8.0  ┆ 10.0   ┆ 0.444444    ┆ -23.0              │
-    │ Cincinnati Bearcats    ┆ 7.0  ┆ 11.0   ┆ 0.3888889   ┆ 5.0                │
-    │ UCF Knights            ┆ 7.0  ┆ 11.0   ┆ 0.3888889   ┆ -44.0              │
-    └────────────────────────┴──────┴────────┴─────────────┴────────────────────┘
-
-
-
-### Recipe 9 — A team's full season schedule 🗓️ (ESPN)
-
-[`espn_mbb_team_schedule`](../mbb/reference/site/team.md#espn_mbb_team_schedule) returns every game on one team's slate for a season — matchup name, week and season type — perfect for building an opponent list. We use UConn's 2024 championship run.
-
-
-```python
-tid_sched = int(row["team_id"][0]) if row.height else 41  # UConn fallback
-tsched = safe(
-    f"team schedule {tid_sched}",
-    lambda: sdv.mbb.espn_mbb_team_schedule(team_id=tid_sched, season=2024),
-)
-if tsched is not None and getattr(tsched, "height", 0):
-    keep = ["id", "short_name", "season_type_name", "week_text"]
-    out = tsched.select([c for c in keep if c in tsched.columns]).head(12)
-else:
-    out = "team schedule unavailable right now"
-out
-```
-
-    ✅ team schedule 41
-
-
-
-
-
-    shape: (12, 4)
-    ┌───────────┬──────────────┬──────────────────┬───────────┐
-    │ id        ┆ short_name   ┆ season_type_name ┆ week_text │
-    │ ---       ┆ ---          ┆ ---              ┆ ---       │
-    │ i64       ┆ str          ┆ str              ┆ str       │
-    ╞═══════════╪══════════════╪══════════════════╪═══════════╡
-    │ 401584359 ┆ NAU @ CONN   ┆ Regular Season   ┆ Week 1    │
-    │ 401589296 ┆ STO @ CONN   ┆ Regular Season   ┆ Week 1    │
-    │ 401591369 ┆ MVSU @ CONN  ┆ Regular Season   ┆ Week 2    │
-    │ 401591374 ┆ CONN VS IU   ┆ Regular Season   ┆ Week 2    │
-    │ 401601491 ┆ CONN VS TEX  ┆ Regular Season   ┆ Week 3    │
-    │ …         ┆ …            ┆ …                ┆ …         │
-    │ 401574563 ┆ CONN @ KU    ┆ Regular Season   ┆ Week 4    │
-    │ 401580309 ┆ UNC VS CONN  ┆ Regular Season   ┆ Week 5    │
-    │ 401591372 ┆ UAPB @ CONN  ┆ Regular Season   ┆ Week 5    │
-    │ 401591373 ┆ CONN VS GONZ ┆ Regular Season   ┆ Week 6    │
-    │ 401599441 ┆ CONN @ HALL  ┆ Regular Season   ┆ Week 7    │
-    └───────────┴──────────────┴──────────────────┴───────────┘
-
-
-
-### Recipe 10 — Top rebounding teams 🧲 (FoxSports)
-
-[`fox_mbb_league_leaders`](../mbb/reference/additional/fox-sports-api.md#fox_mbb_league_leaders) isn't just a player board — flip `who="team"` and pick `category="rebounds"` to rank programs on the glass straight from FoxSports. No IDs needed.
-
-
-```python
-team_reb = safe(
-    "fox team rebounds",
-    lambda: sdv.mbb.fox_mbb_league_leaders(category="rebounds", who="team"),
-)
-if team_reb is not None and getattr(team_reb, "height", 0):
-    keep = ["teams", "gp", "w", "l", "ppg", "ppg_diff"]
-    out = team_reb.select([c for c in keep if c in team_reb.columns]).head(10)
-else:
-    out = "Fox team leaders unavailable right now"
-out
-```
-
-    ✅ fox team rebounds
-
-
-
-
-
-    shape: (10, 6)
-    ┌───────┬─────┬─────┬─────┬──────┬──────────┐
-    │ teams ┆ gp  ┆ w   ┆ l   ┆ ppg  ┆ ppg_diff │
-    │ ---   ┆ --- ┆ --- ┆ --- ┆ ---  ┆ ---      │
-    │ str   ┆ str ┆ str ┆ str ┆ str  ┆ str      │
-    ╞═══════╪═════╪═════╪═════╪══════╪══════════╡
-    │ 1     ┆ 16  ┆ 2   ┆ 14  ┆ null ┆ null     │
-    │ 2     ┆ 16  ┆ 8   ┆ 8   ┆ null ┆ null     │
-    │ 3     ┆ 16  ┆ 5   ┆ 11  ┆ null ┆ null     │
-    │ 4     ┆ 16  ┆ 5   ┆ 11  ┆ null ┆ null     │
-    │ 5     ┆ 16  ┆ 8   ┆ 8   ┆ null ┆ null     │
-    │ 6     ┆ 16  ┆ 9   ┆ 7   ┆ null ┆ null     │
-    │ 7     ┆ 16  ┆ 14  ┆ 2   ┆ null ┆ null     │
-    │ 8     ┆ 15  ┆ 9   ┆ 7   ┆ null ┆ null     │
-    │ 9     ┆ 15  ┆ 3   ┆ 12  ┆ null ┆ null     │
-    │ 10    ┆ 15  ┆ 6   ┆ 9   ┆ null ┆ null     │
-    └───────┴─────┴─────┴─────┴──────┴──────────┘
-
-
-
-### Recipe 11 — Crunch-time buckets 🔥 (parquet PBP)
-
-[`load_mbb_pbp`](../mbb/reference/loaders/other.md#load_mbb_pbp) is the whole season's play-by-play in one parquet — no live game needed. We slice it to scoring plays in the final minute of the second half: every late-game dagger across the year.
-
-
-```python
-season_pbp = sdv.mbb.load_mbb_pbp(seasons=[2024])
-print("season pbp rows:", season_pbp.shape)
-(season_pbp
-    .filter(
-        (pl.col("scoring_play") == True)  # noqa: E712
-        & (pl.col("period_number") >= 2)
-        & (pl.col("end_period_seconds_remaining").cast(pl.Float64, strict=False) <= 60)
-    )
-    .select(["game_id", "period_display_value", "clock_display_value",
-             "text", "home_score", "away_score"])
-    .head(10))
-```
-
-    season pbp rows: (2004997, 164)
-
-
-
-
-
-    shape: (10, 6)
-    ┌───────────┬────────────────────┬───────────────────┬───────────────────┬────────────┬────────────┐
-    │ game_id   ┆ period_display_val ┆ clock_display_val ┆ text              ┆ home_score ┆ away_score │
-    │ ---       ┆ ue                 ┆ ue                ┆ ---               ┆ ---        ┆ ---        │
-    │ i32       ┆ ---                ┆ ---               ┆ str               ┆ i32        ┆ i32        │
-    │           ┆ str                ┆ str               ┆                   ┆            ┆            │
-    ╞═══════════╪════════════════════╪═══════════════════╪═══════════════════╪════════════╪════════════╡
-    │ 401573353 ┆ 2nd Half           ┆ 0:19              ┆ Aanen Moody made  ┆ 89         ┆ 79         │
-    │           ┆                    ┆                   ┆ Three Point J…    ┆            ┆            │
-    │ 401573354 ┆ 2nd Half           ┆ 0:20              ┆ Terren Frank made ┆ 48         ┆ 62         │
-    │           ┆                    ┆                   ┆ Jumper.           ┆            ┆            │
-    │ 401573355 ┆ 2nd Half           ┆ 0:04              ┆ Miguel Tomley     ┆ 75         ┆ 76         │
-    │           ┆                    ┆                   ┆ made Free Throw.  ┆            ┆            │
-    │ 401573355 ┆ 2nd Half           ┆ 0:04              ┆ Miguel Tomley     ┆ 76         ┆ 76         │
-    │           ┆                    ┆                   ┆ made Free Throw.  ┆            ┆            │
-    │ 401573355 ┆ OT                 ┆ 1:16              ┆ Carson Basham     ┆ 83         ┆ 79         │
-    │           ┆                    ┆                   ┆ made Free Throw.  ┆            ┆            │
-    │ 401573355 ┆ OT                 ┆ 0:51              ┆ Trent McLaughlin  ┆ 83         ┆ 82         │
-    │           ┆                    ┆                   ┆ made Three Po…    ┆            ┆            │
-    │ 401573355 ┆ OT                 ┆ 0:29              ┆ Maleek Arington   ┆ 84         ┆ 82         │
-    │           ┆                    ┆                   ┆ made Free Thro…   ┆            ┆            │
-    │ 401573355 ┆ OT                 ┆ 0:06              ┆ Liam Lloyd made   ┆ 84         ┆ 83         │
-    │           ┆                    ┆                   ┆ Free Throw.       ┆            ┆            │
-    │ 401573355 ┆ OT                 ┆ 0:06              ┆ Liam Lloyd made   ┆ 84         ┆ 84         │
-    │           ┆                    ┆                   ┆ Free Throw.       ┆            ┆            │
-    │ 401573355 ┆ 2OT                ┆ 0:42              ┆ Jayden Jackson    ┆ 88         ┆ 90         │
-    │           ┆                    ┆                   ┆ made Layup.       ┆            ┆            │
-    └───────────┴────────────────────┴───────────────────┴───────────────────┴────────────┴────────────┘
-
-
-
-### Recipe 12 — Double-double leaders 🐼 (pandas interop)
-
-Prefer pandas? Pass `return_as_pandas=True` to any loader and stay in your comfort zone. Here we count games where a player hit double digits in at least two of points / rebounds / assists — the classic double-double — entirely in pandas.
-
-
-```python
-import pandas as pd
-
-pbox_pd = sdv.mbb.load_mbb_player_boxscore(seasons=[2024], return_as_pandas=True)
-for col in ["points", "rebounds", "assists"]:
-    pbox_pd[col] = pd.to_numeric(pbox_pd[col], errors="coerce")
-pbox_pd["is_dd"] = (pbox_pd[["points", "rebounds", "assists"]] >= 10).sum(axis=1) >= 2
-(pbox_pd[pbox_pd["is_dd"]]
-    .groupby(["athlete_display_name", "team_abbreviation"])
-    .size()
-    .reset_index(name="double_doubles")
-    .sort_values("double_doubles", ascending=False)
-    .head(10)
-    .reset_index(drop=True))
-```
-
-
-
-
-       athlete_display_name team_abbreviation  double_doubles
-    0       Enrique Freeman               AKR              31
-    1             Zach Edey               PUR              30
-    2  Vonterius Woolbright               WCU              27
-    3              DJ Burns               YSU              22
-    4           Oumar Ballo              ARIZ              20
-    5         Armando Bacot               UNC              19
-    6          Saint Thomas              UNCO              19
-    7         Fardaws Aimaq               CAL              19
-    8           Riley Minix              MORE              19
-    9       Yaxel Lendeborg               UAB              19
-
-
-
-## 🧾 One call, the whole game: `espn_mbb_summary`
-
-[`espn_mbb_summary`](../mbb/reference/site/other.md#espn_mbb_summary) is the Swiss
-army knife — a single `event_id` returns a dict with team & player box scores,
-play-by-play, win probability, leaders, officials and more. Let's grab the team
-box score from that 2024 title game.
-
-
-```python
-summ = safe("summary 401638636", lambda: sdv.mbb.espn_mbb_summary(event_id=401638636))
-if isinstance(summ, dict) and summ.get("boxscore_team") is not None:
-    tb = summ["boxscore_team"]
-    tb = tb if isinstance(tb, pl.DataFrame) else pl.DataFrame(tb)
-    print("box score sections available:", [k for k in summ.keys()][:8])
-    out = tb.head()
-else:
-    out = "summary unavailable right now"
-out
-```
-
-    ✅ summary 401638636
-    box score sections available: ['boxscore_player', 'boxscore_team', 'plays', 'winprobability', 'leaders', 'game_info', 'officials', 'header']
-
-
-
-
-
-    shape: (5, 9)
-    ┌─────────┬────────────┬───────────┬───────────┬───┬───────────┬───────────┬───────────┬───────────┐
-    │ team_id ┆ team_abbre ┆ team_disp ┆ home_away ┆ … ┆ stat_name ┆ stat_labe ┆ stat_disp ┆ stat_valu │
-    │ ---     ┆ viation    ┆ lay_name  ┆ ---       ┆   ┆ ---       ┆ l         ┆ lay_value ┆ e         │
-    │ i64     ┆ ---        ┆ ---       ┆ str       ┆   ┆ str       ┆ ---       ┆ ---       ┆ ---       │
-    │         ┆ str        ┆ str       ┆           ┆   ┆           ┆ str       ┆ str       ┆ str       │
-    ╞═════════╪════════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪═══════════╡
-    │ 156     ┆ CREI       ┆ Creighton ┆ away      ┆ … ┆ fieldGoal ┆ FG        ┆ 26-58     ┆ null      │
-    │         ┆            ┆ Bluejays  ┆           ┆   ┆ sMade-fie ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ ldGoalsAt ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ tem…      ┆           ┆           ┆           │
-    │ 156     ┆ CREI       ┆ Creighton ┆ away      ┆ … ┆ fieldGoal ┆ Field     ┆ 45        ┆ null      │
-    │         ┆            ┆ Bluejays  ┆           ┆   ┆ Pct       ┆ Goal %    ┆           ┆           │
-    │ 156     ┆ CREI       ┆ Creighton ┆ away      ┆ … ┆ threePoin ┆ 3PT       ┆ 11-23     ┆ null      │
-    │         ┆            ┆ Bluejays  ┆           ┆   ┆ tFieldGoa ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ lsMade-th ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ ree…      ┆           ┆           ┆           │
-    │ 156     ┆ CREI       ┆ Creighton ┆ away      ┆ … ┆ threePoin ┆ Three     ┆ 48        ┆ null      │
-    │         ┆            ┆ Bluejays  ┆           ┆   ┆ tFieldGoa ┆ Point %   ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ lPct      ┆           ┆           ┆           │
-    │ 156     ┆ CREI       ┆ Creighton ┆ away      ┆ … ┆ freeThrow ┆ FT        ┆ 12-13     ┆ null      │
-    │         ┆            ┆ Bluejays  ┆           ┆   ┆ sMade-fre ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ eThrowsAt ┆           ┆           ┆           │
-    │         ┆            ┆           ┆           ┆   ┆ tem…      ┆           ┆           ┆           │
-    └─────────┴────────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴───────────┘
-
-
-
-## 🙌 Who suited up: game rosters
-
-[`espn_mbb_game_rosters`](../mbb/reference/additional/highlights.md#espn_mbb_game_rosters)
-returns one row per dressed player for a game, flagging starters — handy for
-joining onto play-by-play or box scores.
-
-
-```python
-gr = safe("game rosters 401638636", lambda: sdv.mbb.espn_mbb_game_rosters(game_id=401638636))
-if gr is not None and getattr(gr, "height", 0):
-    keep = ["athlete_display_name", "team_abbreviation", "starter"]
-    out = gr.select([c for c in keep if c in gr.columns]).head(10)
-else:
-    out = "game rosters unavailable right now"
-out
-```
-
-    ✅ game rosters 401638636
-
-
-
-
-
-    shape: (10, 3)
-    ┌──────────────────────┬───────────────────┬─────────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ starter │
-    │ ---                  ┆ ---               ┆ ---     │
-    │ str                  ┆ str               ┆ bool    │
-    ╞══════════════════════╪═══════════════════╪═════════╡
-    │ Jonas Aidoo          ┆ TENN              ┆ true    │
-    │ Dalton Knecht        ┆ TENN              ┆ true    │
-    │ Zakai Zeigler        ┆ TENN              ┆ true    │
-    │ Jahmai Mashack       ┆ TENN              ┆ true    │
-    │ Josiah-Jordan James  ┆ TENN              ┆ true    │
-    │ Tobe Awaka           ┆ TENN              ┆ false   │
-    │ J.P. Estrella        ┆ TENN              ┆ false   │
-    │ Freddie Dilione V    ┆ TENN              ┆ false   │
-    │ Cameron Carr         ┆ TENN              ┆ false   │
-    │ Jordan Gainey        ┆ TENN              ┆ false   │
-    └──────────────────────┴───────────────────┴─────────┘
-
-
-
-## 🔧 A multi-season pipeline: highest-scoring tournament games
-
-The schedule loader is stable, so here's a pure-polars analysis with no live
-dependency. We load the 2024 season schedule and rank games by combined
-points — March Madness shootouts float right to the top.
-
-
-```python
-schedule_2024 = sdv.mbb.load_mbb_schedule(seasons=[2024])
-print("season schedule rows:", schedule_2024.shape)
-(schedule_2024
-    .with_columns(
-        (pl.col("home_score").cast(pl.Int64, strict=False)
-         + pl.col("away_score").cast(pl.Int64, strict=False)).alias("total"))
-    .filter(pl.col("total").is_not_null())
-    .sort("total", descending=True)
-    .select(["game_date", "home_display_name", "away_display_name",
-             "home_score", "away_score", "total"])
-    .head(10))
-```
-
-    season schedule rows: (6249, 84)
-
-
-
-
-
-    shape: (10, 6)
-    ┌────────────┬───────────────────────────┬───────────────────────┬────────────┬────────────┬───────┐
-    │ game_date  ┆ home_display_name         ┆ away_display_name     ┆ home_score ┆ away_score ┆ total │
-    │ ---        ┆ ---                       ┆ ---                   ┆ ---        ┆ ---        ┆ ---   │
-    │ date       ┆ str                       ┆ str                   ┆ i32        ┆ i32        ┆ i64   │
-    ╞════════════╪═══════════════════════════╪═══════════════════════╪════════════╪════════════╪═══════╡
-    │ 2024-01-03 ┆ George Washington         ┆ Fordham Rams          ┆ 113        ┆ 119        ┆ 232   │
-    │            ┆ Revolutionar…             ┆                       ┆            ┆            ┆       │
-    │ 2024-01-13 ┆ Samford Bulldogs          ┆ VMI Keydets           ┆ 134        ┆ 96         ┆ 230   │
-    │ 2023-12-14 ┆ Tulane Green Wave         ┆ Furman Paladins       ┆ 117        ┆ 110        ┆ 227   │
-    │ 2024-01-25 ┆ Denver Pioneers           ┆ South Dakota Coyotes  ┆ 111        ┆ 110        ┆ 221   │
-    │ 2023-11-09 ┆ Kent State Golden Flashes ┆ James Madison Dukes   ┆ 108        ┆ 113        ┆ 221   │
-    │ 2023-11-08 ┆ Bryant Bulldogs           ┆ Fisher College Eagles ┆ 140        ┆ 79         ┆ 219   │
-    │ 2024-02-03 ┆ UAlbany Great Danes       ┆ UMBC Retrievers       ┆ 102        ┆ 114        ┆ 216   │
-    │ 2024-01-21 ┆ UTSA Roadrunners          ┆ Florida Atlantic Owls ┆ 103        ┆ 112        ┆ 215   │
-    │ 2024-03-02 ┆ Kentucky Wildcats         ┆ Arkansas Razorbacks   ┆ 111        ┆ 102        ┆ 213   │
-    │ 2024-02-10 ┆ Appalachian State         ┆ Toledo Rockets        ┆ 109        ┆ 104        ┆ 213   │
-    │            ┆ Mountaineers              ┆                       ┆            ┆            ┆       │
-    └────────────┴───────────────────────────┴───────────────────────┴────────────┴────────────┴───────┘
-
-
-
-## 🏛️ stats.ncaa.org — the `ncaa_mbb_*` family (bigballR parity)
-
-a 16-function port of bigballR wired to **stats.ncaa.org** —
-schedules, rosters, box scores, play-by-play, lineups, possessions, on/off
-splits, and shot locations (`ncaa_mbb_team_schedule`, `ncaa_mbb_game_pbp`,
-`ncaa_mbb_lineups`, `ncaa_mbb_possessions`, `ncaa_mbb_on_off`, ...). The
-`(team, season) → stats.ncaa.org id` crosswalk ships with the package, so it
-works offline:
-
-
-```python
-from sportsdataverse.mbb import ncaa_mbb_team_ids
-
-ids = ncaa_mbb_team_ids()
-print("team-id crosswalk:", ids.shape)
-ids.filter(pl.col("season") == "2025-26").head()
-```
-
-    team-id crosswalk: (6371, 4)
-
 
 
 
@@ -1030,63 +493,311 @@ ids.filter(pl.col("season") == "2025-26").head()
 
 
 
-Live game fetches go through the shared proxy-bound NCAA fetch layer
-(stats.ncaa.org is IP-ban-happy — configure `SDV_PY_NCAA_*` /
-`SDV_PY_PROXYBONANZA_*` before fetching):
-
 ```python
-from sportsdataverse.mbb import ncaa_mbb_game_pbp, ncaa_mbb_lineups
-
-pbp     = ncaa_mbb_game_pbp(game_id)      # one row per event
-lineups = ncaa_mbb_lineups(game_id)       # five-player stints
+mbb.ncaa_mbb_game_pbp(game_id)  # one row per event
+mbb.ncaa_mbb_lineups(game_id)  # one row per five-player stint
 ```
 
-## 🎉 Where to next
+## Recipe: which upsets belong in your bracket?
 
-- 🟥 **ESPN** wrappers (`espn_mbb_*`) cover the live site + core APIs —
-  scoreboards, standings, rankings, summaries, play-by-play and more. See the
-  [additional](../mbb/reference/additional.md) and
-  [site](../mbb/reference/site.md) reference pages.
-- 🦊 **FoxSports** wrappers (`fox_mbb_*`) — leaders, standings, rosters,
-  boxscores and odds in [additional](../mbb/reference/additional.md).
-- 📦 **Loaders** (`load_mbb_*`) read whole seasons of parquet — see
-  [loaders](../mbb/reference/loaders.md). Pass `return_as_pandas=True` anywhere
-  for pandas instead of polars.
-- 🏀 R user? The same surface lives in
-  [hoopR](https://hoopR.sportsdataverse.org) (NBA + NCAA men's basketball).
-- 🚺 Women's hoops? Check out the **WBB** module and its companion
-  [wehoop](https://wehoop.sportsdataverse.org).
+**The brief:** your bracket pool closes on Thursday morning. Everyone picks a few upsets, and you want yours to come from
+something better than a hunch. Which of the teams seeded 10th or lower have a real chance in the first round?
 
-Now go bracket something! 🏀🔥
+### 1. Get the data
 
-## 📊 Torvik and KenPom
-
-`torvik_*` (barttorvik.com, free) and `kenpom_*` (kenpom.com, **subscription** —
-the cell is a no-op without credentials).
-
+Eleven seasons of games. `tournament_id` 22 is the NCAA tournament, and from 2023 on ESPN's rank columns hold the seeds for
+those games. There was no tournament in 2020.
 
 
 ```python
-import os
+SEASONS = [season for season in range(2015, 2027) if season != 2020]
 
-from sportsdataverse.mbb import torvik_ratings
-
-# barttorvik.com answers HTTP 403 to cloud and CI machines, which is where the docs page is rendered.
-try:
-    torvik = torvik_ratings(year=2025)
-    print(f"✅ torvik ratings: {torvik.height} teams")
-except AssetFetchError as e:
-    torvik = None
-    print("Torvik blocks automated requests; run this locally" if "HTTP 403" in str(e) else f"⏭️  torvik ratings: {e}")
-
-if os.environ.get("KENPOM_EMAIL") and os.environ.get("KENPOM_PASSWORD"):
-    from sportsdataverse.mbb import kenpom_ratings
-
-    safe("kenpom ratings", lambda: kenpom_ratings(season=2025))
-else:
-    print("no KenPom credentials - skipping kenpom_* (set KENPOM_EMAIL / KENPOM_PASSWORD)")
-
+games = (
+    mbb.load_mbb_schedule(SEASONS)
+    .filter((pl.col("status_type_completed") == True) & (pl.col("home_score") + pl.col("away_score") > 0))
+    .select(
+        "season",
+        "game_date",
+        "tournament_id",
+        "notes_headline",
+        "neutral_site",
+        "home_id",
+        "away_id",
+        home="home_short_display_name",
+        away="away_short_display_name",
+        home_seed="home_current_rank",
+        away_seed="away_current_rank",
+        margin=pl.col("home_score").cast(pl.Int64) - pl.col("away_score").cast(pl.Int64),
+    )
+)
+tournament = games.filter(pl.col("tournament_id") == 22)
+first_day = tournament.group_by("season").agg(first_day=pl.col("game_date").min())
+before = games.join(first_day, on="season").filter(pl.col("game_date") < pl.col("first_day"))
+print(f"{len(before):,} games before the tournaments, {len(tournament)} tournament games")
 ```
 
-    Torvik blocks automated requests; run this locally
-    no KenPom credentials - skipping kenpom_* (set KENPOM_EMAIL / KENPOM_PASSWORD)
+    63,799 games before the tournaments, 734 tournament games
+
+
+Only games from `before` go into the ratings below. A rating that has already seen the tournament would look much smarter
+than it is.
+
+### 2. The list you were handed
+
+The easy list ranks the low seeds by how much they won by all season.
+
+
+```python
+sides = pl.concat(
+    [
+        before.select("season", team_id="home_id", margin="margin"),
+        before.select("season", team_id="away_id", margin=-pl.col("margin")),
+    ]
+)
+average = sides.group_by("season", "team_id").agg(average_margin=pl.col("margin").mean())
+
+low_is_home = pl.col("home_seed") > pl.col("away_seed")
+first_round = tournament.filter((pl.col("season") >= 2023) & pl.col("notes_headline").str.contains("1st Round")).select(
+    "season",
+    seed=pl.max_horizontal("home_seed", "away_seed").cast(pl.Int64),
+    team=pl.when(low_is_home).then("home").otherwise("away"),
+    team_id=pl.when(low_is_home).then("home_id").otherwise("away_id"),
+    opponent=pl.when(low_is_home).then("away").otherwise("home"),
+    opponent_id=pl.when(low_is_home).then("away_id").otherwise("home_id"),
+    upset=pl.when(low_is_home).then(pl.col("margin") > 0).otherwise(pl.col("margin") < 0),
+)
+low_seeds = first_round.filter(pl.col("seed") >= 10).join(average, on=["season", "team_id"])
+low_seeds.filter(pl.col("season") == SEASON).sort("average_margin", descending=True).select(
+    "seed", "team", "opponent", pl.col("average_margin").round(1)
+).head(6)
+```
+
+
+
+
+    shape: (6, 4)
+    ┌──────┬───────────────┬─────────────┬────────────────┐
+    │ seed ┆ team          ┆ opponent    ┆ average_margin │
+    │ ---  ┆ ---           ┆ ---         ┆ ---            │
+    │ i64  ┆ str           ┆ str         ┆ f64            │
+    ╞══════╪═══════════════╪═════════════╪════════════════╡
+    │ 12   ┆ High Point    ┆ Wisconsin   ┆ 19.7           │
+    │ 11   ┆ Miami OH      ┆ Tennessee   ┆ 15.4           │
+    │ 12   ┆ Akron         ┆ Texas Tech  ┆ 14.9           │
+    │ 12   ┆ McNeese       ┆ Vanderbilt  ┆ 13.6           │
+    │ 11   ┆ South Florida ┆ Louisville  ┆ 12.2           │
+    │ 14   ┆ N Dakota St   ┆ Michigan St ┆ 11.1           │
+    └──────┴───────────────┴─────────────┴────────────────┘
+
+
+
+Most of these teams ran up big margins in smaller leagues. The list says nothing about whom they beat, or about the team they
+play on Thursday.
+
+### 3. Rate every team against its schedule
+
+Give each team one number so that, over all the games of a season, the difference between two numbers comes as close as
+possible to the score. That is a least squares problem with one row per game, and the home edge is one more unknown. Margins
+over 30 count as 30, so that running up the score does not help.
+
+
+```python
+import numpy as np
+
+
+def rate(season_games):
+    """One rating per team, in points, from the margins of one season."""
+    teams = np.unique(season_games.select("home_id", "away_id").to_numpy())
+    rows = np.arange(len(season_games))
+    design = np.zeros((len(season_games), len(teams) + 1))
+    design[rows, np.searchsorted(teams, season_games["home_id"])] = 1
+    design[rows, np.searchsorted(teams, season_games["away_id"])] = -1
+    design[:, -1] = ~season_games["neutral_site"].to_numpy()  # home edge
+    margin = season_games["margin"].clip(-30, 30).to_numpy()
+    pull = np.eye(len(teams) + 1)  # pulls teams with few games towards average
+    solution = np.linalg.solve(design.T @ design + pull, design.T @ margin)
+    return pl.DataFrame(
+        {
+            "season": season_games["season"][: len(teams)],
+            "team_id": teams,
+            "rating": solution[:-1],
+        }
+    )
+
+
+rated = pl.concat([rate(season_games) for season_games in before.partition_by("season")])
+names = games.select("season", team_id="home_id", team="home").unique(["season", "team_id"])
+rated.filter(pl.col("season") == SEASON).join(names, on=["season", "team_id"]).sort("rating", descending=True).select(
+    "team", pl.col("rating").round(1)
+).head()
+```
+
+
+
+
+    shape: (5, 2)
+    ┌────────────┬────────┐
+    │ team       ┆ rating │
+    │ ---        ┆ ---    │
+    │ str        ┆ f64    │
+    ╞════════════╪════════╡
+    │ Michigan   ┆ 32.1   │
+    │ Arizona    ┆ 32.0   │
+    │ Duke       ┆ 31.8   │
+    │ Florida    ┆ 29.4   │
+    │ Iowa State ┆ 28.1   │
+    └────────────┴────────┘
+
+
+
+### 4. From ratings to a chance of winning
+
+A 5-point better team does not always win. The tournaments up to 2022 say how much a gap in the ratings is worth, and how far
+the real margins spread around it.
+
+
+```python
+from statistics import NormalDist
+
+
+def add_edge(frame, team, opponent):
+    """Rating of `team` minus the rating of `opponent`."""
+    return (
+        frame.join(rated.rename({"team_id": team, "rating": "ours"}), on=["season", team])
+        .join(rated.rename({"team_id": opponent, "rating": "theirs"}), on=["season", opponent])
+        .with_columns(edge=pl.col("ours") - pl.col("theirs"))
+    )
+
+
+past = add_edge(tournament.filter(pl.col("season") <= 2022), "home_id", "away_id")
+points_per_edge = (past["edge"] * past["margin"]).sum() / (past["edge"] ** 2).sum()
+spread = (past["margin"] - points_per_edge * past["edge"]).std()
+print(f"expected margin = {points_per_edge:.2f} x rating gap, give or take {spread:.1f} points")
+
+
+def chance(edge):
+    return NormalDist(0, spread).cdf(points_per_edge * edge)
+
+
+low_seeds = add_edge(low_seeds, "team_id", "opponent_id").with_columns(
+    chance=pl.col("edge").map_elements(chance, return_dtype=pl.Float64)
+)
+```
+
+    expected margin = 1.11 x rating gap, give or take 11.6 points
+
+
+### 5. Test it on tournaments it has not seen
+
+Four tournaments, 2023 to 2026, played no part in step 4. If the chances are honest, teams given about a 1 in 3 chance should
+win about 1 time in 3.
+
+
+```python
+low_seeds.group_by(
+    group=pl.when(pl.col("chance") >= 1 / 3)
+    .then(pl.lit("1 in 3 or better"))
+    .when(pl.col("chance") >= 1 / 5)
+    .then(pl.lit("1 in 5 to 1 in 3"))
+    .otherwise(pl.lit("under 1 in 5"))
+).agg(
+    teams=pl.len(),
+    promised=(100 * pl.col("chance").mean()).round(),
+    upsets=pl.col("upset").sum(),
+    won=(100 * pl.col("upset").mean()).round(),
+).sort("promised", descending=True)
+```
+
+
+
+
+    shape: (3, 5)
+    ┌──────────────────┬───────┬──────────┬────────┬──────┐
+    │ group            ┆ teams ┆ promised ┆ upsets ┆ won  │
+    │ ---              ┆ ---   ┆ ---      ┆ ---    ┆ ---  │
+    │ str              ┆ u32   ┆ f64      ┆ u32    ┆ f64  │
+    ╞══════════════════╪═══════╪══════════╪════════╪══════╡
+    │ 1 in 3 or better ┆ 40    ┆ 44.0     ┆ 14     ┆ 35.0 │
+    │ 1 in 5 to 1 in 3 ┆ 17    ┆ 26.0     ┆ 4      ┆ 24.0 │
+    │ under 1 in 5     ┆ 55    ┆ 10.0     ┆ 4      ┆ 7.0  │
+    └──────────────────┴───────┴──────────┴────────┴──────┘
+
+
+
+The groups come out in the right order, and close to what was promised, if a little generous at the top. Now the same number
+of picks from each list, ten a year:
+
+
+```python
+def ten_a_year(column):
+    picks = low_seeds.sort(column, descending=True).group_by("season", maintain_order=True).head(10)
+    return picks.select(picks=pl.len(), upsets=pl.col("upset").sum(), won=(100 * pl.col("upset").mean()).round())
+
+
+pl.concat(
+    [
+        ten_a_year("average_margin").with_columns(list=pl.lit("average margin")),
+        ten_a_year("chance").with_columns(list=pl.lit("chance from the ratings")),
+    ]
+).select("list", "picks", "upsets", "won")
+```
+
+
+
+
+    shape: (2, 4)
+    ┌─────────────────────────┬───────┬────────┬──────┐
+    │ list                    ┆ picks ┆ upsets ┆ won  │
+    │ ---                     ┆ ---   ┆ ---    ┆ ---  │
+    │ str                     ┆ u32   ┆ u32    ┆ f64  │
+    ╞═════════════════════════╪═══════╪════════╪══════╡
+    │ average margin          ┆ 40    ┆ 9      ┆ 22.0 │
+    │ chance from the ratings ┆ 40    ┆ 14     ┆ 35.0 │
+    └─────────────────────────┴───────┴────────┴──────┘
+
+
+
+### 6. The chart
+
+This year's low seeds, with the ones that did win in red.
+
+
+```python
+year = low_seeds.filter(pl.col("season") == SEASON).sort("chance").tail(12)
+
+fig, ax = plt.subplots(figsize=(8, 5))
+colors = ["#b2182b" if won else "#9aa5b1" for won in year["upset"]]
+bars = ax.barh(
+    [f"{seed} {team} over {opponent}" for seed, team, opponent in year.select("seed", "team", "opponent").iter_rows()],
+    100 * year["chance"],
+    color=colors,
+)
+ax.bar_label(bars, fmt="{:.0f}%", padding=3)
+ax.set_xlim(0, 60)
+ax.set_xlabel("Chance of winning before the game (%)")
+ax.set_title("Seven low seeds had a real chance in 2026, and three of them won", loc="left")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+
+
+![png](06_mbb_intro_files/06_mbb_intro_44_0.png)
+
+
+
+**The answer:** pick from the seven teams with at least a 1 in 3 chance: Santa Clara, VCU, Missouri, Texas, Texas A&M, UCF and
+South Florida. Three of them won. Over four tournaments, ten picks a year from this list hit 35% of the time. Ten picks from
+the average margin list hit 22%, hardly better than the 20% you get by picking every low seed.
+
+Three limits. Even the best upset pick is usually wrong, so take one only when your pool pays extra for it. High Point beat
+Wisconsin at 27%, and a 27% chance does come in sometimes. And four tournaments are a small sample: 40 picks can't tell a
+35% list from a 40% one. The ratings know nothing about injuries either, so check the news before Thursday. For next March,
+add 2027 to `SEASONS` and change `SEASON`.
+
+## Where to next
+
+- The [women's college tour](05_wbb_intro.md) and the [NBA tour](04_nba_intro.md) use the same function names.
+- Every men's college function: [release files](../mbb/reference/loaders.md), [ESPN](../mbb/reference/site.md),
+  [everything else](../mbb/reference/additional.md).
+- In R, use [hoopR](https://hoopR.sportsdataverse.org).

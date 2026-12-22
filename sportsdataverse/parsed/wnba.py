@@ -211,6 +211,7 @@ from sportsdataverse.wnba import load_wnba_group_seasons as load_wnba_group_seas
 from sportsdataverse.wnba import load_wnba_groups as load_wnba_groups  # noqa: F401
 from sportsdataverse.wnba import load_wnba_officials as load_wnba_officials  # noqa: F401
 from sportsdataverse.wnba import load_wnba_pbp as load_wnba_pbp  # noqa: F401
+from sportsdataverse.wnba import load_wnba_percentiles as load_wnba_percentiles  # noqa: F401
 from sportsdataverse.wnba import load_wnba_player_aliases as load_wnba_player_aliases  # noqa: F401
 from sportsdataverse.wnba import load_wnba_player_boxscore as load_wnba_player_boxscore  # noqa: F401
 from sportsdataverse.wnba import load_wnba_player_core as load_wnba_player_core  # noqa: F401
@@ -540,6 +541,7 @@ __all__ = [
     "load_wnba_groups",
     "load_wnba_officials",
     "load_wnba_pbp",
+    "load_wnba_percentiles",
     "load_wnba_player_aliases",
     "load_wnba_player_boxscore",
     "load_wnba_player_core",

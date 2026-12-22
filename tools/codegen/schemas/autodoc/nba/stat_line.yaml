@@ -1,0 +1,43 @@
+schema: stat_line
+kind: dataframe
+hand_authored: true
+columns:
+- name: player_id
+  type: integer
+  description: ''
+- name: pts_rel
+  type: double
+  description: ''
+- name: fg3m_rel
+  type: double
+  description: ''
+- name: fga_rel
+  type: double
+  description: ''
+- name: fta_rel
+  type: double
+  description: ''
+- name: ast_rel
+  type: double
+  description: ''
+- name: oreb_rel
+  type: double
+  description: ''
+- name: dreb_rel
+  type: double
+  description: ''
+- name: stl_rel
+  type: double
+  description: ''
+- name: blk_rel
+  type: double
+  description: ''
+- name: tov_rel
+  type: double
+  description: ''
+- name: pf_rel
+  type: double
+  description: ''
+- name: mpg_rel
+  type: double
+  description: ''

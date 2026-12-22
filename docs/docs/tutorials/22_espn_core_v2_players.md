@@ -6,194 +6,161 @@ sidebar_position: 22
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/22_espn_core_v2_players.ipynb
 ---
 
-# 👤 ESPN Core v2 athletes with `sportsdataverse-py`
+# 👤 One athlete at a time with ESPN's Core v2
 
 > This page is the executed notebook [`22_espn_core_v2_players.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/22_espn_core_v2_players.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/22_espn_core_v2_players.ipynb) to run it yourself.
 
-ESPN's Core v2 API is the deep, athlete-keyed side of its data: a player's bio, career statistics, the games they appeared in, and their injury reports. Almost every league that ESPN serves through Core v2 gets the same wrappers, named `espn_<league>_player_<what>`. Golf has only a few of them, lacrosse has none, and neither golf nor the ten leagues below has `player_injuries`.
+ESPN's Core v2 feed is organised by athlete: who they are, their career totals, every game of their season, and their injury
+reports. Most leagues ESPN covers have the same functions, named `espn_<league>_player_<what>`. No key needed.
 
-In this tutorial you will look an athlete up, read their career stats and event log, and check injuries, mostly for the NBA with a glance at the NFL and NHL. 🏀🏈🏒
+This page uses the NBA. It ends with a [recipe](#recipe-when-will-he-get-there): a player is closing in on a round number of
+career points, and the graphics team needs to know which nights to be ready.
 
-## 🧰 The toolbox
-
-| Function | What it gives you |
-|---|---|
-| [`espn_nba_players_index`](../nba/reference/core/player.md#espn_nba_players_index) | A page of the league's athletes, as links |
-| [`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) | One athlete's record: bio, position, team, jersey |
-| [`espn_nba_player_statisticslog`](../nba/reference/core/player.md#espn_nba_player_statisticslog) | One link per season the athlete has statistics for |
-| [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) | Career totals by stat category, one row per stat |
-| [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) | The games of a season, and whether the athlete played, one row per game |
-| [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) | The injury reports ESPN lists for the athlete under one `season` |
-| [`espn_nba_injuries`](../nba/reference/site/other.md#espn_nba_injuries) | The league's whole injuries feed (Site v2), every team |
-
-Swap `nba` for another league prefix: `espn_nfl_player_core`, `espn_nhl_player_injuries`, and so on.
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
+pip install sportsdataverse matplotlib
 ```
 
-No API key needed: Core v2 is public.
+| You want | Use |
+|---|---|
+| Athlete ids | [`espn_nba_players_index`](../nba/reference/core/player.md#espn_nba_players_index) |
+| Who an athlete is | [`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) |
+| Career totals and averages | [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) |
+| The seasons an athlete has numbers for | [`espn_nba_player_statisticslog`](../nba/reference/core/player.md#espn_nba_player_statisticslog) |
+| Every game of the current season | [`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) |
+| One athlete's injury report | [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) |
+| A whole league's injury report | [`espn_injuries_snapshot`](../reference/python-helpers/espn.md#espn_injuries_snapshot) |
+
+For another league, change `nba` in the module and in the name: `nfl.espn_nfl_player_core`, `nhl.espn_nhl_player_core`.
 
 
 ```python
+import datetime as dt
+
+import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
 import polars as pl
+from sportsdataverse import nba
+from sportsdataverse.espn_snapshots import espn_injuries_snapshot
 
-import sportsdataverse.nba as nba
-import sportsdataverse.nfl as nfl
-import sportsdataverse.nhl as nhl
-
-import re
-
-pl.Config.set_tbl_rows(10)
-pl.Config.set_tbl_cols(8)
-_ = pl.Config.set_fmt_str_lengths(50)
+SEASON = 2027
+DONCIC = 3945274
 ```
 
-Core v2 is seasonal and some routes answer HTTP errors, so a small `safe()` helper prints a one-line skip instead of stopping the notebook, naming whether the answer was *nothing there* (`NoDataError`) or *the fetch failed* (`AssetFetchError`). 🛟 A second helper reads the ESPN athlete id out of an injuries-feed entry.
+## Find an athlete
+
+Everything here is keyed by ESPN's athlete id. It is the number in the address of a player's ESPN page, and the same id is in
+the box scores and in [fantasy](20_espn_fantasy_intro.md). `espn_nba_players_index` lists them a page at a time, as links:
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
-
-
-def athlete_id(entry):
-    """The ESPN athlete id inside an injuries-feed entry (the id is in the player-card link)."""
-    return re.search(r"/id/(\d+)", entry["athlete"]["links"][0]["href"]).group(1)
+nba.espn_nba_players_index(limit=5).select(athlete_id=pl.col("$ref").str.extract(r"athletes/(\d+)"), link="$ref")
 ```
-
-## 🔎 Athlete lookup
-
-Core v2 keys everything by ESPN's athlete id, the same id the Site v2 pages and the [fantasy](20_espn_fantasy_intro.md) player universe use. [`espn_nba_players_index`](../nba/reference/core/player.md#espn_nba_players_index) lists athletes as links, one page at a time, with the id inside each link:
-
-
-```python
-index = safe("NBA athletes index", lambda: nba.espn_nba_players_index(limit=5))
-index.with_columns(athlete_id=pl.col("$ref").str.extract(r"athletes/(\d+)")).select("athlete_id", "$ref") if index is not None else None
-```
-
-    ✅ NBA athletes index
-
 
 
 
 
     shape: (5, 2)
-    ┌────────────┬─────────────────────────────────────────────────────┐
-    │ athlete_id ┆ $ref                                                │
-    │ ---        ┆ ---                                                 │
-    │ str        ┆ str                                                 │
-    ╞════════════╪═════════════════════════════════════════════════════╡
-    │ 4431679    ┆ http://sports.core.api.espn.com/v2/sports/basketba… │
-    │ 5142620    ┆ http://sports.core.api.espn.com/v2/sports/basketba… │
-    │ 2991235    ┆ http://sports.core.api.espn.com/v2/sports/basketba… │
-    │ 4066261    ┆ http://sports.core.api.espn.com/v2/sports/basketba… │
-    │ 4684682    ┆ http://sports.core.api.espn.com/v2/sports/basketba… │
-    └────────────┴─────────────────────────────────────────────────────┘
+    ┌────────────┬─────────────────────────────────┐
+    │ athlete_id ┆ link                            │
+    │ ---        ┆ ---                             │
+    │ str        ┆ str                             │
+    ╞════════════╪═════════════════════════════════╡
+    │ 4431679    ┆ http://sports.core.api.espn.co… │
+    │ 5142620    ┆ http://sports.core.api.espn.co… │
+    │ 2991235    ┆ http://sports.core.api.espn.co… │
+    │ 4066261    ┆ http://sports.core.api.espn.co… │
+    │ 4684682    ┆ http://sports.core.api.espn.co… │
+    └────────────┴─────────────────────────────────┘
 
 
 
-With an id, [`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) returns the athlete's record as one row. Here is Luka Dončić (ESPN's record spells it `Doncic`), ESPN athlete `3945274`:
+[`espn_nba_player_core`](../nba/reference/core/player.md#espn_nba_player_core) turns an id into a person:
 
 
 ```python
-ATHLETE = 3945274
-core = safe("NBA player core", lambda: nba.espn_nba_player_core(athlete_id=ATHLETE))
-core.select("full_name", "position_abbreviation", "display_height", "display_weight", "age", "debut_year", "jersey") if core is not None else None
+nba.espn_nba_player_core(athlete_id=DONCIC).select(
+    "id", "full_name", "position_abbreviation", "display_height", "display_weight", "age", "debut_year"
+)
 ```
-
-    ✅ NBA player core
-
 
 
 
 
     shape: (1, 7)
-    ┌─────────────┬──────────────────────┬────────────────┬────────────────┬─────┬────────────┬────────┐
-    │ full_name   ┆ position_abbreviatio ┆ display_height ┆ display_weight ┆ age ┆ debut_year ┆ jersey │
-    │ ---         ┆ n                    ┆ ---            ┆ ---            ┆ --- ┆ ---        ┆ ---    │
-    │ str         ┆ ---                  ┆ str            ┆ str            ┆ i64 ┆ i64        ┆ str    │
-    │             ┆ str                  ┆                ┆                ┆     ┆            ┆        │
-    ╞═════════════╪══════════════════════╪════════════════╪════════════════╪═════╪════════════╪════════╡
-    │ Luka Doncic ┆ G                    ┆ 6' 8"          ┆ 230 lbs        ┆ 27  ┆ 2018       ┆ 77     │
-    └─────────────┴──────────────────────┴────────────────┴────────────────┴─────┴────────────┴────────┘
+    ┌─────────┬─────────────┬─────────────────────┬────────────────┬────────────────┬─────┬────────────┐
+    │ id      ┆ full_name   ┆ position_abbreviati ┆ display_height ┆ display_weight ┆ age ┆ debut_year │
+    │ ---     ┆ ---         ┆ on                  ┆ ---            ┆ ---            ┆ --- ┆ ---        │
+    │ i64     ┆ str         ┆ ---                 ┆ str            ┆ str            ┆ i64 ┆ i64        │
+    │         ┆             ┆ str                 ┆                ┆                ┆     ┆            │
+    ╞═════════╪═════════════╪═════════════════════╪════════════════╪════════════════╪═════╪════════════╡
+    │ 3945274 ┆ Luka Doncic ┆ G                   ┆ 6' 8"          ┆ 230 lbs        ┆ 27  ┆ 2018       │
+    └─────────┴─────────────┴─────────────────────┴────────────────┴────────────────┴─────┴────────────┘
 
 
 
-## 📊 Career statistics and the event log
+## A career in one table
 
-[`espn_nba_player_statisticslog`](../nba/reference/core/player.md#espn_nba_player_statisticslog) has one row per season the athlete has statistics for, each a link to that season's stat lines:
-
-
-```python
-statlog = safe("NBA statistics log", lambda: nba.espn_nba_player_statisticslog(athlete_id=ATHLETE))
-f"{statlog.height} seasons with statistics" if statlog is not None else None
-```
-
-    ✅ NBA statistics log
-
-
-
-
-
-    '9 seasons with statistics'
-
-
-
-Both parse to tidy frames. [`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) gives one row per stat, grouped by category: each has a name, a value and a display value, and the frame carries `athlete_id` so frames for several athletes stack:
+[`espn_nba_player_career_stats`](../nba/reference/core/player.md#espn_nba_player_career_stats) returns one row per statistic, over a
+hundred of them. Regular season only.
 
 
 ```python
-career = safe("NBA career stats", lambda: nba.espn_nba_player_career_stats(athlete_id=ATHLETE))
-(
-    career.filter(pl.col("stat_name").is_in(["avgPoints", "avgRebounds", "avgAssists", "gamesPlayed"]))
-    .select("category_name", "stat_name", "stat_value", "stat_display_value")
-    if career is not None else None
-)
+career = nba.espn_nba_player_career_stats(athlete_id=DONCIC)
+career.filter(
+    pl.col("stat_name").is_in(["gamesPlayed", "points", "rebounds", "assists", "avgPoints", "tripleDouble"])
+).select("category_name", "stat_name", "stat_display_value", "stat_description")
 ```
 
-    ✅ NBA career stats
 
 
 
+    shape: (6, 4)
+    ┌───────────────┬──────────────┬────────────────────┬─────────────────────────────────┐
+    │ category_name ┆ stat_name    ┆ stat_display_value ┆ stat_description                │
+    │ ---           ┆ ---          ┆ ---                ┆ ---                             │
+    │ str           ┆ str          ┆ str                ┆ str                             │
+    ╞═══════════════╪══════════════╪════════════════════╪═════════════════════════════════╡
+    │ general       ┆ rebounds     ┆ 4530               ┆ The total number of rebounds (… │
+    │ general       ┆ gamesPlayed  ┆ 537                ┆ Games Played                    │
+    │ general       ┆ tripleDouble ┆ 91                 ┆ The number of times double dig… │
+    │ offensive     ┆ assists      ┆ 4410               ┆ The number of times a player w… │
+    │ offensive     ┆ points       ┆ 15858              ┆ The number of points scored.    │
+    │ offensive     ┆ avgPoints    ┆ 29.5               ┆ The average number of points s… │
+    └───────────────┴──────────────┴────────────────────┴─────────────────────────────────┘
 
 
-    shape: (4, 4)
-    ┌───────────────┬─────────────┬────────────┬────────────────────┐
-    │ category_name ┆ stat_name   ┆ stat_value ┆ stat_display_value │
-    │ ---           ┆ ---         ┆ ---        ┆ ---                │
-    │ str           ┆ str         ┆ f64        ┆ str                │
-    ╞═══════════════╪═════════════╪════════════╪════════════════════╡
-    │ general       ┆ avgRebounds ┆ 8.435754   ┆ 8.4                │
-    │ general       ┆ gamesPlayed ┆ 537.0      ┆ 537                │
-    │ offensive     ┆ avgPoints   ┆ 29.530725  ┆ 29.5               │
-    │ offensive     ┆ avgAssists  ┆ 8.212291   ┆ 8.2                │
-    └───────────────┴─────────────┴────────────┴────────────────────┘
 
-
-
-[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) gives one row per game of the athlete's current season: the event and competition ids, the team, whether they played, and a link to their stat line for that game. A page holds 25 games: `count` is the season's total and `page_count` the number of pages, and the parser warns when a later page has more; ask for it with `params={"page": 2}`:
+`espn_nba_player_statisticslog` says which seasons are behind those totals:
 
 
 ```python
-log = safe("NBA event log", lambda: nba.espn_nba_player_eventlog(athlete_id=ATHLETE))
-if log is not None and log.height:
-    print(f"season {log['season'][0]}: {log.height} of {log['count'][0]} games listed, {log['played'].sum()} played")
-    display(log.select("event_id", "team_id", "played").tail(5))
+nba.espn_nba_player_statisticslog(athlete_id=DONCIC).height
 ```
 
-    ✅ NBA event log
-    season 2027: 23 of 23 games listed, 23 played
+
+
+
+    9
+
+
+
+## Every game of the season
+
+[`espn_nba_player_eventlog`](../nba/reference/core/player.md#espn_nba_player_eventlog) has one row per game, played or not, 25 to a page.
+Ask for the next page with `params={"page": 2}`. `event_id` is the game id that the box score and play-by-play functions take.
+
+
+```python
+log = nba.espn_nba_player_eventlog(athlete_id=DONCIC, params={"page": 1})
+print(f"{log['count'][0]} games this season, on {log['page_count'][0]} pages")
+log.select("event_id", "team_id", "played").head()
+```
+
+    24 games this season, on 1 pages
+
+
 
 
 
@@ -203,169 +170,338 @@ if log is not None and log.height:
     │ ---       ┆ ---     ┆ ---    │
     │ i64       ┆ i64     ┆ bool   │
     ╞═══════════╪═════════╪════════╡
-    │ 401910064 ┆ 13      ┆ true   │
-    │ 401910081 ┆ 13      ┆ true   │
-    │ 401937101 ┆ 13      ┆ true   │
-    │ 401910129 ┆ 13      ┆ true   │
-    │ 401910142 ┆ 13      ┆ true   │
+    │ 401909092 ┆ 13      ┆ true   │
+    │ 401909851 ┆ 13      ┆ true   │
+    │ 401909861 ┆ 13      ┆ true   │
+    │ 401909880 ┆ 13      ┆ true   │
+    │ 401909285 ┆ 13      ┆ true   │
     └───────────┴─────────┴────────┘
 
 
-## 🏥 Player injuries
 
-[`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) needs a **`season`**: the year in Core v2's `seasons/{year}` paths. That is the year a season **ends** for the NBA and NHL (`2027` for 2026-27) and the year it starts for the NFL. ESPN lists reports only under the **current** season, normally just the latest report per athlete, so it is not a history. To keep one, snapshot the league feed on a schedule: `sportsdataverse.espn_snapshots.espn_injuries_snapshot` fetches the day's report for one or more leagues, stamped with an `as_of_date`, ready to append to what you collected before.
+## Injuries
 
-To get an athlete who has a report, read the league's injuries feed (`espn_nba_injuries`) raw. It carries the current season, and each entry has the athlete's id:
-
-
-```python
-feed = safe("NBA injuries feed", lambda: nba.espn_nba_injuries(return_parsed=False))
-entries = [i for team in feed["injuries"] for i in team["injuries"]] if feed else []
-nba_season = feed["season"]["year"] if feed else None
-print(f"{len(entries)} players on the NBA injuries feed, season {nba_season}")
-```
-
-    ✅ NBA injuries feed
-
-
-    112 players on the NBA injuries feed, season 2027
-
+ESPN keeps only the current report, so there is no history to download. `espn_injuries_snapshot` gets a league's whole report
+and stamps it with the date. Save it once a day and you have a history of your own.
 
 
 ```python
-if entries:
-    # some feed entries carry no `details` (and then no per-athlete report): take the first one that does
-    injured = next((e for e in entries if e.get("details")), entries[0])
-    reports = safe("NBA player injuries", lambda: nba.espn_nba_player_injuries(athlete_id=athlete_id(injured), season=nba_season))
-    print(injured["athlete"]["displayName"])
-    cols = ["status", "date", "type_name", "details_type", "details_detail", "details_return_date"]
-    display(reports.select([c for c in cols if c in reports.columns])) if reports is not None else None
+injuries = espn_injuries_snapshot("nba")
+print(len(injuries), "players listed")
+injuries.select(
+    "as_of_date", "athlete_display_name", "team_display_name", "status", "detail_type", "detail_return_date"
+).head()
 ```
 
-    ✅ NBA player injuries
+    112 players listed
+
+
+
+
+
+    shape: (5, 6)
+    ┌────────────┬─────────────────────┬───────────────────┬────────┬─────────────┬────────────────────┐
+    │ as_of_date ┆ athlete_display_nam ┆ team_display_name ┆ status ┆ detail_type ┆ detail_return_date │
+    │ ---        ┆ e                   ┆ ---               ┆ ---    ┆ ---         ┆ ---                │
+    │ date       ┆ ---                 ┆ str               ┆ str    ┆ str         ┆ str                │
+    │            ┆ str                 ┆                   ┆        ┆             ┆                    │
+    ╞════════════╪═════════════════════╪═══════════════════╪════════╪═════════════╪════════════════════╡
+    │ 2026-12-22 ┆ Aaron Wiggins       ┆ Atlanta Hawks     ┆ Out    ┆ Achilles    ┆ 2027-01-10         │
+    │ 2026-12-22 ┆ Mouhamed Gueye      ┆ Atlanta Hawks     ┆ Out    ┆ Foot        ┆ 2027-01-07         │
+    │ 2026-12-22 ┆ CJ McCollum         ┆ Atlanta Hawks     ┆ Out    ┆ Calf        ┆ 2026-12-26         │
+    │ 2026-12-22 ┆ Jalen Johnson       ┆ Atlanta Hawks     ┆ Out    ┆ Ankle       ┆ 2026-12-26         │
+    │ 2026-12-22 ┆ Asa Newell          ┆ Atlanta Hawks     ┆ Out    ┆ Toe         ┆ 2027-03-17         │
+    └────────────┴─────────────────────┴───────────────────┴────────┴─────────────┴────────────────────┘
+
+
+
+For one athlete, [`espn_nba_player_injuries`](../nba/reference/core/player.md#espn_nba_player_injuries) needs the season too: the year
+it ends for the NBA and NHL, and the year it starts for the NFL.
+
+
+```python
+hurt = injuries.filter(pl.col("detail_type").is_not_null()).row(0, named=True)
+print(hurt["athlete_display_name"])
+nba.espn_nba_player_injuries(athlete_id=hurt["athlete_id"], season=SEASON).select("date", "status", "type_description")
+```
+
     Aaron Wiggins
 
 
 
-    shape: (1, 6)
-    ┌────────┬───────────────────┬──────────────────┬──────────────┬────────────────┬──────────────────┐
-    │ status ┆ date              ┆ type_name        ┆ details_type ┆ details_detail ┆ details_return_d │
-    │ ---    ┆ ---               ┆ ---              ┆ ---          ┆ ---            ┆ ate              │
-    │ str    ┆ str               ┆ str              ┆ str          ┆ str            ┆ ---              │
-    │        ┆                   ┆                  ┆              ┆                ┆ str              │
-    ╞════════╪═══════════════════╪══════════════════╪══════════════╪════════════════╪══════════════════╡
-    │ Out    ┆ 2026-12-19T21:43Z ┆ INJURY_STATUS_OU ┆ Achilles     ┆ Tendinitis     ┆ 2027-01-10       │
-    │        ┆                   ┆ T                ┆              ┆                ┆                  │
-    └────────┴───────────────────┴──────────────────┴──────────────┴────────────────┴──────────────────┘
 
 
-The same two calls work for the NFL and NHL. The football season is named by the year it starts, so the feed's `season` is the one to pass in each league:
+    shape: (1, 3)
+    ┌───────────────────┬────────┬──────────────────┐
+    │ date              ┆ status ┆ type_description │
+    │ ---               ┆ ---    ┆ ---              │
+    │ str               ┆ str    ┆ str              │
+    ╞═══════════════════╪════════╪══════════════════╡
+    │ 2026-12-19T21:43Z ┆ Out    ┆ out              │
+    └───────────────────┴────────┴──────────────────┘
+
+
+
+The one-athlete function does not exist for college baseball and softball, the CFL, golf, lacrosse, or MLS, NWSL and the other
+soccer competitions, because ESPN has no such reports there.
+
+## Recipe: when will he get there?
+
+**The brief:** you run the graphics desk at an NBA broadcaster. Every winter some players close in on a round number of career
+points. The producer wants to know which ones are coming, which night to have each graphic ready, and which night to give up
+and tell the truck to relax.
+
+The simple answer is to divide the points a player needs by his average. Find out how wrong that is first.
+
+### 1. Get the data
+
+The [release files](../nba/reference/loaders/player.md#load_nba_player_boxscore) have every box score and the full schedule, with the
+games still to come.
 
 
 ```python
-for label, mod, prefix in [("NFL", nfl, "nfl"), ("NHL", nhl, "nhl")]:
-    feed_lg = safe(f"{label} injuries feed", lambda: getattr(mod, f"espn_{prefix}_injuries")(return_parsed=False))
-    items_lg = [i for team in feed_lg["injuries"] for i in team["injuries"]] if feed_lg else []
-    if not items_lg:
-        continue
-    first = next((e for e in items_lg if e.get("details")), items_lg[0])
-    got = safe(f"{label} player injuries",
-               lambda: getattr(mod, f"espn_{prefix}_player_injuries")(athlete_id=athlete_id(first), season=feed_lg["season"]["year"]))
-    if got is not None:
-        print(label, first["athlete"]["displayName"], f"({got.height} report(s))")
-        display(got.select([c for c in ["status", "date", "details_type"] if c in got.columns]))
+def regular_season(season):
+    box = nba.load_nba_player_boxscore([season]).filter((pl.col("season_type") == 2) & (pl.col("minutes") > 0))
+    games = nba.load_nba_schedule([season]).filter(pl.col("season_type") == 2)
+    sides = [
+        games.select(
+            team_id=pl.col(f"{side}_id").cast(pl.Int64),
+            date=pl.col("game_date"),
+            game=pl.lit(prefix) + pl.col(f"{other}_abbreviation"),
+        )
+        for side, other, prefix in [("home", "away", "vs "), ("away", "home", "at ")]
+    ]
+    points = box.select(
+        "athlete_id",
+        player="athlete_display_name",
+        team_id=pl.col("team_id").cast(pl.Int64),
+        date="game_date",
+        points=pl.col("points").cast(pl.Int64),
+    )
+    return points.sort("date"), pl.concat(sides).unique(["team_id", "date"]).sort("team_id", "date")
+
+
+def scorers(points, day):
+    """Everyone averaging 15 or more on the morning of `day` who has played in the last ten days."""
+    return (
+        points.filter(pl.col("date") < day)
+        .group_by("athlete_id")
+        .agg(
+            pl.col("player", "team_id").last(),
+            games=pl.len(),
+            average=pl.col("points").mean(),
+            last=pl.col("date").last(),
+        )
+        .filter((pl.col("average") >= 15) & (pl.col("games") >= 12) & (pl.col("last") >= day - dt.timedelta(days=10)))
+    )
 ```
 
-    ✅ NFL injuries feed
+### 2. How wrong is the simple guess?
 
-
-    ✅ NFL player injuries
-    NFL Kedon Slovis (1 report(s))
-
-
-
-    shape: (1, 3)
-    ┌──────────────┬───────────────────┬──────────────┐
-    │ status       ┆ date              ┆ details_type │
-    │ ---          ┆ ---               ┆ ---          │
-    │ str          ┆ str               ┆ str          │
-    ╞══════════════╪═══════════════════╪══════════════╡
-    │ Questionable ┆ 2026-12-21T22:15Z ┆ Abdomen      │
-    └──────────────┴───────────────────┴──────────────┘
-
-
-    ✅ NHL injuries feed
-
-
-    ✅ NHL player injuries
-    NHL Ryan Poehling (1 report(s))
-
-
-
-    shape: (1, 3)
-    ┌────────────┬───────────────────┬──────────────┐
-    │ status     ┆ date              ┆ details_type │
-    │ ---        ┆ ---               ┆ ---          │
-    │ str        ┆ str               ┆ str          │
-    ╞════════════╪═══════════════════╪══════════════╡
-    │ Day-To-Day ┆ 2026-12-21T02:32Z ┆ Upper Body   │
-    └────────────┴───────────────────┴──────────────┘
-
-
-### ⚠️ Ten leagues have no `player_injuries` wrapper
-
-ESPN's Core v2 injuries route answered HTTP 500 for every athlete tried in MLS, Liga MX, the Champions League, the Europa League, NWSL, the World Cup, the Women's World Cup, college baseball and college softball, and lists no athletes at all for the CFL (checked 2026-12-04/05; [sdv-py #1508](https://github.com/sportsdataverse/sportsdataverse-py/pull/1508)). Those ten leagues have **no** `espn_<league>_player_injuries`. Each still has an `espn_<league>_injuries` wrapper for the league's injuries feed, but that feed is not a safe substitute: on 2026-12-05 it answered HTTP 500 for college baseball and softball and returned no entries for the CFL and the soccer leagues. The cell below checks which wrappers the installed version has, then calls each feed and counts its entries, so the page shows today's answer:
+Go back to three mornings in each of the last three seasons. For every scorer, pretend he needed 100, 200, 300 or 400 points,
+and count how many of his team's games it really took. Count the team's games, not his, because a night off is still a night
+the truck was waiting.
 
 
 ```python
-import importlib
-
-leagues = [("football.cfl", "cfl"), ("baseball.college_baseball", "college_baseball"),
-           ("baseball.college_softball", "college_softball"), ("soccer.mls", "mls"), ("soccer.ligamx", "ligamx"),
-           ("soccer.ucl", "ucl"), ("soccer.uel", "uel"), ("soccer.nwsl", "nwsl"), ("soccer.wc", "wc"),
-           ("soccer.wwc", "wwc"), ("nba", "nba")]  # nba is the control: it has both
 rows = []
-for module, prefix in leagues:
-    mod = importlib.import_module(f"sportsdataverse.{module}")
-    try:
-        raw = getattr(mod, f"espn_{prefix}_injuries")(return_parsed=False)
-        result = f"{sum(len(t['injuries']) for t in raw['injuries'])} entries"
-    except (NoDataError, AssetFetchError) as e:
-        code = re.search(r"HTTP \d+", str(e))
-        result = f"{type(e).__name__} ({code.group(0) if code else 'no HTTP code'})"
-    rows.append({"league": prefix,
-                 "player_injuries": hasattr(mod, f"espn_{prefix}_player_injuries"),
-                 "injuries feed": result})
-with pl.Config(tbl_rows=len(rows)):
-    display(pl.DataFrame(rows))
+for season in [2024, 2025, 2026]:
+    points, schedule = regular_season(season)
+    for day in [dt.date(season - 1, 12, 1), dt.date(season, 1, 1), dt.date(season, 2, 1)]:
+        for player in scorers(points, day).iter_rows(named=True):
+            ahead = schedule.filter((pl.col("team_id") == player["team_id"]) & (pl.col("date") >= day))[
+                "date"
+            ].to_list()
+            total = points.filter(
+                (pl.col("athlete_id") == player["athlete_id"]) & (pl.col("date") >= day)
+            ).with_columns(total=pl.col("points").cum_sum())
+            for needed in [100, 200, 300, 400]:
+                guess = needed / player["average"]
+                reached = total.filter(pl.col("total") >= needed)["date"].to_list()
+                took = sum(date <= reached[0] for date in ahead) if reached else None
+                rows.append((season, needed, guess, took, (took or 999) / guess))
+past = pl.DataFrame(rows, schema=["season", "needed", "guess", "took", "ratio"], orient="row")
+
+past.group_by("needed").agg(
+    guess=pl.col("guess").mean().round(1),
+    really_took=pl.col("took").median(),
+    guess_was_right=(pl.col("took") == pl.col("guess").ceil()).fill_null(False).mean().round(2),
+    not_that_season=pl.col("took").is_null().mean().round(2),
+).sort("needed")
 ```
 
 
-    shape: (11, 3)
-    ┌──────────────────┬─────────────────┬────────────────────────────┐
-    │ league           ┆ player_injuries ┆ injuries feed              │
-    │ ---              ┆ ---             ┆ ---                        │
-    │ str              ┆ bool            ┆ str                        │
-    ╞══════════════════╪═════════════════╪════════════════════════════╡
-    │ cfl              ┆ false           ┆ 0 entries                  │
-    │ college_baseball ┆ false           ┆ 0 entries                  │
-    │ college_softball ┆ false           ┆ AssetFetchError (HTTP 500) │
-    │ mls              ┆ false           ┆ 0 entries                  │
-    │ ligamx           ┆ false           ┆ 0 entries                  │
-    │ ucl              ┆ false           ┆ 0 entries                  │
-    │ uel              ┆ false           ┆ 0 entries                  │
-    │ nwsl             ┆ false           ┆ 0 entries                  │
-    │ wc               ┆ false           ┆ 0 entries                  │
-    │ wwc              ┆ false           ┆ 0 entries                  │
-    │ nba              ┆ true            ┆ 112 entries                │
-    └──────────────────┴─────────────────┴────────────────────────────┘
 
 
-The generic soccer family `espn_soccer_player_injuries(league=...)` stays, but raises `AssetFetchError` for those soccer leagues because the route answers 500. A feed that returns no entries is not an error: check the count before you rely on it, and snapshot a feed that has entries (`sportsdataverse.espn_snapshots.espn_injuries_snapshot`) if you want a history.
+    shape: (4, 5)
+    ┌────────┬───────┬─────────────┬─────────────────┬─────────────────┐
+    │ needed ┆ guess ┆ really_took ┆ guess_was_right ┆ not_that_season │
+    │ ---    ┆ ---   ┆ ---         ┆ ---             ┆ ---             │
+    │ i64    ┆ f64   ┆ f64         ┆ f64             ┆ f64             │
+    ╞════════╪═══════╪═════════════╪═════════════════╪═════════════════╡
+    │ 100    ┆ 5.0   ┆ 6.0         ┆ 0.27            ┆ 0.03            │
+    │ 200    ┆ 9.9   ┆ 12.0        ┆ 0.17            ┆ 0.05            │
+    │ 300    ┆ 14.9  ┆ 17.0        ┆ 0.11            ┆ 0.1             │
+    │ 400    ┆ 19.8  ┆ 22.0        ┆ 0.11            ┆ 0.17            │
+    └────────┴───────┴─────────────┴─────────────────┴─────────────────┘
 
-## 🧭 Where next
 
-- Every generated `espn_<league>_<endpoint>` wrapper takes `return_parsed=False` for the raw body and `return_as_pandas=True` for pandas.
-- Frames from different leagues have different injury columns; stack them with `pl.concat(..., how="diagonal")`.
-- Other Core v2 athlete wrappers: `espn_<league>_player_awards`, `_player_contracts`, `_player_records`, `_player_seasons`, `_player_notes` and `_player_vs_player`. The full list is on the [NBA Core v2 reference page](../nba/reference/core.md).
-- For the newer ESPN leagues, see the [other ESPN leagues tutorial](15_other_espn_leagues_intro.md).
+
+The simple guess names the right night about a quarter of the time at 100 points and one time in ten at 300 or more. It also
+runs early, because players rest, get hurt and get traded.
+
+### 3. Turn one date into three
+
+Instead of one night, give the producer three: the first night it could happen, the night it becomes more likely than not, and
+the night by which it has happened four times in five. Measure them as multiples of the simple guess in two seasons, then test
+them on the third.
+
+
+```python
+CHANCES = {"first": 0.1, "even": 0.5, "safe": 0.8}
+
+
+def stretch(rows):
+    return {name: rows["ratio"].quantile(chance) for name, chance in CHANCES.items()}
+
+
+learned = stretch(past.filter(pl.col("season") < 2026))
+test = past.filter(pl.col("season") == 2026)
+pl.DataFrame(
+    {
+        "night": list(CHANCES),
+        "times_the_guess": [round(value, 2) for value in learned.values()],
+        "promised": list(CHANCES.values()),
+        "happened_by_then_in_2026": [round((test["ratio"] <= value).mean(), 2) for value in learned.values()],
+    }
+)
+```
+
+
+
+
+    shape: (3, 4)
+    ┌───────┬─────────────────┬──────────┬──────────────────────────┐
+    │ night ┆ times_the_guess ┆ promised ┆ happened_by_then_in_2026 │
+    │ ---   ┆ ---             ┆ ---      ┆ ---                      │
+    │ str   ┆ f64             ┆ f64      ┆ f64                      │
+    ╞═══════╪═════════════════╪══════════╪══════════════════════════╡
+    │ first ┆ 0.91            ┆ 0.1      ┆ 0.06                     │
+    │ even  ┆ 1.19            ┆ 0.5      ┆ 0.42                     │
+    │ safe  ┆ 1.62            ┆ 0.8      ┆ 0.71                     │
+    └───────┴─────────────────┴──────────┴──────────────────────────┘
+
+
+
+In 2026 it all came later than promised, because more scorers missed time that year. The dates are still far better than one
+guess. For the real forecast, use all three seasons, so that the bad year counts too.
+
+### 4. Who is coming up?
+
+Now the live part. Ask Core v2 for the career total of everyone averaging 15 or more, and find the next multiple of 1,000. The
+page is dated December 22, 2026, so points scored since then are taken off. For your own list, set `DAY` to
+`dt.date.today()`.
+
+
+```python
+DAY = dt.date(2026, 12, 22)
+points, schedule = regular_season(SEASON)
+since = dict(points.filter(pl.col("date") >= DAY).group_by("athlete_id").agg(pl.col("points").sum()).iter_rows())
+times = stretch(past)
+
+rows = []
+for player in scorers(points, DAY).iter_rows(named=True):
+    stats = nba.espn_nba_player_career_stats(athlete_id=player["athlete_id"])
+    total = int(stats.filter(pl.col("stat_name") == "points")["stat_value"][0]) - since.get(player["athlete_id"], 0)
+    milestone = (total // 1000 + 1) * 1000
+    ahead = schedule.filter((pl.col("team_id") == player["team_id"]) & (pl.col("date") >= DAY)).rows(named=True)
+    row = {"player": player["player"], "milestone": milestone, "needs": milestone - total}
+    for name, value in times.items():
+        night = max(round((milestone - total) / player["average"] * value), 1)
+        row[name] = ahead[night - 1]["date"] if night <= len(ahead) else None
+        row[f"{name}_game"] = ahead[night - 1]["game"] if night <= len(ahead) else None
+    rows.append(row)
+calendar = pl.DataFrame(rows, infer_schema_length=None).filter(pl.col("first").is_not_null()).sort("first")
+
+big = calendar.filter(pl.col("milestone") >= 10_000)
+nights = [
+    pl.concat_str(pl.col(name).dt.strftime("%b %e"), pl.col(f"{name}_game"), separator=" ")
+    .fill_null("next season")
+    .alias(name)
+    for name in CHANCES
+]
+big.select("player", "milestone", "needs", *nights).head(10)
+```
+
+
+
+
+    shape: (10, 6)
+    ┌────────────────────┬───────────┬───────┬────────────────┬────────────────┬───────────────┐
+    │ player             ┆ milestone ┆ needs ┆ first          ┆ even           ┆ safe          │
+    │ ---                ┆ ---       ┆ ---   ┆ ---            ┆ ---            ┆ ---           │
+    │ str                ┆ i64       ┆ i64   ┆ str            ┆ str            ┆ str           │
+    ╞════════════════════╪═══════════╪═══════╪════════════════╪════════════════╪═══════════════╡
+    │ Stephen Curry      ┆ 27000     ┆ 10    ┆ Dec 22 vs DAL  ┆ Dec 22 vs DAL  ┆ Dec 22 vs DAL │
+    │ Trae Young         ┆ 13000     ┆ 5     ┆ Dec 22 vs TOR  ┆ Dec 22 vs TOR  ┆ Dec 22 vs TOR │
+    │ Donovan Mitchell   ┆ 16000     ┆ 18    ┆ Dec 23 at WSH  ┆ Dec 23 at WSH  ┆ Dec 23 at WSH │
+    │ Joel Embiid        ┆ 14000     ┆ 34    ┆ Dec 25 at LAL  ┆ Dec 25 at LAL  ┆ Dec 27 at LAC │
+    │ Bam Adebayo        ┆ 11000     ┆ 51    ┆ Dec 25 at BOS  ┆ Dec 27 vs CHA  ┆ Dec 29 at DAL │
+    │ Karl-Anthony Towns ┆ 17000     ┆ 62    ┆ Dec 27 vs BKN  ┆ Dec 30 at UTAH ┆ Dec 31 at PHX │
+    │ Luka Doncic        ┆ 16000     ┆ 142   ┆ Dec 29 vs HOU  ┆ Dec 31 at NO   ┆ Jan  3 at TOR │
+    │ Devin Booker       ┆ 19000     ┆ 151   ┆ Dec 31 vs NY   ┆ Jan  4 vs BOS  ┆ Jan 10 vs CHI │
+    │ Jayson Tatum       ┆ 15000     ┆ 147   ┆ Jan  1 at UTAH ┆ Jan  4 at PHX  ┆ Jan  9 at LAC │
+    │ Julius Randle      ┆ 16000     ┆ 182   ┆ Jan  4 at UTAH ┆ Jan  9 vs HOU  ┆ Jan 16 at BOS │
+    └────────────────────┴───────────┴───────┴────────────────┴────────────────┴───────────────┘
+
+
+
+### 5. The chart
+
+This is the page to hang on the wall of the truck. A bar that runs to the last day of the season is one that may have to wait
+for the next.
+
+
+```python
+wall = big.head(10).reverse()
+end = schedule["date"].max()
+
+fig, ax = plt.subplots(figsize=(9, 5))
+labels = [f"{row['player']}, {row['milestone']:,}" for row in wall.iter_rows(named=True)]
+last = wall["safe"].fill_null(end)
+ax.hlines(labels, wall["first"], last, color="#9ecae1", linewidth=9)
+known = wall["even"].is_not_null()
+ax.scatter(
+    wall["even"].filter(known), [label for label, ok in zip(labels, known) if ok], color="#08519c", s=60, zorder=3
+)
+ax.set_title(f"{wall['player'][-1]} is next. Bar: first chance to 80%. Dot: even odds")
+ax.spines[["top", "right"]].set_visible(False)
+ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(ax.xaxis.get_major_locator()))
+plt.tight_layout()
+plt.show()
+```
+
+
+
+![png](22_espn_core_v2_players_files/22_espn_core_v2_players_26_0.png)
+
+
+
+**The answer:** have each graphic ready at 0.9 times the simple guess, expect it around 1.2 times, and do not stand down before
+about 1.7 times. For someone who needs 200 points and scores 25 a game, that is his team's 7th game, 10th game and 14th game
+from now, not just "eight games from now".
+
+Update the list every morning, because the window shrinks quickly as the player gets close. Two cautions: it knows nothing about
+tonight's injury report, which is one `espn_injuries_snapshot` away, and official totals come from the NBA, so check the last
+few points against them before you go on air.
+
+It works for any stat that adds up. For rebounds, use `rebounds` in both places. For the NHL, use `goals` with
+[`load_nhl_player_box`](../nhl/reference/additional/sportsdataverse-data-releases.md#load_nhl_player_box), and measure the three
+multiples again, because goals come in smaller numbers and the window is wider.
+
+## Where to next
+
+- `espn_nba_player_awards`, `espn_nba_player_contracts` and the rest of the athlete functions are on the
+  [NBA Core v2 page](../nba/reference/core.md).
+- For the raw reply add `return_parsed=False`, and for pandas `return_as_pandas=True`.
+- [More ESPN leagues](15_other_espn_leagues_intro.md) covers the smaller leagues that have the same functions.

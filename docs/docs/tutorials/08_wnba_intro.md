@@ -6,1104 +6,698 @@ sidebar_position: 3
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/08_wnba_intro.ipynb
 ---
 
-# 🏀 Women's basketball with `sportsdataverse-py`
+# 🏀 The WNBA
 
 > This page is the executed notebook [`08_wnba_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/08_wnba_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/08_wnba_intro.ipynb) to run it yourself.
 
-Welcome! In just a few lines of Python you're about to pull **WNBA** teams, rosters, schedules, play-by-play, season stats, standings and the draft — all as tidy [polars](https://pola.rs) DataFrames that are ready to model. 🚀
+Every WNBA game since 2003 with box scores and play-by-play, shot locations, player impact ratings, and live scores, rosters
+and injuries from ESPN. No key needed.
 
-`sportsdataverse.wnba` leads with ESPN's rich public API (the `espn_wnba_*` family) and tops it off with `load_wnba_*` **parquet loaders** that hand you whole seasons in one shot. **No API key needed.** 🎉
+If you know the R package [wehoop](https://wehoop.sportsdataverse.org), the names will look familiar. The page ends with a
+[recipe](#recipe-your-star-is-out-who-do-you-pick-up): your star is out for a week or more, so who do you pick up?
 
-If you've used the R package [wehoop](https://wehoop.sportsdataverse.org), these names will feel right at home. Let's go hoop! 🏀
-
-## 🧰 The toolbox
-
-Every accessor returns a tidy **polars** `DataFrame` by default — pass `return_as_pandas=True` for pandas, or `raw=True` (where supported) for the untouched ESPN JSON. Here's the whole kit (click any name for the full reference):
-
-| Function | What it gives you | Source |
-|---|---|---|
-| [`espn_wnba_teams`](../wnba/reference/additional/espn-2.md#espn_wnba_teams) | One row per franchise (grab `team_id`s) | ⭐ ESPN |
-| [`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster) | A team's active roster for a season | ⭐ ESPN |
-| [`espn_wnba_schedule`](../wnba/reference/additional/espn-2.md#espn_wnba_schedule) | Games + results for a date or date range | ⭐ ESPN |
-| [`espn_wnba_pbp`](../wnba/reference/additional/espn.md#espn_wnba_pbp) | Event-level play-by-play for one game | ⭐ ESPN |
-| [`espn_wnba_player_stats`](../wnba/reference/additional/espn.md#espn_wnba_player_stats) | A player's season stat line (wide) | ⭐ ESPN |
-| [`espn_wnba_team_stats`](../wnba/reference/additional/espn-2.md#espn_wnba_team_stats) | A team's season stats (Averages/Totals/Misc) | ⭐ ESPN |
-| [`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings) | League standings, one row per team | ⭐ ESPN |
-| [`espn_wnba_draft`](../wnba/reference/additional/espn.md#espn_wnba_draft) | Every draft pick for a season | ⭐ ESPN |
-| [`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) | The refs who worked a game | ⭐ ESPN |
-| [`load_wnba_schedule`](../wnba/reference/loaders/schedule.md#load_wnba_schedule) | Whole-season schedule (parquet release) | 📦 loader |
-| [`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) | Whole-season player box scores | 📦 loader |
-| [`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) | Whole-season team box scores | 📦 loader |
-| [`load_wnba_player_season_stats`](../wnba/reference/loaders/player.md#load_wnba_player_season_stats) | Season-aggregated player stats | 📦 loader |
-| [`load_wnba_pbp`](../wnba/reference/loaders/other.md#load_wnba_pbp) | Whole-season play-by-play | 📦 loader |
-| [`load_wnba_shots`](../wnba/reference/loaders/other.md#load_wnba_shots) | Shot-location data | 📦 loader |
-| [`load_wnba_standings`](../wnba/reference/loaders/other.md#load_wnba_standings) | Whole-season standings (long) | 📦 loader |
-| [`load_wnba_rosters`](../wnba/reference/loaders/other.md#load_wnba_rosters) | Whole-season rosters | 📦 loader |
-| [`load_wnba_draft`](../wnba/reference/loaders/other.md#load_wnba_draft) | Whole-season draft picks | 📦 loader |
-| [`most_recent_wnba_season`](../wnba/reference/additional/dates-and-seasons.md#most_recent_wnba_season) | The latest season year | 🛠️ helper |
-
-⭐ = the **premium ESPN live API** · 📦 = bulk parquet loaders · 🛠️ = helpers.
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
-pip install "sportsdataverse[sdvplot,sportypy]"   # optional: the shot chart
+pip install "sportsdataverse[sdvplot,sportypy]" matplotlib
 ```
 
-That's it — the ESPN endpoints are public, so there's nothing to configure. 😊
+The extras are only for the shot chart.
 
-
-```python
-import polars as pl
-import sportsdataverse as sdv
-import sportsdataverse.wnba as wnba
-
-SEASON = 2024  # a complete season, so every cell has data to show
-print('most recent WNBA season:', wnba.most_recent_wnba_season())
-```
-
-    most recent WNBA season: 2026
-
-
-ESPN's live endpoints are seasonal and occasionally rate-limited, so a tiny `safe()` helper runs each risky call defensively — you get the frame when the feed is up, and a friendly one-liner when it isn't (never a scary traceback). The `load_wnba_*` loaders read static parquet releases and are rock-solid, so we let those run bare. 🛟
-
-
-```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    """Run a live call; print a one-liner instead of raising on failure."""
-    try:
-        out = thunk()
-        print(f'✅ {label}')
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
-```
-
-## 🏟️ Teams
-
-[`espn_wnba_teams`](../wnba/reference/additional/espn-2.md#espn_wnba_teams) returns one row per franchise. The `team_id`, location, name and abbreviation are the keys you'll reuse to fetch rosters, schedules and stats.
-
-
-```python
-teams = safe('WNBA teams', wnba.espn_wnba_teams)
-print('shape:', None if teams is None else teams.shape)
-(teams.select(['team_id', 'team_location', 'team_name',
-               'team_abbreviation', 'team_display_name']).head(15)
- if teams is not None else 'teams unavailable')
-```
-
-    ✅ WNBA teams
-    shape: (15, 14)
-
-
-
-
-
-    shape: (15, 5)
-    ┌─────────┬───────────────┬───────────┬───────────────────┬────────────────────────┐
-    │ team_id ┆ team_location ┆ team_name ┆ team_abbreviation ┆ team_display_name      │
-    │ ---     ┆ ---           ┆ ---       ┆ ---               ┆ ---                    │
-    │ i64     ┆ str           ┆ str       ┆ str               ┆ str                    │
-    ╞═════════╪═══════════════╪═══════════╪═══════════════════╪════════════════════════╡
-    │ 20      ┆ Atlanta       ┆ Dream     ┆ ATL               ┆ Atlanta Dream          │
-    │ 19      ┆ Chicago       ┆ Sky       ┆ CHI               ┆ Chicago Sky            │
-    │ 3       ┆ Dallas        ┆ Wings     ┆ DAL               ┆ Dallas Wings           │
-    │ 129689  ┆ Golden State  ┆ Valkyries ┆ GS                ┆ Golden State Valkyries │
-    │ 4       ┆ Houston       ┆ Comets    ┆ HOU               ┆ Houston Comets         │
-    │ …       ┆ …             ┆ …         ┆ …                 ┆ …                      │
-    │ 11      ┆ Phoenix       ┆ Mercury   ┆ PHX               ┆ Phoenix Mercury        │
-    │ 132052  ┆ Portland      ┆ Fire      ┆ POR               ┆ Portland Fire          │
-    │ 14      ┆ Seattle       ┆ Storm     ┆ SEA               ┆ Seattle Storm          │
-    │ 131935  ┆ Toronto       ┆ Tempo     ┆ TOR               ┆ Toronto Tempo          │
-    │ 16      ┆ Washington    ┆ Mystics   ┆ WSH               ┆ Washington Mystics     │
-    └─────────┴───────────────┴───────────┴───────────────────┴────────────────────────┘
-
-
-
-## 👥 Team roster — Las Vegas Aces
-
-[`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster) lists active players for one team in a season. The back-to-back champion Aces are `team_id=17`. Player columns are unprefixed (`athlete_id`, `full_name`, `jersey`, `position_abbreviation`).
-
-
-```python
-aces = safe('Aces roster', lambda: wnba.espn_wnba_team_roster(team_id=17, season=SEASON))
-(aces.select(['athlete_id', 'full_name', 'jersey',
-              'position_abbreviation', 'display_height', 'age']).head(12)
- if aces is not None else 'roster unavailable')
-```
-
-    ✅ Aces roster
-
-
-
-
-
-    shape: (12, 6)
-    ┌────────────┬──────────────────┬────────┬───────────────────────┬────────────────┬─────┐
-    │ athlete_id ┆ full_name        ┆ jersey ┆ position_abbreviation ┆ display_height ┆ age │
-    │ ---        ┆ ---              ┆ ---    ┆ ---                   ┆ ---            ┆ --- │
-    │ str        ┆ str              ┆ str    ┆ str                   ┆ str            ┆ i64 │
-    ╞════════════╪══════════════════╪════════╪═══════════════════════╪════════════════╪═════╡
-    │ 4433633    ┆ Kierstan Bell    ┆ 1      ┆ F                     ┆ 6' 1"          ┆ 26  │
-    │ 3916514    ┆ Kalani Brown     ┆ 20     ┆ C                     ┆ 6' 7"          ┆ 29  │
-    │ 4281190    ┆ Dana Evans       ┆ 11     ┆ G                     ┆ 5' 6"          ┆ 28  │
-    │ 2529122    ┆ Chelsea Gray     ┆ 12     ┆ G                     ┆ 5' 11"         ┆ 34  │
-    │ 4609797    ┆ Ta'Niya Latson   ┆ 5      ┆ G                     ┆ 5' 8"          ┆ 22  │
-    │ …          ┆ …                ┆ …      ┆ …                     ┆ …              ┆ …   │
-    │ 4682855    ┆ Justine Pissott  ┆ 13     ┆ G                     ┆ 6' 4"          ┆ 22  │
-    │ 4398776    ┆ NaLyssa Smith    ┆ 3      ┆ F                     ┆ 6' 4"          ┆ 26  │
-    │ 3099736    ┆ Stephanie Talbot ┆ 7      ┆ F                     ┆ 6' 2"          ┆ 32  │
-    │ 3142086    ┆ Brianna Turner   ┆ 21     ┆ F                     ┆ 6' 3"          ┆ 30  │
-    │ 3149391    ┆ A'ja Wilson      ┆ 22     ┆ C                     ┆ 6' 4"          ┆ 30  │
-    └────────────┴──────────────────┴────────┴───────────────────────┴────────────────┴─────┘
-
-
-
-## 📅 Schedule
-
-[`espn_wnba_schedule`](../wnba/reference/additional/espn-2.md#espn_wnba_schedule) takes `dates=YYYYMMDD` for a single day, or a `'YYYYMMDD-YYYYMMDD'` string for a range. Team-name columns are `home_display_name` / `away_display_name`, and `home_score` / `away_score` come back as **strings** — cast before doing arithmetic.
-
-The range below (Oct 16–20, 2024) is the back half of the 2024 WNBA Finals. Let's cast the scores and derive a winning margin to show a small polars transform.
-
-
-```python
-finals = safe('2024 Finals Game 5',
-              lambda: wnba.espn_wnba_schedule(dates='20241020'))
-if finals is not None and finals.height:
-    out = (finals
-        .select(['id', 'home_display_name', 'away_display_name',
-                 'home_score', 'away_score', 'status_type_description'])
-        .with_columns([
-            pl.col('home_score').cast(pl.Int64, strict=False).alias('home_pts'),
-            pl.col('away_score').cast(pl.Int64, strict=False).alias('away_pts'),
-        ])
-        .with_columns((pl.col('home_pts') - pl.col('away_pts')).abs().alias('margin')))
-else:
-    out = 'schedule unavailable'
-out
-```
-
-    ✅ 2024 Finals Game 5
-
-
-
-
-
-    shape: (1, 9)
-    ┌───────────┬────────────┬────────────┬────────────┬───┬────────────┬──────────┬──────────┬────────┐
-    │ id        ┆ home_displ ┆ away_displ ┆ home_score ┆ … ┆ status_typ ┆ home_pts ┆ away_pts ┆ margin │
-    │ ---       ┆ ay_name    ┆ ay_name    ┆ ---        ┆   ┆ e_descript ┆ ---      ┆ ---      ┆ ---    │
-    │ i64       ┆ ---        ┆ ---        ┆ str        ┆   ┆ ion        ┆ i64      ┆ i64      ┆ i64    │
-    │           ┆ str        ┆ str        ┆            ┆   ┆ ---        ┆          ┆          ┆        │
-    │           ┆            ┆            ┆            ┆   ┆ str        ┆          ┆          ┆        │
-    ╞═══════════╪════════════╪════════════╪════════════╪═══╪════════════╪══════════╪══════════╪════════╡
-    │ 401726992 ┆ New York   ┆ Minnesota  ┆ 67         ┆ … ┆ Final      ┆ 67       ┆ 62       ┆ 5      │
-    │           ┆ Liberty    ┆ Lynx       ┆            ┆   ┆            ┆          ┆          ┆        │
-    └───────────┴────────────┴────────────┴────────────┴───┴────────────┴──────────┴──────────┴────────┘
-
-
-
-## 🎬 Play-by-play — 2024 Finals Game 5
-
-[`espn_wnba_pbp`](../wnba/reference/additional/espn.md#espn_wnba_pbp) with `return_parsed=False` returns a **dict** of component pieces (`plays`, `boxscore`, `header`, `winprobability`, …). The `plays` entry is a list of raw ESPN dicts; build a frame with `pl.DataFrame(..., infer_schema_length=None)`. Its columns use raw **dot-notation** (`period.number`, `clock.displayValue`, `scoringPlay`, `type.text`).
-
-
-```python
-pbp = safe('Game 5 pbp', lambda: wnba.espn_wnba_pbp(game_id=401726992, return_parsed=False))
-print('dict keys:', list(pbp.keys())[:8] if pbp is not None else None)
-if pbp is not None and pbp.get('plays'):
-    plays = pl.DataFrame(pbp['plays'], infer_schema_length=None)
-    out = plays.select(['period.number', 'clock.displayValue',
-                        'type.text', 'text', 'scoringPlay']).head(10)
-else:
-    plays = None
-    out = 'pbp unavailable'
-out
-```
-
-    ✅ Game 5 pbp
-    dict keys: ['gameId', 'plays', 'winprobability', 'boxscore', 'header', 'format', 'broadcasts', 'videos']
-
-
-
-
-
-    shape: (10, 5)
-    ┌───────────────┬────────────────────┬───────────────────────┬───────────────────────┬─────────────┐
-    │ period.number ┆ clock.displayValue ┆ type.text             ┆ text                  ┆ scoringPlay │
-    │ ---           ┆ ---                ┆ ---                   ┆ ---                   ┆ ---         │
-    │ i64           ┆ str                ┆ str                   ┆ str                   ┆ bool        │
-    ╞═══════════════╪════════════════════╪═══════════════════════╪═══════════════════════╪═════════════╡
-    │ 1             ┆ 10:00              ┆ Jumpball              ┆ Napheesa Collier vs.  ┆ false       │
-    │               ┆                    ┆                       ┆ Jonquel J…            ┆             │
-    │ 1             ┆ 9:35               ┆ Cutting Layup Shot    ┆ Napheesa Collier      ┆ true        │
-    │               ┆                    ┆                       ┆ makes 3-foot …        ┆             │
-    │ 1             ┆ 9:12               ┆ Pullup Jump Shot      ┆ Sabrina Ionescu       ┆ false       │
-    │               ┆                    ┆                       ┆ misses 24-foot…       ┆             │
-    │ 1             ┆ 9:09               ┆ Defensive Rebound     ┆ Bridget Carleton      ┆ false       │
-    │               ┆                    ┆                       ┆ defensive reb…        ┆             │
-    │ 1             ┆ 8:55               ┆ Personal Foul         ┆ Betnijah              ┆ false       │
-    │               ┆                    ┆                       ┆ Laney-Hamilton        ┆             │
-    │               ┆                    ┆                       ┆ person…               ┆             │
-    │ 1             ┆ 8:50               ┆ Out of Bounds - Lost  ┆ Courtney Williams out ┆ false       │
-    │               ┆                    ┆ Ball Turn…            ┆ of bound…             ┆             │
-    │ 1             ┆ 8:31               ┆ Jump Shot             ┆ Breanna Stewart       ┆ false       │
-    │               ┆                    ┆                       ┆ misses 13-foot…       ┆             │
-    │ 1             ┆ 8:28               ┆ Defensive Rebound     ┆ Napheesa Collier      ┆ false       │
-    │               ┆                    ┆                       ┆ defensive reb…        ┆             │
-    │ 1             ┆ 8:07               ┆ Cutting Layup Shot    ┆ Napheesa Collier      ┆ true        │
-    │               ┆                    ┆                       ┆ makes 3-foot …        ┆             │
-    │ 1             ┆ 8:00               ┆ Lost Ball Turnover    ┆ Breanna Stewart lost  ┆ false       │
-    │               ┆                    ┆                       ┆ ball turn…            ┆             │
-    └───────────────┴────────────────────┴───────────────────────┴───────────────────────┴─────────────┘
-
-
-
-Filter to scoring plays only to watch the lead change down the stretch.
-
-
-```python
-(plays
-    .filter(pl.col('scoringPlay'))
-    .select(['period.number', 'clock.displayValue', 'homeScore', 'awayScore', 'text'])
-    .tail(8)
- if plays is not None else 'pbp unavailable')
-```
-
-
-
-
-    shape: (8, 5)
-    ┌───────────────┬────────────────────┬───────────┬───────────┬─────────────────────────────────┐
-    │ period.number ┆ clock.displayValue ┆ homeScore ┆ awayScore ┆ text                            │
-    │ ---           ┆ ---                ┆ ---       ┆ ---       ┆ ---                             │
-    │ i64           ┆ str                ┆ i64       ┆ i64       ┆ str                             │
-    ╞═══════════════╪════════════════════╪═══════════╪═══════════╪═════════════════════════════════╡
-    │ 4             ┆ 0:5.0              ┆ 59        ┆ 60        ┆ Breanna Stewart makes free thr… │
-    │ 4             ┆ 0:5.0              ┆ 60        ┆ 60        ┆ Breanna Stewart makes free thr… │
-    │ 5             ┆ 4:52               ┆ 63        ┆ 60        ┆ Leonie Fiebich makes 23-foot t… │
-    │ 5             ┆ 3:14               ┆ 65        ┆ 60        ┆ Nyara Sabally makes two point … │
-    │ 5             ┆ 1:51               ┆ 65        ┆ 61        ┆ Kayla McBride makes free throw… │
-    │ 5             ┆ 1:51               ┆ 65        ┆ 62        ┆ Kayla McBride makes free throw… │
-    │ 5             ┆ 0:10.0             ┆ 66        ┆ 62        ┆ Breanna Stewart makes free thr… │
-    │ 5             ┆ 0:10.0             ┆ 67        ┆ 62        ┆ Breanna Stewart makes free thr… │
-    └───────────────┴────────────────────┴───────────┴───────────┴─────────────────────────────────┘
-
-
-
-## 🌟 Player season stats — Caitlin Clark
-
-[`espn_wnba_player_stats`](../wnba/reference/additional/espn.md#espn_wnba_player_stats) returns a single **wide** row covering ESPN's `general` / `offensive` / `defensive` stat groups (averages and totals). The 2024 Rookie of the Year, Caitlin Clark, is `athlete_id=4433403`. Pass `total=True` for season totals instead of per-game averages.
-
-
-```python
-cc = safe('Caitlin Clark stats',
-          lambda: wnba.espn_wnba_player_stats(athlete_id=4433403, season=SEASON))
-(cc.select(['full_name', 'team_abbreviation', 'general_games_played',
-            'offensive_avg_points', 'offensive_avg_assists',
-            'general_avg_rebounds', 'offensive_three_point_field_goal_pct'])
- if cc is not None else 'player stats unavailable')
-```
-
-    ✅ Caitlin Clark stats
-
-
-
-
-
-    shape: (1, 7)
-    ┌──────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┬─────────────┐
-    │ full_name    ┆ team_abbrev ┆ general_gam ┆ offensive_a ┆ offensive_a ┆ general_avg ┆ offensive_t │
-    │ ---          ┆ iation      ┆ es_played   ┆ vg_points   ┆ vg_assists  ┆ _rebounds   ┆ hree_point_ │
-    │ str          ┆ ---         ┆ ---         ┆ ---         ┆ ---         ┆ ---         ┆ field_go…   │
-    │              ┆ str         ┆ f64         ┆ f64         ┆ f64         ┆ f64         ┆ ---         │
-    │              ┆             ┆             ┆             ┆             ┆             ┆ f64         │
-    ╞══════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╪═════════════╡
-    │ Caitlin      ┆ IND         ┆ 40.0        ┆ 19.225      ┆ 8.425       ┆ 5.675       ┆ 34.366196   │
-    │ Clark        ┆             ┆             ┆             ┆             ┆             ┆             │
-    └──────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┴─────────────┘
-
-
-
-## 📊 Team season stats
-
-[`espn_wnba_team_stats`](../wnba/reference/additional/espn-2.md#espn_wnba_team_stats) returns a **dict** keyed by category — `{'Averages', 'Totals', 'Misc'}`. Each value is a long frame of `stat_name` / `display_value` rows, so index into the dict rather than calling `.head()` on the return directly.
-
-
-```python
-aces_stats = safe('Aces team stats',
-                  lambda: wnba.espn_wnba_team_stats(team_id=17, season=SEASON))
-print('categories:', list(aces_stats.keys()) if aces_stats is not None else None)
-(aces_stats['Averages'].select(['stat_name', 'abbreviation', 'display_value']).head(10)
- if aces_stats is not None else 'team stats unavailable')
-```
-
-    ✅ Aces team stats
-    categories: ['Averages', 'Totals', 'Misc']
-
-
-
-
-
-    shape: (8, 3)
-    ┌──────────────────────────┬──────────────┬───────────────┐
-    │ stat_name                ┆ abbreviation ┆ display_value │
-    │ ---                      ┆ ---          ┆ ---           │
-    │ str                      ┆ str          ┆ str           │
-    ╞══════════════════════════╪══════════════╪═══════════════╡
-    │ Rebounds Per Game        ┆ REB          ┆ 34.1          │
-    │ Assist To Turnover Ratio ┆ AST/TO       ┆ 1.9           │
-    │ Fouls Per Game           ┆ PF           ┆ 16.5          │
-    │ Games Played             ┆ GP           ┆ 40            │
-    │ Games Started            ┆ GS           ┆ 0             │
-    │ Minutes Per Game         ┆ MIN          ┆ 0.0           │
-    │ Rebounds                 ┆ REB          ┆ 1364          │
-    │ Rebounds                 ┆ REB          ┆ 1364          │
-    └──────────────────────────┴──────────────┴───────────────┘
-
-
-
-## 🍳 Cookbook: common WNBA tasks
-
-Now for the fun part. These twelve recipes are the everyday tasks you'll reach for constantly — each blends a premium ESPN call (or a parquet loader) with a few polars expressions. They're all correct, runnable Python. The ESPN-backed recipes wear the `safe()` seatbelt; the loader-backed ones are rock-solid and run bare. 🧑‍🍳
-
-### Recipe 1 — Standings table 🏆
-
-[`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings) gives one row per team with wins, losses, win percentage and point differential. Sort by win percentage to get the playoff picture.
-
-
-```python
-standings = safe('2024 standings', lambda: wnba.espn_wnba_standings(season=SEASON))
-(standings
-    .select(['team_display_name', 'wins', 'losses', 'win_percent', 'point_differential'])
-    .sort('win_percent', descending=True)
-    .head(8)
- if standings is not None else 'standings unavailable')
-```
-
-    ✅ 2024 standings
-
-
-
-
-
-    shape: (8, 5)
-    ┌───────────────────┬──────┬────────┬─────────────┬────────────────────┐
-    │ team_display_name ┆ wins ┆ losses ┆ win_percent ┆ point_differential │
-    │ ---               ┆ ---  ┆ ---    ┆ ---         ┆ ---                │
-    │ str               ┆ i64  ┆ i64    ┆ f64         ┆ f64                │
-    ╞═══════════════════╪══════╪════════╪═════════════╪════════════════════╡
-    │ New York Liberty  ┆ 32   ┆ 8      ┆ 0.8         ┆ 366.0              │
-    │ Minnesota Lynx    ┆ 30   ┆ 10     ┆ 0.75        ┆ 255.0              │
-    │ Connecticut Sun   ┆ 28   ┆ 12     ┆ 0.7         ┆ 260.0              │
-    │ Las Vegas Aces    ┆ 27   ┆ 13     ┆ 0.675       ┆ 219.0              │
-    │ Seattle Storm     ┆ 25   ┆ 15     ┆ 0.625       ┆ 179.0              │
-    │ Indiana Fever     ┆ 20   ┆ 20     ┆ 0.5         ┆ -107.0             │
-    │ Phoenix Mercury   ┆ 19   ┆ 21     ┆ 0.475       ┆ -132.0             │
-    │ Atlanta Dream     ┆ 15   ┆ 25     ┆ 0.375       ┆ -110.0             │
-    └───────────────────┴──────┴────────┴─────────────┴────────────────────┘
-
-
-
-### Recipe 2 — Draft board 🎓
-
-[`espn_wnba_draft`](../wnba/reference/additional/espn.md#espn_wnba_draft) lists every pick for a season. The 2024 draft headlined with Caitlin Clark going first overall to the Indiana Fever.
-
-
-```python
-draft = safe('2024 draft', lambda: wnba.espn_wnba_draft(season=SEASON))
-(draft.select(['overall_pick', 'team_display_name', 'athlete_display_name',
-               'athlete_position_abbreviation', 'school_name']).head(10)
- if draft is not None else 'draft unavailable')
-```
-
-    ✅ 2024 draft
-
-
-
-
-
-    shape: (10, 5)
-    ┌──────────────┬───────────────────┬──────────────────────┬──────────────────────┬─────────────────┐
-    │ overall_pick ┆ team_display_name ┆ athlete_display_name ┆ athlete_position_abb ┆ school_name     │
-    │ ---          ┆ ---               ┆ ---                  ┆ reviation            ┆ ---             │
-    │ i64          ┆ str               ┆ str                  ┆ ---                  ┆ str             │
-    │              ┆                   ┆                      ┆ str                  ┆                 │
-    ╞══════════════╪═══════════════════╪══════════════════════╪══════════════════════╪═════════════════╡
-    │ 1            ┆ null              ┆ Caitlin Clark        ┆ null                 ┆ Hawkeyes        │
-    │ 2            ┆ null              ┆ Cameron Brink        ┆ null                 ┆ Cardinal        │
-    │ 3            ┆ null              ┆ Kamilla Cardoso      ┆ null                 ┆ Gamecocks       │
-    │ 4            ┆ null              ┆ Rickea Jackson       ┆ null                 ┆ Lady Volunteers │
-    │ 5            ┆ null              ┆ Jacy Sheldon         ┆ null                 ┆ Buckeyes        │
-    │ 6            ┆ null              ┆ Aaliyah Edwards      ┆ null                 ┆ Huskies         │
-    │ 7            ┆ null              ┆ Angel Reese          ┆ null                 ┆ Tigers          │
-    │ 8            ┆ null              ┆ Alissa Pili          ┆ null                 ┆ Utes            │
-    │ 9            ┆ null              ┆ Carla Leite          ┆ null                 ┆ France          │
-    │ 10           ┆ null              ┆ Leila Lacan          ┆ null                 ┆ France          │
-    └──────────────┴───────────────────┴──────────────────────┴──────────────────────┴─────────────────┘
-
-
-
-### Recipe 3 — Top 10 scorers of the season 📈
-
-[`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) reads a whole season's player box scores from a parquet release (no per-game API calls). Drop did-not-play rows, then aggregate points and assists per player with polars. Loaders are reliable, so this one runs bare.
-
-
-```python
-box = wnba.load_wnba_player_boxscore(seasons=[SEASON])
-top_scorers = (
-    box
-    .filter(~pl.col('did_not_play'))
-    .group_by(['athlete_display_name', 'team_abbreviation'])
-    .agg([
-        pl.len().alias('games'),
-        pl.col('points').sum().alias('total_points'),
-        pl.col('points').mean().round(1).alias('ppg'),
-        pl.col('assists').mean().round(1).alias('apg'),
-    ])
-    .filter(pl.col('games') >= 20)
-    .sort('ppg', descending=True)
-    .head(10)
-)
-top_scorers
-```
-
-
-
-
-    shape: (10, 6)
-    ┌──────────────────────┬───────────────────┬───────┬──────────────┬──────┬─────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ games ┆ total_points ┆ ppg  ┆ apg │
-    │ ---                  ┆ ---               ┆ ---   ┆ ---          ┆ ---  ┆ --- │
-    │ str                  ┆ str               ┆ u32   ┆ i32          ┆ f64  ┆ f64 │
-    ╞══════════════════════╪═══════════════════╪═══════╪══════════════╪══════╪═════╡
-    │ A'ja Wilson          ┆ LV                ┆ 44    ┆ 1149         ┆ 26.1 ┆ 2.4 │
-    │ Arike Ogunbowale     ┆ DAL               ┆ 38    ┆ 845          ┆ 22.2 ┆ 5.1 │
-    │ Napheesa Collier     ┆ MIN               ┆ 47    ┆ 1000         ┆ 21.3 ┆ 3.4 │
-    │ Kahleah Copper       ┆ PHX               ┆ 39    ┆ 811          ┆ 20.8 ┆ 2.3 │
-    │ Breanna Stewart      ┆ NY                ┆ 50    ┆ 1014         ┆ 20.3 ┆ 3.5 │
-    │ Caitlin Clark        ┆ IND               ┆ 42    ┆ 805          ┆ 19.2 ┆ 8.4 │
-    │ Kelsey Mitchell      ┆ IND               ┆ 42    ┆ 805          ┆ 19.2 ┆ 1.9 │
-    │ Jewell Loyd          ┆ SEA               ┆ 39    ┆ 744          ┆ 19.1 ┆ 3.6 │
-    │ Sabrina Ionescu      ┆ NY                ┆ 50    ┆ 900          ┆ 18.0 ┆ 5.9 │
-    │ Brittney Griner      ┆ PHX               ┆ 32    ┆ 568          ┆ 17.8 ┆ 2.2 │
-    └──────────────────────┴───────────────────┴───────┴──────────────┴──────┴─────┘
-
-
-
-### Recipe 4 — Who worked the whistle? 👀
-
-[`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) returns the referees assigned to a game — handy for officiating studies. Pair a `game_id` from the schedule with this call.
-
-
-```python
-refs = safe('Game 5 officials',
-            lambda: wnba.espn_wnba_game_officials(game_id=401726992, season=SEASON))
-if refs is not None and refs.height:
-    keep = [c for c in ['full_name', 'display_name', 'position', 'order'] if c in refs.columns]
-    out = refs.select(keep) if keep else refs.head()
-else:
-    out = 'officials unavailable'
-out
-```
-
-    ✅ Game 5 officials
-
-
-
-
-
-    shape: (4, 3)
-    ┌───────────────┬───────────────┬───────┐
-    │ full_name     ┆ display_name  ┆ order │
-    │ ---           ┆ ---           ┆ ---   │
-    │ str           ┆ str           ┆ i32   │
-    ╞═══════════════╪═══════════════╪═══════╡
-    │ Roy Gulbeyan  ┆ Roy Gulbeyan  ┆ 1     │
-    │ Maj Forsberg  ┆ Maj Forsberg  ┆ 2     │
-    │ Tim Greene    ┆ Tim Greene    ┆ 3     │
-    │ Isaac Barnett ┆ Isaac Barnett ┆ 4     │
-    └───────────────┴───────────────┴───────┘
-
-
-
-### Recipe 5 — Best net rating in the league ⚖️
-
-[`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) carries each team's score **and** its opponent's score per game. Average points for minus points against gives a quick-and-dirty net rating — the single best one-number summary of who's good. We require 20+ games to drop the All-Star exhibition noise.
-
-
-```python
-team_box = wnba.load_wnba_team_boxscore(seasons=[SEASON])
-net_rating = (
-    team_box
-    .group_by(['team_abbreviation', 'team_display_name'])
-    .agg([
-        pl.len().alias('games'),
-        pl.col('team_score').mean().round(1).alias('pts_for'),
-        pl.col('opponent_team_score').mean().round(1).alias('pts_against'),
-    ])
-    .filter(pl.col('games') >= 20)
-    .with_columns((pl.col('pts_for') - pl.col('pts_against')).round(1).alias('net'))
-    .sort('net', descending=True)
-)
-net_rating
-```
-
-
-
-
-    shape: (12, 6)
-    ┌───────────────────┬────────────────────┬───────┬─────────┬─────────────┬──────┐
-    │ team_abbreviation ┆ team_display_name  ┆ games ┆ pts_for ┆ pts_against ┆ net  │
-    │ ---               ┆ ---                ┆ ---   ┆ ---     ┆ ---         ┆ ---  │
-    │ str               ┆ str                ┆ u32   ┆ f64     ┆ f64         ┆ f64  │
-    ╞═══════════════════╪════════════════════╪═══════╪═════════╪═════════════╪══════╡
-    │ NY                ┆ New York Liberty   ┆ 52    ┆ 85.0    ┆ 77.0        ┆ 8.0  │
-    │ CON               ┆ Connecticut Sun    ┆ 47    ┆ 80.4    ┆ 74.5        ┆ 5.9  │
-    │ MIN               ┆ Minnesota Lynx     ┆ 53    ┆ 82.4    ┆ 77.2        ┆ 5.2  │
-    │ LV                ┆ Las Vegas Aces     ┆ 46    ┆ 85.5    ┆ 80.7        ┆ 4.8  │
-    │ SEA               ┆ Seattle Storm      ┆ 42    ┆ 82.7    ┆ 78.8        ┆ 3.9  │
-    │ …                 ┆ …                  ┆ …     ┆ …       ┆ …           ┆ …    │
-    │ IND               ┆ Indiana Fever      ┆ 42    ┆ 84.5    ┆ 87.8        ┆ -3.3 │
-    │ PHX               ┆ Phoenix Mercury    ┆ 42    ┆ 81.9    ┆ 85.5        ┆ -3.6 │
-    │ CHI               ┆ Chicago Sky        ┆ 40    ┆ 77.4    ┆ 82.5        ┆ -5.1 │
-    │ LA                ┆ Los Angeles Sparks ┆ 40    ┆ 78.4    ┆ 85.6        ┆ -7.2 │
-    │ DAL               ┆ Dallas Wings       ┆ 40    ┆ 84.2    ┆ 92.1        ┆ -7.9 │
-    └───────────────────┴────────────────────┴───────┴─────────┴─────────────┴──────┘
-
-
-
-### Recipe 6 — Double-double machines 🏅
-
-Count games where a player hit double digits in two of the five box-score categories (points, rebounds, assists, steals, blocks) — the classic double-double, plus triple-doubles for free. All from the player box-score loader and a little polars boolean arithmetic.
-
-
-```python
-cats = ['points', 'rebounds', 'assists', 'steals', 'blocks']
-double_doubles = (
-    box
-    .filter(~pl.col('did_not_play'))
-    .with_columns(
-        sum((pl.col(c) >= 10).cast(pl.Int8) for c in cats).alias('cats10')
-    )
-    .with_columns([
-        (pl.col('cats10') >= 2).alias('is_dd'),
-        (pl.col('cats10') >= 3).alias('is_td'),
-    ])
-    .group_by(['athlete_display_name', 'team_abbreviation'])
-    .agg([
-        pl.col('is_dd').sum().alias('double_doubles'),
-        pl.col('is_td').sum().alias('triple_doubles'),
-    ])
-    .sort(['double_doubles', 'triple_doubles'], descending=True)
-    .head(10)
-)
-double_doubles
-```
-
-
-
-
-    shape: (10, 4)
-    ┌──────────────────────┬───────────────────┬────────────────┬────────────────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ double_doubles ┆ triple_doubles │
-    │ ---                  ┆ ---               ┆ ---            ┆ ---            │
-    │ str                  ┆ str               ┆ u32            ┆ u32            │
-    ╞══════════════════════╪═══════════════════╪════════════════╪════════════════╡
-    │ A'ja Wilson          ┆ LV                ┆ 26             ┆ 0              │
-    │ Angel Reese          ┆ CHI               ┆ 26             ┆ 0              │
-    │ Breanna Stewart      ┆ NY                ┆ 22             ┆ 0              │
-    │ Tina Charles         ┆ ATL               ┆ 21             ┆ 1              │
-    │ Napheesa Collier     ┆ MIN               ┆ 21             ┆ 0              │
-    │ Alyssa Thomas        ┆ CON               ┆ 19             ┆ 4              │
-    │ Dearica Hamby        ┆ LA                ┆ 16             ┆ 0              │
-    │ Aliyah Boston        ┆ IND               ┆ 15             ┆ 0              │
-    │ Caitlin Clark        ┆ IND               ┆ 14             ┆ 2              │
-    │ Jonquel Jones        ┆ NY                ┆ 14             ┆ 0              │
-    └──────────────────────┴───────────────────┴────────────────┴────────────────┘
-
-
-
-### Recipe 7 — Most efficient high-volume scorers 🎯
-
-Raw points reward volume; **true shooting %** rewards efficiency. TS% = points / (2 × (FGA + 0.44 × FTA)). Aggregate the makes/attempts from the box-score loader, keep players with real workloads, and you've got the league's most efficient buckets.
-
-
-```python
-true_shooting = (
-    box
-    .filter(~pl.col('did_not_play'))
-    .group_by(['athlete_display_name', 'team_abbreviation'])
-    .agg([
-        pl.len().alias('games'),
-        pl.col('points').sum().alias('pts'),
-        pl.col('field_goals_attempted').sum().alias('fga'),
-        pl.col('free_throws_attempted').sum().alias('fta'),
-    ])
-    .filter((pl.col('games') >= 20) & (pl.col('pts') >= 300))
-    .with_columns(
-        (pl.col('pts') / (2 * (pl.col('fga') + 0.44 * pl.col('fta'))) * 100)
-        .round(1).alias('ts_pct')
-    )
-    .sort('ts_pct', descending=True)
-    .head(10)
-)
-true_shooting
-```
-
-
-
-
-    shape: (10, 7)
-    ┌──────────────────────┬───────────────────┬───────┬──────┬─────┬─────┬────────┐
-    │ athlete_display_name ┆ team_abbreviation ┆ games ┆ pts  ┆ fga ┆ fta ┆ ts_pct │
-    │ ---                  ┆ ---               ┆ ---   ┆ ---  ┆ --- ┆ --- ┆ ---    │
-    │ str                  ┆ str               ┆ u32   ┆ i32  ┆ i32 ┆ i32 ┆ f64    │
-    ╞══════════════════════╪═══════════════════╪═══════╪══════╪═════╪═════╪════════╡
-    │ Leonie Fiebich       ┆ NY                ┆ 52    ┆ 395  ┆ 287 ┆ 38  ┆ 65.0   │
-    │ Jonquel Jones        ┆ NY                ┆ 51    ┆ 726  ┆ 497 ┆ 145 ┆ 64.7   │
-    │ Bridget Carleton     ┆ MIN               ┆ 52    ┆ 508  ┆ 379 ┆ 58  ┆ 62.8   │
-    │ Brittney Griner      ┆ PHX               ┆ 32    ┆ 568  ┆ 403 ┆ 122 ┆ 62.2   │
-    │ Stefanie Dolson      ┆ WSH               ┆ 39    ┆ 371  ┆ 280 ┆ 42  ┆ 62.1   │
-    │ Sophie Cunningham    ┆ PHX               ┆ 42    ┆ 347  ┆ 250 ┆ 69  ┆ 61.9   │
-    │ Tiffany Hayes        ┆ LV                ┆ 39    ┆ 376  ┆ 263 ┆ 100 ┆ 61.2   │
-    │ Teaira McCowan       ┆ DAL               ┆ 39    ┆ 458  ┆ 323 ┆ 124 ┆ 60.7   │
-    │ Kayla McBride        ┆ MIN               ┆ 52    ┆ 782  ┆ 572 ┆ 183 ┆ 59.9   │
-    │ A'ja Wilson          ┆ LV                ┆ 44    ┆ 1149 ┆ 842 ┆ 299 ┆ 59.0   │
-    └──────────────────────┴───────────────────┴───────┴──────┴─────┴─────┴────────┘
-
-
-
-### Recipe 8 — Where do the threes come from? 🎯
-
-[`load_wnba_shots`](../wnba/reference/loaders/other.md#load_wnba_shots) is event-level shot data with a `score_value` (the point value of the attempt). Tally made vs. attempted threes per team to see who lives behind the arc — and who actually makes them.
-
-
-```python
-shots = wnba.load_wnba_shots(seasons=[SEASON])
-threes = (
-    shots
-    .filter(pl.col('score_value') == 3)
-    .group_by('team_id')
-    .agg([
-        pl.len().alias('three_pt_attempts'),
-        pl.col('scoring_play').sum().alias('three_pt_makes'),
-    ])
-    .with_columns(
-        (pl.col('three_pt_makes') / pl.col('three_pt_attempts') * 100)
-        .round(1).alias('three_pt_pct')
-    )
-    .sort('three_pt_attempts', descending=True)
-)
-# attach readable team abbreviations from the team box score
-team_names = team_box.select(['team_id', 'team_abbreviation']).unique()
-threes.join(team_names, on='team_id', how='left').select(
-    ['team_abbreviation', 'three_pt_attempts', 'three_pt_makes', 'three_pt_pct']
-).head(12)
-```
-
-
-
-
-    shape: (12, 4)
-    ┌───────────────────┬───────────────────┬────────────────┬──────────────┐
-    │ team_abbreviation ┆ three_pt_attempts ┆ three_pt_makes ┆ three_pt_pct │
-    │ ---               ┆ ---               ┆ ---            ┆ ---          │
-    │ str               ┆ u32               ┆ u32            ┆ f64          │
-    ╞═══════════════════╪═══════════════════╪════════════════╪══════════════╡
-    │ NY                ┆ 517               ┆ 517            ┆ 100.0        │
-    │ MIN               ┆ 488               ┆ 488            ┆ 100.0        │
-    │ LV                ┆ 429               ┆ 429            ┆ 100.0        │
-    │ WSH               ┆ 389               ┆ 389            ┆ 100.0        │
-    │ IND               ┆ 382               ┆ 382            ┆ 100.0        │
-    │ …                 ┆ …                 ┆ …              ┆ …            │
-    │ CON               ┆ 282               ┆ 282            ┆ 100.0        │
-    │ SEA               ┆ 254               ┆ 254            ┆ 100.0        │
-    │ DAL               ┆ 250               ┆ 250            ┆ 100.0        │
-    │ ATL               ┆ 249               ┆ 249            ┆ 100.0        │
-    │ CHI               ┆ 193               ┆ 193            ┆ 100.0        │
-    └───────────────────┴───────────────────┴────────────────┴──────────────┘
-
-
-
-### 📍 Chart: a season of shots on the court
-
-[`load_wnba_stats_shots`](../wnba/reference/loaders/stats.md#load_wnba_stats_shots) carries the stats API's shot locations
-(`x_legacy` / `y_legacy`, tenths of a foot from the hoop). [sdvplot](https://sdvplot.sportsdataverse.org/)'s `court_coords` moves them onto
-the court `surface("wnba")` draws, here for the season's highest-volume shooter, in team colors.
-
-
-```python
-# Needs the plotting extra: pip install "sportsdataverse[sdvplot,sportypy]"
-from IPython.display import Markdown, display
-
-try:
-    import matplotlib.pyplot as plt
-    import sdvplot
-    import sportypy  # noqa: F401 -- sdvplot.surface() draws with it
-except ImportError:
-    plt = None
-
-# WNBA seasons are single years.
-stats_shots = None if plt is None else safe('stats shots release', lambda: sdv.wnba.load_wnba_stats_shots(seasons=SEASON))
-if plt is None or stats_shots is None or stats_shots.height == 0:
-    display(Markdown('_Shot chart skipped: it needs `pip install "sportsdataverse[sdvplot,sportypy]"` and the shots release._'))
-else:
-    pid, player, team, _ = (stats_shots.group_by('person_id', 'player_name', 'team_tricode').len()
-                            .sort('len', descending=True).row(0))
-    pts = sdvplot.court_coords(stats_shots.filter(pl.col('person_id') == pid))
-    made, missed = pts.filter(pl.col('shot_result') == 'Made'), pts.filter(pl.col('shot_result') != 'Made')
-
-    ax = sdvplot.surface('wnba', display_range='defense')
-    ax.scatter(missed['court_x'], missed['court_y'], s=5, color='lightgrey', alpha=0.6, zorder=10, label='missed')
-    ax.scatter(made['court_x'], made['court_y'], s=7, color=sdvplot.team_colors('wnba', team),
-               edgecolors='black', linewidths=0.2, zorder=10, label='made')
-    ax.set_title(f'{player} ({team}): {made.height} of {pts.height} shots made')
-    ax.legend(loc='upper right')
-    plt.show()
-```
-
-    ✅ stats shots release
-
-
-
-
-![png](08_wnba_intro_files/08_wnba_intro_38_1.png)
-
-
-
-### Recipe 9 — Head-to-head series ⚔️
-
-Want every meeting between two clubs? Filter the team box-score loader on team + opponent abbreviations and you get the full season series — scores, dates and who won. Here's New York vs. Minnesota, the eventual 2024 Finals matchup.
-
-
-```python
-head_to_head = (
-    team_box
-    .filter(
-        (pl.col('team_abbreviation') == 'NY')
-        & (pl.col('opponent_team_abbreviation') == 'MIN')
-    )
-    .select(['game_date', 'team_score', 'opponent_team_score', 'team_winner'])
-    .sort('game_date')
-    .with_columns(
-        pl.when(pl.col('team_winner')).then(pl.lit('NY'))
-          .otherwise(pl.lit('MIN')).alias('winner')
-    )
-)
-print('NY series record vs MIN:',
-      head_to_head['team_winner'].sum(), '-',
-      head_to_head.height - head_to_head['team_winner'].sum())
-head_to_head
-```
-
-    NY series record vs MIN: 4 - 5
-
-
-
-
-
-    shape: (9, 5)
-    ┌────────────┬────────────┬─────────────────────┬─────────────┬────────┐
-    │ game_date  ┆ team_score ┆ opponent_team_score ┆ team_winner ┆ winner │
-    │ ---        ┆ ---        ┆ ---                 ┆ ---         ┆ ---    │
-    │ date       ┆ i32        ┆ i32                 ┆ bool        ┆ str    │
-    ╞════════════╪════════════╪═════════════════════╪═════════════╪════════╡
-    │ 2024-05-25 ┆ 67         ┆ 84                  ┆ false       ┆ MIN    │
-    │ 2024-06-25 ┆ 89         ┆ 94                  ┆ false       ┆ MIN    │
-    │ 2024-07-02 ┆ 76         ┆ 67                  ┆ true        ┆ NY     │
-    │ 2024-09-15 ┆ 79         ┆ 88                  ┆ false       ┆ MIN    │
-    │ 2024-10-10 ┆ 93         ┆ 95                  ┆ false       ┆ MIN    │
-    │ 2024-10-13 ┆ 80         ┆ 66                  ┆ true        ┆ NY     │
-    │ 2024-10-16 ┆ 80         ┆ 77                  ┆ true        ┆ NY     │
-    │ 2024-10-18 ┆ 80         ┆ 82                  ┆ false       ┆ MIN    │
-    │ 2024-10-20 ┆ 67         ┆ 62                  ┆ true        ┆ NY     │
-    └────────────┴────────────┴─────────────────────┴─────────────┴────────┘
-
-
-
-### Recipe 10 — Rolling form: hot and cold streaks 🔥
-
-A team's last-5 record tells you who's surging into the playoffs. Sort one team's games by date, then a `rolling_sum` over the win flag gives a running 5-game window — polars makes the time-series slice a one-liner.
-
-
-```python
-form = (
-    team_box
-    .filter(pl.col('team_abbreviation') == 'NY')
-    .sort('game_date')
-    .with_columns(pl.col('team_winner').cast(pl.Int8).alias('won'))
-    .with_columns(
-        pl.col('won').rolling_sum(window_size=5).alias('wins_last5')
-    )
-    .select(['game_date', 'opponent_team_abbreviation', 'team_score',
-             'opponent_team_score', 'won', 'wins_last5'])
-    .tail(12)
-)
-form
-```
-
-
-
-
-    shape: (12, 6)
-    ┌────────────┬────────────────────────────┬────────────┬─────────────────────┬─────┬────────────┐
-    │ game_date  ┆ opponent_team_abbreviation ┆ team_score ┆ opponent_team_score ┆ won ┆ wins_last5 │
-    │ ---        ┆ ---                        ┆ ---        ┆ ---                 ┆ --- ┆ ---        │
-    │ date       ┆ str                        ┆ i32        ┆ i32                 ┆ i8  ┆ i64        │
-    ╞════════════╪════════════════════════════╪════════════╪═════════════════════╪═════╪════════════╡
-    │ 2024-09-19 ┆ ATL                        ┆ 67         ┆ 78                  ┆ 0   ┆ 3          │
-    │ 2024-09-22 ┆ ATL                        ┆ 83         ┆ 69                  ┆ 1   ┆ 3          │
-    │ 2024-09-24 ┆ ATL                        ┆ 91         ┆ 82                  ┆ 1   ┆ 3          │
-    │ 2024-09-29 ┆ LV                         ┆ 87         ┆ 77                  ┆ 1   ┆ 4          │
-    │ 2024-10-01 ┆ LV                         ┆ 88         ┆ 84                  ┆ 1   ┆ 4          │
-    │ …          ┆ …                          ┆ …          ┆ …                   ┆ …   ┆ …          │
-    │ 2024-10-10 ┆ MIN                        ┆ 93         ┆ 95                  ┆ 0   ┆ 3          │
-    │ 2024-10-13 ┆ MIN                        ┆ 80         ┆ 66                  ┆ 1   ┆ 3          │
-    │ 2024-10-16 ┆ MIN                        ┆ 80         ┆ 77                  ┆ 1   ┆ 3          │
-    │ 2024-10-18 ┆ MIN                        ┆ 80         ┆ 82                  ┆ 0   ┆ 3          │
-    │ 2024-10-20 ┆ MIN                        ┆ 67         ┆ 62                  ┆ 1   ┆ 3          │
-    └────────────┴────────────────────────────┴────────────┴─────────────────────┴─────┴────────────┘
-
-
-
-### Recipe 11 — Roster construction by position 👥
-
-[`load_wnba_rosters`](../wnba/reference/loaders/other.md#load_wnba_rosters) hands you every team's full roster. Pivot guards / forwards / centers per team to see how each front office balances its lineup — a clean join-free `pivot`.
-
-
-```python
-rosters = wnba.load_wnba_rosters(seasons=[SEASON])
-position_mix = (
-    rosters
-    .group_by(['team_abbreviation', 'position_abbreviation'])
-    .agg(pl.len().alias('n'))
-    .pivot(values='n', index='team_abbreviation', on='position_abbreviation')
-    .fill_null(0)
-    .sort('team_abbreviation')
-)
-position_mix
-```
-
-
-
-
-    shape: (12, 4)
-    ┌───────────────────┬─────┬─────┬─────┐
-    │ team_abbreviation ┆ F   ┆ C   ┆ G   │
-    │ ---               ┆ --- ┆ --- ┆ --- │
-    │ str               ┆ u32 ┆ u32 ┆ u32 │
-    ╞═══════════════════╪═════╪═════╪═════╡
-    │ ATL               ┆ 4   ┆ 1   ┆ 7   │
-    │ CHI               ┆ 3   ┆ 2   ┆ 9   │
-    │ CONNECTICU        ┆ 5   ┆ 2   ┆ 8   │
-    │ DALLAS            ┆ 6   ┆ 1   ┆ 7   │
-    │ IND               ┆ 3   ┆ 2   ┆ 8   │
-    │ …                 ┆ …   ┆ …   ┆ …   │
-    │ MIN               ┆ 8   ┆ 1   ┆ 5   │
-    │ NY                ┆ 5   ┆ 2   ┆ 8   │
-    │ PHX               ┆ 7   ┆ 1   ┆ 7   │
-    │ SEA               ┆ 5   ┆ 3   ┆ 6   │
-    │ WSH               ┆ 3   ┆ 2   ┆ 9   │
-    └───────────────────┴─────┴─────┴─────┘
-
-
-
-### Recipe 12 — Season scoring leaders, the pre-aggregated way 📐
-
-Don't want to roll up box scores yourself? [`load_wnba_player_season_stats`](../wnba/reference/loaders/player.md#load_wnba_player_season_stats) ships ESPN's own season aggregates in **long** format (`category` / `stat_name` / `value`). Filter to the `averages` category and the `avgPoints` stat for an instant scoring leaderboard — a great cross-check against Recipe 3.
-
-
-```python
-season_stats = wnba.load_wnba_player_season_stats(seasons=[SEASON])
-scoring_leaders = (
-    season_stats
-    .filter(
-        (pl.col('category') == 'averages')
-        & (pl.col('stat_name') == 'avgPoints')
-    )
-    .select(['athlete_display_name', 'team_display_name',
-             'athlete_position_abbreviation', 'value'])
-    .rename({'value': 'ppg'})
-    .sort('ppg', descending=True)
-    .head(10)
-)
-scoring_leaders
-```
-
-
-
-
-    shape: (10, 4)
-    ┌──────────────────────┬───────────────────┬───────────────────────────────┬──────┐
-    │ athlete_display_name ┆ team_display_name ┆ athlete_position_abbreviation ┆ ppg  │
-    │ ---                  ┆ ---               ┆ ---                           ┆ ---  │
-    │ str                  ┆ str               ┆ str                           ┆ f64  │
-    ╞══════════════════════╪═══════════════════╪═══════════════════════════════╪══════╡
-    │ A'ja Wilson          ┆ Las Vegas Aces    ┆ C                             ┆ 26.9 │
-    │ Arike Ogunbowale     ┆ Dallas Wings      ┆ G                             ┆ 22.2 │
-    │ Kahleah Copper       ┆ Phoenix Mercury   ┆ G                             ┆ 21.1 │
-    │ Breanna Stewart      ┆ New York Liberty  ┆ F                             ┆ 20.4 │
-    │ Napheesa Collier     ┆ Minnesota Lynx    ┆ F                             ┆ 20.4 │
-    │ Jewell Loyd          ┆ Seattle Storm     ┆ G                             ┆ 19.7 │
-    │ Kelsey Mitchell      ┆ Indiana Fever     ┆ G                             ┆ 19.2 │
-    │ Caitlin Clark        ┆ Indiana Fever     ┆ G                             ┆ 19.2 │
-    │ Sabrina Ionescu      ┆ New York Liberty  ┆ G                             ┆ 18.2 │
-    │ Satou Sabally        ┆ Dallas Wings      ┆ F                             ┆ 17.9 │
-    └──────────────────────┴───────────────────┴───────────────────────────────┴──────┘
-
-
-
-## 📦 Bulk loaders (`load_wnba_*`)
-
-The `load_wnba_*` family reads pre-built **parquet releases** (whole seasons at once) instead of calling the live API per game — perfect for season-long analysis. They return polars by default (`return_as_pandas=True` for pandas). A few favorites:
-
-| Loader | Whole-season… |
+| You want | Use |
 |---|---|
-| [`load_wnba_schedule`](../wnba/reference/loaders/schedule.md#load_wnba_schedule) | schedule + results |
-| [`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) | player box scores |
-| [`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) | team box scores |
-| [`load_wnba_player_season_stats`](../wnba/reference/loaders/player.md#load_wnba_player_season_stats) | season-aggregated player stats |
-| [`load_wnba_pbp`](../wnba/reference/loaders/other.md#load_wnba_pbp) | play-by-play |
-| [`load_wnba_shots`](../wnba/reference/loaders/other.md#load_wnba_shots) | shot locations |
+| A season of games or box scores | [`load_wnba_schedule`](../wnba/reference/loaders/schedule.md#load_wnba_schedule), [`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore), [`load_wnba_player_boxscore`](../wnba/reference/loaders/player.md#load_wnba_player_boxscore) |
+| Every play or shot | [`load_wnba_pbp`](../wnba/reference/loaders/other.md#load_wnba_pbp), [`load_wnba_stats_shots`](../wnba/reference/loaders/stats.md#load_wnba_stats_shots) |
+| Ratings of players | [`load_wnba_player_impact`](../wnba/reference/loaders/player.md#load_wnba_player_impact) |
+| Rosters and drafts, by season | [`load_wnba_rosters`](../wnba/reference/loaders/other.md#load_wnba_rosters), [`load_wnba_stats_draft`](../wnba/reference/loaders/stats.md#load_wnba_stats_draft) |
+| Scores, standings and injuries right now | [`espn_wnba_scoreboard`](../wnba/reference/site/other.md#espn_wnba_scoreboard), [`espn_wnba_standings`](../wnba/reference/additional/espn-2.md#espn_wnba_standings), [`espn_wnba_injuries`](../wnba/reference/site/other.md#espn_wnba_injuries) |
+| One game | [`espn_wnba_pbp`](../wnba/reference/additional/espn.md#espn_wnba_pbp), [`espn_wnba_summary`](../wnba/reference/site/other.md#espn_wnba_summary), [`espn_wnba_game_officials`](../wnba/reference/additional/espn.md#espn_wnba_game_officials) |
+| One team or player | [`espn_wnba_team_roster`](../wnba/reference/additional/espn-2.md#espn_wnba_team_roster), [`espn_wnba_player_stats`](../wnba/reference/additional/espn.md#espn_wnba_player_stats) |
 
-Pass a list of seasons to combine several years in one frame.
-
-## stats.wnba.com surface (`wnba_stats_*`)
-
-`sportsdataverse.wnba` also ships **95 wrappers** for the official `stats.wnba.com` API (WNBA `LeagueID=10`) — the capture-confirmed live, non-deprecated endpoints. Every function is named `wnba_stats_<slug>`. The module uses the same `curl_cffi` browser-TLS transport as the NBA stats family — live calls require `pip install "sportsdataverse[all]"` (or `pip install curl_cffi`). WNBA is served by **both** `stats.wnba.com` and `stats.nba.com` (`LeagueID=10`).
-
-Wrappers return a tidy **polars DataFrame** by default via the generic `parse_wnba_stats_result_sets` parser (a re-export alias of `parse_nba_stats_result_sets`, which also flattens the shot-location endpoints' grouped headers and unrolls the `scoreboardv3` game feed). Pass `return_as_pandas=True` for pandas.
+The `load_*` functions download finished files, so they are fast and cover whole seasons. The `espn_*` functions ask ESPN when
+you call them.
 
 
 ```python
-from sportsdataverse.wnba import wnba_stats
+import matplotlib.pyplot as plt
+import polars as pl
+from sportsdataverse import wnba
 
-# WNBA player dashboard (stats.wnba.com)
-# Live calls require: pip install "sportsdataverse[all]"  (curl_cffi transport)
-wdf = safe('wnba_stats_leaguedashplayerstats',
-           lambda: wnba_stats.wnba_stats_leaguedashplayerstats())
-
-print('shape:', wdf.shape if wdf is not None else None)
-wdf
+SEASON = 2026
 ```
 
-    ✅ wnba_stats_leaguedashplayerstats
-    shape: (238, 69)
+## Teams over a season
+
+[`load_wnba_team_boxscore`](../wnba/reference/loaders/team.md#load_wnba_team_boxscore) has one row per team per game, with the
+opponent's score beside it. `season_type` 2 is the regular season and 3 the playoffs. The All-Star teams are in there too, so
+keep only teams with a full schedule.
+
+
+```python
+team_box = wnba.load_wnba_team_boxscore([SEASON]).filter(pl.col("season_type") == 2)
+team_box.group_by("team_display_name").agg(
+    games=pl.len(),
+    wins=pl.col("team_winner").sum(),
+    scored=pl.col("team_score").mean().round(1),
+    allowed=pl.col("opponent_team_score").mean().round(1),
+).filter(pl.col("games") > 20).with_columns(margin=(pl.col("scored") - pl.col("allowed")).round(1)).sort(
+    "margin", descending=True
+).head(8)
+```
 
 
 
 
+    shape: (8, 6)
+    ┌────────────────────────┬───────┬──────┬────────┬─────────┬────────┐
+    │ team_display_name      ┆ games ┆ wins ┆ scored ┆ allowed ┆ margin │
+    │ ---                    ┆ ---   ┆ ---  ┆ ---    ┆ ---     ┆ ---    │
+    │ str                    ┆ u32   ┆ u32  ┆ f64    ┆ f64     ┆ f64    │
+    ╞════════════════════════╪═══════╪══════╪════════╪═════════╪════════╡
+    │ Minnesota Lynx         ┆ 44    ┆ 33   ┆ 90.8   ┆ 83.7    ┆ 7.1    │
+    │ Golden State Valkyries ┆ 44    ┆ 32   ┆ 82.2   ┆ 75.1    ┆ 7.1    │
+    │ Atlanta Dream          ┆ 44    ┆ 30   ┆ 91.3   ┆ 84.5    ┆ 6.8    │
+    │ Indiana Fever          ┆ 44    ┆ 28   ┆ 96.0   ┆ 90.4    ┆ 5.6    │
+    │ Las Vegas Aces         ┆ 45    ┆ 31   ┆ 91.3   ┆ 86.0    ┆ 5.3    │
+    │ Dallas Wings           ┆ 44    ┆ 27   ┆ 89.4   ┆ 85.2    ┆ 4.2    │
+    │ New York Liberty       ┆ 45    ┆ 27   ┆ 89.6   ┆ 86.4    ┆ 3.2    │
+    │ Washington Mystics     ┆ 44    ┆ 28   ┆ 84.0   ┆ 82.7    ┆ 1.3    │
+    └────────────────────────┴───────┴──────┴────────┴─────────┴────────┘
 
-    shape: (238, 69)
-    ┌───────────┬───────────┬───────────┬───────────┬───┬──────────┬───────────┬───────────┬───────────┐
-    │ player_id ┆ player_na ┆ nickname  ┆ team_id   ┆ … ┆ td3_rank ┆ wnba_fant ┆ fp_high_s ┆ team_coun │
-    │ ---       ┆ me        ┆ ---       ┆ ---       ┆   ┆ ---      ┆ asy_pts_r ┆ core_rank ┆ t         │
-    │ i64       ┆ ---       ┆ str       ┆ i64       ┆   ┆ i64      ┆ ank       ┆ ---       ┆ ---       │
-    │           ┆ str       ┆           ┆           ┆   ┆          ┆ ---       ┆ i64       ┆ i64       │
-    │           ┆           ┆           ┆           ┆   ┆          ┆ i64       ┆           ┆           │
-    ╞═══════════╪═══════════╪═══════════╪═══════════╪═══╪══════════╪═══════════╪═══════════╪═══════════╡
-    │ 1628932   ┆ A'ja      ┆ A'ja      ┆ 161166131 ┆ … ┆ 5        ┆ 1         ┆ 1         ┆ 1         │
-    │           ┆ Wilson    ┆           ┆ 9         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642290   ┆ Aaliyah   ┆ Aaliyah   ┆ 161166132 ┆ … ┆ 5        ┆ 85        ┆ 88        ┆ 1         │
-    │           ┆ Edwards   ┆           ┆ 3         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642801   ┆ Aaliyah   ┆ Aaliyah   ┆ 161166132 ┆ … ┆ 5        ┆ 202       ┆ 205       ┆ 2         │
-    │           ┆ Nye       ┆           ┆ 0         ┆   ┆          ┆           ┆           ┆           │
-    │ 1630462   ┆ Aari      ┆ Aari      ┆ 161166132 ┆ … ┆ 5        ┆ 202       ┆ 201       ┆ 1         │
-    │           ┆ McDonald  ┆           ┆ 4         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642786   ┆ Aicha     ┆ Aicha     ┆ 161166132 ┆ … ┆ 5        ┆ 130       ┆ 129       ┆ 1         │
-    │           ┆ Coulibaly ┆           ┆ 9         ┆   ┆          ┆           ┆           ┆           │
-    │ …         ┆ …         ┆ …         ┆ …         ┆ … ┆ …        ┆ …         ┆ …         ┆ …         │
-    │ 1630112   ┆ Tyasha    ┆ Tyasha    ┆ 161166132 ┆ … ┆ 5        ┆ 126       ┆ 124       ┆ 1         │
-    │           ┆ Harris    ┆           ┆ 5         ┆   ┆          ┆           ┆           ┆           │
-    │ 204468    ┆ Valeriane ┆ Valeriane ┆ 161166131 ┆ … ┆ 5        ┆ 108       ┆ 109       ┆ 1         │
-    │           ┆ Ayayi     ┆           ┆ 7         ┆   ┆          ┆           ┆           ┆           │
-    │ 1631007   ┆ Veronica  ┆ Veronica  ┆ 161166133 ┆ … ┆ 5        ┆ 23        ┆ 18        ┆ 1         │
-    │           ┆ Burton    ┆           ┆ 1         ┆   ┆          ┆           ┆           ┆           │
-    │ 1642791   ┆ Zaay      ┆ Zaay      ┆ 161166133 ┆ … ┆ 5        ┆ 211       ┆ 215       ┆ 1         │
-    │           ┆ Green     ┆           ┆ 2         ┆   ┆          ┆           ┆           ┆           │
-    │ 1641660   ┆ Zia Cooke ┆ Zia       ┆ 161166132 ┆ … ┆ 5        ┆ 99        ┆ 103       ┆ 1         │
-    │           ┆           ┆           ┆ 8         ┆   ┆          ┆           ┆           ┆           │
-    └───────────┴───────────┴───────────┴───────────┴───┴──────────┴───────────┴───────────┴───────────┘
+
+
+Two teams against each other all season:
+
+
+```python
+team_box.filter((pl.col("team_abbreviation") == "NY") & (pl.col("opponent_team_abbreviation") == "MIN")).select(
+    "game_date", "team_home_away", "team_score", "opponent_team_score", "team_winner"
+).sort("game_date")
+```
+
+
+
+
+    shape: (3, 5)
+    ┌────────────┬────────────────┬────────────┬─────────────────────┬─────────────┐
+    │ game_date  ┆ team_home_away ┆ team_score ┆ opponent_team_score ┆ team_winner │
+    │ ---        ┆ ---            ┆ ---        ┆ ---                 ┆ ---         │
+    │ date       ┆ str            ┆ i32        ┆ i32                 ┆ bool        │
+    ╞════════════╪════════════════╪════════════╪═════════════════════╪═════════════╡
+    │ 2026-07-03 ┆ home           ┆ 99         ┆ 86                  ┆ true        │
+    │ 2026-07-11 ┆ away           ┆ 85         ┆ 90                  ┆ false       │
+    │ 2026-09-18 ┆ away           ┆ 93         ┆ 81                  ┆ true        │
+    └────────────┴────────────────┴────────────┴─────────────────────┴─────────────┘
+
+
+
+## Players over a season
+
+Scoring leaders with true shooting, which counts threes and free throws:
+
+
+```python
+player_box = wnba.load_wnba_player_boxscore([SEASON]).filter(
+    (pl.col("season_type") == 2) & (pl.col("did_not_play") == False)
+)
+attempts = 2 * (pl.col("field_goals_attempted").sum() + 0.44 * pl.col("free_throws_attempted").sum())
+player_box.group_by("athlete_id", "athlete_display_name").agg(
+    games=pl.len(),
+    points=pl.col("points").mean().round(1),
+    rebounds=pl.col("rebounds").mean().round(1),
+    assists=pl.col("assists").mean().round(1),
+    true_shooting=(100 * pl.col("points").sum() / attempts).round(1),
+).filter(pl.col("games") >= 20).drop("athlete_id").sort("points", descending=True).head()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌──────────────────────┬───────┬────────┬──────────┬─────────┬───────────────┐
+    │ athlete_display_name ┆ games ┆ points ┆ rebounds ┆ assists ┆ true_shooting │
+    │ ---                  ┆ ---   ┆ ---    ┆ ---      ┆ ---     ┆ ---           │
+    │ str                  ┆ u32   ┆ f64    ┆ f64      ┆ f64     ┆ f64           │
+    ╞══════════════════════╪═══════╪════════╪══════════╪═════════╪═══════════════╡
+    │ A'ja Wilson          ┆ 42    ┆ 25.8   ┆ 9.2      ┆ 3.2     ┆ 62.2          │
+    │ Kelsey Mitchell      ┆ 45    ┆ 24.8   ┆ 1.8      ┆ 2.7     ┆ 64.4          │
+    │ Caitlin Clark        ┆ 41    ┆ 22.1   ┆ 4.0      ┆ 8.2     ┆ 59.7          │
+    │ Kahleah Copper       ┆ 41    ┆ 21.0   ┆ 3.7      ┆ 1.9     ┆ 56.2          │
+    │ Marina Mabrey        ┆ 33    ┆ 20.9   ┆ 3.3      ┆ 3.6     ┆ 59.7          │
+    └──────────────────────┴───────┴────────┴──────────┴─────────┴───────────────┘
+
+
+
+And the ones with the most double-doubles:
+
+
+```python
+STATS = ["points", "rebounds", "assists", "steals", "blocks"]
+player_box.with_columns(tens=pl.sum_horizontal(pl.col(STATS) >= 10)).group_by("athlete_id", "athlete_display_name").agg(
+    double_doubles=(pl.col("tens") >= 2).sum(),
+    triple_doubles=(pl.col("tens") >= 3).sum(),
+).drop("athlete_id").sort("double_doubles", descending=True).head()
+```
+
+
+
+
+    shape: (5, 3)
+    ┌──────────────────────┬────────────────┬────────────────┐
+    │ athlete_display_name ┆ double_doubles ┆ triple_doubles │
+    │ ---                  ┆ ---            ┆ ---            │
+    │ str                  ┆ u32            ┆ u32            │
+    ╞══════════════════════╪════════════════╪════════════════╡
+    │ Angel Reese          ┆ 32             ┆ 0              │
+    │ Jessica Shepard      ┆ 25             ┆ 6              │
+    │ Kiki Iriafen         ┆ 23             ┆ 0              │
+    │ A'ja Wilson          ┆ 20             ┆ 0              │
+    │ Jonquel Jones        ┆ 20             ┆ 0              │
+    └──────────────────────┴────────────────┴────────────────┘
+
+
+
+[`load_wnba_player_impact`](../wnba/reference/loaders/player.md#load_wnba_player_impact) rates players by what happens to the score
+while they are on the floor. `rapm` is points per 100 possessions compared with an average player, and `war` is wins added
+over a replacement.
+
+
+```python
+wnba.load_wnba_player_impact([SEASON]).filter(pl.col("season_type") == "Regular Season").select(
+    "player_name", "team_name", "gp", pl.col("rapm", "war").round(1)
+).sort("war", descending=True).head()
+```
+
+
+
+
+    shape: (5, 5)
+    ┌─────────────────┬────────────────────────┬─────┬──────┬──────┐
+    │ player_name     ┆ team_name              ┆ gp  ┆ rapm ┆ war  │
+    │ ---             ┆ ---                    ┆ --- ┆ ---  ┆ ---  │
+    │ str             ┆ str                    ┆ i64 ┆ f64  ┆ f64  │
+    ╞═════════════════╪════════════════════════╪═════╪══════╪══════╡
+    │ Jackie Young    ┆ Las Vegas Aces         ┆ 43  ┆ 5.5  ┆ 13.2 │
+    │ A'ja Wilson     ┆ Las Vegas Aces         ┆ 41  ┆ 5.8  ┆ 12.9 │
+    │ Kelsey Mitchell ┆ Indiana Fever          ┆ 44  ┆ 4.2  ┆ 11.4 │
+    │ Veronica Burton ┆ Golden State Valkyries ┆ 44  ┆ 5.7  ┆ 11.4 │
+    │ Natasha Howard  ┆ Minnesota Lynx         ┆ 44  ┆ 5.1  ┆ 11.2 │
+    └─────────────────┴────────────────────────┴─────┴──────┴──────┘
+
+
+
+### A shot chart
+
+[`load_wnba_stats_shots`](../wnba/reference/loaders/stats.md#load_wnba_stats_shots) has the spot of every shot.
+[sdvplot](https://sdvplot.sportsdataverse.org/) moves the spots onto the court it draws. A'ja Wilson took more than anyone:
+
+
+```python
+import sdvplot
+
+shots = wnba.load_wnba_stats_shots([SEASON])
+own = sdvplot.court_coords(shots.filter(pl.col("person_id") == 1628932))
+made = own.filter(pl.col("shot_result") == "Made")
+missed = own.filter(pl.col("shot_result") == "Missed")
+
+ax = sdvplot.surface("wnba", display_range="defense")
+ax.scatter(missed["court_x"], missed["court_y"], s=8, color="lightgrey", zorder=10, label="Missed")
+ax.scatter(made["court_x"], made["court_y"], s=10, color="#c8102e", zorder=11, label="Made")
+ax.set_title(f"A'ja Wilson: {len(made)} of {len(own)} shots made, 2026 with playoffs")
+ax.legend(loc="upper center", ncol=2, bbox_to_anchor=(0.5, 0))
+plt.show()
+```
+
+
+
+![png](08_wnba_intro_files/08_wnba_intro_14_0.png)
+
+
+
+### The draft
+
+
+```python
+wnba.load_wnba_stats_draft([SEASON]).select("overall_pick", "team_name", "player_name", "organization").sort(
+    "overall_pick"
+).head()
+```
+
+
+
+
+    shape: (5, 4)
+    ┌──────────────┬───────────┬─────────────────┬────────────────────────┐
+    │ overall_pick ┆ team_name ┆ player_name     ┆ organization           │
+    │ ---          ┆ ---       ┆ ---             ┆ ---                    │
+    │ i64          ┆ str       ┆ str             ┆ str                    │
+    ╞══════════════╪═══════════╪═════════════════╪════════════════════════╡
+    │ 1            ┆ Wings     ┆ Azzi Fudd       ┆ Connecticut            │
+    │ 2            ┆ Lynx      ┆ Olivia Miles    ┆ Texas Christian        │
+    │ 3            ┆ Storm     ┆ Awa Fam         ┆ Valencia BC (Spain)    │
+    │ 4            ┆ Mystics   ┆ Lauren Betts    ┆ California-Los Angeles │
+    │ 5            ┆ Sky       ┆ Gabriela Jaquez ┆ California-Los Angeles │
+    └──────────────┴───────────┴─────────────────┴────────────────────────┘
+
+
+
+## Live from ESPN
+
+Ask for any day, or leave the date out for today. This is the night Atlanta won the 2026 title:
+
+
+```python
+wnba.espn_wnba_scoreboard(dates="20261029").select(
+    "game_id", "away_display_name", "away_score", "home_display_name", "home_score", "status_type_detail"
+)
+```
+
+
+
+
+    shape: (1, 6)
+    ┌───────────┬────────────────────┬────────────┬───────────────────┬────────────┬───────────────────┐
+    │ game_id   ┆ away_display_name  ┆ away_score ┆ home_display_name ┆ home_score ┆ status_type_detai │
+    │ ---       ┆ ---                ┆ ---        ┆ ---               ┆ ---        ┆ l                 │
+    │ i64       ┆ str                ┆ str        ┆ str               ┆ str        ┆ ---               │
+    │           ┆                    ┆            ┆                   ┆            ┆ str               │
+    ╞═══════════╪════════════════════╪════════════╪═══════════════════╪════════════╪═══════════════════╡
+    │ 401918310 ┆ Golden State       ┆ 69         ┆ Atlanta Dream     ┆ 80         ┆ Final             │
+    │           ┆ Valkyries          ┆            ┆                   ┆            ┆                   │
+    └───────────┴────────────────────┴────────────┴───────────────────┴────────────┴───────────────────┘
 
 
 
 
 ```python
-sched_2024 = wnba.load_wnba_schedule(seasons=[SEASON])
-print('schedule rows:', sched_2024.shape)
-box_2024 = wnba.load_wnba_player_boxscore(seasons=[SEASON])
-box_2024.select(['game_id', 'game_date', 'athlete_display_name',
-                 'team_abbreviation', 'minutes', 'points',
-                 'rebounds', 'assists']).head()
+wnba.espn_wnba_standings(season=SEASON).select(
+    "team_display_name", "wins", "losses", "win_percent", "point_differential"
+).sort("win_percent", descending=True).head()
 ```
 
-    schedule rows: (264, 77)
+
+
+
+    shape: (5, 5)
+    ┌────────────────────────┬──────┬────────┬─────────────┬────────────────────┐
+    │ team_display_name      ┆ wins ┆ losses ┆ win_percent ┆ point_differential │
+    │ ---                    ┆ ---  ┆ ---    ┆ ---         ┆ ---                │
+    │ str                    ┆ i64  ┆ i64    ┆ f64         ┆ f64                │
+    ╞════════════════════════╪══════╪════════╪═════════════╪════════════════════╡
+    │ Minnesota Lynx         ┆ 33   ┆ 11     ┆ 0.75        ┆ 316.0              │
+    │ Golden State Valkyries ┆ 32   ┆ 12     ┆ 0.727273    ┆ 310.0              │
+    │ Las Vegas Aces         ┆ 31   ┆ 13     ┆ 0.704545    ┆ 249.0              │
+    │ Atlanta Dream          ┆ 30   ┆ 14     ┆ 0.6818182   ┆ 302.0              │
+    │ Washington Mystics     ┆ 28   ┆ 16     ┆ 0.6363636   ┆ 56.0               │
+    └────────────────────────┴──────┴────────┴─────────────┴────────────────────┘
+
+
+
+### One game
+
+[`espn_wnba_summary`](../wnba/reference/site/other.md#espn_wnba_summary) returns a set of tables for a game, among them the box
+score, win probability and officials.
+
+
+```python
+game = wnba.espn_wnba_summary(event_id=401918310)
+game["boxscore_player"].select(
+    "athlete_display_name", "team_abbreviation", "minutes", "points", "rebounds", "assists"
+).with_columns(pl.col("points").cast(pl.Int64)).sort("points", descending=True, nulls_last=True).head()
+```
 
 
 
 
+    shape: (5, 6)
+    ┌──────────────────────┬───────────────────┬─────────┬────────┬──────────┬─────────┐
+    │ athlete_display_name ┆ team_abbreviation ┆ minutes ┆ points ┆ rebounds ┆ assists │
+    │ ---                  ┆ ---               ┆ ---     ┆ ---    ┆ ---      ┆ ---     │
+    │ str                  ┆ str               ┆ str     ┆ i64    ┆ str      ┆ str     │
+    ╞══════════════════════╪═══════════════════╪═════════╪════════╪══════════╪═════════╡
+    │ Gabby Williams       ┆ GS                ┆ 35      ┆ 26     ┆ 3        ┆ 1       │
+    │ Allisha Gray         ┆ ATL               ┆ 32      ┆ 23     ┆ 6        ┆ 3       │
+    │ Rhyne Howard         ┆ ATL               ┆ 38      ┆ 21     ┆ 4        ┆ 4       │
+    │ Tiffany Hayes        ┆ GS                ┆ 28      ┆ 15     ┆ 3        ┆ 1       │
+    │ Angel Reese          ┆ ATL               ┆ 35      ┆ 15     ┆ 14       ┆ 6       │
+    └──────────────────────┴───────────────────┴─────────┴────────┴──────────┴─────────┘
 
-    shape: (5, 8)
-    ┌───────────┬────────────┬────────────────┬────────────────┬─────────┬────────┬──────────┬─────────┐
-    │ game_id   ┆ game_date  ┆ athlete_displa ┆ team_abbreviat ┆ minutes ┆ points ┆ rebounds ┆ assists │
-    │ ---       ┆ ---        ┆ y_name         ┆ ion            ┆ ---     ┆ ---    ┆ ---      ┆ ---     │
-    │ i32       ┆ date       ┆ ---            ┆ ---            ┆ f64     ┆ i32    ┆ i32      ┆ i32     │
-    │           ┆            ┆ str            ┆ str            ┆         ┆        ┆          ┆         │
-    ╞═══════════╪════════════╪════════════════╪════════════════╪═════════╪════════╪══════════╪═════════╡
-    │ 401726992 ┆ 2024-10-20 ┆ Bridget        ┆ MIN            ┆ 41.0    ┆ 3      ┆ 6        ┆ 2       │
-    │           ┆            ┆ Carleton       ┆                ┆         ┆        ┆          ┆         │
-    │ 401726992 ┆ 2024-10-20 ┆ Alanna Smith   ┆ MIN            ┆ 36.0    ┆ 6      ┆ 8        ┆ 2       │
-    │ 401726992 ┆ 2024-10-20 ┆ Napheesa       ┆ MIN            ┆ 44.0    ┆ 22     ┆ 7        ┆ 2       │
-    │           ┆            ┆ Collier        ┆                ┆         ┆        ┆          ┆         │
-    │ 401726992 ┆ 2024-10-20 ┆ Kayla McBride  ┆ MIN            ┆ 43.0    ┆ 21     ┆ 5        ┆ 5       │
-    │ 401726992 ┆ 2024-10-20 ┆ Courtney       ┆ MIN            ┆ 30.0    ┆ 4      ┆ 4        ┆ 3       │
-    │           ┆            ┆ Williams       ┆                ┆         ┆        ┆          ┆         │
-    └───────────┴────────────┴────────────────┴────────────────┴─────────┴────────┴──────────┴─────────┘
-
-
-
-## 🎉 Where to next
-
-- Pass `return_as_pandas=True` for a pandas frame, or `raw=True` (where supported) for the untouched ESPN JSON.
-- Full reference: the **WNBA** section in the sidebar — [ESPN extras](../wnba/reference/additional.md), [site API](../wnba/reference/site.md), [core API](../wnba/reference/core.md) and [loaders](../wnba/reference/loaders.md).
-- R user? The same surface lives in [wehoop](https://wehoop.sportsdataverse.org).
-- Want a deeper stats API? [nba_api](https://github.com/swar/nba_api) also covers the WNBA.
-
-Now go chart some buckets! 🏀
-
-## 🦓 Game officials
-
-Who worked a given game, from the ESPN summary feed.
 
 
 
 ```python
-from sportsdataverse.wnba import espn_wnba_game_officials
-
-safe("wnba game officials", lambda: espn_wnba_game_officials(game_id=401620238, season=2024))
-
+wnba.espn_wnba_game_officials(game_id=401918310, season=SEASON).select("full_name", "order")
 ```
 
-    ✅ wnba game officials
+
+
+
+    shape: (3, 2)
+    ┌────────────────────────┬───────┐
+    │ full_name              ┆ order │
+    │ ---                    ┆ ---   │
+    │ str                    ┆ i32   │
+    ╞════════════════════════╪═══════╡
+    │ Fatou Cissoko-Stephens ┆ 1     │
+    │ Ryan Sassano           ┆ 2     │
+    │ Ashley Gloss           ┆ 3     │
+    └────────────────────────┴───────┘
+
+
+
+### One team, one player
+
+Team and player ids come from ESPN. The Aces are 17 and Caitlin Clark is 4433403.
+
+
+```python
+wnba.espn_wnba_team_roster(team_id=17, season=SEASON).select(
+    "athlete_id", "full_name", "jersey", "position_abbreviation", "display_height", "age"
+).head()
+```
 
 
 
 
+    shape: (5, 6)
+    ┌────────────┬────────────────┬────────┬───────────────────────┬────────────────┬─────┐
+    │ athlete_id ┆ full_name      ┆ jersey ┆ position_abbreviation ┆ display_height ┆ age │
+    │ ---        ┆ ---            ┆ ---    ┆ ---                   ┆ ---            ┆ --- │
+    │ str        ┆ str            ┆ str    ┆ str                   ┆ str            ┆ i64 │
+    ╞════════════╪════════════════╪════════╪═══════════════════════╪════════════════╪═════╡
+    │ 4433633    ┆ Kierstan Bell  ┆ 1      ┆ F                     ┆ 6' 1"          ┆ 26  │
+    │ 3916514    ┆ Kalani Brown   ┆ 20     ┆ C                     ┆ 6' 7"          ┆ 29  │
+    │ 4281190    ┆ Dana Evans     ┆ 11     ┆ G                     ┆ 5' 6"          ┆ 28  │
+    │ 2529122    ┆ Chelsea Gray   ┆ 12     ┆ G                     ┆ 5' 11"         ┆ 34  │
+    │ 4609797    ┆ Ta'Niya Latson ┆ 5      ┆ G                     ┆ 5' 8"          ┆ 22  │
+    └────────────┴────────────────┴────────┴───────────────────────┴────────────────┴─────┘
 
-    shape: (3, 11)
-    ┌───────────┬────────┬─────────────┬────────────┬───┬────────────┬────────────┬────────────┬───────┐
-    │ game_id   ┆ season ┆ official_id ┆ first_name ┆ … ┆ position_i ┆ position_n ┆ position_d ┆ order │
-    │ ---       ┆ ---    ┆ ---         ┆ ---        ┆   ┆ d          ┆ ame        ┆ isplay_nam ┆ ---   │
-    │ i64       ┆ i32    ┆ str         ┆ str        ┆   ┆ ---        ┆ ---        ┆ e          ┆ i32   │
-    │           ┆        ┆             ┆            ┆   ┆ str        ┆ str        ┆ ---        ┆       │
-    │           ┆        ┆             ┆            ┆   ┆            ┆            ┆ str        ┆       │
-    ╞═══════════╪════════╪═════════════╪════════════╪═══╪════════════╪════════════╪════════════╪═══════╡
-    │ 401620238 ┆ 2024   ┆ 1183        ┆ Tim        ┆ … ┆ 40         ┆ Referee    ┆ Referee    ┆ 1     │
-    │ 401620238 ┆ 2024   ┆ 3986420     ┆ Angel      ┆ … ┆ 40         ┆ Referee    ┆ Referee    ┆ 2     │
-    │ 401620238 ┆ 2024   ┆ 5112083     ┆ Gerda      ┆ … ┆ 40         ┆ Referee    ┆ Referee    ┆ 3     │
-    └───────────┴────────┴─────────────┴────────────┴───┴────────────┴────────────┴────────────┴───────┘
+
+
+
+```python
+wnba.espn_wnba_player_stats(athlete_id=4433403, season=SEASON).select(
+    "full_name", "general_games_played", "offensive_avg_points", "offensive_avg_assists", "general_avg_rebounds"
+)
+```
+
+
+
+
+    shape: (1, 5)
+    ┌───────────────┬────────────────────┬────────────────────┬────────────────────┬───────────────────┐
+    │ full_name     ┆ general_games_play ┆ offensive_avg_poin ┆ offensive_avg_assi ┆ general_avg_rebou │
+    │ ---           ┆ ed                 ┆ ts                 ┆ sts                ┆ nds               │
+    │ str           ┆ ---                ┆ ---                ┆ ---                ┆ ---               │
+    │               ┆ f64                ┆ f64                ┆ f64                ┆ f64               │
+    ╞═══════════════╪════════════════════╪════════════════════╪════════════════════╪═══════════════════╡
+    │ Caitlin Clark ┆ 40.0               ┆ 22.275             ┆ 8.325              ┆ 3.95              │
+    └───────────────┴────────────────────┴────────────────────┴────────────────────┴───────────────────┘
+
+
+
+[`espn_wnba_injuries`](../wnba/reference/site/other.md#espn_wnba_injuries) lists who is hurt today. It only says something during
+the season, and that is when you need the recipe below.
+
+### The league's own stats
+
+The [`wnba_stats_*`](../wnba/reference/wnba_stats.md) functions cover everything on stats.wnba.com, from tracking to lineups.
+The site blocks cloud servers, so run them from your own computer, with `pip install "sportsdataverse[all]"`:
+
+```python
+wnba.wnba_stats_leaguedashplayerstats(season="2026")
+```
+
+## Recipe: your star is out. Who do you pick up?
+
+**The brief:** your best player will miss a week or more. Fifteen points a game have to come from somewhere, and you can add
+one of her teammates from the bench. The obvious choice is the top scorer among the reserves. Is there a better one?
+
+### 1. Get the data
+
+Twelve regular seasons of box scores, with each team's games numbered.
+
+
+```python
+SEASONS = list(range(2015, 2027))
+KEYS = ["season", "team_id", "athlete_id"]
+
+box = (
+    wnba.load_wnba_player_boxscore(SEASONS)
+    .filter((pl.col("season_type") == 2) & (pl.col("minutes") > 0))
+    .select(
+        *KEYS,
+        "game_id",
+        "game_date",
+        "minutes",
+        "points",
+        team="team_short_display_name",
+        player="athlete_display_name",
+    )
+)
+games = (
+    box.select("season", "team_id", "game_id", "game_date")
+    .unique()
+    .sort("game_date", "game_id")
+    .with_columns(
+        game=pl.int_range(1, pl.len() + 1).over("season", "team_id"),
+        season_games=pl.len().over("season", "team_id"),
+    )
+    .filter(pl.col("season_games") > 20)
+    .drop("game_date")
+)
+box = box.join(games, on=["season", "team_id", "game_id"]).sort("game")
+len(box)
+```
+
+
+
+
+    51516
+
+
+
+### 2. Find the absences
+
+A star here is a player with at least ten games and 28 minutes a night so far. She counts as out when she misses at least
+three games in a row.
+
+
+```python
+stars = (
+    box.with_columns(
+        played=pl.int_range(1, pl.len() + 1).over(KEYS),
+        minutes_so_far=pl.col("minutes").cum_sum().over(KEYS),
+        points_so_far=pl.col("points").cum_sum().over(KEYS),
+        back=pl.col("game").shift(-1).over(KEYS).fill_null(pl.col("season_games") + 1),
+    )
+    .filter(
+        (pl.col("played") >= 10)
+        & (pl.col("minutes_so_far") >= 28 * pl.col("played"))
+        & (pl.col("back") - pl.col("game") > 3)
+    )
+    .select(
+        "season",
+        "team_id",
+        "back",
+        star="player",
+        star_id="athlete_id",
+        last="game",
+        star_points=pl.col("points_so_far") / pl.col("played"),
+    )
+)
+print(f"{len(stars)} absences, {stars['star_points'].mean():.1f} points a game missing")
+```
+
+    100 absences, 15.1 points a game missing
+
+
+### 3. Where do the points go?
+
+For each teammate, take her average before the absence, the first game without the star, and the five games after that.
+Teammates who had not played in the last few games are left out, because they were hurt too.
+
+
+```python
+ABSENCE = ["season", "team_id", "team", "star", "last", "athlete_id", "player"]
+since = pl.col("game") - pl.col("last")
+without = (since > 0) & (pl.col("game") < pl.col("back"))
+
+teammates = (
+    stars.join(box, on=["season", "team_id"])
+    .filter(pl.col("athlete_id") != pl.col("star_id"))
+    .group_by(ABSENCE)
+    .agg(
+        games=(since <= 0).sum(),
+        latest=since.filter(since <= 0).max(),
+        minutes=pl.col("minutes").filter(since <= 0).mean(),
+        points=pl.col("points").filter(since <= 0).mean(),
+        first_minutes=pl.col("minutes").filter(without & (since == 1)).sum(),
+        next_points=pl.col("points").filter(without & since.is_between(2, 6)).mean().fill_null(0),
+    )
+    .filter((pl.col("games") >= 5) & (pl.col("latest") >= -3))
+    .with_columns(role=pl.when(pl.col("minutes") >= 22).then(pl.lit("Regulars")).otherwise(pl.lit("Reserves")))
+)
+teammates.group_by("role").agg(
+    extra_points_per_absence=((pl.col("next_points") - pl.col("points")).sum() / len(stars)).round(1)
+)
+```
+
+
+
+
+    shape: (2, 2)
+    ┌──────────┬──────────────────────────┐
+    │ role     ┆ extra_points_per_absence │
+    │ ---      ┆ ---                      │
+    │ str      ┆ f64                      │
+    ╞══════════╪══════════════════════════╡
+    │ Reserves ┆ 5.4                      │
+    │ Regulars ┆ -0.4                     │
+    └──────────┴──────────────────────────┘
+
+
+
+The regulars add almost nothing between them, because they were already playing as much as they can. The points come from the
+bench.
+
+### 4. Which reserve?
+
+Two ways to rank them. The obvious one is what each has scored so far. The other waits one game to see who the coach turns to,
+then assumes she keeps those minutes and scores at her usual rate.
+
+
+```python
+reserves = teammates.filter(pl.col("role") == "Reserves").with_columns(
+    projected=pl.col("first_minutes") * pl.col("points") / pl.col("minutes")
+)
+reserves.group_by(
+    seasons=pl.when(pl.col("season") <= 2020).then(pl.lit("2015 to 2020")).otherwise(pl.lit("2021 to 2026"))
+).agg(
+    reserves=pl.len(),
+    points_so_far=pl.corr("points", "next_points").round(2),
+    after_one_game=pl.corr("projected", "next_points").round(2),
+).sort("seasons")
+```
+
+
+
+
+    shape: (2, 4)
+    ┌──────────────┬──────────┬───────────────┬────────────────┐
+    │ seasons      ┆ reserves ┆ points_so_far ┆ after_one_game │
+    │ ---          ┆ ---      ┆ ---           ┆ ---            │
+    │ str          ┆ u32      ┆ f64           ┆ f64            │
+    ╞══════════════╪══════════╪═══════════════╪════════════════╡
+    │ 2015 to 2020 ┆ 203      ┆ 0.52          ┆ 0.61           │
+    │ 2021 to 2026 ┆ 343      ┆ 0.41          ┆ 0.59           │
+    └──────────────┴──────────┴───────────────┴────────────────┘
+
+
+
+These numbers say how well each ranking lines up with the next five games, where 1 is perfect. Waiting one game is better in
+both halves.
+
+### 5. The chart
+
+Sort the reserves by their projection after one game, and count how often they went on to average ten points or more.
+
+
+```python
+STEPS = [0, 3, 6, 9, 12]
+NAMES = ["Under 3", "3 to 6", "6 to 9", "9 to 12", "12 or more"]
+
+hits = (
+    reserves.group_by(step=(pl.col("projected") // 3 * 3).clip(0, 12).cast(pl.Int64))
+    .agg(reserves=pl.len(), next_points=pl.col("next_points").mean().round(1), hit=(pl.col("next_points") >= 10).mean())
+    .sort("step")
+)
+hits.with_columns(hit=(100 * pl.col("hit")).round())
+```
+
+
+
+
+    shape: (5, 4)
+    ┌──────┬──────────┬─────────────┬──────┐
+    │ step ┆ reserves ┆ next_points ┆ hit  │
+    │ ---  ┆ ---      ┆ ---         ┆ ---  │
+    │ i64  ┆ u32      ┆ f64         ┆ f64  │
+    ╞══════╪══════════╪═════════════╪══════╡
+    │ 0    ┆ 223      ┆ 2.7         ┆ 2.0  │
+    │ 3    ┆ 143      ┆ 5.6         ┆ 12.0 │
+    │ 6    ┆ 105      ┆ 7.2         ┆ 17.0 │
+    │ 9    ┆ 48       ┆ 7.9         ┆ 38.0 │
+    │ 12   ┆ 27       ┆ 10.7        ┆ 52.0 │
+    └──────┴──────────┴─────────────┴──────┘
+
+
+
+
+```python
+fig, ax = plt.subplots(figsize=(8, 4.5))
+colors = ["#b8c0c8" if step < 9 else "#d1495b" for step in STEPS]
+ax.bar(NAMES, 100 * hits["hit"], color=colors)
+for x, (share, count) in enumerate(hits.select("hit", "reserves").iter_rows()):
+    ax.text(x, 100 * share + 1, f"{share:.0%} of {count}", ha="center")
+ax.set_xlabel("Projected points: minutes in the first game without the star, at her usual scoring rate")
+ax.set_ylabel("Averaged 10+ in the next five (%)")
+ax.set_title("Only pick up a reserve who projects to nine points or more", loc="left")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+
+
+![png](08_wnba_intro_files/08_wnba_intro_37_0.png)
+
+
+
+And the reserves who cleared that bar most easily this year:
+
+
+```python
+reserves.filter((pl.col("season") == SEASON) & (pl.col("projected") >= 9)).select(
+    "team", "star", "player", pl.col("points", "projected", "next_points").round(1)
+).sort("projected", descending=True).head(8)
+```
+
+
+
+
+    shape: (8, 6)
+    ┌───────┬──────────────────┬───────────────────┬────────┬───────────┬─────────────┐
+    │ team  ┆ star             ┆ player            ┆ points ┆ projected ┆ next_points │
+    │ ---   ┆ ---              ┆ ---               ┆ ---    ┆ ---       ┆ ---         │
+    │ str   ┆ str              ┆ str               ┆ f64    ┆ f64       ┆ f64         │
+    ╞═══════╪══════════════════╪═══════════════════╪════════╪═══════════╪═════════════╡
+    │ Aces  ┆ A'ja Wilson      ┆ Chennedy Carter   ┆ 14.1   ┆ 20.1      ┆ 2.0         │
+    │ Tempo ┆ Brittney Sykes   ┆ Isabelle Harrison ┆ 11.0   ┆ 16.0      ┆ 15.8        │
+    │ Sky   ┆ Natasha Cloud    ┆ Sydney Taylor     ┆ 13.8   ┆ 15.6      ┆ 17.0        │
+    │ Sky   ┆ Skylar Diggins   ┆ Sydney Taylor     ┆ 12.2   ┆ 15.5      ┆ 17.8        │
+    │ Wings ┆ Azzi Fudd        ┆ Aziaha James      ┆ 5.5    ┆ 13.7      ┆ 10.5        │
+    │ Fire  ┆ Bridget Carleton ┆ Jordan Harrison   ┆ 5.2    ┆ 11.8      ┆ 2.0         │
+    │ Tempo ┆ Brittney Sykes   ┆ Kia Nurse         ┆ 5.0    ┆ 11.8      ┆ 4.8         │
+    │ Tempo ┆ Marina Mabrey    ┆ Aneesah Morrow    ┆ 10.4   ┆ 11.2      ┆ 0.0         │
+    └───────┴──────────────────┴───────────────────┴────────┴───────────┴─────────────┘
+
+
+
+**The answer:** wait one game. Then take the reserve whose minutes in it, at her usual scoring rate, come to nine points or
+more, and leave the spot alone if nobody gets there. Reserves above that line went on to average ten points 43% of the time.
+Below it, 9% did. And don't trade for one of the other regulars because "someone has to score": between them, they gained
+nothing.
+
+It is still less than a coin flip, for two reasons you can check before you add anyone. Coaches change their minds after one
+game, and reserves get hurt too. The 0.0 for Aneesah Morrow is seven scoreless minutes in the next game, and then she was out as well.
+
+To use it during a season, set `SEASONS` to the current one, take tonight's absences from
+[`espn_wnba_injuries`](../wnba/reference/site/other.md#espn_wnba_injuries), and read `projected` the morning after.
+
+## Where to next
+
+- The [women's college basketball tour](05_wbb_intro.md) covers the players before they arrive, and the
+  [NBA tour](04_nba_intro.md) has the same kind of data for the men.
+- Every WNBA function: [release files](../wnba/reference/loaders.md), [ESPN](../wnba/reference/site.md),
+  [more from ESPN](../wnba/reference/additional.md) and [stats.wnba.com](../wnba/reference/wnba_stats.md).
+- In R, use [wehoop](https://wehoop.sportsdataverse.org).

@@ -3,7 +3,8 @@
 `release_assets.json`: the `sportsdataverse/sportsdataverse-data` release listing
 (`GET /repos/sportsdataverse/sportsdataverse-data/releases?per_page=100`, all five pages, captured 2026-12-22 UTC),
 as `tag -> asset names`. Trimmed: only parquet assets with a year in the name, and only the first and last
-season of each name family (482 of 498 tags, 1,304 names). Names are verbatim.
+season of each name family (488 tags, 1,316 names). Names are verbatim.
+The five published basketball percentile, rolling-window and shot-curve tags were added later that day.
 
 Used by `tests/release/test_release_season_floors.py`. When a release gains an earlier season, change that
 loader's `min_season` in `tools/codegen/endpoints/releases.yaml` and re-capture that tag here.

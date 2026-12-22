@@ -42,7 +42,6 @@ import datetime as dt
 import itertools
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Optional
 
 import numpy as np
 import pandas as pd
@@ -98,7 +97,7 @@ CURRENT_IMPACT_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
 
 #: One player's :meth:`CurrentImpactFilter.ratings` entry: o, d, o_prior, d_prior, off_poss, def_poss,
 #: last_game, the offense / defense / net prior weights and the offense / defense / net posterior SDs.
-Rating = tuple[float, float, float, float, int, int, Optional[dt.date], float, float, float, float, float, float]
+Rating = tuple[float, float, float, float, int, int, dt.date | None, float, float, float, float, float, float]
 
 #: Columns of :func:`current_impact_prior`.
 CURRENT_IMPACT_PRIOR_SCHEMA: dict[str, pl.DataType | type[pl.DataType]] = {
@@ -151,6 +150,7 @@ def current_impact_prior(
     *,
     window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
     pad_poss: float | None = None,
+    line: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """The box prior v2 as of a date: features from the box lines of the ``window_days`` before it.
@@ -170,6 +170,10 @@ def current_impact_prior(
         pad_poss: The features' padding possessions (the ``pad_poss`` the ``model`` was trained at). Default
             the NBA's :data:`~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need
             theirs passed (or :func:`~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`).
+        line: The players' filtered box line as of the same ``as_of``
+            (:func:`~sportsdataverse.nba.nba_stat_memory.stat_line`), used instead of the window's rates. The
+            window still sets who is rated and the lineup context. ``model`` must be trained on features built
+            the same way: a rule learned on window rates does not fit filtered ones.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -206,7 +210,7 @@ def current_impact_prior(
         out = pl.DataFrame({c: pl.Series([], dtype=t) for c, t in CURRENT_IMPACT_PRIOR_SCHEMA.items()})
     else:  # box lines and on-court counts from the same games: drop a window game with no possessions
         matched = poss["game_id"].unique().to_list()
-        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched, pad_poss=pad_poss)
+        feats = box_prior_features(player_logs, team_logs, poss, bio, game_ids=matched, pad_poss=pad_poss, line=line)
         out = apply_box_prior(feats, model).select(
             "player_id", pl.lit(day, pl.Date).alias("prior_date"), "o_prior", "d_prior"
         )

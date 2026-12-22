@@ -1,10 +1,144 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: team_second–wp_variants"
-sidebar_label: "Models and calculators: team_second–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: stat_line–wp_variants"
+sidebar_label: "Models and calculators: stat_line–wp_variants"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: team_second–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: stat_line–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: team_second–wp_variants
+# NBA — additional Python functions — Models and calculators: stat_line–wp_variants
+
+### stat_line {#stat_line}
+
+`stat_line(games: 'pl.DataFrame', memories: 'Mapping[str, StatMemory]', as_of: 'dt.date', season: 'int', *, seq: 'GameSequence | None' = None, states: 'Mapping[str, tuple[np.ndarray, np.ndarray]] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Every player's filtered, league-relative box line as of a date.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | `player_stat_games` output. |
+| `memories` | `Mapping[str, StatMemory]` |  | One `StatMemory` per stat of `STAT_EXPOSURE`. |
+| `as_of` | `date` |  | The date; only games before it count. |
+| `season` | `int` |  | The season (end year) the date belongs to. |
+| `seq` | `GameSequence \| None` | `None` | The games' `GameSequence`, to reuse across dates. |
+| `states` | `Mapping[str, tuple[ndarray, ndarray]] \| None` | `None` | `{stat: stat_state(...)}`, to reuse across dates. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+`player_id` (Int64) and `STAT_LINE_COLUMNS` (Float64): rates per 100 possessions relative to the league, `fg3m_rel` from the filtered attempts and percentage, `mpg_rel` in minutes.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `pts_rel` | Float64 | Points per 100 possessions above the league rate, as remembered on the date. |
+| `fg3m_rel` | Float64 | Three-pointers made per 100 possessions above the league rate, from the remembered attempts and percentage. |
+| `fga_rel` | Float64 | Field goal attempts per 100 possessions above the league rate, as remembered on the date. |
+| `fta_rel` | Float64 | Free throw attempts per 100 possessions above the league rate, as remembered on the date. |
+| `ast_rel` | Float64 | Assists per 100 possessions above the league rate, as remembered on the date. |
+| `oreb_rel` | Float64 | Offensive rebounds per 100 possessions above the league rate, as remembered on the date. |
+| `dreb_rel` | Float64 | Defensive rebounds per 100 possessions above the league rate, as remembered on the date. |
+| `stl_rel` | Float64 | Steals per 100 possessions above the league rate, as remembered on the date. |
+| `blk_rel` | Float64 | Blocks per 100 possessions above the league rate, as remembered on the date. |
+| `tov_rel` | Float64 | Turnovers per 100 possessions above the league rate, as remembered on the date. |
+| `pf_rel` | Float64 | Personal fouls per 100 possessions above the league rate, as remembered on the date. |
+| `mpg_rel` | Float64 | Minutes per game above the league mean, as remembered on the date. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a stat has no memory. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_box_prior import box_prior_features
+from sportsdataverse.nba.nba_stat_memory import NBA_STAT_MEMORY, stat_line
+line = stat_line(games, NBA_STAT_MEMORY, dt.date(2013, 1, 15), 2013)
+feats = box_prior_features(logs_p, logs_t, possessions, bio, line=line)
+```
+
+### team_game_rates {#team_game_rates}
+
+`team_game_rates(team_box: 'pl.DataFrame', *, periods: 'Optional[int]' = None, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'pl.DataFrame'`
+
+Four factors, possessions, ratings and pace for both teams of one game.
+
+Dean Oliver's estimates on the `load_nba_team_boxscore` columns: possessions =
+FGA - ORB + TOV + w FTA, averaged over the two teams, with w = 0.44 for NBA and WNBA and 0.475
+for MBB and WBB (`sportsdataverse._common.possessions.ft_possession_weight`); eFG% =
+(FGM + 0.5 3PM) / FGA; TOV% = TOV / (FGA + w FTA + TOV); ORB% = ORB / (ORB + opponent DRB); FT rate = FTA / FGA;
+ORtg / DRtg per 100 possessions; pace per regulation length (48 minutes NBA; 40 WNBA, MBB and WBB). `TOV` is the team's player plus team turnovers:
+`total_turnovers`, except that when it is null it is `turnovers + team_turnovers`, and when ESPN
+has doubled the count (every NBA box of 2002-2012: `total_turnovers == 2 * team_turnovers`, e.g.
+17/17/34 or 15/16/32) it is `team_turnovers`. Without the
+`turnovers` / `team_turnovers` columns it is `total_turnovers` as given. For MBB and WBB
+`TOV` is `turnovers` (`team_turnovers` in WBB 2009-2012, where the other two are 0), and a 0
+is a real 0, except where the WBB box recorded none: in WBB before 2009 (and for a WBB box with
+no `season`) and in a WBB game of any season whose two teams together show fewer than 5,
+TOV%, possessions, ratings and pace are null, never computed from unrecorded turnovers. A
+team's 0 in a game whose total is 5 or more stays 0. A zero denominator gives `null`.
+The 2007-08 NBA regular season, whose boxes file rebounds one column over, is put right first
+(it needs `season` and `total_rebounds`). NBA totals before 2021 also count team rebounds, so
+offensive plus defensive falls short of `total_rebounds` there; both columns still equal the
+players' sums, and `orb_pct` uses only them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_box` | `DataFrame` |  | Exactly two rows (one per team) of one game in the `load_nba_team_boxscore` schema. |
+| `periods` | `Optional[int]` | `None` | Highest period played (default: the regulation periods), for the pace denominator. |
+| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA (48-minute regulation) / `"10"` WNBA (40). |
+| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); overtime is 5 minutes in all four. |
+| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league and the box's `season`. |
+
+**Returns**
+
+One row per `(game_id, team_id)` with `efg_pct, tov_pct, orb_pct, ft_rate, possessions, off_rtg, def_rtg, pace, total_turnovers, game_minutes`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | ESPN game id, the join key to the play-by-play and box-score frames. |
+| `team_id` | Int64 | ESPN team id, the join key to the team box score. |
+| `efg_pct` | Float64 | Effective field-goal percentage, (FGM + 0.5 x 3PM) / FGA; null with no attempts. |
+| `tov_pct` | Float64 | Turnover rate, total turnovers / (FGA + 0.44 x FTA + total turnovers); null when the denominator is not positive or the box records no turnovers (WBB before 2009, or a WBB game whose two teams together show fewer than 5 turnovers). |
+| `orb_pct` | Float64 | Offensive rebound rate, own ORB / (own ORB + opponent DRB); null when the denominator is not positive. |
+| `ft_rate` | Float64 | Free-throw rate, FTA / FGA; null with no attempts. |
+| `possessions` | Float64 | Oliver's possession estimate (FGA - ORB + total turnovers + 0.44 x FTA) averaged over the two teams; null when the box records no turnovers (WBB before 2009, or a WBB game whose two teams together show fewer than 5 turnovers). |
+| `off_rtg` | Float64 | Points scored per 100 possessions; null when possessions are not positive. |
+| `def_rtg` | Float64 | Points allowed per 100 possessions; null when possessions are not positive. |
+| `pace` | Float64 | Possessions per regulation length (48 minutes NBA; 40 WNBA, MBB and WBB), overtime minutes included in the denominator; null when the box records no turnovers. |
+| `total_turnovers` | Int64 | The team turnover count every rate above uses, player plus team turnovers; ESPN's doubled pre-2013 NBA total is repaired to the player count; college: the box turnovers (team_turnovers in WBB 2009-2012), null when not recorded (WBB before 2009, or a WBB game whose two teams together show fewer than 5 turnovers). |
+| `game_minutes` | Int64 | Minutes played in the game: regulation (48 NBA, 40 WNBA and college) plus five per overtime. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `team_box` does not hold exactly two rows, or the rows are not two different `team_id` values of one `game_id`, or the league is unknown, or `league` contradicts `league_id`. |
+| `polars.exceptions.ColumnNotFoundError` | If a required box-score column is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_game_page import team_game_rates
+from sportsdataverse.nba.nba_loaders import load_nba_team_boxscore
+box = load_nba_team_boxscore([2025]).filter(pl.col("game_id") == 401766458)
+team_game_rates(box).select("team_id", "efg_pct", "off_rtg", "pace")
+
+# WNBA box (40-minute regulation)
+
+team_game_rates(box, league_id="10")
+
+# A women's college game from the halves era
+
+from sportsdataverse.wbb.wbb_loaders import load_wbb_team_boxscore
+box = load_wbb_team_boxscore([2010]).filter(pl.col("game_id") == 293170052)
+team_game_rates(box, league="wbb", regulation_periods=2)
+```
 
 ### team_second_chance_box {#team_second_chance_box}
 

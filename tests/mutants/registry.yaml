@@ -3008,7 +3008,7 @@
   group: codegen-runtime
   finding: R858-2
   file: tools/codegen/build_docs_index.py
-  snippet: '            doc = G.reference_schema(w.schema, w.schema_league or w.league) if w.schema else {}'
+  snippet: '            doc = G.reference_schema(w.schema, key) if w.schema else {}'
   mutant: '            doc = G.reference_schema(w.schema, w.league) if w.schema else {}'
   test: tests/codegen/test_docs_index.py::test_soccer_wrapper_columns_come_from_the_sport_schema
   expected: kill
