@@ -95,6 +95,7 @@ from sportsdataverse.football.stat_yardage import repair_drive_payload as _repai
 from sportsdataverse.football.stat_yardage import repair_stat_yardage as _repair_stat_yardage
 from sportsdataverse.football.try_scorer import touchdown_by_start_team as _td_by_start_team
 from sportsdataverse.football.usage_box import SECTIONS as _USAGE_SECTIONS
+from sportsdataverse.football._nfl_usage_yards import is_final as _is_final_usage_game
 from sportsdataverse.football._nfl_usage_yards import is_full_game as _is_full_usage_game
 from sportsdataverse.football.usage_box import create_usage_box as _create_usage_box
 from sportsdataverse.football.usage_box import xp_kick_team as _xp_kick_team
@@ -8774,8 +8775,9 @@ class NFLPlayProcess(object):
         try:
             # During processing plays_json is the authoritative frame.
             # After serialization plays_frame retains the complete game.
-            full_game = _is_full_usage_game(play_df, getattr(self, "plays_json", None)) or _is_full_usage_game(
-                play_df, getattr(self, "plays_frame", None)
+            full_game = _is_final_usage_game(getattr(self, "json", None)) and (
+                _is_full_usage_game(play_df, getattr(self, "plays_json", None))
+                or _is_full_usage_game(play_df, getattr(self, "plays_frame", None))
             )
             box.update(
                 _create_usage_box(

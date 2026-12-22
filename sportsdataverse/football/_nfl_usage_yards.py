@@ -18,6 +18,15 @@ _Names = dict[tuple[str, str], set[str]]
 _Event = list[tuple[_Key, int, float]]
 
 
+def is_final(summary: object) -> bool:
+    """Only an explicit ESPN completion flag makes full-game lines authoritative."""
+    match summary:
+        case {"header": {"competitions": [{"status": {"type": {"completed": True}}}]}}:
+            return True
+        case _:
+            return False
+
+
 def is_full_game(plays: pl.DataFrame, reference: object) -> bool:
     """Only the complete processing frame may use full-game official lines."""
     if plays is reference:

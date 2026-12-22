@@ -13,7 +13,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse.football._nfl_usage_yards import is_full_game
+from sportsdataverse.football._nfl_usage_yards import is_final, is_full_game
 from sportsdataverse.football.usage_box import create_usage_box
 
 _SOURCE = json.loads((Path(__file__).parents[1] / "fixtures/nfl_usage_yards_401873139.json").read_text(encoding="utf8"))
@@ -103,3 +103,16 @@ def test_only_complete_processing_frame_can_use_official_lines() -> None:
     assert not is_full_game(_PLAYS, _PLAYS.to_dicts())
     assert not is_full_game(_PLAYS.drop("id"), _PLAYS)
     assert not is_full_game(pl.concat([_PLAYS.head(1), _PLAYS.head(_PLAYS.height - 1)]), _PLAYS)
+
+
+def test_official_yards_require_final_status() -> None:
+    path = Path(__file__).parents[1] / "nfl/fixtures/summary_401872922.json"
+    summary = json.loads(path.read_text(encoding="utf8"))
+    assert is_final(summary)
+    status = summary["header"]["competitions"][0]["status"]["type"]
+    status["completed"] = False
+    assert not is_final(summary)
+    del status["completed"]
+    assert not is_final(summary)
+    assert not is_final(None)
+    assert not is_final({"header": {"competitions": []}})
