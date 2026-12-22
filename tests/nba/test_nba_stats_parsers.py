@@ -234,6 +234,15 @@ def test_cup_standings_are_one_row_per_team_with_its_games_side_by_side():
     assert df.filter(pl.col("clinched_ist_knockout") == 1).height == 8
 
 
+def test_cup_standings_without_game_numbers_keep_the_payload_order():
+    raw = json.loads(_CUP.read_text(encoding="utf-8"))
+    whole = parse_nba_stats_result_sets(raw)
+    for team in raw["teams"]:
+        for game in team["games"]:
+            del game["gameNumber"]
+    assert parse_nba_stats_result_sets(raw).equals(whole)
+
+
 def test_cup_standings_before_the_games_are_set():
     raw = json.loads(_CUP.read_text(encoding="utf-8"))
     whole = parse_nba_stats_result_sets(raw)

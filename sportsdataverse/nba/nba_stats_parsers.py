@@ -187,10 +187,10 @@ def _cup_standings_result_set(raw: dict) -> dict:
         row = {"leagueId": raw.get("leagueId"), "seasonYear": raw["seasonYear"]}
         row |= {k: v for k, v in team.items() if k != "games"}
         games = team.get("games")
-        for game in games if isinstance(games, list) else []:
+        for position, game in enumerate(games if isinstance(games, list) else [], start=1):
             if not isinstance(game, dict):
                 continue
-            number = game.get("gameNumber")
+            number = game.get("gameNumber") or position
             row |= {f"{k}{number}": v for k, v in game.items() if k != "gameNumber"}
         rows.append(row)
     return _row_list_result_set("Standings", rows)
