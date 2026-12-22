@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+import shutil
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier, Event
 from pathlib import Path
@@ -145,33 +146,50 @@ def test_interrupted_output_never_publishes_a_partial_file(tmp_path):
     assert path.read_text(encoding="utf8") == _html()
 
 
-def test_staged_plain_update_retries_in_packed_format(tmp_path, monkeypatch):
+@pytest.mark.parametrize("delayed", ["enrich", "full"])
+def test_conversion_while_a_plain_write_is_staged(tmp_path, monkeypatch, delayed):
     cid = "6607592"
-    capture = bundle.read_bundle(_FIXTURES / f"ncaa/mbb_raw/mbb/raw/2027/{cid}.json.gz")
+    root = _FIXTURES / "ncaa/mbb_raw"
+    raw = root / f"mbb/raw/2027/{cid}.json.gz"
+    capture = bundle.read_bundle(raw)
     record = parse.parse_bundle(capture, league="mbb", root=tmp_path)
-    # The plain writer has the captured rosters. The compressor does not.
-    enriched = parse.parse_bundle(capture, league="mbb", root=_FIXTURES / "ncaa/mbb_raw")
+    enriched = parse.parse_bundle(capture, league="mbb", root=root)
     assert all(shot["shooter_player_id"] is None for shot in record["shots"])
     assert all(shot["shooter_player_id"] for shot in enriched["shots"])
+    plain = parse.write_parsed(tmp_path, "mbb", cid, record)
     staged, resume = Event(), Event()
-    publish = _storage.publish
+    lock = parse.page_lock
 
-    def pause_plain(tmp, path):
-        if path.suffix == ".json":
+    def pause_first_writer(path):
+        if not staged.is_set():
             staged.set()
             assert resume.wait(30)
-        publish(tmp, path)
+        return lock(path)
 
-    monkeypatch.setattr(_storage, "publish", pause_plain)
+    monkeypatch.setattr(parse, "page_lock", pause_first_writer)
     with ThreadPoolExecutor(max_workers=1) as pool:
-        plain = pool.submit(parse.write_parsed, tmp_path, "mbb", cid, enriched)
+        if delayed == "enrich":
+            for kind in ("rosters", "teams"):
+                shutil.copytree(root / "mbb" / kind, tmp_path / "mbb" / kind)
+            from sportsdataverse.scrape.ncaa import identity
+
+            identity.load_roster_index.cache_clear()
+            identity.load_team_index.cache_clear()
+            job = pool.submit(parse._reenrich, tmp_path, "mbb", raw, float("inf"))
+        else:
+            job = pool.submit(parse.write_parsed, tmp_path, "mbb", cid, record)
         try:
             assert staged.wait(30)
-            packed = parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
-            assert parse.read_parsed_text(packed) == json.dumps(record)
+            packed = parse.write_parsed(
+                tmp_path, "mbb", cid, record if delayed == "enrich" else enriched, compress=True
+            )
         finally:
             resume.set()
-        assert plain.result() == packed
+        if delayed == "full":
+            with pytest.raises(FileExistsError, match="changed during publication"):
+                job.result()
+        else:
+            assert job.result() is True
 
     assert list(packed.parent.iterdir()) == [packed]
     actual = json.loads(parse.read_parsed_text(packed))
@@ -208,7 +226,7 @@ def test_failed_compression_leaves_readable_plain_record(tmp_path, monkeypatch):
     def fail(tmp, path):
         raise OSError("interrupted")
 
-    monkeypatch.setattr(_storage, "publish", fail)
+    monkeypatch.setattr(parse, "publish", fail)
     with pytest.raises(OSError, match="interrupted"):
         parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
     assert list(plain.parent.iterdir()) == [plain]

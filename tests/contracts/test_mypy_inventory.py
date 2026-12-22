@@ -30,10 +30,29 @@ def test_inventory_allows_only_an_exact_approved_move():
     assert not _inventory_matches(board, ["a"])
 
 
+def _handwritten_count_matches(board, actual, count):
+    floor = board["metrics"]["mypy_handwritten_files"]["value"]
+    # During the approved migration the old inventory and floor remain in
+    # place until the next snapshot. A pending mapping alone changes nothing.
+    moved = set(board["details"]["mypy_targets"]) - set(actual)
+    return count == floor or (count > floor and bool(moved) and _inventory_matches(board, actual))
+
+
+def test_handwritten_floor_can_only_rise_during_an_approved_move():
+    board = {
+        "details": {"mypy_targets": ["a", "tool"], "mypy_target_replacements": {"tool": "library"}},
+        "metrics": {"mypy_handwritten_files": {"value": 1}},
+    }
+    assert _handwritten_count_matches(board, ["a", "library"], 2)
+    assert not _handwritten_count_matches(board, ["a", "library"], 0)
+    assert not _handwritten_count_matches(board, ["a", "tool"], 2)
+    assert not _handwritten_count_matches(board, ["a", "unknown"], 2)
+
+
 def test_configured_and_protected_mypy_paths_agree():
     board = json.loads((ROOT / "baseline/scoreboard-devel.json").read_text(encoding="utf-8"))
     actual = mypy_targets(ROOT)
     assert _inventory_matches(board, actual), "update the protected mypy inventory with the configured file list"
     assert not [path for path in actual if not (ROOT / path).is_file()]
     assert board["metrics"]["mypy_checked_files"]["value"] == len(actual)
-    assert board["metrics"]["mypy_handwritten_files"]["value"] == len(set(actual).intersection(handwritten_files(ROOT)))
+    assert _handwritten_count_matches(board, actual, len(set(actual).intersection(handwritten_files(ROOT))))

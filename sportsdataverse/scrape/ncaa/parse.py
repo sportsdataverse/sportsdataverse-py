@@ -50,6 +50,7 @@ import sys
 import os
 import re
 import zlib
+from contextlib import suppress
 from dataclasses import fields as dc_fields
 from dataclasses import is_dataclass
 from datetime import date, datetime
@@ -59,7 +60,7 @@ from typing import Any, Callable, Optional, Union
 
 import polars as pl
 
-from ._storage import atomic_output
+from ._storage import page_lock, publish, staged_file
 from .capture import _parse_shard  # B-L46: one body, the capture CLI's
 from .identity import _rosters_dir, enrich_parsed
 from sportsdataverse.mbb.mbb_ncaa_box_tabs import (
@@ -569,6 +570,69 @@ def read_parsed_text(path: Path) -> str:
     return data.decode("utf-8")
 
 
+class _ConcurrentUpdate(FileExistsError):
+    """A full record cannot safely replace a different revision."""
+
+
+_Revision = tuple[Path, int, int, int] | None
+
+
+def _revision(plain: Path) -> _Revision:
+    for path in (plain.with_suffix(".json.gz"), plain):
+        with suppress(FileNotFoundError):
+            stat = path.stat()
+            return path, stat.st_ino, stat.st_mtime_ns, stat.st_size
+    return None
+
+
+def _save_record(plain: Path, before: _Revision, text: str, *, compress: bool = False) -> Path:
+    packed = compress or (before is not None and before[0].suffix == ".gz")
+    path = plain.with_suffix(".json.gz") if packed else plain
+    data = text.encode("utf-8")
+    with staged_file(path) as tmp:
+        tmp.write_bytes(gzip.compress(data, compresslevel=6, mtime=0) if packed else data)
+        # Keep the persistent lock outside the directory of contest records.
+        with page_lock(plain.parent):
+            if before != _revision(plain):
+                raise _ConcurrentUpdate(f"{plain} changed during publication")
+            publish(tmp, path)
+            if packed:
+                plain.unlink(missing_ok=True)
+    return path
+
+
+def _read_for_edit(path: Path) -> str | None:
+    """Skip unreadable inputs without swallowing errors publishing the update."""
+    try:
+        return read_parsed_text(path)
+    except (OSError, ValueError):
+        logger.warning("Could not read %s for update", path, exc_info=True)
+        return None
+
+
+def _edit_record(plain: Path, edit: Callable[[str], str | None], *, touch: bool = False) -> bool:
+    """Retry a roster join or ESPN stamp against the latest complete record."""
+    for _ in range(3):
+        before = _revision(plain)
+        if before is None:
+            return False
+        text = _read_for_edit(before[0])
+        if text is None:
+            return False
+        updated = edit(text)
+        if updated is None or updated == text:
+            with page_lock(plain.parent):
+                if before != _revision(plain):
+                    continue
+                if touch:
+                    os.utime(before[0])
+                return False
+        with suppress(_ConcurrentUpdate):
+            _save_record(plain, before, updated)
+            return True
+    raise _ConcurrentUpdate(f"{plain} kept changing during update")
+
+
 def write_parsed(
     root: str | Path, league: str, contest_id: str, parsed: dict[str, Any], *, compress: bool = False
 ) -> Path:
@@ -585,23 +649,13 @@ def write_parsed(
 
     Returns:
         The path written.
+
+    Raises:
+        FileExistsError: Another worker published this contest during the write.
+            Rebuild from current inputs before retrying a full replacement.
     """
     plain = Path(root) / league / "json" / f"{contest_id}.json"
-    packed = plain.with_name(plain.name + ".gz")
-    data = json.dumps(parsed).encode("utf-8")
-    if not compress and not packed.is_file():
-        with atomic_output(plain) as tmp:
-            tmp.write_bytes(data)
-        if not packed.is_file():
-            return plain
-        # A compressor published while we wrote the plain file. Readers now
-        # prefer the packed path, so publish our own update there as well.
-
-    with atomic_output(packed) as tmp:
-        # Re-parsing an unchanged game must produce identical bytes.
-        tmp.write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
-    plain.unlink(missing_ok=True)
-    return packed
+    return _save_record(plain, _revision(plain), json.dumps(parsed), compress=compress)
 
 
 def parse_and_write(
@@ -647,16 +701,15 @@ def _reenrich(root: Path, league: str, bundle_path: Path, rosters_mtime: float) 
     path = parsed_path(root, league, contest_id)
     if path is None or path.stat().st_mtime >= rosters_mtime:
         return False
-    text = read_parsed_text(path)
-    # write_parsed's json.dumps default separators, so a text match is exact.
-    if '"shooter_player_id": null' in text:
+
+    def repair(text: str) -> str | None:
+        if '"shooter_player_id": null' not in text:
+            return None
         parsed = json.loads(text)
         enrich_parsed(parsed, root=root, league=league, season=_ending_year(bundle_path.parent.name))
-        if json.dumps(parsed) != text:
-            write_parsed(root, league, contest_id, parsed)
-            return True
-    os.utime(path)
-    return False
+        return json.dumps(parsed)
+
+    return _edit_record(root / league / "json" / f"{contest_id}.json", repair, touch=True)
 
 
 def _reenrich_stale(root: Path, league: str, bundle_paths: list[str]) -> int:

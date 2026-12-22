@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 SCRIPT = Path(__file__).resolve().parents[2] / "tools" / "upstream_baseline.sh"
 
@@ -211,6 +212,20 @@ def test_every_error_adds_no_allowance_and_warns(tmp_path, env, origin, base_ref
     assert not list(tmp_path.rglob("PWNED"))
 
 
+def _selector_command():
+    """Run the actual workflow step against the isolated Git fixture."""
+    workflow = SCRIPT.parents[1] / ".github/workflows/quality.yml"
+    steps = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"]["lint-typecheck"]["steps"]
+    selector = next(step["run"] for step in steps if step.get("id") == "protected-scoreboard")
+    return [
+        BASH,
+        "-c",
+        'SCOREBOARD_DIR=out GITHUB_WORKSPACE="$1"\n' + selector,
+        "selector",
+        SCRIPT.parents[1].as_posix(),
+    ]
+
+
 @pytest.mark.parametrize(
     ("event", "base_ref", "expected"),
     [
@@ -246,7 +261,7 @@ def test_scoreboard_uses_the_tested_commit(tmp_path, env, origin, event, base_re
         "GITHUB_STEP_SUMMARY": str(summary),
     }
     proc = subprocess.run(
-        [BASH, SCRIPT.with_name("quality_baseline.sh").as_posix(), "out"],
+        _selector_command(),
         cwd=ck,
         env=settings,
         capture_output=True,
@@ -267,7 +282,7 @@ def test_missing_base_scoreboard_never_uses_a_candidate_file(tmp_path, env, orig
     _git(ck, env, "add", "baseline")
     _git(ck, env, "commit", "-qm", "candidate")
     proc = subprocess.run(
-        [BASH, SCRIPT.with_name("quality_baseline.sh").as_posix(), "out"],
+        _selector_command(),
         cwd=ck,
         env={**env, "GITHUB_EVENT_NAME": "pull_request", "BASE_REF": "main", "GITHUB_STEP_SUMMARY": "report"},
         capture_output=True,
@@ -283,7 +298,7 @@ def test_queue_fetches_exact_base_outside_shallow_history(tmp_path, env, origin)
     base = _git(ck, env, "ls-remote", origin, "refs/heads/devel-program-setup").split()[0]
     assert base not in _git(ck, env, "rev-list", "--all").splitlines()
     proc = subprocess.run(
-        [BASH, SCRIPT.with_name("quality_baseline.sh").as_posix(), "out"],
+        _selector_command(),
         cwd=ck,
         env={
             **env,

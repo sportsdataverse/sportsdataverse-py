@@ -314,8 +314,9 @@ Which baseline gates a pull request:
 
 **Adding checked modules.** After the expanded `uv run --frozen mypy` passes, run
 `uv run --frozen python tools/quality_scoreboard.py --protect-mypy-additions` and review the diff.
-Commit the new paths and both higher counts with the change. This command leaves unrelated metrics
-alone and rejects removals, duplicate or missing paths, pending replacements and lower counts.
+Commit the new paths and updated counts with the change. A CLI or generated target can leave the
+handwritten count unchanged. The command preserves unrelated metrics and rejects removals, duplicate
+or missing paths, pending replacements and lower counts.
 
 **Renaming or retiring a checked module** needs a separate review before the code change.
 The scoreboard protects the destination's recorded mypy paths as well as its counts. An upstream
