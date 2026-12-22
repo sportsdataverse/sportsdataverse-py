@@ -1,5 +1,5 @@
 {
-  "total": 87,
+  "total": 88,
   "sports": [
     {
       "label": "Football",
@@ -242,6 +242,11 @@
           "key": "nba_official",
           "label": "NBA Official Injury Report",
           "href": "https://official.nba.com/nba-injury-report-2026-27-season/"
+        },
+        {
+          "key": "wnba_official",
+          "label": "WNBA Official Injury Report",
+          "href": "https://www.wnba.com/wnba-injury-report"
         },
         {
           "key": "euroleague",

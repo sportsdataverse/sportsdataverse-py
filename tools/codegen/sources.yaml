@@ -596,6 +596,13 @@ providers:
     modules:
       - sportsdataverse.nba.nba_official_injury
 
+  wnba_official:
+    label: WNBA Official Injury Report
+    home: https://www.wnba.com/wnba-injury-report
+    auth: none (static PDFs on ak-static.cms.nba.com)
+    modules:
+      - sportsdataverse.wnba.wnba_official_injury
+
   euroleague:
     label: EuroLeague Competition Engine
     featured: true

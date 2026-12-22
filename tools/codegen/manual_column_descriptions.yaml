@@ -20116,6 +20116,17 @@ nba_injury_report:
   reason: Reason for the status (e.g. "Injury/Illness - Right Calf; Strain", "G League - Two-Way"), or "NOT YET SUBMITTED" when the team has not filed.
   category: 2018-19 layout only - the reason's category (e.g. "Injury/Illness", "G League Team"); null afterwards.
   previous_status: 2018-19 layout only - the status on the previous report; null afterwards.
+wnba_injury_report:
+  report_datetime: US Eastern time the league published this report, read from the PDF title.
+  game_date: Date of the game the row's player status applies to.
+  game_time: Scheduled tip as printed on the report, e.g. "07:30 (ET)"; the PDF carries no AM/PM.
+  matchup: Away@home team abbreviations, e.g. "MIN@WAS".
+  away_team_abbr: Away team abbreviation split from matchup (the league's own, e.g. "LVA", "NYL", "PDX").
+  home_team_abbr: Home team abbreviation split from matchup (the league's own, e.g. "LVA", "NYL", "PDX").
+  team: Full name of the team that filed the row, e.g. "Las Vegas Aces".
+  player_name: Player as printed, "Last, First" (no player id on the report); null on a team's NOT YET SUBMITTED row.
+  current_status: Out, Doubtful, Questionable, Probable or Available; null on a NOT YET SUBMITTED row.
+  reason: Reason for the status (e.g. "Injury/Illness - Right Calf; Strain"), or "NOT YET SUBMITTED" when the team has not filed.
 nba_rookie_projection:
   player_id: "stats.nba.com person id of the pick (string)."
   draft_year: "Draft year (the June the class was picked)."

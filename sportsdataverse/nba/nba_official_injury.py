@@ -37,6 +37,7 @@ from __future__ import annotations
 import datetime as dt
 import io
 import re
+from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -435,16 +436,32 @@ def nba_injury_report(
 
         .. _Parser guide: https://py.sportsdataverse.org/docs/parsers/#parse_nba_injury_report
     """
+    slots = _wanted_slots(date, report_time, nba_injury_report_slots)
+    df = _fetch_report(slots, nba_injury_report_url, proxy=proxy, **kwargs)
+    if df is None:
+        raise NoDataError(f"no NBA injury report published for {report_time or date or 'today'}")
+    return _out(df, return_as_pandas)
+
+
+def _wanted_slots(
+    date: dt.date | None, report_time: dt.datetime | None, slots_of: Callable[[dt.date], list[dt.datetime]]
+) -> list[dt.datetime]:
+    """The slots to try, in order: ``report_time`` alone, else the date's published-by-now slots, latest first."""
     if report_time is not None:
-        slots = [report_time]
-    else:
-        day = date or _today_eastern()
-        # a slot later than now (Eastern) is not published yet: today's tail, or a whole date ahead (a UTC
-        # caller's date.today() after 20:00 EDT is tomorrow here), so neither costs a request
-        now = _now_eastern()
-        slots = [s for s in nba_injury_report_slots(day)[::-1] if s <= now]
+        return [report_time]
+    day = date or _today_eastern()
+    # a slot later than now (Eastern) is not published yet: today's tail, or a whole date ahead (a UTC
+    # caller's date.today() after 20:00 EDT is tomorrow here), so neither costs a request
+    now = _now_eastern()
+    return [s for s in slots_of(day)[::-1] if s <= now]
+
+
+def _fetch_report(
+    slots: list[dt.datetime], url_of: Callable[[dt.datetime], str], *, proxy: Any = None, **kwargs: Any
+) -> pl.DataFrame | None:
+    """The first published slot, parsed; ``None`` when S3 has none of them. Shared with the WNBA report."""
     for slot in slots:
-        url = nba_injury_report_url(slot)
+        url = url_of(slot)
         # a slot S3 lacks answers 403 AccessDenied: never retried (_RETRY), checked below
         try:
             with _transport_errors(url):  # a dead connection after the retries is a failed fetch
@@ -455,12 +472,12 @@ def nba_injury_report(
             if not resp.content.startswith(b"%PDF"):
                 raise AssetFetchError(f"{url} answered HTTP 200 without a PDF body")
             try:  # a truncated or corrupt PDF is a failed fetch, never an empty report
-                return _out(_parse_pdf(resp.content), return_as_pandas)
+                return _parse_pdf(resp.content)
             except _pdf_errors() as exc:
                 raise AssetFetchError(f"{url} answered HTTP 200 with an unreadable PDF") from exc
         if resp.status_code != 403 or _S3_MISSING not in (resp.content or b""):
             raise AssetFetchError(f"{url} answered HTTP {resp.status_code}")
-    raise NoDataError(f"no NBA injury report published for {report_time or date or 'today'}")
+    return None
 
 
 def _now_eastern() -> dt.datetime:
