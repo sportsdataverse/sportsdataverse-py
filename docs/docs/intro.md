@@ -166,7 +166,7 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | Soccer (Leagues) | [NWSL](nwsl/) | `sportsdataverse.soccer.nwsl` | ESPN (113), NWSL official web API (9) |
 | Soccer (Leagues) | [FIFA Women's World Cup](wwc/) | `sportsdataverse.soccer.wwc` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
 | Soccer (Leagues) | [FIFA World Cup](wc/) | `sportsdataverse.soccer.wc` | ESPN (113): site API (v2) 23, web API (v3) 6, core API (v2) 83, FPI API (fitt v3) 1 |
-| More sports & sources (Cricket) | [Cricket](cricket/) | `sportsdataverse.cricket` | ESPN (114): site API (v2) 23, web API (v3) 6, core API (v2) 84, FPI API (fitt v3) 1 |
+| More sports & sources (Cricket) | [Cricket](cricket/) | `sportsdataverse.cricket` | ESPN (114), Cricsheet (10) |
 | More sports & sources (Lacrosse) | [Lacrosse](lacrosse/) | `sportsdataverse.lacrosse` | ESPN (35), Premier Lacrosse League stats API (19), National Lacrosse League stats feed (9) |
 | More sports & sources (Golf) | [Golf](golf/) | `sportsdataverse.golf` | ESPN (46), PGA TOUR GraphQL API (26), LPGA and Epson Tour site data (12), DP World Tour page data (4), World Amateur Golf Ranking (11) |
 | More sports & sources (Tennis) | [Tennis](tennis/) | `sportsdataverse.tennis` | ESPN (34), WTA API (15) |

@@ -10,6 +10,7 @@ description: "sdv-py Cricket: endpoint references, dataset loaders and parsers f
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 114 | none |
+| [Cricsheet](#cricsheet) | `cricsheet.org` | 10 | none (open data under ODC-BY 1.0; credit Cricsheet) |
 
 ## ESPN {#espn}
 
@@ -19,6 +20,12 @@ description: "sdv-py Cricket: endpoint references, dataset loaders and parsers f
 | [ESPN web API (v3)](reference/web) | 6 |
 | [ESPN core API (v2)](reference/core) | 84 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
+
+## Cricsheet {#cricsheet}
+
+| Reference | Functions |
+|---|---:|
+| [Cricsheet ball-by-ball files and registers (cricsheet.org; open data, credit Cricsheet)](reference/cricsheet) | 10 |
 
 ## See also
 

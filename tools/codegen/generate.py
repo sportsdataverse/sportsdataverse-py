@@ -399,6 +399,7 @@ _NO_R_DICT_FAMILIES = frozenset(
         "unrivaled",
         "nll",
         "wagr",
+        "cricsheet",
     },
 )
 
@@ -2653,6 +2654,7 @@ FLAT_APIS = [
     ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
     ("nll", "lacrosse"),  # National Lacrosse League stats feed (nllstatsapp.aordev.com)
     ("wagr", "golf"),  # World Amateur Golf Ranking (wagr.com)
+    ("cricsheet", "cricket"),  # Cricsheet ball-by-ball files and registers (cricsheet.org)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -3448,6 +3450,7 @@ _FLAT_API_DOC = {
     "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
     "nll": "National Lacrosse League stats feed (nllstatsapp.aordev.com; runtime only, no key)",
     "wagr": "World Amateur Golf Ranking (wagr.com; runtime only, no key)",
+    "cricsheet": "Cricsheet ball-by-ball files and registers (cricsheet.org; open data, credit Cricsheet)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",

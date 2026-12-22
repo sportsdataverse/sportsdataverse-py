@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1221,
+      "value": 1223,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1178,
+      "value": 1180,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -733,6 +733,8 @@
       "sportsdataverse/cricket/cricket_model_constants.py",
       "sportsdataverse/cricket/cricket_win_prob.py",
       "sportsdataverse/cricket/cricket_wpa.py",
+      "sportsdataverse/cricket/cricsheet_parsers.py",
+      "sportsdataverse/cricket/cricsheet_runtime.py",
       "sportsdataverse/decorators.py",
       "sportsdataverse/discover.py",
       "sportsdataverse/dl_utils.py",
@@ -1626,7 +1628,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,221 explicit mypy targets, including 1,178 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,223 explicit mypy targets, including 1,180 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

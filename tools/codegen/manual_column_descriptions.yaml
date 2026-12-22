@@ -107730,3 +107730,170 @@ wagr_turned_pro:
   turned_pro_date: Date the player turned professional.
   first_ranked_year: Year of the first ranking the player was in.
   first_ranked_week: Week of the first ranking the player was in.
+cricsheet_datasets:
+  dataset: Name of the set of matches, the ``dataset`` the match functions take.
+  name: Title of the set on Cricsheet's download page.
+  group: 'Kind of set: ``recent``, ``match type``, ``club competition``, ``event``, ``year``, ``country``, ``club team`` or ``representative xi``.'
+  matches: Matches in the set.
+  matches_female: Women's matches in the set.
+  matches_male: Men's matches in the set.
+  matches_withheld: Matches Cricsheet holds back from the set, such as those of the Afghanistan men's team.
+cricsheet_matches:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  season: Season the match belongs to, such as ``2026`` or ``2026/27``.
+  match_date: First day the match was played on.
+  last_date: Last day the match was played on.
+  days_played: Number of days the match was played on.
+  gender: 'Whose match it is: ``female`` or ``male``.'
+  match_type: 'Kind of match: ``Test``, ``MDM`` (multi-day), ``ODI``, ``ODM`` (one-day), ``T20`` or ``IT20`` (T20 international).'
+  match_type_number: Number of the match among all of its type, such as the 2,404th Test.
+  team_type: 'Kind of teams: ``international`` or ``club``.'
+  event: Competition or series the match is part of.
+  event_match_number: Number of the match within its competition or series.
+  event_stage: Stage of the competition, such as ``Final``.
+  event_group: Group of the competition the match belongs to.
+  event_sub_name: Part of the competition the match belongs to, where it has a name of its own.
+  team_1: First team listed for the match.
+  team_2: Second team listed for the match.
+  venue_id: Register id of the venue.
+  venue: Name of the ground.
+  city: City the match was played in.
+  overs: Overs each side was due to bat; null for a match without a limit.
+  balls_per_over: Legal balls in an over, six in nearly every match.
+  toss_winner: Team that won the toss.
+  toss_decision: 'What the toss winner chose: ``bat`` or ``field``.'
+  toss_uncontested: Whether the toss was awarded without being contested.
+  winner: Team that won; null for a tie, a draw or a match without a result.
+  result: 'Result of a match without an outright winner: ``tie``, ``draw`` or ``no result``.'
+  win_by_runs: Runs the winner won by; with ``win_by_innings``, the runs beyond the innings.
+  win_by_wickets: Wickets the winner had left.
+  win_by_innings: '``1`` for a win by an innings and ``win_by_runs`` runs.'
+  method: How an unusual result was reached, such as ``D/L`` for Duckworth-Lewis or ``Awarded``.
+  eliminator: Team that won the super over after a tie.
+  bowl_out_winner: Team that won the bowl-out after a tie.
+  player_of_match: Names of the players of the match.
+  player_of_match_ids: Register ids of the players of the match, in the same order.
+  umpires: Names of the umpires on the field.
+  umpire_ids: Register ids of the umpires on the field, in the same order.
+  tv_umpires: Names of the television umpires.
+  reserve_umpires: Names of the reserve umpires.
+  match_referees: Names of the match referees.
+  revision: Revision of Cricsheet's file for the match; it rises with each correction.
+cricsheet_match_players:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  team: Team the player was named in.
+  opponent: The other team in the match.
+  player_id: Register id of the player.
+  player: Name of the player in the match file.
+cricsheet_innings:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  runs: Runs of the innings, extras and penalty runs included.
+  wickets: Wickets that fell in the innings.
+  balls: 'Legal balls bowled: every delivery but wides and no-balls.'
+  deliveries: Deliveries bowled, wides and no-balls included.
+  runs_batter: Runs off the bat in the innings.
+  runs_extras: Extras in the innings, without the penalty runs added before or after it.
+  wides: Runs from wides.
+  noballs: Runs from no-balls.
+  byes: Runs from byes.
+  legbyes: Runs from leg byes.
+  penalty: Penalty runs given on a delivery.
+  penalty_runs_before: Penalty runs the team started the innings with.
+  penalty_runs_after: Penalty runs added once the innings was over.
+  target_runs: Runs needed to win, for the side batting last in a limited-overs match.
+  target_overs: 'Overs to reach the target in, as text: ``35.1`` is 35 overs and one ball.'
+  declared: Whether the batting team declared.
+  forfeited: Whether the innings was forfeited.
+  absent_hurt: Names of the players who did not bat because they were hurt.
+cricsheet_deliveries:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  over: Over of the innings, counted from 0.
+  delivery: Place of the delivery in its over, from 1, wides and no-balls included.
+  ball: Label of the ball, such as ``0.1``; a wide or no-ball and its rebowl share one.
+  batter: Name of the batter facing.
+  batter_id: Register id of the batter facing.
+  non_striker: Name of the batter at the other end.
+  non_striker_id: Register id of the batter at the other end.
+  bowler: Name of the bowler.
+  bowler_id: Register id of the bowler.
+  runs_batter: Runs off the bat from the delivery.
+  runs_extras: Extras from the delivery.
+  runs_total: All runs from the delivery.
+  non_boundary: Whether a four or six was all run, without reaching the boundary.
+  wides: Runs from wides.
+  noballs: Runs from no-balls.
+  byes: Runs from byes.
+  legbyes: Runs from leg byes.
+  penalty: Penalty runs given on a delivery.
+  is_legal: 'Whether the delivery counts towards the over: not a wide or a no-ball.'
+  powerplay: 'Powerplay the delivery is in: ``mandatory``, ``batting`` or ``fielding``; null outside one.'
+  wickets: Wickets that fell on the delivery.
+  review_by: Team that asked for a review of the delivery.
+  review_batter: Batter the review was about.
+  review_decision: 'Outcome of the review: ``upheld``, ``struck down`` or, rarely, ``technical failure``.'
+  review_umpires_call: Whether the review was struck down on umpire's call; null without a review.
+  innings_balls: Legal balls of the innings so far, this delivery included.
+  innings_runs: Runs of the innings so far, this delivery included.
+  innings_wickets: Wickets of the innings so far, this delivery included.
+cricsheet_wickets:
+  match_id: Cricinfo's id for the match, also ESPN's event id.
+  innings: Number of the innings in the match, from 1, super overs included.
+  batting_team: Team batting in the innings.
+  bowling_team: Team bowling in the innings.
+  super_over: Whether the innings is a super over.
+  over: Over of the innings, counted from 0.
+  delivery: Place of the delivery in its over, from 1, wides and no-balls included.
+  ball: Label of the ball, such as ``0.1``; a wide or no-ball and its rebowl share one.
+  player_out: Name of the batter who was out or retired.
+  player_out_id: Register id of the batter who was out or retired.
+  kind: How the batter left, such as ``caught``, ``run out`` or ``retired hurt``.
+  is_wicket: 'Whether it counts as a wicket: ``False`` for a batter who retired hurt or not out.'
+  bowler: Name of the bowler of the delivery.
+  bowler_id: Register id of the bowler of the delivery.
+  bowler_credited: Whether the wicket is the bowler's, unlike a run out.
+  fielders: Names of the fielders involved, where the file names them.
+  fielder_ids: Register ids of the fielders involved, in the same order.
+  substitute_fielder: Whether one of the fielders was a substitute.
+cricsheet_people:
+  person_id: Register id of the player or official, as in the match functions.
+  name: Name of the person as it is in the match files.
+  unique_name: Name of the person, made unique where two share one.
+  cricinfo_id: Cricinfo's id for the person, also ESPN's athlete id.
+  cricinfo_id_2: Second Cricinfo id, for a person who has two.
+  cricinfo_id_3: Third Cricinfo id, for a person who has three.
+  bcci_id: Id on the Indian board's site (BCCI).
+  bcci_id_2: Second id on the Indian board's site (BCCI).
+  bigbash_id: Id on the Big Bash League's site.
+  cricbuzz_id: Id of the person on Cricbuzz.
+  cricheroes_id: Id of the person on CricHeroes.
+  crichq_id: Id of the person on CricHQ.
+  cricingif_id: Id of the person on Cricingif.
+  cricketarchive_id: Id of the person on CricketArchive.
+  cricketarchive_id_2: Second id of the person on CricketArchive.
+  cricketworld_id: Id of the person on Cricket World.
+  nvplay_id: Id of the person on NV Play.
+  nvplay_id_2: Second id of the person on NV Play.
+  opta_id: Id of the person in Opta's data.
+  opta_id_2: Second id of the person in Opta's data.
+  pulse_id: Id of the person in Pulse's data.
+  pulse_id_2: Second id of the person in Pulse's data.
+cricsheet_people_names:
+  person_id: Register id of the player or official, as in the match functions.
+  name: Another name the person has appeared under.
+cricsheet_venues:
+  venue_id: Register id of the venue.
+  name: Current name of the venue.
+  unique_name: Name of the venue, made unique where two share one.
+  cricinfo_id: Cricinfo's id for the venue.
+  cricinfo_id_2: Second Cricinfo id, for a venue that has two.
+cricsheet_venue_names:
+  venue_id: Register id of the venue.
+  name: Another name the venue has gone by.

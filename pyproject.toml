@@ -1461,6 +1461,8 @@ files = [
     "sportsdataverse/cli.py",
     "sportsdataverse/config.py",
     "sportsdataverse/cricket/__init__.py",
+    "sportsdataverse/cricket/cricsheet_parsers.py",
+    "sportsdataverse/cricket/cricsheet_runtime.py",
     "sportsdataverse/f1/__init__.py",
     "sportsdataverse/football/__init__.py",
     "sportsdataverse/football/_usage_split.py",

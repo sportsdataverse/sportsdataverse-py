@@ -679,6 +679,7 @@ _URL = {
     "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
     "nll_runtime": "https://nllstatsapp.aordev.com/",
     "wagr_runtime": "https://worldgolfranking2021api.wagr.com/api/wagr/getCountries",
+    "cricsheet_runtime": "https://cricsheet.org/register/people.csv",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login

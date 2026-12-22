@@ -1,5 +1,5 @@
 {
-  "total": 107,
+  "total": 108,
   "sports": [
     {
       "label": "Football",
@@ -609,6 +609,11 @@
           "key": "wagr",
           "label": "World Amateur Golf Ranking",
           "href": "https://www.wagr.com"
+        },
+        {
+          "key": "cricsheet",
+          "label": "Cricsheet",
+          "href": "https://cricsheet.org"
         },
         {
           "key": "nll",

@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import datetime as dt
 import importlib
+import io
 import json
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +46,7 @@ FAMILIES = (
     "unrivaled",
     "nll",
     "wagr",
+    "cricsheet",
 )
 _DOCS = {
     stem: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{stem}.yaml").read_text(encoding="utf-8"))
@@ -783,6 +786,149 @@ def test_wagr_unknown_player_and_event_are_no_data(monkeypatch):
     assert rt.SESSION.get("https://www.wagr.com/events/1").status_code == 404
     assert rt.SESSION.get(f"{_WAGR}/playerprofile/getPlayerEvents").status_code == 302
     assert asked == [False, False]
+
+
+_CRICSHEET = "https://cricsheet.org"
+
+
+def _cricsheet_answers(monkeypatch: Any, *bodies: bytes) -> list[str]:
+    """Serve ``bodies`` in turn to the Cricsheet getter; returns the list its requests are written to."""
+    rt, asked, left = _runtime("cricsheet"), [], list(bodies)
+
+    def download(url: str, **_: Any) -> requests.Response:
+        asked.append(url)
+        resp = requests.Response()
+        resp.status_code, resp.url, resp._content = 200, url, left.pop(0)
+        return resp
+
+    monkeypatch.setattr(rt, "download", download)
+    monkeypatch.setattr(rt, "_kept", None)
+    monkeypatch.setattr(lf.time, "sleep", lambda _s: None)
+    return asked
+
+
+def _cricsheet_zip(short: str) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("README.txt", "the archive's own notes")
+        for match in _load("cricsheet", short)["items"]:
+            z.writestr(f"{match['match_id']}.json", json.dumps({k: v for k, v in match.items() if k != "match_id"}))
+    return out.getvalue()
+
+
+def test_cricsheet_innings_add_up_to_the_published_result():
+    """A whole women's T20 that was tied and went to a super over (Cricinfo 1543984)."""
+    whole = {"items": _load("cricsheet", "innings")["items"][:1]}
+    match = _frame("cricsheet", "matches").row(0, named=True)
+    innings = _parser("cricsheet", "parse_cricsheet_innings")(whole)
+    assert innings["match_id"].unique().to_list() == [match["match_id"]]
+    assert (match["result"], match["eliminator"]) == ("tie", "Brisbane Heat")
+    assert innings["super_over"].to_list() == [False, False, True, True]
+    assert innings["runs"].to_list() == [133, 133, 8, 2] and innings["wickets"].to_list() == [10, 7, 3, 1]
+    assert innings["target_runs"].to_list() == [None, 134, None, None]
+    balls = _parser("cricsheet", "parse_cricsheet_deliveries")(whole)
+    last = balls.group_by("innings", maintain_order=True).last()
+    for ours, theirs in (("innings_runs", "runs"), ("innings_wickets", "wickets"), ("innings_balls", "balls")):
+        assert last[ours].to_list() == innings[theirs].to_list()
+    assert balls.group_by("innings", maintain_order=True).len()["len"].to_list() == innings["deliveries"].to_list()
+    assert balls["runs_total"].sum() == innings["runs"].sum()
+    wickets = _parser("cricsheet", "parse_cricsheet_wickets")(whole)
+    assert wickets["is_wicket"].sum() == innings["wickets"].sum()
+
+
+def test_cricsheet_a_wide_or_no_ball_is_not_a_ball_of_the_over():
+    balls = _frame("cricsheet", "deliveries")
+    extra = (pl.col("wides") > 0) | (pl.col("noballs") > 0)
+    assert 0 < balls.filter(extra).height < balls.height
+    assert balls.select((pl.col("is_legal") == ~extra).all()).item()
+    parts = pl.sum_horizontal("wides", "noballs", "byes", "legbyes", "penalty")
+    assert balls.select((pl.col("runs_extras") == parts).all()).item()
+    assert balls.select((pl.col("runs_total") == pl.col("runs_batter") + pl.col("runs_extras")).all()).item()
+    assert balls["penalty"].max() == 5
+    assert set(balls["powerplay"].to_list()) == {"mandatory", None}
+
+
+def test_cricsheet_penalty_runs_count_in_the_total():
+    """Bangladesh started 5 for 0 in one Test; New Zealand got 5 after an innings of another."""
+    innings = _frame("cricsheet", "innings").filter(pl.col("penalty_runs_before") + pl.col("penalty_runs_after") > 0)
+    assert innings["batting_team"].to_list() == ["Bangladesh", "New Zealand"]
+    assert innings.select("penalty_runs_before", "penalty_runs_after").rows() == [(5, 0), (0, 5)]
+    own = pl.col("runs_batter") + pl.col("runs_extras")
+    assert innings.select((pl.col("runs") == own + 5).all()).item()
+
+
+def test_cricsheet_dismissals_are_credited_to_who_earned_them():
+    wickets = _frame("cricsheet", "wickets")
+    kinds = dict(wickets.select("kind", pl.struct("is_wicket", "bowler_credited")).iter_rows())
+    assert kinds["retired hurt"] == {"is_wicket": False, "bowler_credited": False}
+    assert kinds["retired out"] == kinds["timed out"] == {"is_wicket": True, "bowler_credited": False}
+    assert kinds["bowled"] == kinds["caught"] == {"is_wicket": True, "bowler_credited": True}
+    # two batters out at one ball: Mathews was timed out coming in for the man caught off it
+    assert wickets.filter(pl.col("match_id") == 1384429)["ball"].to_list()[:2] == ["24.2", "24.2"]
+    unnamed = wickets.filter(pl.col("substitute_fielder") & (pl.col("fielders").list.len() == 0))
+    assert unnamed["kind"].to_list() == ["caught"]
+
+
+def test_cricsheet_match_players_are_in_the_register():
+    players = _frame("cricsheet", "match_players")
+    assert players["player_id"].null_count() == 0 and players["player_id"].is_unique().all()
+    assert players.group_by("team").len()["len"].min() >= 11
+
+
+def test_cricsheet_reads_one_archive_once(monkeypatch):
+    rt, url = _runtime("cricsheet"), f"{_CRICSHEET}/downloads/mlc_json.zip"
+    asked = _cricsheet_answers(monkeypatch, _cricsheet_zip("innings"), _cricsheet_zip("wickets"))
+    every = rt._get(url, {"gender": None, "match_id": None})
+    assert [m["match_id"] for m in every["items"]] == ["1543984", "1453294", "1183534"]
+    assert every["items"][-1]["match_id"] == every["items"][2:][0]["match_id"] == "1183534"
+    one = rt._get(url, {"match_id": 1453294})
+    assert _parser("cricsheet", "parse_cricsheet_matches")(one)["match_id"].to_list() == [1453294]
+    with pytest.raises(NoDataError, match="holds no match 5"):
+        rt._get(url, {"match_id": 5})
+    assert asked == [url]
+    rt._get(url, {"gender": "female"})
+    assert asked[1:] == [f"{_CRICSHEET}/downloads/mlc_female_json.zip"]
+    with pytest.raises(ValueError, match="female or male"):
+        rt._get(url, {"gender": "women"})
+
+
+@pytest.mark.parametrize("path", ["downloads/mlc_json.zip", "register/people.csv", "downloads/"])
+def test_cricsheet_waiting_page_is_a_failed_fetch(monkeypatch, path):
+    """After many requests in a row the site answers this page with HTTP 200."""
+    _cricsheet_answers(monkeypatch, b"<!DOCTYPE html><title>One moment, please...</title>")
+    with pytest.raises(AssetFetchError, match="page|other than the register"):
+        _runtime("cricsheet")._get(f"{_CRICSHEET}/{path}")
+
+
+def test_cricsheet_reads_its_download_page_and_registers(monkeypatch):
+    page = (FIXTURES / "cricsheet" / "downloads.html").read_bytes()
+    register = "\ufeffidentifier,name\r\n09c89765,Emerald Heights\r\n".encode()
+    _cricsheet_answers(monkeypatch, page, register)
+    rt = _runtime("cricsheet")
+    sets = _parser("cricsheet", "parse_cricsheet_datasets")(rt._get(f"{_CRICSHEET}/downloads/"))
+    assert sets.select("dataset", "group", "matches", "matches_female", "matches_male", "matches_withheld").rows() == [
+        ("recently_added_2", "recent", 23, 4, 19, 0),
+        ("tests", "match type", 934, 25, 909, 16),
+        ("odis", "match type", 3289, 629, 2660, 162),
+        ("all", "match type", 23661, 4816, 18845, 388),
+    ]
+    names = rt._get(f"{_CRICSHEET}/register/venue_names.csv")
+    assert names["items"] == [{"identifier": "09c89765", "name": "Emerald Heights"}]
+
+
+def test_cricsheet_innings_in_another_format_is_left_out_with_a_warning():
+    raw = _load("cricsheet", "innings")
+    del raw["items"][1]["innings"][0]["overs"][0]["deliveries"][0]["runs"]
+    whole = _frame("cricsheet", "deliveries").schema
+    for short in ("innings", "deliveries"):
+        with pytest.warns(SchemaDriftWarning, match="1 innings .* match 1453294"):
+            got = _parser("cricsheet", f"parse_cricsheet_{short}")(raw)
+        assert (1453294, 1) not in got.select("match_id", "innings").rows()
+        assert (1453294, 2) in got.select("match_id", "innings").rows()
+    assert got.schema == whole
+    raw["items"][0]["match_id"] = "wi_1"
+    with pytest.warns(SchemaDriftWarning, match="1 matches .* e.g. wi_1"):
+        assert _parser("cricsheet", "parse_cricsheet_matches")(raw)["match_id"].to_list() == [1453294, 1183534]
 
 
 # -- the page readers ----------------------------------------------------------------------------------------------
