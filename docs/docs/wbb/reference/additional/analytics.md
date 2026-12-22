@@ -673,7 +673,7 @@ One row per player and team, most points first. Percentages are fractions, null 
 | `team_abbreviation` | String | Abbreviation of the player's team as ESPN writes it. |
 | `player_id` | Int64 | ESPN athlete id of the player. |
 | `player_name` | String | Player's name as the plays write it. |
-| `games` | Int64 | Games in which a play names the player. |
+| `games` | Int64 | Games in which a play names the player, one with nothing but a technical foul left out. |
 | `points` | Int64 | Points scored from field goals and free throws. |
 | `rebounds` | Int64 | Offensive and defensive rebounds together. |
 | `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |

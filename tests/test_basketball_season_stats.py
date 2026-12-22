@@ -96,7 +96,8 @@ def test_a_technical_foul_makes_a_player_only_of_someone_named_in_it_or_elsewher
     # with only the technicals to go by, the player named is still there
     _, fouls = called("nba", 401705385)
     alone = sdv.nba.calculate_nba_player_stats(fouls)
-    assert set(alone["player_name"]) == {"Donovan Mitchell", "Ja Morant", "Tristan Thompson", "Evan Mobley"}
+    names = {"Donovan Mitchell", "Desmond Bane", "Ja Morant", "Tristan Thompson", "Evan Mobley"}
+    assert set(alone["player_name"]) == names
     assert alone.select("games", "technical_fouls").unique().rows() == [(0, 1)]
     # Tulsa against Los Angeles, 2015-08-28: the Los Angeles coach has an id and no name
     plays, fouls = called("wnba", 400610803)
@@ -108,6 +109,37 @@ def test_a_technical_foul_makes_a_player_only_of_someone_named_in_it_or_elsewher
     assert fouls.filter(pl.col("foul_player_name").is_null())["text"].to_list() == ["Technical Foul on Stephen Cruz."]
     cruz = sdv.mbb.calculate_mbb_player_stats(plays).filter(pl.col("player_id") == STEPHEN_CRUZ)
     assert cruz.select("points", "games", "technical_fouls").rows() == [(4, 1, 1)]
+
+
+def test_a_double_foul_counts_for_both_players_and_teams() -> None:
+    def fouls(game: int, text: str) -> tuple[set[tuple[object, ...]], dict[str, tuple[int, int]]]:
+        plays = _plays("nba").filter((pl.col("game_id") == game) & pl.col("text").str.contains(text))
+        columns = ("fouls", "technical_fouls")
+        players = sdv.nba.calculate_nba_player_stats(plays, summary_level="game")
+        teams = sdv.nba.calculate_nba_team_stats(plays, summary_level="game")
+        assert teams["possessions"].sum() <= 1  # one play is still one possession
+        rows = players.select("player_name", "team", "opponent", *columns).rows()
+        return set(rows), {team: tuple(counts) for team, *counts in teams.select("team", *columns).rows()}
+
+    # the feed's one row is Mitchell's and Cleveland's
+    players, teams = fouls(401705385, "^Double technical")
+    assert players == {
+        ("Donovan Mitchell", "Cleveland", "Memphis", 0, 1),
+        ("Desmond Bane", "Memphis", "Cleveland", 0, 1),
+    }
+    assert teams == {"Cleveland": (0, 1), "Memphis": (0, 1)}
+    # Gobert and Porter had a double personal and a double technical foul together
+    players, teams = fouls(401705718, "(?i)double (personal|technical)")
+    gobert, porter = (
+        ("Rudy Gobert", "Minnesota", "Milwaukee", 1, 1),
+        ("Kevin Porter Jr.", "Milwaukee", "Minnesota", 1, 1),
+    )
+    assert players == {gobert, porter}
+    assert teams == {"Minnesota": (1, 1), "Milwaukee": (1, 1)}
+    # one that names Diabate twice stays one foul
+    players, teams = fouls(401705470, "^Double technical")
+    assert players == {("Moussa Diabate", "Charlotte", "Cleveland", 0, 1)}
+    assert teams == {"Charlotte": (0, 1), "Cleveland": (0, 0)}
 
 
 def test_all_star_games_are_left_out() -> None:
@@ -124,9 +156,10 @@ def test_season_type_picks_the_games() -> None:
         frame = sdv.nba.calculate_nba_team_stats(_plays("nba"), summary_level="game", season_type=season_type)
         return set(frame["game_id"].to_list())
 
-    assert games("regular") == {401071007, 401070747, 401705385}
+    regular = {401071007, 401070747, 401705385, 401705470, 401705718}
+    assert games("regular") == regular
     assert games("postseason") == {PLAYOFF}
-    assert games("both") == {401071007, 401070747, 401705385, PLAY_IN, PLAYOFF}
+    assert games("both") == regular | {PLAY_IN, PLAYOFF}
 
 
 def test_college_plays_before_2009_have_no_turnovers_blocks_or_possessions() -> None:

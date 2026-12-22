@@ -57,7 +57,7 @@ REQUIRED_COLUMNS: tuple[str, ...] = (
         "possession_number",
         "offense_team_id",
     ),
-    *("athlete_id_1", "athlete_name_1"),
+    *("athlete_id_1", "athlete_name_1", "athlete_id_2", "athlete_name_2"),
     *_FLAGS,
     *(f"{role}_player_{part}" for role in _ROLES for part in ("id", "name")),
 )
@@ -101,6 +101,22 @@ def _dead_ball(rules: Rules) -> pl.Expr:
         same_next(c) for c in ("team_id", "clock_minutes", "clock_seconds")
     )
     return pl.col("is_deadball_rebound") | (pl.col("rebound_player_id").is_null() & again.fill_null(False))
+
+
+def _second_fouls(plays: pl.DataFrame) -> pl.DataFrame:
+    """The other half of every double foul, as a foul of its own.
+
+    The feed gives a double technical or personal foul one row: the first player's, under that player's team, with the
+    opponent it was also called on as the second athlete. The few that name one player twice are left as one foul.
+    """
+    double = pl.col("is_foul") & pl.col("text").fill_null("").str.contains(r"(?i)double (?:technical|personal)")
+    twice = (pl.col("athlete_id_1") == pl.col("athlete_id_2")).fill_null(False)
+    return plays.filter(double & ~twice & pl.col("team_id").is_not_null()).with_columns(
+        team_id=pl.col("_other_id"),
+        _other_id=pl.col("team_id"),
+        foul_player_id=pl.col("athlete_id_2").cast(pl.Int64),
+        foul_player_name=pl.col("athlete_name_2").cast(plays.schema["foul_player_name"]),
+    )
 
 
 def _plays(pbp: pl.DataFrame, rules: Rules, summary_level: str, season_type: str) -> pl.DataFrame:
@@ -149,7 +165,8 @@ def _plays(pbp: pl.DataFrame, rules: Rules, summary_level: str, season_type: str
         ),
     )
     offensive = pl.col("is_offensive_rebound")
-    return plays.with_columns(_oreb=pl.col("_reb") & offensive, _dreb=pl.col("_reb") & ~offensive)
+    plays = plays.with_columns(_oreb=pl.col("_reb") & offensive, _dreb=pl.col("_reb") & ~offensive)
+    return pl.concat([plays, _second_fouls(plays)])
 
 
 def _count(flag: str) -> pl.Expr:

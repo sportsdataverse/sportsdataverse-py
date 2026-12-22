@@ -99189,7 +99189,7 @@ calculate_nba_player_stats:
   free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
   free_throws_attempted: Free throw attempts, technical free throws included.
   free_throws_made: Free throws made, technical free throws included.
-  games: Games in which a play names the player.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
   offensive_rebounds: Rebounds of the player's own team's misses.
   player_id: ESPN athlete id of the player.
   player_name: Player's name as the plays write it.
@@ -99262,7 +99262,7 @@ calculate_wnba_player_stats:
   free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
   free_throws_attempted: Free throw attempts, technical free throws included.
   free_throws_made: Free throws made, technical free throws included.
-  games: Games in which a play names the player.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
   offensive_rebounds: Rebounds of the player's own team's misses.
   player_id: ESPN athlete id of the player.
   player_name: Player's name as the plays write it.
@@ -99335,7 +99335,7 @@ calculate_mbb_player_stats:
   free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
   free_throws_attempted: Free throw attempts, technical free throws included.
   free_throws_made: Free throws made, technical free throws included.
-  games: Games in which a play names the player.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
   offensive_rebounds: Rebounds of the player's own team's misses.
   player_id: ESPN athlete id of the player.
   player_name: Player's name as the plays write it.
@@ -99407,7 +99407,7 @@ calculate_wbb_player_stats:
   free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
   free_throws_attempted: Free throw attempts, technical free throws included.
   free_throws_made: Free throws made, technical free throws included.
-  games: Games in which a play names the player.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
   offensive_rebounds: Rebounds of the player's own team's misses.
   player_id: ESPN athlete id of the player.
   player_name: Player's name as the plays write it.

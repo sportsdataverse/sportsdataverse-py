@@ -15,7 +15,8 @@ Add up box-score stats, possessions, ratings and the four factors for each NBA t
 A team's rebounds are its players' own, as in the box score, and its turnovers include team turnovers (shot clock,
 five seconds), which `team_turnovers` counts.
 
-`fouls` leaves technical fouls out, as the box score does.
+`fouls` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+players and both teams.
 
 Ratings are points per 100 possessions, counted from the feed's `possession_number`.
 

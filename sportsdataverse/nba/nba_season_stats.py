@@ -50,7 +50,8 @@ def calculate_nba_player_stats(
 ) -> pl.DataFrame | pd.DataFrame:
     """Add up box-score stats for each NBA player from play-by-play.
 
-    ``fouls`` leaves technical fouls out, as the box score does.
+    ``fouls`` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+    players and both teams.
 
     ``games`` counts the games the feed names a player in, a substitution included. A technical foul from the bench
     counts in ``technical_fouls`` but not in ``games``.
@@ -127,7 +128,8 @@ def calculate_nba_team_stats(
     A team's rebounds are its players' own, as in the box score, and its turnovers include team turnovers (shot clock,
     five seconds), which ``team_turnovers`` counts.
 
-    ``fouls`` leaves technical fouls out, as the box score does.
+    ``fouls`` leaves technical fouls out, as the box score does. A double foul, personal or technical, counts for both
+    players and both teams.
 
     Ratings are points per 100 possessions, counted from the feed's ``possession_number``.
 
