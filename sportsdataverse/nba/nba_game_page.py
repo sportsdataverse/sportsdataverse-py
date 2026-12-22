@@ -803,18 +803,69 @@ def _ratio(num: pl.Expr, den: pl.Expr) -> pl.Expr:
     )
 
 
-def _team_tov(cols: list[str]) -> pl.Expr:
-    """The team turnover count used for possessions, TOV% and usage.
+#: First and last season (END years) whose NBA boxes double ``total_turnovers``.
+_DOUBLED_TURNOVER_SEASONS = (2002, 2012)
 
-    ESPN doubles the team turnover in 2002-2012 (``team_turnovers == turnovers`` and
-    ``total_turnovers == 2 * turnovers``, e.g. 17/17/34) and leaves ``total_turnovers`` null in 2018.
+
+def _team_tov(cols: list[str], lg: str = "nba") -> pl.Expr:
+    """The team turnover count used for possessions, TOV% and usage in an NBA or WNBA box.
+
+    Every NBA box of 2002-2012 files the team's whole count (players plus team) under ``team_turnovers``
+    and twice that under ``total_turnovers``: 17/17/34 when no turnover was a team one, 15/16/32 when one
+    was. ``team_turnovers`` is the count there. In any other season, and in the WNBA, 4/4/8 is four player
+    turnovers plus four team ones: the total stands. A frame without ``season`` is judged by the counts
+    alone. ``total_turnovers`` is null in 2018.
     """
     total = pl.col("total_turnovers")
     if "turnovers" not in cols or "team_turnovers" not in cols:
         return total
     own, team = pl.col("turnovers"), pl.col("team_turnovers")
-    doubled = (team == own) & (total == 2 * own) & (own > 0)
-    return pl.when(total.is_null()).then(own + team.fill_null(0)).when(doubled).then(own).otherwise(total)
+    doubled = (total == 2 * team) & (team >= own) & (team > 0) & pl.lit(lg == "nba")
+    if "season" in cols:
+        doubled = doubled & pl.col("season").cast(pl.Int64).is_between(*_DOUBLED_TURNOVER_SEASONS).fill_null(True)
+    return pl.when(total.is_null()).then(own + team.fill_null(0)).when(doubled).then(team).otherwise(total)
+
+
+#: The 2007-08 season (END year), whose regular-season NBA boxes file rebounds one column over.
+_SHIFTED_REBOUNDS_SEASON = 2008
+#: In a shifted box ``total - offensive - defensive`` is the team's real offensive plus defensive rebounds,
+#: 22 or more for every team of the 1,230 games. In every other game of 1994-2027 it is the uncredited team
+#: rebounds, and the lower of the two teams' never passes 19.
+_SHIFTED_REBOUNDS_MIN_GAP = 20
+
+
+def _repair_shifted_rebounds(team_box: pl.DataFrame) -> pl.DataFrame:
+    """NBA team box rows with the 2007-08 regular season's rebounds put back in their own columns.
+
+    ESPN filed team rebounds under ``offensive_rebounds``, offensive under ``defensive_rebounds`` and
+    team + 2 x offensive + defensive under ``total_rebounds``. Undone, both columns equal the sums of the
+    player boxes in 99.8% of team-games or more, and ``total_rebounds`` is team + offensive + defensive,
+    as in every other season before 2021. That year's playoff boxes are filed right.
+
+    A frame without the columns, or a game whose gap says it is not shifted, comes back unchanged, so
+    repairing twice is repairing once.
+    """
+    orb, drb, total = pl.col("offensive_rebounds"), pl.col("defensive_rebounds"), pl.col("total_rebounds")
+    if not {"season", "game_id", "offensive_rebounds", "defensive_rebounds", "total_rebounds"} <= set(team_box.columns):
+        return team_box
+    # Int64: the parsed columns can be unsigned, and a difference below 0 would wrap
+    gap = total.cast(pl.Int64) - orb.cast(pl.Int64) - drb.cast(pl.Int64)
+    shifted = (pl.col("season").cast(pl.Int64) == _SHIFTED_REBOUNDS_SEASON) & (
+        gap.min().over("game_id") >= _SHIFTED_REBOUNDS_MIN_GAP
+    )
+    return team_box.with_columns(
+        pl.when(shifted).then(drb).otherwise(orb).alias("offensive_rebounds"),
+        pl.when(shifted)
+        .then(gap - drb.cast(pl.Int64))
+        .otherwise(drb)
+        .cast(team_box.schema["defensive_rebounds"])
+        .alias("defensive_rebounds"),
+        pl.when(shifted)
+        .then(total.cast(pl.Int64) - drb.cast(pl.Int64))
+        .otherwise(total)
+        .cast(team_box.schema["total_rebounds"])
+        .alias("total_rebounds"),
+    )
 
 
 #: First WBB season whose box records turnovers (2009-2012 under ``team_turnovers``); before it every key is 0.
@@ -850,7 +901,7 @@ def _tov(team_box: pl.DataFrame, lg: str, season: Optional[int]) -> pl.Expr:
     game whose total is 5 or more stays 0.
     """
     if lg not in _NCAA:
-        return _team_tov(team_box.columns)
+        return _team_tov(team_box.columns, lg)
     from sportsdataverse.mbb.mbb_team_ratings import _turnovers
 
     tov = _turnovers(team_box)
@@ -884,17 +935,18 @@ def team_game_rates(
     (FGM + 0.5 3PM) / FGA; TOV% = TOV / (FGA + w FTA + TOV); ORB% = ORB / (ORB + opponent DRB); FT rate = FTA / FGA;
     ORtg / DRtg per 100 possessions; pace per regulation length (48 minutes NBA; 40 WNBA, MBB and WBB). ``TOV`` is the team's player plus team turnovers:
     ``total_turnovers``, except that when it is null it is ``turnovers + team_turnovers``, and when ESPN
-    has duplicated the team turnover (``team_turnovers == turnovers`` and ``total_turnovers == 2 *
-    turnovers``, measured on every 2002-2012 game, e.g. 17/17/34) it is ``turnovers``. Without the
+    has doubled the count (every NBA box of 2002-2012: ``total_turnovers == 2 * team_turnovers``, e.g.
+    17/17/34 or 15/16/32) it is ``team_turnovers``. Without the
     ``turnovers`` / ``team_turnovers`` columns it is ``total_turnovers`` as given. For MBB and WBB
     ``TOV`` is ``turnovers`` (``team_turnovers`` in WBB 2009-2012, where the other two are 0), and a 0
     is a real 0, except where the WBB box recorded none: in WBB before 2009 (and for a WBB box with
     no ``season``) and in a WBB game of any season whose two teams together show fewer than 5,
     TOV%, possessions, ratings and pace are null, never computed from unrecorded turnovers. A
     team's 0 in a game whose total is 5 or more stays 0. A zero denominator gives ``null``.
-    For the NBA, ``orb_pct`` is null when either team's ``offensive_rebounds + defensive_rebounds``
-    differs from its ``total_rebounds`` (ESPN's 2002-2012 boxes); a box without ``total_rebounds``
-    and the other leagues are not checked.
+    The 2007-08 NBA regular season, whose boxes file rebounds one column over, is put right first
+    (it needs ``season`` and ``total_rebounds``). NBA totals before 2021 also count team rebounds, so
+    offensive plus defensive falls short of ``total_rebounds`` there; both columns still equal the
+    players' sums, and ``orb_pct`` uses only them.
 
     Args:
         team_box: Exactly two rows (one per team) of one game in the ``load_nba_team_boxscore``
@@ -945,20 +997,13 @@ def team_game_rates(
     _check_two_teams(team_box, "team_game_rates")
     season = _box_season(team_box)
     reg = regulation_periods if regulation_periods is not None else game_regulation_periods(lg, season=season)
+    if lg == "nba":
+        team_box = _repair_shifted_rebounds(team_box)
     tov = _tov(team_box, lg, season)
     fga, fta = pl.col("field_goals_attempted"), pl.col("free_throws_attempted")
     w = ft_possession_weight(lg)
-    # ESPN's NBA 2002-2012 boxes split rebounds that don't add up to total_rebounds (#757). NBA only:
-    # college totals can include team rebounds, which the box doesn't carry separately.
-    # A null total is no total, like a box without the column: it keeps the rate rather than nulling it.
-    split_ok = (
-        ((pl.col("offensive_rebounds") + pl.col("defensive_rebounds")) == pl.col("total_rebounds")).fill_null(True)
-        if lg == "nba" and "total_rebounds" in team_box.columns
-        else pl.lit(True)
-    )
     own = team_box.with_columns(
         (fga - pl.col("offensive_rebounds") + tov + w * fta).cast(pl.Float64).alias("_own_poss"),
-        split_ok.alias("_reb_split_ok"),
     )
     opp = own.select(
         pl.col("game_id"),
@@ -966,7 +1011,6 @@ def team_game_rates(
         pl.col("team_score").alias("_opp_score"),
         pl.col("defensive_rebounds").alias("_opp_drb"),
         pl.col("_own_poss").alias("_opp_poss"),
-        pl.col("_reb_split_ok").alias("_opp_reb_split_ok"),
     )
     joined = own.join(opp, on="game_id", how="inner").filter(pl.col("team_id") != pl.col("_opp_id"))
     minutes = game_minutes(periods if periods is not None else reg, league=lg, regulation_periods=reg)
@@ -977,9 +1021,7 @@ def team_game_rates(
         "team_id",
         _ratio(pl.col("field_goals_made") + 0.5 * pl.col("three_point_field_goals_made"), fga).alias("efg_pct"),
         _ratio(tov, fga + w * fta + tov).alias("tov_pct"),
-        pl.when((pl.col("_reb_split_ok") == True) & (pl.col("_opp_reb_split_ok") == True))
-        .then(_ratio(pl.col("offensive_rebounds"), pl.col("offensive_rebounds") + pl.col("_opp_drb")))
-        .alias("orb_pct"),
+        _ratio(pl.col("offensive_rebounds"), pl.col("offensive_rebounds") + pl.col("_opp_drb")).alias("orb_pct"),
         _ratio(fta, fga).alias("ft_rate"),
         poss.alias("possessions"),
         _ratio(100.0 * pl.col("team_score"), poss).alias("off_rtg"),

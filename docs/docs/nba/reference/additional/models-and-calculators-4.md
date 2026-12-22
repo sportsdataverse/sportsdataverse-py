@@ -991,17 +991,18 @@ for MBB and WBB (`sportsdataverse._common.possessions.ft_possession_weight`); eF
 (FGM + 0.5 3PM) / FGA; TOV% = TOV / (FGA + w FTA + TOV); ORB% = ORB / (ORB + opponent DRB); FT rate = FTA / FGA;
 ORtg / DRtg per 100 possessions; pace per regulation length (48 minutes NBA; 40 WNBA, MBB and WBB). `TOV` is the team's player plus team turnovers:
 `total_turnovers`, except that when it is null it is `turnovers + team_turnovers`, and when ESPN
-has duplicated the team turnover (`team_turnovers == turnovers` and `total_turnovers == 2 *
-turnovers`, measured on every 2002-2012 game, e.g. 17/17/34) it is `turnovers`. Without the
+has doubled the count (every NBA box of 2002-2012: `total_turnovers == 2 * team_turnovers`, e.g.
+17/17/34 or 15/16/32) it is `team_turnovers`. Without the
 `turnovers` / `team_turnovers` columns it is `total_turnovers` as given. For MBB and WBB
 `TOV` is `turnovers` (`team_turnovers` in WBB 2009-2012, where the other two are 0), and a 0
 is a real 0, except where the WBB box recorded none: in WBB before 2009 (and for a WBB box with
 no `season`) and in a WBB game of any season whose two teams together show fewer than 5,
 TOV%, possessions, ratings and pace are null, never computed from unrecorded turnovers. A
 team's 0 in a game whose total is 5 or more stays 0. A zero denominator gives `null`.
-For the NBA, `orb_pct` is null when either team's `offensive_rebounds + defensive_rebounds`
-differs from its `total_rebounds` (ESPN's 2002-2012 boxes); a box without `total_rebounds`
-and the other leagues are not checked.
+The 2007-08 NBA regular season, whose boxes file rebounds one column over, is put right first
+(it needs `season` and `total_rebounds`). NBA totals before 2021 also count team rebounds, so
+offensive plus defensive falls short of `total_rebounds` there; both columns still equal the
+players' sums, and `orb_pct` uses only them.
 
 **Parameters**
 
