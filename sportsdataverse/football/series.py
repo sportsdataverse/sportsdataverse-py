@@ -3,6 +3,8 @@ play-by-play processors (see :func:`add_series_data` for provenance)."""
 
 from __future__ import annotations
 
+from collections.abc import Collection
+
 import polars as pl
 
 __all__ = ["add_series_data"]
@@ -31,7 +33,12 @@ def _series_start(skip: list[str]) -> pl.Expr:
 
 
 def add_series_data(
-    play_df: pl.DataFrame, *, penalty, normalplay, series_start: str | None = None, wiped_can_convert: bool = True
+    play_df: pl.DataFrame,
+    *,
+    penalty: Collection[str],
+    normalplay: Collection[str],
+    series_start: str | None = None,
+    wiped_can_convert: bool = True,
 ) -> pl.DataFrame:
     """Port of cfbfastR's series / first-down decomposition.
 
