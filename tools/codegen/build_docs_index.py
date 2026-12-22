@@ -7,7 +7,8 @@ Reads the same in-memory model codegen renders the reference docs from (spec.py 
 generate.py), the committed generated docs tree (for doc URLs), and two public network
 inputs that --offline skips: the sdv-swagger OpenAPI specs and the R packages' pkgdown
 llms.txt function indexes. Writes sdv_docs.schema.ASSET, its gzip RELEASE_ASSET (the file
-the release serves) and MANIFEST into --out.
+the release serves) and MANIFEST into --out, plus the returned columns on their own as
+field_descriptions.parquet, the table sportsdataverse.load_field_descriptions() reads.
 
 Wrapper metadata comes from the same resolved endpoints as the renderer.
 The renderer's reference_schema, reference_frames and reference_equivalent helpers supply
@@ -36,10 +37,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Optional
 
+import polars as pl
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from sdv_docs.schema import ASSET, MANIFEST, RELEASE_ASSET, SCHEMA_SQL, SCHEMA_VERSION, SEARCH_SQL  # noqa: E402
+from sportsdataverse.discover import _FIELD_DESCRIPTIONS_SCHEMA, _FIELD_DESCRIPTIONS_URL  # noqa: E402
 from tools.codegen import generate as G  # noqa: E402
 from tools.codegen import spec  # noqa: E402
 from tools.codegen.autodoc import describe_callable  # noqa: E402
@@ -271,6 +274,8 @@ _HELPER_HOMES = tuple(
         "espn_snapshots",
         "espn_daily_snapshots",
         "yahoo_snapshots",
+        "discover",
+        "find",
     )
 )
 
@@ -348,28 +353,52 @@ def python_columns(
     for name, league in funcs.items():
         w = wrappers.get(name)
         if w is not None:
-            doc = G.reference_schema(w.schema, w.schema_league or w.league) if w.schema else {}
+            key = w.schema_league or w.league  # as the wrapper's reference page: soccer and cricket read their sport
+            doc = G.reference_schema(w.schema, key) if w.schema else {}
             frames = doc.get("frames") or ([{"section": None, "columns": doc.get("columns") or []}] if doc else [])
             for fr in frames:
                 for c in fr.get("columns") or []:
-                    desc = G.table_cell_description(
-                        c.get("description") or "", w.league, c["name"], schema=doc.get("schema")
-                    )
+                    desc = G.column_description(c, key, fr.get("section") or "", doc.get("schema"), r_dict_key=w.schema)
                     rows.columns.append((name, fr.get("section"), c["name"], c.get("type"), _clean(desc)))
         elif name in loaders:
             for c in loader_schemas.get(name, []):
-                desc = G.table_cell_description("", league, c["name"], schema=name)
+                desc = G.column_description({"name": c["name"]}, league, "", name)
                 rows.columns.append((name, None, c["name"], c.get("type"), _clean(desc)))
         else:
             scopes = (league, "global") if league else ("global", *_SUBPACKAGE_SCOPES)
+            # a per-competition wrapper (fiba_eurobasket_player_box) shares its base wrapper's descriptions
+            described_as = getattr(G._scope_callable(league or "global", name), "__sdv_base__", name)
             for fr in G.reference_frames(name, scopes):
                 sec = fr.get("section")
                 for c in fr.get("columns") or []:
-                    stored = c.get("description") or ""
-                    desc = (
-                        sec and G.table_cell_description(stored, league, f"{sec}.{c['name']}", schema=name)
-                    ) or G.table_cell_description(stored, league, c["name"], schema=name)
+                    desc = G.column_description(c, league, sec or "", described_as)
                     rows.columns.append((name, sec, c["name"], c.get("type"), _clean(desc)))
+
+
+def field_descriptions(rows: Rows) -> pl.DataFrame:
+    """The returned columns as one table: a row per function and column, in the documented column order.
+
+    Types are the polars names the reference pages show, and a column nobody has described keeps a null."""
+    owner = {f[0]: (f[5], f[4]) for f in rows.functions if f[1] == "python"}
+    records = [
+        (fn, *owner[fn], section or None, name, G._doc_dtype(dtype) or None, description)
+        for fn, section, name, dtype, description in rows.columns
+    ]
+    df = pl.DataFrame(records, schema=_FIELD_DESCRIPTIONS_SCHEMA, orient="row")
+    return df.sort("function", maintain_order=True)
+
+
+def write_field_descriptions(rows: Rows, out_dir: Path) -> Path:
+    """Write :func:`field_descriptions` under the file name its loader downloads."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / _FIELD_DESCRIPTIONS_URL.rsplit("/", 1)[-1]
+    tmp = out.with_name(out.name + ".tmp")
+    try:
+        field_descriptions(rows).write_parquet(tmp, compression="zstd", compression_level=19)
+        os.replace(tmp, out)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return out
 
 
 def dataset_rows(rel: Any, rows: Rows) -> None:
@@ -578,6 +607,7 @@ def build(out_dir: Path, offline: bool = False) -> Path:
             if parse_pkgdown_llms(package, http_get(url).decode("utf-8"), rows) == 0:
                 raise RuntimeError(f"{url}: no functions parsed; the pkgdown llms.txt layout changed")
         rows.meta.update(sdv_swagger_sha=sha, pkgdown_fetched=now)
+    write_field_descriptions(rows, out_dir)
     return write(rows, out_dir)
 
 

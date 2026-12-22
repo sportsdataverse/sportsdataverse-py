@@ -871,6 +871,8 @@ publish/download helpers plus a pure-Python **byte-parity RDS writer**
   `sdv_docs_v1.sqlite.gz` (the release asset) and `manifest_v1.json` (sha256 + size of the gz,
   `db_sha256` + `db_size` of the plain file). The build fails when more than 2% of an R package's
   pkgdown index aliases go unparsed: a pkgdown layout change, not a reason to raise the threshold.
+  It also writes `field_descriptions.parquet` (a row per function and returned column), the file
+  `load_field_descriptions()` reads. Its schema and URL live in `sportsdataverse/discover.py`.
 - **Schema version:** bump `SCHEMA_VERSION` in `sdv_docs/schema.py` on any breaking table or column
   change. It is part of the asset names (`sdv_docs_v{N}.sqlite`, released as `sdv_docs_v{N}.sqlite.gz`).
   Also update the hard-coded names in `docs-index.yml`: `sdv_docs_v1.sqlite.gz` / `manifest_v1.json`

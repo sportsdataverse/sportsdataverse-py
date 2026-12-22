@@ -2,7 +2,7 @@
 title: Quality-of-life helpers
 sidebar_label: Quality-of-life
 sidebar_position: 3
-description: "Name-to-ID resolvers (find_team, find_athlete, find_event) and a searchable function index (list_functions, function_count) for sportsdataverse-py."
+description: "Name-to-ID resolvers (find_team, find_athlete, find_event) and a searchable function index (list_functions, function_count, load_field_descriptions) for sportsdataverse-py."
 ---
 
 # Quality-of-life helpers
@@ -103,6 +103,29 @@ names = list_functions("nbagl", search="leaguedashplayerstats")
 assert "nbagl_stats_leaguedashplayerstats" in names
 wrapper = nbagl_stats.nbagl_stats_leaguedashplayerstats
 ```
+
+## 4. `load_field_descriptions` — what every column means
+
+The **Returns** tables on the reference pages are also one dataset: a row
+per function and column, with its type and description.
+
+```python
+import polars as pl
+from sportsdataverse import load_field_descriptions
+
+# One function's columns, in the order the reference page lists them
+load_field_descriptions(function="load_nfl_pbp")
+
+# Every WNBA column about rebounds, whichever function returns it
+wnba = load_field_descriptions("wnba")
+wnba.filter(pl.col("description").str.contains("(?i)rebound"))
+```
+
+The file follows the main branch, so it can describe a column newer than
+the version you have installed. `description` is null for a column nobody
+has described yet. Outside Python, read
+[`field_descriptions.parquet`](https://github.com/sportsdataverse/sportsdataverse-py/releases/download/docs-index/field_descriptions.parquet)
+directly.
 
 ## Putting it all together
 

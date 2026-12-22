@@ -1,0 +1,24 @@
+schema: load_field_descriptions
+kind: dataframe
+columns:
+- name: function
+  type: String
+  description: ''
+- name: kind
+  type: String
+  description: ''
+- name: league
+  type: String
+  description: ''
+- name: section
+  type: String
+  description: ''
+- name: field
+  type: String
+  description: ''
+- name: data_type
+  type: String
+  description: ''
+- name: description
+  type: String
+  description: ''

@@ -45994,6 +45994,14 @@ load_mlb_oaa_direction:
   oaa: 'Outs above average over this direction''s balls in play; the in, back and lateral rows of a fielder-position sum
     to that fielder-position''s load_mlb_oaa value.'
   season: Season the row describes.
+load_field_descriptions:
+  function: Name of the function that returns the column.
+  kind: loader (released data), espn or flat (generated API wrappers), or function (everything else).
+  league: League prefix, as list_functions takes it; null for a cross-sport function. A function two leagues share is listed once, under the first by prefix (mbb for one it shares with wbb).
+  section: Which table the column is in, for a function that returns several; null for a single table.
+  field: Name of the returned column, as the function spells it.
+  data_type: Polars type of the column.
+  description: What the column holds; null when nobody has described it yet.
 load_espn_venues:
   venue_id: ESPN venue id; joins to venue_id in the ESPN schedule loaders. One id space across ESPN's sports.
   venue_name: Venue name as ESPN lists it.

@@ -143,5 +143,7 @@ Regenerate before pushing. A stale tree is green locally and red in CI.
 
 `tools/codegen/build_docs_index.py` imports `generate` and `spec` to build the
 sdv-docs MCP retrieval index (`sdv_docs_v1.sqlite`), published to the rolling
-`docs-index` release by `.github/workflows/docs-index.yml`. The index is a build
-artifact and is never committed; its inputs are already drift-gated here.
+`docs-index` release by `.github/workflows/docs-index.yml`. The same build writes
+the returned columns as `field_descriptions.parquet`, which
+`load_field_descriptions()` reads. Both are build artifacts and are never
+committed; their inputs are already drift-gated here.

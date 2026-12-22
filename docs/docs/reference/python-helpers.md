@@ -285,3 +285,4 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [find_team](python-helpers/ids-and-crosswalks.md#find_team) | Resolve a team name to ESPN team metadata. |
 | [function_count](python-helpers/ids-and-crosswalks.md#function_count) | Count the public callables returned by `list_functions` for each league or provider. |
 | [list_functions](python-helpers/ids-and-crosswalks.md#list_functions) | List public SportsDataverse callables by league or provider. |
+| [load_field_descriptions](python-helpers/ids-and-crosswalks.md#load_field_descriptions) | Load the column descriptions of every documented function, as one table. |

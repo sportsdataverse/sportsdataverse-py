@@ -11141,6 +11141,7 @@
   "function_count": "ids-and-crosswalks",
   "get_cache_mode": "cache-and-configuration",
   "list_functions": "ids-and-crosswalks",
+  "load_field_descriptions": "ids-and-crosswalks",
   "metric_curves": "analytics",
   "nbagl_enhanced_pbp": "play-by-play-processing",
   "nbagl_on_court": "play-by-play-processing",
