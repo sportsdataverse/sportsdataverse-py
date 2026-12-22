@@ -1,0 +1,36 @@
+schema: news
+kind: dataframe
+columns:
+- name: id
+  type: integer
+  description: ''
+- name: now_id
+  type: character
+  description: ''
+- name: content_key
+  type: character
+  description: ''
+- name: data_source_identifier
+  type: character
+  description: ''
+- name: headline
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: images
+  type: character
+  description: ''
+- name: links_api_self_href
+  type: character
+  description: ''
+- name: links_app_sportscenter_href
+  type: character
+  description: ''
+- name: links_mobile_href
+  type: character
+  description: ''
+- name: links_web_href
+  type: character
+  description: ''

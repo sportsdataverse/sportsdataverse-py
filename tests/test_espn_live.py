@@ -1219,32 +1219,50 @@ def test_espn_tennis_tour_answers(league, ranking_id):
     assert week_two.filter(pl.col("event_id") == "189-2026").height == 0
 
 
-def _espn_tennis_examples() -> list[tuple[str, str]]:
+#: league-parameterized families whose every Quick start was probed against ESPN (2026-12-22)
+_EXAMPLE_FAMILIES = [
+    "australian_football",
+    "field_hockey",
+    "mma",
+    "racing",
+    "rugby",
+    "rugby_league",
+    "tennis",
+    "volleyball",
+    "water_polo",
+]
+
+
+def _family_examples() -> list[tuple[str, str, str]]:
+    import importlib
     import inspect
     import re
 
-    from sportsdataverse.tennis import tennis_espn_ext as ext
-
     out = []
-    for name, fn in inspect.getmembers(ext, inspect.isfunction):
-        if name.startswith("espn_tennis_"):
-            call = re.search(r"Quick start::\s+(espn_tennis_\w+\(.*\))", fn.__doc__ or "")
-            assert call, f"{name} has no Quick start example"
-            out.append((name, call.group(1)))
+    for family in _EXAMPLE_FAMILIES:
+        ext = importlib.import_module(f"sportsdataverse.{family}.{family}_espn_ext")
+        for name, fn in inspect.getmembers(ext, inspect.isfunction):
+            if name.startswith(f"espn_{family}_"):
+                call = re.search(rf"Quick start::\s+(espn_{family}_\w+\(.*\))", fn.__doc__ or "")
+                assert call, f"{name} has no Quick start example"
+                out.append((family, name, call.group(1)))
     return out
 
 
-@pytest.mark.filterwarnings("ignore:ESPN returned page 1 of:UserWarning")  # paging: test_espn_tennis_parsers.py
-@pytest.mark.parametrize(("name", "call"), _espn_tennis_examples())
-def test_espn_tennis_docstring_example_answers(name, call):
-    # Every espn_tennis_* Quick start must run as written against ESPN and parse to rows (probed 2026-12-22).
+@pytest.mark.filterwarnings("ignore:ESPN returned page 1 of:UserWarning")  # paging: test_espn_<family>_parsers.py
+@pytest.mark.parametrize(("family", "name", "call"), _family_examples())
+def test_espn_family_docstring_example_answers(family, name, call):
+    # Every Quick start must run as written against ESPN and parse to rows.
     import ast
+    import importlib
 
-    from sportsdataverse.tennis import tennis_espn_ext as ext
-
+    ext = importlib.import_module(f"sportsdataverse.{family}.{family}_espn_ext")
     node = ast.parse(call, mode="eval").body
     df = getattr(ext, name)(**{k.arg: ast.literal_eval(k.value) for k in node.keywords})
-    assert df.height > 0, f"{call} came back empty"
+    if isinstance(df, dict):  # summary: one frame per section
+        assert any(frame.height for frame in df.values()), f"{call} came back empty"
+    else:
+        assert df.height > 0, f"{call} came back empty"
 
 
 def _lacrosse_examples() -> list[tuple[str, str]]:

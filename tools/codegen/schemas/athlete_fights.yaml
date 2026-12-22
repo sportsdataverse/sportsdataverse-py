@@ -1,0 +1,52 @@
+schema: athlete_fights
+kind: dataframe
+description: "One row per bout of the fighter's career."
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete_name
+  type: character
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: bout_id
+  type: integer
+  description: ''
+- name: league_id
+  type: integer
+  description: ''
+- name: event_name
+  type: character
+  description: ''
+- name: event_short_name
+  type: character
+  description: ''
+- name: event_date
+  type: character
+  description: ''
+- name: opponent_id
+  type: integer
+  description: ''
+- name: opponent_name
+  type: character
+  description: ''
+- name: result
+  type: character
+  description: ''
+- name: method
+  type: character
+  description: ''
+- name: method_name
+  type: character
+  description: ''
+- name: end_round
+  type: integer
+  description: ''
+- name: end_time
+  type: character
+  description: ''
+- name: title_fight
+  type: logical
+  description: ''
