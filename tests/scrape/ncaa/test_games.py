@@ -307,6 +307,38 @@ def test_a_tab_that_is_out_when_a_season_starts_is_judged_by_another_season(tmp_
     assert not (tmp_path / "softball" / "raw" / "2025").exists()
 
 
+def test_a_tab_only_one_stored_game_has_is_still_judged_by_that_game(tmp_path, monkeypatch):
+    """Umpires in a season where one game of 61 has them: a sample of 50 may miss it."""
+    monkeypatch.setattr(
+        G.random, "sample", lambda files, k: sorted(files, key=lambda f: (f.name == "0.json.gz", f))[:k]
+    )
+    crew, ids = (*_TABS, "officials"), [str(n) for n in range(1, 61)]
+    site = _Site({path: page for i in ids for path, page in _game(i).items()} | _game("0", crew) | _game("99", crew))
+    _capture(site, ["0", *ids], tmp_path)
+    _out_until(site, ("officials",), 10**6)
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _capture(site, ["99"], tmp_path)
+    assert not is_captured(tmp_path, "softball", "2025", "99")
+
+
+def test_two_refusals_in_a_row_while_asking_again_for_blanks_halt_the_run(tmp_path):
+    ids = [str(n) for n in range(1, 6)]
+    site = _Site({path: page for i in ("0", *ids) for path, page in _game(i).items()})
+    _capture(site, ["0"], tmp_path)
+    fetch = site.fetch_html
+
+    def then_refuse(path: str, *, force: bool = False) -> str:
+        html = fetch(path, force=force)
+        if path.endswith("/team_stats") and "/0/" not in path:
+            raise _NOT_POSTED if site.asked.count(path) == 1 else AssetFetchError("denied")
+        return html
+
+    site.fetch_html = then_refuse
+    with pytest.raises(SystemExit, match="BAN-SUSPECT"):
+        _capture(site, ids, tmp_path)
+    assert [site.asked.count(f"contests/{i}/team_stats") for i in ids] == [2, 2, 1, 1, 1]
+
+
 def test_a_tab_first_seen_blank_on_the_second_fetch_leaves_the_game_open(tmp_path):
     """The site comes back in the middle of a game: its team stats were asked for only once."""
     site = _Site({**_game("0"), **_game("1"), "contests/1/team_stats": _NOT_POSTED})

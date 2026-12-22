@@ -41,7 +41,8 @@ logger = logging.getLogger(__name__)
 __all__ = ["capture_pages", "empty_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
 
 #: What a whole page of each kind holds, checked on real pages 2026-12-21; ``|`` separates markers that must all be
-#: there, or with a ``!`` must not. A page must show what was asked for: the site answers a season it does not have with the running one.
+#: there, or with a ``!`` must not. A page must show what was asked for: the site answers a season
+#: it does not have with the running one.
 _MARKERS = tuple(
     (re.compile(path), marker)
     for path, marker in (

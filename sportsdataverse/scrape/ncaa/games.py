@@ -168,7 +168,8 @@ def capture_games(
     Args:
         contest_ids: Contest ids, e.g. from :func:`season_contest_ids`.
         season: The season, stamped on each bundle and naming its folder.
-        out: The sport's directory in the raw repo, e.g. ``ncaa-softball-raw/softball``.
+        out: The sport's directory in the raw repo, e.g. ``ncaa-softball-raw/softball``. Not one that
+            :func:`.capture.capture_contests` writes to: its bundles hold fewer tabs and would count as finished.
         fetcher_factory: ``() -> fetcher`` (with ``fetch_html(path, force=...)``), called once, only if something is
             left to fetch; closed on exit.
         max_games: Stop cleanly after storing this many contests; ``None`` is no limit.
@@ -239,31 +240,36 @@ def _settle(fetcher: Any, folder: Path, waiting: dict, counts: dict[str, int]) -
     few whole contests.
 
     Raises:
-        SystemExit: The site does not serve such a tab now. Nothing of *waiting* is stored.
+        SystemExit: The site does not serve such a tab now, and nothing of *waiting* is stored; or it refused two of
+            the contests in a row.
     """
     blank = {tab for pages in waiting.values() for tab, page in pages.items() if not page}
     served = {tab: _serves(fetcher, folder, tab) for tab in sorted(blank or _FIRST_TABS)}
     some_pages = bool(waiting) and all(any(pages.values()) for pages in waiting.values())
     if False in served.values() or not (some_pages or any(served.get(tab) for tab in _FIRST_TABS)):
         raise SystemExit(f"OUTAGE: game capture halted after {counts}, tabs served: {served}")
+    denied = 0
     for contest_id, pages in waiting.items():
         outcome, again = _fetch_game(fetcher, contest_id, pages)
+        denied = denied + 1 if outcome == "failed" else 0
         blank_twice = all(page or tab in pages for tab, page in again.items())
         if outcome in ("page", "no_page") and blank_twice:
             _store_game(folder, contest_id, again, counts)
         else:
             counts["failed"] += 1
+        if denied >= _FAILURES_IN_A_ROW:
+            raise SystemExit(f"BAN-SUSPECT: game capture halted at contest_id={contest_id} after {counts}")
     waiting.clear()
 
 
 def _serves(fetcher: Any, folder: Path, tab: str) -> bool | None:
     """Whether the site serves *tab* now, asked for a contest stored with it; ``None`` if none is.
 
-    ponytail: looks at 50 contests a season, this one first, so a tab that is rarer may count as one none has.
+    ponytail: looks at every contest of this season, about 80 s if none has the tab, but at 50 of each other season.
     """
     for season in sorted(folder.parent.iterdir(), key=lambda other: other != folder) if folder.parent.exists() else ():
         files = list(season.glob("*.json.gz"))
-        for file in random.sample(files, min(50, len(files))):
+        for file in random.sample(files, len(files) if season == folder else min(50, len(files))):
             if (_stored_pages(file) or {}).get(tab):
                 return _ask(fetcher, file.name.partition(".")[0], tab)[0] == "page"
     return None
