@@ -19,6 +19,12 @@ NFL = tuple(
 )
 FOOTBALL = ("tests/football/test_box_column_reads.py",)
 TOOL_TESTS = {
+    "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
+    "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
+    "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
+    "tools/main_checks.py": "tests/tools/test_main_checks.py",
+    "tools/check_installed.py": "tests/tools/test_check_installed.py",
+    "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
     "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
     "tools/maintainer_inventory.py": "tests/tools/test_maintainer_inventory.py",
@@ -96,6 +102,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
         tests += BROADCAST
     if any(
         path in BASKETBALL
+        or path.startswith("sportsdataverse/_common_espn")
         or path.startswith(("tests/fixtures/espn/basketball", "tests/basketball/"))
         or (
             path.startswith(

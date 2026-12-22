@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 
 
@@ -28,9 +29,29 @@ def blockers(pr, local, remote, ancestor, consumers, dirty, ignored):
     return reasons
 
 
+def origin_repo():
+    remote = output("git", "remote", "get-url", "origin")
+    match = re.fullmatch(
+        r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([\w.-]+/[\w.-]+?)(?:\.git)?/?", remote
+    )
+    if not match:
+        raise ValueError("Expected a GitHub origin")
+    return match.group(1)
+
+
 def report(number, main):
+    repo = origin_repo()
     pr = json.loads(
-        output("gh", "pr", "view", str(number), "--json", "number,headRefName,headRefOid,state,isCrossRepository")
+        output(
+            "gh",
+            "pr",
+            "view",
+            "--repo",
+            repo,
+            str(number),
+            "--json",
+            "number,headRefName,headRefOid,state,isCrossRepository",
+        )
     )
     name = pr["headRefName"]
     ref = f"refs/heads/{name}"
@@ -42,7 +63,9 @@ def report(number, main):
     for role in ["--base", "--head"]:
         active.update(
             row["number"]
-            for row in json.loads(output("gh", "pr", "list", role, name, "--state", "open", "--json", "number"))
+            for row in json.loads(
+                output("gh", "pr", "list", "--repo", repo, role, name, "--state", "open", "--json", "number")
+            )
         )
     paths = []
     for block in output("git", "worktree", "list", "--porcelain", "-z").split("\0\0"):

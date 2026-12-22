@@ -21,4 +21,5 @@ jobs:
       - name: Identify main with passing offline and whole-game jobs
         env:
           GH_TOKEN: ${{ github.token }}
+        shell: bash
         run: python tools/main_checks.py | tee -a "$GITHUB_STEP_SUMMARY"

@@ -23,7 +23,7 @@ def test_provider_regressions_follow_inputs_and_callers():
     assert selected_tests(["sportsdataverse/nfl/nfl_pbp.py"]) == NFL + FOOTBALL
     assert selected_tests(["sportsdataverse/football/box.py"]) == NFL + FOOTBALL
     assert selected_tests(["sportsdataverse/tennis/tennis_espn_parsers.py"]) == BROADCAST
-    assert selected_tests(["sportsdataverse/_common_espn_parsers.py"]) == BROADCAST
+    assert selected_tests(["sportsdataverse/_common_espn_parsers.py"]) == BROADCAST + BASKETBALL
     assert selected_tests(["tests/fixtures/espn/tennis/atp/site-v2/scoreboard.json"]) == BROADCAST
     assert selected_tests(["tests/fixtures/bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html"]) == NCAA
     assert selected_tests(["tests/football/test_box_column_reads.py"]) == FOOTBALL

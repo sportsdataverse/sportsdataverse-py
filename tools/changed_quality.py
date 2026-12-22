@@ -9,7 +9,6 @@ import io
 import re
 import subprocess
 import tokenize
-from pathlib import Path
 
 
 def findings(text: str) -> collections.Counter[str]:
@@ -66,7 +65,7 @@ def changes(base):
         if previous.returncode and subprocess.check_output(["git", "ls-tree", base, "--", name]):
             raise RuntimeError(f"Cannot read {name} at {base}")
         before = findings(previous.stdout.decode("utf-8-sig"))
-        after = findings(Path(name).read_text(encoding="utf-8-sig"))
+        after = findings(subprocess.check_output(["git", "show", f"HEAD:{name}"]).decode("utf-8-sig"))
         for sign, delta in (("+", after - before), ("-", before - after)):
             for label, count in sorted(delta.items()):
                 yield f"{sign} {name} | {label} ({count})"
