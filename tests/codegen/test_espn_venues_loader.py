@@ -47,10 +47,8 @@ def test_an_absent_asset_is_an_empty_frame_and_a_warning(monkeypatch):
     assert out.height == 0 and dict(out.schema) == venues_loaders.VENUES_SCHEMA
 
 
-@pytest.mark.parametrize("fn", ["load_espn_venues", "team_game_locations"])
+@pytest.mark.parametrize("fn", ["load_espn_venues", "load_game_locations", "team_game_locations"])
 def test_every_column_is_documented(fn: str):
-    from sportsdataverse.venues.locations import LOCATIONS_SCHEMA
-
-    schema = {"load_espn_venues": venues_loaders.VENUES_SCHEMA, "team_game_locations": LOCATIONS_SCHEMA}[fn]
+    schema = venues_loaders.VENUES_SCHEMA if fn == "load_espn_venues" else venues_loaders.LOCATIONS_SCHEMA
     assert [c["name"] for c in _yaml(f"schemas/autodoc/venues/{fn}.yaml")["columns"]] == list(schema)
     assert list(_yaml("manual_column_descriptions.yaml")[fn]) == list(schema)

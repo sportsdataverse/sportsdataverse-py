@@ -46014,15 +46014,37 @@ load_espn_venues:
     or "census_cousub" (the Census point of its city or township) or "curated_place" (its city, placed by hand).'
   wikidata_id: Wikidata item of the building; null when geo_source is not "wikidata".
   elevation_m: Ground elevation in meters at the latitude and longitude.
-  elev_source: '"usgs_epqs" (USGS 3DEP Elevation Point Query Service) or "curated" (by hand, outside its coverage).'
+  elev_source: '"usgs_epqs" (USGS 3DEP Elevation Point Query Service), "terrain_tiles" (Terrain Tiles, outside its coverage) or "curated" (by hand).'
   tz: IANA time zone of the venue ("America/Denver").
   indoor: Whether ESPN lists the venue as indoor.
-  leagues: College basketball leagues that played there, comma separated ("mbb", "wbb" or "mbb,wbb").
-  first_season: First college basketball season with a game there (ending year).
-  last_season: Last college basketball season with a game there (ending year).
-  n_games: College basketball games played there in those seasons.
+  leagues: Leagues whose schedules name the venue, comma separated ("mbb,nba,wbb").
+  first_season: First season with a game there, as each league's schedule numbers its seasons.
+  last_season: Last season with a game there, as each league's schedule numbers its seasons.
+  n_games: Games of those leagues there, scheduled ones included.
   n_neutral_games: How many of n_games were at a neutral site.
   notes: Null unless a curated placement needs an explanation.
+load_game_locations:
+  game_id: Game id, as the league's schedule gives it (ESPN's, or the NHL's or MLB's own).
+  season: Season, as the league's schedule numbers it (ending year for the NBA, NHL and college basketball).
+  season_type: Season type (2 regular season, 3 postseason).
+  game_date: Date of the game.
+  start_utc: Scheduled start in UTC; null when the schedule has no date.
+  team_id: Id of the team the row describes (ESPN's, or the NHL's or MLB's own).
+  opponent_id: The opponent's id, from the same source as team_id.
+  is_home: Whether the team is listed as the home team.
+  neutral_site: Whether the site is neutral; includes the 2020 bubbles, which ESPN lists as home games.
+  venue_id: Venue of the game, a row of load_espn_venues (for MLB, the Stats API's venue id); null when unknown.
+  venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
+  home_venue_id: Venue id of the team's home that season.
+  home_venue_source: '"schedule" (the team''s most-used venue), "override" (from its nearest season that names venues) or "listed" (the building ESPN lists for the team today).'
+  dist_from_home_km: Great-circle distance from the team's home venue.
+  elev_diff_m: Elevation of the game's venue minus the home venue's, in meters.
+  tz_shift_from_home: Hours the clock moves from home to the game (east is positive).
+  prev_game_id: The team's previous game that season; null for its opener.
+  rest_days: Days off since the previous game (0 on a back-to-back).
+  b2b: Whether the previous game was the day before (or the same day).
+  travel_km: 'Great-circle distance from the previous game''s venue (an opener: from home).'
+  tz_shift: 'Hours the clock moves from the previous game''s venue (an opener: from home).'
 load_mlb_park_dimensions:
   league: League code of the table ("mlb").
   season: Season the row describes (calendar year, 2001 on).

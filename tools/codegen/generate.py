@@ -3657,7 +3657,8 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         "Venues, travel and weather",
         "Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation"
         " and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock"
-        " against home, its rest, and its travel since the previous game. The weather fetchers return observed"
+        " against home, its rest, and its travel since the previous game. `load_game_locations` loads that"
+        " for every season of eight leagues. The weather fetchers return observed"
         " weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
         " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
         " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
