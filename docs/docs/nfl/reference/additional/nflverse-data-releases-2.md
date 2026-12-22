@@ -81,7 +81,7 @@ seasons.filter(pl.col("season") == 2025).sort("cap_number", descending=True).hea
 
 ### load_nfl_contracts {#load_nfl_contracts}
 
-`load_nfl_contracts(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_contracts(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Historical contracts information
 
@@ -143,7 +143,7 @@ contracts_pd.sort_values("apy", ascending=False).head()
 
 ### load_nfl_draft_picks {#load_nfl_draft_picks}
 
-`load_nfl_draft_picks(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_draft_picks(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Draft picks information
 
@@ -214,7 +214,7 @@ r1_2024 = (
 
 ### load_nfl_espn_qbr {#load_nfl_espn_qbr}
 
-`load_nfl_espn_qbr(seasons: 'List[int]', summary_type: 'str' = 'season', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_nfl_espn_qbr(seasons: 'List[int]', summary_type: 'str' = 'season', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load ESPN Total QBR (Quarterback Rating) data going back to 2006.
 
@@ -295,7 +295,7 @@ qbr_pd[["season", "team_abb", "qbr_total"]].head()
 
 ### load_nfl_ff_opportunity {#load_nfl_ff_opportunity}
 
-`load_nfl_ff_opportunity(seasons: 'List[int]', stat_type: 'str' = 'weekly', model_version: 'str' = 'latest', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_ff_opportunity(seasons: 'List[int]', stat_type: 'str' = 'weekly', model_version: 'str' = 'latest', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL fantasy football opportunity data from ffverse/ffopportunity
 
@@ -499,7 +499,7 @@ pbp_rush = load_nfl_ff_opportunity(
 
 ### load_nfl_ff_playerids {#load_nfl_ff_playerids}
 
-`load_nfl_ff_playerids(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_ff_playerids(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load fantasy football player IDs from DynastyProcess.com
 
@@ -569,7 +569,7 @@ qbs = (
 
 ### load_nfl_ff_rankings {#load_nfl_ff_rankings}
 
-`load_nfl_ff_rankings(type: 'str' = 'draft', kind: 'str | None' = None, return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_ff_rankings(type: 'str' = 'draft', kind: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load fantasy football rankings and projections
 
@@ -640,7 +640,7 @@ draft = load_nfl_ff_rankings(type="draft")
 
 ### load_nfl_nextgen_stats {#load_nfl_nextgen_stats}
 
-`load_nfl_nextgen_stats(seasons: 'List[int]', stat_type: 'str' = 'passing', return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_nfl_nextgen_stats(seasons: 'List[int]', stat_type: 'str' = 'passing', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL NextGen Stats data going back to 2016.
 
@@ -727,7 +727,7 @@ ngs_pd = load_nfl_nextgen_stats(
 
 ### load_nfl_officials {#load_nfl_officials}
 
-`load_nfl_officials(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_officials(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Officials information
 
@@ -768,7 +768,7 @@ officials_pd.head()
 
 ### load_nfl_pfr_advstats {#load_nfl_pfr_advstats}
 
-`load_nfl_pfr_advstats(seasons: 'List[int]', stat_type: 'str' = 'pass', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_nfl_pfr_advstats(seasons: 'List[int]', stat_type: 'str' = 'pass', summary_level: 'str' = 'week', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load Pro-Football Reference advanced statistics going back to 2018.
 
@@ -857,7 +857,7 @@ rec_pd = load_nfl_pfr_advstats(
 
 ### load_nfl_player_stats {#load_nfl_player_stats}
 
-`load_nfl_player_stats(seasons: 'List[int] | None' = None, kicking=False, return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_nfl_player_stats(seasons: 'List[int] | None' = None, kicking: 'bool' = False, return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL player stats data
 

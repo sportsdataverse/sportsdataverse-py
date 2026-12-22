@@ -8,7 +8,7 @@ description: "Men's college basketball — additional Python functions — ESPN 
 
 ### espn_mbb_calendar {#espn_mbb_calendar}
 
-`espn_mbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_mbb_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_mbb_calendar - look up the men's college basketball calendar for a given season
 
@@ -61,7 +61,7 @@ cal_pd.head()
 
 ### espn_mbb_game_all {#espn_mbb_game_all}
 
-`espn_mbb_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 espn_mbb_game_all() - Pull one game's plays, team box and player box from one ESPN request.
 
@@ -94,7 +94,7 @@ game["Player"].sort("points", descending=True, nulls_last=True).select("athlete_
 
 ### espn_mbb_player_box {#espn_mbb_player_box}
 
-`espn_mbb_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mbb_player_box() - Pull one game's player box score from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -128,7 +128,7 @@ player_box.filter(pl.col("did_not_play") == False).select("athlete_display_name"
 
 ### espn_mbb_team_box {#espn_mbb_team_box}
 
-`espn_mbb_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_mbb_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_mbb_team_box() - Pull one game's team box score from ESPN's `mens-college-basketball/summary` endpoint.
 
@@ -162,7 +162,7 @@ team_box.select("team_display_name", "team_score", "team_winner")
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict[str, _Any]') -> 'dict[str, _Any]'`
 
 Flatten one ESPN scoreboard event for the schedule frame, in place.
 
@@ -170,7 +170,7 @@ Flatten one ESPN scoreboard event for the schedule frame, in place.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event` |  |  | One element of the scoreboard payload's `events` list. |
+| `event` | `dict[str, _Any]` |  | One element of the scoreboard payload's `events` list. |
 
 **Returns**
 

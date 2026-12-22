@@ -8,7 +8,7 @@ description: "College football — additional Python functions — Models and ca
 
 ### calculate_win_probability {#calculate_win_probability}
 
-`calculate_win_probability(df, *, season=None, return_as_pandas=False)`
+`calculate_win_probability(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Win probability for each row.
 
@@ -21,9 +21,9 @@ by whether the caller has spread information at all.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying the win-probability features. Include `spread_time` to use the spread model. |
-| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying the win-probability features. Include `spread_time` to use the spread model. |
+| `season` | `int \| None` | `None` | Unused by these models; accepted for signature consistency. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -44,7 +44,7 @@ calculate_win_probability(pbp)
 
 ### calculate_wpa {#calculate_wpa}
 
-`calculate_wpa(df, *, season=None, return_as_pandas=False)`
+`calculate_wpa(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Win probability added: the change in WP across a play.
 
@@ -55,9 +55,9 @@ Recomputes `wp` when it is absent. Requires `wp_end` for the same reason
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame with the WP features and a `wp_end` column. |
-| `season` |  | `None` | Unused by these models; accepted for signature consistency. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame with the WP features and a `wp_end` column. |
+| `season` | `int \| None` | `None` | Unused by these models; accepted for signature consistency. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -78,7 +78,7 @@ calculate_wpa(pbp)
 
 ### calculate_xpass {#calculate_xpass}
 
-`calculate_xpass(df, *, season=None, return_as_pandas=False)`
+`calculate_xpass(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Expected pass probability for each row.
 
@@ -91,9 +91,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `pos_score_diff`, `TimeSecsRem`, `period`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `down`, `distance`, `yards_to_goal`, `pos_score_diff`, `TimeSecsRem`, `period`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 

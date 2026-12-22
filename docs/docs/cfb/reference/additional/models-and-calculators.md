@@ -632,7 +632,7 @@ bcr.filter(pl.col("season") == 2023).sort("blue_chip_ratio", descending=True).he
 
 ### calculate_completion_probability {#calculate_completion_probability}
 
-`calculate_completion_probability(df, *, season=None, return_as_pandas=False)`
+`calculate_completion_probability(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Completion probability for each pass attempt.
 
@@ -645,9 +645,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `score_diff`, `seconds_remaining`, `is_home`, `period`, `passing_down`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `down`, `distance`, `yards_to_goal`, `score_diff`, `seconds_remaining`, `is_home`, `period`, `passing_down`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -668,7 +668,7 @@ calculate_completion_probability(df, season=2024)
 
 ### calculate_epa {#calculate_epa}
 
-`calculate_epa(df, *, season=None, return_as_pandas=False)`
+`calculate_epa(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Expected points added: the change in EP across a play.
 
@@ -680,9 +680,9 @@ difference and this function scores rows, not sequences.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame with the EP features and an `ep_end` column. |
-| `season` |  | `None` | Unused by the EP model; accepted for signature consistency. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame with the EP features and an `ep_end` column. |
+| `season` | `int \| None` | `None` | Unused by the EP model; accepted for signature consistency. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -703,7 +703,7 @@ calculate_epa(pbp)
 
 ### calculate_expected_points {#calculate_expected_points}
 
-`calculate_expected_points(df, *, season=None, return_as_pandas=False)`
+`calculate_expected_points(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Expected points for each row.
 
@@ -716,9 +716,9 @@ probabilities to a points expectation using the package's own
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `TimeSecsRem`, `yards_to_goal`, `distance`, `down_1` through `down_4` and `pos_score_diff_start`. |
-| `season` |  | `None` | Unused by this model (EP consumes no era feature); accepted so every calculator shares one signature. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `TimeSecsRem`, `yards_to_goal`, `distance`, `down_1` through `down_4` and `pos_score_diff_start`. |
+| `season` | `int \| None` | `None` | Unused by this model (EP consumes no era feature); accepted so every calculator shares one signature. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -739,7 +739,7 @@ calculate_expected_points(pbp)
 
 ### calculate_field_goal_probability {#calculate_field_goal_probability}
 
-`calculate_field_goal_probability(df, *, season=None, return_as_pandas=False)`
+`calculate_field_goal_probability(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Field-goal make probability for each row.
 
@@ -752,9 +752,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `yards_to_goal`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `yards_to_goal`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -775,7 +775,7 @@ calculate_field_goal_probability(df, season=2024)
 
 ### calculate_fourth_down {#calculate_fourth_down}
 
-`calculate_fourth_down(df, *, season=None, return_as_pandas=False)`
+`calculate_fourth_down(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Fourth-down conversion model output for each row.
 
@@ -788,9 +788,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `down`, `distance`, `yards_to_goal`, `posteam_total`, `posteam_spread`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `down`, `distance`, `yards_to_goal`, `posteam_total`, `posteam_spread`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -811,7 +811,7 @@ calculate_fourth_down(df, season=2024)
 
 ### calculate_qbr {#calculate_qbr}
 
-`calculate_qbr(df, *, season=None, return_as_pandas=False)`
+`calculate_qbr(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Model QBR for each row.
 
@@ -824,9 +824,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `qbr_epa`, `sack_epa`, `pass_epa`, `rush_epa`, `pen_epa`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
-| `season` |  | `None` | Season used to derive era columns when `df` has none. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `qbr_epa`, `sack_epa`, `pass_epa`, `rush_epa`, `pen_epa`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
@@ -847,7 +847,7 @@ calculate_qbr(df, season=2024)
 
 ### calculate_two_point_probability {#calculate_two_point_probability}
 
-`calculate_two_point_probability(df, *, season=None, return_as_pandas=False)`
+`calculate_two_point_probability(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Two-point conversion success probability.
 
@@ -860,9 +860,9 @@ through untouched.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `df` |  |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) is scored as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`), else `pos_score_diff_start`, which is all it reads when those columns are absent. Its own `pos_score_diff`, the scoreboard after the play with the try in it, is not read. |
-| `season` |  | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
-| `return_as_pandas` |  | `False` | Return a pandas DataFrame instead of polars. |
+| `df` | `DataFrame` |  | Frame carrying `posteam_spread`, `posteam_total` and `pos_score_diff`, the scoring team's margin after the touchdown and before the try. A play-by-play frame (one with `pos_score_diff_start`) is scored as `cfb_pbp` scores `prob_2pt`: `pos_score_diff_start + 6` on an offensive touchdown (`(pass_td \| rush_td) & offense_score_play`), else `pos_score_diff_start`, which is all it reads when those columns are absent. Its own `pos_score_diff`, the scoreboard after the play with the try in it, is not read. |
+| `season` | `int \| None` | `None` | Unused by this model (it consumes no era feature); accepted so every calculator shares one signature. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 

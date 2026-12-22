@@ -58,7 +58,7 @@ detail = nfl_game_details(game_id="7d3e8f84-1312-11ef-afd1-646009f18b2e", header
 
 ### nfl_game_pbp {#nfl_game_pbp}
 
-`nfl_game_pbp(game_id: 'Optional[str]' = None, headers: 'Optional[Dict[str, str]]' = None, return_as_pandas: 'bool' = False)`
+`nfl_game_pbp(game_id: 'Optional[str]' = None, headers: 'Optional[Dict[str, str]]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Parsed `api.nfl.com` play-by-play -- one row per play (polars/pandas frame).
 
@@ -264,7 +264,7 @@ assert isinstance(token, str) and token.startswith("ey")
 
 ### nfl_week_games {#nfl_week_games}
 
-`nfl_week_games(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'int' = 1, headers: 'Optional[Dict[str, str]]' = None, return_as_pandas: 'bool' = False)`
+`nfl_week_games(season: 'int' = 2024, season_type: 'str' = 'REG', week: 'int' = 1, headers: 'Optional[Dict[str, str]]' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Parsed `api.nfl.com` week schedule -- one row per game (polars/pandas frame).
 

@@ -8,7 +8,7 @@ description: "PWHL — additional Python functions — sportsdataverse-data rele
 
 ### load_pwhl_games {#load_pwhl_games}
 
-`load_pwhl_games(return_as_pandas: 'bool' = False)`
+`load_pwhl_games(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load the PWHL games-in-data-repo manifest (no `seasons` argument).
 
@@ -68,7 +68,7 @@ load_pwhl_games()
 
 ### load_pwhl_goalie_box {#load_pwhl_goalie_box}
 
-`load_pwhl_goalie_box(seasons, return_as_pandas: 'bool' = False)`
+`load_pwhl_goalie_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Alias of load_pwhl_goalie_boxscores() for naming parity with fastRhockey (R).
 
@@ -76,7 +76,7 @@ Alias of load_pwhl_goalie_boxscores() for naming parity with fastRhockey (R).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
+| `seasons` | `int \| _Iterable[int]` |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -85,7 +85,7 @@ Exactly what `load_pwhl_goalie_boxscores` returns -- one row per goalie per game
 
 ### load_pwhl_player_box {#load_pwhl_player_box}
 
-`load_pwhl_player_box(seasons, return_as_pandas: 'bool' = False)`
+`load_pwhl_player_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Alias of load_pwhl_player_boxscores() for naming parity with fastRhockey (R).
 
@@ -93,7 +93,7 @@ Alias of load_pwhl_player_boxscores() for naming parity with fastRhockey (R).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
+| `seasons` | `int \| _Iterable[int]` |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -102,7 +102,7 @@ Exactly what `load_pwhl_player_boxscores` returns -- one row per player per game
 
 ### load_pwhl_schedule {#load_pwhl_schedule}
 
-`load_pwhl_schedule(seasons, return_as_pandas: 'bool' = False)`
+`load_pwhl_schedule(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Alias of load_pwhl_schedules() for naming parity with fastRhockey (R).
 
@@ -110,7 +110,7 @@ Alias of load_pwhl_schedules() for naming parity with fastRhockey (R).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
+| `seasons` | `int \| _Iterable[int]` |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -119,7 +119,7 @@ Exactly what `load_pwhl_schedules` returns -- one row per game, the requested se
 
 ### load_pwhl_skater_box {#load_pwhl_skater_box}
 
-`load_pwhl_skater_box(seasons, return_as_pandas: 'bool' = False)`
+`load_pwhl_skater_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Alias of load_pwhl_skater_boxscores() for naming parity with fastRhockey (R).
 
@@ -127,7 +127,7 @@ Alias of load_pwhl_skater_boxscores() for naming parity with fastRhockey (R).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
+| `seasons` | `int \| _Iterable[int]` |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
@@ -136,7 +136,7 @@ Exactly what `load_pwhl_skater_boxscores` returns -- one row per skater per game
 
 ### load_pwhl_team_box {#load_pwhl_team_box}
 
-`load_pwhl_team_box(seasons, return_as_pandas: 'bool' = False)`
+`load_pwhl_team_box(seasons: 'int | _Iterable[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Alias of load_pwhl_team_boxscores() for naming parity with fastRhockey (R).
 
@@ -144,7 +144,7 @@ Alias of load_pwhl_team_boxscores() for naming parity with fastRhockey (R).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `seasons` |  |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
+| `seasons` | `int \| _Iterable[int]` |  | A season or list of seasons, as END years (2026 = the 2025-26 season). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

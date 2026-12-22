@@ -8,7 +8,7 @@ description: "College football — additional Python functions — sportsdataver
 
 ### load_cfb_betting_lines {#load_cfb_betting_lines}
 
-`load_cfb_betting_lines(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_cfb_betting_lines(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load college football betting lines information
 
@@ -63,7 +63,7 @@ consensus_2023 = load_cfb_betting_lines().filter(
 
 ### load_cfb_rosters_crosswalk {#load_cfb_rosters_crosswalk}
 
-`load_cfb_rosters_crosswalk(return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_cfb_rosters_crosswalk(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load the current ESPN x Fox CFB rosters crosswalk (single snapshot).
 

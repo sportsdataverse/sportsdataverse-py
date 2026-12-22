@@ -8,7 +8,7 @@ description: "NBA — additional Python functions — ESPN — function referenc
 
 ### espn_nba_calendar {#espn_nba_calendar}
 
-`espn_nba_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nba_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_nba_calendar - look up the NBA calendar for a given season from ESPN
 
@@ -60,7 +60,7 @@ urls = cal["url"].to_list()  # feed each into espn_nba_schedule
 
 ### espn_nba_game_all {#espn_nba_game_all}
 
-`espn_nba_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_nba_game_all(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
 espn_nba_game_all() - Pull one game's plays, team box and player box from one ESPN request.
 
@@ -238,7 +238,7 @@ starters = espn_nba_game_rosters(game_id=401585183).filter(
 
 ### espn_nba_pbp {#espn_nba_pbp}
 
-`espn_nba_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, v3_placement: 'bool' = False, **kwargs)`
+`espn_nba_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, v3_placement: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict[str, _Any]'`
 
 espn_nba_pbp() - Pull one game's play-by-play from ESPN's `nba/summary` endpoint.
 
@@ -460,7 +460,7 @@ raw_pbp = espn_nba_pbp(game_id=401585183, raw=True)
 
 ### espn_nba_player_box {#espn_nba_player_box}
 
-`espn_nba_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_nba_player_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nba_player_box() - Pull one game's player box score from ESPN's `nba/summary` endpoint.
 
@@ -494,7 +494,7 @@ player_box.filter(pl.col("did_not_play") == False).select("athlete_display_name"
 
 ### espn_nba_team_box {#espn_nba_team_box}
 
-`espn_nba_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs)`
+`espn_nba_team_box(game_id: 'int', return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nba_team_box() - Pull one game's team box score from ESPN's `nba/summary` endpoint.
 
@@ -528,7 +528,7 @@ team_box.select("team_display_name", "team_score", "team_winner")
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict[str, _Any]') -> 'dict[str, _Any]'`
 
 Internal helper that flattens an ESPN NBA scoreboard event dict into a
 

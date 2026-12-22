@@ -8,7 +8,7 @@ description: "WNBA — additional Python functions — ESPN: wnba_schedule–sco
 
 ### espn_wnba_schedule {#espn_wnba_schedule}
 
-`espn_wnba_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wnba_schedule(dates: 'int | str | None' = None, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_wnba_schedule - look up the WNBA schedule for a given season
 
@@ -19,7 +19,7 @@ espn_wnba_schedule - look up the WNBA schedule for a given season
 | `dates` | `int` | `None` | Used to define different seasons. 2002 is the earliest available season. |
 | `season_type` | `int` | `None` | 2 for regular season, 3 for post-season, 4 for off-season. |
 | `limit` | `int` | `500` | number of records to return, default: 500. |
-| `return_as_pandas` |  | `False` |  |
+| `return_as_pandas` | `bool` | `False` |  |
 
 **Returns**
 
@@ -388,7 +388,7 @@ teams_pd = espn_wnba_teams(return_as_pandas=True)
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict[str, _Any]') -> 'dict[str, _Any]'`
 
 Flatten one ESPN scoreboard event for the schedule frame, in place.
 
@@ -396,7 +396,7 @@ Flatten one ESPN scoreboard event for the schedule frame, in place.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event` |  |  | One element of the scoreboard payload's `events` list. |
+| `event` | `dict[str, _Any]` |  | One element of the scoreboard payload's `events` list. |
 
 **Returns**
 
