@@ -786,9 +786,9 @@ for name, df in empty_frames.items():
   league's id as `league=`. The parsers and workflow are identical across leagues.
 - 🐼 Pass `return_as_pandas=True` for pandas, or `return_parsed=False` on
   any `espn_cricket_*` wrapper for the raw ESPN JSON.
-- 🎯 **Player depth** — `espn_cricket_player_core`, `espn_cricket_player_gamelog`,
-  and `espn_cricket_player_stats` accept `league=` + `athlete_id=` and follow the
-  same `return_parsed` / `return_as_pandas` contract.
+- 🎯 **Player depth** — `espn_cricket_summary` has each batter's and bowler's line: stack its
+  `matchcards_batting` and `matchcards_bowling` sections over many `event_id`s to build
+  player logs. ESPN's Core v2 player routes serve no cricket.
 - 🟥 The sister R package ecosystem is covered by
   [cfbfastR](https://cfbfastR.sportsdataverse.org) (American football),
   [hoopR](https://hoopR.sportsdataverse.org) (basketball),
