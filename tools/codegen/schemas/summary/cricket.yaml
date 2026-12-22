@@ -47,10 +47,10 @@ frames:
     description: ''
   - name: status_state
     type: character
-    description: "ESPN's phase of the match: 'pre', 'in' or 'post'. 'post' means it is over."
+    description: ''
   - name: is_final
     type: character
-    description: ESPN's isFinal, null on the finished match checked. To tell whether a match is over, use status_state.
+    description: ''
 - section: matchcards_batting
   columns:
   - name: innings_number

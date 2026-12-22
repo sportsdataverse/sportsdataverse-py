@@ -56,7 +56,8 @@ endpoints:
     query_key: limit
     type: str
   - default: '0'
-    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
+    description: Rows to skip. For more than 500 rows call again with offset 500,
+      1000, and so on.
     name: offset
     query_key: offset
     type: str
@@ -87,7 +88,8 @@ endpoints:
     query_key: limit
     type: str
   - default: '0'
-    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
+    description: Rows to skip. For more than 500 rows call again with offset 500,
+      1000, and so on.
     name: offset
     query_key: offset
     type: str
@@ -149,7 +151,8 @@ endpoints:
     query_key: limit
     type: str
   - default: '0'
-    description: Rows to skip. For more than 500 rows call again with offset 500, 1000, and so on.
+    description: Rows to skip. For more than 500 rows call again with offset 500,
+      1000, and so on.
     name: offset
     query_key: offset
     type: str

@@ -96,7 +96,7 @@ Summary.
 | `neutral_site` | Boolean | Whether the game was played at a neutral site rather than a team's home venue. |
 | `status_name` | String | ESPN status code for the game's current state (e.g., "STATUS_FINAL"). |
 | `status_description` | String | Short human-readable description of the game status (e.g., "Final"). |
-| `status_state` | String | ESPN's phase of the match: 'pre', 'in' or 'post'. 'post' means it is over. |
+| `status_state` | String | ESPN's phase of the match, 'pre', 'in' or 'post'. 'post' means it is over. |
 | `is_final` | String | ESPN's isFinal, null on the finished match checked. To tell whether a match is over, use status_state. |
 
 **matchcards_batting**
