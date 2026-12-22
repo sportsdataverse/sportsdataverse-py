@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sportsdataverse.tennis.tennis_espn_ext import *  # noqa: F401,F403
-from sportsdataverse.tennis.tennis_espn_parsers import (  # noqa: F401
+from sportsdataverse.tennis.tennis_espn_ext import *
+from sportsdataverse.tennis.tennis_espn_parsers import (
     parse_tennis_competitors,
     parse_tennis_event,
     parse_tennis_eventlog,

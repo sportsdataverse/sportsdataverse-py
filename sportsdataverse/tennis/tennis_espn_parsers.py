@@ -713,7 +713,7 @@ def _champions(entries: Any, kind: str) -> dict[str, Any]:
         # One athlete for a singles title; ``[{"athlete": ...}, {"athlete": ...}]`` for a doubles pair.
         people = [_dict(p.get("athlete")) for p in _dicts(won)] if isinstance(won, list) else [_dict(won)]
         name = f"{draw.replace('-', '_')}_{kind}"
-        for suffix, person in zip(("", "_partner"), people if draw.endswith("doubles") else people[:1]):
+        for suffix, person in zip(("", "_partner"), people if draw.endswith("doubles") else people[:1], strict=False):
             out[f"{name}{suffix}"] = _text(person.get("displayName"))
             out[f"{name}{suffix}_id"] = _int(person.get("id"))
     return out
