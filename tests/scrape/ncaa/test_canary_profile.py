@@ -14,6 +14,7 @@ import sys
 import tempfile
 import time
 import types
+import zlib
 from pathlib import Path
 
 import pytest
@@ -97,9 +98,19 @@ def test_every_launch_asks_for_a_new_exit_ip_when_the_vendor_pins_it_to_a_sessio
     assert len({*ids, "x0"}) == 3 and all(len(i) == 12 for i in ids)
 
 
-def _entry(key: str, body: bytes = b"body") -> bytes:
-    """A cache entry as Chromium's simple cache writes it."""
-    return struct.pack("<QIIII", P._CACHE_MAGIC, 5, len(key), 0, 0) + key.encode() + body
+def _entry(key: str, *headers: bytes, body: bytes = b"body") -> bytes:
+    """A cache entry as Chromium's simple cache writes it: key, body, headers, each with its end record."""
+
+    def end(data: bytes, flags: int) -> bytes:
+        return struct.pack("<QIIII", P._CACHE_END_MAGIC, flags, zlib.crc32(data), len(data), 0)
+
+    lines = b"\0".join([b"HTTP/1.1 200", b"content-length:4", *headers])
+    meta = b"\x01\x02" + lines + b"\0\0" + b"peer"
+    head = struct.pack("<QIIII", P._CACHE_MAGIC, 5, len(key), 0, 0) + key.encode()
+    return head + body + end(body, 1) + meta + b"k" * 32 + end(meta, 3)
+
+
+_SITE = "1/0/_dk_https://ncaa.org https://ncaa.org https://stats.ncaa.org"
 
 
 @pytest.mark.parametrize(
@@ -113,16 +124,16 @@ def test_a_new_session_gets_the_shared_files_and_nothing_else(fake_browser, monk
     cache = Path(launches[0]["user_data_dir"], P._CACHE_SUBDIR)
     assert not cache.exists()  # nothing to seed yet
     cache.mkdir(parents=True)
-    site = "1/0/_dk_https://ncaa.org https://ncaa.org https://stats.ncaa.org"
     entries = {
-        "a_0": _entry(f"{site}/assets/application-1f.js"),
-        "b_0": _entry(f"{site}/assets/application-7a.css"),
+        "a_0": _entry(f"{_SITE}/assets/application-1f.js"),
+        "b_0": _entry(f"{_SITE}/assets/application-7a.css"),
         "c_0": _entry("1/0/_dk_https://ncaa.org https://ncaa.org https://s.go-mpulse.net/boomerang/EVKJV"),
-        "d_0": _entry(f"{site}/contests/1/team_stats"),  # its ETag names the session
-        "e_0": _entry(f"{site}/stats_terms"),
-        "f_0": _entry(f"{site}/assets/logo.png"),
+        "d_0": _entry(f"{_SITE}/contests/1/team_stats"),  # its ETag names the session
+        "e_0": _entry(f"{_SITE}/stats_terms"),
+        "f_0": _entry(f"{_SITE}/assets/logo.png"),
         "g_0": b"cut",
         "h_0": b"\0" * 24 + b"https://stats.ncaa.org/assets/x.js",  # another format
+        "i_0": _entry("1/0/_dk_x x https://x.example/?u=https://stats.ncaa.org/assets/x.js"),
         "index": b"idx",
     }
     for name, data in entries.items():
@@ -132,6 +143,53 @@ def test_a_new_session_gets_the_shared_files_and_nothing_else(fake_browser, monk
     seeded = Path(launches[1]["user_data_dir"], P._CACHE_SUBDIR)
     assert {f.name: f.read_bytes() for f in seeded.iterdir()} == {k: entries[k] for k in ("a_0", "b_0", "c_0", "index")}
     t.close()
+
+
+def test_a_remembered_file_names_no_session():
+    entry = _entry(
+        f"{_SITE}/assets/a.js",
+        b'Server-Timing:ak_p; desc="1797907298245_399642189"',
+        b'ETag:W/"9debaf"',
+        b"X-New:session-7",
+        b"Cache-Control:max-age=9",
+    )
+    clean = P._without_session(entry)
+    assert clean is not None and len(clean) == len(entry)
+    assert not any(secret in clean for secret in (b"39964", b"9debaf", b"session-7"))
+    assert all(kept in clean for kept in (b"HTTP/1.1 200\0content-length:4\0", b"\0Cache-Control:max-age=9\0\0peer"))
+    assert P._without_session(clean) == clean  # its checksums hold, or Chromium would drop the file
+
+
+@pytest.mark.parametrize("cut", ["body", "tail", "bit", "short"])
+def test_a_damaged_file_is_not_remembered(cut):
+    key = f"{_SITE}/assets/a.js"
+    good = _entry(key)
+    at = 24 + len(key)
+    damaged = {
+        "body": good[: at + 2],
+        "tail": good[:-10],
+        "bit": good[:at] + b"X" + good[at + 1 :],
+        "short": _entry(key, body=b"bo"),  # an aborted download: whole records, less body than the header says
+    }
+    assert P._without_session(good) is not None
+    assert P._without_session(damaged[cut]) is None
+
+
+def test_a_deploy_replaces_the_old_file_and_a_full_disk_only_costs_traffic(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "_shared_files", {})
+    for i, name in enumerate(("old", "new")):
+        cache = tmp_path / name / P._CACHE_SUBDIR
+        cache.mkdir(parents=True)
+        (cache / "index").write_bytes(b"idx")
+        (cache / f"{i}_0").write_bytes(_entry(f"{_SITE}/assets/{name}.js"))
+        P._keep_shared_files(tmp_path / name)
+    assert [name for name, _ in P._shared_files.values()] == ["1_0", "index"]
+
+    def _full(self, *_a, **_k):
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(Path, "write_bytes", _full)
+    P._seed_shared_files(tmp_path / "next")
 
 
 def test_same_proxy_reuses_the_session(tmp_path, fake_browser):
