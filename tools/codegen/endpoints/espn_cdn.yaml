@@ -25,6 +25,11 @@ fixed_params:
 #   ignored and the page for TODAY comes back.
 # * Football (cfb, nfl) schedule/scoreboard are week-oriented: `date` is ignored
 #   there too; select with week + season (`year`) + season_type (`seasontype`).
+# * Without `seasontype` a football `week` is looked up in the CURRENT season phase
+#   (probed 2026-12-21, cfb in bowl season): week 1 is the bowls (the final poll),
+#   week 5 is 0 games (scoreboard) or a redirect to the HTML page (schedule,
+#   rankings; rankings redirect for a past `year` alone too). league_defaults_when
+#   sends the regular season then. A plain call stays bare, to get the current games.
 # * `groups` is ignored on cfb schedule/scoreboard and mbb scoreboard, so it is
 #   not exposed.
 # * playbyplay and boxscore return the same envelope (only the tab differs); the
@@ -126,11 +131,18 @@ endpoints:
   - name: season
     query_key: year
     type: int
-    description: Season year that `week` belongs to (cfb and nfl).
+    description: Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one.
   - name: season_type
     query_key: seasontype
     type: int
-    description: 'Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl).'
+    description: >-
+      Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb
+      and nfl, the wrapper sends 2 when `week` is given without it.
+  league_defaults_when:
+    cfb:
+      season_type: {value: 2, when: [week]}
+    nfl:
+      season_type: {value: 2, when: [week]}
   parser: parse_cdn_schedule
   returns_schema: cdn_scoreboard
   example_args:
@@ -173,11 +185,18 @@ endpoints:
   - name: season
     query_key: year
     type: int
-    description: Season year that `week` belongs to (cfb and nfl).
+    description: Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one.
   - name: season_type
     query_key: seasontype
     type: int
-    description: 'Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl).'
+    description: >-
+      Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb
+      and nfl, the wrapper sends 2 when `week` is given without it.
+  league_defaults_when:
+    cfb:
+      season_type: {value: 2, when: [week]}
+    nfl:
+      season_type: {value: 2, when: [week]}
   parser: parse_cdn_scoreboard
   returns_schema: cdn_scoreboard
   example_args:
@@ -208,7 +227,9 @@ endpoints:
   - name: week
     query_key: week
     type: int
-    description: Poll week. Defaults to the current week.
+    description: >-
+      Poll week. Without it ESPN picks one: the current poll for the current season, not necessarily the
+      last one for a past `season`. The final poll is week 1 of season_type 3.
   - name: season
     query_key: year
     type: int
@@ -216,7 +237,12 @@ endpoints:
   - name: season_type
     query_key: seasontype
     type: int
-    description: 'Season phase: 1=preseason, 2=regular season, 3=postseason.'
+    description: >-
+      Season phase: 1=preseason, 2=regular season, 3=postseason (needs `week`). The wrapper
+      sends 2 when `week` or `season` is given without it.
+  league_defaults_when:
+    cfb:
+      season_type: {value: 2, when: [week, season]}
   parser: parse_cdn_rankings
   returns_schema: cdn_rankings
   example_args:

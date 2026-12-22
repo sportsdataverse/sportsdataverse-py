@@ -46,11 +46,12 @@ Parser → endpoint mapping
 
 from __future__ import annotations
 
-from typing import Dict
+from typing import Dict, Optional, Union
 
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids
 from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _as_dict, _empty_frame, _snake_columns
 from sportsdataverse.errors import _SHAPE_ERRORS, _first_row, _object_rows, _warn_schema_drift
 
@@ -316,6 +317,14 @@ def parse_mlb_api_person_stats(payload: Dict, return_as_pandas: bool = False) ->
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_person_stats: rows")
 
 
+_OFFICIALS_SCHEMA = {
+    "game_pk": pl.Int64,
+    "official_id": pl.Utf8,
+    "official_name": pl.Utf8,
+    "official_position": pl.Utf8,
+}
+
+
 def parse_mlb_api_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
     """Parse ``mlb_boxscore()`` into one row per (team-side × player).
 
@@ -348,6 +357,57 @@ def parse_mlb_api_boxscore(payload: Dict, return_as_pandas: bool = False) -> pl.
                 row[k] = v
             rows.append(row)
     return _flatten_rows(rows, return_as_pandas, where="parse_mlb_api_boxscore: rows")
+
+
+def parse_mlb_api_officials(
+    payload: Dict, return_as_pandas: bool = False, game_pk: Optional[int] = None
+) -> Union[pl.DataFrame, pd.DataFrame]:
+    """Parse a game's umpires into one row per umpire.
+
+    Reads the ``officials`` list from either payload that carries it: the boxscore
+    (``mlb_boxscore(..., return_parsed=False)``) or the live feed (``mlb_pbp_live()``, where it sits
+    under ``liveData.boxscore``). Regular-season games have four umpires and postseason games six
+    (``Left Field`` and ``Right Field`` are added). Before 2000 MLB's own record is incomplete: many
+    games list only some of the crew, so check for a ``Home Plate`` row before relying on one.
+
+    Args:
+        payload: Raw JSON dict of a boxscore or a live feed.
+        return_as_pandas: Return ``pandas.DataFrame`` instead of polars.
+        game_pk: MLB game id to stamp on the rows. The live feed carries its own; the boxscore does
+            not, so ``game_pk`` is null for a boxscore parsed without it.
+
+    Returns:
+        ``pl.DataFrame`` (or pandas) with ``game_pk`` (Int64), ``official_id`` (Int64, the MLBAM
+        person id), ``official_name`` and ``official_position``. Zero rows with the same columns when
+        the payload lists no umpires.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_pbp_live, parse_mlb_api_officials
+            parse_mlb_api_officials(mlb_pbp_live(716550))
+    """
+    payload = _as_dict(payload)
+    box = _as_dict(_as_dict(payload.get("liveData")).get("boxscore")) or payload
+    pk = game_pk if game_pk is not None else payload.get("gamePk")
+    try:
+        rows = []
+        for entry in _object_rows(box.get("officials")):
+            person = _as_dict(entry.get("official"))
+            rows.append(
+                {
+                    "game_pk": pk,
+                    "official_id": None if person.get("id") is None else str(person["id"]),
+                    "official_name": person.get("fullName"),
+                    "official_position": entry.get("officialType"),
+                }
+            )
+    except _SHAPE_ERRORS as exc:
+        _warn_schema_drift("parse_mlb_api_officials: officials[]", exc)
+        rows = []
+    # The ids go in as text: a non-integer one keeps the column and every row, and warns.
+    df = _cast_id_columns(pl.DataFrame(rows, schema=_OFFICIALS_SCHEMA), "parse_mlb_api_officials: officials[]")
+    return _pandas_ids(df) if return_as_pandas else df
 
 
 def parse_mlb_api_linescore(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame:
@@ -469,6 +529,7 @@ MLB_API_ENDPOINT_PARSERS = {
     "mlb_person_stats": parse_mlb_api_person_stats,
     "mlb_team_stats": parse_mlb_api_person_stats,
     "mlb_boxscore": parse_mlb_api_boxscore,
+    "mlb_game_officials": parse_mlb_api_officials,
     "mlb_linescore": parse_mlb_api_linescore,
     "mlb_play_by_play": parse_mlb_api_play_by_play,
     "mlb_win_probability": parse_mlb_api_win_probability,

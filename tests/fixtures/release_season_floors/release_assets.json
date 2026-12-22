@@ -1,0 +1,2270 @@
+{
+ "cfb_adjusted_breakdowns": [
+  "cfb_adjusted_breakdowns_2004.parquet",
+  "cfb_adjusted_breakdowns_2026.parquet"
+ ],
+ "cfb_crosswalk": [
+  "cfb_players_crosswalk_2016.parquet",
+  "cfb_players_crosswalk_2026.parquet",
+  "cfb_rosters_crosswalk_2026.parquet",
+  "cfb_schedule_crosswalk_2004.parquet",
+  "cfb_schedule_crosswalk_2026.parquet",
+  "cfb_teams_crosswalk_2004.parquet",
+  "cfb_teams_crosswalk_2026.parquet"
+ ],
+ "cfb_defense_vs_position": [
+  "cfb_defense_vs_position_2014.parquet",
+  "cfb_defense_vs_position_2026.parquet"
+ ],
+ "cfb_fpi_weekly": [
+  "cfb_fpi_weekly_2005.parquet",
+  "cfb_fpi_weekly_2026.parquet"
+ ],
+ "cfb_groups": [
+  "cfb_team_group_seasons_1869.parquet",
+  "cfb_team_group_seasons_2026.parquet"
+ ],
+ "cfb_league_averages": [
+  "cfb_league_averages_2004.parquet",
+  "cfb_league_averages_2026.parquet"
+ ],
+ "cfb_matchup_features": [
+  "cfb_matchup_features_2014.parquet",
+  "cfb_matchup_features_2026.parquet"
+ ],
+ "cfb_matchup_line": [
+  "cfb_matchup_line_2015.parquet",
+  "cfb_matchup_line_2026.parquet"
+ ],
+ "cfb_metric_curves": [
+  "metric_curves_2004.parquet",
+  "metric_curves_2026.parquet"
+ ],
+ "cfb_paper_index_games": [
+  "cfb_paper_index_games_2004.parquet",
+  "cfb_paper_index_games_2026.parquet"
+ ],
+ "cfb_player_war": [
+  "cfb_player_war_2004.parquet",
+  "cfb_player_war_2026.parquet"
+ ],
+ "cfb_poll_analytics": [
+  "cfb_poll_analytics_2004.parquet",
+  "cfb_poll_analytics_2026.parquet"
+ ],
+ "cfb_poll_week_summary": [
+  "cfb_poll_week_summary_2004.parquet",
+  "cfb_poll_week_summary_2026.parquet"
+ ],
+ "cfb_ratings": [
+  "cfb_ratings_2004.parquet",
+  "cfb_ratings_2026.parquet"
+ ],
+ "cfb_ratings_weekly": [
+  "cfb_ratings_weekly_2004.parquet",
+  "cfb_ratings_weekly_2026.parquet"
+ ],
+ "cfb_recruiting_proj": [
+  "cfb_recruiting_proj_2016.parquet",
+  "cfb_recruiting_proj_2025.parquet"
+ ],
+ "cfb_recruits": [
+  "cfb_recruits_2002.parquet",
+  "cfb_recruits_2026.parquet"
+ ],
+ "cfb_returning_production": [
+  "cfb_returning_production_2004.parquet",
+  "cfb_returning_production_2026.parquet"
+ ],
+ "cfb_rolling_windows": [
+  "rolling_windows_2004.parquet",
+  "rolling_windows_2026.parquet"
+ ],
+ "cfb_schedules": [
+  "cfb_schedules_2001.parquet",
+  "cfb_schedules_2026.parquet"
+ ],
+ "cfb_special_teams_phase": [
+  "cfb_special_teams_phase_2004.parquet",
+  "cfb_special_teams_phase_2026.parquet"
+ ],
+ "cfb_team_adjustment_ledger": [
+  "cfb_team_adjustment_ledger_2004.parquet",
+  "cfb_team_adjustment_ledger_2026.parquet"
+ ],
+ "cfb_team_info": [
+  "cfb_team_info_2001.parquet",
+  "cfb_team_info_2026.parquet"
+ ],
+ "cfb_team_opponent_splits": [
+  "cfb_team_opponent_splits_2004.parquet",
+  "cfb_team_opponent_splits_2026.parquet"
+ ],
+ "cfb_team_portal": [
+  "cfb_team_portal_2015.parquet",
+  "cfb_team_portal_2026.parquet"
+ ],
+ "cfb_team_summaries_weekly": [
+  "cfb_team_summaries_weekly_2004.parquet",
+  "cfb_team_summaries_weekly_2026.parquet"
+ ],
+ "cfb_team_talent": [
+  "cfb_team_talent_2004.parquet",
+  "cfb_team_talent_2026.parquet"
+ ],
+ "cfbfastR_cfb_pbp": [
+  "play_by_play_2014.parquet",
+  "play_by_play_2026.parquet"
+ ],
+ "espn_cfb_adv_defensive": [
+  "adv_defensive_2004.parquet",
+  "adv_defensive_2026.parquet"
+ ],
+ "espn_cfb_adv_defensive_players": [
+  "adv_defensive_players_2004.parquet",
+  "adv_defensive_players_2026.parquet"
+ ],
+ "espn_cfb_adv_drive_scripting": [
+  "adv_drive_scripting_2004.parquet",
+  "adv_drive_scripting_2026.parquet"
+ ],
+ "espn_cfb_adv_drives": [
+  "adv_drives_2004.parquet",
+  "adv_drives_2026.parquet"
+ ],
+ "espn_cfb_adv_passing": [
+  "adv_passing_2004.parquet",
+  "adv_passing_2026.parquet"
+ ],
+ "espn_cfb_adv_player_usage": [
+  "adv_player_usage_2004.parquet",
+  "adv_player_usage_2026.parquet"
+ ],
+ "espn_cfb_adv_position_group_tackles": [
+  "adv_position_group_tackles_2014.parquet",
+  "adv_position_group_tackles_2026.parquet"
+ ],
+ "espn_cfb_adv_position_group_usage": [
+  "adv_position_group_usage_2014.parquet",
+  "adv_position_group_usage_2026.parquet"
+ ],
+ "espn_cfb_adv_receiving": [
+  "adv_receiving_2004.parquet",
+  "adv_receiving_2026.parquet"
+ ],
+ "espn_cfb_adv_rushing": [
+  "adv_rushing_2004.parquet",
+  "adv_rushing_2026.parquet"
+ ],
+ "espn_cfb_adv_situational": [
+  "adv_situational_2004.parquet",
+  "adv_situational_2026.parquet"
+ ],
+ "espn_cfb_adv_specialists": [
+  "adv_specialists_2004.parquet",
+  "adv_specialists_2026.parquet"
+ ],
+ "espn_cfb_adv_st_blocks": [
+  "adv_st_blocks_2008.parquet",
+  "adv_st_blocks_2026.parquet"
+ ],
+ "espn_cfb_adv_st_kickers": [
+  "adv_st_kickers_2004.parquet",
+  "adv_st_kickers_2026.parquet"
+ ],
+ "espn_cfb_adv_st_punters": [
+  "adv_st_punters_2004.parquet",
+  "adv_st_punters_2026.parquet"
+ ],
+ "espn_cfb_adv_st_returners": [
+  "adv_st_returners_2004.parquet",
+  "adv_st_returners_2026.parquet"
+ ],
+ "espn_cfb_adv_st_team": [
+  "adv_st_team_2004.parquet",
+  "adv_st_team_2026.parquet"
+ ],
+ "espn_cfb_adv_tackles": [
+  "adv_tackles_2014.parquet",
+  "adv_tackles_2026.parquet"
+ ],
+ "espn_cfb_adv_team": [
+  "adv_team_2004.parquet",
+  "adv_team_2026.parquet"
+ ],
+ "espn_cfb_adv_team_gamelog": [
+  "adv_team_gamelog_2004.parquet",
+  "adv_team_gamelog_2026.parquet"
+ ],
+ "espn_cfb_adv_team_usage": [
+  "adv_team_usage_2004.parquet",
+  "adv_team_usage_2026.parquet"
+ ],
+ "espn_cfb_adv_turnover": [
+  "adv_turnover_2004.parquet",
+  "adv_turnover_2026.parquet"
+ ],
+ "espn_cfb_betting": [
+  "betting_2004.parquet",
+  "betting_2026.parquet"
+ ],
+ "espn_cfb_coach_tendencies": [
+  "coach_tendencies_2004.parquet",
+  "coach_tendencies_2026.parquet"
+ ],
+ "espn_cfb_coaches": [
+  "coaches_2026.parquet"
+ ],
+ "espn_cfb_drives": [
+  "drives_2004.parquet",
+  "drives_2026.parquet"
+ ],
+ "espn_cfb_event_odds": [
+  "event_odds_2026.parquet"
+ ],
+ "espn_cfb_futures": [
+  "futures_2026.parquet"
+ ],
+ "espn_cfb_game_rosters": [
+  "game_rosters_2004.parquet",
+  "game_rosters_2026.parquet"
+ ],
+ "espn_cfb_injuries": [
+  "injuries_2026.parquet"
+ ],
+ "espn_cfb_linescores": [
+  "linescores_2004.parquet",
+  "linescores_2026.parquet"
+ ],
+ "espn_cfb_model_pbp": [
+  "cfb_model_pbp_2004_2025.parquet",
+  "cfb_pbp_train_2004.parquet",
+  "cfb_pbp_train_2026.parquet",
+  "cfb_pbp_train_full_2004_2025.parquet",
+  "model_pbp_2004.parquet",
+  "model_pbp_2026.parquet",
+  "rb_eval_rush_plays_2014.parquet",
+  "rb_eval_rush_plays_2025.parquet",
+  "rb_eval_rusher_seasons_2014.parquet",
+  "rb_eval_rusher_seasons_2025.parquet",
+  "rb_eval_xrepa_loso_2015.parquet",
+  "rb_eval_xrepa_loso_2025.parquet"
+ ],
+ "espn_cfb_passing": [
+  "cfb_passing_2004.parquet",
+  "cfb_passing_2026.parquet"
+ ],
+ "espn_cfb_pbp": [
+  "play_by_play_2004.parquet",
+  "play_by_play_2026.parquet"
+ ],
+ "espn_cfb_percentiles": [
+  "cfb_percentiles_2004.parquet",
+  "cfb_percentiles_2026.parquet"
+ ],
+ "espn_cfb_play_participants": [
+  "play_participants_2014.parquet",
+  "play_participants_2026.parquet"
+ ],
+ "espn_cfb_player_box": [
+  "player_box_2004.parquet",
+  "player_box_2026.parquet"
+ ],
+ "espn_cfb_power_index": [
+  "power_index_2005.parquet",
+  "power_index_2026.parquet"
+ ],
+ "espn_cfb_qa": [
+  "espn_cfb_qa_2004.parquet",
+  "espn_cfb_qa_2026.parquet"
+ ],
+ "espn_cfb_receiving": [
+  "cfb_receiving_2004.parquet",
+  "cfb_receiving_2026.parquet"
+ ],
+ "espn_cfb_rosters": [
+  "cfb_rosters_2004.parquet",
+  "cfb_rosters_2026.parquet",
+  "roster_2026.parquet"
+ ],
+ "espn_cfb_rushing": [
+  "cfb_rushing_2004.parquet",
+  "cfb_rushing_2026.parquet"
+ ],
+ "espn_cfb_schedules": [
+  "cfb_schedule_2004.parquet",
+  "cfb_schedule_2026.parquet"
+ ],
+ "espn_cfb_team_box": [
+  "team_box_2004.parquet",
+  "team_box_2026.parquet"
+ ],
+ "espn_cfb_team_summaries": [
+  "cfb_team_summaries_2004.parquet",
+  "cfb_team_summaries_2026.parquet"
+ ],
+ "espn_cfb_team_tendencies": [
+  "team_tendencies_2004.parquet",
+  "team_tendencies_2026.parquet"
+ ],
+ "espn_cfb_teams": [
+  "cfb_teams_2001.parquet",
+  "cfb_teams_2026.parquet"
+ ],
+ "espn_cfb_usage_drive_scripting": [
+  "usage_drive_scripting_2004.parquet",
+  "usage_drive_scripting_2026.parquet"
+ ],
+ "espn_cfb_usage_players": [
+  "usage_players_2004.parquet",
+  "usage_players_2026.parquet"
+ ],
+ "espn_cfb_usage_position_group_tackles": [
+  "usage_position_group_tackles_2014.parquet",
+  "usage_position_group_tackles_2026.parquet"
+ ],
+ "espn_cfb_usage_position_groups": [
+  "usage_position_groups_2014.parquet",
+  "usage_position_groups_2026.parquet"
+ ],
+ "espn_cfb_usage_st_blocks": [
+  "usage_st_blocks_2008.parquet",
+  "usage_st_blocks_2026.parquet"
+ ],
+ "espn_cfb_usage_st_kickers": [
+  "usage_st_kickers_2004.parquet",
+  "usage_st_kickers_2026.parquet"
+ ],
+ "espn_cfb_usage_st_punters": [
+  "usage_st_punters_2004.parquet",
+  "usage_st_punters_2026.parquet"
+ ],
+ "espn_cfb_usage_st_returners": [
+  "usage_st_returners_2004.parquet",
+  "usage_st_returners_2026.parquet"
+ ],
+ "espn_cfb_usage_st_team": [
+  "usage_st_team_2004.parquet",
+  "usage_st_team_2026.parquet"
+ ],
+ "espn_cfb_usage_tackles": [
+  "usage_tackles_2014.parquet",
+  "usage_tackles_2026.parquet"
+ ],
+ "espn_cfb_usage_teams": [
+  "usage_teams_2004.parquet",
+  "usage_teams_2026.parquet"
+ ],
+ "espn_mbb_coaches": [
+  "coaches_2027.parquet"
+ ],
+ "espn_mbb_event_odds": [
+  "event_odds_2027.parquet"
+ ],
+ "espn_mbb_futures": [
+  "futures_2027.parquet"
+ ],
+ "espn_mens_college_basketball_game_rosters": [
+  "game_rosters_2002.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "espn_mens_college_basketball_officials": [
+  "officials_2003.parquet",
+  "officials_2027.parquet"
+ ],
+ "espn_mens_college_basketball_pbp": [
+  "play_by_play_2003.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_mens_college_basketball_pbp_pre_order_2026-12": [
+  "play_by_play_2003.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_mens_college_basketball_player_boxscores": [
+  "player_box_2003.parquet",
+  "player_box_2027.parquet"
+ ],
+ "espn_mens_college_basketball_player_core": [
+  "player_core_2003.parquet",
+  "player_core_2027.parquet"
+ ],
+ "espn_mens_college_basketball_player_season_stats": [
+  "player_season_stats_2003.parquet",
+  "player_season_stats_2027.parquet"
+ ],
+ "espn_mens_college_basketball_rosters": [
+  "rosters_2025.parquet",
+  "rosters_2027.parquet"
+ ],
+ "espn_mens_college_basketball_schedules": [
+  "mbb_schedule_2002.parquet",
+  "mbb_schedule_2027.parquet"
+ ],
+ "espn_mens_college_basketball_shots": [
+  "shots_2003.parquet",
+  "shots_2027.parquet"
+ ],
+ "espn_mens_college_basketball_standings": [
+  "standings_2003.parquet",
+  "standings_2027.parquet"
+ ],
+ "espn_mens_college_basketball_team_boxscores": [
+  "team_box_2003.parquet",
+  "team_box_2027.parquet"
+ ],
+ "espn_mens_college_basketball_team_season_stats": [
+  "team_season_stats_2003.parquet",
+  "team_season_stats_2027.parquet"
+ ],
+ "espn_mlb_coaches": [
+  "coaches_2026.parquet"
+ ],
+ "espn_mlb_depthcharts": [
+  "depthcharts_2026.parquet"
+ ],
+ "espn_mlb_futures": [
+  "futures_2026.parquet"
+ ],
+ "espn_mlb_injuries": [
+  "injuries_2026.parquet"
+ ],
+ "espn_mlb_transactions": [
+  "transactions_2026.parquet"
+ ],
+ "espn_nba_coaches": [
+  "coaches_2027.parquet"
+ ],
+ "espn_nba_depthcharts": [
+  "depthcharts_2027.parquet"
+ ],
+ "espn_nba_draft": [
+  "draft_2003.parquet",
+  "draft_2027.parquet"
+ ],
+ "espn_nba_event_odds": [
+  "event_odds_2027.parquet"
+ ],
+ "espn_nba_futures": [
+  "futures_2027.parquet"
+ ],
+ "espn_nba_game_rosters": [
+  "game_rosters_1994.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "espn_nba_injuries": [
+  "injuries_2027.parquet"
+ ],
+ "espn_nba_officials": [
+  "officials_1994.parquet",
+  "officials_2027.parquet"
+ ],
+ "espn_nba_pbp": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_nba_pbp_pre_order_2026-12": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_nba_player_boxscores": [
+  "player_box_1994.parquet",
+  "player_box_2027.parquet"
+ ],
+ "espn_nba_player_core": [
+  "player_core_1994.parquet",
+  "player_core_2027.parquet"
+ ],
+ "espn_nba_player_season_stats": [
+  "player_season_stats_1994.parquet",
+  "player_season_stats_2027.parquet"
+ ],
+ "espn_nba_rosters": [
+  "rosters_2025.parquet",
+  "rosters_2027.parquet"
+ ],
+ "espn_nba_schedules": [
+  "nba_schedule_1994.parquet",
+  "nba_schedule_2027.parquet"
+ ],
+ "espn_nba_shots": [
+  "shots_2002.parquet",
+  "shots_2027.parquet"
+ ],
+ "espn_nba_standings": [
+  "standings_2002.parquet",
+  "standings_2027.parquet"
+ ],
+ "espn_nba_team_boxscores": [
+  "team_box_1994.parquet",
+  "team_box_2027.parquet"
+ ],
+ "espn_nba_team_season_stats": [
+  "team_season_stats_1994.parquet",
+  "team_season_stats_2027.parquet"
+ ],
+ "espn_nba_transactions": [
+  "transactions_2027.parquet"
+ ],
+ "espn_nfl_adv_defensive": [
+  "adv_defensive_2002.parquet",
+  "adv_defensive_2026.parquet"
+ ],
+ "espn_nfl_adv_defensive_players": [
+  "adv_defensive_players_2002.parquet",
+  "adv_defensive_players_2026.parquet"
+ ],
+ "espn_nfl_adv_drive_scripting": [
+  "adv_drive_scripting_2002.parquet",
+  "adv_drive_scripting_2026.parquet"
+ ],
+ "espn_nfl_adv_drives": [
+  "adv_drives_2002.parquet",
+  "adv_drives_2026.parquet"
+ ],
+ "espn_nfl_adv_passing": [
+  "adv_passing_2002.parquet",
+  "adv_passing_2026.parquet"
+ ],
+ "espn_nfl_adv_player_usage": [
+  "adv_player_usage_2002.parquet",
+  "adv_player_usage_2026.parquet"
+ ],
+ "espn_nfl_adv_position_group_tackles": [
+  "adv_position_group_tackles_2014.parquet",
+  "adv_position_group_tackles_2026.parquet"
+ ],
+ "espn_nfl_adv_position_group_usage": [
+  "adv_position_group_usage_2014.parquet",
+  "adv_position_group_usage_2026.parquet"
+ ],
+ "espn_nfl_adv_receiving": [
+  "adv_receiving_2002.parquet",
+  "adv_receiving_2026.parquet"
+ ],
+ "espn_nfl_adv_rushing": [
+  "adv_rushing_2002.parquet",
+  "adv_rushing_2026.parquet"
+ ],
+ "espn_nfl_adv_situational": [
+  "adv_situational_2002.parquet",
+  "adv_situational_2026.parquet"
+ ],
+ "espn_nfl_adv_specialists": [
+  "adv_specialists_2002.parquet",
+  "adv_specialists_2026.parquet"
+ ],
+ "espn_nfl_adv_st_blocks": [
+  "adv_st_blocks_2005.parquet",
+  "adv_st_blocks_2026.parquet"
+ ],
+ "espn_nfl_adv_st_kickers": [
+  "adv_st_kickers_2002.parquet",
+  "adv_st_kickers_2026.parquet"
+ ],
+ "espn_nfl_adv_st_punters": [
+  "adv_st_punters_2002.parquet",
+  "adv_st_punters_2026.parquet"
+ ],
+ "espn_nfl_adv_st_returners": [
+  "adv_st_returners_2002.parquet",
+  "adv_st_returners_2026.parquet"
+ ],
+ "espn_nfl_adv_st_team": [
+  "adv_st_team_2002.parquet",
+  "adv_st_team_2026.parquet"
+ ],
+ "espn_nfl_adv_tackles": [
+  "adv_tackles_2014.parquet",
+  "adv_tackles_2026.parquet"
+ ],
+ "espn_nfl_adv_team": [
+  "adv_team_2002.parquet",
+  "adv_team_2026.parquet"
+ ],
+ "espn_nfl_adv_team_usage": [
+  "adv_team_usage_2002.parquet",
+  "adv_team_usage_2026.parquet"
+ ],
+ "espn_nfl_adv_turnover": [
+  "adv_turnover_2002.parquet",
+  "adv_turnover_2026.parquet"
+ ],
+ "espn_nfl_coach_tendencies": [
+  "coach_tendencies_2002.parquet",
+  "coach_tendencies_2026.parquet"
+ ],
+ "espn_nfl_coaches": [
+  "coaches_2026.parquet"
+ ],
+ "espn_nfl_depthcharts": [
+  "depthcharts_2026.parquet"
+ ],
+ "espn_nfl_drives": [
+  "drives_2002.parquet",
+  "drives_2026.parquet"
+ ],
+ "espn_nfl_event_odds": [
+  "event_odds_2026.parquet"
+ ],
+ "espn_nfl_futures": [
+  "futures_2026.parquet"
+ ],
+ "espn_nfl_injuries": [
+  "injuries_2026.parquet"
+ ],
+ "espn_nfl_pbp": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2026.parquet"
+ ],
+ "espn_nfl_play_participants": [
+  "play_participants_2014.parquet",
+  "play_participants_2026.parquet"
+ ],
+ "espn_nfl_player_box": [
+  "player_box_2002.parquet",
+  "player_box_2026.parquet"
+ ],
+ "espn_nfl_qa": [
+  "espn_nfl_qa_2002.parquet",
+  "espn_nfl_qa_2026.parquet"
+ ],
+ "espn_nfl_team_box": [
+  "team_box_2002.parquet",
+  "team_box_2026.parquet"
+ ],
+ "espn_nfl_team_tendencies": [
+  "team_tendencies_2002.parquet",
+  "team_tendencies_2026.parquet"
+ ],
+ "espn_nfl_transactions": [
+  "transactions_2026.parquet"
+ ],
+ "espn_nfl_usage_drive_scripting": [
+  "usage_drive_scripting_2002.parquet",
+  "usage_drive_scripting_2026.parquet"
+ ],
+ "espn_nfl_usage_players": [
+  "usage_players_2002.parquet",
+  "usage_players_2026.parquet"
+ ],
+ "espn_nfl_usage_position_group_tackles": [
+  "usage_position_group_tackles_2014.parquet",
+  "usage_position_group_tackles_2026.parquet"
+ ],
+ "espn_nfl_usage_position_groups": [
+  "usage_position_groups_2014.parquet",
+  "usage_position_groups_2026.parquet"
+ ],
+ "espn_nfl_usage_st_blocks": [
+  "usage_st_blocks_2005.parquet",
+  "usage_st_blocks_2026.parquet"
+ ],
+ "espn_nfl_usage_st_kickers": [
+  "usage_st_kickers_2002.parquet",
+  "usage_st_kickers_2026.parquet"
+ ],
+ "espn_nfl_usage_st_punters": [
+  "usage_st_punters_2002.parquet",
+  "usage_st_punters_2026.parquet"
+ ],
+ "espn_nfl_usage_st_returners": [
+  "usage_st_returners_2002.parquet",
+  "usage_st_returners_2026.parquet"
+ ],
+ "espn_nfl_usage_st_team": [
+  "usage_st_team_2002.parquet",
+  "usage_st_team_2026.parquet"
+ ],
+ "espn_nfl_usage_tackles": [
+  "usage_tackles_2014.parquet",
+  "usage_tackles_2026.parquet"
+ ],
+ "espn_nfl_usage_teams": [
+  "usage_teams_2002.parquet",
+  "usage_teams_2026.parquet"
+ ],
+ "espn_nhl_coaches": [
+  "coaches_2027.parquet"
+ ],
+ "espn_nhl_depthcharts": [
+  "depthcharts_2027.parquet"
+ ],
+ "espn_nhl_event_odds": [
+  "event_odds_2027.parquet"
+ ],
+ "espn_nhl_futures": [
+  "futures_2027.parquet"
+ ],
+ "espn_nhl_injuries": [
+  "injuries_2026.parquet",
+  "injuries_2027.parquet"
+ ],
+ "espn_nhl_transactions": [
+  "transactions_2027.parquet"
+ ],
+ "espn_wbb_coaches": [
+  "coaches_2027.parquet"
+ ],
+ "espn_wbb_event_odds": [
+  "event_odds_2027.parquet"
+ ],
+ "espn_wnba_coaches": [
+  "coaches_2026.parquet"
+ ],
+ "espn_wnba_draft": [
+  "draft_2018.parquet",
+  "draft_2026.parquet"
+ ],
+ "espn_wnba_futures": [
+  "futures_2026.parquet"
+ ],
+ "espn_wnba_game_rosters": [
+  "game_rosters_2002.parquet",
+  "game_rosters_2026.parquet"
+ ],
+ "espn_wnba_injuries": [
+  "injuries_2026.parquet"
+ ],
+ "espn_wnba_officials": [
+  "officials_2003.parquet",
+  "officials_2026.parquet"
+ ],
+ "espn_wnba_pbp": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2026.parquet"
+ ],
+ "espn_wnba_pbp_pre_order_2026-12": [
+  "play_by_play_2002.parquet",
+  "play_by_play_2026.parquet"
+ ],
+ "espn_wnba_player_boxscores": [
+  "player_box_2002.parquet",
+  "player_box_2026.parquet"
+ ],
+ "espn_wnba_player_core": [
+  "player_core_2002.parquet",
+  "player_core_2026.parquet"
+ ],
+ "espn_wnba_player_season_stats": [
+  "player_season_stats_1997.parquet",
+  "player_season_stats_2026.parquet"
+ ],
+ "espn_wnba_rosters": [
+  "rosters_2024.parquet",
+  "rosters_2026.parquet"
+ ],
+ "espn_wnba_schedules": [
+  "wnba_schedule_1997.parquet",
+  "wnba_schedule_2026.parquet"
+ ],
+ "espn_wnba_shots": [
+  "shots_2002.parquet",
+  "shots_2026.parquet"
+ ],
+ "espn_wnba_standings": [
+  "standings_2002.parquet",
+  "standings_2026.parquet"
+ ],
+ "espn_wnba_team_boxscores": [
+  "team_box_2003.parquet",
+  "team_box_2026.parquet"
+ ],
+ "espn_wnba_team_season_stats": [
+  "team_season_stats_1997.parquet",
+  "team_season_stats_2026.parquet"
+ ],
+ "espn_wnba_transactions": [
+  "transactions_2026.parquet"
+ ],
+ "espn_womens_college_basketball_game_rosters": [
+  "game_rosters_2004.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "espn_womens_college_basketball_officials": [
+  "officials_2014.parquet",
+  "officials_2027.parquet"
+ ],
+ "espn_womens_college_basketball_pbp": [
+  "play_by_play_2004.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_womens_college_basketball_pbp_pre_order_2026-12": [
+  "play_by_play_2004.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "espn_womens_college_basketball_player_boxscores": [
+  "player_box_2004.parquet",
+  "player_box_2027.parquet"
+ ],
+ "espn_womens_college_basketball_player_core": [
+  "player_core_2004.parquet",
+  "player_core_2027.parquet"
+ ],
+ "espn_womens_college_basketball_player_season_stats": [
+  "player_season_stats_2010.parquet",
+  "player_season_stats_2027.parquet"
+ ],
+ "espn_womens_college_basketball_rosters": [
+  "rosters_2026.parquet",
+  "rosters_2027.parquet"
+ ],
+ "espn_womens_college_basketball_schedules": [
+  "wbb_schedule_2001.parquet",
+  "wbb_schedule_2027.parquet"
+ ],
+ "espn_womens_college_basketball_shots": [
+  "shots_2004.parquet",
+  "shots_2027.parquet"
+ ],
+ "espn_womens_college_basketball_standings": [
+  "standings_2001.parquet",
+  "standings_2027.parquet"
+ ],
+ "espn_womens_college_basketball_team_boxscores": [
+  "team_box_2004.parquet",
+  "team_box_2027.parquet"
+ ],
+ "espn_womens_college_basketball_team_season_stats": [
+  "team_season_stats_2010.parquet",
+  "team_season_stats_2027.parquet"
+ ],
+ "mbb_crosswalk": [
+  "mbb_player_crosswalk_2004.parquet",
+  "mbb_player_crosswalk_2027.parquet",
+  "mbb_schedule_crosswalk_2008.parquet",
+  "mbb_schedule_crosswalk_2027.parquet",
+  "mbb_team_crosswalk_2002.parquet",
+  "mbb_team_crosswalk_2027.parquet"
+ ],
+ "mbb_groups": [
+  "mbb_team_group_seasons_2002.parquet",
+  "mbb_team_group_seasons_2027.parquet"
+ ],
+ "mbb_player_value": [
+  "mbb_player_value_2006.parquet",
+  "mbb_player_value_2027.parquet"
+ ],
+ "mbb_ratings": [
+  "mbb_ratings_2006.parquet",
+  "mbb_ratings_2027.parquet"
+ ],
+ "mlb_fielding_models": [
+  "mlb_catcher_framing_2015.parquet",
+  "mlb_catcher_framing_2026.parquet",
+  "mlb_catcher_framing_postseason_2015.parquet",
+  "mlb_catcher_framing_postseason_2026.parquet",
+  "mlb_catcher_throwing_2015.parquet",
+  "mlb_catcher_throwing_2026.parquet",
+  "mlb_catcher_throwing_postseason_2015.parquet",
+  "mlb_catcher_throwing_postseason_2026.parquet",
+  "mlb_oaa_2015.parquet",
+  "mlb_oaa_2026.parquet",
+  "mlb_oaa_direction_2015.parquet",
+  "mlb_oaa_direction_2026.parquet",
+  "mlb_oaa_direction_postseason_2015.parquet",
+  "mlb_oaa_direction_postseason_2026.parquet",
+  "mlb_oaa_postseason_2015.parquet",
+  "mlb_oaa_postseason_2026.parquet"
+ ],
+ "mlb_game_state": [
+  "mlb_leverage_index_2015.parquet",
+  "mlb_leverage_index_2026.parquet",
+  "mlb_re24_matrix_2015.parquet",
+  "mlb_re24_matrix_2026.parquet",
+  "mlb_we_table_2015.parquet",
+  "mlb_we_table_2026.parquet",
+  "mlb_wpa_2015.parquet",
+  "mlb_wpa_2026.parquet"
+ ],
+ "mlb_groups": [
+  "mlb_team_group_seasons_1901.parquet",
+  "mlb_team_group_seasons_2026.parquet"
+ ],
+ "mlb_hitting_models": [
+  "mlb_batter_projection_2016.parquet",
+  "mlb_batter_projection_2026.parquet",
+  "mlb_expected_hr_2015.parquet",
+  "mlb_expected_hr_2026.parquet",
+  "mlb_expected_hr_postseason_2015.parquet",
+  "mlb_expected_hr_postseason_2026.parquet",
+  "mlb_expected_stats_2015.parquet",
+  "mlb_expected_stats_2026.parquet",
+  "mlb_expected_stats_postseason_2015.parquet",
+  "mlb_expected_stats_postseason_2026.parquet"
+ ],
+ "mlb_pbp": [
+  "mlb_pbp_1988.parquet",
+  "mlb_pbp_2026.parquet"
+ ],
+ "mlb_pitches": [
+  "mlb_pitches_1988.parquet",
+  "mlb_pitches_2026.parquet"
+ ],
+ "mlb_pitching_models": [
+  "mlb_command_plus_2015.parquet",
+  "mlb_command_plus_2026.parquet",
+  "mlb_command_plus_postseason_2015.parquet",
+  "mlb_command_plus_postseason_2026.parquet",
+  "mlb_stuff_plus_2015.parquet",
+  "mlb_stuff_plus_2026.parquet",
+  "mlb_stuff_plus_postseason_2015.parquet",
+  "mlb_stuff_plus_postseason_2026.parquet",
+  "mlb_xera_2015.parquet",
+  "mlb_xera_2026.parquet",
+  "mlb_xera_postseason_2015.parquet",
+  "mlb_xera_postseason_2026.parquet"
+ ],
+ "mlb_runners": [
+  "mlb_runners_1988.parquet",
+  "mlb_runners_2026.parquet"
+ ],
+ "mlb_savant_active_spin": [
+  "mlb_savant_active_spin_2017.parquet",
+  "mlb_savant_active_spin_2026.parquet"
+ ],
+ "mlb_savant_arm_angles": [
+  "mlb_savant_arm_angles_2020.parquet",
+  "mlb_savant_arm_angles_2026.parquet"
+ ],
+ "mlb_savant_arm_strength": [
+  "mlb_savant_arm_strength_2020.parquet",
+  "mlb_savant_arm_strength_2026.parquet"
+ ],
+ "mlb_savant_baserunning": [
+  "mlb_savant_baserunning_2016.parquet",
+  "mlb_savant_baserunning_2026.parquet"
+ ],
+ "mlb_savant_baserunning_run_value": [
+  "mlb_savant_baserunning_run_value_2016.parquet",
+  "mlb_savant_baserunning_run_value_2026.parquet"
+ ],
+ "mlb_savant_basestealing_run_value": [
+  "mlb_savant_basestealing_run_value_2016.parquet",
+  "mlb_savant_basestealing_run_value_2026.parquet"
+ ],
+ "mlb_savant_bat_tracking": [
+  "mlb_savant_bat_tracking_2023.parquet",
+  "mlb_savant_bat_tracking_2026.parquet"
+ ],
+ "mlb_savant_batted_ball": [
+  "mlb_savant_batted_ball_2015.parquet",
+  "mlb_savant_batted_ball_2026.parquet"
+ ],
+ "mlb_savant_catch_probability": [
+  "mlb_savant_catch_probability_2016.parquet",
+  "mlb_savant_catch_probability_2026.parquet"
+ ],
+ "mlb_savant_catcher_blocking": [
+  "mlb_savant_catcher_blocking_2018.parquet",
+  "mlb_savant_catcher_blocking_2026.parquet"
+ ],
+ "mlb_savant_catcher_framing": [
+  "mlb_savant_catcher_framing_2018.parquet",
+  "mlb_savant_catcher_framing_2026.parquet"
+ ],
+ "mlb_savant_catcher_stance": [
+  "mlb_savant_catcher_stance_2020.parquet",
+  "mlb_savant_catcher_stance_2026.parquet"
+ ],
+ "mlb_savant_catcher_throwing": [
+  "mlb_savant_catcher_throwing_2016.parquet",
+  "mlb_savant_catcher_throwing_2026.parquet"
+ ],
+ "mlb_savant_exit_velocity_barrels": [
+  "mlb_savant_exit_velocity_barrels_2015.parquet",
+  "mlb_savant_exit_velocity_barrels_2026.parquet"
+ ],
+ "mlb_savant_expected_stats": [
+  "mlb_savant_expected_stats_2015.parquet",
+  "mlb_savant_expected_stats_2026.parquet"
+ ],
+ "mlb_savant_fielding_run_value": [
+  "mlb_savant_fielding_run_value_2016.parquet",
+  "mlb_savant_fielding_run_value_2026.parquet"
+ ],
+ "mlb_savant_home_runs": [
+  "mlb_savant_home_runs_2019.parquet",
+  "mlb_savant_home_runs_2026.parquet"
+ ],
+ "mlb_savant_outfield_directional_oaa": [
+  "mlb_savant_outfield_directional_oaa_2016.parquet",
+  "mlb_savant_outfield_directional_oaa_2026.parquet"
+ ],
+ "mlb_savant_outfield_jump": [
+  "mlb_savant_outfield_jump_2016.parquet",
+  "mlb_savant_outfield_jump_2026.parquet"
+ ],
+ "mlb_savant_outs_above_average": [
+  "mlb_savant_outs_above_average_2016.parquet",
+  "mlb_savant_outs_above_average_2026.parquet"
+ ],
+ "mlb_savant_park_factors": [
+  "mlb_savant_park_factors_2015.parquet",
+  "mlb_savant_park_factors_2026.parquet"
+ ],
+ "mlb_savant_percentile_rankings": [
+  "mlb_savant_percentile_rankings_2015.parquet",
+  "mlb_savant_percentile_rankings_2026.parquet"
+ ],
+ "mlb_savant_pitch_arsenal_stats": [
+  "mlb_savant_pitch_arsenal_stats_2019.parquet",
+  "mlb_savant_pitch_arsenal_stats_2026.parquet"
+ ],
+ "mlb_savant_pitch_arsenals": [
+  "mlb_savant_pitch_arsenals_2008.parquet",
+  "mlb_savant_pitch_arsenals_2026.parquet"
+ ],
+ "mlb_savant_pitch_movement": [
+  "mlb_savant_pitch_movement_2017.parquet",
+  "mlb_savant_pitch_movement_2026.parquet"
+ ],
+ "mlb_savant_pitch_tempo": [
+  "mlb_savant_pitch_tempo_2010.parquet",
+  "mlb_savant_pitch_tempo_2026.parquet"
+ ],
+ "mlb_savant_pitcher_running_game": [
+  "mlb_savant_pitcher_running_game_2016.parquet",
+  "mlb_savant_pitcher_running_game_2026.parquet"
+ ],
+ "mlb_savant_poptime": [
+  "mlb_savant_poptime_2015.parquet",
+  "mlb_savant_poptime_2026.parquet"
+ ],
+ "mlb_savant_running_splits": [
+  "mlb_savant_running_splits_2015.parquet",
+  "mlb_savant_running_splits_2026.parquet"
+ ],
+ "mlb_savant_spin_direction": [
+  "mlb_savant_spin_direction_2020.parquet",
+  "mlb_savant_spin_direction_2026.parquet"
+ ],
+ "mlb_savant_sprint_speed": [
+  "mlb_savant_sprint_speed_2015.parquet",
+  "mlb_savant_sprint_speed_2026.parquet"
+ ],
+ "mlb_savant_swing_path": [
+  "mlb_savant_swing_path_2023.parquet",
+  "mlb_savant_swing_path_2026.parquet"
+ ],
+ "mlb_savant_swing_take": [
+  "mlb_savant_swing_take_2008.parquet",
+  "mlb_savant_swing_take_2026.parquet"
+ ],
+ "mlb_savant_swing_timing": [
+  "mlb_savant_swing_timing_2023.parquet",
+  "mlb_savant_swing_timing_2026.parquet"
+ ],
+ "mlb_savant_timer_infractions": [
+  "mlb_savant_timer_infractions_2023.parquet",
+  "mlb_savant_timer_infractions_2026.parquet"
+ ],
+ "mlb_savant_year_to_year": [
+  "mlb_savant_year_to_year_2017.parquet",
+  "mlb_savant_year_to_year_2025.parquet"
+ ],
+ "mlb_schedules": [
+  "mlb_schedule_1988.parquet",
+  "mlb_schedule_2026.parquet"
+ ],
+ "mlb_statcast": [
+  "mlb_statcast_2015.parquet",
+  "mlb_statcast_2026.parquet"
+ ],
+ "nba_crosswalk": [
+  "nba_player_crosswalk_2002.parquet",
+  "nba_player_crosswalk_2027.parquet",
+  "nba_schedule_crosswalk_2002.parquet",
+  "nba_schedule_crosswalk_2027.parquet",
+  "nba_team_crosswalk_2002.parquet",
+  "nba_team_crosswalk_2027.parquet"
+ ],
+ "nba_current_impact": [
+  "nba_current_impact_2007.parquet",
+  "nba_current_impact_2027.parquet"
+ ],
+ "nba_groups": [
+  "nba_team_group_seasons_1971.parquet",
+  "nba_team_group_seasons_2027.parquet"
+ ],
+ "nba_play_context": [
+  "nba_play_context_lineup_1997.parquet",
+  "nba_play_context_lineup_2027.parquet",
+  "nba_play_context_player_1997.parquet",
+  "nba_play_context_player_2027.parquet",
+  "nba_play_context_shots_1997.parquet",
+  "nba_play_context_shots_2027.parquet",
+  "nba_play_context_team_1997.parquet",
+  "nba_play_context_team_2027.parquet"
+ ],
+ "nba_player_impact": [
+  "nba_player_impact_1997.parquet",
+  "nba_player_impact_2027.parquet",
+  "nba_player_impact_league_averages_1997.parquet",
+  "nba_player_impact_league_averages_2027.parquet"
+ ],
+ "nba_playtype": [
+  "nba_playtype_2016.parquet",
+  "nba_playtype_2027.parquet"
+ ],
+ "nba_shot_value": [
+  "nba_shot_value_1997.parquet",
+  "nba_shot_value_2027.parquet",
+  "nba_shot_xfg_1997.parquet",
+  "nba_shot_xfg_2027.parquet"
+ ],
+ "nba_stats_coaches": [
+  "coaches_1997.parquet",
+  "coaches_2027.parquet"
+ ],
+ "nba_stats_draft": [
+  "draft_1997.parquet",
+  "draft_2027.parquet"
+ ],
+ "nba_stats_draft_combine": [
+  "draftcombinedrillresults_2001.parquet",
+  "draftcombinedrillresults_2027.parquet",
+  "draftcombinenonstationaryshooting_2001.parquet",
+  "draftcombinenonstationaryshooting_2027.parquet",
+  "draftcombineplayeranthro_2001.parquet",
+  "draftcombineplayeranthro_2027.parquet",
+  "draftcombinespotshooting_2001.parquet",
+  "draftcombinespotshooting_2027.parquet",
+  "draftcombinestats_2001.parquet",
+  "draftcombinestats_2027.parquet"
+ ],
+ "nba_stats_dunk_scores": [
+  "dunk_scores_2025.parquet",
+  "dunk_scores_2027.parquet"
+ ],
+ "nba_stats_game_lineups": [
+  "nba_lineups_1997.parquet",
+  "nba_lineups_2027.parquet"
+ ],
+ "nba_stats_game_lineups_pre_order_2026-12": [
+  "nba_lineups_1997.parquet",
+  "nba_lineups_2027.parquet"
+ ],
+ "nba_stats_game_matchups": [
+  "game_matchups_2018.parquet",
+  "game_matchups_2027.parquet"
+ ],
+ "nba_stats_game_report_moments": [
+  "game_report_moments_2027.parquet"
+ ],
+ "nba_stats_game_report_shots": [
+  "game_report_shots_2027.parquet"
+ ],
+ "nba_stats_game_report_spotlights": [
+  "game_report_spotlights_2027.parquet"
+ ],
+ "nba_stats_game_rosters": [
+  "game_rosters_1997.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "nba_stats_gravity": [
+  "gravity_2026.parquet",
+  "gravity_2027.parquet"
+ ],
+ "nba_stats_handle_scores": [
+  "handle_scores_2026.parquet",
+  "handle_scores_2027.parquet"
+ ],
+ "nba_stats_hustle": [
+  "leaguehustlestatsplayer_playoffs_pergame_2016.parquet",
+  "leaguehustlestatsplayer_playoffs_pergame_2026.parquet",
+  "leaguehustlestatsplayer_playoffs_totals_2016.parquet",
+  "leaguehustlestatsplayer_playoffs_totals_2026.parquet",
+  "leaguehustlestatsplayer_regular-season_pergame_2016.parquet",
+  "leaguehustlestatsplayer_regular-season_pergame_2027.parquet",
+  "leaguehustlestatsplayer_regular-season_totals_2016.parquet",
+  "leaguehustlestatsplayer_regular-season_totals_2027.parquet",
+  "leaguehustlestatsteam_playoffs_pergame_2016.parquet",
+  "leaguehustlestatsteam_playoffs_pergame_2026.parquet",
+  "leaguehustlestatsteam_playoffs_totals_2016.parquet",
+  "leaguehustlestatsteam_playoffs_totals_2026.parquet",
+  "leaguehustlestatsteam_regular-season_pergame_2016.parquet",
+  "leaguehustlestatsteam_regular-season_pergame_2027.parquet",
+  "leaguehustlestatsteam_regular-season_totals_2016.parquet",
+  "leaguehustlestatsteam_regular-season_totals_2027.parquet"
+ ],
+ "nba_stats_injury_report": [
+  "injury_report_2019.parquet",
+  "injury_report_2027.parquet"
+ ],
+ "nba_stats_leaguedash": [
+  "lineups_advanced_2008.parquet",
+  "lineups_advanced_2027.parquet",
+  "lineups_base_2008.parquet",
+  "lineups_base_2027.parquet",
+  "lineups_fourfactors_2008.parquet",
+  "lineups_fourfactors_2027.parquet",
+  "lineups_master_2008.parquet",
+  "lineups_master_2027.parquet",
+  "lineups_misc_2008.parquet",
+  "lineups_misc_2027.parquet",
+  "lineups_opponent_2008.parquet",
+  "lineups_opponent_2027.parquet",
+  "lineups_scoring_2008.parquet",
+  "lineups_scoring_2027.parquet",
+  "player_bio_1997.parquet",
+  "player_bio_2027.parquet",
+  "player_master_1997.parquet",
+  "player_master_2027.parquet",
+  "player_stats_advanced_1997.parquet",
+  "player_stats_advanced_2027.parquet",
+  "player_stats_base_1997.parquet",
+  "player_stats_base_2027.parquet",
+  "player_stats_defense_1997.parquet",
+  "player_stats_defense_2027.parquet",
+  "player_stats_misc_1997.parquet",
+  "player_stats_misc_2027.parquet",
+  "player_stats_scoring_1997.parquet",
+  "player_stats_scoring_2027.parquet",
+  "player_stats_usage_1997.parquet",
+  "player_stats_usage_2027.parquet",
+  "player_tracking_catchshoot_1997.parquet",
+  "player_tracking_catchshoot_2027.parquet",
+  "player_tracking_defense_2014.parquet",
+  "player_tracking_defense_2027.parquet",
+  "player_tracking_drives_2014.parquet",
+  "player_tracking_drives_2027.parquet",
+  "player_tracking_efficiency_2014.parquet",
+  "player_tracking_efficiency_2027.parquet",
+  "player_tracking_elbowtouch_2014.parquet",
+  "player_tracking_elbowtouch_2027.parquet",
+  "player_tracking_painttouch_2014.parquet",
+  "player_tracking_painttouch_2027.parquet",
+  "player_tracking_passing_2014.parquet",
+  "player_tracking_passing_2027.parquet",
+  "player_tracking_possessions_2014.parquet",
+  "player_tracking_possessions_2027.parquet",
+  "player_tracking_posttouch_2014.parquet",
+  "player_tracking_posttouch_2027.parquet",
+  "player_tracking_pullupshot_1997.parquet",
+  "player_tracking_pullupshot_2027.parquet",
+  "player_tracking_rebounding_2014.parquet",
+  "player_tracking_rebounding_2027.parquet",
+  "player_tracking_speeddistance_2014.parquet",
+  "player_tracking_speeddistance_2027.parquet",
+  "standings_1996.parquet",
+  "standings_2027.parquet",
+  "team_master_1997.parquet",
+  "team_master_2027.parquet",
+  "team_stats_advanced_1997.parquet",
+  "team_stats_advanced_2027.parquet",
+  "team_stats_base_1997.parquet",
+  "team_stats_base_2027.parquet",
+  "team_stats_defense_1997.parquet",
+  "team_stats_defense_2027.parquet",
+  "team_stats_fourfactors_1997.parquet",
+  "team_stats_fourfactors_2027.parquet",
+  "team_stats_misc_1997.parquet",
+  "team_stats_misc_2027.parquet",
+  "team_stats_opponent_1997.parquet",
+  "team_stats_opponent_2027.parquet",
+  "team_stats_scoring_1997.parquet",
+  "team_stats_scoring_2027.parquet"
+ ],
+ "nba_stats_leverage": [
+  "leverage_2026.parquet",
+  "leverage_2027.parquet"
+ ],
+ "nba_stats_lineups": [
+  "lineups_2008.parquet",
+  "lineups_2027.parquet"
+ ],
+ "nba_stats_lineups_pre_order_2026-12": [
+  "lineups_2008.parquet",
+  "lineups_2027.parquet"
+ ],
+ "nba_stats_matchups": [
+  "leagueseasonmatchups_playoffs_pergame_2018.parquet",
+  "leagueseasonmatchups_playoffs_pergame_2026.parquet",
+  "leagueseasonmatchups_playoffs_totals_2018.parquet",
+  "leagueseasonmatchups_playoffs_totals_2026.parquet",
+  "leagueseasonmatchups_regular-season_pergame_2018.parquet",
+  "leagueseasonmatchups_regular-season_pergame_2027.parquet",
+  "leagueseasonmatchups_regular-season_totals_2018.parquet",
+  "leagueseasonmatchups_regular-season_totals_2027.parquet",
+  "matchupsrollup_playoffs_pergame_2018.parquet",
+  "matchupsrollup_playoffs_pergame_2026.parquet",
+  "matchupsrollup_playoffs_totals_2018.parquet",
+  "matchupsrollup_playoffs_totals_2026.parquet",
+  "matchupsrollup_regular-season_pergame_2018.parquet",
+  "matchupsrollup_regular-season_pergame_2027.parquet",
+  "matchupsrollup_regular-season_totals_2018.parquet",
+  "matchupsrollup_regular-season_totals_2027.parquet"
+ ],
+ "nba_stats_metric_curves": [
+  "metric_curves_1997.parquet",
+  "metric_curves_2027.parquet"
+ ],
+ "nba_stats_officials": [
+  "officials_1997.parquet",
+  "officials_2027.parquet"
+ ],
+ "nba_stats_pbp": [
+  "nba_play_by_play_1997.parquet",
+  "nba_play_by_play_2027.parquet"
+ ],
+ "nba_stats_pbp_pre_order_2026-12": [
+  "nba_play_by_play_1997.parquet",
+  "nba_play_by_play_2027.parquet"
+ ],
+ "nba_stats_player_boxscores": [
+  "player_boxscores_1994.parquet",
+  "player_boxscores_2027.parquet"
+ ],
+ "nba_stats_player_game_logs": [
+  "player_game_logs_1997.parquet",
+  "player_game_logs_2027.parquet"
+ ],
+ "nba_stats_player_season_stats": [
+  "player_season_stats_1997.parquet",
+  "player_season_stats_2027.parquet"
+ ],
+ "nba_stats_possessions": [
+  "nba_possessions_1997.parquet",
+  "nba_possessions_2027.parquet"
+ ],
+ "nba_stats_possessions_pre_order_2026-12": [
+  "nba_possessions_1997.parquet",
+  "nba_possessions_2027.parquet"
+ ],
+ "nba_stats_rolling_windows": [
+  "rolling_windows_1997.parquet",
+  "rolling_windows_2027.parquet"
+ ],
+ "nba_stats_rosters": [
+  "rosters_1997.parquet",
+  "rosters_2027.parquet"
+ ],
+ "nba_stats_schedules": [
+  "nba_schedule_1997.parquet",
+  "nba_schedule_2027.parquet"
+ ],
+ "nba_stats_shot_quality": [
+  "shot_quality_2026.parquet",
+  "shot_quality_2027.parquet"
+ ],
+ "nba_stats_shots": [
+  "shots_1997.parquet",
+  "shots_2027.parquet"
+ ],
+ "nba_stats_standings": [
+  "standings_1997.parquet",
+  "standings_2027.parquet"
+ ],
+ "nba_stats_synergy": [
+  "playoffs_cut_offensive_pergame_2016.parquet",
+  "playoffs_cut_offensive_pergame_2026.parquet",
+  "playoffs_cut_offensive_totals_2016.parquet",
+  "playoffs_cut_offensive_totals_2026.parquet",
+  "playoffs_handoff_defensive_pergame_2016.parquet",
+  "playoffs_handoff_defensive_pergame_2026.parquet",
+  "playoffs_handoff_defensive_totals_2016.parquet",
+  "playoffs_handoff_defensive_totals_2026.parquet",
+  "playoffs_handoff_offensive_pergame_2016.parquet",
+  "playoffs_handoff_offensive_pergame_2026.parquet",
+  "playoffs_handoff_offensive_totals_2016.parquet",
+  "playoffs_handoff_offensive_totals_2026.parquet",
+  "playoffs_isolation_defensive_pergame_2016.parquet",
+  "playoffs_isolation_defensive_pergame_2026.parquet",
+  "playoffs_isolation_defensive_totals_2016.parquet",
+  "playoffs_isolation_defensive_totals_2026.parquet",
+  "playoffs_isolation_offensive_pergame_2016.parquet",
+  "playoffs_isolation_offensive_pergame_2026.parquet",
+  "playoffs_isolation_offensive_totals_2016.parquet",
+  "playoffs_isolation_offensive_totals_2026.parquet",
+  "playoffs_misc_offensive_pergame_2016.parquet",
+  "playoffs_misc_offensive_pergame_2026.parquet",
+  "playoffs_misc_offensive_totals_2016.parquet",
+  "playoffs_misc_offensive_totals_2026.parquet",
+  "playoffs_offrebound_offensive_pergame_2016.parquet",
+  "playoffs_offrebound_offensive_pergame_2026.parquet",
+  "playoffs_offrebound_offensive_totals_2016.parquet",
+  "playoffs_offrebound_offensive_totals_2026.parquet",
+  "playoffs_offscreen_defensive_pergame_2016.parquet",
+  "playoffs_offscreen_defensive_pergame_2026.parquet",
+  "playoffs_offscreen_defensive_totals_2016.parquet",
+  "playoffs_offscreen_defensive_totals_2026.parquet",
+  "playoffs_offscreen_offensive_pergame_2016.parquet",
+  "playoffs_offscreen_offensive_pergame_2026.parquet",
+  "playoffs_offscreen_offensive_totals_2016.parquet",
+  "playoffs_offscreen_offensive_totals_2026.parquet",
+  "playoffs_postup_defensive_pergame_2016.parquet",
+  "playoffs_postup_defensive_pergame_2026.parquet",
+  "playoffs_postup_defensive_totals_2016.parquet",
+  "playoffs_postup_defensive_totals_2026.parquet",
+  "playoffs_postup_offensive_pergame_2016.parquet",
+  "playoffs_postup_offensive_pergame_2026.parquet",
+  "playoffs_postup_offensive_totals_2016.parquet",
+  "playoffs_postup_offensive_totals_2026.parquet",
+  "playoffs_prballhandler_defensive_pergame_2016.parquet",
+  "playoffs_prballhandler_defensive_pergame_2026.parquet",
+  "playoffs_prballhandler_defensive_totals_2016.parquet",
+  "playoffs_prballhandler_defensive_totals_2026.parquet",
+  "playoffs_prballhandler_offensive_pergame_2016.parquet",
+  "playoffs_prballhandler_offensive_pergame_2026.parquet",
+  "playoffs_prballhandler_offensive_totals_2016.parquet",
+  "playoffs_prballhandler_offensive_totals_2026.parquet",
+  "playoffs_prrollman_defensive_pergame_2016.parquet",
+  "playoffs_prrollman_defensive_pergame_2026.parquet",
+  "playoffs_prrollman_defensive_totals_2016.parquet",
+  "playoffs_prrollman_defensive_totals_2026.parquet",
+  "playoffs_prrollman_offensive_pergame_2016.parquet",
+  "playoffs_prrollman_offensive_pergame_2026.parquet",
+  "playoffs_prrollman_offensive_totals_2016.parquet",
+  "playoffs_prrollman_offensive_totals_2026.parquet",
+  "playoffs_spotup_defensive_pergame_2016.parquet",
+  "playoffs_spotup_defensive_pergame_2026.parquet",
+  "playoffs_spotup_defensive_totals_2016.parquet",
+  "playoffs_spotup_defensive_totals_2026.parquet",
+  "playoffs_spotup_offensive_pergame_2016.parquet",
+  "playoffs_spotup_offensive_pergame_2026.parquet",
+  "playoffs_spotup_offensive_totals_2016.parquet",
+  "playoffs_spotup_offensive_totals_2026.parquet",
+  "playoffs_transition_offensive_pergame_2016.parquet",
+  "playoffs_transition_offensive_pergame_2026.parquet",
+  "playoffs_transition_offensive_totals_2016.parquet",
+  "playoffs_transition_offensive_totals_2026.parquet",
+  "regular-season_cut_offensive_pergame_2016.parquet",
+  "regular-season_cut_offensive_pergame_2027.parquet",
+  "regular-season_cut_offensive_totals_2016.parquet",
+  "regular-season_cut_offensive_totals_2027.parquet",
+  "regular-season_handoff_defensive_pergame_2016.parquet",
+  "regular-season_handoff_defensive_pergame_2027.parquet",
+  "regular-season_handoff_defensive_totals_2016.parquet",
+  "regular-season_handoff_defensive_totals_2027.parquet",
+  "regular-season_handoff_offensive_pergame_2016.parquet",
+  "regular-season_handoff_offensive_pergame_2027.parquet",
+  "regular-season_handoff_offensive_totals_2016.parquet",
+  "regular-season_handoff_offensive_totals_2027.parquet",
+  "regular-season_isolation_defensive_pergame_2016.parquet",
+  "regular-season_isolation_defensive_pergame_2027.parquet",
+  "regular-season_isolation_defensive_totals_2016.parquet",
+  "regular-season_isolation_defensive_totals_2027.parquet",
+  "regular-season_isolation_offensive_pergame_2016.parquet",
+  "regular-season_isolation_offensive_pergame_2027.parquet",
+  "regular-season_isolation_offensive_totals_2016.parquet",
+  "regular-season_isolation_offensive_totals_2027.parquet",
+  "regular-season_misc_offensive_pergame_2016.parquet",
+  "regular-season_misc_offensive_pergame_2027.parquet",
+  "regular-season_misc_offensive_totals_2016.parquet",
+  "regular-season_misc_offensive_totals_2027.parquet",
+  "regular-season_offrebound_offensive_pergame_2016.parquet",
+  "regular-season_offrebound_offensive_pergame_2027.parquet",
+  "regular-season_offrebound_offensive_totals_2016.parquet",
+  "regular-season_offrebound_offensive_totals_2027.parquet",
+  "regular-season_offscreen_defensive_pergame_2016.parquet",
+  "regular-season_offscreen_defensive_pergame_2027.parquet",
+  "regular-season_offscreen_defensive_totals_2016.parquet",
+  "regular-season_offscreen_defensive_totals_2027.parquet",
+  "regular-season_offscreen_offensive_pergame_2016.parquet",
+  "regular-season_offscreen_offensive_pergame_2027.parquet",
+  "regular-season_offscreen_offensive_totals_2016.parquet",
+  "regular-season_offscreen_offensive_totals_2027.parquet",
+  "regular-season_postup_defensive_pergame_2016.parquet",
+  "regular-season_postup_defensive_pergame_2027.parquet",
+  "regular-season_postup_defensive_totals_2016.parquet",
+  "regular-season_postup_defensive_totals_2027.parquet",
+  "regular-season_postup_offensive_pergame_2016.parquet",
+  "regular-season_postup_offensive_pergame_2027.parquet",
+  "regular-season_postup_offensive_totals_2016.parquet",
+  "regular-season_postup_offensive_totals_2027.parquet",
+  "regular-season_prballhandler_defensive_pergame_2016.parquet",
+  "regular-season_prballhandler_defensive_pergame_2027.parquet",
+  "regular-season_prballhandler_defensive_totals_2016.parquet",
+  "regular-season_prballhandler_defensive_totals_2027.parquet",
+  "regular-season_prballhandler_offensive_pergame_2016.parquet",
+  "regular-season_prballhandler_offensive_pergame_2027.parquet",
+  "regular-season_prballhandler_offensive_totals_2016.parquet",
+  "regular-season_prballhandler_offensive_totals_2027.parquet",
+  "regular-season_prrollman_defensive_pergame_2016.parquet",
+  "regular-season_prrollman_defensive_pergame_2027.parquet",
+  "regular-season_prrollman_defensive_totals_2016.parquet",
+  "regular-season_prrollman_defensive_totals_2027.parquet",
+  "regular-season_prrollman_offensive_pergame_2016.parquet",
+  "regular-season_prrollman_offensive_pergame_2027.parquet",
+  "regular-season_prrollman_offensive_totals_2016.parquet",
+  "regular-season_prrollman_offensive_totals_2027.parquet",
+  "regular-season_spotup_defensive_pergame_2016.parquet",
+  "regular-season_spotup_defensive_pergame_2027.parquet",
+  "regular-season_spotup_defensive_totals_2016.parquet",
+  "regular-season_spotup_defensive_totals_2027.parquet",
+  "regular-season_spotup_offensive_pergame_2016.parquet",
+  "regular-season_spotup_offensive_pergame_2027.parquet",
+  "regular-season_spotup_offensive_totals_2016.parquet",
+  "regular-season_spotup_offensive_totals_2027.parquet",
+  "regular-season_transition_offensive_pergame_2016.parquet",
+  "regular-season_transition_offensive_pergame_2027.parquet",
+  "regular-season_transition_offensive_totals_2016.parquet",
+  "regular-season_transition_offensive_totals_2027.parquet"
+ ],
+ "nba_stats_team_boxscores": [
+  "team_boxscores_1994.parquet",
+  "team_boxscores_2027.parquet"
+ ],
+ "nba_stats_team_game_logs": [
+  "team_game_logs_1997.parquet",
+  "team_game_logs_2027.parquet"
+ ],
+ "nba_stats_team_season_stats": [
+  "team_season_stats_1997.parquet",
+  "team_season_stats_2027.parquet"
+ ],
+ "nba_stats_team_strength": [
+  "team_strength_1997.parquet",
+  "team_strength_2027.parquet"
+ ],
+ "nba_stats_zone_defense": [
+  "zone_defense_2026.parquet",
+  "zone_defense_2027.parquet"
+ ],
+ "nba_tracking_value": [
+  "nba_tracking_value_2014.parquet",
+  "nba_tracking_value_2027.parquet"
+ ],
+ "ncaa_baseball_games": [
+  "ncaa_baseball_games_2012.parquet",
+  "ncaa_baseball_games_2026.parquet"
+ ],
+ "ncaa_baseball_groups": [
+  "ncaa_baseball_team_group_seasons_2010.parquet",
+  "ncaa_baseball_team_group_seasons_2026.parquet"
+ ],
+ "ncaa_baseball_linescore": [
+  "ncaa_baseball_linescore_2012.parquet",
+  "ncaa_baseball_linescore_2026.parquet"
+ ],
+ "ncaa_baseball_pbp": [
+  "ncaa_baseball_pbp_2012.parquet",
+  "ncaa_baseball_pbp_2026.parquet"
+ ],
+ "ncaa_baseball_player_stats": [
+  "ncaa_baseball_player_stats_2012.parquet",
+  "ncaa_baseball_player_stats_2026.parquet"
+ ],
+ "ncaa_baseball_rosters": [
+  "ncaa_baseball_rosters_2011.parquet",
+  "ncaa_baseball_rosters_2026.parquet"
+ ],
+ "ncaa_baseball_schedules": [
+  "ncaa_baseball_schedule_2011.parquet",
+  "ncaa_baseball_schedule_2026.parquet"
+ ],
+ "ncaa_baseball_situational_stats": [
+  "ncaa_baseball_situational_stats_2012.parquet",
+  "ncaa_baseball_situational_stats_2026.parquet"
+ ],
+ "ncaa_baseball_team_stats": [
+  "ncaa_baseball_team_stats_2012.parquet",
+  "ncaa_baseball_team_stats_2026.parquet"
+ ],
+ "ncaa_baseball_teams": [
+  "ncaa_baseball_teams_2011.parquet",
+  "ncaa_baseball_teams_2026.parquet"
+ ],
+ "ncaa_mbb_lineups": [
+  "ncaa_mbb_lineups_2010.parquet",
+  "ncaa_mbb_lineups_2027.parquet"
+ ],
+ "ncaa_mbb_matchup_stints": [
+  "ncaa_mbb_matchup_stints_2010.parquet",
+  "ncaa_mbb_matchup_stints_2027.parquet"
+ ],
+ "ncaa_mbb_pbp": [
+  "ncaa_mbb_pbp_2010.parquet",
+  "ncaa_mbb_pbp_2027.parquet"
+ ],
+ "ncaa_mbb_player_box": [
+  "ncaa_mbb_player_box_2010.parquet",
+  "ncaa_mbb_player_box_2027.parquet"
+ ],
+ "ncaa_mbb_possessions": [
+  "ncaa_mbb_possessions_2010.parquet",
+  "ncaa_mbb_possessions_2027.parquet"
+ ],
+ "ncaa_mbb_rapm": [
+  "ncaa_mbb_rapm_2011.parquet",
+  "ncaa_mbb_rapm_2027.parquet"
+ ],
+ "ncaa_mbb_rapm_within_team": [
+  "ncaa_mbb_rapm_within_team_2010.parquet",
+  "ncaa_mbb_rapm_within_team_2026.parquet"
+ ],
+ "ncaa_mbb_rosters": [
+  "ncaa_mbb_rosters_2010.parquet",
+  "ncaa_mbb_rosters_2027.parquet"
+ ],
+ "ncaa_mbb_schedule": [
+  "ncaa_mbb_schedule_2010.parquet",
+  "ncaa_mbb_schedule_2027.parquet"
+ ],
+ "ncaa_mbb_shots": [
+  "ncaa_mbb_shots_2019.parquet",
+  "ncaa_mbb_shots_2027.parquet"
+ ],
+ "ncaa_mbb_team_box": [
+  "ncaa_mbb_team_box_2010.parquet",
+  "ncaa_mbb_team_box_2027.parquet"
+ ],
+ "ncaa_mbb_team_ids": [
+  "ncaa_mbb_team_ids_2010.parquet",
+  "ncaa_mbb_team_ids_2027.parquet"
+ ],
+ "ncaa_mbb_team_rosters": [
+  "ncaa_mbb_team_rosters_2010.parquet",
+  "ncaa_mbb_team_rosters_2027.parquet"
+ ],
+ "ncaa_mfb_drives": [
+  "ncaa_mfb_drives_2013.parquet",
+  "ncaa_mfb_drives_2026.parquet"
+ ],
+ "ncaa_mfb_linescore": [
+  "ncaa_mfb_linescore_2013.parquet",
+  "ncaa_mfb_linescore_2026.parquet"
+ ],
+ "ncaa_mfb_officials": [
+  "ncaa_mfb_officials_2013.parquet",
+  "ncaa_mfb_officials_2026.parquet"
+ ],
+ "ncaa_mfb_pbp": [
+  "ncaa_mfb_pbp_2013.parquet",
+  "ncaa_mfb_pbp_2026.parquet"
+ ],
+ "ncaa_mfb_pbp_cfbfastr": [
+  "ncaa_mfb_pbp_cfbfastr_2013.parquet",
+  "ncaa_mfb_pbp_cfbfastr_2026.parquet"
+ ],
+ "ncaa_mfb_player_stats": [
+  "ncaa_mfb_player_stats_2013.parquet",
+  "ncaa_mfb_player_stats_2026.parquet"
+ ],
+ "ncaa_mfb_qa": [
+  "ncaa_mfb_qa_2013.parquet",
+  "ncaa_mfb_qa_2026.parquet"
+ ],
+ "ncaa_mfb_rosters": [
+  "ncaa_mfb_rosters_2013.parquet",
+  "ncaa_mfb_rosters_2026.parquet"
+ ],
+ "ncaa_mfb_schedule": [
+  "ncaa_mfb_schedule_2013.parquet",
+  "ncaa_mfb_schedule_2026.parquet"
+ ],
+ "ncaa_mfb_team_stats": [
+  "ncaa_mfb_team_stats_2013.parquet",
+  "ncaa_mfb_team_stats_2026.parquet"
+ ],
+ "ncaa_mfb_teams": [
+  "ncaa_mfb_teams_2013.parquet",
+  "ncaa_mfb_teams_2026.parquet"
+ ],
+ "ncaa_mhockey_groups": [
+  "ncaa_mhockey_team_group_seasons_1999.parquet",
+  "ncaa_mhockey_team_group_seasons_2027.parquet"
+ ],
+ "ncaa_softball_groups": [
+  "ncaa_softball_team_group_seasons_1982.parquet",
+  "ncaa_softball_team_group_seasons_2026.parquet"
+ ],
+ "ncaa_wbb_lineups": [
+  "ncaa_wbb_lineups_2010.parquet",
+  "ncaa_wbb_lineups_2027.parquet"
+ ],
+ "ncaa_wbb_matchup_stints": [
+  "ncaa_wbb_matchup_stints_2010.parquet",
+  "ncaa_wbb_matchup_stints_2027.parquet"
+ ],
+ "ncaa_wbb_pbp": [
+  "ncaa_wbb_pbp_2010.parquet",
+  "ncaa_wbb_pbp_2027.parquet"
+ ],
+ "ncaa_wbb_player_box": [
+  "ncaa_wbb_player_box_2010.parquet",
+  "ncaa_wbb_player_box_2027.parquet"
+ ],
+ "ncaa_wbb_possessions": [
+  "ncaa_wbb_possessions_2010.parquet",
+  "ncaa_wbb_possessions_2027.parquet"
+ ],
+ "ncaa_wbb_rapm": [
+  "ncaa_wbb_rapm_2011.parquet",
+  "ncaa_wbb_rapm_2026.parquet"
+ ],
+ "ncaa_wbb_rapm_within_team": [
+  "ncaa_wbb_rapm_within_team_2010.parquet",
+  "ncaa_wbb_rapm_within_team_2026.parquet"
+ ],
+ "ncaa_wbb_rosters": [
+  "ncaa_wbb_rosters_2010.parquet",
+  "ncaa_wbb_rosters_2027.parquet"
+ ],
+ "ncaa_wbb_schedule": [
+  "ncaa_wbb_schedule_2010.parquet",
+  "ncaa_wbb_schedule_2027.parquet"
+ ],
+ "ncaa_wbb_shots": [
+  "ncaa_wbb_shots_2019.parquet",
+  "ncaa_wbb_shots_2027.parquet"
+ ],
+ "ncaa_wbb_team_box": [
+  "ncaa_wbb_team_box_2010.parquet",
+  "ncaa_wbb_team_box_2027.parquet"
+ ],
+ "ncaa_wbb_team_ids": [
+  "ncaa_wbb_team_ids_2010.parquet",
+  "ncaa_wbb_team_ids_2027.parquet"
+ ],
+ "ncaa_wbb_team_rosters": [
+  "ncaa_wbb_team_rosters_2010.parquet",
+  "ncaa_wbb_team_rosters_2027.parquet"
+ ],
+ "ncaa_whockey_groups": [
+  "ncaa_whockey_team_group_seasons_1999.parquet",
+  "ncaa_whockey_team_group_seasons_2027.parquet"
+ ],
+ "nfl_adjusted_breakdowns": [
+  "adjusted_breakdowns_1999.parquet",
+  "adjusted_breakdowns_2026.parquet"
+ ],
+ "nfl_defense_vs_position": [
+  "defense_vs_position_1999.parquet",
+  "defense_vs_position_2026.parquet"
+ ],
+ "nfl_groups": [
+  "nfl_team_group_seasons_1970.parquet",
+  "nfl_team_group_seasons_2026.parquet"
+ ],
+ "nfl_league_averages": [
+  "league_averages_1999.parquet",
+  "league_averages_2026.parquet"
+ ],
+ "nfl_metric_curves": [
+  "metric_curves_1999.parquet",
+  "metric_curves_2026.parquet"
+ ],
+ "nfl_model_pbp": [
+  "model_pbp_1999.parquet",
+  "model_pbp_2026.parquet",
+  "nfl_pbp_train_1999.parquet",
+  "nfl_pbp_train_2026.parquet"
+ ],
+ "nfl_ngs_gamecenter_leaders": [
+  "ngs_gamecenter_leaders_2016.parquet",
+  "ngs_gamecenter_leaders_2026.parquet"
+ ],
+ "nfl_ngs_gamecenter_pass_rushers": [
+  "ngs_gamecenter_pass_rushers_2016.parquet",
+  "ngs_gamecenter_pass_rushers_2026.parquet"
+ ],
+ "nfl_ngs_gamecenter_passers": [
+  "ngs_gamecenter_passers_2009.parquet",
+  "ngs_gamecenter_passers_2026.parquet"
+ ],
+ "nfl_ngs_gamecenter_receivers": [
+  "ngs_gamecenter_receivers_2015.parquet",
+  "ngs_gamecenter_receivers_2026.parquet"
+ ],
+ "nfl_ngs_gamecenter_rushers": [
+  "ngs_gamecenter_rushers_2015.parquet",
+  "ngs_gamecenter_rushers_2026.parquet"
+ ],
+ "nfl_ngs_highlight_events": [
+  "ngs_highlight_events_2018.parquet",
+  "ngs_highlight_events_2026.parquet"
+ ],
+ "nfl_ngs_highlight_participation": [
+  "ngs_highlight_participation_2018.parquet",
+  "ngs_highlight_participation_2026.parquet"
+ ],
+ "nfl_ngs_highlight_tracking": [
+  "ngs_highlight_tracking_2018.parquet",
+  "ngs_highlight_tracking_2026.parquet"
+ ],
+ "nfl_ngs_highlights": [
+  "ngs_highlights_2018.parquet",
+  "ngs_highlights_2026.parquet"
+ ],
+ "nfl_ngs_leaders": [
+  "ngs_leaders_2016.parquet",
+  "ngs_leaders_2026.parquet"
+ ],
+ "nfl_ngs_passing": [
+  "ngs_passing_2016.parquet",
+  "ngs_passing_2026.parquet"
+ ],
+ "nfl_ngs_receiving": [
+  "ngs_receiving_2016.parquet",
+  "ngs_receiving_2026.parquet"
+ ],
+ "nfl_ngs_rushing": [
+  "ngs_rushing_2016.parquet",
+  "ngs_rushing_2026.parquet"
+ ],
+ "nfl_ngs_schedules": [
+  "ngs_schedule_2009.parquet",
+  "ngs_schedule_2026.parquet"
+ ],
+ "nfl_ngs_statboard_leaders": [
+  "ngs_statboard_leaders_2016.parquet",
+  "ngs_statboard_leaders_2026.parquet"
+ ],
+ "nfl_ngs_teams": [
+  "ngs_teams_2013.parquet",
+  "ngs_teams_2026.parquet"
+ ],
+ "nfl_paper_index_games": [
+  "paper_index_games_2002.parquet",
+  "paper_index_games_2026.parquet"
+ ],
+ "nfl_passing": [
+  "passing_1999.parquet",
+  "passing_2026.parquet"
+ ],
+ "nfl_percentiles": [
+  "percentiles_1999.parquet",
+  "percentiles_2026.parquet"
+ ],
+ "nfl_player_percentiles": [
+  "player_percentiles_1999.parquet",
+  "player_percentiles_2026.parquet"
+ ],
+ "nfl_player_war": [
+  "nfl_player_war_2006.parquet",
+  "nfl_player_war_2026.parquet"
+ ],
+ "nfl_ratings_weekly": [
+  "nfl_ratings_weekly_1999.parquet",
+  "nfl_ratings_weekly_2026.parquet"
+ ],
+ "nfl_receiving": [
+  "receiving_1999.parquet",
+  "receiving_2026.parquet"
+ ],
+ "nfl_rolling_windows": [
+  "rolling_windows_2002.parquet",
+  "rolling_windows_2026.parquet"
+ ],
+ "nfl_rosters": [
+  "roster_2002.parquet",
+  "roster_2026.parquet"
+ ],
+ "nfl_rushing": [
+  "rushing_1999.parquet",
+  "rushing_2026.parquet"
+ ],
+ "nfl_special_teams_phase": [
+  "special_teams_phase_1999.parquet",
+  "special_teams_phase_2026.parquet"
+ ],
+ "nfl_team_adjustment_ledger": [
+  "team_adjustment_ledger_1999.parquet",
+  "team_adjustment_ledger_2026.parquet"
+ ],
+ "nfl_team_opponent_splits": [
+  "team_opponent_splits_1999.parquet",
+  "team_opponent_splits_2026.parquet"
+ ],
+ "nfl_team_summaries": [
+  "team_summaries_1999.parquet",
+  "team_summaries_2026.parquet"
+ ],
+ "nfl_team_week_profile": [
+  "team_week_profile_1999.parquet",
+  "team_week_profile_2026.parquet"
+ ],
+ "nhl_game_info": [
+  "game_info_2010.parquet",
+  "game_info_2027.parquet"
+ ],
+ "nhl_game_rosters": [
+  "game_rosters_2010.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "nhl_goalie_boxscores": [
+  "goalie_box_2010.parquet",
+  "goalie_box_2027.parquet"
+ ],
+ "nhl_groups": [
+  "nhl_team_group_seasons_1918.parquet",
+  "nhl_team_group_seasons_2027.parquet"
+ ],
+ "nhl_linescore": [
+  "linescore_2010.parquet",
+  "linescore_2027.parquet"
+ ],
+ "nhl_officials": [
+  "officials_2010.parquet",
+  "officials_2027.parquet"
+ ],
+ "nhl_pbp_full": [
+  "play_by_play_2010.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "nhl_pbp_lite": [
+  "play_by_play_2010_lite.parquet",
+  "play_by_play_2026_lite.parquet",
+  "play_by_play_lite_2010.parquet",
+  "play_by_play_lite_2027.parquet"
+ ],
+ "nhl_penalties": [
+  "penalties_2010.parquet",
+  "penalties_2027.parquet"
+ ],
+ "nhl_player_boxscores": [
+  "player_box_2010.parquet",
+  "player_box_2027.parquet"
+ ],
+ "nhl_pregame_snapshots": [
+  "nhl_pregame_snapshots_2027.parquet"
+ ],
+ "nhl_rosters": [
+  "rosters_2010.parquet",
+  "rosters_2027.parquet"
+ ],
+ "nhl_schedules": [
+  "nhl_schedule_2010.parquet",
+  "nhl_schedule_2027.parquet"
+ ],
+ "nhl_scoring": [
+  "scoring_2010.parquet",
+  "scoring_2027.parquet"
+ ],
+ "nhl_scratches": [
+  "scratches_2010.parquet",
+  "scratches_2027.parquet"
+ ],
+ "nhl_shifts": [
+  "shifts_2010.parquet",
+  "shifts_2027.parquet"
+ ],
+ "nhl_shootout": [
+  "shootout_summary_2010.parquet",
+  "shootout_summary_2027.parquet"
+ ],
+ "nhl_shots_by_period": [
+  "shots_by_period_2010.parquet",
+  "shots_by_period_2027.parquet"
+ ],
+ "nhl_skater_boxscores": [
+  "skater_box_2010.parquet",
+  "skater_box_2027.parquet"
+ ],
+ "nhl_team_boxscores": [
+  "team_box_2010.parquet",
+  "team_box_2027.parquet"
+ ],
+ "nhl_three_stars": [
+  "three_stars_2010.parquet",
+  "three_stars_2027.parquet"
+ ],
+ "phf_pbp": [
+  "play_by_play_2016.parquet",
+  "play_by_play_2023.parquet"
+ ],
+ "phf_player_boxscores": [
+  "player_box_2016.parquet",
+  "player_box_2023.parquet"
+ ],
+ "phf_schedules": [
+  "phf_schedule_2016.parquet",
+  "phf_schedule_2023.parquet"
+ ],
+ "phf_team_boxscores": [
+  "team_box_2016.parquet",
+  "team_box_2023.parquet"
+ ],
+ "pwhl_game_info": [
+  "game_info_2024.parquet",
+  "game_info_2027.parquet"
+ ],
+ "pwhl_game_rosters": [
+  "game_rosters_2024.parquet",
+  "game_rosters_2027.parquet"
+ ],
+ "pwhl_goalie_boxscores": [
+  "goalie_box_2024.parquet",
+  "goalie_box_2027.parquet"
+ ],
+ "pwhl_officials": [
+  "officials_2024.parquet",
+  "officials_2027.parquet"
+ ],
+ "pwhl_pbp": [
+  "play_by_play_2024.parquet",
+  "play_by_play_2027.parquet"
+ ],
+ "pwhl_penalty_summary": [
+  "penalty_summary_2024.parquet",
+  "penalty_summary_2027.parquet"
+ ],
+ "pwhl_player_boxscores": [
+  "player_box_2024.parquet",
+  "player_box_2027.parquet"
+ ],
+ "pwhl_rosters": [
+  "rosters_2024.parquet",
+  "rosters_2027.parquet"
+ ],
+ "pwhl_schedules": [
+  "pwhl_schedule_2024.parquet",
+  "pwhl_schedule_2027.parquet"
+ ],
+ "pwhl_scoring_summary": [
+  "scoring_summary_2024.parquet",
+  "scoring_summary_2027.parquet"
+ ],
+ "pwhl_shifts": [
+  "shifts_2024.parquet",
+  "shifts_2027.parquet"
+ ],
+ "pwhl_shootout": [
+  "shootout_summary_2026.parquet"
+ ],
+ "pwhl_shots_by_period": [
+  "shots_by_period_2024.parquet",
+  "shots_by_period_2027.parquet"
+ ],
+ "pwhl_skater_boxscores": [
+  "skater_box_2024.parquet",
+  "skater_box_2027.parquet"
+ ],
+ "pwhl_team_boxscores": [
+  "team_box_2024.parquet",
+  "team_box_2027.parquet"
+ ],
+ "pwhl_three_stars": [
+  "three_stars_2024.parquet",
+  "three_stars_2027.parquet"
+ ],
+ "pwhl_xg_pbp": [
+  "pwhl_xg_pbp_2024.parquet",
+  "pwhl_xg_pbp_2027.parquet"
+ ],
+ "wbb_crosswalk": [
+  "wbb_player_crosswalk_2007.parquet",
+  "wbb_player_crosswalk_2027.parquet",
+  "wbb_schedule_crosswalk_2021.parquet",
+  "wbb_schedule_crosswalk_2027.parquet",
+  "wbb_team_crosswalk_2002.parquet",
+  "wbb_team_crosswalk_2027.parquet"
+ ],
+ "wbb_groups": [
+  "wbb_team_group_seasons_2002.parquet",
+  "wbb_team_group_seasons_2027.parquet"
+ ],
+ "wbb_player_value": [
+  "wbb_player_value_2014.parquet",
+  "wbb_player_value_2027.parquet"
+ ],
+ "wbb_ratings": [
+  "wbb_ratings_2009.parquet",
+  "wbb_ratings_2027.parquet"
+ ],
+ "wnba_crosswalk": [
+  "wnba_player_crosswalk_2002.parquet",
+  "wnba_player_crosswalk_2026.parquet",
+  "wnba_schedule_crosswalk_2002.parquet",
+  "wnba_schedule_crosswalk_2026.parquet",
+  "wnba_team_crosswalk_2002.parquet",
+  "wnba_team_crosswalk_2026.parquet"
+ ],
+ "wnba_current_impact": [
+  "wnba_current_impact_2007.parquet",
+  "wnba_current_impact_2026.parquet"
+ ],
+ "wnba_groups": [
+  "wnba_team_group_seasons_1997.parquet",
+  "wnba_team_group_seasons_2026.parquet"
+ ],
+ "wnba_player_impact": [
+  "wnba_player_impact_1997.parquet",
+  "wnba_player_impact_2026.parquet",
+  "wnba_player_impact_league_averages_1997.parquet",
+  "wnba_player_impact_league_averages_2026.parquet"
+ ],
+ "wnba_playtype_impact": [
+  "wnba_playtype_impact_matchup_drapm_2023.parquet",
+  "wnba_playtype_impact_matchup_drapm_2026.parquet"
+ ],
+ "wnba_shot_value": [
+  "wnba_shot_value_players_1997.parquet",
+  "wnba_shot_value_players_2026.parquet",
+  "wnba_shot_value_teams_1997.parquet",
+  "wnba_shot_value_teams_2026.parquet"
+ ],
+ "wnba_stats_coaches": [
+  "coaches_1997.parquet",
+  "coaches_2026.parquet"
+ ],
+ "wnba_stats_draft": [
+  "draft_1997.parquet",
+  "draft_2026.parquet"
+ ],
+ "wnba_stats_game_lineups": [
+  "wnba_lineups_1997.parquet",
+  "wnba_lineups_2026.parquet"
+ ],
+ "wnba_stats_game_lineups_pre_order_2026-12": [
+  "wnba_lineups_1997.parquet",
+  "wnba_lineups_2026.parquet"
+ ],
+ "wnba_stats_game_rosters": [
+  "game_rosters_1997.parquet",
+  "game_rosters_2026.parquet"
+ ],
+ "wnba_stats_gravity": [
+  "gravity_2025.parquet",
+  "gravity_2026.parquet"
+ ],
+ "wnba_stats_leaguedash": [
+  "lineups_advanced_1997.parquet",
+  "lineups_advanced_2026.parquet",
+  "lineups_base_1997.parquet",
+  "lineups_base_2026.parquet",
+  "lineups_fourfactors_1997.parquet",
+  "lineups_fourfactors_2026.parquet",
+  "lineups_master_1997.parquet",
+  "lineups_master_2026.parquet",
+  "lineups_misc_1997.parquet",
+  "lineups_misc_2026.parquet",
+  "lineups_opponent_1997.parquet",
+  "lineups_opponent_2026.parquet",
+  "lineups_scoring_1997.parquet",
+  "lineups_scoring_2026.parquet",
+  "player_bio_1997.parquet",
+  "player_bio_2026.parquet",
+  "player_master_1997.parquet",
+  "player_master_2026.parquet",
+  "player_stats_advanced_1997.parquet",
+  "player_stats_advanced_2026.parquet",
+  "player_stats_base_1997.parquet",
+  "player_stats_base_2026.parquet",
+  "player_stats_defense_1997.parquet",
+  "player_stats_defense_2026.parquet",
+  "player_stats_misc_1997.parquet",
+  "player_stats_misc_2026.parquet",
+  "player_stats_scoring_1997.parquet",
+  "player_stats_scoring_2026.parquet",
+  "player_stats_usage_1997.parquet",
+  "player_stats_usage_2026.parquet",
+  "standings_1997.parquet",
+  "standings_2026.parquet",
+  "team_master_1997.parquet",
+  "team_master_2026.parquet",
+  "team_stats_advanced_1997.parquet",
+  "team_stats_advanced_2026.parquet",
+  "team_stats_base_1997.parquet",
+  "team_stats_base_2026.parquet",
+  "team_stats_defense_1997.parquet",
+  "team_stats_defense_2026.parquet",
+  "team_stats_fourfactors_1997.parquet",
+  "team_stats_fourfactors_2026.parquet",
+  "team_stats_misc_1997.parquet",
+  "team_stats_misc_2026.parquet",
+  "team_stats_opponent_1997.parquet",
+  "team_stats_opponent_2026.parquet",
+  "team_stats_scoring_1997.parquet",
+  "team_stats_scoring_2026.parquet"
+ ],
+ "wnba_stats_lineups": [
+  "lineups_2026.parquet"
+ ],
+ "wnba_stats_lineups_pre_order_2026-12": [
+  "lineups_2026.parquet"
+ ],
+ "wnba_stats_matchups": [
+  "leagueseasonmatchups_playoffs_pergame_2023.parquet",
+  "leagueseasonmatchups_playoffs_pergame_2025.parquet",
+  "leagueseasonmatchups_playoffs_totals_2023.parquet",
+  "leagueseasonmatchups_playoffs_totals_2025.parquet",
+  "leagueseasonmatchups_regular-season_pergame_2023.parquet",
+  "leagueseasonmatchups_regular-season_pergame_2026.parquet",
+  "leagueseasonmatchups_regular-season_totals_2023.parquet",
+  "leagueseasonmatchups_regular-season_totals_2026.parquet"
+ ],
+ "wnba_stats_metric_curves": [
+  "metric_curves_1997.parquet",
+  "metric_curves_2026.parquet"
+ ],
+ "wnba_stats_officials": [
+  "officials_2004.parquet",
+  "officials_2026.parquet"
+ ],
+ "wnba_stats_pbp": [
+  "wnba_play_by_play_1997.parquet",
+  "wnba_play_by_play_2026.parquet"
+ ],
+ "wnba_stats_pbp_pre_order_2026-12": [
+  "play_by_play_2026.parquet",
+  "wnba_play_by_play_1997.parquet",
+  "wnba_play_by_play_2026.parquet"
+ ],
+ "wnba_stats_player_boxscores": [
+  "player_boxscores_2026.parquet"
+ ],
+ "wnba_stats_player_game_logs": [
+  "player_game_logs_1997.parquet",
+  "player_game_logs_2026.parquet"
+ ],
+ "wnba_stats_player_season_stats": [
+  "player_season_stats_2026.parquet"
+ ],
+ "wnba_stats_possessions": [
+  "wnba_possessions_1997.parquet",
+  "wnba_possessions_2026.parquet"
+ ],
+ "wnba_stats_possessions_pre_order_2026-12": [
+  "wnba_possessions_1997.parquet",
+  "wnba_possessions_2026.parquet"
+ ],
+ "wnba_stats_rolling_windows": [
+  "rolling_windows_1997.parquet",
+  "rolling_windows_2026.parquet"
+ ],
+ "wnba_stats_rosters": [
+  "rosters_1997.parquet",
+  "rosters_2026.parquet"
+ ],
+ "wnba_stats_schedules": [
+  "wnba_schedule_1997.parquet",
+  "wnba_schedule_2026.parquet",
+  "wnba_stats_schedule_2025.parquet",
+  "wnba_stats_schedule_2026.parquet"
+ ],
+ "wnba_stats_shot_quality": [
+  "shot_quality_2025.parquet",
+  "shot_quality_2026.parquet"
+ ],
+ "wnba_stats_shots": [
+  "shots_1997.parquet",
+  "shots_2026.parquet"
+ ],
+ "wnba_stats_standings": [
+  "standings_2026.parquet"
+ ],
+ "wnba_stats_team_boxscores": [
+  "team_boxscores_2026.parquet"
+ ],
+ "wnba_stats_team_season_stats": [
+  "team_season_stats_2026.parquet"
+ ],
+ "wnba_stats_team_strength": [
+  "team_strength_1997.parquet",
+  "team_strength_2026.parquet"
+ ],
+ "yahoo_nba_odds": [
+  "odds_2027.parquet"
+ ],
+ "yahoo_nfl_injuries": [
+  "injuries_2026.parquet"
+ ],
+ "yahoo_nfl_odds": [
+  "odds_2026.parquet"
+ ],
+ "yahoo_nfl_transactions": [
+  "transactions_2026.parquet"
+ ]
+}

@@ -22,10 +22,16 @@ from noise -- they assert the pipelines wire together correctly on real data;
 the numeric full-season floors live in the ``@skip_if_no_live`` gate.
 """
 
+import hashlib
+from pathlib import Path
+
 import polars as pl
+import pytest
 
 from sportsdataverse.mlb.mlb_catcher_defense import mlb_catcher_blocking, mlb_catcher_throwing
 from sportsdataverse.mlb.mlb_stolen_base import sb_attempts_from_pitches
+from tests.conftest import skip_if_no_live
+from tools.models.mlb_fielding.capture_oracle import LEADERBOARDS, archived_share, check_season, stated_seasons
 
 FIXTURE_DIR = "tests/fixtures/mlb_fielding"
 
@@ -65,20 +71,46 @@ def test_throwing_pipeline_wires_on_real_capture():
     assert j.height >= 10, f"join produced only {j.height} catchers against the real leaderboard"
 
 
-def test_leaderboard_fixtures_hold_the_2024_season():
-    """Savant answers the current season when it does not know a season parameter (see the README)."""
-    from pathlib import Path
+#: Boards that name no season, and the sha256 of the file whose numbers were found to be the archived 2024 board's
+#: (2026-12-22, ``check_season`` in ``tools/models/mlb_fielding/capture_oracle.py``). A recapture changes the
+#: hash: run the live test below, then put the new one here.
+SEASON_FROM_THE_ARCHIVE = {
+    "lb_arm_strength_2024": "9291ae6c3579c3dfe1088b8a868cdcd6fd320da5ebb2abe283fd95a89b30e2de",
+    "lb_catch_probability_2024": "16cc3b645aee0e57b218b3d3e510d8ceae5537d730006adf7969861eea115eeb",
+    "lb_catcher_framing_2024": "170dd64ce459f95558a00a732982f18dcc75eb5b8e9fd14093c6b81d4ba41773",
+    "lb_poptime_2024": "7e2d7fd626745012c622e8b4065b8212e53a3fbf7eeb294cdff2aba106803454",
+    "lb_sprint_speed_2024": "d1ff353e0d906e8a46879074263ed66a01924ea054d15e800b069b6bfd6f5c76",
+}
 
-    stated = {}
-    for path in Path(FIXTURE_DIR).glob("lb_*_2024.parquet"):
-        df = pl.read_parquet(path)
-        years = [c for c in ("year", "start_year", "end_year") if c in df.columns]
-        stated[path.stem] = {y for c in years for y in df[c].drop_nulls().to_list()}
-    assert len(stated) == 10
-    # the framing board states no season: 2024 had these 58 catchers, Savant's partial 2026 answer had 60
-    framing = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_framing_2024.parquet")
-    throwing = pl.read_parquet(f"{FIXTURE_DIR}/lb_catcher_throwing_2024.parquet")
-    assert framing.height == 58
-    assert framing["id"].cast(pl.Int64).is_in(throwing["player_id"].cast(pl.Int64).to_list()).sum() >= 55
-    assert stated["lb_catcher_blocking_2024"] == stated["lb_baserunning_rv_2024"] == {2024}
-    assert all(years <= {2024} for years in stated.values()), stated
+
+def test_leaderboard_fixtures_hold_the_2024_season():
+    """Savant answers the current season when it does not know a season parameter (see the README).
+
+    A board either names 2024 itself or is one of the files dated against the archive: a file that names no
+    season passed this test unchecked until 2026-12-22.
+    """
+    stated, dated = {}, {}
+    for name in LEADERBOARDS:
+        path = Path(FIXTURE_DIR) / f"{name}.parquet"
+        years = stated_seasons(pl.read_parquet(path))
+        if years:
+            stated[name] = years
+        else:
+            dated[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    assert {p.stem for p in Path(FIXTURE_DIR).glob("lb_*.parquet")} == set(LEADERBOARDS)
+    assert stated == dict.fromkeys(set(LEADERBOARDS) - set(SEASON_FROM_THE_ARCHIVE), {2024})
+    assert dated == SEASON_FROM_THE_ARCHIVE
+
+
+@skip_if_no_live
+@pytest.mark.parametrize("name", sorted(LEADERBOARDS))
+def test_leaderboard_fixtures_match_the_archived_2024_boards(name: str):
+    """Observed 2026-12-22: 97.9% to 100% of each file's numbers are the 2024 board's, 1% to 46% another season's."""
+    df = pl.read_parquet(f"{FIXTURE_DIR}/{name}.parquet")
+    _, board, key = LEADERBOARDS[name]
+    check_season(name, df)
+    assert archived_share(df, board, key, 2024) >= 0.95
+    assert max(archived_share(df, board, key, season) for season in (2023, 2025)) <= 0.5
+    if not stated_seasons(df):
+        with pytest.raises(ValueError, match="names no season"):
+            check_season(name, df, 2023)

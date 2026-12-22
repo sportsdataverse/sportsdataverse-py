@@ -1,10 +1,82 @@
 ---
-title: "MLB — additional Python functions — Analytics: pitcher_appearance–x_era"
-sidebar_label: "Analytics: pitcher_appearance–x_era"
+title: "MLB — additional Python functions — Analytics: pitch_features–x_era"
+sidebar_label: "Analytics: pitch_features–x_era"
 sidebar_position: 10
-description: "MLB — additional Python functions — Analytics: pitcher_appearance–x_era — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — additional Python functions — Analytics: pitch_features–x_era — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# MLB — additional Python functions — Analytics: pitcher_appearance–x_era
+# MLB — additional Python functions — Analytics: pitch_features–x_era
+
+### pitch_features {#pitch_features}
+
+`pitch_features(pitches: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Build the per-pitch feature substrate every pitching model consumes.
+
+Standardizes physics (velocity/spin/movement/release/extension) within
+`pitcher` and season (`game_year`, else the year of `game_date`),
+derives strike-zone-relative location features, pins id columns to
+`Int64`, and passes Savant's per-pitch `delta_run_exp` through
+unchanged as `run_value` (the single run-value label used by
+Stuff+/Command+/TTO/tunneling). The season is part of the standardization
+key because Savant's `release_speed` (and release point / spin) switched
+from PITCHf/x readings at 50 ft to TrackMan readings at release in 2017, a
+level shift of about +0.5-1 mph
+(`rules/mlb.yaml#mlb-2017-release-speed-statcast`); pooling a pitcher's
+2016 and 2017 pitches in one mean would read the source change as a
+velocity change. A frame with neither season column standardizes within
+`pitcher` alone.
+
+When the frame carries Savant's `game_type`, the mean and SD come from
+the pitcher's REGULAR-season pitches (`game_type == "R"`) and are applied
+to every row. Spring-training and exhibition velocities, thrown while a
+pitcher is still ramping up, therefore never move his regular-season
+z-scores, and a postseason pitch is measured against his regular-season
+baseline. A pitcher-season with no regular-season pitch is standardized
+on its postseason pitches (`F`/`D`/`L`/`W`), and one with neither
+over all its own rows, spring training included. Every row and every input column (`game_type`
+included) is kept: the substrate feeds both the regular-season and the
+postseason tables, and each model builder selects its season type with
+`sportsdataverse.mlb.mlb_hitting_constants.filter_season_type`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pitches` | `DataFrame` |  | Raw Savant pitch frame (e.g. from `sportsdataverse.mlb.mlb_statcast_search`), one row per pitch, carrying `pitcher`, `release_speed`, `release_spin_rate`, `pfx_x`, `pfx_z`, `release_pos_x`, `release_pos_z`, `release_extension`, `plate_x`, `plate_z`, `sz_top`, `sz_bot`, `delta_run_exp`. |
+| `return_as_pandas` | `bool` | `False` | When `True`, return a `pandas.DataFrame`. |
+
+**Returns**
+
+One row per pitch with the input columns plus `velo_z`, `spin_z`, `pfx_x_z`, `pfx_z_z`, `release_pos_x_z`, `release_pos_z_z`, `extension_z` (standardized within `pitcher` and season, against the regular-season pitches when `game_type` is present), `plate_z_norm`, `plate_x_abs`, `in_zone`, `dist_from_heart`, and `run_value`. Empty/malformed input returns a zero-row frame carrying the added schema.
+
+| col_name | type | description |
+|---|---|---|
+| `velo_z` | Float64 | Release speed standardized (z-score) within pitcher. |
+| `spin_z` | Float64 | Release spin rate standardized (z-score) within pitcher. |
+| `pfx_x_z` | Float64 | Horizontal movement (pfx_x) standardized (z-score) within pitcher. |
+| `pfx_z_z` | Float64 | Vertical movement (pfx_z) standardized (z-score) within pitcher. |
+| `release_pos_x_z` | Float64 | Horizontal release position standardized (z-score) within pitcher. |
+| `release_pos_z_z` | Float64 | Vertical release position standardized (z-score) within pitcher. |
+| `extension_z` | Float64 | Release extension standardized (z-score) within pitcher. |
+| `run_value` | Float64 | Savant per-pitch delta_run_exp, passed through unchanged as the spine's single run-value label. |
+| `plate_x_abs` | Float64 | Absolute horizontal plate location (distance from the center of the zone). |
+| `plate_z_norm` | Float64 | Vertical plate location normalized to the batter's own strike zone, 0 = bottom, 1 = top. |
+| `in_zone` | Int64 | 1 if the pitch crossed the strike zone (normalized location + horizontal bound), else 0. |
+| `dist_from_heart` | Float64 | Euclidean distance from the normalized zone center (0, 0.5) -- lower is more hittable. |
+
+**Example**
+
+```python
+from sportsdataverse.mlb import mlb_statcast_search
+from sportsdataverse.mlb.mlb_pitch_features import pitch_features
+raw = mlb_statcast_search("2024-06-15", "2024-06-15", player_type="pitcher")
+feats = pitch_features(raw)
+print(feats.select("pitch_type", "in_zone", "run_value").head())
+
+# Pipeline next step
+
+feats.filter(pl.col("in_zone") == 1).group_by("pitch_type").agg(pl.col("run_value").mean())
+```
 
 ### pitcher_appearance_trends {#pitcher_appearance_trends}
 

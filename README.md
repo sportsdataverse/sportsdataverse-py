@@ -12,6 +12,7 @@
     - [Development install](#development-install)
     - [Notes](#notes)
     - [Errors](#errors)
+  - [**Quick start**](#quick-start)
   - [**Examples and tutorials**](#examples-and-tutorials)
   - [**Using with AI agents**](#using-with-ai-agents)
   - [**Companion packages**](#companion-packages)
@@ -255,6 +256,38 @@ Three outcomes, never collapsed into one:
 
 From 0.2.0 the hand-written ESPN scrapers and every generated flat-API getter
 **raise** instead of returning an error body or an empty dict.
+
+## **Quick start**
+
+`load_*()` functions download whole seasons of published data as a polars DataFrame
+(pass `return_as_pandas=True` for pandas):
+
+```python
+import polars as pl
+from sportsdataverse.nba import load_nba_team_boxscore
+
+box = load_nba_team_boxscore(seasons=[2026])                    # 2025-26; seasons are named by their end year
+
+(
+    box.filter(pl.col("season_type") == 2)                      # regular season
+    .group_by("team_display_name")
+    .agg(
+        games=pl.len(),
+        margin=(pl.col("team_score") - pl.col("opponent_team_score")).mean().round(1),
+    )
+    .filter(pl.col("games") >= 20)                              # drops the All-Star teams
+    .sort("margin", descending=True)
+    .head()
+)
+```
+
+`espn_*()` and the other live functions ask the source directly, for a game, a team or a date:
+
+```python
+from sportsdataverse.nba import espn_nba_scoreboard
+
+today = espn_nba_scoreboard()                                   # one row per game
+```
 
 ## **Examples and tutorials**
 

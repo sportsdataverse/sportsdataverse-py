@@ -15,14 +15,18 @@ from __future__ import annotations
 
 import logging
 import os
+import random
 import re
+import zlib
+from contextlib import contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, Iterator, List, Optional, Union
+from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 
-from .bundle import is_captured, write_bundle
+from .bundle import bundle_path, is_captured, read_bundle_with_tabs, stored_tab, tab_has_rows, tab_tree, write_bundle
 
 logger = logging.getLogger(__name__)
 
@@ -56,7 +60,14 @@ DEFAULT_MAX_CONSECUTIVE_FAILURES = 25
 
 FetchPagesFn = Callable[[Any, str], Dict[str, str]]
 
-__all__ = ["capture_contests", "refresh_officials", "shard", "DEFAULT_MAX_CONSECUTIVE_FAILURES", "OPTIONAL_PAGE_KEYS"]
+__all__ = [
+    "capture_contests",
+    "capture_tabs",
+    "refresh_officials",
+    "shard",
+    "DEFAULT_MAX_CONSECUTIVE_FAILURES",
+    "OPTIONAL_PAGE_KEYS",
+]
 
 
 def _is_clean(html: str) -> bool:
@@ -64,17 +75,29 @@ def _is_clean(html: str) -> bool:
     return len(html) > _MIN_BYTES and len(_TR_RE.findall(html)) > _MIN_ROWS
 
 
-def _is_tab_page(html: str) -> bool:
-    """An optional tab is a real contest page: the site chrome (every tab is ~20 KB of it) and a table.
+# What the tab's own table looks like. The linescore in the page header is on every tab, so rows alone
+# prove nothing; both markers were on all 5,107 bundled 2027 contests, blank crews included.
+_TAB_TABLE_RE = {
+    "team_stats": re.compile(r"""id=["']rankings_table["']"""),
+    "officials": re.compile(r"<th[^>]*>\s*Official\s*</th>"),
+}
 
-    Looser than :func:`_is_clean`: an officials page holds a dozen rows (13 on both fixtures).
+
+def _is_tab_page(html: str, tab: str) -> bool:
+    """An optional tab is a whole contest page: the site chrome (~20 KB), the tab's own table, the end tag.
+
+    Looser than :func:`_is_clean` on rows: an officials page holds a dozen (13 on both fixtures).
     """
-    return len(html) > _MIN_BYTES // 2 and _TR_RE.search(html) is not None
+    return (
+        len(html) > _MIN_BYTES // 2
+        and _TAB_TABLE_RE[tab].search(html) is not None
+        and html.rstrip().endswith("</html>")
+    )
 
 
 def _pages_clean(pages: "Dict[str, str]") -> bool:
     return all(_is_clean(pages.get(key, "")) for key in PAGE_KEYS) and all(
-        _is_tab_page(pages[key]) for key in OPTIONAL_PAGE_KEYS if key in pages
+        _is_tab_page(pages[key], key) for key in OPTIONAL_PAGE_KEYS if key in pages
     )
 
 
@@ -262,9 +285,55 @@ def capture_contests(
 
 
 def _officials_missing(pages: "Dict[str, Any]") -> bool:
-    from sportsdataverse.mbb.mbb_ncaa_box_tabs import parse_ncaa_bb_officials
+    return not tab_has_rows("officials", pages.get("officials"))
 
-    return parse_ncaa_bb_officials(pages.get("officials") or "").height == 0
+
+@contextmanager
+def _opened(fetcher_factory: Callable[[], Any]) -> Iterator[Any]:
+    """The factory's fetcher, closed on the way out if it can be."""
+    fetcher = fetcher_factory()
+    try:
+        yield fetcher
+    finally:
+        closer = getattr(fetcher, "__exit__", None)
+        if callable(closer):
+            closer(None, None, None)
+
+
+def _ask_tab(fetcher: Any, cid: str, tab: str) -> tuple[str, str]:
+    """Fetch one optional tab: ``(outcome, text)``.
+
+    ``"page"`` comes with the page. ``"no_page"`` (the site has none), ``"not_yet"`` and ``"not_served"`` (an
+    HTTP 5xx on every proxy) are the site's answers, so the session is fine. ``"failed"`` may be the session.
+    """
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
+
+    path = f"contests/{cid}/{tab}"
+    try:
+        html = fetcher.fetch_html(path, force=True)
+    except NoDataError as exc:
+        logger.info("contest_id=%s has no %s page: %s", cid, tab, exc)
+        return ("not_yet" if isinstance(exc, NotAvailableYetError) else "no_page"), str(exc)
+    except _PageServerError as exc:
+        logger.warning("contest_id=%s %s not served by stats.ncaa.org -- skipped: %s", cid, tab, exc)
+        return "not_served", str(exc)
+    except (AssetFetchError, ValueError) as exc:  # ValueError: an HTTP 400/422 the fetcher will not retry
+        logger.warning("contest_id=%s %s fetch failed: %s", cid, tab, exc)
+        return "failed", str(exc)
+    _drop_cached(fetcher, path)  # also when it is rejected below, or a later cached read would return it
+    if not _is_tab_page(html, tab):  # a cut-off crew page can name one official of three, for good
+        logger.warning("contest_id=%s: not a whole %s page (%d bytes)", cid, tab, len(html))
+        return "failed", f"not a whole {tab} page ({len(html)} bytes)"
+    return "page", html
+
+
+def _blank_crew(path: Path) -> bool | None:
+    """The bundle at *path* names no official, backfilled or not; ``None`` if it cannot be read."""
+    try:
+        return _officials_missing(read_bundle_with_tabs(path, ("officials",))["pages"])
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
+        logger.warning("%s is unreadable -- officials refresh skipped it: %s", path.name, exc)
+        return None
 
 
 def refresh_officials(
@@ -302,53 +371,152 @@ def refresh_officials(
             the problem (BAN-SUSPECT, like :func:`capture_contests`, which stops on the first).
     """
     from .bundle import read_bundle
-    from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     season_dir = Path(root) / league / "raw" / str(season)
     cutoff = (now or datetime.now(timezone.utc)).timestamp() - days * 86400
     recent = [p for p in sorted(season_dir.glob("*.json.gz")) if p.stat().st_mtime >= cutoff]
-    counts = {"checked": len(recent), "refreshed": 0, "still_blank": 0, "failed": 0}
     # the paths, not the bundles: one decoded bundle in memory at a time
-    candidates = [p for p in recent if _officials_missing(read_bundle(p).get("pages") or {})]
+    # a backfilled crew counts: after a fresh clone every bundle is "recent", and rewriting them is the cost
+    # the raw_tabs/ files exist to avoid
+    blank = {p: _blank_crew(p) for p in recent}
+    counts = {"checked": len(recent), "refreshed": 0, "still_blank": 0, "failed": list(blank.values()).count(None)}
+    candidates = [p for p, is_blank in blank.items() if is_blank]
     if not candidates:
         return counts
-    fetcher = fetcher_factory()
+    random.shuffle(candidates)  # two bad pages side by side would halt every night's pass at the same place
     in_a_row = 0  # consecutive transport failures: one is that page's, two is the session's
-    try:
+    with _opened(fetcher_factory) as fetcher:
         for path in candidates:
             bundle = read_bundle(path)
             cid = str(bundle["contest_id"])
-            try:
-                html = fetcher.fetch_html(f"contests/{cid}/officials", force=True)
-            except NoDataError:
-                in_a_row = 0
-                counts["still_blank"] += 1
-                continue
-            except _PageServerError as exc:  # the origin's answer on every proxy, so the session is fine
-                in_a_row = 0
-                logger.warning("contest_id=%s officials not served by stats.ncaa.org -- skipped: %s", cid, exc)
+            outcome, text = _ask_tab(fetcher, cid, "officials")
+            in_a_row = in_a_row + 1 if outcome == "failed" else 0
+            if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
+                logger.error("BAN-SUSPECT: officials refresh halted at contest_id=%s: %s", cid, text)
+                raise AssetFetchError(text)
+            if outcome in ("failed", "not_served"):
                 counts["failed"] += 1
                 continue
-            except AssetFetchError as exc:
-                counts["failed"] += 1
-                in_a_row += 1
-                if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
-                    logger.error("BAN-SUSPECT: officials refresh halted at contest_id=%s: %s", cid, exc)
-                    raise
-                logger.warning("contest_id=%s officials fetch failed -- skipped, next contest tried: %s", cid, exc)
-                continue
-            in_a_row = 0
-            pages = dict(bundle.get("pages") or {}, officials=html)
+            pages = dict(bundle.get("pages") or {}, officials=text if outcome == "page" else "")
             if _officials_missing(pages):
                 counts["still_blank"] += 1
                 continue
             urls = dict(bundle.get("urls") or {}, officials=f"https://stats.ncaa.org/contests/{cid}/officials")
             write_bundle(root, league, str(season), cid, pages=pages, urls=urls, captured_at=bundle["captured_at"])
             counts["refreshed"] += 1
-    finally:
-        closer = getattr(fetcher, "__exit__", None)
-        if callable(closer):
-            closer(None, None, None)
+    return counts
+
+
+def _drop_cached(fetcher: Any, path: str) -> None:
+    """Delete the fetcher's own cache copy of *path* (and its contest folder): a good page has a durable copy."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import cached_path
+
+    config = getattr(fetcher, "config", None)
+    if config is not None:
+        cached = cached_path(path, cache_dir=config.cache_dir)
+        cached.unlink(missing_ok=True)
+        with suppress(OSError):  # another tab of the contest is cached there
+            cached.parent.rmdir()
+
+
+def _in_progress(season: int) -> bool:
+    from sportsdataverse.mbb.mbb_schedule import most_recent_mbb_season
+
+    return season >= most_recent_mbb_season()
+
+
+def _needs_tab(root: str | Path, league: str, season: str, contest_id: str, tab: str) -> bool:
+    """Neither a backfilled file nor the bundle itself holds *tab* yet."""
+    if stored_tab(bundle_path(root, league, season, contest_id, tree=tab_tree(tab)), tab) is not None:
+        return False
+    if not is_captured(root, league, season, contest_id):
+        return True
+    try:
+        pages = read_bundle_with_tabs(bundle_path(root, league, season, contest_id), ())["pages"]
+    except (OSError, EOFError, ValueError, zlib.error) as exc:  # its tab is still worth having, and so is the shard's
+        logger.warning("contest_id=%s bundle unreadable (%s); fetching %s anyway", contest_id, exc, tab)
+        return True
+    return not tab_has_rows(tab, pages.get(tab))
+
+
+def capture_tabs(
+    contest_ids: list[str],
+    season: int,
+    tab: str,
+    *,
+    league: str,
+    root: str | Path,
+    fetcher_factory: Callable[[], Any],
+    max_contests: int | None = None,
+) -> dict[str, int]:
+    """Backfill one optional tab for contests whose bundle was written without it.
+
+    Each page is stored in its own file under ``{league}/raw_tabs/{tab}/{season}/`` (see
+    :mod:`.bundle`), so an interrupted run resumes by skipping the files on disk; a bundle that
+    already holds rows for the tab is skipped too. A tab the site says it does not have is stored as
+    an empty page, so a resume does not ask again. In the season still being played, "not available" and
+    a page with no rows (a crew not posted yet) are counted but not stored, so the next run asks again.
+    Contests are fetched in random order, so two bad ones do not sit next to each other on every run and
+    halt it at the same place.
+
+    Contests parsed before the backfill keep their old records until the parse stage runs with ``--force``.
+
+    Args:
+        contest_ids: Contest ids to fetch (kept as str throughout).
+        season: Ending-year season of the contests.
+        tab: One of :data:`OPTIONAL_PAGE_KEYS`.
+        league: ``"mbb"`` / ``"wbb"``.
+        root: Root of the raw data tree.
+        fetcher_factory: ``() -> fetcher`` (with ``fetch_html(path, force=...)``), called once, only
+            if something is left to fetch; closed on exit like :func:`capture_contests`.
+        max_contests: Stop cleanly after storing this many pages; ``None`` is no limit.
+
+    Returns:
+        ``{"captured": n, "skipped": n, "unavailable": n, "failed": n}``.
+
+    Raises:
+        ValueError: *tab* is not an optional tab.
+        SystemExit: Two contests in a row failed to fetch, or came back as something other than that
+            tab's page: the session is the problem, not one page. Re-run after a cooldown to resume.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
+            from sportsdataverse.scrape.ncaa.capture import capture_tabs
+            capture_tabs(["385627"], 2015, "officials", league="wbb", root=".",
+                         fetcher_factory=NcaaFetcher.with_browser)
+
+    See Also:
+        :func:`refresh_officials`: The nightly pass over recent bundles.
+        :func:`~sportsdataverse.scrape.ncaa.bundle.read_bundle_with_tabs`: Reads the stored tabs back.
+    """
+    if tab not in OPTIONAL_PAGE_KEYS:
+        raise ValueError(f"unknown tab {tab!r}; expected one of {OPTIONAL_PAGE_KEYS}")
+    todo = [c for c in contest_ids if _needs_tab(root, league, str(season), c, tab)]
+    counts = {"captured": 0, "skipped": len(contest_ids) - len(todo), "unavailable": 0, "failed": 0}
+    if not todo:
+        return counts
+    random.shuffle(todo)
+    in_a_row = 0
+    with _opened(fetcher_factory) as fetcher:
+        for cid in todo:
+            if max_contests is not None and counts["captured"] + counts["unavailable"] >= max_contests:
+                break
+            outcome, text = _ask_tab(fetcher, cid, tab)
+            in_a_row = in_a_row + 1 if outcome == "failed" else 0
+            if in_a_row >= _OFFICIALS_FAILURES_IN_A_ROW:
+                raise SystemExit(f"BAN-SUSPECT: {tab} backfill halted at contest_id={cid}: {text}")
+            if outcome in ("failed", "not_served"):
+                counts["failed"] += 1
+                continue
+            html = text if outcome == "page" else ""
+            if _in_progress(season) and outcome != "no_page" and not tab_has_rows(tab, html):
+                counts["unavailable"] += 1  # not posted yet: left for the next run
+                continue
+            now = datetime.now(timezone.utc).isoformat()
+            write_bundle(root, league, str(season), cid, {tab: html}, _page_urls(cid, (tab,)), now, tree=tab_tree(tab))
+            counts["captured" if html else "unavailable"] += 1
     return counts
 
 
@@ -365,13 +533,9 @@ def _vendor_fetcher(
     (``proxy_patchright`` = Decodo US sticky residential + patchright is the
     2026-07-16 PASS) drives production capture with zero new transport code.
 
-    The sticky-session id in each proxy URL is re-minted per run
-    (``-session-cap<epoch>``): a restart never re-enters a possibly
-    soft-banned session's IP, at the cost of one cold bm-verify solve.
+    A proxy URL whose username carries ``-session-<id>`` gets a new id, so a new exit IP, at every
+    browser launch. One without it is tied to its port's IP, which a restart does not change.
     """
-    import re as _re
-    import time
-
     from .canary import _toml_loads, _vendor_ready, build_fetcher
 
     cfg_path = Path(root) / "canary_vendors.toml"
@@ -387,8 +551,6 @@ def _vendor_fetcher(
         raise SystemExit(f"vendor {vendor_name!r} not ready: {reason}")
 
     if vendor.get("proxies"):
-        stamp = f"cap{int(time.time())}w{shard_i}"
-        vendor["proxies"] = [_re.sub(r"-session-\w+", f"-session-{stamp}", p) for p in vendor["proxies"]]
         if shard_n > 1:
             # Parallel workers each start the rotation at a different offset so
             # they ride DISJOINT sticky ports (all starting at index 0 would
@@ -396,10 +558,12 @@ def _vendor_fetcher(
             k = (shard_i * len(vendor["proxies"])) // shard_n
             vendor["proxies"] = vendor["proxies"][k:] + vendor["proxies"][:k]
         logger.info(
-            "vendor %s: %d prox(y/ies), sticky session re-minted -> session-%s",
+            "vendor %s: %d prox(y/ies), %s",
             vendor_name,
             len(vendor["proxies"]),
-            stamp,
+            "new exit IP per browser launch"
+            if "-session-" in (urlsplit(vendor["proxies"][0]).username or "")
+            else "exit IP fixed per port",
         )
 
     cache_dir = Path(root) / ".ncaa_fetch_cache"
@@ -455,22 +619,9 @@ def _main(default_league: str, default_root: str) -> None:
 
     parser = argparse.ArgumentParser(description="Capture the 3-page bundle for a season's not-yet-captured contests.")
     parser.add_argument("--league", default=default_league, help="League slug: 'mbb' or 'wbb'.")
-    parser.add_argument(
-        "--season",
-        type=int,
-        required=True,
-        help="Ending year of the season, e.g. 2026.",
-    )
-    parser.add_argument(
-        "--root",
-        default=default_root,
-        help="Root of the raw data tree (default: repo root).",
-    )
-    parser.add_argument(
-        "--shard",
-        default="0/1",
-        help="This process's shard as 'i/N' (default: 0/1, no sharding).",
-    )
+    parser.add_argument("--season", type=int, required=True, help="Ending year of the season, e.g. 2026.")
+    parser.add_argument("--root", default=default_root, help="Root of the raw data tree (default: repo root).")
+    parser.add_argument("--shard", default="0/1", help="This process's shard as 'i/N' (default: 0/1, no sharding).")
     parser.add_argument(
         "--vendor",
         default=os.environ.get("NCAA_VENDOR") or None,
@@ -510,10 +661,25 @@ def _main(default_league: str, default_root: str) -> None:
             f"Default: {_OFFICIALS_REFRESH_DAYS}."
         ),
     )
+    parser.add_argument(
+        "--tab",
+        choices=OPTIONAL_PAGE_KEYS,
+        default=None,
+        help=(
+            "Backfill mode: fetch only this optional tab, for every contest of --season already bundled, "
+            "into {league}/raw_tabs/. New contests are not captured. Resumable and shardable; honors "
+            "--max-contests, and halts on two failures in a row whatever --max-consecutive-failures says. "
+            "Contests already parsed need the parse stage's --force to pick the tab up."
+        ),
+    )
     args = parser.parse_args()
     i, n = _parse_shard(args.shard)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    if args.tab:
+        _capture_tab_cli(args, i, n)
+        return
 
     master_path = Path(args.root) / args.league / "schedule_master.parquet"
     pending = _select_pending(master_path, args.season)
@@ -545,6 +711,35 @@ def _main(default_league: str, default_root: str) -> None:
     )
     if args.refresh_officials_days > 0 and i == 0:  # one shard does it: the pass is cheap and must not race
         _refresh_officials_cli(args)
+
+
+def _capture_tab_cli(args: Any, i: int, n: int) -> None:
+    """The capture CLI's ``--tab`` backfill: one tab, one season, one shard of the bundled contests."""
+
+    def _factory() -> Any:
+        if args.vendor:
+            return _vendor_fetcher(args.vendor, args.root, shard_i=i, shard_n=n)
+        from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
+
+        return NcaaFetcher.with_browser()
+
+    season_dir = Path(args.root) / args.league / "raw" / str(args.season)
+    bundled = [p.name[: -len(".json.gz")] for p in season_dir.glob("*.json.gz")]
+    if not bundled:
+        raise SystemExit(f"no bundles under {season_dir} -- nothing to backfill (check --root and --season)")
+    mine = shard(bundled, i, n)
+    print(f"tab={args.tab} season={args.season} bundled={len(bundled)} shard={i}/{n} assigned={len(mine)}")
+    counts = capture_tabs(
+        mine,
+        args.season,
+        args.tab,
+        league=args.league,
+        root=args.root,
+        fetcher_factory=_factory,
+        max_contests=args.max_contests,
+    )
+    remaining = sum(_needs_tab(args.root, args.league, str(args.season), c, args.tab) for c in mine)
+    print(" ".join(f"{k}={v}" for k, v in {**counts, "remaining": remaining}.items()))
 
 
 def _refresh_officials_cli(args: Any) -> None:

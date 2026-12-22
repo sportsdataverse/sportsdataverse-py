@@ -603,8 +603,8 @@ espn.com schedule page data, one row per game: up to 7 days starting at `date` (
 |---|---|:---:|:---:|:---:|---|
 | `date` | `date` |  |  | `Y` | Single date (YYYYMMDD). Ignored by cfb and nfl, which are week-oriented. Defaults to today. |
 | `week` | `week` |  |  | `Y` | Week number (cfb and nfl). |
-| `year` | `season` |  |  | `Y` | Season year that `week` belongs to (cfb and nfl). |
-| `seasontype` | `season_type` |  |  | `Y` | Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). |
+| `year` | `season` |  |  | `Y` | Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one. |
+| `seasontype` | `season_type` |  |  | `Y` | Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb and nfl, the wrapper sends 2 when `week` is given without it. |
 
 ### Returns {#espn_wnba_cdn_schedule-returns}
 
@@ -691,8 +691,8 @@ espn.com scoreboard page data for one day (one week for football), one row per g
 |---|---|:---:|:---:|:---:|---|
 | `date` | `date` |  |  | `Y` | Single date (YYYYMMDD). Ignored by cfb and nfl, which are week-oriented. Defaults to today. |
 | `week` | `week` |  |  | `Y` | Week number (cfb and nfl). |
-| `year` | `season` |  |  | `Y` | Season year that `week` belongs to (cfb and nfl). |
-| `seasontype` | `season_type` |  |  | `Y` | Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). |
+| `year` | `season` |  |  | `Y` | Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one. |
+| `seasontype` | `season_type` |  |  | `Y` | Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb and nfl, the wrapper sends 2 when `week` is given without it. |
 
 ### Returns {#espn_wnba_cdn_scoreboard-returns}
 

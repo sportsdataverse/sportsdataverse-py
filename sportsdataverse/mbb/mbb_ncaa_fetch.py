@@ -109,12 +109,20 @@ import random
 import re
 import shutil
 import time
+import uuid
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
+from sportsdataverse.mbb._ncaa_browser_profiles import (
+    _OWNER_FILE,
+    _PROFILE_PREFIX,
+    _keep_shared_files,
+    _seed_shared_files,
+    _sweep_orphan_profiles,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -696,6 +704,18 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
+_SESSION_ID_RE = re.compile(r"(-session-)[A-Za-z0-9]+")
+
+
+def _fresh_session(username: str | None) -> str | None:
+    """*username* with a new ``-session-<id>``, for vendors (Decodo) that pin the exit IP to that id.
+
+    Called at every browser launch, so a relaunch never lands on an IP this or any other worker was denied on.
+    A username without the field is returned as is: its exit IP is the port's, and only another port changes it.
+    """
+    return _SESSION_ID_RE.sub(lambda m: m[1] + uuid.uuid4().hex[:12], username) if username else username
+
+
 class _SessionDeniedError(RuntimeError):
     """Akamai refused this browser session (see :func:`_is_session_denied`). An
     ordinary transport error: the fetch layer rotates on it and does not retire the
@@ -768,60 +788,6 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> "tuple[int, str]":
     if _is_terms_gate(text):
         raise _TermsRefusedError(f"stats.ncaa.org terms gate not accepted: {url}")
     return status, text
-
-
-_PROFILE_PREFIX = "ncaa_pw_"
-#: Unmarked profiles older sdv-py left behind under another name: the vendor transport in
-#: :mod:`sportsdataverse.scrape.ncaa.canary` created ``patchright_udd_*`` and never removed them
-#: (about 11,000 a day, 2.6 MB each, on the 2026-11 droplet). Swept like any unmarked profile.
-_LEGACY_PROFILE_PREFIXES = ("patchright_udd_",)
-_OWNER_FILE = ".sdv_owner_pid"
-_UNMARKED_MAX_AGE_S = 86_400
-
-
-def _pid_alive(pid: int) -> bool:
-    """True unless ``pid`` is certainly gone (a PID we may not signal is alive)."""
-    if os.name == "nt":
-        # On Windows os.kill(pid, 0) is not a probe: 0 is CTRL_C_EVENT, which would
-        # interrupt that process group. Treat every owner as alive there.
-        return True
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
-
-
-def _sweep_orphan_profiles(root: str) -> int:
-    """Remove ``ncaa_pw_*`` (and legacy ``patchright_udd_*``) Chromium profiles whose owner is gone.
-
-    ``close()``, ``atexit`` and GC finalizers cannot run when a scraper is
-    SIGKILLed (OOM, pkill, a killed shard), so each such exit stranded one
-    ~8 MB profile in TMPDIR -- 48 in one day of backfill restarts (2026-09-25).
-    Each profile records its owner's PID, so this never touches a live
-    process's profile; a recycled PID only errs toward keeping a dir.
-    Unmarked dirs (created before the marker) go once they are a day old.
-    Returns the number removed.
-    """
-    removed = 0
-    dirs = [d for prefix in (_PROFILE_PREFIX, *_LEGACY_PROFILE_PREFIXES) for d in Path(root).glob(f"{prefix}*")]
-    for d in dirs:
-        try:
-            owner = int((d / _OWNER_FILE).read_text())
-        except (OSError, ValueError):
-            owner = None
-        try:
-            if owner is None and time.time() - d.stat().st_mtime < _UNMARKED_MAX_AGE_S:
-                continue
-        except OSError:
-            continue
-        if owner is not None and _pid_alive(owner):
-            continue
-        shutil.rmtree(d, ignore_errors=True)
-        removed += 1
-    return removed
 
 
 class _PlaywrightTransport:
@@ -945,6 +911,7 @@ class _PlaywrightTransport:
         _sweep_orphan_profiles(tempfile.gettempdir())
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
+        _seed_shared_files(self._temp_dir.name)
         launch_kwargs: "dict[str, object]" = {
             "user_data_dir": self._temp_dir.name,
             "user_agent": self.user_agent,
@@ -956,9 +923,10 @@ class _PlaywrightTransport:
         proxy = proxies.get("http") or proxies.get("https")
         if proxy:  # honor a configured RESIDENTIAL proxy; datacenter IPs get an edge 403
             parts = urlsplit(proxy)
+            username = _fresh_session(parts.username)
             launch_kwargs["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
-                **({"username": parts.username} if parts.username else {}),
+                **({"username": username} if username else {}),
                 **({"password": parts.password} if parts.password else {}),
             }
         # launch_persistent_context returns a BrowserContext (closeable) -- kept in
@@ -978,6 +946,7 @@ class _PlaywrightTransport:
         except Exception:  # noqa: BLE001 - best-effort teardown
             pass
         if self._temp_dir is not None:
+            _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
             except Exception:  # noqa: BLE001 - Chromium may still be writing into it
@@ -1047,6 +1016,9 @@ class _PlaywrightTransport:
         # rotate-on-transport-error path moves us to a fresh proxy -- which
         # relaunches the browser and runs a genuinely fresh sensor. Returning
         # the stub instead is what let the fetcher mistake it for a success.
+        self._close_context()  # with one proxy in the pool, only this makes the retry a fresh session
+        if self.relaunch_backoff:  # same settle as a rotation relaunch (patchright EPIPE)
+            time.sleep(self.relaunch_backoff)
         raise RuntimeError(
             f"bm-verify not passed after {self.solve_attempts} attempts ({len(text)}-byte response): {url}"
         )
@@ -1173,6 +1145,9 @@ class NcaaFetcher:
         # are permanent, so a burned proxy must never be handed out again --
         # otherwise rotation cycles straight back into a known-dead IP.
         self._dead: "set[str]" = set()
+        # Proxies rotated away from, for any reason (denial, timeout, rotate_every). Not dead, but not
+        # used again until every other live proxy has had its turn.
+        self._used: set[str] = set()
         self._session: object = None  # lazy curl_cffi.Session (real transport only)
 
     @classmethod
@@ -1305,19 +1280,28 @@ class NcaaFetcher:
             marker = _ban_check(text)
             last_err = f"status={status} {marker}"
             if proxy and (status == 403 or marker != "clean"):
-                # Burned: never hand this IP out again this session.
                 last_err = f"ban suspected: {last_err}"
-                self._dead.add(proxy)
-                logger.warning(
-                    "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
-                    _redact_proxy_url(proxy),
-                    last_err,
-                    len(self._dead),
-                    len(pool),
-                )
+                self._after_ban(proxy, pool, last_err)
             self._rotate("ban/failed response")
         raise AssetFetchError(
             f"NCAA fetch failed after rotating proxies (pool exhausted, {attempts} attempts): {url}: {last_err}"
+        )
+
+    def _after_ban(self, proxy: str, pool: list[str], why: str) -> None:
+        """Make sure a banned exit IP is never asked again: a new session id is a new IP; a fixed one is retired."""
+        username = urlsplit(proxy).username or ""
+        if "-session-" in username:
+            # Changing the entry itself also makes a browser relaunch when it is the only one in the pool.
+            pool[self._proxy_idx % len(pool)] = proxy.replace(username, _fresh_session(username) or "", 1)
+            logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), why)
+            return
+        self._dead.add(proxy)
+        logger.warning(
+            "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
+            _redact_proxy_url(proxy),
+            why,
+            len(self._dead),
+            len(pool),
         )
 
     def _after_transport_error(self, exc: Exception, repeats: dict[type[Exception], int]) -> AssetFetchError | None:
@@ -1348,8 +1332,13 @@ class NcaaFetcher:
         catch each other up and then move together. Each follower then lands on the IP the leader was just
         denied on. Baseball 2013 on 2026-11-24 (8 shards, 50 ports) went from 0.7 to 14 denials per saved
         contest that way. A random step breaks the bunch.
+
+        Whatever the reason, the proxy is remembered across fetches (see :meth:`_pick_proxy`): with only denials
+        remembered, one dead port is soon the only proxy left "unused", and nearly every page starts on it.
         """
         n = len(self._pool)
+        if n:
+            self._used.add(self._pool[self._proxy_idx % n])
         self._proxy_idx += self._rng.randrange(1, n) if jump and n > 2 else 1
         self._since_rotate = 0
         logger.debug("rotating proxy: %s%s", why, " (session denied: random jump)" if jump else "")
@@ -1358,10 +1347,13 @@ class NcaaFetcher:
         """Next non-dead proxy in ring order, or ``None`` when every proxy is burned.
 
         Within one fetch, a proxy not tried yet comes first, so a mix of denial jumps and +1 steps cannot use
-        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do.
+        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do. A proxy
+        rotated away from in an earlier fetch is passed over until every live one has had its turn.
         The ``[""]`` sentinel (custom transport, no pool) is never marked dead.
         """
-        for skip in (self._tried | self._dead, self._dead):
+        if self._used.issuperset(set(pool) - self._dead):
+            self._used.clear()
+        for skip in (self._tried | self._dead | self._used, self._tried | self._dead, self._dead):
             for k in range(len(pool)):
                 proxy = pool[(self._proxy_idx + k) % len(pool)]
                 if proxy not in skip:

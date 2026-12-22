@@ -144,7 +144,7 @@ loaders:
   base: sdv_releases
   url: cfb_team_talent/cfb_team_talent_{season}.parquet
   tag: cfb_team_talent
-  min_season: 2005
+  min_season: 2004
   example_args:
     seasons: 2024
   id_int64:
@@ -477,7 +477,7 @@ loaders:
   base: sdv_releases
   url: cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet
   tag: cfb_special_teams_phase
-  min_season: 2014
+  min_season: 2004
   example_args:
     seasons: 2024
   id_int64:
@@ -731,8 +731,8 @@ loaders:
   base: sdv_releases
   url: mlb_game_state/mlb_leverage_index_{season}.parquet
   tag: mlb_game_state
-  min_season: 2020
-  notes: "Published 2020-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27)."
+  min_season: 2015
+  notes: "Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27)."
   example_args:
     seasons: 2024
 - fn: load_mlb_pbp
@@ -787,7 +787,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_hitting_models/mlb_expected_stats_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_expected_hr
@@ -798,7 +798,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_hitting_models/mlb_expected_hr_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_batter_projection
@@ -817,7 +817,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_oaa_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_oaa_direction
@@ -828,7 +828,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_oaa_direction_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2026
 - fn: load_mlb_catcher_framing
@@ -839,7 +839,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_fielding_models/mlb_catcher_framing_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_xera
@@ -850,7 +850,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_xera_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_stuff_plus
@@ -861,7 +861,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_stuff_plus_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_mlb_command_plus
@@ -872,7 +872,7 @@ loaders:
   min_season: 2015
   season_types:
     postseason: mlb_pitching_models/mlb_command_plus_postseason_{season}.parquet
-  notes: "Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter."
+  notes: "Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither."
   example_args:
     seasons: 2024
 - fn: load_nba_pbp
@@ -1458,7 +1458,7 @@ loaders:
   base: sdv_releases
   url: nba_stats_player_boxscores/player_boxscores_{season + 1}.parquet
   tag: nba_stats_player_boxscores
-  min_season: 1996
+  min_season: 1993
   example_args:
     seasons: 2025
 - fn: load_nba_stats_player_game_logs
@@ -1537,7 +1537,7 @@ loaders:
   base: sdv_releases
   url: nba_stats_team_boxscores/team_boxscores_{season + 1}.parquet
   tag: nba_stats_team_boxscores
-  min_season: 1996
+  min_season: 1993
   example_args:
     seasons: 2025
 - fn: load_nba_stats_team_season_stats

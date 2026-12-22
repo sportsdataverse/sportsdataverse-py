@@ -233,7 +233,7 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state
 
     Args:
-        seasons: an int or iterable of seasons (>= 2020).
+        seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -253,10 +253,10 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
         |season            |Int64   |
 
     Note:
-        Published 2020-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+        Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2020.
+        SeasonNotFoundError: if a requested season is below 2015.
 
     Example:
         Quick start::
@@ -265,8 +265,8 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2020:
-            raise SeasonNotFoundError("season cannot be less than 2020")
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_leverage_index_{season}.parquet"
         )
@@ -745,7 +745,7 @@ def load_mlb_expected_stats(seasons, return_as_pandas: bool = False, *, season_t
         |ba       |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -823,7 +823,7 @@ def load_mlb_expected_hr(seasons, return_as_pandas: bool = False, *, season_type
         |hr_above_expected |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -952,7 +952,7 @@ def load_mlb_oaa(seasons, return_as_pandas: bool = False, *, season_type: str = 
         |season        |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1026,7 +1026,7 @@ def load_mlb_oaa_direction(seasons, return_as_pandas: bool = False, *, season_ty
         |season        |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1103,7 +1103,7 @@ def load_mlb_catcher_framing(seasons, return_as_pandas: bool = False, *, season_
         |season         |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1179,7 +1179,7 @@ def load_mlb_xera(seasons, return_as_pandas: bool = False, *, season_type: str =
         |x_era    |Float64 |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1252,7 +1252,7 @@ def load_mlb_stuff_plus(seasons, return_as_pandas: bool = False, *, season_type:
         |season       |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -1328,7 +1328,7 @@ def load_mlb_command_plus(seasons, return_as_pandas: bool = False, *, season_typ
         |season          |Int64   |
 
     Note:
-        Season-type split: until the sportsdataverse-data mlb_*_models releases are rebuilt with the season-type split, a season's default (regular) asset may still hold the whole year, spring training and the postseason included, and its postseason asset may be missing (that season is skipped with a warning). Rows published before the rebuild do not carry the season-type filter.
+        Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.

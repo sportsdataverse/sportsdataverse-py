@@ -35,7 +35,7 @@ Everything returns a tidy **polars** `DataFrame` by default — pass
 
 | Function | What it gives you | Source |
 |---|---|---|
-| [`load_cfb_pbp`](../cfb/reference/loaders/pbp.md#load_cfb_pbp) | Full **play-by-play** with EPA/WPA, since 2003 | ⭐ release |
+| [`load_cfb_pbp`](../cfb/reference/loaders/pbp.md#load_cfb_pbp) | Full **play-by-play** with EPA/WPA, since 2004 | ⭐ release |
 | [`load_cfb_rosters`](../cfb/reference/loaders/rosters.md#load_cfb_rosters) | Season **rosters** (bio, position, hometown) | ⭐ release |
 | [`load_cfb_schedule`](../cfb/reference/loaders/schedule.md#load_cfb_schedule) | Season **schedule** + results | ⭐ release |
 | [`load_cfb_team_info`](../cfb/reference/loaders/team.md#load_cfb_team_info) | **Team** metadata: conference, colors, venue | ⭐ release |

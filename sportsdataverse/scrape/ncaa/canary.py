@@ -48,11 +48,14 @@ from sportsdataverse.mbb.mbb_ncaa_fetch import (
     _MIN_CONTENT_BYTES,
     _OWNER_FILE,
     _PROFILE_PREFIX,
+    _keep_shared_files,
+    _seed_shared_files,
     NcaaFetchConfig,
     NcaaFetcher,
     _ban_check,
     _browser_response_unsolved,
     _is_challenge,
+    _fresh_session,
     _is_session_denied,
     _raw_fetch,
     _SessionDeniedError,
@@ -228,6 +231,7 @@ class _PatchrightTransport:
         _sweep_orphan_profiles(tempfile.gettempdir())
         self._temp_dir = tempfile.TemporaryDirectory(prefix=_PROFILE_PREFIX)
         Path(self._temp_dir.name, _OWNER_FILE).write_text(str(os.getpid()))
+        _seed_shared_files(self._temp_dir.name)
         launch: "dict[str, Any]" = {
             "user_data_dir": self._temp_dir.name,
             # new-headless (real GPU/ANGLE) + real Chrome UA -- the config that
@@ -240,17 +244,9 @@ class _PatchrightTransport:
         }
         if proxy:
             parts = urlsplit(proxy)
-            username = parts.username
-            if username and "-session-" in username:
-                # Sticky-session vendors (Decodo) pin the egress IP to the
-                # session id in the username. Re-mint it on every LAUNCH so a
-                # relaunch after a failed solve lands on a fresh IP -- an aged
-                # session (~70min ceiling) stops clearing bm-verify, and
-                # retrying it on the same IP fails forever.
-                import re as _re
-                import uuid as _uuid
-
-                username = _re.sub(r"(-session-)\w+", rf"\g<1>{_uuid.uuid4().hex[:12]}", username)
+            # A relaunch after a failed solve needs a fresh IP: an aged session (~70min ceiling)
+            # stops clearing bm-verify, and retrying it on the same IP fails forever.
+            username = _fresh_session(parts.username)
             launch["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
                 **({"username": username} if username else {}),
@@ -290,6 +286,7 @@ class _PatchrightTransport:
         self._pw = self._ctx = self._page = None
         self._current_proxy = None
         if self._temp_dir is not None:
+            _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
             except OSError:  # Chromium may still be writing into it: remove what we can

@@ -1419,13 +1419,16 @@ def test_tied_overtime_hands_off_to_an_independently_valued_shootout() -> None:
         20,
         20,
     )
+    assert (prev["start.pos_team.id"], first["start.pos_team.id"], first["start.pos_team_spread"]) == (333, 333, 21)
     # Alabama wins this round outright on make/miss. Two makes or two misses
     # carry the tied game into another round. Neither depends on the field goal.
     p = ot._params()["p_2pt"]
     tie = ot.tie_value([first["start.pos_team_spread"]])[0]
     assert first["wp_before"] == pytest.approx(p * (1 - p) + (p**2 + (1 - p) ** 2) * tie)
     assert first["wp_before_naive"] == pytest.approx(0.5)
-    for suffix in ("", "_naive"):
+    for suffix, tied in (("", tie), ("_naive", 0.5)):
+        assert first["wp_after" + suffix] == pytest.approx((1 - p) + p * tied)
+        assert prev["wp_after" + suffix] == pytest.approx(first["wp_before" + suffix])
         assert prev["home_wp_after" + suffix] == pytest.approx(first["home_wp_before" + suffix])
     assert 0.4 < first["wp_before"] < 0.75  # a coin flip; Alabama was favored by 21
     assert 0.15 < first["wpa"] < 0.4
