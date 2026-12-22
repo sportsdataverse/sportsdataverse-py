@@ -201,7 +201,7 @@ def team_page_paths(
         year = int(path.partition("academic_year=")[2][:4])
         teams |= {f"teams/{team}/season_to_date_stats": year for team in _linked(out, [path], _TEAM_RE)}
     stats = [path for path, year in teams.items() if sport != "MFB" or year >= 2014]
-    orgs = [*org_ids, *(org for code, org in _linked(out, stats, _ORG_RE) if code == sport)]
+    orgs = [*org_ids, *_linked(out, stats, re.compile(rf"/teams/history/{sport}/(\d+)"))]
     schools = _school_pages(sport, dict.fromkeys(orgs))
     coaches = [f"people/{coach}?sport_code={sport}" for coach in _linked(out, schools, _COACH_RE)]
     return list(dict.fromkeys([*schools, *coaches, *rankings, *lists, *stats, *_linked(out, stats, _CATEGORY_RE)]))
