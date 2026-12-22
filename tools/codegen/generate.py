@@ -3623,9 +3623,11 @@ _SUBPACKAGE_HOMES: dict[str, tuple[str, str]] = {
         " they raise, and the report `validate_game` returns.",
     ),
     "venues": (
-        "Venues and weather",
-        "Cross-sport venue helpers. The weather fetchers return observed weather (METARs at US airports, ERA5"
-        " reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
+        "Venues, travel and weather",
+        "Where games are played. `load_espn_venues` loads one row per ESPN venue with its coordinates, elevation"
+        " and time zone, and `team_game_locations` puts a schedule on it: each team's distance, elevation and clock"
+        " against home, its rest, and its travel since the previous game. The weather fetchers return observed"
+        " weather (METARs at US airports, ERA5 reanalysis elsewhere) and NWS Model Output Statistics forecasts as they were issued: a forecast row is"
         " kept only when its run's estimated publish time is before the `issued_before` cutoff. Every weather row"
         " names its `source`; `sportsdataverse.venues.weather.ATTRIBUTION` holds the credit to ship with each.",
     ),
@@ -5175,7 +5177,8 @@ def _doc_leagues() -> list[str]:
     cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
     rel = _releases_cfg()
     prefixes = [lg.prefix for lg in cfg.leagues]
-    extra = sorted({ld.league for ld in rel.loaders} - set(prefixes))
+    # a subpackage's loaders (venues) are documented on its own reference page, not as a league
+    extra = sorted({ld.league for ld in rel.loaders} - set(prefixes) - set(_SUBPACKAGE_HOMES))
     # HockeyTech junior leagues have hand-written modules but no ESPN/loader entries.
     _HOCKEYTECH_EXTRA = _HOCKEYTECH_MODULE_LEAGUES
     # Cross-sport hand-written modules that get their own docs scope but have no

@@ -45678,6 +45678,27 @@ load_mlb_oaa_direction:
   oaa: 'Outs above average over this direction''s balls in play; the in, back and lateral rows of a fielder-position sum
     to that fielder-position''s load_mlb_oaa value.'
   season: Season the row describes.
+load_espn_venues:
+  venue_id: ESPN venue id; joins to venue_id in the ESPN schedule loaders. One id space across ESPN's sports.
+  venue_name: Venue name as ESPN lists it.
+  city: City of the venue.
+  state: State or province code of the venue; abroad often the country's name.
+  country: ISO 3166-1 alpha-2 country code of the venue ("US", "BS").
+  latitude: Latitude in decimal degrees at the point geo_source names.
+  longitude: Longitude in decimal degrees at the point geo_source names.
+  geo_source: 'How the venue was placed: "wikidata" (the building), "curated_venue" (the building, placed by hand), "census_place"
+    or "census_cousub" (the Census point of its city or township) or "curated_place" (its city, placed by hand).'
+  wikidata_id: Wikidata item of the building; null when geo_source is not "wikidata".
+  elevation_m: Ground elevation in meters at the latitude and longitude.
+  elev_source: '"usgs_epqs" (USGS 3DEP Elevation Point Query Service) or "curated" (by hand, outside its coverage).'
+  tz: IANA time zone of the venue ("America/Denver").
+  indoor: Whether ESPN lists the venue as indoor.
+  leagues: College basketball leagues that played there, comma separated ("mbb", "wbb" or "mbb,wbb").
+  first_season: First college basketball season with a game there (ending year).
+  last_season: Last college basketball season with a game there (ending year).
+  n_games: College basketball games played there in those seasons.
+  n_neutral_games: How many of n_games were at a neutral site.
+  notes: Null unless a curated placement needs an explanation.
 load_mlb_park_dimensions:
   league: League code of the table ("mlb").
   season: Season the row describes (calendar year, 2001 on).
@@ -102195,6 +102216,28 @@ weather_stations_nearest:
   lon: Station longitude, degrees.
   elevation_m: Station elevation, meters; null where GHCNh has none.
   distance_km: Great-circle distance from (lat, lon), km.
+team_game_locations:
+  game_id: ESPN game id, as the schedule gives it.
+  season: Season, as the schedule numbers it.
+  season_type: ESPN season type (2 regular season, 3 postseason).
+  game_date: Game date, as the schedule gives it.
+  start_utc: Scheduled start in UTC; null when the schedule has no date.
+  team_id: ESPN team id of the team the row describes.
+  opponent_id: ESPN team id of the opponent.
+  is_home: Whether the team is listed as the home team.
+  neutral_site: Whether ESPN calls the site neutral.
+  venue_id: ESPN venue id where the game is played; null when no venue id is known.
+  venue_source: '"schedule", or "home_venue" when the schedule named no venue.'
+  home_venue_id: ESPN venue id of the team's home that season.
+  home_venue_source: '"override", "schedule" or "listed" (see the module docs).'
+  dist_from_home_km: Great-circle distance from the team's home venue.
+  elev_diff_m: Elevation of the game's venue minus the home venue's, in meters.
+  tz_shift_from_home: Hours the clock moves from home to the game (east is positive).
+  prev_game_id: The team's previous game that season; null for its opener.
+  rest_days: Days off since the previous game (0 on a back-to-back).
+  b2b: Whether the previous game was the day before (or the same day).
+  travel_km: 'Great-circle distance from the previous game''s venue (an opener: from home).'
+  tz_shift: 'Hours the clock moves from the previous game''s venue (an opener: from home).'
 weather_observed:
   station: IEM station id (3 letters in the contiguous US, e.g. BUF).
   valid_time: Time of the observation, UTC.

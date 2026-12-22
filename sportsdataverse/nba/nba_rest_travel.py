@@ -36,17 +36,15 @@ held-out numbers. A league with no entry gets no adjustment.
 
 from __future__ import annotations
 
-import datetime as dt
 import io
 from functools import lru_cache
 from importlib.resources import files
-from zoneinfo import ZoneInfo
 
 import numpy as np
 import polars as pl
 
 from sportsdataverse.nba.nba_neutral_site import BUBBLES, nba_neutral_site_games
-from sportsdataverse.venues.geo import _haversine_km
+from sportsdataverse.venues.geo import _haversine_km, _utc_offset_hours
 
 __all__: list[str] = []
 
@@ -122,13 +120,6 @@ def game_sites() -> pl.DataFrame:
     """The bundled ``game_sites.csv``: home arenas by season range, neutral sites and the bubbles."""
     raw = (files("sportsdataverse.nba") / "data" / "game_sites.csv").read_bytes()
     return pl.read_csv(io.BytesIO(raw), schema=_SITE_SCHEMA)
-
-
-@lru_cache(maxsize=4096)
-def _utc_offset_hours(tz: str, day: dt.date) -> float:
-    """Hours from UTC of ``tz`` at noon on ``day`` (daylight saving included)."""
-    off = dt.datetime(day.year, day.month, day.day, 12, tzinfo=ZoneInfo(tz)).utcoffset()
-    return 0.0 if off is None else off.total_seconds() / 3600.0
 
 
 def _home_sites(frame: pl.DataFrame, team_col: str, league_id: str) -> pl.DataFrame:
