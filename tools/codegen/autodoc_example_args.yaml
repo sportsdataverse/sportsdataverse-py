@@ -666,6 +666,7 @@ wbb:
   ncaa_wbb_join_pbp_shots: {pbp: {$call: wbb.ncaa_wbb_game_pbp, args: {game_id: "5722355"}}, shots: {$call: wbb.ncaa_wbb_shot_locations, args: {game_ids: ["5722355"]}}}  # 460 rows x 40 cols
 
 mlb:
+  espn_mlb_game_rosters: {game_id: 401569461}  # 20 rows x 11 cols
   mlb_game_story: {pbp: {$call: mlb.load_mlb_pbp, args: {seasons: 2025}}, schedule: {$call: mlb.load_mlb_schedule, args: {seasons: 2025}}, wpa: {$call: mlb.load_mlb_wpa, args: {seasons: 2025}}, re24: {$call: mlb.load_mlb_re24_matrix, args: {seasons: 2025}}}  # dict of frames -> hand_authored
   x_era: {pitches: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, season: 2024}
   espn_mlb_player_stats: {athlete_id: 42470, season: 2024}
