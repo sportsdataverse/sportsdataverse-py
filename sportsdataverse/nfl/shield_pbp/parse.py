@@ -624,6 +624,28 @@ def _resolve_teams_and_game_id(
     return home_abbr, away_abbr, team_by_id, game_id
 
 
+def _penalty_try(play: Dict[str, Any], team: str) -> bool:
+    """Match an uncredited try between a touchdown and the live attempt.
+
+    The XP board is also used for between-downs notices. Require evidence
+    of a kick or conversion formation, and only a penalty stat. In particular,
+    a blocked kick can mention a defensive two-point return in its text.
+    """
+    if play.get("playType") not in ("PENALTY", "XP_KICK") or play.get("playScored"):
+        return False
+    board = (play.get("prePlayByPlay") or "").split()
+    if len(board) < 2 or board[1] != "XP" or _GAMEBOOK_TO_NFLVERSE.get(board[0], board[0]) != team:
+        return False
+    stats = play.get("stats") or []
+    if len(stats) != 1 or stats[0].get("statType") != 93:
+        return False
+    desc = play.get("playDescription") or ""
+    return play["playType"] == "XP_KICK" or any(
+        marker in desc
+        for marker in ("(Kick formation)", "(Pass formation)", "extra point", "TWO-POINT CONVERSION ATTEMPT")
+    )
+
+
 def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFrame:
     """Parse one Shield game payload into a base play-level polars frame.
 
@@ -650,6 +672,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
 
     rows: List[Dict[str, Any]] = []
     last_td_team: Optional[str] = None
+    pending_try: Optional[str] = None
     for p in plays:
         if p.get("playDeleted"):
             continue
@@ -661,8 +684,23 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         # the team that scored, which is what lets nflfastR's fixed_drive cascade see the possession change.
         if posteam is None and (stat_row.get("extra_point_attempt") == 1 or stat_row.get("two_point_attempt") == 1):
             posteam = last_td_team
+        # The 2003-25 REG/POST replay includes consecutive nullified kicks
+        # (BAL at MIA, 2015). Earlier backfills and the 1999 repair live in
+        # nfl-data. Keep the original spot and attempt flags on every penalty.
+        if (
+            pending_try is not None
+            and posteam is None
+            and season is not None
+            and 2003 <= season <= 2025
+            and season_type in ("REG", "POST")
+            and _penalty_try(p, pending_try)
+        ):
+            posteam = pending_try
+        else:
+            pending_try = None
         if p.get("playScored") and p.get("scoringPlayType") == "TOUCHDOWN":
             last_td_team = team_by_id.get(p.get("scoringTeamId"))
+            pending_try = last_td_team
         defteam = None
         if posteam is not None:
             defteam = away_abbr if posteam == home_abbr else home_abbr
