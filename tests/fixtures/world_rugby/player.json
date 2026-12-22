@@ -1,0 +1,57 @@
+{
+ "id": "8fd4b914-3b34-47f0-b0f7-4d668337f1f7",
+ "altId": "8fd4b914-3b34-47f0-b0f7-4d668337f1f7",
+ "name": {
+  "initials": "DJCJ",
+  "first": {
+   "known": "Damian",
+   "official": "Damian Jean Claude Jr"
+  },
+  "last": {
+   "known": "Bonaparte",
+   "official": "Bonaparte"
+  },
+  "display": "Damian Bonaparte"
+ },
+ "nickname": null,
+ "maiden": null,
+ "pob": null,
+ "dob": {
+  "millis": 904694400000,
+  "gmtOffset": 0.0,
+  "label": "1998-09-02"
+ },
+ "dod": null,
+ "age": {
+  "years": 28,
+  "months": 3,
+  "days": 20
+ },
+ "country": "South Africa",
+ "height": null,
+ "weight": null,
+ "gender": "M",
+ "hallOfFameInducted": null,
+ "firstMatch": {
+  "millis": 1772928000000,
+  "gmtOffset": 0.0,
+  "label": "2026-03-08"
+ },
+ "lastMatch": {
+  "millis": 1795132800000,
+  "gmtOffset": 0.0,
+  "label": "2026-11-20"
+ },
+ "hasBeenImpactPlayer": false,
+ "hasBeenPlayerOfFinal": false,
+ "isPlayerOfTheMatchNominee": null,
+ "isPlayerOfTheMatch": null,
+ "isForward": null,
+ "isReplacement": null,
+ "hasLeftSquad": false,
+ "caps": null,
+ "role": null,
+ "_request": {
+  "player_id": "8fd4b914-3b34-47f0-b0f7-4d668337f1f7"
+ }
+}

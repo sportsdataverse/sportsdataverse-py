@@ -1,0 +1,103 @@
+{
+ "teams": [
+  {
+   "name": "Adelaide",
+   "debut": 1991,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Adelaide.png",
+   "abbrev": "ADE",
+   "id": 1
+  },
+  {
+   "name": "Brisbane Lions",
+   "debut": 1987,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Brisbane.png",
+   "abbrev": "BRI",
+   "id": 2
+  },
+  {
+   "name": "Carlton",
+   "debut": 1897,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Carlton.png",
+   "abbrev": "CAR",
+   "id": 3
+  },
+  {
+   "name": "Collingwood",
+   "debut": 1897,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Collingwood.png",
+   "abbrev": "COL",
+   "id": 4
+  },
+  {
+   "name": "Essendon",
+   "debut": 1897,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Essendon.png",
+   "abbrev": "ESS",
+   "id": 5
+  },
+  {
+   "name": "Fremantle",
+   "debut": 1995,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Fremantle.png",
+   "abbrev": "FRE",
+   "id": 6
+  },
+  {
+   "name": "Geelong",
+   "debut": 1897,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Geelong.png",
+   "abbrev": "GEE",
+   "id": 7
+  },
+  {
+   "name": "Gold Coast",
+   "debut": 2011,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/GoldCoast.png",
+   "abbrev": "GCS",
+   "id": 8
+  },
+  {
+   "name": "Greater Western Sydney",
+   "debut": 2012,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Giants.png",
+   "abbrev": "GWS",
+   "id": 9
+  },
+  {
+   "name": "Hawthorn",
+   "debut": 1925,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Hawthorn.png",
+   "abbrev": "HAW",
+   "id": 10
+  },
+  {
+   "name": "Melbourne",
+   "debut": 1897,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/Melbourne.png",
+   "abbrev": "MEL",
+   "id": 11
+  },
+  {
+   "name": "North Melbourne",
+   "debut": 1925,
+   "retirement": 9999,
+   "logo": "/wp-content/themes/squiggle/assets/images/NorthMelbourne.png",
+   "abbrev": "NOR",
+   "id": 12
+  }
+ ],
+ "_request": {
+  "q": "teams"
+ }
+}

@@ -1,0 +1,132 @@
+{
+ "division": {
+  "code": "hea",
+  "name": "Heavyweight",
+  "sex": "male",
+  "limit_lbs": null
+ },
+ "publisher": "boxerbook",
+ "list_date": "2026-12-21",
+ "items": [
+  {
+   "position": 1,
+   "id": 19123,
+   "slug": "oleksandr-usyk-q938027",
+   "name": "Oleksandr Usyk",
+   "mu": 2700.5,
+   "rd": 111.8,
+   "record": "25-0-0"
+  },
+  {
+   "position": 2,
+   "id": 10208,
+   "slug": "daniel-dubois-q30122489",
+   "name": "Daniel Dubois",
+   "mu": 2434.4,
+   "rd": 99,
+   "record": "24-3-0"
+  },
+  {
+   "position": 3,
+   "id": 13936,
+   "slug": "anthony-joshua-q573463",
+   "name": "Anthony Joshua",
+   "mu": 2475,
+   "rd": 102.3,
+   "record": "31-4-0"
+  },
+  {
+   "position": 4,
+   "id": 1,
+   "slug": "tyson-fury-q1000592",
+   "name": "Tyson Fury",
+   "mu": 2430.2,
+   "rd": 104.6,
+   "record": "36-3-1"
+  },
+  {
+   "position": 5,
+   "id": 10015,
+   "slug": "agit-kabayel-q28864444",
+   "name": "Agit Kabayel",
+   "mu": 2382.4,
+   "rd": 117.8,
+   "record": "28-0-0"
+  },
+  {
+   "position": 6,
+   "id": 9184,
+   "slug": "murat-gassiev-q24175433",
+   "name": "Murat Gassiev",
+   "mu": 2357,
+   "rd": 120.1,
+   "record": "34-2-0"
+  },
+  {
+   "position": 7,
+   "id": 2907,
+   "slug": "filip-hrgovic-q12630993",
+   "name": "Filip Hrgović",
+   "mu": 2353.2,
+   "rd": 115.5,
+   "record": "21-1-0"
+  },
+  {
+   "position": 8,
+   "id": 16033,
+   "slug": "jarrell-miller-q6160989",
+   "name": "Jarrell Miller",
+   "mu": 2300.6,
+   "rd": 114.7,
+   "record": "29-1-2"
+  },
+  {
+   "position": 9,
+   "id": 19033,
+   "slug": "deontay-wilder-q933423",
+   "name": "Deontay Wilder",
+   "mu": 2298.5,
+   "rd": 107,
+   "record": "45-5-1"
+  },
+  {
+   "position": 10,
+   "id": 9100,
+   "slug": "lawrence-okolie-q23887774",
+   "name": "Lawrence Okolie",
+   "mu": 2294,
+   "rd": 115,
+   "record": "23-1-0"
+  },
+  {
+   "position": 11,
+   "id": 18240,
+   "slug": "martin-bakole-q78170415",
+   "name": "Martin Bakole",
+   "mu": 2278,
+   "rd": 116.5,
+   "record": "22-2-1"
+  },
+  {
+   "position": 12,
+   "id": 12409,
+   "slug": "andy-ruiz-jr-q4761262",
+   "name": "Andy Ruiz Jr.",
+   "mu": 2254.6,
+   "rd": 122.7,
+   "record": "35-3-1"
+  }
+ ],
+ "url": "https://boxerbook.com/rankings/hea",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/rankings/hea"
+ },
+ "as_of": "2026-12-22T13:48:46Z",
+ "_request": {
+  "division": "hea",
+  "publisher": "boxerbook"
+ }
+}

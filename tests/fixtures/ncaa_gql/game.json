@@ -1,0 +1,158 @@
+{
+ "data": {
+  "contests": [
+   {
+    "__typename": "Contest",
+    "id": "6645228",
+    "sportCode": "WVB",
+    "sportUrl": "volleyball-women",
+    "division": 1,
+    "clock": null,
+    "currentPeriod": "FINAL",
+    "finalMessage": "FINAL",
+    "gameState": "F",
+    "statusCodeDisplay": "final",
+    "network": "ESPN",
+    "startTime": "18:30",
+    "startTimeEpoch": 1797550200,
+    "week": null,
+    "seasonYear": 2026,
+    "winner": 46061,
+    "hasStartTime": true,
+    "hasBoxscore": true,
+    "hasPbp": true,
+    "hasScoringSummary": false,
+    "hasPreview": false,
+    "hasRecap": false,
+    "hasTeamStats": true,
+    "linescores": [
+     {
+      "__typename": "Linescore",
+      "period": "1",
+      "home": "25",
+      "visit": "21"
+     },
+     {
+      "__typename": "Linescore",
+      "period": "2",
+      "home": "26",
+      "visit": "24"
+     },
+     {
+      "__typename": "Linescore",
+      "period": "3",
+      "home": "29",
+      "visit": "27"
+     }
+    ],
+    "teams": [
+     {
+      "__typename": "ContestTeam",
+      "teamId": "46061",
+      "isHome": true,
+      "color": "#EE2722",
+      "seoname": "louisville",
+      "nameFull": "University of Louisville",
+      "nameShort": "Louisville",
+      "name6Char": "LOUIS",
+      "teamRank": null,
+      "gameRank": null,
+      "score": 3,
+      "seed": 1,
+      "record": "(32-4)",
+      "divisionName": "d1",
+      "division": 1,
+      "isWinner": true
+     },
+     {
+      "__typename": "ContestTeam",
+      "teamId": "46614",
+      "isHome": false,
+      "color": "#041E42",
+      "seoname": "penn-st",
+      "nameFull": "Pennsylvania State University",
+      "nameShort": "Penn St.",
+      "name6Char": "PENNST",
+      "teamRank": null,
+      "gameRank": null,
+      "score": 0,
+      "seed": 2,
+      "record": "(27-6)",
+      "divisionName": "d1",
+      "division": 1,
+      "isWinner": false
+     }
+    ],
+    "liveVideos": [
+     {
+      "__typename": "Stream",
+      "enabled": false,
+      "syndicateOnly": false,
+      "streamId": "Web Video",
+      "mediaId": "",
+      "profileId": "",
+      "stateCode": 1,
+      "thumbnail": "",
+      "title": "Penn St. vs Louisville",
+      "url": "",
+      "videoId": "ncaa-6645228",
+      "state": "pre"
+     }
+    ],
+    "championship": {
+     "__typename": "Championship",
+     "championshipId": 6428,
+     "title": "2026 DI Women's Volleyball Championship",
+     "year": 2026,
+     "season": 2026,
+     "sportUrl": "volleyball-women",
+     "sportName": "Women's Volleyball",
+     "divisionName": "d1",
+     "isMML": false,
+     "links": []
+    },
+    "championshipGame": {
+     "__typename": "ChampionshipGame",
+     "bracketId": 501,
+     "broadcasterName": "ESPN",
+     "round": {
+      "__typename": "Round",
+      "title": "Semifinals",
+      "subtitle": "",
+      "label": "",
+      "roundNumber": 5
+     },
+     "region": {
+      "__typename": "RegionSection",
+      "title": "",
+      "subtitle": "",
+      "abbreviation": "",
+      "position": "CC"
+     }
+    },
+    "links": [
+     {
+      "__typename": "Link",
+      "linkKey": "external-live-stats",
+      "value": ""
+     },
+     {
+      "__typename": "Link",
+      "linkKey": "external-live-video",
+      "value": ""
+     }
+    ],
+    "location": {
+     "__typename": "Location",
+     "venue": "Alamodome",
+     "city": "San Antonio",
+     "stateUsps": "TX"
+    },
+    "stats": null
+   }
+  ]
+ },
+ "_request": {
+  "contest_id": "6645228"
+ }
+}

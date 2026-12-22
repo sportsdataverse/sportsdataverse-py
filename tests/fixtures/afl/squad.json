@@ -1,0 +1,269 @@
+{
+ "meta": {
+  "code": 200
+ },
+ "squad": {
+  "compSeason": {
+   "id": 85,
+   "providerId": "CD_S2026014",
+   "name": "2026 Toyota AFL Premiership",
+   "shortName": "Premiership",
+   "currentRoundNumber": 29
+  },
+  "team": {
+   "id": 1,
+   "providerId": "CD_T10",
+   "name": "Adelaide Crows",
+   "abbreviation": "ADEL",
+   "nickname": "Crows",
+   "club": {
+    "id": 3,
+    "providerId": "CD_O1",
+    "name": "Adelaide Crows",
+    "abbreviation": "Crows",
+    "nickname": "Crows"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/adelaidefootballclub",
+    "social_instagramUrl": "https://www.instagram.com/adelaide_fc/",
+    "captainIds": "1080",
+    "clubSiteUrl": "https://www.afc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/adelaidecrows/",
+    "homeVenue": "Adelaide Oval",
+    "social_twitterUrl": "https://twitter.com/Adelaide_FC"
+   },
+   "teamType": "MEN"
+  },
+  "players": [
+   {
+    "player": {
+     "id": 1815,
+     "providerId": "CD_I1001195",
+     "firstName": "Izak",
+     "surname": "Rankine",
+     "dateOfBirth": "2000-04-23",
+     "draftYear": "2018",
+     "heightInCm": 179,
+     "weightInKg": 0,
+     "recruitedFrom": "Flinders Park (SA)/Henley High School (SA)/W Adelaide (SANFL)/Gold Coast",
+     "debutYear": "2020",
+     "draftType": "National Draft",
+     "draftPosition": "3",
+     "metadata": {}
+    },
+    "jumperNumber": 23,
+    "position": "MIDFIELDER"
+   },
+   {
+    "player": {
+     "id": 1386,
+     "providerId": "CD_I1001396",
+     "firstName": "Isaac",
+     "surname": "Cumming",
+     "dateOfBirth": "1998-08-11",
+     "draftYear": "2016",
+     "heightInCm": 188,
+     "weightInKg": 0,
+     "recruitedFrom": "North Broken Hill (NSW)/North Adelaide (SANFL)/WSU (NEAFL)/GWS GIANTS",
+     "debutYear": "2018",
+     "draftType": "National Draft",
+     "draftPosition": "20",
+     "metadata": {}
+    },
+    "jumperNumber": 44,
+    "position": "MIDFIELDER"
+   },
+   {
+    "player": {
+     "id": 1292,
+     "providerId": "CD_I1004863",
+     "firstName": "Mitchell",
+     "surname": "Hinge",
+     "dateOfBirth": "1998-06-28",
+     "draftYear": "2020",
+     "heightInCm": 187,
+     "weightInKg": 0,
+     "recruitedFrom": "Mundulla (SA)/Glenelg (SANFL)/Brisbane",
+     "debutYear": "2019",
+     "draftType": "Other",
+     "metadata": {}
+    },
+    "jumperNumber": 20,
+    "position": "MEDIUM_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 1824,
+     "providerId": "CD_I1004995",
+     "firstName": "Jordon",
+     "surname": "Butts",
+     "dateOfBirth": "1999-12-31",
+     "draftYear": "2026",
+     "heightInCm": 195,
+     "weightInKg": 0,
+     "recruitedFrom": "Shepparton Bears (Vic)/Murray U18/Adelaide",
+     "debutYear": "2020",
+     "draftType": "Other",
+     "metadata": {}
+    },
+    "jumperNumber": 41,
+    "position": "KEY_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 2541,
+     "providerId": "CD_I1006013",
+     "firstName": "James",
+     "surname": "Peatling",
+     "dateOfBirth": "2000-08-21",
+     "draftYear": "2021",
+     "heightInCm": 186,
+     "weightInKg": 0,
+     "recruitedFrom": "Pennant Hills (NSW)/GWS Giants (VFL)/GWS GIANTS",
+     "debutYear": "2021",
+     "draftType": "Mid-Season Draft",
+     "draftPosition": "8",
+     "metadata": {}
+    },
+    "jumperNumber": 25,
+    "position": "MIDFIELDER"
+   },
+   {
+    "player": {
+     "id": 1761,
+     "providerId": "CD_I1006136",
+     "firstName": "Lachlan",
+     "surname": "Sholl",
+     "dateOfBirth": "2000-03-07",
+     "draftYear": "2018",
+     "heightInCm": 186,
+     "weightInKg": 0,
+     "recruitedFrom": "St Bernard's (Vic)/St Bernard's College (Vic)/Calder U18",
+     "debutYear": "2020",
+     "draftType": "National Draft",
+     "draftPosition": "64",
+     "metadata": {}
+    },
+    "jumperNumber": 38,
+    "position": "MIDFIELDER"
+   },
+   {
+    "player": {
+     "id": 1782,
+     "providerId": "CD_I1006203",
+     "firstName": "Chayce",
+     "surname": "Jones",
+     "dateOfBirth": "2000-01-14",
+     "draftYear": "2018",
+     "heightInCm": 180,
+     "weightInKg": 0,
+     "recruitedFrom": "Launceston (Tas)",
+     "debutYear": "2019",
+     "draftType": "National Draft",
+     "draftPosition": "9",
+     "metadata": {}
+    },
+    "jumperNumber": 1,
+    "position": "MEDIUM_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 2474,
+     "providerId": "CD_I1008230",
+     "firstName": "Nick",
+     "surname": "Murray",
+     "dateOfBirth": "2000-12-18",
+     "draftYear": "2020",
+     "heightInCm": 195,
+     "weightInKg": 0,
+     "recruitedFrom": "Wangaratta Rovers (Vic)/Adelaide (SANFL)",
+     "debutYear": "2021",
+     "draftType": "Pre-Season",
+     "metadata": {}
+    },
+    "jumperNumber": 9,
+    "position": "KEY_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 4046,
+     "providerId": "CD_I1008384",
+     "firstName": "Riley",
+     "surname": "Thilthorpe",
+     "dateOfBirth": "2002-07-07",
+     "draftYear": "2020",
+     "heightInCm": 201,
+     "weightInKg": 0,
+     "recruitedFrom": "Goodwood (SA)/West Adelaide (SANFL)",
+     "debutYear": "2021",
+     "draftType": "National Draft",
+     "draftPosition": "2",
+     "metadata": {}
+    },
+    "jumperNumber": 7,
+    "position": "KEY_FORWARD"
+   },
+   {
+    "player": {
+     "id": 4050,
+     "providerId": "CD_I1009029",
+     "firstName": "James",
+     "surname": "Borlase",
+     "dateOfBirth": "2002-07-18",
+     "draftYear": "2023",
+     "heightInCm": 192,
+     "weightInKg": 0,
+     "recruitedFrom": "Unley (SA)/Sturt (SANFL)",
+     "debutYear": "2023",
+     "draftType": "Rookie Elevation",
+     "draftPosition": "20",
+     "metadata": {}
+    },
+    "jumperNumber": 35,
+    "position": "KEY_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 2696,
+     "providerId": "CD_I1011981",
+     "firstName": "Josh",
+     "surname": "Worrell",
+     "dateOfBirth": "2001-04-11",
+     "draftYear": "2019",
+     "heightInCm": 195,
+     "weightInKg": 0,
+     "recruitedFrom": "Bentleigh (Vic)/Haileybury College (Vic)/Sandringham U18",
+     "debutYear": "2021",
+     "draftType": "National Draft",
+     "draftPosition": "28",
+     "metadata": {}
+    },
+    "jumperNumber": 24,
+    "position": "MEDIUM_DEFENDER"
+   },
+   {
+    "player": {
+     "id": 4049,
+     "providerId": "CD_I1012218",
+     "firstName": "Luke",
+     "surname": "Pedlar",
+     "dateOfBirth": "2002-05-17",
+     "draftYear": "2020",
+     "heightInCm": 183,
+     "weightInKg": 0,
+     "recruitedFrom": "Kingston (SA)/Prince Alfred College (SA)/Glenelg (SANFL)/Adelaide",
+     "debutYear": "2021",
+     "draftType": "National Draft",
+     "draftPosition": "11",
+     "metadata": {}
+    },
+    "jumperNumber": 10,
+    "position": "MEDIUM_FORWARD"
+   }
+  ]
+ },
+ "_request": {
+  "teamId": "1",
+  "compSeasonId": "85"
+ }
+}

@@ -1,0 +1,30 @@
+schema: world_rugby_rankings
+kind: dataframe
+columns:
+- name: ranking
+  type: character
+  description: ''
+- name: effective_date
+  type: date
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: previous_position
+  type: integer
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: team_abbreviation
+  type: character
+  description: ''
+- name: points
+  type: number
+  description: ''
+- name: previous_points
+  type: number
+  description: ''

@@ -1,0 +1,33 @@
+schema: champion_data_player_stats
+kind: dataframe
+columns:
+- name: match_id
+  type: integer
+  description: ''
+- name: squad_id
+  type: integer
+  description: ''
+- name: squad_name
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: jersey
+  type: integer
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: period
+  type: integer
+  description: ''
+- name: stat
+  type: character
+  description: ''
+- name: value
+  type: number
+  description: ''

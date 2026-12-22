@@ -29,6 +29,7 @@ the maintainers' captures.
 | `state__nfl.json` | `/state/nfl` |
 | `players__nfl.json` | `/players/nfl` (id-keyed map; first 3 keys kept) |
 | `players__nfl__trending__add.json` | `/players/nfl/trending/add` |
+| `variants/players__nfl_gsis.json` | `/players/nfl`, captured 2026-12-22 (HTTP 200, 12,229 players), trimmed to 4: two whose `gsis_id` has a leading space, one clean, one null (NM-0587) |
 
 Example league `289646328504385536` (2018), draft `257270643320426496`, week `1`, user
 `457511950237696`. Arrays are cut to their first 3 elements at every depth; the players map

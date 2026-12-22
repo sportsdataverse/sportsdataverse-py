@@ -900,3 +900,11 @@ def test_the_runtime_tables_cover_every_wrapper_route():
         assert path in {e[0] for e in gen_acb.ENDPOINTS.values()}
         for _bpath, key in scope:
             assert key in {"matchId", "competitionId", "editionId", "roundId", "weekId", "clubId", "playerLicenceId"}
+
+
+def test_standings_come_in_table_order():
+    """The route lists clubs in no order (4, 18, 16, ... in this capture); the frame reads as the table (NM-0581)."""
+    raw = _full("standings.json")
+    served = [s["position"] for s in raw["standings"]]
+    assert served != sorted(served)
+    assert P.parse_acb_standings(raw)["position"].to_list() == sorted(served)

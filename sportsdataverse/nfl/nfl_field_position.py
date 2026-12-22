@@ -53,6 +53,7 @@ def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True
             seasons concatenated). Needs the drive fields (``drive.id``,
             ``drive.result``, ``drive.start.yardLine``), ``homeTeamId``,
             ``period`` and ``start.pos_team.id`` / ``start.def_pos_team.id``.
+            Preseason plays (``season_type`` 1, in the release from 2026) are dropped.
         exclude_garbage: drop drives that start in garbage time.
 
     Returns:
@@ -83,6 +84,9 @@ def fit_nfl_field_position_ep(pbp: pl.DataFrame, *, exclude_garbage: bool = True
     if missing:
         # nflverse-shaped play-by-play has no ESPN drive fields; without them every drive drops out silently
         raise ValueError(f"fit_nfl_field_position_ep needs espn_nfl_pbp columns {missing}")
+    if "season_type" in plays.columns:
+        # a play with no known season type stays in
+        plays = plays.filter(pl.col("season_type").cast(pl.Float64, strict=False).ne_missing(1.0))
     drives = _drives_from_pbp(plays, exclude_garbage=exclude_garbage)
     return fit_field_position_ep(drives, start_col="start_yardline_own", pts_col="drive_pts")
 

@@ -10,6 +10,7 @@ description: "sdv-py MMA: endpoint references, dataset loaders and parsers for M
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 30 | none |
+| [UFC event statistics files](#ufc-event-statistics-files) | `d29dxerjsp82wz.cloudfront.net` | 4 | none (undocumented files behind ufc.com) |
 
 ## ESPN {#espn}
 
@@ -18,6 +19,12 @@ description: "sdv-py MMA: endpoint references, dataset loaders and parsers for M
 | [ESPN site API (v2)](reference/site) | 2 |
 | [ESPN web API (v3)](reference/web) | 1 |
 | [ESPN core API (v2)](reference/core) | 27 |
+
+## UFC event statistics files {#ufc-event-statistics-files}
+
+| Reference | Functions |
+|---|---:|
+| [UFC event statistics files (the ones ufc.com polls; runtime only, no key)](reference/ufc) | 4 |
 
 ## Examples
 

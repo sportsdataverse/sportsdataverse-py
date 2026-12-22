@@ -49,6 +49,70 @@ def test_the_bowls_segment_carries_every_cfp_game():
     assert cfp <= bowls
 
 
+def _season_get(monkeypatch, cfp=None):
+    """Serve the 2025 postseason captures: the playoff group answers only under its own ``groupId``."""
+    bowls, playoff = (_load(FOX / f"fox_cfb_segment_2025_{n}.json") for n in ("bowls", "cfp"))
+    asked = []
+
+    def fake_get(path, params=None, **k):
+        group = params["groupId"]
+        if path == "cfb/scoreboard/main":
+            sid = "2025-cfp-2" if group == "cfp" else "2025-bowls-2"
+            return {"selectionGroupList": [{"selectionList": [{"id": sid}]}]}
+        asked.append((path.rsplit("/", 1)[1], group))
+        if path.endswith("2025-cfp-2") and group == "cfp":
+            if cfp is not None:
+                raise cfp
+            return playoff
+        return bowls
+
+    monkeypatch.setattr(ext, "_fox_get", fake_get)
+    return asked
+
+
+def test_a_season_labels_every_postseason_game(monkeypatch):
+    """Fox titles one day per segment and calls the bowls 'WEEK 0'; no game may lose its label (NM-0587)."""
+    asked = _season_get(monkeypatch)
+    df = ext.fox_cfb_schedule(2025)
+    assert asked == [("2025-bowls-2", "2"), ("2025-cfp-2", "cfp")]
+    assert dict(df["week_label"].value_counts().rows()) == {"Bowls": 36, "Playoffs": 11}
+    cfp = {r["game_id"] for r in ext._parse_fox_segment(_load(FOX / "fox_cfb_segment_2025_cfp.json"), "c")}
+    assert set(df.filter(df["week_label"] == "Playoffs")["game_id"]) == cfp
+
+
+def test_a_season_without_a_playoff_segment_keeps_its_bowls(monkeypatch):
+    """The playoff segment id is remapped onto every season, so a 404 for it is an answer, not a failure."""
+    from sportsdataverse.errors import AssetFetchError, NoDataError
+
+    _season_get(monkeypatch, cfp=NoDataError("404"))
+    df = ext.fox_cfb_schedule(2025)
+    assert df.height == 47 and df["week_label"].unique().to_list() == ["Bowls"]
+    _season_get(monkeypatch, cfp=AssetFetchError("503"))
+    with pytest.raises(AssetFetchError):
+        ext.fox_cfb_schedule(2025)
+
+
+def test_a_conference_filter_reaches_the_playoff_segment(monkeypatch):
+    """Only the default FBS group is swapped for ``cfp``; the caller's own filter is sent as given."""
+    asked = _season_get(monkeypatch)
+    ext.fox_cfb_schedule(segment_id="2025-cfp-2", group_id="1")
+    ext.fox_cfb_schedule(segment_id="2025-cfp-2")
+    assert asked == [("2025-cfp-2", "1"), ("2025-cfp-2", "cfp")]
+
+
+def test_every_day_of_a_week_carries_its_label():
+    """Real NFL week, same Bifrost shape: a title on the first day only, the prefix on every day."""
+    raw = _load(HERE.parent / "fixtures" / "fox_api" / "league_scores_segment.json")
+    assert {r["week_label"] for r in ext._parse_fox_segment(raw, "2026-3-1")} == {"Week 3"}
+
+
+def test_league_leaders_name_their_board(monkeypatch):
+    raw = _load(HERE.parent / "fixtures" / "fox" / "cfb_league_stats_con_passing_1.json")
+    monkeypatch.setattr(ext, "_fox_get", lambda *a, **k: raw)
+    df = ext.fox_cfb_league_leaders("passing", page=1)
+    assert df.filter(df["leaderboard"] == "pyds")["pyds"].to_list()[0] == "4,330"
+
+
 def _main_with(cfp_failures, exc=ConnectionError("fox down")):
     main = {"selectionGroupList": [{"selectionList": [{"id": "2025-1-1"}, {"id": "2025-bowls-2"}]}]}
     cfp_main = {"selectionGroupList": [{"selectionList": [{"id": "2025-cfp-2"}]}]}

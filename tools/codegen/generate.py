@@ -278,6 +278,9 @@ _NONLEAGUE_HOMES = (
     "espn_content",
     "espn_fantasy",
     "thesportsdb",
+    "boxing",
+    "champion_data",
+    "ncaa_gql",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
@@ -294,8 +297,8 @@ _NESTED_HOMES = {
     **{h: f"hockey.{h}" for h in _EURO_HOCKEY_HOMES},
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
-    # a cross-sport provider born under providers/ (no top-level alias)
-    "espn_fantasy": "providers.espn_fantasy",
+    # cross-sport providers born under providers/ (no top-level alias)
+    **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql")},
     # moved from the top level (old paths alias through sportsdataverse._MOVED)
     "euroleague": "basketball.euroleague",
     **{h: f"providers.{h}" for h in ("cbs", "fox", "yahoo", "espn_content", "thesportsdb")},
@@ -374,6 +377,20 @@ _NO_R_DICT_FAMILIES = frozenset(
         "pleague_preciser",
         "cba",
         "sportality",
+        # the leagues' own feeds (runtime only)
+        "nascar",
+        "indycar",
+        "motogp",
+        "ufc",
+        "boxerbook",
+        "open_boxing",
+        "world_rugby",
+        "nrl",
+        "champion_data",
+        "afl",
+        "squiggle",
+        "fivb",
+        "ncaa_gql",
     },
 )
 
@@ -2608,6 +2625,20 @@ FLAT_APIS = [
     ("f1", "f1"),  # Jolpica F1 (Ergast-compatible)
     ("pgatour", "golf"),  # PGA TOUR GraphQL (orchestrator.pgatour.com), runtime only
     ("pll", "lacrosse"),  # Premier Lacrosse League stats API (stats.premierlacrosseleague.com), runtime only
+    # the leagues' own feeds, runtime only (transport and table helpers in sportsdataverse/_league_feeds.py)
+    ("nascar", "racing"),  # NASCAR's own results files (cf.nascar.com)
+    ("indycar", "racing"),  # IndyCar results (www.indycar.com)
+    ("motogp", "racing"),  # MotoGP results (api.motogp.pulselive.com)
+    ("ufc", "mma"),  # UFC live statistics files
+    ("boxerbook", "boxing"),  # Boxerbook API v1 (boxerbook.com)
+    ("open_boxing", "boxing"),  # Open Boxing static files (openboxing.org, MIT)
+    ("world_rugby", "rugby"),  # World Rugby API v3
+    ("nrl", "rugby_league"),  # NRL.com page data
+    ("champion_data", "champion_data"),  # Champion Data match centre files (netball, rugby league)
+    ("afl", "australian_football"),  # AFL API v2 (aflapi.afl.com.au)
+    ("squiggle", "australian_football"),  # Squiggle API (api.squiggle.com.au)
+    ("fivb", "volleyball"),  # FIVB VIS web service
+    ("ncaa_gql", "ncaa_gql"),  # NCAA.com scoreboard GraphQL (sdataprod.ncaa.com)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -2938,6 +2969,9 @@ _COVERAGE_LEAGUES = [
     "espn_content",
     "espn_fantasy",
     "thesportsdb",
+    "boxing",
+    "champion_data",
+    "ncaa_gql",
     "sihf",
     *_EURO_HOCKEY_HOMES,
     *_BASKETBALL_HOMES,
@@ -3380,6 +3414,19 @@ _FLAT_API_DOC = {
     "f1": "Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour)",
     "pgatour": "PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY)",
     "pll": "Premier Lacrosse League stats API (stats.premierlacrosseleague.com; runtime only, no key, the site's Referer)",
+    "nascar": "NASCAR results files (cf.nascar.com; runtime only, no key)",
+    "indycar": "IndyCar results (www.indycar.com/api/results; runtime only, no key)",
+    "motogp": "MotoGP results API (api.motogp.pulselive.com; runtime only, no key)",
+    "ufc": "UFC event statistics files (the ones ufc.com polls; runtime only, no key)",
+    "boxerbook": "Boxerbook API v1 (boxerbook.com/v1; credit with a link, 50 calls a day without a key)",
+    "open_boxing": "Open Boxing title history (openboxing.org; MIT License)",
+    "world_rugby": "World Rugby API v3 (api.wr-rims-prod.pulselive.com; runtime only, no key)",
+    "nrl": "NRL.com page data (www.nrl.com; runtime only, no key)",
+    "champion_data": "Champion Data match centres (mc.championdata.com; runtime only, no key)",
+    "afl": "AFL API v2 (aflapi.afl.com.au; runtime only, no key)",
+    "squiggle": "Squiggle API (api.squiggle.com.au; tips, ladders and models)",
+    "fivb": "FIVB VIS web service (www.fivb.org; runtime only, no key)",
+    "ncaa_gql": "NCAA.com scoreboard GraphQL (sdataprod.ncaa.com; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",
@@ -4941,10 +4988,14 @@ _LEAGUE_GROUPS: dict[str, str] = {
     "f1": "Motorsport",
     "racing": "Motorsport",
     "mma": "Combat sports",
+    "boxing": "Combat sports",
     **dict.fromkeys(("rugby", "rugby_league", "australian_football"), "Rugby & Australian football"),
     **dict.fromkeys(("volleyball", "field_hockey", "water_polo"), "Volleyball, field hockey & water polo"),
     "odds": "Betting & prediction markets",
-    **dict.fromkeys(("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb"), "Cross-sport providers"),
+    **dict.fromkeys(
+        ("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb", "champion_data", "ncaa_gql"),
+        "Cross-sport providers",
+    ),
 }
 # Sport of a documented league that leagues.yaml does not list (releases-only or hand-written modules).
 _EXTRA_LEAGUE_SPORT = {
@@ -4999,6 +5050,9 @@ _LEAGUE_LABELS = {
     "espn_content": "ESPN content (news)",
     "espn_fantasy": "ESPN Fantasy",
     "thesportsdb": "TheSportsDB",
+    "boxing": "Boxing",
+    "champion_data": "Champion Data (netball, rugby league)",
+    "ncaa_gql": "NCAA.com scoreboards",
     "sihf": "SIHF (Swiss hockey)",
     "icehl": "ICE Hockey League",
     "metal": "Metal Ligaen",

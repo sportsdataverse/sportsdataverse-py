@@ -45,6 +45,9 @@ frames:
   - name: status_description
     type: character
     description: ''
+  - name: status_state
+    type: character
+    description: ''
   - name: is_final
     type: character
     description: ''

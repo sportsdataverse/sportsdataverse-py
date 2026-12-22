@@ -1,0 +1,570 @@
+{
+ "data": {
+  "playbyplay": {
+   "__typename": "PlayByPlay",
+   "contestId": 6645228,
+   "title": "WVB PLAY-BY-PLAY",
+   "description": "Louisville vs Penn St.",
+   "divisionName": "d1",
+   "status": "final",
+   "period": 3,
+   "minutes": "",
+   "seconds": "",
+   "teams": [
+    {
+     "__typename": "ContestTeam",
+     "isHome": true,
+     "teamId": "46061",
+     "seoname": "louisville",
+     "name6Char": "LOUIS",
+     "nameShort": "Louisville",
+     "nameFull": "University of Louisville",
+     "teamName": "Cardinals",
+     "color": "#EE2722"
+    },
+    {
+     "__typename": "ContestTeam",
+     "isHome": false,
+     "teamId": "46614",
+     "seoname": "penn-st",
+     "name6Char": "PENNST",
+     "nameShort": "Penn St.",
+     "nameFull": "Pennsylvania State University",
+     "teamName": "Nittany Lions",
+     "color": "#041E42"
+    }
+   ],
+   "periods": [
+    {
+     "__typename": "PlayByPlayDetails",
+     "periodNumber": 1,
+     "periodDisplay": "1st",
+     "playbyplayStats": [
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville starters: Kamden Schrand; Chloe Chicoine; Nayelis Cabello; Hannah Sherman; Kalyssa Blackshear; Brooke Bultema.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. starters: Kendall Northern; Alexis Stucky; Gabrielle Nichols; Kennedy Martin; Haley Burgdorf; Whitney Lauenstein.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:02",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:02"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:22",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Attack error by Kennedy Martin (from Jocelyn Nathan).",
+         "homeScore": 1,
+         "visitorScore": 0,
+         "clock": "00:22"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:30",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Brooke Bultema; Payton Petersen; Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:30"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:56",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Whitney Lauenstein (from Alexis Stucky).",
+         "homeScore": 1,
+         "visitorScore": 1,
+         "clock": "00:56"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:07",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Emmi Sellman.",
+         "homeScore": null,
+         "visitorScore": 1,
+         "clock": "01:07"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:25",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Emmi Sellman (from Alexis Stucky).",
+         "homeScore": 1,
+         "visitorScore": 2,
+         "clock": "01:25"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:50",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Emmi Sellman (from Jocelyn Nathan).",
+         "homeScore": 1,
+         "visitorScore": 3,
+         "clock": "01:50"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:08",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Jocelyn Nathan.",
+         "homeScore": null,
+         "visitorScore": 3,
+         "clock": "02:08"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:16",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Chloe Chicoine (from Nayelis Cabello).",
+         "homeScore": 2,
+         "visitorScore": 3,
+         "clock": "02:16"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:20",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Hannah Kenny.",
+         "homeScore": null,
+         "visitorScore": 3,
+         "clock": "02:20"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "__typename": "PlayByPlayDetails",
+     "periodNumber": 2,
+     "periodDisplay": "2nd",
+     "playbyplayStats": [
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville starters: Chloe Chicoine; Nayelis Cabello; Brooke Bultema; Payton Petersen; Hannah Kenny; Chloe Meester.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. starters: Alexis Stucky; Kennedy Martin; Gabrielle Nichols; Emmi Sellman; Lexi Gin; Ava Falduto.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:15",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Ava Falduto.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:15"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:19",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:19"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:39",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Service ace (Haley Burgdorf).",
+         "homeScore": 1,
+         "visitorScore": 0,
+         "clock": "00:39"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:55",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Whitney Lauenstein (from Alexis Stucky).",
+         "homeScore": 1,
+         "visitorScore": 1,
+         "clock": "00:55"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:00",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Gabrielle Nichols; Ava Falduto; Ava Falduto.",
+         "homeScore": null,
+         "visitorScore": 1,
+         "clock": "01:00"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:23",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Haley Burgdorf (from Alexis Stucky).",
+         "homeScore": 1,
+         "visitorScore": 2,
+         "clock": "01:23"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:37",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Chloe Chicoine.",
+         "homeScore": 2,
+         "visitorScore": 2,
+         "clock": "02:37"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:43",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Brooke Bultema; Payton Petersen; Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 2,
+         "clock": "02:43"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:59",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Gabrielle Nichols (from Alexis Stucky).",
+         "homeScore": 2,
+         "visitorScore": 3,
+         "clock": "02:59"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "03:04",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Kendall Northern; Ava Falduto; Jocelyn Nathan.",
+         "homeScore": null,
+         "visitorScore": 3,
+         "clock": "03:04"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "__typename": "PlayByPlayDetails",
+     "periodNumber": 3,
+     "periodDisplay": "3rd",
+     "playbyplayStats": [
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville starters: Chloe Chicoine; Nayelis Cabello; Jessica Drapp; Hannah Kenny; Chloe Meester; Molly Urban; Hannah Sherman.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. starters: Alexis Stucky; Kennedy Martin; Emmi Sellman; Lexi Gin; Ryla Jones; Ava Falduto.",
+         "homeScore": null,
+         "visitorScore": null,
+         "clock": ""
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:16",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:16"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:35",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Jocelyn Nathan.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "00:35"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "00:59",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Service error.",
+         "homeScore": 1,
+         "visitorScore": 0,
+         "clock": "00:59"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:04",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Louisville subs: Brooke Bultema; Payton Petersen; Payton Petersen.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "01:04"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:07",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Kendall Northern; Jocelyn Nathan; Ava Falduto.",
+         "homeScore": null,
+         "visitorScore": 0,
+         "clock": "01:07"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "01:40",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Chloe Chicoine (from Kamden Schrand).",
+         "homeScore": 2,
+         "visitorScore": 0,
+         "clock": "01:40"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:16",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Kennedy Martin (from Alexis Stucky).",
+         "homeScore": 2,
+         "visitorScore": 1,
+         "clock": "02:16"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:22",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Kendall Northern; Ava Falduto; Jocelyn Nathan.",
+         "homeScore": null,
+         "visitorScore": 1,
+         "clock": "02:22"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:24",
+       "teamId": 46614,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Penn St. subs: Emmi Sellman.",
+         "homeScore": null,
+         "visitorScore": 1,
+         "clock": "02:24"
+        }
+       ]
+      },
+      {
+       "__typename": "PlayByPlayGenericSport",
+       "clock": "02:38",
+       "teamId": 46061,
+       "plays": [
+        {
+         "__typename": "GenericPlay",
+         "playText": "Kill by Brooke Bultema (from Nayelis Cabello).",
+         "homeScore": 3,
+         "visitorScore": 1,
+         "clock": "02:38"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "_request": {
+  "contest_id": "6645228",
+  "sport_code": "WVB"
+ }
+}

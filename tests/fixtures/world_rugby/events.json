@@ -1,0 +1,359 @@
+{
+ "pageInfo": {
+  "page": 0,
+  "numPages": 25,
+  "pageSize": 100,
+  "numEntries": 2409
+ },
+ "content": [
+  {
+   "id": "14bc12d5-59bd-4c9e-b1cf-653ce66b72b7",
+   "altId": "14bc12d5-59bd-4c9e-b1cf-653ce66b72b7",
+   "label": "Men's Rugby World Cup 2027",
+   "sport": "mru",
+   "start": {
+    "millis": 1822348800000,
+    "gmtOffset": 0.0,
+    "label": "2027-10-01"
+   },
+   "end": {
+    "millis": 1826064000000,
+    "gmtOffset": 0.0,
+    "label": "2027-11-13"
+   },
+   "abbr": "Australia",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "a1dcf161-5c9c-471c-96cf-65456a20b01a",
+   "altId": "a1dcf161-5c9c-471c-96cf-65456a20b01a",
+   "label": "2027 British & Irish Lions Womens Tour (NZL)",
+   "sport": "wru",
+   "start": {
+    "millis": 1819972800000,
+    "gmtOffset": 12.0,
+    "label": "2027-09-04"
+   },
+   "end": {
+    "millis": 1821787200000,
+    "gmtOffset": 12.0,
+    "label": "2027-09-25"
+   },
+   "abbr": "",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "9dfb3705-57b7-480f-8e24-c86378b8e729",
+   "altId": "9dfb3705-57b7-480f-8e24-c86378b8e729",
+   "label": "World Rugby Junior World Championship 2027",
+   "sport": "jmu",
+   "start": {
+    "millis": 1813881600000,
+    "gmtOffset": 0.0,
+    "label": "2027-06-25"
+   },
+   "end": {
+    "millis": 1815264000000,
+    "gmtOffset": 0.0,
+    "label": "2027-07-11"
+   },
+   "abbr": "Georgia",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "5745adcf-13c6-456d-bf01-d0b928f36c90",
+   "altId": "5745adcf-13c6-456d-bf01-d0b928f36c90",
+   "label": "HSBC SVNS World Championship 2027 Mens - Bordeaux",
+   "sport": "mrs",
+   "start": {
+    "millis": 1811455200000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-28"
+   },
+   "end": {
+    "millis": 1811628000000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-30"
+   },
+   "abbr": "Bordeaux",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "seriesAltId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "47a636ce-8e80-4610-ac0b-17d7dfbe0d7c",
+   "altId": "47a636ce-8e80-4610-ac0b-17d7dfbe0d7c",
+   "label": "HSBC SVNS World Championship 2027 Womens - Bordeaux",
+   "sport": "wrs",
+   "start": {
+    "millis": 1811455200000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-28"
+   },
+   "end": {
+    "millis": 1811628000000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-30"
+   },
+   "abbr": "Bordeaux",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "ce9f0456-5edb-46ef-ad04-2f3af91bb42a",
+   "seriesAltId": "ce9f0456-5edb-46ef-ad04-2f3af91bb42a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "611828a4-22c3-4b37-9d29-7c56c7906a48",
+   "altId": "611828a4-22c3-4b37-9d29-7c56c7906a48",
+   "label": "HSBC SVNS World Championship 2027 Mens - Valladolid",
+   "sport": "mrs",
+   "start": {
+    "millis": 1810850400000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-21"
+   },
+   "end": {
+    "millis": 1811023200000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-23"
+   },
+   "abbr": "Valladolid",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "seriesAltId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "181b7bc8-b895-4306-b030-c667946a58b2",
+   "altId": "181b7bc8-b895-4306-b030-c667946a58b2",
+   "label": "HSBC SVNS World Championship 2027 Womens - Valladolid",
+   "sport": "wrs",
+   "start": {
+    "millis": 1810850400000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-21"
+   },
+   "end": {
+    "millis": 1811023200000,
+    "gmtOffset": 2.0,
+    "label": "2027-05-23"
+   },
+   "abbr": "Valladolid",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "ce9f0456-5edb-46ef-ad04-2f3af91bb42a",
+   "seriesAltId": "ce9f0456-5edb-46ef-ad04-2f3af91bb42a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "932b0a89-80aa-47dc-94a0-d1bc5d058579",
+   "altId": "932b0a89-80aa-47dc-94a0-d1bc5d058579",
+   "label": "The Rugby Championship 2027",
+   "sport": "mru",
+   "start": {
+    "millis": 1808524800000,
+    "gmtOffset": 0.0,
+    "label": "2027-04-24"
+   },
+   "end": {
+    "millis": 1822262400000,
+    "gmtOffset": 0.0,
+    "label": "2027-09-30"
+   },
+   "abbr": "",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "b0b2bbf1-8f7a-40a0-a96b-ca828c30fd74",
+   "altId": "b0b2bbf1-8f7a-40a0-a96b-ca828c30fd74",
+   "label": "O'Reilly Cup 2027",
+   "sport": "wru",
+   "start": {
+    "millis": 1808524800000,
+    "gmtOffset": 0.0,
+    "label": "2027-04-24"
+   },
+   "end": {
+    "millis": 1822262400000,
+    "gmtOffset": 0.0,
+    "label": "2027-09-30"
+   },
+   "abbr": "",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "08aad900-57ca-4e4b-9de4-7a6c0df9f62e",
+   "altId": "08aad900-57ca-4e4b-9de4-7a6c0df9f62e",
+   "label": "2027 Womens Six Nations",
+   "sport": "wru",
+   "start": {
+    "millis": 1807315200000,
+    "gmtOffset": 0.0,
+    "label": "2027-04-10"
+   },
+   "end": {
+    "millis": 1810339200000,
+    "gmtOffset": 0.0,
+    "label": "2027-05-15"
+   },
+   "abbr": "",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": null,
+   "seriesAltId": null,
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "434568aa-0c0b-4005-99a3-7f7b530f2e4b",
+   "altId": "434568aa-0c0b-4005-99a3-7f7b530f2e4b",
+   "label": "HSBC SVNS World Championship 2027 Mens - Hong Kong",
+   "sport": "mrs",
+   "start": {
+    "millis": 1807200000000,
+    "gmtOffset": 8.0,
+    "label": "2027-04-09"
+   },
+   "end": {
+    "millis": 1807372800000,
+    "gmtOffset": 8.0,
+    "label": "2027-04-11"
+   },
+   "abbr": "Hong Kong",
+   "winningTeam": null,
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "seriesAltId": "c88cc1b4-c3f1-4e42-9b49-d66150ddd63a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  },
+  {
+   "id": "d45db457-09c9-4603-8991-5abbcb94277b",
+   "altId": "d45db457-09c9-4603-8991-5abbcb94277b",
+   "label": "HSBC SVNS 2027 Mens - Cape Town",
+   "sport": "mrs",
+   "start": {
+    "millis": 1796421600000,
+    "gmtOffset": 2.0,
+    "label": "2026-12-05"
+   },
+   "end": {
+    "millis": 1796508000000,
+    "gmtOffset": 2.0,
+    "label": "2026-12-06"
+   },
+   "abbr": "Cape Town",
+   "winningTeam": {
+    "id": "2408",
+    "altId": "d31fb0f6-a435-4218-af36-df87298ffb98",
+    "name": "Argentina 7s",
+    "abbreviation": "ARG",
+    "countryCode": null,
+    "annotations": null,
+    "metadata": {}
+   },
+   "eventStatus": {
+    "eventStatusID": 1,
+    "eventStatusName": "Scheduled"
+   },
+   "seriesId": "b7430b31-4f62-4950-b229-c781f6ba490a",
+   "seriesAltId": "b7430b31-4f62-4950-b229-c781f6ba490a",
+   "rankingsWeight": 0.0,
+   "metadata": {},
+   "impactPlayers": null,
+   "teamPerformances": null
+  }
+ ],
+ "_request": {
+  "sort": "desc",
+  "pageSize": "100",
+  "page": "0"
+ }
+}

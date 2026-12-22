@@ -1,0 +1,524 @@
+{
+ "items": [
+  {
+   "rider": {
+    "id": "ab06dbae-7d6e-47c3-b63f-b7ac6b7d3bcd",
+    "full_name": "Marco Bezzecchi",
+    "country": {
+     "iso": "IT",
+     "name": "Italy",
+     "region_iso": ""
+    },
+    "legacy_id": 8688,
+    "riders_id": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e",
+    "riders_api_uuid": "e622ec5b-5ccf-457c-a67f-ec028f0ddf6e"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 1,
+   "qualifying_time": "01:28.652",
+   "team_name": "Aprilia Racing"
+  },
+  {
+   "rider": {
+    "id": "f55b433d-38b8-4d1d-bb3a-a709c82a0260",
+    "full_name": "Marc Marquez",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 7444,
+    "riders_id": "23e50438-a657-4fb0-a190-3262b5472f29",
+    "riders_api_uuid": "23e50438-a657-4fb0-a190-3262b5472f29"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 2,
+   "qualifying_time": "01:28.687",
+   "team_name": "Ducati Lenovo Team"
+  },
+  {
+   "rider": {
+    "id": "58448742-f520-466a-a1a1-bf3286cce9c3",
+    "full_name": "Raul Fernandez",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 8269,
+    "riders_id": "eec1f7dc-b115-44f6-82aa-73130e5c92cf",
+    "riders_api_uuid": "eec1f7dc-b115-44f6-82aa-73130e5c92cf"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 3,
+   "qualifying_time": "01:28.876",
+   "team_name": "Trackhouse MotoGP Team"
+  },
+  {
+   "rider": {
+    "id": "6c33de41-f014-4f17-8dc9-e6f36e61026a",
+    "full_name": "Fabio Di Giannantonio",
+    "country": {
+     "iso": "IT",
+     "name": "Italy",
+     "region_iso": ""
+    },
+    "legacy_id": 8539,
+    "riders_id": "525b1551-f10b-4cfd-9b43-59af6fca654b",
+    "riders_api_uuid": "525b1551-f10b-4cfd-9b43-59af6fca654b"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 4,
+   "qualifying_time": "01:28.918",
+   "team_name": "Pertamina Enduro VR46 Racing Team"
+  },
+  {
+   "rider": {
+    "id": "5cbd7eb6-ccfc-4b9f-aad1-ede25d394f7b",
+    "full_name": "Jorge Martin",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 8146,
+    "riders_id": "5b9af34e-da94-4ca2-9c4c-6be0fc8b1bbc",
+    "riders_api_uuid": "5b9af34e-da94-4ca2-9c4c-6be0fc8b1bbc"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 5,
+   "qualifying_time": "01:29.001",
+   "team_name": "Aprilia Racing"
+  },
+  {
+   "rider": {
+    "id": "a6108385-dd4c-490d-b02e-542ed0275f79",
+    "full_name": "Pedro Acosta",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 8658,
+    "riders_id": "ea39a0af-95d3-4a37-81a7-f332efdb9216",
+    "riders_api_uuid": "ea39a0af-95d3-4a37-81a7-f332efdb9216"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 6,
+   "qualifying_time": "01:29.061",
+   "team_name": "Red Bull KTM Factory Racing"
+  },
+  {
+   "rider": {
+    "id": "e7e4c72e-952e-4f64-8e8a-a47ff590fade",
+    "full_name": "Alex Marquez",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 8173,
+    "riders_id": "41195f0f-9817-4a4d-913e-c1fbbb351d9b",
+    "riders_api_uuid": "41195f0f-9817-4a4d-913e-c1fbbb351d9b"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 7,
+   "qualifying_time": "01:29.077",
+   "team_name": "BK8 Gresini Racing MotoGP"
+  },
+  {
+   "rider": {
+    "id": "eb47c439-e136-40ff-9534-5c612853f529",
+    "full_name": "Ai Ogura",
+    "country": {
+     "iso": "JP",
+     "name": "Japan",
+     "region_iso": ""
+    },
+    "legacy_id": 8680,
+    "riders_id": "244b6f51-ac33-40ee-876d-9401dc9d1346",
+    "riders_api_uuid": "244b6f51-ac33-40ee-876d-9401dc9d1346"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 8,
+   "qualifying_time": "01:29.211",
+   "team_name": "Trackhouse MotoGP Team"
+  },
+  {
+   "rider": {
+    "id": "a73f8ef2-784f-4f52-8511-1d315fd3a459",
+    "full_name": "Franco Morbidelli",
+    "country": {
+     "iso": "IT",
+     "name": "Italy",
+     "region_iso": ""
+    },
+    "legacy_id": 7741,
+    "riders_id": "4113c5f7-33c5-4246-b05b-3f81f4ddbd8f",
+    "riders_api_uuid": "4113c5f7-33c5-4246-b05b-3f81f4ddbd8f"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 9,
+   "qualifying_time": "01:29.321",
+   "team_name": "Pertamina Enduro VR46 Racing Team"
+  },
+  {
+   "rider": {
+    "id": "9a441928-d1af-452d-afce-fa028c044932",
+    "full_name": "Joan Mir",
+    "country": {
+     "iso": "ES",
+     "name": "Spain",
+     "region_iso": ""
+    },
+    "legacy_id": 8141,
+    "riders_id": "f55f9c34-8621-437b-ae04-ae2418720204",
+    "riders_api_uuid": "f55f9c34-8621-437b-ae04-ae2418720204"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 10,
+   "qualifying_time": "01:29.385",
+   "team_name": "Honda HRC Castrol"
+  },
+  {
+   "rider": {
+    "id": "ba579548-f026-402b-a607-38db5317d33f",
+    "full_name": "Brad Binder",
+    "country": {
+     "iso": "ZA",
+     "name": "South Africa",
+     "region_iso": ""
+    },
+    "legacy_id": 7646,
+    "riders_id": "ade5ef32-01ea-487c-95ca-491544a668ed",
+    "riders_api_uuid": "ade5ef32-01ea-487c-95ca-491544a668ed"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 11,
+   "qualifying_time": "01:29.402",
+   "team_name": "Red Bull KTM Factory Racing"
+  },
+  {
+   "rider": {
+    "id": "487440af-cfa9-478a-903b-4e893ee18d3a",
+    "full_name": "Johann Zarco",
+    "country": {
+     "iso": "FR",
+     "name": "France",
+     "region_iso": ""
+    },
+    "legacy_id": 7236,
+    "riders_id": "4a439bde-305a-4995-b3e7-783fa99f784a",
+    "riders_api_uuid": "4a439bde-305a-4995-b3e7-783fa99f784a"
+   },
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "name": "MotoGP™",
+    "legacy_id": 3
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "qualifying_position": 12,
+   "qualifying_time": "01:29.532",
+   "team_name": "Castrol Honda LCR"
+  }
+ ],
+ "_request": {
+  "event_id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+  "category_id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942"
+ }
+}

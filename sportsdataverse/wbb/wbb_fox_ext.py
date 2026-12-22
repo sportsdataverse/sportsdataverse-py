@@ -496,10 +496,14 @@ def fox_wbb_league_leaders(
 ) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
     """WBB statistical leaders (``stats-con``); who=player|team.
 
+    One page stacks several top-25 leaderboards, and ``leaderboard`` names the stat each row is ranked
+    by. A stat is filled only on the boards that show it, so filter to one board before reading a column.
+
     Args:
         category: Stat category. Defaults to ``"scoring"``.
         who: ``"player"`` or ``"team"``. Defaults to ``"player"``.
-        page: 0-based result page. Defaults to ``0``.
+        page: 0-based group of leaderboards, not a further page of the same one.
+            Defaults to ``0``. The category's other stats are on ``1`` and up.
         return_parsed: If ``True`` (default) flatten the leader tables to a
             DataFrame; if ``False`` return the raw JSON ``dict``.
         return_as_pandas: If ``True`` return a pandas DataFrame; otherwise
@@ -521,6 +525,10 @@ def fox_wbb_league_leaders(
 
             from sportsdataverse.wbb import fox_wbb_league_leaders
             df = fox_wbb_league_leaders("scoring")
+
+        Which leaderboards the page holds::
+
+            df["leaderboard"].unique(maintain_order=True).to_list()
 
         See Also:
             * `wehoop`_ - R sister package for women's college basketball

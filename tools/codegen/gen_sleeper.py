@@ -63,6 +63,21 @@ _SHORTS: Dict[str, str] = {
     "/players/nfl/trending/add": "trending_adds",
 }
 
+# Added to the spec's summary: what a caller has to know that the spec does not say.
+_SUMMARY_NOTES: Dict[str, str] = {
+    "players": "Most players have no gsis_id here; to join nflverse data use the sleeper_id of load_nfl_ff_playerids().",
+}
+
+# Column prose the spec and the returns doc lack, per wrapper; consulted before them.
+_COLUMN_NOTES: Dict[str, Dict[str, str]] = {
+    "players": {
+        "gsis_id": (
+            "NFL GSIS player id (e.g. '00-0035057'). Null for about two thirds of players, active ones included, "
+            "so join nflverse data through the sleeper_id of load_nfl_ff_playerids() instead."
+        ),
+    },
+}
+
 
 def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     short = _SHORTS[path]
@@ -85,7 +100,9 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     assert not {"league", "sport"} & {p["name"] for p in path_params}, path
     entry: Dict[str, Any] = {
         "short": short,
-        "summary": (op.get("summary") or f"Fetch {path}").rstrip(".") + ".",
+        "summary": " ".join(
+            filter(None, [(op.get("summary") or f"Fetch {path}").rstrip(".") + ".", _SUMMARY_NOTES.get(short)])
+        ),
         "path": path,
         "parser": "parse_sleeper",
         "returns_schema": f"native/{STEM}/{short}",
@@ -147,7 +164,9 @@ def main() -> None:
             schema["columns"] = []
         else:
             schema["columns"] = columns_from_frame(
-                parse_capture(capture, parse_sleeper), descriptions, leaf_fallback=False
+                parse_capture(capture, parse_sleeper),
+                [_COLUMN_NOTES.get(short, {}), *descriptions],
+                leaf_fallback=False,
             )
         write_yaml(schema_dir / f"{short}.yaml", schema)
     print(f"{STEM}: {len(ops)} endpoints, {unverified} unverified")

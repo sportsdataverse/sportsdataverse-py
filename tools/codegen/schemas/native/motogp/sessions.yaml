@@ -1,0 +1,45 @@
+schema: motogp_sessions
+kind: dataframe
+columns:
+- name: session_id
+  type: character
+  description: ''
+- name: event_id
+  type: character
+  description: ''
+- name: category_id
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: session_type
+  type: character
+  description: ''
+- name: session_number
+  type: integer
+  description: ''
+- name: session_start
+  type: datetime
+  description: ''
+- name: status
+  type: character
+  description: ''
+- name: circuit
+  type: character
+  description: ''
+- name: track_condition
+  type: character
+  description: ''
+- name: weather
+  type: character
+  description: ''
+- name: air_temperature
+  type: character
+  description: ''
+- name: ground_temperature
+  type: character
+  description: ''
+- name: humidity
+  type: character
+  description: ''

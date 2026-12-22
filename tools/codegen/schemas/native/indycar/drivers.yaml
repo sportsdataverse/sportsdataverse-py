@@ -1,0 +1,30 @@
+schema: indycar_drivers
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: driver_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: wins
+  type: integer
+  description: ''
+- name: poles
+  type: integer
+  description: ''
+- name: top_5
+  type: integer
+  description: ''
+- name: best_finish
+  type: integer
+  description: ''

@@ -1,0 +1,135 @@
+{
+ "meta": {
+  "code": 200,
+  "pagination": {
+   "page": 0,
+   "numPages": 2,
+   "pageSize": 100,
+   "numEntries": 191
+  }
+ },
+ "venues": [
+  {
+   "id": 1,
+   "providerId": "CD_V160",
+   "name": "TIO Stadium",
+   "abbreviation": "TIO",
+   "location": "Darwin",
+   "state": "NT",
+   "timezone": "Australia/Darwin",
+   "landOwner": "Larrakia"
+  },
+  {
+   "id": 2,
+   "providerId": "CD_V181",
+   "name": "Cazalys Stadium",
+   "abbreviation": "CS",
+   "location": "Cairns",
+   "state": "QLD",
+   "timezone": "Australia/Brisbane",
+   "landOwner": "Yidinji"
+  },
+  {
+   "id": 3,
+   "providerId": "CD_V190",
+   "name": "Marvel Stadium",
+   "abbreviation": "MRVL",
+   "location": "Melbourne",
+   "state": "VIC",
+   "timezone": "Australia/Melbourne",
+   "landOwner": "Wurundjeri"
+  },
+  {
+   "id": 4,
+   "providerId": "CD_V200",
+   "name": "UTAS Stadium",
+   "abbreviation": "UTAS",
+   "location": "Launceston",
+   "state": "TAS",
+   "timezone": "Australia/Hobart",
+   "landOwner": "Palawa"
+  },
+  {
+   "id": 5,
+   "providerId": "CD_V150",
+   "name": "Corroboree Group Oval Manuka",
+   "abbreviation": "CGOM",
+   "location": "Canberra",
+   "state": "ACT",
+   "timezone": "Australia/Canberra",
+   "landOwner": "Ngunnawal"
+  },
+  {
+   "id": 6,
+   "providerId": "CD_V402",
+   "name": "Blacktown ISP",
+   "abbreviation": "BISP",
+   "location": "Sydney",
+   "state": "NSW",
+   "timezone": "Australia/Sydney",
+   "landOwner": "Darug"
+  },
+  {
+   "id": 7,
+   "providerId": "CD_V2",
+   "name": "Ninja Stadium",
+   "abbreviation": "NS",
+   "location": "Hobart",
+   "state": "TAS",
+   "timezone": "Australia/Hobart",
+   "landOwner": "Palawa"
+  },
+  {
+   "id": 8,
+   "providerId": "CD_V43",
+   "name": "ENGIE Stadium",
+   "abbreviation": "ES",
+   "location": "Sydney",
+   "state": "NSW",
+   "timezone": "Australia/Sydney",
+   "landOwner": "Wangal"
+  },
+  {
+   "id": 9,
+   "providerId": "CD_V60",
+   "name": "SCG",
+   "abbreviation": "SCG",
+   "location": "Sydney",
+   "state": "NSW",
+   "timezone": "Australia/Sydney",
+   "landOwner": "Gadigal"
+  },
+  {
+   "id": 10,
+   "providerId": "CD_V9",
+   "name": "ANZ Stadium",
+   "abbreviation": "ANZ",
+   "location": "Sydney",
+   "state": "NSW",
+   "timezone": "Australia/Sydney"
+  },
+  {
+   "id": 11,
+   "providerId": "CD_V81",
+   "name": "People First Stadium",
+   "abbreviation": "PFS",
+   "location": "Gold Coast",
+   "state": "QLD",
+   "timezone": "Australia/Brisbane",
+   "landOwner": "Yugambeh"
+  },
+  {
+   "id": 13,
+   "providerId": "CD_V40",
+   "name": "MCG",
+   "abbreviation": "MCG",
+   "location": "Melbourne",
+   "state": "VIC",
+   "timezone": "Australia/Melbourne",
+   "landOwner": "Wurundjeri"
+  }
+ ],
+ "_request": {
+  "pageSize": "100"
+ }
+}

@@ -223,6 +223,29 @@ def yahoo_cfb_player_season_stats(
     return _frame(rows, return_as_pandas)
 
 
+#: Seasons Yahoo serves wrong sack and interception totals for. In 2013-2016 every team's are "0". 2017 to 2024 were
+#: compared with ESPN's for Alabama, Clemson, Georgia, Ohio State and Oregon on 2026-12-22: 2018-2021 are up to double
+#: for some of the five, passing touchdowns included; 2017 and 2022-2024 agree, two sack totals a sack apart. The other
+#: columns were not compared, beyond passing yards. The legacy query serves the same totals.
+_ZERO_SACKS_INTS = range(2013, 2017)
+_INFLATED_SACKS_INTS = range(2018, 2022)
+
+
+def _warn_bad_totals(season: int) -> None:
+    """Warn (as the caller's caller) when Yahoo's totals for ``season`` are known to be wrong."""
+    if season in _ZERO_SACKS_INTS:
+        what = "are 0 for every team"
+    elif season in _INFLATED_SACKS_INTS:
+        what = "are too high for some teams, as are some passing touchdown totals"
+    else:
+        return
+    warnings.warn(
+        f"Yahoo's {season} college football sack and interception totals {what}. Use another source for them.",
+        UserWarning,
+        stacklevel=3,
+    )
+
+
 @overload
 def yahoo_cfb_team_season_stats(
     season: int = ...,
@@ -267,6 +290,10 @@ def yahoo_cfb_team_season_stats(
     Wraps the shangrila ``leagueStatsByTeam`` query (all stat groups in one
     call, pivoted wide with one column per ``statId``).
 
+    Yahoo has no team stats before 2013: an earlier season gives a zero-row frame. Its sack and interception
+    totals are 0 for every team in 2013-2016 and too high for some teams in 2018-2021 (some passing touchdown
+    totals too), so those seasons warn.
+
     Args:
         season: Season year (2013-present). Defaults to ``2024``.
         league_structure: Yahoo league-structure id (division filter).
@@ -308,6 +335,8 @@ def yahoo_cfb_team_season_stats(
     rows = _flatten_modern(raw, "footballStats")
     for r in rows:
         r["season"] = season
+    if rows:
+        _warn_bad_totals(season)
     return _frame(rows, return_as_pandas)
 
 
@@ -470,6 +499,9 @@ def yahoo_cfb_team_season_stats_legacy(
     Wraps the legacy ``seasonTeamStatsFootball{Category}`` query (one stat
     category per call), pivoted wide with one column per ``statId``.
 
+    The totals are the modern query's: a season before 2013 gives a zero-row frame, and the ``Passing`` and
+    ``Defense`` categories warn for 2013-2016 and 2018-2021 (see :func:`yahoo_cfb_team_season_stats`).
+
     Args:
         season: Season year (2013-present). Defaults to ``2024``.
         category: Stat category, one of
@@ -523,6 +555,8 @@ def yahoo_cfb_team_season_stats_legacy(
     for r in rows:
         r["season"] = season
         r["category"] = category
+    if rows and category in ("Passing", "Defense"):
+        _warn_bad_totals(season)
     return _frame(rows, return_as_pandas)
 
 

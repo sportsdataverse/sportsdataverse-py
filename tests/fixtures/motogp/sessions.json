@@ -1,0 +1,800 @@
+{
+ "items": [
+  {
+   "date": "2026-02-27T10:45:00+00:00",
+   "number": 1,
+   "condition": {
+    "track": "Dry",
+    "air": "31º",
+    "humidity": "60%",
+    "ground": "39º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP1/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "09b8ea49-a870-470e-91a1-3fc0a82f7c6a",
+   "type": "FP",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-02-27T15:00:00+00:00",
+   "number": null,
+   "condition": {
+    "track": "Dry",
+    "air": "32º",
+    "humidity": "57%",
+    "ground": "40º",
+    "weather": "Light-Rain"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/PR/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "c1952164-7ff7-4e18-9406-0f7933ec891b",
+   "type": "PR",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-02-28T10:10:00+00:00",
+   "number": 2,
+   "condition": {
+    "track": "Dry",
+    "air": "28º",
+    "humidity": "73%",
+    "ground": "31º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/FP2/CombinedPracticeTimes.pdf",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "26b3bed0-b810-4bc6-acd3-d326d86b299e",
+   "type": "FP",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-02-28T10:50:00+00:00",
+   "number": 1,
+   "condition": {
+    "track": "Dry",
+    "air": "30º",
+    "humidity": "68%",
+    "ground": "39º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q1/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "b74018f0-bb19-449d-81ae-f0125505029f",
+   "type": "Q",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-02-28T11:15:00+00:00",
+   "number": 2,
+   "condition": {
+    "track": "Dry",
+    "air": "30º",
+    "humidity": "68%",
+    "ground": "40º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/Grid.pdf",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/Q2/QualifyingResults.pdf",
+     "menu_position": 2
+    }
+   },
+   "id": "a78879a7-e82e-4feb-89ba-1c2291e0ce9d",
+   "type": "Q",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-02-28T15:00:00+00:00",
+   "number": null,
+   "condition": {
+    "track": "Dry",
+    "air": "33º",
+    "humidity": "54%",
+    "ground": "52º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/LapChart.pdf",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/analysisbylap.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/FastLapRider.pdf",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/Grid.pdf",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/SPR/worldstanding.pdf",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "d3e62405-3f19-40db-99f7-a8c943032512",
+   "type": "SPR",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-03-01T10:40:00+00:00",
+   "number": null,
+   "condition": {
+    "track": "Dry",
+    "air": "30º",
+    "humidity": "64%",
+    "ground": "29º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/Grid.pdf",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/BestPartialTime.pdf",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/WUP/MaximumSpeed.pdf",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "5696b2ee-41fc-4382-9c00-f8b19bdbd1f4",
+   "type": "WUP",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  },
+  {
+   "date": "2026-03-01T15:00:00+00:00",
+   "number": null,
+   "condition": {
+    "track": "Dry",
+    "air": "35º",
+    "humidity": "42%",
+    "ground": "55º",
+    "weather": "Partly-Cloudy"
+   },
+   "circuit": "Chang International Circuit",
+   "session_files": {
+    "classification": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/Classification.pdf",
+     "menu_position": 1
+    },
+    "analysis": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/Analysis.pdf",
+     "menu_position": 2
+    },
+    "average_speed": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/AverageSpeed.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_sequence": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/FastLapSequence.pdf",
+     "menu_position": 2
+    },
+    "lap_chart": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/LapChart.pdf",
+     "menu_position": 2
+    },
+    "analysis_by_lap": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/analysisbylap.pdf",
+     "menu_position": 2
+    },
+    "fast_lap_rider": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/FastLapRider.pdf",
+     "menu_position": 2
+    },
+    "grid": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/Grid.pdf",
+     "menu_position": 2
+    },
+    "session": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/Session.pdf",
+     "menu_position": 2
+    },
+    "world_standing": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/MotoGP/RAC/worldstanding.pdf",
+     "menu_position": 2
+    },
+    "best_partial_time": {
+     "url": "",
+     "menu_position": 2
+    },
+    "maximum_speed": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_practice": {
+     "url": "",
+     "menu_position": 2
+    },
+    "combined_classification": {
+     "url": "",
+     "menu_position": 2
+    }
+   },
+   "id": "656efa33-5c39-4d93-b8ef-8b669fdbec05",
+   "type": "RAC",
+   "category": {
+    "id": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942",
+    "legacy_id": 3,
+    "name": "MotoGP™"
+   },
+   "event": {
+    "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+    "name": "GRAND PRIX OF THAILAND",
+    "sponsored_name": "PT Grand Prix of Thailand",
+    "short_name": "THA",
+    "test": false,
+    "season": "2026",
+    "circuit": {
+     "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+     "name": "Chang International Circuit",
+     "legacy_id": 106,
+     "place": "Buriram",
+     "nation": "THA",
+     "events_id": null
+    },
+    "country": {
+     "iso": "TH",
+     "name": "Thailand",
+     "region_iso": ""
+    }
+   },
+   "status": "FINISHED"
+  }
+ ],
+ "_request": {
+  "eventUuid": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+  "categoryUuid": "e8c110ad-64aa-4e8e-8a86-f2f152f6a942"
+ }
+}

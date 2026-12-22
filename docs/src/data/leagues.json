@@ -607,6 +607,21 @@
           "prefix": "thesportsdb",
           "label": "TheSportsDB",
           "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "boxing",
+          "label": "Boxing",
+          "group": "Combat sports"
+        },
+        {
+          "prefix": "champion_data",
+          "label": "Champion Data (netball, rugby league)",
+          "group": "Cross-sport providers"
+        },
+        {
+          "prefix": "ncaa_gql",
+          "label": "NCAA.com scoreboards",
+          "group": "Cross-sport providers"
         }
       ]
     }

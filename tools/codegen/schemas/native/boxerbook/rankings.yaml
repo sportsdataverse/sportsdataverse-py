@@ -1,0 +1,39 @@
+schema: boxerbook_rankings
+kind: dataframe
+columns:
+- name: publisher
+  type: character
+  description: ''
+- name: division
+  type: character
+  description: ''
+- name: division_name
+  type: character
+  description: ''
+- name: sex
+  type: character
+  description: ''
+- name: list_date
+  type: date
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: boxer_id
+  type: integer
+  description: ''
+- name: slug
+  type: character
+  description: ''
+- name: name
+  type: character
+  description: ''
+- name: record
+  type: character
+  description: ''
+- name: rating
+  type: number
+  description: ''
+- name: rating_deviation
+  type: number
+  description: ''

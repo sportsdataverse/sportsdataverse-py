@@ -1,0 +1,910 @@
+{
+ "filterCompetitions": [
+  {
+   "name": "Telstra Premiership",
+   "value": 111,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Telstra Women's Premiership",
+   "value": 161,
+   "theme": {
+    "key": "nrl-womens-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Pre-Season Challenge",
+   "value": 119,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "The Knock On Effect NSW Cup",
+   "value": 113,
+   "theme": {
+    "key": "nsw-cup",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Hostplus Cup",
+   "value": 114,
+   "theme": {
+    "key": "qrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  }
+ ],
+ "filterRounds": [
+  {
+   "name": "Round 1",
+   "value": 1
+  },
+  {
+   "name": "Round 2",
+   "value": 2
+  },
+  {
+   "name": "Round 3",
+   "value": 3
+  },
+  {
+   "name": "Round 4",
+   "value": 4
+  },
+  {
+   "name": "Round 5",
+   "value": 5
+  },
+  {
+   "name": "Round 6",
+   "value": 6
+  },
+  {
+   "name": "Round 7",
+   "value": 7
+  },
+  {
+   "name": "Round 8",
+   "value": 8
+  },
+  {
+   "name": "Round 9",
+   "value": 9
+  },
+  {
+   "name": "Round 10",
+   "value": 10
+  },
+  {
+   "name": "Round 11",
+   "value": 11
+  },
+  {
+   "name": "Round 12",
+   "value": 12
+  }
+ ],
+ "filterSeasons": [
+  {
+   "name": "2027",
+   "value": 2027
+  },
+  {
+   "name": "2026",
+   "value": 2026
+  },
+  {
+   "name": "2025",
+   "value": 2025
+  },
+  {
+   "name": "2024",
+   "value": 2024
+  },
+  {
+   "name": "2023",
+   "value": 2023
+  },
+  {
+   "name": "2022",
+   "value": 2022
+  },
+  {
+   "name": "2021",
+   "value": 2021
+  },
+  {
+   "name": "2020",
+   "value": 2020
+  },
+  {
+   "name": "2019",
+   "value": 2019
+  },
+  {
+   "name": "2018",
+   "value": 2018
+  },
+  {
+   "name": "2017",
+   "value": 2017
+  },
+  {
+   "name": "2016",
+   "value": 2016
+  }
+ ],
+ "finalistTeams": 0,
+ "positions": [
+  {
+   "clubProfileUrl": "/clubs/penrith-panthers/",
+   "movement": "up",
+   "next": {
+    "fullName": "Sydney Roosters",
+    "teamId": 500001,
+    "nickname": "Roosters",
+    "theme": {
+     "key": "roosters",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/panthers-v-roosters/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 18,
+    "drawn": 0,
+    "lost": 6,
+    "byes": 3,
+    "points for": 683,
+    "points against": 347,
+    "points difference": 336,
+    "home record": "10 - 2",
+    "away record": "8 - 4",
+    "points": 42,
+    "bonus points": 0,
+    "streak": "3W",
+    "form": "3 - 2",
+    "average losing margin": 9.2,
+    "average winning margin": 21.7,
+    "golden point": 1,
+    "close games": 7,
+    "day record": "4-0-0",
+    "night record": "14-0-6",
+    "players used": 25
+   },
+   "teamNickname": "Panthers",
+   "theme": {
+    "key": "panthers",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/warriors/",
+   "movement": "down",
+   "next": {
+    "fullName": "Dolphins",
+    "teamId": 500723,
+    "nickname": "Dolphins",
+    "theme": {
+     "key": "dolphins",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202612210315",
+      "badge-light.png": "202612210315",
+      "badge-light.svg": "202612210315",
+      "badge.png": "202612210315",
+      "badge.svg": "202612210315",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202612210315",
+      "silhouette.svg": "202612210315",
+      "text.svg": "202612210315"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/warriors-v-dolphins/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 18,
+    "drawn": 0,
+    "lost": 6,
+    "byes": 3,
+    "points for": 728,
+    "points against": 418,
+    "points difference": 310,
+    "home record": "10 - 2",
+    "away record": "8 - 4",
+    "points": 42,
+    "bonus points": 0,
+    "streak": "5W",
+    "form": "5 - 0",
+    "average losing margin": 8.3,
+    "average winning margin": 20.0,
+    "golden point": 0,
+    "close games": 5,
+    "day record": "5-0-2",
+    "night record": "13-0-4",
+    "players used": 30
+   },
+   "teamNickname": "Warriors",
+   "theme": {
+    "key": "warriors",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/dolphins/",
+   "movement": "none",
+   "next": {
+    "fullName": "Warriors",
+    "teamId": 500032,
+    "nickname": "Warriors",
+    "theme": {
+     "key": "warriors",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge-light.png": "202612210316",
+      "badge-light.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/warriors-v-dolphins/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 17,
+    "drawn": 0,
+    "lost": 7,
+    "byes": 3,
+    "points for": 662,
+    "points against": 506,
+    "points difference": 156,
+    "home record": "8 - 4",
+    "away record": "9 - 3",
+    "points": 40,
+    "bonus points": 0,
+    "streak": "5W",
+    "form": "5 - 0",
+    "average losing margin": 18.3,
+    "average winning margin": 16.7,
+    "golden point": 1,
+    "close games": 7,
+    "day record": "3-0-3",
+    "night record": "14-0-4",
+    "players used": 28
+   },
+   "teamNickname": "Dolphins",
+   "theme": {
+    "key": "dolphins",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/sydney-roosters/",
+   "movement": "none",
+   "next": {
+    "fullName": "Penrith Panthers",
+    "teamId": 500014,
+    "nickname": "Panthers",
+    "theme": {
+     "key": "panthers",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge-light.png": "202612210316",
+      "badge-light.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/panthers-v-roosters/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 16,
+    "drawn": 0,
+    "lost": 8,
+    "byes": 3,
+    "points for": 619,
+    "points against": 501,
+    "points difference": 118,
+    "home record": "8 - 4",
+    "away record": "8 - 4",
+    "points": 38,
+    "bonus points": 0,
+    "streak": "3L",
+    "form": "2 - 3",
+    "average losing margin": 20.4,
+    "average winning margin": 17.6,
+    "golden point": 0,
+    "close games": 6,
+    "day record": "3-0-1",
+    "night record": "13-0-7",
+    "players used": 33
+   },
+   "teamNickname": "Roosters",
+   "theme": {
+    "key": "roosters",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/cronulla-sutherland-sharks/",
+   "movement": "none",
+   "next": {
+    "fullName": "North Queensland Cowboys",
+    "teamId": 500012,
+    "nickname": "Cowboys",
+    "theme": {
+     "key": "cowboys",
+     "logos": {
+      "badge-basic24-light.svg": "202612210315",
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202612210315",
+      "badge-light.png": "202612210315",
+      "badge-light.svg": "202612210315",
+      "badge.png": "202612210315",
+      "badge.svg": "202612210315",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202612210315",
+      "silhouette.svg": "202612210315",
+      "text.svg": "202612210315"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/sharks-v-cowboys/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 14,
+    "drawn": 0,
+    "lost": 10,
+    "byes": 3,
+    "points for": 672,
+    "points against": 523,
+    "points difference": 149,
+    "home record": "8 - 4",
+    "away record": "6 - 6",
+    "points": 34,
+    "bonus points": 0,
+    "streak": "2L",
+    "form": "1 - 4",
+    "average losing margin": 15.1,
+    "average winning margin": 21.4,
+    "golden point": 0,
+    "close games": 5,
+    "day record": "8-0-4",
+    "night record": "6-0-6",
+    "players used": 28
+   },
+   "teamNickname": "Sharks",
+   "theme": {
+    "key": "sharks",
+    "logos": {
+     "badge-basic24-light.svg": "202612172300",
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612172300",
+     "badge-light.png": "202612172300",
+     "badge-light.svg": "202612172300",
+     "badge.png": "202612172300",
+     "badge.svg": "202612172300",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316",
+     "badge-basic16.svg": "202612172300",
+     "badge-basic16-light.svg": "202612172300"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/south-sydney-rabbitohs/",
+   "movement": "none",
+   "next": {
+    "fullName": "Newcastle Knights",
+    "teamId": 500003,
+    "nickname": "Knights",
+    "theme": {
+     "key": "knights",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202611262206",
+      "badge-light.png": "202611262206",
+      "badge-light.svg": "202611262206",
+      "badge.png": "202611262206",
+      "badge.svg": "202611262206",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202611262206",
+      "badge-basic16.svg": "202611262206",
+      "badge-basic16-light.svg": "202611262206",
+      "badge-basic24-light.svg": "202611262206"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/rabbitohs-v-knights/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 14,
+    "drawn": 0,
+    "lost": 10,
+    "byes": 3,
+    "points for": 694,
+    "points against": 581,
+    "points difference": 113,
+    "home record": "9 - 3",
+    "away record": "5 - 7",
+    "points": 34,
+    "bonus points": 0,
+    "streak": "2W",
+    "form": "4 - 1",
+    "average losing margin": 12.9,
+    "average winning margin": 17.3,
+    "golden point": 0,
+    "close games": 6,
+    "day record": "4-0-5",
+    "night record": "10-0-5",
+    "players used": 32
+   },
+   "teamNickname": "Rabbitohs",
+   "theme": {
+    "key": "rabbitohs",
+    "logos": {
+     "badge-basic24-light.svg": "202612210316",
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/newcastle-knights/",
+   "movement": "none",
+   "next": {
+    "fullName": "South Sydney Rabbitohs",
+    "teamId": 500005,
+    "nickname": "Rabbitohs",
+    "theme": {
+     "key": "rabbitohs",
+     "logos": {
+      "badge-basic24-light.svg": "202612210316",
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge-light.png": "202612210316",
+      "badge-light.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/rabbitohs-v-knights/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 14,
+    "drawn": 0,
+    "lost": 10,
+    "byes": 3,
+    "points for": 633,
+    "points against": 591,
+    "points difference": 42,
+    "home record": "8 - 4",
+    "away record": "6 - 6",
+    "points": 34,
+    "bonus points": 0,
+    "streak": "2L",
+    "form": "2 - 2",
+    "average losing margin": 13.3,
+    "average winning margin": 12.5,
+    "golden point": 0,
+    "close games": 10,
+    "day record": "11-0-7",
+    "night record": "3-0-3",
+    "players used": 29
+   },
+   "teamNickname": "Knights",
+   "theme": {
+    "key": "knights",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202611262206",
+     "badge-light.png": "202611262206",
+     "badge-light.svg": "202611262206",
+     "badge.png": "202611262206",
+     "badge.svg": "202611262206",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202611262206",
+     "badge-basic16.svg": "202611262206",
+     "badge-basic16-light.svg": "202611262206",
+     "badge-basic24-light.svg": "202611262206"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/north-queensland-cowboys/",
+   "movement": "none",
+   "next": {
+    "fullName": "Cronulla-Sutherland Sharks",
+    "teamId": 500028,
+    "nickname": "Sharks",
+    "theme": {
+     "key": "sharks",
+     "logos": {
+      "badge-basic24-light.svg": "202612172300",
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612172300",
+      "badge-light.png": "202612172300",
+      "badge-light.svg": "202612172300",
+      "badge.png": "202612172300",
+      "badge.svg": "202612172300",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316",
+      "badge-basic16.svg": "202612172300",
+      "badge-basic16-light.svg": "202612172300"
+     }
+    },
+    "matchCentreUrl": "https://www.nrl.com/draw/nrl-premiership/2026/finals-week-1/sharks-v-cowboys/",
+    "isBye": false
+   },
+   "stats": {
+    "played": 24,
+    "wins": 13,
+    "drawn": 0,
+    "lost": 11,
+    "byes": 3,
+    "points for": 568,
+    "points against": 652,
+    "points difference": -84,
+    "home record": "7 - 5",
+    "away record": "6 - 6",
+    "points": 32,
+    "bonus points": 0,
+    "streak": "1L",
+    "form": "2 - 2",
+    "average losing margin": 22.1,
+    "average winning margin": 12.2,
+    "golden point": 2,
+    "close games": 6,
+    "day record": "2-0-4",
+    "night record": "11-0-7",
+    "players used": 28
+   },
+   "teamNickname": "Cowboys",
+   "theme": {
+    "key": "cowboys",
+    "logos": {
+     "badge-basic24-light.svg": "202612210315",
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/manly-warringah-sea-eagles/",
+   "movement": "none",
+   "stats": {
+    "played": 24,
+    "wins": 11,
+    "drawn": 0,
+    "lost": 13,
+    "byes": 3,
+    "points for": 623,
+    "points against": 524,
+    "points difference": 99,
+    "home record": "6 - 6",
+    "away record": "5 - 7",
+    "points": 28,
+    "bonus points": 0,
+    "streak": "1L",
+    "form": "2 - 3",
+    "average losing margin": 11.1,
+    "average winning margin": 22.1,
+    "golden point": 3,
+    "close games": 8,
+    "day record": "3-0-6",
+    "night record": "8-0-7",
+    "players used": 31
+   },
+   "teamNickname": "Sea Eagles",
+   "theme": {
+    "key": "sea-eagles",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/melbourne-storm/",
+   "movement": "up",
+   "stats": {
+    "played": 24,
+    "wins": 11,
+    "drawn": 0,
+    "lost": 13,
+    "byes": 3,
+    "points for": 594,
+    "points against": 576,
+    "points difference": 18,
+    "home record": "7 - 5",
+    "away record": "4 - 8",
+    "points": 28,
+    "bonus points": 0,
+    "streak": "2W",
+    "form": "3 - 1",
+    "average losing margin": 15.7,
+    "average winning margin": 20.2,
+    "golden point": 0,
+    "close games": 7,
+    "day record": "3-0-0",
+    "night record": "8-0-13",
+    "players used": 34
+   },
+   "teamNickname": "Storm",
+   "theme": {
+    "key": "storm",
+    "logos": {
+     "badge-basic24-light.svg": "202612210316",
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/canberra-raiders/",
+   "movement": "up",
+   "stats": {
+    "played": 24,
+    "wins": 11,
+    "drawn": 0,
+    "lost": 13,
+    "byes": 3,
+    "points for": 581,
+    "points against": 626,
+    "points difference": -45,
+    "home record": "5 - 7",
+    "away record": "6 - 6",
+    "points": 28,
+    "bonus points": 0,
+    "streak": "1W",
+    "form": "2 - 2",
+    "average losing margin": 14.9,
+    "average winning margin": 13.5,
+    "golden point": 1,
+    "close games": 8,
+    "day record": "7-0-5",
+    "night record": "4-0-8",
+    "players used": 28
+   },
+   "teamNickname": "Raiders",
+   "theme": {
+    "key": "raiders",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "clubProfileUrl": "/clubs/parramatta-eels/",
+   "movement": "none",
+   "stats": {
+    "played": 24,
+    "wins": 9,
+    "drawn": 0,
+    "lost": 15,
+    "byes": 3,
+    "points for": 497,
+    "points against": 678,
+    "points difference": -181,
+    "home record": "6 - 6",
+    "away record": "3 - 9",
+    "points": 24,
+    "bonus points": 0,
+    "streak": "1L",
+    "form": "2 - 3",
+    "average losing margin": 17.1,
+    "average winning margin": 8.4,
+    "golden point": 2,
+    "close games": 10,
+    "day record": "5-0-6",
+    "night record": "4-0-9",
+    "players used": 32
+   },
+   "teamNickname": "Eels",
+   "theme": {
+    "key": "eels",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202610280144",
+     "badge.png": "202610280144",
+     "badge.svg": "202610280144",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202610280144",
+     "badge-light.svg": "202610280144",
+     "badge-light.png": "202610280144",
+     "badge-basic16.svg": "202610280144",
+     "badge-basic16-light.svg": "202610280144",
+     "badge-basic24-light.svg": "202610280144"
+    }
+   }
+  }
+ ],
+ "selectedCompetitionId": 111,
+ "selectedRoundId": 27,
+ "selectedSeasonId": 2026,
+ "showOdds": false,
+ "showBonusPoints": false,
+ "_request": {
+  "season": "2026",
+  "competition": "111"
+ }
+}

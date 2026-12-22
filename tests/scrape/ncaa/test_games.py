@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
@@ -453,10 +455,25 @@ def test_a_game_another_process_stored_meanwhile_is_not_overwritten(tmp_path):
 
 
 def test_more_pages_replace_fewer_of_another_process_and_never_the_other_way(tmp_path):
-    folder = tmp_path.resolve() / "softball" / "raw" / "2025"
+    bundles = G._SeasonBundles(tmp_path.resolve() / "softball", "2025")
     none, some, full = ({"box_score": a, "team_stats": b} for a, b in (("", ""), ("page", ""), ("page", "page")))
     counts = dict.fromkeys(("captured", "skipped", "unavailable"), 0)
     for pages in (none, some, full, some, none, full):
-        G._store_game(folder, "1", pages, counts)
+        G._store_game(bundles, "1", pages, counts)
     assert _stored(tmp_path, "1")["pages"] == full
     assert counts == {"captured": 2, "skipped": 3, "unavailable": 1}
+
+
+def test_real_bundle_round_trip_uses_the_callers_sport_directory(tmp_path):
+    source = Path(__file__).resolve().parents[2] / "fixtures/ncaa/wbb_raw/wbb/raw/2015/385627.json.gz"
+    capture = read_bundle(source)
+    out = tmp_path / "nested" / "raw repo" / "wbb"
+    counts = dict.fromkeys(("captured", "skipped", "unavailable"), 0)
+    G._store_game(G._SeasonBundles(out, "2015"), "385627", capture["pages"], counts)
+    stored = read_bundle(out / "raw/2015/385627.json.gz")
+    for key in ("league", "season", "contest_id", "pages"):
+        assert stored[key] == capture[key]
+    assert counts["captured"] == 1
+    site = _Site({})
+    assert G.capture_games(["385627"], 2015, out=out, fetcher_factory=site)["skipped"] == 1
+    assert site.opened == 0

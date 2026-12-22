@@ -1,0 +1,18 @@
+schema: indycar_sessions
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: event_id
+  type: integer
+  description: ''
+- name: event_name
+  type: character
+  description: ''
+- name: session_id
+  type: integer
+  description: ''
+- name: session_name
+  type: character
+  description: ''

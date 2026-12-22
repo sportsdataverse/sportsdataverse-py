@@ -1,0 +1,27 @@
+schema: ncaa_gql_team_stats
+kind: dataframe
+columns:
+- name: contest_id
+  type: integer
+  description: ''
+- name: sport_code
+  type: character
+  description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: home_away
+  type: character
+  description: ''
+- name: stat_group
+  type: character
+  description: ''
+- name: stat
+  type: character
+  description: ''
+- name: value
+  type: character
+  description: ''

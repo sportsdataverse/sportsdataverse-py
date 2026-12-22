@@ -1,0 +1,153 @@
+{
+ "power": [
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Adelaide",
+   "power": "57.2000",
+   "sourceid": 1,
+   "teamid": 1,
+   "rank": 6,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Brisbane Lions",
+   "power": "59.3000",
+   "sourceid": 1,
+   "teamid": 2,
+   "rank": 4,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Carlton",
+   "power": "49.6000",
+   "sourceid": 1,
+   "teamid": 3,
+   "rank": 13,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Collingwood",
+   "power": "54.7000",
+   "sourceid": 1,
+   "teamid": 4,
+   "rank": 9,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Essendon",
+   "power": "46.3000",
+   "sourceid": 1,
+   "teamid": 5,
+   "rank": 17,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Fremantle",
+   "power": "57.0000",
+   "sourceid": 1,
+   "teamid": 6,
+   "rank": 8,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Geelong",
+   "power": "57.0000",
+   "sourceid": 1,
+   "teamid": 7,
+   "rank": 7,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Gold Coast",
+   "power": "62.2000",
+   "sourceid": 1,
+   "teamid": 8,
+   "rank": 2,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Greater Western Sydney",
+   "power": "53.2000",
+   "sourceid": 1,
+   "teamid": 9,
+   "rank": 10,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Hawthorn",
+   "power": "61.6000",
+   "sourceid": 1,
+   "teamid": 10,
+   "rank": 3,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 0,
+   "round": 3,
+   "team": "Melbourne",
+   "power": "49.9000",
+   "sourceid": 1,
+   "teamid": 11,
+   "rank": 12,
+   "year": 2026,
+   "updated": "2026-03-29 17:58:20",
+   "source": "Spline"
+  },
+  {
+   "dummy": 1,
+   "round": 3,
+   "team": "Adelaide",
+   "power": "89.0900",
+   "sourceid": 14,
+   "teamid": 1,
+   "rank": 6,
+   "year": 2026,
+   "updated": "2026-03-05 20:29:35",
+   "source": "Massey Ratings"
+  }
+ ],
+ "_request": {
+  "q": "power",
+  "year": "2026",
+  "round": "3"
+ }
+}

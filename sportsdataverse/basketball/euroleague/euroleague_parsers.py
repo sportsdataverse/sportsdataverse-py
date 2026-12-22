@@ -197,6 +197,8 @@ def parse_euroleague_points(
       and ``zone = ""`` (a sentinel, not a spot 1 cm from the hoop). Filter them out
       before plotting.
     * ``zone`` letters A-I: A rim, B/C close left/right, D/E mid, F/G long two, H/I three.
+    * **The three flags are set on makes only**: every miss says ``"0"`` (two full games checked
+      2026-12-22). They count points, not attempts, so no shooting percentage can come from them.
 
     Team A is the home side as measured on one game.
 

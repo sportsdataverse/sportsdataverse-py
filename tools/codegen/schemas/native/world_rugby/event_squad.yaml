@@ -1,0 +1,42 @@
+schema: world_rugby_event_squad
+kind: dataframe
+columns:
+- name: event_id
+  type: character
+  description: ''
+- name: team_id
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: player_name
+  type: character
+  description: ''
+- name: jersey
+  type: integer
+  description: ''
+- name: position
+  type: character
+  description: ''
+- name: position_label
+  type: character
+  description: ''
+- name: birth_date
+  type: date
+  description: ''
+- name: height
+  type: integer
+  description: ''
+- name: weight
+  type: integer
+  description: ''
+- name: debut_date
+  type: date
+  description: ''
+- name: matches
+  type: integer
+  description: ''
