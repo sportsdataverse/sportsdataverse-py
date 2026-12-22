@@ -172,6 +172,21 @@ def test_a_play_logged_out_of_order_does_not_cut_a_drive_in_two(steps):
     assert cm.football_chain_steps(late, "nfl")["unit"].n_unique() == steps["nfl"]["unit"].n_unique()
 
 
+def test_a_stray_first_row_does_not_name_the_drives_offense(steps):
+    raw = _read("nfl_pbp").with_columns(pl.col("game_id").cast(pl.String))
+    game = raw.filter(pl.col("game_id") == "401772510")
+    # the second drive opens with a kickoff (10); give its first snap (11) to the team that is on defense
+    snap = game.filter(pl.col("game_play_number") == 11)["start.pos_team.id"][0]
+    other = game.filter(pl.col("start.pos_team.id") != snap)["start.pos_team.id"][0]
+    here = (pl.col("game_id") == "401772510") & (pl.col("game_play_number") == 11)
+    team = pl.when(here).then(pl.lit(other)).otherwise("start.pos_team.id")
+    got = cm.football_chain_steps(raw.with_columns(team.alias("start.pos_team.id")), "nfl")
+    want = steps["nfl"]
+    assert got["unit"].drop_nulls().n_unique() == want["unit"].drop_nulls().n_unique()
+    assert got["unit"].is_not_null().sum() == want["unit"].is_not_null().sum() - 1  # only that snap leaves the drive
+    assert got["points"].sum() == want["points"].sum()
+
+
 def test_football_nodes_and_endings(steps):
     raw, s = _read("nfl_pbp"), steps["nfl"]
     ends = dict(s.filter(pl.col("next_node").str.starts_with(cm.END)).group_by("next_node").len().rows())
