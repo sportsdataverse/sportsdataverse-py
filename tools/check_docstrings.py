@@ -70,12 +70,24 @@ def _update_overloads(node: ast.stmt, aliases: dict[str, str]) -> None:
                 aliases.clear()
             elif not node.level and node.module in typing_modules and item.name == "overload":
                 aliases[name] = name
-    elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        aliases.pop(node.name, None)
     elif aliases:
-        for target in ast.walk(node):
-            if isinstance(target, ast.Name) and isinstance(target.ctx, (ast.Store, ast.Del)):
-                aliases.pop(target.id, None)
+        _invalidate_bindings(node, aliases)
+
+
+def _invalidate_bindings(node: ast.AST, aliases: dict[str, str]) -> None:
+    """Follow module writes without descending into local scopes."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        aliases.pop(node.name, None)
+    elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        aliases.pop(node.id, None)
+    elif isinstance(node, ast.Lambda) or (isinstance(node, ast.AnnAssign) and node.value is None):
+        return
+    else:
+        for child in ast.iter_child_nodes(node):
+            # Iteration targets are local. Assignment expressions in filters can still bind module names.
+            if isinstance(node, ast.comprehension) and child is node.target:
+                continue
+            _invalidate_bindings(child, aliases)
 
 
 def _overload_stubs(tree: ast.Module) -> set[ast.stmt]:
