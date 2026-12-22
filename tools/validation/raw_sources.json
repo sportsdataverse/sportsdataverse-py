@@ -1,5 +1,5 @@
 {
- "_doc": "Scraping-domain (-raw repo) sources for tools/validation/checks/raw_capture.py. Adding a source is one entry here plus a baseline refresh (python -m tools.validation.checks.raw_capture --refresh <source>). Each checkout resolves under $SDV_VALIDATION_RAW_ROOT. A family 'dir' may hold {season} for season-partitioned layouts. 'schedule_id' picks the schedule column a family's filenames key on (default: the schedule's id); 'inner_id_column' compares the id inside the file to that schedule column instead of the filename id. Spec: tools/validation/specs/2026-12-15-raw-captures-design.md.",
+ "_doc": "Scraping-domain (-raw repo) sources for tools/validation/checks/raw_capture.py. Adding a source is one entry here plus a baseline refresh (python -m tools.validation.checks.raw_capture --refresh <source>). Each checkout resolves under $SDV_VALIDATION_RAW_ROOT. A family 'dir' may hold {season} for season-partitioned layouts. 'schedule_id' picks the schedule column a family's filenames key on (default: the schedule's id); 'inner_id_column' compares the id inside the file to that schedule column instead of the filename id; 'final' ({path, in}) names the game state inside a capture and its finished values, so a completed game saved before it ended is an ERROR. Spec: tools/validation/specs/2026-12-15-raw-captures-design.md.",
  "defaults": {
   "scan_seasons": 2,
   "sample_newest": 20,
@@ -9,7 +9,7 @@
   "grace_days": 1,
   "missing_sample": 10
  },
- "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240.",
+ "_max_offseason_days": "Longest run of days with no completed game that still counts as the off-season; raw_freshness ERRORs past it. Set above the longest normal gap between consecutive completed-game dates in each repo's own schedule, 2015-2026 (measured 2026-12-15), COVID-2020 restarts excluded: NBA 133 (June Finals to late-October opener) -> 150; NHL 121 (June Cup Final to October opener) -> 150; MBB 220 and WBB 222 (early-April Final Four to November opener) -> 240; WNBA 253 (October Finals to May opener) -> 270; CFB 228 (January title game to late-August Week 0) -> 245; NFL 222 (February Super Bowl to September opener; the crosswalk has little preseason) -> 240. Measured 2026-12-22: PWHL 199 (May 20 Walter Cup Final to the December 5, 2026 opener) -> 220; MLB 156 (early-November World Series to the April opener, 2021 and 2022; the 2020 restart of 267 excluded) -> 175.",
  "sources": {
   "nba_raw": {
    "max_offseason_days": 150,
@@ -88,6 +88,27 @@
    "families": {
     "final": {"dir": "nhl/json/final", "suffix": ".json", "id_paths": [["game_info", 0, "game_id"]]},
     "raw": {"dir": "nhl/json/raw", "suffix": ".json", "id_paths": [["game_info", "id"]]}
+   }
+  },
+  "pwhl_raw": {
+   "max_offseason_days": 220,
+   "repo": "sportsdataverse/fastRhockey-pwhl-raw",
+   "checkout": "hockey-dev/fastRhockey-pwhl-raw",
+   "league": "pwhl",
+   "schedule": {"path": "pwhl/pwhl_schedule_master.parquet", "id": "game_id", "season": "season", "date": "game_date", "yearless_date_start_month": 8, "completed": {"column": "game_status", "starts_with": "Final"}},
+   "families": {
+    "final": {"dir": "pwhl/json/final", "suffix": ".json", "id_paths": [["game_info", 0, "game_id"]], "final": {"path": ["game_info", 0, "final"], "in": ["1"]}},
+    "raw": {"dir": "pwhl/json/raw", "suffix": ".json", "id_paths": [["summary_raw", "details", "id"]], "final": {"path": ["summary_raw", "details", "final"], "in": ["1"]}}
+   }
+  },
+  "mlb_raw": {
+   "max_offseason_days": 175,
+   "repo": "sportsdataverse/baseballr-mlb-raw",
+   "checkout": "baseballr-dev/baseballr-mlb-raw",
+   "league": "mlb",
+   "schedule": {"path": "mlb/raw/manifest/{season}.csv", "format": "csv", "id": "game_pk", "season": "season", "date": "game_date", "keep": {"column": "game_type", "in": ["R", "F", "D", "L", "W"]}, "completed": {"column": "status_code", "in": ["F"]}},
+   "families": {
+    "statsapi": {"dir": "mlb/raw/statsapi/{season}", "suffix": ".json.gz", "id_paths": [["gamePk"]], "final": {"path": ["gameData", "status", "abstractGameState"], "in": ["Final"]}}
    }
   }
  }

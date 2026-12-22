@@ -1,0 +1,251 @@
+{
+ "commit": "7a2215e3d8d617635d1e44f2be1123545fe376f4",
+ "families": {
+  "statsapi": {
+   "n_files": 149,
+   "second": {
+    "gameData": {
+     "keys": {
+      "absChallenges": {
+       "always": 0.5705,
+       "present": 0.5705,
+       "types": {
+        "object": 0.5705
+       }
+      },
+      "alerts": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "empty": 1.0
+       }
+      },
+      "datetime": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "flags": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "game": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "gameInfo": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "moundVisits": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "officialScorer": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "officialVenue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "players": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "primaryDatacaster": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "probablePitchers": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "review": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "status": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "teams": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "venue": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "weather": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 149
+    },
+    "liveData": {
+     "keys": {
+      "boxscore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "decisions": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "leaders": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "linescore": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      },
+      "plays": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "object": 1.0
+       }
+      }
+     },
+     "n_files": 149
+    },
+    "metaData": {
+     "keys": {
+      "gameEvents": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "logicalEvents": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "array": 1.0
+       }
+      },
+      "timeStamp": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "string": 1.0
+       }
+      },
+      "wait": {
+       "always": 1.0,
+       "present": 1.0,
+       "types": {
+        "number": 1.0
+       }
+      }
+     },
+     "n_files": 149
+    }
+   },
+   "top": {
+    "copyright": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "gameData": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "gamePk": {
+     "present": 1.0,
+     "types": {
+      "number": 1.0
+     }
+    },
+    "link": {
+     "present": 1.0,
+     "types": {
+      "string": 1.0
+     }
+    },
+    "liveData": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    },
+    "metaData": {
+     "present": 1.0,
+     "types": {
+      "object": 1.0
+     }
+    }
+   }
+  }
+ },
+ "repo": "sportsdataverse/baseballr-mlb-raw",
+ "seasons": [
+  2025,
+  2026
+ ],
+ "source": "mlb_raw"
+}

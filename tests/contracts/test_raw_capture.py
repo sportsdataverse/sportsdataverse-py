@@ -398,6 +398,9 @@ SINGLES = [
     ("cfb_raw", "final", "cfb_final_401858286.json.gz", "401858286"),
     ("nhl_raw", "final", "nhl_final_2025021177.json.gz", "2025021177"),
     ("nhl_raw", "raw", "nhl_raw_2026020532.json.gz", "2026020532"),
+    ("pwhl_raw", "final", "pwhl_final_18.json.gz", "18"),
+    ("pwhl_raw", "raw", "pwhl_raw_142.json.gz", "142"),
+    ("mlb_raw", "statsapi", "mlb_statsapi_824445.json.gz", "824445"),
 ]
 
 
@@ -407,6 +410,7 @@ def test_real_capture_matches_production_config_and_baseline(source, family, fna
     payload = json.loads(gzip.decompress((FIX / "single" / fname).read_bytes()))
     cfg = rc.source_config(source)
     assert rc.inner_id(payload, cfg["families"][family]["id_paths"]) == gid
+    assert rc.unfinished(payload, cfg["families"][family].get("final")) is None
     baseline = rc.load_baseline(source)
     assert baseline["families"][family]["n_files"] >= rc.MIN_REQUIRED_FILES
     found = rc.check_schema_drift(cfg, family, [(gid, rc.signature(payload))], baseline)
@@ -532,3 +536,98 @@ def test_schedule_behind_is_one_error_across_families(setup, tmp_path):
         f for f in _by(_run(root, config, baselines), "raw_completeness") if f.locator.get("kind") == "schedule_behind"
     ]
     assert len(behind) == 1 and behind[0].locator["families"] == ["espn", "espn_copy"]
+
+
+def _schedule_repo(tmp_path: Path, source: str, files: dict[str, Path]) -> tuple[RawRepo, dict]:
+    """A throwaway committed repo holding ``files`` (path in the repo -> fixture), and the source's schedule config."""
+    repo = tmp_path / source
+    for rel, src in files.items():
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, repo / rel)
+    _git(repo, "init", "-q")
+    _commit(repo)
+    return RawRepo(repo), rc.load_config()["sources"][source]["schedule"]
+
+
+def _pwhl(tmp_path: Path) -> tuple[RawRepo, dict]:
+    return _schedule_repo(
+        tmp_path, "pwhl_raw", {"pwhl/pwhl_schedule_master.parquet": FIX / "pwhl_schedule_master.parquet"}
+    )
+
+
+def test_pwhl_schedule_dates_take_their_year_from_the_season(tmp_path):
+    repo, spec = _pwhl(tmp_path)
+    sched = load_schedule(repo, spec)
+    # The real file: 500 games, dates such as "Wed, Nov 26" with an END-year season.
+    assert sched.height == 500 and sched.get_column("date").null_count() == 0
+    bounds = sched.group_by("season").agg(pl.col("date").min().alias("lo"), pl.col("date").max().alias("hi"))
+    assert {s: (lo, hi) for s, lo, hi in bounds.iter_rows()} == {
+        2024: (dt.date(2024, 1, 1), dt.date(2024, 5, 29)),
+        2025: (dt.date(2024, 11, 30), dt.date(2025, 5, 26)),
+        2026: (dt.date(2025, 11, 21), dt.date(2026, 5, 20)),
+        2027: (dt.date(2026, 12, 5), dt.date(2027, 4, 18)),
+    }
+    # The two captures carry full dates of their own.
+    raw = json.loads(gzip.decompress((FIX / "single" / "pwhl_raw_142.json.gz").read_bytes()))
+    final = json.loads(gzip.decompress((FIX / "single" / "pwhl_final_18.json.gz").read_bytes()))
+    got = dict(sched.select("id", "date").iter_rows())
+    assert got["142"].isoformat() == raw["summary_raw"]["details"]["GameDateISO8601"][:10]
+    assert got["18"].isoformat() == final["game_info"][0]["game_date_iso"][:10]
+    # "Final", "Final OT" and "Final SO" are all completed; a start time is not.
+    done = sched.group_by("season").agg(pl.col("completed").sum())
+    assert dict(done.iter_rows()) == {2024: 85, 2025: 102, 2026: 133, 2027: 25}
+
+
+def test_a_season_labelled_with_the_wrong_year_gives_no_date(tmp_path):
+    # Shift every season by one, as a START-year label would: no weekday matches, so no date is invented.
+    repo, spec = _pwhl(tmp_path)
+    path = repo.root / spec["path"]
+    pl.read_parquet(path).with_columns(pl.col("season") - 1).write_parquet(path)
+    assert load_schedule(repo, spec).get_column("date").null_count() == 500
+
+
+#: The manifest fixtures' regular and postseason rows: id -> (season, completed). 823490 was cancelled.
+MLB_ROWS = {
+    "778563": (2025, True),
+    "813024": (2025, True),
+    "824445": (2026, True),
+    "823490": (2026, False),
+    "849817": (2026, True),
+    "849799": (2026, True),
+}
+
+
+def test_mlb_manifests_are_read_across_seasons_without_exhibitions(tmp_path):
+    files = {f"mlb/raw/manifest/{y}.csv": FIX / "mlb_manifest" / f"{y}.csv" for y in (2025, 2026)}
+    repo, spec = _schedule_repo(tmp_path, "mlb_raw", files)
+    sched = load_schedule(repo, spec)
+    # Spring training, exhibition and All-Star rows are never captured, so they are not owed.
+    assert MLB_ROWS == {r[0]: r[1:] for r in sched.select("id", "season", "completed").iter_rows()}
+    assert sched.schema["date"] == pl.Date and sched.get_column("date").null_count() == 0
+
+
+def test_a_season_path_that_matches_nothing_is_an_error(tmp_path):
+    repo, spec = _schedule_repo(tmp_path, "mlb_raw", {"README.md": FIX / "README.md"})
+    (repo.root / "mlb" / "raw" / "manifest").mkdir(parents=True)
+    with pytest.raises(FileNotFoundError, match="season"):
+        load_schedule(repo, spec)
+
+
+def test_a_completed_game_saved_before_it_ended_is_an_error(tmp_path):
+    # 849817 (Rays at Guardians, 2026-10-18) is Final in the real manifest; its real capture is a pregame shell.
+    raw = "mlb/raw/statsapi/2026"
+    files = {f"mlb/raw/manifest/{y}.csv": FIX / "mlb_manifest" / f"{y}.csv" for y in (2025, 2026)}
+    files[f"{raw}/824445.json.gz"] = FIX / "single" / "mlb_statsapi_824445.json.gz"
+    files[f"{raw}/849817.json.gz"] = FIX / "single" / "mlb_statsapi_849817_unfinished.json.gz"
+    repo, spec = _schedule_repo(tmp_path, "mlb_raw", files)
+    cfg = rc.source_config("mlb_raw")
+    fam = cfg["families"]["statsapi"]
+    captured, _ = rc.list_family(repo, fam, [2026])
+    found, sigs = rc.check_integrity(
+        cfg, "statsapi", fam, repo, load_schedule(repo, spec), captured, ["849817", "824445"]
+    )
+    (f,) = found
+    assert f.severity.value == "error" and f.locator["kind"] == "saved before the game was final"
+    assert f.sample == [{"id": "849817", "state": "Preview"}]
+    # Its pregame keys never reach the drift check or a baseline.
+    assert [gid for gid, _ in sigs] == ["824445"]
