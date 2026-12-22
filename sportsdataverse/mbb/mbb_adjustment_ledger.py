@@ -236,6 +236,44 @@ def _check_no_isolated_pairs(game_eff: pl.DataFrame) -> None:
         )
 
 
+def main_schedule_group(game_eff: pl.DataFrame) -> pl.DataFrame:
+    """Each season's games among its largest group of teams linked by the schedule.
+
+    Teams with no chain of games to the rest (a few small schools in a full season, most of the field
+    in its first days) have no rating on the same scale, and :func:`adjustment_ledger` refuses a
+    season that holds them. A game always lies inside one group, so the teams kept keep all of theirs.
+
+    Args:
+        game_eff: Output of :func:`~sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`.
+
+    Returns:
+        ``game_eff`` without the rows of the smaller groups, in its original order. Groups of equal
+        size are broken by the lowest ``team_id``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb.mbb_adjustment_ledger import adjustment_ledger, main_schedule_group
+            from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+            ledger = adjustment_ledger(main_schedule_group(raw_game_efficiency(sched, box)))
+    """
+    keep = []
+    for (season,), sub in game_eff.group_by("season", maintain_order=True):
+        teams = pl.concat([sub.get_column("team_id"), sub.get_column("opp_team_id")]).unique().sort()
+        index = {t: i for i, t in enumerate(teams)}
+        i = np.array([index[t] for t in sub.get_column("team_id")])
+        j = np.array([index[t] for t in sub.get_column("opp_team_id")])
+        n = len(index)
+        _, label = connected_components(coo_matrix((np.ones(len(i)), (i, j)), shape=(n, n)), directed=False)
+        # labels run in order of each group's lowest team, so argmax breaks a tie by team_id
+        main = label == np.bincount(label).argmax()
+        keep.append(pl.DataFrame({"season": [season] * int(main.sum()), "team_id": teams.filter(pl.Series(main))}))
+    if not keep:
+        return game_eff
+    members = pl.concat(keep).with_columns(pl.col("season").cast(game_eff.schema["season"]))
+    return game_eff.join(members, on=["season", "team_id"], how="semi", maintain_order="left")
+
+
 def adjustment_ledger(
     game_eff: pl.DataFrame,
     *,
@@ -335,8 +373,35 @@ def adjustment_ledger(
     return pl.concat(frames).sort("season", "team_id", "date", "game_id")
 
 
+def _season_team_names(schedule: pl.DataFrame) -> pl.DataFrame:
+    """One display name per (season, team_id): the one on the team's latest game that has one."""
+    sides = [
+        schedule.select(
+            pl.col("season").cast(pl.Int64),
+            pl.col("date"),
+            pl.col("game_id").cast(pl.Int64),
+            pl.col(f"{side}_team_id").cast(pl.Int64).cast(pl.Utf8).alias("team_id"),
+            pl.col(f"{side}_display_name").cast(pl.Utf8).alias("team"),
+        )
+        for side in ("home", "away")
+    ]
+    return (
+        pl.concat(sides)
+        .drop_nulls(["team_id", "team"])
+        .sort("date", "game_id", nulls_last=False)
+        .unique(["season", "team_id"], keep="last", maintain_order=True)
+        .select("season", "team_id", "team")
+    )
+
+
 def mbb_adjustment_ledger(
-    seasons: int | list[int], *, league: str = "mens", loo: bool = True, return_as_pandas: bool = False
+    seasons: int | list[int],
+    *,
+    league: str = "mens",
+    loo: bool = True,
+    main_group: bool = False,
+    team_names: bool = False,
+    return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Load a season's schedule and team box and build its :func:`adjustment_ledger`.
 
@@ -344,23 +409,43 @@ def mbb_adjustment_ledger(
         seasons: A season (e.g. ``2025`` = 2024-25) or list of seasons.
         league: ``"mens"`` / ``"womens"``.
         loo: Fill ``loo_influence`` (a few seconds per men's season).
+        main_group: Rate only each season's main schedule group (:func:`main_schedule_group`). Some
+            seasons hold a few teams with no schedule link to the rest and raise without it.
+        team_names: Append the display names ``team`` and ``opponent`` from the schedule.
         return_as_pandas: Return a pandas frame instead of polars.
 
     Returns:
-        One row per (season, game_id, team_id) in :data:`LEDGER_SCHEMA`.
+        One row per (season, game_id, team_id) in :data:`LEDGER_SCHEMA`, plus ``team`` and
+        ``opponent`` with ``team_names=True`` (null where the schedule has no name).
 
     Example:
         Quick start::
 
             from sportsdataverse.mbb.mbb_adjustment_ledger import mbb_adjustment_ledger
-            ledger = mbb_adjustment_ledger(2025)
+            ledger = mbb_adjustment_ledger(2025, team_names=True)
             ledger.filter(pl.col("team_id") == "248").sort("loo_influence")
+
+        The published tables, already built::
+
+            from sportsdataverse.mbb import load_mbb_team_adjustment_ledger
+            ledger = load_mbb_team_adjustment_ledger(2025)
     """
     seasons_list = [seasons] if isinstance(seasons, int) else list(seasons)
     load_schedule, load_team_box = _league_loaders(league)
-    eff = raw_game_efficiency(_normalize_schedule(load_schedule(seasons_list)), load_team_box(seasons_list))
+    schedule = _normalize_schedule(load_schedule(seasons_list))
+    eff = raw_game_efficiency(schedule, load_team_box(seasons_list))
+    if main_group:
+        eff = main_schedule_group(eff)
     out = adjustment_ledger(eff, league=league, loo=loo)
+    if team_names:
+        names = _season_team_names(schedule)
+        out = out.join(names, on=["season", "team_id"], how="left", validate="m:1").join(
+            names.rename({"team_id": "opp_team_id", "team": "opponent"}),
+            on=["season", "opp_team_id"],
+            how="left",
+            validate="m:1",
+        )
     return out.to_pandas() if return_as_pandas else out
 
 
-__all__ = ["LEDGER_SCHEMA", "adjustment_ledger", "laplacian_adj_em", "mbb_adjustment_ledger"]
+__all__ = ["LEDGER_SCHEMA", "adjustment_ledger", "laplacian_adj_em", "main_schedule_group", "mbb_adjustment_ledger"]

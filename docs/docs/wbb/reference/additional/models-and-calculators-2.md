@@ -1447,7 +1447,7 @@ moves = transfer_cohort(bpm.select("player_id", "team_id", "season"))
 
 ### wbb_adjustment_ledger {#wbb_adjustment_ledger}
 
-`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`wbb_adjustment_ledger(seasons: 'Union[int, list[int]]', *, loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM.
 
@@ -1460,11 +1460,13 @@ with `league="womens"`.
 |---|---|---|---|
 | `seasons` | `Union[int, list[int]]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
 | `loo` | `bool` | `True` | Fill `loo_influence`. |
+| `main_group` | `bool` | `False` | Rate only each season's main schedule group (2020 raises without it). |
+| `team_names` | `bool` | `False` | Append the display names `team` and `opponent`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
 
-One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`.
+One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_ledger.LEDGER_SCHEMA`, plus `team` and `opponent` with `team_names=True`.
 
 | col_name | type | description |
 |---|---|---|

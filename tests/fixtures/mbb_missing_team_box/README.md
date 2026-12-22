@@ -2,7 +2,7 @@
 
 Real rows of the published ESPN releases, read on 2026-12-22 with sportsdataverse-py `dbf8b759`
 (`load_mbb_schedule`, `load_mbb_team_boxscore`, `load_mbb_player_boxscore` and their `wbb` twins),
-cut to the columns the possession estimate needs. Values and dtypes are unchanged.
+cut to the columns the possession estimate needs plus the schedule display names. Values and dtypes are unchanged.
 
 | file | rows | what |
 |---|---|---|

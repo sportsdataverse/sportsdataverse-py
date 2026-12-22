@@ -149,3 +149,27 @@ def test_every_public_rating_counts_the_filled_games(mens, monkeypatch):
     monkeypatch.setattr(ledger_module, "adjustment_ledger", capture)
     mbb_adjustment_ledger(2025)
     assert seen["games"] == 11
+
+
+def test_ledger_options_reach_the_engine(mens, monkeypatch):
+    """main_group cuts the frame the engine gets; team_names adds each side's schedule name."""
+    ledger_module = importlib.import_module("sportsdataverse.mbb.mbb_adjustment_ledger")
+    # unconnected matchups cannot be adjusted against each other, so the engine is replaced
+    monkeypatch.setattr(ledger_module, "adjustment_ledger", lambda eff, **kwargs: eff)
+
+    plain = ledger_module.mbb_adjustment_ledger(2025)
+    assert plain["game_id"].n_unique() == 11 and "team" not in plain.columns
+    # the only games that share teams are three of one event; the other eight are unlinked
+    grouped = ledger_module.mbb_adjustment_ledger(2025, main_group=True)
+    assert set(grouped["game_id"]) == {"401700174", "401700175", "401700178"}
+
+    named = ledger_module.mbb_adjustment_ledger(2025, team_names=True)
+    assert named.columns == [*plain.columns, "team", "opponent"] and named.height == plain.height
+    sched = {
+        str(r["game_id"]): {str(r["home_id"]): r["home_display_name"], str(r["away_id"]): r["away_display_name"]}
+        for r in mens["schedule"].to_dicts()
+    }
+    for r in named.to_dicts():
+        names = sched[r["game_id"]]
+        assert (r["team"], r["opponent"]) == (names[r["team_id"]], names[r["opp_team_id"]])
+        assert r["team"] and r["opponent"]
