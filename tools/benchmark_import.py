@@ -6,6 +6,7 @@ See docs/architecture/import-cost.md for setup and how to interpret the results.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import logging
@@ -32,6 +33,8 @@ _URL = (
 class Sample(TypedDict):
     import_ms: float
     first_load_ms: float
+    box_ms: float
+    peak_rss_bytes: int
     imported_modules: int
     parity: dict[str, object]
 
@@ -55,6 +58,18 @@ def _capture(url: str) -> BytesIO:
     if url != _URL:
         raise ValueError(f"Unexpected release URL {url!r}")
     return BytesIO(_MBB.read_bytes())
+
+
+def _peak_bytes() -> int:
+    """High-water mark of this child only, including the captured box computation."""
+    if sys.platform == "win32":
+        import psutil
+
+        return psutil.Process().memory_info().peak_wset
+    import resource
+
+    size = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return int(size if sys.platform == "darwin" else size * 1024)
 
 
 def _probe(target: Path) -> Sample:
@@ -88,6 +103,15 @@ def _probe(target: Path) -> Sample:
     plays = loader([2024])
     loaded = time.perf_counter()
 
+    with gzip.open(_MBB.with_name("mbb_401830342.json.gz"), "rt", encoding="utf8") as stream:
+        body = json.load(stream)
+    before_box = time.perf_counter()
+    box = sdv.mbb.helper_mbb_team_box(body)
+    box_ms = (time.perf_counter() - before_box) * 1000
+    peak = _peak_bytes()
+    if box.height != 2 or set(box["game_id"].to_list()) != {401830342}:
+        raise RuntimeError("Captured team box changed")
+
     import polars as pl
 
     captured = pl.read_parquet(_MBB)
@@ -118,6 +142,8 @@ def _probe(target: Path) -> Sample:
     ]
     return {
         "imported_modules": module_count,
+        "box_ms": box_ms,
+        "peak_rss_bytes": peak,
         "import_ms": (imported - start) * 1000,
         "first_load_ms": (loaded - before_load) * 1000,
         "parity": {
@@ -128,6 +154,7 @@ def _probe(target: Path) -> Sample:
             "polars_config": pl.Config.state(if_set=True),
             "pwhl_urls_sha256": _digest(urls.to_list()),
             "mbb_rows": plays.height,
+            "team_box": _digest([str(box.schema), box.write_json()]),
             "mbb_sha256": _digest([str(plays.schema), plays.select("game_id", "play_id", "athlete_id_1").rows()]),
         },
     }
@@ -144,6 +171,12 @@ def _report(samples: list[Sample], version: str) -> dict[str, object]:
         raise RuntimeError("Parity differs between fresh processes")
     imports = [round(s["import_ms"], 3) for s in samples]
     loads = [round(s["first_load_ms"], 3) for s in samples]
+    metrics = {
+        "import_ms": imports,
+        "first_load_ms": loads,
+        "box_ms": [round(s["box_ms"], 3) for s in samples],
+        "peak_rss_bytes": [s["peak_rss_bytes"] for s in samples],
+    }
     return {
         "environment": {
             "python": platform.python_version(),
@@ -153,10 +186,9 @@ def _report(samples: list[Sample], version: str) -> dict[str, object]:
             "pyarrow": metadata.version("pyarrow"),
         },
         "imported_modules": [s["imported_modules"] for s in samples],
-        "import_ms": imports,
-        "first_load_ms": loads,
-        "median_import_ms": statistics.median(imports),
-        "median_first_load_ms": statistics.median(loads),
+        **metrics,
+        **{f"median_{k}": statistics.median(v) for k, v in metrics.items()},
+        "ranges": {k: [min(v), max(v)] for k, v in metrics.items()},
         "parity": parity,
     }
 
