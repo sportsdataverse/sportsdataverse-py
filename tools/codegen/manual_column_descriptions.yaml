@@ -45994,6 +45994,14 @@ load_mlb_oaa_direction:
   oaa: 'Outs above average over this direction''s balls in play; the in, back and lateral rows of a fielder-position sum
     to that fielder-position''s load_mlb_oaa value.'
   season: Season the row describes.
+load_field_descriptions:
+  function: Name of the function that returns the column.
+  kind: loader (released data), espn or flat (generated API wrappers), or function (everything else).
+  league: League prefix, as list_functions takes it; null for a cross-sport function. A function two leagues share is listed once, under the first by prefix (mbb for one it shares with wbb).
+  section: Which table the column is in, for a function that returns several; null for a single table.
+  field: Name of the returned column, as the function spells it.
+  data_type: Polars type of the column.
+  description: What the column holds; null when nobody has described it yet.
 load_espn_venues:
   venue_id: ESPN venue id; joins to venue_id in the ESPN schedule loaders. One id space across ESPN's sports.
   venue_name: Venue name as ESPN lists it.
@@ -87616,6 +87624,65 @@ current_impact_prior:
   prior_date: 'The date the prior is for: it reads only box lines of games dated before it (and within the window before it).'
   o_prior: 'Box prior v2 offense per 100, scored on the window''s box lines with the season''s out-of-fold rule.'
   d_prior: 'Box prior v2 defense per 100 (positive = good defense), scored the same way.'
+player_stat_games:
+  player_id: 'NBA stats person id.'
+  game_id: 'NBA stats game id (10 characters, leading zeros kept).'
+  game_date: 'Date of the game.'
+  season: 'Season (end year) of the game.'
+  team_id: 'NBA stats id of the team the player played for in the game.'
+  pts_x: 'Points in the game minus the league rate times the player''s offensive on-court possessions.'
+  fga_x: 'Field goal attempts in the game minus the league rate times the player''s offensive on-court possessions.'
+  fg3a_x: 'Three-point attempts in the game minus the league rate times the player''s offensive on-court possessions.'
+  fta_x: 'Free throw attempts in the game minus the league rate times the player''s offensive on-court possessions.'
+  ast_x: 'Assists in the game minus the league rate times the player''s offensive on-court possessions.'
+  oreb_x: 'Offensive rebounds in the game minus the league rate times the player''s offensive on-court possessions.'
+  tov_x: 'Turnovers in the game minus the league rate times the player''s offensive on-court possessions.'
+  dreb_x: 'Defensive rebounds in the game minus the league rate times the player''s defensive on-court possessions.'
+  stl_x: 'Steals in the game minus the league rate times the player''s defensive on-court possessions.'
+  blk_x: 'Blocks in the game minus the league rate times the player''s defensive on-court possessions.'
+  pf_x: 'Personal fouls in the game minus the league rate times the player''s defensive on-court possessions.'
+  fg3_pct_x: 'Three-pointers made minus the league three-point percentage times the player''s attempts in the game.'
+  mpg_x: 'Minutes in the game minus the league''s minutes per player-game.'
+  pts_n: 'Offensive on-court possessions of the player in the game.'
+  fga_n: 'Offensive on-court possessions of the player in the game.'
+  fg3a_n: 'Offensive on-court possessions of the player in the game.'
+  fta_n: 'Offensive on-court possessions of the player in the game.'
+  ast_n: 'Offensive on-court possessions of the player in the game.'
+  oreb_n: 'Offensive on-court possessions of the player in the game.'
+  tov_n: 'Offensive on-court possessions of the player in the game.'
+  dreb_n: 'Defensive on-court possessions of the player in the game.'
+  stl_n: 'Defensive on-court possessions of the player in the game.'
+  blk_n: 'Defensive on-court possessions of the player in the game.'
+  pf_n: 'Defensive on-court possessions of the player in the game.'
+  fg3_pct_n: 'Three-point attempts in the game.'
+  mpg_n: '1 for every row: one game.'
+  pts_lg: 'League points per on-court possession in the season''s games through that day.'
+  fga_lg: 'League field goal attempts per on-court possession in the season''s games through that day.'
+  fg3a_lg: 'League three-point attempts per on-court possession in the season''s games through that day.'
+  fta_lg: 'League free throw attempts per on-court possession in the season''s games through that day.'
+  ast_lg: 'League assists per on-court possession in the season''s games through that day.'
+  oreb_lg: 'League offensive rebounds per on-court possession in the season''s games through that day.'
+  tov_lg: 'League turnovers per on-court possession in the season''s games through that day.'
+  dreb_lg: 'League defensive rebounds per on-court possession in the season''s games through that day.'
+  stl_lg: 'League steals per on-court possession in the season''s games through that day.'
+  blk_lg: 'League blocks per on-court possession in the season''s games through that day.'
+  pf_lg: 'League personal fouls per on-court possession in the season''s games through that day.'
+  fg3_pct_lg: 'League three-point percentage (0 to 1) of the season''s games through that day.'
+  mpg_lg: 'League minutes per player-game of the season''s games through that day.'
+stat_line:
+  player_id: 'NBA stats person id.'
+  pts_rel: 'Points per 100 possessions above the league rate, as remembered on the date.'
+  fg3m_rel: 'Three-pointers made per 100 possessions above the league rate, from the remembered attempts and percentage.'
+  fga_rel: 'Field goal attempts per 100 possessions above the league rate, as remembered on the date.'
+  fta_rel: 'Free throw attempts per 100 possessions above the league rate, as remembered on the date.'
+  ast_rel: 'Assists per 100 possessions above the league rate, as remembered on the date.'
+  oreb_rel: 'Offensive rebounds per 100 possessions above the league rate, as remembered on the date.'
+  dreb_rel: 'Defensive rebounds per 100 possessions above the league rate, as remembered on the date.'
+  stl_rel: 'Steals per 100 possessions above the league rate, as remembered on the date.'
+  blk_rel: 'Blocks per 100 possessions above the league rate, as remembered on the date.'
+  tov_rel: 'Turnovers per 100 possessions above the league rate, as remembered on the date.'
+  pf_rel: 'Personal fouls per 100 possessions above the league rate, as remembered on the date.'
+  mpg_rel: 'Minutes per game above the league mean, as remembered on the date.'
 nba_current_impact:
   player_id: 'NBA stats person id.'
   as_of: 'The rating date: only games dated strictly before it are used.'

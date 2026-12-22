@@ -183,6 +183,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [RidgeRapmModel](additional/models-and-calculators.md#RidgeRapmModel) | 5179.47467923,  13894.95494373,  37275.93720315, 100000.        ])) -> 'None'` |
 | [SeasonGram](additional/models-and-calculators.md#SeasonGram) | One season's RAPM sufficient statistics (the design of `build_rapm_design`). |
 | [SpmCoefficients](additional/models-and-calculators.md#SpmCoefficients) | Fitted SPM coefficients (box features -> offense/defense RAPM, per-100). |
+| [StatMemory](additional/models-and-calculators.md#StatMemory) | How one stat is remembered. |
 | [ValidationReport](additional/models-and-calculators.md#ValidationReport) | Holds all oracle results for a single model evaluation run. |
 | [WalkForwardResult](additional/models-and-calculators.md#WalkForwardResult) | Oracle 6: walk-forward ("predict tomorrow") retrodiction over a season timeline. |
 | [adjust_efficiency](additional/models-and-calculators.md#adjust_efficiency) | Iterative opponent-adjusted rating -> AdjOffRtg / AdjDefRtg / AdjNet per team-season. |
@@ -204,7 +205,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fit_reml_prior_ridge](additional/models-and-calculators.md#fit_reml_prior_ridge) | Ridge toward `prior_mean` with one penalty for offense and one for defense, chosen by REML. |
 | [game_excitement](additional/models-and-calculators.md#game_excitement) | How exciting one game was, with no direction: the game excitement index, lead changes and the biggest swing. |
 | [game_lines](additional/models-and-calculators.md#game_lines) | Per ESPN game: opening and closing spread, total and moneylines, the no-vig market WP, and the result. |
-| [game_minutes](additional/models-and-calculators.md#game_minutes) | Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime. |
+| [game_minutes](additional/models-and-calculators-2.md#game_minutes) | Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime. |
 | [game_page_frames](additional/models-and-calculators-2.md#game_page_frames) | Everything the Game on Paper basketball game page needs, from one `espn_<league>_pbp` payload. |
 | [game_page_tables](additional/models-and-calculators-2.md#game_page_tables) | Every game-page table for one game, from its basketball pbp / team box / player box frames. |
 | [game_regulation_periods](additional/models-and-calculators-2.md#game_regulation_periods) | Regulation periods of one game: 2 (halves) or 4 (quarters). |
@@ -243,6 +244,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [player_props](additional/models-and-calculators-4.md#player_props) | Per ESPN game x athlete x stat: the closing player-prop line, its prices and the no-vig over probability. |
 | [player_second_chance_box](additional/models-and-calculators-4.md#player_second_chance_box) | Second-chance field goals, free throws and points per shooter, and assists per passer, per game. |
 | [player_second_chance_season](additional/models-and-calculators-4.md#player_second_chance_season) | Second-chance totals per player, team, season and season type, summed from `player_second_chance_box`. |
+| [player_stat_games](additional/models-and-calculators-4.md#player_stat_games) | One row per player-game: league-relative stat totals and exposures, sorted by player and date. |
 | [predict_margin](additional/models-and-calculators-4.md#predict_margin) | Expected home-minus-away margin from two adjusted net ratings. |
 | [predict_total](additional/models-and-calculators-4.md#predict_total) | Expected total points from adjusted ratings and paces. |
 | [raw_game_efficiency](additional/models-and-calculators-4.md#raw_game_efficiency) | Per-team, per-game possessions + raw offensive/defensive rating. |
@@ -253,7 +255,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [season_gram](additional/models-and-calculators-4.md#season_gram) | The `SeasonGram` of a possession frame (rows with a full lineup). |
 | [second_chance_plays](additional/models-and-calculators-4.md#second_chance_plays) | The plays with their possession, chance number and second-chance flags (works mid-game). |
 | [shot_coordinates](additional/models-and-calculators-4.md#shot_coordinates) | Shot locations in the court frame the Game on Paper hex chart uses. |
-| [team_game_rates](additional/models-and-calculators-4.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
+| [stat_line](additional/models-and-calculators-5.md#stat_line) | Every player's filtered, league-relative box line as of a date. |
+| [team_game_rates](additional/models-and-calculators-5.md#team_game_rates) | Four factors, possessions, ratings and pace for both teams of one game. |
 | [team_second_chance_box](additional/models-and-calculators-5.md#team_second_chance_box) | Second-chance possessions, field goals, free throws, points and assists per team and game (works mid-game). |
 | [team_second_chance_season](additional/models-and-calculators-5.md#team_second_chance_season) | Second-chance totals per team, season and season type, summed from `team_second_chance_box`. |
 | [train_box_prior](additional/models-and-calculators-5.md#train_box_prior) | Possession-weighted ridge of the career target on the box-prior features, cross-fit by player. |

@@ -79,6 +79,12 @@ from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
     nba_current_impact,
     run_current_impact,
 )
+from sportsdataverse.nba.nba_stat_memory import (
+    NBA_STAT_MEMORY,
+    StatMemory,
+    player_stat_games,
+    stat_line,
+)
 from sportsdataverse.nba.nba_player_ages import nba_player_ages  # noqa: F401
 from sportsdataverse.nba.nba_darko import (  # noqa: F401
     AgingCurve,

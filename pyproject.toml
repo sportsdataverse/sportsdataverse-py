@@ -1061,6 +1061,7 @@ files = [
     "sportsdataverse/nba/nba_reml_rapm.py",
     "sportsdataverse/nba/nba_pbp_canonical.py",
     "sportsdataverse/nba/nba_current_impact.py",
+    "sportsdataverse/nba/nba_stat_memory.py",
     "sportsdataverse/wnba/wnba_current_impact.py",
     "sportsdataverse/nba/nba_darko.py",
     "sportsdataverse/nba/nba_player_ages.py",

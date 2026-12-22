@@ -1204,6 +1204,18 @@ def table_cell_description(
     return normalized.replace("|", "\\|")
 
 
+def column_description(
+    column: dict[str, Any], league: str | None, section: str, schema: str | None, *, r_dict_key: str | None = None
+) -> str:
+    """The description cell of one returned column, for the docs pages and the published column table alike.
+
+    A frame's column reads its ``<section>.<col>`` manual key first: a player's and an official's
+    ``person_id``, or a drive's and a play's ``plays``, are described differently."""
+    stored, name = str(column.get("description") or ""), str(column.get("name", ""))
+    keyed = section and table_cell_description(stored, league, f"{section}.{name}", schema, r_dict_key=r_dict_key)
+    return keyed or table_cell_description(stored, league, name, schema, r_dict_key=r_dict_key)
+
+
 # ---------------------------------------------------------------------------
 # Python <-> R function parity (per-league index table).
 #
@@ -1437,7 +1449,9 @@ _R_TO_POLARS_TYPE = {
     "numeric": "Float64",
     "number": "Float64",
     "double": "Float64",
+    "string": "String",
     "logical": "Boolean",
+    "boolean": "Boolean",
     "list": "List",
     "data.frame": "List(Struct)",
     "struct": "Struct",
@@ -1471,13 +1485,7 @@ def _return_table(schema_name: str | None, league: str | None = None) -> str:
         return ""
 
     def cell(c: dict, section: str) -> str:
-        stored, name = c.get("description", ""), c.get("name", "")
-        # A frame's column reads its ``<section>.<col>`` manual key first, as the autodoc path and
-        # extract_residual_columns._uncovered do: a drive's ``plays`` and a play's are different.
-        keyed = section and table_cell_description(
-            stored, league, f"{section}.{name}", d.get("schema"), r_dict_key=schema_name
-        )
-        return keyed or table_cell_description(stored, league, name, d.get("schema"), r_dict_key=schema_name)
+        return column_description(c, league, section, d.get("schema"), r_dict_key=schema_name)
 
     def tbl(cols: list[dict], section: str = "") -> str:
         head = "| col_name | type | description |\n|---|---|---|\n"
@@ -4830,12 +4838,7 @@ def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
         cells = [("", c) for c in return_columns] + [(f["section"], c) for f in return_frames for c in f["columns"]]
         for section, c in cells:
             raw_name = str(c.get("name", ""))
-            stored, desc_schema = str(c.get("description", "")), getattr(obj, "__sdv_base__", n)
-            # a frame's column reads its ``<section>.<col>`` manual key first: a player's and an
-            # official's ``person_id`` are described differently
-            c["description"] = (
-                section and table_cell_description(stored, league, f"{section}.{raw_name}", desc_schema)
-            ) or table_cell_description(stored, league, raw_name, desc_schema)
+            c["description"] = column_description(c, league, section, getattr(obj, "__sdv_base__", n))
             c["name"] = raw_name.replace("|", "\\|")
             c["type"] = _doc_dtype(c.get("type", "")).replace("|", "\\|")
         by_family.setdefault(_autodoc_family(n, highlighted, module=getattr(obj, "__module__", "")), []).append(

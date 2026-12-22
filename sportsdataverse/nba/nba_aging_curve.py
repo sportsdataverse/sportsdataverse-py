@@ -120,7 +120,7 @@ def nba_aging_curve(*, league: str = "nba", return_as_pandas: Literal[False] = F
 def nba_aging_curve(*, league: str = "nba", return_as_pandas: Literal[True]) -> pd.DataFrame: ...
 
 
-def nba_aging_curve(*, league: str = "nba", return_as_pandas: bool = False) -> "pl.DataFrame | pd.DataFrame":
+def nba_aging_curve(*, league: str = "nba", return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Load the bundled per-age value-multiplier curve.
 
     Args:
@@ -167,7 +167,7 @@ def nba_career_trajectory(
 
 def nba_career_trajectory(
     player_values: pl.DataFrame, *, league: str = "nba", return_as_pandas: bool = False
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Age-adjust player-season values with the bundled aging curve.
 
     Args:

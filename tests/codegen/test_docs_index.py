@@ -2,15 +2,18 @@ import gzip
 import hashlib
 import io
 import json
+import re
 import sqlite3
 import tarfile
 from pathlib import Path
 from types import SimpleNamespace
 
+import polars as pl
 import pytest
 import yaml
 
 from sdv_docs.schema import ASSET, MANIFEST, RELEASE_ASSET
+from sportsdataverse.discover import _FIELD_DESCRIPTIONS_SCHEMA, _LEAGUES
 from tools.codegen import build_docs_index as B
 from tools.codegen import spec
 
@@ -239,6 +242,48 @@ def test_offline_build_end_to_end(tmp_path, request):
     assert counts["functions"] > 3000 and counts["columns"] > 10000 and counts["endpoints"] > 300
     assert counts["datasets"] >= 300 and counts["equivalents"] > 100 and counts["search"] > counts["columns"]
     assert one("SELECT count(*) FROM functions WHERE lang='r'") == (0,)
+    assert one("SELECT module FROM functions WHERE name='find_team'") == ("sportsdataverse.find",)
+    _assert_field_descriptions(pl.read_parquet(tmp_path / "field_descriptions.parquet"), counts["columns"])
+
+
+def _assert_field_descriptions(df: pl.DataFrame, columns: int):
+    """The published column table: every indexed column once, typed and described as its reference page shows it."""
+    assert dict(df.schema) == _FIELD_DESCRIPTIONS_SCHEMA and df.height == columns
+    assert df.select("function", "section", "field").is_duplicated().sum() == 0
+    assert set(df["kind"]) == {"loader", "espn", "flat", "function"}
+    assert set(df["league"].drop_nulls()) == set(_LEAGUES)
+    assert df["description"].null_count() < 0.05 * df.height  # 10,388 of 229,478 on 2026-12-22
+    for fn, page in _PAGES.items():
+        got = df.filter(pl.col("function") == fn).select("field", "data_type", pl.col("description").fill_null(""))
+        assert got.rows() == _page_columns(page, fn), fn
+
+
+# One function of each kind, and the three whose descriptions the index used to miss: a competition's wrapper
+# (described under its base wrapper) and two that return several tables (described per table).
+_PAGES = {
+    "load_nfl_pbp": "nfl/reference/loaders",
+    "nba_stats_leaguedashplayerstats": "nba/reference",
+    "rolling_windows": "reference/python-helpers",
+    "fiba_eurobasket_player_box": "fiba_hub/reference",
+    "espn_cfb_summary": "cfb/reference",
+    "espn_epl_summary": "epl/reference",
+}
+
+
+def _page_columns(where: str, fn: str) -> list[tuple[str, str, str]]:
+    """``(field, type, description)`` of every returns-table row in ``fn``'s section of the committed reference."""
+    heading = re.compile(rf"^(#{{2,3}}) {fn}(?: {{#{fn}}})?$", re.M)
+    (section,) = [
+        re.split(rf"^{m[1]} ", text[m.end() :], maxsplit=1, flags=re.M)[0]
+        for text in (p.read_text(encoding="utf-8") for p in sorted((B.DOCS_ROOT / where).rglob("*.md")))
+        for m in heading.finditer(text)
+    ]
+    out: list[tuple[str, str, str]] = []
+    for table in section.split("| col_name | type | description |\n|---|---|---|\n")[1:]:
+        for line in table.split("\n\n")[0].splitlines():
+            name, dtype, desc = (c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line)[1:-1])
+            out.append((name.strip("`"), dtype, desc))
+    return out
 
 
 def test_parse_pkgdown_llms_reads_inline_colon_titles():

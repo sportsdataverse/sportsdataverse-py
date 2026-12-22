@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes"
-sidebar_label: "Models and calculators: AdjRapmModel–game_minutes"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines"
+sidebar_label: "Models and calculators: AdjRapmModel–game_lines"
 sidebar_position: 13
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_minutes
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -524,6 +524,23 @@ Fitted SPM coefficients (box features -> offense/defense RAPM, per-100).
 | `d_intercept` | `float` |  | Intercept for the defense regression. |
 | `feature_names` | `List[str]` |  | Ordered list of feature column names corresponding to the coefficient vectors. |
 
+### StatMemory {#StatMemory}
+
+`StatMemory(form: "Literal['decay', 'kalman']", pad: 'float', half_life: 'float' = 365.0, drift: 'float' = 0.0, season: 'float' = 1.0, team: 'float' = 1.0) -> None`
+
+How one stat is remembered.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `form` | `Literal['decay', 'kalman']` |  | `"decay"` or `"kalman"`. |
+| `pad` | `float` |  | Exposure of padding toward the league average. Under `kalman` it is the entry prior's weight. |
+| `half_life` | `float` | `365.0` | Days for a game to lose half its weight (`decay`). |
+| `drift` | `float` | `0.0` | Variance added per day, in units of one exposure's noise variance (`kalman`). |
+| `season` | `float` | `1.0` | At a new season: the share of old weight kept (`decay`, 1 = all) or the variance added (`kalman`, 0 = none). |
+| `team` | `float` | `1.0` | The same at a team change. |
+
 ### ValidationReport {#ValidationReport}
 
 `ValidationReport(model_name: 'str', n_seasons: 'int', retrodiction: 'Optional[RetrodictionResult]' = None, reliability: 'Optional[ReliabilityResult]' = None, cross_season: 'Optional[CrossSeasonResult]' = None, calibration: 'Optional[CalibrationResult]' = None, external: 'Optional[ExternalValidityResult]' = None, walk_forward: 'Optional[WalkForwardResult]' = None) -> None`
@@ -768,7 +785,7 @@ as_of_ratings_split(results, dt.date(2023, 9, 8))
 
 ### box_prior_features {#box_prior_features}
 
-`box_prior_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', *, game_ids: 'Sequence[str] | None' = None, pad_poss: 'float' = 1000.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`box_prior_features(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', *, game_ids: 'Sequence[str] | None' = None, pad_poss: 'float' = 1000.0, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One season's box-prior features: league-relative, padded box rates plus player and lineup context.
 
@@ -789,6 +806,7 @@ teammates' and five opponents' padded points, assists and rebounds per 100.
 | `bio` | `DataFrame` |  | `player_id` (Int64), `age`, `height_in`, `position_num` (Float64; nulls allowed). |
 | `game_ids` | `Sequence[str] \| None` | `None` | Restrict logs and possessions to these games (a fold's training games: the leakage guard of the held-out and chronological tests). |
 | `pad_poss` | `float` | `1000.0` | Padding possessions. |
+| `line` | `DataFrame \| None` | `None` | Already filtered league-relative rates (`~sportsdataverse.nba.nba_stat_memory.stat_line`) to use instead of the padded window rates; a player without a row is league average. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -983,7 +1001,7 @@ target = career_rapm_target(grams, ages, seasons=train, center=2015)
 
 ### current_impact_prior {#current_impact_prior}
 
-`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`current_impact_prior(player_logs: 'pl.DataFrame', team_logs: 'pl.DataFrame', possessions: 'pl.DataFrame', bio: 'pl.DataFrame', model: 'BoxPriorModel', as_of: 'dt.date | str', *, window_days: 'int' = 365, pad_poss: 'float | None' = None, line: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 The box prior v2 as of a date: features from the box lines of the `window_days` before it.
 
@@ -1002,6 +1020,7 @@ nothing from the date itself or later. The logs and possessions may span two sea
 | `as_of` | `date \| str` |  | The date the prior is for. |
 | `window_days` | `int` | `365` | Days of box lines to score. |
 | `pad_poss` | `float \| None` | `None` | The features' padding possessions (the `pad_poss` the `model` was trained at). Default the NBA's `~sportsdataverse.nba.nba_box_prior.BOX_PRIOR_PAD_POSS`; WNBA possessions need theirs passed (or `~sportsdataverse.wnba.wnba_current_impact.wnba_current_impact_prior`). |
+| `line` | `DataFrame \| None` | `None` | The players' filtered box line as of the same `as_of` (`~sportsdataverse.nba.nba_stat_memory.stat_line`), used instead of the window's rates. The window still sets who is rated and the lineup context. `model` must be trained on features built the same way: a rule learned on window rates does not fit filtered ones. |
 | `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
 
 **Returns**
@@ -1382,45 +1401,4 @@ lines = game_lines(
 # Against the spread
 
 lines.group_by("ats_result").len()
-```
-
-### game_minutes {#game_minutes}
-
-`game_minutes(periods: 'int', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'int'`
-
-Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime.
-
-Regulation is 48 minutes in the NBA and 40 in the WNBA and both college leagues (two 20-minute
-halves or four 10-minute quarters); every overtime is 5 minutes. A period past the game's
-`regulation_periods` is an overtime, so period 3 of a halves game is the first overtime.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `periods` | `int` |  | Highest period number played. |
-| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
-| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league without a season (MBB 2, otherwise 4). |
-
-**Returns**
-
-Game minutes.
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `TypeError` | If `periods` is `None` or another non-numeric type. |
-| `ValueError` | If `periods` is a string that is not an integer, the league is unknown, or `league` contradicts `league_id`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_page import game_minutes
-game_minutes(5)  # 53
-
-# A double-overtime men's college game (two halves + two OTs)
-
-game_minutes(4, league="mbb")  # 50
 ```
