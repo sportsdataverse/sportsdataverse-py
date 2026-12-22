@@ -30,7 +30,7 @@ import polars as pl  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import extract  # noqa: E402
 
-KEEP = [*extract.KEEP, *extract.TEAM_COLS, *extract.PARSER_COLS, "id", "drive.id", "scoringPlay"]
+KEEP = [*extract.KEEP, *extract.TEAM_COLS, *extract.PARSER_COLS, "drive.id", "scoringPlay"]
 
 
 def _read(path: Path, default: object) -> object:

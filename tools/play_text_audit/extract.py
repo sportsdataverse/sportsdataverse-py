@@ -23,6 +23,7 @@ import polars as pl
 KEEP = {
     "season": "season",
     "game_id": "game_id",
+    "id": "play_id",
     "sequenceNumber": "sequence",
     "type.id": "type_id",
     "orig_play_type": "orig_play_type",
@@ -147,7 +148,7 @@ def main(argv: list[str] | None = None) -> int:
         frames.append(
             df.with_columns(
                 pl.col("type_id", "sequence").cast(pl.String),
-                pl.col("season", "game_id").cast(pl.Int64),
+                pl.col("season", "game_id", "play_id").cast(pl.Int64),
                 pl.col("text").fill_null("").str.strip_chars(),
                 *[pl.col(c).cast(pl.String) for c in TEAM_COLS],
                 *[pl.col(c).cast(pl.Boolean, strict=False) for c in PARSER_FLAGS],
