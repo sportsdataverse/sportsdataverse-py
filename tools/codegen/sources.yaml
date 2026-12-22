@@ -1140,7 +1140,9 @@ categories:
       - sportsdataverse.wbb.wbb_epv
       - sportsdataverse.wbb.wbb_situational
       - sportsdataverse.nba.nba_team_strength
+      - sportsdataverse.nba.nba_season_stats
       - sportsdataverse.wnba.wnba_team_strength
+      - sportsdataverse.wnba.wnba_season_stats
       - sportsdataverse.nba.nba_team_luck
       - sportsdataverse.wnba.wnba_team_luck
       - sportsdataverse.nba.nba_playoff_series
@@ -1164,7 +1166,9 @@ categories:
       - sportsdataverse.nba.nba_neutral_site
       - sportsdataverse.wnba.wnba_season_sim
       - sportsdataverse.mbb.mbb_team_strength
+      - sportsdataverse.mbb.mbb_season_stats
       - sportsdataverse.wbb.wbb_team_strength
+      - sportsdataverse.wbb.wbb_season_stats
       - sportsdataverse.mbb.mbb_team_luck
       - sportsdataverse.wbb.wbb_team_luck
       - sportsdataverse.mbb.mbb_tournament_runs

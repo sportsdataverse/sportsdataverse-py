@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach"
-sidebar_label: "Analytics: ConcurrentClump–mbb_coach"
+title: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_bracketology"
+sidebar_label: "Analytics: ConcurrentClump–mbb_bracketology"
 sidebar_position: 16
-description: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_bracketology — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_coach
+# Men's college basketball — additional Python functions — Analytics: ConcurrentClump–mbb_bracketology
 
 ### ConcurrentClump {#ConcurrentClump}
 
@@ -566,6 +566,184 @@ buckets[1]["rapmRemove"] = True  # divert into all_lineups instead
 team_info = calculate_aggregated_lineup_stats(buckets)
 ```
 
+### calculate_mbb_player_stats {#calculate_mbb_player_stats}
+
+`calculate_mbb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats for each men's college basketball player from play-by-play.
+
+`fouls` leaves technical fouls out; recent college box scores add them in, so there it is `fouls +
+technical_fouls`.
+
+`games` counts the games the feed names a player in, so a college player who only came on and did nothing else is
+not counted there. A technical foul from the bench counts in
+`technical_fouls` but not in `games`.
+
+Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
+steals. 2009 has about 60% of the turnovers.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.mbb.load_mbb_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` (the NCAA tournament and the other national ones; conference tournaments are `"regular"`) or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the player's team. |
+| `team` | String | Name of the player's team. |
+| `team_abbreviation` | String | Abbreviation of the player's team as ESPN writes it. |
+| `player_id` | Int64 | ESPN athlete id of the player. |
+| `player_name` | String | Player's name as the plays write it. |
+| `games` | Int64 | Games in which a play names the player, one with nothing but a technical foul left out. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. Null before 2009, when the plays do not record them. |
+| `turnovers` | Int64 | Turnovers charged to the player. Null before 2009, when the plays do not record them. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `offensive_rebounds` | Int64 | Rebounds of the player's own team's misses. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import calculate_mbb_player_stats, load_mbb_pbp
+stats = calculate_mbb_player_stats(load_mbb_pbp([2025]))
+print(stats.head())
+
+# Game logs from the regular season
+
+logs = calculate_mbb_player_stats(load_mbb_pbp([2025]), summary_level="game", season_type="regular")
+
+# Best shooters with 200 attempts (one line)
+
+stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", descending=True).head()
+```
+
+### calculate_mbb_team_stats {#calculate_mbb_team_stats}
+
+`calculate_mbb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats, possessions, ratings and the four factors for each men's college basketball team from play-by-play.
+
+A team's rebounds include the ones credited to the team itself, as its box score does, but not a rebound after
+a missed first free throw.
+
+`fouls` leaves technical fouls out; recent college box scores add them in, so there it is `fouls +
+technical_fouls`.
+
+Ratings are points per 100 possessions, counted from the feed's `possession_number`.
+
+Play-by-play before 2009 records no turnovers or blocks and misses many assists and steals. Turnovers and
+blocks are null there, and so are possessions and every rate that needs them. 2009 has about 60% of the
+turnovers.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.mbb.load_mbb_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` (the NCAA tournament and the other national ones; conference tournaments are `"regular"`) or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per team, best net rating first. `opponent_` columns are the other side's; percentages are fractions. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the team the row is for. |
+| `team` | String | Name of the team as the plays write it. |
+| `team_abbreviation` | String | Team's abbreviation as ESPN writes it. |
+| `games` | Int64 | Games with plays in the frame. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `opponent_points` | Int64 | Points the opponents scored. |
+| `possessions` | Int64 | Possessions, counted from the feed's possession numbers. Null before 2009. |
+| `opponent_possessions` | Int64 | Possessions the opponents had. |
+| `offensive_rating` | Float64 | Points scored per 100 possessions. |
+| `defensive_rating` | Float64 | Points allowed per 100 opponent possessions. |
+| `net_rating` | Float64 | Offensive rating minus defensive rating. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together, including those credited to the team itself. |
+| `offensive_rebounds` | Int64 | Rebounds of the team's own misses, including those credited to the team itself. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses, including those credited to the team itself. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. Null before 2009, when the plays do not record them. |
+| `turnovers` | Int64 | Turnovers by players and by the team itself, such as a shot clock violation. Null before 2009, when the plays do not record them. |
+| `team_turnovers` | Int64 | Turnovers charged to the team itself and to no player; part of turnovers. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a fraction (1.5 at most). |
+| `turnover_pct` | Float64 | Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers), as a 0-1 fraction. |
+| `offensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction. |
+| `defensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction. |
+| `free_throw_rate` | Float64 | Free throw attempts per field goal attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.mbb import calculate_mbb_team_stats, load_mbb_pbp
+stats = calculate_mbb_team_stats(load_mbb_pbp([2025]))
+print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())
+
+# One row per team and game
+
+games = calculate_mbb_team_stats(load_mbb_pbp([2025]), summary_level="game")
+
+# Best offensive rebounding teams (one line)
+
+stats.sort("offensive_rebound_pct", descending=True).head()
+```
+
 ### calculate_possessions {#calculate_possessions}
 
 `calculate_possessions(lineup_events: 'Iterable[LineupEvent]') -> 'list[LineupEvent]'`
@@ -1118,127 +1296,4 @@ field = mbb_bracketology(2024, as_of_date=datetime.date(2024, 3, 18))
 # Pipeline next step (one line)
 
 field.filter(pl.col("bid") == True).sort("projected_seed")
-```
-
-### mbb_coach_careers {#mbb_coach_careers}
-
-`mbb_coach_careers(seasons: 'int | list[int]', coaches: 'pl.DataFrame', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-College head-coach careers over `seasons`: `mbb_coach_seasons` summed per coach.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | The seasons the careers cover (a career counts only these). |
-| `coaches` | `DataFrame` |  | `ncaa_team_coaches` rows for those seasons. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `coach_id` (NCAA person id), most games first, as `sportsdataverse.nba.nba_coach_seasons.nba_coach_careers`; `teams` lists the schools.
-
-| col_name | type | description |
-|---|---|---|
-| `coach_id` | Int64 | NCAA person id of the head coach (stats.ncaa.org /people/{id}). |
-| `coach` | String | Head coach's name (the stats.ncaa.org coach card). |
-| `role` | String | HC: head coach (the only role the table carries). |
-| `teams` | String | Teams coached, first to last, comma-joined (schools in college, abbreviations in the pros). |
-| `seasons` | Int64 | Distinct seasons in the career (only the seasons passed in). |
-| `first_season` | Int64 | First season in the career. |
-| `last_season` | Int64 | Last season in the career. |
-| `games` | Int64 | Games credited to the coach over the seasons passed in. |
-| `wins` | Int64 | Wins in the coach's games (final scores). |
-| `losses` | Int64 | Losses in the coach's games (final scores). |
-| `win_pct` | Float64 | Win fraction: wins divided by games, from the final scores. |
-| `pts` | Int64 | Points scored in the coach's games (final scores). |
-| `opp_pts` | Int64 | Points allowed in the coach's games (final scores). |
-| `pbp_games` | Int64 | The coach's games with published possessions; the ratings and four factors cover these. |
-| `poss` | Int64 | Offensive possessions in the coach's games. |
-| `opp_poss` | Int64 | Defensive possessions in the coach's games. |
-| `poss_pts` | Int64 | Points scored on those possessions (the off_rtg numerator; can differ from pts by a few points a game). |
-| `opp_poss_pts` | Int64 | Points allowed on those possessions (the def_rtg numerator). |
-| `seconds` | Float64 | Game clock, in seconds, that the coach's possessions used (the pace denominator). |
-| `o_fga` | Float64 | The team's field-goal attempts in the coach's games (a four-factor count; null when the source has none). |
-| `d_fga` | Float64 | Opponents' field-goal attempts in the coach's games (a four-factor count). |
-| `o_fgm` | Float64 | The team's field goals made in the coach's games (a four-factor count; null when the source has none). |
-| `d_fgm` | Float64 | Opponents' field goals made in the coach's games (a four-factor count). |
-| `o_fg3m` | Float64 | The team's three-pointers made in the coach's games (a four-factor count; null when the source has none). |
-| `d_fg3m` | Float64 | Opponents' three-pointers made in the coach's games (a four-factor count). |
-| `o_fta` | Float64 | The team's free-throw attempts in the coach's games (a four-factor count; null when the source has none). |
-| `d_fta` | Float64 | Opponents' free-throw attempts in the coach's games (a four-factor count). |
-| `o_oreb` | Float64 | The team's offensive rebounds in the coach's games (a four-factor count; null when the source has none). |
-| `d_oreb` | Float64 | Opponents' offensive rebounds in the coach's games (a four-factor count). |
-| `o_dreb` | Float64 | The team's defensive rebounds in the coach's games (a four-factor count; null when the source has none). |
-| `d_dreb` | Float64 | Opponents' defensive rebounds in the coach's games (a four-factor count). |
-| `o_tov` | Float64 | The team's turnovers in the coach's games (a four-factor count; null when the source has none). |
-| `d_tov` | Float64 | Opponents' turnovers in the coach's games (a four-factor count). |
-| `o_ff_poss` | Float64 | The team's possessions counted for the turnover rate (the box possessions in college) in the coach's games (a four-factor count; null when the source has none). |
-| `d_ff_poss` | Float64 | Opponents' possessions counted for the turnover rate (the box possessions in college) in the coach's games (a four-factor count). |
-| `off_rtg` | Float64 | Offensive rating: points scored per 100 offensive possessions, over the coach's games. |
-| `def_rtg` | Float64 | Defensive rating: points allowed per 100 defensive possessions, over the coach's games. |
-| `net_rtg` | Float64 | Net rating: off_rtg minus def_rtg. |
-| `pace` | Float64 | Pace: possessions per 40 minutes, the mean of poss and opp_poss over the game clock those possessions used. |
-| `efg_pct` | Float64 | Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction. |
-| `tov_pct` | Float64 | Turnovers per possession, as a fraction. |
-| `orb_pct` | Float64 | Offensive rebound rate: offensive rebounds over offensive-rebound chances (own OREB plus the defense's DREB), as a fraction. |
-| `ft_rate` | Float64 | Free-throw rate, FTA / FGA. |
-| `opp_efg_pct` | Float64 | Opponents' effective field-goal percentage, as a fraction. |
-| `opp_tov_pct` | Float64 | Opponents' turnovers per possession (turnovers forced), as a fraction. |
-| `opp_orb_pct` | Float64 | Opponents' offensive rebound rate, as a fraction. |
-| `opp_ft_rate` | Float64 | Opponents' free-throw rate, FTA / FGA. |
-| `win_pct_rank` | Float64 | Rank of win_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `off_rtg_rank` | Float64 | Rank of off_rtg among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `def_rtg_rank` | Float64 | Rank of def_rtg among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the lowest value ranks 1; ties average). |
-| `net_rtg_rank` | Float64 | Rank of net_rtg among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `pace_rank` | Float64 | Rank of pace among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `efg_pct_rank` | Float64 | Rank of efg_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `tov_pct_rank` | Float64 | Rank of tov_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the lowest value ranks 1; ties average). |
-| `orb_pct_rank` | Float64 | Rank of orb_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `ft_rate_rank` | Float64 | Rank of ft_rate among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `opp_efg_pct_rank` | Float64 | Rank of opp_efg_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the lowest value ranks 1; ties average). |
-| `opp_tov_pct_rank` | Float64 | Rank of opp_tov_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the highest value ranks 1; ties average). |
-| `opp_orb_pct_rank` | Float64 | Rank of opp_orb_pct among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the lowest value ranks 1; ties average). |
-| `opp_ft_rate_rank` | Float64 | Rank of opp_ft_rate among coaches with at least one full season of games (the most games any team played in a season of the input; null under five) (the lowest value ranks 1; ties average). |
-| `win_pct_pct` | Float64 | Percentile of win_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `off_rtg_pct` | Float64 | Percentile of off_rtg among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `def_rtg_pct` | Float64 | Percentile of def_rtg among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `net_rtg_pct` | Float64 | Percentile of net_rtg among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `pace_pct` | Float64 | Percentile of pace among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `efg_pct_pct` | Float64 | Percentile of efg_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `tov_pct_pct` | Float64 | Percentile of tov_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `orb_pct_pct` | Float64 | Percentile of orb_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `ft_rate_pct` | Float64 | Percentile of ft_rate among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `opp_efg_pct_pct` | Float64 | Percentile of opp_efg_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `opp_tov_pct_pct` | Float64 | Percentile of opp_tov_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `opp_orb_pct_pct` | Float64 | Percentile of opp_orb_pct among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `opp_ft_rate_pct` | Float64 | Percentile of opp_ft_rate among the same qualified coaches: 100 * (n + 1 - rank) / (n + 1), n the qualifiers with a value. |
-| `win_pct_n` | Int64 | Sample size of win_pct: games. |
-| `off_rtg_n` | Int64 | Sample size of off_rtg: offensive possessions. |
-| `def_rtg_n` | Int64 | Sample size of def_rtg: defensive possessions. |
-| `net_rtg_n` | Int64 | Sample size of net_rtg: offensive plus defensive possessions. |
-| `pace_n` | Int64 | Sample size of pace: the games with possessions (pbp_games). |
-| `efg_pct_n` | Int64 | Sample size of efg_pct: field-goal attempts. |
-| `tov_pct_n` | Int64 | Sample size of tov_pct: turnover-rate possessions. |
-| `orb_pct_n` | Int64 | Sample size of orb_pct: offensive-rebound chances. |
-| `ft_rate_n` | Int64 | Sample size of ft_rate: field-goal attempts. |
-| `opp_efg_pct_n` | Int64 | Sample size of opp_efg_pct: opponents' field-goal attempts. |
-| `opp_tov_pct_n` | Int64 | Sample size of opp_tov_pct: opponents' turnover-rate possessions. |
-| `opp_orb_pct_n` | Int64 | Sample size of opp_orb_pct: opponents' offensive-rebound chances. |
-| `opp_ft_rate_n` | Int64 | Sample size of opp_ft_rate: opponents' field-goal attempts. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_coach_seasons import mbb_coach_careers, ncaa_team_coaches
-seasons = list(range(2014, 2027))
-coaches = ncaa_team_coaches("ncaa-mbb-hoops-raw", [2013, *seasons])
-mbb_coach_careers(seasons, coaches).head()
 ```

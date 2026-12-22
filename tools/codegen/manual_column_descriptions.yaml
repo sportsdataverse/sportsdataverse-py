@@ -99363,6 +99363,296 @@ calculate_cfb_team_stats:
   yards_per_attempt_allowed: 'The same total for opponents against this defense: passing yards per attempt.'
   yards_per_carry: Rushing yards per carry, sacks left out.
   yards_per_carry_allowed: 'The same total for opponents against this defense: rushing yards per carry, sacks left out.'
+calculate_nba_player_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked.
+  defensive_rebounds: Rebounds of the opponent's misses.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
+  offensive_rebounds: Rebounds of the player's own team's misses.
+  player_id: ESPN athlete id of the player.
+  player_name: Player's name as the plays write it.
+  points: Points scored from field goals and free throws.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the player's team.
+  team_abbreviation: Abbreviation of the player's team as ESPN writes it.
+  team_id: ESPN team id of the player's team.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text or, where it does not say, the shot's
+    distance.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnovers: Turnovers charged to the player.
+calculate_nba_team_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked.
+  defensive_rating: Points allowed per 100 opponent possessions.
+  defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
+  defensive_rebounds: Rebounds of the opponent's misses by the team's players.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throw_rate: Free throw attempts per field goal attempt.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games with plays in the frame.
+  net_rating: Offensive rating minus defensive rating.
+  offensive_rating: Points scored per 100 possessions.
+  offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
+  offensive_rebounds: Rebounds of the team's own misses by its players.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
+  opponent_points: Points the opponents scored.
+  opponent_possessions: Possessions the opponents had.
+  points: Points scored from field goals and free throws.
+  possessions: Possessions, counted from the feed's possession numbers.
+  rebounds: Offensive and defensive rebounds by the team's players.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the team as the plays write it.
+  team_abbreviation: Team's abbreviation as ESPN writes it.
+  team_id: ESPN team id of the team the row is for.
+  team_turnovers: Turnovers charged to the team itself and to no player; part of turnovers.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text or, where it does not say, the shot's
+    distance.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnover_pct: Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers),
+    as a 0-1 fraction.
+  turnovers: Turnovers by players and by the team itself, such as a shot clock violation.
+calculate_wnba_player_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked.
+  defensive_rebounds: Rebounds of the opponent's misses.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
+  offensive_rebounds: Rebounds of the player's own team's misses.
+  player_id: ESPN athlete id of the player.
+  player_name: Player's name as the plays write it.
+  points: Points scored from field goals and free throws.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the player's team.
+  team_abbreviation: Abbreviation of the player's team as ESPN writes it.
+  team_id: ESPN team id of the player's team.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text or, where it does not say, the shot's
+    distance.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnovers: Turnovers charged to the player.
+calculate_wnba_team_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked.
+  defensive_rating: Points allowed per 100 opponent possessions.
+  defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
+  defensive_rebounds: Rebounds of the opponent's misses by the team's players.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throw_rate: Free throw attempts per field goal attempt.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games with plays in the frame.
+  net_rating: Offensive rating minus defensive rating.
+  offensive_rating: Points scored per 100 possessions.
+  offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
+  offensive_rebounds: Rebounds of the team's own misses by its players.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
+  opponent_points: Points the opponents scored.
+  opponent_possessions: Possessions the opponents had.
+  points: Points scored from field goals and free throws.
+  possessions: Possessions, counted from the feed's possession numbers.
+  rebounds: Offensive and defensive rebounds by the team's players.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the team as the plays write it.
+  team_abbreviation: Team's abbreviation as ESPN writes it.
+  team_id: ESPN team id of the team the row is for.
+  team_turnovers: Turnovers charged to the team itself and to no player; part of turnovers.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text or, where it does not say, the shot's
+    distance.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnover_pct: Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers),
+    as a 0-1 fraction.
+  turnovers: Turnovers by players and by the team itself, such as a shot clock violation.
+calculate_mbb_player_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
+  defensive_rebounds: Rebounds of the opponent's misses.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
+  offensive_rebounds: Rebounds of the player's own team's misses.
+  player_id: ESPN athlete id of the player.
+  player_name: Player's name as the plays write it.
+  points: Points scored from field goals and free throws.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the player's team.
+  team_abbreviation: Abbreviation of the player's team as ESPN writes it.
+  team_id: ESPN team id of the player's team.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnovers: Turnovers charged to the player. Null before 2009, when the plays do not record them.
+calculate_mbb_team_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
+  defensive_rating: Points allowed per 100 opponent possessions.
+  defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
+  defensive_rebounds: Rebounds of the opponent's misses, including those credited to the team itself.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throw_rate: Free throw attempts per field goal attempt.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games with plays in the frame.
+  net_rating: Offensive rating minus defensive rating.
+  offensive_rating: Points scored per 100 possessions.
+  offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
+  offensive_rebounds: Rebounds of the team's own misses, including those credited to the team itself.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
+  opponent_points: Points the opponents scored.
+  opponent_possessions: Possessions the opponents had.
+  points: Points scored from field goals and free throws.
+  possessions: Possessions, counted from the feed's possession numbers. Null before 2009.
+  rebounds: Offensive and defensive rebounds together, including those credited to the team itself.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the team as the plays write it.
+  team_abbreviation: Team's abbreviation as ESPN writes it.
+  team_id: ESPN team id of the team the row is for.
+  team_turnovers: Turnovers charged to the team itself and to no player; part of turnovers.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnover_pct: Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers),
+    as a 0-1 fraction.
+  turnovers: Turnovers by players and by the team itself, such as a shot clock violation. Null before 2009, when the plays
+    do not record them.
+calculate_wbb_player_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
+  defensive_rebounds: Rebounds of the opponent's misses.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games in which a play names the player, one with nothing but a technical foul left out.
+  offensive_rebounds: Rebounds of the player's own team's misses.
+  player_id: ESPN athlete id of the player.
+  player_name: Player's name as the plays write it.
+  points: Points scored from field goals and free throws.
+  rebounds: Offensive and defensive rebounds together.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the player's team.
+  team_abbreviation: Abbreviation of the player's team as ESPN writes it.
+  team_id: ESPN team id of the player's team.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnovers: Turnovers charged to the player. Null before 2009, when the plays do not record them.
+calculate_wbb_team_stats:
+  assists: Baskets assisted, from the assisting player the feed names.
+  blocks: Opponent field goal attempts blocked. Null before 2009, when the plays do not record them.
+  defensive_rating: Points allowed per 100 opponent possessions.
+  defensive_rebound_pct: Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction.
+  defensive_rebounds: Rebounds of the opponent's misses, including those credited to the team itself.
+  effective_field_goal_pct: Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most).
+  field_goal_pct: Field goals made per attempt, as a 0-1 fraction.
+  field_goals_attempted: Field goal attempts, threes included.
+  field_goals_made: Field goals made, threes included.
+  fouls: Personal fouls committed, without technical fouls.
+  free_throw_pct: Free throws made per attempt, as a 0-1 fraction.
+  free_throw_rate: Free throw attempts per field goal attempt.
+  free_throws_attempted: Free throw attempts, technical free throws included.
+  free_throws_made: Free throws made, technical free throws included.
+  games: Games with plays in the frame.
+  net_rating: Offensive rating minus defensive rating.
+  offensive_rating: Points scored per 100 possessions.
+  offensive_rebound_pct: Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction.
+  offensive_rebounds: Rebounds of the team's own misses, including those credited to the team itself.
+  opponent_effective_field_goal_pct: Effective field goal percentage the team allowed, as a fraction (1.5 at most).
+  opponent_points: Points the opponents scored.
+  opponent_possessions: Possessions the opponents had.
+  points: Points scored from field goals and free throws.
+  possessions: Possessions, counted from the feed's possession numbers. Null before 2009.
+  rebounds: Offensive and defensive rebounds together, including those credited to the team itself.
+  season: Season, by the year it ends.
+  steals: Balls stolen from the opponent, credited on the opponent's turnover.
+  team: Name of the team as the plays write it.
+  team_abbreviation: Team's abbreviation as ESPN writes it.
+  team_id: ESPN team id of the team the row is for.
+  team_turnovers: Turnovers charged to the team itself and to no player; part of turnovers.
+  technical_fouls: Technical fouls called, kept apart from fouls.
+  three_point_field_goal_pct: Three-pointers made per attempt, as a 0-1 fraction.
+  three_point_field_goals_attempted: Three-point attempts, missed ones included.
+  three_point_field_goals_made: Three-point field goals made, from the play's text.
+  true_shooting_pct: Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw
+    attempt.
+  turnover_pct: Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers),
+    as a 0-1 fraction.
+  turnovers: Turnovers by players and by the team itself, such as a shot clock violation. Null before 2009, when the plays
+    do not record them.
 clean_cfb_pbp:
   away_team_division: 'Division of the away team: fbs, fcs, ii or iii.'
   home_team_division: 'Division of the home team: fbs, fcs, ii or iii.'

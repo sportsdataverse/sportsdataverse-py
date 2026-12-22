@@ -15,7 +15,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 | [Bart Torvik Women's T-Rank](#bart-torvik-women-s-t-rank) | `barttorvik.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
 | [Her Hoop Stats](#her-hoop-stats) | `herhoopstats.com` | 5 | subscription |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 371 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 373 | — |
 
 ## ESPN {#espn}
 
@@ -194,6 +194,8 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`calculate_possessions`](reference/additional/analytics#calculate_possessions)
 - [`calculate_possessions_by_event`](reference/additional/analytics#calculate_possessions_by_event)
 - [`calculate_stats`](reference/additional/analytics#calculate_stats)
+- [`calculate_wbb_player_stats`](reference/additional/analytics#calculate_wbb_player_stats)
+- [`calculate_wbb_team_stats`](reference/additional/analytics#calculate_wbb_team_stats)
 - [`complete_weighted_avg`](reference/additional/analytics#complete_weighted_avg)
 - [`concurrent_event_handler`](reference/additional/analytics#concurrent_event_handler)
 - [`count_matching`](reference/additional/analytics#count_matching)
@@ -205,7 +207,7 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`lineup_fixer`](reference/additional/analytics#lineup_fixer)
 - [`lineup_to_team_report`](reference/additional/analytics#lineup_to_team_report)
 - [`ncaa_wbb_lineups`](reference/additional/analytics#ncaa_wbb_lineups)
-- [`ncaa_wbb_on_off`](reference/additional/analytics#ncaa_wbb_on_off)
+- [`ncaa_wbb_on_off`](reference/additional/analytics-2#ncaa_wbb_on_off)
 - [`ncaa_wbb_player_combos`](reference/additional/analytics-2#ncaa_wbb_player_combos)
 - [`ncaa_wbb_player_lineups`](reference/additional/analytics-2#ncaa_wbb_player_lineups)
 - [`order_lineup`](reference/additional/analytics-2#order_lineup)
@@ -220,9 +222,9 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_coach_seasons`](reference/additional/analytics-2#wbb_coach_seasons)
 - [`wbb_epv_lineup_games`](reference/additional/analytics-2#wbb_epv_lineup_games)
 - [`wbb_epv_player_games`](reference/additional/analytics-2#wbb_epv_player_games)
-- [`wbb_epv_plays`](reference/additional/analytics-2#wbb_epv_plays)
-- [`wbb_epv_team_games`](reference/additional/analytics-2#wbb_epv_team_games)
-- [`wbb_game_flow`](reference/additional/analytics-2#wbb_game_flow)
+- [`wbb_epv_plays`](reference/additional/analytics-3#wbb_epv_plays)
+- [`wbb_epv_team_games`](reference/additional/analytics-3#wbb_epv_team_games)
+- [`wbb_game_flow`](reference/additional/analytics-3#wbb_game_flow)
 - [`wbb_game_lineups_used`](reference/additional/analytics-3#wbb_game_lineups_used)
 - [`wbb_game_on_off`](reference/additional/analytics-3#wbb_game_on_off)
 - [`wbb_game_player_box_splits`](reference/additional/analytics-3#wbb_game_player_box_splits)
@@ -230,10 +232,10 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_game_stints`](reference/additional/analytics-3#wbb_game_stints)
 - [`wbb_game_units`](reference/additional/analytics-3#wbb_game_units)
 - [`wbb_lineup_seasons`](reference/additional/analytics-3#wbb_lineup_seasons)
-- [`wbb_matchup_stints`](reference/additional/analytics-3#wbb_matchup_stints)
-- [`wbb_official_seasons`](reference/additional/analytics-3#wbb_official_seasons)
-- [`wbb_play_styles`](reference/additional/analytics-3#wbb_play_styles)
-- [`wbb_player_game_expected_box`](reference/additional/analytics-3#wbb_player_game_expected_box)
+- [`wbb_matchup_stints`](reference/additional/analytics-4#wbb_matchup_stints)
+- [`wbb_official_seasons`](reference/additional/analytics-4#wbb_official_seasons)
+- [`wbb_play_styles`](reference/additional/analytics-4#wbb_play_styles)
+- [`wbb_player_game_expected_box`](reference/additional/analytics-4#wbb_player_game_expected_box)
 - [`wbb_player_on_off`](reference/additional/analytics-4#wbb_player_on_off)
 - [`wbb_player_season_box_rates`](reference/additional/analytics-4#wbb_player_season_box_rates)
 - [`wbb_player_shot_zones`](reference/additional/analytics-4#wbb_player_shot_zones)
@@ -243,13 +245,13 @@ description: "sdv-py Women's college basketball: endpoint references, dataset lo
 - [`wbb_situational_player`](reference/additional/analytics-4#wbb_situational_player)
 - [`wbb_situational_team`](reference/additional/analytics-4#wbb_situational_team)
 - [`wbb_situational_team_games`](reference/additional/analytics-4#wbb_situational_team_games)
-- [`wbb_strength_of_schedule`](reference/additional/analytics-4#wbb_strength_of_schedule)
-- [`wbb_team_game_four_factors`](reference/additional/analytics-4#wbb_team_game_four_factors)
-- [`wbb_team_game_possessions`](reference/additional/analytics-4#wbb_team_game_possessions)
-- [`wbb_team_luck`](reference/additional/analytics-4#wbb_team_luck)
+- [`wbb_strength_of_schedule`](reference/additional/analytics-5#wbb_strength_of_schedule)
+- [`wbb_team_game_four_factors`](reference/additional/analytics-5#wbb_team_game_four_factors)
+- [`wbb_team_game_possessions`](reference/additional/analytics-5#wbb_team_game_possessions)
+- [`wbb_team_luck`](reference/additional/analytics-5#wbb_team_luck)
 - [`wbb_team_season_flow`](reference/additional/analytics-5#wbb_team_season_flow)
 - [`wbb_team_season_rates`](reference/additional/analytics-5#wbb_team_season_rates)
-- [`wbb_team_shot_zones`](reference/additional/analytics-5#wbb_team_shot_zones)
+- [`wbb_team_shot_zones`](reference/additional/analytics-6#wbb_team_shot_zones)
 - [`wbb_team_strength`](reference/additional/analytics-6#wbb_team_strength)
 - [`wbb_tournament_run_players`](reference/additional/analytics-6#wbb_tournament_run_players)
 - [`wbb_tournament_run_teams`](reference/additional/analytics-6#wbb_tournament_run_teams)

@@ -636,6 +636,184 @@ port reproduces every step in the same order.
 
 A `~sportsdataverse.mbb.mbb_ncaa_models.PossCalcFragment` for this clump/direction.
 
+### calculate_wbb_player_stats {#calculate_wbb_player_stats}
+
+`calculate_wbb_player_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats for each women's college basketball player from play-by-play.
+
+`fouls` leaves technical fouls out; recent college box scores add them in, so there it is `fouls +
+technical_fouls`.
+
+`games` counts the games the feed names a player in, so a college player who only came on and did nothing else is
+not counted there. A technical foul from the bench counts in
+`technical_fouls` but not in `games`.
+
+Play-by-play before 2009 records no turnovers or blocks, so they are null there, and misses many assists and
+steals. 2009 has about 40% of the turnovers.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.wbb.load_wbb_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` (the NCAA tournament and the other national ones; conference tournaments are `"regular"`) or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per player and team, most points first. Percentages are fractions, null with no attempts; `effective_field_goal_pct` and `true_shooting_pct` reach 1.5 for a player who only made threes. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the player's team. |
+| `team` | String | Name of the player's team. |
+| `team_abbreviation` | String | Abbreviation of the player's team as ESPN writes it. |
+| `player_id` | Int64 | ESPN athlete id of the player. |
+| `player_name` | String | Player's name as the plays write it. |
+| `games` | Int64 | Games in which a play names the player, one with nothing but a technical foul left out. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. Null before 2009, when the plays do not record them. |
+| `turnovers` | Int64 | Turnovers charged to the player. Null before 2009, when the plays do not record them. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `offensive_rebounds` | Int64 | Rebounds of the player's own team's misses. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wbb import calculate_wbb_player_stats, load_wbb_pbp
+stats = calculate_wbb_player_stats(load_wbb_pbp([2025]))
+print(stats.head())
+
+# Game logs from the regular season
+
+logs = calculate_wbb_player_stats(load_wbb_pbp([2025]), summary_level="game", season_type="regular")
+
+# Best shooters with 200 attempts (one line)
+
+stats.filter(pl.col("field_goals_attempted") >= 200).sort("true_shooting_pct", descending=True).head()
+```
+
+### calculate_wbb_team_stats {#calculate_wbb_team_stats}
+
+`calculate_wbb_team_stats(pbp: 'pl.DataFrame', *, summary_level: 'str' = 'season', season_type: 'str' = 'both', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Add up box-score stats, possessions, ratings and the four factors for each women's college basketball team from play-by-play.
+
+A team's rebounds include the ones credited to the team itself, as its box score does, but not a rebound after
+a missed first free throw.
+
+`fouls` leaves technical fouls out; recent college box scores add them in, so there it is `fouls +
+technical_fouls`.
+
+Ratings are points per 100 possessions, counted from the feed's `possession_number`.
+
+Play-by-play before 2009 records no turnovers or blocks and misses many assists and steals. Turnovers and
+blocks are null there, and so are possessions and every rate that needs them. 2009 has about 40% of the
+turnovers.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays from `sportsdataverse.wbb.load_wbb_pbp`, each game's in the order they came. The published plays are already cleaned, so nothing has to run first. |
+| `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` (the NCAA tournament and the other national ones; conference tournaments are `"regular"`) or `"both"`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
+
+**Returns**
+
+One row per team, best net rating first. `opponent_` columns are the other side's; percentages are fractions. Game rows have `game_id`, `game_date`, `season_type` and the opponent in place of `games`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, by the year it ends. |
+| `team_id` | Int64 | ESPN team id of the team the row is for. |
+| `team` | String | Name of the team as the plays write it. |
+| `team_abbreviation` | String | Team's abbreviation as ESPN writes it. |
+| `games` | Int64 | Games with plays in the frame. |
+| `points` | Int64 | Points scored from field goals and free throws. |
+| `opponent_points` | Int64 | Points the opponents scored. |
+| `possessions` | Int64 | Possessions, counted from the feed's possession numbers. Null before 2009. |
+| `opponent_possessions` | Int64 | Possessions the opponents had. |
+| `offensive_rating` | Float64 | Points scored per 100 possessions. |
+| `defensive_rating` | Float64 | Points allowed per 100 opponent possessions. |
+| `net_rating` | Float64 | Offensive rating minus defensive rating. |
+| `rebounds` | Int64 | Offensive and defensive rebounds together, including those credited to the team itself. |
+| `offensive_rebounds` | Int64 | Rebounds of the team's own misses, including those credited to the team itself. |
+| `defensive_rebounds` | Int64 | Rebounds of the opponent's misses, including those credited to the team itself. |
+| `assists` | Int64 | Baskets assisted, from the assisting player the feed names. |
+| `steals` | Int64 | Balls stolen from the opponent, credited on the opponent's turnover. |
+| `blocks` | Int64 | Opponent field goal attempts blocked. Null before 2009, when the plays do not record them. |
+| `turnovers` | Int64 | Turnovers by players and by the team itself, such as a shot clock violation. Null before 2009, when the plays do not record them. |
+| `team_turnovers` | Int64 | Turnovers charged to the team itself and to no player; part of turnovers. |
+| `fouls` | Int64 | Personal fouls committed, without technical fouls. |
+| `technical_fouls` | Int64 | Technical fouls called, kept apart from fouls. |
+| `field_goals_made` | Int64 | Field goals made, threes included. |
+| `field_goals_attempted` | Int64 | Field goal attempts, threes included. |
+| `three_point_field_goals_made` | Int64 | Three-point field goals made, from the play's text. |
+| `three_point_field_goals_attempted` | Int64 | Three-point attempts, missed ones included. |
+| `free_throws_made` | Int64 | Free throws made, technical free throws included. |
+| `free_throws_attempted` | Int64 | Free throw attempts, technical free throws included. |
+| `field_goal_pct` | Float64 | Field goals made per attempt, as a 0-1 fraction. |
+| `three_point_field_goal_pct` | Float64 | Three-pointers made per attempt, as a 0-1 fraction. |
+| `free_throw_pct` | Float64 | Free throws made per attempt, as a 0-1 fraction. |
+| `effective_field_goal_pct` | Float64 | Field goal percentage with a three counted as one and a half makes, as a fraction (1.5 at most). |
+| `true_shooting_pct` | Float64 | Points per two shooting attempts, where an attempt is a field goal attempt or 0.44 of a free throw attempt. |
+| `opponent_effective_field_goal_pct` | Float64 | Effective field goal percentage the team allowed, as a fraction (1.5 at most). |
+| `turnover_pct` | Float64 | Turnovers per play that ends a possession (field goal attempts, 0.44 of free throw attempts and turnovers), as a 0-1 fraction. |
+| `offensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team shoots at that the team took, as a 0-1 fraction. |
+| `defensive_rebound_pct` | Float64 | Share of the rebounds at the basket the team defends that it took, as a 0-1 fraction. |
+| `free_throw_rate` | Float64 | Free throw attempts per field goal attempt. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a needed column is missing, or `summary_level` or `season_type` is not one of the above. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wbb import calculate_wbb_team_stats, load_wbb_pbp
+stats = calculate_wbb_team_stats(load_wbb_pbp([2025]))
+print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())
+
+# One row per team and game
+
+games = calculate_wbb_team_stats(load_wbb_pbp([2025]), summary_level="game")
+
+# Best offensive rebounding teams (one line)
+
+stats.sort("offensive_rebound_pct", descending=True).head()
+```
+
 ### complete_weighted_avg {#complete_weighted_avg}
 
 `complete_weighted_avg(mutable_acc: 'LineupStatSet', harmonic_weighting: 'bool' = False, regress_diffs: 'float' = 0.0) -> 'None'`
@@ -1080,109 +1258,4 @@ One row per lineup+team; see the MBB sibling for the column contract.
 from sportsdataverse.wbb.wbb_ncaa_lineups import ncaa_wbb_lineups
 lineups = ncaa_wbb_lineups(pbp)
 print(lineups.shape)
-```
-
-### ncaa_wbb_on_off {#ncaa_wbb_on_off}
-
-`ncaa_wbb_on_off(players: 'Union[str, Sequence[str]]', lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
-
-Team stats for every on/off combination of the given WBB players.
-
-Pure delegation to
-`sportsdataverse.mbb.mbb_ncaa_lineups.ncaa_mbb_on_off`
-(wbigballR `on_off_generator`).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `players` | `Union[str, Sequence[str]]` |  | Player name(s) to split on (the `status` axis). |
-| `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
-| `included` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
-| `excluded` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-`2^k` rows — `status` + the stat columns.
-
-| col_name | type | description |
-|---|---|---|
-| `status` | String | Status label. |
-| `mins` | Float64 | Total minutes played, summed over every lineup that matches the row's on/off combination; 0 when no lineup matches. |
-| `o_mins` | Float64 | Minutes spent on offense, summed over the lineups matching the row's on/off combination. |
-| `d_mins` | Float64 | Minutes spent on defense, summed over the lineups matching the row's on/off combination. |
-| `o_poss` | Float64 | Offensive possessions, summed over the lineups matching the row's on/off combination. |
-| `d_poss` | Float64 | Defensive (opponent) possessions, summed over the lineups matching the row's on/off combination. |
-| `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions (pts / o_poss * 100), rounded to 3 decimals. |
-| `drtg` | Float64 | Defensive rating: opponent points allowed per 100 defensive possessions (d_pts / d_poss * 100), rounded to 3 decimals. |
-| `netrtg` | Float64 | Net rating, offensive rating minus defensive rating, computed from the unrounded ratings and then rounded to 3 decimals. |
-| `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 | Points allowed to the opponent, summed over the lineups matching the row's on/off combination. |
-| `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 | Opponent field-goal attempts, summed over the matching lineups. |
-| `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 | Opponent field goals made, summed over the matching lineups. |
-| `tpa` | Float64 | Three-point attempts, summed over the matching lineups. |
-| `d_tpa` | Float64 | Opponent three-point attempts, summed over the matching lineups. |
-| `tpm` | Float64 | Three-pointers made, summed over the matching lineups. |
-| `d_tpm` | Float64 | Opponent three-pointers made, summed over the matching lineups. |
-| `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 | Opponent free-throw attempts, summed over the matching lineups. |
-| `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 | Opponent free throws made, summed over the matching lineups. |
-| `rima` | Float64 | Field-goal attempts at the rim, summed over the matching lineups. |
-| `d_rima` | Float64 | Opponent field-goal attempts at the rim, summed over the matching lineups. |
-| `rimm` | Float64 | Field goals made at the rim, summed over the matching lineups. |
-| `d_rimm` | Float64 | Opponent field goals made at the rim, summed over the matching lineups. |
-| `orb` | Float64 | Offensive rebounds, summed over the matching lineups. |
-| `d_orb` | Float64 | Opponent offensive rebounds, summed over the matching lineups. |
-| `drb` | Float64 | Defensive rebounds, summed over the matching lineups. |
-| `d_drb` | Float64 | Opponent defensive rebounds, summed over the matching lineups. |
-| `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 | Blocks by the opponent, summed over the matching lineups. |
-| `to` | Float64 | To. |
-| `d_to` | Float64 | Opponent turnovers, summed over the matching lineups. |
-| `ast` | Float64 | Assists. |
-| `d_ast` | Float64 | Opponent assists, summed over the matching lineups. |
-| `e_poss` | Float64 | Estimated possessions: the average of the team and opponent estimates, each rounded to a whole number and computed as FGA + 0.475 * FTA - offensive rebounds + turnovers. |
-| `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga); 0 when undefined. |
-| `tpp` | Float64 | Three-point percentage as a fraction (tpm / tpa); 0 when undefined. |
-| `d_tpp` | Float64 | Opponent three-point percentage as a fraction (d_tpm / d_tpa); 0 when undefined. |
-| `ftp` | Float64 | Free-throw percentage as a fraction (ftm / fta); 0 when undefined. |
-| `d_ftp` | Float64 | Opponent free-throw percentage as a fraction (d_ftm / d_fta); 0 when undefined. |
-| `efg_pct` | Float64 | Effective field-goal percentage as a fraction, (fgm + 0.5 * tpm) / fga. |
-| `d_efg_pct` | Float64 | Opponent effective field-goal percentage as a fraction, (d_fgm + 0.5 * d_tpm) / d_fga. |
-| `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 | Opponent true-shooting percentage as a fraction, (d_pts / 2) / (d_fga + 0.475 * d_fta). |
-| `rim_pct` | Float64 | Field-goal percentage on shots at the rim, as a fraction (rimm / rima). |
-| `d_rim_pct` | Float64 | Opponent field-goal percentage on shots at the rim, as a fraction (d_rimm / d_rima). |
-| `mid_pct` | Float64 | Mid-range field-goal percentage as a fraction: makes that are neither at the rim nor threes, divided by the matching attempts. |
-| `d_mid_pct` | Float64 | Opponent mid-range field-goal percentage as a fraction: makes that are neither at the rim nor threes, divided by the matching attempts. |
-| `tp_rate` | Float64 | Share of field-goal attempts taken from three, as a fraction (tpa / fga). |
-| `d_tp_rate` | Float64 | Share of opponent field-goal attempts taken from three, as a fraction (d_tpa / d_fga). |
-| `rim_rate` | Float64 | Share of field-goal attempts taken at the rim, as a fraction (rima / fga). |
-| `d_rim_rate` | Float64 | Share of opponent field-goal attempts taken at the rim, as a fraction (d_rima / d_fga). |
-| `mid_rate` | Float64 | Share of field-goal attempts that are mid-range (neither at the rim nor threes), as a fraction of fga. |
-| `d_mid_rate` | Float64 | Share of opponent field-goal attempts that are mid-range (neither at the rim nor threes), as a fraction of d_fga. |
-| `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 | Opponent free-throw rate, opponent free-throw attempts per field-goal attempt (d_fta / d_fga). |
-| `ast_rate` | Float64 | Share of made field goals that were assisted, as a fraction (ast / fgm). |
-| `d_ast_rate` | Float64 | Share of opponent made field goals that were assisted, as a fraction (d_ast / d_fgm). |
-| `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 | Opponent turnovers per defensive possession, as a fraction (d_to / d_poss). |
-| `blk_rate` | Float64 | Share of opponent field-goal attempts blocked by the team, as a fraction (blk / d_fga). |
-| `o_blk_rate` | Float64 | Share of the team's own field-goal attempts blocked by the opponent, as a fraction (d_blk / fga). |
-| `orb_pct` | Float64 | Offensive rebound percentage. |
-| `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 | Average length of an offensive possession in seconds (o_mins / o_poss * 60). |
-| `d_time_per_poss` | Float64 | Average length of a defensive possession in seconds (d_mins / d_poss * 60). |
-
-**Example**
-
-```python
-from sportsdataverse.wbb.wbb_ncaa_lineups import ncaa_wbb_on_off
-onoff = ncaa_wbb_on_off("TE-HINA.PAOPAO", lineups)
-print(onoff.shape)
 ```
