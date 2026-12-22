@@ -76,6 +76,7 @@ def calculate_wbb_player_stats(
     Example:
         Season leaders::
 
+            import polars as pl
             from sportsdataverse.wbb import calculate_wbb_player_stats, load_wbb_pbp
             stats = calculate_wbb_player_stats(load_wbb_pbp([2025]))
             print(stats.head())
@@ -153,6 +154,7 @@ def calculate_wbb_team_stats(
     Example:
         Season ratings::
 
+            import polars as pl
             from sportsdataverse.wbb import calculate_wbb_team_stats, load_wbb_pbp
             stats = calculate_wbb_team_stats(load_wbb_pbp([2025]))
             print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())

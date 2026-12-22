@@ -76,6 +76,7 @@ def calculate_mbb_player_stats(
     Example:
         Season leaders::
 
+            import polars as pl
             from sportsdataverse.mbb import calculate_mbb_player_stats, load_mbb_pbp
             stats = calculate_mbb_player_stats(load_mbb_pbp([2025]))
             print(stats.head())
@@ -153,6 +154,7 @@ def calculate_mbb_team_stats(
     Example:
         Season ratings::
 
+            import polars as pl
             from sportsdataverse.mbb import calculate_mbb_team_stats, load_mbb_pbp
             stats = calculate_mbb_team_stats(load_mbb_pbp([2025]))
             print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())

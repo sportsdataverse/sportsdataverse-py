@@ -71,6 +71,7 @@ One row per player and team, most points first. Percentages run from 0 to 1 and 
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.wnba import calculate_wnba_player_stats, load_wnba_pbp
 stats = calculate_wnba_player_stats(load_wnba_pbp([2025]))
 print(stats.head())
@@ -162,6 +163,7 @@ One row per team, best net rating first. `opponent_` columns are the other side'
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.wnba import calculate_wnba_team_stats, load_wnba_pbp
 stats = calculate_wnba_team_stats(load_wnba_pbp([2025]))
 print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())

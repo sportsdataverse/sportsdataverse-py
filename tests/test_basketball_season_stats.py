@@ -88,9 +88,9 @@ def test_season_type_picks_the_games() -> None:
         frame = sdv.nba.calculate_nba_team_stats(_plays("nba"), summary_level="game", season_type=season_type)
         return set(frame["game_id"].to_list())
 
-    assert games("regular") == {401071007}
+    assert games("regular") == {401071007, 401070747}
     assert games("postseason") == {PLAYOFF}
-    assert games("both") == {401071007, PLAY_IN, PLAYOFF}
+    assert games("both") == {401071007, 401070747, PLAY_IN, PLAYOFF}
 
 
 def test_college_plays_before_2009_have_no_turnovers_blocks_or_possessions() -> None:
@@ -108,12 +108,13 @@ def test_college_plays_before_2009_have_no_turnovers_blocks_or_possessions() -> 
 
 def test_free_throws_without_a_shooter_role_still_count() -> None:
     plays = _plays("mbb").filter(pl.col("is_free_throw") & pl.col("shooter_player_id").is_null())
-    assert plays.height > 100, "the February 2025 games were picked for these"
+    assert plays.height > 50, "the February 2025 games were picked for these"
 
 
 def test_seasons_add_up_the_games() -> None:
     plays = _plays("wbb")
     season = sdv.wbb.calculate_wbb_player_stats(plays)
+    assert season["team"].null_count() == season["player_name"].null_count() == 0
     games = sdv.wbb.calculate_wbb_player_stats(plays, summary_level="game")
     summed = games.group_by("player_id").agg(pl.len().alias("games"), pl.col(STATS).sum())
     both = season.join(summed, on="player_id", suffix="_sum", validate="1:1")

@@ -84,6 +84,7 @@ One row per team, best net rating first. `opponent_` columns are the other side'
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nba import calculate_nba_team_stats, load_nba_pbp
 stats = calculate_nba_team_stats(load_nba_pbp([2025]))
 print(stats.select("team", "offensive_rating", "defensive_rating", "net_rating").head())

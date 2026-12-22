@@ -193,7 +193,9 @@ def _role_rows(plays: pl.DataFrame, role: str) -> pl.DataFrame:
     """One row for every play a player is named on in ``role``, under the player's own team."""
     mask = _CREDITS[role][0] if role in _CREDITS else pl.lit(True)
     own = _own_team(role) if role in ("steal", "block") else pl.col("team_id")
-    return plays.filter(mask & pl.col(f"{role}_player_id").is_not_null()).with_columns(
+    # a few old plays carry no team, so nobody can be credited
+    known = pl.col(f"{role}_player_id").is_not_null() & pl.col("team_id").is_not_null()
+    return plays.filter(mask & known).with_columns(
         player_id=pl.col(f"{role}_player_id"),
         player_name=pl.col(f"{role}_player_name").cast(pl.String),
         team_id=own,
@@ -294,12 +296,15 @@ def player_stats(
     keys = [*_PLAYER_KEYS, *game]
     rows = {role: _role_rows(plays, role) for role in _ROLES}
     everyone = pl.concat([r.select(*_PLAYER_KEYS, *_GAME_KEYS, "opponent_id", "player_name") for r in rows.values()])
-    everyone = everyone.with_columns(_uses=pl.len().over("season", "player_id", "player_name"))
+    # the season's usual spelling, so every game of a player has the same one
+    who = ["season", "player_id"]
+    names = everyone.drop_nulls("player_name").group_by(*who, "player_name").agg(_uses=pl.len())
     out = everyone.group_by(keys).agg(
-        player_name=pl.col("player_name").sort_by("_uses", "player_name", nulls_last=False).last(),
         games=pl.col("game_id").n_unique().cast(pl.Int64),
         opponent_id=pl.col("opponent_id").first(),
     )
+    spelling = pl.col("player_name").sort_by("_uses", "player_name").last()
+    out = out.join(names.group_by(who).agg(spelling), on=who, how="left")
     for role, (_, totals) in _CREDITS.items():
         out = out.join(rows[role].group_by(keys).agg(**totals), on=keys, how="left")
     technical = plays.filter(pl.col("is_technical")).with_columns(player_id=pl.col("foul_player_id"))

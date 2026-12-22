@@ -916,6 +916,7 @@ One row per player and team, most points first. Percentages run from 0 to 1 and 
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.nba import calculate_nba_player_stats, load_nba_pbp
 stats = calculate_nba_player_stats(load_nba_pbp([2025]))
 print(stats.head())
