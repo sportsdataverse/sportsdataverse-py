@@ -79,10 +79,11 @@ def _current_cfb_seasons() -> Tuple[int, ...]:
 def _resolve_fox_event_id(espn_id: Any, idmap_row: Optional[Mapping[str, Any]]) -> Tuple[Optional[str], str]:
     """``(fox_event_id, provenance)`` for one ESPN event id; ``(None, ...)`` means hand over."""
     # through _id_text: a NaN id-map cell is truthy and would be fetched as "nan" (#930)
-    stored = _id_text((idmap_row or {}).get("fox_event_id"))
+    row = idmap_row or {}
+    stored = _id_text(row.get("fox_event_id"))
     if stored:
         return stored, "idmap"
-    seasons = (int(idmap_row["season"]),) if (idmap_row or {}).get("season") else _current_cfb_seasons()
+    seasons = (int(row["season"]),) if row.get("season") else _current_cfb_seasons()
     from_crosswalk = _crosswalk_fox_id(espn_id, seasons)
     if from_crosswalk:
         return str(from_crosswalk), "cfb_schedule_crosswalk"
@@ -135,8 +136,6 @@ def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:
     row = dict(ctx.idmap_row or {})
     row.setdefault("espn_event_id", str(espn_id))
     payload, odds_payload = ctx.payload, None
-    if isinstance(payload, Mapping) and "data" in payload and "header" not in payload:
-        payload, odds_payload = payload.get("data"), payload.get("odds")
     fox_event_id, resolved_by = None, "payload"
     if payload is None:
         fox_event_id, resolved_by = _resolve_fox_event_id(espn_id, ctx.idmap_row)
@@ -148,6 +147,11 @@ def _fox_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             payload = _fox_event_data("cfb", fox_event_id)
         except Exception as exc:  # network / JSON -> the next source
             raise SourceUnavailable(f"fox event data fetch failed: {type(exc).__name__}: {exc}") from exc
+    elif isinstance(payload, Mapping) and "data" in payload and "header" not in payload:
+        # Only an absent context payload requests a fetch. A null event in an
+        # injected envelope is unavailable and must stay on the offline path.
+        odds_payload = payload.get("odds")
+        payload = payload.get("data")
     if not isinstance(payload, Mapping) or not payload.get("header"):
         raise SourceUnavailable(f"cfb {espn_id}: fox returned no event payload (request failed or bad id)")
     if not _has_pbp(payload):

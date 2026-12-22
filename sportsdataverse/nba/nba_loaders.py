@@ -2511,9 +2511,9 @@ def load_nba_stats_player_boxscores(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_player_boxscores
 
     Args:
-        seasons: an int or iterable of seasons (>= 1996).
-            Pass the season's START year (e.g. ``1996`` for the
-            1996-97 season); the published asset is keyed by the
+        seasons: an int or iterable of seasons (>= 1993).
+            Pass the season's START year (e.g. ``1993`` for the
+            1993-94 season); the published asset is keyed by the
             END year and the loader translates internally.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
@@ -2572,7 +2572,7 @@ def load_nba_stats_player_boxscores(seasons, return_as_pandas: bool = False):
         |season_type_id            |String  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 1996.
+        SeasonNotFoundError: if a requested season is below 1993.
 
     Example:
         Quick start::
@@ -2581,8 +2581,8 @@ def load_nba_stats_player_boxscores(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 1996:
-            raise SeasonNotFoundError("season cannot be less than 1996")
+        if int(season) < 1993:
+            raise SeasonNotFoundError("season cannot be less than 1993")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_{season + 1}.parquet"
         )
@@ -3564,9 +3564,9 @@ def load_nba_stats_team_boxscores(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_boxscores
 
     Args:
-        seasons: an int or iterable of seasons (>= 1996).
-            Pass the season's START year (e.g. ``1996`` for the
-            1996-97 season); the published asset is keyed by the
+        seasons: an int or iterable of seasons (>= 1993).
+            Pass the season's START year (e.g. ``1993`` for the
+            1993-94 season); the published asset is keyed by the
             END year and the loader translates internally.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
@@ -3617,7 +3617,7 @@ def load_nba_stats_team_boxscores(seasons, return_as_pandas: bool = False):
         |season_type_id            |String  |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 1996.
+        SeasonNotFoundError: if a requested season is below 1993.
 
     Example:
         Quick start::
@@ -3626,8 +3626,8 @@ def load_nba_stats_team_boxscores(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 1996:
-            raise SeasonNotFoundError("season cannot be less than 1996")
+        if int(season) < 1993:
+            raise SeasonNotFoundError("season cannot be less than 1993")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_boxscores/team_boxscores_{season + 1}.parquet"
         )

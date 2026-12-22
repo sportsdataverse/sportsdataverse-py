@@ -50,7 +50,7 @@ def test_extra_innings_open_with_the_runner_on_second() -> None:
 
 def test_floor_and_unpublished_seasons() -> None:
     with pytest.raises(loaders.SeasonNotFoundError):
-        loaders.load_mlb_leverage_index(2019)
+        loaders.load_mlb_leverage_index(2014)
     with pytest.warns(UserWarning, match=r"no data for season\(s\) \[2030\]"):
         empty = loaders.load_mlb_leverage_index(2030)
     assert empty.height == 0

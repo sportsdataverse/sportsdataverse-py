@@ -200,13 +200,22 @@ def normalize_college_schedule(raw: pl.DataFrame) -> pl.DataFrame:
 
 
 def _is_conf_tourney() -> pl.Expr:
-    # ESPN's releases through 2023 carry no TRNMNT/STD type (null or "N/A"); there the note names the
-    # tournament ("Northeast Conference Tournament - Final", "America East Playoffs - Semifinal")
+    # A conference tournament game is a regular-season-type conference game from Feb 20 on that ESPN types as a
+    # tournament or whose note says so. The type alone is wrong both ways: ESPN typed the Big 12, ACC, Atlantic 10,
+    # America East and ASUN tournaments "STD" through 2023, and types early-season events between two members of a
+    # conference (Players Era, November 2026) "TRNMNT". Some notes name only the round ("... CONFERENCE - FINAL").
+    # In every season since 2014, both leagues, the earliest real one is Feb 25 and nothing else after Feb 1 matches.
     kind = pl.col("type_abbreviation").fill_null("")
-    legacy = ~kind.is_in(["TRNMNT", "STD"]) & pl.col("notes_headline").fill_null("").str.contains(
-        r"(?i)tournament|championship|playoffs"
+    note = pl.col("notes_headline").fill_null("")
+    named = note.str.contains(r"(?i)tournament|championship|playoffs") | note.str.contains(
+        r"(?i)-\s*((quarter|semi)?-?finals?|(1st|2nd|3rd|first|second|third|opening) round)\s*$"
     )
-    return ((kind == "TRNMNT") | legacy) & (pl.col("conference_competition") == True)  # noqa: E712
+    return (
+        (pl.col("date") >= pl.date(pl.col("season").cast(pl.Int32), 2, 20))
+        & (pl.col("season_type") == 2)
+        & (pl.col("conference_competition") == True)  # noqa: E712
+        & ((kind == "TRNMNT") | named)
+    )
 
 
 def college_teams(schedule: pl.DataFrame, ineligible: Iterable[str] = ()) -> pl.DataFrame:

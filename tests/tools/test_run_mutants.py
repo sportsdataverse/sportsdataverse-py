@@ -43,6 +43,7 @@ def tree(tmp_path, monkeypatch):
     (tmp_path / "test_mod.py").write_text(TESTS, encoding="utf-8")
     # pinned explicitly so these tests also run against an older runner that defaulted to `uv run`
     monkeypatch.setattr(rm, "PYTEST_CMD", [sys.executable, "-m", "pytest"])
+    monkeypatch.setattr(rm, "LIBRARY_DIRS", ())  # compiling site-packages takes ~20 s; these tests need only the tree
 
     def run(rows, *extra):
         reg = tmp_path / "registry.yaml"
@@ -134,25 +135,48 @@ def test_registry_rejects_identity_mutants_duplicate_ids_and_duplicate_keys(tree
         run(twice_expected, "--list")
 
 
-def test_a_same_length_mutant_written_in_the_same_second_is_still_killed(tree, capsys, monkeypatch):
+@pytest.mark.parametrize("cache_min_rows", [1, 99], ids=["shared-cache", "empty-cache"])
+def test_a_same_length_mutant_written_in_the_same_second_is_still_killed(tree, capsys, monkeypatch, cache_min_rows):
     """The green baseline must not leave bytecode the mutated run then imports (re-review F1).
 
     A ``.pyc`` is keyed on the source's integer-second mtime and its size; `return a - b` is as long
     as `return a + b`. Pinning the source mtime before every pytest run makes "both writes in the
-    same second" deterministic instead of a timing coin flip.
+    same second" deterministic instead of a timing coin flip. The shared cache holds bytecode of the
+    original before the mutant is written, so it must be checked against the source's bytes, not its mtime.
     """
     root, run = tree
     real = rm._pytest
     pinned = 1_700_000_000
+    monkeypatch.setattr(rm, "CACHE_MIN_ROWS", cache_min_rows)
+    os.utime(root / "mod.py", (pinned, pinned))  # the mtime the cache is built at, too
 
-    def same_second(row_, root_):
+    def same_second(row_, root_, pycache):
         os.utime(root_ / row_["file"], (pinned, pinned))
-        return real(row_, root_)
+        return real(row_, root_, pycache)
 
     monkeypatch.setattr(rm, "_pytest", same_second)
     assert run([row("same-second", "test_mod.py::test_add")]) == 0
     assert "KILLED" in capsys.readouterr().out
     assert not (root / "__pycache__").exists()  # the runner wrote no bytecode next to the source
+
+
+def test_the_shared_cache_is_built_once_and_holds_checked_hash_bytecode(tree, capsys, monkeypatch):
+    """Every pytest run compiled polars, pandas and the package again until 2026-12-22 (~12 s a run, two a row)."""
+    root, run = tree
+    rows = [row(f"r{i}", "test_mod.py::test_add") for i in range(rm.CACHE_MIN_ROWS)]
+    real, seen = rm._pytest, []
+
+    def spy(row_, root_, pycache):
+        pycs = list(pycache.rglob("mod.*.pyc"))
+        seen.append((pycache, [int.from_bytes(p.read_bytes()[4:8], "little") for p in pycs]))
+        return real(row_, root_, pycache)
+
+    monkeypatch.setattr(rm, "_pytest", spy)
+    assert run(rows) == 0
+    assert capsys.readouterr().out.count("bytecode cache built") == 1
+    assert len(seen) == 2 * len(rows) and len({cache for cache, _ in seen}) == 1
+    assert all(flags == [0b11] for _, flags in seen)  # PEP 552: hash-based, checked against the source
+    assert not seen[0][0].exists() and not (root / "__pycache__").exists()
 
 
 def test_a_stale_pyc_from_an_earlier_run_is_never_imported(tree, capsys):

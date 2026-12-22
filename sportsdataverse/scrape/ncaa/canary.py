@@ -53,6 +53,7 @@ from sportsdataverse.mbb.mbb_ncaa_fetch import (
     _ban_check,
     _browser_response_unsolved,
     _is_challenge,
+    _fresh_session,
     _is_session_denied,
     _raw_fetch,
     _SessionDeniedError,
@@ -240,17 +241,9 @@ class _PatchrightTransport:
         }
         if proxy:
             parts = urlsplit(proxy)
-            username = parts.username
-            if username and "-session-" in username:
-                # Sticky-session vendors (Decodo) pin the egress IP to the
-                # session id in the username. Re-mint it on every LAUNCH so a
-                # relaunch after a failed solve lands on a fresh IP -- an aged
-                # session (~70min ceiling) stops clearing bm-verify, and
-                # retrying it on the same IP fails forever.
-                import re as _re
-                import uuid as _uuid
-
-                username = _re.sub(r"(-session-)\w+", rf"\g<1>{_uuid.uuid4().hex[:12]}", username)
+            # A relaunch after a failed solve needs a fresh IP: an aged session (~70min ceiling)
+            # stops clearing bm-verify, and retrying it on the same IP fails forever.
+            username = _fresh_session(parts.username)
             launch["proxy"] = {
                 "server": f"{parts.scheme}://{parts.hostname}:{parts.port}",
                 **({"username": username} if username else {}),

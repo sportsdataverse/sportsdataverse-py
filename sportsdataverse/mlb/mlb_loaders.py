@@ -233,7 +233,7 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state
 
     Args:
-        seasons: an int or iterable of seasons (>= 2020).
+        seasons: an int or iterable of seasons (>= 2015).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -253,10 +253,10 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
         |season            |Int64   |
 
     Note:
-        Published 2020-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
+        Published 2015-2026, one row per load_mlb_we_table state bucket; extra half-innings open with the automatic runner on 2nd. Each PA's swing is the WE change it causes, with WE read from one table pooled over the 2015-2026 regular seasons and averaged over the season's own PAs (rebuilt 2026-11-27).
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2020.
+        SeasonNotFoundError: if a requested season is below 2015.
 
     Example:
         Quick start::
@@ -265,8 +265,8 @@ def load_mlb_leverage_index(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2020:
-            raise SeasonNotFoundError("season cannot be less than 2020")
+        if int(season) < 2015:
+            raise SeasonNotFoundError("season cannot be less than 2015")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_leverage_index_{season}.parquet"
         )

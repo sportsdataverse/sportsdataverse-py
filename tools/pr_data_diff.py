@@ -64,7 +64,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 5  # optional body transformation before request metadata is applied
+PLAN_VERSION = 6  # SCB stamps each record of an array instead of wrapping the response
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -240,9 +240,9 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         raise ValueError("expected a JSON plan object")
     # Unversioned explicit subsets used the same case format as v4.
     version = plan.get("version", 4)
-    if type(version) is not int or version not in (2, 3, 4, PLAN_VERSION):
+    if type(version) is not int or version not in (2, 3, 4, 5, PLAN_VERSION):
         raise ValueError(f"unsupported replay plan version {version!r}")
-    field = "replay_cases" if version == PLAN_VERSION else "cases"
+    field = "replay_cases" if version >= 5 else "cases"
     cases = plan.get(field)
     if not isinstance(cases, list) or ("cases" in plan and "replay_cases" in plan):
         raise ValueError(f"expected only {field!r} for plan version {version}")
@@ -251,7 +251,9 @@ def _read_plan(path: Path) -> Dict[str, Any]:
             raise ValueError("expected a replay case object")
         if "mode" in case and case["mode"] not in ("polars", "pandas"):
             raise ValueError(f"unsupported capture mode {case['mode']!r}")
-        if "transform" in case and (
+        if case.get("transform") == "scb_request" and version >= 6:
+            _scb_request(case)
+        elif "transform" in case and (
             version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
         ):
             raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
@@ -368,6 +370,31 @@ def _error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {msg[0][:200]}" if msg else type(exc).__name__
 
 
+def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
+    raw = case.get("metadata")
+    if not isinstance(raw, str):
+        raise ValueError("SCB capture requires encoded metadata")
+    metadata = json.loads(raw)
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("_request"), dict):
+        raise ValueError("SCB capture requires _request metadata")
+    return metadata["_request"]
+
+
+def _prepare_capture(payload: Any, case: Dict[str, str]) -> Any:
+    """Apply the shared plan to either checkout, without importing the other revision's runtime."""
+    if case.get("transform") == "scb_request":
+        request = _scb_request(case)
+        for row in payload if isinstance(payload, list) else [payload]:
+            if isinstance(row, dict):
+                row["_request"] = dict(request)
+        return payload
+    if "transform" in case:
+        payload = _capture_body(payload, case["transform"])
+    if "metadata" in case:
+        payload.update(json.loads(case["metadata"]))
+    return payload
+
+
 def _capture_body(payload: Any, transform: str) -> Any:
     """Reconstruct the provider envelope from the shared fixture bytes on either revision."""
     if transform == "aba_rows":
@@ -400,10 +427,7 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 text = path.read_text(encoding="utf-8")
                 payload = json.loads(text) if path.suffix == ".json" else text
-            if "transform" in case:
-                payload = _capture_body(payload, case["transform"])
-            if "metadata" in case:
-                payload.update(json.loads(case["metadata"]))
+            payload = _prepare_capture(payload, case)
             if "mode" in case:
                 pandas = case["mode"] == "pandas"
                 with warnings.catch_warnings(record=True) as caught:
