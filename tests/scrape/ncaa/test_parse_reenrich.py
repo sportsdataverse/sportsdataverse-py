@@ -151,8 +151,17 @@ def test_a_compressed_contest_is_re_enriched_and_stays_compressed(tmp_path, monk
     assert read_parsed_text(_packed(tmp_path)) == json.dumps(fresh)
 
 
-def test_a_cut_off_compressed_file_is_an_error_not_an_empty_game(tmp_path):
+@pytest.mark.parametrize("kept", [slice(None, -12), slice(0)], ids=["cut short", "zero bytes"])
+def test_a_cut_off_compressed_file_is_an_error_not_an_empty_game(tmp_path, kept):
     path = write_parsed(tmp_path, "mbb", CID, {"contest_id": CID, "pbp": [{"a": 1}] * 50}, compress=True)
-    path.write_bytes(path.read_bytes()[:-12])
+    path.write_bytes(path.read_bytes()[kept])
     with pytest.raises(OSError, match="not a complete gzip"):
         read_parsed_text(path)
+
+
+def test_a_game_compressed_between_the_lookup_and_the_read_is_still_read(tmp_path):
+    record = {"contest_id": CID, "pbp": [{"a": 1}]}
+    plain = write_parsed(tmp_path, "mbb", CID, record)
+    write_parsed(tmp_path, "mbb", CID, record, compress=True)
+    assert not plain.exists()
+    assert json.loads(read_parsed_text(plain)) == record

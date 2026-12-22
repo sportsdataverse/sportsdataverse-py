@@ -538,6 +538,8 @@ def parsed_path(root: "Union[str, Path]", league: str, contest_id: str) -> "Opti
 def read_parsed_text(path: Path) -> str:
     """The JSON text of a parsed file, gunzipped when *path* ends in ``.gz``.
 
+    A plain file compressed between :func:`parsed_path` and this read is read from its ``.gz``.
+
     Args:
         path: A path :func:`parsed_path` returned.
 
@@ -548,8 +550,17 @@ def read_parsed_text(path: Path) -> str:
         OSError: The file cannot be read, or its gzip stream is damaged or cut short.
         ValueError: The bytes are not utf-8.
     """
-    data = path.read_bytes()
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        if path.suffix == ".gz":
+            raise
+        # write_parsed(compress=True) replaced the plain file after parsed_path picked it.
+        path = path.with_name(path.name + ".gz")
+        data = path.read_bytes()
     if path.suffix == ".gz":
+        if not data:  # gzip.decompress(b"") is b"", not an error
+            raise OSError(f"{path} is not a complete gzip file: it is empty")
         try:
             data = gzip.decompress(data)
         except (EOFError, zlib.error) as exc:
@@ -673,7 +684,7 @@ _COMPRESS_HELP = (
 )
 
 
-def _find_bundles(raw_dir: Path, seasons: "Optional[list[str]]") -> list[Path]:
+def _find_bundles(raw_dir: Path, seasons: list[str] | None) -> list[Path]:
     """Every raw bundle under *raw_dir* (of *seasons* only, when given), sorted; exits 2 when there is none."""
     bundle_paths = sorted(raw_dir.glob("**/*.json.gz"))
     if seasons:
