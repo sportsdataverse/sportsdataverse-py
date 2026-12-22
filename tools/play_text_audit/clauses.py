@@ -61,8 +61,8 @@ TAGS = {
     "onside": r"\bon-?side\b",
     "punt": r"\bpunt(?:s|ed)?\b",
     "field_goal": r"\bfg\b|\bfield goal\b",
-    "extra_point": r"\bextra point\b|\bpat\b|\bkick attempt\b|^\((?:\{p\} )?kick\b|\(\{p\} kick\b",
-    "two_point": r"\btwo[- ]point\b|\{n\}[- ]?(?:pt|point)\b|\bconversion\b|^\((?:\{p\} )?(?:run|pass)\b|\b(?:rush|run|pass) attempt (?:failed|good|(?:un)?successful)\b",  # 2007-13 try rows
+    "extra_point": r"\bextra point\b|(?<!defensive )\bpat\b|\bkick attempt\b|^\((?:\{p\} )?kick\b|\(\{p\} kick\b",
+    "two_point": r"\btwo[- ]point\b|\{n\}[- ]?(?:pt|point)\b|\bconversion\b|^\((?:\{p\} )?(?:run|pass|intercepted)\b|\b(?:rush|run|pass) attempt (?:failed|good|(?:un)?successful)\b",  # 2007-13 try rows
     "defensive_2pt": r"\bdefensive (?:\{p\}|two[- ]point|\{n\}[- ]?point|conversion)",
     "sack": r"\bsack(?:ed|s)?\b",
     "interception": r"\bintercept(?:ed|ion|s)?\b",
@@ -335,6 +335,8 @@ def _selftest() -> int:
     assert "blocked" not in tags("{T} penalty, illegal block ({PLAYERS}) to the {SPOT}", 0)
     assert "onside" in tags("{P} on-side kick recovered by {T} at the {SPOT}", 0)
     # implied facts in 2014+ scoring summaries
+    t = tag_form(split_clauses("{P} run for {N} yds for a td, ({P} intercepted )"))
+    assert t[-1][0] == "two_point", t  # the try was picked off, not the run
     t = tag_form(split_clauses("{P} {N} yds pass from {P} (two-point pass conversion failed)"))
     assert t[0][0] == "pass_complete" and "touchdown" in t[0][1] and t[1][0] == "two_point", t
     t = tag_form(split_clauses("{P} {N} yds return of blocked punt ({P} kick)"))

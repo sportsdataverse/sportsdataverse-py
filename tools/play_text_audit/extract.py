@@ -182,6 +182,8 @@ def main(argv: list[str] | None = None) -> int:
 
 def ruling_only(text: pl.Expr) -> pl.Expr:
     """The play as it stands: a replay's review note and the call it reversed say nothing about it."""
+    # Villanova's TD Ayo-Durojaiye (2021-23) is a person, not a touchdown
+    text = text.str.replace_all(r"\bTD Ayo", "T.D. Ayo")
     return text.str.replace(REVIEW_NOTE, " The play was reviewed.")
 
 

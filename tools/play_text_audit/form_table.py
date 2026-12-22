@@ -248,7 +248,7 @@ def _selftest() -> None:
             "source": ["espn"] * 6,
             "producer": ["fresh"] * 6,
             "season": [2024] * 6,
-            "era": ["2020-26"] * 6,
+            "era": ["2014-24"] * 6,
             "game_id": [1] * 6,
             "play_id": list(range(6)),
             "source_type": ["Rush"] * 6,
@@ -282,8 +282,8 @@ def _selftest() -> None:
     assert (c["to_read"], c["checked"], c["checked_pct"], c["right_pct"]) == (5, 4, 80.0, 25.0), c
     # 1,000 right plays in one era hide 5 wrong ones in another when pooled (99.5%); the form must fail and
     # say where. The second producer read the same plays right, and must not be blamed for the first.
-    n = [(2024, "2020-26", "3", "fresh")] * 1000 + [(2005, "2004-06", "8", "fresh")] * 5
-    n += [(2005, "2004-06", "3", "release")] * 5
+    n = [(2024, "2014-24", "3", "fresh")] * 1000 + [(2005, "2005-06", "8", "fresh")] * 5
+    n += [(2005, "2005-06", "3", "release")] * 5
     p2 = pl.DataFrame(
         [(i, "cfb", "espn", prod, s, e, i, i, "Rush", "t", "r", ["rush"]) for i, (s, e, _, prod) in enumerate(n)],
         schema=plays.schema,
@@ -294,19 +294,19 @@ def _selftest() -> None:
     )
     g2 = grade_plays(p2, f2)
     t2 = {r["producer"]: r for r in form_table(g2).iter_rows(named=True)}
-    assert t2["fresh"]["status"] == "misread" and t2["fresh"]["failing"] == ["2004-06", "2005"], t2["fresh"]
+    assert t2["fresh"]["status"] == "misread" and t2["fresh"]["failing"] == ["2005", "2005-06"], t2["fresh"]
     assert t2["release"]["status"] == "read_right" and t2["release"]["failing"] == [], t2["release"]
 
     # one wrong play of one, or of three, is under the threshold: not failing, and not a pass either
     for bad, right in ((1, 0), (1, 2), (0, 3)):
-        m = [(2024, "2020-26", "3", "fresh")] * 1000 + [(2005, "2004-06", "8", "fresh")] * bad
-        m += [(2005, "2004-06", "3", "fresh")] * right
+        m = [(2024, "2014-24", "3", "fresh")] * 1000 + [(2005, "2005-06", "8", "fresh")] * bad
+        m += [(2005, "2005-06", "3", "fresh")] * right
         g3 = p2.head(1000 + bad + right).with_columns(
             pl.Series("season", [x[0] for x in m]), pl.Series("era", [x[1] for x in m]), producer=pl.lit("fresh")
         )
         f3 = f2.head(len(m)).with_columns(pl.Series("reads", [x[2] for x in m]))
         r3 = form_table(grade_plays(g3, f3)).row(0, named=True)
-        assert (r3["failing"], r3["unproven"]) == ([], ["2004-06", "2005"]), (bad, right, r3)
+        assert (r3["failing"], r3["unproven"]) == ([], ["2005", "2005-06"]), (bad, right, r3)
 
     cov = coverage(g2, (*CELL, "season"))
     cells = grid(cov, [2005, 2024], {("espn", "release", 2024): "no data"})

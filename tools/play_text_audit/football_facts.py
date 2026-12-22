@@ -113,7 +113,17 @@ def facts(d: pl.DataFrame, disputed: bool = False) -> pl.DataFrame:
 
     ``disputed`` returns only the names on which ESPN's text and ESPN's participants differ.
     """
-    wiped = pl.col("exp_penalty_no_play").fill_null(False)
+    # "NO PLAY", or a run and its score "nullified by penalty": only the penalty stands
+    wiped = pl.col("exp_penalty_no_play").fill_null(False) | pl.col("text").str.contains(
+        r"(?i)\bnullified by penalty\b"
+    )
+    # "TOUCHDOWN, clock 00:31 ... PENALTY VAN False Start ... NO PLAY": the replayed snap is the try, not the score
+    on_try = pl.col("text").str.contains(r"(?is)\btouchdown, clock\b.*\bno play\b") & ~pl.col("text").str.contains(
+        r"(?i)\bnullified by penalty\b"
+    )
+    wiped = wiped & ~on_try
+    # college scoring books a grounded throw as a sack, whatever the text calls it
+    grounded = pl.col("text").str.contains(r"(?i)\bintentional grounding\b")
     got = {f: pl.col(col).fill_null(False) for f, (_, col) in DF.FLAGS.items()}
     exp = {f: pl.col(f"exp_{f}").fill_null(False) for f in DF.FLAGS}
     # the action the parser recorded that the text does not state: a miss next to it is a misread
@@ -131,18 +141,26 @@ def facts(d: pl.DataFrame, disputed: bool = False) -> pl.DataFrame:
             )
         )
 
-    for f in DF.FLAGS:
+    # a producer that does not carry a field cannot be graded on it (extract.py fills a missing column with null)
+    carried = {c for c in d.columns if d[c].null_count() < d.height}
+    for f in (f for f in DF.FLAGS if DF.FLAGS[f][1] in carried):
         rows = exp[f] if f in DF.STANDS_ON_NULLIFIED else exp[f] & ~wiped
+        if f == "pass_attempt":
+            rows = rows & ~grounded
+        elif f == "penalty_no_play":
+            rows = rows & ~on_try
         if f in ACTIONS:
             e = pl.lit(ACTIONS[f])
             add(rows, f, "event", e, pl.when(got[f]).then(e).otherwise(instead))
         else:
             says = pl.lit(OUTCOMES.get(f, "yes"))
             add(rows, f, "event" if f in OUTCOMES else "detail", says, pl.when(got[f]).then(says))
-    for f, (_, _, gate) in DF.YARDS.items():
+    for f, (_, _, gate) in ((f, y) for f, y in DF.YARDS.items() if y[1] in carried):
         says = DF.text_yards(f)
+        if f == "yds_penalty":
+            says = pl.when(says <= 50).then(says)  # "penalty 84 yard illegal block": no foul is worth that
         add(pl.col(gate).fill_null(False) & ~wiped & says.is_not_null(), f, "detail", says, DF.parser_yards(f))
-    for f, (rx, col, gate) in NAMES.items():
+    for f, (rx, col, gate) in ((f, n) for f, n in NAMES.items() if n[1] in carried):
         says, reads = pl.col("text").str.extract(rx, 1), pl.col(col)
         pid = pl.col(col.replace("_name", "_id"))
         same = same_person(says, reads, pid)
@@ -154,7 +172,9 @@ def facts(d: pl.DataFrame, disputed: bool = False) -> pl.DataFrame:
         else:
             rows = rows & pid.is_not_null() & reads.is_not_null() & ~same
         add(rows, f, "detail", says, pl.when(same).then(says).otherwise(reads))
-    return pl.concat(out[-len(NAMES) :] if disputed else out)
+    if disputed:
+        out = [x for x in out if x["fact"].first() in NAMES]
+    return pl.concat(out) if out else d.select("row_id").clear()
 
 
 def main(argv: list[str] | None = None) -> int:

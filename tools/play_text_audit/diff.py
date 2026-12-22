@@ -24,7 +24,6 @@ import os
 
 import polars as pl
 
-ERAS = ["2004-06", "2007-13", "2014-19", "2020-26"]
 ACTION_PASS = {"pass_complete", "pass_incomplete", "pass", "interception"}
 # The parser credits nothing on a play the officials wiped out ("..., NO PLAY"): only the penalty stands.
 # Those plays are counted as `nullified`, never as misses.
@@ -109,9 +108,12 @@ def text_yards(field: str) -> pl.Expr:
         # loss". ESPN's half drops the sign, so the vendor's half is the one to read.
         vendor = text.str.extract(r"(?is)\brun for .*?((?:No Huddle|Shotgun).*\brush .*\bloss\b.*)$", 1)
         text = pl.coalesce(vendor, text)
-        # The parser books the credited run: the vendor's "rush middle for 12 yards gain (6)" is six, and a run
-        # brought back by a penalty has no credited figure in its words, so it is not checked.
-        text = text.str.replace(r"(?i)\bfor -?\d+ yards? (?:gain|loss) \((-?\d+)\)", "for $1 yards")
+        # The parser books the credited run, up to the spot of the foul. The vendor writes it on either side: six in
+        # "rush middle for 12 yards gain (6)", twelve in "rush left for 12 yards gain (17)". A run brought back by a
+        # penalty has no credited figure in its words, so it is not checked.
+        two = text.str.extract_groups(r"(?i)\bfor (-?\d+) yards? gain \((-?\d+)\)")
+        less = pl.min_horizontal(two.struct.field("1").cast(pl.Int64), two.struct.field("2").cast(pl.Int64))
+        text = pl.when(less.is_not_null()).then(pl.format("rush for {} yards", less)).otherwise(text)
         fouled = pl.col("text").str.contains(r"(?i)\bpenalty\b") & ~pl.col("text").str.contains(r"\bgain \(-?\d")
         text = pl.when(~fouled | pl.col("text").str.contains(r"(?i)\bdeclined\b")).then(text)
     nogain = text.str.extract(rx, 1)

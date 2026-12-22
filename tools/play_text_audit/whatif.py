@@ -28,6 +28,7 @@ import polars as pl
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boxscore as BX
 import diff as DF
+import templates
 
 T = pl.col
 ROSTERS = "/mnt/sdv_repos/cfbfastR-cfb-raw/cfb/game_rosters/json"
@@ -151,17 +152,8 @@ def team_parity(d: pl.DataFrame, oracle: pl.DataFrame, pass_oracle: str) -> pl.D
 
 def measure(d: pl.DataFrame, espn: pl.DataFrame, games: pl.DataFrame, label: str) -> pl.DataFrame:
     _, summary = BX.compare_players(BX.pbp_player_lines(d), espn, games)
-    era = (
-        pl.when(T("season") <= 2006)
-        .then(pl.lit("2004-06"))
-        .when(T("season") <= 2013)
-        .then(pl.lit("2007-13"))
-        .when(T("season") <= 2019)
-        .then(pl.lit("2014-19"))
-        .otherwise(pl.lit("2020-26"))
-    )
     return (
-        summary.with_columns(era.alias("era"))
+        summary.with_columns(templates.era_expr().alias("era"))
         .group_by("category", "stat", "era")
         .agg(T("exact", "differs", "espn_only").sum())
         .with_columns(
