@@ -12757,7 +12757,7 @@
   file: sportsdataverse/scrape/ncaa/pages.py
   snippet: '|name="year_stat_category_id" value="\2"'
   mutant: '|id="stat_grid"'
-  test: 'tests/scrape/ncaa/test_pages.py -k "something_else_is_refused"'
+  test: 'tests/scrape/ncaa/test_pages.py -k "of_its_own_kind"'
   expected: kill
   note: The team's default category would be stored under another category's name.
 

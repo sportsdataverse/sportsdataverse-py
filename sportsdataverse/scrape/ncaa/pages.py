@@ -220,7 +220,8 @@ def _schedule_links(schedule_html: str | Path, sport: str) -> tuple[list[str], d
 
     The teams come from the season list on each page, so a season whose own schedule page is not stored counts too.
     """
-    orgs, stats = set(), {}
+    orgs: set[str] = set()
+    stats: dict[str, int] = {}
     for file in Path(schedule_html).rglob("*.html"):
         html = file.read_text("utf-8", "replace")
         if schools := {org for code, org in _ORG_RE.findall(html) if code == sport}:
