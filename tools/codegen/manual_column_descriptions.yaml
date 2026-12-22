@@ -3496,7 +3496,7 @@ chain_starts:
   points_per_unit: "Mean points per unit in the split."
   against_per_unit: "Mean points per unit for the other team in the split."
 chain_game_check:
-  game_id: "Game, as text."
+  game_id: "Id of the game checked, as text; a game in only one of the two frames keeps its row."
   units: "Units on the chain in the game."
   on_chain: "Points both teams score on the chain."
   off_chain: "Points known to be off the chain, such as technical free throws by the team without the ball."

@@ -104,6 +104,74 @@ def test_basketball_steps_match_the_raw_rows(steps):
     )
 
 
+def test_team_rebounds_and_turnovers_stay_with_the_offense(steps):
+    """The points of each side, not only their sum: nothing is credited to the team without the ball."""
+    s, q = steps["nba"], _read("nba_poss").filter(pl.col("count_as_possession"))
+    assert s.filter(pl.col("unit").is_null())["points"].sum() == 0
+    # possessions come back in order, so unit k is the k-th counted possession
+    q = q.sort("game_id", "possession_number").with_row_index("unit")
+    got = s.group_by("unit").agg(pl.col("points").sum()).join(q.with_columns(pl.col("unit").cast(pl.Int64)), on="unit")
+    shots = _read("nba_pbp").filter(pl.col("event_type") == "made_shot")
+    shots = shots.group_by("game_id", pl.col("team_id").alias("offense_team_id")).agg(pl.col("shot_value").sum())
+    free = _read("nba_pbp").filter(
+        (pl.col("event_type") == "free_throw") & (pl.col("description").str.starts_with("MISS") == False)
+    )
+    free = free.group_by("game_id", pl.col("team_id").alias("offense_team_id")).agg(ft=pl.len())
+    side = got.group_by("game_id", "offense_team_id").agg(pl.col("points").sum())
+    want = side.join(shots, on=["game_id", "offense_team_id"]).join(free, on=["game_id", "offense_team_id"])
+    assert want.height == 4 and (want["points"] == want["shot_value"] + want["ft"]).all()
+
+
+def test_free_throws_without_numbers_are_grouped_into_trips(steps):
+    """The 2011-12 file numbers no free throws, and logs offensive rebounds just before their miss."""
+    raw = _read("mbb_pbp").filter((pl.col("contest_id") == "1733866") & (pl.col("event_type") == "Free Throw"))
+    assert raw["ft_number"].null_count() == raw.height == 22
+    s = steps["mbb"].filter(pl.col("game_id") == "1733866")
+    line = dict(s.filter(pl.col("node").str.contains("free throw|One-and")).group_by("node").len().rows())
+    trips = raw.group_by("poss_num", "event_team", "game_seconds").len()["len"]
+    assert (trips == 2).sum() == 9 and trips.max() == 2
+    # nine trips of two; three and-ones or lone makes; a lone miss is the front end of a one-and-one, unless it is an and-one
+    assert line.get("Two free throws left") == 9
+    assert line.get("Last free throw", 0) + line.get("One-and-one", 0) == trips.len()
+    assert s.filter(pl.col("edge") == "offense keeps it, no rebound logged").height == 0
+
+
+def test_late_and_close_knows_halves_from_quarters(steps):
+    late = pl.col("late_and_close") == "Last 5 minutes, within 5"
+    # the league argument says who shoots one-and-ones; the clock says how the game is divided
+    men, same = (cm.ncaa_basketball_chain_steps(_read("mbb_pbp"), k) for k in ("mbb", "wbb"))
+    first = pl.col("step") == 0
+    assert men.filter(first & late).height == same.filter(first & late).height == 24
+    # a game of quarters is only late in the fourth
+    p = _read("nba_pbp").with_columns(pl.col("game_id").cast(pl.String))
+    assert p["seconds_remaining"].max() <= 720 and p["period"].max() >= 4
+    assert steps["nba"].filter(first & late).height == 54
+
+
+def test_football_survives_gaps_in_the_feed(steps):
+    raw, want = _read("cfb_pbp"), steps["cfb"]
+    # early college files have no two-point column
+    assert cm.football_chain_steps(raw.drop("two_point_conv_result"), "cfb").equals(want)
+    # one scoreless snap with no distance, spot or type leaves the chain; every drive and every point stays
+    calm = raw.filter((pl.col("type.text") == "Rush") & (pl.col("pos_score_pts") == 0))[5]
+    here = (pl.col("game_id") == calm["game_id"][0]) & (pl.col("game_play_number") == calm["game_play_number"][0])
+    for col in ("start.distance", "start.yardsToEndzone", "type.text"):
+        holed = raw.with_columns(pl.when(here).then(None).otherwise(col).alias(col))
+        got = cm.football_chain_steps(holed, "cfb")
+        assert got.height == want.height - 1, col
+        assert got["unit"].n_unique() == want["unit"].n_unique(), col
+        assert got["points"].sum() == want["points"].sum(), col
+
+
+def test_a_play_logged_out_of_order_does_not_cut_a_drive_in_two(steps):
+    raw, n = _read("nfl_pbp"), pl.col("game_play_number")
+    # play 12 of the second drive is logged after the third drive has begun
+    here = (pl.col("game_id").cast(pl.String) == "401772510") & (n == 18)
+    late = raw.with_columns(game_play_number=pl.when(here).then(23.5).otherwise(n))
+    assert late.sort("game_id", "game_play_number")["drive.id"].rle().len() > raw["drive.id"].rle().len()
+    assert cm.football_chain_steps(late, "nfl")["unit"].n_unique() == steps["nfl"]["unit"].n_unique()
+
+
 def test_football_nodes_and_endings(steps):
     raw, s = _read("nfl_pbp"), steps["nfl"]
     ends = dict(s.filter(pl.col("next_node").str.starts_with(cm.END)).group_by("next_node").len().rows())
@@ -132,8 +200,29 @@ def test_mlb_counts_carry_run_values():
     s = cm.mlb_count_chain_steps(_read("mlb_pbp"), _read("mlb_pitches"))
     assert s.filter(pl.col("step") == 0)["node"].unique().to_list() == ["0-0"]
     assert s.filter(pl.col("points") != 0)["next_node"].str.starts_with(cm.END).all()
+    # every plate appearance with a pitch reaches its logged result: walks include the two intentional ones
+    raw = _read("mlb_pbp")["event_type"].value_counts()
+    logged, ends = dict(raw.rows()), dict(s.group_by("next_node").len().rows())
+    assert ends["END:Walk"] == logged["walk"] + logged["intent_walk"] == 18
+    assert ends["END:Strikeout"] == logged["strikeout"] and ends["END:Home run"] == logged["home_run"]
+    assert s["unit"].n_unique() == _read("mlb_pbp").height - 1  # a plate appearance with no pitches
     walks = s.filter(pl.col("next_node") == "END:Walk")
     assert walks["node"].str.starts_with("3-").all() and (walks["edge"] == "ball").all()
+
+
+def test_mlb_ignores_repeated_rows_and_stops_at_a_walk_off(steps):
+    p, c = _read("mlb_pbp"), _read("mlb_pitches")
+    assert cm.mlb_inning_chain_steps(pl.concat([p, p])).equals(steps["mlb"])
+    assert cm.mlb_count_chain_steps(pl.concat([p, p]), pl.concat([c, c])).equals(cm.mlb_count_chain_steps(p, c))
+    # end the game on a home run with fewer than three outs: nothing is still to come after it
+    hit = p.filter((pl.col("event_type") == "home_run") & (pl.col("outs") < 3) & (pl.col("inning") > 1))[-1]
+    cut = p.filter((pl.col("game_pk") < hit["game_pk"][0]) | (pl.col("at_bat_index") <= hit["at_bat_index"][0]))
+    last = cm.mlb_count_chain_steps(cut, c).filter(pl.col("game_id") == str(hit["game_pk"][0]))[-1]
+    halves = cm.chain_transitions(cm.mlb_inning_chain_steps(cut), league="MLB", **LABELS)
+    worth = dict(halves.select("node", "value_from_node").rows())
+    assert last["edge"][0] == "home run"
+    runs = {1.0, 2.0, 3.0, 4.0}
+    assert any(last["points"][0] == pytest.approx(r - v) for r in runs for v in worth.values())
 
 
 @pytest.mark.parametrize(
@@ -195,6 +284,9 @@ def test_broken_units_and_bad_arguments_raise():
             cm.chain_starts(_toy(rows))
     with pytest.raises(ValueError, match="split column"):
         cm.chain_starts(_toy(TOY), by="node")
+    with pytest.raises(ValueError, match="share no game_id"):
+        stripped = pl.col("game_id").cast(pl.String).str.strip_chars_start("0")
+        cm.nba_chain_steps(_read("nba_pbp"), _read("nba_poss").with_columns(stripped))
     with pytest.raises(ValueError, match="league must be"):
         cm.ncaa_basketball_chain_steps(_read("mbb_pbp"), "nba")
     with pytest.raises(ValueError, match="league must be"):

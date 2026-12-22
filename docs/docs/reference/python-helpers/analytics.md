@@ -171,7 +171,7 @@ about 16% too many possessions. Compare `units` with another source too.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String | Game, as text. |
+| `game_id` | String | Id of the game checked, as text; a game in only one of the two frames keeps its row. |
 | `units` | Int64 | Units on the chain in the game. |
 | `on_chain` | Float64 | Points both teams score on the chain. |
 | `off_chain` | Float64 | Points known to be off the chain, such as technical free throws by the team without the ball. |
@@ -560,14 +560,14 @@ att.group_by("metric").agg(pl.len(), pl.col("success").mean())
 
 Drive steps for the NFL or college football from the ESPN releases.
 
-Kickoffs, snaps with no down and (in college) overtime drives are not on the chain; their points come back as rows
-with a null `unit`.
+Kickoffs, snaps with no down, distance or spot and (in college) overtime drives are not on the chain; their points
+come back as rows with a null `unit`. A play logged out of order goes back to its own drive.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | rows of the `espn_nfl_pbp` or `espn_cfb_pbp` release with `FOOTBALL_COLUMNS[league]`. `load_cfb_pbp` reads the college one. `load_nfl_pbp` does not read the NFL one: its rows are nflverse's. |
+| `pbp` | `DataFrame` |  | rows of the `espn_nfl_pbp` or `espn_cfb_pbp` release with `FOOTBALL_COLUMNS[league]`. `load_cfb_pbp` reads the college one. `load_nfl_pbp` does not read the NFL one: its rows are nflverse's. Early college files have no `two_point_conv_result`; leave it out for those. |
 | `league` | `str` |  | `"nfl"` or `"cfb"`. |
 | `nodes` | `str` | `'zone'` | what a state knows. `"zone"` is down and field zone (red zone, midfield, own end); `"distance"` is down and distance (short 1-3, medium 4-7, long 8+), too coarse to simulate from; `"distance_zone"` is down, distance and zone. |
 
@@ -589,6 +589,12 @@ with a null `unit`.
 | `where_started` | String | Field position at the first snap: Own 1 to 20, Own 21 to 40 or Past the own 40. |
 | `score_state` | String | Score at the first snap, for the offense: Trailing by 9+, One-score game or Leading by 9+. |
 | `distance_at_snap` | String | Yards to go at this snap: 1 to 3, 4 to 7, or 8 or more. It changes from step to step. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` or `nodes` is not one of those listed. |
 
 **Example**
 
@@ -753,7 +759,8 @@ pitches, or whose pitches do not reach the logged result, is left out.
 
 ```python
 from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
-steps = mlb_count_chain_steps(pbp, pitches)
+from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches
+steps = mlb_count_chain_steps(load_mlb_pbp([2026]), load_mlb_pitches([2026]))
 ```
 
 ### mlb_inning_chain_steps {#mlb_inning_chain_steps}
@@ -792,7 +799,8 @@ expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
 
 ```python
 from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
-steps = mlb_inning_chain_steps(pbp)
+from sportsdataverse.mlb import load_mlb_pbp
+steps = mlb_inning_chain_steps(load_mlb_pbp([2026]))
 ```
 
 ### nba_chain_steps {#nba_chain_steps}
@@ -829,11 +837,21 @@ team without the ball come back as rows with a null `unit`.
 | `score_state` | String | Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+. |
 | `late_and_close` | String | Whether it starts in the last 5 minutes of the final period or later, within 5 points. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the two frames share no `game_id`. |
+
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.analytics.chain_maps import nba_chain_steps
-steps = nba_chain_steps(pbp, possessions)
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
+regular = pl.col("game_id").str.starts_with("002")
+pbp, poss = load_nba_stats_pbp([2026]), load_nba_stats_possessions([2026])
+steps = nba_chain_steps(pbp.filter(regular), poss.filter(regular))
 ```
 
 ### ncaa_basketball_chain_steps {#ncaa_basketball_chain_steps}
@@ -843,15 +861,15 @@ steps = nba_chain_steps(pbp, possessions)
 Possession steps for men's or women's college basketball from the stats.ncaa.org releases.
 
 The feed does not mark technical free throws, so those shot by the team with the ball look like ordinary trips.
-Before the 2019-20 season 13% to 20% of possessions have a step the feed never logged, and the 2009-10 file has no
-usable event types: do not pool across those lines.
+Most seasons before 2019-20 do not number free throws, so shots by one team at one clock reading are counted as one
+trip. The 2009-10 file has no usable event types.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` or `load_ncaa_wbb_pbp` rows, in file order. |
-| `league` | `str` |  | `"mbb"` or `"wbb"`. Men play halves and shoot one-and-ones. |
+| `league` | `str` |  | `"mbb"` or `"wbb"`. Only men shoot one-and-ones. |
 
 **Returns**
 
@@ -871,11 +889,18 @@ usable event types: do not pool across those lines.
 | `score_state` | String | Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+. |
 | `late_and_close` | String | Whether it starts in the last 5 minutes of the final period or later, within 5 points. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not one of the two. |
+
 **Example**
 
 ```python
 from sportsdataverse.analytics.chain_maps import ncaa_basketball_chain_steps
-steps = ncaa_basketball_chain_steps(pbp, "mbb")
+from sportsdataverse.mbb import load_ncaa_mbb_pbp
+steps = ncaa_basketball_chain_steps(load_ncaa_mbb_pbp([2026]), "mbb")
 ```
 
 ### nflfastr_attempts {#nflfastr_attempts}
@@ -979,8 +1004,11 @@ Shootouts are left out (a shootout win adds one goal to a final score and none h
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.analytics.chain_maps import nhl_chain_steps
-steps = nhl_chain_steps(pbp)
+from sportsdataverse.nhl import load_nhl_pbp_full
+pbp = load_nhl_pbp_full([2026])
+steps = nhl_chain_steps(pbp.filter(pl.col("season_type") == "R"))
 ```
 
 ### rolling_windows {#rolling_windows}
