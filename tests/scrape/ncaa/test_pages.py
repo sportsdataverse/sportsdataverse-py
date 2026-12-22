@@ -275,7 +275,8 @@ def test_a_coach_of_several_sports_is_stored_only_for_the_sport_shown(tmp_path, 
 
 def test_a_coach_page_of_all_sports_together_is_refused(tmp_path):
     page = _coach_page(_tab("MBB", _MEN), _tab("MBA", "Baseball"), "All")
-    assert not _stores(tmp_path, "people/12690?sport_code=MBB", page)
+    for sport in ("MBB", "WBB", "MBA", "MFB"):
+        assert not _stores(tmp_path, f"people/12690?sport_code={sport}", page), sport
 
 
 def test_two_failures_in_a_row_halt_the_run_and_close_the_browser(tmp_path):
