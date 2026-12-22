@@ -5,14 +5,19 @@ module holds the same question for the other sources: sum the plays per team and
 box, and report how often each stat is equal and how far off the rest are. It is a measurement library, not a
 registered check: it has no floors and nothing in the weekly cron reads it.
 
-Every builder takes a published play frame and returns ``(team, player)``: one row per ``(game_id, team_id)``
-and per ``(game_id, team_id, player_id)`` with one Int64 column per stat. :func:`compare` grades either one.
+Every builder but :func:`mlb_box` takes a published play frame and returns ``(team, player)``: one row per
+``(game_id, team_id)`` and per ``(game_id, team_id, player_id)`` with one Int64 column per stat. :func:`compare`
+grades either one.
 
-What each builder reads, and the scoring rules it applies (each rule was confirmed against the official box):
+The builders read the flags the parsers publish and do not repair them from the text: a play the parser left
+unlabeled is a miss here, because that is what the check is for. What each one reads, and the scoring rules
+it applies:
 
   * :func:`stats_v3_box` -- ``nba_stats_pbp`` / ``wnba_stats_pbp`` (playbyplayv3). An assist names its passer by
-    last name only, so it is resolved to the one player of that team and game with the name; two teammates
-    who share it leave the assist unresolved. Technical fouls are not personal fouls, and the league's team
+    last name or by initial and last name, so it is resolved to the one player of that team and game with the
+    name; when two teammates share it the assist stays unresolved. A double personal foul is one row with the
+    first player's id; the second player is read from its text. A block with no player id (29 in the NBA's
+    2025-26 season) counts for nobody. Technical fouls are not personal fouls, and the league's team
     line leaves out rebounds and turnovers charged to the team, so those rows count for nobody.
   * :func:`espn_nfl_box` -- ``espn_nfl_pbp``, per player (``boxscore_parity_nfl`` grades the team line). A
     play wiped out by a penalty counts for nobody, and a sack is not a pass attempt.
@@ -24,10 +29,12 @@ What each builder reads, and the scoring rules it applies (each rule was confirm
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
     goal is also a ``shot`` row, so shots are the ``shot`` rows alone. ``player_id`` of a penalty is who
     served it; the box charges ``player_two_id``, who took it. Blocks are absent: the rows name the shooter.
+    Penalty shots and shootout goals carry no team or player, so a game with one is a shot or a goal short.
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
-    form the scorer typed, so players are keyed by last name and teams by school name.
+    form the scorer typed, so players are keyed by last name and teams by school name. Only the row's own
+    subject gets a steal or a caught stealing in the player box, so those two run low by design.
     :func:`ncaa_baseball_official_box` puts the individual stats page on the same keys.
 """
 
@@ -46,7 +53,7 @@ _PLAYER = ["game_id", "team_id", "player_id"]
 
 def _fold(name: pl.Expr) -> pl.Expr:
     """A name without accents: the play text writes "Doncic" where the player column has "Dončić"."""
-    return name.str.normalize("NFKD").str.replace_all(r"\p{M}", "").str.to_lowercase().str.strip_chars()
+    return name.cast(pl.String).str.normalize("NFKD").str.replace_all(r"\p{M}", "").str.to_lowercase().str.strip_chars()
 
 
 def _n(flag: pl.Expr) -> pl.Expr:
@@ -66,15 +73,18 @@ def compare(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: I
         stats: Stat columns to grade.
 
     Returns:
-        One row per stat: ``n`` (official rows with the value), ``joined_pct``, ``exact_pct``,
+        One row per stat: ``n`` (official rows with the value), ``joined_pct``, ``exact`` and ``exact_pct``,
         ``nonzero_n`` / ``nonzero_exact_pct`` (rows where either side is above 0: the honest rate for rare
         player stats), ``off_by_1_pct`` (of the misses), ``mean_abs_miss``, ``ours_high`` / ``ours_low``
-        (misses by sign) and ``bias_pct`` (our total over the official total, minus 1).
+        (misses by sign) and ``bias_pct`` (our total over the official total, minus 1; null when that is 0).
+        Rebuilt rows with no official row are not graded: a stat credited to a wrong name shows once, as the
+        right player's shortfall.
 
     Raises:
         TypeError: If a join key has a different dtype on each side.
         ValueError: If either side repeats a key.
     """
+    stats = list(stats)
     joined = _join(ours, official, key, stats)
     out = []
     for s in stats:
@@ -95,7 +105,7 @@ def compare(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: I
                 mean_abs_miss=d.abs().filter(d != 0).mean(),
                 ours_high=(d > 0).sum(),
                 ours_low=(d < 0).sum(),
-                bias_pct=100.0 * (c(f"ours_{s}").sum() / c(s).sum() - 1),
+                bias_pct=pl.when(c(s).sum() != 0).then(100.0 * (c(f"ours_{s}").sum() / c(s).sum() - 1)),
             )
         )
     return pl.concat(out, how="vertical_relaxed") if out else pl.DataFrame()
@@ -112,6 +122,11 @@ def misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: It
 
     Returns:
         ``key``, ``stat``, ``ours``, ``official``, ``diff`` and ``joined`` (False: the plays have no such row).
+        Empty when ``stats`` is.
+
+    Raises:
+        TypeError: If a join key has a different dtype on each side.
+        ValueError: If either side repeats a key.
     """
     stats = list(stats)
     joined = _join(ours, official, key, stats)
@@ -126,7 +141,7 @@ def misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: It
         )
         for s in stats
     ]
-    return pl.concat(parts)
+    return pl.concat(parts) if parts else pl.DataFrame()
 
 
 def _join(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], stats: Iterable[str]) -> pl.DataFrame:
@@ -209,9 +224,12 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     who = {"game_id": c("game_id"), "team_id": c("team")}
     team = p.group_by(**who).agg(**count, **reb, ast=_n(c("made") & c("assist_player_name").is_not_null()))
     player = p.filter(~c("team_play")).group_by(**who, player_id=c("person_id")).agg(**count, **reb)
+    people = p.filter(~c("team_play") & (c("person_id") > 0))
     names = (
-        p.filter(~c("team_play") & c("player_name").is_not_null())
-        .select(**who, name=_fold(c("player_name")), player_id=c("person_id"))
+        pl.concat(
+            people.select(**who, name=_fold(c(k)), player_id=c("person_id")) for k in ("player_name", "player_name_i")
+        )
+        .drop_nulls()
         .unique()
         .filter(pl.len().over("game_id", "team_id", "name") == 1)
     )
@@ -223,7 +241,21 @@ def stats_v3_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         .agg(ast=pl.len().cast(pl.Int64))
     )
     player = player.join(assists, on=_PLAYER, how="left").with_columns(c("ast").fill_null(0))
-    return team, player
+    # "Foul : Double Personal - Claxton (2 PF), Poeltl (2 PF)" carries Claxton's id only.
+    second = (
+        p.filter(personal & c("description").str.contains("(?i)double personal"))
+        .select(**who, name=_fold(c("description").str.extract(r"\),\s*(.+?)\s*\(")))
+        .rename({"team_id": "first"})
+        .join(team.select(_TEAM), on="game_id")
+        .filter(c("team_id") != c("first"))
+        .join(names, on=["game_id", "team_id", "name"], how="left")
+    )
+
+    def with_second(box: pl.DataFrame, key: list[str]) -> pl.DataFrame:
+        more = second.drop_nulls(key).group_by(key).agg(more=pl.len().cast(pl.Int64))
+        return box.join(more, on=key, how="left").with_columns(pf=c("pf") + c("more").fill_null(0)).drop("more")
+
+    return with_second(team, _TEAM), with_second(player, _PLAYER)
 
 
 #: Stats :func:`espn_nfl_box` rebuilds: stat -> (play flag, yards column or None, player column).
@@ -368,7 +400,7 @@ MLB_BATTING = {
     "sb": "stolenBases",
     "cs": "caughtStealing",
 }
-#: Pitching stats :func:`mlb_box` rebuilds, prefixed ``p_`` in the team box.
+#: Pitching stats :func:`mlb_box` rebuilds.
 MLB_PITCHING = {
     "outs": "outs",
     "h": "hits",
@@ -401,7 +433,7 @@ def _long(rows: "Counter[tuple[Any, ...]]", stats: Iterable[str]) -> pl.DataFram
 def mlb_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
     """Batter and pitcher boxes from one ``feed/live`` payload's plays.
 
-    A plate appearance is a play whose ``result.type`` is ``atBat`` and whose batter reached or was put out:
+    A plate appearance is a play whose batter reached or was put out on the play's own event:
     an inning that ends on a runner (``caught_stealing_2b``, ``pickoff_1b``, ...) leaves the batter with none.
 
     Args:
@@ -459,7 +491,14 @@ def mlb_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
 
 
 def mlb_official_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """The same two frames as :func:`mlb_box` from the payload's own ``liveData.boxscore``."""
+    """The same two frames as :func:`mlb_box` from the payload's own ``liveData.boxscore``.
+
+    Args:
+        payload: A Stats API ``/game/{pk}/feed/live`` body.
+
+    Returns:
+        ``(batters, pitchers)``, one row per player the box lists with that kind of line.
+    """
     out: dict[str, list[dict[str, Any]]] = {"batting": [], "pitching": []}
     for side in payload["liveData"]["boxscore"]["teams"].values():
         for player in side["players"].values():

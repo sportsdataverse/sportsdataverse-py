@@ -36,6 +36,7 @@ def test_compare_refuses_mixed_key_types_and_repeated_keys() -> None:
 def _v3(**over: object) -> dict:
     flags = ("made_shot", "missed_shot", "free_throw", "steal", "block", "turnover", "foul", "technical", "rebound")
     base = {"game_id": "g", "team_id": 1, "person_id": 5, "player_name": "Dončić", "shot_value": None}
+    base |= {"player_name_i": None}
     base |= {"assist_player_name": None, "description": "", "is_offensive_rebound": None}
     return {**base, **{f"is_{f}": False for f in flags}, **over}
 
@@ -71,6 +72,25 @@ def test_stats_v3_box_leaves_an_assist_open_when_two_teammates_share_the_name() 
     team, player = src.stats_v3_box(pl.DataFrame(plays, infer_schema_length=None))
     assert team["ast"].sum() == 1
     assert player["ast"].sum() == 0
+
+
+def test_stats_v3_box_reads_an_initial_and_the_second_player_of_a_double_foul() -> None:
+    plays = [
+        _v3(person_id=7, player_name="James", player_name_i="L. James", is_steal=True),
+        _v3(person_id=8, player_name="James", player_name_i="B. James", is_steal=True),
+        _v3(is_made_shot=True, shot_value=2, assist_player_name="L. James"),
+        _v3(team_id=2, person_id=9, player_name="Poeltl", player_name_i="J. Poeltl", is_steal=True),
+        _v3(
+            person_id=7,
+            player_name="James",
+            is_foul=True,
+            description=" Foul : Double Personal - James (2 PF), Poeltl (2 PF)",
+        ),
+    ]
+    team, player = src.stats_v3_box(pl.DataFrame(plays, infer_schema_length=None))
+    assert (_row(player, player_id=7)["ast"], _row(player, player_id=8)["ast"]) == (1, 0)
+    assert (_row(player, player_id=7)["pf"], _row(player, player_id=9)["pf"]) == (1, 1)
+    assert (_row(team, team_id=1)["pf"], _row(team, team_id=2)["pf"]) == (1, 1)
 
 
 def test_espn_nfl_box_skips_nullified_plays() -> None:
@@ -229,3 +249,28 @@ def test_ncaa_baseball_official_box_leaves_a_stat_the_page_lacks_ungraded() -> N
     assert (team["ab"].item(), team["sf"].item()) == (2, None)
     ours = team.with_columns(sf=pl.lit(4, pl.Int64))
     assert src.compare(ours, team, TEAM, ["ab", "sf"])["stat"].to_list() == ["ab"]
+
+
+def test_compare_takes_any_iterable_and_leaves_a_zero_total_without_a_bias() -> None:
+    a = pl.DataFrame({"game_id": [1], "team_id": [10], "pts": [7], "blk": [0]})
+    got = src.compare(a, a, TEAM, (s for s in ("pts", "blk")))
+    assert got["bias_pct"].to_list() == [0.0, None]
+    assert src.misses(a, a, TEAM, []).is_empty()
+
+
+def test_ncaa_baseball_player_box_drops_teammates_with_one_name_and_credits_the_rows_own_runner() -> None:
+    base = {"contest_id": "7", "batting": "Rice", "batter": "Diaz,A", "sac_type": None, "rbi": 0, "runs_scored": 0}
+    base |= {
+        "scoring_runners": [],
+        "play_type": "stolen_base",
+        "description": "Diaz,A stole second, Ruiz,B stole third.",
+    }
+    schema = {"sac_type": pl.String, "scoring_runners": pl.List(pl.String)}
+    team, player = src.ncaa_baseball_box(pl.DataFrame([base], schema_overrides=schema))
+    assert (_row(team, team_id="Rice")["sb"], player["sb"].to_list()) == (2, [1])
+    page = {"contest_id": "7", "team_id": "55", "category": "batting", "number": "3", "position": "CF", "ab": "1"}
+    lines = [{**page, "name": n} for n in ("Ana Diaz", "Bo Diaz", "Cy Ruiz")]
+    _, official = src.ncaa_baseball_official_box(
+        pl.DataFrame([*lines, {**page, "name": "Rice", "number": None, "position": None}])
+    )
+    assert official["player_id"].to_list() == ["ruiz"]
