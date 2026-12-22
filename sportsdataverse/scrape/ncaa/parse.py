@@ -585,7 +585,14 @@ def _revision(plain: Path) -> _Revision:
     return None
 
 
-def _save_record(plain: Path, before: _Revision, text: str, *, compress: bool = False) -> Path:
+def _save_record(
+    plain: Path,
+    before: _Revision,
+    text: str,
+    *,
+    compress: bool = False,
+    check_source: Callable[[], None] | None = None,
+) -> Path:
     packed = compress or (before is not None and before[0].suffix == ".gz")
     path = plain.with_suffix(".json.gz") if packed else plain
     data = text.encode("utf-8")
@@ -595,6 +602,8 @@ def _save_record(plain: Path, before: _Revision, text: str, *, compress: bool = 
         with page_lock(plain.parent):
             if before != _revision(plain):
                 raise _ConcurrentUpdate(f"{plain} changed during publication")
+            if check_source is not None:
+                check_source()
             publish(tmp, path)
             if packed:
                 plain.unlink(missing_ok=True)
@@ -610,11 +619,21 @@ def _read_for_edit(path: Path) -> str | None:
         return None
 
 
-def _edit_record(plain: Path, edit: Callable[[str], str | None], *, touch: bool = False) -> bool:
+def _edit_record(
+    plain: Path,
+    edit: Callable[[str], str | None],
+    *,
+    rosters_mtime: float | None = None,
+    check_source: Callable[[], None] | None = None,
+) -> bool:
     """Retry a roster join or ESPN stamp against the latest complete record."""
     for _ in range(3):
         before = _revision(plain)
         if before is None:
+            return False
+        # Recheck the revision we are about to edit, including after conversion.
+        # A fresh parse may have newer identities than this worker's cached joins.
+        if rosters_mtime is not None and before[2] / 1_000_000_000 >= rosters_mtime:
             return False
         text = _read_for_edit(before[0])
         if text is None:
@@ -624,11 +643,11 @@ def _edit_record(plain: Path, edit: Callable[[str], str | None], *, touch: bool 
             with page_lock(plain.parent):
                 if before != _revision(plain):
                     continue
-                if touch:
+                if rosters_mtime is not None:
                     os.utime(before[0])
                 return False
         with suppress(_ConcurrentUpdate):
-            _save_record(plain, before, updated)
+            _save_record(plain, before, updated, check_source=check_source)
             return True
     raise _ConcurrentUpdate(f"{plain} kept changing during update")
 
@@ -698,9 +717,6 @@ def _reenrich(root: Path, league: str, bundle_path: Path, rosters_mtime: float) 
         Whether the parsed JSON was rewritten.
     """
     contest_id = bundle_path.name[: -len(".json.gz")]
-    path = parsed_path(root, league, contest_id)
-    if path is None or path.stat().st_mtime >= rosters_mtime:
-        return False
 
     def repair(text: str) -> str | None:
         if '"shooter_player_id": null' not in text:
@@ -709,7 +725,7 @@ def _reenrich(root: Path, league: str, bundle_path: Path, rosters_mtime: float) 
         enrich_parsed(parsed, root=root, league=league, season=_ending_year(bundle_path.parent.name))
         return json.dumps(parsed)
 
-    return _edit_record(root / league / "json" / f"{contest_id}.json", repair, touch=True)
+    return _edit_record(root / league / "json" / f"{contest_id}.json", repair, rosters_mtime=rosters_mtime)
 
 
 def _reenrich_stale(root: Path, league: str, bundle_paths: list[str]) -> int:

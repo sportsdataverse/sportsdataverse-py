@@ -328,3 +328,22 @@ def test_protect_mypy_additions_updates_only_inventory_and_floors(tmp_path):
     with pytest.raises(ValueError, match="refusing to lower"):
         refresh([old, new])
     assert json.loads(board.read_bytes()) == result
+
+
+def test_topic_check_protects_destination_paths_without_using_its_numeric_floors(tmp_path, monkeypatch):
+    import sys
+
+    topic, destination, now = [tmp_path / name for name in ("topic", "destination", "current")]
+    topic.write_text(json.dumps(_named("topic", lint_likely_bugs=15)), encoding="utf-8")
+    protected = dict(_named("destination", lint_likely_bugs=10), details={"mypy_targets": ["a", "b"]})
+    destination.write_text(json.dumps(protected), encoding="utf-8")
+    current = dict(snap(lint_likely_bugs=14), details={"mypy_targets": ["a", "c"]})
+    now.write_text(json.dumps(current), encoding="utf-8")
+    argv = ["scoreboard", "--check", "--baseline", str(topic), "--current", str(now)]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert qs.main() == 0
+    monkeypatch.setattr(sys, "argv", [*argv, "--protected-inventory", str(destination)])
+    assert qs.main() == 1
+    protected["details"]["mypy_target_replacements"] = {"b": "c"}
+    destination.write_text(json.dumps(protected), encoding="utf-8")
+    assert qs.main() == 0

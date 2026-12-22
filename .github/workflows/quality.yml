@@ -133,7 +133,7 @@ jobs:
           set -o pipefail
           extra=()
           if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
-          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
         if: github.event_name == 'pull_request'
         run: |

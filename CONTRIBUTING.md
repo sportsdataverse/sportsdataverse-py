@@ -302,6 +302,8 @@ Which baseline gates a pull request:
   (the topic's branch-point snapshot) when the base branch has one, otherwise to
   `baseline/scoreboard-devel.json`. A PR into `main` uses `scoreboard-devel.json`, and the coverage
   job always uses `baseline/coverage-devel.json`. A push gates against the checkout's own files.
+  Topic checks also enforce the destination's `scoreboard-devel.json` mypy inventory even when
+  an older topic snapshot supplies the numerical thresholds.
 - **Required baseline.** The destination must already contain `baseline/scoreboard-devel.json`.
   If the tested base commit or its scoreboard is unavailable, CI fails. It never substitutes a
   candidate file. Scheduled and manually dispatched runs use their own checkout.

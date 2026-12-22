@@ -231,3 +231,27 @@ def test_failed_compression_leaves_readable_plain_record(tmp_path, monkeypatch):
         parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
     assert list(plain.parent.iterdir()) == [plain]
     assert plain.read_bytes() == original
+
+
+def test_reenrich_rechecks_new_record_age_before_using_cached_ids(tmp_path, monkeypatch):
+    cid = "6607592"
+    root = _FIXTURES / "ncaa/mbb_raw"
+    raw = root / f"mbb/raw/2027/{cid}.json.gz"
+    capture = bundle.read_bundle(raw)
+    record = parse.parse_bundle(capture, league="mbb", root=tmp_path)
+    enriched = parse.parse_bundle(capture, league="mbb", root=root)
+    plain = parse.write_parsed(tmp_path, "mbb", cid, record)
+    parse.os.utime(plain, (1, 1))
+    calls = []
+
+    def concurrent_parse(parsed, **kwargs):
+        calls.append(True)
+        packed = parse.write_parsed(tmp_path, "mbb", cid, enriched, compress=True)
+        parse.os.utime(packed, (42, 42))
+        parsed.update(enriched)
+
+    monkeypatch.setattr(parse, "enrich_parsed", concurrent_parse)
+    assert not parse._reenrich(tmp_path, "mbb", raw, 2)
+    assert calls == [True]
+    assert plain.with_suffix(".json.gz").stat().st_mtime == 42
+    assert json.loads(parse.read_parsed_text(plain)) == json.loads(json.dumps(enriched))

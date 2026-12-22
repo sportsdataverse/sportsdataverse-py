@@ -419,6 +419,11 @@ def main() -> int:
         " match instead (a sync PR's upstream): a metric fails only when it is worse than every baseline given."
         " The first one is the base branch's.",
     )
+    parser.add_argument(
+        "--protected-inventory",
+        type=Path,
+        help="also enforce this destination snapshot's mypy paths, independent of topic metrics",
+    )
     parser.add_argument("--coverage-json", type=Path, help="pytest-cov JSON report to read coverage from")
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="sdv-py repository root (default: cwd)")
     parser.add_argument(
@@ -426,6 +431,8 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    if args.protected_inventory and not args.check:
+        parser.error("--protected-inventory needs --check")
     if args.check and not args.baseline:
         parser.error("--check needs --baseline <snapshot.json>")
     if args.current:
@@ -455,6 +462,10 @@ def main() -> int:
 
     base, *upstream = (json.loads(path.read_text(encoding="utf-8")) for path in args.baseline)
     regressions = compare(base, current, *upstream)
+    if args.protected_inventory:
+        destination = json.loads(args.protected_inventory.read_text(encoding="utf-8"))
+        if destination != base:
+            regressions.extend(_target_regressions(destination, current))
     if regressions:
         print("\nSCOREBOARD FAILED: these metrics got worse:\n  " + "\n  ".join(regressions))
         return 1
