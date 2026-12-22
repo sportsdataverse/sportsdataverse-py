@@ -552,7 +552,8 @@ out.group_by("play_type_family").agg(pl.len())
 Add up passing, rushing and receiving stats for each college football player from play-by-play.
 
 A sack is not a carry here, unlike in a college box score: the official rushing line is `carries + sacks`
-for `rushing_yards + sack_yards`.
+for `rushing_yards + sack_yards`. A play the feed credits to the team and to no player, such as most kneels, is
+in `sportsdataverse.cfb.calculate_cfb_team_stats` only.
 
 **Parameters**
 
@@ -560,7 +561,7 @@ for `rushing_yards + sack_yards`.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Plays from `sportsdataverse.cfb.load_cfb_pbp`, or from `sportsdataverse.cfb.load_cfb_pbp_r` cleaned by `sportsdataverse.cfb.clean_cfb_pbp`. Any subset of plays works. |
 | `summary_level` | `str` | `'season'` | `"season"` for one row per player, team and season, or `"game"` for one per game. |
-| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. 2020's spring games count in the first two too, and all-star games in none. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
 
 **Returns**
@@ -590,7 +591,7 @@ One row per player, most productive by EPA first. A player with no id in the fee
 | `rushing_first_downs` | Int64 | Carries that gained the distance needed or scored. |
 | `rushing_epa` | Float64 | Expected points added over all carries. |
 | `receptions` | Int64 | Completed passes credited to the player as the receiver. |
-| `targets` | Int64 | Passes thrown to the player where the play text names a target. |
+| `targets` | Int64 | Passes the feed credits to the player as the target, from its receiver columns or the play text. |
 | `receiving_yards` | Float64 | Yards gained on receptions. |
 | `receiving_tds` | Int64 | Receiving touchdowns. |
 | `receiving_first_downs` | Int64 | Receptions that gained the distance needed or scored. |
@@ -613,6 +614,7 @@ One row per player, most productive by EPA first. A player with no id in the fee
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.cfb import calculate_cfb_player_stats, load_cfb_pbp
 stats = calculate_cfb_player_stats(load_cfb_pbp([2023]))
 print(stats.sort("passing_yards", descending=True).head())
@@ -641,7 +643,7 @@ with sack losses taken off, as in a box score.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | Plays from `sportsdataverse.cfb.load_cfb_pbp`, or from `sportsdataverse.cfb.load_cfb_pbp_r` cleaned by `sportsdataverse.cfb.clean_cfb_pbp`. Any subset of plays works. |
 | `summary_level` | `str` | `'season'` | `"season"` for one row per team and season, or `"game"` for one per game. |
-| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. |
+| `season_type` | `str` | `'both'` | `"regular"`, `"postseason"` or `"both"`. 2020's spring games count in the first two too, and all-star games in none. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. Defaults to `False`. |
 
 **Returns**
@@ -710,6 +712,7 @@ One row per team, best offense by EPA first. The offense's columns have plain na
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.cfb import calculate_cfb_team_stats, load_cfb_pbp
 teams = calculate_cfb_team_stats(load_cfb_pbp([2023]))
 print(teams.select("team", "epa_per_play", "epa_per_play_allowed").head())

@@ -395,7 +395,7 @@ The input rows in their input order, with `play_type` settled, `orig_play_type` 
 | `penalty_offset` | Boolean | TRUE when offsetting penalties were called. |
 | `penalty_text` | Boolean | TRUE when penalty information is detectable in the play text. |
 | `penalty_play_text` | String | Penalty-related substring extracted from the play text. |
-| `td_check` | Int64 | 1 when the feed's own play type does not say touchdown, 0 when it does (cfbfastR's working column). |
+| `td_check` | Int64 | 1 when the play type, once fumbles are settled, does not say touchdown yet; 0 when it does (cfbfastR's working column). |
 | `lag_play_type2` | String | Play type two plays prior (lag 2 of play_type). |
 | `lag_play_type3` | String | Play type three plays prior (lag 3 of play_type). |
 | `lead_play_type2` | String | Play type two plays ahead (lead 2 value). |
@@ -410,6 +410,7 @@ The input rows in their input order, with `play_type` settled, `orig_play_type` 
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.cfb import clean_cfb_pbp, load_cfb_pbp_r
 plays = clean_cfb_pbp(load_cfb_pbp_r([2023]))
 print(plays.group_by("play_type").len().sort("len", descending=True))

@@ -73,6 +73,8 @@ _SWAPPED = {
 }
 #: A parsed name that is a scrap of the sentence instead ("incomplete", ". Catch made by ...") is no name.
 _NAME_RE = r"^\p{Lu}[^()]{0,39}$"
+#: How the feed names a play it credits to no player: "TEAM", "Georgia TEAM".
+_TEAM_RE = r"(?i)\bteam$"
 #: One player's name in a sentence: "Drew Mestemaker", "D. Mestemaker", "M.Van Buren Jr.", "B.Epton, Jr.".
 _NAMED = r"(\p{Lu}[\p{L}.'\x{2019}\-]*(?:,? \p{Lu}[\p{L}.'\x{2019}\-]*){0,3})"
 #: Where each role is named, for the plays cfbfastR's parser misses: "Shotgun #17 D.Mestemaker pass complete deep right
@@ -113,8 +115,11 @@ def _plays(pbp: pl.DataFrame, summary_level: str, season_type: str) -> pl.DataFr
         .then(pl.lit("postseason"))
         .otherwise(pl.col("season_type").cast(pl.String)),
     ).filter(pl.col("rush") | pl.col("pass"))
-    if season_type != "both":
-        plays = plays.filter(pl.col("season_type") == season_type)
+    if season_type == "both":
+        # the Senior Bowl and the like
+        plays = plays.filter(pl.col("season_type").ne_missing("offseason"))
+    else:
+        plays = plays.filter(pl.col("season_type").is_in([season_type, f"spring_{season_type}"]))
     if "penalty_no_play" in plays.columns:
         plays = plays.filter(~pl.col("penalty_no_play").cast(pl.Boolean).fill_null(False))
     gain = pl.when(pl.col("rush")).then(pl.col("yds_rushed")).when(pl.col("completion")).then(pl.col("yds_receiving"))
@@ -208,9 +213,12 @@ def _credits(plays: pl.DataFrame, role: str) -> pl.DataFrame:
             team=team,
             opponent_id=opponent_id,
             opponent=opponent,
-            # ESPN files a play with no player under the team, with the team's id made negative
-            player_id=pl.when(player_id > 0).then(player_id),
+            player_id=player_id,
             player_name=pl.coalesce(pl.when(name.str.contains(_NAME_RE)).then(name), in_text),
+        )
+        # ESPN files a play with no player, such as a kneel, under the team with the team's id made negative
+        .filter(
+            (pl.col("player_id") > 0).fill_null(True), ~pl.col("player_name").str.contains(_TEAM_RE).fill_null(False)
         )
         .with_columns(_name=_name_key(pl.col("player_name")))
         .with_columns(_initial=pl.col("_name").str.replace(r"^(\S)\S*", "${1}"))
@@ -266,17 +274,17 @@ def _player_totals(credits: dict[str, pl.DataFrame], keys: list[str]) -> pl.Data
     """One row per player and key, with every role's totals side by side."""
     columns = list(dict.fromkeys([*keys, "game_id", "opponent_id", "opponent", "player_id", "player_name"]))
     everyone = pl.concat([d.select(columns) for d in credits.values()])
-    everyone = everyone.with_columns(
-        _uses=pl.col("player_name").count().over("season", "team", "_player", "player_name")
-    )
+    # the season's usual spelling, so every game of a player has the same one
+    who = ["season", "team", "_player"]
+    names = everyone.drop_nulls("player_name").group_by(*who, "player_name").agg(_uses=pl.len())
+    spelling = pl.col("player_name").sort_by("_uses", pl.col("player_name").str.len_chars(), "player_name").last()
     out = everyone.group_by(keys).agg(
         player_id=pl.col("player_id").first(),
-        # the season's usual spelling, so every game of a player has the same one
-        player_name=pl.col("player_name").sort_by("_uses", pl.col("player_name").str.len_chars(), "player_name").last(),
         games=pl.col("game_id").n_unique().cast(pl.Int64),
         opponent_id=pl.col("opponent_id").first(),
         opponent=pl.col("opponent").first(),
     )
+    out = out.join(names.group_by(who).agg(spelling), on=who, how="left", nulls_equal=True)
     for role, (_, totals) in _ROLE_TOTALS.items():
         added = credits[role].group_by(keys).agg(**totals)
         out = out.join(added, on=keys, how="left", nulls_equal=True)
@@ -312,14 +320,16 @@ def calculate_cfb_player_stats(
     """Add up passing, rushing and receiving stats for each college football player from play-by-play.
 
     A sack is not a carry here, unlike in a college box score: the official rushing line is ``carries + sacks``
-    for ``rushing_yards + sack_yards``.
+    for ``rushing_yards + sack_yards``. A play the feed credits to the team and to no player, such as most kneels, is
+    in :func:`sportsdataverse.cfb.calculate_cfb_team_stats` only.
 
     Args:
         pbp: Plays from :func:`sportsdataverse.cfb.load_cfb_pbp`, or from
             :func:`sportsdataverse.cfb.load_cfb_pbp_r` cleaned by :func:`sportsdataverse.cfb.clean_cfb_pbp`.
             Any subset of plays works.
         summary_level: ``"season"`` for one row per player, team and season, or ``"game"`` for one per game.
-        season_type: ``"regular"``, ``"postseason"`` or ``"both"``.
+        season_type: ``"regular"``, ``"postseason"`` or ``"both"``. 2020's spring games count in the first two too,
+            and all-star games in none.
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
@@ -332,6 +342,7 @@ def calculate_cfb_player_stats(
     Example:
         Season leaders::
 
+            import polars as pl
             from sportsdataverse.cfb import calculate_cfb_player_stats, load_cfb_pbp
             stats = calculate_cfb_player_stats(load_cfb_pbp([2023]))
             print(stats.sort("passing_yards", descending=True).head())
@@ -381,7 +392,7 @@ def _unit_totals(plays: pl.DataFrame, side: str, game: list[str]) -> pl.DataFram
         .filter(pl.col("team").is_not_null())
         .group_by("season", *game, "team_id", "team")
         .agg(
-            games=pl.col("game_id").n_unique().cast(pl.Int64),
+            games=pl.col("game_id").unique(),
             opponent_id=pl.col("_other_id").first(),
             opponent=pl.col("_other").first(),
             plays=pl.len().cast(pl.Int64),
@@ -436,7 +447,8 @@ def calculate_cfb_team_stats(
             :func:`sportsdataverse.cfb.load_cfb_pbp_r` cleaned by :func:`sportsdataverse.cfb.clean_cfb_pbp`.
             Any subset of plays works.
         summary_level: ``"season"`` for one row per team and season, or ``"game"`` for one per game.
-        season_type: ``"regular"``, ``"postseason"`` or ``"both"``.
+        season_type: ``"regular"``, ``"postseason"`` or ``"both"``. 2020's spring games count in the first two too,
+            and all-star games in none.
         return_as_pandas: Return a pandas DataFrame instead of polars. Defaults to ``False``.
 
     Returns:
@@ -449,6 +461,7 @@ def calculate_cfb_team_stats(
     Example:
         Season totals::
 
+            import polars as pl
             from sportsdataverse.cfb import calculate_cfb_team_stats, load_cfb_pbp
             teams = calculate_cfb_team_stats(load_cfb_pbp([2023]))
             print(teams.select("team", "epa_per_play", "epa_per_play_allowed").head())
@@ -474,7 +487,11 @@ def calculate_cfb_team_stats(
     defense = _unit_totals(plays, "def_pos_team", game)
     shared = ["games", *against]
     out = offense.join(defense, on=keys, how="full", coalesce=True, nulls_equal=True, suffix="_allowed")
-    out = out.with_columns(pl.coalesce(c, f"{c}_allowed").alias(c) for c in shared)
+    # with a subset of plays a team can have the ball in one game and defend in another
+    played = pl.col("games").fill_null([]).list.set_union(pl.col("games_allowed").fill_null([]))
+    out = out.with_columns(
+        *[pl.coalesce(c, f"{c}_allowed").alias(c) for c in against], games=played.list.len().cast(pl.Int64)
+    )
     skip = [f"{c}_allowed" for c in shared] + (["games"] if game else against)
     lead = keys + (against if game else [])
     out = (
