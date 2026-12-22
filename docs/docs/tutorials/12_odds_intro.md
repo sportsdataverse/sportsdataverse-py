@@ -6,709 +6,552 @@ sidebar_position: 15
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/12_odds_intro.ipynb
 ---
 
-# 🎲 Betting odds with `sportsdataverse-py`
+# 🎲 Betting odds
 
 > This page is the executed notebook [`12_odds_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/12_odds_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/12_odds_intro.ipynb) to run it yourself.
 
-Welcome! In a few lines of Python you're about to pull **live betting odds**
-from a whole market of sportsbooks — moneylines, spreads, totals, player
-props, scores, even point-in-time history. `sportsdataverse.odds` wraps
-[The Odds API](https://the-odds-api.com) v4 and hands you back tidy **polars**
-DataFrames that are ready to model. 🚀
+Prices from every major sportsbook: moneylines, spreads, totals, player props, scores and past odds, one row per price.
+`sportsdataverse.odds` wraps [The Odds API](https://the-odds-api.com), as the R package
+[oddsapiR](https://oddsapir.sportsdataverse.org) does, with the same `toa_*` names.
 
-If you've used the R package [oddsapiR](https://oddsapir.sportsdataverse.org),
-the `toa_*` names will feel right at home. Let's dive in!
+The tour needs a key. The [recipe](#recipe-is-the-half-point-worth-the-price) at the end does not: two books offer the same
+game at different numbers and different prices, so which one do you take?
 
-## 🧰 The toolbox
-
-Every function returns a tidy **polars** `DataFrame` by default — pass
-`return_as_pandas=True` for pandas, or `return_parsed=False` for the raw JSON.
-Here's the whole kit (click any name for the full reference):
-
-| Function | What it gives you | Quota |
-|---|---|---|
-| [`toa_sports`](../odds/reference/additional.md#toa_sports) | Every in-season sport/league key (the `sport=` value) | 🆓 free |
-| [`toa_sports_odds`](../odds/reference/additional.md#toa_sports_odds) | **Current odds** for a sport — one row per outcome | 💳 paid |
-| [`toa_event_odds`](../odds/reference/additional.md#toa_event_odds) | Odds for a **single game**, including player props | 💳 paid |
-| [`toa_event_markets`](../odds/reference/additional.md#toa_event_markets) | Which markets a game has on offer | 🆓 free |
-| [`toa_sports_scores`](../odds/reference/additional.md#toa_sports_scores) | Live + recently-completed **scores** | 🆓 free |
-| [`toa_sports_events`](../odds/reference/additional.md#toa_sports_events) | Upcoming + live **event list** (grab `event_id`s here) | 🆓 free |
-| [`toa_sports_participants`](../odds/reference/additional.md#toa_sports_participants) | Teams / participants for a sport | 🆓 free |
-| [`toa_sports_odds_history`](../odds/reference/additional.md#toa_sports_odds_history) | **Historical** odds snapshot (paid plans) | 💳 paid |
-| [`toa_sports_events_history`](../odds/reference/additional.md#toa_sports_events_history) | Historical event snapshot | 💳 paid |
-| [`toa_event_odds_history`](../odds/reference/additional.md#toa_event_odds_history) | Historical single-game odds | 💳 paid |
-| [`toa_usage`](../odds/reference/additional.md#toa_usage) | Your remaining quota (reads cached headers) | 🆓 free |
-
-## 🔑 Setup
+## Setup
 
 ```sh
-pip install sportsdataverse
+pip install sportsdataverse matplotlib
 ```
 
-The Odds API needs a key — grab a free one at
-[the-odds-api.com](https://the-odds-api.com/#get-access). Set it once as the
-`ODDS_API_KEY` environment variable (the same name `oddsapiR` uses) or pass
-`api_key=` to any call. The live cells below run only when a key is present,
-so this page is happy either way. 😊
+[Get a key](https://the-odds-api.com/#get-access) (there is a free plan) and store it in the `ODDS_API_KEY` environment
+variable, or pass `api_key=` to any call. Calls are paid for in credits:
+
+| You want | Use | Credits |
+|---|---|---|
+| The sports and leagues covered | [`toa_sports`](../odds/reference/additional.md#toa_sports) | free |
+| A league's games | [`toa_sports_events`](../odds/reference/additional.md#toa_sports_events) | free |
+| Odds for every game of a league | [`toa_sports_odds`](../odds/reference/additional.md#toa_sports_odds) | 1 per market and region |
+| Odds for one game, player props included | [`toa_event_odds`](../odds/reference/additional.md#toa_event_odds) | 1 per market and region |
+| The markets each book offers for a game | [`toa_event_markets`](../odds/reference/additional.md#toa_event_markets) | 1 |
+| Scores | [`toa_sports_scores`](../odds/reference/additional.md#toa_sports_scores) | 1, or 2 with finished games |
+| A league's teams | [`toa_sports_participants`](../odds/reference/additional.md#toa_sports_participants) | 1 |
+| Odds at a past moment | [`toa_sports_odds_history`](../odds/reference/additional.md#toa_sports_odds_history), [`toa_event_odds_history`](../odds/reference/additional.md#toa_event_odds_history) | 10 per market and region |
+| Your remaining credits | [`toa_usage`](../odds/reference/additional.md#toa_usage) | free |
 
 
 ```python
-import os
+from datetime import datetime, timedelta, timezone
+
+import matplotlib.pyplot as plt
 import polars as pl
 import sportsdataverse.odds as odds
+from sportsdataverse.nfl import load_nfl_schedule
 
-HAS_KEY = bool(os.environ.get("ODDS_API_KEY"))
-print("ODDS_API_KEY set:", HAS_KEY, "— live cells will" + ("" if HAS_KEY else " NOT") + " run")
+pl.Config.set_tbl_rows(14);
 ```
 
-    ODDS_API_KEY set: True — live cells will run
+## What can you ask for?
 
-
-## 🗂️ What's on the board?
-
-Start with [`toa_sports`](../odds/reference/additional.md#toa_sports) — it lists every sport/league key,
-and it's **free** (doesn't touch your quota). The `key` column is what you
-pass as `sport=` everywhere else.
+The `key` column is what every other function takes as `sport=`.
 
 
 ```python
-if HAS_KEY:
-    sports = odds.toa_sports(all_sports=True)
-    out = sports.select([c for c in ["key", "group", "title", "active"] if c in sports.columns]).head(12)
-else:
-    out = "set ODDS_API_KEY to run: odds.toa_sports(all_sports=True)"
-out
+sports = odds.toa_sports()
+sports.select("key", "group", "title").head(12)
 ```
 
 
 
 
-    shape: (12, 4)
-    ┌─────────────────────────────────┬───────────────────┬───────────────────────────┬────────┐
-    │ key                             ┆ group             ┆ title                     ┆ active │
-    │ ---                             ┆ ---               ┆ ---                       ┆ ---    │
-    │ str                             ┆ str               ┆ str                       ┆ bool   │
-    ╞═════════════════════════════════╪═══════════════════╪═══════════════════════════╪════════╡
-    │ americanfootball_cfl            ┆ American Football ┆ CFL                       ┆ false  │
-    │ americanfootball_ncaaf          ┆ American Football ┆ NCAAF                     ┆ true   │
-    │ americanfootball_ncaaf_champio… ┆ American Football ┆ NCAAF Championship Winner ┆ true   │
-    │ americanfootball_ncaaf_fcs      ┆ American Football ┆ NCAAF FCS                 ┆ true   │
-    │ americanfootball_nfl            ┆ American Football ┆ NFL                       ┆ true   │
-    │ …                               ┆ …                 ┆ …                         ┆ …      │
-    │ americanfootball_ufl            ┆ American Football ┆ UFL                       ┆ false  │
-    │ aussierules_afl                 ┆ Aussie Rules      ┆ AFL                       ┆ true   │
-    │ aussierules_aflw                ┆ Aussie Rules      ┆ AFL Women's               ┆ false  │
-    │ baseball_kbo                    ┆ Baseball          ┆ KBO                       ┆ false  │
-    │ baseball_milb                   ┆ Baseball          ┆ MiLB                      ┆ false  │
-    └─────────────────────────────────┴───────────────────┴───────────────────────────┴────────┘
+    shape: (12, 3)
+    ┌─────────────────────────────────┬───────────────────┬───────────────────────────┐
+    │ key                             ┆ group             ┆ title                     │
+    │ ---                             ┆ ---               ┆ ---                       │
+    │ str                             ┆ str               ┆ str                       │
+    ╞═════════════════════════════════╪═══════════════════╪═══════════════════════════╡
+    │ americanfootball_ncaaf          ┆ American Football ┆ NCAAF                     │
+    │ americanfootball_ncaaf_champio… ┆ American Football ┆ NCAAF Championship Winner │
+    │ americanfootball_ncaaf_fcs      ┆ American Football ┆ NCAAF FCS                 │
+    │ americanfootball_nfl            ┆ American Football ┆ NFL                       │
+    │ americanfootball_nfl_super_bow… ┆ American Football ┆ NFL Super Bowl Winner     │
+    │ aussierules_afl                 ┆ Aussie Rules      ┆ AFL                       │
+    │ basketball_euroleague           ┆ Basketball        ┆ Basketball Euroleague     │
+    │ basketball_nba                  ┆ Basketball        ┆ NBA                       │
+    │ basketball_nba_championship_wi… ┆ Basketball        ┆ NBA Championship Winner   │
+    │ basketball_nbl                  ┆ Basketball        ┆ NBL                       │
+    │ basketball_ncaab                ┆ Basketball        ┆ NCAAB                     │
+    │ basketball_ncaab_championship_… ┆ Basketball        ┆ NCAAB Championship Winner │
+    └─────────────────────────────────┴───────────────────┴───────────────────────────┘
 
 
 
-## 💰 The main event: live odds
-
-[`toa_sports_odds`](../odds/reference/additional.md#toa_sports_odds) is the workhorse. It returns **long
-format** — one row per *event × bookmaker × market × outcome* — which is
-exactly the shape you want for filtering and modeling. Knobs:
-
-- `regions` — bookmaker regions: `us`, `us2`, `uk`, `eu`, `au` (comma-separate to mix).
-- `markets` — `h2h` (moneyline), `spreads`, `totals`, `outrights`, … (comma-separated).
-- `odds_format` — `american` or `decimal`.
-- `bookmakers` — pin specific books (takes precedence over `regions`).
+Listing games is free, so it is a cheap way to see who plays next. This page carries on with whichever of the big four leagues
+has the next game.
 
 
 ```python
-if HAS_KEY:
-    board = odds.toa_sports_odds(sport="americanfootball_nfl", regions="us", markets="h2h,spreads")
-    keep = ["home_team", "away_team", "bookmaker_key", "market_key", "outcome_name", "outcome_point", "outcome_price"]
-    out = board.select([c for c in keep if c in board.columns]).head(10)
-else:
-    board = None
-    out = "set ODDS_API_KEY to run: odds.toa_sports_odds(sport='americanfootball_nfl', regions='us')"
-out
+leagues = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"]
+games = pl.concat([odds.toa_sports_events(sport=league) for league in leagues], how="diagonal_relaxed").sort(
+    "commence_time"
+)
+SPORT = games["sport_key"][0]
+
+games.group_by("sport_key").agg(games=pl.len(), next_game=pl.col("commence_time").min()).sort("next_game")
+```
+
+
+
+
+    shape: (3, 3)
+    ┌──────────────────────┬───────┬──────────────────────┐
+    │ sport_key            ┆ games ┆ next_game            │
+    │ ---                  ┆ ---   ┆ ---                  │
+    │ str                  ┆ u32   ┆ str                  │
+    ╞══════════════════════╪═══════╪══════════════════════╡
+    │ icehockey_nhl        ┆ 11    ┆ 2026-12-23T00:07:00Z │
+    │ basketball_nba       ┆ 8     ┆ 2026-12-23T00:10:00Z │
+    │ americanfootball_nfl ┆ 16    ┆ 2026-12-25T01:15:00Z │
+    └──────────────────────┴───────┴──────────────────────┘
+
+
+
+## The board
+
+One call returns every game at every book. `h2h` is the moneyline. Three markets in one region cost three credits, so fetch the
+board once and filter it as often as you like. `outcome_point` is the line and `outcome_price` the American odds
+(`odds_format="decimal"` changes that).
+
+
+```python
+board = odds.toa_sports_odds(sport=SPORT, regions="us", markets="h2h,spreads,totals")
+board.select(
+    "away_team", "home_team", "bookmaker_key", "market_key", "outcome_name", "outcome_point", "outcome_price"
+).head(8)
+```
+
+
+
+
+    shape: (8, 7)
+    ┌──────────────┬──────────────┬─────────────┬────────────┬─────────────┬─────────────┬─────────────┐
+    │ away_team    ┆ home_team    ┆ bookmaker_k ┆ market_key ┆ outcome_nam ┆ outcome_poi ┆ outcome_pri │
+    │ ---          ┆ ---          ┆ ey          ┆ ---        ┆ e           ┆ nt          ┆ ce          │
+    │ str          ┆ str          ┆ ---         ┆ str        ┆ ---         ┆ ---         ┆ ---         │
+    │              ┆              ┆ str         ┆            ┆ str         ┆ f64         ┆ i64         │
+    ╞══════════════╪══════════════╪═════════════╪════════════╪═════════════╪═════════════╪═════════════╡
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ h2h        ┆ New Jersey  ┆ null        ┆ -162        │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ h2h        ┆ New York    ┆ null        ┆ 134         │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ spreads    ┆ New Jersey  ┆ -1.5        ┆ 156         │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ spreads    ┆ New York    ┆ 1.5         ┆ -194        │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ totals     ┆ Over        ┆ 6.5         ┆ -110        │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆             ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ fanduel     ┆ totals     ┆ Under       ┆ 6.5         ┆ -110        │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆             ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ betonlineag ┆ h2h        ┆ New Jersey  ┆ null        ┆ -155        │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Devils      ┆             ┆             │
+    │ New Jersey   ┆ New York     ┆ betonlineag ┆ h2h        ┆ New York    ┆ null        ┆ 136         │
+    │ Devils       ┆ Rangers      ┆             ┆            ┆ Rangers     ┆             ┆             │
+    └──────────────┴──────────────┴─────────────┴────────────┴─────────────┴─────────────┴─────────────┘
+
+
+
+### Shop for the best price
+
+The highest number is always the better one for you, whether it is +150 against +140 or -105 against -110.
+
+
+```python
+moneylines = board.filter(pl.col("market_key") == "h2h")
+(
+    moneylines.sort("outcome_price", descending=True)
+    .group_by("commence_time", "away_team", "home_team", "outcome_name", maintain_order=True)
+    .agg(best=pl.first("outcome_price"), at=pl.first("bookmaker_key"), worst=pl.last("outcome_price"))
+    .sort("commence_time", "home_team")
+    .head(10)
+)
 ```
 
 
 
 
     shape: (10, 7)
-    ┌──────────────┬──────────────┬─────────────┬────────────┬─────────────┬─────────────┬─────────────┐
-    │ home_team    ┆ away_team    ┆ bookmaker_k ┆ market_key ┆ outcome_nam ┆ outcome_poi ┆ outcome_pri │
-    │ ---          ┆ ---          ┆ ey          ┆ ---        ┆ e           ┆ nt          ┆ ce          │
-    │ str          ┆ str          ┆ ---         ┆ str        ┆ ---         ┆ ---         ┆ ---         │
-    │              ┆              ┆ str         ┆            ┆ str         ┆ f64         ┆ i64         │
-    ╞══════════════╪══════════════╪═════════════╪════════════╪═════════════╪═════════════╪═════════════╡
-    │ Kansas City  ┆ New England  ┆ draftkings  ┆ h2h        ┆ Kansas City ┆ null        ┆ -640        │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ draftkings  ┆ h2h        ┆ New England ┆ null        ┆ 468         │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ draftkings  ┆ spreads    ┆ Kansas City ┆ -10.5       ┆ -110        │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ draftkings  ┆ spreads    ┆ New England ┆ 10.5        ┆ -109        │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ williamhill ┆ h2h        ┆ Kansas City ┆ null        ┆ -675        │
-    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Chiefs      ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ williamhill ┆ h2h        ┆ New England ┆ null        ┆ 475         │
-    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Patriots    ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ williamhill ┆ spreads    ┆ Kansas City ┆ -10.5       ┆ -108        │
-    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Chiefs      ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ williamhill ┆ spreads    ┆ New England ┆ 10.5        ┆ -112        │
-    │ Chiefs       ┆ Patriots     ┆ _us         ┆            ┆ Patriots    ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ betus       ┆ h2h        ┆ Kansas City ┆ null        ┆ -650        │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Chiefs      ┆             ┆             │
-    │ Kansas City  ┆ New England  ┆ betus       ┆ h2h        ┆ New England ┆ null        ┆ 475         │
-    │ Chiefs       ┆ Patriots     ┆             ┆            ┆ Patriots    ┆             ┆             │
-    └──────────────┴──────────────┴─────────────┴────────────┴─────────────┴─────────────┴─────────────┘
+    ┌────────────────┬────────────────┬────────────────┬────────────────┬──────┬───────────────┬───────┐
+    │ commence_time  ┆ away_team      ┆ home_team      ┆ outcome_name   ┆ best ┆ at            ┆ worst │
+    │ ---            ┆ ---            ┆ ---            ┆ ---            ┆ ---  ┆ ---           ┆ ---   │
+    │ str            ┆ str            ┆ str            ┆ str            ┆ i64  ┆ str           ┆ i64   │
+    ╞════════════════╪════════════════╪════════════════╪════════════════╪══════╪═══════════════╪═══════╡
+    │ 2026-12-23T00: ┆ New Jersey     ┆ New York       ┆ New York       ┆ 140  ┆ bovada        ┆ 127   │
+    │ 07:00Z         ┆ Devils         ┆ Rangers        ┆ Rangers        ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ New Jersey     ┆ New York       ┆ New Jersey     ┆ -154 ┆ circasports   ┆ -165  │
+    │ 07:00Z         ┆ Devils         ┆ Rangers        ┆ Devils         ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Boston Bruins  ┆ New York       ┆ Boston Bruins  ┆ -109 ┆ circasports   ┆ -115  │
+    │ 08:00Z         ┆                ┆ Islanders      ┆                ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Boston Bruins  ┆ New York       ┆ New York       ┆ -102 ┆ betonlineag   ┆ -110  │
+    │ 08:00Z         ┆                ┆ Islanders      ┆ Islanders      ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Detroit Red    ┆ -144 ┆ mybookieag    ┆ -160  │
+    │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Wings          ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Toronto Maple  ┆ Detroit Red    ┆ Toronto Maple  ┆ 133  ┆ bovada        ┆ 117   │
+    │ 09:00Z         ┆ Leafs          ┆ Wings          ┆ Leafs          ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Pittsburgh     ┆ 102  ┆ williamhill_u ┆ -106  │
+    │ 10:00Z         ┆                ┆ Penguins       ┆ Penguins       ┆      ┆ s             ┆       │
+    │ 2026-12-23T00: ┆ Buffalo Sabres ┆ Pittsburgh     ┆ Buffalo Sabres ┆ -112 ┆ circasports   ┆ -120  │
+    │ 10:00Z         ┆                ┆ Penguins       ┆                ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Columbus Blue  ┆ 141  ┆ circasports   ┆ 129   │
+    │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Jackets        ┆      ┆               ┆       │
+    │ 2026-12-23T00: ┆ Montréal       ┆ Columbus Blue  ┆ Montréal       ┆ -158 ┆ lowvig        ┆ -170  │
+    │ 11:00Z         ┆ Canadiens      ┆ Jackets        ┆ Canadiens      ┆      ┆               ┆       │
+    └────────────────┴────────────────┴────────────────┴────────────────┴──────┴───────────────┴───────┘
 
 
 
-## 🍳 Cookbook: common odds tasks
+### Take the bookmaker's cut out
 
-Because everything is one tidy long frame, the fun stuff is just a few polars
-expressions away. Twelve recipes you'll reach for constantly — every live
-cell is key-guarded, so the page renders fine with or without a key.
-
-### Recipe 1 — Best available moneyline (line shopping 🛒)
-
-For each team, find the **highest** moneyline price across every book — and
-which book is offering it. Sort by price descending, group, take the top.
+A price implies a chance of winning: -150 needs 60%, +130 needs 43.5%. The two sides of a game add up to more than 100%, and the
+excess is the book's margin, the hold. Divide it out and what is left is the book's real opinion.
 
 
 ```python
-if HAS_KEY and board is not None:
-    h2h = board.filter(pl.col("market_key") == "h2h")
-    best = (
-        h2h.sort("outcome_price", descending=True)
-        .group_by(["home_team", "away_team", "outcome_name"], maintain_order=True)
-        .agg(pl.first("outcome_price").alias("best_price"), pl.first("bookmaker_key").alias("best_book"))
-    )
-    out = best.head(10)
-else:
-    out = "needs ODDS_API_KEY"
-out
+implied = (
+    pl.when(pl.col("outcome_price") < 0)
+    .then(-pl.col("outcome_price") / (100 - pl.col("outcome_price")))
+    .otherwise(100 / (100 + pl.col("outcome_price")))
+)
+opinions = moneylines.with_columns(implied=implied).with_columns(
+    hold=pl.col("implied").sum().over("event_id", "bookmaker_key") - 1,
+    fair=pl.col("implied") / pl.col("implied").sum().over("event_id", "bookmaker_key"),
+)
+opinions.group_by("bookmaker_key").agg(
+    games=pl.col("event_id").n_unique(), average_hold=(pl.col("hold").mean() * 100).round(2)
+).sort("average_hold")
+```
+
+
+
+
+    shape: (12, 3)
+    ┌────────────────┬───────┬──────────────┐
+    │ bookmaker_key  ┆ games ┆ average_hold │
+    │ ---            ┆ ---   ┆ ---          │
+    │ str            ┆ u32   ┆ f64          │
+    ╞════════════════╪═══════╪══════════════╡
+    │ lowvig         ┆ 11    ┆ 3.12         │
+    │ betonlineag    ┆ 11    ┆ 3.12         │
+    │ circasports    ┆ 11    ┆ 3.46         │
+    │ betus          ┆ 11    ┆ 3.95         │
+    │ bovada         ┆ 11    ┆ 4.14         │
+    │ williamhill_us ┆ 11    ┆ 4.23         │
+    │ betrivers      ┆ 11    ┆ 4.26         │
+    │ draftkings     ┆ 11    ┆ 4.38         │
+    │ fanatics       ┆ 11    ┆ 4.54         │
+    │ fanduel        ┆ 11    ┆ 4.55         │
+    │ betmgm         ┆ 11    ┆ 4.69         │
+    │ mybookieag     ┆ 11    ┆ 5.04         │
+    └────────────────┴───────┴──────────────┘
+
+
+
+The books at the top give you the best prices over a season. Averaging the fair chances over all of them gives a consensus for
+each game:
+
+
+```python
+(
+    opinions.filter(pl.col("outcome_name") == pl.col("home_team"))
+    .group_by("commence_time", "away_team", "home_team")
+    .agg(home_wins=pl.col("fair").mean().round(3), books=pl.len())
+    .sort("commence_time")
+    .head(10)
+)
 ```
 
 
 
 
     shape: (10, 5)
-    ┌─────────────────────┬───────────────────────┬───────────────────────┬────────────┬─────────────┐
-    │ home_team           ┆ away_team             ┆ outcome_name          ┆ best_price ┆ best_book   │
-    │ ---                 ┆ ---                   ┆ ---                   ┆ ---        ┆ ---         │
-    │ str                 ┆ str                   ┆ str                   ┆ i64        ┆ str         │
-    ╞═════════════════════╪═══════════════════════╪═══════════════════════╪════════════╪═════════════╡
-    │ Kansas City Chiefs  ┆ New England Patriots  ┆ New England Patriots  ┆ 520        ┆ fanduel     │
-    │ Indianapolis Colts  ┆ Cincinnati Bengals    ┆ Indianapolis Colts    ┆ 310        ┆ circasports │
-    │ Philadelphia Eagles ┆ Houston Texans        ┆ Philadelphia Eagles   ┆ 300        ┆ mybookieag  │
-    │ Minnesota Vikings   ┆ Washington Commanders ┆ Washington Commanders ┆ 275        ┆ fanduel     │
-    │ Detroit Lions       ┆ New York Giants       ┆ New York Giants       ┆ 250        ┆ fanduel     │
-    │ New Orleans Saints  ┆ Arizona Cardinals     ┆ Arizona Cardinals     ┆ 238        ┆ betus       │
-    │ Miami Dolphins      ┆ Los Angeles Chargers  ┆ Miami Dolphins        ┆ 190        ┆ betus       │
-    │ Dallas Cowboys      ┆ Jacksonville Jaguars  ┆ Dallas Cowboys        ┆ 180        ┆ betus       │
-    │ Chicago Bears       ┆ Green Bay Packers     ┆ Green Bay Packers     ┆ 175        ┆ circasports │
-    │ Seattle Seahawks    ┆ Los Angeles Rams      ┆ Los Angeles Rams      ┆ 175        ┆ circasports │
-    └─────────────────────┴───────────────────────┴───────────────────────┴────────────┴─────────────┘
+    ┌──────────────────────┬──────────────────────┬───────────────────────┬───────────┬───────┐
+    │ commence_time        ┆ away_team            ┆ home_team             ┆ home_wins ┆ books │
+    │ ---                  ┆ ---                  ┆ ---                   ┆ ---       ┆ ---   │
+    │ str                  ┆ str                  ┆ str                   ┆ f64       ┆ u32   │
+    ╞══════════════════════╪══════════════════════╪═══════════════════════╪═══════════╪═══════╡
+    │ 2026-12-23T00:07:00Z ┆ New Jersey Devils    ┆ New York Rangers      ┆ 0.409     ┆ 12    │
+    │ 2026-12-23T00:08:00Z ┆ Boston Bruins        ┆ New York Islanders    ┆ 0.496     ┆ 12    │
+    │ 2026-12-23T00:09:00Z ┆ Toronto Maple Leafs  ┆ Detroit Red Wings     ┆ 0.58      ┆ 12    │
+    │ 2026-12-23T00:10:00Z ┆ Buffalo Sabres       ┆ Pittsburgh Penguins   ┆ 0.483     ┆ 12    │
+    │ 2026-12-23T00:11:00Z ┆ Montréal Canadiens   ┆ Columbus Blue Jackets ┆ 0.405     ┆ 12    │
+    │ 2026-12-23T00:12:00Z ┆ St Louis Blues       ┆ Tampa Bay Lightning   ┆ 0.679     ┆ 12    │
+    │ 2026-12-23T01:08:00Z ┆ Los Angeles Kings    ┆ Minnesota Wild        ┆ 0.632     ┆ 12    │
+    │ 2026-12-23T01:09:00Z ┆ Winnipeg Jets        ┆ Nashville Predators   ┆ 0.582     ┆ 12    │
+    │ 2026-12-23T01:10:00Z ┆ Calgary Flames       ┆ Dallas Stars          ┆ 0.674     ┆ 12    │
+    │ 2026-12-23T02:39:20Z ┆ Vegas Golden Knights ┆ Anaheim Ducks         ┆ 0.477     ┆ 12    │
+    └──────────────────────┴──────────────────────┴───────────────────────┴───────────┴───────┘
 
 
 
-### Recipe 2 — Spreads & totals for a slate 📋
+### The consensus total
 
-Ask for `markets="spreads,totals"` and the `outcome_point` column carries the
-line (the spread number / the over-under total).
+Books disagree by half a point here and there. The median is a steady estimate, and the spread between them shows where to shop.
 
 
 ```python
-if HAS_KEY:
-    st = odds.toa_sports_odds(sport="americanfootball_nfl", regions="us", markets="spreads,totals")
-    out = (
-        st.filter(pl.col("bookmaker_key") == st["bookmaker_key"][0])
-        .select(["home_team", "away_team", "market_key", "outcome_name", "outcome_point", "outcome_price"])
-        .head(10)
-        if st.height else "no spreads/totals on the board right now"
+(
+    board.filter(pl.col("market_key") == "totals", pl.col("outcome_name") == "Over")
+    .group_by("commence_time", "away_team", "home_team")
+    .agg(
+        total=pl.median("outcome_point"),
+        lowest=pl.min("outcome_point"),
+        highest=pl.max("outcome_point"),
+        books=pl.len(),
     )
-else:
-    out = "needs ODDS_API_KEY"
-out
+    .sort("commence_time")
+    .head(10)
+)
 ```
 
 
 
 
-    shape: (10, 6)
-    ┌─────────────────┬─────────────────┬────────────┬─────────────────┬───────────────┬───────────────┐
-    │ home_team       ┆ away_team       ┆ market_key ┆ outcome_name    ┆ outcome_point ┆ outcome_price │
-    │ ---             ┆ ---             ┆ ---        ┆ ---             ┆ ---           ┆ ---           │
-    │ str             ┆ str             ┆ str        ┆ str             ┆ f64           ┆ i64           │
-    ╞═════════════════╪═════════════════╪════════════╪═════════════════╪═══════════════╪═══════════════╡
-    │ Kansas City     ┆ New England     ┆ spreads    ┆ Kansas City     ┆ -10.5         ┆ -110          │
-    │ Chiefs          ┆ Patriots        ┆            ┆ Chiefs          ┆               ┆               │
-    │ Kansas City     ┆ New England     ┆ spreads    ┆ New England     ┆ 10.5          ┆ -109          │
-    │ Chiefs          ┆ Patriots        ┆            ┆ Patriots        ┆               ┆               │
-    │ Kansas City     ┆ New England     ┆ totals     ┆ Over            ┆ 36.5          ┆ -124          │
-    │ Chiefs          ┆ Patriots        ┆            ┆                 ┆               ┆               │
-    │ Kansas City     ┆ New England     ┆ totals     ┆ Under           ┆ 36.5          ┆ 103           │
-    │ Chiefs          ┆ Patriots        ┆            ┆                 ┆               ┆               │
-    │ Philadelphia    ┆ Houston Texans  ┆ spreads    ┆ Houston Texans  ┆ -7.0          ┆ -111          │
-    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
-    │ Philadelphia    ┆ Houston Texans  ┆ spreads    ┆ Philadelphia    ┆ 7.0           ┆ -108          │
-    │ Eagles          ┆                 ┆            ┆ Eagles          ┆               ┆               │
-    │ Philadelphia    ┆ Houston Texans  ┆ totals     ┆ Over            ┆ 36.5          ┆ -116          │
-    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
-    │ Philadelphia    ┆ Houston Texans  ┆ totals     ┆ Under           ┆ 36.5          ┆ -103          │
-    │ Eagles          ┆                 ┆            ┆                 ┆               ┆               │
-    │ Chicago Bears   ┆ Green Bay       ┆ spreads    ┆ Chicago Bears   ┆ -3.5          ┆ -107          │
-    │                 ┆ Packers         ┆            ┆                 ┆               ┆               │
-    │ Chicago Bears   ┆ Green Bay       ┆ spreads    ┆ Green Bay       ┆ 3.5           ┆ -112          │
-    │                 ┆ Packers         ┆            ┆ Packers         ┆               ┆               │
-    └─────────────────┴─────────────────┴────────────┴─────────────────┴───────────────┴───────────────┘
+    shape: (10, 7)
+    ┌─────────────────────┬────────────────────┬────────────────────┬───────┬────────┬─────────┬───────┐
+    │ commence_time       ┆ away_team          ┆ home_team          ┆ total ┆ lowest ┆ highest ┆ books │
+    │ ---                 ┆ ---                ┆ ---                ┆ ---   ┆ ---    ┆ ---     ┆ ---   │
+    │ str                 ┆ str                ┆ str                ┆ f64   ┆ f64    ┆ f64     ┆ u32   │
+    ╞═════════════════════╪════════════════════╪════════════════════╪═══════╪════════╪═════════╪═══════╡
+    │ 2026-12-23T00:07:00 ┆ New Jersey Devils  ┆ New York Rangers   ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T00:08:00 ┆ Boston Bruins      ┆ New York Islanders ┆ 6.0   ┆ 6.0    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T00:09:00 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ 6.0   ┆ 5.5    ┆ 6.0     ┆ 12    │
+    │ Z                   ┆ Leafs              ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T00:10:00 ┆ Buffalo Sabres     ┆ Pittsburgh         ┆ 6.5   ┆ 6.5    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆ Penguins           ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T00:11:00 ┆ Montréal Canadiens ┆ Columbus Blue      ┆ 6.0   ┆ 5.5    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆ Jackets            ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T00:12:00 ┆ St Louis Blues     ┆ Tampa Bay          ┆ 6.5   ┆ 6.0    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆ Lightning          ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T01:08:00 ┆ Los Angeles Kings  ┆ Minnesota Wild     ┆ 6.0   ┆ 5.5    ┆ 6.0     ┆ 12    │
+    │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T01:09:00 ┆ Winnipeg Jets      ┆ Nashville          ┆ 6.0   ┆ 6.0    ┆ 6.5     ┆ 12    │
+    │ Z                   ┆                    ┆ Predators          ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T01:10:00 ┆ Calgary Flames     ┆ Dallas Stars       ┆ 5.5   ┆ 5.5    ┆ 5.5     ┆ 12    │
+    │ Z                   ┆                    ┆                    ┆       ┆        ┆         ┆       │
+    │ 2026-12-23T02:39:20 ┆ Vegas Golden       ┆ Anaheim Ducks      ┆ 6.5   ┆ 6.5    ┆ 7.0     ┆ 12    │
+    │ Z                   ┆ Knights            ┆                    ┆       ┆        ┆         ┆       │
+    └─────────────────────┴────────────────────┴────────────────────┴───────┴────────┴─────────┴───────┘
 
 
 
-### Recipe 3 — Just one book 🎯
+### Only some games, only one book
 
-Pin a single sportsbook with `bookmakers=`. Great for tracking *your* book's
-line without paying for a whole region.
+`commence_time_from` and `commence_time_to` take UTC times. `bookmakers=` picks books by key and replaces `regions=`.
 
 
 ```python
-if HAS_KEY:
-    dk = odds.toa_sports_odds(sport="americanfootball_nfl", bookmakers="draftkings", markets="h2h")
-    out = dk.select(["home_team", "away_team", "outcome_name", "outcome_price"]).head() if dk.height else "no lines yet"
-else:
-    out = "needs ODDS_API_KEY"
-out
+now = datetime.now(timezone.utc)
+one_book = odds.toa_sports_odds(
+    sport=SPORT,
+    bookmakers="draftkings",
+    markets="h2h",
+    commence_time_from=now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    commence_time_to=(now + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+)
+one_book.select("commence_time", "away_team", "home_team", "outcome_name", "outcome_price").head(6)
 ```
 
 
 
 
-    shape: (5, 4)
-    ┌─────────────────────┬──────────────────────┬──────────────────────┬───────────────┐
-    │ home_team           ┆ away_team            ┆ outcome_name         ┆ outcome_price │
-    │ ---                 ┆ ---                  ┆ ---                  ┆ ---           │
-    │ str                 ┆ str                  ┆ str                  ┆ i64           │
-    ╞═════════════════════╪══════════════════════╪══════════════════════╪═══════════════╡
-    │ Kansas City Chiefs  ┆ New England Patriots ┆ Kansas City Chiefs   ┆ -640          │
-    │ Kansas City Chiefs  ┆ New England Patriots ┆ New England Patriots ┆ 468           │
-    │ Philadelphia Eagles ┆ Houston Texans       ┆ Houston Texans       ┆ -355          │
-    │ Philadelphia Eagles ┆ Houston Texans       ┆ Philadelphia Eagles  ┆ 284           │
-    │ Chicago Bears       ┆ Green Bay Packers    ┆ Chicago Bears        ┆ -193          │
-    └─────────────────────┴──────────────────────┴──────────────────────┴───────────────┘
+    shape: (6, 5)
+    ┌────────────────────┬────────────────────┬────────────────────┬───────────────────┬───────────────┐
+    │ commence_time      ┆ away_team          ┆ home_team          ┆ outcome_name      ┆ outcome_price │
+    │ ---                ┆ ---                ┆ ---                ┆ ---               ┆ ---           │
+    │ str                ┆ str                ┆ str                ┆ str               ┆ i64           │
+    ╞════════════════════╪════════════════════╪════════════════════╪═══════════════════╪═══════════════╡
+    │ 2026-12-23T00:07:0 ┆ New Jersey Devils  ┆ New York Rangers   ┆ New Jersey Devils ┆ -162          │
+    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
+    │ 2026-12-23T00:07:0 ┆ New Jersey Devils  ┆ New York Rangers   ┆ New York Rangers  ┆ 136           │
+    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
+    │ 2026-12-23T00:08:0 ┆ Boston Bruins      ┆ New York Islanders ┆ Boston Bruins     ┆ -110          │
+    │ 0Z                 ┆                    ┆                    ┆                   ┆               │
+    │ 2026-12-23T00:08:0 ┆ Boston Bruins      ┆ New York Islanders ┆ New York          ┆ -110          │
+    │ 0Z                 ┆                    ┆                    ┆ Islanders         ┆               │
+    │ 2026-12-23T00:09:0 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ Detroit Red Wings ┆ -155          │
+    │ 0Z                 ┆ Leafs              ┆                    ┆                   ┆               │
+    │ 2026-12-23T00:09:0 ┆ Toronto Maple      ┆ Detroit Red Wings  ┆ Toronto Maple     ┆ 130           │
+    │ 0Z                 ┆ Leafs              ┆                    ┆ Leafs             ┆               │
+    └────────────────────┴────────────────────┴────────────────────┴───────────────────┴───────────────┘
 
 
 
-### Recipe 4 — Implied probability & the hold 🧮
+## One game: markets and player props
 
-American moneyline prices convert to **implied win probability** with a tiny
-formula. Add up both sides and the excess over 100% is the book's *hold* (the
-vig). Pure polars math on the frame you already pulled — no extra API call.
+Props come one game at a time. [`toa_event_markets`](../odds/reference/additional.md#toa_event_markets) says what each book
+offers for it:
 
 
 ```python
-if HAS_KEY and board is not None:
-    h2h = board.filter(pl.col("market_key") == "h2h")
-    devig = (
-        h2h.with_columns(
-            pl.when(pl.col("outcome_price") < 0)
-            .then(-pl.col("outcome_price") / (-pl.col("outcome_price") + 100))
-            .otherwise(100 / (pl.col("outcome_price") + 100))
-            .alias("implied_prob")
-        )
-        .group_by(["home_team", "away_team", "bookmaker_key"], maintain_order=True)
-        .agg(pl.sum("implied_prob").alias("market_total"))
-        .with_columns(((pl.col("market_total") - 1) * 100).round(2).alias("hold_pct"))
-        .sort("hold_pct")
-    )
-    out = devig.head(10)
-else:
-    out = "needs ODDS_API_KEY"
-out
+next_game = games["id"][0]
+menu = odds.toa_event_markets(sport=SPORT, event_id=next_game)
+menu.group_by("bookmaker_key").agg(markets=pl.col("market_key").n_unique()).sort("markets", descending=True).head(8)
 ```
 
 
 
 
-    shape: (10, 5)
-    ┌──────────────────┬──────────────────────┬───────────────┬──────────────┬──────────┐
-    │ home_team        ┆ away_team            ┆ bookmaker_key ┆ market_total ┆ hold_pct │
-    │ ---              ┆ ---                  ┆ ---           ┆ ---          ┆ ---      │
-    │ str              ┆ str                  ┆ str           ┆ f64          ┆ f64      │
-    ╞══════════════════╪══════════════════════╪═══════════════╪══════════════╪══════════╡
-    │ Chicago Bears    ┆ Green Bay Packers    ┆ circasports   ┆ 1.030303     ┆ 3.03     │
-    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ circasports   ┆ 1.030303     ┆ 3.03     │
-    │ Denver Broncos   ┆ Buffalo Bills        ┆ betonlineag   ┆ 1.030805     ┆ 3.08     │
-    │ Denver Broncos   ┆ Buffalo Bills        ┆ lowvig        ┆ 1.030805     ┆ 3.08     │
-    │ Denver Broncos   ┆ Buffalo Bills        ┆ circasports   ┆ 1.030805     ┆ 3.08     │
-    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ betonlineag   ┆ 1.03163      ┆ 3.16     │
-    │ Seattle Seahawks ┆ Los Angeles Rams     ┆ lowvig        ┆ 1.03163      ┆ 3.16     │
-    │ New York Jets    ┆ New England Patriots ┆ circasports   ┆ 1.032051     ┆ 3.21     │
-    │ Miami Dolphins   ┆ Los Angeles Chargers ┆ circasports   ┆ 1.032328     ┆ 3.23     │
-    │ Chicago Bears    ┆ Green Bay Packers    ┆ betonlineag   ┆ 1.032531     ┆ 3.25     │
-    └──────────────────┴──────────────────────┴───────────────┴──────────────┴──────────┘
+    shape: (8, 2)
+    ┌────────────────┬─────────┐
+    │ bookmaker_key  ┆ markets │
+    │ ---            ┆ ---     │
+    │ str            ┆ u32     │
+    ╞════════════════╪═════════╡
+    │ fanduel        ┆ 42      │
+    │ draftkings     ┆ 32      │
+    │ bovada         ┆ 30      │
+    │ betrivers      ┆ 25      │
+    │ williamhill_us ┆ 20      │
+    │ betonlineag    ┆ 14      │
+    │ fanatics       ┆ 13      │
+    │ betmgm         ┆ 6       │
+    └────────────────┴─────────┘
 
 
 
-### Recipe 5 — Find the biggest favorite on the board 🐻
-
-Sort the moneyline outcomes by price ascending — the most negative number is
-the heaviest chalk on the slate. A classic "find the X" one-liner.
+Pick a prop from the menu and compare books on it. `outcome_description` is the player.
 
 
 ```python
-if HAS_KEY and board is not None:
-    faves = (
-        board.filter(pl.col("market_key") == "h2h")
-        .sort("outcome_price")
-        .select(["home_team", "away_team", "outcome_name", "outcome_price", "bookmaker_key"])
-        .head(5)
-    )
-    out = faves
-else:
-    out = "needs ODDS_API_KEY"
-out
+player_prop = {
+    "americanfootball_nfl": "player_pass_tds",
+    "basketball_nba": "player_points",
+    "icehockey_nhl": "player_points",
+    "baseball_mlb": "pitcher_strikeouts",
+}[SPORT]
+props = odds.toa_event_odds(sport=SPORT, event_id=next_game, markets=player_prop)
+(
+    props.filter(pl.col("outcome_name") == "Over")
+    .select("outcome_description", "outcome_point", "bookmaker_key", "outcome_price")
+    .sort("outcome_description", "outcome_point", "outcome_price", descending=[False, False, True])
+    .head(12)
+)
 ```
 
 
 
 
-    shape: (5, 5)
-    ┌────────────────────┬──────────────────────┬────────────────────┬───────────────┬────────────────┐
-    │ home_team          ┆ away_team            ┆ outcome_name       ┆ outcome_price ┆ bookmaker_key  │
-    │ ---                ┆ ---                  ┆ ---                ┆ ---           ┆ ---            │
-    │ str                ┆ str                  ┆ str                ┆ i64           ┆ str            │
-    ╞════════════════════╪══════════════════════╪════════════════════╪═══════════════╪════════════════╡
-    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -720          ┆ fanduel        │
-    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ williamhill_us │
-    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ betonlineag    │
-    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -675          ┆ lowvig         │
-    │ Kansas City Chiefs ┆ New England Patriots ┆ Kansas City Chiefs ┆ -656          ┆ mybookieag     │
-    └────────────────────┴──────────────────────┴────────────────────┴───────────────┴────────────────┘
+    shape: (12, 4)
+    ┌─────────────────────┬───────────────┬────────────────┬───────────────┐
+    │ outcome_description ┆ outcome_point ┆ bookmaker_key  ┆ outcome_price │
+    │ ---                 ┆ ---           ┆ ---            ┆ ---           │
+    │ str                 ┆ f64           ┆ str            ┆ i64           │
+    ╞═════════════════════╪═══════════════╪════════════════╪═══════════════╡
+    │ Adam Fox            ┆ 0.5           ┆ williamhill_us ┆ -127          │
+    │ Adam Fox            ┆ 0.5           ┆ betonlineag    ┆ -130          │
+    │ Adam Fox            ┆ 0.5           ┆ draftkings     ┆ -135          │
+    │ Alexis Lafrenière   ┆ 0.5           ┆ williamhill_us ┆ -128          │
+    │ Alexis Lafrenière   ┆ 0.5           ┆ betonlineag    ┆ -143          │
+    │ Alexis Lafrenière   ┆ 0.5           ┆ draftkings     ┆ -150          │
+    │ Anthony Mantha      ┆ 0.5           ┆ betonlineag    ┆ 136           │
+    │ Anthony Mantha      ┆ 0.5           ┆ williamhill_us ┆ 135           │
+    │ Anthony Mantha      ┆ 0.5           ┆ draftkings     ┆ 130           │
+    │ Arseny Gritsyuk     ┆ 0.5           ┆ betonlineag    ┆ 100           │
+    │ Arseny Gritsyuk     ┆ 0.5           ┆ draftkings     ┆ -105          │
+    │ Arseny Gritsyuk     ┆ 0.5           ┆ williamhill_us ┆ -106          │
+    └─────────────────────┴───────────────┴────────────────┴───────────────┘
 
 
 
-### Recipe 6 — Consensus over/under per game 📊
+## Scores
 
-Books disagree by a half-point here and there. Take the **median** total
-across every book to get a stable market consensus for each matchup.
+`days_from=3` adds the games finished in the last three days. The score sits in a nested list, so read the raw answer and pick it
+apart:
 
 
 ```python
-if HAS_KEY:
-    tot = odds.toa_sports_odds(sport="americanfootball_nfl", regions="us", markets="totals")
-    if tot.height:
-        consensus = (
-            tot.filter(pl.col("outcome_name") == "Over")
-            .group_by(["home_team", "away_team"], maintain_order=True)
-            .agg(
-                pl.median("outcome_point").alias("consensus_total"),
-                pl.col("bookmaker_key").n_unique().alias("n_books"),
-            )
-            .sort("consensus_total", descending=True)
-        )
-        out = consensus.head(10)
-    else:
-        out = "no totals on the board right now"
-else:
-    out = "needs ODDS_API_KEY"
-out
+finals = [g for g in odds.toa_sports_scores(sport=SPORT, days_from=3, return_parsed=False) if g["completed"]]
+pl.DataFrame(
+    [
+        {
+            "start": g["commence_time"],
+            **{f"{i}_{k}": s[k] for i, s in enumerate(g["scores"], 1) for k in ("name", "score")},
+        }
+        for g in finals
+    ]
+).head(8)
 ```
 
 
 
 
-    shape: (10, 4)
-    ┌─────────────────────┬──────────────────────┬─────────────────┬─────────┐
-    │ home_team           ┆ away_team            ┆ consensus_total ┆ n_books │
-    │ ---                 ┆ ---                  ┆ ---             ┆ ---     │
-    │ str                 ┆ str                  ┆ f64             ┆ u32     │
-    ╞═════════════════════╪══════════════════════╪═════════════════╪═════════╡
-    │ Dallas Cowboys      ┆ Jacksonville Jaguars ┆ 54.0            ┆ 12      │
-    │ Indianapolis Colts  ┆ Cincinnati Bengals   ┆ 53.5            ┆ 12      │
-    │ Denver Broncos      ┆ Buffalo Bills        ┆ 52.25           ┆ 12      │
-    │ Las Vegas Raiders   ┆ Tennessee Titans     ┆ 51.5            ┆ 12      │
-    │ Chicago Bears       ┆ Green Bay Packers    ┆ 50.0            ┆ 12      │
-    │ Detroit Lions       ┆ New York Giants      ┆ 49.0            ┆ 10      │
-    │ Kansas City Chiefs  ┆ San Francisco 49ers  ┆ 47.75           ┆ 8       │
-    │ New Orleans Saints  ┆ Arizona Cardinals    ┆ 44.5            ┆ 12      │
-    │ Atlanta Falcons     ┆ Tampa Bay Buccaneers ┆ 42.5            ┆ 12      │
-    │ Pittsburgh Steelers ┆ Carolina Panthers    ┆ 42.5            ┆ 12      │
-    └─────────────────────┴──────────────────────┴─────────────────┴─────────┘
+    shape: (8, 5)
+    ┌──────────────────────┬───────────────────────┬─────────┬─────────────────────┬─────────┐
+    │ start                ┆ 1_name                ┆ 1_score ┆ 2_name              ┆ 2_score │
+    │ ---                  ┆ ---                   ┆ ---     ┆ ---                 ┆ ---     │
+    │ str                  ┆ str                   ┆ str     ┆ str                 ┆ str     │
+    ╞══════════════════════╪═══════════════════════╪═════════╪═════════════════════╪═════════╡
+    │ 2026-12-19T17:08:41Z ┆ New Jersey Devils     ┆ 5       ┆ Boston Bruins       ┆ 2       │
+    │ 2026-12-19T18:08:16Z ┆ Florida Panthers      ┆ 4       ┆ Calgary Flames      ┆ 1       │
+    │ 2026-12-19T20:45:03Z ┆ Edmonton Oilers       ┆ 3       ┆ Utah Mammoth        ┆ 2       │
+    │ 2026-12-20T00:08:27Z ┆ Washington Capitals   ┆ 2       ┆ St Louis Blues      ┆ 5       │
+    │ 2026-12-20T00:09:14Z ┆ Columbus Blue Jackets ┆ 6       ┆ Los Angeles Kings   ┆ 5       │
+    │ 2026-12-20T00:15:00Z ┆ Minnesota Wild        ┆ 3       ┆ Montréal Canadiens  ┆ 4       │
+    │ 2026-12-20T00:15:05Z ┆ Toronto Maple Leafs   ┆ 1       ┆ Tampa Bay Lightning ┆ 5       │
+    │ 2026-12-20T00:16:30Z ┆ Winnipeg Jets         ┆ 4       ┆ Dallas Stars        ┆ 2       │
+    └──────────────────────┴───────────────────────┴─────────┴─────────────────────┴─────────┘
 
 
 
-### Recipe 7 — Just today's slate ⏰
+## Teams
 
-Narrow the pull to a time window with `commence_time_from` / `commence_time_to`
-(ISO-8601, UTC). Here: only games kicking off in the next 24 hours.
+[`toa_sports_participants`](../odds/reference/additional.md#toa_sports_participants) has the spelling of every team name in the
+odds, which is what you match your own data against.
 
 
 ```python
-from datetime import datetime, timedelta, timezone
-
-if HAS_KEY:
-    now = datetime.now(timezone.utc)
-    fmt = "%Y-%m-%dT%H:%M:%SZ"
-    today = odds.toa_sports_odds(
-        sport="americanfootball_nfl",
-        regions="us",
-        markets="h2h",
-        commence_time_from=now.strftime(fmt),
-        commence_time_to=(now + timedelta(hours=24)).strftime(fmt),
-    )
-    out = (
-        today.select(["commence_time", "home_team", "away_team"]).unique(maintain_order=True).head(10)
-        if today.height else "nothing kicks off in the next 24h"
-    )
-else:
-    out = "set ODDS_API_KEY to run the commence-time filter recipe"
-out
+odds.toa_sports_participants(sport=SPORT).head(6)
 ```
 
 
 
 
-    shape: (1, 3)
-    ┌──────────────────────┬────────────────────┬──────────────────────┐
-    │ commence_time        ┆ home_team          ┆ away_team            │
-    │ ---                  ┆ ---                ┆ ---                  │
-    │ str                  ┆ str                ┆ str                  │
-    ╞══════════════════════╪════════════════════╪══════════════════════╡
-    │ 2026-12-22T01:15:00Z ┆ Kansas City Chiefs ┆ New England Patriots │
-    └──────────────────────┴────────────────────┴──────────────────────┘
+    shape: (6, 2)
+    ┌─────────────────────┬────────────────────────────────┐
+    │ full_name           ┆ id                             │
+    │ ---                 ┆ ---                            │
+    │ str                 ┆ str                            │
+    ╞═════════════════════╪════════════════════════════════╡
+    │ Anaheim Ducks       ┆ par_01hqmkqsbdexkrajf9bpd7j731 │
+    │ Arizona Coyotes     ┆ par_01hqmkqsbeemp921a35m7cc7ef │
+    │ Boston Bruins       ┆ par_01hqmkqsbffa1r1vyhj0qj6hp0 │
+    │ Buffalo Sabres      ┆ par_01hqmkqsbgexss9gzq27ebm3xw │
+    │ Calgary Flames      ┆ par_01hqmkqsbhfm5rvh126cktxgzp │
+    │ Carolina Hurricanes ┆ par_01hqmkqsbjek1sjx942a60ad0w │
+    └─────────────────────┴────────────────────────────────┘
 
 
 
-### Recipe 8 — Player props for one game 🎯
+## Past odds
 
-Event-level markets (player props!) live on [`toa_event_odds`](../odds/reference/additional.md#toa_event_odds).
-Grab an `event_id` from [`toa_sports_events`](../odds/reference/additional.md#toa_sports_events), then ask
-for a prop market like `player_pass_tds` or `player_anytime_td`.
-
+Paid plans can ask for the board as it stood at any moment since June 2020. Ask for the minute before kickoff to get closing
+lines:
 
 ```python
-if HAS_KEY:
-    events = odds.toa_sports_events(sport="americanfootball_nfl", return_parsed=False)
-    if events:
-        eid = events[0]["id"]
-        props = odds.toa_event_odds(sport="americanfootball_nfl", event_id=eid, markets="player_pass_tds")
-        out = props.select([c for c in ["outcome_name", "outcome_description", "outcome_point", "outcome_price"]
-                             if c in props.columns]).head()
-    else:
-        out = "no upcoming NFL events right now"
-else:
-    out = "set ODDS_API_KEY to run the player-props recipe"
-out
+odds.toa_sports_odds_history(sport="americanfootball_nfl", date="2025-11-27T17:29:00Z", markets="spreads")
 ```
 
+[`toa_sports_events_history`](../odds/reference/additional.md#toa_sports_events_history) lists the games of that moment for one
+credit, and [`toa_event_odds_history`](../odds/reference/additional.md#toa_event_odds_history) covers one game, props included.
 
+## What did all that cost?
 
-
-    shape: (5, 4)
-    ┌──────────────┬─────────────────────┬───────────────┬───────────────┐
-    │ outcome_name ┆ outcome_description ┆ outcome_point ┆ outcome_price │
-    │ ---          ┆ ---                 ┆ ---           ┆ ---           │
-    │ str          ┆ str                 ┆ f64           ┆ i64           │
-    ╞══════════════╪═════════════════════╪═══════════════╪═══════════════╡
-    │ Over         ┆ Patrick Mahomes     ┆ 1.5           ┆ -115          │
-    │ Under        ┆ Patrick Mahomes     ┆ 1.5           ┆ -111          │
-    │ Over         ┆ Tommy DeVito        ┆ 0.5           ┆ -121          │
-    │ Under        ┆ Tommy DeVito        ┆ 0.5           ┆ -106          │
-    │ Over         ┆ Tommy DeVito        ┆ 0.5           ┆ -108          │
-    └──────────────┴─────────────────────┴───────────────┴───────────────┘
-
-
-
-### Recipe 9 — Which markets does a game offer? 🗃️
-
-Not sure which props are even available? [`toa_event_markets`](../odds/reference/additional.md#toa_event_markets)
-lists every market on offer per book — and it's **free**. Count them up to
-see which sportsbook posts the deepest menu.
+[`toa_usage`](../odds/reference/additional.md#toa_usage) repeats what the last answer said about your account, without another
+request.
 
 
 ```python
-if HAS_KEY:
-    events = odds.toa_sports_events(sport="americanfootball_nfl", return_parsed=False)
-    if events:
-        eid = events[0]["id"]
-        mk = odds.toa_event_markets(sport="americanfootball_nfl", event_id=eid)
-        out = (
-            mk.group_by("bookmaker_key").agg(pl.col("market_key").n_unique().alias("n_markets"))
-            .sort("n_markets", descending=True).head(10)
-            if mk.height else "no markets posted for this event yet"
-        )
-    else:
-        out = "no upcoming NFL events right now"
-else:
-    out = "set ODDS_API_KEY to run the event-markets recipe"
-out
-```
-
-
-
-
-    shape: (10, 2)
-    ┌────────────────┬───────────┐
-    │ bookmaker_key  ┆ n_markets │
-    │ ---            ┆ ---       │
-    │ str            ┆ u32       │
-    ╞════════════════╪═══════════╡
-    │ draftkings     ┆ 103       │
-    │ fanduel        ┆ 69        │
-    │ bovada         ┆ 55        │
-    │ betmgm         ┆ 52        │
-    │ betrivers      ┆ 50        │
-    │ fanatics       ┆ 49        │
-    │ williamhill_us ┆ 48        │
-    │ betonlineag    ┆ 31        │
-    │ circasports    ┆ 22        │
-    │ betus          ┆ 9         │
-    └────────────────┴───────────┘
-
-
-
-### Recipe 10 — Recent finals & margin of victory 🏁
-
-[`toa_sports_scores`](../odds/reference/additional.md#toa_sports_scores) returns live + recently
-completed games (`days_from=1..3`, **free**). Keep the completed ones and
-show the final scoreline — handy for grading bets after the fact.
-
-
-```python
-if HAS_KEY:
-    sc = odds.toa_sports_scores(sport="americanfootball_nfl", days_from=3)
-    keep = [c for c in ["completed", "home_team", "away_team", "scores", "last_update"] if c in sc.columns]
-    if sc.height and "completed" in sc.columns:
-        out = sc.filter(pl.col("completed")).select(keep).head(10)
-    else:
-        out = sc.select(keep).head(10) if sc.height else "no recent scores right now"
-else:
-    out = "set ODDS_API_KEY to run: odds.toa_sports_scores(sport='americanfootball_nfl', days_from=3)"
-out
-```
-
-
-
-
-    shape: (10, 5)
-    ┌───────────┬─────────────────────┬─────────────────────┬─────────────────────┬────────────────────┐
-    │ completed ┆ home_team           ┆ away_team           ┆ scores              ┆ last_update        │
-    │ ---       ┆ ---                 ┆ ---                 ┆ ---                 ┆ ---                │
-    │ bool      ┆ str                 ┆ str                 ┆ str                 ┆ str                │
-    ╞═══════════╪═════════════════════╪═════════════════════╪═════════════════════╪════════════════════╡
-    │ true      ┆ Philadelphia Eagles ┆ Seattle Seahawks    ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ 'Philadelphia       ┆ 0Z                 │
-    │           ┆                     ┆                     ┆ Eagles…             ┆                    │
-    │ true      ┆ Buffalo Bills       ┆ Chicago Bears       ┆ [{'name': 'Buffalo  ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ Bills', 'sc…        ┆ 0Z                 │
-    │ true      ┆ Houston Texans      ┆ Jacksonville        ┆ [{'name': 'Houston  ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆ Jaguars             ┆ Texans', 's…        ┆ 0Z                 │
-    │ true      ┆ Tennessee Titans    ┆ Indianapolis Colts  ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ 'Tennessee Titans', ┆ 0Z                 │
-    │           ┆                     ┆                     ┆ …                   ┆                    │
-    │ true      ┆ New York Giants     ┆ Cleveland Browns    ┆ [{'name': 'New York ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ Giants', '…         ┆ 0Z                 │
-    │ true      ┆ Tampa Bay           ┆ New Orleans Saints  ┆ [{'name': 'Tampa    ┆ 2026-12-21T09:44:1 │
-    │           ┆ Buccaneers          ┆                     ┆ Bay Buccaneer…      ┆ 0Z                 │
-    │ true      ┆ Carolina Panthers   ┆ Cincinnati Bengals  ┆ [{'name': 'Carolina ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ Panthers',…         ┆ 0Z                 │
-    │ true      ┆ Pittsburgh Steelers ┆ Baltimore Ravens    ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ 'Pittsburgh         ┆ 0Z                 │
-    │           ┆                     ┆                     ┆ Steelers…           ┆                    │
-    │ true      ┆ Green Bay Packers   ┆ Miami Dolphins      ┆ [{'name': 'Green    ┆ 2026-12-21T09:44:1 │
-    │           ┆                     ┆                     ┆ Bay Packers',…      ┆ 0Z                 │
-    │ true      ┆ Washington          ┆ Atlanta Falcons     ┆ [{'name':           ┆ 2026-12-21T09:44:1 │
-    │           ┆ Commanders          ┆                     ┆ 'Washington         ┆ 0Z                 │
-    │           ┆                     ┆                     ┆ Commande…           ┆                    │
-    └───────────┴─────────────────────┴─────────────────────┴─────────────────────┴────────────────────┘
-
-
-
-### Recipe 11 — Tour several leagues at once 🔁
-
-The `sport=` key is the only thing that changes between leagues, so one loop
-counts the upcoming events across a handful of them. `toa_sports_events` is
-**free**, so this sweep costs you nothing.
-
-
-```python
-if HAS_KEY:
-    keys = ["americanfootball_nfl", "basketball_nba", "icehockey_nhl", "baseball_mlb"]
-    rows = []
-    for k in keys:
-        evs = odds.toa_sports_events(sport=k, return_parsed=False)
-        rows.append({"sport": k, "upcoming_events": len(evs) if isinstance(evs, list) else 0})
-    out = pl.DataFrame(rows).sort("upcoming_events", descending=True)
-else:
-    out = "set ODDS_API_KEY to tour leagues with odds.toa_sports_events(sport=...)"
-out
-```
-
-
-
-
-    shape: (4, 2)
-    ┌──────────────────────┬─────────────────┐
-    │ sport                ┆ upcoming_events │
-    │ ---                  ┆ ---             │
-    │ str                  ┆ i64             │
-    ╞══════════════════════╪═════════════════╡
-    │ americanfootball_nfl ┆ 17              │
-    │ icehockey_nhl        ┆ 15              │
-    │ basketball_nba       ┆ 10              │
-    │ baseball_mlb         ┆ 0               │
-    └──────────────────────┴─────────────────┘
-
-
-
-### Recipe 12 — Who's in the league? (participants 👥)
-
-[`toa_sports_participants`](../odds/reference/additional.md#toa_sports_participants) lists every team /
-participant for a sport — the lookup table you join odds against by name.
-Also **free**.
-
-
-```python
-if HAS_KEY:
-    parts = odds.toa_sports_participants(sport="americanfootball_nfl")
-    keep = [c for c in ["full_name", "id", "abbreviation"] if c in parts.columns]
-    out = parts.select(keep if keep else parts.columns).head(10) if parts.height else "no participants listed"
-else:
-    out = "set ODDS_API_KEY to run: odds.toa_sports_participants(sport='americanfootball_nfl')"
-out
-```
-
-
-
-
-    shape: (10, 2)
-    ┌────────────────────┬────────────────────────────────┐
-    │ full_name          ┆ id                             │
-    │ ---                ┆ ---                            │
-    │ str                ┆ str                            │
-    ╞════════════════════╪════════════════════════════════╡
-    │ Arizona Cardinals  ┆ par_01hqmkr1xsfxmrj5pdq0f23asx │
-    │ Atlanta Falcons    ┆ par_01hqmkr1xtexkbhkq7ct921rne │
-    │ Baltimore Ravens   ┆ par_01hqmkr1xvev9rf557fy09k2cx │
-    │ Buffalo Bills      ┆ par_01hqmkr1xwe6prjwr3j4gpqwx8 │
-    │ Carolina Panthers  ┆ par_01hqmkr1xxf2ebbqzb95qzxxxm │
-    │ Chicago Bears      ┆ par_01hqmkr1xye20ahvp8fr2bvt74 │
-    │ Cincinnati Bengals ┆ par_01hqmkr1xze7xbceshy9tka512 │
-    │ Cleveland Browns   ┆ par_01hqmkr1y0ez5bem3gdncd8a0d │
-    │ Dallas Cowboys     ┆ par_01hqmkr1y1esas88pmaxe87by4 │
-    │ Denver Broncos     ┆ par_01hqmkr1y2e15tjsz9afcsj7da │
-    └────────────────────┴────────────────────────────────┘
-
-
-
-## ⛽ Mind your quota
-
-Paid calls cost credits (every 10 bookmakers × market ≈ 1 credit). After any
-call, [`toa_usage`](../odds/reference/additional.md#toa_usage) reads the most recent
-`x-requests-remaining` / `x-requests-used` headers **without spending a
-request** — handy to drop at the end of a script.
-
-
-```python
-odds.toa_usage() if HAS_KEY else "set ODDS_API_KEY to track quota with odds.toa_usage()"
+odds.toa_usage()
 ```
 
 
@@ -720,32 +563,274 @@ odds.toa_usage() if HAS_KEY else "set ODDS_API_KEY to track quota with odds.toa_
     │ ---                ┆ ---           ┆ ---       │
     │ i64                ┆ i64           ┆ i64       │
     ╞════════════════════╪═══════════════╪═══════════╡
-    │ 589151             ┆ 4410849       ┆ 1         │
+    │ 576332             ┆ 4423668       ┆ 1         │
     └────────────────────┴───────────────┴───────────┘
 
 
 
-## ⏳ Time travel: historical odds
+## Recipe: is the half point worth the price?
 
-On a paid plan you can pull point-in-time snapshots — perfect for *closing
-line value* studies. Pass a `date=` ISO-8601 timestamp; the snapshot is
-unwrapped to the same long format and every row is stamped with the snapshot
-time.
+**The brief:** Same NFL game, two books. One has your team at **-3 for -110**. The other has it at **-2.5 for -125**. The second
+one still wins if they win by a field goal, but you pay 15 cents more for it. Which one do you take, and what would the answer
+be at -7 or at -5?
 
-| Function | Snapshot of… |
-|---|---|
-| [`toa_sports_odds_history`](../odds/reference/additional.md#toa_sports_odds_history) | a whole sport's odds at `date` |
-| [`toa_sports_events_history`](../odds/reference/additional.md#toa_sports_events_history) | the events at `date` |
-| [`toa_event_odds_history`](../odds/reference/additional.md#toa_event_odds_history) | one game's odds at `date` |
+No key needed: nflverse has kept the closing line and the score of every game since 1999.
+
+### 1. Get the data
+
+`spread_line` is how many points the home team was favored by, and `result` is how many it won by. Turn both around for the games
+where the road team was the favorite.
+
 
 ```python
-odds.toa_sports_odds_history(sport="americanfootball_nfl", date="2023-11-29T22:45:00Z")
+nfl = (
+    load_nfl_schedule(list(range(1999, 2026)))
+    .filter(pl.col("home_score").is_not_null(), pl.col("spread_line") != 0)
+    .with_columns(home_favorite=pl.col("spread_line") > 0)
+    .select(
+        "season",
+        line=pl.col("spread_line").abs(),
+        won_by=pl.when("home_favorite").then("result").otherwise(-pl.col("result")),
+    )
+)
+nfl.describe(percentiles=[0.5])
 ```
 
-## 🎉 Where to next
 
-- Pass `return_as_pandas=True` for a pandas frame, or `return_parsed=False` for raw JSON.
-- Full reference: the **Betting → Odds** section in the sidebar.
-- R user? The same surface lives in [oddsapiR](https://oddsapir.sportsdataverse.org).
 
-Happy modeling — may your closing line value be ever positive! 📈
+
+    shape: (7, 4)
+    ┌────────────┬─────────────┬──────────┬──────────┐
+    │ statistic  ┆ season      ┆ line     ┆ won_by   │
+    │ ---        ┆ ---         ┆ ---      ┆ ---      │
+    │ str        ┆ f64         ┆ f64      ┆ f64      │
+    ╞════════════╪═════════════╪══════════╪══════════╡
+    │ count      ┆ 7245.0      ┆ 7245.0   ┆ 7245.0   │
+    │ null_count ┆ 0.0         ┆ 0.0      ┆ 0.0      │
+    │ mean       ┆ 2012.210214 ┆ 5.371084 ┆ 5.462664 │
+    │ std        ┆ 7.81001     ┆ 3.448617 ┆ 13.73601 │
+    │ min        ┆ 1999.0      ┆ 1.0      ┆ -45.0    │
+    │ 50%        ┆ 2012.0      ┆ 4.0      ┆ 5.0      │
+    │ max        ┆ 2025.0      ┆ 27.0     ┆ 59.0     │
+    └────────────┴─────────────┴──────────┴──────────┘
+
+
+
+### 2. How often does the half point matter?
+
+It matters only when the favorite wins by exactly the number. Count how often that happens for each number, among games with a
+line within a point of it (few games are lined at exactly 5 or 8).
+
+
+```python
+def exact_rate(games, number):
+    near = games.filter((pl.col("line") - number).abs() <= 1)
+    return near.height, (near["won_by"] == number).mean()
+
+
+NUMBERS = range(1, 15)
+exact = pl.DataFrame(
+    [(n, *exact_rate(nfl, n)) for n in NUMBERS], schema=["number", "games", "wins_by_exactly"], orient="row"
+)
+exact.with_columns(pl.col("wins_by_exactly").round(3))
+```
+
+
+
+
+    shape: (14, 3)
+    ┌────────┬───────┬─────────────────┐
+    │ number ┆ games ┆ wins_by_exactly │
+    │ ---    ┆ ---   ┆ ---             │
+    │ i64    ┆ i64   ┆ f64             │
+    ╞════════╪═══════╪═════════════════╡
+    │ 1      ┆ 919   ┆ 0.018           │
+    │ 2      ┆ 2603  ┆ 0.029           │
+    │ 3      ┆ 2877  ┆ 0.092           │
+    │ 4      ┆ 2611  ┆ 0.029           │
+    │ 5      ┆ 1418  ┆ 0.02            │
+    │ 6      ┆ 1638  ┆ 0.034           │
+    │ 7      ┆ 1576  ┆ 0.06            │
+    │ 8      ┆ 1137  ┆ 0.018           │
+    │ 9      ┆ 730   ┆ 0.01            │
+    │ 10     ┆ 744   ┆ 0.047           │
+    │ 11     ┆ 504   ┆ 0.016           │
+    │ 12     ┆ 275   ┆ 0.015           │
+    │ 13     ┆ 307   ┆ 0.033           │
+    │ 14     ┆ 266   ┆ 0.049           │
+    └────────┴───────┴─────────────────┘
+
+
+
+Three is in a class of its own at 9 games in 100, and seven comes second at 6.
+
+### 3. Turn that into a price
+
+At -3, a win by exactly 3 gives you your money back. At -2.5, it pays. If the line of 3 is fair, the other games split evenly, so
+with `x` for the chance of landing on the number:
+
+- at the number you win `(1 - x) / 2`, lose `(1 - x) / 2` and get your money back `x` of the time;
+- with the half point you win `(1 + x) / 2` and lose `(1 - x) / 2`.
+
+The fair price is the one that makes both bets worth the same.
+
+
+```python
+def payout(american):
+    """What a winning $1 bet earns."""
+    return 100 / -american if american < 0 else american / 100
+
+
+def american(payout):
+    """The American odds that earn this much on $1."""
+    return round(100 * payout) if payout >= 1 else round(-100 / payout)
+
+
+def fair_price(x, price=-110):
+    """The most you should pay with the half point, if the number itself costs `price`."""
+    return american(payout(price) * (1 - x) / (1 + x))
+
+
+prices = exact.with_columns(
+    pay_up_to=pl.Series([fair_price(x) for x in exact["wins_by_exactly"]]),
+)
+prices.select("number", pl.col("wins_by_exactly").round(3), "pay_up_to")
+```
+
+
+
+
+    shape: (14, 3)
+    ┌────────┬─────────────────┬───────────┐
+    │ number ┆ wins_by_exactly ┆ pay_up_to │
+    │ ---    ┆ ---             ┆ ---       │
+    │ i64    ┆ f64             ┆ i64       │
+    ╞════════╪═════════════════╪═══════════╡
+    │ 1      ┆ 0.018           ┆ -114      │
+    │ 2      ┆ 0.029           ┆ -117      │
+    │ 3      ┆ 0.092           ┆ -132      │
+    │ 4      ┆ 0.029           ┆ -117      │
+    │ 5      ┆ 0.02            ┆ -115      │
+    │ 6      ┆ 0.034           ┆ -118      │
+    │ 7      ┆ 0.06            ┆ -124      │
+    │ 8      ┆ 0.018           ┆ -114      │
+    │ 9      ┆ 0.01            ┆ -112      │
+    │ 10     ┆ 0.047           ┆ -121      │
+    │ 11     ┆ 0.016           ┆ -114      │
+    │ 12     ┆ 0.015           ┆ -113      │
+    │ 13     ┆ 0.033           ┆ -117      │
+    │ 14     ┆ 0.049           ┆ -121      │
+    └────────┴─────────────────┴───────────┘
+
+
+
+At 3 the half point is worth up to -132. At 7 it is worth -124, and at 5 only -115. But do rates from old seasons hold in
+new ones?
+
+### 4. Try it on seasons it hasn't seen
+
+Take the rates from 1999 to 2014 and predict how many games lined at a whole number land exactly on it from 2015 to 2025:
+
+
+```python
+before, after = nfl.filter(pl.col("season") < 2015), nfl.filter(pl.col("season") >= 2015)
+groups = {
+    "3": [3.0],
+    "7": [7.0],
+    "6, 10 and 14": [6.0, 10.0, 14.0],
+    "the rest": [1.0, 2.0, 4.0, 5.0, 8.0, 9.0, 11.0, 12.0, 13.0],
+}
+rows = []
+for name, numbers in groups.items():
+    lined = after.filter(pl.col("line").is_in(numbers))
+    predicted = sum(exact_rate(before, n)[1] for n in lined["line"])
+    actual = (lined["won_by"] == lined["line"]).sum()
+    x = actual / lined.height
+    at_number = 100 * (1 - x) / 2 * (payout(-110) - 1)
+    half_point = 100 * ((1 + x) / 2 * payout(-125) - (1 - x) / 2)
+    rows.append((name, lined.height, round(predicted), actual, round(at_number, 1), round(half_point, 1)))
+pl.DataFrame(
+    rows,
+    schema=["line", "games", "predicted", "landed", "per_100_at_-110", "per_100_half_point_-125"],
+    orient="row",
+)
+```
+
+
+
+
+    shape: (4, 6)
+    ┌──────────────┬───────┬───────────┬────────┬─────────────────┬─────────────────────────┐
+    │ line         ┆ games ┆ predicted ┆ landed ┆ per_100_at_-110 ┆ per_100_half_point_-125 │
+    │ ---          ┆ ---   ┆ ---       ┆ ---    ┆ ---             ┆ ---                     │
+    │ str          ┆ i64   ┆ i64       ┆ i64    ┆ f64             ┆ f64                     │
+    ╞══════════════╪═══════╪═══════════╪════════╪═════════════════╪═════════════════════════╡
+    │ 3            ┆ 433   ┆ 40        ┆ 44     ┆ -4.1            ┆ -0.9                    │
+    │ 7            ┆ 172   ┆ 10        ┆ 11     ┆ -4.3            ┆ -4.2                    │
+    │ 6, 10 and 14 ┆ 264   ┆ 10        ┆ 14     ┆ -4.3            ┆ -5.2                    │
+    │ the rest     ┆ 600   ┆ 13        ┆ 5      ┆ -4.5            ┆ -9.3                    │
+    └──────────────┴───────┴───────────┴────────┴─────────────────┴─────────────────────────┘
+
+
+
+The last two columns are what $100 bets on either side of those games returned on average, at the number for -110 and with the
+half point for -125. At 3 the half point paid for itself, at 7 it made no difference, and at the rest it doubled the loss.
+
+### 5. The card to keep
+
+
+```python
+cents = [-p - 110 for p in prices["pay_up_to"]]
+worth_it = [c >= 15 for c in cents]
+fig, ax = plt.subplots(figsize=(9, 4.6))
+ax.bar(prices["number"], cents, color=["#1f6f54" if w else "#c9ccd1" for w in worth_it], width=0.75)
+ax.axhline(15, color="#b3392f", lw=1.2, ls="--")
+ax.text(14.45, 15.4, "asking price in the brief", color="#b3392f", ha="right", fontsize=9)
+for n, c, p in zip(prices["number"], cents, prices["pay_up_to"]):
+    ax.text(n, c + 0.3, p, ha="center", fontsize=8.5, bbox={"fc": "white", "ec": "none", "pad": 1})
+ax.set_xticks(list(NUMBERS))
+ax.set_xlabel("The number you move off")
+ax.set_ylabel("Cents above -110")
+ax.set_title("Pay for the half point at 3, and almost nowhere else", loc="left", fontsize=13, weight="bold")
+ax.spines[["top", "right"]].set_visible(False)
+fig.text(
+    0.01,
+    -0.02,
+    "Label: the highest price worth paying with the half point. NFL closing lines, 1999-2025, nflverse.",
+    fontsize=8.5,
+)
+plt.show()
+```
+
+
+
+![png](12_odds_intro_files/12_odds_intro_39_0.png)
+
+
+
+**The answer:** take **-2.5 at -125**. Off a 3 the half point is worth paying up to about -132. Off a 7 the same trade is a coin
+flip (fair at -124), so take whichever you like. Off a 5, or almost any other number, stay at -110: the half point is worth five
+cents there and you are being charged fifteen.
+
+The same table works for the underdog, where the choice is +3 or +3.5. Three things to know before you use it:
+
+- It says which of two bets is better, not that either is good. Both columns of the test lose money, because -110 already
+  includes the book's cut.
+- It assumes the number itself is a fair line. If every other book is at -3.5, a -3 is worth more than this table says.
+- It is an NFL table. Run steps 1 to 3 on another league's lines before you use it there, because 3 and 7 are football numbers.
+
+With a key, `fair_price` turns tonight's board into the same comparison:
+
+```python
+spreads = odds.toa_sports_odds(sport="americanfootball_nfl", markets="spreads")
+spreads.filter(pl.col("outcome_point").is_in([-3.0, -2.5])).sort("outcome_name", "outcome_price").select(
+    "outcome_name", "outcome_point", "outcome_price", "bookmaker_key"
+)
+```
+
+## Where to next
+
+- The [prediction markets tour](18_prediction_markets_intro.md) has prices without a bookmaker, from Kalshi and Polymarket.
+- The [NFL tour](03_nfl_intro.md) has the plays and players behind the lines.
+- `return_as_pandas=True` on any call returns pandas, and `return_parsed=False` returns the raw answer.
+- Every function: the [odds reference](../odds/index.md).
