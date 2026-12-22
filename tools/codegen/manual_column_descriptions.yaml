@@ -99559,6 +99559,47 @@ f1_laps:
   round: Round number of the race within the season (e.g., 1 for the season opener).
   season: Four-digit championship season year of the race (e.g., 2024).
   time: Driver's lap time for this lap as an M:SS.sss string (e.g., "1:37.284").
+f1_season_results:
+  constructor_id: Ergast constructor id (join key to `/constructors`).
+  constructor_name: Name of the constructor (team) the driver raced for.
+  constructor_nationality: Constructor nationality (demonym).
+  constructor_url: Wikipedia URL of the constructor.
+  driver_code: Three-letter driver code (e.g. `VER`).
+  driver_date_of_birth: Driver date of birth (YYYY-MM-DD).
+  driver_family_name: Surname of the driver.
+  driver_given_name: First name of the driver.
+  driver_id: Ergast driver id (join key to `/drivers`).
+  driver_nationality: Driver nationality (demonym).
+  driver_permanent_number: Driver's permanent car number (integer; 2014+).
+  driver_url: Wikipedia URL of the driver.
+  fastest_lap: Lap number of the driver's fastest lap (integer; `FastestLap.lap`, f1dataR's `fastest_lap`).
+  fastest_lap_average_speed: Average speed on the fastest lap (number).
+  fastest_lap_average_speed_units: Speed unit of the fastest lap (`kph`).
+  fastest_lap_rank: Rank of the driver's fastest lap among all drivers (integer).
+  fastest_lap_time: Fastest lap time (`M:SS.mmm`).
+  grid: Starting grid position (integer; 0 = pit lane start).
+  laps: Laps completed (integer).
+  number: Car number (integer).
+  points: Championship points scored (number).
+  position: Classified position (integer).
+  position_text: 'Position as displayed: a number, or `R` retired, `D` disqualified, `E` excluded, `W` withdrawn, `F` failed
+    to qualify, `N` not classified.'
+  race_circuit_id: Ergast circuit id (join key to `/circuits`).
+  race_circuit_location_country: Country the circuit is in.
+  race_circuit_location_lat: Circuit latitude (decimal degrees).
+  race_circuit_location_locality: Circuit city / locality.
+  race_circuit_location_long: Circuit longitude (decimal degrees).
+  race_circuit_name: Full name of the circuit.
+  race_circuit_url: Wikipedia URL of the circuit.
+  race_date: Race date (YYYY-MM-DD).
+  race_name: Name of the Grand Prix.
+  race_time: Race start time (HH:MM:SSZ, UTC); absent for older seasons.
+  race_url: Wikipedia URL of the race.
+  round: Round number of the race within the season (integer).
+  season: Four-digit season year (integer).
+  status: Finishing status text (see `/status`).
+  time: Finishing time of the race, elapsed for the winner and a gap to the winner for the others.
+  time_millis: Race time in milliseconds (integer); only for classified finishers.
 flag_heave_possessions:
   is_heave_possession: True when the possession starts with 4 or fewer seconds left on the clock in one of the first three quarters
     (Cleaning the Glass's projected heave possessions). Fourth-quarter and overtime possessions are always False, and rows with
