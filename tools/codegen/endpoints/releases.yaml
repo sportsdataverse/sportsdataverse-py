@@ -3612,7 +3612,7 @@ loaders:
     ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons.
     Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values.
     In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability.
-    Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006.
+    Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006, in preseason games and in Pro Bowls.
     Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004.
     A missing season raises NoDataError.
 - fn: load_nfl_adv_player_usage

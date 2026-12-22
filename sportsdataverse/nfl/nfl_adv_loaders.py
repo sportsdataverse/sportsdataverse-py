@@ -218,7 +218,7 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
     when building the release. The count includes attempts with a usable probability. With at least
     70% coverage and one scored attempt, ``xComp`` is their sum and ``xCompPct`` their mean. ``CPOE``
     subtracts that mean from the observed completion fraction on those same attempts. ``CompPct``
-    uses all attempts. Before 2006 the four model fields are null.
+    uses all attempts. The four model fields are null before 2006, in preseason games and in Pro Bowls.
 
     Published for 2002-2026. The producer fills missing ESPN play descriptions from GSIS for 2005-2008.
     ``pen_epa`` is zero in 2002-2004.
