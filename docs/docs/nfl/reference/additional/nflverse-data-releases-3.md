@@ -1,10 +1,113 @@
 ---
-title: "NFL — additional Python functions — nflverse data releases: nfl_schedule–participation"
-sidebar_label: "nflverse data releases: nfl_schedule–participation"
+title: "NFL — additional Python functions — nflverse data releases: nfl_players–participation"
+sidebar_label: "nflverse data releases: nfl_players–participation"
 sidebar_position: 7
-description: "NFL — additional Python functions — nflverse data releases: nfl_schedule–participation — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — nflverse data releases: nfl_players–participation — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — nflverse data releases: nfl_schedule–participation
+# NFL — additional Python functions — nflverse data releases: nfl_players–participation
+
+### load_nfl_players {#load_nfl_players}
+
+`load_nfl_players(return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+
+Load the nflverse NFL player-identity master.
+
+Reads nflverse's published `players.parquet` — a one-row-per-player
+identity master that is the union of **seven** upstream systems (GSIS, ESPN,
+NGS roster, Pro-Football-Reference, OverTheCap, PFF, and the Sleeper / Yahoo
+cross-walk). It is the canonical source for cross-system identifier
+columns (`gsis_id`, `espn_id`, `pfr_id`, `pff_id`, `otc_id`,
+`smart_id`, `esb_id`, `nfl_id`) plus name, position, physical, draft,
+and status fields.
+
+This is the **full identity master**. For an SDV-native, public-source-only
+alternative that does not depend on the nflverse release, see
+`sportsdataverse.nfl.build_nfl_players` (ESPN-athletes tier only) and
+`sportsdataverse.nfl.nfl_players_crosswalk` (a thin ID-only slice of
+this same parquet).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If `True`, return a `pandas.DataFrame`; otherwise a `polars.DataFrame` (default). |
+| `source` | `str` | `'nflverse'` | Which player-master release to read. `"nflverse"` (the default, also accepts `None`) returns the nflverse seven-system `players.parquet` identity master described above. `"sportsdataverse"` / `"sdv"` returns the SDV-native `nfl_players` release built by `sportsdataverse.nfl.build_nfl_players` from the **public NFL Shield / ESPN-athletes** surface, with `gsis_id` and the other cross-system IDs enriched by a best-effort join against the nflverse player master. The SDV tier is a partial build: its columns are a subset of nflverse's and cross-system IDs are sparser (notably pre-2016), though `espn_id` is populated. The default stays `"nflverse"`. Any other value raises `ValueError`. |
+
+**Returns**
+
+One-row-per-player identity master. `return_as_pandas` narrows the return to a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `gsis_id` | String | NFL Game Statistics & Information System player identifier, the canonical nflverse player key. |
+| `display_name` | String | Player's full display name as published by nflverse. |
+| `common_first_name` | String | Player's commonly used first name (the name they go by, which may differ from their legal first name). |
+| `first_name` | String | Player's legal first name. |
+| `last_name` | String | Player's last name. |
+| `short_name` | String | Abbreviated name (typically first initial plus last name). |
+| `football_name` | String | Player's preferred on-field name as used in broadcast and box-score contexts. |
+| `suffix` | String | Generational or honorific name suffix (e.g., Jr., Sr., III), when present. |
+| `esb_id` | String | Elias Sports Bureau player identifier. |
+| `nfl_id` | String | NFL.com / Shield player identifier. |
+| `pfr_id` | String | Pro-Football-Reference player identifier. |
+| `pff_id` | String | Pro Football Focus player identifier. |
+| `otc_id` | String | OverTheCap player identifier (salary-cap data source). |
+| `espn_id` | String | ESPN athlete identifier. |
+| `smart_id` | String | NFL SMART (Standard Media and Reference Table) globally unique player identifier. |
+| `birth_date` | String | Player's date of birth (ISO YYYY-MM-DD). |
+| `position_group` | String | Broad positional grouping the player belongs to (e.g., QB, RB, WR, DL). |
+| `position` | String | Player's specific listed position abbreviation. |
+| `ngs_position_group` | String | Positional grouping as classified by NFL Next Gen Stats. |
+| `ngs_position` | String | Specific position as classified by NFL Next Gen Stats. |
+| `height` | Int64 | Player's height in inches. |
+| `weight` | Int64 | Player's listed weight in pounds. |
+| `headshot` | String | URL to the player's official headshot image. |
+| `college_name` | String | Name of the college the player attended. |
+| `college_conference` | String | Athletic conference of the player's college. |
+| `jersey_number` | String | Player's uniform / jersey number. |
+| `rookie_season` | Int64 | Season (year) the player entered the league as a rookie. |
+| `last_season` | Int64 | Most recent season (year) the player appeared on an NFL roster. |
+| `latest_team` | String | Abbreviation of the most recent team the player was rostered on. |
+| `status` | String | Player's current roster status (e.g., active, retired, free agent). |
+| `ngs_status` | String | Player status as reported by NFL Next Gen Stats. |
+| `ngs_status_short_description` | String | Short human-readable description of the NFL Next Gen Stats status. |
+| `years_of_experience` | Int64 | Number of accrued NFL seasons of experience. |
+| `pff_position` | String | Player's position as classified by Pro Football Focus. |
+| `pff_status` | String | Player's status as classified by Pro Football Focus. |
+| `draft_year` | Int64 | Year the player was selected in the NFL Draft (null if undrafted). |
+| `draft_round` | Int64 | Round in which the player was drafted (null if undrafted). |
+| `draft_pick` | Int64 | Overall pick number at which the player was drafted (null if undrafted). |
+| `draft_team` | String | Abbreviation of the team that drafted the player (null if undrafted). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `source` is not one of `"nflverse"`, `None`, `"sportsdataverse"`, or `"sdv"`. |
+| `Exception` | Propagates any network / parquet-read error from the underlying `pl.read_parquet` against the release URL. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_players
+players = load_nfl_players()
+print(players.shape)
+
+# Pandas round-trip
+
+players_pd = load_nfl_players(return_as_pandas=True)
+players_pd.head()
+
+# SDV-native player master (public Shield/ESPN-athletes build; subset of nflverse columns, sparser cross-IDs)
+
+players_sdv = load_nfl_players(source="sdv")
+players_sdv.select(["display_name", "position", "espn_id"]).head()
+
+# Pipeline next step (one line)
+
+import polars as pl
+load_nfl_players().select(["gsis_id", "display_name", "position"]).head()
+```
 
 ### load_nfl_schedule {#load_nfl_schedule}
 

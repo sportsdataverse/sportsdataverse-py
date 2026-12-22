@@ -70,8 +70,10 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_injuries](additional/nflverse-data-releases.md#load_injuries) | Load NFL injuries data for selected seasons |
 | [load_nextgen_stats](additional/nflverse-data-releases.md#load_nextgen_stats) | Load NFL NextGen Stats data going back to 2016. |
 | [load_nfl_combine](additional/nflverse-data-releases.md#load_nfl_combine) | Load NFL Combine information |
-| [load_nfl_contracts](additional/nflverse-data-releases.md#load_nfl_contracts) | Load NFL Historical contracts information |
-| [load_nfl_draft_picks](additional/nflverse-data-releases.md#load_nfl_draft_picks) | Load NFL Draft picks information |
+| [load_nfl_contract_history](additional/nflverse-data-releases.md#load_nfl_contract_history) | Load the contract history of each NFL player, one row per contract and team |
+| [load_nfl_contract_seasons](additional/nflverse-data-releases-2.md#load_nfl_contract_seasons) | Load NFL cap and cash figures, one row per player and season |
+| [load_nfl_contracts](additional/nflverse-data-releases-2.md#load_nfl_contracts) | Load NFL Historical contracts information |
+| [load_nfl_draft_picks](additional/nflverse-data-releases-2.md#load_nfl_draft_picks) | Load NFL Draft picks information |
 | [load_nfl_espn_qbr](additional/nflverse-data-releases-2.md#load_nfl_espn_qbr) | Load ESPN Total QBR (Quarterback Rating) data going back to 2006. |
 | [load_nfl_ff_opportunity](additional/nflverse-data-releases-2.md#load_nfl_ff_opportunity) | Load NFL fantasy football opportunity data from ffverse/ffopportunity |
 | [load_nfl_ff_playerids](additional/nflverse-data-releases-2.md#load_nfl_ff_playerids) | Load fantasy football player IDs from DynastyProcess.com |
@@ -80,7 +82,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_nfl_officials](additional/nflverse-data-releases-2.md#load_nfl_officials) | Load NFL Officials information |
 | [load_nfl_pfr_advstats](additional/nflverse-data-releases-2.md#load_nfl_pfr_advstats) | Load Pro-Football Reference advanced statistics going back to 2018. |
 | [load_nfl_player_stats](additional/nflverse-data-releases-2.md#load_nfl_player_stats) | Load NFL player stats data |
-| [load_nfl_players](additional/nflverse-data-releases-2.md#load_nfl_players) | Load the nflverse NFL player-identity master. |
+| [load_nfl_players](additional/nflverse-data-releases-3.md#load_nfl_players) | Load the nflverse NFL player-identity master. |
 | [load_nfl_schedule](additional/nflverse-data-releases-3.md#load_nfl_schedule) | Load NFL schedule data |
 | [load_nfl_team_stats](additional/nflverse-data-releases-3.md#load_nfl_team_stats) | Load NFL team stats data going back to 1999 |
 | [load_nfl_teams](additional/nflverse-data-releases-3.md#load_nfl_teams) | Load NFL team ID information and logos |
