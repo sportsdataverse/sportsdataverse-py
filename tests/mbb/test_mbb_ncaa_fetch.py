@@ -296,18 +296,23 @@ def test_failed_solve_is_retried_not_latched() -> None:
     assert page.gotos == 2  # re-solved on the unsolved response
 
 
-def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate() -> None:
+def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate(monkeypatch: pytest.MonkeyPatch) -> None:
     """Bounded: after solve_attempts the transport RAISES, which the fetch
     layer's rotate-on-transport-error path turns into a fresh proxy (= fresh
     browser + a genuinely fresh sensor run). It must never hand the stub back
     as if it were a page -- that is what made the fetcher think it succeeded."""
     page = _FakePage([_STUB, _STUB])
     t = _transport_with(page)
+    t.relaunch_backoff = 2.0
+    slept: list[float] = []
+    monkeypatch.setattr("sportsdataverse.mbb.mbb_ncaa_fetch.time.sleep", slept.append)
 
     with pytest.raises(RuntimeError, match="bm-verify not passed after 2 attempts"):
         t("https://stats.ncaa.org/contests/1/play_by_play", {"http": _POOL[0]}, {})
 
     assert page.gotos == 2  # exactly solve_attempts sensor runs, then stop
+    assert t._page is None  # a one-proxy pool has no other proxy to force a fresh session
+    assert slept == [2.0]  # back-to-back relaunches crash patchright (EPIPE)
 
 
 #: The whole bodies stats.ncaa.org served on 2026-11-03 for scheduled-but-unplayed MBB contests
@@ -618,6 +623,115 @@ def test_denial_jumps_never_revisit_a_proxy_within_one_fetch(tmp_path: Path, see
 
     assert fetcher.fetch_html("contests/1/play_by_play") == _CLEAN
     assert sorted(calls) == sorted(pool)  # every proxy exactly once, the last one answered
+
+
+@pytest.mark.parametrize("seed", range(10))
+def test_a_denied_proxy_is_not_reused_by_later_fetches_until_all_have_been_denied(tmp_path: Path, seed: int) -> None:
+    """One denial per fetch: 5 fetches burn through 6 proxies without going back to a denied one; once every
+    proxy has been denied, the pool opens up again instead of failing."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
+
+    pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
+    denied: list[str] = []
+    calls: list[str] = []
+    deny_next = [True]
+
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
+        calls.append(proxies["http"])
+        if deny_next[0]:
+            deny_next[0] = False
+            denied.append(proxies["http"])
+            raise _SessionDeniedError(_DENIED)
+        return 200, _CLEAN
+
+    fetcher = NcaaFetcher(
+        NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0), proxy_pool=pool
+    )
+    fetcher._rng.seed(seed)
+    for n in range(5):
+        deny_next[0] = True
+        already = set(denied)
+        start = len(calls)
+        fetcher.fetch_html(f"contests/{n}/play_by_play", force=True)
+        assert not already & set(calls[start:])
+    assert len(set(denied)) == 5
+    deny_next[0] = True  # the sixth and last proxy is denied: start over rather than give up
+    assert fetcher.fetch_html("contests/9/play_by_play", force=True) == _CLEAN
+
+
+def _rounds(fetcher: NcaaFetcher, deny_next: list[bool], fetches: int) -> None:
+    for n in range(fetches):
+        deny_next[0] = True
+        fetcher.fetch_html(f"contests/{n}/play_by_play", force=True)
+
+
+@pytest.mark.parametrize("seed", range(5))
+@pytest.mark.parametrize("banned", [False, True], ids=["all_live", "one_banned"])
+def test_every_round_of_the_pool_uses_each_live_proxy_once(tmp_path: Path, seed: int, banned: bool) -> None:
+    """The memory of used proxies is emptied once per round, and a banned proxy cannot hold that up."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
+
+    pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
+    denied: list[str] = []
+    deny_next = [False]
+
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
+        if banned and proxies["http"] == pool[0]:
+            return 403, "Access Denied"
+        if deny_next[0]:
+            deny_next[0] = False
+            denied.append(proxies["http"])
+            raise _SessionDeniedError(_DENIED)
+        return 200, _CLEAN
+
+    fetcher = NcaaFetcher(
+        NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0), proxy_pool=pool
+    )
+    fetcher._rng.seed(seed)
+    live = 5 if banned else 6
+    _rounds(fetcher, deny_next, 3 * live)
+    for r in range(3):
+        assert len(set(denied[r * live : (r + 1) * live])) == live
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_a_dead_port_is_tried_once_per_round_not_on_every_page(tmp_path: Path, seed: int) -> None:
+    """With only denials remembered, a port that times out stays the last "unused" one, and every page starts on it."""
+    from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
+
+    pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
+    deny_next = [False]
+    timeouts: list[str] = []
+
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
+        if proxies["http"] == pool[2]:
+            timeouts.append(url)
+            raise TimeoutError("proxy did not answer")
+        if deny_next[0]:
+            deny_next[0] = False
+            raise _SessionDeniedError(_DENIED)
+        return 200, _CLEAN
+
+    fetcher = NcaaFetcher(
+        NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0), proxy_pool=pool
+    )
+    fetcher._rng.seed(seed)
+    _rounds(fetcher, deny_next, 30)  # 5 live proxies, one denial per page: 6 rounds
+    assert 5 <= len(timeouts) <= 7
+
+
+@pytest.mark.parametrize("size", [1, 2])
+def test_a_banned_session_entry_comes_back_with_a_new_ip(tmp_path: Path, size: int) -> None:
+    """The banned IP is never asked again, even by a one-entry pool, whose unchanged entry would not relaunch the
+    browser. Retiring the entry instead would drain the pool for nothing."""
+    pool = [f"http://user-u-session-{i}-sessionduration-30:x-session-y@gate:7000" for i in "ab"[:size]]
+    transport = FakeTransport([(403, "Access Denied")] * size + [(200, _CLEAN)])
+    cfg = NcaaFetchConfig(cache_dir=tmp_path, transport=transport, rotation_backoff=0.0)
+    fetcher = NcaaFetcher(cfg, proxy_pool=pool)
+    assert fetcher.fetch_html("contests/1/play_by_play") == _CLEAN
+    used = _proxies_used(transport)
+    assert used[:size] == pool and used[size] not in pool and fetcher._dead == set()
+    assert used[size].endswith("-sessionduration-30:x-session-y@gate:7000")  # only the id changes
 
 
 @pytest.mark.parametrize("seed", range(5))
