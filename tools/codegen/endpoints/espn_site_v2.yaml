@@ -53,6 +53,11 @@ endpoints:
       week: Not a tennis filter; use ``dates``.
       groups: Not a tennis filter; ESPN answers HTTP 400.
       season_type: Not a tennis filter; ESPN ignores it.
+    # Checked 2026-12-22: events by year 2019 0, 2021 70, 2022 86, 2023 on 0; standings empty for every season.
+    cfl:
+      dates: >-
+        One day (YYYYMMDD) or one calendar year (YYYY). ESPN stopped covering the CFL after 2022: 2021 has 70
+        games and 2022 has 86, while 2019 and 2023 on are empty.
     pwhl:
       dates: >-
         One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
@@ -540,6 +545,8 @@ endpoints:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
   league_param_docs:
+    cfl:
+      season: 'Season (YYYY). ESPN has no CFL standings: every season gives a zero-row frame.'
     racing:
       season: 'Season (YYYY).'
       group: >-

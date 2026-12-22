@@ -186,7 +186,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `leaderboard` | String |  |
+| `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'ppg'). Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
 | `players` | String | Nested list of per-player box scores. |
 | `v1` | String | Leader's name as Fox abbreviates it, first initial plus surname (e.g. 'T. Moore'); the column is named v1 because its table header cell is blank. |
 | `gp` | String | Games played. |

@@ -23,6 +23,9 @@ docstring:
     wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios.
     The two share no game id: join on the UTC start time and the team codes (ESPN''s
     abbreviations equal ``team_id`` here).'
+  - 'Win probability in ``pll_play_by_play`` is the league''s own and has gaps: through 2023 almost
+    every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground
+    balls and penalties never do (two games a season checked 2026-12-22).'
   raises:
   - 'sportsdataverse.errors.NoDataError: an unknown game, team or player slug, or a 2019-2020
     game slug on a per-game route (HTTP 404).'

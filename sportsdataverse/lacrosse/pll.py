@@ -101,6 +101,7 @@ def pll_schedule(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -163,6 +164,7 @@ def pll_game(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -224,6 +226,7 @@ def pll_play_by_play(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -285,6 +288,7 @@ def pll_player_box(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -346,6 +350,7 @@ def pll_team_box(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -407,6 +412,7 @@ def pll_game_insights(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -470,6 +476,7 @@ def pll_standings(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -534,6 +541,7 @@ def pll_team_season_stats(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if season_segment not in ("regular", "post", "champseries"):
         raise ValueError(f"season_segment must be one of ('regular', 'post', 'champseries'); got {season_segment!r}")
@@ -600,6 +608,7 @@ def pll_team_stats(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -667,6 +676,7 @@ def pll_team_roster(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if season_segment not in ("regular", "post", "champseries"):
         raise ValueError(f"season_segment must be one of ('regular', 'post', 'champseries'); got {season_segment!r}")
@@ -735,6 +745,7 @@ def pll_player_season_stats(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if season_segment not in ("regular", "post", "champseries"):
         raise ValueError(f"season_segment must be one of ('regular', 'post', 'champseries'); got {season_segment!r}")
@@ -801,6 +812,7 @@ def pll_player_advanced_stats(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if season_segment not in ("regular", "post", "champseries"):
         raise ValueError(f"season_segment must be one of ('regular', 'post', 'champseries'); got {season_segment!r}")
@@ -871,6 +883,7 @@ def pll_season_leaders(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if season_segment not in ("regular", "post", "champseries"):
         raise ValueError(f"season_segment must be one of ('regular', 'post', 'champseries'); got {season_segment!r}")
@@ -939,6 +952,7 @@ def pll_career_leaders(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1003,6 +1017,7 @@ def pll_player(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1066,6 +1081,7 @@ def pll_player_seasons(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {}
@@ -1129,6 +1145,7 @@ def pll_glg_schedule(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if glg_league not in ("intlm", "intlw"):
         raise ValueError(f"glg_league must be one of ('intlm', 'intlw'); got {glg_league!r}")
@@ -1194,6 +1211,7 @@ def pll_glg_standings(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     if glg_league not in ("intlm", "intlw"):
         raise ValueError(f"glg_league must be one of ('intlm', 'intlw'); got {glg_league!r}")
@@ -1257,6 +1275,7 @@ def pll_wll_schedule(
         * Seasons 2019 to 2026 (``year``). The per-game wrappers (game, play-by-play, box scores, insights) work from 2021: the 2019 and 2020 game slugs contain "@" and the proxy refuses them (NoDataError).
         * Ids are strings. Per-game wrappers take ``event_slug`` (from ``pll_schedule``; the slug format changes by season, so read it, never build it), team wrappers ``team_slug`` (from ``pll_team_season_stats``, e.g. waterdogs, boston-cannons) and player wrappers ``player_slug`` (from ``pll_player_season_stats``). Team codes (WAT) and six-digit player ids are columns, not route keys.
         * ESPN: ``espn_lacrosse_*`` (league pll) already carries PLL scoreboards, schedules, standings and team pages, but ESPN's PLL summary has no play-by-play and empty box scores; these wrappers add play-by-play, box scores, season and advanced stats, leaders, rosters and bios. The two share no game id: join on the UTC start time and the team codes (ESPN's abbreviations equal ``team_id`` here).
+        * Win probability in ``pll_play_by_play`` is the league's own and has gaps: through 2023 almost every play is null; from 2024 most shots, goals, faceoffs and turnovers carry it, while ground balls and penalties never do (two games a season checked 2026-12-22).
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

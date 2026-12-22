@@ -192,7 +192,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `leaderboard` | String |  |
+| `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'pyds', 'att_g'). Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
 | `players` | String |  |
 | `v1` | String | Abbreviated player name, first initial plus surname (e.g. 'M. Alejado'), from Fox's untitled second column; the players column beside it holds the rank. |
 | `comp` | String | Pass completions as a string (e.g. '81'). Filled only on the 25 rows of Fox's COMP table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
@@ -575,7 +575,7 @@ A polars DataFrame (default) with columns `game_id`, `date`, `status`, `week_lab
 | `game_id` | String | ESPN game identifier. |
 | `date` | String | Date of the poll release. |
 | `status` | String | Game status (e.g. "scheduled", "in_progress", "completed"). |
-| `week_label` | String | Title of the Fox segment section that listed the game (e.g. 'WEEK 3'); often null because Fox leaves most section titles blank. |
+| `week_label` | String | Label of the Fox section that listed the game, e.g. 'WEEK 3', 'Bowls' or 'Playoffs'. |
 | `home_team` | String | Home team name. |
 | `home_team_id` | String | ESPN home team id (parsed from `home_team_ref`). |
 | `away_team` | String | Away team name. |

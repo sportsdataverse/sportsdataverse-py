@@ -48,9 +48,15 @@ frames:
   - name: status_description
     type: character
     description: ''
+  - name: status_state
+    type: character
+    description: "ESPN's phase of the match: 'pre', 'in' or 'post'. 'post' means it is over."
+  - name: status_completed
+    type: logical
+    description: Whether the match has been played to a finish.
   - name: is_final
     type: logical
-    description: ''
+    description: Whether this match is the final of its competition (ESPN's isFinal). It does not say whether the match is over; see status_state.
 - section: lineups
   columns:
   - name: team_id

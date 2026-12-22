@@ -223,10 +223,10 @@ def yahoo_cfb_player_season_stats(
     return _frame(rows, return_as_pandas)
 
 
-#: Seasons Yahoo serves wrong sack and interception totals for. In 2013-2016 every team's are "0". For 2018-2021
-#: Ohio State and Alabama were compared with ESPN on 2026-12-22: 2018-2020 are up to double, and so are 2019's
-#: passing touchdowns; in 2021 only Alabama's interceptions forced are off. 2017, 2022 and 2023 agree with ESPN.
-#: 2024 on, and the other columns, were not compared. The legacy query serves the same totals.
+#: Seasons Yahoo serves wrong sack and interception totals for. In 2013-2016 every team's are "0". 2017 to 2024 were
+#: compared with ESPN's for Alabama, Clemson, Georgia, Ohio State and Oregon on 2026-12-22: 2018-2021 are up to double
+#: for some of the five, passing touchdowns included; 2017 and 2022-2024 agree, two sack totals a sack apart. The other
+#: columns were not compared, beyond passing yards. The legacy query serves the same totals.
 _ZERO_SACKS_INTS = range(2013, 2017)
 _INFLATED_SACKS_INTS = range(2018, 2022)
 
@@ -240,8 +240,7 @@ def _warn_bad_totals(season: int) -> None:
     else:
         return
     warnings.warn(
-        f"Yahoo's {season} college football sack and interception totals {what}. "
-        "ESPN's team statistics (espn_cfb_team_statistics) have them right.",
+        f"Yahoo's {season} college football sack and interception totals {what}. Use another source for them.",
         UserWarning,
         stacklevel=3,
     )

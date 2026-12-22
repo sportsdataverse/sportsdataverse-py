@@ -139,7 +139,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `leaderboard` | String |  |
+| `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks. Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
 | `players` | String |  |
 | `v1` | String | Abbreviated player name (e.g., 'M. Olson'), from the leader table's unlabeled second column. |
 | `g` | String | Games played from the leader table's G column, as a string. Null on rows whose leader table has no G column. |

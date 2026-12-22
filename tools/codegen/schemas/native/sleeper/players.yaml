@@ -65,7 +65,8 @@ columns:
 - description: ''
   name: search_full_name
   type: character
-- description: ''
+- description: NFL GSIS player id (e.g. '00-0035057'). Null for about two thirds of players, active ones
+    included, so join nflverse data through the sleeper_id of load_nfl_ff_playerids() instead.
   name: gsis_id
   type: character
 - description: ''

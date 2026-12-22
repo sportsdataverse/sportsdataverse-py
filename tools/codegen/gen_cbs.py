@@ -232,6 +232,11 @@ def main() -> None:
         "runtime_imports": ["_get"],
         "docstring": {
             "example_import": True,
+            "notes": [
+                "CBS closed this API to outside callers: on 2026-12-22 every route answered HTTP 401 "
+                "(``requireAuth``, with an allow list of CBS's own apps), so every ``cbs_*`` wrapper raises "
+                "``AssetFetchError``. There is no public key to send.",
+            ],
             "raises": [
                 "NoDataError: The id is unknown -- NAPI answers it with HTTP 200 plus a "
                 "``warnings`` entry whose ``code`` is 404 (or with an HTTP 404).",
