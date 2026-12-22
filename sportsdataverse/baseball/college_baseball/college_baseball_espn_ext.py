@@ -6460,8 +6460,8 @@ def espn_college_baseball_cdn_schedule(
     Args:
         date: Single date (YYYYMMDD). Ignored by cfb and nfl, which are week-oriented. Defaults to today.
         week: Week number (cfb and nfl).
-        season: Season year that `week` belongs to (cfb and nfl).
-        season_type: Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl).
+        season: Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one.
+        season_type: Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb and nfl, a `week` without it means the regular season.
         return_parsed: parse the payload through parse_cdn_schedule -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -6519,8 +6519,8 @@ def espn_college_baseball_cdn_scoreboard(
     Args:
         date: Single date (YYYYMMDD). Ignored by cfb and nfl, which are week-oriented. Defaults to today.
         week: Week number (cfb and nfl).
-        season: Season year that `week` belongs to (cfb and nfl).
-        season_type: Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl).
+        season: Season year that `week` belongs to (cfb and nfl); pass `week` too, or ESPN picks one.
+        season_type: Season phase for `week`: 1=preseason, 2=regular season, 3=postseason (cfb and nfl). For cfb and nfl, a `week` without it means the regular season.
         return_parsed: parse the payload through parse_cdn_scoreboard -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 

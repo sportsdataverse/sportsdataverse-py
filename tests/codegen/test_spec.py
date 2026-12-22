@@ -127,3 +127,36 @@ def test_validate_league_keys_checks_path_param_defaults():
         check(p(required=True), {"nfl": {"g": 9}})
     with pytest.raises(spec.SpecError, match="only an optional segment"):
         check(p(required=False, default=2), {"nfl": {"g": None}})
+
+
+def test_validate_league_keys_checks_conditional_defaults():
+    """A ``league_defaults_when`` rule that is malformed, or could never fire, fails at load."""
+    import pytest
+
+    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
+    query = [spec.Param(python_name=n, api=n, type="int") for n in ("week", "season_type")]
+    good = {"value": 2, "when": ["week"]}
+
+    def check(raw):
+        ep = _api_with(query_params=query, include_prefixes=["cfb"], league_defaults_when=raw)
+        spec.validate_league_keys([ep], cfg)
+
+    check({"cfb": {"season_type": good}})
+    for raw, match in (
+        (["cfb"], "must map league prefixes"),
+        ({"nfl": {"season_type": good}}, "not emitted"),
+        *(({"cfb": rules}, "must map query params") for rules in (None, {}, 2, "season_type", ["season_type"])),
+        ({"cfb": {"season_typ": good}}, "not a query param"),
+        *(({"cfb": {"season_type": rule}}, "must be {value") for rule in (2, {"value": 2})),
+        *(({"cfb": {"season_type": {**good, "value": v}}}, "of type int") for v in (None, [2], True, "", "two")),
+        *(
+            ({"cfb": {"season_type": {**good, "when": w}}}, "when must list")
+            for w in ([], "week", ["weeks"], [["week"]], [{"week": 1}], ["season_type"])
+        ),
+    ):
+        with pytest.raises(spec.SpecError, match=match):
+            check(raw)
+    with pytest.raises(spec.SpecError, match="cfbb"):
+        spec.validate_league_keys(
+            [_api_with(query_params=query, league_defaults_when={"cfbb": {"season_type": good}})], cfg
+        )
