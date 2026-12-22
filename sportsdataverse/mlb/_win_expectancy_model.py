@@ -17,7 +17,6 @@ still yields from each of the 24 base-out states, and nothing else about the sta
 
 from __future__ import annotations
 
-from typing import Optional
 
 import numpy as np
 import polars as pl
@@ -135,7 +134,7 @@ def _automatic_runner(states: pl.DataFrame) -> pl.Series:
 def add_home_win_exp(
     states: pl.DataFrame,
     *,
-    scheduled: Optional[pl.DataFrame] = None,
+    scheduled: pl.DataFrame | None = None,
     default_innings: int = _REGULATION,
     prior_weight: float = MLB_PRIOR_WEIGHT,
 ) -> pl.DataFrame:

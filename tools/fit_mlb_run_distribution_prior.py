@@ -27,7 +27,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Optional
 
 import numpy as np
 import polars as pl
@@ -41,7 +40,7 @@ COUNTS = Path(__file__).resolve().parents[1] / "tests" / "fixtures" / "mlb_run_d
 _SHAPE = (len(BASE_STATES) * 3, MAX_RUNS + 1)
 
 
-def _read(dataset: str, season: int, data_dir: Optional[Path]) -> pl.DataFrame:
+def _read(dataset: str, season: int, data_dir: Path | None) -> pl.DataFrame:
     if data_dir is not None:
         return pl.read_parquet(data_dir / f"{dataset}_{season}.parquet")
     from sportsdataverse.mlb import load_mlb_pbp, load_mlb_runners, load_mlb_schedule
@@ -78,7 +77,7 @@ def release_pbp(pbp: pl.DataFrame, runners: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-def build_counts(data_dir: Optional[Path] = None) -> pl.DataFrame:
+def build_counts(data_dir: Path | None = None) -> pl.DataFrame:
     rows = []
     for season in SEASONS:
         regular = _read("mlb_schedule", season, data_dir).filter(pl.col("game_type") == "R").select("game_pk").unique()
