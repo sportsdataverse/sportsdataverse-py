@@ -93,8 +93,7 @@ def calibration_table(y_true: np.ndarray, p_pred: np.ndarray, n_bins: int = 10) 
 # --------------------------------------------------------------------------- #
 
 #: Stadium altitude (feet above sea level) by nflverse ``stadium_id``, 2010 on: the elevation of the matching venue in
-#: ``load_espn_venues()``.  Built by ``tools/models/nfl_scheme/build_stadium_altitude.py`` (run 2026-12-22).  nflverse
-#: keeps the home club's own id on seven 2025-26 games abroad, so those kicks read the club's stadium.
+#: ``load_espn_venues()``.  Built by ``tools/models/nfl_scheme/build_stadium_altitude.py`` (run 2026-12-22).
 STADIUM_ID_ALTITUDE: Dict[str, float] = {
     "ATL00": 997.0,
     "ATL97": 1017.0,
@@ -148,6 +147,18 @@ STADIUM_ID_ALTITUDE: Dict[str, float] = {
     "TAM00": 36.0,
     "VEG00": 2180.0,
     "WAS00": 196.0,
+}
+
+#: Neutral games where nflverse supplies a domestic stadium ID. Keys are nflverse game IDs.
+NEUTRAL_GAME_ALTITUDE: Dict[str, float] = {
+    "2025_01_KC_LAC": 2552.0,
+    "2025_04_MIN_PIT": 23.0,
+    "2025_05_MIN_CLE": 43.0,
+    "2025_06_DEN_NYJ": 43.0,
+    "2025_07_LA_JAX": 157.0,
+    "2025_10_ATL_IND": 207.0,
+    "2025_11_WAS_MIA": 2323.0,
+    "2026_05_PHI_JAX": 43.0,
 }
 
 #: The same altitude for each club's latest home stadium: the fallback for a play without a known ``stadium_id``.

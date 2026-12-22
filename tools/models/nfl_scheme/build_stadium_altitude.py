@@ -2,8 +2,8 @@
 
 Every nflverse game 2010 on is matched to the ESPN venue it was played at (nflverse schedule ``espn`` id ->
 ``load_game_locations`` -> ``load_espn_venues``), and each nflverse ``stadium_id`` takes the elevation of the venue
-most of its games were played at. nflverse keeps the home club's own ``stadium_id`` on seven 2025-26 games abroad, so
-those kicks read the club's own stadium.
+most of its games were played at. For neutral games that disagree with the stadium table,
+record the actual venue elevation by nflverse game ID.
 
 ``STADIUM_ALTITUDE`` is the same number for each club's stadium in its latest season, the fallback when a play has no
 ``stadium_id`` or one that is not in the table.
@@ -26,12 +26,17 @@ SEASONS = list(range(2010, 2027))
 FEET_PER_M = 1 / 0.3048
 
 
-def stadium_altitudes() -> tuple[dict[str, float], dict[str, float]]:
-    """Return ``(feet by nflverse stadium_id, feet by home team)``."""
+def stadium_altitudes() -> tuple[dict[str, float], dict[str, float], dict[str, float]]:
+    """Return ``(feet by nflverse stadium_id, feet by home team, neutral game exceptions)``."""
     games = load_nfl_schedule(SEASONS).select(
-        "season", "home_team", "stadium_id", "location", pl.col("espn").cast(pl.Int64, strict=False).alias("game_id")
+        "season",
+        "home_team",
+        "stadium_id",
+        "location",
+        pl.col("game_id").alias("nflverse_id"),
+        pl.col("espn").cast(pl.Int64, strict=False).alias("game_id"),
     )
-    sites = load_game_locations("nfl", SEASONS).filter(pl.col("is_home") == True).select("game_id", "venue_id")
+    sites = load_game_locations("nfl", SEASONS).filter(pl.col("is_home")).select("game_id", "venue_id")
     feet = load_espn_venues().select("venue_id", (pl.col("elevation_m") * FEET_PER_M).round(0).alias("feet"))
     placed = games.join(sites, on="game_id", how="left").join(feet, on="venue_id", how="left")
     missing = placed.filter(pl.any_horizontal(pl.col("stadium_id", "feet").is_null()))
@@ -54,10 +59,19 @@ def stadium_altitudes() -> tuple[dict[str, float], dict[str, float]]:
         .unique("home_team", keep="first", maintain_order=True)
     )
     teams = {team: ids[sid] for team, sid in home.select("home_team", "stadium_id").iter_rows()}
-    return ids, teams
+    neutral = (
+        placed.filter(
+            (pl.col("location") == "Neutral")
+            & (pl.col("feet") != pl.col("stadium_id").replace_strict(ids, return_dtype=pl.Float64))
+        )
+        .select("nflverse_id", "feet")
+        .sort("nflverse_id")
+    )
+    return ids, teams, dict(neutral.iter_rows())
 
 
 if __name__ == "__main__":
-    ids, teams = stadium_altitudes()
+    ids, teams, neutral = stadium_altitudes()
     print("STADIUM_ID_ALTITUDE", ids)
     print("STADIUM_ALTITUDE", teams)
+    print("NEUTRAL_GAME_ALTITUDE", neutral)

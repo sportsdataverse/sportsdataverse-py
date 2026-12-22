@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [nfl_scheme oracle fixture corpus](#nfl_scheme-oracle-fixture-corpus)
+  - [Stadium altitude sample](#stadium-altitude-sample)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -41,3 +42,13 @@ the "beat shipped xpass" oracle compares against this package's own model.
   slice was not re-captured, so it has no `stadium_id`.
 - pbp slice carries every plan-contract column (none missing) plus
   `touchback` for punter net computation.
+
+
+## Stadium altitude sample
+
+Captured December 22, 2026. The twelve rows in `stadium_altitude_sample.csv` use
+`load_nfl_pbp` field goal game, stadium and home team identifiers joined to the
+nflverse schedule on `game_id`. Schedule `espn` joins to `load_game_locations("nfl")`
+home rows and `venue_id` to `load_espn_venues()` for the observed elevation in metres.
+They cover the eight neutral-site exceptions and four controls spanning relocation
+and neutral venues. No modeled expectations are stored.

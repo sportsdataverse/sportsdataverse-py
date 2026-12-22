@@ -93,3 +93,11 @@ def test_as_of_split_wired_through_rating(fg19):
     assert early.height < kicks.height
     rated = k._kicker_rating_from(early)
     assert rated["fg_att"].sum() == early.filter(pl.col("kicker_player_id").is_not_null()).height
+
+
+def test_altitude_matches_captured_venues() -> None:
+    # All eight misassigned neutral games plus Oakland, Las Vegas, a Super Bowl and Mexico City.
+    kicks = pl.read_csv(FIXTURES / "stadium_altitude_sample.csv")
+    expected = (kicks["elevation_m"] / 0.3048).round(0) / 1000
+    assert k._altitude_kft(kicks).equals(expected)
+    assert k._altitude_kft(kicks.drop("game_id")).ne(expected).sum() == 8

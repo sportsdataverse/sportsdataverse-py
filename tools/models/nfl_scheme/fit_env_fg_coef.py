@@ -28,7 +28,7 @@ def main() -> None:
     pbp = load_nfl_pbp(SEASONS).filter(pl.col("play_type") == "field_goal")
     df = _with_era_and_roof(
         pbp.select(
-            "season", "yardline_100", "roof", "temp", "wind", "home_team", "stadium_id", "field_goal_result"
+            "season", "game_id", "yardline_100", "roof", "temp", "wind", "home_team", "stadium_id", "field_goal_result"
         ).drop_nulls(["yardline_100", "field_goal_result"])
     )
     base = fg_make_probability(
