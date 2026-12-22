@@ -1,6 +1,16 @@
 """Affected provider gates run even when a covered path is removed or renamed."""
 
-from tools.hooks.run_provider_regressions import BROADCAST, FOOTBALL, NCAA, NFL, ROOT, TOOL_TESTS, selected_tests
+from tools.hooks.run_provider_regressions import (
+    BASKETBALL,
+    RUNTIME,
+    BROADCAST,
+    FOOTBALL,
+    NCAA,
+    NFL,
+    ROOT,
+    TOOL_TESTS,
+    selected_tests,
+)
 
 
 def test_provider_regressions_follow_inputs_and_callers():
@@ -23,7 +33,7 @@ def test_provider_regressions_follow_inputs_and_callers():
 
 
 def test_provider_regression_suite_is_complete_and_present():
-    tests = NCAA + NFL + FOOTBALL + BROADCAST + tuple(TOOL_TESTS.values())
+    tests = NCAA + NFL + FOOTBALL + BROADCAST + BASKETBALL + RUNTIME + tuple(TOOL_TESTS.values())
     assert selected_tests([".github/workflows/quality.yml"]) == tests
     assert selected_tests(list(reversed(tests))) == tests
     for path in tests:
@@ -46,3 +56,14 @@ def test_windows_handoff_is_explicit_even_when_linux_fails(monkeypatch, tmp_path
     monkeypatch.setattr(hook.sys, "argv", ["run_provider_regressions", "--ncaa"])
     assert hook.main() == 1
     assert calls[0] == calls[1] and calls[0][-len(NCAA) :] == list(NCAA)
+
+
+def test_basketball_runtime_and_unknown_shared_paths():
+    assert selected_tests(["sportsdataverse/nba/nba_rapm.py"]) == BASKETBALL
+    assert selected_tests(["sportsdataverse/_codegen_runtime.py"]) == RUNTIME
+    assert (
+        selected_tests(["tools/codegen/loader_render.py", "tests/test_basketball_season_stats.py"])
+        == BASKETBALL + RUNTIME
+    )
+    for path in ["sportsdataverse/_common/new.py", "sportsdataverse/new_shared.py"]:
+        assert selected_tests([path]) == selected_tests(["pyproject.toml"])
