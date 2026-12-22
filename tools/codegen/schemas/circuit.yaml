@@ -1,0 +1,55 @@
+schema: circuit
+kind: dataframe
+description: "One row, the circuit."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: full_name
+  type: character
+  description: ''
+- name: type
+  type: character
+  description: ''
+- name: length
+  type: character
+  description: ''
+- name: distance
+  type: character
+  description: ''
+- name: laps
+  type: integer
+  description: ''
+- name: turns
+  type: integer
+  description: ''
+- name: direction
+  type: character
+  description: ''
+- name: established
+  type: integer
+  description: ''
+- name: fastest_lap_time
+  type: character
+  description: ''
+- name: fastest_lap_year
+  type: integer
+  description: ''
+- name: diagrams
+  type: character
+  description: ''
+- name: address_city
+  type: character
+  description: ''
+- name: address_country
+  type: character
+  description: ''
+- name: fastest_lap_driver_$ref
+  type: character
+  description: ''
+- name: track_$ref
+  type: character
+  description: ''

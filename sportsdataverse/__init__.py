@@ -132,6 +132,14 @@ from sportsdataverse.cricket import *  # noqa: F401,F403,E402
 from sportsdataverse.lacrosse import *  # noqa: F401,F403,E402
 from sportsdataverse.golf import *  # noqa: F401,F403,E402
 from sportsdataverse.tennis import *
+from sportsdataverse.racing import *
+from sportsdataverse.mma import *
+from sportsdataverse.rugby import *
+from sportsdataverse.rugby_league import *
+from sportsdataverse.australian_football import *
+from sportsdataverse.volleyball import *
+from sportsdataverse.field_hockey import *
+from sportsdataverse.water_polo import *
 from sportsdataverse.football.ufl import *  # noqa: F401,F403,E402
 from sportsdataverse.football.xfl import *  # noqa: F401,F403,E402
 from sportsdataverse.football.cfl import *  # noqa: F401,F403,E402

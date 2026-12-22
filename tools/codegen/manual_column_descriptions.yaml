@@ -89118,6 +89118,1139 @@ league_root/tennis:
   tournaments_$ref: 'URL of the ESPN Core API list of the tour''s tournaments.'
 season_info/tennis:
   athletes_$ref: 'URL of the ESPN Core API list of the season''s players.'
+# ESPN racing, MMA and the minor team sports (racing_espn_parsers, mma_espn_parsers, _common_espn_parsers).
+# event, event_competitions and event_competitor of racing and MMA inherit through _DESC_INHERITS.
+season_type_standing:
+    season: 'Season of the table.'
+    season_type: 'ESPN season type of the table (2 is the regular season).'
+    table_id: 'ESPN id of the standings table: 0 for drivers, 1 for constructors where the series has them.'
+    table: 'Table name (e.g. "Driver Standings").'
+    athlete_id: 'ESPN athlete id of the driver; null in a constructor table.'
+    team_id: 'ESPN id of the constructor; null in a driver table.'
+circuit:
+    '$ref': 'URL of the ESPN Core API circuit.'
+    id: 'ESPN''s numeric circuit id, the circuit_id of an event or a session.'
+    full_name: 'Full name of the circuit as ESPN prints it.'
+    type: 'Kind of circuit (e.g. "Street").'
+    length: 'Lap length with its unit (e.g. "5.303 km").'
+    distance: 'Race distance with its unit.'
+    laps: 'Laps in the race.'
+    turns: 'Turns on a lap.'
+    direction: 'Direction of travel (e.g. "Clockwise").'
+    established: 'Year the circuit was first used.'
+    fastest_lap_time: 'Lap record, as minutes:seconds.'
+    fastest_lap_year: 'Year the lap record was set.'
+    diagrams: 'JSON-encoded list of circuit diagram images.'
+    address_city: 'City or town the circuit is in.'
+    address_country: 'Country the circuit is in.'
+    'fastest_lap_driver_$ref': 'URL of the ESPN Core API driver who holds the lap record.'
+    'track_$ref': 'URL of the ESPN Core API venue record of the track.'
+athlete_fights:
+    athlete_id: 'ESPN athlete id of the fighter asked for.'
+    athlete_name: 'Name of the fighter asked for.'
+    event_id: 'ESPN event id of the card.'
+    bout_id: 'ESPN competition id of the bout.'
+    league_id: 'ESPN id of the promotion.'
+    event_name: 'Name of the card the bout was on, e.g. the UFC event title.'
+    event_short_name: 'Abbreviated name of the card the bout was on.'
+    event_date: 'Date of the bout as ESPN sends it (ISO 8601, UTC).'
+    opponent_id: 'ESPN athlete id of the opponent.'
+    opponent_name: 'Name of the opponent.'
+    result: 'Result for the fighter: "W", "L" or "D"; ESPN files a no contest under "D".'
+    method: 'ESPN key of how the bout ended (e.g. "kotko", "no-contest").'
+    method_name: 'How the bout ended (e.g. "Decision - Unanimous").'
+    end_round: 'Round the bout ended in.'
+    end_time: 'Clock when the bout ended; null when ESPN has none.'
+    title_fight: 'True for a title bout.'
+athlete_record:
+    athlete_id: 'ESPN athlete id of the fighter asked for.'
+    record_type: 'ESPN record type (e.g. "total").'
+    record_name: 'Name of the record (e.g. "Overall").'
+    record: 'Wins, losses and draws as ESPN writes them (e.g. "10-1-0").'
+    win_percentage: 'Share of bouts won, from 0 to 1.'
+    wins: 'Bouts the fighter has won, in the record named by the row.'
+    losses: 'Bouts the fighter has lost, in the record named by the row.'
+    draws: 'Bouts the fighter has drawn, in the record named by the row.'
+    no_contests: 'Bouts ruled a no contest.'
+    ko_tko_wins: 'Wins by knockout or technical knockout; part of wins.'
+    ko_tko_losses: 'Losses by knockout or technical knockout; part of losses.'
+    submission_wins: 'Wins by submission; part of wins.'
+    submission_losses: 'Losses by submission; part of losses.'
+    title_wins: 'Title bouts won.'
+    title_losses: 'Title bouts lost.'
+    title_draws: 'Title bouts drawn.'
+circuits:
+    '$ref': 'URL of the ESPN Core API circuit; its id is the last path segment.'
+    count: 'Rows ESPN holds for the request across every page, the same on every row.'
+    page_count: 'Pages the rows span at the requested limit, the same on every row; above 1 means rows are missing
+    from this frame.'
+season_manufacturers:
+    '$ref': 'URL of the ESPN Core API manufacturer; its id is the last path segment.'
+    count: 'Rows ESPN holds for the request across every page, the same on every row.'
+    page_count: 'Pages the rows span at the requested limit, the same on every row; above 1 means rows are missing
+    from this frame.'
+season_type_standings:
+    '$ref': 'URL of the ESPN Core API standings table.'
+    id: 'ESPN id of the standings table; the standing_id argument of the single-table wrapper.'
+    name: 'Table name (e.g. "Driver", "constructor").'
+    display_name: 'Table name as ESPN shows it (e.g. "Driver Standings").'
+    links: 'JSON-encoded list of espn.com links for the table.'
+    count: 'Rows ESPN holds for the request across every page, the same on every row.'
+    page_count: 'Pages the rows span at the requested limit, the same on every row; above 1 means rows are missing
+    from this frame.'
+event_competitor_statistics/racing:
+    split_name: 'Name of the stat split; null when ESPN names none.'
+    category_name: 'Stat category; racing has one, "general".'
+    stat_name: 'Statistic name (e.g. "avgSpeed", "poleSpeed").'
+    stat_abbreviation: 'Statistic abbreviation.'
+    stat_value: 'Value as a number.'
+    stat_display_value: 'Value as ESPN shows it.'
+    stat_description: 'What the statistic measures (e.g. "Average car speed").'
+event_competitor_status:
+    '$ref': 'URL of the ESPN Core API driver''s status.'
+    period: 'Laps completed, which ESPN keeps in the period field.'
+    display_value: 'Status as ESPN shows it (e.g. "Classified").'
+    type_id: 'ESPN id of the status.'
+    type_name: 'Status name (e.g. "STATUS_CLASSIFIED").'
+    type_state: 'State of the session: "pre", "in" or "post".'
+    type_completed: 'True once the driver''s session is over.'
+    type_description: 'Status in words.'
+    type_detail: 'ESPN''s longer text for the status, e.g. how the result came about.'
+    type_short_detail: 'Short status detail.'
+season_manufacturer:
+    '$ref': 'URL of the ESPN Core API manufacturer.'
+    id: 'ESPN manufacturer id; 0 is ESPN''s "None" entry.'
+    name: 'Manufacturer as ESPN names it, e.g. Chevrolet.'
+    display_name: 'Name as ESPN shows it.'
+    short_display_name: 'Manufacturer name shortened for narrow tables.'
+    abbreviation: 'Abbreviation; often empty.'
+    'event_log_$ref': 'URL of the ESPN Core API manufacturer''s event log.'
+event_competitors/field_hockey:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+event_competitors/racing:
+    event_id: 'ESPN event id of the race weekend; the wrappers'' event_id argument.'
+    session_id: 'ESPN competition id of the session; the wrappers'' cid argument. NASCAR and IndyCar reuse the event
+    id.'
+    session: 'Session as ESPN codes it (e.g. "Race", "Qual", "FP1"); null when ESPN names none, as for NASCAR and
+    IndyCar.'
+    session_date: 'Scheduled start of the session as ESPN sends it (ISO 8601, UTC).'
+    position: 'Place in the session''s order, 1 the best; null when ESPN gives none.'
+    start_position: 'Place on the starting grid; null for practice and qualifying.'
+    athlete_id: 'ESPN athlete id of the driver.'
+    vehicle_number: 'Car number, as text.'
+    manufacturer: 'Manufacturer or constructor (e.g. "Chevrolet", "McLaren").'
+    team: 'Team that entered the car; null when ESPN names none.'
+    sponsor: 'Main sponsor on the car.'
+    owner: 'Owner of the car.'
+    crew_chief: 'Crew chief; ESPN lists one for NASCAR.'
+event_competitors/water_polo:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+event_competitors/mma:
+    'athlete_$ref': 'URL of the ESPN Core API fighter.'
+event_competitors/volleyball:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+    'ranks_$ref': 'URL of the ESPN Core API team''s poll places.'
+event_play/australian_football:
+    short_text: 'Short play text.'
+    short_alternative_text: 'Second short play text.'
+    type_type: 'Play type slug (e.g. "centre-bounce").'
+event_play/rugby:
+    added_clock_value: 'Stoppage time in seconds.'
+    added_clock_display_value: 'Match minute as ESPN shows it, stoppage time included.'
+event_play/rugby_league:
+    added_clock_value: 'Stoppage time in seconds.'
+    added_clock_display_value: 'Match minute as ESPN shows it, stoppage time included.'
+event_play/volleyball:
+    short_text: 'Short play text.'
+    short_alternative_text: 'Second short play text.'
+teams/australian_football:
+    team_abbreviation: 'Team abbreviation.'
+    team_alternate_color: 'Second team color, as a hex code without the #.'
+    team_color: 'Main team color, as a hex code without the #.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_is_active: 'True while ESPN lists the team as active.'
+    team_is_all_star: 'ESPN''s flag for an all-star team.'
+    team_logos: 'JSON-encoded list of the team''s logo images.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    team_short_display_name: 'Team name shortened for narrow tables.'
+    team_slug: 'URL slug of the team.'
+    team_uid: 'ESPN uid of the team.'
+teams/racing:
+    team_abbreviation: 'Team abbreviation.'
+    team_color: 'Main team color, as a hex code without the #.'
+    team_display_name: 'Constructor''s name as ESPN shows it.'
+    team_is_active: 'True while ESPN lists the team as active.'
+    team_is_all_star: 'ESPN''s flag for an all-star team.'
+    team_location: 'Team location; for a constructor, its name again.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    team_short_display_name: 'Team name shortened for narrow tables.'
+    team_slug: 'URL slug of the team.'
+    team_uid: 'ESPN uid of the team.'
+teams/rugby:
+    team_abbreviation: 'Team abbreviation.'
+    team_color: 'Main team color, as a hex code without the #.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_is_active: 'True while ESPN lists the team as active.'
+    team_is_all_star: 'ESPN''s flag for an all-star team.'
+    team_logos: 'JSON-encoded list of the team''s logo images.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_short_display_name: 'Team name shortened for narrow tables.'
+    team_slug: 'URL slug of the team.'
+    team_uid: 'ESPN uid of the team.'
+teams/rugby_league:
+    team_abbreviation: 'Team abbreviation.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_is_active: 'True while ESPN lists the team as active.'
+    team_is_all_star: 'ESPN''s flag for an all-star team.'
+    team_logos: 'JSON-encoded list of the team''s logo images.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_short_display_name: 'Team name shortened for narrow tables.'
+    team_slug: 'URL slug of the team.'
+    team_uid: 'ESPN uid of the team.'
+athlete_core/racing:
+    alternate_id: 'Second id ESPN keeps for the driver.'
+    middle_name: 'Middle name; empty when ESPN has none.'
+    abbreviation: 'Three-letter code of the driver (e.g. "VER").'
+    vehicles: 'JSON-encoded list of the driver''s cars: number, manufacturer, engine, chassis and team.'
+    flag_href: 'URL of the flag image of the driver''s country.'
+    flag_alt: 'Country the flag stands for.'
+    flag_rel: 'JSON-encoded list of link tags on the flag image.'
+    'leagues_$ref': 'URL of the ESPN Core API list of leagues the driver appears in.'
+    'default_league_$ref': 'URL of the ESPN Core API league ESPN files the driver under.'
+athlete_core/mma:
+    gender: 'Gender as ESPN codes it (e.g. "MALE").'
+    citizenship: 'Country of citizenship.'
+    reach: 'Reach in inches.'
+    display_reach: 'Reach with its unit.'
+    images: 'JSON-encoded list of the fighter''s images.'
+    citizenship_country_alternate_id: 'ESPN id of the country of citizenship.'
+    citizenship_country_abbreviation: 'Code of the country of citizenship.'
+    citizenship_country_color: 'Main color ESPN keeps for the country, as a hex code.'
+    citizenship_country_alternate_color: 'Second color ESPN keeps for the country, as a hex code.'
+    flag_href: 'URL of the flag image of the fighter''s country.'
+    flag_alt: 'Country the flag stands for.'
+    flag_rel: 'JSON-encoded list of link tags on the flag image.'
+    'records_$ref': 'URL of the ESPN Core API fighter''s records.'
+    'event_log_$ref': 'URL of the ESPN Core API fighter''s event log.'
+    'leagues_$ref': 'URL of the ESPN Core API list of promotions the fighter appears in.'
+    'default_league_$ref': 'URL of the ESPN Core API promotion ESPN files the fighter under.'
+    weight_class_id: 'ESPN id of the fighter''s weight class.'
+    weight_class_text: 'Weight class the fighter competes in, as text.'
+    weight_class_short_name: 'Short name of the weight class.'
+    weight_class_slug: 'URL slug of the weight class.'
+    stance_id: 'ESPN id of the stance.'
+    stance_text: 'Stance (e.g. "Orthodox", "Southpaw").'
+    association_id: 'ESPN id of the fighter''s gym.'
+    association_name: 'Gym the fighter trains at.'
+    association_location_country: 'Country of the gym.'
+    nickname: 'Nickname the fighter is announced under.'
+    styles: 'JSON-encoded list of the fighter''s fighting styles.'
+athlete_core/rugby_league:
+    alternate_ids_opta: 'Opta id of the player.'
+athlete_core/volleyball:
+    middle_name: 'Middle name; empty when ESPN has none.'
+event_plays/australian_football:
+    type_type: 'Play type slug (e.g. "centre-bounce").'
+    home_goals: 'Goals the home team has after the play.'
+    home_behinds: 'Behinds the home team has after the play.'
+    away_goals: 'Goals the away team has after the play.'
+    away_behinds: 'Behinds the away team has after the play.'
+event_plays/rugby:
+    added_clock_value: 'Stoppage time in seconds.'
+    added_clock_display_value: 'Match minute as ESPN shows it, stoppage time included.'
+event_plays/rugby_league:
+    added_clock_value: 'Stoppage time in seconds.'
+    added_clock_display_value: 'Match minute as ESPN shows it, stoppage time included.'
+event_competitor_linescores/australian_football:
+    source_state: 'How much detail ESPN''s source sends ("full" or "basic").'
+    goals: 'Goals in the quarter (six points each).'
+    behinds: 'Behinds in the quarter (one point each).'
+event_competitor_linescores/field_hockey:
+    source_state: 'How much detail ESPN''s source sends ("full" or "basic").'
+event_competitor_linescores/water_polo:
+    source_state: 'How much detail ESPN''s source sends ("full" or "basic").'
+event_competitor_linescores/mma:
+    judge: 'Judge''s number, 1 to 3.'
+    official_id: 'ESPN id of the judge.'
+    score: 'The judge''s total for the fighter.'
+    total: 'The three judges'' totals for the fighter added up.'
+event_competitor_linescores/volleyball:
+    winner: 'True for the team that won the set.'
+    source_state: 'How much detail ESPN''s source sends ("full" or "basic").'
+team/australian_football:
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+team/field_hockey:
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+team/water_polo:
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+team/volleyball:
+    team_nickname: 'Nickname ESPN gives the team, often the same as its name.'
+event/australian_football:
+    'week_$ref': 'URL of the ESPN Core API week the game belongs to.'
+event/field_hockey:
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+event/water_polo:
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+event/rugby_league:
+    'week_$ref': 'URL of the ESPN Core API week the game belongs to.'
+event/volleyball:
+    'week_$ref': 'URL of the ESPN Core API week the game belongs to.'
+scoreboard/racing:
+    event_name: 'Race weekend name (e.g. "Qatar Airways Australian Grand Prix").'
+    event_short_name: 'Race weekend short name.'
+    event_date: 'Start of the weekend as ESPN sends it (ISO 8601, UTC).'
+    event_end_date: 'End of the weekend as ESPN sends it (ISO 8601, UTC).'
+    event_status: 'Weekend status name (e.g. "STATUS_FINAL", "STATUS_SCHEDULED").'
+    season: 'Season the race belongs to.'
+    circuit_id: 'ESPN circuit id; null when ESPN names no circuit.'
+    circuit: 'Full name of the circuit the event is run at.'
+    circuit_city: 'City of the circuit.'
+    circuit_country: 'Country of the circuit.'
+    session_id: 'ESPN competition id of the session; the wrappers'' cid argument. NASCAR and IndyCar reuse the event
+    id.'
+    session: 'Session as ESPN codes it (e.g. "Race", "Qual", "FP1"); null when ESPN names none, as for NASCAR and
+    IndyCar.'
+    session_date: 'Scheduled start of the session as ESPN sends it (ISO 8601, UTC).'
+    session_status: 'Session status name (e.g. "STATUS_FINAL").'
+    completed: 'True once the session is over.'
+    laps: 'Laps completed in the session, from the session status.'
+    position: 'Place in the session''s order, 1 the best; null when ESPN gives none.'
+    athlete_id: 'ESPN athlete id of the driver.'
+    athlete_name: 'Full name of the driver in the row.'
+    athlete_country: 'Country the driver represents, from the flag ESPN shows.'
+    winner: 'True for the driver ESPN flags as the winner. Null when ESPN flags nobody, as in several 2026 NASCAR
+    races.'
+scoreboard/mma:
+    event_name: 'Card name (e.g. "UFC 322: Della Maddalena vs. Makhachev").'
+    event_short_name: 'Abbreviated name of the card the bout is on.'
+    event_date: 'Start of the card as ESPN sends it (ISO 8601, UTC).'
+    event_status: 'Card status name (e.g. "STATUS_FINAL").'
+    season: 'Season the card belongs to.'
+    bout_id: 'ESPN competition id of the bout; the wrappers'' cid argument.'
+    bout_date: 'Scheduled start of the bout as ESPN sends it (ISO 8601, UTC).'
+    weight_class_id: 'ESPN id of the weight class.'
+    weight_class: 'Weight class (e.g. "Heavyweight").'
+    scheduled_rounds: 'Rounds the bout is scheduled for.'
+    bout_status: 'Bout status name (e.g. "STATUS_FINAL").'
+    completed: 'True once the bout is over.'
+    winner: 'Fighter who won: 1 for the fighter_1 columns, 2 for fighter_2. Null before a result, and for a draw or a
+    no contest.'
+    method: 'How the bout was won: "decision", "ko_tko" or "submission". Null when ESPN''s play labels name none or
+    more than one.'
+    end_round: 'Round the bout ended in.'
+    end_time: 'Clock when the bout ended, as minutes:seconds into the round.'
+    fighter_1_id: 'ESPN athlete id of the first fighter ESPN lists.'
+    fighter_1_name: 'Name of the first fighter.'
+    fighter_1_country: 'Country the first fighter represents, from the flag ESPN shows.'
+    fighter_1_record: 'Record of the first fighter as wins-losses-draws.'
+    fighter_1_judge_1: 'Total of judge 1 for the first fighter; null when the bout did not go to the judges.'
+    fighter_1_judge_2: 'Total of judge 2 for the first fighter; null when the bout did not go to the judges.'
+    fighter_1_judge_3: 'Total of judge 3 for the first fighter; null when the bout did not go to the judges.'
+    fighter_2_id: 'ESPN athlete id of the second fighter ESPN lists.'
+    fighter_2_name: 'Name of the second fighter.'
+    fighter_2_country: 'Country the second fighter represents, from the flag ESPN shows.'
+    fighter_2_record: 'Record of the second fighter as wins-losses-draws.'
+    fighter_2_judge_1: 'Total of judge 1 for the second fighter; null when the bout did not go to the judges.'
+    fighter_2_judge_2: 'Total of judge 2 for the second fighter; null when the bout did not go to the judges.'
+    fighter_2_judge_3: 'Total of judge 3 for the second fighter; null when the bout did not go to the judges.'
+league_root/australian_football:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+league_root/field_hockey:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+league_root/racing:
+    series_id: 'ESPN id of the racing series.'
+    season_short_display_name: 'Short name ESPN shows for the season; Formula 1 sends the series name.'
+    'season_type_standings_$ref': 'URL of the ESPN Core API standings of the season type.'
+league_root/water_polo:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+league_root/rugby:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+    is_club_competition: 'ESPN''s flag for a competition between clubs. Not reliable: it is true for the Six Nations
+    and false for the NRL.'
+    season_description: 'Season in words (e.g. "2027 Six Nations").'
+league_root/rugby_league:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+    is_club_competition: 'ESPN''s flag for a competition between clubs. Not reliable: it is true for the Six Nations
+    and false for the NRL.'
+    season_description: 'Season in words (e.g. "2027 Six Nations").'
+    'season_type_week_$ref': 'URL of the ESPN Core API current week.'
+    season_type_week_number: 'Number of the current week or round.'
+    season_type_week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    season_type_week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    season_type_week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'season_type_week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+league_root/volleyball:
+    midsize_name: 'Medium-length league name; for rugby and rugby league, the league id again.'
+    'season_type_week_$ref': 'URL of the ESPN Core API current week.'
+    season_type_week_number: 'Number of the current week or round.'
+    season_type_week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    season_type_week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    season_type_week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'season_type_week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+season_athlete_eventlog/racing:
+    season: 'Season of the log.'
+    event_id: 'ESPN event id of the race weekend; the wrappers'' event_id argument.'
+    competition_id: 'ESPN competition id of the race session.'
+    team_id: 'ESPN team id; null in the captured racing logs.'
+    played: 'True when ESPN records the driver as having taken part.'
+    event_ref: 'URL of the ESPN Core API event.'
+    competition_ref: 'URL of the ESPN Core API session.'
+    statistics_ref: 'URL of the ESPN Core API driver''s statistics in the session.'
+    count: 'Rows ESPN holds for the request across every page, the same on every row.'
+    page_count: 'Pages the rows span at the requested limit, the same on every row; above 1 means rows are missing
+    from this frame.'
+season_athlete_eventlog/mma:
+    season: 'Season of the log, when the payload names it.'
+    event_id: 'ESPN event id of the card.'
+    competition_id: 'ESPN competition id of the bout; the wrappers'' cid argument.'
+    team_id: 'Always null: MMA has no teams.'
+    played: 'True when ESPN records the fighter as having fought.'
+    event_ref: 'URL of the ESPN Core API card.'
+    competition_ref: 'URL of the ESPN Core API bout.'
+    statistics_ref: 'URL of the ESPN Core API fighter''s statistics in the bout.'
+    count: 'Rows ESPN holds for the request across every page, the same on every row.'
+    page_count: 'Pages the rows span at the requested limit, the same on every row; above 1 means rows are missing
+    from this frame.'
+season_pointer/racing:
+    short_display_name: 'Short name ESPN shows for the season; Formula 1 sends the series name.'
+    'type_standings_$ref': 'URL of the ESPN Core API standings of the season type.'
+season_pointer/rugby:
+    description: 'Season in words (e.g. "2026 Six Nations").'
+season_pointer/rugby_league:
+    description: 'Season in words (e.g. "2026 Six Nations").'
+    'type_week_$ref': 'URL of the ESPN Core API current week.'
+    type_week_number: 'Number of the current week or round.'
+    type_week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'type_week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+season_pointer/volleyball:
+    'type_week_$ref': 'URL of the ESPN Core API current week.'
+    type_week_number: 'Number of the current week or round.'
+    type_week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'type_week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+season_info/racing:
+    short_display_name: 'Short name ESPN shows for the season; Formula 1 sends the series name.'
+    'type_standings_$ref': 'URL of the ESPN Core API standings of the season type.'
+    'athletes_$ref': 'URL of the ESPN Core API list of drivers in the season.'
+season_info/rugby:
+    description: 'Season in words (e.g. "2026 Six Nations").'
+season_info/rugby_league:
+    description: 'Season in words (e.g. "2026 Six Nations").'
+    'type_week_$ref': 'URL of the ESPN Core API current week.'
+    type_week_number: 'Number of the current week or round.'
+    type_week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    type_week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'type_week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+event_competitor/field_hockey:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+event_competitor/water_polo:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+event_competitor/mma:
+    'athlete_$ref': 'URL of the ESPN Core API fighter.'
+event_competitor/volleyball:
+    curated_rank_current: 'Place in the poll; 99 means unranked.'
+    'ranks_$ref': 'URL of the ESPN Core API team''s poll places.'
+event_broadcasts/field_hockey:
+    media_group_id: 'ESPN id of the media group that owns the broadcaster.'
+    media_group_name: 'Media group (e.g. "Disney").'
+    media_group_slug: 'URL slug of the media group.'
+event_broadcasts/water_polo:
+    media_group_id: 'ESPN id of the media group that owns the broadcaster.'
+    media_group_name: 'Media group (e.g. "Disney").'
+    media_group_slug: 'URL slug of the media group.'
+event_broadcasts/mma:
+    media_group_id: 'ESPN id of the media group that owns the broadcaster.'
+    media_group_name: 'Media group (e.g. "Disney").'
+    media_group_slug: 'URL slug of the media group.'
+event_broadcasts/volleyball:
+    media_group_id: 'ESPN id of the media group that owns the broadcaster.'
+    media_group_name: 'Media group (e.g. "Disney").'
+    media_group_slug: 'URL slug of the media group.'
+franchise/rugby:
+    logos: 'JSON-encoded list of logo images.'
+franchise/rugby_league:
+    logos: 'JSON-encoded list of logo images.'
+franchise/volleyball:
+    nickname: 'Franchise nickname.'
+    logos: 'JSON-encoded list of logo images.'
+standings/australian_football:
+    group_name: 'Table the team is in (e.g. "Six Nations").'
+    group_abbreviation: 'Table abbreviation.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_location: 'Team location; null when ESPN sends none.'
+    team_logo: 'URL of the team logo; null when ESPN sends none.'
+    streak: 'Current run: wins in a row, negative for losses.'
+    form: 'Recent results, when ESPN sends them.'
+    percentage: 'Points scored divided by points conceded, times 100; ties on points are split by it.'
+    standings_overall: 'Overall record as text; null when ESPN sends none.'
+standings/racing:
+    season: 'Season of the table.'
+    table_id: 'ESPN id of the standings table: 0 for drivers, 1 for constructors where the series has them.'
+    table: 'Table name (e.g. "Driver Standings").'
+    athlete_id: 'ESPN athlete id of the driver; null in a constructor table.'
+    athlete_name: 'Driver''s name; null in a constructor table.'
+    athlete_country: 'Country the driver represents, from the flag ESPN shows.'
+    team_name: 'Constructor''s name; null in a driver table.'
+    poles: 'Pole positions.'
+    top5: 'Top-five finishes.'
+    top10: 'Top-ten finishes.'
+    race_aus: 'Points scored at the Australian Grand Prix weekend (Formula 1 only); ESPN''s AUS column.'
+    race_chn: 'Points scored at the Chinese Grand Prix weekend (Formula 1 only); ESPN''s CHN column.'
+    race_jpn: 'Points scored at the Japanese Grand Prix weekend (Formula 1 only); ESPN''s JPN column.'
+    race_brn: 'Points scored at the Bahrain Grand Prix weekend (Formula 1 only); ESPN''s BRN column.'
+    race_sau: 'Points scored at the Saudi Arabian Grand Prix weekend (Formula 1 only); ESPN''s SAU column.'
+    race_mia: 'Points scored at the Miami Grand Prix weekend (Formula 1 only); ESPN''s MIA column.'
+    race_can: 'Points scored at the Canadian Grand Prix weekend (Formula 1 only); ESPN''s CAN column.'
+    race_mco: 'Points scored at the Monaco Grand Prix weekend (Formula 1 only); ESPN''s MCO column.'
+    race_bar: 'Points scored at the Barcelona Grand Prix weekend (Formula 1 only); ESPN''s BAR column.'
+    race_aut: 'Points scored at the Austrian Grand Prix weekend (Formula 1 only); ESPN''s AUT column.'
+    race_gbr: 'Points scored at the British Grand Prix weekend (Formula 1 only); ESPN''s GBR column.'
+    race_bel: 'Points scored at the Belgian Grand Prix weekend (Formula 1 only); ESPN''s BEL column.'
+    race_hun: 'Points scored at the Hungarian Grand Prix weekend (Formula 1 only); ESPN''s HUN column.'
+    race_nld: 'Points scored at the Dutch Grand Prix weekend (Formula 1 only); ESPN''s NLD column.'
+    race_ita: 'Points scored at the Italian Grand Prix weekend (Formula 1 only); ESPN''s ITA column.'
+    race_esp: 'Points scored at the Spanish Grand Prix weekend (Formula 1 only); ESPN''s ESP column.'
+    race_aze: 'Points scored at the Azerbaijan Grand Prix weekend (Formula 1 only); ESPN''s AZE column.'
+    race_mys: 'Points scored at the Malaysian Grand Prix weekend (Formula 1 only); ESPN''s MYS column.'
+    race_sgp: 'Points scored at the Singapore Grand Prix weekend (Formula 1 only); ESPN''s SGP column.'
+    race_usa: 'Points scored at the United States Grand Prix weekend (Formula 1 only); ESPN''s USA column.'
+    race_mex: 'Points scored at the Mexico City Grand Prix weekend (Formula 1 only); ESPN''s MEX column.'
+    race_bra: 'Points scored at the Sao Paulo Grand Prix weekend (Formula 1 only); ESPN''s BRA column.'
+    race_las: 'Points scored at the Las Vegas Grand Prix weekend (Formula 1 only); ESPN''s LAS column.'
+    race_qat: 'Points scored at the Qatar Grand Prix weekend (Formula 1 only); ESPN''s QAT column.'
+    race_uae: 'Points scored at the Abu Dhabi Grand Prix weekend (Formula 1 only); ESPN''s UAE column.'
+standings/rugby:
+    group_name: 'Table the team is in (e.g. "Six Nations").'
+    group_abbreviation: 'Table abbreviation.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_location: 'Team location; null when ESPN sends none.'
+    team_logo: 'URL of the team logo; null when ESPN sends none.'
+    avg_points_against: 'Average points conceded per game; 0 when ESPN does not fill it.'
+    avg_points_for: 'Average points scored per game; 0 when ESPN does not fill it.'
+    differential: 'Average margin per game; 0 when ESPN does not fill it.'
+    division_win_percent: 'Share of division games won, 0 to 1; 0 when ESPN does not fill it.'
+    games_behind: 'Games behind the leader.'
+    league_win_percent: 'Share of conference or league games won, 0 to 1.'
+    games_lost: 'Matches the team has lost this season.'
+    playoff_seed: 'Place in the table.'
+    points_difference: 'Points scored minus points conceded.'
+    streak: 'Current run: wins in a row, negative for losses.'
+    games_drawn: 'Matches the team has drawn this season.'
+    win_percent: 'Share of games won, 0 to 1.'
+    games_won: 'Matches the team has won this season.'
+    bonus_points: 'Table points earned as bonuses on top of the results.'
+    games_bye: 'Rounds in which the team had a bye.'
+    bonus_points_losing: 'Bonus points for losing by a small margin.'
+    tries_against: 'Tries conceded.'
+    bonus_points_try: 'Bonus points for scoring enough tries.'
+    tries_difference: 'Tries scored minus tries conceded.'
+    tries_for: 'Tries the team has scored this season.'
+standings/rugby_league:
+    group_name: 'Table the team is in (e.g. "Six Nations").'
+    group_abbreviation: 'Table abbreviation.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_location: 'Team location; null when ESPN sends none.'
+    team_logo: 'URL of the team logo; null when ESPN sends none.'
+    avg_points_against: 'Average points conceded per game; 0 when ESPN does not fill it.'
+    avg_points_for: 'Average points scored per game; 0 when ESPN does not fill it.'
+    differential: 'Average margin per game; 0 when ESPN does not fill it.'
+    division_win_percent: 'Share of division games won, 0 to 1; 0 when ESPN does not fill it.'
+    games_behind: 'Games behind the leader.'
+    league_win_percent: 'Share of conference or league games won, 0 to 1.'
+    games_lost: 'Matches the team has lost this season.'
+    playoff_seed: 'Place in the table.'
+    points_difference: 'Points scored minus points conceded.'
+    streak: 'Current run: wins in a row, negative for losses.'
+    games_drawn: 'Matches the team has drawn this season.'
+    win_percent: 'Share of games won, 0 to 1.'
+    games_won: 'Matches the team has won this season.'
+    bonus_points: 'Table points earned as bonuses on top of the results.'
+    games_bye: 'Rounds in which the team had a bye.'
+    bonus_points_losing: 'Bonus points for losing by a small margin.'
+    tries_against: 'Tries conceded.'
+    bonus_points_try: 'Bonus points for scoring enough tries.'
+    tries_difference: 'Tries scored minus tries conceded.'
+    tries_for: 'Tries the team has scored this season.'
+standings/volleyball:
+    group_name: 'Table the team is in (e.g. "Six Nations").'
+    group_abbreviation: 'Table abbreviation.'
+    team_name: 'Name of the team as ESPN lists it.'
+    team_display_name: 'Team name as ESPN shows it.'
+    team_location: 'Team location; null when ESPN sends none.'
+    team_logo: 'URL of the team logo; null when ESPN sends none.'
+    avg_points_against: 'Average sets conceded per game; 0 when ESPN does not fill it.'
+    avg_points_for: 'Average sets scored per game; 0 when ESPN does not fill it.'
+    differential: 'Average margin per game; 0 when ESPN does not fill it.'
+    division_win_percent: 'Share of division games won, 0 to 1; 0 when ESPN does not fill it.'
+    games_behind: 'Games behind the leader.'
+    league_win_percent: 'Share of conference or league games won, 0 to 1.'
+    playoff_seed: 'Place in the table.'
+    streak: 'Current run: wins in a row, negative for losses.'
+    win_percent: 'Share of games won, 0 to 1.'
+    neutral_losses: 'Losses at a neutral site.'
+    neutral_wins: 'Wins at a neutral site.'
+news/mma:
+    links_web_short_href: 'Short espn.com link of the article.'
+season_type/australian_football:
+    'week_$ref': 'URL of the ESPN Core API current week.'
+    week_number: 'Number of the current week or round.'
+    week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+season_type/racing:
+    'standings_$ref': 'URL of the ESPN Core API standings of the season type.'
+season_type/rugby_league:
+    'week_$ref': 'URL of the ESPN Core API current week.'
+    week_number: 'Number of the current week or round.'
+    week_start_date: 'Start of the week as ESPN sends it (ISO 8601, UTC).'
+    week_end_date: 'End of the week as ESPN sends it (ISO 8601, UTC).'
+    week_text: 'Name of the week (e.g. "Week 1", "Grand Final").'
+    'week_rankings_$ref': 'URL of the ESPN Core API week''s rankings.'
+athlete_overview/volleyball:
+    next_game_display_name: 'Heading of the block (e.g. "Previous Game").'
+    next_game_league_id: 'ESPN''s numeric id of the league the next match is in.'
+    next_game_league_uid: 'ESPN uid of the league.'
+    next_game_league_name: 'Full name of the league the next match is in.'
+    next_game_league_short_name: 'Abbreviated name of the league the next match is in.'
+    next_game_league_abbreviation: 'League abbreviation.'
+    next_game_league_slug: 'ESPN slug of the league the next match is in.'
+    next_game_league_events: 'JSON-encoded list of the matches in the block.'
+    game_log_display_name: 'Heading of the game log block.'
+season_athlete/racing:
+    '$ref': 'URL of the ESPN Core API record of the driver in this season.'
+    id: 'ESPN athlete id of the driver.'
+    uid: 'ESPN uid of the driver.'
+    type: 'Sport type of the record: "racing".'
+    guid: 'ESPN guid of the driver.'
+    first_name: 'Driver''s first name as ESPN lists it.'
+    last_name: 'Driver''s last name as ESPN lists it.'
+    full_name: 'Driver''s full name as ESPN lists it.'
+    display_name: 'Name as ESPN shows it.'
+    short_name: 'Short name (e.g. "M. Verstappen").'
+    date_of_birth: 'Date of birth as ESPN sends it (ISO 8601, UTC).'
+    links: 'JSON-encoded list of espn.com links for the driver.'
+    slug: 'URL slug of the driver.'
+    linked: 'ESPN''s flag for whether the driver has a player page.'
+    active: 'True while ESPN lists the driver as active.'
+    birth_place_city: 'City the driver was born in.'
+    headshot_href: 'URL of the headshot image.'
+    headshot_alt: 'Alt text of the headshot image.'
+    debut_year: 'Year of the debut, as ESPN records it.'
+    birth_place_state: 'State or region of birth, as ESPN codes it.'
+season_group/field_hockey:
+    abbreviation: 'Group abbreviation.'
+season_group/rugby:
+    abbreviation: 'Group abbreviation.'
+season_group/rugby_league:
+    abbreviation: 'Group abbreviation.'
+season_group/volleyball:
+    abbreviation: 'Group abbreviation.'
+venue/australian_football:
+    short_name: 'Venue name shortened for narrow tables.'
+    images: 'JSON-encoded list of venue images; often empty.'
+    address_zip_code: 'Postal code of the venue''s address.'
+venue/racing:
+    images: 'JSON-encoded list of venue images; often empty.'
+    shape: 'Shape of the track (e.g. "Super Speedway Tri-Oval").'
+    length: 'Lap length, in miles for the captured American tracks.'
+    alternate_id: 'Second id ESPN keeps for the venue.'
+    address_city: 'City or town the track is in.'
+    address_state: 'State or region; for rugby, sometimes the country.'
+    address_country: 'Country the track is in.'
+    country_flag_href: 'URL of the country''s flag image.'
+    country_flag_alt: 'Country the flag stands for.'
+    country_flag_rel: 'JSON-encoded list of link tags on the flag image.'
+venue/rugby:
+    short_name: 'Venue name shortened for narrow tables.'
+    images: 'JSON-encoded list of venue images; often empty.'
+    address_city: 'City or town the venue is in.'
+    address_state: 'State or region; for rugby, sometimes the country.'
+venue/mma:
+    address_city: 'City or town the venue is in.'
+    address_state: 'State or region; for rugby, sometimes the country.'
+    address_address1: 'Street address.'
+    address_country: 'Country the venue is in.'
+venue/rugby_league:
+    short_name: 'Venue name shortened for narrow tables.'
+    images: 'JSON-encoded list of venue images; often empty.'
+    address_city: 'City or town the venue is in.'
+    address_state: 'State or region; for rugby, sometimes the country.'
+venue/volleyball:
+    images: 'JSON-encoded list of venue images; often empty.'
+    address_city: 'City or town the venue is in.'
+    address_state: 'State or region; for rugby, sometimes the country.'
+season_team/australian_football:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+season_team/field_hockey:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+season_team/water_polo:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+season_team/rugby:
+    is_national: 'True for a national team.'
+    form: 'Results of the last five games, W, L or D (e.g. "WWWWL").'
+    'default_league_$ref': 'URL of the ESPN Core API league ESPN files the team under.'
+    'athletes_$ref': 'URL of the ESPN Core API team''s players in the season.'
+season_team/rugby_league:
+    is_national: 'True for a national team.'
+    form: 'Results of the last five games, W, L or D (e.g. "WWWWL").'
+    'athletes_$ref': 'URL of the ESPN Core API team''s players in the season.'
+    'default_league_$ref': 'URL of the ESPN Core API league ESPN files the team under.'
+season_team/volleyball:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+    'athletes_$ref': 'URL of the ESPN Core API team''s players in the season.'
+event_status/racing:
+    flag: 'Flag being shown (e.g. "CHECKER", "GREEN", "YELLOW").'
+event_status/mma:
+    featured: 'ESPN''s flag for a featured bout.'
+    result_id: 'ESPN id of the result type.'
+    result_name: 'Result type (e.g. "decision---unanimous", "kotko").'
+    result_display_name: 'Result type as ESPN shows it (e.g. "Decision - Unanimous").'
+    result_short_display_name: 'Short result type (e.g. "U Dec").'
+    result_description: 'Finishing technique (e.g. "Punches").'
+    result_display_description: 'Finishing technique as ESPN shows it.'
+    result_target_id: 'ESPN id of the target of the finish.'
+    result_target_name: 'Target of the finish (e.g. "head").'
+    result_target_description: 'Target in words.'
+    result_target_display_description: 'Target as ESPN shows it.'
+event_competition/australian_football:
+    marquee: 'ESPN''s flag for a marquee game.'
+    venue_short_name: 'Venue name shortened for narrow tables.'
+    venue_address_zip_code: 'Postal code of the venue.'
+    'statistics_$ref': 'URL of the ESPN Core API game''s statistics.'
+    'leaders_$ref': 'URL of the ESPN Core API game''s leaders.'
+event_competition/field_hockey:
+    last_updated: 'Last change to the record as ESPN sends it (ISO 8601, UTC).'
+    marquee: 'ESPN''s flag for a marquee game.'
+    format_overtime_periods: 'Overtime periods the rules allow.'
+    format_sudden_death_periods: 'Sudden-death periods the rules allow.'
+    format_sudden_death_clock: 'Length of a sudden-death period in seconds.'
+    format_shootout_periods: 'Shootout rounds the rules allow.'
+    format_shootout_display_name: 'Shootout name (e.g. "Penalty Stroke").'
+    format_shootout_slug: 'URL slug of the shootout.'
+event_competition/racing:
+    event_id: 'ESPN event id of the race weekend; the wrappers'' event_id argument.'
+    session_id: 'ESPN competition id of the session; the wrappers'' cid argument. NASCAR and IndyCar reuse the event
+    id.'
+    session: 'Session as ESPN codes it (e.g. "Race", "Qual", "FP1"); null when ESPN names none, as for NASCAR and
+    IndyCar.'
+    session_date: 'Scheduled start of the session as ESPN sends it (ISO 8601, UTC).'
+    position: 'Place in the session''s order, 1 the best; null when ESPN gives none.'
+    start_position: 'Place on the starting grid; null for practice and qualifying.'
+    athlete_id: 'ESPN athlete id of the driver.'
+    winner: 'True for the driver ESPN flags as the winner. Null when ESPN flags nobody, as in several 2026 NASCAR
+    races.'
+    vehicle_number: 'Car number, as text.'
+    manufacturer: 'Manufacturer or constructor (e.g. "Chevrolet", "McLaren").'
+    team: 'Team that entered the car; null when ESPN names none.'
+    sponsor: 'Main sponsor on the car.'
+    owner: 'Owner of the car.'
+    crew_chief: 'Crew chief; ESPN lists one for NASCAR.'
+event_competition/water_polo:
+    last_updated: 'Last change to the record as ESPN sends it (ISO 8601, UTC).'
+    marquee: 'ESPN''s flag for a marquee game.'
+    format_overtime_periods: 'Overtime periods the rules allow.'
+    format_sudden_death_periods: 'Sudden-death periods the rules allow.'
+    format_sudden_death_clock: 'Length of a sudden-death period in seconds.'
+event_competition/rugby:
+    marquee: 'ESPN''s flag for a marquee game.'
+    venue_short_name: 'Venue name shortened for narrow tables.'
+event_competition/mma:
+    event_id: 'ESPN event id of the card.'
+    bout_id: 'ESPN competition id of the bout; the wrappers'' cid argument.'
+    bout_date: 'Scheduled start of the bout as ESPN sends it (ISO 8601, UTC).'
+    match_number: 'Place on the card counted from the top: 1 is the main event.'
+    card_segment: 'Part of the card (e.g. "Main Card", "Prelims").'
+    description: 'Scheduled format (e.g. "5 Rnd (5-5-5-5-5)").'
+    weight_class_id: 'ESPN id of the weight class.'
+    weight_class: 'Weight class (e.g. "Heavyweight").'
+    scheduled_rounds: 'Rounds the bout is scheduled for.'
+    round_seconds: 'Length of a round in seconds.'
+    fighter_1_id: 'ESPN athlete id of the first fighter ESPN lists.'
+    fighter_2_id: 'ESPN athlete id of the second fighter ESPN lists.'
+    winner: 'Fighter who won: 1 for the fighter_1 columns, 2 for fighter_2. Null before a result, and for a draw or a
+    no contest.'
+    venue: 'Full name of the arena the bout is held in.'
+event_competition/rugby_league:
+    marquee: 'ESPN''s flag for a marquee game.'
+event_competition/volleyball:
+    marquee: 'ESPN''s flag for a marquee game.'
+    venue_address_zip_code: 'Postal code of the venue.'
+    format_regulation_details: 'JSON-encoded list of the regulation sets, with the type of each.'
+event_odds/mma:
+    links: 'JSON-encoded list of the provider''s betting links.'
+    away_athlete_odds_favorite: 'True when the away fighter is the favorite.'
+    away_athlete_odds_underdog: 'True when the away fighter is the underdog.'
+    away_athlete_odds_money_line: 'American moneyline of the away fighter.'
+    away_athlete_odds_spread_odds: 'American price of the away fighter''s spread.'
+    away_athlete_odds_open_favorite: 'True when the away fighter opened as the favorite.'
+    away_athlete_odds_open_point_spread_alternate_display_value: 'Opening point spread of the away fighter, on the
+    judges'' scores.'
+    away_athlete_odds_open_point_spread_american: 'Opening point spread of the away fighter, on the judges'' scores.'
+    away_athlete_odds_open_spread_value: 'Opening spread price of the away fighter: decimal odds as a number.'
+    away_athlete_odds_open_spread_display_value: 'Opening spread price of the away fighter: price as ESPN shows it.'
+    away_athlete_odds_open_spread_alternate_display_value: 'Opening spread price of the away fighter: price as
+    American odds.'
+    away_athlete_odds_open_spread_decimal: 'Opening spread price of the away fighter: price as decimal odds.'
+    away_athlete_odds_open_spread_fraction: 'Opening spread price of the away fighter: price as fractional odds.'
+    away_athlete_odds_open_spread_american: 'Opening spread price of the away fighter: price as American odds.'
+    away_athlete_odds_open_money_line_value: 'Opening moneyline of the away fighter: decimal odds as a number.'
+    away_athlete_odds_open_money_line_display_value: 'Opening moneyline of the away fighter: price as ESPN shows it.'
+    away_athlete_odds_open_money_line_alternate_display_value: 'Opening moneyline of the away fighter: price as
+    American odds.'
+    away_athlete_odds_open_money_line_decimal: 'Opening moneyline of the away fighter: price as decimal odds.'
+    away_athlete_odds_open_money_line_fraction: 'Opening moneyline of the away fighter: price as fractional odds.'
+    away_athlete_odds_open_money_line_american: 'Opening moneyline of the away fighter: price as American odds.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_value: 'Opening price on the away fighter winning by a knockout,
+    technical knockout or disqualification: decimal odds as a number.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_display_value: 'Opening price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_alternate_display_value: 'Opening price on the away fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_decimal: 'Opening price on the away fighter winning by a knockout,
+    technical knockout or disqualification: price as decimal odds.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_fraction: 'Opening price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    away_athlete_odds_open_victory_method_ko_tko_dq_american: 'Opening price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_open_victory_method_submission_value: 'Opening price on the away fighter winning by submission:
+    decimal odds as a number.'
+    away_athlete_odds_open_victory_method_submission_display_value: 'Opening price on the away fighter winning by
+    submission: price as ESPN shows it.'
+    away_athlete_odds_open_victory_method_submission_alternate_display_value: 'Opening price on the away fighter
+    winning by submission: price as American odds.'
+    away_athlete_odds_open_victory_method_submission_decimal: 'Opening price on the away fighter winning by
+    submission: price as decimal odds.'
+    away_athlete_odds_open_victory_method_submission_fraction: 'Opening price on the away fighter winning by
+    submission: price as fractional odds.'
+    away_athlete_odds_open_victory_method_submission_american: 'Opening price on the away fighter winning by
+    submission: price as American odds.'
+    away_athlete_odds_open_victory_method_points_value: 'Opening price on the away fighter winning by decision:
+    decimal odds as a number.'
+    away_athlete_odds_open_victory_method_points_display_value: 'Opening price on the away fighter winning by
+    decision: price as ESPN shows it.'
+    away_athlete_odds_open_victory_method_points_alternate_display_value: 'Opening price on the away fighter winning
+    by decision: price as American odds.'
+    away_athlete_odds_open_victory_method_points_decimal: 'Opening price on the away fighter winning by decision:
+    price as decimal odds.'
+    away_athlete_odds_open_victory_method_points_fraction: 'Opening price on the away fighter winning by decision:
+    price as fractional odds.'
+    away_athlete_odds_open_victory_method_points_american: 'Opening price on the away fighter winning by decision:
+    price as American odds.'
+    away_athlete_odds_close_point_spread_alternate_display_value: 'Closing point spread of the away fighter, on the
+    judges'' scores.'
+    away_athlete_odds_close_point_spread_american: 'Closing point spread of the away fighter, on the judges'' scores.'
+    away_athlete_odds_close_spread_value: 'Closing spread price of the away fighter: decimal odds as a number.'
+    away_athlete_odds_close_spread_display_value: 'Closing spread price of the away fighter: price as ESPN shows it.'
+    away_athlete_odds_close_spread_alternate_display_value: 'Closing spread price of the away fighter: price as
+    American odds.'
+    away_athlete_odds_close_spread_decimal: 'Closing spread price of the away fighter: price as decimal odds.'
+    away_athlete_odds_close_spread_fraction: 'Closing spread price of the away fighter: price as fractional odds.'
+    away_athlete_odds_close_spread_american: 'Closing spread price of the away fighter: price as American odds.'
+    away_athlete_odds_close_money_line_value: 'Closing moneyline of the away fighter: decimal odds as a number.'
+    away_athlete_odds_close_money_line_display_value: 'Closing moneyline of the away fighter: price as ESPN shows it.'
+    away_athlete_odds_close_money_line_alternate_display_value: 'Closing moneyline of the away fighter: price as
+    American odds.'
+    away_athlete_odds_close_money_line_decimal: 'Closing moneyline of the away fighter: price as decimal odds.'
+    away_athlete_odds_close_money_line_fraction: 'Closing moneyline of the away fighter: price as fractional odds.'
+    away_athlete_odds_close_money_line_american: 'Closing moneyline of the away fighter: price as American odds.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_value: 'Closing price on the away fighter winning by a knockout,
+    technical knockout or disqualification: decimal odds as a number.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_display_value: 'Closing price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_alternate_display_value: 'Closing price on the away fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_decimal: 'Closing price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as decimal odds.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_fraction: 'Closing price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    away_athlete_odds_close_victory_method_ko_tko_dq_american: 'Closing price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_close_victory_method_submission_value: 'Closing price on the away fighter winning by submission:
+    decimal odds as a number.'
+    away_athlete_odds_close_victory_method_submission_display_value: 'Closing price on the away fighter winning by
+    submission: price as ESPN shows it.'
+    away_athlete_odds_close_victory_method_submission_alternate_display_value: 'Closing price on the away fighter
+    winning by submission: price as American odds.'
+    away_athlete_odds_close_victory_method_submission_decimal: 'Closing price on the away fighter winning by
+    submission: price as decimal odds.'
+    away_athlete_odds_close_victory_method_submission_fraction: 'Closing price on the away fighter winning by
+    submission: price as fractional odds.'
+    away_athlete_odds_close_victory_method_submission_american: 'Closing price on the away fighter winning by
+    submission: price as American odds.'
+    away_athlete_odds_close_victory_method_points_value: 'Closing price on the away fighter winning by decision:
+    decimal odds as a number.'
+    away_athlete_odds_close_victory_method_points_display_value: 'Closing price on the away fighter winning by
+    decision: price as ESPN shows it.'
+    away_athlete_odds_close_victory_method_points_alternate_display_value: 'Closing price on the away fighter winning
+    by decision: price as American odds.'
+    away_athlete_odds_close_victory_method_points_decimal: 'Closing price on the away fighter winning by decision:
+    price as decimal odds.'
+    away_athlete_odds_close_victory_method_points_fraction: 'Closing price on the away fighter winning by decision:
+    price as fractional odds.'
+    away_athlete_odds_close_victory_method_points_american: 'Closing price on the away fighter winning by decision:
+    price as American odds.'
+    away_athlete_odds_current_point_spread_alternate_display_value: 'Current point spread of the away fighter, on the
+    judges'' scores.'
+    away_athlete_odds_current_point_spread_american: 'Current point spread of the away fighter, on the judges''
+    scores.'
+    away_athlete_odds_current_spread_value: 'Current spread price of the away fighter: decimal odds as a number.'
+    away_athlete_odds_current_spread_display_value: 'Current spread price of the away fighter: price as ESPN shows
+    it.'
+    away_athlete_odds_current_spread_alternate_display_value: 'Current spread price of the away fighter: price as
+    American odds.'
+    away_athlete_odds_current_spread_decimal: 'Current spread price of the away fighter: price as decimal odds.'
+    away_athlete_odds_current_spread_fraction: 'Current spread price of the away fighter: price as fractional odds.'
+    away_athlete_odds_current_spread_american: 'Current spread price of the away fighter: price as American odds.'
+    away_athlete_odds_current_money_line_value: 'Current moneyline of the away fighter: decimal odds as a number.'
+    away_athlete_odds_current_money_line_display_value: 'Current moneyline of the away fighter: price as ESPN shows
+    it.'
+    away_athlete_odds_current_money_line_alternate_display_value: 'Current moneyline of the away fighter: price as
+    American odds.'
+    away_athlete_odds_current_money_line_decimal: 'Current moneyline of the away fighter: price as decimal odds.'
+    away_athlete_odds_current_money_line_fraction: 'Current moneyline of the away fighter: price as fractional odds.'
+    away_athlete_odds_current_money_line_american: 'Current moneyline of the away fighter: price as American odds.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_value: 'Current price on the away fighter winning by a
+    knockout, technical knockout or disqualification: decimal odds as a number.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_display_value: 'Current price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_alternate_display_value: 'Current price on the away fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_decimal: 'Current price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as decimal odds.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_fraction: 'Current price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    away_athlete_odds_current_victory_method_ko_tko_dq_american: 'Current price on the away fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    away_athlete_odds_current_victory_method_submission_value: 'Current price on the away fighter winning by
+    submission: decimal odds as a number.'
+    away_athlete_odds_current_victory_method_submission_display_value: 'Current price on the away fighter winning by
+    submission: price as ESPN shows it.'
+    away_athlete_odds_current_victory_method_submission_alternate_display_value: 'Current price on the away fighter
+    winning by submission: price as American odds.'
+    away_athlete_odds_current_victory_method_submission_decimal: 'Current price on the away fighter winning by
+    submission: price as decimal odds.'
+    away_athlete_odds_current_victory_method_submission_fraction: 'Current price on the away fighter winning by
+    submission: price as fractional odds.'
+    away_athlete_odds_current_victory_method_submission_american: 'Current price on the away fighter winning by
+    submission: price as American odds.'
+    away_athlete_odds_current_victory_method_points_value: 'Current price on the away fighter winning by decision:
+    decimal odds as a number.'
+    away_athlete_odds_current_victory_method_points_display_value: 'Current price on the away fighter winning by
+    decision: price as ESPN shows it.'
+    away_athlete_odds_current_victory_method_points_alternate_display_value: 'Current price on the away fighter
+    winning by decision: price as American odds.'
+    away_athlete_odds_current_victory_method_points_decimal: 'Current price on the away fighter winning by decision:
+    price as decimal odds.'
+    away_athlete_odds_current_victory_method_points_fraction: 'Current price on the away fighter winning by decision:
+    price as fractional odds.'
+    away_athlete_odds_current_victory_method_points_american: 'Current price on the away fighter winning by decision:
+    price as American odds.'
+    'away_athlete_odds_athlete_$ref': 'URL of the ESPN Core API away fighter; ESPN''s home and away here only tell the
+    two fighters apart.'
+    home_athlete_odds_favorite: 'True when the home fighter is the favorite.'
+    home_athlete_odds_underdog: 'True when the home fighter is the underdog.'
+    home_athlete_odds_money_line: 'American moneyline of the home fighter.'
+    home_athlete_odds_spread_odds: 'American price of the home fighter''s spread.'
+    home_athlete_odds_open_favorite: 'True when the home fighter opened as the favorite.'
+    home_athlete_odds_open_point_spread_alternate_display_value: 'Opening point spread of the home fighter, on the
+    judges'' scores.'
+    home_athlete_odds_open_point_spread_american: 'Opening point spread of the home fighter, on the judges'' scores.'
+    home_athlete_odds_open_spread_value: 'Opening spread price of the home fighter: decimal odds as a number.'
+    home_athlete_odds_open_spread_display_value: 'Opening spread price of the home fighter: price as ESPN shows it.'
+    home_athlete_odds_open_spread_alternate_display_value: 'Opening spread price of the home fighter: price as
+    American odds.'
+    home_athlete_odds_open_spread_decimal: 'Opening spread price of the home fighter: price as decimal odds.'
+    home_athlete_odds_open_spread_fraction: 'Opening spread price of the home fighter: price as fractional odds.'
+    home_athlete_odds_open_spread_american: 'Opening spread price of the home fighter: price as American odds.'
+    home_athlete_odds_open_money_line_value: 'Opening moneyline of the home fighter: decimal odds as a number.'
+    home_athlete_odds_open_money_line_display_value: 'Opening moneyline of the home fighter: price as ESPN shows it.'
+    home_athlete_odds_open_money_line_alternate_display_value: 'Opening moneyline of the home fighter: price as
+    American odds.'
+    home_athlete_odds_open_money_line_decimal: 'Opening moneyline of the home fighter: price as decimal odds.'
+    home_athlete_odds_open_money_line_fraction: 'Opening moneyline of the home fighter: price as fractional odds.'
+    home_athlete_odds_open_money_line_american: 'Opening moneyline of the home fighter: price as American odds.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_value: 'Opening price on the home fighter winning by a knockout,
+    technical knockout or disqualification: decimal odds as a number.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_display_value: 'Opening price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_alternate_display_value: 'Opening price on the home fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_decimal: 'Opening price on the home fighter winning by a knockout,
+    technical knockout or disqualification: price as decimal odds.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_fraction: 'Opening price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    home_athlete_odds_open_victory_method_ko_tko_dq_american: 'Opening price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_open_victory_method_submission_value: 'Opening price on the home fighter winning by submission:
+    decimal odds as a number.'
+    home_athlete_odds_open_victory_method_submission_display_value: 'Opening price on the home fighter winning by
+    submission: price as ESPN shows it.'
+    home_athlete_odds_open_victory_method_submission_alternate_display_value: 'Opening price on the home fighter
+    winning by submission: price as American odds.'
+    home_athlete_odds_open_victory_method_submission_decimal: 'Opening price on the home fighter winning by
+    submission: price as decimal odds.'
+    home_athlete_odds_open_victory_method_submission_fraction: 'Opening price on the home fighter winning by
+    submission: price as fractional odds.'
+    home_athlete_odds_open_victory_method_submission_american: 'Opening price on the home fighter winning by
+    submission: price as American odds.'
+    home_athlete_odds_open_victory_method_points_value: 'Opening price on the home fighter winning by decision:
+    decimal odds as a number.'
+    home_athlete_odds_open_victory_method_points_display_value: 'Opening price on the home fighter winning by
+    decision: price as ESPN shows it.'
+    home_athlete_odds_open_victory_method_points_alternate_display_value: 'Opening price on the home fighter winning
+    by decision: price as American odds.'
+    home_athlete_odds_open_victory_method_points_decimal: 'Opening price on the home fighter winning by decision:
+    price as decimal odds.'
+    home_athlete_odds_open_victory_method_points_fraction: 'Opening price on the home fighter winning by decision:
+    price as fractional odds.'
+    home_athlete_odds_open_victory_method_points_american: 'Opening price on the home fighter winning by decision:
+    price as American odds.'
+    home_athlete_odds_close_point_spread_alternate_display_value: 'Closing point spread of the home fighter, on the
+    judges'' scores.'
+    home_athlete_odds_close_point_spread_american: 'Closing point spread of the home fighter, on the judges'' scores.'
+    home_athlete_odds_close_spread_value: 'Closing spread price of the home fighter: decimal odds as a number.'
+    home_athlete_odds_close_spread_display_value: 'Closing spread price of the home fighter: price as ESPN shows it.'
+    home_athlete_odds_close_spread_alternate_display_value: 'Closing spread price of the home fighter: price as
+    American odds.'
+    home_athlete_odds_close_spread_decimal: 'Closing spread price of the home fighter: price as decimal odds.'
+    home_athlete_odds_close_spread_fraction: 'Closing spread price of the home fighter: price as fractional odds.'
+    home_athlete_odds_close_spread_american: 'Closing spread price of the home fighter: price as American odds.'
+    home_athlete_odds_close_money_line_value: 'Closing moneyline of the home fighter: decimal odds as a number.'
+    home_athlete_odds_close_money_line_display_value: 'Closing moneyline of the home fighter: price as ESPN shows it.'
+    home_athlete_odds_close_money_line_alternate_display_value: 'Closing moneyline of the home fighter: price as
+    American odds.'
+    home_athlete_odds_close_money_line_decimal: 'Closing moneyline of the home fighter: price as decimal odds.'
+    home_athlete_odds_close_money_line_fraction: 'Closing moneyline of the home fighter: price as fractional odds.'
+    home_athlete_odds_close_money_line_american: 'Closing moneyline of the home fighter: price as American odds.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_value: 'Closing price on the home fighter winning by a knockout,
+    technical knockout or disqualification: decimal odds as a number.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_display_value: 'Closing price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_alternate_display_value: 'Closing price on the home fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_decimal: 'Closing price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as decimal odds.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_fraction: 'Closing price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    home_athlete_odds_close_victory_method_ko_tko_dq_american: 'Closing price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_close_victory_method_submission_value: 'Closing price on the home fighter winning by submission:
+    decimal odds as a number.'
+    home_athlete_odds_close_victory_method_submission_display_value: 'Closing price on the home fighter winning by
+    submission: price as ESPN shows it.'
+    home_athlete_odds_close_victory_method_submission_alternate_display_value: 'Closing price on the home fighter
+    winning by submission: price as American odds.'
+    home_athlete_odds_close_victory_method_submission_decimal: 'Closing price on the home fighter winning by
+    submission: price as decimal odds.'
+    home_athlete_odds_close_victory_method_submission_fraction: 'Closing price on the home fighter winning by
+    submission: price as fractional odds.'
+    home_athlete_odds_close_victory_method_submission_american: 'Closing price on the home fighter winning by
+    submission: price as American odds.'
+    home_athlete_odds_close_victory_method_points_value: 'Closing price on the home fighter winning by decision:
+    decimal odds as a number.'
+    home_athlete_odds_close_victory_method_points_display_value: 'Closing price on the home fighter winning by
+    decision: price as ESPN shows it.'
+    home_athlete_odds_close_victory_method_points_alternate_display_value: 'Closing price on the home fighter winning
+    by decision: price as American odds.'
+    home_athlete_odds_close_victory_method_points_decimal: 'Closing price on the home fighter winning by decision:
+    price as decimal odds.'
+    home_athlete_odds_close_victory_method_points_fraction: 'Closing price on the home fighter winning by decision:
+    price as fractional odds.'
+    home_athlete_odds_close_victory_method_points_american: 'Closing price on the home fighter winning by decision:
+    price as American odds.'
+    home_athlete_odds_current_point_spread_alternate_display_value: 'Current point spread of the home fighter, on the
+    judges'' scores.'
+    home_athlete_odds_current_point_spread_american: 'Current point spread of the home fighter, on the judges''
+    scores.'
+    home_athlete_odds_current_spread_value: 'Current spread price of the home fighter: decimal odds as a number.'
+    home_athlete_odds_current_spread_display_value: 'Current spread price of the home fighter: price as ESPN shows
+    it.'
+    home_athlete_odds_current_spread_alternate_display_value: 'Current spread price of the home fighter: price as
+    American odds.'
+    home_athlete_odds_current_spread_decimal: 'Current spread price of the home fighter: price as decimal odds.'
+    home_athlete_odds_current_spread_fraction: 'Current spread price of the home fighter: price as fractional odds.'
+    home_athlete_odds_current_spread_american: 'Current spread price of the home fighter: price as American odds.'
+    home_athlete_odds_current_money_line_value: 'Current moneyline of the home fighter: decimal odds as a number.'
+    home_athlete_odds_current_money_line_display_value: 'Current moneyline of the home fighter: price as ESPN shows
+    it.'
+    home_athlete_odds_current_money_line_alternate_display_value: 'Current moneyline of the home fighter: price as
+    American odds.'
+    home_athlete_odds_current_money_line_decimal: 'Current moneyline of the home fighter: price as decimal odds.'
+    home_athlete_odds_current_money_line_fraction: 'Current moneyline of the home fighter: price as fractional odds.'
+    home_athlete_odds_current_money_line_american: 'Current moneyline of the home fighter: price as American odds.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_value: 'Current price on the home fighter winning by a
+    knockout, technical knockout or disqualification: decimal odds as a number.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_display_value: 'Current price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as ESPN shows it.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_alternate_display_value: 'Current price on the home fighter
+    winning by a knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_decimal: 'Current price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as decimal odds.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_fraction: 'Current price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as fractional odds.'
+    home_athlete_odds_current_victory_method_ko_tko_dq_american: 'Current price on the home fighter winning by a
+    knockout, technical knockout or disqualification: price as American odds.'
+    home_athlete_odds_current_victory_method_submission_value: 'Current price on the home fighter winning by
+    submission: decimal odds as a number.'
+    home_athlete_odds_current_victory_method_submission_display_value: 'Current price on the home fighter winning by
+    submission: price as ESPN shows it.'
+    home_athlete_odds_current_victory_method_submission_alternate_display_value: 'Current price on the home fighter
+    winning by submission: price as American odds.'
+    home_athlete_odds_current_victory_method_submission_decimal: 'Current price on the home fighter winning by
+    submission: price as decimal odds.'
+    home_athlete_odds_current_victory_method_submission_fraction: 'Current price on the home fighter winning by
+    submission: price as fractional odds.'
+    home_athlete_odds_current_victory_method_submission_american: 'Current price on the home fighter winning by
+    submission: price as American odds.'
+    home_athlete_odds_current_victory_method_points_value: 'Current price on the home fighter winning by decision:
+    decimal odds as a number.'
+    home_athlete_odds_current_victory_method_points_display_value: 'Current price on the home fighter winning by
+    decision: price as ESPN shows it.'
+    home_athlete_odds_current_victory_method_points_alternate_display_value: 'Current price on the home fighter
+    winning by decision: price as American odds.'
+    home_athlete_odds_current_victory_method_points_decimal: 'Current price on the home fighter winning by decision:
+    price as decimal odds.'
+    home_athlete_odds_current_victory_method_points_fraction: 'Current price on the home fighter winning by decision:
+    price as fractional odds.'
+    home_athlete_odds_current_victory_method_points_american: 'Current price on the home fighter winning by decision:
+    price as American odds.'
+    'home_athlete_odds_athlete_$ref': 'URL of the ESPN Core API home fighter; ESPN''s home and away here only tell the
+    two fighters apart.'
+    over_under: 'Rounds total the over and under prices refer to (e.g. 3.5).'
+    spread: 'Point spread on the judges'' scores, as ESPN sends it.'
+team_core/australian_football:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+team_core/field_hockey:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+team_core/water_polo:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+team_core/rugby:
+    is_national: 'True for a national team.'
+    form: 'Results of the last five games, W, L or D (e.g. "WWWWL").'
+    'leaders_$ref': 'URL of the ESPN Core API team''s statistical leaders.'
+    'default_league_$ref': 'URL of the ESPN Core API league ESPN files the team under.'
+team_core/rugby_league:
+    is_national: 'True for a national team.'
+    form: 'Results of the last five games, W, L or D (e.g. "WWWWL").'
+    'default_league_$ref': 'URL of the ESPN Core API league ESPN files the team under.'
+team_core/volleyball:
+    nickname: 'Nickname ESPN gives the team, often the same as its name.'
+    alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
 # ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
 # through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:

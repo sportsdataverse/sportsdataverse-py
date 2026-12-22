@@ -1,0 +1,13 @@
+schema: circuits
+kind: dataframe
+description: "One row per circuit, as links."
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: count
+  type: integer
+  description: ''
+- name: page_count
+  type: integer
+  description: ''

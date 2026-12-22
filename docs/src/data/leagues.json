@@ -529,6 +529,46 @@
           "group": "Tennis"
         },
         {
+          "prefix": "racing",
+          "label": "Racing (F1, IndyCar, NASCAR)",
+          "group": "Motorsport"
+        },
+        {
+          "prefix": "mma",
+          "label": "MMA",
+          "group": "Combat sports"
+        },
+        {
+          "prefix": "rugby",
+          "label": "Rugby union",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "rugby_league",
+          "label": "Rugby league",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "australian_football",
+          "label": "Australian football",
+          "group": "Rugby & Australian football"
+        },
+        {
+          "prefix": "volleyball",
+          "label": "Volleyball",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
+          "prefix": "water_polo",
+          "label": "Water polo",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
+          "prefix": "field_hockey",
+          "label": "Field hockey",
+          "group": "Volleyball, field hockey & water polo"
+        },
+        {
           "prefix": "odds",
           "label": "Betting odds",
           "group": "Betting & prediction markets"

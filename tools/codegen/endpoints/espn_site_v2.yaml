@@ -57,6 +57,48 @@ endpoints:
       dates: >-
         One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is
         rejected with HTTP 400; request each day.
+    racing:
+      season_type: 'ESPN ignores it for racing.'
+      dates: >-
+        One day (YYYYMMDD), a range (YYYYMMDD-YYYYMMDD), a month (YYYYMM) or a season (YYYY); omitted, the
+        current or next race weekend.
+      week: 'Not a racing filter: any week returns no events.'
+      groups: 'Not a racing filter: ESPN refuses it with HTTP 400 (ValueError).'
+    mma:
+      season_type: 'ESPN ignores it for MMA.'
+      dates: >-
+        One day (YYYYMMDD), a range (YYYYMMDD-YYYYMMDD), a month (YYYYMM) or a season (YYYY); omitted, the
+        current or next card.
+      week: 'Not an MMA filter: any week returns no events.'
+      groups: 'Not an MMA filter: ESPN refuses it (AssetFetchError).'
+    rugby:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError).
+      week: 'Not a rugby filter: any week returns no matches.'
+    rugby_league:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError).
+      week: 'Not a filter here: any week returns no matches.'
+    australian_football:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError).
+      week: 'Round of the current season.'
+    volleyball:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError). A women's season is over 1,000 matches, more than ESPN returns at once: ask by day.
+      week: 'Not a filter here: ESPN refuses it (ValueError or AssetFetchError).'
+    water_polo:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError).
+    field_hockey:
+      dates: >-
+        One day (YYYYMMDD), a month (YYYYMM) or a season (YYYY). ESPN refuses a range of days with HTTP 400
+        (ValueError).
   league_example_args:
     pwhl:
       dates: '20261217'
@@ -67,6 +109,22 @@ endpoints:
     cricket: {}
     tennis:  # the 2026 US Open men's final
       dates: '20260913'
+    racing:
+      dates: '20261204'
+    mma:
+      dates: '20261212'
+    rugby:
+      dates: '20260314'
+    rugby_league:
+      dates: '20260927'
+    australian_football:
+      dates: '20260926'
+    volleyball:
+      dates: '20261220'
+    water_polo:
+      dates: '20261206'
+    field_hockey:
+      dates: '20261122'
 # Golf only. The tournament leaderboard lives at /golf/leaderboard with the league as a
 # query param (``/golf/{league}/leaderboard`` is 404), so the slug travels as ``league=``
 # (``league_query``). It carries what the scoreboard lacks: the displayed position (``T5``)
@@ -108,6 +166,18 @@ endpoints:
       event_id: '401935222'
     lacrosse:
       event_id: '401867221'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
 # The Site v2 /calendar (and its /calendar/{offseason,regular-season,postseason,ondays}
 # sub-paths) is 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15). The Core v2
 # league calendar (``league_calendar``) answers in all eight.
@@ -140,6 +210,10 @@ endpoints:
   league_param_docs:
     tennis:
       team: Not a tennis filter; a player's id returns no articles.
+    racing:
+      team: 'Not a racing filter; a driver''s id returns no articles.'
+    mma:
+      team: 'Not an MMA filter; a fighter''s id returns no articles.'
   parser: parse_news
   returns_schema: news
 - short: injuries
@@ -225,6 +299,18 @@ endpoints:
   league_example_args:
     lacrosse:
       team_id: '122896'
+    rugby:
+      team_id: '3'
+    rugby_league:
+      team_id: '289199'
+    australian_football:
+      team_id: '1'
+    volleyball:
+      team_id: '221'
+    water_polo:
+      team_id: '26'
+    field_hockey:
+      team_id: '77'
 - short: team_roster
   scope: universal
   path: /{sport}/{league}/teams/{team_id}/roster
@@ -265,6 +351,14 @@ endpoints:
     golf:  # a team match-play league (pga answers 400); probed 2026-11-26
       league: tgl
       team_id: '130349'
+    australian_football:
+      team_id: '1'
+    volleyball:
+      team_id: '221'
+    water_polo:
+      team_id: '26'
+    field_hockey:
+      team_id: '77'
 - short: team_record
   summary: >-
     ESPN answers this team route with an empty object.
@@ -445,6 +539,13 @@ endpoints:
   league_example_args:
     golf:  # the team shorts answer only for the team match-play leagues
       league: tgl
+  league_param_docs:
+    racing:
+      season: 'Season (YYYY).'
+      group: >-
+        ``1`` returns the constructors for Formula 1; the other series have drivers only and refuse it
+        (AssetFetchError).
+      standings_type: 'ESPN ignores it for racing.'
 - short: rankings
   returns_schema: rankings
   scope: ncaa

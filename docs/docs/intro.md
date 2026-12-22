@@ -169,6 +169,15 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | More sports & sources (Lacrosse) | [Lacrosse](lacrosse/) | `sportsdataverse.lacrosse` | ESPN (35), Premier Lacrosse League stats API (19) |
 | More sports & sources (Golf) | [Golf](golf/) | `sportsdataverse.golf` | ESPN (46), PGA TOUR GraphQL API (21) |
 | More sports & sources (Tennis) | [Tennis](tennis/) | `sportsdataverse.tennis` | ESPN (34): site API (v2) 4, core API (v2) 30 |
+| More sports & sources (Motorsport) | [Racing (F1, IndyCar, NASCAR)](racing/) | `sportsdataverse.racing` | ESPN (35): site API (v2) 4, core API (v2) 31 |
+| More sports & sources (Motorsport) | [Formula 1](f1/) | `sportsdataverse.f1` | Jolpica F1 API (Ergast-compatible) (17): Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour) 15, Hand-written wrappers 2 |
+| More sports & sources (Combat sports) | [MMA](mma/) | `sportsdataverse.mma` | ESPN (30): site API (v2) 2, web API (v3) 1, core API (v2) 27 |
+| More sports & sources (Rugby & Australian football) | [Rugby union](rugby/) | `sportsdataverse.rugby` | ESPN (38): site API (v2) 7, core API (v2) 31 |
+| More sports & sources (Rugby & Australian football) | [Rugby league](rugby_league/) | `sportsdataverse.rugby_league` | ESPN (43): site API (v2) 7, core API (v2) 36 |
+| More sports & sources (Rugby & Australian football) | [Australian football](australian_football/) | `sportsdataverse.australian_football` | ESPN (36): site API (v2) 7, core API (v2) 29 |
+| More sports & sources (Volleyball, field hockey & water polo) | [Volleyball](volleyball/) | `sportsdataverse.volleyball` | ESPN (46): site API (v2) 9, web API (v3) 1, core API (v2) 36 |
+| More sports & sources (Volleyball, field hockey & water polo) | [Water polo](water_polo/) | `sportsdataverse.water_polo` | ESPN (22): site API (v2) 4, core API (v2) 18 |
+| More sports & sources (Volleyball, field hockey & water polo) | [Field hockey](field_hockey/) | `sportsdataverse.field_hockey` | ESPN (29): site API (v2) 7, core API (v2) 22 |
 | More sports & sources (Betting & prediction markets) | [Betting odds](odds/) | `sportsdataverse.odds` | The Odds API (11), Polymarket (14), Kalshi (11) |
 | More sports & sources (Cross-sport providers) | [CBS Sports](cbs/) | `sportsdataverse.providers.cbs` | CBS Sports NAPI (82) |
 | More sports & sources (Cross-sport providers) | [Yahoo Sports](yahoo/) | `sportsdataverse.providers.yahoo` | Yahoo Sports Shangrila (105) |
@@ -176,7 +185,6 @@ Parser-backed wrappers return a polars DataFrame by default; see
 | More sports & sources (Cross-sport providers) | [ESPN content (news)](espn_content/) | `sportsdataverse.providers.espn_content` | ESPN (3) |
 | More sports & sources (Cross-sport providers) | [ESPN Fantasy](espn_fantasy/) | `sportsdataverse.providers.espn_fantasy` | ESPN (16) |
 | More sports & sources (Cross-sport providers) | [TheSportsDB](thesportsdb/) | `sportsdataverse.providers.thesportsdb` | TheSportsDB (12) |
-| More sports & sources (Motorsport) | [Formula 1](f1/) | `sportsdataverse.f1` | Jolpica F1 API (Ergast-compatible) (17): Jolpica F1 API (api.jolpi.ca, Ergast-compatible; CC BY-NC-SA 4.0, 500 requests/hour) 15, Hand-written wrappers 2 |
 <!-- END generated: leagues-and-sources -->
 
 ## Errors

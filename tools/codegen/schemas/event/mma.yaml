@@ -1,0 +1,49 @@
+schema: event
+kind: dataframe
+description: "MMA: one row per bout of the card."
+columns:
+- name: event_id
+  type: integer
+  description: ''
+- name: bout_id
+  type: integer
+  description: ''
+- name: bout_date
+  type: character
+  description: ''
+- name: match_number
+  type: integer
+  description: ''
+- name: card_segment
+  type: character
+  description: ''
+- name: description
+  type: character
+  description: ''
+- name: weight_class_id
+  type: integer
+  description: ''
+- name: weight_class
+  type: character
+  description: ''
+- name: scheduled_rounds
+  type: integer
+  description: ''
+- name: round_seconds
+  type: integer
+  description: ''
+- name: fighter_1_id
+  type: integer
+  description: ''
+- name: fighter_2_id
+  type: integer
+  description: ''
+- name: winner
+  type: integer
+  description: ''
+- name: venue_id
+  type: integer
+  description: ''
+- name: venue
+  type: character
+  description: ''

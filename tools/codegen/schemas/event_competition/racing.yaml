@@ -1,0 +1,46 @@
+schema: event_competition
+kind: dataframe
+description: "Racing: one row per driver of the session."
+columns:
+- name: event_id
+  type: integer
+  description: ''
+- name: session_id
+  type: integer
+  description: ''
+- name: session
+  type: character
+  description: ''
+- name: session_date
+  type: character
+  description: ''
+- name: position
+  type: integer
+  description: ''
+- name: start_position
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: winner
+  type: logical
+  description: ''
+- name: vehicle_number
+  type: character
+  description: ''
+- name: manufacturer
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: sponsor
+  type: character
+  description: ''
+- name: owner
+  type: character
+  description: ''
+- name: crew_chief
+  type: character
+  description: ''
