@@ -1,0 +1,640 @@
+{
+ "fit_seasons": [
+  2007,
+  2013
+ ],
+ "tune": [
+  2007,
+  2010
+ ],
+ "check": [
+  2011,
+  2013
+ ],
+ "stats": {
+  "pts": {
+   "window_pad": 164.0461190007065,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 80.22416818648115,
+      "half_life": 118.87201938431544,
+      "drift": 0.0,
+      "season": 0.9970627925763155,
+      "team": 0.5628728471159915
+     },
+     "cut_vs_window": 0.05818656688507362,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 263.50837071345774,
+      "half_life": 365.0,
+      "drift": 3.360246292561754e-06,
+      "season": 0.00017756658694223458,
+      "team": 0.0010351202660677265
+     },
+     "cut_vs_window": 0.0646987763491953,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 74.54937010931302,
+     "half_life": 125.41207932989639,
+     "drift": 0.0,
+     "season": 0.9760835871588355,
+     "team": 0.607082863318253
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 202.4629191506796,
+     "half_life": 365.0,
+     "drift": 3.832423018589018e-06,
+     "season": 7.808939630857499e-07,
+     "team": 0.0008934666709166069
+    }
+   },
+   "form": "kalman"
+  },
+  "fga": {
+   "window_pad": 127.7592459375751,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 49.13126848827553,
+      "half_life": 95.46982727979581,
+      "drift": 0.0,
+      "season": 0.9948879792250214,
+      "team": 0.4119353566818501
+     },
+     "cut_vs_window": 0.11103692708893831,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 137.8676861907542,
+      "half_life": 365.0,
+      "drift": 7.43870008955493e-06,
+      "season": 3.2378594397031234e-08,
+      "team": 0.0023838050545634936
+     },
+     "cut_vs_window": 0.1238950261155839,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 45.956537323133716,
+     "half_life": 98.61100086827177,
+     "drift": 0.0,
+     "season": 0.9995215168760433,
+     "team": 0.45129080012460876
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 120.77322322492498,
+     "half_life": 365.0,
+     "drift": 7.5355581914821955e-06,
+     "season": 3.6762889509885105e-08,
+     "team": 0.0022248966499779465
+    }
+   },
+   "form": "kalman"
+  },
+  "fg3a": {
+   "window_pad": 22.20122797882769,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 13.196416007375632,
+      "half_life": 82.87176418914586,
+      "drift": 0.0,
+      "season": 0.9994837986043518,
+      "team": 0.5981879775639365
+     },
+     "cut_vs_window": 0.12288641500332453,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 25.48701288930904,
+      "half_life": 365.0,
+      "drift": 1.3575303159118776e-05,
+      "season": 1.825479095869677e-07,
+      "team": 0.0017055892556432346
+     },
+     "cut_vs_window": 0.14667213424900494,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 14.825666556805297,
+     "half_life": 89.51392967765267,
+     "drift": 0.0,
+     "season": 0.9992778824079906,
+     "team": 0.532737256813878
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 31.79074590906505,
+     "half_life": 365.0,
+     "drift": 1.1980102581418671e-05,
+     "season": 6.071537658420404e-08,
+     "team": 0.0023169684176887273
+    }
+   },
+   "form": "kalman"
+  },
+  "fta": {
+   "window_pad": 270.4663257722693,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 138.52596304106712,
+      "half_life": 145.27399448242267,
+      "drift": 0.0,
+      "season": 0.9886583015902751,
+      "team": 0.7975904197719682
+     },
+     "cut_vs_window": 0.04340110443432976,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 349.40413095925527,
+      "half_life": 365.0,
+      "drift": 2.4354550669684006e-06,
+      "season": 1.2324798017389114e-05,
+      "team": 0.0002870298649934285
+     },
+     "cut_vs_window": 0.0476280050532919,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 143.62851757127424,
+     "half_life": 145.5017142428331,
+     "drift": 0.0,
+     "season": 0.9962528441390665,
+     "team": 0.9055294528446735
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 368.01569744874087,
+     "half_life": 365.0,
+     "drift": 2.4818755955024366e-06,
+     "season": 1.7939663356731413e-07,
+     "team": 0.00025635081493170027
+    }
+   },
+   "form": "kalman"
+  },
+  "ast": {
+   "window_pad": 46.99999999999999,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 31.605502177655868,
+      "half_life": 144.3399711534306,
+      "drift": 0.0,
+      "season": 0.981326306656975,
+      "team": 0.6461586260738627
+     },
+     "cut_vs_window": 0.0959543074748771,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 42.97596033541727,
+      "half_life": 365.0,
+      "drift": 2.8364250724745802e-06,
+      "season": 5.0172990991188044e-06,
+      "team": 0.0009246419387901873
+     },
+     "cut_vs_window": 0.10657716680645968,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 32.63340083956805,
+     "half_life": 138.69914361052716,
+     "drift": 0.0,
+     "season": 0.9942337664902468,
+     "team": 0.5425013981019962
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 45.9893476048214,
+     "half_life": 365.0,
+     "drift": 3.2411083531456108e-06,
+     "season": 5.845957720104267e-07,
+     "team": 0.0012988297555730716
+    }
+   },
+   "form": "kalman"
+  },
+  "oreb": {
+   "window_pad": 99.4990007807957,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 71.06365731955253,
+      "half_life": 238.13947632471772,
+      "drift": 0.0,
+      "season": 0.9708233855874735,
+      "team": 0.9999974131501983
+     },
+     "cut_vs_window": 0.042710167816213174,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 91.92558712691537,
+      "half_life": 365.0,
+      "drift": 1.3341072623180176e-06,
+      "season": 2.436872663649903e-07,
+      "team": 2.517593863510624e-05
+     },
+     "cut_vs_window": 0.04788305399979009,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 73.82601432169938,
+     "half_life": 237.89628308887376,
+     "drift": 0.0,
+     "season": 0.9562596855515308,
+     "team": 0.9999190079880532
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 97.46810217651742,
+     "half_life": 365.0,
+     "drift": 1.446170585218842e-06,
+     "season": 2.7685546266474987e-06,
+     "team": 2.5264441868714537e-07
+    }
+   },
+   "form": "kalman"
+  },
+  "tov": {
+   "window_pad": 445.92358430885065,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 319.043447498166,
+      "half_life": 321.8688052869142,
+      "drift": 0.0,
+      "season": 0.8072186699964465,
+      "team": 0.6859799180062327
+     },
+     "cut_vs_window": 0.03682686114705369,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 584.4301179073697,
+      "half_life": 365.0,
+      "drift": 5.551206428459428e-07,
+      "season": 8.059287943837128e-05,
+      "team": 0.00022222270405217203
+     },
+     "cut_vs_window": 0.03814042399524875,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 264.03549529943024,
+     "half_life": 254.71174052889134,
+     "drift": 0.0,
+     "season": 0.858569406724439,
+     "team": 0.793342549962476
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 497.06223380719246,
+     "half_life": 365.0,
+     "drift": 5.818527367643316e-07,
+     "season": 0.00013619735985985403,
+     "team": 0.00017581792751667334
+    }
+   },
+   "form": "kalman"
+  },
+  "dreb": {
+   "window_pad": 127.7592459375751,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 88.43515802506396,
+      "half_life": 474.59736607855166,
+      "drift": 0.0,
+      "season": 0.4581368636178203,
+      "team": 0.9969428054446985
+     },
+     "cut_vs_window": 0.05069311506272112,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 140.85231144473406,
+      "half_life": 365.0,
+      "drift": 1.3236702418410026e-06,
+      "season": 0.0001845181463221722,
+      "team": 2.2324852569744607e-07
+     },
+     "cut_vs_window": 0.05634166312020883,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 80.9324532691013,
+     "half_life": 558.0139431210135,
+     "drift": 0.0,
+     "season": 0.4282295353628153,
+     "team": 0.9884595243193841
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 130.62543494403857,
+     "half_life": 365.0,
+     "drift": 1.3589797512996362e-06,
+     "season": 0.00020022146638496412,
+     "team": 7.587433460461906e-05
+    }
+   },
+   "form": "kalman"
+  },
+  "stl": {
+   "window_pad": 735.203698556844,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 563.565055477504,
+      "half_life": 1269.562715741442,
+      "drift": 0.0,
+      "season": 0.7412161500433513,
+      "team": 0.906548154545834
+     },
+     "cut_vs_window": 0.04624423148362833,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 772.0066299367568,
+      "half_life": 365.0,
+      "drift": 2.8216766405230383e-09,
+      "season": 8.475799559589325e-05,
+      "team": 3.473871493898293e-05
+     },
+     "cut_vs_window": 0.04733526930490284,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 510.97200200928523,
+     "half_life": 996.8971252136668,
+     "drift": 0.0,
+     "season": 0.7607178234345706,
+     "team": 0.94420684160869
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 724.8437444330053,
+     "half_life": 365.0,
+     "drift": 1.3047298065669508e-07,
+     "season": 5.066203802677989e-05,
+     "team": 2.230326726803312e-05
+    }
+   },
+   "form": "kalman"
+  },
+  "blk": {
+   "window_pad": 127.7592459375751,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 102.2185232262124,
+      "half_life": 186.67872547154812,
+      "drift": 0.0,
+      "season": 0.9999589211718203,
+      "team": 0.9999999999999856
+     },
+     "cut_vs_window": 0.04544429672221495,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 124.7138800298953,
+      "half_life": 365.0,
+      "drift": 2.0171775414500965e-06,
+      "season": 6.550485008269849e-09,
+      "team": 1.3947857787804592e-09
+     },
+     "cut_vs_window": 0.04873494289601521,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 103.14394783067478,
+     "half_life": 200.13528852182873,
+     "drift": 0.0,
+     "season": 0.9998170634911998,
+     "team": 0.9999997224699277
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 134.41723051876187,
+     "half_life": 365.0,
+     "drift": 1.8213295676752517e-06,
+     "season": 3.722694629391705e-06,
+     "team": 1.71095344381889e-06
+    }
+   },
+   "form": "kalman"
+  },
+  "pf": {
+   "window_pad": 164.0461190007065,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 91.63823197174747,
+      "half_life": 164.07103428132714,
+      "drift": 0.0,
+      "season": 0.9874422831094485,
+      "team": 0.764000858739087
+     },
+     "cut_vs_window": 0.03754903532549014,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 163.53889961038595,
+      "half_life": 365.0,
+      "drift": 2.7389979663288203e-06,
+      "season": 7.39171282581209e-07,
+      "team": 0.0006875887017402549
+     },
+     "cut_vs_window": 0.03485953725944424,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 105.1635588560763,
+     "half_life": 165.56823252320177,
+     "drift": 0.0,
+     "season": 0.9780593525458839,
+     "team": 0.8423290974941453
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 189.37137928907705,
+     "half_life": 365.0,
+     "drift": 2.675138266193669e-06,
+     "season": 1.7991033455231104e-08,
+     "team": 0.000482548140457532
+    }
+   },
+   "form": "decay"
+  },
+  "fg3_pct": {
+   "window_pad": 210.31623704006364,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 108.78432742588136,
+      "half_life": 1314.7058820827342,
+      "drift": 0.0,
+      "season": 0.9902844018646131,
+      "team": 0.9536985814620498
+     },
+     "cut_vs_window": 0.0214376008169489,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 138.54697880730092,
+      "half_life": 365.0,
+      "drift": 7.407904782052674e-07,
+      "season": 2.7118790967553795e-06,
+      "team": 0.00022579979497189566
+     },
+     "cut_vs_window": 0.022210980562116234,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 111.21987482167336,
+     "half_life": 1577.7143261010535,
+     "drift": 0.0,
+     "season": 0.9896128576125732,
+     "team": 0.9994135614256178
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 138.20548979212649,
+     "half_life": 365.0,
+     "drift": 5.502053747052612e-07,
+     "season": 8.618209270860221e-05,
+     "team": 1.9382808278320919e-07
+    }
+   },
+   "form": "kalman"
+  },
+  "mpg": {
+   "window_pad": 1.6487212707001282,
+   "check": {
+    "decay": {
+     "memory": {
+      "form": "decay",
+      "pad": 0.4564597890041371,
+      "half_life": 57.156310537740666,
+      "drift": 0.0,
+      "season": 0.999953477526113,
+      "team": 0.15616368735042932
+     },
+     "cut_vs_window": 0.2294319229558035,
+     "seasons_better": 3
+    },
+    "kalman": {
+     "memory": {
+      "form": "kalman",
+      "pad": 0.9223957716527186,
+      "half_life": 365.0,
+      "drift": 0.0021846815921745364,
+      "season": 3.581787345478148e-05,
+      "team": 0.35186899768151286
+     },
+     "cut_vs_window": 0.23886020455456103,
+     "seasons_better": 3
+    }
+   },
+   "memories": {
+    "decay": {
+     "form": "decay",
+     "pad": 0.5427894439991816,
+     "half_life": 58.676622195995115,
+     "drift": 0.0,
+     "season": 0.9999275364888688,
+     "team": 0.13132576289432313
+    },
+    "kalman": {
+     "form": "kalman",
+     "pad": 0.8780602300260563,
+     "half_life": 365.0,
+     "drift": 0.0022681963720326583,
+     "season": 3.0218899354071635e-06,
+     "team": 0.2887753637547433
+    }
+   },
+   "form": "kalman"
+  }
+ }
+}
