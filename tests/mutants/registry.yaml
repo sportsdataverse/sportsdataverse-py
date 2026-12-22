@@ -12741,6 +12741,26 @@
   expected: kill
   note: A cut-off page, or another kind of page, is stored for good and never fetched again.
 
+- id: ncaa-team-pages-running-season
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'stats = [path for path, year in stats_pages.items() if year in years]'
+  mutant: 'stats = list(stats_pages)'
+  test: 'tests/scrape/ncaa/test_pages.py -k "team_set_follows"'
+  expected: kill
+  note: Mid-season statistics would be stored once and kept as the season's final ones.
+
+- id: ncaa-stat-category-page-of-another-category
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: '|name="year_stat_category_id" value="\2"'
+  mutant: '|id="stat_grid"'
+  test: 'tests/scrape/ncaa/test_pages.py -k "something_else_is_refused"'
+  expected: kill
+  note: The team's default category would be stored under another category's name.
+
 - id: ncaa-rejected-tab-page-stays-cached
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
