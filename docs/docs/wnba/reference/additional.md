@@ -43,6 +43,14 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [wnba_live_boxscore](additional/wnba-stats-api.md#wnba_live_boxscore) | Fetch and parse WNBA cdn.wnba.com liveData boxscore for a game. |
 | [wnba_live_pbp](additional/wnba-stats-api.md#wnba_live_pbp) | Fetch and parse WNBA cdn.wnba.com liveData play-by-play for a game. |
 
+## WNBA Official Injury Report
+
+| Function | Summary |
+|---|---|
+| [wnba_injury_report](additional/wnba-official-injury-report.md#wnba_injury_report) | Fetch and parse an official WNBA injury report (2026-05-07 onward). |
+| [wnba_injury_report_slots](additional/wnba-official-injury-report.md#wnba_injury_report_slots) | Every slot the league's schedule allows on `date`, earliest first. |
+| [wnba_injury_report_url](additional/wnba-official-injury-report.md#wnba_injury_report_url) | The archive URL of the WNBA report published at `report_time` (US Eastern). |
+
 ## Fox Sports API
 
 | Function | Summary |

@@ -253,6 +253,7 @@ from sportsdataverse.wnba import make_prob_by_context as make_prob_by_context  #
 from sportsdataverse.wnba import make_prob_joint as make_prob_joint  # noqa: F401
 from sportsdataverse.wnba import most_recent_wnba_season as most_recent_wnba_season  # noqa: F401
 from sportsdataverse.wnba import normalize_team_roster_columns as normalize_team_roster_columns  # noqa: F401
+from sportsdataverse.wnba import parse_wnba_injury_report as parse_wnba_injury_report  # noqa: F401
 from sportsdataverse.wnba import place_espn_by_v3 as place_espn_by_v3  # noqa: F401
 from sportsdataverse.wnba import repair_espn_pbp_order as repair_espn_pbp_order  # noqa: F401
 from sportsdataverse.wnba import score_shot_xpoints as score_shot_xpoints  # noqa: F401
@@ -285,6 +286,9 @@ from sportsdataverse.wnba import wnba_game_player_impact as wnba_game_player_imp
 from sportsdataverse.wnba import wnba_game_stints as wnba_game_stints  # noqa: F401
 from sportsdataverse.wnba import wnba_game_units as wnba_game_units  # noqa: F401
 from sportsdataverse.wnba import wnba_in_game_win_prob as wnba_in_game_win_prob  # noqa: F401
+from sportsdataverse.wnba import wnba_injury_report as wnba_injury_report  # noqa: F401
+from sportsdataverse.wnba import wnba_injury_report_slots as wnba_injury_report_slots  # noqa: F401
+from sportsdataverse.wnba import wnba_injury_report_url as wnba_injury_report_url  # noqa: F401
 from sportsdataverse.wnba import wnba_lineup_seasons as wnba_lineup_seasons  # noqa: F401
 from sportsdataverse.wnba import wnba_live_boxscore as wnba_live_boxscore  # noqa: F401
 from sportsdataverse.wnba import wnba_live_pbp as wnba_live_pbp  # noqa: F401
@@ -574,6 +578,7 @@ __all__ = [
     "make_prob_joint",
     "most_recent_wnba_season",
     "normalize_team_roster_columns",
+    "parse_wnba_injury_report",
     "place_espn_by_v3",
     "repair_espn_pbp_order",
     "score_shot_xpoints",
@@ -606,6 +611,9 @@ __all__ = [
     "wnba_game_stints",
     "wnba_game_units",
     "wnba_in_game_win_prob",
+    "wnba_injury_report",
+    "wnba_injury_report_slots",
+    "wnba_injury_report_url",
     "wnba_lineup_seasons",
     "wnba_live_boxscore",
     "wnba_live_pbp",
