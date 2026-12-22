@@ -580,7 +580,7 @@ One row per player, most productive by EPA first. A player with no id in the fee
 | `passing_yards` | Float64 | Yards gained on completed passes. |
 | `passing_tds` | Int64 | Touchdown passes thrown. |
 | `interceptions` | Int64 | Passes intercepted. The feed names no passer on some, so a season can fall short of the box score. |
-| `sacks` | Int64 | Times sacked. |
+| `sacks` | Int64 | Times the passer was sacked on a dropback. |
 | `sack_yards` | Float64 | Yards lost to sacks, as a negative number. |
 | `passing_first_downs` | Int64 | Completions that gained the distance needed or scored. |
 | `passing_epa` | Float64 | Expected points added over all attempts and sacks. |
@@ -589,7 +589,7 @@ One row per player, most productive by EPA first. A player with no id in the fee
 | `rushing_tds` | Int64 | Rushing touchdowns. |
 | `rushing_first_downs` | Int64 | Carries that gained the distance needed or scored. |
 | `rushing_epa` | Float64 | Expected points added over all carries. |
-| `receptions` | Int64 | Passes caught. |
+| `receptions` | Int64 | Completed passes credited to the player as the receiver. |
 | `targets` | Int64 | Passes thrown to the player where the play text names a target. |
 | `receiving_yards` | Float64 | Yards gained on receptions. |
 | `receiving_tds` | Int64 | Receiving touchdowns. |
@@ -662,7 +662,7 @@ One row per team, best offense by EPA first. The offense's columns have plain na
 | `passing_yards` | Float64 | Yards gained on completed passes. |
 | `passing_tds` | Int64 | Passing touchdowns. |
 | `interceptions` | Int64 | Interceptions thrown. |
-| `sacks` | Int64 | Sacks taken. |
+| `sacks` | Int64 | Times the team's passers were sacked. |
 | `sack_yards` | Float64 | Yards lost to sacks, as a negative number. |
 | `passing_first_downs` | Int64 | Completions that gained the distance needed or scored. |
 | `passing_epa` | Float64 | Expected points added over all attempts and sacks. |

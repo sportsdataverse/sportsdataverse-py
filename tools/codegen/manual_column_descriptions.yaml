@@ -98806,13 +98806,13 @@ calculate_cfb_player_stats:
   receiving_first_downs: Receptions that gained the distance needed or scored.
   receiving_tds: Receiving touchdowns.
   receiving_yards: Yards gained on receptions.
-  receptions: Passes caught.
+  receptions: Completed passes credited to the player as the receiver.
   rushing_epa: Expected points added over all carries.
   rushing_first_downs: Carries that gained the distance needed or scored.
   rushing_tds: Rushing touchdowns.
   rushing_yards: Yards gained on carries, sacks left out.
   sack_yards: Yards lost to sacks, as a negative number.
-  sacks: Times sacked.
+  sacks: Times the passer was sacked on a dropback.
   season: Season the plays are from.
   targets: Passes thrown to the player where the play text names a target.
   team: Name of the player's team, as the play-by-play has it.
@@ -98862,7 +98862,7 @@ calculate_cfb_team_stats:
   rushing_yards_allowed: 'The same total for opponents against this defense: yards gained on carries, sacks left out.'
   sack_yards: Yards lost to sacks, as a negative number.
   sack_yards_allowed: 'The same total for opponents against this defense: yards lost to sacks, as a negative number.'
-  sacks: Sacks taken.
+  sacks: Times the team's passers were sacked.
   sacks_allowed: Sacks made by this defense (the opponents' sacks taken).
   season: Season the plays are from.
   success_rate: Share of plays with a positive EPA, as a 0-1 fraction.
