@@ -20,6 +20,7 @@ import polars as pl
 from sportsdataverse.nfl.model_vars import (
     NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON,
     NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON,
+    NFLVERSE_OLD_FEED_LAST_SEASON,
     NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON,
     SHIELD_PENALTY_TRY_FIRST_SEASON,
     SHIELD_PENALTY_TRY_LAST_SEASON,
@@ -187,14 +188,46 @@ _UNSPECIFIED_PLAY_TYPES = (
 )
 
 
-def _play_type_nfl(shield_play_type: Optional[str], row: Dict[str, Any]) -> Optional[str]:
-    """nflverse ``play_type_nfl``: the feed's own ``playType``, an intercepted pass relabelled.
+# What the 1999-2002 Shield feed leaves ``UNSPECIFIED`` (and a kick with an accepted penalty ``PENALTY``), as nflverse's
+# feed of those seasons types it.
+_OLD_FEED_KICK_TYPES = (
+    ("punt_attempt", "PUNT"),
+    ("extra_point_attempt", "XP_KICK"),
+    ("field_goal_attempt", "FIELD_GOAL"),
+)
+
+
+def _old_feed(season: int | None) -> bool:
+    return season is not None and season <= NFLVERSE_OLD_FEED_LAST_SEASON
+
+
+def _feed_type(shield_play_type: Optional[str], row: Dict[str, Any], season: int | None) -> Optional[str]:
+    """The feed's ``playType``, a kick of the 1999-2002 feed given the type nflverse has for it.
+
+    Checked on every Shield play of 2001 and 2002 that nflverse has too: all 451 punts, 201 extra points and 166
+    field goals typed ``UNSPECIFIED`` or ``PENALTY``, and the 454 ``FREE_KICK`` kickoffs. From 2003 nflverse keeps
+    the feed's own types.
+    """
+    if not _old_feed(season):
+        return shield_play_type
+    if shield_play_type == "FREE_KICK":
+        return "KICK_OFF"
+    if shield_play_type in ("UNSPECIFIED", "PENALTY"):
+        return next((label for col, label in _OLD_FEED_KICK_TYPES if row.get(col) == 1), shield_play_type)
+    return shield_play_type
+
+
+def _play_type_nfl(shield_play_type: Optional[str], row: Dict[str, Any], *, season: int | None = None) -> Optional[str]:
+    """nflverse ``play_type_nfl``: the feed's own ``playType``, an intercepted pass relabelled from 2003.
 
     nflverse's feed types an intercepted pass ``INTERCEPTION`` where the Shield feed keeps
     ``PASS``; on 2024 that relabel covers every intercepted pass (405 of 405) and leaves 29 of
     47,365 joined plays differing (nflverse's ``FUMBLE_RECOVERED_BY_OPPONENT`` and a few
-    interceptions the stats do not carry).
+    interceptions the stats do not carry). Through 2002 nflverse keeps an intercepted pass
+    ``PASS`` (all 107 in the Shield games of 2001-2002).
     """
+    if _old_feed(season):
+        return shield_play_type
     if shield_play_type == "PASS" and int(row.get("interception") or 0) == 1:
         return "INTERCEPTION"
     return shield_play_type
@@ -210,12 +243,16 @@ def _play_type(
     unless the penalty was enforced between downs on a pass or run. An ``UNSPECIFIED`` play is ``no_play``
     when it carries a penalty or no pass / rush / punt / field-goal attempt; the 1999 and 2000 releases leave stat-less
     UNSPECIFIED rows untyped. Preserve that behavior for an unknown season too. Other feed types fall back to the stat outcomes.
+    An extra-point attempt is ``extra_point`` even where the feed says ``UNSPECIFIED`` or ``PENALTY``: the 2001-2004 feed
+    has no ``XP_KICK`` type (2,632 of its tries, every one ``extra_point`` in nflverse); no later play has that shape.
     qb_kneel / qb_spike are refined later from the description; this assigns the base class
     (pass/run/punt/field_goal/kickoff/extra_point/no_play).
     """
     kick = _KICK_PLAY_TYPES.get(shield_play_type or "")
     if kick is not None:
         return kick
+    if shield_play_type in ("UNSPECIFIED", "PENALTY") and row.get("extra_point_attempt") == 1:
+        return "extra_point"
     has_pass = row.get("pass_attempt") == 1
     has_rush = row.get("rush_attempt") == 1
     if shield_play_type == "PENALTY":
@@ -747,6 +784,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         if yards_gained is None:
             yards_gained = p.get("yardsGained")
 
+        feed_type = _feed_type(p.get("playType"), stat_row, season)
         row: Dict[str, Any] = {
             "game_id": game_id,
             "season": season,
@@ -770,7 +808,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             "quarter_seconds_remaining": qsr,
             "half_seconds_remaining": half_sr,
             "game_seconds_remaining": game_sr,
-            "play_type": _play_type(stat_row, p.get("playType"), p.get("playDescription"), season=season),
+            "play_type": _play_type(stat_row, feed_type, p.get("playDescription"), season=season),
             "yards_gained": yards_gained,
             "desc": p.get("playDescription"),
             # SDV extension: the same text with each player's jersey number ("31-Da.Johnson"), which nflfastR's
@@ -778,7 +816,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             # and from 2003; mostly null in the 2000-02 thin-feed years.
             "desc_with_jersey_numbers": p.get("playDescriptionWithJerseyNumbers"),
             "shield_play_type": p.get("playType"),
-            "play_type_nfl": _play_type_nfl(p.get("playType"), stat_row),
+            "play_type_nfl": _play_type_nfl(feed_type, stat_row, season=season),
             "special_teams_play_type": p.get("specialTeamsPlayType"),
             "sp": 1 if p.get("playScored") else 0,  # nflverse scoring-play indicator
         }
@@ -788,7 +826,10 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         score_team = team_by_id.get(p.get("scoringTeamId"))
         row["_points_home"] = pts if score_team == home_abbr else 0
         row["_points_away"] = pts if score_team == away_abbr else 0
-        row.update(_drive_record(p.get("driveSequence"), drive_by_seq, season) | _feed_play_fields(p, clock_str))
+        row.update(
+            _drive_record(p.get("driveSequence"), drive_by_seq, season)
+            | _feed_play_fields(p, clock_str, feed_type, season)
+        )
         rows.append(row)
 
     if not rows:
@@ -807,20 +848,35 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
 
 
 # The feed play types nflverse's ``special_teams_play`` flags (2007 / 2014 / 2024: every KICK_OFF, PUNT and XP_KICK
-# play, and nothing else -- not FIELD_GOAL, not FREE_KICK).
+# play, and nothing else -- not FIELD_GOAL, not FREE_KICK). Through 2002 it flags FIELD_GOAL too.
 _SPECIAL_TEAMS_FEED_TYPES = ("KICK_OFF", "PUNT", "XP_KICK")
 
 
-def _feed_play_fields(p: Dict[str, Any], clock: Optional[str]) -> Dict[str, Any]:
-    """nflverse's raw-feed play columns, read off one Shield play (nflfastR ``get_pbp_nfl``)."""
+def _feed_play_fields(
+    p: Dict[str, Any], clock: Optional[str], feed_type: Optional[str], season: int | None
+) -> Dict[str, Any]:
+    """nflverse's raw-feed play columns, read off one Shield play (nflfastR ``get_pbp_nfl``).
+
+    nflverse reads 1999-2002 from an older feed, and its formats are kept for those seasons: in 1999-2000 ``time``
+    has no leading zero (``"4:14"``) except on the quarter and game ends (``"00:00"``) and ``quarter_end`` is set on
+    ``END GAME`` too; through 2002 ``time_of_day`` is the bare local ``"16:05:18"`` (the Shield value is the same
+    stadium time under a wrong ``Z``).
+    """
+    desc, start = p.get("playDescription") or "", p.get("playStartTime")
+    if _old_feed(season):
+        start = start and start[11:19]
+        if season < 2001 and clock and clock.startswith("0") and not desc.startswith("END "):
+            clock = clock[1:]
     return {
         "time": clock,  # the display clock after the GAME / END QUARTER imputation, as nflfastR's ``time``
-        "quarter_end": int("END QUARTER" in (p.get("playDescription") or "")),
+        "quarter_end": int("END QUARTER" in desc or (season in (1999, 2000) and "END GAME" in desc)),
         "order_sequence": p.get("playSequenceNumber"),
-        "time_of_day": p.get("playStartTime"),
+        "time_of_day": start,
         "end_clock_time": p.get("playEndTime"),
         "play_deleted": 0,  # the parser skips deleted plays
-        "special_teams_play": int(p.get("playType") in _SPECIAL_TEAMS_FEED_TYPES),
+        "special_teams_play": int(
+            feed_type in _SPECIAL_TEAMS_FEED_TYPES or (feed_type == "FIELD_GOAL" and _old_feed(season))
+        ),
         "_yrdln": _drive_text(p.get("yardLine")),
     }
 
@@ -829,18 +885,20 @@ def _add_feed_columns(df: pl.DataFrame) -> pl.DataFrame:
     """``yrdln`` / ``side_of_field`` from the feed's yard line, plus the feed columns nflverse publishes empty.
 
     nflfastR splits the side off the raw yard line, then fills an empty yard line (a timeout, a quarter end)
-    from the next play, so ``side_of_field`` stays null there while ``yrdln`` does not. Midfield is ``MID 50``.
+    from the next play, so ``side_of_field`` stays null there while ``yrdln`` does not. Midfield is ``MID 50``,
+    also where the 1999-2016 feed names a team there (``"DAL 50"``); 1999's ``side_of_field`` is ``MID`` with it.
     ``play_clock`` is ``"0"`` and ``st_play_type`` / ``end_yard_line`` are null on every nflverse play of
     2007, 2014 and 2024; the Shield feed carries none of the three, so they are published as nflverse has them.
     """
     yard_line = pl.col("_yrdln").cast(pl.Utf8)
-    raw = yard_line.replace("50", "MID 50")
+    raw = yard_line.str.replace(r"^(?:[A-Z]+ )?50$", "MID 50")
+    side = pl.when(pl.col("season") == 1999).then(raw).otherwise(yard_line)
     # cast even when a game has no value (a pregame payload has no drive record, most games no lateral)
     text = ("time", "time_of_day", "end_clock_time", "drive_real_start_time")
     text += tuple(c for c in _BASE_PLAYERS if c.endswith(("_player_id", "_player_name")))
     return df.with_columns(
         [pl.col(c).cast(pl.Utf8) for c in text],
-        side_of_field=yard_line.str.split(" ").list.first(),
+        side_of_field=side.str.split(" ").list.first(),
         yrdln=pl.when(yard_line.is_null()).then(raw.shift(-1)).otherwise(raw),
         ydsnet=pl.col("ydsnet").cast(pl.Int64),
         order_sequence=pl.col("order_sequence").cast(pl.Float64),

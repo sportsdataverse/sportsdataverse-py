@@ -726,3 +726,7 @@ SHIELD_PENALTY_TRY_LAST_SEASON = 2025
 #: First season where nflverse classifies UNSPECIFIED plays without stats as no_play.
 #: Measured against the 1999-2026 releases, including the 2000/2001 boundary games.
 NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON = 2001
+
+#: Last season nflverse takes from the older NFL feed: kicks and intercepted passes carry that feed's types and
+#: ``time_of_day`` is a bare local time. Measured against the 1999-2026 releases; 2003 has the Shield feed's own values.
+NFLVERSE_OLD_FEED_LAST_SEASON = 2002

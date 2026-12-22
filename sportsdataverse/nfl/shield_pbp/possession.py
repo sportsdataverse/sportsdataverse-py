@@ -16,7 +16,7 @@ The mapping, where it is not a rename:
 - ``drive.result``, ``drive.team.abbreviation``, ``half`` and ``kickoff_onside`` feed only the shared
   ``drive_start_transition``, which is not kept.
 - a scramble is a run (``rush_attempt``), as ESPN has it; nflverse's ``pass`` counts it as a dropback.
-- ``wallclock`` is ``time_of_day`` without its milliseconds.
+- ``wallclock`` is ``time_of_day`` without its milliseconds, given a date where it has none (through 2002).
 - ``short_field`` reads nflverse's own ``drive_start_transition`` (the Shield build already has it): a turnover
   start whose first snap is in the opponent's territory. The shared module's ``drive_start_transition`` is not kept.
 
@@ -85,8 +85,12 @@ def _espn_inputs(df: pl.DataFrame) -> pl.DataFrame:
         (team_to & (pl.col("timeout_team") == pl.col("away_team"))).fill_null(False).alias("awayTimeoutCalled")
         if {"timeout_team", "away_team"} <= set(df.columns)
         else pl.lit(False).alias("awayTimeoutCalled"),
-        # Shield's time_of_day carries milliseconds ("2026-09-13T20:25:43.600Z"); the shared reader takes whole seconds
-        _or_null(df, "time_of_day", pl.String).str.replace(r"\.\d+Z$", "Z").alias("wallclock"),
+        # Shield's time_of_day carries milliseconds ("2026-09-13T20:25:43.600Z"); the shared reader takes whole seconds.
+        # Through 2002 it is a bare "16:05:18": any date does, since only gaps are read and one past midnight is dropped
+        _or_null(df, "time_of_day", pl.String)
+        .str.replace(r"\.\d+Z$", "Z")
+        .str.replace(r"^(\d{2}:\d{2}:\d{2})$", "2000-01-01T${1}Z")
+        .alias("wallclock"),
         # nflverse marks a scramble pass 1 / rush 0 (a dropback); the shared flags read it as a run, as ESPN does
         rush.alias("rush"),
         (_one(df, "pass_attempt") & ~_one(df, "rush_attempt") & ~try_).alias("pass"),
