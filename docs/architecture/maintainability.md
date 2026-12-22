@@ -288,3 +288,9 @@ uv run --frozen pytest -q tests/odds tests/thesportsdb tests/soccer/test_openlig
 uv run --frozen pytest -q tests/football/test_espn_drives.py tests/test_namespace_backcompat.py
 uv run --frozen pytest -q tests/cfb/test_cfb_whole_game_oracle.py tests/nfl/test_nfl_whole_game_oracle.py
 ```
+
+The quality workflow enables the isolated root binding audit when a pull request or merge group
+changes the package, the root contract, the type environment or the workflow. To reproduce it, set
+`SDV_CHECK_ROOT_TYPES=1` and run `python -m pytest tests/contracts/test_root_exports.py`.
+Compare both import orders with `python tools/compare_exports.py cfb --base ../release --check-order`
+before changing a collision or its winning signature.

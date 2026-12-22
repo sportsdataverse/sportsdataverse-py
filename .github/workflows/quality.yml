@@ -184,6 +184,18 @@ jobs:
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
+      - name: Enable root binding diagnostics on public API changes
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          if git diff --quiet "$BASE" HEAD -- sportsdataverse tests/contracts/test_root_exports.py pyproject.toml uv.lock .github/workflows/quality.yml; then
+            echo "No changes to package exports or typing inputs."
+          else
+            status=$?
+            if [ "$status" != 1 ]; then exit "$status"; fi
+            echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
+          fi
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux
