@@ -56,9 +56,9 @@ _MARKERS = tuple(
         ),
         (
             r"rankings/national_ranking\?academic_year=(\d+)\.0&division=(\d+)\.0&ranking_period=(\d+)\.0"
-            r"&sport_code=\w+&stat_seq=(\d+)\.0",
-            r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|name="stat_seq" value="\4.0"'
-            r'|id="rankings_table"',
+            r"&sport_code=(\w+)&stat_seq=(\d+)\.0",
+            r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|value="\4" selected'
+            r'|name="stat_seq" value="\5.0"|id="rankings_table"',
         ),
         *(  # nothing on a coach's page names the coach's id
             (rf"people/\d+\?sport_code={code}", f'id="coach_history_data_table"|>{name} Head Coaching Positions<')
@@ -90,6 +90,8 @@ _REPORT_RE = re.compile(r"/(reports/(?:attendance|toughest_schedule|non_conferen
 _NITTY_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+)[\"'][^>]*>\s*([^<]*)")
 _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet)[\"']")
 _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_seq=[\d.]+)[\"']")
+_FINAL_RE = re.compile(r'<option value="([\d.]+)"[^>]*>[^<]*-Final Statistics')
+_TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
 _COACH_RE = re.compile(r"/people/(\d+)")
 #: A schedule page's season list: the school's team id in each season it played.
 _SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
@@ -181,21 +183,35 @@ def team_page_paths(
         out: The directory pages are stored under.
         sport: stats.ncaa.org sport code: ``"MBB"``, ``"WBB"``, ``"MBA"`` or ``"MFB"``.
         academic_years: Ending years of the finished academic years wanted. The site's national lists start in
-            2002 (football: 2013); football's season statistics are blank before 2014.
+            2002 (football: 2013); football's season statistics are blank before 2014 and left out.
         org_ids: The schools' ``org_id``, see :func:`_schedule_links`.
         stats_pages: Each team's season-stats page and its academic year, see :func:`_schedule_links`.
 
     Returns:
         Site paths: each school's history and coaches summary and every coach they name (a coach's page has no
-        year and does include the running season), each season's rankings page and all its national lists (final
-        figures), and each team's season statistics in every category.
+        year and does include the running season), each season's rankings page and all its national lists (as of
+        the final statistics if the season has them), and each team's season statistics in every category. Teams
+        on a national list count too: a school may have left the division before the stored schedules begin.
     """
     years = set(academic_years)
-    schools, rankings = _school_pages(sport, org_ids), _rankings_pages(sport, sorted(years, reverse=True))
-    stats = [path for path, year in stats_pages.items() if year in years]
-    paths = [*schools, *(f"people/{coach}?sport_code={sport}" for coach in _linked(out, schools, _COACH_RE))]
-    paths += [*rankings, *_linked(out, rankings, _LIST_RE), *stats, *_linked(out, stats, _CATEGORY_RE)]
-    return list(dict.fromkeys(paths))
+    rankings = _rankings_pages(sport, sorted(years, reverse=True))
+    lists = [path for page in rankings for path in _list_pages(stored_page(out, page) or "")]
+    teams = {path: year for path, year in stats_pages.items() if year in years}
+    for path in lists:
+        year = int(path.partition("academic_year=")[2][:4])
+        teams |= {f"teams/{team}/season_to_date_stats": year for team in _linked(out, [path], _TEAM_RE)}
+    stats = [path for path, year in teams.items() if sport != "MFB" or year >= 2014]
+    orgs = [*org_ids, *(org for code, org in _linked(out, stats, _ORG_RE) if code == sport)]
+    schools = _school_pages(sport, dict.fromkeys(orgs))
+    coaches = [f"people/{coach}?sport_code={sport}" for coach in _linked(out, schools, _COACH_RE)]
+    return list(dict.fromkeys([*schools, *coaches, *rankings, *lists, *stats, *_linked(out, stats, _CATEGORY_RE)]))
+
+
+def _list_pages(rankings_html: str) -> list[str]:
+    """The national lists a rankings page links to, as of the final statistics: some pages open on an earlier date."""
+    paths = _LIST_RE.findall(unescape(rankings_html))
+    final = _FINAL_RE.search(rankings_html)
+    return [re.sub(r"(ranking_period=)[\d.]+", rf"\g<1>{final[1]}", path) for path in paths] if final else paths
 
 
 def _school_pages(sport: str, org_ids: Iterable[str]) -> list[str]:

@@ -37,8 +37,11 @@ _REAL = {
     ),
     r"people/\d+\?sport_code=MBB": "<legend>Men&#39;s Basketball Head Coaching Positions</legend>"
     '<table id="coach_history_data_table" class="mytbl dataTable">',
-    r"people/\d+\?sport_code=MFB": "<legend>Football Head Coaching Positions</legend>"
-    '<table id="coach_history_data_table" class="mytbl dataTable">',
+    **{
+        rf"people/\d+\?sport_code={code}": f"<legend>{name} Head Coaching Positions</legend>"
+        '<table id="coach_history_data_table" class="mytbl dataTable">'
+        for code, name in (("WBB", "Women&#39;s Basketball"), ("MBA", "Baseball"), ("MFB", "Football"))
+    },
     r"teams/(\d+)/season_to_date_stats": '<option selected="selected" value="{0}">2025-26</option>'
     '<table id="stat_grid" class="small_font dataTable"><input type="hidden" name="year_stat_category_id" value="15767"/>'
     '<a class="nav-link active" href="/teams/{0}/season_to_date_stats?year_stat_category_id=15767">Rushing</a>'
@@ -137,9 +140,11 @@ def test_a_404_on_a_page_that_leads_to_others_is_not_remembered(tmp_path, path):
 
 def test_a_missing_page_is_remembered_and_a_cut_off_one_is_not_stored(tmp_path):
     whole = _page("teams/history/MBB/1")
-    site = _Site({"teams/history/MBB/1": whole[:-7], "reports/attendance?id=2": NoDataError("HTTP 404")})
-    counts = P.capture_pages(list(site.pages), out=tmp_path, fetcher_factory=lambda: site)
-    assert counts == {"captured": 0, "skipped": 0, "unavailable": 1, "failed": 1}
+    site = _Site({"teams/history/MBB/1": whole[:-7]})
+    counts = P.capture_pages(
+        [*site.pages, "reports/attendance?id=2", _PASSING], out=tmp_path, fetcher_factory=lambda: site
+    )
+    assert counts == {"captured": 0, "skipped": 0, "unavailable": 2, "failed": 1}
     assert P.stored_page(tmp_path, "teams/history/MBB/1") is None
     assert P.stored_page(tmp_path, "reports/attendance?id=2") == ""
 
@@ -170,6 +175,31 @@ def test_the_team_set_follows_coaches_lists_and_stat_categories(tmp_path):
     assert site.closed == 2
 
 
+def test_a_school_only_a_national_list_names_is_captured_too(tmp_path):
+    """As of the final statistics, which are not always the period a rankings page opens on (MBB 2018)."""
+    rankings, final = (
+        "rankings?academic_year=2018&division=1&sport_code=WBB",
+        '<option value="147.0" >4/2-Final Statistics',
+    )
+    early, late = (_LIST.replace("=2026", "=2018").replace("MBB", "WBB").replace("=166", f"=1{i}") for i in (46, 47))
+    history, stats, coach = "teams/history/WBB/9", "teams/57439/season_to_date_stats", "people/5?sport_code=WBB"
+    site = _Site({p: _page(p) for p in ("teams/coaches_summary/WBB/9", f"{stats}?year_stat_category_id=15769", coach)})
+    site.pages[rankings] = _page(rankings, f'{final}<a href="/{early.replace("&", "&amp;")}">Scoring</a>')
+    site.pages[late] = _page(late, '<a href="/teams/57439">New Orleans</a>')
+    site.pages[stats] = _page(stats, f'<a href="/{history}">h</a><a href="/teams/history/MBB/8">other sport</a>')
+    site.pages[history] = _page(history, '<a href="/people/5">c</a>')
+    for _round in range(6):
+        paths = P.team_page_paths(tmp_path, "WBB", [2018], [], {})
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+    assert sorted(site.asked) == sorted(site.pages)
+
+
+def test_football_season_statistics_start_in_2014(tmp_path):
+    stats = {f"teams/{year}/season_to_date_stats": year for year in (2013, 2014)}
+    paths = P.team_page_paths(tmp_path, "MFB", [2013, 2014], [], stats)
+    assert [path for path in paths if path in stats] == ["teams/2014/season_to_date_stats"]
+
+
 def test_schedule_pages_give_schools_and_season_stats_with_their_year(tmp_path):
     for sport, team, season in (("MBB", 13, "1999-00"), ("MBB", 14, "2025-26"), ("WBB", 15, "2025-26")):
         html = f'<a href="/teams/history/{sport}/{team - 10}">h</a><a href="/teams/{team}/season_to_date_stats">s</a>'
@@ -184,7 +214,8 @@ _SAMPLES = [
     *{**_season(), **_teams()},
     *(_RANKINGS.replace(a, b) for a, b in (("2026", "2012"), ("division=1", "division=2"), ("MBB", "WBB"))),
     *(_LIST.replace(a, b) for a, b in (("=2026", "=2002"), ("=1.0", "=2.0"), ("=166", "=165"), ("=168", "=1288"))),
-    *("teams/history/WBB/657", "teams/history/MBB/404", "teams/coaches_summary/MBB/404", "people/44632?sport_code=MFB"),
+    *("teams/history/WBB/657", "teams/history/MBB/404", "teams/coaches_summary/MBB/404", _LIST.replace("MBB", "WBB")),
+    *(f"people/44632?sport_code={sport}" for sport in ("WBB", "MBA", "MFB")),
     *(path.replace("605989", "62686") for path in (_STATS, _PASSING)),
 ]
 

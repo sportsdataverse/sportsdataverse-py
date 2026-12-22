@@ -12745,8 +12745,8 @@
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
   file: sportsdataverse/scrape/ncaa/pages.py
-  snippet: 'stats = [path for path, year in stats_pages.items() if year in years]'
-  mutant: 'stats = list(stats_pages)'
+  snippet: 'teams = {path: year for path, year in stats_pages.items() if year in years}'
+  mutant: 'teams = dict(stats_pages)'
   test: 'tests/scrape/ncaa/test_pages.py -k "team_set_follows"'
   expected: kill
   note: Mid-season statistics would be stored once and kept as the season's final ones.
