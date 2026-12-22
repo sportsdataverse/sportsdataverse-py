@@ -75,6 +75,7 @@ _d38 = _ci._d38
 FIRST, START, LAST = 1997, 2006, 2027  # first box season; first filtered season; last season with a model
 TUNE = (2007, 2013)
 SPENT = range(2014, 2027)  # scored once on 2026-12-22, never again
+FORWARD = dt.date(2026, 12, 22)  # the forward check of 2026-27 reads dates from the day the version was frozen
 EARLY_DAYS, BOOT = 28, 10_000
 PARAMS = {"published": CurrentImpactParams(), "stat": NBA_STAT_MEMORY_PARAMS}
 GROUPS = ("all", "early", "moved", "rookie")
@@ -302,6 +303,8 @@ def verdict(res: dict[str, dict]) -> dict[str, bool]:
 def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
     if set(seasons) & set(SPENT):
         raise SystemExit("2014-2026 was scored once on 2026-12-22 and cannot be used again: score new games")
+    if 2027 in seasons and (since is None or since < FORWARD):
+        raise SystemExit(f"2026-27 is scored from {FORWARD} on: pass --since {FORWARD}")
     with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as ex:
         scores = pl.concat(ex.map(_score, [(v, out, seasons, since, raw) for v in PARAMS]))
     res = {k: compare(scores, k) for k in GROUPS if k in set(scores["group"])}

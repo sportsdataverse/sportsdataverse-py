@@ -88,6 +88,12 @@ def test_used_seasons_are_refused(tmp_path, seasons) -> None:
         gate.main(["gate", str(tmp_path), "--raw", str(tmp_path), "--seasons", *map(str, seasons)])
 
 
+@pytest.mark.parametrize("since", [(), ("--since", "2026-12-21")])
+def test_the_forward_check_starts_when_the_version_was_frozen(tmp_path, since) -> None:
+    with pytest.raises(SystemExit, match="from 2026-12-22 on"):
+        gate.main(["gate", str(tmp_path), "--raw", str(tmp_path), "--seasons", "2027", "2027", *since])
+
+
 def test_moved_and_rookie_flags() -> None:
     """Three real players of 2012-13: a summer move, the same team as the year before, and a first season."""
     games = pl.read_parquet(_FX / "games_2012_2013_slice.parquet")
