@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from types import SimpleNamespace
 
 import pytest
@@ -17,33 +18,46 @@ _RANKINGS = "rankings?academic_year=2026&division=1&sport_code=MBB"
 _FBS = "rankings?academic_year=2026&division=11&sport_code=MFB"
 _LIST = "rankings/national_ranking?academic_year=2026.0&division=1.0&ranking_period=166.0&sport_code=MBB&stat_seq=168.0"
 _STATS = "teams/605989/season_to_date_stats"
-_RUSHING, _PASSING = (f"{_STATS}?year_stat_category_id={i}" for i in (15767, 15769))
+_PASSING = f"{_STATS}?year_stat_category_id=15769"
 _FILLER = "<!-- site chrome -->" * 600
-#: One line copied from a real page of each kind (2026-12-21): what tells the kinds apart. The team sheet's is
-#: rebuilt from its id: four real sheets passed live that day, none was kept.
+#: What tells the kinds apart, copied from a real page of each (2026-12-21/22); ``{0}`` is the path's first group. The
+#: team sheet's line is rebuilt from its id: four real sheets passed live that day, none was kept.
 _REAL = {
-    "teams/history/": '<table  id="team_history_data_table"  class="mytbl dataTable" >',
-    "teams/coaches_summary/": '<table  id="coaches_summary_data_table"  class="mytbl dataTable" >',
-    "rankings?academic_year=2026&division=1&": '<option value="2026.0" selected ><option value="1.0" selected >I',
-    "rankings?academic_year=2012&division=1&": '<option value="2012.0" selected ><option value="1.0" selected >I',
-    "rankings?academic_year=2026&division=11&": '<option value="2026.0" selected ><option value="11.0" selected >FBS',
-    "reports/": '<table width="100%" class="mytable" align="center" id="stat_grid">',
-    "selection_rankings/season_divisions/": "<th>Thru Games</th>",
-    "team_sheet": '<div id="team_sheet_609469">',
-    "people/": '<table id="coach_history_data_table" class="display dataTable" width="100%">',
-    "stat_seq=168.0": '<option value="2026.0" selected ><option value="1.0" selected ><option value="166.0" selected >'
-    '<input id="sport_year_div_stat_seq" type="hidden" name="stat_seq" value="168.0"><table id="rankings_table">',
-    "=15769": '<option selected="selected" value="605989">2025-26</option><table id="stat_grid" class="small_font">'
-    '<input type="hidden" name="year_stat_category_id" value="15769"/>',
-    "teams/605989/season_to_date_stats": '<option selected="selected" value="605989">2025-26</option>'
+    r"teams/history/(\w+)/(\d+)": '<option selected="selected" value="{1}">USC</option>'
+    '<option selected="selected" value="{0}">Sport</option><table  id="team_history_data_table"  class="mytbl dataTable" >',
+    r"teams/coaches_summary/(\w+)/(\d+)": '<option selected="selected" value="{1}">USC</option>'
+    '<option selected="selected" value="{0}">Sport</option><table  id="coaches_summary_data_table"  class="mytbl dataTable" >',
+    r"rankings\?academic_year=(\d+)&division=(\d+)&sport_code=(\w+)": '<option value="{2}" selected>Sport</option>'
+    '<option value="{0}.0" selected ><option value="{1}.0" selected >'
+    '<input id="rankings_stat_seq" type="hidden" name="stat_seq" value="">',
+    r"rankings/national_ranking\?academic_year=(.+)&division=(.+)&ranking_period=(.+)&sport_code=(\w+)&stat_seq=(.+)": (
+        '<option value="{3}" selected>Sport</option><option value="{0}" selected ><option value="{1}" selected >'
+        '<option value="{2}" selected ><input id="sport_year_div_stat_seq" type="hidden" name="stat_seq" value="{4}">'
+        '<table id="rankings_table">'
+    ),
+    r"people/\d+\?sport_code=MBB": "<legend>Men&#39;s Basketball Head Coaching Positions</legend>"
+    '<table id="coach_history_data_table" class="mytbl dataTable">',
+    r"people/\d+\?sport_code=MFB": "<legend>Football Head Coaching Positions</legend>"
+    '<table id="coach_history_data_table" class="mytbl dataTable">',
+    r"teams/(\d+)/season_to_date_stats": '<option selected="selected" value="{0}">2025-26</option>'
     '<table id="stat_grid" class="small_font dataTable"><input type="hidden" name="year_stat_category_id" value="15767"/>'
-    f'<a class="nav-link active" href="/{_RUSHING}">Rushing</a><a class="nav-link" href="/{_PASSING}">Passing</a>',
-    f"{_NIT}/": '<table id="selection_rankings_nitty_gritty_data_table" class="display dataTable">',
+    '<a class="nav-link active" href="/teams/{0}/season_to_date_stats?year_stat_category_id=15767">Rushing</a>'
+    '<a class="nav-link" href="/teams/{0}/season_to_date_stats?year_stat_category_id=15769">Passing</a>',
+    r"teams/(\d+)/season_to_date_stats\?year_stat_category_id=(\d+)": '<option selected="selected" value="{0}">2025-26'
+    '</option><table id="stat_grid" class="small_font"><input type="hidden" name="year_stat_category_id" value="{1}"/>',
+    r"reports/.*": '<table width="100%" class="mytable" align="center" id="stat_grid">',
+    r"selection_rankings/season_divisions/.*": "<th>Thru Games</th>",
+    rf"{_NIT}/\d+/teams/\d+/team_sheet": '<div id="team_sheet_609469">',
+    rf"{_NIT}/\d+": '<table id="selection_rankings_nitty_gritty_data_table" class="display dataTable">',
 }
 
 
+def _kind(path: str) -> str:
+    return next(pattern for pattern in _REAL if re.fullmatch(pattern, path))
+
+
 def _page(path: str, links: str = "") -> str:
-    line = next(line for part, line in _REAL.items() if part in path)
+    line = _REAL[_kind(path)].format(*re.fullmatch(_kind(path), path).groups())
     return f"<html>{_FILLER}{line}{links}</html>"
 
 
@@ -112,13 +126,22 @@ def test_football_has_two_divisions_and_no_net_reports(tmp_path):
     ]
 
 
+@pytest.mark.parametrize(
+    "path", [_RANKINGS, _INDEX_2026, "teams/history/MBB/657", "teams/coaches_summary/MBB/7", _STATS]
+)
+def test_a_404_on_a_page_that_leads_to_others_is_not_remembered(tmp_path, path):
+    counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({}))
+    assert counts["failed"] == 1
+    assert P.stored_page(tmp_path, path) is None
+
+
 def test_a_missing_page_is_remembered_and_a_cut_off_one_is_not_stored(tmp_path):
     whole = _page("teams/history/MBB/1")
-    site = _Site({"teams/history/MBB/1": whole[:-7], "teams/history/MBB/2": NoDataError("HTTP 404")})
+    site = _Site({"teams/history/MBB/1": whole[:-7], "reports/attendance?id=2": NoDataError("HTTP 404")})
     counts = P.capture_pages(list(site.pages), out=tmp_path, fetcher_factory=lambda: site)
     assert counts == {"captured": 0, "skipped": 0, "unavailable": 1, "failed": 1}
     assert P.stored_page(tmp_path, "teams/history/MBB/1") is None
-    assert P.stored_page(tmp_path, "teams/history/MBB/2") == ""
+    assert P.stored_page(tmp_path, "reports/attendance?id=2") == ""
 
 
 def _teams() -> dict:
@@ -152,33 +175,30 @@ def test_schedule_pages_give_schools_and_season_stats_with_their_year(tmp_path):
         html = f'<a href="/teams/history/{sport}/{team - 10}">h</a><a href="/teams/{team}/season_to_date_stats">s</a>'
         select = f'<option selected="selected" value="{team}">{season}</option>'
         (tmp_path / f"{team}.html").write_text(f'<option value="9">2026-27</option>{select}{html}')
-    stats = {"teams/13/season_to_date_stats": 2000, "teams/14/season_to_date_stats": 2026}
+    stats = {f"teams/{team}/season_to_date_stats": year for team, year in ((9, 2027), (13, 2000), (14, 2026))}
     assert P._schedule_links(tmp_path, "MBB") == (["3", "4"], stats)
 
 
-@pytest.mark.parametrize(
-    "path, other",
-    [
-        (_LIST.replace("=166.0", "=165.0"), _LIST),
-        (_LIST.replace("=168.0", "=1288.0"), _LIST),
-        (_LIST.replace("=2026.0", "=2002.0"), _LIST),  # the site answers a season it does not have like this
-        (_STATS.replace("605989", "62686"), _STATS),
-        (_PASSING, _STATS),
-    ],
-)
-def test_a_list_or_stats_page_of_something_else_is_refused(tmp_path, path, other):
-    site = _Site({path: _page(other)})
-    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["failed"] == 1
+#: A page of every kind, and the same page of another season, sport, division, period, list, school, team or category.
+_SAMPLES = [
+    *{**_season(), **_teams()},
+    *(_RANKINGS.replace(a, b) for a, b in (("2026", "2012"), ("division=1", "division=2"), ("MBB", "WBB"))),
+    *(_LIST.replace(a, b) for a, b in (("=2026", "=2002"), ("=1.0", "=2.0"), ("=166", "=165"), ("=168", "=1288"))),
+    *("teams/history/WBB/657", "teams/history/MBB/404", "teams/coaches_summary/MBB/404", "people/44632?sport_code=MFB"),
+    *(path.replace("605989", "62686") for path in (_STATS, _PASSING)),
+]
 
 
-@pytest.mark.parametrize("path", [*{**_season(), **_teams()}, _RANKINGS.replace("2026", "2012"), _FBS])
+@pytest.mark.parametrize("path", _SAMPLES)
 def test_only_a_large_page_of_its_own_kind_is_stored(tmp_path, path):
     def stores(page: str) -> bool:
         return P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))["captured"] == 1
 
-    own = P._marker(path).split("|")
-    for line in _REAL.values():
-        assert all(part in line for part in own) or not stores(f"<html>{_FILLER}{line}</html>")
+    for other in _SAMPLES:
+        # nothing on these pages names the id asked for; and a team's first page may show any category
+        same = _kind(other) == _kind(path) and path.startswith(("reports/", "selection_rankings/", "people/"))
+        assert other == path or same or other.startswith(f"{path}?") or not stores(_page(other)), other
+    assert "<table" not in _page(path) or not stores(re.sub("<table[^>]*>", "", _page(path)))
     assert not stores(_page(path).replace(_FILLER, ""))
     assert not P.page_file(tmp_path, path).exists()
     assert stores(_page(path))

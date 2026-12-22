@@ -39,27 +39,37 @@ logger = logging.getLogger(__name__)
 
 __all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
 
+#: The sport as a coach's page names it.
+_SPORT_NAMES = {"MBB": "Men&#39;s Basketball", "WBB": "Women&#39;s Basketball", "MBA": "Baseball", "MFB": "Football"}
 #: What a whole page of each kind holds, checked on real pages 2026-12-21; ``|`` separates markers that must all be
 #: there. A page must show what was asked for: the site answers a season it does not have with the running one.
 _MARKERS = tuple(
     (re.compile(path), marker)
     for path, marker in (
-        (r"teams/history/\w+/\d+", 'id="team_history_data_table"'),
-        (r"teams/coaches_summary/\w+/\d+", 'id="coaches_summary_data_table"'),
-        (r"rankings\?academic_year=(\d+)&division=(\d+)&.*", r'value="\1.0" selected|value="\2.0" selected'),
+        (
+            r"teams/(history|coaches_summary)/(\w+)/(\d+)",
+            r'\1_data_table"|selected="selected" value="\2"|selected="selected" value="\3"',
+        ),
+        (
+            r"rankings\?academic_year=(\d+)&division=(\d+)&sport_code=(\w+)",
+            r'value="\1.0" selected|value="\2.0" selected|value="\3" selected|name="stat_seq" value=""',
+        ),
         (
             r"rankings/national_ranking\?academic_year=(\d+)\.0&division=(\d+)\.0&ranking_period=(\d+)\.0"
             r"&sport_code=\w+&stat_seq=(\d+)\.0",
             r'value="\1.0" selected|value="\2.0" selected|value="\3.0" selected|name="stat_seq" value="\4.0"'
             r'|id="rankings_table"',
         ),
-        (r"people/\d+\?sport_code=\w+", 'id="coach_history_data_table"'),
+        *(  # nothing on a coach's page names the coach's id
+            (rf"people/\d+\?sport_code={code}", f'id="coach_history_data_table"|>{name} Head Coaching Positions<')
+            for code, name in _SPORT_NAMES.items()
+        ),
         (r"teams/(\d+)/season_to_date_stats", r'id="stat_grid"|selected="selected" value="\1"'),
         (
             r"teams/(\d+)/season_to_date_stats\?year_stat_category_id=(\d+)",
             r'id="stat_grid"|selected="selected" value="\1"|name="year_stat_category_id" value="\2"',
         ),
-        (r"reports/\w+\?id=\d+", 'id="stat_grid"'),
+        (r"reports/\w+\?id=\d+", 'align="center" id="stat_grid">'),
         (r"selection_rankings/season_divisions/\d+/nitty_gritties", "Thru Games"),
         (r"selection_rankings/nitty_gritties/\d+", 'id="selection_rankings_nitty_gritty_data_table"'),
         (r"selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet", 'id="team_sheet_'),
@@ -67,8 +77,10 @@ _MARKERS = tuple(
 )
 #: "No such page" and an HTTP 5xx are the site's answers, not the session's, but this many pages without one is an outage.
 _OUTAGE = 10
-#: Pages that lead to a season's other pages. Every season has them, so a 404 is not stored: it would hide the rest.
-_INDEXES = ("rankings?", "selection_rankings/season_divisions/")
+#: Pages that lead to others. The site links to every one of them, so a 404 is not stored: it would hide the rest.
+_INDEX_RE = re.compile(
+    r"rankings\?.*|selection_rankings/season_divisions/.*|teams/(history|coaches_summary)/.*|teams/\d+/season_to_date_stats"
+)
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
 _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
@@ -79,7 +91,8 @@ _NITTY_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+)[\"'][^>]*>\s*(
 _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet)[\"']")
 _LIST_RE = re.compile(r"/(rankings/national_ranking\?academic_year=[^\"']+&stat_seq=[\d.]+)[\"']")
 _COACH_RE = re.compile(r"/people/(\d+)")
-_STATS_RE = re.compile(r"/(teams/(\d+)/season_to_date_stats)[\"']")
+#: A schedule page's season list: the school's team id in each season it played.
+_SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
 #: The categories a season-stats page links to; the one it shows itself is ``nav-link active``.
 _CATEGORY_RE = re.compile(r'class="nav-link" href="/(teams/\d+/season_to_date_stats\?year_stat_category_id=\d+)"')
 
@@ -168,7 +181,7 @@ def team_page_paths(
         out: The directory pages are stored under.
         sport: stats.ncaa.org sport code: ``"MBB"``, ``"WBB"``, ``"MBA"`` or ``"MFB"``.
         academic_years: Ending years of the finished academic years wanted. The site's national lists start in
-            2002 (football: 2013).
+            2002 (football: 2013); football's season statistics are blank before 2014.
         org_ids: The schools' ``org_id``, see :func:`_schedule_links`.
         stats_pages: Each team's season-stats page and its academic year, see :func:`_schedule_links`.
 
@@ -205,16 +218,14 @@ def _linked(out: str | Path, paths: Iterable[str], link: re.Pattern[str]) -> lis
 def _schedule_links(schedule_html: str | Path, sport: str) -> tuple[list[str], dict[str, int]]:
     """From the stored team schedule pages: every school's ``org_id``, and each team's season-stats page with its year.
 
-    The year is the one the page itself has selected, so the files may be laid out in any way.
+    The teams come from the season list on each page, so a season whose own schedule page is not stored counts too.
     """
     orgs, stats = set(), {}
     for file in Path(schedule_html).rglob("*.html"):
         html = file.read_text("utf-8", "replace")
-        schools = {org for code, org in _ORG_RE.findall(html) if code == sport}
-        orgs |= schools
-        for path, team in _STATS_RE.findall(html) if schools else ():
-            if season := re.search(rf'selected="selected" value="{team}">(\d{{4}})-\d\d<', html):
-                stats[path] = int(season[1]) + 1
+        if schools := {org for code, org in _ORG_RE.findall(html) if code == sport}:
+            orgs |= schools
+            stats |= {f"teams/{team}/season_to_date_stats": int(year) + 1 for team, year in _SEASON_RE.findall(html)}
     return sorted(orgs, key=int), stats
 
 
@@ -277,7 +288,7 @@ def capture_pages(
             if denied >= _FAILURES_IN_A_ROW or without_page >= _OUTAGE:
                 reason = "BAN-SUSPECT" if denied >= _FAILURES_IN_A_ROW else "OUTAGE"
                 raise SystemExit(f"{reason}: page capture halted at {path} after {counts}: {html}")
-            if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and path.startswith(_INDEXES)):
+            if outcome in ("failed", "not_served", "not_yet") or (outcome == "no_page" and _INDEX_RE.fullmatch(path)):
                 counts["failed"] += 1
                 continue
             _store(page_file(out, path), html if outcome == "page" else "")
