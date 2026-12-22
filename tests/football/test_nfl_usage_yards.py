@@ -72,3 +72,24 @@ def test_ambiguous_lateral_recipient_leaves_both_unchanged() -> None:
     ambiguous = _usage([*_LINES, {**receiver, "athlete_id": "999"}])
     assert ambiguous["2991662"]["receiving_yards"] == 43
     assert ambiguous["4569173"]["receiving_yards"] == 33
+
+
+def test_float_spots_preserve_integral_foul_correction() -> None:
+    fields = ["start.yardsToEndzone", "end.yardsToEndzone", "penalty_yards_net"]
+    plays = _PLAYS.with_columns(pl.col(fields).cast(pl.Float64))
+    box = create_usage_box(plays, league="nfl", official_players=_LINES)
+    assert next(row for row in box["player_usage"] if row["player_id"] == "4683062")["rush_yards"] == 2
+
+
+@pytest.mark.parametrize("name", [None, "Z.Unknown"])
+def test_unresolved_second_lateral_prevents_partial_transfer(name: str | None) -> None:
+    # Fault injection on another captured Hollins reception.
+    catch = pl.col("id").cast(pl.String) == "4018731392022"
+    plays = _PLAYS.with_columns(
+        pl.when(catch).then(5).otherwise(pl.col("yds_lateral")).alias("yds_lateral"),
+        pl.when(catch).then(pl.lit(name)).otherwise(pl.col("lateral_player_name")).alias("lateral_player_name"),
+    )
+    box = create_usage_box(plays, league="nfl", official_players=_LINES)
+    players = {row["player_id"]: row for row in box["player_usage"]}
+    assert players["2991662"]["receiving_yards"] == 43
+    assert players["4569173"]["receiving_yards"] == 33

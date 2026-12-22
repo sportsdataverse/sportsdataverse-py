@@ -23,6 +23,13 @@ def _name(value: str) -> str:
     return parts[0][0] + " " + " ".join(parts[1:]) if len(parts) > 1 else ""
 
 
+def _integer(value: object) -> int | None:
+    # Nullable ESPN spot columns can arrive as Float64 via pandas.
+    if type(value) is int or (isinstance(value, float) and value.is_integer()):
+        return int(value)
+    return None
+
+
 def _rush_gain(row: dict[str, Any]) -> int | None:
     # On an aborted snap the recovery spot can be a team loss, not a
     # quarterback rushing loss. Zero is a candidate only, checked below.
@@ -42,8 +49,10 @@ def _rush_gain(row: dict[str, Any]) -> int | None:
         and row.get("end.pos_team.id") == row["pos_team"]
     ):
         return None
-    start, end, penalty = (row.get(k) for k in ("start.yardsToEndzone", "end.yardsToEndzone", "penalty_yards_net"))
-    if isinstance(start, int) and isinstance(end, int) and isinstance(penalty, int) and penalty < 0:
+    start, end, penalty = (
+        _integer(row.get(k)) for k in ("start.yardsToEndzone", "end.yardsToEndzone", "penalty_yards_net")
+    )
+    if start is not None and end is not None and penalty is not None and penalty < 0:
         gain = start - end - penalty
         if 0 <= gain < row["yards"]:
             return gain
@@ -65,10 +74,13 @@ def _official_lines(official: list[_Row]) -> tuple[dict[_Key, list[_Row]], _Name
     return lines, names
 
 
-def _events(rows: list[_Row], names: _Names) -> tuple[dict[_Key, list[int]], dict[_Key, int], list[_Event]]:
+def _events(
+    rows: list[_Row], names: _Names
+) -> tuple[dict[_Key, list[int]], dict[_Key, int], list[_Event], Counter[_Key]]:
     indices: dict[_Key, list[int]] = defaultdict(list)
     targets: dict[_Key, int] = defaultdict(int)
     pending: list[_Event] = []
+    affected: Counter[_Key] = Counter()
     for i, row in enumerate(rows):
         team, pid = str(row["pos_team"]), str(row["player_id"])
         if row["role"] == "rush":
@@ -76,6 +88,7 @@ def _events(rows: list[_Row], names: _Names) -> tuple[dict[_Key, list[int]], dic
             indices[key].append(i)
             gain = _rush_gain(row)
             if gain is not None and gain != row["yards"]:
+                affected[key] += 1
                 pending.append([(key, i, gain - row["yards"])])
             continue
         key = (team, pid, "receiving")
@@ -84,13 +97,17 @@ def _events(rows: list[_Row], names: _Names) -> tuple[dict[_Key, list[int]], dic
             continue
         indices[key].append(i)
         lateral = row.get("yds_lateral")
-        if isinstance(lateral, (int, float)) and lateral and (recipient := row.get("lateral_player_name")):
-            matches = names[team, _name(str(recipient))]
+        if isinstance(lateral, (int, float)) and lateral:
+            # An unidentified recipient still makes this catcher's other
+            # lateral transfers ambiguous.
+            affected[key] += 1
+            matches = names[team, _name(str(row.get("lateral_player_name") or ""))]
             if len(matches) == 1 and pid not in matches:
                 other = (team, next(iter(matches)), "receiving")
+                affected[other] += 1
                 pending.append([(key, i, -lateral), (other, -1, lateral)])
 
-    return indices, targets, pending
+    return indices, targets, pending, affected
 
 
 def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) -> pl.DataFrame:
@@ -128,10 +145,9 @@ def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) ->
     }
     rows = long.select(sorted(keys.intersection(long.columns))).to_dicts()
     lines, names = _official_lines(official)
-    indices, targets, pending = _events(rows, names)
+    indices, targets, pending, affected = _events(rows, names)
     if not pending:
         return long
-    affected = Counter(key for event in pending for key, _, _ in event)
 
     def matches_box(key: _Key, delta: float) -> bool:
         if not indices[key] or len(lines[key]) != 1 or affected[key] != 1:
