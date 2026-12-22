@@ -668,6 +668,7 @@ mlb:
   mlb_statcast_search: {start_dt: "2024-07-01", end_dt: "2024-07-01"}
   mlb_statcast_search_minors: {start_dt: "2024-06-01", end_dt: "2024-06-01"}
   mlb_statcast_search_wbc: {start_dt: "2023-03-08", end_dt: "2023-03-08"}
+  mlb_game_officials: {game_pk: 745282}
   mlb_statcast_player: {player_id: 660271}
   advancement_opportunities: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}}  # 9 cols
   mlb_baserunning_value: {events: {$call: mlb.mlb_statcast_search, args: {start_dt: "2024-07-06", end_dt: "2024-07-06"}}, sprint_speed: {$call: mlb.mlb_statcast_leaderboard_sprint_speed, args: {year: 2024}}}
