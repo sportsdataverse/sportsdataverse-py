@@ -578,28 +578,58 @@ def _penalty_accepted() -> pl.Expr:
     A foul named only in an overturned call's note (:data:`_OVERTURNED_NOTE_RE`) went with the call, and a review's own
     label, "Penalty enforcement", is no foul.
     """
-    disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
-    flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
-    spot = _penalty_team_text().str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1)
-    text = pl.col("text").fill_null("").str.replace_all(r"\s+", " ").str.strip_chars()
-    ruling = text.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r' - "[^"]*"', "")
-    note_only = text.str.contains("(?i)penalty") & ~ruling.str.contains("(?i)penalty")
-    plain = flagged & ~disposed & ~note_only
-    one = ruling.str.count_matches("PENALTY") == 1
-    clause = ruling.str.extract(r".*PENALTY (.*)$", 1).str.extract(
-        r"^(.*?\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1
+    return (
+        pl.struct("penalty_flag", "penalty_declined", "penalty_offset", "text")
+        .map_batches(_penalty_accepted_rows, return_dtype=pl.Boolean)
+        .alias("penalty_accepted")
     )
-    bare = text.str.contains(r"^(?:\(\d{1,2}:\d\d\) )?PENALTY\b")
-    repeated = plain.shift(-1) & (clause == clause.shift(-1)) & (one & one.shift(-1)) & (bare | bare.shift(-1))
-    foul = pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1)
-    same_foul = pl.col("text").str.contains(foul.shift(-1), literal=True)
-    mixed = flagged & disposed & _penalty_enforced()
+
+
+def _penalty_accepted_rows(plays: pl.Series) -> pl.Series:
+    """:func:`_penalty_accepted` over a struct of the four columns it reads, in play order.
+
+    Worked out in steps so each text pattern runs once: written as one expression, polars evaluates the shared parts
+    again at every mention. Only a flagged row's text can matter, so the others are left null.
+    """
+    flagged = (pl.col("penalty_flag") == True).fill_null(False)  # noqa: E712
+    disposed = ((pl.col("penalty_declined") == True) | (pl.col("penalty_offset") == True)).fill_null(False)  # noqa: E712
+    df = plays.struct.unnest().with_columns(
+        flagged=flagged, disposed=disposed, text=pl.when(flagged).then(pl.col("text").cast(pl.Utf8))
+    )
+    df = df.with_columns(
+        line=pl.col("text").fill_null("").str.replace_all(r"\s+", " ").str.strip_chars(),
+        team_text=_penalty_team_text(),
+        enforced=_penalty_enforced(),
+        foul=pl.col("text").str.extract(r"PENALTY ([A-Z][^()]*\([^)]+\))", 1),
+    )
+    line, ruling = pl.col("line"), pl.col("ruling")
+    df = df.with_columns(ruling=line.str.replace_all(_OVERTURNED_NOTE_RE, "").str.replace_all(r' - "[^"]*"', ""))
     both = r"PENALTY ([A-Z][^()#,;]* declined [A-Z][^()#,;\d]*(?:\([^)]*\))?)"
-    lead = text.str.extract(both, 1).str.strip_chars()
-    listed_again = (
-        (plain.shift(-1) & ((spot == spot.shift(-1)) | same_foul)) | (mixed.shift(-1) & (lead == lead.shift(-1)))
-    ).fill_null(False)
-    return (plain & ~repeated.fill_null(False)) | (mixed & ~listed_again)
+    df = df.with_columns(
+        spot=pl.col("team_text").str.extract(r"(?i)\b(\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1),
+        clause=ruling.str.extract(r".*PENALTY (.*)$", 1).str.extract(
+            r"^(.*?\d{1,3} yards? from [^,;]*?\d{1,2} to [^,;]*?\d{1,2})\b", 1
+        ),
+        one=ruling.str.count_matches("PENALTY") == 1,
+        bare=line.str.contains(r"^(?:\(\d{1,2}:\d\d\) )?PENALTY\b"),
+        lead=line.str.extract(both, 1).str.strip_chars(),
+        note_only=line.str.contains("(?i)penalty") & ~ruling.str.contains("(?i)penalty"),
+    ).with_columns(
+        plain=pl.col("flagged") & ~pl.col("disposed") & ~pl.col("note_only"),
+        mixed=pl.col("flagged") & pl.col("disposed") & pl.col("enforced"),
+    )
+
+    def again(name: str) -> pl.Expr:
+        """The next row gives the same value."""
+        return pl.col(name) == pl.col(name).shift(-1)
+
+    plain, mixed, one, bare = (pl.col(c) for c in ("plain", "mixed", "one", "bare"))
+    repeated = plain.shift(-1) & again("clause") & (one & one.shift(-1)) & (bare | bare.shift(-1))
+    same_foul = pl.col("text").str.contains(pl.col("foul").shift(-1), literal=True)
+    listed_again = (plain.shift(-1) & (again("spot") | same_foul)) | (mixed.shift(-1) & again("lead"))
+    return df.select(
+        (plain & ~repeated.fill_null(False)) | (mixed & ~listed_again.fill_null(False)),
+    ).to_series()
 
 
 def _penalty_team_text() -> pl.Expr:
@@ -4202,6 +4232,7 @@ from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box  # noqa: E402
 from sportsdataverse.football.box import fill_missing as _fill_missing  # noqa: E402
+from sportsdataverse.football.box import group_totals as _group_totals  # noqa: E402
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box  # noqa: E402
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box  # noqa: E402
@@ -12652,9 +12683,10 @@ class CFBPlayProcess(object):
         _ran = (pl.col("rush") == True) & ((pl.col("scrimmage_play") == True) | (pl.col("type.text") == "Penalty"))
         rush_box = play_df.filter(_ran)
         passer_box = (
-            _fill_missing(pass_box)
-            .group_by(["pos_team", "passer_player_name"])
-            .agg(
+            _group_totals(
+                pass_box,
+                ["pos_team", "passer_player_name"],
+                fill=_fill_missing,
                 Comp=pl.col("completion").sum(),
                 Att=pl.col("pass_attempt").sum(),
                 # cp_game_state, NOT cp: see __process_cpoe. Summing the hybrid
@@ -12701,8 +12733,9 @@ class CFBPlayProcess(object):
             & (pl.col("athlete_name").is_in(qbs_list)),
         )
         pass_qbr = (
-            pass_qbr_box.group_by(["pos_team", "athlete_name"])
-            .agg(
+            _group_totals(
+                pass_qbr_box,
+                ["pos_team", "athlete_name"],
                 qbr_epa=_qbr_weighted_mean("qbr_epa", "weight"),
                 sack_epa=_qbr_weighted_mean("sack_epa", "sack_weight"),
                 pass_epa=_qbr_weighted_mean("pass_epa", "pass_weight"),
@@ -12770,11 +12803,13 @@ class CFBPlayProcess(object):
                     pl.coalesce(pl.col("yds_rushed"), pl.when(pl.col("kneel_down") == True).then(pl.col("statYardage")))
                 ),
             )
+            .select("pos_team", "rusher_player_name", "box_rush_yds", "rush_td")
             .pipe(_fill_missing)
         )
         rusher_count_box = (
-            rush_count_box.group_by(["pos_team", "rusher_player_name"])
-            .agg(
+            _group_totals(
+                rush_count_box,
+                ["pos_team", "rusher_player_name"],
                 Car=pl.len(),
                 Yds=pl.col("box_rush_yds").sum(),
                 Rush_TD=pl.col("rush_td").sum(),
@@ -12784,9 +12819,10 @@ class CFBPlayProcess(object):
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         )
         rusher_box = (
-            _fill_missing(rush_box)
-            .group_by(["pos_team", "rusher_player_name"])
-            .agg(
+            _group_totals(
+                rush_box,
+                ["pos_team", "rusher_player_name"],
+                fill=_fill_missing,
                 EPA=pl.col("EPA").sum(),
                 EPA_per_Play=pl.col("EPA").mean(),
                 WPA=pl.col("wpa").sum(),
@@ -12807,9 +12843,10 @@ class CFBPlayProcess(object):
         )
 
         receiver_box = (
-            _fill_missing(pass_box)
-            .group_by(["pos_team", "receiver_player_name"])
-            .agg(
+            _group_totals(
+                pass_box,
+                ["pos_team", "receiver_player_name"],
+                fill=_fill_missing,
                 Rec=pl.col("completion").sum(),
                 Tar=pl.col("target").sum(),
                 Yds=pl.col("yds_receiving").sum(),
@@ -12829,8 +12866,9 @@ class CFBPlayProcess(object):
         )
 
         team_base_box = (
-            play_df.group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
                 EPA_plays=pl.col("play").sum(),
                 # A3 (0.36-live): exclude interception plays so a pick-six's RETURN
                 # yardage isn't attributed to the offense that threw it -- consistent
@@ -12843,9 +12881,10 @@ class CFBPlayProcess(object):
         )
 
         team_pen_box = (
-            play_df.filter(pl.col("penalty_flag") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("penalty_flag") == True,
                 total_pen_yards=pl.col("statYardage").sum(),
                 EPA_penalty=pl.col("EPA_penalty").sum(),
                 # Only ACCEPTED penalties award a first down; a declined/offsetting penalty
@@ -12867,9 +12906,10 @@ class CFBPlayProcess(object):
         )
 
         team_penalized_box = (
-            play_df.filter(_penalty_accepted() & pl.col("penalized_team").is_not_null())
-            .group_by(["penalized_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["penalized_team"],
+                where=_penalty_accepted() & pl.col("penalized_team").is_not_null(),
                 penalties=pl.len(),
                 # signed in the offense's frame by the fouling side: the charged team's yards are the magnitude
                 penalty_yards=pl.col("penalty_yards_signed").abs().sum(),
@@ -12880,9 +12920,10 @@ class CFBPlayProcess(object):
         )
 
         team_scrimmage_box = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("scrimmage_play") == True,
                 scrimmage_plays=pl.col("scrimmage_play").sum(),
                 EPA_overall_off=pl.col("EPA").sum(),
                 EPA_overall_offense=pl.col("EPA").sum(),
@@ -12906,9 +12947,10 @@ class CFBPlayProcess(object):
         )
 
         team_sp_box = (
-            play_df.filter(pl.col("sp") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("sp") == True,
                 special_teams_plays=pl.col("sp").sum(),
                 EPA_sp=pl.col("EPA_sp").sum(),
                 EPA_special_teams=pl.col("EPA_sp").sum(),
@@ -12924,10 +12966,11 @@ class CFBPlayProcess(object):
         )
 
         team_scrimmage_box_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_missing,
                 passes=pl.col("pass").sum(),
                 pass_yards=pl.col("yds_receiving").sum(),
                 yards_per_pass=pl.col("yds_receiving").mean(),
@@ -12949,10 +12992,11 @@ class CFBPlayProcess(object):
         )
 
         team_scrimmage_box_rush = (
-            play_df.filter(_ran)
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=_ran,
+                fill=_fill_missing,
                 rushes=pl.col("rush").sum(),
                 rush_yards=pl.col("yds_rushed").sum(),
                 yards_per_rush=pl.col("yds_rushed").mean(),
@@ -12973,8 +13017,9 @@ class CFBPlayProcess(object):
         # NCAA box totals (sacks and kneels included; see rush_count_box). `rushes` / `rush_yards`
         # above stay designed rushes: the rush rates and EPA divide by them.
         team_rush_count_box = (
-            rush_count_box.group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                rush_count_box,
+                ["pos_team"],
                 rushing_attempts=pl.len(),
                 rushing_yards=pl.col("box_rush_yds").sum(),
             )
@@ -12983,10 +13028,11 @@ class CFBPlayProcess(object):
         )
 
         team_rush_base_box = (
-            play_df.filter((pl.col("scrimmage_play") == True))
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("scrimmage_play") == True),
+                fill=_fill_missing,
                 rushes_rate=pl.col("rush").mean(),
                 first_downs_created=pl.col("first_down_created").sum(),
                 first_downs_created_rate=pl.col("first_down_created").mean(),
@@ -12996,10 +13042,11 @@ class CFBPlayProcess(object):
         )
 
         team_rush_power_box = (
-            play_df.filter((pl.col("power_rush_attempt") == True) & (pl.col("scrimmage_play") == True))
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("power_rush_attempt") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_missing,
                 EPA_rushing_power=pl.col("EPA").sum(),
                 EPA_rushing_power_per_play=pl.col("EPA").mean(),
                 rushing_power_success=pl.col("power_rush_success").sum(),
@@ -13019,10 +13066,11 @@ class CFBPlayProcess(object):
         )
 
         team_rush_box = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_missing,
                 rushing_stuff=pl.col("stuffed_run").sum(),
                 rushing_stuff_rate=pl.col("stuffed_run").mean(),
                 rushing_stopped=pl.col("stopped_run").sum(),
@@ -13042,12 +13090,13 @@ class CFBPlayProcess(object):
         )
 
         team_rush_opp_box = (
-            play_df.filter(
-                (pl.col("rush") == True) & (pl.col("scrimmage_play") == True) & (pl.col("opportunity_run") == True),
-            )
-            .pipe(_fill_missing)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("rush") == True)
+                & (pl.col("scrimmage_play") == True)
+                & (pl.col("opportunity_run") == True),
+                fill=_fill_missing,
                 rushing_highlight_yards_per_opp=pl.col("opp_highlight_yards").mean(),
             )
             .with_columns(pl.col(pl.Float32).round(2))
@@ -13122,9 +13171,10 @@ class CFBPlayProcess(object):
         )
 
         def_base_box = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=pl.col("scrimmage_play") == True,
                 scrimmage_plays=pl.col("scrimmage_play").sum(),
                 TFL=pl.col("TFL").sum(),
                 TFL_pass=pl.col("TFL_pass").sum(),
@@ -13141,9 +13191,10 @@ class CFBPlayProcess(object):
         )
 
         def_box_havoc_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
                 num_pass_plays=pl.col("pass").sum(),
                 havoc_total_pass=pl.col("havoc").sum(),
                 havoc_total_pass_rate=pl.col("havoc").mean(),
@@ -13158,9 +13209,10 @@ class CFBPlayProcess(object):
         )
 
         def_box_havoc_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
                 havoc_total_rush=pl.col("havoc").sum(),
                 havoc_total_rush_rate=pl.col("havoc").mean(),
             )
@@ -13205,14 +13257,12 @@ class CFBPlayProcess(object):
             .rename({"team": "pos_team"})
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         )
-        to_aux = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["pos_team"])
-            .agg(
-                pass_breakups=pl.col("pass_breakup").sum(),
-            )
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        to_aux = _group_totals(
+            play_df,
+            ["pos_team"],
+            where=pl.col("scrimmage_play") == True,
+            pass_breakups=pl.col("pass_breakup").sum(),
+        ).with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         # Fumbles on the play set fumbles_lost uses (every play, special teams too),
         # charged to the team that fumbled: on a punt pos_team is the kicking team,
         # so a returner's muff would otherwise land on the wrong side.
@@ -13221,15 +13271,13 @@ class CFBPlayProcess(object):
             .then(pl.col("pos_fumble_lost"))
             .otherwise(pl.col("def_fumble_lost"))
         )
-        to_fum = (
-            play_df.filter((pl.col("fumble_or_muff") == True) & pl.col("fumbling_team").is_not_null())
-            .group_by(["fumbling_team"])
-            .agg(
-                total_fumbles=pl.len(),
-                fumbles_recovered=(lost_by_fumbler == False).sum(),
-            )
-            .select(pl.col("fumbling_team").cast(pl.Int32).alias("pos_team"), "total_fumbles", "fumbles_recovered")
-        )
+        to_fum = _group_totals(
+            play_df,
+            ["fumbling_team"],
+            where=(pl.col("fumble_or_muff") == True) & pl.col("fumbling_team").is_not_null(),
+            total_fumbles=pl.len(),
+            fumbles_recovered=(lost_by_fumbler == False).sum(),
+        ).select(pl.col("fumbling_team").cast(pl.Int32).alias("pos_team"), "total_fumbles", "fumbles_recovered")
 
         team_ids = [int(self.homeTeamId), int(self.awayTeamId)]
         turnover_box = (
