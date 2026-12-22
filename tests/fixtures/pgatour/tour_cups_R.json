@@ -1,0 +1,417 @@
+[
+ {
+  "id": "R-02671-2026",
+  "title": "FedExCup Standings",
+  "description": "Through the Grant Thornton Invitational, December 13",
+  "options": "OFFICIAL",
+  "live": true,
+  "rankingsHeader": "Points",
+  "standings": {
+   "__typename": "StandardCupRanking",
+   "rankings": [
+    {
+     "id": "46046",
+     "name": "Scottie Scheffler",
+     "playerCountry": "USA",
+     "position": "1",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "FINISH POSITION",
+       "value": "-16"
+      }
+     ]
+    },
+    {
+     "id": "46717",
+     "name": "Viktor Hovland",
+     "playerCountry": "NOR",
+     "position": "2",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "FINISH POSITION",
+       "value": "-13"
+      }
+     ]
+    },
+    {
+     "id": "59018",
+     "name": "Ryan Gerard",
+     "playerCountry": "USA",
+     "position": "3",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "FINISH POSITION",
+       "value": "-12"
+      }
+     ]
+    },
+    {
+     "id": "52955",
+     "name": "Ludvig Åberg",
+     "playerCountry": "SWE",
+     "position": "T4",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "FINISH POSITION",
+       "value": "-11"
+      }
+     ]
+    },
+    {
+     "id": "60004",
+     "name": "Jacob Bridgeman",
+     "playerCountry": "USA",
+     "position": "T4",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "FINISH POSITION",
+       "value": "-11"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "R-02698-2026",
+  "title": "FedExCup Fall Standings",
+  "description": "Through the Grant Thornton Invitational, December 13",
+  "options": "OFFICIAL",
+  "live": true,
+  "rankingsHeader": "Points",
+  "standings": {
+   "__typename": "StandardCupRanking",
+   "rankings": [
+    {
+     "id": "50095",
+     "name": "Austin Smotherman",
+     "playerCountry": "USA",
+     "position": "51",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "1,630"
+      }
+     ]
+    },
+    {
+     "id": "39546",
+     "name": "Keith Mitchell",
+     "playerCountry": "USA",
+     "position": "52",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "1,179"
+      }
+     ]
+    },
+    {
+     "id": "57869",
+     "name": "Ben James",
+     "playerCountry": "USA",
+     "position": "53",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "1,148"
+      }
+     ]
+    },
+    {
+     "id": "51997",
+     "name": "Andrew Novak",
+     "playerCountry": "USA",
+     "position": "54",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "1,052"
+      }
+     ]
+    },
+    {
+     "id": "66417",
+     "name": "Blades Brown",
+     "playerCountry": "USA",
+     "position": "55",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "1,033"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "R-2700-2026",
+  "title": "Race to Dubai Rankings - PGA Tour Eligibility",
+  "description": "Through the DP WORLD TOUR CHAMPIONSHIP, November 15",
+  "options": "OFFICIAL",
+  "live": true,
+  "rankingsHeader": "Points",
+  "standings": {
+   "__typename": "StandardCupRanking",
+   "rankings": [
+    {
+     "id": "57492",
+     "name": "Eugenio Chacarra",
+     "playerCountry": "ESP",
+     "position": "1",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "4919.79"
+      }
+     ]
+    },
+    {
+     "id": "34360",
+     "name": "Patrick Reed",
+     "playerCountry": "USA",
+     "position": "2",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "3627.26"
+      }
+     ]
+    },
+    {
+     "id": "57688",
+     "name": "Casey Jarvis",
+     "playerCountry": "RSA",
+     "position": "3",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "2956.58"
+      }
+     ]
+    },
+    {
+     "id": "57737",
+     "name": "Jayden Schaper",
+     "playerCountry": "RSA",
+     "position": "4",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "2586.19"
+      }
+     ]
+    },
+    {
+     "id": "49813",
+     "name": "Daniel Hillier",
+     "playerCountry": "NZL",
+     "position": "5",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "2491.65"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "R-140-2026",
+  "title": "US Team Presidents Cup Points",
+  "description": "Through Week Ending: 12-21-2026",
+  "options": "OFFICIAL",
+  "live": true,
+  "rankingsHeader": "Points",
+  "standings": {
+   "__typename": "StandardCupRanking",
+   "rankings": [
+    {
+     "id": "46046",
+     "name": "Scottie Scheffler",
+     "playerCountry": "USA",
+     "position": "1",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "14,749"
+      }
+     ]
+    },
+    {
+     "id": "57366",
+     "name": "Cameron Young",
+     "playerCountry": "USA",
+     "position": "2",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "7,889"
+      }
+     ]
+    },
+    {
+     "id": "51766",
+     "name": "Wyndham Clark",
+     "playerCountry": "USA",
+     "position": "3",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "6,221"
+      }
+     ]
+    },
+    {
+     "id": "47504",
+     "name": "Sam Burns",
+     "playerCountry": "USA",
+     "position": "4",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "6,148"
+      }
+     ]
+    },
+    {
+     "id": "34098",
+     "name": "Russell Henley",
+     "playerCountry": "USA",
+     "position": "5",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Points",
+       "value": "6,009"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "R-187-2026",
+  "title": "International Team Presidents Cup Points",
+  "description": "Through Week Ending: 12-21-2026",
+  "options": "OFFICIAL",
+  "live": true,
+  "rankingsHeader": "Points",
+  "standings": {
+   "__typename": "StandardCupRanking",
+   "rankings": [
+    {
+     "id": "37455",
+     "name": "Si Woo Kim",
+     "playerCountry": "KOR",
+     "position": "1",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Avg Points",
+       "value": "4.8597"
+      }
+     ]
+    },
+    {
+     "id": "29936",
+     "name": "Ryan Fox",
+     "playerCountry": "NZL",
+     "position": "2",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Avg Points",
+       "value": "3.7725"
+      }
+     ]
+    },
+    {
+     "id": "32839",
+     "name": "Hideki Matsuyama",
+     "playerCountry": "JPN",
+     "position": "3",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Avg Points",
+       "value": "3.7635"
+      }
+     ]
+    },
+    {
+     "id": "37378",
+     "name": "Min Woo Lee",
+     "playerCountry": "AUS",
+     "position": "4",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Avg Points",
+       "value": "3.3955"
+      }
+     ]
+    },
+    {
+     "id": "55182",
+     "name": "Tom Kim",
+     "playerCountry": "KOR",
+     "position": "5",
+     "movement": "-",
+     "movementDirection": "CONSTANT",
+     "totals": [
+      {
+       "display": "Avg Points",
+       "value": "3.3543"
+      }
+     ]
+    }
+   ]
+  }
+ }
+]

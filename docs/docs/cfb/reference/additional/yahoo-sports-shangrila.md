@@ -338,6 +338,10 @@ Yahoo CFB team season stats (modern; one wide row per team).
 Wraps the shangrila `leagueStatsByTeam` query (all stat groups in one
 call, pivoted wide with one column per `statId`).
 
+Yahoo has no team stats before 2013: an earlier season gives a zero-row frame. Its sack and interception
+totals are 0 for every team in 2013-2016 and too high for some teams in 2018-2021 (some passing touchdown
+totals too), so those seasons warn.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -477,6 +481,9 @@ Yahoo CFB legacy per-category team stats (one wide row per team).
 
 Wraps the legacy `seasonTeamStatsFootball{Category}` query (one stat
 category per call), pivoted wide with one column per `statId`.
+
+The totals are the modern query's: a season before 2013 gives a zero-row frame, and the `Passing` and
+`Defense` categories warn for 2013-2016 and 2018-2021 (see `yahoo_cfb_team_season_stats`).
 
 **Parameters**
 

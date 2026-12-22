@@ -8,6 +8,10 @@ from __future__ import annotations
 
 from sportsdataverse.mbb.mbb_crosswalk import mbb_team_crosswalk, mbb_schedule_crosswalk, mbb_player_crosswalk
 from sportsdataverse.mbb.mbb_espn_ext import *
+
+# The typed callers below need explicit re-exports: the mypy gate skips
+# generated modules, so their star imports cannot supply static names.
+from sportsdataverse.mbb.mbb_espn_ext import espn_mbb_season_recruits as espn_mbb_season_recruits
 from sportsdataverse.mbb.mbb_bracketology import mbb_bracketology, project_bracket
 from sportsdataverse.mbb.mbb_fox_ext import *
 from sportsdataverse.mbb.torvik import (
@@ -109,6 +113,11 @@ from sportsdataverse.mbb.mbb_lineup_stats import (
     lineup_to_team_report,
 )
 from sportsdataverse.mbb.mbb_loaders import *
+from sportsdataverse.mbb.mbb_loaders import (
+    load_mbb_player_boxscore as load_mbb_player_boxscore,
+    load_mbb_schedule as load_mbb_schedule,
+    load_ncaa_mbb_team_box as load_ncaa_mbb_team_box,
+)
 from sportsdataverse.mbb.mbb_luck import (
     ManualOverride,
     OffShotInfoBreakdown,
@@ -795,6 +804,7 @@ from sportsdataverse.mbb import (
     mbb_ratings,
     mbb_schedule,
     mbb_season_producers,
+    mbb_season_stats,
     mbb_shot_quality_constants,
     mbb_shot_zone_profiles,
     mbb_shots_adapter,

@@ -1,0 +1,315 @@
+{
+ "meta": {
+  "code": 200
+ },
+ "compSeason": {
+  "id": 85,
+  "providerId": "CD_S2026014",
+  "name": "2026 Toyota AFL Premiership",
+  "shortName": "Premiership",
+  "currentRoundNumber": 29
+ },
+ "teams": [
+  {
+   "id": 1,
+   "providerId": "CD_T10",
+   "name": "Adelaide Crows",
+   "abbreviation": "ADEL",
+   "nickname": "Crows",
+   "club": {
+    "id": 3,
+    "providerId": "CD_O1",
+    "name": "Adelaide Crows",
+    "abbreviation": "Crows",
+    "nickname": "Crows"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/adelaidefootballclub",
+    "social_instagramUrl": "https://www.instagram.com/adelaide_fc/",
+    "captainIds": "1080",
+    "clubSiteUrl": "https://www.afc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/adelaidecrows/",
+    "homeVenue": "Adelaide Oval",
+    "social_twitterUrl": "https://twitter.com/Adelaide_FC"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 2,
+   "providerId": "CD_T20",
+   "name": "Brisbane Lions",
+   "abbreviation": "BL",
+   "nickname": "Lions",
+   "club": {
+    "id": 13,
+    "providerId": "CD_O3",
+    "name": "Brisbane Lions",
+    "abbreviation": "Lions",
+    "nickname": "Lions"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/BrisbaneLionsAFC",
+    "social_tiktokUrl": "https://www.tiktok.com/@brisbanelions",
+    "social_instagramUrl": "https://www.instagram.com/brisbanelions/",
+    "captainIds": "822,1083,1301",
+    "clubSiteUrl": "https://www.lions.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/BrisbaneLions/",
+    "homeVenue": "GABBA",
+    "social_twitterUrl": "https://twitter.com/brisbanelions"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 3,
+   "providerId": "CD_T40",
+   "name": "Collingwood",
+   "abbreviation": "COLL",
+   "nickname": "Magpies",
+   "club": {
+    "id": 12,
+    "providerId": "CD_O6",
+    "name": "Collingwood",
+    "abbreviation": "Magpies",
+    "nickname": "Magpies"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/CollingwoodCTV",
+    "social_tiktokUrl": "https://www.tiktok.com/@officialcollingwoodfc",
+    "social_instagramUrl": "https://www.instagram.com/collingwood_fc/",
+    "captainIds": "895",
+    "clubSiteUrl": "https://www.collingwoodfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/collingwoodfc/",
+    "homeVenue": "MCG",
+    "social_twitterUrl": "https://twitter.com/CollingwoodFC"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 4,
+   "providerId": "CD_T1000",
+   "name": "Gold Coast SUNS",
+   "abbreviation": "GCFC",
+   "nickname": "SUNS",
+   "club": {
+    "id": 9,
+    "providerId": "CD_O14",
+    "name": "Gold Coast SUNS",
+    "abbreviation": "SUNS",
+    "nickname": "SUNS"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/GoldCoastFC",
+    "social_instagramUrl": "https://www.instagram.com/gcsuns/",
+    "captainIds": "2783",
+    "clubSiteUrl": "https://www.goldcoastfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/GoldCoastFC/",
+    "homeVenue": "People First Stadium",
+    "social_twitterUrl": "https://twitter.com/GoldCoastSUNS"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 5,
+   "providerId": "CD_T30",
+   "name": "Carlton",
+   "abbreviation": "CARL",
+   "nickname": "Blues",
+   "club": {
+    "id": 1,
+    "providerId": "CD_O5",
+    "name": "Carlton",
+    "abbreviation": "Blues",
+    "nickname": "Blues"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/carltonfcTV",
+    "social_tiktokUrl": "https://www.tiktok.com/@carltonfootballclub",
+    "social_instagramUrl": "https://www.instagram.com/carlton_fc/",
+    "captainIds": "270",
+    "clubSiteUrl": "https://www.carltonfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/OfficialCarltonFC/",
+    "homeVenue": "MCG",
+    "social_twitterUrl": "https://twitter.com/CarltonFC"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 6,
+   "providerId": "CD_T100",
+   "name": "North Melbourne",
+   "abbreviation": "NMFC",
+   "nickname": "Kangaroos",
+   "club": {
+    "id": 20,
+    "providerId": "CD_O20",
+    "name": "North Melbourne",
+    "abbreviation": "Kangaroos",
+    "nickname": "Kangaroos"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/@nmfcofficial",
+    "social_tiktokUrl": "https://www.tiktok.com/@nmfcofficial",
+    "social_instagramUrl": "https://www.instagram.com/nmfcofficial/",
+    "captainIds": "1355",
+    "clubSiteUrl": "https://www.nmfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/NMFCOfficial/",
+    "homeVenue": "Marvel Stadium",
+    "social_twitterUrl": "https://twitter.com/nmfcofficial"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 7,
+   "providerId": "CD_T110",
+   "name": "Port Adelaide",
+   "abbreviation": "PORT",
+   "nickname": "Power",
+   "club": {
+    "id": 19,
+    "providerId": "CD_O24",
+    "name": "Port Adelaide",
+    "abbreviation": "Power",
+    "nickname": "Power"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/PortAdelaideFC",
+    "social_tiktokUrl": "https://twitter.com/#!/PAFC",
+    "social_instagramUrl": "https://www.instagram.com/pafc/",
+    "captainIds": "1848",
+    "clubSiteUrl": "https://www.portadelaidefc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/PortAdelaideFC/",
+    "homeVenue": "Adelaide Oval",
+    "social_twitterUrl": "https://www.tiktok.com/@pafc"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 8,
+   "providerId": "CD_T140",
+   "name": "Western Bulldogs",
+   "abbreviation": "WB",
+   "nickname": "Bulldogs",
+   "club": {
+    "id": 25,
+    "providerId": "CD_O31",
+    "name": "Western Bulldogs",
+    "abbreviation": "Bulldogs",
+    "nickname": "Bulldogs"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/BulldogsTVOfficial",
+    "social_tiktokUrl": "https://www.tiktok.com/@westernbulldogs",
+    "social_instagramUrl": "https://www.instagram.com/westernbulldogs/",
+    "captainIds": "857",
+    "clubSiteUrl": "https://www.westernbulldogs.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/Western.Bulldogs",
+    "homeVenue": "Marvel Stadium",
+    "social_twitterUrl": "https://twitter.com/westernbulldogs"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 9,
+   "providerId": "CD_T80",
+   "name": "Hawthorn",
+   "abbreviation": "HAW",
+   "nickname": "Hawks",
+   "club": {
+    "id": 16,
+    "providerId": "CD_O17",
+    "name": "Hawthorn",
+    "abbreviation": "Hawks",
+    "nickname": "Hawks"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/watchhawkstv",
+    "social_tiktokUrl": "https://www.tiktok.com/@hawthornfc",
+    "social_instagramUrl": "https://www.instagram.com/hawthornfc/",
+    "captainIds": "514,4712",
+    "clubSiteUrl": "https://www.hawthornfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/hawthornfc",
+    "homeVenue": "MCG",
+    "social_twitterUrl": "https://twitter.com/hawthornfc"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 10,
+   "providerId": "CD_T70",
+   "name": "Geelong Cats",
+   "abbreviation": "GEEL",
+   "nickname": "Cats",
+   "club": {
+    "id": 15,
+    "providerId": "CD_O11",
+    "name": "Geelong Cats",
+    "abbreviation": "Cats",
+    "nickname": "Cats"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/GeelongCatsTV",
+    "social_instagramUrl": "https://www.instagram.com/geelongcats/",
+    "captainIds": "10",
+    "clubSiteUrl": "https://www.geelongcats.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/Geelong.Cats/",
+    "homeVenue": "GMHBA Stadium",
+    "social_twitterUrl": "https://twitter.com/GeelongCats"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 11,
+   "providerId": "CD_T130",
+   "name": "St Kilda",
+   "abbreviation": "STK",
+   "nickname": "Saints",
+   "club": {
+    "id": 21,
+    "providerId": "CD_O27",
+    "name": "St Kilda",
+    "abbreviation": "Saints",
+    "nickname": "Saints"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/OfficialSaintsTV",
+    "social_tiktokUrl": "https://www.tiktok.com/@stkildafc",
+    "social_instagramUrl": "https://www.instagram.com/stkildafc/",
+    "captainIds": "1072,1855",
+    "clubSiteUrl": "https://www.saints.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/stkfc",
+    "homeVenue": "Marvel Stadium",
+    "social_twitterUrl": "https://twitter.com/stkildafc"
+   },
+   "teamType": "MEN"
+  },
+  {
+   "id": 12,
+   "providerId": "CD_T50",
+   "name": "Essendon",
+   "abbreviation": "ESS",
+   "nickname": "Bombers",
+   "club": {
+    "id": 10,
+    "providerId": "CD_O9",
+    "name": "Essendon",
+    "abbreviation": "Bombers",
+    "nickname": "Bombers"
+   },
+   "metadata": {
+    "social_youtubeUrl": "https://www.youtube.com/user/bombertv",
+    "social_tiktokUrl": "https://www.tiktok.com/@essendonfc",
+    "social_instagramUrl": "https://www.instagram.com/essendonfc/",
+    "captainIds": "1331",
+    "clubSiteUrl": "https://www.essendonfc.com.au/",
+    "social_facebookUrl": "https://www.facebook.com/essendonfc/",
+    "homeVenue": "Marvel Stadium",
+    "social_twitterUrl": "https://twitter.com/essendonfc"
+   },
+   "teamType": "MEN"
+  }
+ ],
+ "_request": {
+  "pageSize": "100",
+  "compSeasonId": "85"
+ }
+}

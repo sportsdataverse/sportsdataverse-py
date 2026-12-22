@@ -1,0 +1,541 @@
+{
+ "playerStats": [
+  {
+   "id": "06yn0bxvvzhx",
+   "name": "Naz Hillmon",
+   "totalSeconds": 10318,
+   "teamLogo": "teams/laces/images/logo/primary.png?v=1729749867923",
+   "gamesPlayed": 14,
+   "stats": {
+    "GP": {
+     "value": 14,
+     "display": "14"
+    },
+    "MIN": {
+     "value": "12.2",
+     "display": "12.2"
+    },
+    "PTS": {
+     "value": "8.3",
+     "display": "8.3"
+    },
+    "FGM": {
+     "value": "3.0",
+     "display": "3.0"
+    },
+    "FGA": {
+     "value": "7.3",
+     "display": "7.3"
+    },
+    "FG%": {
+     "value": "41.2",
+     "display": "41.2"
+    },
+    "3PM": {
+     "value": "0.8",
+     "display": "0.8"
+    },
+    "3PA": {
+     "value": "3.5",
+     "display": "3.5"
+    },
+    "3P%": {
+     "value": "22.4",
+     "display": "22.4"
+    },
+    "FTM": {
+     "value": "0.8",
+     "display": "0.8"
+    },
+    "FTA": {
+     "value": "1.4",
+     "display": "1.4"
+    },
+    "FT%": {
+     "value": "57.9",
+     "display": "57.9"
+    },
+    "OR": {
+     "value": "1.9",
+     "display": "1.9"
+    },
+    "DR": {
+     "value": "5.1",
+     "display": "5.1"
+    },
+    "REB": {
+     "value": "6.9",
+     "display": "6.9"
+    },
+    "AST": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "STL": {
+     "value": "0.7",
+     "display": "0.7"
+    },
+    "BLK": {
+     "value": "0.4",
+     "display": "0.4"
+    },
+    "TO": {
+     "value": "1.0",
+     "display": "1.0"
+    },
+    "PF": {
+     "value": "1.8",
+     "display": "1.8"
+    }
+   }
+  },
+  {
+   "id": "0ehynljdh7k1",
+   "name": "Alyssa Thomas",
+   "totalSeconds": 12287,
+   "teamLogo": "teams/laces/images/logo/primary.png?v=1729749867923",
+   "gamesPlayed": 14,
+   "stats": {
+    "GP": {
+     "value": 14,
+     "display": "14"
+    },
+    "MIN": {
+     "value": "14.6",
+     "display": "14.6"
+    },
+    "PTS": {
+     "value": "11.0",
+     "display": "11.0"
+    },
+    "FGM": {
+     "value": "4.9",
+     "display": "4.9"
+    },
+    "FGA": {
+     "value": "7.9",
+     "display": "7.9"
+    },
+    "FG%": {
+     "value": "62.7",
+     "display": "62.7"
+    },
+    "3PM": {
+     "value": "0.0",
+     "display": "0.0"
+    },
+    "3PA": {
+     "value": "0.0",
+     "display": "0.0"
+    },
+    "3P%": {
+     "value": "0",
+     "display": "0"
+    },
+    "FTM": {
+     "value": "0.6",
+     "display": "0.6"
+    },
+    "FTA": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "FT%": {
+     "value": "60.0",
+     "display": "60.0"
+    },
+    "OR": {
+     "value": "1.3",
+     "display": "1.3"
+    },
+    "DR": {
+     "value": "6.6",
+     "display": "6.6"
+    },
+    "REB": {
+     "value": "7.9",
+     "display": "7.9"
+    },
+    "AST": {
+     "value": "3.4",
+     "display": "3.4"
+    },
+    "STL": {
+     "value": "0.8",
+     "display": "0.8"
+    },
+    "BLK": {
+     "value": "0.2",
+     "display": "0.2"
+    },
+    "TO": {
+     "value": "1.6",
+     "display": "1.6"
+    },
+    "PF": {
+     "value": "1.9",
+     "display": "1.9"
+    }
+   }
+  },
+  {
+   "id": "15pjdtbbffgx",
+   "name": "Dominique Malonga",
+   "totalSeconds": 11889,
+   "teamLogo": "teams/breeze/images/logo/primary.png?v=1757509054167",
+   "gamesPlayed": 14,
+   "stats": {
+    "GP": {
+     "value": 14,
+     "display": "14"
+    },
+    "MIN": {
+     "value": "14.1",
+     "display": "14.1"
+    },
+    "PTS": {
+     "value": "16.4",
+     "display": "16.4"
+    },
+    "FGM": {
+     "value": "7.0",
+     "display": "7.0"
+    },
+    "FGA": {
+     "value": "12.7",
+     "display": "12.7"
+    },
+    "FG%": {
+     "value": "55.1",
+     "display": "55.1"
+    },
+    "3PM": {
+     "value": "0.4",
+     "display": "0.4"
+    },
+    "3PA": {
+     "value": "1.4",
+     "display": "1.4"
+    },
+    "3P%": {
+     "value": "31.6",
+     "display": "31.6"
+    },
+    "FTM": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "FTA": {
+     "value": "1.4",
+     "display": "1.4"
+    },
+    "FT%": {
+     "value": "80.0",
+     "display": "80.0"
+    },
+    "OR": {
+     "value": "2.4",
+     "display": "2.4"
+    },
+    "DR": {
+     "value": "7.1",
+     "display": "7.1"
+    },
+    "REB": {
+     "value": "9.4",
+     "display": "9.4"
+    },
+    "AST": {
+     "value": "1.0",
+     "display": "1.0"
+    },
+    "STL": {
+     "value": "0.4",
+     "display": "0.4"
+    },
+    "BLK": {
+     "value": "0.9",
+     "display": "0.9"
+    },
+    "TO": {
+     "value": "1.9",
+     "display": "1.9"
+    },
+    "PF": {
+     "value": "2.6",
+     "display": "2.6"
+    }
+   }
+  },
+  {
+   "id": "1zy3eeoe1a2m",
+   "name": "Veronica Burton",
+   "totalSeconds": 13001,
+   "teamLogo": "teams/mist/images/logo/primary.png?v=1729749920740",
+   "gamesPlayed": 14,
+   "stats": {
+    "GP": {
+     "value": 14,
+     "display": "14"
+    },
+    "MIN": {
+     "value": "15.4",
+     "display": "15.4"
+    },
+    "PTS": {
+     "value": "9.6",
+     "display": "9.6"
+    },
+    "FGM": {
+     "value": "3.3",
+     "display": "3.3"
+    },
+    "FGA": {
+     "value": "8.4",
+     "display": "8.4"
+    },
+    "FG%": {
+     "value": "39.0",
+     "display": "39.0"
+    },
+    "3PM": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "3PA": {
+     "value": "3.5",
+     "display": "3.5"
+    },
+    "3P%": {
+     "value": "30.6",
+     "display": "30.6"
+    },
+    "FTM": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "FTA": {
+     "value": "1.5",
+     "display": "1.5"
+    },
+    "FT%": {
+     "value": "76.2",
+     "display": "76.2"
+    },
+    "OR": {
+     "value": "1.9",
+     "display": "1.9"
+    },
+    "DR": {
+     "value": "3.9",
+     "display": "3.9"
+    },
+    "REB": {
+     "value": "5.7",
+     "display": "5.7"
+    },
+    "AST": {
+     "value": "4.6",
+     "display": "4.6"
+    },
+    "STL": {
+     "value": "2.1",
+     "display": "2.1"
+    },
+    "BLK": {
+     "value": "0.4",
+     "display": "0.4"
+    },
+    "TO": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "PF": {
+     "value": "2.6",
+     "display": "2.6"
+    }
+   }
+  },
+  {
+   "id": "2b11qo1xprtv",
+   "name": "Maddy Siegrist",
+   "totalSeconds": 6932,
+   "teamLogo": "teams/laces/images/logo/primary.png?v=1729749867923",
+   "gamesPlayed": 13,
+   "stats": {
+    "GP": {
+     "value": 13,
+     "display": "13"
+    },
+    "MIN": {
+     "value": "8.8",
+     "display": "8.8"
+    },
+    "PTS": {
+     "value": "8.1",
+     "display": "8.1"
+    },
+    "FGM": {
+     "value": "3.4",
+     "display": "3.4"
+    },
+    "FGA": {
+     "value": "7.8",
+     "display": "7.8"
+    },
+    "FG%": {
+     "value": "43.6",
+     "display": "43.6"
+    },
+    "3PM": {
+     "value": "0.8",
+     "display": "0.8"
+    },
+    "3PA": {
+     "value": "2.5",
+     "display": "2.5"
+    },
+    "3P%": {
+     "value": "33.3",
+     "display": "33.3"
+    },
+    "FTM": {
+     "value": "0.2",
+     "display": "0.2"
+    },
+    "FTA": {
+     "value": "0.6",
+     "display": "0.6"
+    },
+    "FT%": {
+     "value": "37.5",
+     "display": "37.5"
+    },
+    "OR": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "DR": {
+     "value": "2.1",
+     "display": "2.1"
+    },
+    "REB": {
+     "value": "3.2",
+     "display": "3.2"
+    },
+    "AST": {
+     "value": "0.2",
+     "display": "0.2"
+    },
+    "STL": {
+     "value": "0.5",
+     "display": "0.5"
+    },
+    "BLK": {
+     "value": "0.0",
+     "display": "0.0"
+    },
+    "TO": {
+     "value": "0.7",
+     "display": "0.7"
+    },
+    "PF": {
+     "value": "1.8",
+     "display": "1.8"
+    }
+   }
+  },
+  {
+   "id": "2k18gfn8wsmb",
+   "name": "Kahleah Copper",
+   "totalSeconds": 11265,
+   "teamLogo": "teams/rose/images/logo/primary.png?v=1729749982569",
+   "gamesPlayed": 11,
+   "stats": {
+    "GP": {
+     "value": 11,
+     "display": "11"
+    },
+    "MIN": {
+     "value": "17.0",
+     "display": "17.0"
+    },
+    "PTS": {
+     "value": "19.0",
+     "display": "19.0"
+    },
+    "FGM": {
+     "value": "7.5",
+     "display": "7.5"
+    },
+    "FGA": {
+     "value": "15.4",
+     "display": "15.4"
+    },
+    "FG%": {
+     "value": "48.5",
+     "display": "48.5"
+    },
+    "3PM": {
+     "value": "2.0",
+     "display": "2.0"
+    },
+    "3PA": {
+     "value": "5.2",
+     "display": "5.2"
+    },
+    "3P%": {
+     "value": "38.6",
+     "display": "38.6"
+    },
+    "FTM": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "FTA": {
+     "value": "1.5",
+     "display": "1.5"
+    },
+    "FT%": {
+     "value": "70.6",
+     "display": "70.6"
+    },
+    "OR": {
+     "value": "0.7",
+     "display": "0.7"
+    },
+    "DR": {
+     "value": "3.6",
+     "display": "3.6"
+    },
+    "REB": {
+     "value": "4.4",
+     "display": "4.4"
+    },
+    "AST": {
+     "value": "0.8",
+     "display": "0.8"
+    },
+    "STL": {
+     "value": "0.1",
+     "display": "0.1"
+    },
+    "BLK": {
+     "value": "0.3",
+     "display": "0.3"
+    },
+    "TO": {
+     "value": "1.1",
+     "display": "1.1"
+    },
+    "PF": {
+     "value": "3.7",
+     "display": "3.7"
+    }
+   }
+  }
+ ],
+ "_request": {
+  "season": "2026"
+ }
+}

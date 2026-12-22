@@ -1,0 +1,12 @@
+schema: lpga_player_seasons
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: season
+  type: integer
+  description: ''

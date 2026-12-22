@@ -81,6 +81,7 @@ provider. The [Getting Started table](https://py.sportsdataverse.org/docs/intro)
 | | MBB, WBB | `sportsdataverse.mbb`, `.wbb` | ESPN, **stats.ncaa.org** (`ncaa_mbb_*` / `ncaa_wbb_*`, bigballR parity), KenPom, Bart Torvik, Her Hoop Stats, Fox Sports |
 | | NBA Summer League; NBL, FIBA, Olympics (ESPN) | `sportsdataverse.basketball.<home>` (`nbasl_<city>`, `nbl`, `fiba`, `olympics_mbk` / `_wbk`) | ESPN |
 | | EuroLeague and 24 international families (Genius Sports, Sportradar Atrium, NBL Australia, ACB, Lega Basket, B.LEAGUE, KBL, CBA, …) | `sportsdataverse.basketball.<home>` | EuroLeague API and each league's own feed |
+| | Unrivaled (3-on-3) | `sportsdataverse.basketball.unrivaled` | The league's own pages (`unrivaled_*`: schedule, standings, box scores, play-by-play, player and team stats; runtime only) |
 | [Hockey](https://py.sportsdataverse.org/docs/leagues/hockey) | NHL, PWHL | `sportsdataverse.nhl`, `.pwhl` | ESPN, NHL api-web, NHL EDGE, Stats REST, Records, Fox Sports; HockeyTech (PWHL) |
 | | 19 minor & junior leagues (AHL, ECHL, OHL, WHL, QMJHL, USHL, BCHL, …) | `sportsdataverse.hockey.<lg>` | HockeyTech |
 | | College hockey (M/W) | `sportsdataverse.hockey.mch`, `.wch` | ESPN |
@@ -89,10 +90,16 @@ provider. The [Getting Started table](https://py.sportsdataverse.org/docs/intro)
 | [Soccer](https://py.sportsdataverse.org/docs/leagues/soccer) | 12 leagues (EPL, LaLiga, Bundesliga, Serie A, Ligue 1, MLS, Liga MX, UCL, UEL, NWSL, WWC, WC) | `sportsdataverse.soccer` | ESPN, ASA, FotMob, UEFA, FIFA, MLS and NWSL APIs, Football-Data.co.uk, OpenLigaDB, kloppy open event data, reep id register (`soccer_espn_reep_team_crosswalk`), the CC0 Transfermarkt dataset (`load_soccer_transfermarkt_*`) |
 | [More sports & sources](https://py.sportsdataverse.org/docs/leagues/other) | Cricket | `sportsdataverse.cricket` | ESPN + bundled win-probability models |
 | | Lacrosse (PLL, NLL, men's and women's college) | `sportsdataverse.lacrosse` | ESPN, **PLL stats API** (`pll_*`: schedule, play-by-play, box scores, standings, team and player stats, leaders, rosters, bios; runtime only) |
-| | Golf (PGA Tour, LPGA, LIV, DP World Tour, PGA Tour Champions, Korn Ferry Tour, TGL, WTGL, Olympics) | `sportsdataverse.golf` | ESPN (scoreboard + leaderboard parsers), **PGA TOUR GraphQL** (`pgatour_*`: schedule, leaderboard, hole-by-hole, scorecards, tee times, field, past results and champions, course and hole stats, players and career results, stats, FedExCup, ShotLink shots; runtime only) |
+| | Golf (PGA Tour, LPGA, Epson Tour, LIV, DP World Tour, PGA Tour Champions, Korn Ferry Tour, TGL, WTGL, Olympics) | `sportsdataverse.golf` | ESPN (scoreboard + leaderboard parsers), **PGA TOUR GraphQL** (`pgatour_*`: schedule, leaderboard, hole-by-hole, scorecards, tee times, field, past results and champions, course and hole stats, players and career results, stats, FedExCup and the other tours' cups, PGA TOUR University, ShotLink shots), **LPGA and Epson Tour** (`lpga_*`: schedule, results, scorecards, stats, players), **DP World Tour** (`dpworld_*`: schedule, rankings, players); own feeds are runtime only |
+| | Tennis (ATP, WTA) | `sportsdataverse.tennis` | ESPN (matches with set scores, tour calendar and champions, weekly rankings, player match logs), **WTA API** (`wta_*`: rankings back to the 1980s, draws, match scores and statistics, head to head; runtime only) |
+| | Racing (Formula 1, IndyCar, NASCAR Cup, O'Reilly and Truck Series, MotoGP) | `sportsdataverse.racing` | ESPN (session and race results with grid, laps and car, standings, circuits, manufacturers), **NASCAR** (`nascar_*`: results, stages, lap times, pit stops, loop data, points), **IndyCar** (`indycar_*`), **MotoGP** (`motogp_*`); own feeds are runtime only |
+| | MMA (UFC, PFL and other promotions) | `sportsdataverse.mma` | ESPN (cards, bouts with method and judges' scores, fight statistics, fighter records and logs), **UFC live statistics** (`ufc_*`: cards, fighters, judges' scorecards, statistics by round; runtime only) |
+| | Boxing | `sportsdataverse.boxing` | Boxerbook (`boxerbook_*`: schedule, results, rankings, search; show its credit line), Open Boxing (`open_boxing_*`: champions, title reigns, bouts) |
+| | Rugby union, rugby league, Australian football | `sportsdataverse.rugby`, `.rugby_league`, `.australian_football` | ESPN (scores, player and team box scores, play-by-play, standings), **World Rugby** (`world_rugby_*`), **NRL** (`nrl_*`), **AFL** (`afl_*`), Squiggle (`squiggle_*`: AFL model tips and ladders); own feeds are runtime only |
+| | College volleyball, water polo, field hockey | `sportsdataverse.volleyball`, `.water_polo`, `.field_hockey` | ESPN (scores by set or period, play-by-play where ESPN has it, volleyball standings), **FIVB** (`fivb_*`: international volleyball and beach volleyball; runtime only) |
 | | Formula 1 | `sportsdataverse.f1` | Jolpica |
 | | Odds & prediction markets | `sportsdataverse.odds` | The Odds API, Kalshi, Polymarket |
-| | Cross-sport providers | `sportsdataverse.providers.<name>` (`cbs`, `fox`, `yahoo`, `espn_content`, `espn_fantasy`, `thesportsdb`) | CBS Sports, Fox Sports, Yahoo Sports, ESPN content, ESPN Fantasy (public leagues), TheSportsDB |
+| | Cross-sport providers | `sportsdataverse.providers.<name>` (`cbs`, `fox`, `yahoo`, `espn_content`, `espn_fantasy`, `thesportsdb`, `champion_data`, `ncaa_gql`) | CBS Sports, Fox Sports, Yahoo Sports, ESPN content, ESPN Fantasy (public leagues), TheSportsDB, Champion Data (netball and rugby league match centre), NCAA.com (scoreboards, box scores and play-by-play for 15 or more sports; runtime only) |
 
 The big league modules export roughly 270–740 public names each (ESPN wrappers, that league's
 native-API wrappers, dataset loaders and parsers), and the flat `sportsdataverse` namespace holds
@@ -325,6 +332,16 @@ under [`examples/notebooks/`](examples/notebooks):
 | `20_espn_fantasy_intro.ipynb` | ESPN Fantasy: games, player universe, pro schedule, default scoring, a public league |
 | `21_plotting_with_sdvplot.ipynb` | Team logos and colors on charts of nflverse team EPA, with sdvplot |
 | `22_espn_core_v2_players.ipynb` | ESPN Core v2 athletes: lookup, career stats, event log, `player_injuries` |
+| `23_golf_intro.ipynb` | Golf: ESPN leaderboards, PGA TOUR scorecards, hole difficulty and strokes gained |
+| `24_lacrosse_intro.ipynb` | Premier Lacrosse League standings, leaders and win probability, plus college lacrosse |
+| `25_soccer_sources_intro.ipynb` | Soccer beyond ESPN: American Soccer Analysis, UEFA, Football-Data.co.uk, Transfermarkt |
+| `26_analysis_tools_intro.ipynb` | Deserved wins, fair odds, Elo backtests and play-by-play checks |
+| `27_basketball_leagues_intro.ipynb` | Italy, Germany, the ABA League, Korea, Canada and the VTB United League |
+| `28_more_european_hockey_intro.ipynb` | Swiss, Czech, French, Austrian, British and second-tier Swedish hockey |
+| `29_yahoo_fox_intro.ipynb` | Yahoo and Fox: scores, betting lines, 100 college football team stats per season |
+| `30_recruiting_intro.ipynb` | 247Sports recruiting: class rankings, the transfer portal, expert predictions |
+| `31_ratings_and_fantasy_intro.ipynb` | Published NBA and college ratings, and Sleeper fantasy football |
+| `32_injuries_weather_intro.ipynb` | NBA and WNBA injury reports, game weather, Summer League and Olympic basketball |
 
 ## **Using with AI agents**
 

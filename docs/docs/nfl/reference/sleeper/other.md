@@ -239,7 +239,7 @@ sleeper_matchups(league_id='289646328504385536', week='1')
 
 ## sleeper_players
 
-All NFL players (large; fetch at most once per day).
+All NFL players (large; fetch at most once per day). Most players have no gsis_id here; to join nflverse data use the sleeper_id of load_nfl_ff_playerids().
 
 **Endpoint URL:** `GET https://api.sleeper.app/v1/players/nfl`
 
@@ -276,7 +276,7 @@ All NFL players (large; fetch at most once per day).
 | `rotowire_id` | String | RotoWire player id, as a string. |
 | `injury_notes` | String |  |
 | `search_full_name` | String |  |
-| `gsis_id` | String | NFL GSIS player id (e.g. '00-0033873'), the nflverse play-by-play key. |
+| `gsis_id` | String | NFL GSIS player id (e.g. '00-0035057'). Null for about two thirds of players, active ones included, so join nflverse data through the sleeper_id of load_nfl_ff_playerids() instead. |
 | `years_exp` | Int64 | Years of professional experience. |
 | `status` | String | Player status as the source lists it (e.g. 'Active', 'Inactive'). |
 | `pandascore_id` | String |  |

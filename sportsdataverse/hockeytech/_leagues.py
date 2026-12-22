@@ -11,6 +11,10 @@ import os
 import re
 from dataclasses import dataclass
 from typing import Dict, Literal, Optional
+from typing import TypedDict as _TypedDict
+from typing import cast as _cast
+
+import polars as _pl
 
 LeagueCode = Literal[
     "pwhl",
@@ -157,7 +161,13 @@ def get_config(league: str) -> LeagueConfig:
 # live seasons feed is unreachable. Ids 1-10 match the committed seasons fixture
 # (tests/fixtures/hockeytech/pwhl_seasons.json, a test locks it); 11 is the live
 # feed's "2026-27 Regular Season" (2026-10-05). Extend it when a season starts.
-_PWHL_SEASON_FALLBACK = [
+class _FallbackSeason(_TypedDict):
+    season_id: int
+    season_yr: int
+    game_type_label: str
+
+
+_PWHL_SEASON_FALLBACK: list[_FallbackSeason] = [
     {"season_id": 1, "season_yr": 2024, "game_type_label": "regular"},
     {"season_id": 2, "season_yr": 2024, "game_type_label": "preseason"},
     {"season_id": 3, "season_yr": 2024, "game_type_label": "playoffs"},
@@ -186,7 +196,7 @@ _GAME_TYPE_NAME_RE = {
 }
 
 
-def most_recent_season_yr(seasons, league: str) -> int:
+def most_recent_season_yr(seasons: _pl.DataFrame, league: str) -> int:
     """Newest regular season's ``season_yr`` in a parsed seasons frame (``<lg>_season_id``).
 
     Only rows labeled "regular" whose name is not a one-off event count, so a preseason the
@@ -195,30 +205,31 @@ def most_recent_season_yr(seasons, league: str) -> int:
     no such row falls back to the newest row of any kind. A seasons list the feed answered
     with no usable season is ``NoDataError``; there is no hard-coded default year to go stale.
     """
-    import polars as pl
-
     if "season_yr" not in seasons.columns:
-        yrs = []
+        yrs = None
     else:
         regular = seasons.filter(
-            (pl.col("game_type_label") == "regular")
-            & ~pl.col("season_name").fill_null("").str.contains(SPECIAL_EVENT_SEASON_RE)
+            (_pl.col("game_type_label") == "regular")
+            & ~_pl.col("season_name").fill_null("").str.contains(SPECIAL_EVENT_SEASON_RE)
         )["season_yr"].drop_nulls()
         yrs = regular if len(regular) else seasons["season_yr"].drop_nulls()
-    if not len(yrs):
+    if yrs is None or not len(yrs):
         from sportsdataverse.errors import NoDataError
 
         raise NoDataError(f"HockeyTech {league}: the seasons feed lists no season")
-    return int(yrs.max())
+    # parse_seasons casts season_yr to Int64. The selected series is nonempty and null-free.
+    return int(_cast(int, yrs.max()))
 
 
-def _fetch_seasons_raw(league: str):
+def _fetch_seasons_raw(league: str) -> dict[str, object] | list[object]:
     from sportsdataverse.hockeytech._client import hockeytech_api
 
     return hockeytech_api(league, "modulekit", "seasons", {})
 
 
-def resolve_season_id(league: str, season=None, game_type: str = "regular", season_id=None):
+def resolve_season_id(
+    league: str, season: int | str | None = None, game_type: str = "regular", season_id: int | str | None = None
+) -> int:
     """Resolve an end-year ``season`` (e.g. 2025) to the integer HockeyTech ``season_id``.
 
     An explicit ``season_id`` short-circuits. PWHL falls back to a
@@ -284,14 +295,14 @@ def resolve_season_id(league: str, season=None, game_type: str = "regular", seas
     return _season_id_from_payload(league, payload, season, game_type)
 
 
-def _pwhl_fallback_id(season, game_type: str) -> Optional[int]:
+def _pwhl_fallback_id(season: int | str, game_type: str) -> Optional[int]:
     for row in _PWHL_SEASON_FALLBACK:
         if row["season_yr"] == int(season) and row["game_type_label"] == game_type:
             return row["season_id"]
     return None
 
 
-def _season_id_from_payload(league: str, payload, season, game_type: str = "regular") -> int:
+def _season_id_from_payload(league: str, payload: object, season: int | str, game_type: str = "regular") -> int:
     """``resolve_season_id`` on an already-fetched ``modulekit/seasons`` payload. A caller that
     read the feed to pick the default season passes it here instead of fetching it a second time."""
     from sportsdataverse.hockeytech._parsers import TWO_YEAR_NAME_RE, parse_seasons

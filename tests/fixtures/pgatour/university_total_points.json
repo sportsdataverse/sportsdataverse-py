@@ -1,0 +1,301 @@
+{
+ "title": "Class of 2026",
+ "season": 2026,
+ "week": 24,
+ "description": "As of Tuesday Nov 24, 2026",
+ "headers": [
+  "FedExCup Points",
+  "Korn Ferry Tour Points",
+  "Combined Points"
+ ],
+ "players": [
+  {
+   "playerId": "64624",
+   "playerName": "Tommy Morrison",
+   "rank": "1",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "46",
+    "1289.123",
+    "1335.123"
+   ]
+  },
+  {
+   "playerId": "68991",
+   "playerName": "William Sides",
+   "rank": "2",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "691.339",
+    "691.339"
+   ]
+  },
+  {
+   "playerId": "68606",
+   "playerName": "Frankie Harris",
+   "rank": "3",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "679.805",
+    "679.805"
+   ]
+  },
+  {
+   "playerId": "69069",
+   "playerName": "Mahanth Chirravuri",
+   "rank": "4",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "324.664",
+    "324.664"
+   ]
+  },
+  {
+   "playerId": "68989",
+   "playerName": "Jase Summy",
+   "rank": "5",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "269.011",
+    "269.011"
+   ]
+  },
+  {
+   "playerId": "61276",
+   "playerName": "Christiaan Maas",
+   "rank": "6",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "38.125",
+    "204.15",
+    "242.275"
+   ]
+  },
+  {
+   "playerId": "69020",
+   "playerName": "Luke Potter",
+   "rank": "7",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "197.459",
+    "197.459"
+   ]
+  },
+  {
+   "playerId": "57257",
+   "playerName": "Filip Jakubcik",
+   "rank": "8",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "148.955",
+    "148.955"
+   ]
+  },
+  {
+   "playerId": "59865",
+   "playerName": "Cameron Tankersley",
+   "rank": "9",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "44",
+    "-",
+    "44"
+   ]
+  },
+  {
+   "playerId": "69071",
+   "playerName": "Garrett Endicott",
+   "rank": "10",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "12.688",
+    "-",
+    "12.688"
+   ]
+  },
+  {
+   "playerId": "66745",
+   "playerName": "Wells Williams",
+   "rank": "11",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "6.95",
+    "6.95"
+   ]
+  },
+  {
+   "playerId": "69070",
+   "playerName": "Matthew Kress",
+   "rank": "12",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "6.55",
+    "6.55"
+   ]
+  },
+  {
+   "playerId": "68994",
+   "playerName": "Ryan Voois",
+   "rank": "13",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "2.3",
+    "-",
+    "2.3"
+   ]
+  },
+  {
+   "playerId": "61145",
+   "playerName": "Cohen Trolio",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68608",
+   "playerName": "Bryan Lee",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68610",
+   "playerName": "Zachery Pollo",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "59892",
+   "playerName": "Daniel Svärd",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68993",
+   "playerName": "Ethan Evans",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68996",
+   "playerName": "Mesa Falleur",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "69356",
+   "playerName": "Brady Siravo",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "67451",
+   "playerName": "Paul Chang",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68992",
+   "playerName": "Tom Fischer",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "68614",
+   "playerName": "Lance Simpson",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  },
+  {
+   "playerId": "59390",
+   "playerName": "Michael Mjaaseth",
+   "rank": "14",
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "data": [
+    "-",
+    "-",
+    "-"
+   ]
+  }
+ ]
+}

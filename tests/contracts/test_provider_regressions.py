@@ -1,0 +1,48 @@
+"""Affected provider gates run even when a covered path is removed or renamed."""
+
+from tools.hooks.run_provider_regressions import BROADCAST, FOOTBALL, NCAA, NFL, ROOT, TOOL_TESTS, selected_tests
+
+
+def test_provider_regressions_follow_inputs_and_callers():
+    assert "tests/scrape/test_scrape_ncaa_league.py" in NCAA
+    assert selected_tests(["tests/scrape/test_scrape_ncaa_league.py"]) == NCAA
+    assert selected_tests(["sportsdataverse/mbb/mbb_ncaa_game_pbp.py"]) == NCAA
+    assert selected_tests(["sportsdataverse/scrape/ncaa/storage.py", "tests/scrape/ncaa/test_pages.py"]) == NCAA
+    assert selected_tests(["sportsdataverse/scrape/ncaa/games.py"]) == NCAA
+    assert selected_tests(["tests/fixtures/ncaa_espn_game_xwalk/mbb_2027_parsed.json"]) == NCAA
+    assert selected_tests(["sportsdataverse/nfl/nfl_pbp.py"]) == NFL + FOOTBALL
+    assert selected_tests(["sportsdataverse/football/box.py"]) == NFL + FOOTBALL
+    assert selected_tests(["sportsdataverse/tennis/tennis_espn_parsers.py"]) == BROADCAST
+    assert selected_tests(["sportsdataverse/_common_espn_parsers.py"]) == BROADCAST
+    assert selected_tests(["tests/fixtures/espn/tennis/atp/site-v2/scoreboard.json"]) == BROADCAST
+    assert selected_tests(["tests/fixtures/bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html"]) == NCAA
+    assert selected_tests(["tests/football/test_box_column_reads.py"]) == FOOTBALL
+    for tool, test in TOOL_TESTS.items():
+        assert selected_tests([tool, test]) == (test,)
+    assert selected_tests(["docs/index.md"]) == ()
+
+
+def test_provider_regression_suite_is_complete_and_present():
+    tests = NCAA + NFL + FOOTBALL + BROADCAST + tuple(TOOL_TESTS.values())
+    assert selected_tests([".github/workflows/quality.yml"]) == tests
+    assert selected_tests(list(reversed(tests))) == tests
+    for path in tests:
+        assert (ROOT / path).is_file(), path
+
+
+def test_windows_handoff_is_explicit_even_when_linux_fails(monkeypatch, tmp_path):
+    from tools.hooks import run_provider_regressions as hook
+
+    output = tmp_path / "outputs"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output))
+    monkeypatch.setattr(hook.sys, "argv", ["run_provider_regressions", "--base", "HEAD^1"])
+    calls = []
+    monkeypatch.setattr(hook.subprocess, "call", lambda cmd, **kwargs: calls.append(cmd) or 1)
+    for path, result in [(b"docs/index.md", 0), (b"sportsdataverse/scrape/ncaa/pages.py", 1)]:
+        monkeypatch.setattr(hook.subprocess, "check_output", lambda *args, data=path, **kwargs: data + b"\0")
+        assert hook.main() == result
+    assert output.read_text().splitlines() == ["ncaa=false", "ncaa=true"]
+    assert len(calls) == 1
+    monkeypatch.setattr(hook.sys, "argv", ["run_provider_regressions", "--ncaa"])
+    assert hook.main() == 1
+    assert calls[0] == calls[1] and calls[0][-len(NCAA) :] == list(NCAA)

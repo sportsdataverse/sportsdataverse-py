@@ -1,0 +1,39 @@
+schema: event_play
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: id
+  type: integer
+  description: ''
+- name: sequence_number
+  type: character
+  description: ''
+- name: away_score
+  type: integer
+  description: ''
+- name: home_score
+  type: integer
+  description: ''
+- name: scoring_play
+  type: logical
+  description: ''
+- name: wallclock
+  type: character
+  description: ''
+- name: type_id
+  type: integer
+  description: ''
+- name: type_text
+  type: character
+  description: ''
+- name: period_number
+  type: integer
+  description: ''
+- name: clock_value
+  type: numeric
+  description: ''
+- name: clock_display_value
+  type: character
+  description: ''

@@ -1,0 +1,403 @@
+{
+ "pageInfo": {
+  "page": 0,
+  "numPages": 0,
+  "pageSize": 100,
+  "numEntries": 164
+ },
+ "content": [
+  {
+   "tournamentGroup": {
+    "id": 903,
+    "name": "ROLAND GARROS",
+    "level": "Grand Slam",
+    "metadata": {}
+   },
+   "year": 2026,
+   "title": "Roland Garros - Paris, France",
+   "startDate": "2026-05-24",
+   "endDate": "2026-06-07",
+   "surface": "Clay",
+   "inOutdoor": "O",
+   "city": "PARIS",
+   "country": "FRA",
+   "singlesDrawSize": 128,
+   "doublesDrawSize": 64,
+   "prizeMoney": 29137500,
+   "prizeMoneyCurrency": "USD",
+   "liveScoringId": "903",
+   "winners": [
+    {
+     "tournament": {
+      "tournamentGroup": {
+       "id": 903,
+       "name": "ROLAND GARROS",
+       "level": "Grand Slam",
+       "metadata": {}
+      },
+      "year": 2026,
+      "title": "Roland Garros - Paris, France",
+      "startDate": "2026-05-24",
+      "endDate": "2026-06-07",
+      "surface": "Clay",
+      "inOutdoor": "O",
+      "city": "PARIS",
+      "country": "FRA",
+      "singlesDrawSize": 128,
+      "doublesDrawSize": 64,
+      "prizeMoney": 29137500,
+      "prizeMoneyCurrency": "USD",
+      "liveScoringId": "903",
+      "winners": [],
+      "status": null,
+      "level": "Grand Slam",
+      "announcements": {
+       "players": null,
+       "draws": null
+      }
+     },
+     "singles": {
+      "player": {
+       "id": 331809,
+       "firstName": "Mirra",
+       "lastName": "Andreeva",
+       "fullName": "Mirra Andreeva",
+       "countryCode": "RUS",
+       "dateOfBirth": "2007-04-29",
+       "metadata": {}
+      },
+      "seed": 8
+     },
+     "doubles": [
+      {
+       "player": {
+        "id": 318609,
+        "firstName": "Taylor",
+        "lastName": "Townsend",
+        "fullName": "Taylor Townsend",
+        "countryCode": "USA",
+        "dateOfBirth": "1996-04-16",
+        "metadata": {}
+       },
+       "seed": 1
+      },
+      {
+       "player": {
+        "id": 320301,
+        "firstName": "Katerina",
+        "lastName": "Siniakova",
+        "fullName": "Katerina Siniakova",
+        "countryCode": "CZE",
+        "dateOfBirth": "1996-05-10",
+        "metadata": {}
+       },
+       "seed": 1
+      }
+     ]
+    }
+   ],
+   "status": "past",
+   "level": "Grand Slam",
+   "announcements": {
+    "players": null,
+    "draws": null
+   }
+  },
+  {
+   "tournamentGroup": {
+    "id": 120,
+    "name": "CASERTA",
+    "level": "ITF",
+    "metadata": {}
+   },
+   "year": 2026,
+   "title": "WTT W75 - CASERTA, ITALY",
+   "startDate": "2026-06-01",
+   "endDate": "2026-06-07",
+   "surface": "Clay",
+   "inOutdoor": "O",
+   "city": "",
+   "country": "ITA",
+   "singlesDrawSize": 32,
+   "doublesDrawSize": 16,
+   "prizeMoney": 60000,
+   "prizeMoneyCurrency": "USD",
+   "liveScoringId": "",
+   "winners": [
+    {
+     "tournament": {
+      "tournamentGroup": {
+       "id": 120,
+       "name": "CASERTA",
+       "level": "ITF",
+       "metadata": {}
+      },
+      "year": 2026,
+      "title": "WTT W75 - CASERTA, ITALY",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-07",
+      "surface": "Clay",
+      "inOutdoor": "O",
+      "city": "",
+      "country": "ITA",
+      "singlesDrawSize": 32,
+      "doublesDrawSize": 16,
+      "prizeMoney": 60000,
+      "prizeMoneyCurrency": "USD",
+      "liveScoringId": "",
+      "winners": [],
+      "status": null,
+      "level": "ITF",
+      "announcements": {
+       "players": null,
+       "draws": null
+      }
+     },
+     "singles": {
+      "player": {
+       "id": 330420,
+       "firstName": "Federica",
+       "lastName": "Urgesi",
+       "fullName": "Federica Urgesi",
+       "countryCode": "ITA",
+       "dateOfBirth": "2005-01-29",
+       "metadata": {}
+      },
+      "seed": 0
+     },
+     "doubles": [
+      {
+       "player": {
+        "id": 319465,
+        "firstName": "Eden",
+        "lastName": "Silva",
+        "fullName": "Eden Silva",
+        "countryCode": "GBR",
+        "dateOfBirth": "1996-03-14",
+        "metadata": {}
+       },
+       "seed": 0
+      },
+      {
+       "player": {
+        "id": 320863,
+        "firstName": "Freya",
+        "lastName": "Christie",
+        "fullName": "Freya Christie",
+        "countryCode": "GBR",
+        "dateOfBirth": "1997-11-08",
+        "metadata": {}
+       },
+       "seed": 0
+      }
+     ]
+    }
+   ],
+   "status": "past",
+   "level": "ITF",
+   "announcements": {
+    "players": null,
+    "draws": null
+   }
+  },
+  {
+   "tournamentGroup": {
+    "id": 396,
+    "name": "BRASILIA",
+    "level": "ITF",
+    "metadata": {}
+   },
+   "year": 2026,
+   "title": "WTT W15 - BRASILIA, BRAZIL",
+   "startDate": "2026-06-01",
+   "endDate": "2026-06-07",
+   "surface": "Hard",
+   "inOutdoor": "O",
+   "city": "",
+   "country": "BRA",
+   "singlesDrawSize": 32,
+   "doublesDrawSize": 16,
+   "prizeMoney": 15000,
+   "prizeMoneyCurrency": "USD",
+   "liveScoringId": "",
+   "winners": [
+    {
+     "tournament": {
+      "tournamentGroup": {
+       "id": 396,
+       "name": "BRASILIA",
+       "level": "ITF",
+       "metadata": {}
+      },
+      "year": 2026,
+      "title": "WTT W15 - BRASILIA, BRAZIL",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-07",
+      "surface": "Hard",
+      "inOutdoor": "O",
+      "city": "",
+      "country": "BRA",
+      "singlesDrawSize": 32,
+      "doublesDrawSize": 16,
+      "prizeMoney": 15000,
+      "prizeMoneyCurrency": "USD",
+      "liveScoringId": "",
+      "winners": [],
+      "status": null,
+      "level": "ITF",
+      "announcements": {
+       "players": null,
+       "draws": null
+      }
+     },
+     "singles": {
+      "player": {
+       "id": 327175,
+       "firstName": "Luiza",
+       "lastName": "Fullana",
+       "fullName": "Luiza Fullana",
+       "countryCode": "BRA",
+       "dateOfBirth": "2001-04-09",
+       "metadata": {}
+      },
+      "seed": 2
+     },
+     "doubles": [
+      {
+       "player": {
+        "id": 316707,
+        "firstName": "Noelia",
+        "lastName": "Zeballos",
+        "fullName": "Noelia Zeballos",
+        "countryCode": "BOL",
+        "dateOfBirth": "1994-05-02",
+        "metadata": {}
+       },
+       "seed": 1
+      },
+      {
+       "player": {
+        "id": 323775,
+        "firstName": "Camila",
+        "lastName": "Romero",
+        "fullName": "Camila Romero",
+        "countryCode": "ECU",
+        "dateOfBirth": "1998-10-05",
+        "metadata": {}
+       },
+       "seed": 1
+      }
+     ]
+    }
+   ],
+   "status": "past",
+   "level": "ITF",
+   "announcements": {
+    "players": null,
+    "draws": null
+   }
+  },
+  {
+   "tournamentGroup": {
+    "id": 584,
+    "name": "MONTEMOR-O-NOVO",
+    "level": "ITF",
+    "metadata": {}
+   },
+   "year": 2026,
+   "title": "WTT W50 - MONTEMOR-O-NOVO, PORTUGAL",
+   "startDate": "2026-06-01",
+   "endDate": "2026-06-07",
+   "surface": "Hard",
+   "inOutdoor": "O",
+   "city": "",
+   "country": "POR",
+   "singlesDrawSize": 32,
+   "doublesDrawSize": 16,
+   "prizeMoney": 40000,
+   "prizeMoneyCurrency": "USD",
+   "liveScoringId": "",
+   "winners": [
+    {
+     "tournament": {
+      "tournamentGroup": {
+       "id": 584,
+       "name": "MONTEMOR-O-NOVO",
+       "level": "ITF",
+       "metadata": {}
+      },
+      "year": 2026,
+      "title": "WTT W50 - MONTEMOR-O-NOVO, PORTUGAL",
+      "startDate": "2026-06-01",
+      "endDate": "2026-06-07",
+      "surface": "Hard",
+      "inOutdoor": "O",
+      "city": "",
+      "country": "POR",
+      "singlesDrawSize": 32,
+      "doublesDrawSize": 16,
+      "prizeMoney": 40000,
+      "prizeMoneyCurrency": "USD",
+      "liveScoringId": "",
+      "winners": [],
+      "status": null,
+      "level": "ITF",
+      "announcements": {
+       "players": null,
+       "draws": null
+      }
+     },
+     "singles": {
+      "player": {
+       "id": 327252,
+       "firstName": "Yeonwoo",
+       "lastName": "Ku",
+       "fullName": "Yeonwoo Ku",
+       "countryCode": "KOR",
+       "dateOfBirth": "2003-03-15",
+       "metadata": {}
+      },
+      "seed": 2
+     },
+     "doubles": [
+      {
+       "player": {
+        "id": 326459,
+        "firstName": "Katarina",
+        "lastName": "Kuzmova",
+        "fullName": "Katarina Kuzmova",
+        "countryCode": "SVK",
+        "dateOfBirth": "2001-08-07",
+        "metadata": {}
+       },
+       "seed": 3
+      },
+      {
+       "player": {
+        "id": 330920,
+        "firstName": "Elena",
+        "lastName": "Micic",
+        "fullName": "Elena Micic",
+        "countryCode": "AUS",
+        "dateOfBirth": "2004-07-13",
+        "metadata": {}
+       },
+       "seed": 3
+      }
+     ]
+    }
+   ],
+   "status": "past",
+   "level": "ITF",
+   "announcements": {
+    "players": null,
+    "draws": null
+   }
+  }
+ ],
+ "_request": {
+  "from": "2026-06-01",
+  "to": "2026-07-31",
+  "pageSize": "100"
+ }
+}

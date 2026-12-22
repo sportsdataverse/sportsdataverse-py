@@ -29,6 +29,7 @@ __all__ = [
     "parse_pgatour_player",
     "parse_pgatour_player_directory",
     "parse_pgatour_player_results",
+    "parse_pgatour_priority_ranking",
     "parse_pgatour_schedule",
     "parse_pgatour_schedule_years",
     "parse_pgatour_scorecard",
@@ -38,7 +39,11 @@ __all__ = [
     "parse_pgatour_stat_details",
     "parse_pgatour_tee_times",
     "parse_pgatour_tour_cup",
+    "parse_pgatour_tour_cups",
     "parse_pgatour_tournaments",
+    "parse_pgatour_university_points",
+    "parse_pgatour_university_ranking",
+    "parse_pgatour_university_results",
 ]
 
 S, INT, F, B = pl.String, pl.Int64, pl.Float64, pl.Boolean
@@ -146,6 +151,28 @@ PLAYER_RESULTS_SCHEMA = {
     **{f"round_{i}": INT for i in range(1, 5)},
 }  # fmt: skip
 
+PRIORITY_RANKING_SCHEMA = {
+    "tour_code": S, "season": INT, "through": S, "category_number": INT, "category": S, "category_detail": S,
+    "category_order": INT, "player_id": S, "display_name": S,
+}  # fmt: skip
+TOUR_CUPS_SCHEMA = {
+    "tour_code": S, "cup_id": S, "title": S, "season": INT, "through": S, "segment": S, "rank": S,
+    "player_id": S, "display_name": S, "country_code": S, "rank_movement": S, "rank_change": INT,
+    "total_name": S, "total": S,
+}  # fmt: skip
+UNIVERSITY_RANKING_SCHEMA = {
+    "class_year": INT, "week": INT, "rank": INT, "player_id": S, "display_name": S, "country": S, "school": S,
+    "points_average": F, "events": INT, "wins": INT, "top_10": INT, "rank_movement": S, "rank_change": INT,
+}  # fmt: skip
+UNIVERSITY_RESULTS_SCHEMA = {
+    "class_year": INT, "player_id": S, "display_name": S, "school": S, "tournament_name": S, "season": INT,
+    "week": INT, "position": S, "points": F,
+}  # fmt: skip
+UNIVERSITY_POINTS_SCHEMA = {
+    "class_year": INT, "week": INT, "rank": S, "player_id": S, "display_name": S, "rank_movement": S,
+    "rank_change": INT, "fedexcup_points": F, "korn_ferry_points": F, "combined_points": F,
+}  # fmt: skip
+
 
 def _d(value: Any) -> dict[str, Any]:
     return value if isinstance(value, dict) else {}
@@ -235,7 +262,7 @@ def parse_pgatour_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
             parse_pgatour_schedule(pgatour_schedule(tour_code="R", year=2026, return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for status in ("completed", "upcoming"):
         for month in _l(raw.get(status)):
             rows.extend(
@@ -257,7 +284,8 @@ def parse_pgatour_schedule(raw: Any, return_as_pandas: bool = False) -> pl.DataF
 
 def _leaderboard_row(body: dict[str, Any], row: dict[str, Any]) -> dict[str, Any]:
     player, scoring = _d(row.get("player")), _d(row.get("scoringData"))
-    rounds = scoring.get("rounds") if isinstance(scoring.get("rounds"), list) else []
+    values = scoring.get("rounds")
+    rounds = values if isinstance(values, list) else []
     return {
         "tournament_id": _str(body.get("tournamentId") or body.get("id")),
         "tournament_status": body.get("tournamentStatus"), "sort_order": _int(row.get("leaderboardSortOrder")),
@@ -324,7 +352,7 @@ def parse_pgatour_scorecard(raw: Any, return_as_pandas: bool = False) -> pl.Data
     tournament_id = _str(body.get("id"))
     if tournament_id and player_id and tournament_id.endswith(f"-{player_id}"):
         tournament_id = tournament_id[: -len(player_id) - 1]
-    rows = []
+    rows: list[dict[str, object]] = []
     for rnd in _l(body.get("roundScores")):
         for nine in ("firstNine", "secondNine"):
             rows.extend(
@@ -357,7 +385,7 @@ def parse_pgatour_tee_times(raw: Any, return_as_pandas: bool = False) -> pl.Data
             parse_pgatour_tee_times(pgatour_tee_times(tournament_id="R2026014", return_parsed=False))
     """
     body = _payload(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for rnd in _l(body.get("rounds")):
         for group in _l(rnd.get("groups")):
             rows.extend(
@@ -582,7 +610,7 @@ def parse_pgatour_shot_details(raw: Any, return_as_pandas: bool = False) -> pl.D
         "player_id": _str(body.get("playerId")),
         "round_number": _int(body.get("round")),
     }
-    rows = []
+    rows: list[dict[str, object]] = []
     for hole in _l(body.get("holes")):
         rows.extend(
             {
@@ -741,7 +769,7 @@ def parse_pgatour_hole_by_hole(raw: Any, return_as_pandas: bool = False) -> pl.D
             parse_pgatour_hole_by_hole(pgatour_hole_by_hole(tournament_id="R2026014", round=4, return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for p in _l(raw.get("playerData")):
         head = {
             "tournament_id": _str(raw.get("tournamentId")), "player_id": _str(p.get("playerId")),
@@ -883,7 +911,7 @@ def parse_pgatour_course_stats(raw: Any, return_as_pandas: bool = False) -> pl.D
             parse_pgatour_course_stats(pgatour_course_stats(tournament_id="R2026014", return_parsed=False))
     """
     raw = _d(raw)
-    rows = []
+    rows: list[dict[str, object]] = []
     for c in _l(raw.get("courses")):
         course = {
             "tournament_id": _str(raw.get("tournamentId")), "course_id": _str(c.get("courseId")),
@@ -1009,3 +1037,170 @@ def parse_pgatour_player_results(raw: Any, return_as_pandas: bool = False) -> pl
         for e in _l(t.get("tournaments"))
     ]  # fmt: skip
     return _frame(rows, PLAYER_RESULTS_SCHEMA, return_as_pandas)
+
+
+def parse_pgatour_priority_ranking(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """One row per player in each category of a tour's priority ranking, in order.
+
+    A player who qualifies under several categories is listed in each. A category nobody holds has no row.
+
+    Args:
+        raw: The ``priorityRankings`` answer.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with :data:`PRIORITY_RANKING_SCHEMA` columns.
+
+    Example:
+        Parse a raw answer::
+
+            from sportsdataverse.golf import parse_pgatour_priority_ranking, pgatour_priority_ranking
+            parse_pgatour_priority_ranking(pgatour_priority_ranking(tour_code="H", return_parsed=False))
+    """
+    raw = _d(raw)
+    rows = [
+        {
+            "tour_code": raw.get("tourCode"), "season": raw.get("year"), "through": raw.get("throughText"),
+            "category_number": number, "category": category.get("displayName"), "category_detail": category.get("detail"),
+            "category_order": order, "player_id": player.get("playerId"), "display_name": player.get("displayName"),
+        }
+        for number, category in enumerate(_l(raw.get("categories")), start=1)
+        for order, player in enumerate(_l(category.get("players")), start=1)
+    ]  # fmt: skip
+    return _frame(rows, PRIORITY_RANKING_SCHEMA, return_as_pandas)
+
+
+def _change(amount: Any) -> int | None:
+    """Places moved: ``"+2"`` -> 2, ``"-1"`` -> -1, ``"-"`` (no move) -> 0, absent -> None."""
+    return 0 if amount == "-" else _int(amount)
+
+
+def parse_pgatour_tour_cups(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """One row per listed player in each of a tour's current points races.
+
+    The site lists the leaders of each race only; ``parse_pgatour_tour_cup`` reads a whole one.
+
+    Args:
+        raw: The ``tourCups`` answer.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with :data:`TOUR_CUPS_SCHEMA` columns.
+
+    Example:
+        Parse a raw answer::
+
+            from sportsdataverse.golf import parse_pgatour_tour_cups, pgatour_tour_cups
+            parse_pgatour_tour_cups(pgatour_tour_cups(tour_code="S", return_parsed=False))
+    """
+    rows = []
+    for cup in _l(raw):
+        # "S-193-2026": tour code, race id, season
+        tour_code, cup_id, season = ([*str(cup.get("id") or "").split("-"), None, None, None])[:3]
+        standings = _d(cup.get("standings"))
+        for segment in _l(standings.get("segments")) or [standings]:
+            for player in _l(segment.get("rankings")):
+                shown = _d(next(iter(_l(player.get("totals"))), None))
+                rows.append({
+                    "tour_code": tour_code, "cup_id": cup_id, "title": cup.get("title"), "season": season,
+                    "through": cup.get("description"), "segment": segment.get("title"), "rank": player.get("position"),
+                    "player_id": player.get("id"), "display_name": player.get("name"),
+                    "country_code": player.get("playerCountry"), "rank_movement": player.get("movementDirection"),
+                    "rank_change": _change(player.get("movement")), "total_name": shown.get("display"),
+                    "total": shown.get("value"),
+                })  # fmt: skip
+    return _frame(rows, TOUR_CUPS_SCHEMA, return_as_pandas)
+
+
+def parse_pgatour_university_ranking(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """One row per college player in a PGA TOUR University Ranking.
+
+    Args:
+        raw: The ``universityRankings`` answer.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with :data:`UNIVERSITY_RANKING_SCHEMA` columns.
+
+    Example:
+        Parse a raw answer::
+
+            from sportsdataverse.golf import parse_pgatour_university_ranking, pgatour_university_ranking
+            parse_pgatour_university_ranking(pgatour_university_ranking(year=2026, return_parsed=False))
+    """
+    raw = _d(raw)
+    rows = [
+        {
+            "class_year": raw.get("year"), "week": raw.get("weekNum"), "rank": p.get("rank"),
+            "player_id": p.get("playerId"), "display_name": p.get("displayName"), "country": p.get("country"),
+            "school": p.get("schoolName"), "points_average": _num(p.get("avg")), "events": p.get("events"),
+            "wins": p.get("wins"), "top_10": p.get("top10"), "rank_movement": p.get("rankingMovement"),
+            "rank_change": _change(p.get("rankingMovementAmount")),
+        }
+        for p in _l(raw.get("players"))
+    ]  # fmt: skip
+    return _frame(rows, UNIVERSITY_RANKING_SCHEMA, return_as_pandas)
+
+
+def parse_pgatour_university_results(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """One row per event of the college players in a PGA TOUR University Ranking.
+
+    The tour events a player entered are listed beside the college ones.
+
+    Args:
+        raw: The ``universityRankings`` answer.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with :data:`UNIVERSITY_RESULTS_SCHEMA` columns.
+
+    Example:
+        Parse a raw answer::
+
+            from sportsdataverse.golf import parse_pgatour_university_results, pgatour_university_results
+            parse_pgatour_university_results(pgatour_university_results(year=2026, return_parsed=False))
+    """
+    raw = _d(raw)
+    rows = [
+        {
+            "class_year": raw.get("year"), "player_id": p.get("playerId"), "display_name": p.get("displayName"),
+            "school": p.get("schoolName"), "tournament_name": t.get("name"), "season": t.get("playedYear"),
+            "week": t.get("week"), "position": t.get("finishPosition"), "points": _num(t.get("points")),
+        }
+        for p in _l(raw.get("players"))
+        for t in _l(p.get("tournaments"))
+    ]  # fmt: skip
+    return _frame(rows, UNIVERSITY_RESULTS_SCHEMA, return_as_pandas)
+
+
+def parse_pgatour_university_points(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
+    """One row per PGA TOUR University graduate in the summer points list.
+
+    Args:
+        raw: The ``universityTotalPoints`` answer.
+        return_as_pandas: Return a pandas DataFrame instead of polars.
+
+    Returns:
+        A frame with :data:`UNIVERSITY_POINTS_SCHEMA` columns.
+
+    Example:
+        Parse a raw answer::
+
+            from sportsdataverse.golf import parse_pgatour_university_points, pgatour_university_points
+            parse_pgatour_university_points(pgatour_university_points(season=2026, return_parsed=False))
+    """
+    raw = _d(raw)
+    headers = raw.get("headers") if isinstance(raw.get("headers"), list) else []
+    rows = []
+    for p in _l(raw.get("players")):
+        values = p.get("data") if isinstance(p.get("data"), list) else []
+        points = dict(zip(headers, values, strict=False))
+        rows.append({
+            "class_year": raw.get("season"), "week": raw.get("week"), "rank": p.get("rank"),
+            "player_id": p.get("playerId"), "display_name": p.get("playerName"),
+            "rank_movement": p.get("rankingMovement"), "rank_change": _change(p.get("rankingMovementAmount")),
+            "fedexcup_points": _num(points.get("FedExCup Points")),
+            "korn_ferry_points": _num(points.get("Korn Ferry Tour Points")),
+            "combined_points": _num(points.get("Combined Points")),
+        })  # fmt: skip
+    return _frame(rows, UNIVERSITY_POINTS_SCHEMA, return_as_pandas)

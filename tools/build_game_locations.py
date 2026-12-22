@@ -1,0 +1,535 @@
+"""Build ``{league}_game_locations_{season}.parquet`` for the ``game_locations`` sportsdataverse-data release.
+
+Turns each league's published schedule into the frame :func:`~sportsdataverse.venues.team_game_locations` reads,
+and writes what it returns, one file per league and season. What each league needs beyond that:
+
+* **NBA, WNBA, men's and women's college basketball, college football:** the ESPN schedule releases. Exhibition
+  teams (All-Star sides) are dropped, and the 2020 bubbles are marked neutral, which ESPN does not do. ESPN names 1%
+  of the women's college sites before 2012, so those files start there.
+* **NFL:** ESPN's scoreboard, because no published schedule carries ESPN's venue ids. It names 11% of the sites of
+  2002 to 2005, so the files start in 2006.
+* **NHL:** the ``nhl_schedules`` release, whose game and team ids the files keep; it names venues without ids, so
+  each game takes the venue of the same game on ESPN's scoreboard.
+* **MLB:** the ``mlb_schedules`` release and its StatsAPI venue ids, placed by ``tools/data/mlb_venues.csv``. A game is
+  neutral when the park is a regular home of neither club.
+
+**Home venues.** A few seasons put some games in a third club's building (:data:`WRONG_BUILDINGS`); those count
+as unnamed. Where a season names the venue of fewer than half of a team's home games, ESPN's own fallback is
+the team's building of today. The team's home in its nearest season that does name them is used instead (the later
+one on a tie): the 2003 Detroit Shock play in Auburn Hills, not in Tulsa.
+
+Run::
+
+    uv run python tools/build_game_locations.py --out build/game_locations --league nba --season 2026
+    uv run python tools/build_game_locations.py --out build/game_locations --current --upload   # the daily job
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Any, Final, NamedTuple
+
+import polars as pl
+
+from sportsdataverse._codegen_runtime import _download_json, _read_release_parquet
+from sportsdataverse.dl_utils import download
+from sportsdataverse.errors import AssetFetchError
+from sportsdataverse.release import DEFAULT_REPO, _GhCliError, _invoke_gh, sportsdataverse_upload
+from sportsdataverse.venues import load_espn_venues, team_game_locations
+from sportsdataverse.venues.locations import MIN_PLACED, NOT_PLAYED
+from sportsdataverse.venues.venues_loaders import FIRST_SEASONS
+
+TAG: Final = "game_locations"
+REPO: Final = DEFAULT_REPO
+RELEASES: Final = f"https://github.com/{REPO}/releases/download"
+NOTES: Final = (
+    "Where each team played each game: site, distance and elevation against home, rest and travel. One row per team "
+    "and game, one file per league and season: {league}_game_locations_{season}.parquet for nba, wnba "
+    "and mbb (2002 on), wbb (2012 on), cfb and mlb (2001 on), nfl (2006 on) and nhl (2011 on). Ids are those of the league's schedule release (ESPN's; the NHL's "
+    "and MLB's own for those two). Venues come from the venues release; MLB's from its Stats API ids."
+)
+MLB_VENUES: Final = Path(__file__).parent / "data" / "mlb_venues.csv"
+SCOREBOARD: Final = "https://site.web.api.espn.com/apis/site/v2/sports/{path}/scoreboard"
+
+#: Share of games whose site the venue table may lack: it is refreshed weekly, so a new venue is missing for days.
+MAX_UNKNOWN: Final = 0.02
+
+#: A pro team with fewer games in a season is an exhibition side (All-Stars, Rising Stars, a Pro Bowl conference).
+MIN_CLUB_GAMES: Final = 10
+
+COLUMNS: Final[dict[str, type[pl.DataType]]] = {
+    "game_id": pl.Int64,
+    "season": pl.Int64,
+    "season_type": pl.Int64,
+    "date": pl.String,
+    "game_date": pl.Date,
+    "home_id": pl.Int64,
+    "away_id": pl.Int64,
+    "neutral_site": pl.Boolean,
+    "venue_id": pl.Int64,
+    "home_venue_id": pl.Int64,
+    "away_venue_id": pl.Int64,
+    "status_type_name": pl.String,
+}
+
+
+class League(NamedTuple):
+    """Where a league's schedule comes from."""
+
+    ending_year: bool  #: the season is named for the year it ends in
+    months: str  #: calendar months it plays in, in season order
+    schedule: str = ""  #: release tag/file of the schedule
+    scoreboard: str = ""  #: ESPN sport/league path, where the schedule has no venue ids
+    pro: bool = True
+
+
+LEAGUES: Final[dict[str, League]] = {
+    "nba": League(True, "10 11 12 1 2 3 4 5 6", "espn_nba_schedules/nba_schedule"),
+    "wnba": League(False, "5 6 7 8 9 10", "espn_wnba_schedules/wnba_schedule"),
+    "mbb": League(True, "11 12 1 2 3 4", "espn_mens_college_basketball_schedules/mbb_schedule", pro=False),
+    "wbb": League(True, "11 12 1 2 3 4", "espn_womens_college_basketball_schedules/wbb_schedule", pro=False),
+    "cfb": League(False, "8 9 10 11 12 1", "cfb_schedules/cfb_schedules", pro=False),
+    "nfl": League(False, "9 10 11 12 1 2", scoreboard="football/nfl"),
+    "nhl": League(True, "9 10 11 12 1 2 3 4 5 6 7 8", "nhl_schedules/nhl_schedule", "hockey/nhl"),
+    "mlb": League(False, "3 4 5 6 7 8 9 10 11", "mlb_schedules/mlb_schedule"),
+}
+
+#: Bubble sites ESPN lists as ordinary home games: league, season, venue ids, first day.
+BUBBLES: Final = (
+    ("nba", 2020, (4066,), dt.date(2020, 7, 1)),
+    ("wnba", 2020, (7097,), dt.date(2020, 7, 1)),
+    ("nhl", 2020, (1838, 5282), dt.date(2020, 8, 1)),
+)
+
+#: Venue ids ESPN gives the wrong building: league, listed id, played id. Its O2 Arena of 2010 and 2019 is London's,
+#: but the NHL opened those seasons in Prague.
+MISNAMED: Final = (("nhl", 2590, 6029),)
+
+#: Months a season ran past its league's usual ones: the 2020 Stanley Cup was won on September 28.
+LATE_MONTHS: Final = {("nhl", 2020): ("202009",)}
+
+#: Seasons in which ESPN puts some games in a third club's building (51 games of November 2010, say). There, a home
+#: game in another club's building is read as unplaced, so it falls back to the host's own. Left alone everywhere
+#: else, where such a game is real: the 49ers' last home games of 2020 in Arizona, the Saints' 2021 opener in
+#: Jacksonville.
+WRONG_BUILDINGS: Final = (("nba", 2004), ("nba", 2011), ("nba", 2020), ("nhl", 2016))
+
+#: Games ESPN gives the wrong site or none, by league and the schedule's game id. None is the host's own building.
+PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
+    "nba": {401313155: None},  # Toronto's 2020-21 home was Tampa for the whole season
+    "nhl": {
+        2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
+        # listed in Edmonton's Rogers Place, which opened in September 2016
+        **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
+        # outdoors, with no site on ESPN; Calgary 2011, Denver 2016 and Regina 2019 are not in the venue table
+        2010020566: 3752,  # Pittsburgh's football stadium
+        2015020565: 3738,  # Foxborough
+        2015020884: 3953,  # the University of Minnesota's stadium
+        2019020626: 499,  # the Cotton Bowl
+        2019020902: 3713,  # the Air Force Academy
+    },
+}
+
+#: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
+NHL_ABBRS: Final[dict[str, str]] = {
+    "LA": "LAK", "NJ": "NJD", "SJ": "SJS", "TB": "TBL", "UTAH": "UTA", "PHX": "ARI", "WAS": "WSH", "MON": "MTL",
+}  # fmt: skip
+#: NHL abbreviation -> the NHL's own team id.
+NHL_TEAM_IDS: Final[dict[str, int]] = {
+    "NJD": 1, "NYI": 2, "NYR": 3, "PHI": 4, "PIT": 5, "BOS": 6, "BUF": 7, "MTL": 8, "OTT": 9, "TOR": 10, "ATL": 11,
+    "CAR": 12, "FLA": 13, "TBL": 14, "WSH": 15, "CHI": 16, "DET": 17, "NSH": 18, "STL": 19, "CGY": 20, "COL": 21,
+    "EDM": 22, "VAN": 23, "ANA": 24, "DAL": 25, "LAK": 26, "PHX": 27, "SJS": 28, "CBJ": 29, "MIN": 30, "WPG": 52,
+    "ARI": 53, "VGK": 54, "SEA": 55,
+}  # fmt: skip
+
+
+def _season_ids(abbr: pl.Expr) -> pl.Expr:
+    """The NHL's team id for an abbreviation; Utah's changed with its name in 2025-26."""
+    utah = pl.when(pl.col("season") >= 2026).then(68).otherwise(59)
+    return pl.when(abbr == "UTA").then(utah).otherwise(abbr.replace_strict(NHL_TEAM_IDS, default=None))
+
+
+def _eastern_date(utc: pl.Expr) -> pl.Expr:
+    """The date in New York of a UTC timestamp string (``...T00:20Z`` is the evening before)."""
+    day = utc.str.slice(0, 16).str.to_datetime("%Y-%m-%dT%H:%M", time_unit="us")
+    return day.dt.replace_time_zone("UTC").dt.convert_time_zone("America/New_York").dt.date()
+
+
+def scoreboard_games(payload: dict) -> pl.DataFrame:
+    """One row per game of an ESPN scoreboard answer, in :data:`COLUMNS`, with both teams' abbreviations.
+
+    Args:
+        payload: The ``scoreboard`` endpoint's JSON.
+
+    Returns:
+        pl.DataFrame: Regular-season and postseason games.
+    """
+    rows = []
+    for event in payload.get("events") or []:
+        comp = event["competitions"][0]
+        side = {t["homeAway"]: t["team"] for t in comp["competitors"]}
+        if event["season"]["type"] not in (2, 3) or set(side) != {"home", "away"}:
+            continue
+        rows.append(
+            {
+                "game_id": event["id"],
+                "season": event["season"]["year"],
+                "season_type": event["season"]["type"],
+                "date": event["date"],
+                "home_id": side["home"]["id"],
+                "away_id": side["away"]["id"],
+                "neutral_site": comp.get("neutralSite"),
+                "venue_id": (comp.get("venue") or {}).get("id"),
+                "home_venue_id": (side["home"].get("venue") or {}).get("id"),
+                "away_venue_id": (side["away"].get("venue") or {}).get("id"),
+                "status_type_name": comp["status"]["type"]["name"],
+                "home_abbr": side["home"].get("abbreviation"),
+                "away_abbr": side["away"].get("abbreviation"),
+            }
+        )
+    schema = {c: pl.String if t == pl.Int64 else t for c, t in COLUMNS.items() if c != "game_date"}
+    schema |= {"season": pl.Int64, "season_type": pl.Int64, "home_abbr": pl.String, "away_abbr": pl.String}
+    out = pl.DataFrame(rows, schema=schema)
+    return out.with_columns(
+        *(pl.col(c).cast(t) for c, t in COLUMNS.items() if t == pl.Int64),
+        _eastern_date(pl.col("date")).alias("game_date"),
+    )
+
+
+def _scoreboard_season(league: str, season: int) -> pl.DataFrame:
+    lg = LEAGUES[league]
+    months = [int(m) for m in lg.months.split()]
+    dates = [
+        f"{season - (lg.ending_year and m >= months[0]) + (not lg.ending_year and m < months[0])}{m:02d}"
+        for m in months
+    ]
+    frames = []
+    for date in [*dates, *LATE_MONTHS.get((league, season), ())]:
+        url = f"{SCOREBOARD.format(path=lg.scoreboard)}?dates={date}&limit=1000"
+        frames.append(scoreboard_games(_download_json(download, url)))
+        time.sleep(0.5)
+    return pl.concat(frames).filter(pl.col("season") == season).unique("game_id", keep="last", maintain_order=True)
+
+
+def _espn(df: pl.DataFrame) -> pl.DataFrame:
+    """An ESPN basketball schedule release: already in ESPN's columns."""
+    return df.with_columns(pl.col("game_date").cast(pl.Date))
+
+
+def _cfb(df: pl.DataFrame) -> pl.DataFrame:
+    """``cfb_schedules``: the regular season and postseason, without spring and off-season games."""
+    return df.filter(pl.col("season_type_id").is_in([2, 3])).with_columns(
+        pl.col("season_type_id").alias("season_type"),
+        pl.col("start_date").alias("date"),
+        _eastern_date(pl.col("start_date")).alias("game_date"),
+        pl.col("status").alias("status_type_name"),
+    )
+
+
+def _nhl(df: pl.DataFrame, espn: pl.DataFrame) -> pl.DataFrame:
+    """``nhl_schedules`` with the venue ESPN gives the same game (same two clubs on the same evening)."""
+
+    def club(col: str) -> pl.Expr:
+        return pl.col(col).replace(NHL_ABBRS)
+
+    sites = espn.select(
+        "game_date",
+        club("home_abbr").alias("home"),
+        club("away_abbr").alias("away"),
+        "venue_id",
+        "neutral_site",
+        "home_venue_id",
+        "away_venue_id",
+        "status_type_name",
+    )
+    sites = sites.filter(~pl.col("status_type_name").is_in(NOT_PLAYED)).with_columns(pl.lit(True).alias("on_espn"))
+    out = (
+        df.filter(pl.col("game_type").is_in(["R", "P"]))
+        .with_columns(
+            pl.col("game_type").replace_strict({"R": 2, "P": 3}).alias("season_type"),
+            pl.col("game_time").alias("date"),
+            _eastern_date(pl.col("game_time")).alias("game_date"),
+            club("home_team_abbr").alias("home"),
+            club("away_team_abbr").alias("away"),
+            _season_ids(pl.col("home_team_abbr")).alias("home_id"),
+            _season_ids(pl.col("away_team_abbr")).alias("away_id"),
+        )
+        .join(sites.unique(["game_date", "home", "away"]), on=["game_date", "home", "away"], how="left", validate="1:1")
+    )
+    unmatched = out["on_espn"].is_null()
+    if unmatched.mean() > MAX_UNKNOWN:
+        raise ValueError(f"{unmatched.sum()} of {out.height} NHL games are not on ESPN's scoreboard")
+    # ESPN names every building but those of a few outdoor games: not the host's own arena
+    outdoors = pl.col("on_espn") & pl.col("venue_id").is_null()
+    return out.with_columns((pl.col("neutral_site").fill_null(False) | outdoors.fill_null(False)).alias("neutral_site"))
+
+
+def _mlb(df: pl.DataFrame) -> pl.DataFrame:
+    """``mlb_schedules``: regular season and postseason; a suspended game, listed on both its days, keeps the first."""
+    df = (
+        df.filter(
+            pl.col("game_type").is_in(["R", "F", "D", "L", "W"]),
+            ~pl.col("detailed_state").str.starts_with("Postponed") & (pl.col("detailed_state") != "Cancelled"),
+        )
+        .sort("game_date", "game_datetime")
+        .unique("game_pk", keep="first", maintain_order=True)
+    )
+    hosted = df.group_by(pl.col("home_team_id").alias("team"), "venue_id").len().filter(pl.col("len") >= MIN_CLUB_GAMES)
+    homes = {(t, v) for t, v, _ in hosted.iter_rows()}
+    games = df.select("home_team_id", "away_team_id", "venue_id").iter_rows()
+    return df.with_columns(
+        pl.Series("neutral_site", [(h, v) not in homes and (a, v) not in homes for h, a, v in games], dtype=pl.Boolean),
+        pl.col("game_pk").alias("game_id"),
+        pl.when(pl.col("game_type") == "R").then(2).otherwise(3).alias("season_type"),
+        pl.col("game_datetime").alias("date"),
+        pl.col("game_date").str.slice(0, 10).str.to_date(),
+        pl.col("home_team_id").alias("home_id"),
+        pl.col("away_team_id").alias("away_id"),
+    )
+
+
+def _clubs_only(df: pl.DataFrame) -> pl.DataFrame:
+    """Without exhibition sides."""
+    teams = pl.concat([df["home_id"], df["away_id"]]).value_counts(name="n")
+    clubs = teams.filter(pl.col("n") >= MIN_CLUB_GAMES)["home_id"]
+    return df.filter(pl.col("home_id").is_in(clubs.implode()) & pl.col("away_id").is_in(clubs.implode()))
+
+
+def _own_building(df: pl.DataFrame) -> pl.DataFrame:
+    """Without the venue of a home game listed in another club's building."""
+    homes = _host_homes(df).drop_nulls("venue_id").select("team_id", "venue_id")
+    mine = homes.rename({"team_id": "home_id"}).with_columns(pl.lit(True).alias("mine"))
+    wrong = (
+        ~pl.col("neutral_site").fill_null(False)
+        & pl.col("venue_id").is_in(homes["venue_id"].implode())
+        & pl.col("mine").is_null()
+    )
+    return (
+        df.join(mine, on=["home_id", "venue_id"], how="left", validate="m:1")
+        .with_columns(pl.when(wrong).then(None).otherwise("venue_id").alias("venue_id"))
+        .drop("mine")
+    )
+
+
+def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame | None = None) -> pl.DataFrame:
+    """A league's schedule in :data:`COLUMNS`, one row per game that counts.
+
+    Args:
+        league: A key of :data:`LEAGUES`.
+        season: The season the schedule is of.
+        schedule: The published schedule (for the NFL, :func:`scoreboard_games`).
+        espn: ESPN's scoreboard of the same season; the NHL needs it.
+
+    Returns:
+        pl.DataFrame: The columns of :data:`COLUMNS`; one the source lacks is null.
+    """
+    if league == "nhl":
+        if espn is None:
+            raise ValueError("the NHL schedule names no venue ids; pass ESPN's scoreboard games")
+        df = _nhl(schedule, espn)
+    elif league == "nfl":
+        df = schedule
+    else:
+        df = {"cfb": _cfb, "mlb": _mlb}.get(league, _espn)(schedule)
+    df = df.select((pl.col(c) if c in df.columns else pl.lit(None)).cast(t).alias(c) for c, t in COLUMNS.items())
+    # a bracket game whose teams are not known yet has placeholder ids
+    df = df.filter(pl.col("home_id") > 0, pl.col("away_id") > 0)
+    if LEAGUES[league].pro:
+        df = _clubs_only(df)
+    for lg, listed, played in MISNAMED:
+        if lg == league:
+            df = df.with_columns(pl.col("venue_id").replace(listed, played))
+    if league in PLAYED_AT:
+        df = df.with_columns(
+            pl.col("game_id").replace_strict(PLAYED_AT[league], default=pl.col("venue_id")).alias("venue_id")
+        )
+    for lg, year, venues, start in BUBBLES:
+        if (lg, year) == (league, season):
+            bubble = pl.col("venue_id").is_in(venues) & (pl.col("game_date") >= start)
+            df = df.with_columns((pl.col("neutral_site").fill_null(False) | bubble).alias("neutral_site"))
+    return _own_building(df) if (league, season) in WRONG_BUILDINGS else df
+
+
+class Schedules:
+    """Seasons of schedules, each fetched once."""
+
+    def __init__(self) -> None:
+        self._seen: dict[tuple[str, int], pl.DataFrame | None] = {}
+
+    def get(self, league: str, season: int) -> pl.DataFrame | None:
+        """The season's games from :func:`shape`; None when its schedule is not published."""
+        if (league, season) not in self._seen:
+            self._seen[league, season] = self._read(league, season)
+        return self._seen[league, season]
+
+    def _read(self, league: str, season: int) -> pl.DataFrame | None:
+        lg = LEAGUES[league]
+        if season < FIRST_SEASONS[league]:
+            return None
+        games = None
+        if lg.schedule:
+            games = _read_release_parquet(f"{RELEASES}/{lg.schedule}_{season}.parquet")
+            if games is None:
+                return None
+        espn = _scoreboard_season(league, season) if lg.scoreboard else None
+        out = shape(league, season, espn if games is None else games, espn)
+        return None if out.is_empty() else out
+
+
+def _host_homes(games: pl.DataFrame) -> pl.DataFrame:
+    """``team_id``, ``venue_id``, ``placed``: each host's most-used venue and the share of its home games placed."""
+    hosted = games.filter(~pl.col("neutral_site").fill_null(False)).select(
+        pl.col("home_id").alias("team_id"), "venue_id", "game_date"
+    )
+    top = (
+        hosted.drop_nulls("venue_id")
+        .group_by("team_id", "venue_id")
+        .agg(pl.len().alias("n"), pl.col("game_date").max().alias("last"))
+        .sort("n", "last", "venue_id", descending=[True, True, False])
+        .unique("team_id", keep="first", maintain_order=True)
+    )
+    placed = hosted.group_by("team_id").agg(pl.col("venue_id").is_not_null().mean().alias("placed"))
+    return placed.join(top.select("team_id", "venue_id"), on="team_id", how="left", validate="1:1")
+
+
+def carried_homes(league: str, season: int, schedules: Schedules, reach: int = 10) -> pl.DataFrame:
+    """Home venues for the teams whose own season does not name them, from their nearest season that does.
+
+    Args:
+        league: A key of :data:`LEAGUES`.
+        season: The season to fill.
+        schedules: Where the other seasons are read from.
+        reach: How many seasons away to look.
+
+    Returns:
+        pl.DataFrame: ``team_id``, ``season``, ``venue_id``, as ``team_game_locations(home_venues=)`` takes them.
+    """
+    games = schedules.get(league, season)
+    found: dict[int, int] = {}
+    if games is not None:
+        named = set(_host_homes(games).filter(pl.col("placed") >= MIN_PLACED)["team_id"])
+        need = (set(games["home_id"]) | set(games["away_id"])) - named - {None}
+        # a team that never hosts keeps the building ESPN lists for it, if any
+        hosts = set(games.filter(~pl.col("neutral_site").fill_null(False))["home_id"])
+        listed = set(games.drop_nulls("home_venue_id")["home_id"]) | set(games.drop_nulls("away_venue_id")["away_id"])
+        need -= listed - hosts
+        for step in range(1, reach + 1):
+            for other in (season + step, season - step):
+                near = schedules.get(league, other) if need else None
+                if near is None:
+                    continue
+                homes = _host_homes(near).filter(pl.col("placed") >= MIN_PLACED, pl.col("team_id").is_in(list(need)))
+                found |= dict(homes.select("team_id", "venue_id").iter_rows())
+                need -= set(homes["team_id"])
+    return pl.DataFrame(
+        {"team_id": list(found), "season": [season] * len(found), "venue_id": list(found.values())},
+        schema={"team_id": pl.Int64, "season": pl.Int64, "venue_id": pl.Int64},
+    )
+
+
+def mlb_venues() -> pl.DataFrame:
+    """MLB's parks by StatsAPI venue id, in the columns ``team_game_locations`` reads."""
+    return pl.read_csv(MLB_VENUES, schema_overrides={"venue_id": pl.Int64, "elevation_m": pl.Float64})
+
+
+def build(league: str, season: int, schedules: Schedules, venues: pl.DataFrame) -> pl.DataFrame | None:
+    """One season's file; None when its schedule is not published.
+
+    Raises:
+        ValueError: If the venue table lacks the sites of more than :data:`MAX_UNKNOWN` of the games.
+    """
+    games = schedules.get(league, season)
+    if games is None:
+        return None
+    out = team_game_locations(games, venues, home_venues=carried_homes(league, season, schedules))
+    assert isinstance(out, pl.DataFrame)
+    unknown = out.filter(~pl.col("venue_id").is_in(venues["venue_id"].implode()))["venue_id"]
+    known = out["dist_from_home_km"].is_not_null().mean()
+    print(f"{league} {season}: {out.height // 2:,} games, {known:.1%} of rows placed", flush=True)
+    if len(unknown):
+        print(f"  not in the venue table: {sorted(unknown.unique())}", flush=True)
+    if len(unknown) > MAX_UNKNOWN * out.height:
+        raise ValueError(
+            f"{league} {season}: the venue table lacks {len(unknown) / out.height:.1%} of the games' sites"
+        )
+    return out
+
+
+def current_season(league: str, today: dt.date) -> int:
+    """The season being played, or the last one played: it turns over in the league's first month."""
+    lg = LEAGUES[league]
+    first = int(lg.months.split()[0])
+    return today.year + (1 if lg.ending_year and today.month >= first else 0) - (
+        1 if not lg.ending_year and today.month < first else 0
+    )  # fmt: skip
+
+
+def changed(files: list[Path], published: list[dict[str, Any]]) -> list[Path]:
+    """The files whose bytes differ from the release's asset of the same name (``digest`` is ``sha256:<hex>``)."""
+    digests = {a["name"]: a.get("digest") for a in published}
+    return [f for f in files if digests.get(f.name) != f"sha256:{hashlib.sha256(f.read_bytes()).hexdigest()}"]
+
+
+def upload(files: list[Path]) -> None:
+    """Publish the files that changed; the release is created when it does not exist."""
+    try:
+        release = json.loads(_invoke_gh(["api", f"repos/{REPO}/releases/tags/{TAG}"]))
+    except _GhCliError as exc:
+        if "HTTP 404" not in str(exc):
+            raise
+        _invoke_gh(["release", "create", TAG, "-R", REPO, "--title", TAG, "--notes", NOTES])
+        new = files
+    else:
+        pages = json.loads(
+            _invoke_gh(["api", "--paginate", "--slurp", f"repos/{REPO}/releases/{release['id']}/assets"])
+        )
+        new = changed(files, [asset for page in pages for asset in page])
+    print(f"{len(new)} of {len(files)} files changed")
+    if new:
+        sportsdataverse_upload(new, TAG, pkg_function="sportsdataverse.venues.load_game_locations()")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Build the asked-for files, and upload the ones that changed with ``--upload``."""
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--league", nargs="+", choices=list(LEAGUES), default=list(LEAGUES))
+    when = ap.add_mutually_exclusive_group(required=True)
+    when.add_argument("--season", nargs="+", type=int)
+    when.add_argument("--current", action="store_true", help="only the season being played")
+    when.add_argument("--all", action="store_true", help="every season from the league's first")
+    ap.add_argument("--upload", action="store_true", help=f"upload the files that changed to the {TAG} release")
+    args = ap.parse_args(argv)
+    args.out.mkdir(parents=True, exist_ok=True)
+    today, schedules, files = dt.date.today(), Schedules(), []
+    failed = 0
+    espn_venues = load_espn_venues()
+    assert isinstance(espn_venues, pl.DataFrame)
+    for league in args.league:
+        now = current_season(league, today)
+        seasons = args.season or ([now] if args.current else range(FIRST_SEASONS[league], now + 1))
+        for season in seasons:
+            try:
+                df = build(league, season, schedules, mlb_venues() if league == "mlb" else espn_venues)
+            except (AssetFetchError, ValueError) as exc:  # the other files still go out; the job ends red
+                print(f"::error::{league} {season}: {exc}", flush=True)
+                failed += 1
+                continue
+            if df is None:
+                print(f"{league} {season}: no schedule published", flush=True)
+                continue
+            files.append(args.out / f"{league}_game_locations_{season}.parquet")
+            df.write_parquet(files[-1])
+    if args.upload:
+        upload(files)
+    return int(failed > 0)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

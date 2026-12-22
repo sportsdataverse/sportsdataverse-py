@@ -1,0 +1,76 @@
+api: dpworld
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call reads one page of europeantour.com. sdv-py publishes no data from it and
+    ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.'
+  - 'The site closes its JSON routes to programs, so only what its pages carry is here: the current season,
+    without leaderboards, scorecards or statistics. ESPN has the leaderboards (``espn_golf_leaderboard``
+    with ``league="eur"``).'
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such page (HTTP 404).'
+  - 'ValueError: an unknown ``tour``, or an argument the site rejected (HTTP 400 or 422).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or a page without its data.'
+  see_also:
+  - name: DP World Tour
+    note: schedule, rankings and players
+    url: https://www.europeantour.com/dpworld-tour/
+  - name: espn_golf_leaderboard
+    note: ESPN's leaderboards, the DP World Tour included
+    url: https://py.sportsdataverse.org/docs/golf/
+endpoints:
+- parser: parse_dpworld_schedule
+  path: /{tour}/schedule
+  path_params:
+  - default: dpworld-tour
+    description: 'Tour: ``dpworld-tour``, ``hotelplanner-tour`` or ``legends-tour``.'
+    name: tour
+    required: false
+    type: str
+  returns_schema: native/dpworld/schedule
+  short: schedule
+  summary: 'The current season''s events: dates, courses, purse, points and champions.'
+- parser: parse_dpworld_rankings
+  path: /{tour}/rankings
+  path_params:
+  - default: dpworld-tour
+    description: 'Tour: ``dpworld-tour``, ``hotelplanner-tour`` or ``legends-tour``.'
+    name: tour
+    required: false
+    type: str
+  returns_schema: native/dpworld/rankings
+  short: rankings
+  summary: 'The season-long ranking: rank, movement, points, events and finishes (none on the Legends Tour).'
+- parser: parse_dpworld_players
+  path: /{tour}/players
+  path_params:
+  - default: dpworld-tour
+    description: 'Tour: ``dpworld-tour``, ``hotelplanner-tour`` or ``legends-tour``.'
+    name: tour
+    required: false
+    type: str
+  returns_schema: native/dpworld/players
+  short: players
+  summary: 'The tour''s players: country, ranking, world ranking, wins and seasons played (none on the Legends Tour).'
+- parser: parse_dpworld_recent_winners
+  path: /{tour}/players
+  path_params:
+  - default: dpworld-tour
+    description: 'Tour: ``dpworld-tour``, ``hotelplanner-tour`` or ``legends-tour``.'
+    name: tour
+    required: false
+    type: str
+  returns_schema: native/dpworld/recent_winners
+  short: recent_winners
+  summary: The tour's latest winners.
+getter_module: sportsdataverse.golf.dpworld_runtime
+host: https://www.europeantour.com
+module: dpworld
+name_pattern: dpworld_{short}
+parser_module: golf.dpworld_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: dpworld_

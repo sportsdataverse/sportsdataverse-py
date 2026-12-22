@@ -18,9 +18,9 @@ scored (the state after the half's last PA is worth 0). The base-out state befor
 * **Splits**: ``home_runs`` (runs scored on home runs) and ``risp_hits`` (value: hits with a runner on second
   or third; points: the runs scored on those PAs).
 
-The moment is the PA with the largest absolute WPA (earliest on ties). ``load_mlb_wpa`` keys a PA's WPA to the next PA's index
-(its ``wpa`` at ``i`` is the change from before PA ``i - 1`` to before PA ``i``, and the last PA's effect sits
-on a closing row), so the adapter moves each one back to the PA that made it. The top performer is the
+The moment is the PA with the largest absolute WPA (earliest on ties). Files published before the WPA fix of
+December 2026 key a PA's WPA to the next PA's index, with the last PA's on a closing row past the game's end;
+the adapter recognises such a game by that row and moves its values back to the PAs that made them. The top performer is the
 player with the most WPA as batter (his side's view) and pitcher (the other side's WPA, negated). The
 releases carry ids, not names, so ``player_name`` is null. Periods are innings ``1``-``9``; extra innings keep
 their number and are marked overtime.
@@ -227,13 +227,7 @@ def _inputs(
         .with_columns(pl.lit(_REGULATION, dtype=pl.Int64).alias("regulation_periods"))
     )
     st = _states(pbp, re24, games)
-    # load_mlb_wpa keys a PA's effect to the next index: move it back to the PA that made it
-    w = wpa.select(
-        pl.col("game_id").cast(pl.Int64),
-        (pl.col("at_bat_index").cast(pl.Int64) - 1).alias("at_bat_index"),
-        pl.col("wpa").cast(pl.Float64).fill_nan(None),
-    ).unique(["game_id", "at_bat_index"], keep="first", maintain_order=True)
-    st = st.join(w, on=["game_id", "at_bat_index"], how="left")
+    st = st.join(_wpa_by_pa(wpa, st), on=["game_id", "at_bat_index"], how="left")
     plays = st.select(
         "game_id",
         pl.col("at_bat_index").alias("play_id"),
@@ -280,6 +274,25 @@ def _inputs(
     return games, _edges(st, games), plays, players
 
 
+def _wpa_by_pa(wpa: pl.DataFrame, st: pl.DataFrame) -> pl.DataFrame:
+    """``wpa`` on the PA that made it, one row per ``game_id`` and ``at_bat_index``.
+
+    A value past the game's last PA marks a file that keys each PA's WPA to the next index.
+    """
+    w = wpa.select(
+        pl.col("game_id").cast(pl.Int64),
+        pl.col("at_bat_index").cast(pl.Int64),
+        pl.col("wpa").cast(pl.Float64).fill_nan(None),
+    ).unique(["game_id", "at_bat_index"], keep="first", maintain_order=True)
+    last = st.group_by("game_id").agg(pl.col("at_bat_index").max().alias("_last"))
+    closing = (pl.col("at_bat_index") > pl.col("_last")) & pl.col("wpa").is_not_null()
+    return (
+        w.join(last, on="game_id", how="inner", maintain_order="left")
+        .with_columns(closing.any().over("game_id").alias("_next_index"))
+        .select("game_id", pl.col("at_bat_index") - pl.col("_next_index").cast(pl.Int64), "wpa")
+    )
+
+
 def mlb_game_story(
     pbp: pl.DataFrame,
     schedule: pl.DataFrame,
@@ -293,7 +306,7 @@ def mlb_game_story(
     Args:
         pbp: ``load_mlb_pbp`` plate appearances, one or many games.
         schedule: ``load_mlb_schedule`` rows (``game_pk``, ``season``, the team ids and the final score).
-        wpa: ``load_mlb_wpa`` rows for the same games.
+        wpa: ``load_mlb_wpa`` or ``mlb_win_probability_added`` rows for the same games.
         re24: ``load_mlb_re24_matrix`` rows for the games' seasons.
         return_as_pandas: Return pandas frames instead of polars.
 

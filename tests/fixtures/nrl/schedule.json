@@ -1,0 +1,616 @@
+{
+ "fixtures": [
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Match",
+   "matchMode": "Post",
+   "matchState": "FullTime",
+   "venue": "Allegiant Stadium",
+   "venueCity": "Las Vegas",
+   "matchCentreUrl": "/draw/nrl-premiership/2026/round-1/knights-v-cowboys/",
+   "callToAction": {
+    "accessibleText": "Highlights for Knights v Cowboys",
+    "text": "Highlights",
+    "url": "https://www.nrl.com/news/2026/03/01/knightsv-cowboys--round-1-2026/",
+    "type": "MatchHighlights"
+   },
+   "homeTeam": {
+    "teamId": 500003,
+    "nickName": "Knights",
+    "score": 28,
+    "theme": {
+     "key": "knights",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202611262206",
+      "badge-light.png": "202611262206",
+      "badge-light.svg": "202611262206",
+      "badge.png": "202611262206",
+      "badge.svg": "202611262206",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202611262206",
+      "badge-basic16.svg": "202611262206",
+      "badge-basic16-light.svg": "202611262206",
+      "badge-basic24-light.svg": "202611262206"
+     }
+    }
+   },
+   "awayTeam": {
+    "teamId": 500012,
+    "nickName": "Cowboys",
+    "score": 18,
+    "theme": {
+     "key": "cowboys",
+     "logos": {
+      "badge-basic24-light.svg": "202612210315",
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202612210315",
+      "badge-light.png": "202612210315",
+      "badge-light.svg": "202612210315",
+      "badge.png": "202612210315",
+      "badge.svg": "202612210315",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202612210315",
+      "silhouette.svg": "202612210315",
+      "text.svg": "202612210315"
+     }
+    }
+   },
+   "clock": {
+    "kickOffTimeLong": "2026-03-01T02:15:00Z",
+    "gameTime": "80:00"
+   },
+   "secondaryCallToAction": {
+    "accessibleText": "Latest for Knights v Cowboys",
+    "text": "Latest",
+    "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/knights-v-cowboys/#tab-news-video",
+    "type": "MatchLatest"
+   }
+  },
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Match",
+   "matchMode": "Post",
+   "matchState": "FullTime",
+   "venue": "Allegiant Stadium",
+   "venueCity": "Las Vegas",
+   "matchCentreUrl": "/draw/nrl-premiership/2026/round-1/bulldogs-v-dragons/",
+   "callToAction": {
+    "accessibleText": "Highlights for Bulldogs v Dragons",
+    "text": "Highlights",
+    "url": "https://www.nrl.com/news/2026/03/01/bulldogs-v-dragons-round-1-2026/",
+    "type": "MatchHighlights"
+   },
+   "homeTeam": {
+    "teamId": 500010,
+    "nickName": "Bulldogs",
+    "score": 15,
+    "theme": {
+     "key": "bulldogs",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202510310458",
+      "badge.png": "202510310458",
+      "badge.svg": "202510310458",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202510310458",
+      "silhouette.svg": "202510310458",
+      "text.svg": "202612210315",
+      "badge-light.svg": "202510310458",
+      "badge-light.png": "202510310458"
+     }
+    }
+   },
+   "awayTeam": {
+    "teamId": 500022,
+    "nickName": "Dragons",
+    "score": 14,
+    "theme": {
+     "key": "dragons",
+     "logos": {
+      "badge-basic24-light.svg": "202612210315",
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202612210315",
+      "badge.png": "202602250432",
+      "badge.svg": "202602250432",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202612210315",
+      "silhouette.svg": "202612210315",
+      "text.svg": "202612210315",
+      "badge-light.svg": "202602250432",
+      "badge-light.png": "202602250432"
+     }
+    }
+   },
+   "clock": {
+    "kickOffTimeLong": "2026-03-01T04:30:00Z",
+    "gameTime": "90:00"
+   },
+   "secondaryCallToAction": {
+    "accessibleText": "Latest for Bulldogs v Dragons",
+    "text": "Latest",
+    "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/bulldogs-v-dragons/#tab-news-video",
+    "type": "MatchLatest"
+   }
+  },
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Match",
+   "matchMode": "Post",
+   "matchState": "FullTime",
+   "venue": "AAMI Park",
+   "venueCity": "Melbourne",
+   "matchCentreUrl": "/draw/nrl-premiership/2026/round-1/storm-v-eels/",
+   "callToAction": {
+    "accessibleText": "Highlights for Storm v Eels",
+    "text": "Highlights",
+    "url": "https://www.nrl.com/news/2026/03/05/Storm-v-Eels-Roundd1-2026/",
+    "type": "MatchHighlights"
+   },
+   "homeTeam": {
+    "teamId": 500021,
+    "nickName": "Storm",
+    "score": 52,
+    "theme": {
+     "key": "storm",
+     "logos": {
+      "badge-basic24-light.svg": "202612210316",
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge-light.png": "202612210316",
+      "badge-light.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    }
+   },
+   "awayTeam": {
+    "teamId": 500031,
+    "nickName": "Eels",
+    "score": 4,
+    "theme": {
+     "key": "eels",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210315",
+      "badge-basic24.svg": "202610280144",
+      "badge.png": "202610280144",
+      "badge.svg": "202610280144",
+      "header-background.png": "202612210315",
+      "header-background.svg": "202612210315",
+      "silhouette.png": "202612210315",
+      "silhouette.svg": "202612210315",
+      "text.svg": "202610280144",
+      "badge-light.svg": "202610280144",
+      "badge-light.png": "202610280144",
+      "badge-basic16.svg": "202610280144",
+      "badge-basic16-light.svg": "202610280144",
+      "badge-basic24-light.svg": "202610280144"
+     }
+    }
+   },
+   "clock": {
+    "kickOffTimeLong": "2026-03-05T09:00:00Z",
+    "gameTime": "80:00"
+   },
+   "secondaryCallToAction": {
+    "accessibleText": "Latest for Storm v Eels",
+    "text": "Latest",
+    "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/storm-v-eels/#tab-news-video",
+    "type": "MatchLatest"
+   }
+  },
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Match",
+   "matchMode": "Post",
+   "matchState": "FullTime",
+   "venue": "Go Media Stadium",
+   "venueCity": "Auckland",
+   "matchCentreUrl": "/draw/nrl-premiership/2026/round-1/warriors-v-roosters/",
+   "callToAction": {
+    "accessibleText": "Highlights for Warriors v Roosters",
+    "text": "Highlights",
+    "url": "https://www.nrl.com/news/2026/03/06/warriors-v-roosters---round-1-2026/",
+    "type": "MatchHighlights"
+   },
+   "homeTeam": {
+    "teamId": 500032,
+    "nickName": "Warriors",
+    "score": 42,
+    "theme": {
+     "key": "warriors",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge-light.png": "202612210316",
+      "badge-light.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    }
+   },
+   "awayTeam": {
+    "teamId": 500001,
+    "nickName": "Roosters",
+    "score": 18,
+    "theme": {
+     "key": "roosters",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612210316",
+      "badge.png": "202612210316",
+      "badge.svg": "202612210316",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316"
+     }
+    }
+   },
+   "clock": {
+    "kickOffTimeLong": "2026-03-06T07:00:00Z",
+    "gameTime": "80:00"
+   },
+   "secondaryCallToAction": {
+    "accessibleText": "Latest for Warriors v Roosters",
+    "text": "Latest",
+    "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/warriors-v-roosters/#tab-news-video",
+    "type": "MatchLatest"
+   }
+  },
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Match",
+   "matchMode": "Post",
+   "matchState": "FullTime",
+   "venue": "Ocean Protect Stadium",
+   "venueCity": "Sydney",
+   "matchCentreUrl": "/draw/nrl-premiership/2026/round-1/sharks-v-titans/",
+   "callToAction": {
+    "accessibleText": "Highlights for Sharks v Titans",
+    "text": "Highlights",
+    "url": "https://www.nrl.com/news/2026/03/07/sharks-v-titans--round-1-2026/",
+    "type": "MatchHighlights"
+   },
+   "homeTeam": {
+    "teamId": 500028,
+    "nickName": "Sharks",
+    "score": 50,
+    "theme": {
+     "key": "sharks",
+     "logos": {
+      "badge-basic24-light.svg": "202612172300",
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202612172300",
+      "badge-light.png": "202612172300",
+      "badge-light.svg": "202612172300",
+      "badge.png": "202612172300",
+      "badge.svg": "202612172300",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202612210316",
+      "badge-basic16.svg": "202612172300",
+      "badge-basic16-light.svg": "202612172300"
+     }
+    }
+   },
+   "awayTeam": {
+    "teamId": 500004,
+    "nickName": "Titans",
+    "score": 10,
+    "theme": {
+     "key": "titans",
+     "logos": {
+      "badge-basic24-mono.svg": "202612210316",
+      "badge-basic24.svg": "202611050602",
+      "badge.png": "202611050602",
+      "badge.svg": "202611050602",
+      "header-background.png": "202612210316",
+      "header-background.svg": "202612210316",
+      "silhouette.png": "202612210316",
+      "silhouette.svg": "202612210316",
+      "text.svg": "202611050602",
+      "badge-light.svg": "202611050602",
+      "badge-light.png": "202611050602",
+      "badge-basic16.svg": "202611050602",
+      "badge-basic16-light.svg": "202611050602",
+      "badge-basic24-light.svg": "202611050602"
+     }
+    }
+   },
+   "clock": {
+    "kickOffTimeLong": "2026-03-07T06:30:00Z",
+    "gameTime": "80:00"
+   },
+   "secondaryCallToAction": {
+    "accessibleText": "Latest for Sharks v Titans",
+    "text": "Latest",
+    "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/sharks-v-titans/#tab-news-video",
+    "type": "MatchLatest"
+   }
+  }
+ ],
+ "byes": [
+  {
+   "isCurrentRound": false,
+   "roundTitle": "Round 1",
+   "type": "Bye",
+   "teamNickName": "Wests Tigers",
+   "theme": {
+    "key": "wests-tigers",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  }
+ ],
+ "filterCompetitions": [
+  {
+   "name": "Telstra Premiership",
+   "value": 111,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Telstra Women's Premiership",
+   "value": 161,
+   "theme": {
+    "key": "nrl-womens-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Pre-Season Challenge",
+   "value": 119,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Ampol State of Origin",
+   "value": 116,
+   "theme": {
+    "key": "state-of-origin",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202302142204"
+    }
+   }
+  },
+  {
+   "name": "Hostplus Cup",
+   "value": 114,
+   "theme": {
+    "key": "qrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  }
+ ],
+ "filterSeasons": [
+  {
+   "name": "2027",
+   "value": 2027
+  },
+  {
+   "name": "2026",
+   "value": 2026
+  },
+  {
+   "name": "2025",
+   "value": 2025
+  },
+  {
+   "name": "2024",
+   "value": 2024
+  },
+  {
+   "name": "2023",
+   "value": 2023
+  }
+ ],
+ "filterRounds": [
+  {
+   "name": "Grand Final",
+   "value": 31
+  },
+  {
+   "name": "Finals Week 3",
+   "value": 30
+  },
+  {
+   "name": "Finals Week 2",
+   "value": 29
+  },
+  {
+   "name": "Finals Week 1",
+   "value": 28
+  },
+  {
+   "name": "Round 27",
+   "value": 27
+  }
+ ],
+ "filterTeams": [
+  {
+   "name": "Broncos",
+   "value": 500011,
+   "theme": {
+    "key": "broncos",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202607140542",
+     "badge-light.png": "202607140542",
+     "badge-light.svg": "202607140542",
+     "badge.png": "202607140542",
+     "badge.svg": "202607140542",
+     "header-background.png": "202607140542",
+     "header-background.svg": "202607140542",
+     "silhouette.png": "202607140542",
+     "silhouette.svg": "202607140542",
+     "text.svg": "202607140542",
+     "badge-basic24-light.svg": "202607140542"
+    }
+   }
+  },
+  {
+   "name": "Bulldogs",
+   "value": 500010,
+   "theme": {
+    "key": "bulldogs",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202510310458",
+     "badge.png": "202510310458",
+     "badge.svg": "202510310458",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202510310458",
+     "silhouette.svg": "202510310458",
+     "text.svg": "202612210315",
+     "badge-light.svg": "202510310458",
+     "badge-light.png": "202510310458"
+    }
+   }
+  },
+  {
+   "name": "Cowboys",
+   "value": 500012,
+   "theme": {
+    "key": "cowboys",
+    "logos": {
+     "badge-basic24-light.svg": "202612210315",
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "name": "Dolphins",
+   "value": 500723,
+   "theme": {
+    "key": "dolphins",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "name": "Eels",
+   "value": 500031,
+   "theme": {
+    "key": "eels",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202610280144",
+     "badge.png": "202610280144",
+     "badge.svg": "202610280144",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202610280144",
+     "badge-light.svg": "202610280144",
+     "badge-light.png": "202610280144",
+     "badge-basic16.svg": "202610280144",
+     "badge-basic16-light.svg": "202610280144",
+     "badge-basic24-light.svg": "202610280144"
+    }
+   }
+  }
+ ],
+ "selectedCompetitionId": 111,
+ "selectedSeasonId": 2026,
+ "selectedRoundId": 1,
+ "calendarUrl": "https://url.au.m.mimecastprotect.com/s/ThCDCWLV3DfXJjJNh6flCo6n0i?domain=nrl.ecal.com/",
+ "disclaimer": "Copyright 2026 National Rugby League. Reproduction of the NRL schedule of matches (NRL draw) in whole or in part is permitted only with prior written approval of the NRL. The NRL draw is subject to change without notice. The NRL will not be liable for changes made to the NRL draw.",
+ "downloadUrl": "https://www.nrl.com/globalassets/nrl-draw-2026---final_v2.pdf",
+ "showOdds": false,
+ "showTeamPositions": true,
+ "_request": {
+  "season": "2026",
+  "round": "1",
+  "competition": "111"
+ }
+}

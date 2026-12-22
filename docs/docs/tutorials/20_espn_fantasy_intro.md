@@ -302,16 +302,16 @@ ef.espn_fantasy_player_pool("fba", SEASON, LEAGUE, fantasy_filter=FREE_AGENTS).s
     │ ---       ┆ ---                ┆ ---       ┆ ---           ┆ ---           │
     │ i64       ┆ str                ┆ str       ┆ str           ┆ f64           │
     ╞═══════════╪════════════════════╪═══════════╪═══════════════╪═══════════════╡
-    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ ACTIVE        ┆ 71.11         │
-    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ ACTIVE        ┆ 62.78         │
-    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ ACTIVE        ┆ 60.7          │
-    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ ACTIVE        ┆ 55.79         │
-    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ OUT           ┆ 54.32         │
-    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ ACTIVE        ┆ 53.08         │
-    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ ACTIVE        ┆ 51.11         │
-    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ ACTIVE        ┆ 48.05         │
-    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ ACTIVE        ┆ 44.41         │
-    │ 5107199   ┆ Daniss Jenkins     ┆ FREEAGENT ┆ ACTIVE        ┆ 41.36         │
+    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ ACTIVE        ┆ 71.21         │
+    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ ACTIVE        ┆ 62.74         │
+    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ ACTIVE        ┆ 60.62         │
+    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ ACTIVE        ┆ 55.92         │
+    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ OUT           ┆ 54.12         │
+    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ ACTIVE        ┆ 53.57         │
+    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ ACTIVE        ┆ 50.99         │
+    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ ACTIVE        ┆ 48.03         │
+    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ ACTIVE        ┆ 44.69         │
+    │ 5107199   ┆ Daniss Jenkins     ┆ FREEAGENT ┆ ACTIVE        ┆ 41.62         │
     └───────────┴────────────────────┴───────────┴───────────────┴───────────────┘
 
 
@@ -579,16 +579,16 @@ board(SEASON, WEEK).join(available, on="athlete_id").with_columns(expect=pl.col(
     │ ---                ┆ ---  ┆ ---   ┆ ---   ┆ ---     ┆ ---       ┆ ---    │
     │ str                ┆ str  ┆ f64   ┆ u32   ┆ f64     ┆ f64       ┆ f64    │
     ╞════════════════════╪══════╪═══════╪═══════╪═════════╪═══════════╪════════╡
-    │ Ajay Mitchell      ┆ OKC  ┆ 31.03 ┆ 4     ┆ 30.8    ┆ 31.4      ┆ 123.4  │
-    │ Jrue Holiday       ┆ POR  ┆ 45.37 ┆ 4     ┆ 28.9    ┆ 25.0      ┆ 115.7  │
-    │ Daniss Jenkins     ┆ DET  ┆ 41.36 ┆ 4     ┆ 28.7    ┆ 31.4      ┆ 114.9  │
-    │ Paul Reed          ┆ DET  ┆ 23.54 ┆ 4     ┆ 28.3    ┆ 27.2      ┆ 113.1  │
-    │ Aday Mara          ┆ OKC  ┆ 37.25 ┆ 4     ┆ 28.1    ┆ 35.2      ┆ 112.5  │
-    │ Wendell Carter Jr. ┆ ORL  ┆ 48.05 ┆ 4     ┆ 28.0    ┆ 21.0      ┆ 111.8  │
-    │ Jalen Suggs        ┆ ORL  ┆ 39.08 ┆ 4     ┆ 27.5    ┆ 42.2      ┆ 109.9  │
-    │ Isaiah Joe         ┆ DET  ┆ 19.99 ┆ 4     ┆ 26.4    ┆ 21.4      ┆ 105.6  │
-    │ Grayson Allen      ┆ CHA  ┆ 20.5  ┆ 4     ┆ 26.3    ┆ 28.6      ┆ 105.0  │
-    │ Duncan Robinson    ┆ DET  ┆ 30.64 ┆ 4     ┆ 26.2    ┆ 24.4      ┆ 105.0  │
+    │ Ajay Mitchell      ┆ OKC  ┆ 30.83 ┆ 4     ┆ 30.8    ┆ 31.4      ┆ 123.4  │
+    │ Jrue Holiday       ┆ POR  ┆ 45.4  ┆ 4     ┆ 28.9    ┆ 25.0      ┆ 115.7  │
+    │ Daniss Jenkins     ┆ DET  ┆ 41.62 ┆ 4     ┆ 28.7    ┆ 31.4      ┆ 114.9  │
+    │ Paul Reed          ┆ DET  ┆ 23.67 ┆ 4     ┆ 28.3    ┆ 27.2      ┆ 113.1  │
+    │ Aday Mara          ┆ OKC  ┆ 37.39 ┆ 4     ┆ 28.1    ┆ 35.2      ┆ 112.5  │
+    │ Wendell Carter Jr. ┆ ORL  ┆ 48.03 ┆ 4     ┆ 28.0    ┆ 21.0      ┆ 111.8  │
+    │ Jalen Suggs        ┆ ORL  ┆ 39.37 ┆ 4     ┆ 27.5    ┆ 42.2      ┆ 109.9  │
+    │ Isaiah Joe         ┆ DET  ┆ 20.03 ┆ 4     ┆ 26.4    ┆ 21.4      ┆ 105.6  │
+    │ Grayson Allen      ┆ CHA  ┆ 20.53 ┆ 4     ┆ 26.3    ┆ 28.6      ┆ 105.0  │
+    │ Duncan Robinson    ┆ DET  ┆ 30.77 ┆ 4     ┆ 26.2    ┆ 24.4      ┆ 105.0  │
     └────────────────────┴──────┴───────┴───────┴─────────┴───────────┴────────┘
 
 
@@ -607,6 +607,7 @@ returns them.
 ## Where to next
 
 - The box scores and schedules behind the recipe: the [NBA tour](04_nba_intro.md)
+- Fantasy football on Sleeper: [ratings and fantasy](31_ratings_and_fantasy_intro.md)
 - Rosters, drafts, box scores and transactions of a league are on the
   [fantasy reference page](../espn_fantasy/reference/espn_fantasy.md)
 - `team_id` starts again at 1 in every league, so join league tables on `league_id` and `team_id` together

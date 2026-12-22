@@ -43,7 +43,8 @@ box score, schedule, roster, and other sports data across the NBA (+ G-League),
 WNBA, NFL, MLB, NHL, MBB (men's college basketball), WBB (women's college
 basketball), CFB (college football), PWHL + 19 HockeyTech minor/junior hockey
 leagues, college hockey (M/W), college baseball + softball, soccer, cricket,
-lacrosse, golf, UFL/XFL/CFL, and odds endpoints, plus international basketball (EuroLeague and
+lacrosse, golf, tennis, racing, MMA, rugby union and league, Australian football, volleyball, water polo,
+field hockey, UFL/XFL/CFL, and odds endpoints, plus international basketball (EuroLeague and
 24 provider families), European hockey (SIHF and 12 leagues), Formula 1, the
 Kalshi and Polymarket prediction markets, and the cross-sport providers (CBS,
 Fox, Yahoo, ESPN content, ESPN Fantasy, TheSportsDB).
@@ -487,9 +488,9 @@ uv add --dev some-package           # add dev-only dep
 ## Project Structure
 
 One package per primary league (`cfb/ mbb/ mlb/ nba/ nfl/ nhl/ wbb/ wnba/ pwhl/ nbagl/ odds/`), the
-cross-sport sources under `providers/` (`cbs/ fox/ yahoo/ espn_content/ espn_fantasy/ thesportsdb/`), the HockeyTech core
+cross-sport sources under `providers/` (`cbs/ fox/ yahoo/ espn_content/ espn_fantasy/ thesportsdb/ champion_data/ ncaa_gql/`), the HockeyTech core
 (`hockeytech/`) and its 19 league families under `hockey/`, `baseball/` (college
-baseball + softball), `soccer/` (+ `mls/`, `nwsl/`), `cricket/`, `lacrosse/` (+ the PLL stats API `pll_*`), `golf/` (+ the PGA TOUR GraphQL `pgatour_*`), `football/`
+baseball + softball), `soccer/` (+ `mls/`, `nwsl/`), `cricket/`, `lacrosse/` (+ the PLL stats API `pll_*`), `golf/` (+ the PGA TOUR GraphQL `pgatour_*`, `lpga_*`, `dpworld_*`), `tennis/` (+ `wta_*`), `racing/` (+ `nascar_*`, `indycar_*`, `motogp_*`), `mma/` (+ `ufc_*`), `boxing/`, `rugby/` (+ `world_rugby_*`), `rugby_league/` (+ `nrl_*`), `australian_football/` (+ `afl_*`, `squiggle_*`), `volleyball/` (+ `fivb_*`), `water_polo/`, `field_hockey/`, `football/`
 (UFL/XFL/CFL + the `sources/` adapters), `scrape/` (`espn/ ncaa/ stats/`),
 `registry/`, `validation/`, `wexp/`, `parsed/` (DEPRECATED generated aliases) and
 `sdv_docs/` (the MCP server, which must never import `sportsdataverse`). `basketball/` holds
@@ -501,8 +502,8 @@ EuroLeague, the international families and the ESPN side leagues (`nbl/ fiba/ ol
 ## ESPN Cross-League Architecture
 
 Each `<league>/<prefix>_espn_ext.py` is **codegen output** (~5,700 lines) written by
-`build_live()` from the five ESPN endpoint YAMLs — 129 short names across 43
-league modules, 4,721 wrappers. Never hand-edit one; edit the YAML and regenerate.
+`build_live()` from the five ESPN endpoint YAMLs — 148 short names across 52
+league modules, 5,034 wrappers. Never hand-edit one; edit the YAML and regenerate.
 
 ## Parser Layer
 

@@ -1,0 +1,182 @@
+"""The ``game_locations`` build on real schedules and ESPN scoreboards (``tests/fixtures/game_locations/``)."""
+
+from __future__ import annotations
+
+import datetime as dt
+import gzip
+import json
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.venues.venues_loaders import FIRST_SEASONS, LOCATIONS_SCHEMA
+from tools import build_game_locations as build
+
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "game_locations"
+
+
+def _scoreboard(league: str, season: int) -> pl.DataFrame:
+    return build.scoreboard_games(
+        json.loads(gzip.decompress((FIXTURES / f"{league}_scoreboard_{season}.json.gz").read_bytes()))
+    )
+
+
+def _shape(league: str, season: int) -> pl.DataFrame:
+    espn = _scoreboard(league, season) if build.LEAGUES[league].scoreboard else None
+    path = FIXTURES / f"{league}_schedule_{season}.parquet"
+    return build.shape(league, season, pl.read_parquet(path) if path.exists() else espn, espn)
+
+
+class _Vendored(build.Schedules):
+    def _read(self, league: str, season: int) -> pl.DataFrame | None:
+        return _shape(league, season) if (FIXTURES / f"{league}_schedule_{season}.parquet").exists() else None
+
+
+def _neutral(games: pl.DataFrame) -> dict[int | None, int]:
+    return dict(games.filter(pl.col("neutral_site"))["venue_id"].value_counts().iter_rows())
+
+
+def test_every_league_has_a_first_season_and_a_source():
+    assert build.LEAGUES.keys() == FIRST_SEASONS.keys()
+    assert all(lg.schedule or lg.scoreboard for lg in build.LEAGUES.values())
+
+
+def test_the_nba_bubble_is_neutral_and_the_all_star_games_are_dropped():
+    games = _shape("nba", 2020)
+    assert games["home_id"].n_unique() == 30
+    late = games.filter(pl.col("game_date") >= dt.date(2020, 7, 1), pl.col("status_type_name") == "STATUS_FINAL")
+    assert late["neutral_site"].all() and set(late["venue_id"]) == {4066}
+    # Orlando's own games in its own arena, Amway Center, are not
+    assert not games.filter(pl.col("home_id") == 19, pl.col("game_date") < dt.date(2020, 7, 1))["neutral_site"].any()
+
+
+def test_a_home_game_in_another_clubs_building_loses_its_venue():
+    raw = pl.read_parquet(FIXTURES / "nba_schedule_2020.parquet")
+    games = _shape("nba", 2020)
+    lost = games.filter(pl.col("venue_id").is_null())
+    assert lost.height == 6
+    assert raw.filter(pl.col("game_id").cast(pl.Int64).is_in(lost["game_id"].implode()))["venue_id"].null_count() == 0
+    # a season outside the list is left alone: the 49ers' last three home games of 2020 were in Arizona (venue 3970)
+    niners = _shape("nfl", 2020).filter(pl.col("home_id") == 25)
+    assert dict(niners["venue_id"].value_counts().iter_rows())[3970] == 3
+
+
+def test_nhl_games_take_espns_venue_and_the_leagues_ids():
+    games = _shape("nhl", 2020)
+    # Toronto and Edmonton through the last game on September 28 (the release lacks the 12 round-robin games), two
+    # in Stockholm, the opener in Prague (which ESPN lists at London's O2 Arena), and three outdoors that ESPN names no
+    # site for: Dallas in the Cotton Bowl, Colorado at the Air Force Academy, Winnipeg in Regina (not in the table)
+    assert _neutral(games) == {1838: 49, 5282: 69, 2214: 2, 6029: 1, 499: 1, 3713: 1, None: 1}
+    assert games["game_date"].max() == dt.date(2020, 9, 28)
+    assert games.filter(pl.col("game_date") > dt.date(2020, 8, 1))["neutral_site"].all()
+    assert games["game_id"].min() > 2019020000 and set(games["home_id"]) <= set(build.NHL_TEAM_IDS.values())
+
+
+def test_an_outdoor_nhl_game_is_neutral():
+    games = _shape("nhl", 2016)
+    outdoors = games.filter(pl.col("neutral_site"))
+    # the Winter Classic in Foxborough, Minnesota's and Colorado's Stadium Series games
+    assert set(outdoors.select("game_date", "home_id", "venue_id").iter_rows()) == {
+        (dt.date(2016, 1, 1), 6, 3738),
+        (dt.date(2016, 2, 21), 30, 3953),
+        (dt.date(2016, 2, 27), 21, None),
+    }
+
+
+def test_a_game_espn_misplaces_takes_the_site_it_was_played_at():
+    raw = _scoreboard("nhl", 2012)
+    berlin = raw.filter(pl.col("game_date") == dt.date(2011, 10, 8), pl.col("away_abbr") == "BUF")
+    assert berlin["venue_id"].to_list() == [2115]  # San Antonio
+    games = _shape("nhl", 2012).filter(pl.col("game_id") == 2011020022)
+    assert games.select("venue_id", "neutral_site").rows() == [(11593, True)]
+    # Edmonton's Rogers Place (5282) opened in September 2016, yet ESPN lists five games of 2015-16 there
+    assert (_scoreboard("nhl", 2016)["venue_id"] == 5282).sum() == 5
+    assert (_shape("nhl", 2016)["venue_id"] == 5282).sum() == 0
+    # Toronto's home in 2020-21 was Tampa; ESPN lists one game in Toronto (1838)
+    assert pl.read_parquet(FIXTURES / "nba_schedule_2021.parquet").filter(home_id=28, venue_id=1838).height == 1
+    assert 1838 not in _shape("nba", 2021).filter(home_id=28)["venue_id"].to_list()
+
+
+def test_every_corrected_game_is_in_the_schedule():
+    for league, seasons in {"nba": (2021,), "nhl": (2012, 2016, 2020)}.items():
+        ids = {g for s in seasons for g in _shape(league, s)["game_id"]}
+        assert {g for g in build.PLAYED_AT[league] if g // 1_000_000 != 2010} <= ids  # no 2010-11 capture
+
+
+def test_an_nhl_season_that_misses_a_month_of_espn_is_refused():
+    espn = _scoreboard("nhl", 2020)
+    short = espn.filter(pl.col("game_date") < dt.date(2020, 9, 1))
+    with pytest.raises(ValueError, match="NHL games are not on ESPN's scoreboard"):
+        build.shape("nhl", 2020, pl.read_parquet(FIXTURES / "nhl_schedule_2020.parquet"), short)
+    with pytest.raises(ValueError, match="pass ESPN's scoreboard"):
+        build.shape("nhl", 2020, pl.read_parquet(FIXTURES / "nhl_schedule_2020.parquet"))
+
+
+def test_an_mlb_game_in_neither_clubs_park_is_neutral():
+    games = _shape("mlb", 2019)
+    assert games["game_id"].is_unique().all() and games["home_id"].n_unique() == 30
+    # Tokyo, Monterrey (twice two), Omaha, London, Williamsport
+    assert _neutral(games) == {2397: 2, 2701: 4, 5365: 1, 5381: 2, 2735: 1}
+
+
+def test_college_football_keeps_the_eastern_date_of_a_night_game():
+    games = _shape("cfb", 2022)
+    assert set(games["season_type"]) == {2, 3}
+    title = games.sort("date").row(-1, named=True)
+    assert title["date"].startswith("2023-01-10T") and title["game_date"] == dt.date(2023, 1, 9)
+
+
+def test_a_team_gets_its_home_from_the_nearest_season_that_names_it():
+    homes = build.carried_homes("wnba", 2003, _Vendored())
+    assert dict(homes.schema) == {"team_id": pl.Int64, "season": pl.Int64, "venue_id": pl.Int64}
+    # ESPN names 2 of the 2003 season's sites. The Detroit Shock are at home in the Palace of Auburn Hills and the New
+    # York Liberty in Madison Square Garden, not in the buildings ESPN lists today, in Tulsa (1911) and Newark (1826).
+    home = dict(homes.select("team_id", "venue_id").iter_rows())
+    assert (home[3], home[9]) == (3419, 1830)
+    raw = _shape("wnba", 2003)
+    assert {t: set(raw.filter(pl.col("home_id") == t)["home_venue_id"]) for t in (3, 9)} == {3: {1911}, 9: {1826}}
+
+
+def test_build_refuses_a_season_the_venue_table_does_not_cover():
+    parks = build.mlb_venues()
+    out = build.build("mlb", 2019, _Vendored(), parks)
+    assert out is not None and dict(out.schema) == LOCATIONS_SCHEMA
+    assert out["dist_from_home_km"].null_count() == 0
+    tokyo = out.filter(pl.col("venue_id") == 2397).sort("game_date")
+    assert tokyo.filter(pl.col("team_id") == 133)["dist_from_home_km"].to_list() == [pytest.approx(8260, rel=0.01)] * 2
+    assert build.build("mlb", 1999, _Vendored(), parks) is None
+    with pytest.raises(ValueError, match="the venue table lacks 70.4%"):
+        build.build("mlb", 2019, _Vendored(), parks.filter(pl.col("latitude") > 41))
+
+
+def test_every_mlb_park_is_placed_once():
+    parks = build.mlb_venues()
+    assert parks["venue_id"].is_unique().all()
+    assert parks.select("latitude", "longitude", "elevation_m", "tz").null_count().sum_horizontal().item() == 0
+    high = parks.sort("elevation_m", descending=True)["venue_name"].head(2).to_list()
+    assert "Coors Field" in high
+
+
+def test_only_a_changed_file_is_uploaded(tmp_path):
+    same, new = tmp_path / "a.parquet", tmp_path / "b.parquet"
+    pl.DataFrame({"x": [1]}).write_parquet(same)
+    pl.DataFrame({"x": [2]}).write_parquet(new)
+    digest = "sha256:" + build.hashlib.sha256(same.read_bytes()).hexdigest()
+    assert build.changed(
+        [same, new], [{"name": "a.parquet", "digest": digest}, {"name": "b.parquet", "digest": digest}]
+    ) == [new]
+
+
+@pytest.mark.parametrize(
+    ("league", "today", "season"),
+    [
+        ("nba", dt.date(2026, 9, 30), 2026),
+        ("nba", dt.date(2026, 10, 1), 2027),
+        ("nfl", dt.date(2027, 2, 7), 2026),
+        ("cfb", dt.date(2026, 8, 1), 2026),
+        ("mlb", dt.date(2027, 2, 28), 2026),
+    ],
+)
+def test_the_current_season_turns_over_in_the_first_month(league, today, season):
+    assert build.current_season(league, today) == season

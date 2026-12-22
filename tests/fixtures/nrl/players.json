@@ -1,0 +1,757 @@
+{
+ "filterCompetitions": [
+  {
+   "name": "Telstra Premiership",
+   "value": 111,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Telstra Women's Premiership",
+   "value": 161,
+   "theme": {
+    "key": "nrl-womens-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Internationals",
+   "value": 133,
+   "theme": {
+    "key": "internationals",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Womenʼs Internationals",
+   "value": 135,
+   "theme": {
+    "key": "internationals",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Rugby League World Cup",
+   "value": 131,
+   "theme": {
+    "key": "world-cup-2021",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Women's Rugby League World Cup",
+   "value": 157,
+   "theme": {
+    "key": "world-cup-2021",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Wheelchair Rugby League World Cup",
+   "value": 130,
+   "theme": {
+    "key": "world-cup-2021",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Harvey Norman All Stars",
+   "value": 145,
+   "theme": {
+    "key": "harvey-norman-all-stars",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Harvey Norman Women's All Stars",
+   "value": 169,
+   "theme": {
+    "key": "harvey-norman-all-stars",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Ampol State of Origin",
+   "value": 116,
+   "theme": {
+    "key": "state-of-origin",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202302142204"
+    }
+   }
+  },
+  {
+   "name": "Ampol Women’s State of Origin",
+   "value": 156,
+   "theme": {
+    "key": "womens-state-of-origin",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202405030608"
+    }
+   }
+  },
+  {
+   "name": "Hostplus Cup",
+   "value": 114,
+   "theme": {
+    "key": "qrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  }
+ ],
+ "filterTeams": [
+  {
+   "name": "Bears",
+   "value": 500947,
+   "theme": {
+    "key": "perth-bears",
+    "logos": {
+     "badge-basic24.svg": "202611022301",
+     "badge-light.png": "202611022301",
+     "badge-light.svg": "202611022301",
+     "badge.png": "202611022301",
+     "badge.svg": "202611022301",
+     "silhouette.png": "202611022301",
+     "silhouette.svg": "202611022301",
+     "text.svg": "202612210316",
+     "badge-basic16.svg": "202611022301",
+     "badge-basic16-light.svg": "202611022301",
+     "badge-basic24-light.svg": "202611022301",
+     "header-background.png": "202611022301"
+    }
+   }
+  },
+  {
+   "name": "Broncos",
+   "value": 500011,
+   "theme": {
+    "key": "broncos",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202607140542",
+     "badge-light.png": "202607140542",
+     "badge-light.svg": "202607140542",
+     "badge.png": "202607140542",
+     "badge.svg": "202607140542",
+     "header-background.png": "202607140542",
+     "header-background.svg": "202607140542",
+     "silhouette.png": "202607140542",
+     "silhouette.svg": "202607140542",
+     "text.svg": "202607140542",
+     "badge-basic24-light.svg": "202607140542"
+    }
+   }
+  },
+  {
+   "name": "Bulldogs",
+   "value": 500010,
+   "theme": {
+    "key": "bulldogs",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202510310458",
+     "badge.png": "202510310458",
+     "badge.svg": "202510310458",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202510310458",
+     "silhouette.svg": "202510310458",
+     "text.svg": "202612210315",
+     "badge-light.svg": "202510310458",
+     "badge-light.png": "202510310458"
+    }
+   }
+  },
+  {
+   "name": "Cowboys",
+   "value": 500012,
+   "theme": {
+    "key": "cowboys",
+    "logos": {
+     "badge-basic24-light.svg": "202612210315",
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "name": "Dolphins",
+   "value": 500723,
+   "theme": {
+    "key": "dolphins",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge-light.png": "202612210315",
+     "badge-light.svg": "202612210315",
+     "badge.png": "202612210315",
+     "badge.svg": "202612210315",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315"
+    }
+   }
+  },
+  {
+   "name": "Dragons",
+   "value": 500022,
+   "theme": {
+    "key": "dragons",
+    "logos": {
+     "badge-basic24-light.svg": "202612210315",
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202612210315",
+     "badge.png": "202602250432",
+     "badge.svg": "202602250432",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202612210315",
+     "badge-light.svg": "202602250432",
+     "badge-light.png": "202602250432"
+    }
+   }
+  },
+  {
+   "name": "Eels",
+   "value": 500031,
+   "theme": {
+    "key": "eels",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210315",
+     "badge-basic24.svg": "202610280144",
+     "badge.png": "202610280144",
+     "badge.svg": "202610280144",
+     "header-background.png": "202612210315",
+     "header-background.svg": "202612210315",
+     "silhouette.png": "202612210315",
+     "silhouette.svg": "202612210315",
+     "text.svg": "202610280144",
+     "badge-light.svg": "202610280144",
+     "badge-light.png": "202610280144",
+     "badge-basic16.svg": "202610280144",
+     "badge-basic16-light.svg": "202610280144",
+     "badge-basic24-light.svg": "202610280144"
+    }
+   }
+  },
+  {
+   "name": "Knights",
+   "value": 500003,
+   "theme": {
+    "key": "knights",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202611262206",
+     "badge-light.png": "202611262206",
+     "badge-light.svg": "202611262206",
+     "badge.png": "202611262206",
+     "badge.svg": "202611262206",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202611262206",
+     "badge-basic16.svg": "202611262206",
+     "badge-basic16-light.svg": "202611262206",
+     "badge-basic24-light.svg": "202611262206"
+    }
+   }
+  },
+  {
+   "name": "Panthers",
+   "value": 500014,
+   "theme": {
+    "key": "panthers",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Rabbitohs",
+   "value": 500005,
+   "theme": {
+    "key": "rabbitohs",
+    "logos": {
+     "badge-basic24-light.svg": "202612210316",
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Raiders",
+   "value": 500013,
+   "theme": {
+    "key": "raiders",
+    "logos": {
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612210316",
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Sharks",
+   "value": 500028,
+   "theme": {
+    "key": "sharks",
+    "logos": {
+     "badge-basic24-light.svg": "202612172300",
+     "badge-basic24-mono.svg": "202612210316",
+     "badge-basic24.svg": "202612172300",
+     "badge-light.png": "202612172300",
+     "badge-light.svg": "202612172300",
+     "badge.png": "202612172300",
+     "badge.svg": "202612172300",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316",
+     "badge-basic16.svg": "202612172300",
+     "badge-basic16-light.svg": "202612172300"
+    }
+   }
+  }
+ ],
+ "selectedCompetitionId": 111,
+ "selectedTeamId": 500003,
+ "profileGroups": [
+  {
+   "title": "",
+   "profiles": [
+    {
+     "firstName": "Asu",
+     "lastName": "Kepaoa",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Centre",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Asu%20Kepapa%20_260129_Knights_MK173.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/asu-kepaoa/"
+    },
+    {
+     "firstName": "Bradman",
+     "lastName": "Best",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Centre",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Bradman%20Best%20_260129_Knights_MK222.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/bradman-best/"
+    },
+    {
+     "firstName": "Dominic",
+     "lastName": "Young",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Winger",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Dominic%20Young%20_260129_Knights_MK885.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/dominic-young/"
+    },
+    {
+     "firstName": "Dylan",
+     "lastName": "Brown",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Five-Eighth",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Dylan%20Brown%20_260129_Knights_MK1866.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/dylan-brown/"
+    },
+    {
+     "firstName": "Fletcher",
+     "lastName": "Sharpe",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Five-Eighth",
+     "bodyImage": "https://www.newcastleknights.com.au/contentassets/c07be5d44dc543a09ef9e61ca5476540/sharpe_website.png?center=0.22%2C0.49&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/fletcher-sharpe/"
+    },
+    {
+     "firstName": "Greg",
+     "lastName": "Marzhew",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Winger",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Greg%20Marzhew%20_260129_Knights_MK1584.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/greg-marzhew/"
+    },
+    {
+     "firstName": "James",
+     "lastName": "Schiller",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Winger",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/James%20Schiller%20_260129_Knights_MK136.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/james-schiller/"
+    },
+    {
+     "firstName": "Jett",
+     "lastName": "Cleary",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Halfback",
+     "bodyImage": "/Resources/Images/fallback/body-shot.png?preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/jett-cleary/"
+    },
+    {
+     "firstName": "Kalyn",
+     "lastName": "Ponga",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Fullback",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Kalyn%20Ponga%20_260129_Knights_MK725.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/kalyn-ponga/"
+    },
+    {
+     "firstName": "Matthew",
+     "lastName": "Hunter",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Five-Eighth",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Matthew%20Hunter%20_260129_Knights_MK1638.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/matthew-hunter/"
+    },
+    {
+     "firstName": "Sandon",
+     "lastName": "Smith",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Five-Eighth",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Sandon%20Smith%20_260129_Knights_MK1744.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/sandon-smith/"
+    },
+    {
+     "firstName": "Cody",
+     "lastName": "Hopwood",
+     "teamNickName": "Knights",
+     "theme": {
+      "key": "knights",
+      "logos": {
+       "badge-basic24-mono.svg": "202612210316",
+       "badge-basic24.svg": "202611262206",
+       "badge-light.png": "202611262206",
+       "badge-light.svg": "202611262206",
+       "badge.png": "202611262206",
+       "badge.svg": "202611262206",
+       "header-background.png": "202612210316",
+       "header-background.svg": "202612210316",
+       "silhouette.png": "202612210316",
+       "silhouette.svg": "202612210316",
+       "text.svg": "202611262206",
+       "badge-basic16.svg": "202611262206",
+       "badge-basic16-light.svg": "202611262206",
+       "badge-basic24-light.svg": "202611262206"
+      }
+     },
+     "position": "Prop",
+     "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Cody%20Hopwood%20_260129_Knights_MK1344.png?center=0.5%2C0.5&preset=player-profile-small",
+     "url": "/players/nrl-premiership/knights/cody-hopwood/"
+    }
+   ]
+  }
+ ],
+ "isClubSite": false,
+ "_request": {
+  "team": "500003",
+  "competition": "111"
+ }
+}

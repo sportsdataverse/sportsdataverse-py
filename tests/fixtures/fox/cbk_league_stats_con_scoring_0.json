@@ -1,0 +1,870 @@
+{
+ "title": "SCORING",
+ "selectionList": [
+  {
+   "id": "gp",
+   "name": "GP"
+  },
+  {
+   "id": "gs",
+   "name": "GS"
+  },
+  {
+   "id": "mpg",
+   "name": "MPG"
+  },
+  {
+   "id": "ppg",
+   "name": "PPG"
+  },
+  {
+   "id": "pts40",
+   "name": "PTS/40",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/1"
+  },
+  {
+   "id": "pts",
+   "name": "PTS",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/1"
+  },
+  {
+   "id": "fgmg",
+   "name": "FGM/G",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/1"
+  },
+  {
+   "id": "fgpct",
+   "name": "FG%",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/1"
+  },
+  {
+   "id": "3fgmg",
+   "name": "3FGM/G",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/2"
+  },
+  {
+   "id": "3fgpct",
+   "name": "3FG%",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/2"
+  },
+  {
+   "id": "ftmg",
+   "name": "FTM/G",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/2"
+  },
+  {
+   "id": "ftpct",
+   "name": "FT%",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/2"
+  },
+  {
+   "id": "high",
+   "name": "HIGH",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/3"
+  },
+  {
+   "id": "pps",
+   "name": "PPS",
+   "uri": "https://api.foxsports.com/bifrost/v1/cbk/league/stats-con/player/scoring/3"
+  }
+ ],
+ "sectionList": [
+  {
+   "id": "gp",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "GP",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "C. Walker",
+        "superscript": "NORF",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "CHRIS WALKER",
+       "webUrl": "/college-basketball/chris-walker-5-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/NorfolkState.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "Norfolk State Spartans",
+       "contentUri": "basketball/cbk/athletes/58894",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "58894",
+         "contentUri": "basketball/cbk/athletes/58894"
+        }
+       },
+       "analyticsName": "chris-walker-5",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Agbaosi",
+        "superscript": "MHU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DERAJE AGBAOSI",
+       "webUrl": "/college-basketball/deraje-agbaosi-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/mercyhurst-lakers.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Mercyhurst Lakers",
+       "contentUri": "basketball/cbk/athletes/59428",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "59428",
+         "contentUri": "basketball/cbk/athletes/59428"
+        }
+       },
+       "analyticsName": "deraje-agbaosi",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "C. Bjerke",
+        "superscript": "UST",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "CARTER BJERKE",
+       "webUrl": "/college-basketball/carter-bjerke-player",
+       "color": "1, 141, 52, 255",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/st-thomas-tommies.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "St. Thomas Tommies",
+       "contentUri": "basketball/cbk/athletes/64576",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "64576",
+         "contentUri": "basketball/cbk/athletes/64576"
+        }
+       },
+       "analyticsName": "carter-bjerke",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "GP",
+      "text": " - Games"
+     }
+    ]
+   }
+  },
+  {
+   "id": "gs",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "GS",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Agbaosi",
+        "superscript": "MHU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DERAJE AGBAOSI",
+       "webUrl": "/college-basketball/deraje-agbaosi-player",
+       "color": "1, 0, 156, 26",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/mercyhurst-lakers.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Mercyhurst Lakers",
+       "contentUri": "basketball/cbk/athletes/59428",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "59428",
+         "contentUri": "basketball/cbk/athletes/59428"
+        }
+       },
+       "analyticsName": "deraje-agbaosi",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "C. Bjerke",
+        "superscript": "UST",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "CARTER BJERKE",
+       "webUrl": "/college-basketball/carter-bjerke-player",
+       "color": "1, 141, 52, 255",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/st-thomas-tommies.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "St. Thomas Tommies",
+       "contentUri": "basketball/cbk/athletes/64576",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "64576",
+         "contentUri": "basketball/cbk/athletes/64576"
+        }
+       },
+       "analyticsName": "carter-bjerke",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "M. Esmeraldo",
+        "superscript": "LIP",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "16",
+        "emphasized": true
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "MATEO ESMERALDO",
+       "webUrl": "/college-basketball/mateo-esmeraldo-player",
+       "color": "1, 38, 8, 89",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Lipscomb.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Lipscomb Bisons",
+       "contentUri": "basketball/cbk/athletes/65065",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "65065",
+         "contentUri": "basketball/cbk/athletes/65065"
+        }
+       },
+       "analyticsName": "mateo-esmeraldo",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "GS",
+      "text": " - Games Started"
+     }
+    ]
+   }
+  },
+  {
+   "id": "mpg",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "MPG",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "GP",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "Z. Collins",
+        "superscript": "PEAY",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "39.2",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "13",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "ZYREE COLLINS",
+       "webUrl": "/college-basketball/zyree-collins-player",
+       "color": "1, 170, 0, 49",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/AustinPeay.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Austin Peay Governors",
+       "contentUri": "basketball/cbk/athletes/81984",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "81984",
+         "contentUri": "basketball/cbk/athletes/81984"
+        }
+       },
+       "analyticsName": "zyree-collins",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "O. Engen",
+        "superscript": "ALBY",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "38.6",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "14",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "OLLIE ENGEN",
+       "webUrl": "/college-basketball/ollie-engen-player",
+       "color": "1, 141, 52, 255",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/Albany.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "University at Albany Great Danes",
+       "contentUri": "basketball/cbk/athletes/87096",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "87096",
+         "contentUri": "basketball/cbk/athletes/87096"
+        }
+       },
+       "analyticsName": "ollie-engen",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "P. Murauskas",
+        "superscript": "ASU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "37.7",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "12",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "PAULIUS MURAUSKAS",
+       "webUrl": "/college-basketball/paulius-murauskas-player",
+       "color": "1, 170, 0, 49",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/ArizonaState.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Arizona State Sun Devils",
+       "contentUri": "basketball/cbk/athletes/70255",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "70255",
+         "contentUri": "basketball/cbk/athletes/70255"
+        }
+       },
+       "analyticsName": "paulius-murauskas",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "MPG",
+      "text": " - Minutes Per Game"
+     },
+     {
+      "key": "GP",
+      "text": " - Games"
+     }
+    ]
+   }
+  },
+  {
+   "id": "ppg",
+   "table": {
+    "template": "table",
+    "headers": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "PLAYERS",
+        "priority": 1,
+        "template": "cell-rank",
+        "weight": 0.5,
+        "emphasized": true,
+        "sortable": "none"
+       },
+       {
+        "index": 1,
+        "priority": 2,
+        "template": "cell-entity-text",
+        "weight": 5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 2,
+        "text": "PPG",
+        "priority": 3,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 3,
+        "text": "GP",
+        "priority": 4,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       },
+       {
+        "index": 4,
+        "text": "PTS",
+        "priority": 5,
+        "template": "cell-number",
+        "weight": 1.5,
+        "emphasized": false,
+        "sortable": "none"
+       }
+      ],
+      "isPrimary": true
+     }
+    ],
+    "rows": [
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "1",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "L. Johnson",
+        "superscript": "MCNS",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "26.7",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "12",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "320",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "LARRY JOHNSON",
+       "webUrl": "/college-basketball/larry-johnson-6-player",
+       "color": "1, 0, 87, 244",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/McNeeseState.vresize.200.200.medium.1.png",
+       "imageType": "image-logo",
+       "imageAltText": "McNeese Cowboys",
+       "contentUri": "basketball/cbk/athletes/77242",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "77242",
+         "contentUri": "basketball/cbk/athletes/77242"
+        }
+       },
+       "analyticsName": "larry-johnson-6",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "2",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "P. Murauskas",
+        "superscript": "ASU",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "25.8",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "12",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "309",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "PAULIUS MURAUSKAS",
+       "webUrl": "/college-basketball/paulius-murauskas-player",
+       "color": "1, 170, 0, 49",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/ArizonaState.vresize.200.200.medium.0.png",
+       "imageType": "image-logo",
+       "imageAltText": "Arizona State Sun Devils",
+       "contentUri": "basketball/cbk/athletes/70255",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "70255",
+         "contentUri": "basketball/cbk/athletes/70255"
+        }
+       },
+       "analyticsName": "paulius-murauskas",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     },
+     {
+      "columns": [
+       {
+        "index": 0,
+        "text": "3",
+        "emphasized": false
+       },
+       {
+        "index": 1,
+        "text": "D. Johnson",
+        "superscript": "UCF",
+        "emphasized": true
+       },
+       {
+        "index": 2,
+        "text": "25.5",
+        "emphasized": true
+       },
+       {
+        "index": 3,
+        "text": "13",
+        "emphasized": false
+       },
+       {
+        "index": 4,
+        "text": "331",
+        "emphasized": false
+       }
+      ],
+      "isCutoff": false,
+      "selected": false,
+      "entityLink": {
+       "title": "DIOR JOHNSON",
+       "webUrl": "/college-basketball/dior-johnson-player",
+       "color": "1, 222, 190, 103",
+       "imageUrl": "https://b.fssta.com/uploads/application/college/team-logos/UCF.vresize.200.200.medium.2.png",
+       "imageType": "image-logo",
+       "imageAltText": "UCF Knights",
+       "contentUri": "basketball/cbk/athletes/64888",
+       "contentType": "athlete",
+       "layout": {
+        "path": "/layouts?type=layout&subtype=playersLayout&elementId=cbk",
+        "tokens": {
+         "id": "64888",
+         "contentUri": "basketball/cbk/athletes/64888"
+        }
+       },
+       "analyticsName": "dior-johnson",
+       "analyticsSport": "college-basketball",
+       "type": "entity"
+      },
+      "isFaded": false
+     }
+    ]
+   },
+   "legend": {
+    "details": [
+     {
+      "key": "PPG",
+      "text": " - Points Per Game"
+     },
+     {
+      "key": "GP",
+      "text": " - Games"
+     },
+     {
+      "key": "PTS",
+      "text": " - Points"
+     }
+    ]
+   }
+  }
+ ],
+ "segmentId": 0
+}

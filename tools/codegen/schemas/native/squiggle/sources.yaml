@@ -1,0 +1,12 @@
+schema: squiggle_sources
+kind: dataframe
+columns:
+- name: source_id
+  type: integer
+  description: ''
+- name: source
+  type: character
+  description: ''
+- name: url
+  type: character
+  description: ''

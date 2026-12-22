@@ -8,7 +8,7 @@
 # (capped). The coverage job (nightly) runs the offline suite once with pytest-cov and posts the
 # coverage delta to the step summary. The test matrix lives in tests.yml.
 #
-# On a pull request the baselines are read from the BASE branch, so a PR cannot
+# On a pull request the baselines are read from the tested base SHA, so a PR cannot
 # lower its own bar by editing baseline/; the only way a baseline moves is a
 # merged change to it. A PR into `devel-<topic>` is held to
 # `baseline/scoreboard-<topic>-base.json` (the topic's branch-point snapshot)
@@ -63,6 +63,8 @@ defaults:
 jobs:
   lint-typecheck:
     name: ruff + mypy
+    outputs:
+      ncaa: ${{ steps.providers.outputs.ncaa }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -85,52 +87,66 @@ jobs:
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups (fails if uv.lock is stale)
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
-      - name: Baselines from the base branch (a pull request cannot lower its own bar)
+      - name: Check the proposed inventory before measuring the scoreboard
+        # Exercise the root inventory after loading CFB and NFL provider subpackages.
+        run: >-
+          uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
+          tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
+      - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
           QUEUE_BASE: ${{ github.event.merge_group.base_ref }}
+          QUEUE_SHA: ${{ github.event.merge_group.base_sha }}
+        id: protected-scoreboard
         run: |
-          mkdir -p /tmp/baseline
-          # a merge-queue run has no github.base_ref; its base is merge_group.base_ref (refs/heads/<branch>)
-          BASE_REF="${BASE_REF:-${QUEUE_BASE#refs/heads/}}"
-          if [ -z "$BASE_REF" ]; then
-            cp baseline/scoreboard-devel.json /tmp/baseline/scoreboard-devel.json
-            cp baseline/scoreboard-devel.json /tmp/baseline/gate.json
-            exit 0
+          set -euo pipefail
+          dest="${SCOREBOARD_DIR:-/tmp/baseline}"
+          mkdir -p "$dest"
+          head=$(git rev-parse HEAD)
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              # actions/checkout fetches two generations of the PR merge ref.
+              base="${BASE_REF:?missing PR base}"
+              sha=$(git rev-parse --verify HEAD^1)
+              ;;
+            merge_group)
+              base="${QUEUE_BASE#refs/heads/}"
+              sha="${QUEUE_SHA:?missing queue base SHA}"
+              # A group can contain several PRs, beyond the shallow checkout.
+              [[ -n "$base" && "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+              git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$sha"
+              ;;
+            push|schedule|workflow_dispatch)
+              cp baseline/scoreboard-devel.json "$dest/scoreboard-devel.json"
+              cp "$dest/scoreboard-devel.json" "$dest/gate.json"
+              echo "Scoreboard at $head" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+              ;;
+            *) echo "::error::Unknown quality event $GITHUB_EVENT_NAME"; exit 1 ;;
+          esac
+
+          # Never fall back to a PR-controlled baseline when the base file is missing.
+          git show "$sha:baseline/scoreboard-devel.json" > "$dest/scoreboard-devel.json"
+          topic="${base#devel-}"
+          gate=scoreboard-devel.json
+          if [[ "$topic" != "$base" ]] && git cat-file -e "$sha:baseline/scoreboard-$topic-base.json" 2>/dev/null; then
+            gate="scoreboard-$topic-base.json"
           fi
-          git fetch --depth=1 origin "$BASE_REF"
-          if git cat-file -e "FETCH_HEAD:baseline/scoreboard-devel.json" 2>/dev/null; then
-            git show "FETCH_HEAD:baseline/scoreboard-devel.json" > /tmp/baseline/scoreboard-devel.json
-          else
-            echo "::warning::BOOTSTRAP: baseline taken from this PR (origin/$BASE_REF has no baseline/scoreboard-devel.json yet). This is the only case where the PR's own file is trusted; once merged, every later PR reads the base branch."
-            cp baseline/scoreboard-devel.json /tmp/baseline/scoreboard-devel.json
-          fi
-          topic="${BASE_REF#devel-}"
-          if [ "$topic" != "$BASE_REF" ] && git cat-file -e "FETCH_HEAD:baseline/scoreboard-$topic-base.json" 2>/dev/null; then
-            git show "FETCH_HEAD:baseline/scoreboard-$topic-base.json" > /tmp/baseline/gate.json
-            echo "Scoreboard gate: baseline/scoreboard-$topic-base.json at $BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            cp /tmp/baseline/scoreboard-devel.json /tmp/baseline/gate.json
-            echo "Scoreboard gate: baseline/scoreboard-devel.json at ${BASE_REF}" | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-          bash tools/upstream_baseline.sh scoreboard-devel.json /tmp/baseline/upstream-gate.json
+          git show "$sha:baseline/$gate" > "$dest/gate.json"
+          echo "Scoreboard $gate from $base at $sha for $head" | tee -a "$GITHUB_STEP_SUMMARY"
+          BASE_REF="$base" BASE_SHA="$sha" bash "$GITHUB_WORKSPACE/tools/upstream_baseline.sh" scoreboard-devel.json "$dest/upstream-gate.json"
       - name: quality scoreboard (no metric may get worse than the base branch's baseline)
-        # Runs BEFORE `ruff lint`: the repo config sets `fix = true`, so that
-        # step rewrites the checkout, and the scoreboard must measure the code
-        # as pushed (it passes --no-fix itself).
         run: |
           set -o pipefail
           extra=()
           if [ -f /tmp/baseline/upstream-gate.json ]; then extra=(--baseline /tmp/baseline/upstream-gate.json); fi
-          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/gate.json --protected-inventory /tmp/baseline/scoreboard-devel.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: warn when this pull request loosens baseline/scoreboard-devel.json
         if: github.event_name == 'pull_request'
         run: |
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/scoreboard-devel.json --current baseline/scoreboard-devel.json \
             || echo "::warning file=baseline/scoreboard-devel.json::This PR loosens the quality baseline. Reviewers: check the diff of baseline/scoreboard-devel.json."
-      # The guard tests and both mutation steps run BEFORE `ruff lint` too: its `fix = true` rewrites the
-      # checkout, and a snippet must match the code as pushed.
       - name: guard tests (private references, season literals, changelog style, notebooks)
         # The same command as the guard-tests-prepush hook. These turned main red after merges while the
         # offline suite that holds them ran on main only.
@@ -152,20 +168,46 @@ jobs:
           set -o pipefail
           uv run --frozen python tools/run_mutants.py --changed-since "$BASE" --max-rows 20 --budget 600 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: ruff lint
-        run: uv run --frozen ruff check sportsdataverse/ tests/ tools/
+        run: uv run --frozen ruff check --no-fix sportsdataverse/ tests/ tools/
       - name: ruff format check
         run: uv run --frozen ruff format --check sportsdataverse/ tests/ tools/
+      - name: Verify lint left the submitted files unchanged
+        run: git diff --exit-code HEAD -- sportsdataverse tests tools
       - name: mypy (typed-module gate)
         # File list comes from [tool.mypy] in pyproject.toml; it is a ratchet
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
+      - name: Affected NCAA, NFL and scoreboard regressions on Linux
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        id: providers
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: uv run --frozen python tools/hooks/run_provider_regressions.py --base "$BASE"
       - name: CFB play, scoring and overtime regressions
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
+
+  ncaa-windows:
+    name: NCAA storage regressions on Windows
+    needs: lint-typecheck
+    if: ${{ !cancelled() && needs.lint-typecheck.outputs.ncaa == 'true' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - run: uv python install 3.13.2
+      - run: uv sync --all-extras --all-groups --locked --python 3.13.2
+      - run: uv run --frozen python tools/hooks/run_provider_regressions.py --ncaa
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the
@@ -196,23 +238,11 @@ jobs:
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
-      - name: Coverage baseline from the base branch (a pull request cannot lower its own bar)
-        env:
-          BASE_REF: ${{ github.base_ref }}
+      - name: Use the scheduled or dispatched checkout's coverage baseline
         run: |
           mkdir -p /tmp/baseline
-          if [ -n "$BASE_REF" ]; then
-            git fetch --depth=1 origin "$BASE_REF"
-            if git cat-file -e "FETCH_HEAD:baseline/coverage-devel.json" 2>/dev/null; then
-              git show "FETCH_HEAD:baseline/coverage-devel.json" > /tmp/baseline/coverage-devel.json
-              echo "Coverage gate: baseline/coverage-devel.json at $BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
-              bash tools/upstream_baseline.sh coverage-devel.json /tmp/baseline/upstream-coverage.json
-              exit 0
-            fi
-            echo "::warning::BOOTSTRAP: baseline taken from this PR (origin/$BASE_REF has no baseline/coverage-devel.json yet). This is the only case where the PR's own file is trusted; once merged, every later PR reads the base branch."
-          fi
           cp baseline/coverage-devel.json /tmp/baseline/coverage-devel.json
-          echo "Coverage gate: baseline/coverage-devel.json of this checkout" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Coverage gate at $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the offline suite with coverage
         run: >
           uv run --frozen pytest -n auto --dist loadgroup -q
@@ -234,9 +264,7 @@ jobs:
       - name: coverage delta (no metric may get worse than the base branch's baseline)
         run: |
           set -o pipefail
-          extra=()
-          if [ -f /tmp/baseline/upstream-coverage.json ]; then extra=(--baseline /tmp/baseline/upstream-coverage.json); fi
-          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/coverage-devel.json --coverage-json coverage.json "${extra[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/coverage-devel.json --coverage-json coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: snapshot the CI numbers (re-seed baseline/ from this artifact)
         # always(): a failed test or a failed gate still publishes what it measured (the badge shows the drop).
         if: ${{ always() && hashFiles('coverage.json') != '' }}

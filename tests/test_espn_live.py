@@ -1194,6 +1194,77 @@ def test_espn_golf_team_format_teams_and_standings(league, min_teams):
     assert espn_golf_standings(league=league).height >= min_teams
 
 
+@pytest.mark.parametrize("league, ranking_id", [("atp", 1), ("wta", 2)])
+def test_espn_tennis_tour_answers(league, ranking_id):
+    import polars as pl
+
+    from sportsdataverse.tennis import (
+        espn_tennis_rankings,
+        espn_tennis_scoreboard,
+        espn_tennis_season_week_ranking,
+        espn_tennis_tourschedule,
+    )
+
+    ranking = espn_tennis_rankings(league=league)
+    assert ranking.height >= 100
+    assert ranking["ranking_id"].unique().to_list() == [ranking_id]
+    week = espn_tennis_season_week_ranking(league=league, season=2026, season_type=2, week=51, ranking_id=ranking_id)
+    assert week.height >= 100
+    calendar = espn_tennis_tourschedule(league=league, season=2026)
+    assert calendar.height >= 40
+    assert calendar["season"].unique().to_list() == [2026]
+    # A day returns every tournament under way, a range only those that start or end inside it (documented).
+    day, week_two = (espn_tennis_scoreboard(league=league, dates=d) for d in ("20260907", "20260907-20260913"))
+    assert day.filter(pl.col("event_id") == "189-2026").height > 0  # US Open, Aug 24 to Sep 13
+    assert week_two.filter(pl.col("event_id") == "189-2026").height == 0
+
+
+#: league-parameterized families whose every Quick start was probed against ESPN (2026-12-22)
+_EXAMPLE_FAMILIES = [
+    "australian_football",
+    "field_hockey",
+    "mma",
+    "racing",
+    "rugby",
+    "rugby_league",
+    "tennis",
+    "volleyball",
+    "water_polo",
+]
+
+
+def _family_examples() -> list[tuple[str, str, str]]:
+    import importlib
+    import inspect
+    import re
+
+    out = []
+    for family in _EXAMPLE_FAMILIES:
+        ext = importlib.import_module(f"sportsdataverse.{family}.{family}_espn_ext")
+        for name, fn in inspect.getmembers(ext, inspect.isfunction):
+            if name.startswith(f"espn_{family}_"):
+                call = re.search(rf"Quick start::\s+(espn_{family}_\w+\(.*\))", fn.__doc__ or "")
+                assert call, f"{name} has no Quick start example"
+                out.append((family, name, call.group(1)))
+    return out
+
+
+@pytest.mark.filterwarnings("ignore:ESPN returned page 1 of:UserWarning")  # paging: test_espn_<family>_parsers.py
+@pytest.mark.parametrize(("family", "name", "call"), _family_examples())
+def test_espn_family_docstring_example_answers(family, name, call):
+    # Every Quick start must run as written against ESPN and parse to rows.
+    import ast
+    import importlib
+
+    ext = importlib.import_module(f"sportsdataverse.{family}.{family}_espn_ext")
+    node = ast.parse(call, mode="eval").body
+    df = getattr(ext, name)(**{k.arg: ast.literal_eval(k.value) for k in node.keywords})
+    if isinstance(df, dict):  # summary: one frame per section
+        assert any(frame.height for frame in df.values()), f"{call} came back empty"
+    else:
+        assert df.height > 0, f"{call} came back empty"
+
+
 def _lacrosse_examples() -> list[tuple[str, str]]:
     import inspect
     import re

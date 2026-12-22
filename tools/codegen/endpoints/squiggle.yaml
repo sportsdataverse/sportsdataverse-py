@@ -1,0 +1,136 @@
+api: squiggle
+docstring:
+  example_import: true
+  notes:
+  - Data from Squiggle (https://squiggle.com.au), a documented public API. No key.
+  - 'Squiggle asks callers to identify themselves: when you call often, pass ``headers={''User-Agent'':
+    ''your app, your contact''}``, fetch a round or a season once, and keep it.'
+  see_also:
+  - name: Squiggle
+    note: the source, with its API documentation
+    url: https://api.squiggle.com.au/
+endpoints:
+- fixed_params:
+    q: teams
+  parser: parse_squiggle_teams
+  path: /
+  returns_schema: native/squiggle/teams
+  short: teams
+  summary: AFL teams with abbreviation and debut year.
+- example_args:
+    round: 1
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Round number; omitted, the whole season.
+    name: round
+    query_key: round
+    type: int
+  fixed_params:
+    q: games
+  parser: parse_squiggle_games
+  path: /
+  returns_schema: native/squiggle/games
+  short: games
+  summary: 'AFL games: goals, behinds, score, venue, start time, percent complete and winner.'
+- fixed_params:
+    q: sources
+  parser: parse_squiggle_sources
+  path: /
+  returns_schema: native/squiggle/sources
+  short: sources
+  summary: The forecasting models whose tips Squiggle collects.
+- example_args:
+    round: 1
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Round number; omitted, the whole season.
+    name: round
+    query_key: round
+    type: int
+  fixed_params:
+    q: tips
+  parser: parse_squiggle_tips
+  path: /
+  returns_schema: native/squiggle/tips
+  short: tips
+  summary: 'Every model''s tip for each game: predicted winner, margin and confidence, and how it scored.'
+- example_args:
+    round: 3
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Round number; omitted, the latest.
+    name: round
+    query_key: round
+    type: int
+  fixed_params:
+    q: standings
+  parser: parse_squiggle_standings
+  path: /
+  returns_schema: native/squiggle/standings
+  short: standings
+  summary: The AFL ladder after a round.
+- example_args:
+    round: 3
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Round number; omitted, the latest.
+    name: round
+    query_key: round
+    type: int
+  fixed_params:
+    q: ladder
+  parser: parse_squiggle_projected_ladder
+  path: /
+  returns_schema: native/squiggle/projected_ladder
+  short: projected_ladder
+  summary: The models' projected final ladders.
+- example_args:
+    round: 3
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: year
+    required: true
+    type: int
+  - description: Round number; omitted, the latest.
+    name: round
+    query_key: round
+    type: int
+  fixed_params:
+    q: power
+  parser: parse_squiggle_power_rankings
+  path: /
+  returns_schema: native/squiggle/power_rankings
+  short: power_rankings
+  summary: The models' power rankings of the teams.
+getter_module: sportsdataverse.australian_football.squiggle_runtime
+host: https://api.squiggle.com.au
+module: squiggle
+name_pattern: squiggle_{short}
+parser_module: australian_football.squiggle_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: squiggle_

@@ -1,0 +1,45 @@
+schema: wta_tournament_players
+kind: dataframe
+columns:
+- name: tournament_id
+  type: integer
+  description: ''
+- name: year
+  type: integer
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: player
+  type: character
+  description: ''
+- name: player_country
+  type: character
+  description: ''
+- name: partner_id
+  type: integer
+  description: ''
+- name: partner
+  type: character
+  description: ''
+- name: partner_country
+  type: character
+  description: ''
+- name: seed
+  type: integer
+  description: ''
+- name: entry
+  type: character
+  description: ''
+- name: eliminated
+  type: logical
+  description: ''
+- name: champion
+  type: logical
+  description: ''
+- name: runner_up
+  type: logical
+  description: ''

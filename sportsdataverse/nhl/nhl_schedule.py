@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json
@@ -9,7 +10,13 @@ from sportsdataverse._espn_schedule import _schedule_frame, _scoreboard_event
 from sportsdataverse.dl_utils import download
 
 
-def espn_nhl_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_nhl_schedule(
+    dates: int | str | None = None,
+    season_type: int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_nhl_schedule - look up the NHL schedule for a given date
 
     Args:
@@ -53,7 +60,7 @@ def espn_nhl_schedule(dates=None, season_type=None, limit=500, return_as_pandas=
     return _schedule_frame(events_txt.get("events"), scoreboard_event_parsing, "nhl", return_as_pandas=return_as_pandas)
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict) -> dict:
     """Flatten one ESPN scoreboard event for the schedule frame, in place.
 
     Args:
@@ -69,41 +76,33 @@ def scoreboard_event_parsing(event):
     return _scoreboard_event(event, __extract_home_away)
 
 
-def __extract_home_away(event, arg1, arg2):
-    event["competitions"][0][arg2] = event.get("competitions")[0].get("competitors")[arg1].get("team")
-    event["competitions"][0][arg2]["score"] = event.get("competitions")[0].get("competitors")[arg1].get("score")
-    event["competitions"][0][arg2]["winner"] = event.get("competitions")[0].get("competitors")[arg1].get("winner")
-    # add winner back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["winner"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("winner", False)
+def __extract_home_away(event: dict, arg1: int, arg2: str) -> dict:
+    # The shared event decoder already checked the competition and both teams.
+    competition = event["competitions"][0]
+    competitor = competition["competitors"][arg1]
+    team = competitor["team"]
+    competition[arg2] = team
+    team["score"] = competitor.get("score")
+    team["winner"] = competitor.get("winner")
+    competitor.setdefault("winner", False)
+    # Keep separate lists when the page omits the scores.
+    team["linescores"] = competitor.get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}])
+    competitor.setdefault("linescores", [{"value": 0}, {"value": 0}, {"value": 0}])
+    team["records"] = competitor.get(
+        "records",
+        [
+            {"abbreviation": "Game", "name": "YTD", "summary": "0-0", "type": "ytd"},
+            {"abbreviation": "HOME", "name": "Home", "summary": "0-0", "type": "home"},
+            {"abbreviation": "AWAY", "name": "Road", "summary": "0-0", "type": "road"},
+        ],
     )
-    event["competitions"][0][arg2]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    # add linescores back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["linescores"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get("linescores", [{"value": 0}, {"value": 0}, {"value": 0}])
-    )
-    event["competitions"][0][arg2]["records"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get(
-            "records",
-            [
-                {"abbreviation": "Game", "name": "YTD", "summary": "0-0", "type": "ytd"},
-                {"abbreviation": "HOME", "name": "Home", "summary": "0-0", "type": "home"},
-                {"abbreviation": "AWAY", "name": "Road", "summary": "0-0", "type": "road"},
-            ],
-        )
-    )
+
     return event
 
 
-def espn_nhl_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_nhl_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_nhl_calendar - look up the NHL calendar for a given season
 
     Args:
@@ -164,7 +163,7 @@ def espn_nhl_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_nhl_calendar(season, **kwargs):
+def __ondays_nhl_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/hockey/leagues/nhl/seasons/{season}/types/2/calendar/ondays"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])
@@ -176,7 +175,7 @@ def __ondays_nhl_calendar(season, **kwargs):
     return result
 
 
-def most_recent_nhl_season():
+def most_recent_nhl_season() -> int:
     """most_recent_nhl_season - return the season year for "today".
 
     NHL seasons are labeled by the year they end in. October flips the
@@ -207,7 +206,7 @@ def most_recent_nhl_season():
         return int(str(datetime.date.today())[:4])
 
 
-def year_to_season(year):
+def year_to_season(year: int | str) -> str:
     """year_to_season - format a starting year as the canonical ``YYYY-YY`` season string.
 
     NHL season strings (used by ``statsapi`` / ``api-web.nhle.com``) are of the form

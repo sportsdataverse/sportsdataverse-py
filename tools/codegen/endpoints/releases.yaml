@@ -751,7 +751,7 @@ loaders:
   url: mlb_game_state/mlb_wpa_{season}.parquet
   tag: mlb_game_state
   min_season: 2015
-  notes: "One row per plate appearance plus one terminal row per game. Each value is the change in home win expectancy read from that season's own load_mlb_we_table; the producer takes each game's result from its own play-by-play, so every play's bucket is in that table and no value falls back to the prior (the published files have no nulls)."
+  notes: "Known fault in the files published up to December 2026: each value sits on the plate appearance after the one that made it (index 0 holds the opening offset, and one extra row per game holds the last value), and it is read from a one-season win-expectancy table whose rare states are far off, so 169 to 274 plays a season show an impossible swing of more than half a win. Do not rank single plays with those files; compute the values with mlb_win_expectancy and mlb_win_probability_added instead. Files rebuilt with the corrected functions have one row per plate appearance, each value on its own play."
   example_args:
     seasons: 2024
 - fn: load_mlb_leverage_index
@@ -3490,7 +3490,7 @@ loaders:
   base: sdv_releases
   url: mlb_parks/mlb_park_dimensions.parquet
   tag: mlb_parks
-  notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
+  notes: "One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows."
 # --- venues: every ESPN venue with a location, elevation and time zone (sportsdataverse/sdv-reference-data). One
 # season-less, cross-league table, so it lives in the ``venues`` package, not in a league's. ---
 - fn: load_espn_venues
@@ -3499,7 +3499,14 @@ loaders:
   url: venues/espn_venues.parquet
   tag: venues
   id_int64: [venue_id]
-  notes: "One season-less file: one row per ESPN venue that a college basketball schedule names (2002 on). Hand-written loader: `venues/venues_loaders.py`."
+  notes: "One season-less file: one row per ESPN venue that an NBA, WNBA, NFL, NHL, college football or college basketball schedule names. Hand-written loader: `venues/venues_loaders.py`."
+- fn: load_game_locations
+  league: venues
+  base: sdv_releases
+  url: game_locations/{league}_game_locations_{season}.parquet
+  tag: game_locations
+  min_season: 2001
+  notes: "One file per league (nba, wnba, mbb, wbb, cfb, nfl, nhl, mlb) and season: team_game_locations over the league's whole schedule, one row per team and game, built by `tools/build_game_locations.py`; the season being played is rebuilt daily. First seasons: 2001 cfb and mlb, 2002 nba, wnba and mbb, 2006 nfl, 2011 nhl, 2012 wbb. Hand-written loader: `venues/venues_loaders.py`."
 # Lane G (2026-12-15): release tags no loader read before. NFL entries are docs metadata for the
 # hand-written loaders in nfl/nfl_loaders.py (on_missing: raise).
 - fn: load_cfb_defense_vs_position

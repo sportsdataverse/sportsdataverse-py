@@ -659,6 +659,24 @@ _URL = {
     "vtb_infobasket_runtime": "https://org.infobasket.su/Comp/GetSeasonsForTag",
     "vtb_league_runtime": "https://api.vtb-league.com/v2/leagues",
     "wjbl_runtime": "https://api.wjbl.01core.app/api/leagues",
+    # the leagues' own feeds
+    "nascar_runtime": "https://cf.nascar.com/cacher/2026/race_list_basic.json",
+    "indycar_runtime": "https://www.indycar.com/api/results/GetSessions",
+    "motogp_runtime": "https://api.motogp.pulselive.com/motogp/v1/results/seasons",
+    "ufc_runtime": "https://d29dxerjsp82wz.cloudfront.net/api/v3/event/live/1300.json",
+    "boxerbook_runtime": "https://boxerbook.com/v1/schedule",
+    "open_boxing_runtime": "https://openboxing.org/api/champions.json",
+    "world_rugby_runtime": "https://api.wr-rims-prod.pulselive.com/rugby/v3/match",
+    "nrl_runtime": "https://www.nrl.com/draw/data",
+    "champion_data_runtime": "https://mc.championdata.com/data/competitions.json",
+    "afl_runtime": "https://aflapi.afl.com.au/afl/v2/competitions",
+    "squiggle_runtime": "https://api.squiggle.com.au/",
+    "fivb_runtime": "https://www.fivb.org/vis2009/XmlRequest.asmx",
+    "ncaa_gql_runtime": "https://sdataprod.ncaa.com/",
+    "lpga_runtime": "https://www.lpga.com/-/tournaments/list",
+    "dpworld_runtime": "https://www.europeantour.com/dpworld-tour/schedule",
+    "wta_runtime": "https://api.wtatennis.com/tennis/players/ranked",
+    "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "kenpom_runtime": lambda: {"session": requests.Session()},  # a session skips the subscription login
@@ -674,6 +692,7 @@ _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {
     "ibba_segev_runtime": lambda: {"params": {"method": "getGameInfo", "game_id": 1}},
     # a GraphQL getter: the wrapper's flat body names its operation (pgatour_schedule's example)
     "pgatour_runtime": lambda: {"json": {"operation": "schedule", "tourCode": "R", "year": "2026"}},
+    "ncaa_gql_runtime": lambda: {"params": {"operation": "game", "contest_id": 6645228}},
 }
 _HTML_IS_DATA = {"kenpom_runtime"}  # its pages are the payload
 _KNOWN: Dict[Tuple[str, str], str] = {}  # task 4.1b closed nflpro (A-M4) and pff_api's 204 (A-L69)

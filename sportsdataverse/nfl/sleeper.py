@@ -291,7 +291,7 @@ def sleeper_players(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """All NFL players (large; fetch at most once per day).
+    """All NFL players (large; fetch at most once per day). Most players have no gsis_id here; to join nflverse data use the sleeper_id of load_nfl_ff_playerids().
 
     Endpoint: ``GET https://api.sleeper.app/v1/players/nfl``
     Example URL: https://api.sleeper.app/v1/players/nfl

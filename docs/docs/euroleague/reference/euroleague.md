@@ -21,7 +21,7 @@ toc_max_heading_level: 2
 | [euroleague_game_boxscore](euroleague/game.md#euroleague_game_boxscore) | Box score of one game: per-player and team totals per side, by-quarter scores, referees, attendance. |
 | [euroleague_game_header](euroleague/game.md#euroleague_game_header) | Game header: teams, codes, coaches, score by quarter, venue, referees. |
 | [euroleague_game_pbp](euroleague/game.md#euroleague_game_pbp) | Play-by-play of one game, one array per quarter (FirstQuarter ... ForthQuarter, ExtraTime). |
-| [euroleague_game_points](euroleague/game.md#euroleague_game_points) | Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source). |
+| [euroleague_game_points](euroleague/game.md#euroleague_game_points) | Shot chart of one game: one row per made/missed FG and made FT, with COORD_X/COORD_Y in cm from the hoop (the shot-chart source). The fastbreak, second_chance … |
 | [euroleague_game_report](euroleague/game.md#euroleague_game_report) | Game report: date, round, phase, both clubs with score and last-5 form. |
 | [euroleague_game_stats](euroleague/game.md#euroleague_game_stats) | Box score of one game. |
 

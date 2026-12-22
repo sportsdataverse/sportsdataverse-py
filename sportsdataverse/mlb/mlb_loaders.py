@@ -198,7 +198,7 @@ def load_mlb_wpa(seasons, return_as_pandas: bool = False):
         |season       |Int64   |
 
     Note:
-        One row per plate appearance plus one terminal row per game. Each value is the change in home win expectancy read from that season's own load_mlb_we_table; the producer takes each game's result from its own play-by-play, so every play's bucket is in that table and no value falls back to the prior (the published files have no nulls).
+        Known fault in the files published up to December 2026: each value sits on the plate appearance after the one that made it (index 0 holds the opening offset, and one extra row per game holds the last value), and it is read from a one-season win-expectancy table whose rare states are far off, so 169 to 274 plays a season show an impossible swing of more than half a win. Do not rank single plays with those files; compute the values with mlb_win_expectancy and mlb_win_probability_added instead. Files rebuilt with the corrected functions have one row per plate appearance, each value on its own play.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2015.
@@ -2516,7 +2516,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |:---------------|:-------|
         |league          |String  |
         |season          |Int32   |
-        |venue_id        |String  |
+        |venue_id        |Int64   |
         |venue_name      |String  |
         |retro_park_id   |String  |
         |left_line_ft    |Int32   |
@@ -2536,7 +2536,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |notes           |String  |
 
     Note:
-        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
 
     Example:
         Quick start::

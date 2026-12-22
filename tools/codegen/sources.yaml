@@ -639,6 +639,159 @@ providers:
       - sportsdataverse.lacrosse.pll_runtime
       - sportsdataverse.lacrosse.pll_parsers
 
+  nascar:
+    label: NASCAR results files
+    home: https://www.nascar.com
+    auth: none (undocumented files behind nascar.com)
+    flat_apis: [nascar]
+    modules:
+      - sportsdataverse.racing.nascar_runtime
+      - sportsdataverse.racing.nascar_parsers
+
+  indycar:
+    label: IndyCar results
+    home: https://www.indycar.com/results
+    auth: none (undocumented routes behind indycar.com)
+    flat_apis: [indycar]
+    modules:
+      - sportsdataverse.racing.indycar_runtime
+      - sportsdataverse.racing.indycar_parsers
+
+  motogp:
+    label: MotoGP results API
+    home: https://www.motogp.com/en/gp-results
+    auth: none (undocumented API behind motogp.com)
+    flat_apis: [motogp]
+    modules:
+      - sportsdataverse.racing.motogp_runtime
+      - sportsdataverse.racing.motogp_parsers
+
+  ufc:
+    label: UFC event statistics files
+    home: https://www.ufc.com/events
+    auth: none (undocumented files behind ufc.com)
+    flat_apis: [ufc]
+    modules:
+      - sportsdataverse.mma.ufc_runtime
+      - sportsdataverse.mma.ufc_parsers
+
+  boxerbook:
+    label: Boxerbook API v1
+    home: https://boxerbook.com
+    auth: none (60 requests a minute, 50 a day; credit Boxerbook with a link)
+    flat_apis: [boxerbook]
+    modules:
+      - sportsdataverse.boxing.boxerbook_runtime
+      - sportsdataverse.boxing.boxerbook_parsers
+
+  open_boxing:
+    label: Open Boxing
+    home: https://openboxing.org
+    auth: none (MIT License)
+    flat_apis: [open_boxing]
+    modules:
+      - sportsdataverse.boxing.open_boxing_runtime
+      - sportsdataverse.boxing.open_boxing_parsers
+
+  world_rugby:
+    label: World Rugby API v3
+    home: https://www.world.rugby
+    auth: none (undocumented API behind world.rugby)
+    flat_apis: [world_rugby]
+    modules:
+      - sportsdataverse.rugby.world_rugby_runtime
+      - sportsdataverse.rugby.world_rugby_parsers
+
+  nrl:
+    label: NRL.com page data
+    home: https://www.nrl.com/draw/
+    auth: none (undocumented routes behind nrl.com)
+    flat_apis: [nrl]
+    modules:
+      - sportsdataverse.rugby_league.nrl_runtime
+      - sportsdataverse.rugby_league.nrl_parsers
+
+  lpga:
+    label: LPGA and Epson Tour site data
+    home: https://www.lpga.com
+    auth: none (undocumented routes behind lpga.com and epsontour.com)
+    flat_apis: [lpga]
+    modules:
+      - sportsdataverse.golf.lpga_runtime
+      - sportsdataverse.golf.lpga_parsers
+
+  dpworld:
+    label: DP World Tour page data
+    home: https://www.europeantour.com/dpworld-tour/
+    auth: none (the data its own pages carry)
+    flat_apis: [dpworld]
+    modules:
+      - sportsdataverse.golf.dpworld_runtime
+      - sportsdataverse.golf.dpworld_parsers
+
+  wta:
+    label: WTA API
+    home: https://www.wtatennis.com
+    auth: none (undocumented API behind wtatennis.com)
+    flat_apis: [wta]
+    modules:
+      - sportsdataverse.tennis.wta_runtime
+      - sportsdataverse.tennis.wta_parsers
+
+  unrivaled:
+    label: Unrivaled page data
+    home: https://www.unrivaled.basketball
+    auth: none (the data its own pages carry)
+    flat_apis: [unrivaled]
+    modules:
+      - sportsdataverse.basketball.unrivaled.unrivaled_runtime
+      - sportsdataverse.basketball.unrivaled.unrivaled_parsers
+
+  champion_data:
+    label: Champion Data match centres
+    home: https://www.championdata.com
+    auth: none (undocumented files behind the match centres)
+    flat_apis: [champion_data]
+    modules:
+      - sportsdataverse.providers.champion_data.champion_data_runtime
+      - sportsdataverse.providers.champion_data.champion_data_parsers
+
+  afl:
+    label: AFL API v2
+    home: https://www.afl.com.au
+    auth: none (undocumented API behind afl.com.au)
+    flat_apis: [afl]
+    modules:
+      - sportsdataverse.australian_football.afl_runtime
+      - sportsdataverse.australian_football.afl_parsers
+
+  squiggle:
+    label: Squiggle API
+    home: https://api.squiggle.com.au/
+    auth: none (identify yourself in the User-Agent when you call often)
+    flat_apis: [squiggle]
+    modules:
+      - sportsdataverse.australian_football.squiggle_runtime
+      - sportsdataverse.australian_football.squiggle_parsers
+
+  fivb:
+    label: FIVB VIS web service
+    home: https://www.fivb.org/VisSDK/VisWebService/
+    auth: none
+    flat_apis: [fivb]
+    modules:
+      - sportsdataverse.volleyball.fivb_runtime
+      - sportsdataverse.volleyball.fivb_parsers
+
+  ncaa_gql:
+    label: NCAA.com scoreboard GraphQL
+    home: https://www.ncaa.com/scoreboard
+    auth: none (undocumented gateway behind ncaa.com)
+    flat_apis: [ncaa_gql]
+    modules:
+      - sportsdataverse.providers.ncaa_gql.ncaa_gql_runtime
+      - sportsdataverse.providers.ncaa_gql.ncaa_gql_parsers
+
   kenpom:
     label: KenPom
     featured: true

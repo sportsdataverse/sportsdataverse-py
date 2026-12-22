@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — ESPN — function referenc
 
 ### espn_nhl_game_rosters {#espn_nhl_game_rosters}
 
-`espn_nhl_game_rosters(game_id: 'int', raw=False, return_as_pandas=False, **kwargs) -> 'pl.DataFrame | pd.DataFrame | dict'`
+`espn_nhl_game_rosters(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 espn_nhl_game_rosters() - Pull the game by id.
 
@@ -131,7 +131,7 @@ rosters_pd[["athlete_display_name", "team_abbreviation", "did_not_play"]].head()
 
 ### espn_nhl_pbp {#espn_nhl_pbp}
 
-`espn_nhl_pbp(game_id: 'int', raw=False, **kwargs) -> 'Dict'`
+`espn_nhl_pbp(game_id: 'int', raw: 'bool' = False, **kwargs: 'object') -> 'Dict'`
 
 espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 
@@ -140,7 +140,7 @@ espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int` |  | Unique ESPN event id (NOT the NHL native game id), can be obtained from nhl_schedule(). |
-| `raw` |  | `False` |  |
+| `raw` | `bool` | `False` |  |
 
 **Returns**
 
@@ -341,7 +341,7 @@ df.select(["full_name", "team_display_name", "offensive_goals"])
 
 ### espn_nhl_schedule {#espn_nhl_schedule}
 
-`espn_nhl_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nhl_schedule(dates: 'int | str | None' = None, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_nhl_schedule - look up the NHL schedule for a given date
 
@@ -513,7 +513,7 @@ teams_pd[["team_id", "team_abbreviation", "team_display_name"]].head()
 
 ### scoreboard_event_parsing {#scoreboard_event_parsing}
 
-`scoreboard_event_parsing(event)`
+`scoreboard_event_parsing(event: 'dict') -> 'dict'`
 
 Flatten one ESPN scoreboard event for the schedule frame, in place.
 
@@ -521,7 +521,7 @@ Flatten one ESPN scoreboard event for the schedule frame, in place.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `event` |  |  | One element of the scoreboard payload's `events` list. |
+| `event` | `dict` |  | One element of the scoreboard payload's `events` list. |
 
 **Returns**
 

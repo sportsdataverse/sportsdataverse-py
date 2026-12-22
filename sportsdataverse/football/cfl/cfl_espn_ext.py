@@ -188,7 +188,7 @@ def espn_cfl_scoreboard(
     Example URL: https://site.api.espn.com/apis/site/v2/sports/football/cfl/scoreboard?dates=20240115&limit=500
 
     Args:
-        dates: One day (YYYYMMDD) or one calendar year (YYYY). A range (YYYYMMDD-YYYYMMDD) is rejected with HTTP 400; request each day, or use the Core v2 ``events`` wrapper.
+        dates: One day (YYYYMMDD) or one calendar year (YYYY). ESPN stopped covering the CFL after 2022: 2021 has 70 games and 2022 has 86, while 2019 and 2023 on are empty.
         week: Week number within the season.
         season_type: Season phase: 1=preseason, 2=regular season, 3=postseason.
         groups: Conference or group id filter (e.g. an ESPN conference id).
@@ -1367,7 +1367,7 @@ def espn_cfl_standings(
     Example URL: https://site.api.espn.com/apis/v2/sports/football/cfl/standings
 
     Args:
-        season: Season year (e.g. 2024).
+        season: Season (YYYY). ESPN has no CFL standings: every season gives a zero-row frame.
         group: Conference or group id filter (e.g. an ESPN conference id).
         standings_type: Standings variant (e.g. 'by-division' or 'by-conference').
         return_parsed: parse the payload through parse_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.

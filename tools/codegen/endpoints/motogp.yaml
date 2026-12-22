@@ -1,0 +1,151 @@
+api: motogp
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the API behind motogp.com''s results pages. It is undocumented
+    and the site''s terms do not allow bulk collection, so sdv-py publishes no data from it and ships
+    no bulk tooling. Requests from one process are spaced at least half a second apart. No key.'
+  - Ids are UUID strings and change every season. The path is ``motogp_seasons``, then ``motogp_categories``
+    (MotoGP, Moto2, Moto3) and ``motogp_events``, then ``motogp_sessions``, then ``motogp_session_results``.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such season, event, class or session.'
+  see_also:
+  - name: MotoGP results
+    note: the championship's results pages
+    url: https://www.motogp.com/en/gp-results
+endpoints:
+- parser: parse_motogp_seasons
+  path: /v1/results/seasons
+  returns_schema: native/motogp/seasons
+  short: seasons
+  summary: Every championship season since 1949 with the season_id the other functions take.
+- example_args:
+    season_id: e88b4e43-2209-47aa-8e83-0e0b1cedde6e
+  extra_params:
+  - description: Season id, from ``motogp_seasons``.
+    name: season_id
+    query_key: seasonUuid
+    required: true
+    type: str
+  parser: parse_motogp_categories
+  path: /v1/results/categories
+  returns_schema: native/motogp/categories
+  short: categories
+  summary: A season's classes (MotoGP, Moto2, Moto3 and their predecessors) with their ids.
+- example_args:
+    season_id: e88b4e43-2209-47aa-8e83-0e0b1cedde6e
+  extra_params:
+  - description: Season id, from ``motogp_seasons``.
+    name: season_id
+    query_key: seasonUuid
+    required: true
+    type: str
+  - default: true
+    description: True for finished events, False for the ones to come.
+    name: is_finished
+    query_key: isFinished
+    type: bool
+  parser: parse_motogp_events
+  path: /v1/results/events
+  returns_schema: native/motogp/events
+  short: events
+  summary: 'A season''s events (Grands Prix and tests): circuit, country and dates.'
+- example_args:
+    category_id: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+    event_id: f3fd8ba7-2966-46bd-8687-b92047f5e733
+  extra_params:
+  - description: Event id, from ``motogp_events``.
+    name: event_id
+    query_key: eventUuid
+    required: true
+    type: str
+  - description: Class id, from ``motogp_categories``.
+    name: category_id
+    query_key: categoryUuid
+    required: true
+    type: str
+  parser: parse_motogp_sessions
+  path: /v1/results/sessions
+  returns_schema: native/motogp/sessions
+  short: sessions
+  summary: An event's sessions in one class, with weather and track conditions.
+- example_args:
+    session_id: 656efa33-5c39-4d93-b8ef-8b669fdbec05
+  extra_params:
+  - default: false
+    description: True for a session of a test event.
+    name: test
+    query_key: test
+    type: bool
+  parser: parse_motogp_session_results
+  path: /v1/results/session/{session_id}/classification
+  path_params:
+  - description: Session id, from ``motogp_sessions``.
+    name: session_id
+    type: str
+  returns_schema: native/motogp/session_results
+  short: session_results
+  summary: 'A session''s classification: position, rider, team, constructor, time, gap, speed and points.'
+- example_args:
+    category_id: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+    event_id: f3fd8ba7-2966-46bd-8687-b92047f5e733
+  parser: parse_motogp_grid
+  path: /v1/results/event/{event_id}/category/{category_id}/grid
+  path_params:
+  - description: Event id, from ``motogp_events``.
+    name: event_id
+    type: str
+  - description: Class id, from ``motogp_categories``.
+    name: category_id
+    type: str
+  returns_schema: native/motogp/grid
+  short: grid
+  summary: A race's starting grid with each rider's qualifying time.
+- example_args:
+    category_id: e8c110ad-64aa-4e8e-8a86-f2f152f6a942
+    season_id: e88b4e43-2209-47aa-8e83-0e0b1cedde6e
+  extra_params:
+  - description: Season id, from ``motogp_seasons``.
+    name: season_id
+    query_key: season
+    required: true
+    type: str
+  - description: Class id, from ``motogp_categories``.
+    name: category_id
+    query_key: category
+    required: true
+    type: str
+  - choices:
+    - rider
+    - constructor
+    - team
+    default: rider
+    description: 'Which championship: rider, constructor or team.'
+    name: standings_type
+    query_key: type
+    type: str
+  parser: parse_motogp_standings
+  path: /v2/results/world-standings
+  returns_schema: native/motogp/standings
+  short: standings
+  summary: World championship standings of a season for riders, constructors or teams.
+- parser: parse_motogp_riders
+  path: /v1/riders
+  returns_schema: native/motogp/riders
+  short: riders
+  summary: The current riders of every class with team, number, nationality and birth date.
+- parser: parse_motogp_live_timing
+  path: /v1/timing-gateway/livetiming-lite
+  returns_schema: native/motogp/live_timing
+  short: live_timing
+  summary: The current or last session's timing board, one row per rider.
+getter_module: sportsdataverse.racing.motogp_runtime
+host: https://api.motogp.pulselive.com/motogp
+module: motogp
+name_pattern: motogp_{short}
+parser_module: racing.motogp_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: motogp_

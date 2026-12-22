@@ -24,6 +24,7 @@ import pytest
 from sportsdataverse.football.play_participants import (
     _LATERAL_RE,
     athlete_lookup_from_summary,
+    coalesce_participants,
     play_participants_from_items,
 )
 from sportsdataverse.nfl import NFLPlayProcess
@@ -105,3 +106,27 @@ def test_without_the_participants_join_a_lateral_keeps_the_text_name(game_id, te
     # game (the box score groups by name)
     plays, _ = _process(game_id, with_participants=False)
     assert _row(plays, text)["receiver_player_name"] == name
+
+
+def test_participant_join_preserves_play_order_and_missing_names():
+    """Replay a page twice with athlete references but no resolved participant names."""
+    game_id = 401671772
+    plays, _ = _process(game_id, with_participants=False)
+    parts = play_participants_from_items(_load(f"plays_{game_id}.json.gz")["items"], game_id)
+    assert parts["receiver_player_id"].drop_nulls().len() > 0
+    assert parts["receiver_player_name"].drop_nulls().len() == 0
+    # Include the same play IDs twice and leave the feed out of chronological order.
+    repeated = pl.concat([plays.reverse(), plays])
+    joined = coalesce_participants(repeated, parts, prefer_ids=True)
+    assert joined.height == repeated.height
+    assert joined.select("id", "receiver_player_name").equals(repeated.select("id", "receiver_player_name"))
+
+
+def test_participant_join_rejects_duplicate_wide_rows():
+    """Multiple athletes belong to one wide row. Repeating that row would multiply plays."""
+    game_id = 401671772
+    plays, lookup = _process(game_id, with_participants=False)
+    parts = play_participants_from_items(_load(f"plays_{game_id}.json.gz")["items"], game_id, athlete_lookup=lookup)
+    assert parts.height > 0
+    with pytest.raises(pl.exceptions.ComputeError, match="m:1"):
+        coalesce_participants(plays, pl.concat([parts, parts]), prefer_ids=True)

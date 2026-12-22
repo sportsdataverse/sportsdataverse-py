@@ -1,0 +1,9 @@
+schema: event_situation
+kind: dataframe
+columns:
+- name: $ref
+  type: character
+  description: ''
+- name: last_play_$ref
+  type: character
+  description: ''

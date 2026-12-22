@@ -1,0 +1,37 @@
+schema: event
+kind: dataframe
+description: "Tennis: one row, the tournament in one season."
+columns:
+- name: event_id
+  type: character
+  description: ''
+- name: tournament_id
+  type: integer
+  description: ''
+- name: event_name
+  type: character
+  description: ''
+- name: event_short_name
+  type: character
+  description: ''
+- name: event_date
+  type: character
+  description: ''
+- name: event_end_date
+  type: character
+  description: ''
+- name: event_status
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: matches
+  type: integer
+  description: ''

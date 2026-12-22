@@ -3,6 +3,8 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [Maintaining sportsdataverse-py](#maintaining-sportsdataverse-py)
+  - [Current module inventory](#current-module-inventory)
+    - [Where to make a change](#where-to-make-a-change)
   - [Where changes concentrate](#where-changes-concentrate)
   - [What the first refactor changed](#what-the-first-refactor-changed)
     - [Make discovery and documentation agree](#make-discovery-and-documentation-agree)
@@ -25,6 +27,88 @@
 **Keep the league APIs stable. Prioritize the football processors and the path from Python functions to reference documentation.** These are the places where a change has the most ways to go wrong. The league structure is familiar to users of the R packages. Moving packages would cost them working imports and would leave most of the complexity intact.
 
 This review uses `95b52d352ec` as its baseline. It combines a repository-wide static inventory with inspection of selected modules, Git history, offline index builds and captured provider responses. It does not assess upstream availability, model accuracy or every public function.
+
+## Current module inventory
+
+The dated review below is historical. Refresh this section with
+`python -m tools.maintainer_inventory` after changing the module list or mypy gate.
+Run `python -m tools.maintainer_inventory --check` to detect drift. Counts exclude
+generated library modules using the same file selection as the quality scoreboard.
+
+<!-- BEGIN generated module inventory -->
+
+**1,174 of 1,174 handwritten modules** are checked by mypy.
+The full gate includes 1,217 paths across the library and tooling.
+
+| Package area | Checked | Handwritten |
+| --- | ---: | ---: |
+| `_common` | 33 | 33 |
+| `analytics` | 6 | 6 |
+| `australian_football` | 5 | 5 |
+| `baseball` | 13 | 13 |
+| `basketball` | 126 | 126 |
+| `boxing` | 5 | 5 |
+| `cfb` | 92 | 92 |
+| `cricket` | 5 | 5 |
+| `f1` | 3 | 3 |
+| `field_hockey` | 1 | 1 |
+| `football` | 40 | 40 |
+| `golf` | 8 | 8 |
+| `hockey` | 69 | 69 |
+| `hockeytech` | 6 | 6 |
+| `lacrosse` | 3 | 3 |
+| `mbb` | 106 | 106 |
+| `mlb` | 44 | 44 |
+| `mma` | 4 | 4 |
+| `nba` | 114 | 114 |
+| `nbagl` | 4 | 4 |
+| `nfl` | 97 | 97 |
+| `nhl` | 34 | 34 |
+| `odds` | 8 | 8 |
+| `package root` | 44 | 44 |
+| `providers` | 23 | 23 |
+| `pwhl` | 12 | 12 |
+| `racing` | 8 | 8 |
+| `registry` | 2 | 2 |
+| `rugby` | 3 | 3 |
+| `rugby_league` | 3 | 3 |
+| `schemas` | 1 | 1 |
+| `scrape` | 38 | 38 |
+| `soccer` | 33 | 33 |
+| `tennis` | 4 | 4 |
+| `validation` | 6 | 6 |
+| `venues` | 6 | 6 |
+| `volleyball` | 3 | 3 |
+| `water_polo` | 1 | 1 |
+| `wbb` | 89 | 89 |
+| `wexp` | 12 | 12 |
+| `wnba` | 60 | 60 |
+
+Every handwritten module is in the gate.
+
+<!-- END generated module inventory -->
+
+### Where to make a change
+
+This internal guide records implementation ownership, checks and exceptions.
+[Published architecture pages](../docs/architecture/) describe the contracts a
+library user can rely on. Link to those pages from tutorials. Keep engineering
+checklists and historical comparisons here.
+
+| Change | Owning code | Local verification |
+| --- | --- | --- |
+| Runtime and flat exports | [Root imports](../../sportsdataverse/__init__.py), [transport](../../sportsdataverse/dl_utils.py) | [Compare exports, defaults, aliases and schemas](api-compatibility.md) |
+| CLI lookups | [Commands](../../sdv_cli/commands.py), [resolvers](../../sportsdataverse/find.py) | `python -m pytest tests/test_cli.py tests/test_find.py` |
+| Source metadata and rendering | [Specification](../../tools/codegen/spec.py), [generator](../../tools/codegen/generate.py) | `python -m tools.codegen.generate --check` |
+| Published reference and offline search | [Docs sources](../docs/), [index builder](../../tools/codegen/build_docs_index.py) | `python -m pytest tests/codegen/test_docs_index.py` |
+| Models | [Model lineage](../docs/architecture/model-lineage.md), [training tools](../../tools/models/), [CFB cards](../../sportsdataverse/cfb/models/) | Compare pinned artifacts and run `python -m pytest -m whole_game` |
+| Captures and replay | [Fixtures](../../tests/fixtures/), [capture selection](../../tools/codegen/espn_captures.py), [frame diff](../../tools/pr_data_diff.py) | Profile both trusted trees on the same inputs, then check uncovered paths in the report |
+
+Before raising the type floor, run `python -m mypy` over the complete candidate
+list. If it passes, run `python tools/quality_scoreboard.py --protect-mypy-additions`.
+Inspect the paths and counts, then run `python -m pytest tests/contracts/test_mypy_inventory.py`.
+A matching total can still hide a replaced file. The public wildcard surface
+is especially sensitive to collisions between league functions.
 
 ## Where changes concentrate
 

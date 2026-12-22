@@ -1,0 +1,581 @@
+{
+ "filterSeasons": [
+  {
+   "name": "2026",
+   "value": 2026
+  },
+  {
+   "name": "2025",
+   "value": 2025
+  }
+ ],
+ "filterCompetitions": [
+  {
+   "name": "Telstra Premiership",
+   "value": 111,
+   "theme": {
+    "key": "nrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316"
+    }
+   }
+  },
+  {
+   "name": "Hostplus Cup",
+   "value": 114,
+   "theme": {
+    "key": "qrl-premiership",
+    "logos": {
+     "badge-light.png": "202612210316",
+     "badge-light.svg": "202612210316",
+     "badge.png": "202612210316",
+     "badge.svg": "202612210316",
+     "header-background.png": "202612210316",
+     "header-background.svg": "202612210316",
+     "silhouette.png": "202612210316",
+     "silhouette.svg": "202612210316",
+     "text.svg": "202612210316"
+    }
+   }
+  }
+ ],
+ "selectedCompetitionId": 111,
+ "selectedSeasonId": 2026,
+ "teamStats": [
+  {
+   "title": "Scoring",
+   "groups": [
+    {
+     "statId": 76,
+     "title": "Points",
+     "leaders": [
+      {
+       "teamNickName": "Warriors",
+       "theme": {
+        "key": "warriors",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge-light.png": "202612210316",
+         "badge-light.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/warriors/",
+       "playerId": 0,
+       "teamId": 500032,
+       "teamName": "Warriors",
+       "value": "754",
+       "played": 26
+      },
+      {
+       "teamNickName": "Sharks",
+       "theme": {
+        "key": "sharks",
+        "logos": {
+         "badge-basic24-light.svg": "202612172300",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612172300",
+         "badge-light.png": "202612172300",
+         "badge-light.svg": "202612172300",
+         "badge.png": "202612172300",
+         "badge.svg": "202612172300",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316",
+         "badge-basic16.svg": "202612172300",
+         "badge-basic16-light.svg": "202612172300"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/cronulla-sutherland-sharks/",
+       "playerId": 0,
+       "teamId": 500028,
+       "teamName": "Cronulla-Sutherland Sharks",
+       "value": "708",
+       "played": 26
+      }
+     ],
+     "url": "https://www.nrl.com/stats/teams/?competition=111&season=2026&stat=76"
+    },
+    {
+     "statId": 38,
+     "title": "Tries",
+     "leaders": [
+      {
+       "teamNickName": "Roosters",
+       "theme": {
+        "key": "roosters",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/sydney-roosters/",
+       "playerId": 0,
+       "teamId": 500001,
+       "teamName": "Sydney Roosters",
+       "value": "131",
+       "played": 28
+      },
+      {
+       "teamNickName": "Knights",
+       "theme": {
+        "key": "knights",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202611262206",
+         "badge-light.png": "202611262206",
+         "badge-light.svg": "202611262206",
+         "badge.png": "202611262206",
+         "badge.svg": "202611262206",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202611262206",
+         "badge-basic16.svg": "202611262206",
+         "badge-basic16-light.svg": "202611262206",
+         "badge-basic24-light.svg": "202611262206"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/newcastle-knights/",
+       "playerId": 0,
+       "teamId": 500003,
+       "teamName": "Newcastle Knights",
+       "value": "127",
+       "played": 28
+      }
+     ],
+     "url": "https://www.nrl.com/stats/teams/?competition=111&season=2026&stat=38"
+    }
+   ]
+  },
+  {
+   "title": "Possession",
+   "groups": [
+    {
+     "statId": 9,
+     "title": "Possession %",
+     "leaders": [
+      {
+       "teamNickName": "Warriors",
+       "theme": {
+        "key": "warriors",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge-light.png": "202612210316",
+         "badge-light.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/warriors/",
+       "playerId": 0,
+       "teamId": 500032,
+       "teamName": "Warriors",
+       "value": "52",
+       "played": 26
+      },
+      {
+       "teamNickName": "Sharks",
+       "theme": {
+        "key": "sharks",
+        "logos": {
+         "badge-basic24-light.svg": "202612172300",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612172300",
+         "badge-light.png": "202612172300",
+         "badge-light.svg": "202612172300",
+         "badge.png": "202612172300",
+         "badge.svg": "202612172300",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316",
+         "badge-basic16.svg": "202612172300",
+         "badge-basic16-light.svg": "202612172300"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/cronulla-sutherland-sharks/",
+       "playerId": 0,
+       "teamId": 500028,
+       "teamName": "Cronulla-Sutherland Sharks",
+       "value": "51",
+       "played": 26
+      }
+     ],
+     "url": "https://www.nrl.com/stats/teams/?competition=111&season=2026&stat=9"
+    },
+    {
+     "statId": 1000210,
+     "title": "Set Completion %",
+     "leaders": [
+      {
+       "teamNickName": "Warriors",
+       "theme": {
+        "key": "warriors",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge-light.png": "202612210316",
+         "badge-light.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/warriors/",
+       "playerId": 0,
+       "teamId": 500032,
+       "teamName": "Warriors",
+       "value": "82",
+       "played": 26
+      },
+      {
+       "teamNickName": "Sharks",
+       "theme": {
+        "key": "sharks",
+        "logos": {
+         "badge-basic24-light.svg": "202612172300",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612172300",
+         "badge-light.png": "202612172300",
+         "badge-light.svg": "202612172300",
+         "badge.png": "202612172300",
+         "badge.svg": "202612172300",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316",
+         "badge-basic16.svg": "202612172300",
+         "badge-basic16-light.svg": "202612172300"
+        }
+       },
+       "url": "https://www.nrl.com/clubs/cronulla-sutherland-sharks/",
+       "playerId": 0,
+       "teamId": 500028,
+       "teamName": "Cronulla-Sutherland Sharks",
+       "value": "82",
+       "played": 26
+      }
+     ],
+     "url": "https://www.nrl.com/stats/teams/?competition=111&season=2026&stat=1000210"
+    }
+   ]
+  }
+ ],
+ "playerStats": [
+  {
+   "title": "Scoring",
+   "groups": [
+    {
+     "statId": 76,
+     "title": "Points",
+     "leaders": [
+      {
+       "firstName": "Jamayne",
+       "lastName": "Isaako",
+       "teamNickName": "Dolphins",
+       "theme": {
+        "key": "dolphins",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210315",
+         "badge-basic24.svg": "202612210315",
+         "badge-light.png": "202612210315",
+         "badge-light.svg": "202612210315",
+         "badge.png": "202612210315",
+         "badge.svg": "202612210315",
+         "header-background.png": "202612210315",
+         "header-background.svg": "202612210315",
+         "silhouette.png": "202612210315",
+         "silhouette.svg": "202612210315",
+         "text.svg": "202612210315"
+        }
+       },
+       "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500723/Headshot-Isaako.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500723/Bodyshot-Isaako.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/dolphins/jamayne-isaako/",
+       "playerId": 502014,
+       "teamId": 500723,
+       "teamName": "Dolphins",
+       "value": "310",
+       "played": 26
+      },
+      {
+       "firstName": "Nicho",
+       "lastName": "Hynes",
+       "teamNickName": "Sharks",
+       "theme": {
+        "key": "sharks",
+        "logos": {
+         "badge-basic24-light.svg": "202612172300",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612172300",
+         "badge-light.png": "202612172300",
+         "badge-light.svg": "202612172300",
+         "badge.png": "202612172300",
+         "badge.svg": "202612172300",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316",
+         "badge-basic16.svg": "202612172300",
+         "badge-basic16-light.svg": "202612172300"
+        }
+       },
+       "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500028/Nicho%20Hynes_260114_Sharks_MK1633.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500028/Nicho%20Hynes_260114_Sharks_MK1633.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/sharks/nicholas-hynes/",
+       "playerId": 502490,
+       "teamId": 500028,
+       "teamName": "Cronulla-Sutherland Sharks",
+       "value": "218",
+       "played": 22
+      }
+     ],
+     "url": "https://www.nrl.com/stats/players/?competition=111&season=2026&stat=76"
+    },
+    {
+     "statId": 38,
+     "title": "Tries",
+     "leaders": [
+      {
+       "firstName": "Alex",
+       "lastName": "Johnston",
+       "teamNickName": "Rabbitohs",
+       "theme": {
+        "key": "rabbitohs",
+        "logos": {
+         "badge-basic24-light.svg": "202612210316",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge-light.png": "202612210316",
+         "badge-light.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500005/Alex%20Johnston_260113_Rabbitohs_MK0562.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500005/Alex%20Johnston_260113_Rabbitohs_MK0562.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/rabbitohs/alex-johnston/",
+       "playerId": 500108,
+       "teamId": 500005,
+       "teamName": "South Sydney Rabbitohs",
+       "value": "30",
+       "played": 22
+      },
+      {
+       "firstName": "Greg",
+       "lastName": "Marzhew",
+       "teamNickName": "Knights",
+       "theme": {
+        "key": "knights",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202611262206",
+         "badge-light.png": "202611262206",
+         "badge-light.svg": "202611262206",
+         "badge.png": "202611262206",
+         "badge.svg": "202611262206",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202611262206",
+         "badge-basic16.svg": "202611262206",
+         "badge-basic16-light.svg": "202611262206",
+         "badge-basic24-light.svg": "202611262206"
+        }
+       },
+       "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500003/Greg%20Marzhew%20_260129_Knights_MK1584.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Greg%20Marzhew%20_260129_Knights_MK1584.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/knights/greg-marzhew/",
+       "playerId": 504325,
+       "teamId": 500003,
+       "teamName": "Newcastle Knights",
+       "value": "25",
+       "played": 27
+      }
+     ],
+     "url": "https://www.nrl.com/stats/players/?competition=111&season=2026&stat=38"
+    }
+   ]
+  },
+  {
+   "title": "Attack",
+   "groups": [
+    {
+     "statId": 30,
+     "title": "Linebreaks",
+     "leaders": [
+      {
+       "firstName": "Alex",
+       "lastName": "Johnston",
+       "teamNickName": "Rabbitohs",
+       "theme": {
+        "key": "rabbitohs",
+        "logos": {
+         "badge-basic24-light.svg": "202612210316",
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge-light.png": "202612210316",
+         "badge-light.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500005/Alex%20Johnston_260113_Rabbitohs_MK0562.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500005/Alex%20Johnston_260113_Rabbitohs_MK0562.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/rabbitohs/alex-johnston/",
+       "playerId": 500108,
+       "teamId": 500005,
+       "teamName": "South Sydney Rabbitohs",
+       "value": "42",
+       "played": 22
+      },
+      {
+       "firstName": "Dominic",
+       "lastName": "Young",
+       "teamNickName": "Knights",
+       "theme": {
+        "key": "knights",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202611262206",
+         "badge-light.png": "202611262206",
+         "badge-light.svg": "202611262206",
+         "badge.png": "202611262206",
+         "badge.svg": "202611262206",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202611262206",
+         "badge-basic16.svg": "202611262206",
+         "badge-basic16-light.svg": "202611262206",
+         "badge-basic24-light.svg": "202611262206"
+        }
+       },
+       "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500003/Dominic%20Young%20_260129_Knights_MK885.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Dominic%20Young%20_260129_Knights_MK885.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/knights/dominic-young/",
+       "playerId": 100008071,
+       "teamId": 500003,
+       "teamName": "Newcastle Knights",
+       "value": "41",
+       "played": 27
+      }
+     ],
+     "url": "https://www.nrl.com/stats/players/?competition=111&season=2026&stat=30"
+    },
+    {
+     "statId": 1000112,
+     "title": "Post Contact Metres",
+     "leaders": [
+      {
+       "firstName": "Naufahu",
+       "lastName": "Whyte",
+       "teamNickName": "Roosters",
+       "theme": {
+        "key": "roosters",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202612210316",
+         "badge.png": "202612210316",
+         "badge.svg": "202612210316",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202612210316"
+        }
+       },
+       "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500001/Naufahu%20Whyte%20260203_Roosters1578.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500001/Naufahu%20Whyte%20260203_Roosters1578.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/roosters/naufahu-whyte/",
+       "playerId": 100006390,
+       "teamId": 500001,
+       "teamName": "Sydney Roosters",
+       "value": "2,114",
+       "played": 27
+      },
+      {
+       "firstName": "Phillip",
+       "lastName": "Sami",
+       "teamNickName": "Titans",
+       "theme": {
+        "key": "titans",
+        "logos": {
+         "badge-basic24-mono.svg": "202612210316",
+         "badge-basic24.svg": "202611050602",
+         "badge.png": "202611050602",
+         "badge.svg": "202611050602",
+         "header-background.png": "202612210316",
+         "header-background.svg": "202612210316",
+         "silhouette.png": "202612210316",
+         "silhouette.svg": "202612210316",
+         "text.svg": "202611050602",
+         "badge-light.svg": "202611050602",
+         "badge-light.png": "202611050602",
+         "badge-basic16.svg": "202611050602",
+         "badge-basic16-light.svg": "202611050602",
+         "badge-basic24-light.svg": "202611050602"
+        }
+       },
+       "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500004/SAMI%2C%20Phil%20-%20Headshot.png?center=0.3%2C0.5",
+       "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500004/SAMI%2C%20Phil-%20Bodyshot.png?center=0.5%2C0.5",
+       "url": "https://www.nrl.com/players/nrl-premiership/titans/phillip-sami/",
+       "playerId": 505918,
+       "teamId": 500004,
+       "teamName": "Gold Coast Titans",
+       "value": "1,972",
+       "played": 24
+      }
+     ],
+     "url": "https://www.nrl.com/stats/players/?competition=111&season=2026&stat=1000112"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": "2026",
+  "competition": "111"
+ }
+}

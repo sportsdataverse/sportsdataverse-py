@@ -1,0 +1,181 @@
+{
+ "data": {
+  "scoringSummary": {
+   "teams": [
+    {
+     "__typename": "ContestTeam",
+     "teamId": "1172",
+     "isHome": true,
+     "score": 20,
+     "seoname": "akron",
+     "name6Char": "AKRON",
+     "nameShort": "Akron"
+    },
+    {
+     "__typename": "ContestTeam",
+     "teamId": "220",
+     "isHome": false,
+     "score": 28,
+     "seoname": "ohio",
+     "name6Char": "OHIO",
+     "nameShort": "Ohio"
+    }
+   ],
+   "periods": [
+    {
+     "__typename": "ScoringSummaryDetails",
+     "title": "1st Quarter",
+     "summary": [
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "03:35",
+       "scoreType": "FG",
+       "scoreText": "Stire,Aidan field goal is good.",
+       "visitScore": "0",
+       "homeScore": "3"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "00:09",
+       "scoreType": "TD",
+       "scoreText": "Walker,DJ returns INT, runs 45 yards for a touchdown.",
+       "visitScore": "6",
+       "homeScore": "3"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "",
+       "scoreType": "XP",
+       "scoreText": "Peacock,Brack extra point is good.",
+       "visitScore": "7",
+       "homeScore": "3"
+      }
+     ]
+    },
+    {
+     "__typename": "ScoringSummaryDetails",
+     "title": "2nd Quarter",
+     "summary": [
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "03:28",
+       "scoreType": "FG",
+       "scoreText": "Stire,Aidan field goal is good.",
+       "visitScore": "7",
+       "homeScore": "6"
+      }
+     ]
+    },
+    {
+     "__typename": "ScoringSummaryDetails",
+     "title": "3rd Quarter",
+     "summary": [
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "09:32",
+       "scoreType": "FG",
+       "scoreText": "Stire,Aidan field goal is good.",
+       "visitScore": "7",
+       "homeScore": "9"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "04:22",
+       "scoreType": "TD",
+       "scoreText": "Poulos,Nick runs 5 yards for a touchdown.",
+       "visitScore": "13",
+       "homeScore": "9"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "",
+       "scoreType": "XP",
+       "scoreText": "Peacock,Brack extra point is good.",
+       "visitScore": "14",
+       "homeScore": "9"
+      }
+     ]
+    },
+    {
+     "__typename": "ScoringSummaryDetails",
+     "title": "4th Quarter",
+     "summary": [
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "09:35",
+       "scoreType": "TD",
+       "scoreText": "Gant,Jordan runs 1 yard for a touchdown.",
+       "visitScore": "14",
+       "homeScore": "15"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "",
+       "scoreType": "TPC",
+       "scoreText": "Broughton,Cibastian two point conversion is good.",
+       "visitScore": "14",
+       "homeScore": "17"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "09:22",
+       "scoreType": "TD",
+       "scoreText": "Poulos,Nick complete to Dorwart,Dom. Poulos,Nick runs 60 yards for a touchdown.",
+       "visitScore": "20",
+       "homeScore": "17"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "",
+       "scoreType": "XP",
+       "scoreText": "Peacock,Brack extra point is good.",
+       "visitScore": "21",
+       "homeScore": "17"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "03:57",
+       "scoreType": "TD",
+       "scoreText": "Brune,Duncan runs 91 yards for a touchdown.",
+       "visitScore": "27",
+       "homeScore": "17"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "220",
+       "time": "",
+       "scoreType": "XP",
+       "scoreText": "Peacock,Brack extra point is good.",
+       "visitScore": "28",
+       "homeScore": "17"
+      },
+      {
+       "__typename": "GenericSummaryInfo",
+       "teamId": "1172",
+       "time": "01:56",
+       "scoreType": "FG",
+       "scoreText": "Stire,Aidan field goal is good.",
+       "visitScore": "28",
+       "homeScore": "20"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "_request": {
+  "contest_id": "6640609"
+ }
+}

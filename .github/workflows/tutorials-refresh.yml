@@ -125,7 +125,10 @@ jobs:
       - name: Print the rendered pages
         # A branch run publishes nothing, so put its pages in the job log to read there.
         if: ${{ github.ref != 'refs/heads/main' && steps.tutorial-changes.outputs.has_changes == 'true' }}
-        run: git diff --name-only -- 'docs/docs/tutorials/*.md' | xargs -r cat
+        # git add -N makes the diff list new pages as well.
+        run: |
+          git add -N docs/docs/tutorials
+          git diff --name-only -- 'docs/docs/tutorials/*.md' | xargs -r cat
       - name: Upload notebook render log
         if: always()
         uses: actions/upload-artifact@v7
@@ -154,6 +157,9 @@ jobs:
       pull-requests: write # open the tutorials-refresh PR
     steps:
       - uses: actions/checkout@v5
+      - name: Clear the old charts
+        # The artifact only adds files, so a chart that a page no longer draws would stay forever.
+        run: rm -rf docs/docs/tutorials/*_files
       - name: Download the rendered tutorials
         uses: actions/download-artifact@v8
         with:

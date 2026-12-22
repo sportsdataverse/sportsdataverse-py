@@ -776,3 +776,61 @@ def test_a_selected_season_option_that_is_not_the_request_is_refused(site):
         site(_pages({path: html}))
         with pytest.raises(AssetFetchError, match="out of scope: season"):
             fn(**args)
+
+
+# --- seasons with forfeits and cancelled games (NM-0587) ----------------------------------------
+
+
+def test_the_season_cut_short_in_2020_keeps_its_forfeit_and_cancelled_games(site):
+    site(_pages({"/calendar/19/1/": _html("calendar_19_1.html")}))
+    df = aba_pkg.aba_calendar(season=2020)
+    forfeit = df.filter(pl.col("game_no") == 78).row(0, named=True)  # printed '20 : 0 (*)'
+    assert (forfeit["home_score"], forfeit["away_score"], forfeit["date"].isoformat()) == (20, 0, "2019-12-30")
+    cancelled = df.filter(pl.col("when") == "Match cancelled")
+    assert cancelled.height == 6
+    assert cancelled["date"].null_count() == cancelled["home_score"].null_count() == 6
+
+
+def test_a_cancelled_aba2_game_links_its_preview_page(site):
+    site(_pages({"/calendar/19/2/": _html("calendar_19_2.html")}))
+    row = (
+        aba_pkg.aba_calendar(season=2020, league="aba2").filter(pl.col("when") == "Match cancelled").row(0, named=True)
+    )
+    assert (row["game_no"], row["home_team"], row["away_team"]) == (127, "Rogaška", "Kansai Helios Domžale")
+    assert row["date"] is None and row["home_score"] is None
+
+
+def test_a_forfeit_without_a_date_keeps_its_result(site):
+    site(_pages({"/calendar/20/1/": _html("calendar_20_1.html")}))
+    df = aba_pkg.aba_calendar(season=2021)
+    undated = df.filter(pl.col("date").is_null())
+    assert undated.select("home_abbr", "away_abbr", "home_score", "away_score", "when").rows() == [
+        ("PRI", "PAR", 0, 20, None),
+        ("PRI", "BUD", 0, 20, None),
+    ]
+    assert df.height > undated.height
+
+
+def test_standing_points_marked_provisional_are_still_numbers(site):
+    site(_pages({"/standings/19/1/": _html("standings_19_1.html")}))
+    df = aba_pkg.aba_standings(season=2020)
+    assert df.height == 12
+    assert df.head(3)["standing_points"].to_list() == [38, 36, 35]  # printed '38', '36 (*)', '35 (*)'
+
+
+def test_a_table_that_leaves_out_a_forfeit_score_is_read_as_printed(site):
+    # Bosna Royal's 22 games give 27 points, one short of 6 wins and 16 losses: a forfeit, whose 20-0 the site
+    # adds to the winner's points and not to Bosna's, so the table is 20 points out.
+    site(_pages({"/standings/17/2/": _html("standings_17_2.html")}))
+    df = aba_pkg.aba_standings(season=2018, league="aba2")
+    assert df.height == 12
+    assert df["points_for"].sum() - df["points_against"].sum() == 20
+    assert df.filter(pl.col("team_name") == "Bosna Royal")["standing_points"].to_list() == [27]
+
+
+def test_a_points_gap_no_forfeit_explains_is_still_refused(site):
+    html = _html("standings_17_2.html")
+    assert "1630:1715" in html and ">27<" in re.sub(r"\s", "", html)
+    site(_pages({"/standings/17/2/": html.replace("1630:1715", "1640:1715").replace("-85", "-75")}))
+    with pytest.raises(AssetFetchError, match="balance"):
+        aba_pkg.aba_standings(season=2018, league="aba2")

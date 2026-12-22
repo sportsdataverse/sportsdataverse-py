@@ -1,0 +1,19 @@
+schema: event_competitor_linescores
+kind: dataframe
+description: "Tennis: one row per set."
+columns:
+- name: period
+  type: integer
+  description: ''
+- name: $ref
+  type: character
+  description: ''
+- name: value
+  type: numeric
+  description: ''
+- name: display_value
+  type: character
+  description: ''
+- name: tiebreak
+  type: numeric
+  description: ''

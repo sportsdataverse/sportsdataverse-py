@@ -1,5 +1,5 @@
 {
-  "total": 88,
+  "total": 105,
   "sports": [
     {
       "label": "Football",
@@ -253,6 +253,11 @@
           "label": "EuroLeague Competition Engine",
           "href": "https://api-live.euroleague.net",
           "featured": true
+        },
+        {
+          "key": "unrivaled",
+          "label": "Unrivaled page data",
+          "href": "https://www.unrivaled.basketball"
         },
         {
           "key": "kenpom",
@@ -549,6 +554,86 @@
           "key": "pll",
           "label": "Premier Lacrosse League stats API",
           "href": "https://stats.premierlacrosseleague.com"
+        },
+        {
+          "key": "nascar",
+          "label": "NASCAR results files",
+          "href": "https://www.nascar.com"
+        },
+        {
+          "key": "indycar",
+          "label": "IndyCar results",
+          "href": "https://www.indycar.com/results"
+        },
+        {
+          "key": "motogp",
+          "label": "MotoGP results API",
+          "href": "https://www.motogp.com/en/gp-results"
+        },
+        {
+          "key": "ufc",
+          "label": "UFC event statistics files",
+          "href": "https://www.ufc.com/events"
+        },
+        {
+          "key": "boxerbook",
+          "label": "Boxerbook API v1",
+          "href": "https://boxerbook.com"
+        },
+        {
+          "key": "open_boxing",
+          "label": "Open Boxing",
+          "href": "https://openboxing.org"
+        },
+        {
+          "key": "world_rugby",
+          "label": "World Rugby API v3",
+          "href": "https://www.world.rugby"
+        },
+        {
+          "key": "nrl",
+          "label": "NRL.com page data",
+          "href": "https://www.nrl.com/draw/"
+        },
+        {
+          "key": "lpga",
+          "label": "LPGA and Epson Tour site data",
+          "href": "https://www.lpga.com"
+        },
+        {
+          "key": "dpworld",
+          "label": "DP World Tour page data",
+          "href": "https://www.europeantour.com/dpworld-tour/"
+        },
+        {
+          "key": "wta",
+          "label": "WTA API",
+          "href": "https://www.wtatennis.com"
+        },
+        {
+          "key": "champion_data",
+          "label": "Champion Data match centres",
+          "href": "https://www.championdata.com"
+        },
+        {
+          "key": "afl",
+          "label": "AFL API v2",
+          "href": "https://www.afl.com.au"
+        },
+        {
+          "key": "squiggle",
+          "label": "Squiggle API",
+          "href": "https://api.squiggle.com.au/"
+        },
+        {
+          "key": "fivb",
+          "label": "FIVB VIS web service",
+          "href": "https://www.fivb.org/VisSDK/VisWebService/"
+        },
+        {
+          "key": "ncaa_gql",
+          "label": "NCAA.com scoreboard GraphQL",
+          "href": "https://www.ncaa.com/scoreboard"
         },
         {
           "key": "cbs",

@@ -1,0 +1,1055 @@
+{
+ "event": {
+  "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "label": "World Rugby Nations Cup 2026",
+  "sport": "mru",
+  "start": {
+   "millis": 1780272000000,
+   "gmtOffset": 0.0,
+   "label": "2026-06-01"
+  },
+  "end": {
+   "millis": 1795996800000,
+   "gmtOffset": 0.0,
+   "label": "2026-11-30"
+  },
+  "abbr": "",
+  "winningTeam": null,
+  "eventStatus": {
+   "eventStatusID": 1,
+   "eventStatusName": "Scheduled"
+  },
+  "seriesId": null,
+  "seriesAltId": null,
+  "rankingsWeight": 0.0,
+  "metadata": {},
+  "impactPlayers": null,
+  "teamPerformances": []
+ },
+ "matches": [
+  {
+   "matchId": "b6b3d005-9887-45d7-9506-28af81a51ad6",
+   "matchAltId": "b6b3d005-9887-45d7-9506-28af81a51ad6",
+   "description": "Match 1",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "413",
+    "altId": "ca1408d9-5e8c-4cc7-ab9c-f2c2723fa727",
+    "name": "Estadio Charrúa",
+    "city": "Montevideo",
+    "country": "Uruguay"
+   },
+   "time": {
+    "millis": 1783184400000,
+    "gmtOffset": -3.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "68",
+     "altId": "56ef1ca9-ed13-4251-b82d-51d84adc9b4b",
+     "name": "Uruguay",
+     "abbreviation": "URU",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "720",
+     "altId": "54fa7c9a-b7d9-4b88-b21b-b5f672df97d8",
+     "name": "Georgia",
+     "abbreviation": "GEO",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    34,
+    41
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "9cdba8c4-7dc2-4870-89f5-554eb7797acb",
+   "matchAltId": "9cdba8c4-7dc2-4870-89f5-554eb7797acb",
+   "description": "Match 2",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "547cca57-83de-403a-a4a1-8a6173cdbe16",
+    "altId": "547cca57-83de-403a-a4a1-8a6173cdbe16",
+    "name": "Estadio Nacional",
+    "city": "Santiago",
+    "country": "Chile"
+   },
+   "time": {
+    "millis": 1783191600000,
+    "gmtOffset": -4.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "45",
+     "altId": "37885802-c3b1-49a7-b337-cc1c58c086cb",
+     "name": "Samoa",
+     "abbreviation": "SAM",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "725",
+     "altId": "4133e5d5-d6b2-40d3-96de-55cd2312815c",
+     "name": "Hong Kong China",
+     "abbreviation": "HKG",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    66,
+    19
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "5360e57f-5968-4d50-9b8e-f2c7354c666d",
+   "matchAltId": "5360e57f-5968-4d50-9b8e-f2c7354c666d",
+   "description": "Match 3",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "547cca57-83de-403a-a4a1-8a6173cdbe16",
+    "altId": "547cca57-83de-403a-a4a1-8a6173cdbe16",
+    "name": "Estadio Nacional",
+    "city": "Santiago",
+    "country": "Chile"
+   },
+   "time": {
+    "millis": 1783202400000,
+    "gmtOffset": -4.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "708",
+     "altId": "dcc552dd-10c0-48d4-b15c-f6ab13187002",
+     "name": "Chile",
+     "abbreviation": "CHI",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "52",
+     "altId": "37f427f7-a268-4be3-9a2b-3764c8272eca",
+     "name": "Romania",
+     "abbreviation": "ROU",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    48,
+    31
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "d0ff9d9d-6ee0-44cf-91d3-a39fdeb803a9",
+   "matchAltId": "d0ff9d9d-6ee0-44cf-91d3-a39fdeb803a9",
+   "description": "Match 4",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "897",
+    "altId": "e2c1b646-c1da-406a-b4d2-dd70b8139b95",
+    "name": "DICK'S Sporting Goods Park",
+    "city": "Denver, Colorado",
+    "country": "United States"
+   },
+   "time": {
+    "millis": 1783203300000,
+    "gmtOffset": -6.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "47",
+     "altId": "8d7dd372-3b2b-40e4-a4a1-f1158648574e",
+     "name": "Tonga",
+     "abbreviation": "TGA",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "57",
+     "altId": "9581feea-5c79-47ae-a7ba-2be27d4ce640",
+     "name": "Zimbabwe",
+     "abbreviation": "ZIM",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    36,
+    26
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "5859b371-1261-4d9d-b3da-1ceeb5568bbd",
+   "matchAltId": "5859b371-1261-4d9d-b3da-1ceeb5568bbd",
+   "description": "Match 5",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "897",
+    "altId": "e2c1b646-c1da-406a-b4d2-dd70b8139b95",
+    "name": "DICK'S Sporting Goods Park",
+    "city": "Denver, Colorado",
+    "country": "United States"
+   },
+   "time": {
+    "millis": 1783213200000,
+    "gmtOffset": -6.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "51",
+     "altId": "e9f8b7d1-bd42-4e48-9197-28fbe1ae32b2",
+     "name": "USA",
+     "abbreviation": "USA",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "44",
+     "altId": "ee3e3bb8-d200-4db8-ba27-03490248ae8a",
+     "name": "Portugal",
+     "abbreviation": "POR",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    30,
+    29
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "9410fced-5adf-445f-b94b-f86492eabcda",
+   "matchAltId": "9410fced-5adf-445f-b94b-f86492eabcda",
+   "description": "Match 6",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "altId": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "name": "Clarke Stadium",
+    "city": "Edmonton",
+    "country": "Canada"
+   },
+   "time": {
+    "millis": 1783213200000,
+    "gmtOffset": -6.0,
+    "label": "2026-07-04"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "50",
+     "altId": "e890cd36-7a7e-4246-8ac9-c4687ff706cd",
+     "name": "Canada",
+     "abbreviation": "CAN",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "43",
+     "altId": "449aea26-0789-476e-b426-60c200c1bf44",
+     "name": "Spain",
+     "abbreviation": "ESP",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    42,
+    42
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "D",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "f2107b8e-f14b-4ff2-98d9-464f44fdf7c9",
+   "matchAltId": "f2107b8e-f14b-4ff2-98d9-464f44fdf7c9",
+   "description": "Match 7",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "413",
+    "altId": "ca1408d9-5e8c-4cc7-ab9c-f2c2723fa727",
+    "name": "Estadio Charrúa",
+    "city": "Montevideo",
+    "country": "Uruguay"
+   },
+   "time": {
+    "millis": 1783789200000,
+    "gmtOffset": -3.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "68",
+     "altId": "56ef1ca9-ed13-4251-b82d-51d84adc9b4b",
+     "name": "Uruguay",
+     "abbreviation": "URU",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "52",
+     "altId": "37f427f7-a268-4be3-9a2b-3764c8272eca",
+     "name": "Romania",
+     "abbreviation": "ROU",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    36,
+    36
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "D",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "855417ee-2054-48c6-ad17-9554a2937db4",
+   "matchAltId": "855417ee-2054-48c6-ad17-9554a2937db4",
+   "description": "Match 8",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "367",
+    "altId": "68b129c3-7881-439f-a19c-945b99034d7e",
+    "name": "Estadio Sausalito",
+    "city": "Viña Del Mar",
+    "country": "Chile"
+   },
+   "time": {
+    "millis": 1783796400000,
+    "gmtOffset": -4.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "45",
+     "altId": "37885802-c3b1-49a7-b337-cc1c58c086cb",
+     "name": "Samoa",
+     "abbreviation": "SAM",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "720",
+     "altId": "54fa7c9a-b7d9-4b88-b21b-b5f672df97d8",
+     "name": "Georgia",
+     "abbreviation": "GEO",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    12,
+    33
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "96401595-3c4f-4bc7-a96b-e23cc3f3c632",
+   "matchAltId": "96401595-3c4f-4bc7-a96b-e23cc3f3c632",
+   "description": "Match 9",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "altId": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "name": "Clarke Stadium",
+    "city": "Edmonton",
+    "country": "Canada"
+   },
+   "time": {
+    "millis": 1783806300000,
+    "gmtOffset": -6.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "47",
+     "altId": "8d7dd372-3b2b-40e4-a4a1-f1158648574e",
+     "name": "Tonga",
+     "abbreviation": "TGA",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "43",
+     "altId": "449aea26-0789-476e-b426-60c200c1bf44",
+     "name": "Spain",
+     "abbreviation": "ESP",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    19,
+    32
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "b8904515-1db6-4942-a28d-1e68ecdbe22a",
+   "matchAltId": "b8904515-1db6-4942-a28d-1e68ecdbe22a",
+   "description": "Match 10",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "367",
+    "altId": "68b129c3-7881-439f-a19c-945b99034d7e",
+    "name": "Estadio Sausalito",
+    "city": "Viña Del Mar",
+    "country": "Chile"
+   },
+   "time": {
+    "millis": 1783807200000,
+    "gmtOffset": -4.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "708",
+     "altId": "dcc552dd-10c0-48d4-b15c-f6ab13187002",
+     "name": "Chile",
+     "abbreviation": "CHI",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "725",
+     "altId": "4133e5d5-d6b2-40d3-96de-55cd2312815c",
+     "name": "Hong Kong China",
+     "abbreviation": "HKG",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    38,
+    17
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "afb5fe78-d0fd-401b-b49c-4a4afb35efa2",
+   "matchAltId": "afb5fe78-d0fd-401b-b49c-4a4afb35efa2",
+   "description": "Match 11",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "f1002b8e-f18d-46dc-a1b8-a216ae671ee6",
+    "altId": "f1002b8e-f18d-46dc-a1b8-a216ae671ee6",
+    "name": "American Legion Memorial Stadium",
+    "city": "North Carolina",
+    "country": "United States"
+   },
+   "time": {
+    "millis": 1783812600000,
+    "gmtOffset": -4.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "51",
+     "altId": "e9f8b7d1-bd42-4e48-9197-28fbe1ae32b2",
+     "name": "USA",
+     "abbreviation": "USA",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "57",
+     "altId": "9581feea-5c79-47ae-a7ba-2be27d4ce640",
+     "name": "Zimbabwe",
+     "abbreviation": "ZIM",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    31,
+    15
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "A",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  },
+  {
+   "matchId": "ca2b19d8-3c9d-4dd9-9705-44bb8713f76a",
+   "matchAltId": "ca2b19d8-3c9d-4dd9-9705-44bb8713f76a",
+   "description": "Match 12",
+   "eventPhase": null,
+   "eventPhaseId": null,
+   "venue": {
+    "id": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "altId": "2666f276-3f4e-4544-858d-a94d71b30477",
+    "name": "Clarke Stadium",
+    "city": "Edmonton",
+    "country": "Canada"
+   },
+   "time": {
+    "millis": 1783818000000,
+    "gmtOffset": -6.0,
+    "label": "2026-07-11"
+   },
+   "attendance": null,
+   "teams": [
+    {
+     "id": "50",
+     "altId": "e890cd36-7a7e-4246-8ac9-c4687ff706cd",
+     "name": "Canada",
+     "abbreviation": "CAN",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    },
+    {
+     "id": "44",
+     "altId": "ee3e3bb8-d200-4db8-ba27-03490248ae8a",
+     "name": "Portugal",
+     "abbreviation": "POR",
+     "countryCode": null,
+     "annotations": null,
+     "metadata": {}
+    }
+   ],
+   "scores": [
+    14,
+    38
+   ],
+   "kc": null,
+   "status": "C",
+   "clock": {
+    "secs": 0,
+    "label": "00:00"
+   },
+   "outcome": "B",
+   "events": [
+    {
+     "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+     "label": "World Rugby Nations Cup 2026",
+     "sport": "mru",
+     "start": {
+      "millis": 1780272000000,
+      "gmtOffset": 0.0,
+      "label": "2026-06-01"
+     },
+     "end": {
+      "millis": 1795996800000,
+      "gmtOffset": 0.0,
+      "label": "2026-11-30"
+     },
+     "abbr": null,
+     "winningTeam": null,
+     "eventStatus": {
+      "eventStatusID": 1,
+      "eventStatusName": "Scheduled"
+     },
+     "seriesId": null,
+     "seriesAltId": null,
+     "rankingsWeight": 0.0,
+     "metadata": {},
+     "impactPlayers": null,
+     "teamPerformances": null
+    }
+   ],
+   "sport": "MRU",
+   "competition": "World Rugby Nations Cup 2026",
+   "weather": null,
+   "rankingsWeight": null
+  }
+ ],
+ "_request": {
+  "event_id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e"
+ }
+}

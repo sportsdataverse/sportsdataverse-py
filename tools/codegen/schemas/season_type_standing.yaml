@@ -1,0 +1,22 @@
+schema: season_type_standing
+kind: dataframe
+description: "One row per driver or constructor, with the season's totals."
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: season_type
+  type: integer
+  description: ''
+- name: table_id
+  type: integer
+  description: ''
+- name: table
+  type: character
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: team_id
+  type: integer
+  description: ''

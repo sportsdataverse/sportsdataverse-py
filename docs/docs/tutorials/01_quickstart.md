@@ -50,12 +50,22 @@ Every league is a submodule, with its own tutorial and reference.
 | Soccer | [tutorial](../tutorials/13_soccer_intro.md) | [soccer](../soccer/index.md) | `mls_api_*`, `nwsl_api_*` | `espn_soccer_*` | `load_soccer_*` |
 | Cricket | [tutorial](../tutorials/14_cricket_intro.md) | [cricket](../cricket/index.md) | | `espn_cricket_*` | |
 
-There are also tutorials for [other ESPN leagues](../tutorials/15_other_espn_leagues_intro.md),
-[international basketball](../tutorials/16_international_basketball_intro.md),
+There are also tutorials for [golf](../tutorials/23_golf_intro.md),
+[lacrosse](../tutorials/24_lacrosse_intro.md),
+[soccer beyond ESPN](../tutorials/25_soccer_sources_intro.md),
+[other ESPN leagues](../tutorials/15_other_espn_leagues_intro.md),
+[EuroLeague, British, Australian and Spanish basketball](../tutorials/16_international_basketball_intro.md),
+[more basketball leagues](../tutorials/27_basketball_leagues_intro.md),
 [European and college hockey](../tutorials/17_european_college_hockey_intro.md),
+[more European hockey](../tutorials/28_more_european_hockey_intro.md),
+[college recruiting](../tutorials/30_recruiting_intro.md),
+[ratings and fantasy football](../tutorials/31_ratings_and_fantasy_intro.md),
+[ESPN Fantasy](../tutorials/20_espn_fantasy_intro.md),
+[injuries, weather and Summer League](../tutorials/32_injuries_weather_intro.md),
+[Yahoo and Fox](../tutorials/29_yahoo_fox_intro.md),
 [betting odds](../tutorials/12_odds_intro.md),
 [prediction markets](../tutorials/18_prediction_markets_intro.md),
-[ESPN Fantasy](../tutorials/20_espn_fantasy_intro.md) and
+[analysis tools](../tutorials/26_analysis_tools_intro.md) and
 [charts with sdvplot](../tutorials/21_plotting_with_sdvplot.md).
 
 ## Season files
@@ -104,8 +114,6 @@ for league in ["nba", "nhl", "mlb"]:
 
     espn_nba_standings(): 30 teams, 30 columns
     espn_nhl_standings(): 32 teams, 34 columns
-
-
     espn_mlb_standings(): 30 teams, 47 columns
 
 

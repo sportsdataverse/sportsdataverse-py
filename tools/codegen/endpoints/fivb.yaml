@@ -1,0 +1,111 @@
+api: fivb
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one request to the FIVB''s Volleyball Information System when you run
+    a function. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process
+    are spaced at least half a second apart. No key.'
+  - 'Volleyball and beach volleyball number their tournaments and matches separately: the same id in the
+    two families is two different things.'
+  raises:
+  - 'ValueError: no tournament and no date was given.'
+  - 'sportsdataverse.errors.AssetFetchError: the service reported an error inside an HTTP 200.'
+  see_also:
+  - name: FIVB VIS web service
+    note: the federation's documentation of the service
+    url: https://www.fivb.org/VisSDK/VisWebService/
+  - name: espn_volleyball_scoreboard
+    note: ESPN's college volleyball scoreboards
+    url: https://py.sportsdataverse.org/docs/volleyball/
+endpoints:
+- body: form
+  body_builder: request_xml
+  example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: Seasons
+    required: true
+    type: int
+  fixed_params:
+    operation: GetVolleyTournamentList
+  method: post
+  parser: parse_fivb_volleyball_tournaments
+  path: /XmlRequest.asmx
+  returns_schema: native/fivb/volleyball_tournaments
+  short: volleyball_tournaments
+  summary: International volleyball tournaments of a season.
+- body: form
+  body_builder: request_xml
+  example_args:
+    tournament_id: 1670
+  extra_params:
+  - description: Tournament id, from ``fivb_volleyball_tournaments``.
+    name: tournament_id
+    query_key: NoTournament
+    type: int
+  - description: First day (YYYY-MM-DD).
+    name: first_date
+    query_key: FirstDate
+    type: str
+  - description: Last day (YYYY-MM-DD).
+    name: last_date
+    query_key: LastDate
+    type: str
+  fixed_params:
+    operation: GetVolleyMatchList
+  method: post
+  parser: parse_fivb_volleyball_matches
+  path: /XmlRequest.asmx
+  returns_schema: native/fivb/volleyball_matches
+  short: volleyball_matches
+  summary: Volleyball matches with set scores, of one tournament or between two dates. One of the arguments
+    is required.
+- body: form
+  body_builder: request_xml
+  example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: Season
+    required: true
+    type: int
+  fixed_params:
+    operation: GetBeachTournamentList
+  method: post
+  parser: parse_fivb_beach_tournaments
+  path: /XmlRequest.asmx
+  returns_schema: native/fivb/beach_tournaments
+  short: beach_tournaments
+  summary: Beach volleyball tournaments of a season.
+- body: form
+  body_builder: request_xml
+  example_args:
+    tournament_id: 8938
+  extra_params:
+  - description: Tournament id, from ``fivb_beach_tournaments``.
+    name: tournament_id
+    query_key: NoTournament
+    required: true
+    type: int
+  fixed_params:
+    operation: GetBeachMatchList
+  method: post
+  parser: parse_fivb_beach_matches
+  path: /XmlRequest.asmx
+  returns_schema: native/fivb/beach_matches
+  short: beach_matches
+  summary: Beach volleyball matches of one tournament with set scores.
+getter_module: sportsdataverse.volleyball.fivb_runtime
+host: https://www.fivb.org/vis2009
+module: fivb
+name_pattern: fivb_{short}
+parser_module: volleyball.fivb_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+- request_xml
+schema_prefix: fivb_

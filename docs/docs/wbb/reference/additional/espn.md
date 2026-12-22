@@ -8,7 +8,7 @@ description: "Women's college basketball — additional Python functions — ESP
 
 ### espn_wbb_calendar {#espn_wbb_calendar}
 
-`espn_wbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wbb_calendar(season: 'int | None' = None, ondays: 'bool | None' = None, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_wbb_calendar - look up the women's college basketball calendar for a given season
 
@@ -124,7 +124,7 @@ sorted(raw.keys())
 
 ### espn_wbb_game_rosters {#espn_wbb_game_rosters}
 
-`espn_wbb_game_rosters(game_id: 'int', raw=False, return_as_pandas=False, **kwargs) -> 'pl.DataFrame | pd.DataFrame | dict'`
+`espn_wbb_game_rosters(game_id: 'int', raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict'`
 
 espn_wbb_game_rosters() - Pull the game by id.
 
@@ -247,7 +247,7 @@ roster_pd.head()
 
 ### espn_wbb_pbp {#espn_wbb_pbp}
 
-`espn_wbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, **kwargs)`
+`espn_wbb_pbp(game_id: 'int', raw: 'bool' = False, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, order_repairs: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame | dict[str, _Any]'`
 
 espn_wbb_pbp() - Pull one game's play-by-play from ESPN's `womens-college-basketball/summary` endpoint.
 
@@ -630,7 +630,7 @@ df.select(["full_name", "team_display_name", "offensive_points"])
 
 ### espn_wbb_schedule {#espn_wbb_schedule}
 
-`espn_wbb_schedule(dates=None, groups=50, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wbb_schedule(dates: 'int | str | None' = None, groups: 'int | str | None' = 50, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_wbb_schedule - look up the women's college basketball schedule for a given season
 

@@ -285,6 +285,17 @@ _TextRow = Mapping[str, str | None]
 _Side = Literal["home", "away"]
 
 
+_TEAM_NAME_COLUMNS = (
+    "homeTeamName",
+    "awayTeamName",
+    "homeTeamNameAlt",
+    "awayTeamNameAlt",
+    "homeTeamMascot",
+    "awayTeamMascot",
+)
+_TEAM_TOKENS = ("homeTeamAbbrev", "awayTeamAbbrev", *_TEAM_NAME_COLUMNS)
+
+
 def add_attribution_cols(
     play_df: pl.DataFrame,
     *,
@@ -304,6 +315,11 @@ def add_attribution_cols(
     recovery_team, turnover_team, is_turnover, is_st_turnover,
     penalized_team, penalty_yards_signed, and event-team columns.
 
+    Each phase preserves input order and one row per play, even with duplicate
+    play IDs. There is no join on a player's name or on a play ID. Team IDs are
+    local to the row, and recoveries are ordered within each play's text.
+    No sorting or season partitioning is required.
+
     ``penalty_team_text`` (college) is the text ``parse_penalty_team_side`` reads for the penalized team, in place of
     ``text``: there, the enforced foul's clause on a play that also declines one.
 
@@ -311,6 +327,28 @@ def add_attribution_cols(
     enforced yards are positive when ``penalized_team`` is ``def_pos_team`` (the offense gains) and negative
     when it is ``pos_team``. ``penalty_yards_signed`` follows ``yds_penalty``. The NFL processor leaves it off.
     """
+    play_df, temporary_flags = _prepare_attribution(play_df)
+    play_df = _attribute_recoveries(play_df, parse_recovery_abbrevs, parse_recovery_sides)
+    play_df = _parse_penalty_credit(play_df, parse_penalty_team_side, parse_penalty_spot, penalty_team_text)
+    play_df = _identify_fumbling_team(play_df)
+    play_df = _charge_fumbles(play_df)
+    play_df = _attribute_turnovers(play_df)
+    play_df = _credit_event_teams(play_df)
+
+    # College texts report net movement before the 2014 season, then nominal
+    # yards. NFL interference is a spot foul, so its caller supplies a higher cap.
+    cap = (
+        pl.lit(max_penalty_yards)
+        if max_penalty_yards is not None
+        else pl.when(pl.col("season") >= 2014).then(pl.lit(25)).otherwise(pl.lit(50))
+    )
+    play_df = _normalize_penalty_yards(play_df, cap, sign_penalty_yards=sign_penalty_yards)
+    play_df = _resolve_penalty_side(play_df, trust_text_side=trust_text_side)
+    return _finish_attribution(play_df, temporary_flags)
+
+
+def _prepare_attribution(play_df: pl.DataFrame) -> tuple[pl.DataFrame, set[str]]:
+    """Fill optional inputs, infer kick roles and keep track of temporary flags."""
     # Reduced frames can omit the scrimmage flags. Trust the play type
     # over a kickoff appended to a run's description (401869966307).
     # Never replace a supplied flag or expose a temporary one to callers.
@@ -359,22 +397,44 @@ def add_attribution_cols(
         .otherwise(False),
     )
 
-    # The penalty-side matcher and the recovery-side parser consume the team NAME
-    # columns too; synthetic test frames only carry the abbrevs, so null-fill any
-    # that are absent (matching then degrades gracefully to abbrev-only).
-    _team_name_cols = [
-        "homeTeamName",
-        "awayTeamName",
-        "homeTeamNameAlt",
-        "awayTeamNameAlt",
-        "homeTeamMascot",
-        "awayTeamMascot",
-    ]
-    for _c in _team_name_cols:
-        if _c not in play_df.columns:
-            play_df = play_df.with_columns(pl.lit(None, dtype=pl.Utf8).alias(_c))
+    # Name matching falls back to abbreviations when no team names were supplied.
+    for name in _TEAM_NAME_COLUMNS:
+        if name not in play_df.columns:
+            play_df = play_df.with_columns(pl.lit(None, dtype=pl.Utf8).alias(name))
+    return play_df, missing
 
-    # --- Cleaned text + ordered recovery chain (strip overturned first) ---
+
+def _team_id_for_side(side: pl.Expr) -> pl.Expr:
+    """Convert a parser's home/away signal to a team ID, leaving unknowns null."""
+    return (
+        pl.when(side == "home")
+        .then(pl.col("homeTeamId"))
+        .when(side == "away")
+        .then(pl.col("awayTeamId"))
+        .otherwise(pl.lit(None, dtype=pl.Int64))
+    )
+
+
+def _recovery_team_for_abbrev(abbr: pl.Expr) -> pl.Expr:
+    """Accept both ESPN abbreviation forms, e.g. BUF in the text and BUFF in team metadata."""
+    return (
+        pl.when(abbr.is_null())
+        .then(pl.lit(None, dtype=pl.Int64))
+        .when(_abbr_compat(abbr, pl.col("homeTeamAbbrev").str.to_uppercase()))
+        .then(pl.col("homeTeamId"))
+        .when(_abbr_compat(abbr, pl.col("awayTeamAbbrev").str.to_uppercase()))
+        .then(pl.col("awayTeamId"))
+        .otherwise(pl.lit(None, dtype=pl.Int64))
+    )
+
+
+def _attribute_recoveries(
+    play_df: pl.DataFrame,
+    parse_recovery_abbrevs: Callable[[str], Sequence[str]],
+    parse_recovery_sides: Callable[[_TextRow], Sequence[_Side | None]] | None,
+) -> pl.DataFrame:
+    """Keep up to two recoveries in play order. A side parser takes precedence over abbreviations."""
+    # Ignore recoveries in the overturned clause before walking the chain.
     play_df = (
         play_df.with_columns(
             _clean_text=pl.col("text").map_elements(_strip_overturned_text, return_dtype=pl.Utf8),
@@ -391,48 +451,32 @@ def add_attribution_cols(
         )
     )
 
-    # abbrev -> team id using the per-play home/away abbreviations (1st and 2nd recovery).
-    # ESPN ships two abbreviation forms for some teams -- the play text uses one (e.g.
-    # "recovered by BUF") while homeTeamAbbrev/awayTeamAbbrev carry another ("BUFF"). Match
-    # prefix-tolerantly (either is a prefix of the other) so these variants still resolve.
-    # In a two-team game cross-opponent prefix collisions are effectively nonexistent.
-    _home_u = pl.col("homeTeamAbbrev").str.to_uppercase()
-    _away_u = pl.col("awayTeamAbbrev").str.to_uppercase()
-
-    def _abbrev_to_team_id(abbr_col: pl.Expr) -> pl.Expr:
-        return (
-            pl.when(abbr_col.is_null())
-            .then(pl.lit(None, dtype=pl.Int64))
-            .when(_abbr_compat(abbr_col, _home_u))
-            .then(pl.col("homeTeamId"))
-            .when(_abbr_compat(abbr_col, _away_u))
-            .then(pl.col("awayTeamId"))
-            .otherwise(pl.lit(None, dtype=pl.Int64))
+    if parse_recovery_sides is None:
+        return play_df.with_columns(
+            recovery_team=_recovery_team_for_abbrev(pl.col("_recovery_abbrev")),
+            recovery_team_2=_recovery_team_for_abbrev(pl.col("_recovery_abbrev_2")),
         )
 
-    if parse_recovery_sides is not None:
-        play_df = play_df.with_columns(
-            _rec_sides=pl.struct(["_clean_text", "homeTeamAbbrev", "awayTeamAbbrev", *_team_name_cols]).map_elements(
-                parse_recovery_sides, return_dtype=pl.List(pl.Utf8)
-            ),
-        )
+    return play_df.with_columns(
+        _rec_sides=pl.struct(["_clean_text", *_TEAM_TOKENS]).map_elements(
+            parse_recovery_sides, return_dtype=pl.List(pl.Utf8)
+        ),
+    ).with_columns(
+        recovery_team=_team_id_for_side(pl.col("_rec_sides").list.get(0, null_on_oob=True)),
+        recovery_team_2=_team_id_for_side(pl.col("_rec_sides").list.get(1, null_on_oob=True)),
+    )
 
-    def _recovery_id(i: int) -> pl.Expr:
-        if parse_recovery_sides is None:
-            return _abbrev_to_team_id(pl.col("_recovery_abbrev_2" if i else "_recovery_abbrev"))
-        side = pl.col("_rec_sides").list.get(i, null_on_oob=True)
-        return (
-            pl.when(side == "home")
-            .then(pl.col("homeTeamId"))
-            .when(side == "away")
-            .then(pl.col("awayTeamId"))
-            .otherwise(pl.lit(None, dtype=pl.Int64))
-        )
 
-    play_df = (
+def _parse_penalty_credit(
+    play_df: pl.DataFrame,
+    parse_penalty_team_side: Callable[[_TextRow], _Side | None],
+    parse_penalty_spot: Callable[[_TextRow], str | None],
+    penalty_team_text: pl.Expr | None,
+) -> pl.DataFrame:
+    """Resolve the fouling team and locate the spot relative to the offense's target end zone."""
+    team_text = pl.col("text") if penalty_team_text is None else penalty_team_text
+    return (
         play_df.with_columns(
-            recovery_team=_recovery_id(0),
-            recovery_team_2=_recovery_id(1),
             # Penalized team parsed from the penalty-team text token (both vendor
             # forms: "PENALTY {TEAM} ..." and "{TEAM} Penalty, ..."). Matched
             # binary home-vs-away against abbrev/name/alt/mascot candidates, so
@@ -442,46 +486,20 @@ def add_attribution_cols(
             # measured on the 13-game box oracle, this resolver scores 61.5%
             # count / 73.1% yards exact vs 46.2% / 50.0% for the era-form one,
             # and resolves 98.6% of the 2025 season's 11,844 penalty rows.
-            _penalty_side=pl.struct(
-                [
-                    (pl.col("text") if penalty_team_text is None else penalty_team_text).alias("text"),
-                    "homeTeamAbbrev",
-                    "awayTeamAbbrev",
-                    "homeTeamName",
-                    "awayTeamName",
-                    "homeTeamNameAlt",
-                    "awayTeamNameAlt",
-                    "homeTeamMascot",
-                    "awayTeamMascot",
-                ],
-            ).map_elements(parse_penalty_team_side, return_dtype=pl.Utf8),
+            _penalty_side=pl.struct([team_text.alias("text"), *_TEAM_TOKENS]).map_elements(
+                parse_penalty_team_side, return_dtype=pl.Utf8
+            ),
             # The enforcement SPOT, resolved the same way and for the same reason:
             # "to the FlaSt 23" names a yardline in one team's half, and which half
             # decides whether the offense has 23 yards to go or 77. Reading the spot
             # as a distance is what published a 15-yard flag against the receiving
             # team as a +5.52 EPA gain FOR it. Kept as "<side>:<yardline>" and turned
             # into a distance below, once the possessing side is known.
-            _penalty_spot=pl.struct(
-                [
-                    "penalty_text",
-                    "homeTeamAbbrev",
-                    "awayTeamAbbrev",
-                    "homeTeamName",
-                    "awayTeamName",
-                    "homeTeamNameAlt",
-                    "awayTeamNameAlt",
-                    "homeTeamMascot",
-                    "awayTeamMascot",
-                ],
-            ).map_elements(parse_penalty_spot, return_dtype=pl.Utf8),
+            _penalty_spot=pl.struct(["penalty_text", *_TEAM_TOKENS]).map_elements(
+                parse_penalty_spot, return_dtype=pl.Utf8
+            ),
         )
-        .with_columns(
-            _penalty_team=pl.when(pl.col("_penalty_side") == "home")
-            .then(pl.col("homeTeamId"))
-            .when(pl.col("_penalty_side") == "away")
-            .then(pl.col("awayTeamId"))
-            .otherwise(pl.lit(None, dtype=pl.Int64)),
-        )
+        .with_columns(_penalty_team=_team_id_for_side(pl.col("_penalty_side")))
         .with_columns(
             penalty_spot_yardline=pl.col("_penalty_spot").str.extract(r":(\d+)$", 1).cast(pl.Int32, strict=False),
             penalty_spot_side=pl.col("_penalty_spot").str.extract(r"^(home|away|mid)", 1),
@@ -505,6 +523,9 @@ def add_attribution_cols(
         )
     )
 
+
+def _identify_fumbling_team(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Find the holder before the first fumble, including a muff on a reclassified return."""
     # Special-teams RETURN detection (flag OR text). ESPN sometimes reclassifies a
     # punt/kickoff return fumble to a "Fumble Recovery (...)" type and DROPS the
     # punt/kickoff_play flags (so sp becomes False), so a text fallback is required to
@@ -551,7 +572,7 @@ def add_attribution_cols(
     # The kick/punt cases use the text-or-flag detection above, so a reclassified
     # return fumble (punt/kickoff flags dropped, pos_team flipped to the recovering
     # team) still resolves the fumbling team to the side that was returning the kick.
-    play_df = play_df.with_columns(
+    return play_df.with_columns(
         fumbling_team=pl.when(pl.col("fumble_or_muff") == False)
         .then(pl.lit(None, dtype=pl.Int64))
         .when(pl.col("int") == True)
@@ -571,6 +592,9 @@ def add_attribution_cols(
         .otherwise(pl.col("pos_team")),
     )
 
+
+def _charge_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Record a loss for each change of holder, allowing both teams to lose a fumble."""
     # Possession-chain turnover model (per side). A single play can change hands more
     # than once -- offense fumbles (defense recovers), defense fumbles on the return
     # (offense recovers), OR an interception that is returned and fumbled back. Walk the
@@ -578,156 +602,164 @@ def add_attribution_cols(
     # are the next holders. A fumble-lost is charged each time the holder changes. Flags
     # are framed PER SIDE (offense=pos_team, defense=def_pos_team) so BOTH teams can
     # register a turnover on one play, matching the official box's per-event accounting.
-    play_df = (
-        play_df.with_columns(
-            # loser of the 1st fumble: the first holder, when the next holder differs
-            _loser_1=pl.when(
-                (pl.col("fumble_or_muff") == True)
-                & (pl.col("recovery_team").is_not_null())
-                & (pl.col("fumbling_team").is_not_null())
-                & (pl.col("recovery_team") != pl.col("fumbling_team")),
-            )
-            .then(pl.col("fumbling_team"))
-            .when(
-                # last-resort possession-change fallback: scrimmage offense fumbles only
-                (pl.col("fumble_or_muff") == True)
-                & (pl.col("recovery_team").is_null())
-                & (pl.col("scrimmage_play") == True)
-                & (pl.col("int") == False)
-                & (pl.col("_is_punt_return") == False)
-                & (pl.col("_is_kick_return") == False)
-                & (pl.col("fumbling_team") == pl.col("pos_team"))
-                & (pl.col("end.pos_team.id") != pl.col("pos_team"))
-                # EX-3.4-d: ESPN's degenerate end block {yardLine 0, yardsToEndzone 0} states no
-                # spot, and its team is no evidence either: 401856674165, the retained-fumble
-                # companion of 401856674175, carries the defense's id there while the offense
-                # snaps next. A non-scoring row behind such a block whose possession did not
-                # change (change_of_pos_team, the owner's R834-7 predicate) kept the ball.
-                & (
-                    (pl.col("end.yardLine") == 0)
-                    & (pl.col("end.yardsToEndzone") == 0)
-                    & (pl.col("scoringPlay") == False)
-                    & (pl.col("change_of_pos_team") == False)
-                )
-                .fill_null(False)
-                .not_(),
-            )
-            .then(pl.col("fumbling_team"))
-            .otherwise(pl.lit(None, dtype=pl.Int64)),
-            # loser of the 2nd fumble: the 1st recoverer, when the 2nd recoverer differs
-            _loser_2=pl.when(
-                (pl.col("fumble_or_muff") == True)
-                & (pl.col("recovery_team_2").is_not_null())
-                & (pl.col("recovery_team").is_not_null())
-                & (pl.col("recovery_team_2") != pl.col("recovery_team")),
-            )
-            .then(pl.col("recovery_team"))
-            .otherwise(pl.lit(None, dtype=pl.Int64)),
-            int_turnover=pl.col("int") == True,
+    return play_df.with_columns(
+        # loser of the 1st fumble: the first holder, when the next holder differs
+        _loser_1=pl.when(
+            (pl.col("fumble_or_muff") == True)
+            & (pl.col("recovery_team").is_not_null())
+            & (pl.col("fumbling_team").is_not_null())
+            & (pl.col("recovery_team") != pl.col("fumbling_team")),
         )
-        .with_columns(
-            pos_fumble_lost=((pl.col("_loser_1") == pl.col("pos_team")).fill_null(False))
-            | ((pl.col("_loser_2") == pl.col("pos_team")).fill_null(False)),
-            def_fumble_lost=((pl.col("_loser_1") == pl.col("def_pos_team")).fill_null(False))
-            | ((pl.col("_loser_2") == pl.col("def_pos_team")).fill_null(False)),
-        )
-        .with_columns(
-            # per-side turnover flags (a play may set BOTH)
-            is_pos_team_turnover=(pl.col("int_turnover") == True) | (pl.col("pos_fumble_lost") == True),
-            is_def_pos_team_turnover=pl.col("def_fumble_lost") == True,
-        )
-        .with_columns(
-            # back-compat single-flag view + primary losing team (pos side preferred)
-            is_turnover=(pl.col("is_pos_team_turnover") == True) | (pl.col("is_def_pos_team_turnover") == True),
-            turnover_team=pl.when(pl.col("is_pos_team_turnover") == True)
-            .then(pl.col("pos_team"))
-            .when(pl.col("is_def_pos_team_turnover") == True)
-            .then(pl.col("def_pos_team"))
-            .otherwise(pl.lit(None, dtype=pl.Int64)),
-            # special-teams turnover = a fumble lost on a kick/punt (INTs are never ST)
-            is_st_turnover=pl.when(
-                ((pl.col("pos_fumble_lost") == True) | (pl.col("def_fumble_lost") == True))
-                & ((pl.col("sp") == True) | (pl.col("_is_punt_return") == True) | (pl.col("_is_kick_return") == True)),
+        .then(pl.col("fumbling_team"))
+        .when(
+            # last-resort possession-change fallback: scrimmage offense fumbles only
+            (pl.col("fumble_or_muff") == True)
+            & (pl.col("recovery_team").is_null())
+            & (pl.col("scrimmage_play") == True)
+            & (pl.col("int") == False)
+            & (pl.col("_is_punt_return") == False)
+            & (pl.col("_is_kick_return") == False)
+            & (pl.col("fumbling_team") == pl.col("pos_team"))
+            & (pl.col("end.pos_team.id") != pl.col("pos_team"))
+            # EX-3.4-d: ESPN's degenerate end block {yardLine 0, yardsToEndzone 0} states no
+            # spot, and its team is no evidence either: 401856674165, the retained-fumble
+            # companion of 401856674175, carries the defense's id there while the offense
+            # snaps next. A non-scoring row behind such a block whose possession did not
+            # change (change_of_pos_team, the owner's R834-7 predicate) kept the ball.
+            & (
+                (pl.col("end.yardLine") == 0)
+                & (pl.col("end.yardsToEndzone") == 0)
+                & (pl.col("scoringPlay") == False)
+                & (pl.col("change_of_pos_team") == False)
             )
-            .then(True)
-            .otherwise(False),
-            # Blocked-punt possession loss. ESPN's OFFICIAL box counts only giveaways
-            # (INT + fumbles lost), so blocked punts are deliberately kept OUT of
-            # is_turnover / is_st_turnover to preserve the *_pbp == espn_team
-            # reconciliation. This standalone flag surfaces the one possession-losing
-            # class that ESPN's per-play `isTurnover` flag catches and the giveaway-based
-            # derivation does not: a blocked-punt TD is always a turnover; a non-TD
-            # blocked punt is one only when possession actually changed (the defense --
-            # not the kicking team -- recovered). (Blocked FGs already yield possession
-            # via the normal missed-FG path, so they are out of scope here.)
-            is_blocked_punt_turnover=pl.when(pl.col("type.text") == "Blocked Punt Touchdown")
-            .then(True)
-            .when((pl.col("type.text") == "Blocked Punt").and_(pl.col("change_of_poss") == True))
-            .then(True)
-            .otherwise(False),
-            # Blocked-FG possession loss -- same rationale as is_blocked_punt_turnover:
-            # the official box counts only giveaways, so this stays OUT of is_turnover /
-            # is_st_turnover. True on a Blocked Field Goal Touchdown (defense scored) or a
-            # non-TD Blocked Field Goal the defense recovered (change_of_poss). Keys on the
-            # already-corrected type.text from __add_new_play_types.
-            is_blocked_fg_turnover=pl.when(pl.col("type.text") == "Blocked Field Goal Touchdown")
-            .then(True)
-            .when((pl.col("type.text") == "Blocked Field Goal").and_(pl.col("change_of_poss") == True))
-            .then(True)
-            .otherwise(False),
+            .fill_null(False)
+            .not_(),
         )
+        .then(pl.col("fumbling_team"))
+        .otherwise(pl.lit(None, dtype=pl.Int64)),
+        # loser of the 2nd fumble: the 1st recoverer, when the 2nd recoverer differs
+        _loser_2=pl.when(
+            (pl.col("fumble_or_muff") == True)
+            & (pl.col("recovery_team_2").is_not_null())
+            & (pl.col("recovery_team").is_not_null())
+            & (pl.col("recovery_team_2") != pl.col("recovery_team")),
+        )
+        .then(pl.col("recovery_team"))
+        .otherwise(pl.lit(None, dtype=pl.Int64)),
+        int_turnover=pl.col("int") == True,
+    ).with_columns(
+        pos_fumble_lost=((pl.col("_loser_1") == pl.col("pos_team")).fill_null(False))
+        | ((pl.col("_loser_2") == pl.col("pos_team")).fill_null(False)),
+        def_fumble_lost=((pl.col("_loser_1") == pl.col("def_pos_team")).fill_null(False))
+        | ((pl.col("_loser_2") == pl.col("def_pos_team")).fill_null(False)),
     )
 
-    # event -> credited team (spec 5.2)
-    play_df = (
+
+def _attribute_turnovers(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Separate credited giveaways from blocked kicks that changed possession."""
+    return play_df.with_columns(
+        # per-side turnover flags (a play may set BOTH)
+        is_pos_team_turnover=(pl.col("int_turnover") == True) | (pl.col("pos_fumble_lost") == True),
+        is_def_pos_team_turnover=pl.col("def_fumble_lost") == True,
+    ).with_columns(
+        # back-compat single-flag view + primary losing team (pos side preferred)
+        is_turnover=(pl.col("is_pos_team_turnover") == True) | (pl.col("is_def_pos_team_turnover") == True),
+        turnover_team=pl.when(pl.col("is_pos_team_turnover") == True)
+        .then(pl.col("pos_team"))
+        .when(pl.col("is_def_pos_team_turnover") == True)
+        .then(pl.col("def_pos_team"))
+        .otherwise(pl.lit(None, dtype=pl.Int64)),
+        # special-teams turnover = a fumble lost on a kick/punt (INTs are never ST)
+        is_st_turnover=pl.when(
+            ((pl.col("pos_fumble_lost") == True) | (pl.col("def_fumble_lost") == True))
+            & ((pl.col("sp") == True) | (pl.col("_is_punt_return") == True) | (pl.col("_is_kick_return") == True)),
+        )
+        .then(True)
+        .otherwise(False),
+        # Blocked-punt possession loss. ESPN's OFFICIAL box counts only giveaways
+        # (INT + fumbles lost), so blocked punts are deliberately kept OUT of
+        # is_turnover / is_st_turnover to preserve the *_pbp == espn_team
+        # reconciliation. This standalone flag surfaces the one possession-losing
+        # class that ESPN's per-play `isTurnover` flag catches and the giveaway-based
+        # derivation does not: a blocked-punt TD is always a turnover; a non-TD
+        # blocked punt is one only when possession actually changed (the defense --
+        # not the kicking team -- recovered). (Blocked FGs already yield possession
+        # via the normal missed-FG path, so they are out of scope here.)
+        is_blocked_punt_turnover=pl.when(pl.col("type.text") == "Blocked Punt Touchdown")
+        .then(True)
+        .when((pl.col("type.text") == "Blocked Punt").and_(pl.col("change_of_poss") == True))
+        .then(True)
+        .otherwise(False),
+        # Blocked-FG possession loss -- same rationale as is_blocked_punt_turnover:
+        # the official box counts only giveaways, so this stays OUT of is_turnover /
+        # is_st_turnover. True on a Blocked Field Goal Touchdown (defense scored) or a
+        # non-TD Blocked Field Goal the defense recovered (change_of_poss). Keys on the
+        # already-corrected type.text from __add_new_play_types.
+        is_blocked_fg_turnover=pl.when(pl.col("type.text") == "Blocked Field Goal Touchdown")
+        .then(True)
+        .when((pl.col("type.text") == "Blocked Field Goal").and_(pl.col("change_of_poss") == True))
+        .then(True)
+        .otherwise(False),
+    )
+
+
+def _credit_event_teams(play_df: pl.DataFrame) -> pl.DataFrame:
+    """Credit sacks, recoveries, kicks and penalties after establishing the turnover chain."""
+    return play_df.with_columns(
+        sack_team=pl.col("def_pos_team"),
+        interception_team=pl.col("def_pos_team"),
+        pass_breakup_team=pl.col("def_pos_team"),
+        # #93: a forced fumble is credited to the side OPPOSITE the fumbling
+        # player -- on scrimmage plays that is the defense, but on punt/kick/INT
+        # returns the fumbler is the returner and the forcer is on the covering
+        # (possession) team. Fall back to def_pos_team when the fumbling side
+        # could not be parsed.
+        forced_fumble_team=pl.when(pl.col("fumbling_team").is_null())
+        .then(pl.col("def_pos_team"))
+        .when(pl.col("fumbling_team") == pl.col("pos_team"))
+        .then(pl.col("def_pos_team"))
+        .otherwise(pl.col("pos_team")),
+        # Team that recovered the fumble/muff. Prefer the parsed recovering-team
+        # abbreviation; when it does not parse, fall back to the gaining team (the
+        # side opposite the fumbling team) for turnovers, or the fumbling team for
+        # own recoveries -- so a recovery is never dropped just because the team
+        # abbreviation in the text could not be matched.
+        fumble_recovery_team=pl.when(pl.col("recovery_team").is_not_null())
+        .then(pl.col("recovery_team"))
+        .when(pl.col("fumble_or_muff") == False)
+        .then(pl.lit(None, dtype=pl.Int64))
+        .when(pl.col("is_turnover") == True)
+        .then(
+            pl.when(pl.col("fumbling_team") == pl.col("pos_team"))
+            .then(pl.col("def_pos_team"))
+            .otherwise(pl.col("pos_team")),
+        )
+        .otherwise(pl.col("fumbling_team")),
+        punt_return_team=pl.col("return_team"),
+        kick_return_team=pl.col("return_team"),
+        fg_team=pl.col("kicking_team"),
+        punt_team=pl.col("kicking_team"),
+        # Team resolution, best evidence first (each layer only fills what
+        # the prior left):
+        #   1. the binary home/away text resolver (_penalty_team via
+        #      parse_penalty_team_side) -- resolves 98.6% of 2025 rows
+        #   2. foul-direction heuristic (_DEFENSIVE_PENALTIES)
+        # Measured at 13-game team-box parity: 61.5% penalties / 73.1%
+        # yards exact vs the era-form matcher's 46.2% / 50.0%.
+        penalized_team=pl.when(pl.col("penalty_detail").is_null())
+        .then(pl.lit(None, dtype=pl.Int32))
+        .when(pl.col("_penalty_team").is_not_null())
+        .then(pl.col("_penalty_team"))
+        .when(pl.col("penalty_detail").is_in(list(_DEFENSIVE_PENALTIES)))
+        .then(pl.col("def_pos_team"))
+        .otherwise(pl.col("pos_team")),
+    )
+
+
+def _normalize_penalty_yards(play_df: pl.DataFrame, cap: pl.Expr, *, sign_penalty_yards: bool) -> pl.DataFrame:
+    """Keep invalid yardages null, but publish zero in penalty_yards_signed for compatibility."""
+    return (
         play_df.with_columns(
-            sack_team=pl.col("def_pos_team"),
-            interception_team=pl.col("def_pos_team"),
-            pass_breakup_team=pl.col("def_pos_team"),
-            # #93: a forced fumble is credited to the side OPPOSITE the fumbling
-            # player -- on scrimmage plays that is the defense, but on punt/kick/INT
-            # returns the fumbler is the returner and the forcer is on the covering
-            # (possession) team. Fall back to def_pos_team when the fumbling side
-            # could not be parsed.
-            forced_fumble_team=pl.when(pl.col("fumbling_team").is_null())
-            .then(pl.col("def_pos_team"))
-            .when(pl.col("fumbling_team") == pl.col("pos_team"))
-            .then(pl.col("def_pos_team"))
-            .otherwise(pl.col("pos_team")),
-            # Team that recovered the fumble/muff. Prefer the parsed recovering-team
-            # abbreviation; when it does not parse, fall back to the gaining team (the
-            # side opposite the fumbling team) for turnovers, or the fumbling team for
-            # own recoveries -- so a recovery is never dropped just because the team
-            # abbreviation in the text could not be matched.
-            fumble_recovery_team=pl.when(pl.col("recovery_team").is_not_null())
-            .then(pl.col("recovery_team"))
-            .when(pl.col("fumble_or_muff") == False)
-            .then(pl.lit(None, dtype=pl.Int64))
-            .when(pl.col("is_turnover") == True)
-            .then(
-                pl.when(pl.col("fumbling_team") == pl.col("pos_team"))
-                .then(pl.col("def_pos_team"))
-                .otherwise(pl.col("pos_team")),
-            )
-            .otherwise(pl.col("fumbling_team")),
-            punt_return_team=pl.col("return_team"),
-            kick_return_team=pl.col("return_team"),
-            fg_team=pl.col("kicking_team"),
-            punt_team=pl.col("kicking_team"),
-            # Team resolution, best evidence first (each layer only fills what
-            # the prior left):
-            #   1. the binary home/away text resolver (_penalty_team via
-            #      parse_penalty_team_side) -- resolves 98.6% of 2025 rows
-            #   2. foul-direction heuristic (_DEFENSIVE_PENALTIES)
-            # Measured at 13-game team-box parity: 61.5% penalties / 73.1%
-            # yards exact vs the era-form matcher's 46.2% / 50.0%.
-            penalized_team=pl.when(pl.col("penalty_detail").is_null())
-            .then(pl.lit(None, dtype=pl.Int32))
-            .when(pl.col("_penalty_team").is_not_null())
-            .then(pl.col("_penalty_team"))
-            .when(pl.col("penalty_detail").is_in(list(_DEFENSIVE_PENALTIES)))
-            .then(pl.col("def_pos_team"))
-            .otherwise(pl.col("pos_team")),
             # yds_penalty can arrive as a string from an extraction branch, with its
             # punctuation ("(16", " 19", "(-5": 8,745 of 29,892 penalty rows in 2022-24
             # once). It is published Int64, like the other yardages; it was a numeric
@@ -735,50 +767,10 @@ def add_attribution_cols(
             yds_penalty=pl.col("yds_penalty").cast(pl.Utf8).str.extract(r"(-?\d+)").cast(pl.Int64),
         )
         .with_columns(
-            # Reject magnitudes no penalty enforcement can produce. The bound is
-            # era-aware because what ESPN puts in this field changed with the text
-            # template, and one threshold cannot serve both.
-            #
-            # 2014+ texts state the nominal penalty. NCAA's longest is 15 yards and
-            # half-the-distance only reduces it; ESPN reports net spot change on pass
-            # interference, which reaches ~25 (a 16-yard DPI and a half-the-distance
-            # targeting both appear there). So 25 is the ceiling, and a bound at the
-            # rulebook's 15 would discard real data.
-            #
-            # Pre-2014 texts state a NET figure that routinely exceeds that -- 29, 32,
-            # 34 for a kickoff out of bounds ("kickoff for 62 yards out-of-bounds,
-            # Ucla penalty 32 yard illegal procedure accepted"). Applying 25 there
-            # discarded that era's convention as corrupt: 164 rows in 2007 alone,
-            # ~278 across 2005-2013. Half the field is the invariant that still holds
-            # -- an enforcement cannot move the ball further -- so 50.
-            #
-            # What the bound catches is the parser having seized a nearby number that
-            # is not the penalty, or ESPN stating an impossible one:
-            #
-            #   56  "rush ... for a gain of 56 yards"            the rush's yardage
-            #  -53  "field goal attempt from 53 yards"           the kick distance
-            #   65  "kickoff 65 yards ... Offside offsetting"    offsetting is 0 yards
-            #  -65  "unsportsmanlike conduct (-65 Yards)"        ESPN's own text
-            #
-            # Publishing 0 says "no reliable penalty yardage", which is true;
-            # publishing 56 asserts a 56-yard penalty, which is impossible.
-            #
-            # Residual: the pre-2014 26-50 band is not separable this way -- a genuine
-            # net figure and a seized number look alike there. Splitting them needs the
-            # value's provenance (text-stated vs derived from statYardage), which is
-            # not tracked today. Logged, not guessed at.
-            yds_penalty=pl.when(
-                pl.col("yds_penalty").cast(pl.Int32, strict=False).abs()
-                > (
-                    # college: no foul is longer than 15 yards (25 pre-2014 with the old
-                    # spot-foul PI), so anything larger is a mis-parse. The NFL's
-                    # defensive pass interference is a spot foul (34, 61 yards happen),
-                    # so the NFL processor lifts the cap.
-                    pl.lit(max_penalty_yards)
-                    if max_penalty_yards is not None
-                    else pl.when(pl.col("season") >= 2014).then(pl.lit(25)).otherwise(pl.lit(50))
-                ),
-            )
+            # A nearby yard count may belong to a rush or kick instead of the foul.
+            # College's modern 25-yard cap allows for net spot changes on interference.
+            # Older net figures include out-of-bounds kickoffs of 29, 32 or 34 yards.
+            yds_penalty=pl.when(pl.col("yds_penalty").cast(pl.Int32, strict=False).abs() > cap)
             .then(None)
             .otherwise(pl.col("yds_penalty")),
         )
@@ -797,7 +789,13 @@ def add_attribution_cols(
             .cast(pl.Int32, strict=False)
             .fill_null(0),
         )
-        .with_columns(
+    )
+
+
+def _resolve_penalty_side(play_df: pl.DataFrame, *, trust_text_side: bool) -> pl.DataFrame:
+    """Use agreeing signals to sign the offense's net yards. Leave contested calls unknown."""
+    return (
+        play_df.with_columns(
             # B10: which side the flag was on, resolved only when two INDEPENDENT
             # signals agree. penalty_yards_signed has a reliable magnitude
             # (96.8-97.2% against the observed no-play movement) but not a reliable
@@ -881,6 +879,9 @@ def add_attribution_cols(
         .drop(["_pen_L1", "_pen_L2", "_pen_L3"])
     )
 
+
+def _finish_attribution(play_df: pl.DataFrame, temporary_flags: set[str]) -> pl.DataFrame:
+    """Retain the public column order and Int32 team keys for downstream joins."""
     # penalty_team_id: same value as penalized_team, exported under the
     # *_team_id naming every other join key uses. Kept Int32 to match the
     # frame's team keys (homeTeamId/awayTeamId/pos_team are Int32) -- one
@@ -904,7 +905,7 @@ def add_attribution_cols(
             "_is_punt_return",
             "_loser_1",
             "_loser_2",
-            *missing,
+            *temporary_flags,
         ],
         strict=False,  # _rec_sides exists only when parse_recovery_sides was given
     )

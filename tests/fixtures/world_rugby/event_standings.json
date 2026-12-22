@@ -1,0 +1,476 @@
+{
+ "tables": [
+  {
+   "lastGenerated": {
+    "millis": 1783637728953,
+    "gmtOffset": 0.0,
+    "label": "2026-07-09"
+   },
+   "label": null,
+   "shortLabel": "A",
+   "entries": [
+    {
+     "positionLabel": "1",
+     "team": {
+      "id": "51",
+      "altId": "e9f8b7d1-bd42-4e48-9197-28fbe1ae32b2",
+      "name": "USA",
+      "abbreviation": "USA",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1991_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1987, 1991, 1999, 2003, 2007, 2011, 2015, 2019"
+      }
+     },
+     "played": 6,
+     "won": 5,
+     "lost": 1,
+     "drawn": 0,
+     "pointsFor": 181,
+     "pointsAgainst": 154,
+     "triesFor": 23,
+     "triesAgainst": 21,
+     "bonusPoints": 4,
+     "points": 24
+    },
+    {
+     "positionLabel": "2",
+     "team": {
+      "id": "45",
+      "altId": "37885802-c3b1-49a7-b337-cc1c58c086cb",
+      "name": "Samoa",
+      "abbreviation": "SAM",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.quarterFinals",
+       "RWC_1995_finish": "label.wl.tournamentFinish.quarterFinals",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.quarterFinals",
+       "RWC_best_finish_years": "1991, 1995"
+      }
+     },
+     "played": 6,
+     "won": 4,
+     "lost": 2,
+     "drawn": 0,
+     "pointsFor": 284,
+     "pointsAgainst": 124,
+     "triesFor": 42,
+     "triesAgainst": 17,
+     "bonusPoints": 6,
+     "points": 22
+    },
+    {
+     "positionLabel": "3",
+     "team": {
+      "id": "708",
+      "altId": "dcc552dd-10c0-48d4-b15c-f6ab13187002",
+      "name": "Chile",
+      "abbreviation": "CHI",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2003_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2007_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "2023"
+      }
+     },
+     "played": 6,
+     "won": 4,
+     "lost": 2,
+     "drawn": 0,
+     "pointsFor": 182,
+     "pointsAgainst": 182,
+     "triesFor": 23,
+     "triesAgainst": 24,
+     "bonusPoints": 3,
+     "points": 19
+    },
+    {
+     "positionLabel": "4",
+     "team": {
+      "id": "47",
+      "altId": "8d7dd372-3b2b-40e4-a4a1-f1158648574e",
+      "name": "Tonga",
+      "abbreviation": "TGA",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1987, 1995, 1999, 2003, 2007, 2011, 2015, 2019, 2023"
+      }
+     },
+     "played": 6,
+     "won": 3,
+     "lost": 3,
+     "drawn": 0,
+     "pointsFor": 212,
+     "pointsAgainst": 202,
+     "triesFor": 31,
+     "triesAgainst": 30,
+     "bonusPoints": 6,
+     "points": 18
+    },
+    {
+     "positionLabel": "5",
+     "team": {
+      "id": "50",
+      "altId": "e890cd36-7a7e-4246-8ac9-c4687ff706cd",
+      "name": "Canada",
+      "abbreviation": "CAN",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1991_finish": "label.wl.tournamentFinish.quarterFinals",
+       "RWC_1995_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_best_finish": "label.wl.tournamentFinish.quarterFinals",
+       "RWC_best_finish_years": "1991"
+      }
+     },
+     "played": 6,
+     "won": 3,
+     "lost": 2,
+     "drawn": 1,
+     "pointsFor": 158,
+     "pointsAgainst": 201,
+     "triesFor": 22,
+     "triesAgainst": 30,
+     "bonusPoints": 3,
+     "points": 17
+    },
+    {
+     "positionLabel": "6",
+     "team": {
+      "id": "68",
+      "altId": "56ef1ca9-ed13-4251-b82d-51d84adc9b4b",
+      "name": "Uruguay",
+      "abbreviation": "URU",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1999, 2003, 2015, 2019, 2023"
+      }
+     },
+     "played": 6,
+     "won": 1,
+     "lost": 3,
+     "drawn": 2,
+     "pointsFor": 142,
+     "pointsAgainst": 152,
+     "triesFor": 21,
+     "triesAgainst": 19,
+     "bonusPoints": 6,
+     "points": 14
+    }
+   ]
+  },
+  {
+   "lastGenerated": {
+    "millis": 1783637822520,
+    "gmtOffset": 0.0,
+    "label": "2026-07-09"
+   },
+   "label": null,
+   "shortLabel": "B",
+   "entries": [
+    {
+     "positionLabel": "1",
+     "team": {
+      "id": "720",
+      "altId": "54fa7c9a-b7d9-4b88-b21b-b5f672df97d8",
+      "name": "Georgia",
+      "abbreviation": "GEO",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "2003, 2007, 2011, 2015, 2019, 2023"
+      }
+     },
+     "played": 6,
+     "won": 6,
+     "lost": 0,
+     "drawn": 0,
+     "pointsFor": 275,
+     "pointsAgainst": 123,
+     "triesFor": 38,
+     "triesAgainst": 18,
+     "bonusPoints": 5,
+     "points": 29
+    },
+    {
+     "positionLabel": "2",
+     "team": {
+      "id": "44",
+      "altId": "ee3e3bb8-d200-4db8-ba27-03490248ae8a",
+      "name": "Portugal",
+      "abbreviation": "POR",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2003_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "2007, 2023"
+      }
+     },
+     "played": 6,
+     "won": 3,
+     "lost": 2,
+     "drawn": 1,
+     "pointsFor": 140,
+     "pointsAgainst": 123,
+     "triesFor": 21,
+     "triesAgainst": 17,
+     "bonusPoints": 5,
+     "points": 19
+    },
+    {
+     "positionLabel": "3",
+     "team": {
+      "id": "43",
+      "altId": "449aea26-0789-476e-b426-60c200c1bf44",
+      "name": "Spain",
+      "abbreviation": "ESP",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2007_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1999"
+      }
+     },
+     "played": 6,
+     "won": 2,
+     "lost": 3,
+     "drawn": 1,
+     "pointsFor": 156,
+     "pointsAgainst": 217,
+     "triesFor": 20,
+     "triesAgainst": 29,
+     "bonusPoints": 4,
+     "points": 14
+    },
+    {
+     "positionLabel": "4",
+     "team": {
+      "id": "52",
+      "altId": "37f427f7-a268-4be3-9a2b-3764c8272eca",
+      "name": "Romania",
+      "abbreviation": "ROU",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1991_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1995_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1999_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2003_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2007_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2011_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2015_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1987, 1991, 1995, 1999, 2003, 2007, 2011, 2015, 2023"
+      }
+     },
+     "played": 6,
+     "won": 1,
+     "lost": 4,
+     "drawn": 1,
+     "pointsFor": 193,
+     "pointsAgainst": 244,
+     "triesFor": 29,
+     "triesAgainst": 33,
+     "bonusPoints": 8,
+     "points": 14
+    },
+    {
+     "positionLabel": "5",
+     "team": {
+      "id": "725",
+      "altId": "4133e5d5-d6b2-40d3-96de-55cd2312815c",
+      "name": "Hong Kong China",
+      "abbreviation": "HKG",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1991_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2003_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2007_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_best_finish": "2027"
+      }
+     },
+     "played": 6,
+     "won": 1,
+     "lost": 5,
+     "drawn": 0,
+     "pointsFor": 140,
+     "pointsAgainst": 265,
+     "triesFor": 17,
+     "triesAgainst": 40,
+     "bonusPoints": 2,
+     "points": 6
+    },
+    {
+     "positionLabel": "6",
+     "team": {
+      "id": "57",
+      "altId": "9581feea-5c79-47ae-a7ba-2be27d4ce640",
+      "name": "Zimbabwe",
+      "abbreviation": "ZIM",
+      "countryCode": null,
+      "annotations": null,
+      "metadata": {
+       "RWC_1987_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1991_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_1995_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_1999_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2003_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2007_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2011_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2015_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2019_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_2023_finish": "label.wl.tournamentFinish.didNotParticipate",
+       "RWC_best_finish": "label.wl.tournamentFinish.groupStage",
+       "RWC_best_finish_years": "1987, 1991"
+      }
+     },
+     "played": 6,
+     "won": 0,
+     "lost": 6,
+     "drawn": 0,
+     "pointsFor": 111,
+     "pointsAgainst": 187,
+     "triesFor": 16,
+     "triesAgainst": 25,
+     "bonusPoints": 5,
+     "points": 5
+    }
+   ]
+  }
+ ],
+ "event": {
+  "id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "altId": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e",
+  "label": "World Rugby Nations Cup 2026",
+  "sport": "mru",
+  "start": {
+   "millis": 1780272000000,
+   "gmtOffset": 0.0,
+   "label": "2026-06-01"
+  },
+  "end": {
+   "millis": 1795996800000,
+   "gmtOffset": 0.0,
+   "label": "2026-11-30"
+  },
+  "abbr": "",
+  "winningTeam": null,
+  "eventStatus": {
+   "eventStatusID": 1,
+   "eventStatusName": "Scheduled"
+  },
+  "seriesId": null,
+  "seriesAltId": null,
+  "rankingsWeight": 0.0,
+  "metadata": {},
+  "impactPlayers": null,
+  "teamPerformances": []
+ },
+ "_request": {
+  "event_id": "795ee1f0-cbee-4c72-b0b2-aadf1546a18e"
+ }
+}

@@ -247,7 +247,9 @@ def _pick_to_row(
 
     # Team id ships at the pick level on the modern endpoint; ``team`` may
     # also exist as a richer dict on some payloads.
-    pick_team = pick.get("team") if isinstance(pick.get("team"), dict) else {}
+    pick_team = pick.get("team")
+    if not isinstance(pick_team, dict):
+        pick_team = {}
     row["team_id"] = _coerce_int(pick.get("teamId") or pick_team.get("id"))
     row["team_abbreviation"] = _stringify(pick_team.get("abbreviation"))
     row["team_display_name"] = _stringify(pick_team.get("displayName"))
@@ -264,7 +266,9 @@ def _pick_to_row(
     row["athlete_weight"] = _coerce_float(athlete.get("weight"))
     row["athlete_age"] = _coerce_int(athlete.get("age"))
 
-    birth = athlete.get("birthPlace") if isinstance(athlete.get("birthPlace"), dict) else {}
+    birth = athlete.get("birthPlace")
+    if not isinstance(birth, dict):
+        birth = {}
     row["athlete_birth_city"] = _stringify(birth.get("city"))
     row["athlete_birth_state"] = _stringify(birth.get("state"))
 

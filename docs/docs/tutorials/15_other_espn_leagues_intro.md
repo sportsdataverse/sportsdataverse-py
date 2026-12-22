@@ -743,5 +743,6 @@ check it on your own league, pass another league's scoreboard to `innings()` and
   [college softball](../college_softball/index.md).
 - More hockey in the [European and college hockey tour](17_european_college_hockey_intro.md), and college football in
   [its own tour](02_cfb_intro.md).
+- [Golf](23_golf_intro.md) and [lacrosse](24_lacrosse_intro.md) have tours too.
 - The same ESPN functions for [soccer](13_soccer_intro.md) and [cricket](14_cricket_intro.md).
 - How the shared functions are made: [the code generator](../architecture/codegen.md).

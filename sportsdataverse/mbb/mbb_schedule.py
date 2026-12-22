@@ -1,24 +1,31 @@
 from __future__ import annotations
 
 import datetime
+import sys as _sys
+from typing import Any as _Any
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json
 from sportsdataverse._espn_schedule import _schedule_frame, _scoreboard_event
-from sportsdataverse.dl_utils import download
+from sportsdataverse.dl_utils import _DownloadOptionsWithHeaders, download
 from sportsdataverse.errors import AssetFetchError as _AssetFetchError
 from sportsdataverse.errors import SeasonNotFoundError
 
 
+if _sys.version_info >= (3, 11):
+    from typing import Unpack as _Unpack
+
+
 def espn_mbb_schedule(
-    dates=None,
-    groups=50,
-    season_type=None,
-    limit=500,
-    return_as_pandas=False,
-    **kwargs,
-) -> pl.DataFrame:
+    dates: int | str | None = None,
+    groups: int | str | None = 50,
+    season_type: int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: _Unpack[_DownloadOptionsWithHeaders],
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_mbb_schedule - look up the men's college basketball scheduler for a given season
 
     Args:
@@ -86,7 +93,7 @@ def espn_mbb_schedule(
 _DAY_LIMIT = 1000
 
 
-def _season_events(season: int, url: str, params: dict, **kwargs) -> list:
+def _season_events(season: int, url: str, params: dict, **kwargs: _Unpack[_DownloadOptionsWithHeaders]) -> list:
     """Every event ESPN assigns to ``season``, one request per game day (B-M13, R855-1).
 
     ESPN reads a bare ``dates=YYYY`` as the calendar year and caps ``limit`` (500 events reach only
@@ -118,7 +125,7 @@ def _season_events(season: int, url: str, params: dict, **kwargs) -> list:
     return sorted(keep, key=lambda e: e.get("date") or "")
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
     """Flatten one ESPN scoreboard event for the schedule frame, in place.
 
     Args:
@@ -134,41 +141,33 @@ def scoreboard_event_parsing(event):
     return _scoreboard_event(event, __extract_home_away)
 
 
-def __extract_home_away(event, arg1, arg2):
-    event["competitions"][0][arg2] = event.get("competitions")[0].get("competitors")[arg1].get("team")
-    event["competitions"][0][arg2]["score"] = event.get("competitions")[0].get("competitors")[arg1].get("score")
-    event["competitions"][0][arg2]["winner"] = event.get("competitions")[0].get("competitors")[arg1].get("winner")
-    # add winner back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["winner"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("winner", False)
-    )
-    event["competitions"][0][arg2]["currentRank"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("curatedRank", {}).get("current", 99)
-    )
-    event["competitions"][0][arg2]["linescores"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("linescores", [{"value": 0}, {"value": 0}])
-    )
-    # add linescores back to main competitors if does not exist
-    event["competitions"][0]["competitors"][arg1]["linescores"] = (
-        event.get("competitions")[0].get("competitors")[arg1].get("linescores", [{"value": 0}, {"value": 0}])
-    )
-    event["competitions"][0][arg2]["records"] = (
-        event.get("competitions")[0]
-        .get("competitors")[arg1]
-        .get(
-            "records",
-            [
-                {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
-                {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
-                {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
-                {"abbreviation": "null", "name": "vs. Conf.", "summary": "0-0", "type": "vsconf"},
-            ],
-        )
+def __extract_home_away(event: dict[str, _Any], arg1: int, arg2: str) -> dict[str, _Any]:
+    competition = event["competitions"][0]
+    competitor = competition.get("competitors")[arg1]
+    team = competitor.get("team")
+    competition[arg2] = team
+    team["score"] = competitor.get("score")
+    team["winner"] = competitor.get("winner")
+    competitor.setdefault("winner", False)
+    team["currentRank"] = competitor.get("curatedRank", {}).get("current", 99)
+    # The men's schedule uses two halves, unlike the four quarters in WBB.
+    team["linescores"] = competitor.get("linescores", [{"value": 0}, {"value": 0}])
+    competitor.setdefault("linescores", [{"value": 0}, {"value": 0}])
+    team["records"] = competitor.get(
+        "records",
+        [
+            {"abbreviation": "Game", "name": "overall", "summary": "0-0", "type": "total"},
+            {"abbreviation": "null", "name": "Home", "summary": "0-0", "type": "home"},
+            {"abbreviation": "null", "name": "Road", "summary": "0-0", "type": "road"},
+            {"abbreviation": "null", "name": "vs. Conf.", "summary": "0-0", "type": "vsconf"},
+        ],
     )
     return event
 
 
-def espn_mbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_mbb_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_mbb_calendar - look up the men's college basketball calendar for a given season
 
     Args:
@@ -239,7 +238,7 @@ def espn_mbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_mbb_calendar(season, **kwargs):
+def __ondays_mbb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/seasons/{season}/types/2/calendar/ondays?groups=50"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])
@@ -252,7 +251,7 @@ def __ondays_mbb_calendar(season, **kwargs):
     return result
 
 
-def most_recent_mbb_season():
+def most_recent_mbb_season() -> int:
     """Return the most recent men's college basketball season year.
 
     The men's college basketball season spans early November through early

@@ -14568,7 +14568,7 @@ load_mlb_park_dimensions:
 - name: season
   type: Int32
 - name: venue_id
-  type: String
+  type: Int64
 - name: venue_name
   type: String
 - name: retro_park_id

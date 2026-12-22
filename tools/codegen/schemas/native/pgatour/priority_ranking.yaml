@@ -1,0 +1,30 @@
+schema: pgatour_priority_ranking
+kind: dataframe
+columns:
+- name: tour_code
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: through
+  type: character
+  description: ''
+- name: category_number
+  type: integer
+  description: ''
+- name: category
+  type: character
+  description: ''
+- name: category_detail
+  type: character
+  description: ''
+- name: category_order
+  type: integer
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: display_name
+  type: character
+  description: ''

@@ -573,3 +573,37 @@ def test_player_season_stats_legacy_on_a_real_capture(monkeypatch):
     for i, row in enumerate(leaders):
         for stat in row["stats"]:
             assert df[y._clean(stat["statId"])][i] == stat["value"], (row["player"]["displayName"], stat["statId"])
+
+
+@pytest.mark.parametrize("season, wrong", [(2013, "are 0"), (2016, "are 0"), (2018, "too high"), (2021, "too high")])
+def test_team_stats_warn_for_the_seasons_yahoo_gets_wrong(monkeypatch, season, wrong):
+    """Checked against ESPN on 2026-12-22 (NM-0587); 2017 and 2022 on agree, so they stay silent."""
+    monkeypatch.setattr(y, "_get", lambda url, params=None, headers=None, **k: MODERN if "ByTeam" in url else LEGACY)
+    match = rf"{season} college football sack and interception totals .*{wrong}"
+    with pytest.warns(UserWarning, match=match):
+        y.yahoo_cfb_team_season_stats(season=season)
+    with pytest.warns(UserWarning, match=match):
+        y.yahoo_cfb_team_season_stats_legacy(season=season, category="Defense")
+    y.yahoo_cfb_team_season_stats_legacy(season=season, category="Rushing")  # not a column it gets wrong
+    for fine in (2017, 2022, 2024):
+        y.yahoo_cfb_team_season_stats(season=fine)
+
+
+def test_team_stats_before_2013_are_an_empty_frame(monkeypatch):
+    """The captured 2012 answer has no teams: a zero-row frame, and nothing to warn about."""
+    body = {
+        "data": {
+            "leagues": [
+                {
+                    "sport": {"sportId": 1, "name": "Football"},
+                    "shortName": "NCAAF",
+                    "fullName": "ncaaf",
+                    "name": "College Football",
+                    "footballStats": [],
+                }
+            ]
+        },
+        "extensions": {},
+    }
+    monkeypatch.setattr(y, "_get", lambda *a, **k: body)
+    assert y.yahoo_cfb_team_season_stats(season=2012).height == 0

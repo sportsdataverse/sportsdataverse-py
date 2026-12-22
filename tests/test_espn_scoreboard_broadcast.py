@@ -1,26 +1,31 @@
 """The ESPN scoreboard ``broadcast`` column keeps every network name ("ESPNU, ESPN+"), on real captures.
 
-``_scoreboard_event_parsing`` is shared by every ESPN league's scoreboard, so the test runs it over the
+``_scoreboard_event_parsing`` handles flat competition feeds, so the test runs it over the
 committed scoreboard captures of several sports and proves that only rows with more than one network
-change (and that those gain the extra names, in feed order, deduped).
+change (and that those gain the extra names, in feed order, deduped). Tennis uses a separate parser
+for matches grouped by draw, each with a single broadcast string.
 """
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, List
+from typing import Any
 
 import pytest
 
 from sportsdataverse._common_espn_parsers import _scoreboard_event_parsing, parse_scoreboard
+from sportsdataverse.tennis.tennis_espn_parsers import parse_tennis_scoreboard
 
 ESPN = Path(__file__).parent / "fixtures" / "espn"
-CAPTURES = sorted(
+SCOREBOARDS = sorted(
     p
     for p in ESPN.rglob("*scoreboard*.json")
     if "cdn" not in p.parts and json.loads(p.read_text("utf-8")).get("events")
 )
+TENNIS = ESPN / "tennis"
+CAPTURES = [p for p in SCOREBOARDS if TENNIS not in p.parents]
+TENNIS_CAPTURES = [p for p in SCOREBOARDS if TENNIS in p.parents]
 
 
 def _first_only(comp: dict) -> str:
@@ -30,13 +35,27 @@ def _first_only(comp: dict) -> str:
     )
 
 
-def _names(comp: dict) -> List[str]:
+def _names(comp: dict) -> list[str]:
     flat = [n for b in comp.get("broadcasts") or [] for n in (b.get("names") or [b.get("market")]) if n]
     return list(dict.fromkeys(flat))
 
 
 def test_captures_cover_several_sports() -> None:
     assert len(CAPTURES) >= 8
+    assert len(TENNIS_CAPTURES) >= 3
+
+
+@pytest.mark.parametrize("path", TENNIS_CAPTURES, ids=lambda p: str(p.relative_to(ESPN)))
+def test_tennis_broadcasts_follow_the_matches_in_each_draw(path: Path) -> None:
+    payload = json.loads(path.read_text("utf-8"))
+    expected = [
+        (int(match["id"]), match["broadcast"] or None)
+        for event in payload["events"]
+        for draw in event["groupings"]
+        for match in draw["competitions"]
+    ]
+    assert expected
+    assert parse_tennis_scoreboard(payload).select("match_id", "broadcast").rows() == expected
 
 
 @pytest.mark.parametrize("path", CAPTURES, ids=lambda p: str(p.relative_to(ESPN)))

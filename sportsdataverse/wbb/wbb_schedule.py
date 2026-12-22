@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Sized as _Sized
+from typing import Any as _Any
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json
@@ -11,13 +14,13 @@ from sportsdataverse.errors import SeasonNotFoundError
 
 
 def espn_wbb_schedule(
-    dates=None,
-    groups=50,
-    season_type=None,
-    limit=500,
-    return_as_pandas=False,
-    **kwargs,
-) -> pl.DataFrame:
+    dates: int | str | None = None,
+    groups: int | str | None = 50,
+    season_type: int | None = None,
+    limit: int = 500,
+    return_as_pandas: bool = False,
+    **kwargs: object,
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_wbb_schedule - look up the women's college basketball schedule for a given season
 
     Args:
@@ -77,7 +80,7 @@ def espn_wbb_schedule(
     return _schedule_frame(events_txt.get("events"), scoreboard_event_parsing, "wbb", return_as_pandas=return_as_pandas)
 
 
-def scoreboard_event_parsing(event):
+def scoreboard_event_parsing(event: dict[str, _Any]) -> dict[str, _Any]:
     """Flatten one ESPN scoreboard event for the schedule frame, in place.
 
     Args:
@@ -96,7 +99,9 @@ def scoreboard_event_parsing(event):
 __extract_home_away = _extract_home_away_college
 
 
-def espn_wbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs) -> pl.DataFrame:
+def espn_wbb_calendar(
+    season: int | None = None, ondays: bool | None = None, return_as_pandas: bool = False, **kwargs: object
+) -> pl.DataFrame | _pd.DataFrame:
     """espn_wbb_calendar - look up the women's college basketball calendar for a given season
 
     Args:
@@ -167,7 +172,7 @@ def espn_wbb_calendar(season=None, ondays=None, return_as_pandas=False, **kwargs
     return full_schedule.to_pandas() if return_as_pandas else full_schedule
 
 
-def __ondays_wbb_calendar(season, **kwargs):
+def __ondays_wbb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:
     url = f"https://sports.core.api.espn.com/v2/sports/basketball/leagues/womens-college-basketball/seasons/{season}/types/2/calendar/ondays?groups=50"
     txt = _download_json(download, url, **kwargs).get("eventDate").get("dates")
     result = pl.DataFrame(txt, schema=["dates"])
@@ -180,7 +185,7 @@ def __ondays_wbb_calendar(season, **kwargs):
     return result
 
 
-def most_recent_wbb_season():
+def most_recent_wbb_season() -> int:
     """Return the most recent women's college basketball season year.
 
     The women's college basketball season spans late October through early
@@ -299,7 +304,7 @@ def helper_wbb_schedule(
     if list_cols:
         import numpy as np
 
-        def _np_repr(v: object) -> str | None:
+        def _np_repr(v: _Sized | None) -> str | None:
             if v is None:
                 return None
             # Explicit 1-D object array (nested equal-length lists would
@@ -310,8 +315,8 @@ def helper_wbb_schedule(
             # numpy's defaults, so this is a no-op on today's output; it stops a
             # numpy upgrade or a caller's set_printoptions from silently
             # rewriting the released strings.
-            arr = np.empty(len(v), dtype=object)  # type: ignore[arg-type]
-            arr[:] = v  # type: ignore[call-overload]
+            arr: np.ndarray = np.empty(len(v), dtype=object)
+            arr[:] = v
             with np.printoptions(linewidth=75, threshold=1000, edgeitems=3):
                 return np.array2string(arr, max_line_width=75, threshold=1000, edgeitems=3)
 

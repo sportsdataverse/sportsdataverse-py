@@ -616,7 +616,7 @@ How the winner won it, for one or many basketball games: edges in points, the mo
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<lg>_pbp` or `game_page_frames(...)["pbp"]`), one or many games. With `wp_delta` (the game page's scored plays) it is used as given; without, each game is scored with `~sportsdataverse.nba.nba_game_page.score_win_prob` (a `neutral_site` column is honored; otherwise home court counts). |
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<lg>_pbp` or `game_page_frames(...)["pbp"]`), one or many games. With `wp_delta` (the game page's scored plays) it is used as given; without, each game is scored with `~sportsdataverse.nba.nba_game_page.score_win_prob` (a `neutral_site` column is honored; otherwise home court counts). Plays are read in the corrected play order, `order_index`, in a game where every row has a distinct one, else by `game_play_number`. |
 | `team_box` | `DataFrame` |  | The games' team box rows (`load_<lg>_team_boxscore`); a game needs both rows for edges. |
 | `player_box` | `DataFrame` |  | The games' player box rows (`load_<lg>_player_boxscore`). |
 | `league` | `str` | `'nba'` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. |

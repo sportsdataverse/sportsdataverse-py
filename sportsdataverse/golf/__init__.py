@@ -6,3 +6,9 @@ from sportsdataverse.golf.golf_espn_parsers import parse_golf_leaderboard, parse
 # PGA TOUR GraphQL API (runtime only): generated wrappers + their parsers.
 from sportsdataverse.golf.pgatour import *  # noqa: F401,F403
 from sportsdataverse.golf.pgatour_parsers import *  # noqa: F401,F403
+
+# LPGA and Epson Tour, and DP World Tour, site data (runtime only).
+from sportsdataverse.golf.lpga import *  # noqa: F401,F403
+from sportsdataverse.golf.lpga_parsers import *  # noqa: F401,F403
+from sportsdataverse.golf.dpworld import *  # noqa: F401,F403
+from sportsdataverse.golf.dpworld_parsers import *  # noqa: F401,F403

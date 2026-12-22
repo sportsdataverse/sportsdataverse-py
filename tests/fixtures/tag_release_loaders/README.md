@@ -30,10 +30,8 @@ The two `{mbb,wbb}_team_adjustment_ledger` files (season 2026) were built on 202
 schedules and box scores with the producer's own call,
 `{mbb,wbb}_adjustment_ledger(2026, main_group=True, team_names=True)`, before the tags' first publish.
 
-The men's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026 for all,
-the NBA included) were downloaded on 2026-12-22. Their three women's college twins were built that day with the
-producer's own command, `python -m wbb_data_build --dataset <name> -s 2026 -e 2026`, from wehoop-wbb-data's committed
-shots, box scores and schedules, before the tags' first publish.
+The men's and women's college rolling windows, shot curves and percentiles and the NBA and WNBA percentiles (season 2026
+for all, the NBA included) were downloaded on 2026-12-22.
 
 | Tags | Producer |
 |---|---|

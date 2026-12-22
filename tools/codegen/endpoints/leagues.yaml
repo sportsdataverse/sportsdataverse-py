@@ -195,6 +195,429 @@ leagues:
       - season_week_events
       - teams_core
       - team_core
+  # --- Tennis: param-mode family over league=atp | wta, the two https://sports.core.api.espn.com/v2/sports/tennis/leagues
+  # lists. An event is a tournament (``189-2026``) and a competition is one match, so ``event_id`` and ``cid``
+  # differ. ``endpoints`` allowlists the shorts a live probe (2026-12-22, both tours) saw return data; the
+  # tennis-scoped ones add the calendar, tournament history, weekly rankings and per-season player routes.
+  # ESPN carries no tennis odds, match statistics or point-by-point. ---
+  - prefix: tennis
+    sport: tennis
+    league: atp
+    league_param: true
+    scopes: [universal, ncaa, individual, tennis]
+    slug_doc: >-
+      ``atp`` (men) or ``wta`` (women): the two https://sports.core.api.espn.com/v2/sports/tennis/leagues lists. For a
+      tournament both tours play, the scoreboard returns every draw under either; the ``espn_tennis_game*`` functions
+      return the asked tour's draws and mixed doubles.
+    endpoints:
+      - scoreboard
+      - rankings
+      - tourschedule
+      - news
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_athletes
+      - athletes_index
+      - athlete_core
+      - athlete_career_stats
+      - athlete_eventlog
+      - events
+      - event
+      - event_competitions
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_competitor_roster
+      - event_status
+      - event_broadcasts
+      - tournaments
+      - tournament
+      - tournament_seasons
+      - tournament_season
+      - season_week_rankings
+      - season_week_ranking
+      - season_athlete
+      - season_athlete_eventlog
+      - season_athlete_statistics
+  # --- Racing: param-mode family over league=f1 | irl | nascar-premier | nascar-secondary | nascar-truck. An event is
+  # a race weekend and a competition one session: Formula 1 lists practice, qualifying and the race, the others the
+  # race alone, whose id is the event's. A competitor is a driver. ``endpoints`` allowlists the shorts a live probe
+  # (2026-12-22, all five series) saw return data; ``teams_site``, ``teams_core``, ``circuits``, ``circuit`` and
+  # ``event_competitor_status`` answer for Formula 1 only. ``summary`` is a 404 for racing. ---
+  - prefix: racing
+    sport: racing
+    league: f1
+    league_param: true
+    scopes: [universal, individual, racing]
+    slug_doc: >-
+      ``f1`` (Formula 1), ``irl`` (IndyCar), ``nascar-premier`` (Cup Series), ``nascar-secondary`` (O'Reilly
+      Series, formerly Xfinity) or ``nascar-truck`` (Truck Series).
+    endpoints:
+      - scoreboard
+      - news
+      - standings
+      - teams_site
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_athletes
+      - athlete_core
+      - athlete_eventlog
+      - events
+      - event
+      - event_competitions
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_statistics
+      - event_competitor_status
+      - event_statistics
+      - event_status
+      - event_broadcasts
+      - venues
+      - venue
+      - circuits
+      - circuit
+      - season_manufacturers
+      - season_manufacturer
+      - season_type_standings
+      - season_type_standing
+      - season_athlete
+      - season_athlete_eventlog
+      - teams_core
+  # --- MMA: param-mode family over a promotion's slug. An event is a fight card, a competition one bout and a
+  # competitor a fighter. ``endpoints`` allowlists the shorts a live probe (2026-12-22, UFC and PFL) saw return data.
+  # PFL has no statistics, judges' totals, odds, plays or officials. ESPN's UFC rankings lists have been frozen since
+  # 2021 and stay out; ``summary`` is a 404 for MMA. ---
+  - prefix: mma
+    sport: mma
+    league: ufc
+    league_param: true
+    scopes: [universal, individual, mma]
+    slug_doc: >-
+      ``ufc`` or ``pfl``, or another promotion of https://sports.core.api.espn.com/v2/sports/mma/leagues (48 on
+      2026-12-22).
+    endpoints:
+      - scoreboard
+      - news
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_athletes
+      - athlete_core
+      - athlete_eventlog
+      - athlete_record
+      - athlete_fights
+      - events
+      - event
+      - event_competitions
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_competitor_statistics
+      - event_odds
+      - event_plays
+      - event_play
+      - event_status
+      - event_officials
+      - event_official_detail
+      - event_broadcasts
+      - venue
+      - season_athlete_eventlog
+  # --- Rugby union: param-mode family whose league slugs are numbers. ``endpoints`` allowlists the shorts a live probe
+  # (2026-12-22) saw return data for the Six Nations (180659), Champions Cup (271937) or Major League Rugby
+  # (289262). Lineups and plays exist for the first two only, and match statistics for the Six Nations. ---
+  - prefix: rugby
+    sport: rugby
+    league: '180659'
+    league_param: true
+    scopes: [universal]
+    slug_doc: >-
+      ESPN's league number, as text: ``180659`` Six Nations, ``271937`` Champions Cup, ``289262`` Major League
+      Rugby, ``164205`` Rugby World Cup, ``242041`` Super Rugby Pacific, ``267979`` Premiership, ``270557``
+      United Rugby Championship, ``270559`` Top 14, ``244293`` Rugby Championship.
+      https://sports.core.api.espn.com/v2/sports/rugby/leagues lists all 25.
+    endpoints:
+      - scoreboard
+      - summary
+      - news
+      - conferences
+      - teams_site
+      - team
+      - standings
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_groups
+      - season_group
+      - season_group_children
+      - season_teams
+      - season_team
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_competitor_roster
+      - event_competitor_statistics
+      - event_plays
+      - event_play
+      - event_situation
+      - teams_core
+      - team_core
+      - venues
+      - venue
+      - franchises
+      - franchise
+      - positions
+      - position
+  # --- Rugby league: the NRL, ESPN's only rugby league competition (slug ``3``). ``endpoints`` allowlists the shorts a
+  # live probe (2026-12-22, the 2026 season) saw return data. ---
+  - prefix: rugby_league
+    sport: rugby-league
+    league: '3'
+    league_param: true
+    scopes: [universal]
+    slug_doc: >-
+      ``3``, the NRL: the only league https://sports.core.api.espn.com/v2/sports/rugby-league/leagues lists.
+    endpoints:
+      - scoreboard
+      - summary
+      - news
+      - conferences
+      - teams_site
+      - team
+      - standings
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_groups
+      - season_group
+      - season_group_children
+      - season_weeks
+      - season_week
+      - season_week_events
+      - season_teams
+      - season_team
+      - season_athletes
+      - athlete_core
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_competitor_roster
+      - event_competitor_statistics
+      - event_plays
+      - event_play
+      - event_situation
+      - teams_core
+      - team_core
+      - venues
+      - venue
+      - franchises
+      - franchise
+      - positions
+      - position
+  # --- Australian football: the AFL, ESPN's only league of the sport. ``endpoints`` allowlists the shorts a live probe
+  # (2026-12-22, the 2026 Grand Final) saw return data. ---
+  - prefix: australian_football
+    sport: australian-football
+    league: afl
+    league_param: true
+    scopes: [universal]
+    slug_doc: >-
+      ``afl``, the only league https://sports.core.api.espn.com/v2/sports/australian-football/leagues lists.
+    endpoints:
+      - scoreboard
+      - summary
+      - news
+      - teams_site
+      - team
+      - team_schedule
+      - standings
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_weeks
+      - season_week
+      - season_week_events
+      - season_teams
+      - season_team
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_competitor_leaders
+      - event_competitor_roster
+      - event_leaders
+      - event_plays
+      - event_play
+      - teams_core
+      - team_core
+      - venues
+      - venue
+      - positions
+      - position
+  # --- Volleyball: param-mode family over league=womens-college-volleyball | mens-college-volleyball. ``endpoints``
+  # allowlists the shorts a live probe (2026-12-22, both leagues) saw return data. Plays, player statistics, rosters
+  # and leaders exist for the women's league only; season weeks and franchises were listed for the men's. ---
+  - prefix: volleyball
+    sport: volleyball
+    league: womens-college-volleyball
+    league_param: true
+    scopes: [universal, ncaa]
+    slug_doc: >-
+      ``womens-college-volleyball`` or ``mens-college-volleyball``.
+      https://sports.core.api.espn.com/v2/sports/volleyball/leagues also lists four leagues outside college.
+    endpoints:
+      - scoreboard
+      - summary
+      - news
+      - conferences
+      - rankings
+      - teams_site
+      - team
+      - team_schedule
+      - standings
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_groups
+      - season_group
+      - season_group_children
+      - season_group_teams
+      - season_weeks
+      - season_week
+      - season_week_rankings
+      - season_teams
+      - season_team
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_competitor_leaders
+      - event_competitor_roster
+      - event_competitor_statistics
+      - event_plays
+      - event_play
+      - event_situation
+      - event_broadcasts
+      - athlete_core
+      - athlete_overview
+      - teams_core
+      - team_core
+      - venues
+      - venue
+      - franchises
+      - franchise
+  # --- Water polo: param-mode family over league=mens-college-water-polo | womens-college-water-polo. ``endpoints``
+  # allowlists the shorts a live probe (2026-12-22, both leagues) saw return data: scores and quarters of the few
+  # matches ESPN lists (the men's 2026 season has seven), no player data. ---
+  - prefix: water_polo
+    sport: water-polo
+    league: mens-college-water-polo
+    league_param: true
+    scopes: [universal]
+    slug_doc: >-
+      ``mens-college-water-polo`` or ``womens-college-water-polo``.
+    endpoints:
+      - scoreboard
+      - summary
+      - team
+      - team_schedule
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_teams
+      - season_team
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_broadcasts
+      - teams_core
+      - team_core
+  # --- Field hockey: the women's college league, ESPN's only one. ``endpoints`` allowlists the shorts a live probe
+  # (2026-12-22) saw return data: scores, quarters, rankings and conferences, no player data. ---
+  - prefix: field_hockey
+    sport: field-hockey
+    league: womens-college-field-hockey
+    league_param: true
+    scopes: [universal, ncaa]
+    slug_doc: >-
+      ``womens-college-field-hockey``, the only league
+      https://sports.core.api.espn.com/v2/sports/field-hockey/leagues lists.
+    endpoints:
+      - scoreboard
+      - summary
+      - news
+      - conferences
+      - rankings
+      - team
+      - team_schedule
+      - league_root
+      - season_pointer
+      - seasons
+      - season_info
+      - season_types
+      - season_type
+      - season_groups
+      - season_group
+      - season_group_children
+      - season_week_rankings
+      - season_teams
+      - season_team
+      - events
+      - event
+      - event_competition
+      - event_competitors
+      - event_competitor
+      - event_competitor_linescores
+      - event_status
+      - event_broadcasts
+      - teams_core
+      - team_core
   # Keep the existing flat PWHL namespace and HockeyTech loaders. ESPN's
   # summary has game headers; its PWHL play and box score detail is not reliable.
   - prefix: pwhl

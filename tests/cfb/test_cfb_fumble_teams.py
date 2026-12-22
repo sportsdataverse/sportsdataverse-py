@@ -80,6 +80,28 @@ def test_return_attribution_without_scrimmage_flags(monkeypatch, game_id):
     assert checked and all(checked)
 
 
+def test_attribution_preserves_repeated_plays_in_input_order(monkeypatch):
+    """Repeated slices of a real game must carry their original credits with them."""
+    game_id = 401767513
+    original = CFBPlayProcess._CFBPlayProcess__add_attribution_cols
+    checked = []
+
+    def check_repeated_rows(self, play_df):
+        full = original(self, play_df)
+        assert full.height == play_df.height
+        assert full["id"].equals(play_df["id"])
+        assert full["penalized_team"].drop_nulls().len() > 0
+        repeated = pl.concat([play_df.reverse(), play_df])
+        expected = pl.concat([full.reverse(), full])
+        assert_frame_equal(original(self, repeated), expected, check_exact=True)
+        checked.append(play_df.height)
+        return full
+
+    monkeypatch.setattr(CFBPlayProcess, "_CFBPlayProcess__add_attribution_cols", check_repeated_rows)
+    _parse(game_id, _summary(game_id))
+    assert checked and all(checked)
+
+
 def test_a_return_fumble_the_kicking_team_recovers_is_lost():
     """401767513 (North Dakota State-Youngstown State 2025): the loss at the 9 was missed."""
     play = _play(_game(401767513).plays_frame, 401767513281)

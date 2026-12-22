@@ -35,6 +35,12 @@ runtime getter returns it. For a `*Compressed*` operation, that means the base64
 | `hole_details_R2026014_014_12.json` | `holeDetails` | `{"tournamentId": "R2026014", "courseId": "014", "hole": 12}` |
 | `scorecard_stats_R2026014_28237.json` | `scorecardStatsV3Compressed` | `{"id": "R2026014", "playerId": "28237"}` |
 | `player_results_28237_R.json` | `playerProfileTournamentResults` | `{"playerId": "28237", "tourCode": "R"}` |
+| `priority_ranking_R_2026.json` | `priorityRankings` | `{"tourCode": "R", "year": 2026}` (the first 10 of 48 categories) |
+| `tour_cups_R.json` | `tourCups` | `{"tour": "R", "year": 2026}` |
+| `university_rankings.json` | `universityRankings` | `{}` (class of 2027; the first 8 of 56 players) |
+| `university_total_points.json` | `universityTotalPoints` | `{}` (class of 2026) |
+
+The last four were captured 2026-12-22.
 
 The leaderboard, scorecard and tee-times captures come from full-selection documents. Their selection is
 `{ id payload }`, the same as the shipped document. The 2026 FedExCup (`02671`, `year: 2026`) answered with an empty

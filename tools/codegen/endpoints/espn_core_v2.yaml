@@ -36,6 +36,31 @@ endpoints:
   league_example_args:
     lacrosse:
       season: 2026
+    tennis:
+      season: 2026
+    racing:
+      season: 2026
+    mma:
+      season: 2026
+    rugby:
+      season: 2026
+    rugby_league:
+      season: 2026
+    australian_football:
+      season: 2026
+    volleyball:
+      season: 2026
+    water_polo:
+      season: 2026
+    field_hockey:
+      season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+    racing:
+      season: 'Season (YYYY).'
+    mma:
+      season: 'Season (YYYY).'
 - short: season_types
   returns_schema: season_types
   scope: universal
@@ -50,6 +75,31 @@ endpoints:
   league_example_args:
     lacrosse:
       season: 2026
+    tennis:
+      season: 2026
+    racing:
+      season: 2026
+    mma:
+      season: 2026
+    rugby:
+      season: 2026
+    rugby_league:
+      season: 2026
+    australian_football:
+      season: 2026
+    volleyball:
+      season: 2026
+    water_polo:
+      season: 2026
+    field_hockey:
+      season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+    racing:
+      season: 'Season (YYYY).'
+    mma:
+      season: 'Season (YYYY).'
 - short: season_type
   returns_schema: season_type
   scope: universal
@@ -69,6 +119,43 @@ endpoints:
     lacrosse:
       season: 2026
       season_type: 2
+    tennis:
+      season: 2026
+      season_type: 2
+    racing:
+      season: 2026
+      season_type: 2
+    mma:
+      season: 2026
+      season_type: 2
+    rugby:
+      season: 2026
+      season_type: 1
+    rugby_league:
+      season: 2026
+      season_type: 2
+    australian_football:
+      season: 2026
+      season_type: 3
+    volleyball:
+      season: 2026
+      season_type: 2
+    water_polo:
+      season: 2026
+      season_type: 2
+    field_hockey:
+      season: 2026
+      season_type: 2
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; tennis has one, 2.'
+    racing:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; racing has one, 2.'
+    mma:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; MMA has one, 2.'
 - short: season_group
   returns_schema: season_group
   scope: universal
@@ -93,6 +180,22 @@ endpoints:
       season: 2026
       season_type: 2
       group_id: 118
+    rugby:
+      season: 2026
+      season_type: 1
+      group_id: 1
+    rugby_league:
+      season: 2026
+      season_type: 2
+      group_id: 1
+    volleyball:
+      season: 2026
+      season_type: 2
+      group_id: 90
+    field_hockey:
+      season: 2026
+      season_type: 2
+      group_id: 90
 - short: season_groups
   returns_schema: season_groups
   scope: universal
@@ -110,6 +213,18 @@ endpoints:
     season_type: 2
   league_example_args:
     lacrosse:
+      season: 2026
+      season_type: 2
+    rugby:
+      season: 2026
+      season_type: 1
+    rugby_league:
+      season: 2026
+      season_type: 2
+    volleyball:
+      season: 2026
+      season_type: 2
+    field_hockey:
       season: 2026
       season_type: 2
 - short: season_group_teams
@@ -141,6 +256,10 @@ endpoints:
       season: 2026
       season_type: 2
       group_id: 118
+    volleyball:
+      season: 2026
+      season_type: 2
+      group_id: 90
 - short: season_group_children
   returns_schema: season_group_children
   scope: universal
@@ -173,6 +292,22 @@ endpoints:
   league_example_args:
     lacrosse:
       league: 'mens-college-lacrosse'
+      season: 2026
+      season_type: 2
+      group_id: 90
+    rugby:
+      season: 2026
+      season_type: 1
+      group_id: 1
+    rugby_league:
+      season: 2026
+      season_type: 2
+      group_id: 1
+    volleyball:
+      season: 2026
+      season_type: 2
+      group_id: 90
+    field_hockey:
       season: 2026
       season_type: 2
       group_id: 90
@@ -229,6 +364,16 @@ endpoints:
   example_args:
     season: 2024
     season_type: 2
+  league_example_args:
+    rugby_league:
+      season: 2026
+      season_type: 2
+    australian_football:
+      season: 2026
+      season_type: 3
+    volleyball:
+      season: 2026
+      season_type: 2
 - short: season_week
   returns_schema: season_week
   scope: universal
@@ -248,6 +393,19 @@ endpoints:
     season: 2024
     season_type: 2
     week: 1
+  league_example_args:
+    rugby_league:
+      season: 2026
+      season_type: 2
+      week: 1
+    australian_football:
+      season: 2026
+      season_type: 3
+      week: 1
+    volleyball:
+      season: 2026
+      season_type: 2
+      week: 12
 - short: season_week_powerindex
   scope: universal
   # WEEKLY HISTORICAL FPI -- the point-in-time table. Each row carries its own
@@ -304,6 +462,15 @@ endpoints:
     season: 2024
     season_type: 2
     week: 1
+  league_example_args:
+    rugby_league:
+      season: 2026
+      season_type: 2
+      week: 1
+    australian_football:
+      season: 2026
+      season_type: 3
+      week: 1
 - short: season_teams
   returns_schema: season_teams
   scope: universal
@@ -328,6 +495,18 @@ endpoints:
   league_example_args:
     lacrosse:
       season: 2026
+    rugby:
+      season: 2026
+    rugby_league:
+      season: 2026
+    australian_football:
+      season: 2026
+    volleyball:
+      season: 2026
+    water_polo:
+      season: 2026
+    field_hockey:
+      season: 2026
 - short: season_team
   returns_schema: season_team
   scope: universal
@@ -347,6 +526,24 @@ endpoints:
     lacrosse:
       season: 2026
       team_id: '122896'
+    rugby:
+      season: 2026
+      team_id: '3'
+    rugby_league:
+      season: 2026
+      team_id: '289199'
+    australian_football:
+      season: 2026
+      team_id: '1'
+    volleyball:
+      season: 2026
+      team_id: '221'
+    water_polo:
+      season: 2026
+      team_id: '26'
+    field_hockey:
+      season: 2026
+      team_id: '77'
 - short: season_athletes
   returns_schema: season_athletes
   scope: universal
@@ -367,6 +564,24 @@ endpoints:
   parser: parse_items
   example_args:
     season: 2024
+  league_example_args:
+    tennis:
+      season: 2026
+    racing:
+      season: 2026
+    mma:
+      season: 2026
+    rugby_league:
+      season: 2026
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      limit: 'Players per page.'
+      page: 'Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.'
+    racing:
+      season: 'Season (YYYY).'
+    mma:
+      season: 'Season (YYYY).'
 - short: season_coaches
   returns_schema: season_coaches
   scope: universal
@@ -571,6 +786,12 @@ endpoints:
     wwc: {active: null}
     wc: {active: null}
   parser: parse_items
+  league_param_docs:
+    tennis:
+      active: >-
+        True for the players ESPN marks active; None for every player. ESPN answers False with the active list too.
+      limit: 'Players per page.'
+      page: 'Page of the results, from 1. ESPN keeps one list for both tours, so ``atp`` and ``wta`` return the same players.'
 - short: athlete_core
   returns_schema: athlete_core
   scope: universal
@@ -582,6 +803,24 @@ endpoints:
   parser: parse_single_entity
   example_args:
     athlete_id: '4239'
+  league_example_args:
+    tennis:
+      athlete_id: '9250'
+    racing:
+      athlete_id: '4665'
+    mma:
+      athlete_id: '4049391'
+    rugby_league:
+      athlete_id: '292355'
+    volleyball:
+      athlete_id: '3928874'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
+    racing:
+      athlete_id: 'ESPN driver id.'
+    mma:
+      athlete_id: 'ESPN fighter id.'
 - short: athlete_career_stats
   returns_schema: athlete_career_stats
   scope: universal
@@ -612,6 +851,12 @@ endpoints:
       athlete_id: '4611413'
     wbb:
       athlete_id: '4703591'
+    tennis:
+      athlete_id: '9250'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
+      stat_type: 'Not a tennis filter; every value returns the career totals.'
 - short: athlete_statisticslog
   returns_schema: athlete_statisticslog
   scope: universal
@@ -635,6 +880,20 @@ endpoints:
   # 4239 answered 404 (no current-season log); 3945274 answered 20 games (2026-12-05).
   example_args:
     athlete_id: '3945274'
+  league_example_args:
+    tennis:
+      athlete_id: '9250'
+    racing:
+      athlete_id: '4665'
+    mma:
+      athlete_id: '4049391'
+  league_param_docs:
+    tennis:
+      athlete_id: 'ESPN athlete id, e.g. from the rankings.'
+    racing:
+      athlete_id: 'ESPN driver id.'
+    mma:
+      athlete_id: 'ESPN fighter id.'
 - short: athlete_contracts
   returns_schema: athlete_contracts
   scope: universal
@@ -695,6 +954,20 @@ endpoints:
   parser: parse_items
   example_args:
     athlete_id: '4239'
+# MMA only: the route above, which does hold rows for fighters, under its own name. Probed 2026-12-22 (UFC and PFL).
+- short: athlete_record
+  returns_schema: athlete_record
+  scope: mma
+  summary: A fighter's career record, with the wins and losses by knockout and submission.
+  path: /{sport}/leagues/{league}/athletes/{athlete_id}/records
+  path_params:
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN fighter id, as ``fighter_1_id`` gives it.'
+  parser: parse_items
+  example_args:
+    athlete_id: '4049391'
 - short: athlete_injuries
   related:
     injuries: the league-wide injury feed, every team in one request (Site v2).
@@ -924,6 +1197,31 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+    racing:
+      event_id: '600057451'
+    mma:
+      event_id: '600061400'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
 - short: event_competition
   returns_schema: event_competition
   scope: universal
@@ -942,6 +1240,43 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+    racing:
+      event_id: '600057451'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_competitors
   returns_schema: event_competitors
   scope: universal
@@ -960,6 +1295,43 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+    racing:
+      event_id: '600057451'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_competitor
   returns_schema: event_competitor
   scope: universal
@@ -986,6 +1358,56 @@ endpoints:
     nba:
       event_id: '401584793'
       team_id: '15'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+      team_id: '9250'
+    racing:
+      event_id: '600057451'
+      team_id: '4665'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      team_id: '4049391'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+      team_id: '3'
+    rugby_league:
+      event_id: '604844'
+      team_id: '289199'
+    australian_football:
+      event_id: '1133711'
+      team_id: '1'
+    volleyball:
+      event_id: '401933362'
+      team_id: '221'
+    water_polo:
+      event_id: '401932700'
+      team_id: '26'
+    field_hockey:
+      event_id: '401920142'
+      team_id: '77'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      team_id: 'Driver id, the same number as ``athlete_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      team_id: 'Fighter id, the same number as ``athlete_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_competitor_roster
   returns_schema: event_competitor_roster
   scope: universal
@@ -1009,6 +1431,30 @@ endpoints:
     nba:
       event_id: '401584793'
       team_id: '15'
+    tennis:  # a doubles pair; a singles player has no roster
+      event_id: '189-2026'
+      cid: '182906'
+      team_id: '1627-2695'
+    rugby:
+      event_id: '602514'
+      team_id: '3'
+    rugby_league:
+      event_id: '604844'
+      team_id: '289199'
+    australian_football:
+      event_id: '1133711'
+      team_id: '1'
+    volleyball:
+      event_id: '401933362'
+      team_id: '221'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
 - short: event_competitor_linescores
   returns_schema: event_competitor_linescores
   scope: universal
@@ -1035,6 +1481,46 @@ endpoints:
     lacrosse:
       event_id: '401867221'
       team_id: '122896'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+      team_id: '9250'
+    mma:
+      event_id: '600061400'
+      team_id: '4049391'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+      team_id: '3'
+    rugby_league:
+      event_id: '604844'
+      team_id: '289199'
+    australian_football:
+      event_id: '1133711'
+      team_id: '1'
+    volleyball:
+      event_id: '401933362'
+      team_id: '221'
+    water_polo:
+      event_id: '401932700'
+      team_id: '26'
+    field_hockey:
+      event_id: '401920142'
+      team_id: '77'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+      team_id: >-
+        Competitor id: a player's id, or a doubles pair's joined ids (``1627-2695``), as ``competitor_id`` gives it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      team_id: 'Fighter id, the same number as ``athlete_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_competitor_statistics
   returns_schema: event_competitor_statistics
   scope: universal
@@ -1079,6 +1565,36 @@ endpoints:
     wbb:
       event_id: '401603353'
       team_id: '2628'
+    racing:
+      event_id: '600057451'
+      team_id: '4665'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      team_id: '4049391'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+      team_id: '3'
+    rugby_league:
+      event_id: '604844'
+      team_id: '289199'
+    volleyball:
+      event_id: '401933362'
+      team_id: '221'
+  league_param_docs:
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      team_id: 'Driver id, the same number as ``athlete_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      team_id: 'Fighter id, the same number as ``athlete_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 # The competitor document's ``record`` $ref points at ``.../records`` (plural); the old
 # ``.../record`` path is 404 in every league. ``/records`` answered a page of record items
 # (overall, home, road, ...) in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl (2026-12-15).
@@ -1157,6 +1673,12 @@ endpoints:
     wbb:
       event_id: '401603353'
       team_id: '2628'
+    australian_football:
+      event_id: '1133711'
+      team_id: '1'
+    volleyball:
+      event_id: '401933362'
+      team_id: '221'
 - short: event_odds
   returns_schema: event_odds
   scope: universal
@@ -1172,6 +1694,16 @@ endpoints:
   parser: parse_items
   example_args:
     event_id: '401584793'
+  league_example_args:
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+  league_param_docs:
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_probabilities
   returns_schema: event_probabilities
   scope: universal
@@ -1218,6 +1750,24 @@ endpoints:
   parser: parse_event_plays
   example_args:
     event_id: '401584793'
+  league_example_args:
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+  league_param_docs:
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_play
   returns_schema: event_play
   scope: universal
@@ -1241,6 +1791,29 @@ endpoints:
     nba:
       event_id: '401584793'
       play_id: '4015847934'
+    mma:
+      event_id: '600061400'
+      play_id: '26827'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+      play_id: '1833146'
+    rugby_league:
+      event_id: '604844'
+      play_id: '1891110'
+    australian_football:
+      event_id: '1133711'
+      play_id: '6314273'
+    volleyball:
+      event_id: '401933362'
+      play_id: '401933362000045'
+  league_param_docs:
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      play_id: 'Play id, from the bout''s plays.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_play_personnel
   returns_schema: event_play_personnel
   scope: universal
@@ -1294,6 +1867,13 @@ endpoints:
   parser: parse_single_entity
   example_args:
     event_id: '401584793'
+  league_example_args:
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    volleyball:
+      event_id: '401933362'
 - short: event_status
   returns_schema: event_status
   scope: universal
@@ -1312,6 +1892,43 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+    racing:
+      event_id: '600057451'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+    rugby:
+      event_id: '602514'
+    rugby_league:
+      event_id: '604844'
+    australian_football:
+      event_id: '1133711'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_officials
   returns_schema: event_officials
   scope: universal
@@ -1327,6 +1944,16 @@ endpoints:
   parser: parse_items
   example_args:
     event_id: '401584793'
+  league_example_args:
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+  league_param_docs:
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_broadcasts
   returns_schema: event_broadcasts
   scope: universal
@@ -1345,6 +1972,37 @@ endpoints:
   league_example_args:
     lacrosse:
       event_id: '401867221'
+    tennis:
+      event_id: '189-2026'
+      cid: '182677'
+    racing:
+      event_id: '600057451'
+      cid: '401839147'
+    mma:
+      event_id: '600061400'
+      cid: '401913646'
+    volleyball:
+      event_id: '401933362'
+    water_polo:
+      event_id: '401932700'
+    field_hockey:
+      event_id: '401920142'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      cid: >-
+        Match (competition) id, from ``espn_tennis_game_competitions`` or the scoreboard's ``match_id``.
+        Always pass it: the default, ``event_id``, is no match.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: event_predictor
   returns_schema: event_predictor
   scope: universal
@@ -1442,6 +2100,8 @@ endpoints:
       event_id: '401856760'
     mlb:
       event_id: '401816943'
+    australian_football:
+      event_id: '1133711'
 # 404 in nba, wnba, mbb, wbb, nfl, cfb, mlb and nhl for a played game of each league
 # (2026-12-15); the competition document carries no scoringplays link.
 - short: event_scoringplays
@@ -1486,6 +2146,18 @@ endpoints:
   example_args:
     event_id: '401584793'
     official_id: '1'
+  league_example_args:
+    mma:
+      event_id: '600061400'
+      official_id: '2593952'
+      cid: '401913646'
+  league_param_docs:
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+      official_id: 'Official id, from the bout''s officials.'
+      cid: >-
+        Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is
+        the card and not a bout.
 - short: teams_core
   related:
     teams_site: the team list itself, with names and ids (Site v2).
@@ -1527,6 +2199,18 @@ endpoints:
     golf:  # a team match-play league (pga answers 400); probed 2026-11-26
       league: tgl
       team_id: '130349'
+    rugby:
+      team_id: '3'
+    rugby_league:
+      team_id: '289199'
+    australian_football:
+      team_id: '1'
+    volleyball:
+      team_id: '221'
+    water_polo:
+      team_id: '26'
+    field_hockey:
+      team_id: '77'
 - short: venues
   returns_schema: venues
   scope: universal
@@ -1550,6 +2234,19 @@ endpoints:
   parser: parse_single_entity
   example_args:
     venue_id: '3663'
+  league_example_args:
+    racing:
+      venue_id: 1
+    mma:
+      venue_id: 20
+    rugby:
+      venue_id: 16102
+    rugby_league:
+      venue_id: 289224
+    australian_football:
+      venue_id: 1
+    volleyball:
+      venue_id: 137
 - short: franchises
   returns_schema: franchises
   scope: universal
@@ -1574,6 +2271,12 @@ endpoints:
   league_example_args:
     lacrosse:
       franchise_id: '122896'
+    rugby:
+      franchise_id: 1
+    rugby_league:
+      franchise_id: 289194
+    volleyball:
+      franchise_id: 221
 # The season-less /leagues/{league}/coaches list 404s at ESPN for every league
 # (verified nfl/nba/cfb) -- removed. The season-scoped `season_coaches`
 # (/seasons/{season}/coaches) is the working coaches list; the coach-detail
@@ -1828,6 +2531,23 @@ endpoints:
       season: 2026
       season_type: 2
       week: 1
+    tennis:
+      season: 2026
+      season_type: 2
+      week: 51
+    volleyball:
+      season: 2026
+      season_type: 2
+      week: 12
+    field_hockey:
+      season: 2026
+      season_type: 2
+      week: 12
+  league_param_docs:
+    tennis:
+      season: 'Season (YYYY).'
+      season_type: 'Season phase; tennis has one, 2.'
+      week: 'Week of the season, from 1. A week with no new list is a 404.'
 - short: season_qbr
   returns_schema: season_qbr
   scope: football
@@ -1905,3 +2625,354 @@ endpoints:
   parser: parse_single_entity
   example_args:
     athlete_id: '4239'
+# Sports of individual athletes (scope ``individual``) and tennis only (scope ``tennis``), down to
+# ``season_athlete_statistics``. Probed 2026-12-22. A tennis event is a whole tournament
+# (``<tournament id>-<season>``), a fight card or a Formula 1 weekend holds several bouts or sessions, so the list of
+# competitions is a data route of its own; team sports have one competition per event.
+- short: event_competitions
+  returns_schema: event_competitions
+  scope: individual
+  summary: 'The competitions of one event: tennis matches, the bouts of a fight card or racing sessions.'
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions
+  path_params:
+  - name: event_id
+    type: int|str
+    required: true
+    description: 'ESPN event id, from the scoreboard.'
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 1000
+    description: Competitions per page.
+  - name: page
+    query_key: page
+    type: int
+    default: 1
+    description: Page of the competitions, from 1.
+  parser: parse_items
+  example_args:
+    event_id: '189-2026'
+  league_example_args:
+    racing:
+      event_id: '600057451'
+    mma:
+      event_id: '600061400'
+  league_param_docs:
+    tennis:
+      event_id: 'ESPN event id, ``<tournament id>-<season>`` (``189-2026`` is the 2026 US Open).'
+      limit: Matches per page; a major has about 325 per tour.
+      page: Page of the matches, from 1.
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+    mma:
+      event_id: 'ESPN event id: one fight card, from the scoreboard''s ``event_id``.'
+- short: tournament
+  returns_schema: tournament
+  scope: tennis
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  parser: parse_single_entity
+  example_args:
+    tournament_id: '189'
+- short: tournament_seasons
+  returns_schema: tournament_seasons
+  scope: tennis
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}/seasons
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 200
+  parser: parse_items
+  example_args:
+    tournament_id: '189'
+- short: tournament_season
+  returns_schema: tournament_season
+  scope: tennis
+  summary: Champions and runners-up of one tournament in one season, by draw.
+  path: /{sport}/leagues/{league}/tournaments/{tournament_id}/seasons/{season}
+  path_params:
+  - name: tournament_id
+    type: int|str
+    required: true
+    description: 'ESPN tournament id, the same every season (189 is the US Open); ``event_id`` starts with it.'
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  parser: parse_single_entity
+  example_args:
+    tournament_id: '189'
+    season: 2026
+# A week with no new list is a 404 (atp 2026: weeks 1, 10, 12 and 52).
+- short: season_week_ranking
+  returns_schema: season_week_ranking
+  scope: tennis
+  summary: The tour ranking of one season week, back to at least 2015.
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/weeks/{week}/rankings/{ranking_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; tennis has one, 2.'
+  - name: week
+    type: int|str
+    required: true
+    description: 'Week of the season, from 1. A week with no new list is a 404.'
+  - name: ranking_id
+    type: int|str
+    required: true
+    description: 'ESPN ranking id: 1 for ``atp``, 2 for ``wta``.'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    season_type: 2
+    week: 51
+    ranking_id: 1
+- short: season_athlete
+  returns_schema: season_athlete
+  scope: individual
+  path: /{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id.'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    athlete_id: '9250'
+  league_example_args:
+    racing:
+      season: 2026
+      athlete_id: '4665'
+  league_param_docs:
+    racing:
+      season: 'Season (YYYY).'
+      athlete_id: 'ESPN driver id.'
+- short: season_athlete_eventlog
+  returns_schema: season_athlete_eventlog
+  scope: individual
+  summary: The matches, bouts or races one athlete was entered in during one season.
+  path: /{sport}/leagues/{league}/seasons/{season}/athletes/{athlete_id}/eventlog
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id.'
+  parser: parse_athlete_eventlog
+  example_args:
+    season: 2026
+    athlete_id: '9250'
+  league_example_args:
+    racing:
+      season: 2026
+      athlete_id: '4665'
+    mma:
+      season: 2026
+      athlete_id: '4049391'
+  league_param_docs:
+    racing:
+      season: 'Season (YYYY).'
+      athlete_id: 'ESPN driver id.'
+    mma:
+      season: 'Season (YYYY).'
+      athlete_id: 'ESPN fighter id.'
+- short: season_athlete_statistics
+  returns_schema: season_athlete_statistics
+  scope: tennis
+  summary: One player's season totals (singles won and lost, titles, prize money).
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/athletes/{athlete_id}/statistics
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; tennis has one, 2.'
+  - name: athlete_id
+    type: int|str
+    required: true
+    description: 'ESPN athlete id, e.g. from the rankings.'
+  parser: parse_athlete_career_stats
+  example_args:
+    season: 2026
+    season_type: 2
+    athlete_id: '9250'
+# Motorsport only, down to ``event_competitor_status``. Probed 2026-12-22 for f1, irl and the three NASCAR series.
+- short: circuits
+  returns_schema: circuits
+  scope: racing
+  summary: The circuits of a series, as reference links (Formula 1 only; the others answer an empty list).
+  path: /{sport}/leagues/{league}/circuits
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 1000
+  parser: parse_items
+  example_args: {}
+- short: circuit
+  returns_schema: circuit
+  scope: racing
+  summary: One circuit, with its length, turns, race distance and lap record holder.
+  path: /{sport}/leagues/{league}/circuits/{circuit_id}
+  path_params:
+  - name: circuit_id
+    type: int|str
+    required: true
+    description: 'ESPN circuit id, from the scoreboard''s ``circuit_id``.'
+  parser: parse_single_entity
+  example_args:
+    circuit_id: 601
+- short: season_manufacturers
+  returns_schema: season_manufacturers
+  scope: racing
+  summary: The manufacturers and constructors ESPN lists for a season, as reference links.
+  path: /{sport}/leagues/{league}/seasons/{season}/manufacturers
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  extra_params:
+  - name: limit
+    query_key: limit
+    type: int
+    default: 1000
+  parser: parse_items
+  example_args:
+    season: 2026
+- short: season_manufacturer
+  returns_schema: season_manufacturer
+  scope: racing
+  path: /{sport}/leagues/{league}/seasons/{season}/manufacturers/{manufacturer_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: manufacturer_id
+    type: int|str
+    required: true
+    description: 'ESPN manufacturer id. A constructor''s is the ``team_id`` of the standings.'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    manufacturer_id: 106967
+- short: season_type_standings
+  returns_schema: season_type_standings
+  scope: racing
+  summary: The standings tables of a season, as reference links.
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/standings
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; racing has one, 2.'
+  parser: parse_items
+  example_args:
+    season: 2026
+    season_type: 2
+- short: season_type_standing
+  returns_schema: season_type_standing
+  scope: racing
+  summary: One championship table with every season total ESPN keeps, one row per driver or constructor.
+  path: /{sport}/leagues/{league}/seasons/{season}/types/{season_type}/standings/{standings_id}
+  path_params:
+  - name: season
+    type: int|str
+    required: true
+    description: 'Season (YYYY).'
+  - name: season_type
+    type: int|str
+    required: true
+    description: 'Season phase; racing has one, 2.'
+  - name: standings_id
+    type: int|str
+    required: true
+    description: 'Table id: 0 is the drivers, 1 the constructors (Formula 1 only).'
+  parser: parse_single_entity
+  example_args:
+    season: 2026
+    season_type: 2
+    standings_id: 0
+- short: event_statistics
+  returns_schema: event_competitor_statistics
+  scope: racing
+  summary: Totals of one race or session, such as lead changes and cautions.
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/statistics
+  path_params:
+  - name: event_id
+    type: int|str
+    required: true
+  - name: cid
+    type: int|str
+    required: false
+    default_from: event_id
+  parser: parse_event_competitor_statistics
+  example_args:
+    event_id: '600057451'
+    cid: '401839147'
+  league_param_docs:
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.
+- short: event_competitor_status
+  returns_schema: event_competitor_status
+  scope: racing
+  summary: A driver's status in one session (running, retired, laps down); Formula 1 only.
+  path: /{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/competitors/{team_id}/status
+  path_params:
+  - name: event_id
+    type: int|str
+    required: true
+  - name: team_id
+    type: int|str
+    required: true
+  - name: cid
+    type: int|str
+    required: false
+    default_from: event_id
+  parser: parse_single_entity
+  example_args:
+    event_id: '600057451'
+    cid: '401839147'
+    team_id: '4665'
+  league_param_docs:
+    racing:
+      event_id: 'ESPN event id: one race weekend, from the scoreboard''s ``event_id``.'
+      team_id: 'Driver id, the same number as ``athlete_id``.'
+      cid: >-
+        Session (competition) id, from the scoreboard's ``session_id``. The default, ``event_id``, is right for
+        NASCAR and IndyCar; Formula 1 needs it.

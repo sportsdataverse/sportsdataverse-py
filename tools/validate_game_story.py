@@ -151,9 +151,18 @@ def _mlb(season: int, data_dir: Path) -> tuple[dict, pl.DataFrame, pl.DataFrame]
     )
     pbp, wpa = _rd(data_dir, f"mlb_pbp_{season}"), _rd(data_dir, f"mlb_wpa_{season}")
     story = mlb_game_story(pbp, sched, wpa, _rd(data_dir, f"mlb_re24_{season}"))
-    # G2 reference: the release's WPA moved back to the PA that made it (index 0 is the pregame step)
-    ref = wpa.filter(pl.col("at_bat_index") > 0).select(
-        pl.col("game_id").cast(pl.Int64), (pl.col("at_bat_index") - 1).cast(pl.Int64).alias("order"), "wpa"
+    # G2 reference: the WPA on the PA that made it. Files up to December 2026 keyed it to the next index, which
+    # leaves a value past the game's last PA.
+    last_pa = pbp.group_by(pl.col("game_pk").cast(pl.Int64).alias("game_id")).agg(
+        pl.col("at_bat_index").cast(pl.Int64).max().alias("last_pa")
+    )
+    ref = (
+        wpa.with_columns(pl.col("game_id", "at_bat_index").cast(pl.Int64))
+        .drop_nulls("wpa")
+        .join(last_pa, on="game_id")
+        .with_columns((pl.col("at_bat_index").max().over("game_id") > pl.col("last_pa")).cast(pl.Int64).alias("late"))
+        .select("game_id", (pl.col("at_bat_index") - pl.col("late")).alias("order"), "wpa")
+        .filter(pl.col("order") >= 0)
     )
     last = (
         pbp.sort("game_pk", "at_bat_index")
@@ -209,6 +218,7 @@ def wilson_lower(passed: int, n: int, z: float = 1.959963984540054) -> float:
 def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.DataFrame, pl.DataFrame]:
     import importlib
 
+    from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
     from sportsdataverse.nba.nba_game_page import game_regulation_periods, score_win_prob
     from sportsdataverse.nba.nba_game_story import nba_game_story
 
@@ -220,7 +230,7 @@ def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.D
     else:
         m = importlib.import_module(f"sportsdataverse.{lg}.{lg}_loaders")
         pbp, tb, pb = (getattr(m, f"load_{lg}_{k}")([season]) for k in ("pbp", "team_boxscore", "player_boxscore"))
-    pbp = pbp.with_columns(pl.col("game_id").cast(pl.Int64)).sort("game_id", "game_play_number", maintain_order=True)
+    pbp = _sort_in_play_order(pbp.with_columns(pl.col("game_id").cast(pl.Int64)))
     # score once here, so G2 compares the story's moment with an argmax taken outside it
     scored = []
     for _, one in pbp.group_by("game_id", maintain_order=True):
@@ -232,12 +242,11 @@ def _basketball(lg: str, season: int, data_dir: Path | None) -> tuple[dict, pl.D
     wp = pbp.select(
         "game_id",
         pl.col("id").cast(pl.Int64).alias("play_id"),
-        pl.col("game_play_number").cast(pl.Int64).alias("order"),
+        pl.col("game_play_number").cast(pl.Int64).sort().over("game_id").alias("order"),
         pl.col("wp_delta").alias("wpa"),
     )
     last = (
-        pbp.sort("game_id", "game_play_number")
-        .with_columns(pl.col("home_score", "away_score").forward_fill().over("game_id"))
+        pbp.with_columns(pl.col("home_score", "away_score").forward_fill().over("game_id"))
         .group_by("game_id")
         .agg(pl.col("home_score").last().alias("pbp_home"), pl.col("away_score").last().alias("pbp_away"))
     )

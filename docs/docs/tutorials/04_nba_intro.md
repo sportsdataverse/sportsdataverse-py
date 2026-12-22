@@ -162,7 +162,7 @@ player_box.group_by("athlete_display_name").agg(
     │ Shai Gilgeous-Alexander ┆ 68    ┆ 31.1   ┆ 4.3      ┆ 6.6     │
     │ Anthony Edwards         ┆ 64    ┆ 28.0   ┆ 4.9      ┆ 3.6     │
     │ Jaylen Brown            ┆ 74    ┆ 27.7   ┆ 6.7      ┆ 4.9     │
-    │ Nikola Jokic            ┆ 66    ┆ 27.3   ┆ 12.7     ┆ 10.6    │
+    │ Tyrese Maxey            ┆ 73    ┆ 27.3   ┆ 4.0      ┆ 6.4     │
     └─────────────────────────┴───────┴────────┴──────────┴─────────┘
 
 
@@ -890,6 +890,7 @@ tired games, which hides a little of the cost. To run it on another league, chan
 ## Where to next
 
 - The [WNBA tour](08_wnba_intro.md) and the [men's college tour](06_mbb_intro.md) use the same function names.
+- [Injury reports and Summer League](32_injuries_weather_intro.md), and [player ratings](31_ratings_and_fantasy_intro.md).
 - Every NBA function: [release files](../nba/reference/loaders.md), [ESPN](../nba/reference/site.md),
   [stats.nba.com](../nba/reference/nba_stats.md).
 - In R, use [hoopR](https://hoopR.sportsdataverse.org).

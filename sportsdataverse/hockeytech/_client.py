@@ -119,7 +119,7 @@ def hockeytech_api(
     *,
     timeout: int = 30,
     max_retries: int = 3,
-    **kwargs,
+    **kwargs: object,
 ) -> Union[Dict[str, Any], list]:
     """Fetch and parse one HockeyTech feed call: the chokepoint every league family requests through.
 

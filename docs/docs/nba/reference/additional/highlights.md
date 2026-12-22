@@ -503,7 +503,7 @@ df.select(["full_name", "team_display_name", "offensive_points"])
 
 ### espn_nba_schedule {#espn_nba_schedule}
 
-`espn_nba_schedule(dates=None, season_type=None, limit=500, return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nba_schedule(dates: 'int | str | None' = None, season_type: 'int | None' = None, limit: 'int' = 500, return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | _pd.DataFrame'`
 
 espn_nba_schedule - look up the NBA schedule for a given date from ESPN
 
@@ -673,7 +673,7 @@ abbr_map = dict(zip(teams["team_id"], teams["team_abbreviation"]))
 
 ### most_recent_nba_season {#most_recent_nba_season}
 
-`most_recent_nba_season()`
+`most_recent_nba_season() -> 'int'`
 
 Return the most recent NBA season year based on today's date.
 

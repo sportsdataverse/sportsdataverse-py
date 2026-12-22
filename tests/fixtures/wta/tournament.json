@@ -1,0 +1,93 @@
+{
+ "tournamentGroup": {
+  "id": 901,
+  "name": "AUSTRALIAN OPEN",
+  "level": "Grand Slam",
+  "metadata": {}
+ },
+ "year": 2026,
+ "title": "Australian Open - Melbourne, AUS",
+ "startDate": "2026-01-18",
+ "endDate": "2026-02-01",
+ "surface": "Hard",
+ "inOutdoor": "O",
+ "city": "MELBOURNE",
+ "country": "AUS",
+ "singlesDrawSize": 128,
+ "doublesDrawSize": 64,
+ "prizeMoney": 31834276,
+ "prizeMoneyCurrency": "USD",
+ "liveScoringId": "901",
+ "winners": [
+  {
+   "tournament": {
+    "tournamentGroup": null,
+    "year": 0,
+    "title": null,
+    "startDate": null,
+    "endDate": null,
+    "surface": null,
+    "inOutdoor": null,
+    "city": null,
+    "country": null,
+    "singlesDrawSize": 0,
+    "doublesDrawSize": 0,
+    "prizeMoney": 0,
+    "prizeMoneyCurrency": null,
+    "liveScoringId": null,
+    "winners": null,
+    "status": null,
+    "level": null,
+    "announcements": null
+   },
+   "singles": {
+    "player": {
+     "id": 324166,
+     "firstName": "Elena",
+     "lastName": "Rybakina",
+     "fullName": "Elena Rybakina",
+     "countryCode": "KAZ",
+     "dateOfBirth": "1999-06-17",
+     "metadata": {}
+    },
+    "seed": 5
+   },
+   "doubles": [
+    {
+     "player": {
+      "id": 311779,
+      "firstName": "Shuai",
+      "lastName": "Zhang",
+      "fullName": "Shuai Zhang",
+      "countryCode": "CHN",
+      "dateOfBirth": "1989-01-21",
+      "metadata": {}
+     },
+     "seed": 4
+    },
+    {
+     "player": {
+      "id": 317964,
+      "firstName": "Elise",
+      "lastName": "Mertens",
+      "fullName": "Elise Mertens",
+      "countryCode": "BEL",
+      "dateOfBirth": "1995-11-17",
+      "metadata": {}
+     },
+     "seed": 4
+    }
+   ]
+  }
+ ],
+ "status": "past",
+ "level": "Grand Slam",
+ "announcements": {
+  "players": null,
+  "draws": null
+ },
+ "_request": {
+  "tournament_id": "901",
+  "year": "2026"
+ }
+}

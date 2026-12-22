@@ -72,6 +72,16 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("20_espn_fantasy_intro", "ESPN Fantasy", 20),
     ("21_plotting_with_sdvplot", "Plotting with sdvplot", 21),
     ("22_espn_core_v2_players", "ESPN Core v2 players", 22),
+    ("23_golf_intro", "Golf (ESPN and PGA TOUR)", 23),
+    ("24_lacrosse_intro", "Lacrosse (PLL and college)", 24),
+    ("25_soccer_sources_intro", "Soccer beyond ESPN", 25),
+    ("26_analysis_tools_intro", "Analysis tools", 26),
+    ("27_basketball_leagues_intro", "More international basketball", 27),
+    ("28_more_european_hockey_intro", "More European hockey", 28),
+    ("29_yahoo_fox_intro", "Yahoo and Fox", 29),
+    ("30_recruiting_intro", "College recruiting", 30),
+    ("31_ratings_and_fantasy_intro", "Public ratings and fantasy", 31),
+    ("32_injuries_weather_intro", "Injuries, weather and more", 32),
 ]
 
 

@@ -8,7 +8,7 @@ description: "NFL — additional Python functions — nflverse data releases: co
 
 ### load_combine {#load_combine}
 
-`load_combine(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_combine(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Combine information
 
@@ -61,7 +61,7 @@ qbs_2024 = (
 
 ### load_contracts {#load_contracts}
 
-`load_contracts(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_contracts(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Historical contracts information
 
@@ -123,7 +123,7 @@ contracts_pd.sort_values("apy", ascending=False).head()
 
 ### load_depth_charts {#load_depth_charts}
 
-`load_depth_charts(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_depth_charts(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Depth Chart data for selected seasons
 
@@ -169,7 +169,7 @@ depth = load_nfl_depth_charts(seasons=range(2020, 2025))
 
 ### load_draft_picks {#load_draft_picks}
 
-`load_draft_picks(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_draft_picks(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Draft picks information
 
@@ -240,7 +240,7 @@ r1_2024 = (
 
 ### load_espn_qbr {#load_espn_qbr}
 
-`load_espn_qbr(seasons: 'List[int]', summary_type: 'str' = 'season', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
+`load_espn_qbr(seasons: 'List[int]', summary_type: 'str' = 'season', return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load ESPN Total QBR (Quarterback Rating) data going back to 2006.
 
@@ -321,7 +321,7 @@ qbr_pd[["season", "team_abb", "qbr_total"]].head()
 
 ### load_ff_opportunity {#load_ff_opportunity}
 
-`load_ff_opportunity(seasons: 'List[int]', stat_type: 'str' = 'weekly', model_version: 'str' = 'latest', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_ff_opportunity(seasons: 'List[int]', stat_type: 'str' = 'weekly', model_version: 'str' = 'latest', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL fantasy football opportunity data from ffverse/ffopportunity
 
@@ -525,7 +525,7 @@ pbp_rush = load_nfl_ff_opportunity(
 
 ### load_ff_playerids {#load_ff_playerids}
 
-`load_ff_playerids(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_ff_playerids(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load fantasy football player IDs from DynastyProcess.com
 
@@ -595,7 +595,7 @@ qbs = (
 
 ### load_ff_rankings {#load_ff_rankings}
 
-`load_ff_rankings(type: 'str' = 'draft', kind: 'str | None' = None, return_as_pandas=False) -> 'pl.DataFrame'`
+`load_ff_rankings(type: 'str' = 'draft', kind: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load fantasy football rankings and projections
 
@@ -666,7 +666,7 @@ draft = load_nfl_ff_rankings(type="draft")
 
 ### load_ftn_charting {#load_ftn_charting}
 
-`load_ftn_charting(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_ftn_charting(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL FTN charting data going back to 2022
 
@@ -740,7 +740,7 @@ motion_plays = (
 
 ### load_injuries {#load_injuries}
 
-`load_injuries(seasons: 'List[int]', return_as_pandas=False) -> 'pl.DataFrame'`
+`load_injuries(seasons: 'List[int]', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL injuries data for selected seasons
 
@@ -791,7 +791,7 @@ sf_injuries = (
 
 ### load_nextgen_stats {#load_nextgen_stats}
 
-`load_nextgen_stats(seasons: 'List[int]', stat_type: 'str' = 'passing', return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`load_nextgen_stats(seasons: 'List[int]', stat_type: 'str' = 'passing', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL NextGen Stats data going back to 2016.
 
@@ -878,7 +878,7 @@ ngs_pd = load_nfl_nextgen_stats(
 
 ### load_nfl_combine {#load_nfl_combine}
 
-`load_nfl_combine(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_combine(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Load NFL Combine information
 

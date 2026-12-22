@@ -1,0 +1,335 @@
+{
+ "articles": [
+  {
+   "id": "night-2026-01-05",
+   "date": "2026-01-05",
+   "title": "Sephora Arena",
+   "texts": [
+    "Mon",
+    "5",
+    "Jan",
+    "Miami, FL",
+    "Final",
+    "Mist",
+    "72",
+    "56",
+    "Hive",
+    "Box score",
+    "Vinyl",
+    "42",
+    "58",
+    "Laces",
+    "Box score"
+   ],
+   "links": [
+    {
+     "label": "Mist 72, Hive 56, final. Box score",
+     "href": "/game/24w1j54rlgk9/box-score"
+    },
+    {
+     "label": "Vinyl 42, Laces 58, final. Box score",
+     "href": "/game/8z57p4vocgku/box-score"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-01-05-2",
+   "date": "2026-01-05",
+   "title": "Sephora Arena",
+   "texts": [
+    "Mon",
+    "5",
+    "Jan",
+    "Miami, FL",
+    "Final",
+    "Lunar Owls",
+    "60",
+    "80",
+    "Rose",
+    "Box score",
+    "Phantom",
+    "62",
+    "69",
+    "Breeze",
+    "Box score"
+   ],
+   "links": [
+    {
+     "label": "Lunar Owls 60, Rose 80, final. Box score",
+     "href": "/game/rku5vtdbh0g9/box-score"
+    },
+    {
+     "label": "Phantom 62, Breeze 69, final. Box score",
+     "href": "/game/justsjfaumpa/box-score"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-01-09",
+   "date": "2026-01-09",
+   "title": "Sephora Arena",
+   "texts": [
+    "Fri",
+    "9",
+    "Jan",
+    "Miami, FL",
+    "Final",
+    "Vinyl",
+    "67",
+    "69",
+    "Rose",
+    "Box score",
+    "Watch",
+    "Breeze",
+    "73",
+    "62",
+    "Hive",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Vinyl 67, Rose 69, final. Box score",
+     "href": "/game/535bs6iqcihk/box-score"
+    },
+    {
+     "label": "Watch, Vinyl vs Rose",
+     "href": "/game/535bs6iqcihk/videos/full-game"
+    },
+    {
+     "label": "Breeze 73, Hive 62, final. Box score",
+     "href": "/game/kgxtxd4cer7n/box-score"
+    },
+    {
+     "label": "Watch, Breeze vs Hive",
+     "href": "/game/kgxtxd4cer7n/videos/full-game"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-01-10",
+   "date": "2026-01-10",
+   "title": "Sephora Arena",
+   "texts": [
+    "Sat",
+    "10",
+    "Jan",
+    "Miami, FL",
+    "Final",
+    "Lunar Owls",
+    "60",
+    "94",
+    "Phantom",
+    "Box score",
+    "Watch",
+    "Laces",
+    "81",
+    "83",
+    "Mist",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Lunar Owls 60, Phantom 94, final. Box score",
+     "href": "/game/7ho7jky8vlgx/box-score"
+    },
+    {
+     "label": "Watch, Lunar Owls vs Phantom",
+     "href": "/game/7ho7jky8vlgx/videos/full-game"
+    },
+    {
+     "label": "Laces 81, Mist 83, final. Box score",
+     "href": "/game/d1hw7t1y5d6h/box-score"
+    },
+    {
+     "label": "Watch, Laces vs Mist",
+     "href": "/game/d1hw7t1y5d6h/videos/full-game"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-01-11",
+   "date": "2026-01-11",
+   "title": "Sephora Arena",
+   "texts": [
+    "Sun",
+    "11",
+    "Jan",
+    "Miami, FL",
+    "Final",
+    "Rose",
+    "73",
+    "69",
+    "Breeze",
+    "Box score",
+    "Watch",
+    "Hive",
+    "66",
+    "89",
+    "Vinyl",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Rose 73, Breeze 69, final. Box score",
+     "href": "/game/8wxxygkej5rb/box-score"
+    },
+    {
+     "label": "Watch, Rose vs Breeze",
+     "href": "/game/8wxxygkej5rb/videos/full-game"
+    },
+    {
+     "label": "Hive 66, Vinyl 89, final. Box score",
+     "href": "/game/94j1mo0zurq0/box-score"
+    },
+    {
+     "label": "Watch, Hive vs Vinyl",
+     "href": "/game/94j1mo0zurq0/videos/full-game"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-02-28",
+   "date": "2026-02-28",
+   "title": "First Round",
+   "texts": [
+    "Sat",
+    "28",
+    "Feb",
+    "Playoffs",
+    "Sephora Arena",
+    "Miami",
+    ",",
+    "FL",
+    "Final",
+    "Vinyl",
+    "82",
+    "69",
+    "Laces",
+    "Box score",
+    "Watch",
+    "Breeze",
+    "69",
+    "50",
+    "Rose",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Playoff bracket",
+     "href": "/playoffs/2026#bracket"
+    },
+    {
+     "label": "Vinyl 82, Laces 69, final. Box score",
+     "href": "/game/9r3c2rtv1a4b/box-score"
+    },
+    {
+     "label": "Watch, Vinyl vs Laces",
+     "href": "/game/9r3c2rtv1a4b/videos/full-game"
+    },
+    {
+     "label": "Breeze 69, Rose 50, final. Box score",
+     "href": "/game/y87s0h88otw8/box-score"
+    },
+    {
+     "label": "Watch, Breeze vs Rose",
+     "href": "/game/y87s0h88otw8/videos/full-game"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-03-02",
+   "date": "2026-03-02",
+   "title": "Semifinals",
+   "texts": [
+    "Mon",
+    "2",
+    "Mar",
+    "Playoffs",
+    "Barclays Center",
+    "Brooklyn",
+    ",",
+    "NY",
+    "Away from Miami",
+    "Final",
+    "Vinyl",
+    "75",
+    "83",
+    "Phantom",
+    "Box score",
+    "Watch",
+    "Breeze",
+    "69",
+    "73",
+    "Mist",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Playoff bracket",
+     "href": "/playoffs/2026#bracket"
+    },
+    {
+     "label": "Vinyl 75, Phantom 83, final. Box score",
+     "href": "/game/arprsfrixw5t/box-score"
+    },
+    {
+     "label": "Watch, Vinyl vs Phantom",
+     "href": "/game/arprsfrixw5t/videos/full-game"
+    },
+    {
+     "label": "Breeze 69, Mist 73, final. Box score",
+     "href": "/game/kossd6v863z0/box-score"
+    },
+    {
+     "label": "Watch, Breeze vs Mist",
+     "href": "/game/kossd6v863z0/videos/full-game"
+    }
+   ]
+  },
+  {
+   "id": "night-2026-03-04",
+   "date": "2026-03-04",
+   "title": "Championship",
+   "texts": [
+    "Wed",
+    "4",
+    "Mar",
+    "Playoffs",
+    "Sephora Arena",
+    "Miami",
+    ",",
+    "FL",
+    "Final",
+    "Mist",
+    "80",
+    "74",
+    "Phantom",
+    "Box score",
+    "Watch"
+   ],
+   "links": [
+    {
+     "label": "Playoff bracket",
+     "href": "/playoffs/2026#bracket"
+    },
+    {
+     "label": "Mist 80, Phantom 74, final. Box score",
+     "href": "/game/jx1ocoygd5a4/box-score"
+    },
+    {
+     "label": "Watch, Mist vs Phantom",
+     "href": "/game/jx1ocoygd5a4/videos/full-game"
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": "2026",
+  "games": "All"
+ }
+}
