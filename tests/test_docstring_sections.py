@@ -52,3 +52,16 @@ def test_checker_reports_a_missing_example(tmp_path):
     lines, missing, prompts = check_file(f)
     assert (missing, prompts) == (2, 0)  # Raises: (the body raises) and Example:
     assert "Raises:" in lines[0] and "Example:" in lines[0]
+
+
+def test_checker_skips_overload_stubs_but_not_the_function(tmp_path):
+    """The documented function sits under its ``@overload`` stubs, which carry no docstring by design."""
+    f = tmp_path / "m.py"
+    f.write_text(
+        "import typing\nfrom typing import overload\n\n"
+        "@overload\ndef f(x: int) -> int: ...\n@typing.overload\ndef f(x: str) -> str: ...\n"
+        "def f(x):\n    return x\n",
+        encoding="utf-8",
+    )
+    lines, missing, _ = check_file(f)
+    assert missing == 4 and len(lines) == 1 and ":8 f:" in lines[0]
