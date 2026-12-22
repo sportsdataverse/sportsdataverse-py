@@ -2,8 +2,9 @@
 
 One league-agnostic core, :func:`rolling_windows`, over a long *events* frame
 (one row per entity x unit x metric x event), and the adapters that build it:
-:func:`football_events` from released ``espn_{cfb,nfl}_pbp`` plays and
-:func:`shot_events` from released ``{nba,wnba}_stats_shots``.
+:func:`football_events` from released ``espn_{cfb,nfl}_pbp`` plays,
+:func:`shot_events` from released ``{nba,wnba}_stats_shots`` and
+:func:`college_shot_events` from released ``espn_{mens,womens}_college_basketball_shots``.
 
 Windows count EVENTS (dropbacks, targets, carries, plays, field-goal attempts),
 not games, so a backup's last 100 dropbacks compare fairly with a starter's.
@@ -40,12 +41,14 @@ import polars as pl
 from sportsdataverse._temporal import as_date
 
 __all__ = [
+    "COLLEGE_SHOT_COLUMNS",
     "COUNTED_SEASON_TYPES",
     "EVENT_SCHEMA",
     "FOOTBALL_PBP_COLUMNS",
     "OUTPUT_SCHEMA",
     "SHOT_COLUMNS",
     "WINDOWS",
+    "college_shot_events",
     "football_events",
     "rolling_windows",
     "shot_events",
@@ -336,6 +339,141 @@ def shot_events(shots: pl.DataFrame, game_dates: pl.DataFrame) -> pl.DataFrame:
     fg3a = s.filter(pl.col("shot_value") == 3).select(
         *cols, pl.lit("fg3a").alias("window_unit"), pl.lit("fg3_pct").alias("metric"), *tail
     )
+    return pl.concat([fga, fg3a]).select(list(EVENT_SCHEMA)).cast(EVENT_SCHEMA)
+
+
+#: the ``load_{mbb,wbb}_shots`` columns :func:`college_shot_events` reads (project to these)
+COLLEGE_SHOT_COLUMNS: tuple[str, ...] = (
+    "game_id",
+    "season",
+    "period_number",
+    "clock_display_value",
+    "team_id",
+    "athlete_id_1",
+    "athlete_name_1",
+    "type_id",
+    "type_text",
+    "scoring_play",
+    "score_value",
+)
+#: ESPN's college field-goal play types; ``Shot`` and ``Not Available`` are its untyped shots
+_COLLEGE_FIELD_GOAL = r"(?i)jump ?shot|lay ?up|dunk|tip ?shot|three point|^shot$|^not available$"
+#: one play as ESPN logs it: a second row with all of these equal is a repeat
+_COLLEGE_PLAY_KEY = [
+    "game_id",
+    "period_number",
+    "clock_display_value",
+    "team_id",
+    "athlete_id_1",
+    "type_id",
+    "scoring_play",
+    "score_value",
+]
+#: Repeats are dropped only in a game where at least this share of its field goals are repeats. ESPN logged
+#: whole games twice (mostly 2014-15). Elsewhere two equal rows are usually two real tip attempts in the same
+#: second. Measured against the box score's field-goal attempts per team-game, mean absolute error: men 2015
+#: 1.446 raw, 0.132 with this rule; women 2015 1.904 and 0.101; men 2024 unchanged. Dropping every repeat in
+#: every game is worse than this rule in ordinary seasons.
+_REPEAT_GAME_SHARE = 0.05
+
+
+def _college_field_goals(shots: pl.DataFrame) -> pl.DataFrame:
+    """The field-goal attempts of ``load_{mbb,wbb}_shots`` rows, in play order, without the double-logged games."""
+    kind = pl.col("type_text").fill_null("")
+    # an untyped one-point row is a free throw
+    free_throw = (kind.str.to_lowercase() == "not available") & (pl.col("score_value").fill_null(0) == 1)
+    return (
+        shots.with_row_index("_ri")
+        .filter(kind.str.contains(_COLLEGE_FIELD_GOAL) & (free_throw == False))
+        .with_columns(_repeat=pl.col("_ri").rank("ordinal").over(_COLLEGE_PLAY_KEY) > 1)
+        .filter((pl.col("_repeat") == False) | (pl.col("_repeat").mean().over("game_id") < _REPEAT_GAME_SHARE))
+        .sort("_ri")
+    )
+
+
+def college_shot_events(shots: pl.DataFrame, schedule: pl.DataFrame) -> pl.DataFrame:
+    """Field-goal-attempt events from released ESPN men's / women's college shots.
+
+    The college twin of :func:`shot_events`: every attempt is an ``fga`` event (metric ``fg_pct``) and a
+    three-point attempt is also an ``fg3a`` event (metric ``fg3_pct``); ``value`` is 1.0 for a make, 0.0
+    for a miss. ESPN is the source because its athlete ids follow a player across seasons and schools;
+    the stats.ncaa.org ids change every season.
+
+    Counted: regular-season and postseason games (ESPN season types 2 and 3), shooters with an id who
+    play for a Division I team that season
+    (:func:`sportsdataverse.mbb.mbb_college_season.college_teams`). A three is a play worth 3 points or typed
+    as one, since ESPN left the value 0 on misses before 2014. Games ESPN logged twice, mostly in 2014-15, are
+    counted once. ``seq`` is the release's row order, which is the play order.
+
+    Args:
+        shots: ``load_{mbb,wbb}_shots`` rows, any number of seasons (project to ``COLLEGE_SHOT_COLUMNS``).
+        schedule: ``load_{mbb,wbb}_schedule`` rows covering every game in ``shots``.
+
+    Returns:
+        pl.DataFrame: one row per attempt x unit, ``EVENT_SCHEMA``. ``season`` is the END year,
+        ``entity_id`` the ESPN athlete id and ``entity_name`` ESPN's name, which it leaves null on
+        about a quarter of women's shots from 2004 to 2013.
+
+    Raises:
+        TypeError: ``athlete_id_1`` or ``team_id`` is float.
+        ValueError: a shot's game is not in ``schedule``, or ``schedule`` repeats a ``game_id``.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mbb import load_mbb_schedule, load_mbb_shots
+            from sportsdataverse.analytics.rolling_windows import college_shot_events, rolling_windows
+
+            ev = college_shot_events(load_mbb_shots([2025, 2026]), load_mbb_schedule([2025, 2026]))
+            rw = rolling_windows(ev, 2026)
+
+        Pipeline next step (one line)::
+
+            rw.filter((pl.col("window_unit") == "fg3a") & pl.col("qualified")).sort("delta_prev_rank")
+
+        See Also:
+            * :func:`shot_events` -- the NBA and WNBA adapter.
+            * `hoopR`_ -- men's college data in R.
+            * `wehoop`_ -- women's college data in R.
+
+        .. _hoopR: https://hoopR.sportsdataverse.org
+        .. _wehoop: https://wehoop.sportsdataverse.org
+    """
+    from sportsdataverse.mbb.mbb_college_season import _division_one_ids
+
+    _require_unique_game_ids(schedule)
+    if shots.height == 0:
+        return pl.DataFrame(schema=EVENT_SCHEMA)
+    ids = [_as_id(shots, c).cast(pl.Int64) for c in ("athlete_id_1", "team_id")]
+    s = _college_field_goals(shots.with_columns(pl.col("game_id", "season").cast(pl.Int64), *ids))
+    games = schedule.select(
+        pl.col("game_id").cast(pl.Int64), as_date(pl.col("game_date")), pl.col("season_type").cast(pl.Int64)
+    )
+    assert s.schema["game_id"] == games.schema["game_id"]
+    s = s.join(games, on="game_id", how="left", validate="m:1")
+    _require_dates(s)
+    s = (
+        s.filter(pl.col("season_type").is_in(COUNTED_SEASON_TYPES) & pl.col("athlete_id_1").is_not_null())
+        .join(_division_one_ids(schedule), on=["season", "team_id"], how="semi")
+        .sort("game_id", "_ri")
+        .with_columns(seq=pl.int_range(pl.len()).over("game_id").cast(pl.Int64))
+    )
+    three = (pl.col("score_value").fill_null(0) == 3) | pl.col("type_text").str.contains("(?i)three")
+    cols = [
+        pl.col("season"),
+        pl.lit("player").alias("entity_type"),
+        pl.col("athlete_id_1").cast(pl.Utf8).alias("entity_id"),
+        pl.col("athlete_name_1").alias("entity_name"),
+        pl.col("team_id").cast(pl.Utf8),
+    ]
+    tail = [
+        pl.col("game_id").cast(pl.Utf8),
+        pl.col("game_date").alias("event_date"),
+        pl.col("seq"),
+        pl.col("scoring_play").cast(pl.Float64).alias("value"),
+    ]
+    fga = s.select(*cols, pl.lit("fga").alias("window_unit"), pl.lit("fg_pct").alias("metric"), *tail)
+    fg3a = s.filter(three).select(*cols, pl.lit("fg3a").alias("window_unit"), pl.lit("fg3_pct").alias("metric"), *tail)
     return pl.concat([fga, fg3a]).select(list(EVENT_SCHEMA)).cast(EVENT_SCHEMA)
 
 

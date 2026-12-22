@@ -1,7 +1,7 @@
-"""Contract tests for the loaders over the 62 release tags that had none (lane G, ACC-2026-0286).
+"""Contract tests for the loaders over the 64 release tags that had none (ACC-2026-0286, ACC-2026-0365).
 
 Covers the per-game ESPN advanced box (``load_cfb_adv_*`` / ``load_nfl_adv_*``), the NFL ESPN drives, player box
-and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the MLB depth charts, the
+and depth charts, the CFB / NFL reference tables, the nba.com Inside the Game tables, the NBA / WNBA team strength ratings, the MLB depth charts, the
 college hockey group tables and the college softball ESPN crosswalk.
 
 Offline: ``tests/fixtures/tag_release_loaders/<tag>/<asset>`` holds the first three rows of each loader's real
@@ -37,7 +37,7 @@ _ENTRIES = yaml.safe_load((_CODEGEN / "endpoints" / "releases.yaml").read_text(e
 _SCHEMAS = yaml.safe_load((_CODEGEN / "schemas" / "loader_schemas.yaml").read_text(encoding="utf-8"))
 _DESCRIBED = yaml.safe_load((_CODEGEN / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
 
-# Every new loader: the 62 tags (one or more loaders per tag).
+# Every new loader: the 64 tags (one or more loaders per tag).
 _TAGS = {
     "cfb": [
         "cfb_defense_vs_position",
@@ -117,10 +117,11 @@ _TAGS = {
             "game_report_spotlights",
             "handle_scores",
             "shot_quality",
+            "team_strength",
             "zone_defense",
         )
     ],
-    "wnba": ["wnba_stats_shot_quality"],
+    "wnba": ["wnba_stats_shot_quality", "wnba_stats_team_strength"],
     "mlb": ["espn_mlb_depthcharts", "ncaa_softball_crosswalk"],
     "nhl": ["ncaa_mhockey_groups", "ncaa_whockey_groups"],
 }
@@ -176,9 +177,9 @@ def _no_nfl_cache():
 
 
 def test_every_tag_has_a_loader() -> None:
-    assert len(_TAG_LEAGUE) == 62
+    assert len(_TAG_LEAGUE) == 64
     assert {e["tag"] for e in _NEW.values()} == set(_TAG_LEAGUE)
-    assert len(_FNS) == 69
+    assert len(_FNS) == 71
 
 
 @pytest.mark.parametrize("fn", _FNS)

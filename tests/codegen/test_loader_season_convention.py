@@ -149,6 +149,7 @@ def test_only_nba_stats_families_carry_the_end_year_offset():
         "load_nba_stats_game_report_spotlights",
         "load_nba_stats_handle_scores",
         "load_nba_stats_shot_quality",
+        "load_nba_stats_team_strength",
         "load_nba_stats_zone_defense",
     }
     assert not any(fn.startswith("load_wnba") for fn in offset)
