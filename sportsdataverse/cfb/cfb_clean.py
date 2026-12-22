@@ -611,6 +611,7 @@ def clean_cfb_pbp(
     Example:
         Quick start::
 
+            import polars as pl
             from sportsdataverse.cfb import clean_cfb_pbp, load_cfb_pbp_r
             plays = clean_cfb_pbp(load_cfb_pbp_r([2023]))
             print(plays.group_by("play_type").len().sort("len", descending=True))
@@ -629,7 +630,8 @@ def clean_cfb_pbp(
         start = pl.coalesce("orig_play_type", "play_type")
     else:
         start = pl.col("play_type")
-    out = df.with_columns(play_type=start.cast(pl.String), orig_play_type=start.cast(pl.String))
+    text = pl.col("play_text").cast(pl.String)
+    out = df.with_columns(text, play_type=start.cast(pl.String), orig_play_type=start.cast(pl.String))
     out = _score_and_kick_flags(out, _fair_catch_rule(df, season))
     out = _retype_fumbles_and_touchdowns(_rush_pass_sack_flags(out))
     out = _repair_play_ids(_retype_passes_and_kicks(out))

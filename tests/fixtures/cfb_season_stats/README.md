@@ -14,6 +14,7 @@ Real plays and real reference output for `clean_cfb_pbp`, `calculate_cfb_player_
 | `pbp_jersey_numbers.parquet` | 184 | `load_cfb_pbp_r([2025])` rows of game 401762492 (Charlotte, North Texas), whose feed writes "#17 D.Mestemaker". |
 | `box_jersey_numbers.parquet` | 28 | Passing, rushing and receiving rows of `load_cfb_player_box([2025])` for that game. |
 | `pbp_bowl_2014.parquet` | 152 | `load_cfb_pbp_r([2014])` rows of game 400610223 (Texas Bowl), which has no `season_type`. |
+| `pbp_2020.parquet` | 695 | `load_cfb_pbp([2020])` rows of 401279078 (New Mexico State, Dixie State; the one `spring_regular` game), 401274137 (Senior Bowl, `offseason`), and 401207156 and 401207174 (Florida Atlantic, whose Willie Taggart Jr. is "Willie Taggart" in the first). |
 
 ## The 14 cleaning games
 

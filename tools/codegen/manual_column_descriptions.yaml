@@ -98814,7 +98814,7 @@ calculate_cfb_player_stats:
   sack_yards: Yards lost to sacks, as a negative number.
   sacks: Times the passer was sacked on a dropback.
   season: Season the plays are from.
-  targets: Passes thrown to the player where the play text names a target.
+  targets: Passes the feed credits to the player as the target, from its receiver columns or the play text.
   team: Name of the player's team, as the play-by-play has it.
   team_id: ESPN's id of the team on offense. Null for a frame without team ids, such as load_cfb_pbp_r.
   yards_per_attempt: Passing yards per attempt.
@@ -99169,7 +99169,8 @@ calculate_wbb_team_stats:
 clean_cfb_pbp:
   away_team_division: 'Division of the away team: fbs, fcs, ii or iii.'
   home_team_division: 'Division of the home team: fbs, fcs, ii or iii.'
-  td_check: 1 when the feed's own play type does not say touchdown, 0 when it does (cfbfastR's working column).
+  td_check: 1 when the play type, once fumbles are settled, does not say touchdown yet; 0 when it does (cfbfastR's
+    working column).
 calculate_nfl_series_conversion_rates:
   def_1st: Share of opponent series against the team whose series result was "First down", as a 0-1 fraction.
   def_fg: Share of opponent series against the team that ended in a field-goal series result, as a 0-1 fraction.

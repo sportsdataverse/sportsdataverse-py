@@ -228,3 +228,42 @@ def test_pandas(espn: pl.DataFrame) -> None:
         out = calculate(espn, return_as_pandas=True)
         assert isinstance(out, pd.DataFrame)
         assert out.shape == calculate(espn).shape
+
+
+@pytest.fixture(scope="module")
+def covid() -> pl.DataFrame:
+    return pl.read_parquet(FIXTURES / "pbp_2020.parquet")
+
+
+def test_spring_games_count_and_all_star_games_do_not(covid: pl.DataFrame) -> None:
+    def games(season_type: str) -> set[int]:
+        frame = calculate_cfb_team_stats(covid, summary_level="game", season_type=season_type)
+        return set(frame["game_id"].to_list())
+
+    assert games("regular") == games("both") == {401279078, 401207156, 401207174}
+    assert games("postseason") == set()
+
+
+def test_a_player_has_one_spelling_in_every_game(covid: pl.DataFrame) -> None:
+    """The feed has "Willie Taggart" in the first game and "Willie Taggart Jr." in the second."""
+    logs = calculate_cfb_player_stats(covid, summary_level="game").filter(pl.col("player_id") == 4433917)
+    assert set(logs["game_id"].to_list()) == {401207156, 401207174}
+    assert logs["player_name"].n_unique() == 1
+
+
+def test_games_count_offense_in_one_and_defense_in_another(covid: pl.DataFrame) -> None:
+    owls = "Florida Atlantic Owls"
+    attacking = (pl.col("game_id") == 401207156) & (pl.col("pos_team") == owls)
+    defending = (pl.col("game_id") == 401207174) & (pl.col("def_pos_team") == owls)
+    teams = calculate_cfb_team_stats(covid.filter(attacking | defending))
+    assert teams.filter(pl.col("team") == owls)["games"].to_list() == [2]
+
+
+def test_a_play_credited_to_the_team_is_no_players(espn: pl.DataFrame) -> None:
+    team_ids = pl.any_horizontal(pl.col("rusher_player_id") < 0, pl.col("passer_player_id") < 0)
+    assert espn.filter(team_ids).height
+    players = calculate_cfb_player_stats(espn)
+    assert players.filter(pl.col("player_name").str.contains("(?i)team")).is_empty()
+    # the team keeps them
+    carries = calculate_cfb_team_stats(espn)["carries"].sum()
+    assert carries > players["carries"].sum()
