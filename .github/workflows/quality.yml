@@ -63,6 +63,8 @@ defaults:
 jobs:
   lint-typecheck:
     name: ruff + mypy
+    outputs:
+      ncaa: ${{ steps.providers.outputs.ncaa }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -85,6 +87,8 @@ jobs:
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups (fails if uv.lock is stale)
         run: uv sync --all-extras --all-groups --locked --python 3.13.2
+      - name: Check the proposed inventory before measuring the scoreboard
+        run: uv run --frozen pytest tests/contracts/test_mypy_inventory.py -q
       - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -172,11 +176,35 @@ jobs:
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
+      - name: Affected NCAA, NFL and scoreboard regressions on Linux
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        id: providers
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: uv run --frozen python tools/hooks/run_provider_regressions.py --base "$BASE"
       - name: CFB play, scoring and overtime regressions
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         env:
           BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
         run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
+
+  ncaa-windows:
+    name: NCAA storage regressions on Windows
+    needs: lint-typecheck
+    if: ${{ !cancelled() && needs.lint-typecheck.outputs.ncaa == 'true' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+      - run: uv python install 3.13.2
+      - run: uv sync --all-extras --all-groups --locked --python 3.13.2
+      - run: uv run --frozen python tools/hooks/run_provider_regressions.py --ncaa
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the

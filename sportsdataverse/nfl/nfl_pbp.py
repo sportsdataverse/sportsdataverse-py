@@ -58,7 +58,7 @@ from sportsdataverse.football.attribution import (
 from sportsdataverse.football.espn_drives import flatten_drives as _flatten_drives
 from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features
 from sportsdataverse.football.box import build_situation_box as _build_situation_box
-from sportsdataverse.football.box import _receiver_box
+from sportsdataverse.football.box import _receiver_box, _team_rush_tables
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
@@ -8480,92 +8480,7 @@ class NFLPlayProcess(object):
 
         # nflverse / ESPN box totals (kneel-downs included; see rush_count_box). `rushes` /
         # `rush_yards` above stay designed rushes: the rush rates and EPA divide by them.
-        team_rush_count_box = (
-            _group_totals(
-                rush_count_box,
-                ["pos_team"],
-                rushing_attempts=pl.len(),
-                rushing_yards=pl.col("yds_rushed").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        team_rush_base_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("scrimmage_play") == True),
-                fill=_fill_numbers,
-                rushes_rate=pl.col("rush").mean(),
-                first_downs_created=pl.col("first_down_created").sum(),
-                first_downs_created_rate=pl.col("first_down_created").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        team_rush_power_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("power_rush_attempt") == True) & (pl.col("scrimmage_play") == True),
-                fill=_fill_numbers,
-                EPA_rushing_power=pl.col("EPA").sum(),
-                EPA_rushing_power_per_play=pl.col("EPA").mean(),
-                rushing_power_success=pl.col("power_rush_success").sum(),
-                rushing_power_success_rate=pl.col("power_rush_success").mean(),
-                rushing_power=pl.col("power_rush_attempt").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        play_df = play_df.with_columns(
-            opp_highlight_yards=pl.col("opp_highlight_yards").cast(pl.Float32),
-            highlight_yards=pl.col("highlight_yards").cast(pl.Float32),
-            line_yards=pl.col("line_yards").cast(pl.Float32),
-            second_level_yards=pl.col("second_level_yards").cast(pl.Float32),
-            open_field_yards=pl.col("open_field_yards").cast(pl.Float32),
-        )
-
-        team_rush_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
-                fill=_fill_numbers,
-                rushing_stuff=pl.col("stuffed_run").sum(),
-                rushing_stuff_rate=pl.col("stuffed_run").mean(),
-                rushing_stopped=pl.col("stopped_run").sum(),
-                rushing_stopped_rate=pl.col("stopped_run").mean(),
-                rushing_opportunity=pl.col("opportunity_run").sum(),
-                rushing_opportunity_rate=pl.col("opportunity_run").mean(),
-                rushing_highlight=pl.col("highlight_run").sum(),
-                rushing_highlight_rate=pl.col("highlight_run").mean(),
-                rushing_highlight_yards=pl.col("highlight_yards").sum(),
-                line_yards=pl.col("line_yards").sum(),
-                line_yards_per_carry=pl.col("line_yards").mean(),
-                second_level_yards=pl.col("second_level_yards").sum(),
-                open_field_yards=pl.col("open_field_yards").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-
-        team_rush_opp_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("rush") == True)
-                & (pl.col("scrimmage_play") == True)
-                & (pl.col("opportunity_run") == True),
-                fill=_fill_numbers,
-                rushing_highlight_yards_per_opp=pl.col("opp_highlight_yards").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_rush = _team_rush_tables(play_df, rush_count_box, yards=pl.col("yds_rushed"), fill=_fill_numbers)
 
         team_penalized_box = (
             _nfl_enforced_fouls(play_df)
@@ -8582,17 +8497,17 @@ class NFLPlayProcess(object):
         team_data_frames = [
             team_penalized_box,
             _first_down_box(play_df, nfl=True),
-            team_rush_opp_box,
+            team_rush.opportunity,
             team_pen_box,
             team_sp_box,
             team_scrimmage_box_rush,
-            team_rush_count_box,
+            team_rush.counts,
             team_scrimmage_box_pass,
             team_scrimmage_box,
             team_base_box,
-            team_rush_base_box,
-            team_rush_power_box,
-            team_rush_box,
+            team_rush.scrimmage,
+            team_rush.power,
+            team_rush.rushing,
         ]
         team_box = reduce(
             lambda left, right: left.join(right, on=["pos_team"], how="full", coalesce=True),
