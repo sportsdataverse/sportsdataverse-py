@@ -8174,9 +8174,11 @@ class NFLPlayProcess(object):
             play_df (pl.DataFrame): The plays frame produced after the full
                 feature-engineering chain (downs, play-type flags, EPA,
                 WPA, drive aggregation).
-                A row subset is supported. Subsets retain play-derived
-                usage yards. Only the complete game can reconcile those
-                yards against the full-game ESPN player lines.
+                A row subset is supported. Subsets and live games retain
+                play-derived usage yards. For a completed game, keep the
+                ``id`` column and all play IDs when projecting the frame
+                to reconcile usage yards against the ESPN player lines.
+                A projection without ``id`` uses play-derived yards.
                 Keep the columns used by the
                 aggregates and their original types. Missing required inputs
                 raise a Polars column error. Unused columns may be omitted.
