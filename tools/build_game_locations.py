@@ -120,6 +120,22 @@ LATE_MONTHS: Final = {("nhl", 2020): ("202009",)}
 #: Jacksonville.
 WRONG_BUILDINGS: Final = (("nba", 2004), ("nba", 2011), ("nba", 2020), ("nhl", 2016))
 
+#: Games ESPN gives the wrong site or none, by league and the schedule's game id. None is the host's own building.
+PLAYED_AT: Final[dict[str, dict[int, int | None]]] = {
+    "nba": {401313155: None},  # Toronto's 2020-21 home was Tampa for the whole season
+    "nhl": {
+        2011020022: 11593,  # Buffalo and Los Angeles in Berlin (now the Uber Arena), listed in San Antonio
+        # listed in Edmonton's Rogers Place, which opened in September 2016
+        **dict.fromkeys((2015020140, 2015020160, 2015021139, 2015021140, 2015021158)),
+        # outdoors, with no site on ESPN; Calgary 2011, Denver 2016 and Regina 2019 are not in the venue table
+        2010020566: 3752,  # Pittsburgh's football stadium
+        2015020565: 3738,  # Foxborough
+        2015020884: 3953,  # the University of Minnesota's stadium
+        2019020626: 499,  # the Cotton Bowl
+        2019020902: 3713,  # the Air Force Academy
+    },
+}
+
 #: ESPN's abbreviations for NHL clubs that differ from the NHL's; a club that moved keeps one name on both sides.
 NHL_ABBRS: Final[dict[str, str]] = {
     "LA": "LAK", "NJ": "NJD", "SJ": "SJS", "TB": "TBL", "UTAH": "UTA", "PHX": "ARI", "WAS": "WSH", "MON": "MTL",
@@ -329,6 +345,10 @@ def shape(league: str, season: int, schedule: pl.DataFrame, espn: pl.DataFrame |
     for lg, listed, played in MISNAMED:
         if lg == league:
             df = df.with_columns(pl.col("venue_id").replace(listed, played))
+    if league in PLAYED_AT:
+        df = df.with_columns(
+            pl.col("game_id").replace_strict(PLAYED_AT[league], default=pl.col("venue_id")).alias("venue_id")
+        )
     for lg, year, venues, start in BUBBLES:
         if (lg, year) == (league, season):
             bubble = pl.col("venue_id").is_in(venues) & (pl.col("game_date") >= start)
