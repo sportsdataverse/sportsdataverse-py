@@ -250,10 +250,9 @@ def _espn_adapter(league: str, espn_id: int, ctx: SourceContext) -> AdaptedGame:
         summary = ctx.payload
     else:
         cls, fetch = _processor_class(league)
-        try:
-            summary = getattr(cls(gameId=espn_id, raw=True), fetch)()
-        except Exception as exc:  # network / JSON / NoDataError -> the next source
-            raise SourceUnavailable(f"espn summary fetch failed: {type(exc).__name__}: {exc}") from exc
+        # Dispatch records failures and owns fall-through. Keep the actual
+        # provider exception as the terminal cause, including NoDataError.
+        summary = getattr(cls(gameId=espn_id, raw=True), fetch)()
     return AdaptedGame(
         summary=summary,
         participants=ctx.participants,
