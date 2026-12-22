@@ -18,6 +18,7 @@ from pathlib import Path
 import pytest
 
 from sportsdataverse.mbb import mbb_ncaa_fetch as F
+from sportsdataverse.mbb._ncaa_browser_profiles import _CACHE_PREFIX
 from sportsdataverse.scrape.ncaa import canary
 
 
@@ -48,12 +49,13 @@ def fake_browser(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "patchright.sync_api", module)
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     registered: list = []
-    monkeypatch.setattr(atexit, "register", registered.append)  # canary imports atexit inside _ensure
+    # canary imports atexit inside _ensure
+    monkeypatch.setattr(atexit, "register", lambda fn, *_a, **_k: registered.append(fn))
     return launches, registered
 
 
 def _profiles(root: Path) -> "list[str]":
-    return sorted(p.name for p in root.iterdir() if p.is_dir())
+    return sorted(p.name for p in root.iterdir() if p.is_dir() and not p.name.startswith(_CACHE_PREFIX))
 
 
 def test_each_launch_gets_a_marked_profile_and_a_rotation_removes_the_old_one(tmp_path, fake_browser):
@@ -93,6 +95,33 @@ def test_every_launch_asks_for_a_new_exit_ip_when_the_vendor_pins_it_to_a_sessio
     assert all(u.endswith("-sessionduration-30") for u in users[:2])  # the field after the id survives
     ids = [u.removeprefix("user-u-country-us-session-").removesuffix("-sessionduration-30") for u in users[:2]]
     assert len({*ids, "x0"}) == 3 and all(len(i) == 12 for i in ids)
+
+
+@pytest.mark.parametrize(
+    ("make", "ensure"),
+    [
+        (canary._PatchrightTransport, "_ensure"),
+        (F.playwright_transport, "_ensure_page"),
+        (lambda: F.playwright_transport(headless_new=False), "_ensure_page"),
+    ],
+)
+def test_launches_share_one_cache_but_never_a_profile(tmp_path, fake_browser, make, ensure):
+    launches, registered = fake_browser
+    t = make()
+    for port in (10001, 10002):  # a rotation closes the first browser and removes its profile
+        getattr(t, ensure)({"http": f"http://u:p@host:{port}"})
+    t.close()
+    first, second = launches
+    assert first["user_data_dir"] != second["user_data_dir"]
+    flags = [[a for a in kw["args"] if a.startswith("--disk-cache-dir=")] for kw in launches]
+    assert flags[0] == flags[1] and len(flags[0]) == 1
+    cache = Path(flags[0][0].split("=", 1)[1])
+    assert cache.parent == tmp_path and cache.is_dir()  # outlives both profiles
+    assert (cache / F._OWNER_FILE).read_text() == str(os.getpid())  # so another run's sweep leaves it alone
+    assert ("--headless=new" in first["args"]) == (first["headless"] is False)
+
+    (cache / F._OWNER_FILE).write_text("999999999")  # the owner was killed
+    assert F._sweep_orphan_profiles(str(tmp_path)) == (0 if os.name == "nt" else 1)
 
 
 def test_same_proxy_reuses_the_session(tmp_path, fake_browser):

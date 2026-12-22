@@ -1,10 +1,13 @@
-"""Chromium profile folders of the stats.ncaa.org browser transports: naming, ownership and cleanup."""
+"""Chromium profile and cache folders of the stats.ncaa.org browser transports: naming, ownership and cleanup."""
 
 from __future__ import annotations
 
+import atexit
 import os
 import shutil
+import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 
 _PROFILE_PREFIX = "ncaa_pw_"
@@ -13,7 +16,28 @@ _PROFILE_PREFIX = "ncaa_pw_"
 #: (about 11,000 a day, 2.6 MB each, on the 2026-11 droplet). Swept like any unmarked profile.
 _LEGACY_PROFILE_PREFIXES = ("patchright_udd_",)
 _OWNER_FILE = ".sdv_owner_pid"
+#: Starts with the profile prefix, so the sweep below also reaps the cache of a killed run.
+_CACHE_PREFIX = f"{_PROFILE_PREFIX}cache_"
 _UNMARKED_MAX_AGE_S = 86_400
+
+
+@lru_cache(maxsize=None)
+def _cache_dir(root: str) -> str:
+    cache = tempfile.mkdtemp(prefix=_CACHE_PREFIX, dir=root)
+    Path(cache, _OWNER_FILE).write_text(str(os.getpid()))
+    atexit.register(shutil.rmtree, cache, ignore_errors=True)
+    return cache
+
+
+def _cache_args() -> list[str]:
+    """Chromium flags that keep the HTTP cache of this process's browsers between launches.
+
+    Every launch has a new profile, so no cookie links two exit IPs, and a new profile starts with an empty
+    cache: each session downloaded the site's one script and one stylesheet again, 461 of its 564 KB of proxy
+    traffic. With the cache kept a second session cost 43 KB (measured 2026-12-21). One folder per process,
+    because two running Chromiums cannot share one.
+    """
+    return [f"--disk-cache-dir={_cache_dir(tempfile.gettempdir())}", "--disk-cache-size=67108864"]
 
 
 def _pid_alive(pid: int) -> bool:

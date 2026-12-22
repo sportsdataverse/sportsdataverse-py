@@ -48,6 +48,7 @@ from sportsdataverse.mbb.mbb_ncaa_fetch import (
     _MIN_CONTENT_BYTES,
     _OWNER_FILE,
     _PROFILE_PREFIX,
+    _cache_args,
     NcaaFetchConfig,
     NcaaFetcher,
     _ban_check,
@@ -235,7 +236,7 @@ class _PatchrightTransport:
             # actually clears bm-verify. headless=False + --headless=new is the
             # Playwright idiom for new-headless.
             "headless": False,
-            "args": ["--headless=new"],
+            "args": ["--headless=new", *_cache_args()],
             "user_agent": self.user_agent,
             "no_viewport": True,
         }

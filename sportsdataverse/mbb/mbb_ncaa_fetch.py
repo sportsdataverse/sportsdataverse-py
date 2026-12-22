@@ -116,7 +116,12 @@ from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
-from sportsdataverse.mbb._ncaa_browser_profiles import _OWNER_FILE, _PROFILE_PREFIX, _sweep_orphan_profiles
+from sportsdataverse.mbb._ncaa_browser_profiles import (
+    _OWNER_FILE,
+    _PROFILE_PREFIX,
+    _cache_args,
+    _sweep_orphan_profiles,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -911,7 +916,9 @@ class _PlaywrightTransport:
             "no_viewport": True,
         }
         launch_kwargs.update(
-            {"headless": False, "args": ["--headless=new"]} if self.headless_new else {"headless": True}
+            {"headless": False, "args": ["--headless=new", *_cache_args()]}
+            if self.headless_new
+            else {"headless": True, "args": _cache_args()}
         )
         proxy = proxies.get("http") or proxies.get("https")
         if proxy:  # honor a configured RESIDENTIAL proxy; datacenter IPs get an edge 403
