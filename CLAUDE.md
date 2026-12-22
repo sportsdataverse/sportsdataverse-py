@@ -58,7 +58,8 @@
 to play-by-play, box score, schedule, roster, and other sports data across
 multiple leagues (NBA + G-League, WNBA, NFL, MLB, NHL, MBB, WBB, CFB, PWHL +
 19 HockeyTech minor/junior leagues, college hockey M/W, college baseball +
-softball, soccer, cricket, lacrosse, golf, tennis, UFL/XFL/CFL, plus odds), plus international
+softball, soccer, cricket, lacrosse, golf, tennis, racing, MMA, rugby union and league, Australian
+football, volleyball, water polo, field hockey, UFL/XFL/CFL, plus odds), plus international
 basketball (EuroLeague and 24 provider families), European hockey (SIHF and 12
 leagues), Formula 1, the Kalshi and Polymarket prediction markets, and the
 cross-sport providers (CBS, Fox, Yahoo, ESPN content, ESPN Fantasy, TheSportsDB).
@@ -212,6 +213,11 @@ sportsdataverse/
               #   + the PGA TOUR GraphQL family pgatour_* (runtime only; pgatour_runtime posts pgatour_queries/*.graphql)
   tennis/     # ESPN tennis (league-parameterized: atp, wta; one event is a whole tournament, one competition a match)
               #   + tennis_espn_parsers (text event ids such as 189-2026 stay String; tournament_id is the Int64)
+  racing/     # ESPN racing (league-parameterized: f1, irl, nascar-premier, nascar-secondary, nascar-truck) + racing_espn_parsers;
+              #   an F1 weekend has one competition per session, the other series one per race. f1/ is Jolpica, not this
+  mma/        # ESPN MMA (league-parameterized: ufc, pfl, ...; an event is a card, a competition a bout) + mma_espn_parsers
+  rugby/, rugby_league/, australian_football/, volleyball/, water_polo/, field_hockey/
+              # ESPN team sports on the cross-league parsers (league-parameterized; rugby league ids are numbers)
   football/   # UFL / XFL / CFL ESPN families
   nbagl/      # NBA G League: ESPN wrappers, nbagl_stats (stats.nba.com, LeagueID=20) and engine helpers
   providers/  # cross-sport sources: cbs/ (CBS NAPI), fox/ (Fox Sports API), yahoo/ (Yahoo Shangrila),
@@ -265,11 +271,11 @@ last remnants (`_common_espn.py`, the `extract*.py` bootstraps and the committed
 `tools/codegen/_generated/` staging copies) are deleted on main and ship in 0.2.0. If you find a
 description of that pattern anywhere, it predates 0.1.x.
 
-Total cross-league surface: **138 short names** (from the five ESPN
-endpoint YAMLs in `generate.ESPN_APIS`) emitted across 44 league modules
-= **4,755 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
+Total cross-league surface: **148 short names** (from the five ESPN
+endpoint YAMLs in `generate.ESPN_APIS`) emitted across 52 league modules
+= **5,034 wrappers** (an endpoint's `scope` and `exclude_leagues`, ESPN slugs in the endpoint
 YAML, and a league's `endpoints:` allowlist in `leagues.yaml`, among others, narrow a league's set: cfl emits
-113, cfb 127, lacrosse 35, golf 46, tennis 34, pwhl 4). The `espn_cdn` family (`cdn.espn.com/core`, shorts
+113, cfb 127, lacrosse 35, golf 46, tennis 34, racing 35, mma 30, water_polo 22, pwhl 4). The `espn_cdn` family (`cdn.espn.com/core`, shorts
 `cdn_playbyplay` / `cdn_boxscore` / `cdn_schedule` / `cdn_scoreboard` /
 `cdn_rankings`) is the one family whose per-league reach was live-probed:
 each endpoint carries an `include_prefixes` allowlist (league prefixes, so
@@ -301,7 +307,7 @@ The rest follow the same contract, one per provider family, among them `provider
 `hockeytech/_parsers.py`, `odds/the_odds_api_parsers.py`,
 `mlb/mlb_statcast_parsers.py`, `soccer/` (`soccer_espn`, `asa`, `fotmob`, `uefa`,
 `fifa`, `mls/mls_api`, `nwsl/nwsl_api`), `basketball/euroleague/euroleague_parsers.py`,
-`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, and the NCAA HTML parsers
+`cricket/cricket_espn_parsers.py`, `golf/golf_espn_parsers.py` + `golf/pgatour_parsers.py`, `lacrosse/pll_parsers.py`, `tennis/tennis_espn_parsers.py`, `racing/racing_espn_parsers.py`, `mma/mma_espn_parsers.py` (the last three share `_espn_nodes.py`), and the NCAA HTML parsers
 `mbb/mbb_ncaa_team_parsers.py` + `wbb/wbb_ncaa_team_parsers.py`, plus the international
 basketball and European hockey families under `basketball/` and `hockey/`.
 

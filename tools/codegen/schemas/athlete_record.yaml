@@ -1,0 +1,52 @@
+schema: athlete_record
+kind: dataframe
+description: "One row per record type; ESPN sends the overall record alone."
+columns:
+- name: athlete_id
+  type: integer
+  description: ''
+- name: record_type
+  type: character
+  description: ''
+- name: record_name
+  type: character
+  description: ''
+- name: record
+  type: character
+  description: ''
+- name: win_percentage
+  type: numeric
+  description: ''
+- name: wins
+  type: integer
+  description: ''
+- name: losses
+  type: integer
+  description: ''
+- name: draws
+  type: integer
+  description: ''
+- name: no_contests
+  type: integer
+  description: ''
+- name: ko_tko_wins
+  type: integer
+  description: ''
+- name: ko_tko_losses
+  type: integer
+  description: ''
+- name: submission_wins
+  type: integer
+  description: ''
+- name: submission_losses
+  type: integer
+  description: ''
+- name: title_wins
+  type: integer
+  description: ''
+- name: title_losses
+  type: integer
+  description: ''
+- name: title_draws
+  type: integer
+  description: ''

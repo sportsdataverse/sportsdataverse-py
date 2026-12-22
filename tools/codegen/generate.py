@@ -1084,6 +1084,13 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     "tennis/season_athlete_eventlog": ("athlete_eventlog", frozenset()),
     "tennis/season_athlete_statistics": ("athlete_career_stats", frozenset()),
     "tennis/season_athlete": ("athlete_core", frozenset()),
+    # Racing and MMA: one parser per group of event routes.
+    "racing/event": ("event_competition", frozenset()),
+    "racing/event_competitions": ("event_competition", frozenset()),
+    "racing/event_competitor": ("event_competitors", frozenset()),
+    "racing/season_athlete": ("athlete_core", frozenset()),
+    "mma/event": ("event_competition", frozenset()),
+    "mma/event_competitions": ("event_competition", frozenset()),
     # NFL and CFB play-by-play come out of the same ESPN football construction pipeline. Three
     # load_cfb_pbp descriptions name college-only models, and the CFB play-text features (shotgun,
     # out_of_bounds, ...) describe the college vendor text and its FBS rates, so they are not inherited.
@@ -1879,6 +1886,25 @@ _SPORT_PARSER_OVERRIDES: dict[str, dict[str, str]] = {
         "season_week_ranking": "parse_tennis_week_ranking",
         "tournament_season": "parse_tennis_tournament_season",
     },
+    "racing": {
+        "scoreboard": "parse_racing_scoreboard",
+        "standings": "parse_racing_standings",
+        "season_type_standing": "parse_racing_standings_table",
+        "event": "parse_racing_results",
+        "event_competitions": "parse_racing_results",
+        "event_competition": "parse_racing_results",
+        "event_competitors": "parse_racing_results",
+        "event_competitor": "parse_racing_results",
+    },
+    "mma": {
+        "scoreboard": "parse_mma_scoreboard",
+        "event": "parse_mma_bouts",
+        "event_competitions": "parse_mma_bouts",
+        "event_competition": "parse_mma_bouts",
+        "event_competitor_linescores": "parse_mma_scorecard",
+        "athlete_fights": "parse_mma_fights",
+        "athlete_record": "parse_mma_record",
+    },
 }
 
 
@@ -1895,6 +1921,8 @@ _SPORT_PARSER_MODULE: dict[str, str] = {
     "cricket": "sportsdataverse.cricket.cricket_espn_parsers",
     "golf": "sportsdataverse.golf.golf_espn_parsers",
     "tennis": "sportsdataverse.tennis.tennis_espn_parsers",
+    "racing": "sportsdataverse.racing.racing_espn_parsers",
+    "mma": "sportsdataverse.mma.mma_espn_parsers",
 }
 
 
@@ -3708,6 +3736,14 @@ _COVERAGE_LEAGUES = [
     "golf",
     "lacrosse",
     "tennis",
+    "racing",
+    "mma",
+    "rugby",
+    "rugby_league",
+    "australian_football",
+    "volleyball",
+    "field_hockey",
+    "water_polo",
     *_SUBPACKAGE_HOMES,
 ]
 
@@ -5685,6 +5721,10 @@ _LEAGUE_GROUPS: dict[str, str] = {
     "golf": "Golf",
     "tennis": "Tennis",
     "f1": "Motorsport",
+    "racing": "Motorsport",
+    "mma": "Combat sports",
+    **dict.fromkeys(("rugby", "rugby_league", "australian_football"), "Rugby & Australian football"),
+    **dict.fromkeys(("volleyball", "field_hockey", "water_polo"), "Volleyball, field hockey & water polo"),
     "odds": "Betting & prediction markets",
     **dict.fromkeys(("cbs", "fox", "yahoo", "espn_content", "espn_fantasy", "thesportsdb"), "Cross-sport providers"),
 }
@@ -5715,6 +5755,13 @@ _LEAGUE_LABELS = {
     "golf": "Golf",
     "lacrosse": "Lacrosse",
     "tennis": "Tennis",
+    "racing": "Racing (F1, IndyCar, NASCAR)",
+    "rugby": "Rugby union",
+    "rugby_league": "Rugby league",
+    "australian_football": "Australian football",
+    "volleyball": "Volleyball",
+    "field_hockey": "Field hockey",
+    "water_polo": "Water polo",
     "fox": "Fox Sports",
     "laliga": "LaLiga",
     "ligamx": "Liga MX",
