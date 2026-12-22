@@ -312,6 +312,11 @@ Which baseline gates a pull request:
   the upstream tip and the base does not; an ordinary task PR gets none, so never merge the upstream
   into a task PR.
 
+**Adding checked modules.** After the expanded `uv run --frozen mypy` passes, run
+`uv run --frozen python tools/quality_scoreboard.py --protect-mypy-additions` and review the diff.
+Commit the new paths and both higher counts with the change. This command leaves unrelated metrics
+alone and rejects removals, duplicate or missing paths, pending replacements and lower counts.
+
 **Renaming or retiring a checked module** needs a separate review before the code change.
 The scoreboard protects the destination's recorded mypy paths as well as its counts. An upstream
 snapshot can satisfy a numerical metric, but cannot tell whether a destination-only module was

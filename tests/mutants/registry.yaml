@@ -17874,3 +17874,53 @@
   note: >-
     A textless echo the processor drops first leaves the rebuilt filing a match short, and its stale copy is
     reported as an unexplained drop.
+- id: mlb-wpa-shifted-to-next-pa
+  group: mlb-wpa
+  finding: mlb-wpa-own-play
+  file: sportsdataverse/mlb/mlb_win_expectancy.py
+  snippet: 'pl.col("home_win_exp").shift(-1).over("game_id") - pl.col("home_win_exp")'
+  mutant: 'pl.col("home_win_exp") - pl.col("home_win_exp").shift(1).over("game_id")'
+  test: tests/mlb/test_mlb_win_expectancy_oracle.py -k savant
+  expected: kill
+  note: >-
+    Each value lands on the plate appearance after the one that made it.
+- id: mlb-we-last-half-plays-on
+  group: mlb-wpa
+  finding: mlb-wpa-own-play
+  file: sportsdataverse/mlb/_win_expectancy_model.py
+  snippet: 'last = level == 0 or level >= scheduled_innings'
+  mutant: 'last = level == 0'
+  test: tests/mlb/test_mlb_win_expectancy_oracle.py
+  expected: kill
+  note: >-
+    A lead after the bottom of an extra inning ends the game; it must not open another half.
+- id: mlb-we-automatic-runner-ignored
+  group: mlb-wpa
+  finding: mlb-wpa-own-play
+  file: sportsdataverse/mlb/_win_expectancy_model.py
+  snippet: 'opening = _OPEN_RUNNER if level == scheduled_innings + 1 else _OPEN'
+  mutant: 'opening = _OPEN'
+  test: tests/mlb/test_mlb_win_expectancy_oracle.py
+  expected: kill
+  note: >-
+    Extra half-innings since 2020 open with a runner on 2nd.
+- id: mlb-we-scheduled-innings-ignored
+  group: mlb-wpa
+  finding: mlb-wpa-own-play
+  file: sportsdataverse/mlb/mlb_win_expectancy.py
+  snippet: 'out = add_home_win_exp(states, scheduled=_scheduled(results), prior_weight=prior_weight)'
+  mutant: 'out = add_home_win_exp(states, prior_weight=prior_weight)'
+  test: tests/mlb/test_mlb_win_expectancy_oracle.py -k seven_inning
+  expected: kill
+  note: >-
+    A 7-inning doubleheader game would be scored as if two more innings were coming.
+- id: mlb-game-story-wpa-always-shifted
+  group: mlb-wpa
+  finding: mlb-wpa-own-play
+  file: sportsdataverse/mlb/mlb_game_story.py
+  snippet: 'closing.any().over("game_id").alias("_next_index")'
+  mutant: 'pl.lit(True).alias("_next_index")'
+  test: tests/common/test_game_story_more.py -k own_pa
+  expected: kill
+  note: >-
+    A file with each WPA on its own plate appearance would be moved back one.

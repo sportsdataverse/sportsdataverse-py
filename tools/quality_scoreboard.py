@@ -374,9 +374,41 @@ def compare(baseline: dict, current: dict, *upstream: dict) -> list[str]:
     return regressions
 
 
+def protect_mypy_additions(root: Path) -> None:
+    """Record new checked paths without re-seeding any unrelated metric."""
+    path = root / "baseline/scoreboard-devel.json"
+    board = json.loads(path.read_text(encoding="utf-8"))
+    details, metrics = board["details"], board["metrics"]
+    old, configured = details["mypy_targets"], mypy_targets(root)
+    targets = set(configured)
+    if len(old) != len(set(old)) or len(targets) != len(configured):
+        raise ValueError("duplicate mypy target")
+    if details.get("mypy_target_replacements") or not targets.issuperset(old):
+        raise ValueError("use the separately reviewed replacement procedure in CONTRIBUTING.md")
+    missing = [name for name in configured if not (root / name).is_file()]
+    if missing:
+        raise ValueError(f"missing mypy targets: {missing}")
+    total = len(targets)
+    handwritten = len(targets.intersection(handwritten_files(root)))
+    for key, value in (("mypy_checked_files", total), ("mypy_handwritten_files", handwritten)):
+        if value < metrics[key]["value"]:
+            raise ValueError(f"refusing to lower {key}")
+        metrics[key]["value"] = value
+    if total == len(old):
+        return
+    details["mypy_targets"] = sorted(targets)
+    details["mypy_provenance"] = (
+        f"Protect all {total:,} explicit mypy targets, including {handwritten:,} handwritten library modules."
+    )
+    path.write_text(json.dumps(board, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument(
+        "--protect-mypy-additions", action="store_true", help="record only new mypy paths and their two counts"
+    )
     action.add_argument("--write", type=Path, help="write a snapshot JSON to this path")
     action.add_argument("--check", action="store_true", help="fail when any metric is worse than --baseline")
     parser.add_argument(
@@ -404,6 +436,14 @@ def main() -> int:
         root = args.root.resolve()
         if not (root / PACKAGE).is_dir():
             parser.error(f"{root} is not the sdv-py repository root (no {PACKAGE}/ directory)")
+        if args.protect_mypy_additions:
+            if args.baseline or args.coverage_json:
+                parser.error("--protect-mypy-additions only updates baseline/scoreboard-devel.json")
+            try:
+                protect_mypy_additions(root)
+            except ValueError as exc:
+                parser.error(str(exc))
+            return 0
         current = snapshot(root, args.coverage_json)
 
     if args.write:

@@ -326,7 +326,7 @@ see the core function's Returns table.
 | `re_before` | Float64 | RE24 of the base-out state before the PA. |
 | `re_after` | Float64 | RE24 of the base-out state after the PA. |
 | `run_value` | Float64 | re_after minus re_before, plus runs scored on the play. |
-| `wpa` | Float64 | Home-perspective win-probability added. |
+| `wpa` | Float64 | Change in the home team's win expectancy caused by this PA, on the PA's own row; the last PA is measured against the final result. |
 
 **Example**
 

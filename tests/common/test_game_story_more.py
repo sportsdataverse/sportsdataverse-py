@@ -133,7 +133,7 @@ def test_mlb_gates_extra_innings_and_wpa_alignment() -> None:
     assert extra.height >= 1
     per = story["periods"].filter(pl.col("game_id") == extra["game_id"][0])
     assert per["period_label"].to_list()[9] == "10" and per["is_overtime"].to_list()[9]
-    # the release keys a PA's WPA to the next index: the moment's wpa is the next row's
+    # these files key a PA's WPA to the next index: the moment's wpa is the next row's
     for m in story["moment"].iter_rows(named=True):
         nxt = wpa.filter(
             (pl.col("game_id").cast(pl.Int64) == m["game_id"]) & (pl.col("at_bat_index") == m["order"] + 1)
@@ -145,6 +145,25 @@ def test_mlb_gates_extra_innings_and_wpa_alignment() -> None:
     acct = story["edges"].filter(pl.col("kind") == "accounting").group_by("game_id").agg(pl.col("points_worth").sum())
     gap = acct.join(story["summary"].select("game_id", "margin"), on="game_id")
     assert (gap["points_worth"] - gap["margin"]).abs().max() < 1.5
+
+
+@pytest.mark.parametrize("closing_row", [True, False])
+def test_mlb_wpa_on_its_own_pa_gives_the_same_story(closing_row: bool) -> None:
+    """The corrected layout (each PA's own WPA, the closing row null or absent) needs no shift."""
+    pbp, sched, wpa, re24 = (_read(f"mlb_{k}_games.parquet") for k in ("pbp", "schedule", "wpa", "re24"))
+    own = wpa.sort("game_id", "at_bat_index").with_columns(pl.col("wpa").shift(-1).over("game_id"))
+    own = own if closing_row else own.drop_nulls("wpa")
+    want = mlb_game_story(pbp, sched, wpa, re24)
+    assert want["moment"].height == 3
+    got = mlb_game_story(pbp, sched, own, re24)
+    for k in want:
+        assert got[k].equals(want[k]), k
+    # seasons republished one at a time: old and corrected games in one frame
+    one = wpa["game_id"][0]
+    mixed = pl.concat([wpa.filter(pl.col("game_id") == one), own.filter(pl.col("game_id") != one)])
+    got = mlb_game_story(pbp, sched, mixed, re24)
+    for k in want:
+        assert got[k].equals(want[k]), k
 
 
 def _summaries() -> list[dict]:

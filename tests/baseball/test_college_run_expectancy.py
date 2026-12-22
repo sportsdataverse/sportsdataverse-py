@@ -287,10 +287,32 @@ def test_college_baseball_wpa_telescopes_to_terminal_outcome():
     assert wpa.height == state.height
     assert wpa["wpa"].null_count() == 0
     # Single-perspective (home) WPA telescopes EXACTLY to
-    # final_home_win_exp - 0.5: the synthetic terminal anchor's wpa (the
-    # jump to the actual 1.0/0.0 outcome) is folded into the last real PA's
-    # wpa, and home won here, so the game sum is exactly +0.5.
+    # final_home_win_exp - 0.5: the last PA is measured against the actual
+    # 1.0/0.0 outcome, and home won here, so the game sum is exactly +0.5.
     assert abs(wpa["wpa"].sum() - 0.5) < 1e-9
+
+
+def test_college_baseball_wpa_sits_on_the_pa_that_scored():
+    with open("tests/fixtures/league_ports/college_baseball_game_plays.json") as f:
+        raw = json.load(f)
+    state = college_baseball_state(raw, league="college_baseball")
+    results = pl.DataFrame({"game_id": ["401874444"], "home_score": [4], "away_score": [3]})
+    wpa = college_baseball_wpa(league="college_baseball", state=state, results=results)
+    j = wpa.join(state.select("game_id", "play_seq", "half", "runs_before", "runs_after"), on=["game_id", "play_seq"])
+    for_batting = pl.when(pl.col("half") == "bottom").then(pl.col("wpa")).otherwise(-pl.col("wpa"))
+    scored = j.filter(pl.col("runs_after") > pl.col("runs_before")).select(for_batting.alias("w"))["w"]
+    assert scored.len() >= 5
+    # every PA that brought a run in helped the side batting; on the next row the sign follows the next batter
+    assert (scored > 0).all()
+
+
+def test_college_baseball_wpa_without_a_result_leaves_the_last_pa_null():
+    with open("tests/fixtures/league_ports/college_baseball_game_plays.json") as f:
+        raw = json.load(f)
+    state = college_baseball_state(raw, league="college_baseball")
+    other = pl.DataFrame({"game_id": ["1"], "home_score": [4], "away_score": [3]})
+    wpa = college_baseball_wpa(league="college_baseball", state=state, results=other).sort("play_seq")
+    assert wpa["wpa"][-1] is None and wpa["wpa"].null_count() == 1
 
 
 def test_college_baseball_wpa_empty_inputs_return_typed_empty_frame():
