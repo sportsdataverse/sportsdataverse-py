@@ -981,3 +981,35 @@ def test_a_crosswalk_needs_both_captures(tmp_path):
     shutil.copyfile(ROOT / dd._XWALK_SCHEDULE, tmp_path / dd._XWALK_SCHEDULE)
     (case,) = dd._producer_cases(tmp_path)
     assert case["fixture"] == relative.as_posix()
+
+
+def test_replay_provenance_includes_both_crosswalk_inputs_and_provider_modes():
+    sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
+    dd.verify_replay_sources(ROOT, sources)
+    cases = [*dd._provider_cases(ROOT), *dd._producer_cases(ROOT)]
+    plan = dd._complete_plan(cases, {}, set())
+    index = dd._fixture_index(ROOT, plan["replay_cases"])
+    assert index[dd._XWALK_SCHEDULE]["uses"][0]["transform"] == "ncaa.build_season_xwalk"
+    assert len(index["tests/fixtures/kalshi/events.json"]["uses"]) == 2
+    expected = {row["file"]: row["sha256"] for group in sources["groups"] for row in group["captures"]}
+    assert {path: entry["sha256"] for path, entry in index.items()} == expected
+
+
+@pytest.mark.parametrize(
+    "issue", ["missing source reference", "duplicate replay path", "replay digest mismatch", "unrecorded duplicate"]
+)
+def test_replay_provenance_rejects_broken_references_and_drift(issue):
+    sources = json.loads((ROOT / "tests/fixtures/replay_sources.json").read_text(encoding="utf-8"))
+    group = sources["groups"][0]
+    row = group["captures"][0]
+    if issue == "missing source reference":
+        group["source"] = "missing.md"
+    elif issue == "duplicate replay path":
+        group["captures"].append(row)
+    elif issue == "replay digest mismatch":
+        row["sha256"] = "0" * 64
+    else:
+        alias = next(c for g in sources["groups"] for c in g["captures"] if "same_payload_as" in c)
+        del alias["same_payload_as"]
+    with pytest.raises(ValueError, match=issue):
+        dd.verify_replay_sources(ROOT, sources)

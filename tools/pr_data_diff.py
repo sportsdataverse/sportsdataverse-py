@@ -32,6 +32,13 @@ the tool runs head's list, and the report says so. The case list covers these so
 - offline CFB cleaning and scoring, WBB bundle persistence and stamped NCAA-to-ESPN game IDs;
 - both output modes on the four provider capture directories below, including nested captures.
 
+Each profile records its fixture checkout revision, SHA-256 digest per input and the case IDs and
+transforms that consume it, including the crosswalk schedule. For the scoring, storage and direct
+provider inputs, tests/fixtures/replay_sources.json pins reviewed sources. Rebuild a file from its
+Git object with git show REVISION:PATH (binary-safe output for gzip). A first_commit date is the
+first known repository snapshot when no capture timestamp was recorded. Refresh the reviewed digest
+and source notes only after validating a replacement against the corresponding parser or oracle.
+
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
 report is informational) and nonzero when the tool fails or no frame could be compared. Every report
 lists what was not compared: cases that raise on both sides, frames or columns it could not read back,
@@ -682,6 +689,77 @@ def _git_sha(src: Path) -> Optional[str]:
     return out.stdout.strip() or None
 
 
+def _capture_digest(path: Path) -> str:
+    """Fingerprint text as committed (LF) and compressed bundles byte for byte."""
+    content = path.read_bytes()
+    if path.suffix == ".json":
+        content = content.replace(b"\r\n", b"\n")
+    return hashlib.sha256(content).hexdigest()
+
+
+def _fixture_index(fixtures: Path, cases: list[dict[str, str]]) -> dict[str, Any]:
+    """Record each input once, even when multiple parsers or return modes consume it."""
+    index: dict[str, Any] = {}
+    for case in cases:
+        paths = [case["fixture"]]
+        if case.get("invoke") == "ncaa.build_season_xwalk":
+            paths.append(_XWALK_SCHEDULE)
+        for path in paths:
+            if path not in index:
+                try:
+                    digest = _capture_digest(fixtures / path)
+                except OSError:
+                    # Preserve the case-level read error from run_cases in the report.
+                    digest = None
+                index[path] = {"sha256": digest, "uses": []}
+            index[path]["uses"].append(
+                {
+                    "case": case["id"],
+                    "transform": case.get("transform") or case.get("invoke"),
+                }
+            )
+    return index
+
+
+def verify_replay_sources(root: Path, manifest: dict[str, Any]) -> None:
+    """Verify the reviewed scoring, storage and provider inputs against their pinned digests."""
+    from datetime import date
+
+    if not re.fullmatch(r"[0-9a-f]{40}", manifest["revision"]) or not (root / manifest["expected"]).is_file():
+        raise ValueError("missing replay revision or expected results")
+    paths: set[str] = set()
+    first: dict[str, str] = {}
+    for group in manifest["groups"]:
+        date.fromisoformat(group["date"])
+        if (
+            group["date_kind"] not in ("captured", "first_commit")
+            or not group["provider"]
+            or not group["transformation"]
+        ):
+            raise ValueError("incomplete source metadata")
+        if not (root / group["source"]).is_file():
+            raise ValueError(f"missing source reference: {group['source']}")
+        for capture in group["captures"]:
+            path = capture["file"]
+            if path in paths:
+                raise ValueError(f"duplicate replay path: {path}")
+            paths.add(path)
+            if not capture["event"] or not (root / path).is_file():
+                raise ValueError(f"missing replay input: {path}")
+            actual = _capture_digest(root / path)
+            if actual != capture["sha256"]:
+                raise ValueError(f"replay digest mismatch: {path}")
+            # Two Polymarket routes returned the same market. Require an explicit reference.
+            if first.get(actual) != capture.get("same_payload_as"):
+                raise ValueError(f"unrecorded duplicate or incorrect alias: {path}")
+            first.setdefault(actual, path)
+    required = {case["fixture"] for case in _provider_cases(root)}
+    required.update(path for producer in _PRODUCERS.values() for path in producer.captures)
+    required.add(_XWALK_SCHEDULE)
+    if paths != required:
+        raise ValueError(f"unmatched replay inputs: {sorted(paths ^ required)}")
+
+
 def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = None) -> Dict[str, Any]:
     """Profile ``src``'s parsers on the cases of ``plan_file`` (default: :func:`_plan_for`) into ``out``."""
     t0 = time.perf_counter()
@@ -704,6 +782,8 @@ def profile(src: Path, fixtures: Path, out: Path, plan_file: Optional[Path] = No
         results = run_cases(cases, fixtures, src)
     meta = {
         "src": str(src),
+        "fixture_revision": _git_sha(fixtures),
+        "fixture_index": _fixture_index(fixtures, cases),
         "git_sha": _git_sha(src),
         "sportsdataverse_file": sdv_file,
         "import_error": import_error,
