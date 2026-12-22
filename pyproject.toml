@@ -951,6 +951,7 @@ files = [
     "sportsdataverse/wbb/wbb_season_sim.py",
     "sportsdataverse/mbb/mbb_ncaa_models.py",
     "sportsdataverse/mbb/mbb_ncaa_events.py",
+    "sportsdataverse/mbb/_ncaa_browser_profiles.py",
     "sportsdataverse/mbb/mbb_ncaa_fetch.py",
     "sportsdataverse/mbb/mbb_ncaa_possessions.py",
     "sportsdataverse/mbb/mbb_ncaa_data_quality.py",

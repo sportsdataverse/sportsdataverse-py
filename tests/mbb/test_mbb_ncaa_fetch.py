@@ -304,7 +304,7 @@ def test_solve_gives_up_after_solve_attempts_so_the_fetcher_can_rotate(monkeypat
     page = _FakePage([_STUB, _STUB])
     t = _transport_with(page)
     t.relaunch_backoff = 2.0
-    slept: "list[float]" = []
+    slept: list[float] = []
     monkeypatch.setattr("sportsdataverse.mbb.mbb_ncaa_fetch.time.sleep", slept.append)
 
     with pytest.raises(RuntimeError, match="bm-verify not passed after 2 attempts"):
@@ -632,11 +632,11 @@ def test_a_denied_proxy_is_not_reused_by_later_fetches_until_all_have_been_denie
     from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
 
     pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
-    denied: "list[str]" = []
-    calls: "list[str]" = []
+    denied: list[str] = []
+    calls: list[str] = []
     deny_next = [True]
 
-    def transport(url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         calls.append(proxies["http"])
         if deny_next[0]:
             deny_next[0] = False
@@ -659,7 +659,7 @@ def test_a_denied_proxy_is_not_reused_by_later_fetches_until_all_have_been_denie
     assert fetcher.fetch_html("contests/9/play_by_play", force=True) == _CLEAN
 
 
-def _rounds(fetcher: NcaaFetcher, deny_next: "list[bool]", fetches: int) -> None:
+def _rounds(fetcher: NcaaFetcher, deny_next: list[bool], fetches: int) -> None:
     for n in range(fetches):
         deny_next[0] = True
         fetcher.fetch_html(f"contests/{n}/play_by_play", force=True)
@@ -672,10 +672,10 @@ def test_every_round_of_the_pool_uses_each_live_proxy_once(tmp_path: Path, seed:
     from sportsdataverse.mbb.mbb_ncaa_fetch import _SessionDeniedError
 
     pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
-    denied: "list[str]" = []
+    denied: list[str] = []
     deny_next = [False]
 
-    def transport(url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         if banned and proxies["http"] == pool[0]:
             return 403, "Access Denied"
         if deny_next[0]:
@@ -701,9 +701,9 @@ def test_a_dead_port_is_tried_once_per_round_not_on_every_page(tmp_path: Path, s
 
     pool = [f"http://u:p@10.0.4.{i}:1" for i in range(6)]
     deny_next = [False]
-    timeouts: "list[str]" = []
+    timeouts: list[str] = []
 
-    def transport(url: str, proxies: "dict[str, str]", headers: "dict[str, str]") -> "tuple[int, str]":
+    def transport(url: str, proxies: dict[str, str], headers: dict[str, str]) -> tuple[int, str]:
         if proxies["http"] == pool[2]:
             timeouts.append(url)
             raise TimeoutError("proxy did not answer")

@@ -20,7 +20,7 @@ import pytest
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError, cached_path
 from sportsdataverse.scrape.ncaa import capture, discover, rosters
-from sportsdataverse.scrape.ncaa.bundle import bundle_path, read_bundle, tab_tree, write_bundle
+from sportsdataverse.scrape.ncaa.bundle import bundle_path, read_bundle, read_bundle_with_tabs, tab_tree, write_bundle
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures" / "ncaa"
 CLEAN: Dict[str, str] = read_bundle(FIX / "wbb_raw" / "wbb" / "raw" / "2015" / "385627.json.gz")["pages"]
@@ -555,7 +555,7 @@ def test_capture_main_refresh_days_env_falls_back_on_a_bad_value(tmp_path, monke
 class _TabFetcherWithCache(_PerContestOfficials):
     """Keeps a cache file per page, as NcaaFetcher.fetch_html does even with force=True."""
 
-    def __init__(self, answers: Dict[str, object], cache_dir: Path):
+    def __init__(self, answers: dict[str, object], cache_dir: Path):
         super().__init__(answers)
         self.config = SimpleNamespace(cache_dir=cache_dir)
 
@@ -637,7 +637,7 @@ def test_capture_main_tab_mode_shards_the_bundled_contests_and_captures_nothing_
     for cid in ("1", "2", "3"):
         write_bundle(tmp_path, "wbb", "2015", cid, CLEAN, urls={}, captured_at="2026-07-13T00:00:00Z")
     f = _PerContestOfficials({"1": OFFICIALS, "3": OFFICIALS})
-    built: List[object] = []
+    built: list[object] = []
     monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: built.append(kw) or f)
     monkeypatch.setattr(capture, "capture_contests", lambda *a, **k: pytest.fail("captured new contests"))
     argv = ["capture", "--season", "2015", "--tab", "officials", "--vendor", "decodo", "--shard", "0/2"]
@@ -738,7 +738,7 @@ def test_capture_tabs_fetches_past_an_unreadable_bundle(tmp_path):
 
 
 def test_capture_tabs_bypasses_the_page_cache_and_closes_its_fetcher(tmp_path):
-    seen: List[object] = []
+    seen: list[object] = []
 
     class _F(_PerContestOfficials):
         def fetch_html(self, path, force=False):
@@ -785,3 +785,27 @@ def test_capture_main_tab_mode_reports_what_is_left_of_its_own_shard(tmp_path, m
     monkeypatch.setattr(sys, "argv", argv)
     capture._main("wbb", str(tmp_path))
     assert "captured=2 skipped=0 unavailable=0 failed=0 remaining=0" in capsys.readouterr().out
+
+
+def test_a_rejected_page_is_not_left_in_the_page_cache(tmp_path):
+    f = _TabFetcherWithCache({"1": OFFICIALS.rstrip()[:-20]}, tmp_path / "cache")
+    counts = capture.capture_tabs(["1"], 2015, "officials", league="wbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert counts["failed"] == 1
+    assert not [p for p in (tmp_path / "cache").rglob("*") if p.is_file()]
+
+
+def test_an_unreadable_backfilled_page_counts_as_missing(tmp_path):
+    """It must be fetched again, and must not hide the bundle beside it from the parser or the officials refresh."""
+    path = write_bundle(
+        tmp_path, "wbb", "2015", "1", {**CLEAN, "officials": OFFICIALS_BLANK}, {}, "2026-07-13T00:00:00Z"
+    )
+    sidecar = _tab_path(tmp_path, "officials", "1")
+    sidecar.parent.mkdir(parents=True)
+    sidecar.write_bytes(b"not gzip")
+    assert read_bundle_with_tabs(path, ("officials",))["pages"]["officials"] == OFFICIALS_BLANK
+    f = _PerContestOfficials({"1": OFFICIALS})
+    kwargs = {"league": "wbb", "root": tmp_path, "fetcher_factory": lambda: f}
+    assert capture.capture_tabs(["1"], 2015, "officials", **kwargs)["captured"] == 1
+    assert read_bundle_with_tabs(path, ("officials",))["pages"]["officials"] == OFFICIALS
+    sidecar.write_bytes(b"not gzip")
+    assert capture.refresh_officials(2015, **kwargs)["refreshed"] == 1

@@ -12725,11 +12725,21 @@
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
   file: sportsdataverse/scrape/ncaa/capture.py
-  snippet: 'if not _is_tab_page(html, "officials"):'
+  snippet: 'if not _is_tab_page(html, tab):'
   mutant: 'if False:'
   test: tests/scrape/ncaa/test_capture_behaviour.py -k "never_stores_a_cut_off_crew"
   expected: kill
   note: A page cut after the first official would be kept for good.
+
+- id: ncaa-rejected-tab-page-stays-cached
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: '_drop_cached(fetcher, path)'
+  mutant: 'pass'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "left_in_the_page_cache"
+  expected: kill
+  note: A cut-off page left in the cache is served to the next cache-first caller.
 
 - id: ncaa-refresh-fixed-order
   group: ncaa-tab-backfill
@@ -12745,7 +12755,7 @@
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
   file: sportsdataverse/scrape/ncaa/capture.py
-  snippet: 'if html and _in_progress(season) and not tab_has_rows(tab, html):'
+  snippet: 'if _in_progress(season) and outcome != "no_page" and not tab_has_rows(tab, html):'
   mutant: 'if False:'
   test: tests/scrape/ncaa/test_capture_behaviour.py -k "leaves_a_blank_crew_for_later"
   expected: kill

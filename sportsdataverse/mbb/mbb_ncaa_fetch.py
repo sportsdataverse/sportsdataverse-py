@@ -116,6 +116,7 @@ from typing import Any, Callable, Optional
 from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
+from sportsdataverse.mbb._ncaa_browser_profiles import _OWNER_FILE, _PROFILE_PREFIX, _sweep_orphan_profiles
 
 
 logger = logging.getLogger(__name__)
@@ -700,7 +701,7 @@ class _TermsRefusedError(_TermsGateError):
 _SESSION_ID_RE = re.compile(r"(-session-)[A-Za-z0-9]+")
 
 
-def _fresh_session(username: "str | None") -> "str | None":
+def _fresh_session(username: str | None) -> str | None:
     """*username* with a new ``-session-<id>``, for vendors (Decodo) that pin the exit IP to that id.
 
     Called at every browser launch, so a relaunch never lands on an IP this or any other worker was denied on.
@@ -781,60 +782,6 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> "tuple[int, str]":
     if _is_terms_gate(text):
         raise _TermsRefusedError(f"stats.ncaa.org terms gate not accepted: {url}")
     return status, text
-
-
-_PROFILE_PREFIX = "ncaa_pw_"
-#: Unmarked profiles older sdv-py left behind under another name: the vendor transport in
-#: :mod:`sportsdataverse.scrape.ncaa.canary` created ``patchright_udd_*`` and never removed them
-#: (about 11,000 a day, 2.6 MB each, on the 2026-11 droplet). Swept like any unmarked profile.
-_LEGACY_PROFILE_PREFIXES = ("patchright_udd_",)
-_OWNER_FILE = ".sdv_owner_pid"
-_UNMARKED_MAX_AGE_S = 86_400
-
-
-def _pid_alive(pid: int) -> bool:
-    """True unless ``pid`` is certainly gone (a PID we may not signal is alive)."""
-    if os.name == "nt":
-        # On Windows os.kill(pid, 0) is not a probe: 0 is CTRL_C_EVENT, which would
-        # interrupt that process group. Treat every owner as alive there.
-        return True
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    except PermissionError:
-        return True
-    return True
-
-
-def _sweep_orphan_profiles(root: str) -> int:
-    """Remove ``ncaa_pw_*`` (and legacy ``patchright_udd_*``) Chromium profiles whose owner is gone.
-
-    ``close()``, ``atexit`` and GC finalizers cannot run when a scraper is
-    SIGKILLed (OOM, pkill, a killed shard), so each such exit stranded one
-    ~8 MB profile in TMPDIR -- 48 in one day of backfill restarts (2026-09-25).
-    Each profile records its owner's PID, so this never touches a live
-    process's profile; a recycled PID only errs toward keeping a dir.
-    Unmarked dirs (created before the marker) go once they are a day old.
-    Returns the number removed.
-    """
-    removed = 0
-    dirs = [d for prefix in (_PROFILE_PREFIX, *_LEGACY_PROFILE_PREFIXES) for d in Path(root).glob(f"{prefix}*")]
-    for d in dirs:
-        try:
-            owner = int((d / _OWNER_FILE).read_text())
-        except (OSError, ValueError):
-            owner = None
-        try:
-            if owner is None and time.time() - d.stat().st_mtime < _UNMARKED_MAX_AGE_S:
-                continue
-        except OSError:
-            continue
-        if owner is not None and _pid_alive(owner):
-            continue
-        shutil.rmtree(d, ignore_errors=True)
-        removed += 1
-    return removed
 
 
 class _PlaywrightTransport:
@@ -1192,7 +1139,7 @@ class NcaaFetcher:
         self._dead: "set[str]" = set()
         # Proxies rotated away from, for any reason (denial, timeout, rotate_every). Not dead, but not
         # used again until every other live proxy has had its turn.
-        self._used: "set[str]" = set()
+        self._used: set[str] = set()
         self._session: object = None  # lazy curl_cffi.Session (real transport only)
 
     @classmethod
@@ -1326,25 +1273,27 @@ class NcaaFetcher:
             last_err = f"status={status} {marker}"
             if proxy and (status == 403 or marker != "clean"):
                 last_err = f"ban suspected: {last_err}"
-                username = urlsplit(proxy).username or ""
-                if "-session-" in username:
-                    # The IP is burned, the entry is not: a new session id is another IP. Changing the entry
-                    # itself also makes a browser relaunch when it is the only one in the pool.
-                    pool[self._proxy_idx % len(pool)] = proxy.replace(username, _fresh_session(username) or "", 1)
-                    logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), last_err)
-                else:
-                    # Burned: never hand this IP out again this session.
-                    self._dead.add(proxy)
-                    logger.warning(
-                        "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
-                        _redact_proxy_url(proxy),
-                        last_err,
-                        len(self._dead),
-                        len(pool),
-                    )
+                self._after_ban(proxy, pool, last_err)
             self._rotate("ban/failed response")
         raise AssetFetchError(
             f"NCAA fetch failed after rotating proxies (pool exhausted, {attempts} attempts): {url}: {last_err}"
+        )
+
+    def _after_ban(self, proxy: str, pool: list[str], why: str) -> None:
+        """Make sure a banned exit IP is never asked again: a new session id is a new IP; a fixed one is retired."""
+        username = urlsplit(proxy).username or ""
+        if "-session-" in username:
+            # Changing the entry itself also makes a browser relaunch when it is the only one in the pool.
+            pool[self._proxy_idx % len(pool)] = proxy.replace(username, _fresh_session(username) or "", 1)
+            logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), why)
+            return
+        self._dead.add(proxy)
+        logger.warning(
+            "proxy %s looks banned (%s) -- retiring it for this session (%d/%d dead)",
+            _redact_proxy_url(proxy),
+            why,
+            len(self._dead),
+            len(pool),
         )
 
     def _after_transport_error(self, exc: Exception, repeats: dict[type[Exception], int]) -> AssetFetchError | None:

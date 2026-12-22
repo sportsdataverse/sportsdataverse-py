@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import gzip
 import json
+import logging
 import os
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +46,7 @@ def tab_tree(tab: str) -> str:
     return f"raw_tabs/{tab}"
 
 
-def tab_has_rows(tab: str, html: "str | None") -> bool:
+def tab_has_rows(tab: str, html: str | None) -> bool:
     """Whether an optional tab's page has any data; ``officials`` posts days after the game, blank until then.
 
     Args:
@@ -129,7 +131,26 @@ def read_bundle(path: str | Path) -> dict[str, Any]:
         return json.loads(f.read().decode("utf-8"))
 
 
-def read_bundle_with_tabs(path: str | Path, tabs: "tuple[str, ...]") -> dict[str, Any]:
+def stored_tab(path: str | Path, tab: str) -> str | None:
+    """The page a tab backfill stored at *path* (``""``: the site has none).
+
+    Args:
+        path: A file under a :func:`tab_tree`.
+        tab: The tab that tree holds.
+
+    Returns:
+        The page, or ``None`` when there is no file or it cannot be read, so it is fetched again.
+    """
+    try:
+        return read_bundle(path)["pages"].get(tab) or ""
+    except FileNotFoundError:
+        return None
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
+        logging.getLogger(__name__).warning("%s is unreadable, treated as missing: %s", path, exc)
+        return None
+
+
+def read_bundle_with_tabs(path: str | Path, tabs: tuple[str, ...]) -> dict[str, Any]:
     """:func:`read_bundle`, plus the backfilled page of each of *tabs* the bundle lacks or holds blank.
 
     Args:
@@ -137,7 +158,7 @@ def read_bundle_with_tabs(path: str | Path, tabs: "tuple[str, ...]") -> dict[str
         tabs: Optional tab names to look for in the sibling ``raw_tabs/`` trees.
 
     Returns:
-        The bundle dict; a tab with no backfilled file stays as the bundle has it.
+        The bundle dict; a tab with no readable backfilled file stays as the bundle has it.
 
     Raises:
         FileNotFoundError: There is no bundle at *path*.
@@ -156,12 +177,11 @@ def read_bundle_with_tabs(path: str | Path, tabs: "tuple[str, ...]") -> dict[str
     pages = dict(bundle.get("pages") or {})
     league_dir = path.parent.parent.parent
     for tab in tabs:
-        sidecar = league_dir / tab_tree(tab) / path.parent.name / path.name
-        if not sidecar.exists() or tab_has_rows(tab, pages.get(tab)):
+        if tab_has_rows(tab, pages.get(tab)):
             continue
-        backfilled = read_bundle(sidecar)["pages"].get(tab)
-        if backfilled or tab not in pages:
-            pages[tab] = backfilled or ""
+        backfilled = stored_tab(league_dir / tab_tree(tab) / path.parent.name / path.name, tab)
+        if backfilled or (backfilled is not None and tab not in pages):
+            pages[tab] = backfilled
     return {**bundle, "pages": pages}
 
 
