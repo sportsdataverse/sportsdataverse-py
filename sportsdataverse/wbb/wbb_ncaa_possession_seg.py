@@ -27,6 +27,7 @@ def ncaa_wbb_possessions(
     *,
     simple: bool = False,
     fix_cross_game_leak: bool = True,
+    drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
     """Aggregate WBB play-by-play into one row per possession (wbigballR ``get_possessions``).
@@ -45,6 +46,9 @@ def ncaa_wbb_possessions(
             game's first possession does not inherit the previous game's last
             event. When False, reproduce R's ungrouped ``dplyr::lag``
             (``all_functions.R:3698``). Parity tests pass False.
+        drop_unknown_players: When False (default), keep a possession whose
+            five is not fully known, with the unknown slots null. When True,
+            drop it as R does (``all_functions.R:3719-3723``).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
@@ -71,5 +75,6 @@ def ncaa_wbb_possessions(
         pbp,
         simple=simple,
         fix_cross_game_leak=fix_cross_game_leak,
+        drop_unknown_players=drop_unknown_players,
         return_as_pandas=return_as_pandas,
     )

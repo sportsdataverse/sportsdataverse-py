@@ -304,7 +304,7 @@ print(stats.shape)
 
 ### ncaa_wbb_possessions {#ncaa_wbb_possessions}
 
-`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+`ncaa_wbb_possessions(pbp: 'pl.DataFrame', *, simple: 'bool' = False, fix_cross_game_leak: 'bool' = True, drop_unknown_players: 'bool' = False, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
 
 Aggregate WBB play-by-play into one row per possession (wbigballR `get_possessions`).
 
@@ -320,6 +320,7 @@ faithful flag convention.
 | `pbp` | `DataFrame` |  | Play-by-play frame in the sdv-py 35-column snake_case bigballR contract (`ncaa_wbb_game_pbp` output). |
 | `simple` | `bool` | `False` | Return only the 17-column possession/points frame. |
 | `fix_cross_game_leak` | `bool` | `True` | When True (default, and the CORRECT behavior), window the `start_event_type` lag with `.over("game_id")` so a game's first possession does not inherit the previous game's last event. When False, reproduce R's ungrouped `dplyr::lag` (`all_functions.R:3698`). Parity tests pass False. |
+| `drop_unknown_players` | `bool` | `False` | When False (default), keep a possession whose five is not fully known, with the unknown slots null. When True, drop it as R does (`all_functions.R:3719-3723`). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**

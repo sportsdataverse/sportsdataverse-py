@@ -22,6 +22,10 @@ faithful value — same convention as ``mbb_ncaa_lineups.fix_tip_in``):
   game's possession #1 inherits the PREVIOUS game's last event as its
   ``start_event_type`` (``dev/bigballr_port/possession_engine_reconciliation.md``
   BUG-4). The fix windows the lag with ``.over("game_id")``.
+* ``drop_unknown_players`` — R drops every possession with a missing on-court
+  player (``all_functions.R:3719-3723``), so a team whose log lacks one
+  substitution loses possessions and its points stop adding up to the final.
+  The default keeps them with that slot null, after the known names.
 
 The technical/flagrant possession rule (BUG-3) is NOT here — it lives in the
 chain that stamps ``poss_num`` / ``poss_team``
@@ -199,6 +203,7 @@ def ncaa_mbb_possessions(
     *,
     simple: bool = ...,
     fix_cross_game_leak: bool = ...,
+    drop_unknown_players: bool = ...,
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
 
@@ -209,6 +214,7 @@ def ncaa_mbb_possessions(
     *,
     simple: bool = ...,
     fix_cross_game_leak: bool = ...,
+    drop_unknown_players: bool = ...,
     return_as_pandas: Literal[True],
 ) -> pd.DataFrame: ...
 
@@ -219,6 +225,7 @@ def ncaa_mbb_possessions(
     *,
     simple: bool = False,
     fix_cross_game_leak: bool = True,
+    drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]: ...
 def ncaa_mbb_possessions(
@@ -226,6 +233,7 @@ def ncaa_mbb_possessions(
     *,
     simple: bool = False,
     fix_cross_game_leak: bool = True,
+    drop_unknown_players: bool = False,
     return_as_pandas: bool = False,
 ) -> Union[pl.DataFrame, pd.DataFrame]:
     """Aggregate bigballR-contract play-by-play into one row per possession.
@@ -233,9 +241,9 @@ def ncaa_mbb_possessions(
     Port of bigballR ``get_possessions`` (``all_functions.R:3686-3745``).
     Groups by the possession keys stamped upstream by the scrape engine
     (``poss_num``, ``poss_team``, the ten on-court lineup columns, plus game
-    identity), drops possessions with any missing on-court player, and — in
-    the full variant — sorts each row's home/away lineup alphabetically so a
-    given lineup always occupies the same columns.
+    identity) and — in the full variant — sorts each row's home/away lineup
+    alphabetically so a given lineup always occupies the same columns. An
+    on-court player the log does not identify is null, in the last slots.
 
     Args:
         pbp: Play-by-play frame in the sdv-py 35-column snake_case bigballR
@@ -252,6 +260,11 @@ def ncaa_mbb_possessions(
             R's ungrouped ``dplyr::lag`` (``all_functions.R:3698``) and its
             cross-game leak. Parity tests pass False. Ignored when
             ``simple=True`` (that variant emits no ``start_event_type``).
+        drop_unknown_players: When False (default), keep a possession whose
+            five is not fully known, with the unknown slots null, so a game's
+            possessions and points stay complete. When True, drop it as R
+            does (``all_functions.R:3719-3723``). Lineup and RAPM work needs
+            all ten names: filter the null slots there.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -331,10 +344,11 @@ def ncaa_mbb_possessions(
         .sort(keys, nulls_last=True)
     )
 
-    # all_functions.R:3719-3723 — drop possessions with any missing on-court
-    # player ("Forced to remove N rows due to missing players in on/off").
-    any_missing = pl.any_horizontal([pl.col(c).is_null() for c in _LINEUP_COLS])
-    out = out.filter(any_missing == False)  # noqa: E712 — explicit bool mask
+    if drop_unknown_players:
+        # all_functions.R:3719-3723 — drop possessions with any missing on-court
+        # player ("Forced to remove N rows due to missing players in on/off").
+        any_missing = pl.any_horizontal([pl.col(c).is_null() for c in _LINEUP_COLS])
+        out = out.filter(any_missing == False)  # noqa: E712 — explicit bool mask
 
     if not simple:
         # all_functions.R:3726-3741 — alphabetical within-row lineup sort so a
@@ -343,8 +357,8 @@ def ncaa_mbb_possessions(
         # only the sort semantics are reproduced here — dtypes are kept.
         out = (
             out.with_columns(
-                pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort().alias("_hs"),
-                pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort().alias("_as"),
+                pl.concat_list([pl.col(c) for c in _HOME_COLS]).list.sort(nulls_last=True).alias("_hs"),
+                pl.concat_list([pl.col(c) for c in _AWAY_COLS]).list.sort(nulls_last=True).alias("_as"),
             )
             .with_columns(
                 [pl.col("_hs").list.get(i).alias(c) for i, c in enumerate(_HOME_COLS)]
