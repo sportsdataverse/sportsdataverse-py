@@ -439,6 +439,9 @@ def test_an_overtime_drive_books_no_time_of_possession(game_id, teams):
     assert {t: (ot["teams"][t]["top_seconds"], ot["teams"][t]["drives_over_5min"]) for t in teams} == {
         t: (0, 0) for t in teams
     }
+    for tid in teams:
+        for counter in ("drives_under_1min", "drives_under_2min", "scoring_drives_under_2min"):
+            assert ot["teams"][tid][counter] == 0
     full = proc.create_drive_summary(proc.plays_frame, drives)
     assert sum(full["teams"][t]["top_seconds"] for t in teams) <= 3600
 
@@ -682,6 +685,21 @@ def test_a_repeated_live_drive_uses_the_record_with_surviving_plays():
         actual = proc.create_drive_summary(proc.plays_frame, live, periods={6})
         assert actual["chart"] == reference["chart"]
         assert proc.create_drive_summary(proc.plays_frame, live, periods={5}) is None
+
+
+def test_live_overtime_subset_keeps_the_mixed_drive_in_its_filed_quarter():
+    """Replay the overtime portion of a Q4 drive as a repeated drives.current record."""
+    proc, _ = _run(323152633)
+    original = next(d for d in _summary(323152633)["drives"]["previous"] if d["id"] == "32315263325")
+    frame = proc.plays_frame
+    kept = set(frame["id"].cast(pl.String).to_list())
+    assert {p["period"]["number"] >= 5 for p in original["plays"] if p["id"] in kept} == {False, True}
+    current = {**original, "plays": [p for p in original["plays"] if p["period"]["number"] >= 5]}
+    reference = proc.create_drive_summary(frame, [original], periods={4})
+    assert len(reference["chart"]) == 1
+    for live in ({"previous": [original], "current": current}, [original, current]):
+        assert proc.create_drive_summary(frame, live, periods={4})["chart"] == reference["chart"]
+        assert proc.create_drive_summary(frame, live, periods="ot") is None
 
 
 def test_a_stale_overtime_filing_is_a_documented_drop():

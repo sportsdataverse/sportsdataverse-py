@@ -18,8 +18,8 @@ Definitions follow the StatBroadcast game book where one exists:
   ``drive_success_rate_ay`` (>= 50% of available yards, TDs are 100%).
 Known approximation: a drive's time of possession is assigned to the quarter
 it STARTED in (a drive spanning the break books whole to the earlier quarter).
-A drive whose plays are all in overtime books no time of possession (overtime
-has no game clock) and belongs to the overtime its first play takes in the
+A drive whose plays are all in overtime books zero seconds and is excluded from
+duration buckets (overtime has no game clock). It belongs to the overtime its first play takes in the
 plays frame's ``period`` (the possession order), whatever start period ESPN
 gives it. A single team record spanning consecutive rounds is split only
 when the surviving plays establish distinct, complete possessions. ESPN
@@ -187,13 +187,21 @@ def _clock_intervals(periods: set[int] | str | None) -> list[tuple[int, int]] | 
     ]
 
 
-def _unique_by_id(drives: list, ot_periods: dict | None = None) -> list:
-    """Keep the first slot for each drive, preferring the most complete surviving OT record."""
+def _prefer_live_drive(first, current, played: set[str]) -> bool:
+    """A surviving mixed drive keeps its filed window ahead of an overtime-only update."""
+    if not played or not (_overtime_only(first) or _overtime_only(current)):
+        return False
 
-    def surviving(drive):
-        if not ot_periods or not _overtime_only(drive):
-            return 0
-        return len({str(p.get("id")) for p in drive["plays"]} & ot_periods.keys())
+    def rank(drive):
+        members = {str(p["id"]) for p in drive.get("plays") or [] if p.get("id") is not None}
+        kept = len(members & played)
+        return (kept > 0 and not _overtime_only(drive), kept)
+
+    return rank(current) > rank(first)
+
+
+def _unique_by_id(drives: list, played: set[str]) -> list:
+    """Keep the first slot for each drive, preferring the most complete surviving OT record."""
 
     seen = {}
     unique = []
@@ -202,7 +210,7 @@ def _unique_by_id(drives: list, ot_periods: dict | None = None) -> list:
         if key is not None:
             if key in seen:
                 slot = seen[key]
-                if surviving(drive) > surviving(unique[slot]):
+                if _prefer_live_drive(unique[slot], drive, played):
                     unique[slot] = drive
                 continue
             seen[key] = len(unique)
@@ -372,7 +380,8 @@ def create_drive_summary(
         ot_periods = dict(zip(ot["id"].cast(pl.Utf8).to_list(), ot["period"].to_list(), strict=True))
     # A live feed can repeat drives.current in drives.previous with different play membership.
     # Choose the record before splitting it, so two real possessions can still share a drive id.
-    drives = _overtime_drives(_unique_by_id(drives, ot_periods), ot)
+    played = set(frame["id"].drop_nulls().cast(pl.String).to_list()) if ot_periods else set()
+    drives = _overtime_drives(_unique_by_id(drives, played), ot)
 
     def blank():
         return {
@@ -443,6 +452,8 @@ def create_drive_summary(
             if period is not None:
                 q = t["top_by_quarter"].setdefault(int(period), 0)
                 t["top_by_quarter"][int(period)] = q + top
+        # Clockless possessions contribute zero seconds but have no measured duration.
+        if top is not None and not _overtime_only(d):
             if top >= 300:
                 t["drives_over_5min"] += 1
             if top < 60:
