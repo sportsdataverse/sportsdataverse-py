@@ -105,7 +105,7 @@ _STATSAPI_ATTEMPTS = {
 }
 
 
-def sb_attempts_from_pitches(pitches: "pl.DataFrame") -> "pl.DataFrame":
+def sb_attempts_from_pitches(pitches: pl.DataFrame) -> pl.DataFrame:
     """Extract stolen-base / caught-stealing attempts from pitch-level Statcast rows.
 
     Detects attempts via a ``des`` regex (see module docstring for why --
@@ -314,16 +314,55 @@ def sb_attempts_from_statsapi(feeds: Iterable[tuple[int, Mapping[str, Any]]], pi
     )
 
 
+def _bucket_attempts(
+    sb_attempts: pl.DataFrame,
+    sprint_speed: pl.DataFrame,
+    poptime: pl.DataFrame,
+    speed_bin: float,
+    pop_bin: float,
+    pop_col: str,
+) -> pl.DataFrame:
+    """Attach runner speed and catcher pop time once for both the success rates and run values."""
+    att = sb_attempts.with_columns(
+        pl.col("runner_id").cast(pl.Utf8),
+        pl.col("catcher_id").cast(pl.Utf8),
+        (pl.col("outcome") == "success").cast(pl.Int64).alias("is_success"),
+    )
+    spd = sprint_speed.with_columns(pl.col("runner_id").cast(pl.Utf8))
+    pop = poptime.with_columns(pl.col("catcher_id").cast(pl.Utf8))
+    assert att.schema["runner_id"] == spd.schema["runner_id"], "runner_id dtype mismatch before sprint-speed join"
+    assert att.schema["catcher_id"] == pop.schema["catcher_id"], "catcher_id dtype mismatch before pop-time join"
+
+    joined = att.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").join(
+        pop.select("catcher_id", pop_col), on="catcher_id", how="left"
+    )
+    return joined.with_columns(
+        (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b"),
+        (pl.col(pop_col) / pop_bin).floor().cast(pl.Int64, strict=False).alias("pop_b"),
+    )
+
+
+def _success_rates(joined: pl.DataFrame, alpha: float) -> pl.DataFrame:
+    """Estimate the success probability for each speed, pop time and target base."""
+    return (
+        joined.group_by(["speed_b", "pop_b", "base"])
+        .agg(pl.col("is_success").sum().alias("k"), pl.len().alias("n"))
+        .with_columns(((pl.col("k") + alpha) / (pl.col("n") + 2 * alpha)).alias("p_success"))
+        .select("speed_b", "pop_b", "base", "p_success", "n")
+        .sort("speed_b", "pop_b", "base")
+    )
+
+
 def sb_success_surface(
-    sb_attempts: "pl.DataFrame",
-    sprint_speed: "pl.DataFrame",
-    poptime: "pl.DataFrame",
+    sb_attempts: pl.DataFrame,
+    sprint_speed: pl.DataFrame,
+    poptime: pl.DataFrame,
     *,
     speed_bin: float = 0.5,
     pop_bin: float = 0.05,
     pop_col: str = "pop_2b_sba",
     alpha: float = 2.0,
-) -> "pl.DataFrame":
+) -> pl.DataFrame:
     """Empirical P(stolen-base success) surface over ``(sprint speed, pop time, base)``.
 
     Rate per bin is Laplace-smoothed: ``(successes + alpha) / (n + 2 * alpha)``.
@@ -362,43 +401,21 @@ def sb_success_surface(
     """
     if sb_attempts.height == 0:
         return pl.DataFrame(schema=_SURFACE_SCHEMA)
-    att = sb_attempts.with_columns(
-        pl.col("runner_id").cast(pl.Utf8),
-        pl.col("catcher_id").cast(pl.Utf8),
-        (pl.col("outcome") == "success").cast(pl.Int64).alias("is_success"),
-    )
-    spd = sprint_speed.with_columns(pl.col("runner_id").cast(pl.Utf8))
-    pop = poptime.with_columns(pl.col("catcher_id").cast(pl.Utf8))
-    assert att.schema["runner_id"] == spd.schema["runner_id"], "runner_id dtype mismatch before sprint-speed join"
-    assert att.schema["catcher_id"] == pop.schema["catcher_id"], "catcher_id dtype mismatch before pop-time join"
-
-    joined = att.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left").join(
-        pop.select("catcher_id", pop_col), on="catcher_id", how="left"
-    )
-    joined = joined.with_columns(
-        (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b"),
-        (pl.col(pop_col) / pop_bin).floor().cast(pl.Int64, strict=False).alias("pop_b"),
-    )
-    return (
-        joined.group_by(["speed_b", "pop_b", "base"])
-        .agg(pl.col("is_success").sum().alias("k"), pl.len().alias("n"))
-        .with_columns(((pl.col("k") + alpha) / (pl.col("n") + 2 * alpha)).alias("p_success"))
-        .select("speed_b", "pop_b", "base", "p_success", "n")
-        .sort("speed_b", "pop_b", "base")
-    )
+    joined = _bucket_attempts(sb_attempts, sprint_speed, poptime, speed_bin, pop_bin, pop_col)
+    return _success_rates(joined, alpha)
 
 
 def mlb_stolen_base_value(
-    sb_attempts: "pl.DataFrame",
-    sprint_speed: "pl.DataFrame",
-    poptime: "pl.DataFrame",
+    sb_attempts: pl.DataFrame,
+    sprint_speed: pl.DataFrame,
+    poptime: pl.DataFrame,
     *,
     speed_bin: float = 0.5,
     pop_bin: float = 0.05,
     pop_col: str = "pop_2b_sba",
     alpha: float = 2.0,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """Per-runner stolen-base run value, from what each attempt came to.
 
     A stolen base is worth ``RUN_VALUES["sb"]`` and a caught stealing ``RUN_VALUES["cs"]`` (the
@@ -452,21 +469,8 @@ def mlb_stolen_base_value(
         out = pl.DataFrame(schema=_VALUE_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    att = sb_attempts.with_columns(pl.col("runner_id").cast(pl.Utf8), pl.col("catcher_id").cast(pl.Utf8))
-    surface = sb_success_surface(
-        sb_attempts, sprint_speed, poptime, speed_bin=speed_bin, pop_bin=pop_bin, pop_col=pop_col, alpha=alpha
-    )
-    spd = sprint_speed.with_columns(pl.col("runner_id").cast(pl.Utf8))
-    pop = poptime.with_columns(pl.col("catcher_id").cast(pl.Utf8))
-
-    joined = (
-        att.join(spd.select("runner_id", "sprint_speed"), on="runner_id", how="left")
-        .join(pop.select("catcher_id", pop_col), on="catcher_id", how="left")
-        .with_columns(
-            (pl.col("sprint_speed") / speed_bin).floor().cast(pl.Int64, strict=False).alias("speed_b"),
-            (pl.col(pop_col) / pop_bin).floor().cast(pl.Int64, strict=False).alias("pop_b"),
-        )
-    )
+    joined = _bucket_attempts(sb_attempts, sprint_speed, poptime, speed_bin, pop_bin, pop_col)
+    surface = _success_rates(joined, alpha)
     # nulls_equal: a runner or catcher missing from a board has a cell of his own in the surface
     joined = joined.join(
         surface.select("speed_b", "pop_b", "base", "p_success"),
@@ -495,8 +499,8 @@ def mlb_stolen_base_value(
 
 
 def predict_sb_success(
-    upcoming: "pl.DataFrame",
-    history: "pl.DataFrame",
+    upcoming: pl.DataFrame,
+    history: pl.DataFrame,
     cutoff_date: Any,
     *,
     speed_bin: float = 0.5,
@@ -504,7 +508,7 @@ def predict_sb_success(
     pop_col: str = "pop_2b_sba",
     alpha: float = 2.0,
     return_as_pandas: bool = False,
-) -> "Union[pl.DataFrame, pd.DataFrame]":
+) -> Union[pl.DataFrame, pd.DataFrame]:
     """As-of-date predictive P(success): the surface is fit on history strictly before ``cutoff_date``.
 
     The leakage boundary: :func:`sportsdataverse.mlb.mlb_run_values.as_of_split`
