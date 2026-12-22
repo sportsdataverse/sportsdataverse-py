@@ -261,9 +261,10 @@ def capture_pages(
     """Fetch and store every page of *paths* that is not on disk yet.
 
     A page the site says it does not have is stored empty, so a resume does not ask again, but not if the run
-    halts before another page arrives. A cut-off page is not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place. Once
-    only bad ones are left every run halts: a caller that restarts it must stop when a run stores nothing new.
-    Each page is looked up on disk again just before its turn, so several processes can work through one list.
+    halts before another page arrives. A cut-off page is not stored. Pages are fetched in random order, so two bad
+    ones do not halt every run at the same place. Once only bad ones are left every run halts: a caller that
+    restarts it must stop when a run stores nothing new. Each page is looked up on disk again just before its turn,
+    so several processes can work through one list.
 
     Args:
         paths: Site paths, e.g. from :func:`season_page_paths` or :func:`team_page_paths`.
@@ -323,11 +324,16 @@ def capture_pages(
                 missing.append(path)
                 continue
             _store(page_file(out, path), html)
-            while missing:
-                _store(page_file(out, missing.pop()), "")
-    for path in missing:  # fewer than _OUTAGE at the end of the list
-        _store(page_file(out, path), "")
+            _store_missing(out, missing)
+            missing.clear()
+    _store_missing(out, missing)  # fewer than _OUTAGE, at the end of the list or at max_pages
     return counts
+
+
+def _store_missing(out: str | Path, paths: Iterable[str]) -> None:
+    for path in paths:
+        if not _stored(page_file(out, path)):  # another process may have got the page meanwhile
+            _store(page_file(out, path), "")
 
 
 def _is_answer(html: str, path: str, marker: str) -> bool:

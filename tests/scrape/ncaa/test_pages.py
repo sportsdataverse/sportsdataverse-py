@@ -358,6 +358,36 @@ def test_an_outage_leaves_no_page_recorded_as_missing(tmp_path, monkeypatch, ans
     assert stored == ["", "", pages[paths[2]], *[None] * 17]
 
 
+def test_a_missing_page_never_replaces_the_page_another_process_stored(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    site = _Site({_STATS: f"<html>{_FILLER}{_SCOREBOARD}</html>", _LIST: _page(_LIST)})
+
+    def fetch_html(path: str, *, force: bool = False) -> str:
+        if path == _LIST:  # by now the first page waits to be recorded as missing
+            P._store(P.page_file(tmp_path, _STATS), _page(_STATS))
+        return _Site.fetch_html(site, path, force=force)
+
+    monkeypatch.setattr(site, "fetch_html", fetch_html)
+    P.capture_pages([_STATS, _LIST], out=tmp_path, fetcher_factory=lambda: site)
+    assert P.stored_page(tmp_path, _STATS) == _page(_STATS)
+
+
+def test_missing_pages_are_not_recorded_when_the_session_fails_after_them(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    paths = [f"people/{i}?sport_code=MBB" for i in range(3)]
+    site = _Site({path: "cut off" for path in paths[1:]})
+    with pytest.raises(SystemExit, match="BAN-SUSPECT.*'unavailable': 0"):
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+    assert P.stored_page(tmp_path, paths[0]) is None
+
+
+def test_missing_pages_are_recorded_when_the_page_limit_ends_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.random, "shuffle", lambda items: None)
+    paths = [f"people/{i}?sport_code=MBB" for i in range(3)]
+    P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: _Site({}), max_pages=2)
+    assert [P.stored_page(tmp_path, path) for path in paths] == ["", "", None]
+
+
 def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
     paths = [f"teams/history/MBB/{i}" for i in range(3)]
     site = _Site({path: _page(path) for path in paths})
