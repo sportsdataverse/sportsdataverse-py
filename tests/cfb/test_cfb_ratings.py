@@ -924,3 +924,26 @@ def test_rebuilding_a_captured_snapshot_keeps_the_original_backtest_baseline(mon
         published.select("team_id", "adj_net_pre").sort("team_id"),
         check_exact=True,
     )
+
+
+def test_pre_engine_rebuild_cannot_reuse_a_current_label(monkeypatch):
+    """Replay both engines on the same 2026 FBS capture with both win probability columns."""
+    from sportsdataverse.cfb.cfb_game_predict import assert_rating_scale
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    plays = pl.read_parquet(_FIX_PBP_2023.parents[1] / "cfb_adjusted_epa" / "fbs_plays_2026_wk1_4.parquet")
+    current = efficiency_ratings(plays).with_columns(season=pl.lit(2026, pl.Int64), through_week=pl.lit(4))
+    assert current["ratings_engine"].unique().to_list() == ["adj-epa-margin-2026-11-25"]
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: current)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", lambda season: plays)
+
+    replay = rebuild_tool.rebuild([2026], engine="pre")
+    assert replay.height == current.height == 138
+    assert replay["ratings_engine"].unique().to_list() == ["spread-aware-pre-2026-11-25"]
+    assert_frame_equal(
+        replay.select("team_id", "adj_net_pre").sort("team_id"),
+        current.select("team_id", pl.col("adj_net").alias("adj_net_pre")).sort("team_id"),
+        check_exact=True,
+    )
+    with pytest.raises(ValueError, match="ratings_engine mismatch"):
+        assert_rating_scale(replay, strict=True)

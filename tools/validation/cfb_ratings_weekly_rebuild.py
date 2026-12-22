@@ -9,6 +9,11 @@ Use ``--engine pre`` to replay the pre-2026-11-25 engine (spread-aware
 ``0.1 <= wp_before <= 0.9`` band, standardized ridge, lambda 0.035).
 Compare only snapshots from the same vintage of the released plays and schedule.
 
+Pin this tool and the ratings package together before publishing labeled snapshots.
+Older rebuilds can inherit the input label even when refitting with the other engine.
+After a rollback, regenerate those outputs with a provenance-aware rebuild or remove
+the unverified labels. Numeric spread alone cannot establish which engine ran.
+
 Usage::
 
     PYTHONPATH=<sdv-py checkout> python -m tools.validation.cfb_ratings_weekly_rebuild \\
