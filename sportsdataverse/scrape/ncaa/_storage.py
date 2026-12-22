@@ -46,14 +46,20 @@ def staged_file(path: Path) -> Iterator[Path]:
 
 def publish(tmp: Path, path: Path) -> None:
     """Replace with a closed sibling. Windows readers can briefly deny replacement."""
-    for attempt in range(6):
-        try:
-            os.replace(tmp, path)
-            return
-        except PermissionError:
-            if sys.platform != "win32" or attempt == 5:
-                raise
-            time.sleep(0.01 * 2**attempt)
+    if sys.platform == "win32":
+        for delay in (0.01, 0.02, 0.04, 0.08, 0.16):
+            if _try_replace(tmp, path):
+                return
+            time.sleep(delay)
+    os.replace(tmp, path)
+
+
+def _try_replace(tmp: Path, path: Path) -> bool:
+    try:
+        os.replace(tmp, path)
+    except PermissionError:
+        return False
+    return True
 
 
 @contextmanager

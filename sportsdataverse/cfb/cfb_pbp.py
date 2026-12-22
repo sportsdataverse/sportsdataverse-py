@@ -4225,9 +4225,8 @@ from sportsdataverse.cfb._play_prep import (  # noqa: E402
 )
 from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features  # noqa: E402
 from sportsdataverse.football.box import build_situation_box as _build_situation_box  # noqa: E402
-from sportsdataverse.football.box import _receiver_box  # noqa: E402
 from sportsdataverse.football.box import air_yards_box as _air_yards_box  # noqa: E402
-from sportsdataverse.football.box import _home_first, _ordered_rows  # noqa: E402
+from sportsdataverse.football.box import _home_first, _ordered_rows, _receiver_box  # noqa: E402
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_created  # noqa: E402
 from sportsdataverse.football.box import _one_name_per_player  # noqa: E402
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box  # noqa: E402

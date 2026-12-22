@@ -271,20 +271,22 @@ def empty_pages(paths: Iterable[str], *, out: str | Path) -> Iterator[str]:
     Damaged files are left untouched, as are genuine absences and valid pages.
     """
     for path in paths:
-        try:
-            if _read_page(page_file(out, path)) == "":
-                yield path
-        except _DAMAGED:
-            continue
+        if _usable_page(page_file(out, path)) == "":
+            yield path
+
+
+def _usable_page(file: Path) -> str | None:
+    """Return None for missing or damaged entries without repairing them."""
+    try:
+        return _read_page(file)
+    except _DAMAGED:
+        return None
 
 
 def _pending(file: Path, retry_empty: bool) -> bool:
     if not retry_empty:
         return not _stored(file)
-    try:
-        return not _read_page(file)
-    except _DAMAGED:
-        return True
+    return not _usable_page(file)
 
 
 def capture_pages(
@@ -369,12 +371,8 @@ def _store(file: Path, html: str) -> bool:
     with staged_file(file) as tmp:
         tmp.write_bytes(gzip.compress(html.encode("utf-8"), mtime=0))
         with page_lock(file):
-            if not html and _stored(file):
-                try:
-                    if _read_page(file):
-                        return False
-                except _DAMAGED:
-                    pass  # No usable capture to preserve.
+            if not html and _usable_page(file):
+                return False
             publish(tmp, file)
     return True
 

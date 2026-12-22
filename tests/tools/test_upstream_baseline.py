@@ -275,3 +275,26 @@ def test_missing_base_scoreboard_never_uses_a_candidate_file(tmp_path, env, orig
     )
     assert proc.returncode != 0
     assert not (ck / "out/gate.json").exists()
+
+
+def test_queue_fetches_exact_base_outside_shallow_history(tmp_path, env, origin):
+    ck = tmp_path / "queue"
+    _git(tmp_path, env, "clone", "-q", "--depth=2", "--branch=devel-cfb", origin, str(ck))
+    base = _git(ck, env, "ls-remote", origin, "refs/heads/devel-program-setup").split()[0]
+    assert base not in _git(ck, env, "rev-list", "--all").splitlines()
+    proc = subprocess.run(
+        [BASH, SCRIPT.with_name("quality_baseline.sh").as_posix(), "out"],
+        cwd=ck,
+        env={
+            **env,
+            "GITHUB_EVENT_NAME": "merge_group",
+            "QUEUE_BASE": "refs/heads/main",
+            "QUEUE_SHA": base,
+            "GITHUB_STEP_SUMMARY": "summary.md",
+        },
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "ps-1" in (ck / "out/gate.json").read_text(encoding="utf-8")
+    assert base in (ck / "summary.md").read_text(encoding="utf-8")

@@ -117,10 +117,9 @@ def write_bundle(
     }
     payload = json.dumps(bundle).encode("utf-8")
 
-    with atomic_output(path) as tmp:
-        # Never embed the random staging name in a published gzip header.
-        with tmp.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb") as f:
-            f.write(payload)
+    # Never embed the random staging name in a published gzip header.
+    with atomic_output(path) as tmp, tmp.open("wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb") as f:
+        f.write(payload)
     return path
 
 

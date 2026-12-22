@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import multiprocessing
 from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
+from threading import Barrier, Event
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
-from sportsdataverse.scrape.ncaa import _storage, bundle, pages
+from sportsdataverse.scrape.ncaa import _storage, bundle, pages, parse
 
 _PATH = "reports/attendance?id=5"
 _FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
@@ -140,3 +141,65 @@ def test_interrupted_output_never_publishes_a_partial_file(tmp_path):
             raise OSError("interrupted")
     assert not tmp.exists()
     assert path.read_text(encoding="utf8") == _html()
+
+
+def test_compression_wins_while_plain_record_is_staged(tmp_path, monkeypatch):
+    cid = "6607592"
+    capture = bundle.read_bundle(_FIXTURES / f"ncaa/mbb_raw/mbb/raw/2027/{cid}.json.gz")
+    record = parse.parse_bundle(capture, league="mbb", root=tmp_path)
+    staged, resume = Event(), Event()
+    publish = _storage.publish
+
+    def pause_plain(tmp, path):
+        if path.suffix == ".json":
+            staged.set()
+            assert resume.wait(30)
+        publish(tmp, path)
+
+    monkeypatch.setattr(_storage, "publish", pause_plain)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        plain = pool.submit(parse.write_parsed, tmp_path, "mbb", cid, record)
+        try:
+            assert staged.wait(30)
+            packed = parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
+        finally:
+            resume.set()
+        assert plain.result() == packed
+
+    assert list(packed.parent.iterdir()) == [packed]
+    assert json.loads(parse.read_parsed_text(packed)) == json.loads(json.dumps(record))
+
+
+def test_two_good_captures_publish_complete_pages(tmp_path, monkeypatch):
+    file = pages.page_file(tmp_path, _PATH)
+    assert pages.stored_page(tmp_path, _PATH) is None
+    gate = Barrier(2, timeout=30)
+    lock = pages.page_lock
+
+    def wait_for_both_writers(path):
+        gate.wait()
+        return lock(path)
+
+    monkeypatch.setattr(pages, "page_lock", wait_for_both_writers)
+    captures = [_html(), (_FIXTURES / "cfb_ncaa/mfb_box_score_5362283.html").read_text(encoding="utf8")]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert list(pool.map(lambda html: pages._store(file, html), captures)) == [True, True]
+    assert pages.stored_page(tmp_path, _PATH) in captures
+    assert not list(file.parent.glob("*.tmp"))
+
+
+def test_failed_compression_leaves_readable_plain_record(tmp_path, monkeypatch):
+    cid = "6607592"
+    capture = bundle.read_bundle(_FIXTURES / f"ncaa/mbb_raw/mbb/raw/2027/{cid}.json.gz")
+    record = parse.parse_bundle(capture, league="mbb", root=tmp_path)
+    plain = parse.write_parsed(tmp_path, "mbb", cid, record)
+    original = plain.read_bytes()
+
+    def fail(tmp, path):
+        raise OSError("interrupted")
+
+    monkeypatch.setattr(_storage, "publish", fail)
+    with pytest.raises(OSError, match="interrupted"):
+        parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
+    assert list(plain.parent.iterdir()) == [plain]
+    assert plain.read_bytes() == original
