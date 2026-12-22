@@ -295,22 +295,30 @@ uv run --frozen python tools/quality_scoreboard.py --check --baseline baseline/s
 
 Which baseline gates a pull request:
 
-- **Read from the base branch, never the PR.** CI fetches `baseline/` from the PR's base branch,
-  so a PR cannot lower its own bar by editing it. A PR that does edit
+- **Read from the tested base commit.** CI reads `baseline/` from the PR merge commit's first
+  parent or the merge group's base SHA. A PR that edits
   `baseline/scoreboard-devel.json` to loosen it gets a warning annotation for reviewers.
 - **Scoreboard file.** A PR into `devel-<topic>` is held to `baseline/scoreboard-<topic>-base.json`
   (the topic's branch-point snapshot) when the base branch has one, otherwise to
   `baseline/scoreboard-devel.json`. A PR into `main` uses `scoreboard-devel.json`, and the coverage
   job always uses `baseline/coverage-devel.json`. A push gates against the checkout's own files.
-- **BOOTSTRAP.** When the base branch has no such baseline file yet, CI warns `BOOTSTRAP` and uses
-  the PR's own copy. This is the only case where the PR's file is trusted; once it merges, every
-  later PR reads the base branch.
+  Topic checks also enforce the destination's `scoreboard-devel.json` mypy inventory even when
+  an older topic snapshot supplies the numerical thresholds.
+- **Required baseline.** The destination must already contain `baseline/scoreboard-devel.json`.
+  If the tested base commit or its scoreboard is unavailable, CI fails. It never substitutes a
+  candidate file. Scheduled and manually dispatched runs use their own checkout.
 - **Worse than both baselines.** A sync PR (an upstream branch merged into its topic, such as
   `devel-test-harness` into `devel-<topic>`) carries metrics the upstream already accepted, so
   `tools/upstream_baseline.sh` adds the upstream's baseline as a second `--baseline`. A metric then
   fails only when it is worse than **both**. The allowance applies only when the PR head contains
   the upstream tip and the base does not; an ordinary task PR gets none, so never merge the upstream
   into a task PR.
+
+**Adding checked modules.** After the expanded `uv run --frozen mypy` passes, run
+`uv run --frozen python tools/quality_scoreboard.py --protect-mypy-additions` and review the diff.
+Commit the new paths and updated counts with the change. A CLI or generated target can leave the
+handwritten count unchanged. The command preserves unrelated metrics and rejects removals, duplicate
+or missing paths, pending replacements and lower counts.
 
 **Renaming or retiring a checked module** needs a separate review before the code change.
 The scoreboard protects the destination's recorded mypy paths as well as its counts. An upstream

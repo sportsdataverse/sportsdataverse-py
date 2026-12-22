@@ -57,6 +57,7 @@ from sportsdataverse.football.attribution import (
 from sportsdataverse.football.espn_drives import flatten_drives as _flatten_drives
 from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features
 from sportsdataverse.football.box import build_situation_box as _build_situation_box
+from sportsdataverse.football.box import _receiver_box
 from sportsdataverse.football.box import air_yards_box as _air_yards_box
 from sportsdataverse.football.box import _home_first, _ordered_rows
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
@@ -2197,6 +2198,52 @@ def _espn_try_view(tds: pl.DataFrame, game_id: int | str, ot_exprs: list[pl.Expr
         pl.col("overUnder").cast(pl.Float64).alias("total_line"),
         *ot_exprs,
     ).with_row_index("go_index")
+
+
+def _nfl_receiver_box(pass_box: pl.DataFrame) -> pl.DataFrame:
+    """Credit NFL lateral recipients separately and exclude returners' fumbles."""
+    yards = pl.col("yds_receiving")
+    if "yds_lateral" in pass_box.columns:
+        yards = yards - pl.col("yds_lateral").fill_null(0)
+    receiver_box = _receiver_box(
+        pass_box,
+        yards=yards,
+        fill=_fill_numbers,
+        fumble_credit=pl.col("int").fill_null(False) == False,
+    )
+    if "lateral_player_name" in pass_box.columns and pass_box["lateral_player_name"].is_not_null().any():
+        # credit the lateral recipient under the name form the rest of the
+        # frame uses for him (the full name after the participants join)
+        def _key(n: str) -> str:
+            n = _NFL_NAME_SUFFIX_RE.sub("", str(n)).strip()
+            if "." in n.split(" ")[0]:
+                return (n[0] + "." + n.split(".", 1)[1].strip()).lower()
+            parts = n.split(" ")
+            return (parts[0][0] + "." + " ".join(parts[1:])).lower() if len(parts) > 1 else n.lower()
+
+        known = {_key(n): n for n in receiver_box["receiver_player_name"].drop_nulls().to_list()}
+        laterals = (
+            _group_totals(
+                pass_box,
+                ["pos_team", "lateral_player_name"],
+                where=pl.col("lateral_player_name").is_not_null(),
+                Yds_lateral=pl.col("yds_lateral").fill_null(0).sum(),
+            )
+            .with_columns(
+                pos_team=pl.col("pos_team").cast(pl.Int32),
+                receiver_player_name=pl.col("lateral_player_name").map_elements(
+                    lambda n: known.get(_key(n), n), return_dtype=pl.Utf8
+                ),
+            )
+            .drop("lateral_player_name")
+        )
+        receiver_box = (
+            receiver_box.join(laterals, on=["pos_team", "receiver_player_name"], how="full", coalesce=True)
+            .with_columns(Yds=pl.col("Yds").fill_null(0) + pl.col("Yds_lateral").fill_null(0))
+            .drop("Yds_lateral")
+            .with_columns(pl.col("Rec").fill_null(0), pl.col("Tar").fill_null(0))
+        )
+    return receiver_box
 
 
 class NFLPlayProcess(object):
@@ -8259,64 +8306,7 @@ class NFLPlayProcess(object):
         ).with_columns(pl.col("Car", "Yds", "Rush_TD", "EPA", "WPA", "Fum", "Fum_Lost").fill_null(0))
         # rusher_box = rusher_box.replace({np.nan: None})
 
-        if "yds_lateral" in pass_box.columns:
-            _recv_yds = pl.col("yds_receiving") - pl.col("yds_lateral").fill_null(0)
-        else:
-            _recv_yds = pl.col("yds_receiving")
-        receiver_box = (
-            _group_totals(
-                pass_box,
-                ["pos_team", "receiver_player_name"],
-                fill=_fill_numbers,
-                Rec=pl.col("completion").sum(),
-                Tar=pl.col("target").sum(),
-                Yds=_recv_yds.sum(),
-                Rec_TD=pl.col("pass_td").sum(),
-                YPT=_recv_yds.mean(),
-                EPA=pl.col("EPA").sum(),
-                EPA_per_Play=pl.col("EPA").mean(),
-                WPA=pl.col("wpa").sum(),
-                SR=pl.col("EPA_success").mean(),
-                # an interception's intended receiver is not charged the returner's fumble
-                Fum=pl.col("fumble_vec").filter(pl.col("int").fill_null(False) == False).sum(),
-                Fum_Lost=pl.col("fumble_lost").filter(pl.col("int").fill_null(False) == False).sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-            .join(_air_yards_box(pass_box, "receiver_player_name"), on=["pos_team", "receiver_player_name"], how="left")
-        )
-        if "lateral_player_name" in pass_box.columns and pass_box["lateral_player_name"].is_not_null().any():
-            # credit the lateral recipient under the name form the rest of the
-            # frame uses for him (the full name after the participants join)
-            def _key(n):
-                n = _NFL_NAME_SUFFIX_RE.sub("", str(n)).strip()
-                if "." in n.split(" ")[0]:
-                    return (n[0] + "." + n.split(".", 1)[1].strip()).lower()
-                parts = n.split(" ")
-                return (parts[0][0] + "." + " ".join(parts[1:])).lower() if len(parts) > 1 else n.lower()
-
-            known = {_key(n): n for n in receiver_box["receiver_player_name"].drop_nulls().to_list()}
-            laterals = (
-                _group_totals(
-                    pass_box,
-                    ["pos_team", "lateral_player_name"],
-                    where=pl.col("lateral_player_name").is_not_null(),
-                    Yds_lateral=pl.col("yds_lateral").fill_null(0).sum(),
-                )
-                .with_columns(
-                    pos_team=pl.col("pos_team").cast(pl.Int32),
-                    receiver_player_name=pl.col("lateral_player_name").map_elements(
-                        lambda n: known.get(_key(n), n), return_dtype=pl.Utf8
-                    ),
-                )
-                .drop("lateral_player_name")
-            )
-            receiver_box = (
-                receiver_box.join(laterals, on=["pos_team", "receiver_player_name"], how="full", coalesce=True)
-                .with_columns(Yds=pl.col("Yds").fill_null(0) + pl.col("Yds_lateral").fill_null(0))
-                .drop("Yds_lateral")
-                .with_columns(pl.col("Rec").fill_null(0), pl.col("Tar").fill_null(0))
-            )
+        receiver_box = _nfl_receiver_box(pass_box)
 
         team_base_box = (
             _group_totals(

@@ -56,6 +56,8 @@ from typing import Dict, List, Optional, Set, Union
 
 import polars as pl
 
+from ._storage import atomic_output
+
 from sportsdataverse._common_crosswalk_basketball import jaro_winkler, normalize_name
 
 logger = logging.getLogger(__name__)
@@ -369,10 +371,8 @@ def build_season_xwalk(
 def write_season_xwalk(root: Union[str, Path], league: str, season: int, frame: pl.DataFrame) -> Path:
     """Write *frame* to :func:`xwalk_path` as plain utf-8 JSON (atomic)."""
     path = xwalk_path(root, league, season)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
-    tmp.replace(path)
+    with atomic_output(path) as tmp:
+        tmp.write_text(json.dumps(frame.to_dicts()), encoding="utf-8")
     return path
 
 

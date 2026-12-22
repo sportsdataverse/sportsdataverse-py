@@ -50,6 +50,7 @@ import sys
 import os
 import re
 import zlib
+from contextlib import suppress
 from dataclasses import fields as dc_fields
 from dataclasses import is_dataclass
 from datetime import date, datetime
@@ -59,6 +60,7 @@ from typing import Any, Callable, Optional, Union
 
 import polars as pl
 
+from ._storage import page_lock, publish, staged_file
 from .capture import _parse_shard  # B-L46: one body, the capture CLI's
 from .identity import _rosters_dir, enrich_parsed
 from sportsdataverse.mbb.mbb_ncaa_box_tabs import (
@@ -568,6 +570,88 @@ def read_parsed_text(path: Path) -> str:
     return data.decode("utf-8")
 
 
+class _ConcurrentUpdate(FileExistsError):
+    """A full record cannot safely replace a different revision."""
+
+
+_Revision = tuple[Path, int, int, int] | None
+
+
+def _revision(plain: Path) -> _Revision:
+    for path in (plain.with_suffix(".json.gz"), plain):
+        with suppress(FileNotFoundError):
+            stat = path.stat()
+            return path, stat.st_ino, stat.st_mtime_ns, stat.st_size
+    return None
+
+
+def _save_record(
+    plain: Path,
+    before: _Revision,
+    text: str,
+    *,
+    compress: bool = False,
+    check_source: Callable[[], None] | None = None,
+) -> Path:
+    packed = compress or (before is not None and before[0].suffix == ".gz")
+    path = plain.with_suffix(".json.gz") if packed else plain
+    data = text.encode("utf-8")
+    with staged_file(path) as tmp:
+        tmp.write_bytes(gzip.compress(data, compresslevel=6, mtime=0) if packed else data)
+        # Keep the persistent lock outside the directory of contest records.
+        with page_lock(plain.parent):
+            if before != _revision(plain):
+                raise _ConcurrentUpdate(f"{plain} changed during publication")
+            if check_source is not None:
+                check_source()
+            publish(tmp, path)
+            if packed:
+                plain.unlink(missing_ok=True)
+    return path
+
+
+def _read_for_edit(path: Path) -> str | None:
+    """Skip unreadable inputs without swallowing errors publishing the update."""
+    try:
+        return read_parsed_text(path)
+    except (OSError, ValueError):
+        logger.warning("Could not read %s for update", path, exc_info=True)
+        return None
+
+
+def _edit_record(
+    plain: Path,
+    edit: Callable[[str], str | None],
+    *,
+    rosters_mtime: float | None = None,
+    check_source: Callable[[], None] | None = None,
+) -> bool:
+    """Retry a roster join or ESPN stamp against the latest complete record."""
+    for _ in range(3):
+        before = _revision(plain)
+        if before is None:
+            return False
+        # Recheck the revision we are about to edit, including after conversion.
+        # A fresh parse may have newer identities than this worker's cached joins.
+        if rosters_mtime is not None and before[2] / 1_000_000_000 >= rosters_mtime:
+            return False
+        text = _read_for_edit(before[0])
+        if text is None:
+            return False
+        updated = edit(text)
+        if updated is None or updated == text:
+            with page_lock(plain.parent):
+                if before != _revision(plain):
+                    continue
+                if rosters_mtime is not None:
+                    os.utime(before[0])
+                return False
+        with suppress(_ConcurrentUpdate):
+            _save_record(plain, before, updated, check_source=check_source)
+            return True
+    raise _ConcurrentUpdate(f"{plain} kept changing during update")
+
+
 def write_parsed(
     root: str | Path, league: str, contest_id: str, parsed: dict[str, Any], *, compress: bool = False
 ) -> Path:
@@ -584,21 +668,13 @@ def write_parsed(
 
     Returns:
         The path written.
+
+    Raises:
+        FileExistsError: Another worker published this contest during the write.
+            Rebuild from current inputs before retrying a full replacement.
     """
     plain = Path(root) / league / "json" / f"{contest_id}.json"
-    packed = plain.with_name(plain.name + ".gz")
-    plain.parent.mkdir(parents=True, exist_ok=True)
-    data = json.dumps(parsed).encode("utf-8")
-    path = plain
-    if compress or packed.is_file():
-        # mtime=0: the same record gives the same bytes, so a re-parse that changes nothing is no git diff.
-        path, data = packed, gzip.compress(data, compresslevel=6, mtime=0)
-    tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_bytes(data)
-    os.replace(tmp_path, path)
-    if path == packed:
-        plain.unlink(missing_ok=True)
-    return path
+    return _save_record(plain, _revision(plain), json.dumps(parsed), compress=compress)
 
 
 def parse_and_write(
@@ -641,19 +717,15 @@ def _reenrich(root: Path, league: str, bundle_path: Path, rosters_mtime: float) 
         Whether the parsed JSON was rewritten.
     """
     contest_id = bundle_path.name[: -len(".json.gz")]
-    path = parsed_path(root, league, contest_id)
-    if path is None or path.stat().st_mtime >= rosters_mtime:
-        return False
-    text = read_parsed_text(path)
-    # write_parsed's json.dumps default separators, so a text match is exact.
-    if '"shooter_player_id": null' in text:
+
+    def repair(text: str) -> str | None:
+        if '"shooter_player_id": null' not in text:
+            return None
         parsed = json.loads(text)
         enrich_parsed(parsed, root=root, league=league, season=_ending_year(bundle_path.parent.name))
-        if json.dumps(parsed) != text:
-            write_parsed(root, league, contest_id, parsed)
-            return True
-    os.utime(path)
-    return False
+        return json.dumps(parsed)
+
+    return _edit_record(root / league / "json" / f"{contest_id}.json", repair, rosters_mtime=rosters_mtime)
 
 
 def _reenrich_stale(root: Path, league: str, bundle_paths: list[str]) -> int:
