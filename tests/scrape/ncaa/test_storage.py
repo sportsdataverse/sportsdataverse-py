@@ -143,10 +143,14 @@ def test_interrupted_output_never_publishes_a_partial_file(tmp_path):
     assert path.read_text(encoding="utf8") == _html()
 
 
-def test_compression_wins_while_plain_record_is_staged(tmp_path, monkeypatch):
+def test_staged_plain_update_retries_in_packed_format(tmp_path, monkeypatch):
     cid = "6607592"
     capture = bundle.read_bundle(_FIXTURES / f"ncaa/mbb_raw/mbb/raw/2027/{cid}.json.gz")
     record = parse.parse_bundle(capture, league="mbb", root=tmp_path)
+    # The plain writer has the captured rosters. The compressor does not.
+    enriched = parse.parse_bundle(capture, league="mbb", root=_FIXTURES / "ncaa/mbb_raw")
+    assert all(shot["shooter_player_id"] is None for shot in record["shots"])
+    assert all(shot["shooter_player_id"] for shot in enriched["shots"])
     staged, resume = Event(), Event()
     publish = _storage.publish
 
@@ -158,16 +162,20 @@ def test_compression_wins_while_plain_record_is_staged(tmp_path, monkeypatch):
 
     monkeypatch.setattr(_storage, "publish", pause_plain)
     with ThreadPoolExecutor(max_workers=1) as pool:
-        plain = pool.submit(parse.write_parsed, tmp_path, "mbb", cid, record)
+        plain = pool.submit(parse.write_parsed, tmp_path, "mbb", cid, enriched)
         try:
             assert staged.wait(30)
             packed = parse.write_parsed(tmp_path, "mbb", cid, record, compress=True)
+            assert parse.read_parsed_text(packed) == json.dumps(record)
         finally:
             resume.set()
         assert plain.result() == packed
 
     assert list(packed.parent.iterdir()) == [packed]
-    assert json.loads(parse.read_parsed_text(packed)) == json.loads(json.dumps(record))
+    actual = json.loads(parse.read_parsed_text(packed))
+    assert len(actual["shots"]) == 124
+    assert all(shot["shooter_player_id"] for shot in actual["shots"])
+    assert actual == json.loads(json.dumps(enriched))
 
 
 def test_two_good_captures_publish_complete_pages(tmp_path, monkeypatch):

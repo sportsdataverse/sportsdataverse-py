@@ -295,16 +295,16 @@ uv run --frozen python tools/quality_scoreboard.py --check --baseline baseline/s
 
 Which baseline gates a pull request:
 
-- **Read from the base branch, never the PR.** CI fetches `baseline/` from the PR's base branch,
-  so a PR cannot lower its own bar by editing it. A PR that does edit
+- **Read from the tested base commit.** CI reads `baseline/` from the PR merge commit's first
+  parent or the merge group's base SHA. A PR that edits
   `baseline/scoreboard-devel.json` to loosen it gets a warning annotation for reviewers.
 - **Scoreboard file.** A PR into `devel-<topic>` is held to `baseline/scoreboard-<topic>-base.json`
   (the topic's branch-point snapshot) when the base branch has one, otherwise to
   `baseline/scoreboard-devel.json`. A PR into `main` uses `scoreboard-devel.json`, and the coverage
   job always uses `baseline/coverage-devel.json`. A push gates against the checkout's own files.
-- **BOOTSTRAP.** When the base branch has no such baseline file yet, CI warns `BOOTSTRAP` and uses
-  the PR's own copy. This is the only case where the PR's file is trusted; once it merges, every
-  later PR reads the base branch.
+- **Required baseline.** The destination must already contain `baseline/scoreboard-devel.json`.
+  If the tested base commit or its scoreboard is unavailable, CI fails. It never substitutes a
+  candidate file. Scheduled and manually dispatched runs use their own checkout.
 - **Worse than both baselines.** A sync PR (an upstream branch merged into its topic, such as
   `devel-test-harness` into `devel-<topic>`) carries metrics the upstream already accepted, so
   `tools/upstream_baseline.sh` adds the upstream's baseline as a second `--baseline`. A metric then

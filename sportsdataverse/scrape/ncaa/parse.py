@@ -588,20 +588,20 @@ def write_parsed(
     """
     plain = Path(root) / league / "json" / f"{contest_id}.json"
     packed = plain.with_name(plain.name + ".gz")
-    plain.parent.mkdir(parents=True, exist_ok=True)
     data = json.dumps(parsed).encode("utf-8")
-    path = plain
-    if compress or packed.is_file():
-        # mtime=0: the same record gives the same bytes, so a re-parse that changes nothing is no git diff.
-        path, data = packed, gzip.compress(data, compresslevel=6, mtime=0)
-    with atomic_output(path) as tmp:
-        tmp.write_bytes(data)
-    # A compressor may have published while this writer staged a plain file.
-    # Compression is one-way. The packed record wins an overlapping write.
-    if path == packed or packed.is_file():
-        plain.unlink(missing_ok=True)
-        return packed
-    return path
+    if not compress and not packed.is_file():
+        with atomic_output(plain) as tmp:
+            tmp.write_bytes(data)
+        if not packed.is_file():
+            return plain
+        # A compressor published while we wrote the plain file. Readers now
+        # prefer the packed path, so publish our own update there as well.
+
+    with atomic_output(packed) as tmp:
+        # Re-parsing an unchanged game must produce identical bytes.
+        tmp.write_bytes(gzip.compress(data, compresslevel=6, mtime=0))
+    plain.unlink(missing_ok=True)
+    return packed
 
 
 def parse_and_write(

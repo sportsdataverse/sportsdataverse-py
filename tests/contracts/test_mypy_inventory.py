@@ -3,17 +3,37 @@
 import json
 from pathlib import Path
 
-from tools.quality_scoreboard import handwritten_files, mypy_targets
+from tools.quality_scoreboard import _target_regressions, handwritten_files, mypy_targets
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _inventory_matches(board, actual):
+    # With distinct paths and equal sizes, a valid one-for-one substitution
+    # is the only way to pass the scoreboard's path check without exact equality.
+    protected = board["details"]["mypy_targets"]
+    if len(set(actual)) != len(actual) or len(set(protected)) != len(protected) or len(actual) != len(protected):
+        return False
+    return not _target_regressions(board, {"details": {"mypy_targets": actual}})
+
+
+def test_inventory_allows_only_an_exact_approved_move():
+    board = {"details": {"mypy_targets": ["a", "b"]}}
+    assert _inventory_matches(board, ["b", "a"])
+    assert not _inventory_matches(board, ["a", "c"])
+    board["details"]["mypy_target_replacements"] = {"b": "c"}
+    assert _inventory_matches(board, ["a", "b"])  # pending
+    assert _inventory_matches(board, ["a", "c"])  # applied
+    assert not _inventory_matches(board, ["a", "d"])
+    assert not _inventory_matches(board, ["a", "b", "c"])
+    assert not _inventory_matches(board, ["a", "a"])
+    assert not _inventory_matches(board, ["a"])
 
 
 def test_configured_and_protected_mypy_paths_agree():
     board = json.loads((ROOT / "baseline/scoreboard-devel.json").read_text(encoding="utf-8"))
     actual = mypy_targets(ROOT)
-    protected = board["details"]["mypy_targets"]
-    assert len(set(actual)) == len(actual), "duplicate mypy target"
-    assert sorted(actual) == sorted(protected), "update the protected mypy inventory with the configured file list"
+    assert _inventory_matches(board, actual), "update the protected mypy inventory with the configured file list"
     assert not [path for path in actual if not (ROOT / path).is_file()]
     assert board["metrics"]["mypy_checked_files"]["value"] == len(actual)
     assert board["metrics"]["mypy_handwritten_files"]["value"] == len(set(actual).intersection(handwritten_files(ROOT)))
