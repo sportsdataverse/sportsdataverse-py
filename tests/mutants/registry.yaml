@@ -6712,8 +6712,8 @@
   group: cfb-ex34-end-states
   finding: R834-13
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: ".then(_next_real_play(\"start.pos_team.id\"))\n                .otherwise(pl.col(\"start.pos_team.id\"))\n                .alias(\"start.pos_team.id\"),"
-  mutant: ".then(pl.col(\"start.pos_team.id\"))\n                .otherwise(pl.col(\"start.pos_team.id\"))\n                .alias(\"start.pos_team.id\"),"
+  snippet: ".then(_next_real_play(\"start.pos_team.id\"))\n            .otherwise(pl.col(\"start.pos_team.id\"))\n            .alias(\"start.pos_team.id\"),"
+  mutant: ".then(pl.col(\"start.pos_team.id\"))\n            .otherwise(pl.col(\"start.pos_team.id\"))\n            .alias(\"start.pos_team.id\"),"
   test: tests/cfb/test_cfb_timeout_possession.py -k "defensive_timeout"
   expected: kill
   note: a defensive timeout reads as the caller's possession again, with the offense's EP
@@ -6722,8 +6722,8 @@
   group: cfb-ex34-end-states
   finding: R834-13
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                    & (_prev_real_play("start.pos_team.id") == _next_real_play("start.pos_team.id"))'
-  mutant: '                    & pl.lit(True)'
+  snippet: '                & (_prev_real_play("start.pos_team.id") == _next_real_play("start.pos_team.id"))'
+  mutant: '                & pl.lit(True)'
   test: tests/cfb/test_cfb_timeout_possession.py
   expected: kill
   note: a timeout between two possessions would be handed to the team that snaps next
@@ -13349,8 +13349,8 @@
   group: cfb-end-state-parse
   finding: cfb-end-state-parse
   file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                    .or_((pl.col("end.yardLine") < 0).or_(pl.col("end.yardLine") > 100))'
-  mutant: '                    .or_(pl.lit(False))'
+  snippet: '                .or_((pl.col("end.yardLine") < 0).or_(pl.col("end.yardLine") > 100))'
+  mutant: '                .or_(pl.lit(False))'
   test: tests/cfb/test_cfb_pbp_processor_fixes.py::test_an_off_field_end_yard_line_takes_the_next_snaps_start
   expected: kill
   note: A snap whose feed end yard line is 101 would keep 99 to go (401856886 EPA -7.02).

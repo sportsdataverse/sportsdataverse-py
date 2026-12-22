@@ -5557,6 +5557,241 @@ def _scoring_team_frame(pat: pl.DataFrame, mask: pl.Expr) -> list[pl.Expr]:
     return out
 
 
+def _timeout_flags(init: _Mapping[str, object]) -> tuple[pl.Expr, pl.Expr]:
+    """Resolve the team charged for each timeout, preserving ties and unknown teams."""
+    home_match = _timeout_team_match_len(
+        [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
+    )
+    away_match = _timeout_team_match_len(
+        [init["awayTeamAbbrev"], init["awayTeamName"], init["awayTeamMascot"], init["awayTeamNameAlt"]]
+    )
+    _timeout_struct = pl.struct(
+        _timeout_team_token().alias("_timeout_token"),
+        *[f"{side}{part}" for side in ("homeTeam", "awayTeam") for part in ("Abbrev", "Name", "NameAlt", "Mascot")],
+    )
+    short_side = pl.when((pl.col("type.text") == "Timeout") & (home_match == 0) & (away_match == 0)).then(
+        _timeout_struct.map_elements(_timeout_team_side, return_dtype=pl.Utf8)
+    )
+    # The initialism outranks a PARTIAL name match only ("SOUTHERN CAL" holds Cal's "cal" but
+    # is USC's). A name part that covers the whole token is that team's timeout: "Timeout
+    # OREGON ST" is Oregon State's own "Oregon St", although its initials are also Ohio
+    # State's OSU (2018 401012682). Over 5,180 games 2004-2026 the initialism disagreed with
+    # the literal match on 22 rows: 21 partial matches it corrects, 1 full match it broke.
+    initials_side = pl.when(
+        (pl.col("type.text") == "Timeout")
+        & (pl.max_horizontal(home_match, away_match) < _timeout_team_token().str.len_chars())
+    ).then(_timeout_struct.map_elements(_timeout_initials_side, return_dtype=pl.Utf8))
+    return (
+        # Charged to the team whose name part is the LONGER match, so "Timeout Indiana" is
+        # Indiana's and not Notre Dame's ("nd"), "Timeout Iowa State" is not Iowa's. A tie
+        # (two teams sharing a mascot) still charges both. A token no part matches goes to
+        # the shortened-name resolver, which charges a strict winner or nobody. A token
+        # whose initialism is exactly one team's abbreviation outranks both, unless a
+        # name part covers the whole token.
+        (
+            (pl.col("type.text") == "Timeout")
+            & pl.coalesce(
+                initials_side == "home",
+                ((home_match > 0) & (home_match >= away_match)) | (short_side == "home"),
+            )
+        )
+        .fill_null(False)
+        .alias("homeTimeoutCalled"),
+        (
+            (pl.col("type.text") == "Timeout")
+            & pl.coalesce(
+                initials_side == "away",
+                ((away_match > 0) & (away_match >= home_match)) | (short_side == "away"),
+            )
+        )
+        .fill_null(False)
+        .alias("awayTimeoutCalled"),
+    )
+
+
+def _repair_play_teams(plays: pl.DataFrame, try_team: pl.Expr) -> pl.DataFrame:
+    """Record absent end states before filling team IDs and correcting the scoring snap."""
+    return (
+        plays
+        # read before the fill below can copy a neighbor's team onto an overtime try filed with none
+        .with_columns(try_team.alias("_ot_try_team"))
+        .with_columns(
+            pl.col("start.team.id").fill_null(strategy="forward").fill_null(strategy="backward").cast(pl.Int32),
+        )
+        # B3 (0.36-live 1bb28fe): capture the end-state-missing flag BEFORE filling,
+        # then fill end.team.id from the NEXT play's start team (the team that took
+        # over) before falling back to the current play's start team. ESPN drops the
+        # end-state on some short-yardage / penalty plays; the bare current-play
+        # fallback mis-attributes possession after a turnover/score, whereas the next
+        # play's start team is the correct post-play possessor.
+        .with_columns(
+            # B13: a second shape of missing end state. Besides the null team and
+            # the -1 sentinel, the 2025 vendor template ships an ALL-ZERO end --
+            # yardLine 0, yardsToEndzone 0, down 0, distance 0, team present -- on
+            # ordinary scrimmage plays: "R.Sharpe rush left for 41 yards gain to
+            # the MSU20, 1ST DOWN". Nothing flagged it, the <= 0 clamp read the 0
+            # as the goal line and stored 99, and a 41-yard run scored -2.52 EPA.
+            # Published rows ending at 99 with down 0 that are not a score, a
+            # turnover or an end of half: 88 in 2022, 6 in 2024, 103 in 2025,
+            # averaging -1.6 to -3.9 EPA. Down 0 AND distance 0 never describe a
+            # real snap's end; a score, a turnover and a kick each leave a real
+            # state behind, and are excluded besides. Flagging it here lets part
+            # (b) backfill from the next play like any other missing end.
+            end_state_missing=pl.col("end.team.id").is_null()
+            | (
+                (pl.col("end.down") == 0)
+                .and_(pl.col("end.distance") == 0)
+                .and_(pl.col("end.yardLine") == 0)
+                .and_(pl.col("end.yardsToEndzone") == 0)
+                .and_(pl.col("scoringPlay") == False)
+                # end.team.id is still a string here; start.team.id is not
+                .and_(pl.col("end.team.id").cast(pl.Utf8) == pl.col("start.team.id").cast(pl.Utf8))
+                .and_(
+                    pl.col("type.text").str.contains(r"(?i)kickoff|punt|field goal|timeout|end period|end of") == False
+                )
+            ),
+            # EX-3.4-c: ESPN's degenerate end block, read before the repairs below rewrite
+            # end.yardsToEndzone (a declined penalty's start spot, part (b)'s backfill).
+            # An end yard line off the field is degenerate too: a snap with an enforced
+            # flag can carry end.yardLine 101 ("4th & 24 at AUB -1"), which the -1 fallback
+            # below turns into 99 to go (401856886's 0-yard rush plus a 13-yard personal
+            # foul to the AU 11: EPA -7.02, where the next snap, 1st & 10 at the 11, gives
+            # +1.7). 13 rows in 2025, 3 of them a snap the same team follows.
+            _end_degenerate=(
+                (pl.col("end.down") == 0)
+                .and_(pl.col("end.yardLine") == 0)
+                .and_(pl.col("end.yardsToEndzone") == 0)
+                .or_((pl.col("end.yardLine") < 0).or_(pl.col("end.yardLine") > 100))
+            ).fill_null(False),
+        )
+        .with_columns(
+            pl.col("end.team.id")
+            .fill_null(value=pl.col("start.team.id").shift(-1))
+            .fill_null(value=pl.col("start.team.id"))
+            .cast(pl.Int32),
+        )
+        .with_columns(
+            [
+                # ESPN's end.team on a scoring play is the scorer (it agrees with scoringPlays[]
+                # on every touchdown 2004-26). A row whose text is the offense's own touchdown
+                # -- a rush or a pass, no turnover, return or kick in it -- but whose start.team
+                # is the other side names the wrong team at the snap (243110264 "Shelton Sampson
+                # (UW) rushed left side for a 5 yard touchdown." started as Notre Dame's;
+                # 322590228 Tajh Boyd's pass started as Florida State's). Left alone, the
+                # touchdown's seven points and the drive's EPA land on the team that gave them
+                # up. The snap is the scorer's.
+                pl.when(
+                    (pl.col("scoringPlay") == True)  # noqa: E712
+                    & (pl.col("start.team.id").cast(pl.Int64) != pl.col("end.team.id").cast(pl.Int64))
+                    & pl.col("text").str.contains(r"(?i)touchdown|\btd\b")
+                    & pl.col("text").str.contains(r"(?i)\brush|\bran\b|\brun\b|pass complete|\bpass\b.*\bto\b")
+                    & ~pl.col("text").str.contains(
+                        r"(?i)intercept|fumbl|\breturn|\bpunt|kick|block|safety|conversion|lateral|no play|nullified"
+                    )
+                    & ~pl.col("type.text").str.contains(r"(?i)kickoff|punt|field goal|interception|fumble|return")
+                )
+                .then(pl.col("end.team.id").cast(pl.Int64))
+                .when(_own_fumble_touchdown_misfiled())
+                .then(pl.col("end.team.id").cast(pl.Int64))
+                .otherwise(pl.col("start.team.id").cast(pl.Int64))
+                .alias("start.team.id"),
+                # retyped by __add_new_play_types, which drops the column
+                _own_fumble_touchdown_misfiled().alias("_own_fumble_td"),
+            ]
+        )
+    )
+
+
+def _resolve_play_teams(plays: pl.DataFrame, init: dict, scoring_plays: list[dict] | None) -> pl.DataFrame:
+    """Assign the offense and defense before counting timeouts in play order."""
+    return (
+        _repair_play_teams(plays, _ot_try_team(scoring_plays, init, plays.columns))
+        .with_columns(
+            pl.col("start.team.id").cast(pl.Int32),
+            pl.col("end.team.id").cast(pl.Int32),
+            pl.col("homeTeamId").cast(pl.Int32),
+            pl.col("awayTeamId").cast(pl.Int32),
+            pl.when(pl.col("type.text").is_in(kickoff_vec).and_(pl.col("start.team.id") == init["homeTeamId"]))
+            .then(pl.col("awayTeamId"))
+            .when(pl.col("type.text").is_in(kickoff_vec).and_(pl.col("start.team.id") == init["awayTeamId"]))
+            .then(pl.col("homeTeamId"))
+            .otherwise(pl.col("start.team.id"))
+            .alias("start.pos_team.id"),
+        )
+        .with_columns(
+            # R834-13 (owner ruling 2026-10-18; nflfastR's posteam on a timeout row): ESPN
+            # files a Timeout row under the team that CALLED it, so a defensive timeout
+            # read as the defense's possession while its EP (inherited from the play
+            # before, EX-3.4-b) is the offense's, and wp_before added the caller's score
+            # margin to the offense's EP (401864518 "Timeout UNLV" during NDSU's drive:
+            # 0.76 for UNLV where the plays around it give UNLV 0.75 to 0.81, but from
+            # NDSU's EP). When the real plays before and after it, in the same half,
+            # belong to one team, the timeout row is that team's possession.
+            pl.when(
+                (pl.col("type.text") == "Timeout")
+                & (_prev_real_play("start.pos_team.id") == _next_real_play("start.pos_team.id"))
+                & _in_same_half(_prev_real_play)
+                & _in_same_half(_next_real_play)
+            )
+            .then(_next_real_play("start.pos_team.id"))
+            .otherwise(pl.col("start.pos_team.id"))
+            .alias("start.pos_team.id"),
+        )
+        .with_columns(
+            # ACC-0203: a shootout period is one attempt each, but ESPN can file both under one team
+            # (401282146 3OT: Auburn's T.J. Finley under Alabama; 5 of 15 two-attempt periods 2019-26).
+            # The score says who made an attempt and so who took the other (_shootout_attempt_team);
+            # the shootout WP then reads each team's own margin instead of flipping.
+            _shootout_attempt().alias("_so_attempt"),
+        )
+        .with_columns(
+            pl.coalesce(
+                [
+                    pl.col("_ot_try_team"),
+                    _shootout_attempt_team(pl.col("_so_attempt")),
+                    pl.col("start.pos_team.id"),
+                ]
+            ).alias("start.pos_team.id"),
+        )
+        .drop("_so_attempt", "_ot_try_team")
+        .with_columns(
+            pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
+            .then(init["awayTeamId"])
+            .otherwise(init["homeTeamId"])
+            .alias("start.def_pos_team.id"),
+            pl.when(pl.col("end.team.id") == init["homeTeamId"])
+            .then(init["awayTeamId"])
+            .otherwise(init["homeTeamId"])
+            .alias("end.def_pos_team.id"),
+            pl.col("end.team.id").alias("end.pos_team.id"),
+        )
+        .with_columns(
+            pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
+            .then(pl.col("homeTeamName"))
+            .otherwise(pl.col("awayTeamName"))
+            .alias("start.pos_team.name"),
+            pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
+            .then(pl.col("awayTeamName"))
+            .otherwise(pl.col("homeTeamName"))
+            .alias("start.def_pos_team.name"),
+            pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
+            .then(pl.col("homeTeamName"))
+            .otherwise(pl.col("awayTeamName"))
+            .alias("end.pos_team.name"),
+            pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
+            .then(pl.col("awayTeamName"))
+            .otherwise(pl.col("homeTeamName"))
+            .alias("end.def_pos_team.name"),
+            pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
+            .then(True)
+            .otherwise(False)
+            .alias("start.is_home"),
+            pl.when(pl.col("end.pos_team.id") == init["homeTeamId"]).then(True).otherwise(False).alias("end.is_home"),
+            *_timeout_flags(init),
+        )
+    )
+
+
 class CFBPlayProcess(object):
     """Process ESPN college-football play-by-play feeds into a tidy game-level dictionary.
 
@@ -5834,225 +6069,7 @@ class CFBPlayProcess(object):
         pbp_txt["plays"] = _add_game_clock(contextual)
         pbp_txt["plays"] = _order_game_plays(pbp_txt["plays"], pbp_txt.get("scoringPlays"))
         pbp_txt["drives"] = _repair_drive_payload(pbp_txt["drives"], pbp_txt["plays"])
-        home_match = _timeout_team_match_len(
-            [init["homeTeamAbbrev"], init["homeTeamName"], init["homeTeamMascot"], init["homeTeamNameAlt"]]
-        )
-        away_match = _timeout_team_match_len(
-            [init["awayTeamAbbrev"], init["awayTeamName"], init["awayTeamMascot"], init["awayTeamNameAlt"]]
-        )
-        _timeout_struct = pl.struct(
-            _timeout_team_token().alias("_timeout_token"),
-            *[f"{side}{part}" for side in ("homeTeam", "awayTeam") for part in ("Abbrev", "Name", "NameAlt", "Mascot")],
-        )
-        short_side = pl.when((pl.col("type.text") == "Timeout") & (home_match == 0) & (away_match == 0)).then(
-            _timeout_struct.map_elements(_timeout_team_side, return_dtype=pl.Utf8)
-        )
-        # The initialism outranks a PARTIAL name match only ("SOUTHERN CAL" holds Cal's "cal" but
-        # is USC's). A name part that covers the whole token is that team's timeout: "Timeout
-        # OREGON ST" is Oregon State's own "Oregon St", although its initials are also Ohio
-        # State's OSU (2018 401012682). Over 5,180 games 2004-2026 the initialism disagreed with
-        # the literal match on 22 rows: 21 partial matches it corrects, 1 full match it broke.
-        initials_side = pl.when(
-            (pl.col("type.text") == "Timeout")
-            & (pl.max_horizontal(home_match, away_match) < _timeout_team_token().str.len_chars())
-        ).then(_timeout_struct.map_elements(_timeout_initials_side, return_dtype=pl.Utf8))
-        pbp_txt["plays"] = (
-            pbp_txt["plays"]
-            # read before the fill below can copy a neighbor's team onto an overtime try filed with none
-            .with_columns(
-                _ot_try_team(pbp_txt.get("scoringPlays"), init, pbp_txt["plays"].columns).alias("_ot_try_team")
-            )
-            .with_columns(
-                pl.col("start.team.id").fill_null(strategy="forward").fill_null(strategy="backward").cast(pl.Int32),
-            )
-            # B3 (0.36-live 1bb28fe): capture the end-state-missing flag BEFORE filling,
-            # then fill end.team.id from the NEXT play's start team (the team that took
-            # over) before falling back to the current play's start team. ESPN drops the
-            # end-state on some short-yardage / penalty plays; the bare current-play
-            # fallback mis-attributes possession after a turnover/score, whereas the next
-            # play's start team is the correct post-play possessor.
-            .with_columns(
-                # B13: a second shape of missing end state. Besides the null team and
-                # the -1 sentinel, the 2025 vendor template ships an ALL-ZERO end --
-                # yardLine 0, yardsToEndzone 0, down 0, distance 0, team present -- on
-                # ordinary scrimmage plays: "R.Sharpe rush left for 41 yards gain to
-                # the MSU20, 1ST DOWN". Nothing flagged it, the <= 0 clamp read the 0
-                # as the goal line and stored 99, and a 41-yard run scored -2.52 EPA.
-                # Published rows ending at 99 with down 0 that are not a score, a
-                # turnover or an end of half: 88 in 2022, 6 in 2024, 103 in 2025,
-                # averaging -1.6 to -3.9 EPA. Down 0 AND distance 0 never describe a
-                # real snap's end; a score, a turnover and a kick each leave a real
-                # state behind, and are excluded besides. Flagging it here lets part
-                # (b) backfill from the next play like any other missing end.
-                end_state_missing=pl.col("end.team.id").is_null()
-                | (
-                    (pl.col("end.down") == 0)
-                    .and_(pl.col("end.distance") == 0)
-                    .and_(pl.col("end.yardLine") == 0)
-                    .and_(pl.col("end.yardsToEndzone") == 0)
-                    .and_(pl.col("scoringPlay") == False)
-                    # end.team.id is still a string here; start.team.id is not
-                    .and_(pl.col("end.team.id").cast(pl.Utf8) == pl.col("start.team.id").cast(pl.Utf8))
-                    .and_(
-                        pl.col("type.text").str.contains(r"(?i)kickoff|punt|field goal|timeout|end period|end of")
-                        == False
-                    )
-                ),
-                # EX-3.4-c: ESPN's degenerate end block, read before the repairs below rewrite
-                # end.yardsToEndzone (a declined penalty's start spot, part (b)'s backfill).
-                # An end yard line off the field is degenerate too: a snap with an enforced
-                # flag can carry end.yardLine 101 ("4th & 24 at AUB -1"), which the -1 fallback
-                # below turns into 99 to go (401856886's 0-yard rush plus a 13-yard personal
-                # foul to the AU 11: EPA -7.02, where the next snap, 1st & 10 at the 11, gives
-                # +1.7). 13 rows in 2025, 3 of them a snap the same team follows.
-                _end_degenerate=(
-                    (pl.col("end.down") == 0)
-                    .and_(pl.col("end.yardLine") == 0)
-                    .and_(pl.col("end.yardsToEndzone") == 0)
-                    .or_((pl.col("end.yardLine") < 0).or_(pl.col("end.yardLine") > 100))
-                ).fill_null(False),
-            )
-            .with_columns(
-                pl.col("end.team.id")
-                .fill_null(value=pl.col("start.team.id").shift(-1))
-                .fill_null(value=pl.col("start.team.id"))
-                .cast(pl.Int32),
-            )
-            .with_columns(
-                # ESPN's end.team on a scoring play is the scorer (it agrees with scoringPlays[]
-                # on every touchdown 2004-26). A row whose text is the offense's own touchdown
-                # -- a rush or a pass, no turnover, return or kick in it -- but whose start.team
-                # is the other side names the wrong team at the snap (243110264 "Shelton Sampson
-                # (UW) rushed left side for a 5 yard touchdown." started as Notre Dame's;
-                # 322590228 Tajh Boyd's pass started as Florida State's). Left alone, the
-                # touchdown's seven points and the drive's EPA land on the team that gave them
-                # up. The snap is the scorer's.
-                pl.when(
-                    (pl.col("scoringPlay") == True)  # noqa: E712
-                    & (pl.col("start.team.id").cast(pl.Int64) != pl.col("end.team.id").cast(pl.Int64))
-                    & pl.col("text").str.contains(r"(?i)touchdown|\btd\b")
-                    & pl.col("text").str.contains(r"(?i)\brush|\bran\b|\brun\b|pass complete|\bpass\b.*\bto\b")
-                    & ~pl.col("text").str.contains(
-                        r"(?i)intercept|fumbl|\breturn|\bpunt|kick|block|safety|conversion|lateral|no play|nullified"
-                    )
-                    & ~pl.col("type.text").str.contains(r"(?i)kickoff|punt|field goal|interception|fumble|return")
-                )
-                .then(pl.col("end.team.id").cast(pl.Int64))
-                .when(_own_fumble_touchdown_misfiled())
-                .then(pl.col("end.team.id").cast(pl.Int64))
-                .otherwise(pl.col("start.team.id").cast(pl.Int64))
-                .alias("start.team.id"),
-                # retyped by __add_new_play_types, which drops the column
-                _own_fumble_touchdown_misfiled().alias("_own_fumble_td"),
-            )
-            .with_columns(
-                pl.col("start.team.id").cast(pl.Int32),
-                pl.col("end.team.id").cast(pl.Int32),
-                pl.col("homeTeamId").cast(pl.Int32),
-                pl.col("awayTeamId").cast(pl.Int32),
-                pl.when(pl.col("type.text").is_in(kickoff_vec).and_(pl.col("start.team.id") == init["homeTeamId"]))
-                .then(pl.col("awayTeamId"))
-                .when(pl.col("type.text").is_in(kickoff_vec).and_(pl.col("start.team.id") == init["awayTeamId"]))
-                .then(pl.col("homeTeamId"))
-                .otherwise(pl.col("start.team.id"))
-                .alias("start.pos_team.id"),
-            )
-            .with_columns(
-                # R834-13 (owner ruling 2026-10-18; nflfastR's posteam on a timeout row): ESPN
-                # files a Timeout row under the team that CALLED it, so a defensive timeout
-                # read as the defense's possession while its EP (inherited from the play
-                # before, EX-3.4-b) is the offense's, and wp_before added the caller's score
-                # margin to the offense's EP (401864518 "Timeout UNLV" during NDSU's drive:
-                # 0.76 for UNLV where the plays around it give UNLV 0.75 to 0.81, but from
-                # NDSU's EP). When the real plays before and after it, in the same half,
-                # belong to one team, the timeout row is that team's possession.
-                pl.when(
-                    (pl.col("type.text") == "Timeout")
-                    & (_prev_real_play("start.pos_team.id") == _next_real_play("start.pos_team.id"))
-                    & _in_same_half(_prev_real_play)
-                    & _in_same_half(_next_real_play)
-                )
-                .then(_next_real_play("start.pos_team.id"))
-                .otherwise(pl.col("start.pos_team.id"))
-                .alias("start.pos_team.id"),
-            )
-            .with_columns(
-                # ACC-0203: a shootout period is one attempt each, but ESPN can file both under one team
-                # (401282146 3OT: Auburn's T.J. Finley under Alabama; 5 of 15 two-attempt periods 2019-26).
-                # The score says who made an attempt and so who took the other (_shootout_attempt_team);
-                # the shootout WP then reads each team's own margin instead of flipping.
-                _shootout_attempt().alias("_so_attempt"),
-            )
-            .with_columns(
-                pl.coalesce(
-                    pl.col("_ot_try_team"),
-                    _shootout_attempt_team(pl.col("_so_attempt")),
-                    pl.col("start.pos_team.id"),
-                ).alias("start.pos_team.id"),
-            )
-            .drop("_so_attempt", "_ot_try_team")
-            .with_columns(
-                pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
-                .then(init["awayTeamId"])
-                .otherwise(init["homeTeamId"])
-                .alias("start.def_pos_team.id"),
-                pl.when(pl.col("end.team.id") == init["homeTeamId"])
-                .then(init["awayTeamId"])
-                .otherwise(init["homeTeamId"])
-                .alias("end.def_pos_team.id"),
-                pl.col("end.team.id").alias("end.pos_team.id"),
-            )
-            .with_columns(
-                pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
-                .then(pl.col("homeTeamName"))
-                .otherwise(pl.col("awayTeamName"))
-                .alias("start.pos_team.name"),
-                pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
-                .then(pl.col("awayTeamName"))
-                .otherwise(pl.col("homeTeamName"))
-                .alias("start.def_pos_team.name"),
-                pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
-                .then(pl.col("homeTeamName"))
-                .otherwise(pl.col("awayTeamName"))
-                .alias("end.pos_team.name"),
-                pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
-                .then(pl.col("awayTeamName"))
-                .otherwise(pl.col("homeTeamName"))
-                .alias("end.def_pos_team.name"),
-                pl.when(pl.col("start.pos_team.id") == init["homeTeamId"])
-                .then(True)
-                .otherwise(False)
-                .alias("start.is_home"),
-                pl.when(pl.col("end.pos_team.id") == init["homeTeamId"])
-                .then(True)
-                .otherwise(False)
-                .alias("end.is_home"),
-                # Charged to the team whose name part is the LONGER match, so "Timeout Indiana" is
-                # Indiana's and not Notre Dame's ("nd"), "Timeout Iowa State" is not Iowa's. A tie
-                # (two teams sharing a mascot) still charges both. A token no part matches goes to
-                # the shortened-name resolver, which charges a strict winner or nobody. A token
-                # whose initialism is exactly one team's abbreviation outranks both, unless a
-                # name part covers the whole token.
-                (
-                    (pl.col("type.text") == "Timeout")
-                    & pl.coalesce(
-                        initials_side == "home",
-                        ((home_match > 0) & (home_match >= away_match)) | (short_side == "home"),
-                    )
-                )
-                .fill_null(False)
-                .alias("homeTimeoutCalled"),
-                (
-                    (pl.col("type.text") == "Timeout")
-                    & pl.coalesce(
-                        initials_side == "away",
-                        ((away_match > 0) & (away_match >= home_match)) | (short_side == "away"),
-                    )
-                )
-                .fill_null(False)
-                .alias("awayTimeoutCalled"),
-            )
-        )
+        pbp_txt["plays"] = _resolve_play_teams(pbp_txt["plays"], init, pbp_txt.get("scoringPlays"))
 
         # Timeouts remaining. The text says neither which "Timeout <team>" rows were charged (22-24%
         # of team-halves in 2024-2026 carry 4-7 of them: media and injury stoppages are logged the
