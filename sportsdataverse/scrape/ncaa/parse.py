@@ -517,7 +517,7 @@ def parse_bundle(
     return _with_marker(result, parse_errors)
 
 
-def parsed_path(root: "Union[str, Path]", league: str, contest_id: str) -> "Optional[Path]":
+def parsed_path(root: str | Path, league: str, contest_id: str) -> Path | None:
     """The stored parsed file of a contest, compressed or plain; ``None`` when it has neither.
 
     Args:
@@ -569,7 +569,7 @@ def read_parsed_text(path: Path) -> str:
 
 
 def write_parsed(
-    root: "Union[str, Path]", league: str, contest_id: str, parsed: "dict[str, Any]", *, compress: bool = False
+    root: str | Path, league: str, contest_id: str, parsed: dict[str, Any], *, compress: bool = False
 ) -> Path:
     """Write *parsed* under ``root/{league}/json/`` (utf-8 JSON, atomic), keeping one file per contest.
 
