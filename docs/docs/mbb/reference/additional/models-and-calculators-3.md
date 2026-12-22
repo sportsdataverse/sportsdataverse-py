@@ -1,10 +1,73 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob"
-sidebar_label: "Models and calculators: mbb_recruiting–win_prob"
+title: "Men's college basketball — additional Python functions — Models and calculators: mbb_pregame–win_prob"
+sidebar_label: "Models and calculators: mbb_pregame–win_prob"
 sidebar_position: 15
-description: "Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: mbb_pregame–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: mbb_recruiting–win_prob
+# Men's college basketball — additional Python functions — Models and calculators: mbb_pregame–win_prob
+
+### mbb_pregame_projections {#mbb_pregame_projections}
+
+`mbb_pregame_projections(season: 'int', *, league: 'str' = 'mens', prior_games: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Rated pregame projection for every ESPN game of a college season, as of each game's date.
+
+The number the game page's pregame card prints: the closed form on each team's adjusted
+efficiency margin before the game, with the preseason prior blended in; see the module
+docstring for the model and the as-of boundary.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `int` |  | The season, named by the year it ends (`2027` is 2026-27). |
+| `league` | `str` | `'mens'` | `"mens"` (MBB) or `"womens"` (WBB). |
+| `prior_games` | `float \| None` | `None` | The prior's weight in games; `None` (default) takes the fitted weight (4 men, 3 women), `0` turns the blend off. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per game of the ESPN schedule release (scheduled games included): `season`, `game_id`, `game_date`, `as_of_date` (the ratings use completed games dated strictly before it), `home_team_id` / `away_team_id` (ESPN ids, Utf8, the `mbb_ratings` key), `neutral_site`, each side's `rating` (AdjEM with the prior), `rank` (dense, 1 best), `games` and `rating_raw` (AdjEM without the prior), `prior_games`, `hfa` (points, 0 at a neutral site), `exp_home_margin` (points) and `rated_home_prob`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27; the WNBA season is its calendar year). |
+| `game_id` | Int32 | ESPN game id (Int32). |
+| `game_date` | Date | Game date (ESPN schedule). |
+| `as_of_date` | Date | The ratings use the completed games dated strictly before this date: the game's date, or the day after the last completed game for a game not yet reached. |
+| `home_team_id` | String | ESPN home team id (Utf8, the mbb_ratings / wbb_ratings team_id key). |
+| `away_team_id` | String | ESPN away team id (Utf8). |
+| `neutral_site` | Boolean | Neutral-site flag; a neutral game gets no home term. |
+| `home_rating` | Float64 | Home team's adjusted efficiency margin before the game with the preseason prior blended in (AdjEM, points per 100 over an average opponent); its prior alone before its first game. |
+| `away_rating` | Float64 | Away team's adjusted efficiency margin before the game, on the same basis. |
+| `home_rank` | Int64 | Dense rank of home_rating among the teams rated as of the date (1 = best). |
+| `away_rank` | Int64 | Dense rank of away_rating among the teams rated as of the date. |
+| `home_games` | Int64 | Home team's games behind its rating (0 before its first game). |
+| `away_games` | Int64 | Away team's games behind its rating. |
+| `home_rating_raw` | Float64 | Home team's AdjEM before the game without the prior: the season-to-date mbb_ratings number. |
+| `away_rating_raw` | Float64 | Away team's AdjEM before the game without the prior. |
+| `prior_games` | Float64 | The preseason prior's weight in games (4 men, 3 women); 0 when the blend is off or the previous season is not released. |
+| `hfa` | Float64 | Home-court term in points (the league's fitted hfa), 0 at a neutral site. |
+| `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favors the home team). |
+| `rated_home_prob` | Float64 | Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league's fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit on 2015-2020 and 2022-2025 and held out on 2026); null when a side has no rating. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_pregame_projection import mbb_pregame_projections
+out = mbb_pregame_projections(2026)
+out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
+
+# Women's, with no blend
+
+mbb_pregame_projections(2026, league="womens", prior_games=0)
+```
 
 ### mbb_recruiting_projection {#mbb_recruiting_projection}
 
