@@ -2516,7 +2516,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |:---------------|:-------|
         |league          |String  |
         |season          |Int32   |
-        |venue_id        |String  |
+        |venue_id        |Int64   |
         |venue_name      |String  |
         |retro_park_id   |String  |
         |left_line_ft    |Int32   |
@@ -2536,7 +2536,7 @@ def load_mlb_park_dimensions(return_as_pandas: bool = False):
         |notes           |String  |
 
     Note:
-        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is a string (the MLB Stats API venue id, venue.id in game feeds); venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
+        One season-less file, seasons 2001 on: one row per MLB venue per season (regular-season, spring-training, neutral and international sites) from the MLB Stats API venues endpoint, with fence distances in feet at MLB's seven markers, capacity, turf, roof, azimuth, elevation and coordinates as of that season. venue_id is the MLB Stats API venue id (venue.id in game feeds), a whole number as in load_mlb_schedule; venue_name is the name in use that season. The API lags or misses some fence moves: cited corrections (Camden Yards, Petco Park, T-Mobile Park, Comerica Park, 2022 Rate Field and Progressive Field) are applied and described in notes, which is null on uncorrected rows.
 
     Example:
         Quick start::
