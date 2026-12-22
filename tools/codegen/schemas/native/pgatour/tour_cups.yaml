@@ -1,0 +1,45 @@
+schema: pgatour_tour_cups
+kind: dataframe
+columns:
+- name: tour_code
+  type: character
+  description: ''
+- name: cup_id
+  type: character
+  description: ''
+- name: title
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: through
+  type: character
+  description: ''
+- name: segment
+  type: character
+  description: ''
+- name: rank
+  type: character
+  description: ''
+- name: player_id
+  type: character
+  description: ''
+- name: display_name
+  type: character
+  description: ''
+- name: country_code
+  type: character
+  description: ''
+- name: rank_movement
+  type: character
+  description: ''
+- name: rank_change
+  type: integer
+  description: ''
+- name: total_name
+  type: character
+  description: ''
+- name: total
+  type: character
+  description: ''

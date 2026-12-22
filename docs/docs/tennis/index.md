@@ -10,6 +10,7 @@ description: "sdv-py Tennis: endpoint references, dataset loaders and parsers fo
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `sports.core.api.espn.com` | 34 | none |
+| [WTA API](#wta-api) | `api.wtatennis.com` | 15 | none (undocumented API behind wtatennis.com) |
 
 ## ESPN {#espn}
 
@@ -17,6 +18,12 @@ description: "sdv-py Tennis: endpoint references, dataset loaders and parsers fo
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 4 |
 | [ESPN core API (v2)](reference/core) | 30 |
+
+## WTA API {#wta-api}
+
+| Reference | Functions |
+|---|---:|
+| [WTA API (api.wtatennis.com; runtime only, no key)](reference/wta) | 15 |
 
 ## Examples
 

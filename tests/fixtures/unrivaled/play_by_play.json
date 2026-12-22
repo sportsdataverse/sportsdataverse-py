@@ -1,0 +1,191 @@
+{
+ "tables": [
+  {
+   "title": "Sonia Citron",
+   "columns": [
+    "TIME",
+    "PLAY",
+    "SCORE"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "7:00",
+      "Q1 Monique Billings vs. Dominique Malonga (Paige Bueckers gains possession)",
+      "0-0"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:48",
+      "Q1 Paige Bueckers misses two point jump shot",
+      "0-0"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:46",
+      "Q1 Sonia Citron defensive rebound",
+      "0-0"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:40",
+      "Q1 Monique Billings makes two point turnaround fadeaway bank jump shot (Sonia Citron assists)",
+      "2-0"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:29",
+      "Q1 Rickea Jackson misses two point pullup jump shot",
+      "2-0"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:27",
+      "Q1 Monique Billings defensive rebound",
+      "2-0"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:19",
+      "Q1 Sonia Citron misses three point jump shot",
+      "2-0"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6:17",
+      "Q1 Rickea Jackson defensive rebound",
+      "2-0"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:09",
+      "Q4 Rickea Jackson misses three point jump shot",
+      "68-66"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:11",
+      "Q4 Monique Billings defensive rebound",
+      "68-66"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:24",
+      "Q4 Monique Billings misses two point layup",
+      "68-66"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:26",
+      "Q4 Rickea Jackson defensive rebound",
+      "68-66"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:29",
+      "Q4 Cameron Brink makes two point layup (Rickea Jackson assists)",
+      "68-68"
+     ],
+     "href": null,
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:29",
+      "Q4 Hive 30 second timeout",
+      "68-68"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:33",
+      "Q4 Sonia Citron makes two point driving layup",
+      "70-68"
+     ],
+     "href": null,
+     "images": [
+      "Hive Logo"
+     ]
+    },
+    {
+     "cells": [
+      "+4:33",
+      "Q4 End of 4th Quarter.",
+      "70-68"
+     ],
+     "href": null,
+     "images": []
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "game_id": "0ovi1o3gceaf"
+ }
+}

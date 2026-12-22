@@ -1,0 +1,42 @@
+schema: lpga_player
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: player_id
+  type: integer
+  description: ''
+- name: first_name
+  type: character
+  description: ''
+- name: last_name
+  type: character
+  description: ''
+- name: pronunciation
+  type: character
+  description: ''
+- name: age
+  type: integer
+  description: ''
+- name: country
+  type: character
+  description: ''
+- name: country_name
+  type: character
+  description: ''
+- name: rookie_season
+  type: integer
+  description: ''
+- name: season_joined
+  type: integer
+  description: ''
+- name: rookie
+  type: logical
+  description: ''
+- name: amateur
+  type: logical
+  description: ''
+- name: inactive
+  type: logical
+  description: ''

@@ -1,0 +1,17 @@
+query UniversityTotalPoints($season: Int, $week: Int) {
+  universityTotalPoints(season: $season, week: $week) {
+    title
+    season
+    week
+    description
+    headers
+    players {
+      playerId
+      playerName
+      rank
+      rankingMovement
+      rankingMovementAmount
+      data
+    }
+  }
+}

@@ -1,0 +1,159 @@
+{
+ "tables": [
+  {
+   "title": "2026 Standings",
+   "columns": [
+    "TEAM",
+    "W",
+    "L",
+    "PCT",
+    "GB",
+    "PF",
+    "PA",
+    "DIFF",
+    "STRK"
+   ],
+   "rows": [
+    {
+     "cells": [
+      "1 PhantomX",
+      "11",
+      "3",
+      ".786",
+      "0.0",
+      "1027",
+      "931",
+      "+96",
+      "W7"
+     ],
+     "href": "/phantom",
+     "images": [
+      "Phantom Logo"
+     ]
+    },
+    {
+     "cells": [
+      "2 MistX",
+      "10",
+      "4",
+      ".714",
+      "1.0",
+      "1088",
+      "979",
+      "+109",
+      "W4"
+     ],
+     "href": "/mist",
+     "images": [
+      "Mist Logo"
+     ]
+    },
+    {
+     "cells": [
+      "3 LacesX",
+      "10",
+      "4",
+      ".714",
+      "1.0",
+      "984",
+      "907",
+      "+77",
+      "W1"
+     ],
+     "href": "/laces",
+     "images": [
+      "Laces Logo"
+     ]
+    },
+    {
+     "cells": [
+      "4 RoseX",
+      "6",
+      "8",
+      ".429",
+      "5.0",
+      "1003",
+      "1047",
+      "-44",
+      "L1"
+     ],
+     "href": "/rose",
+     "images": [
+      "Rose Logo"
+     ]
+    },
+    {
+     "cells": [
+      "5 BreezeX",
+      "6",
+      "8",
+      ".429",
+      "5.0",
+      "989",
+      "974",
+      "+15",
+      "L2"
+     ],
+     "href": "/breeze",
+     "images": [
+      "Breeze Logo"
+     ]
+    },
+    {
+     "cells": [
+      "6 VinylX",
+      "5",
+      "9",
+      ".357",
+      "6.0",
+      "952",
+      "982",
+      "-30",
+      "L1"
+     ],
+     "href": "/vinyl",
+     "images": [
+      "Vinyl Logo"
+     ]
+    },
+    {
+     "cells": [
+      "7 Lunar OwlsE",
+      "4",
+      "10",
+      ".286",
+      "7.0",
+      "968",
+      "1059",
+      "-91",
+      "W1"
+     ],
+     "href": "/lunar-owls",
+     "images": [
+      "Lunar Owls Logo"
+     ]
+    },
+    {
+     "cells": [
+      "8 HiveE",
+      "4",
+      "10",
+      ".286",
+      "7.0",
+      "935",
+      "1067",
+      "-132",
+      "L2"
+     ],
+     "href": "/hive",
+     "images": [
+      "Hive Logo"
+     ]
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "season": "2026"
+ }
+}

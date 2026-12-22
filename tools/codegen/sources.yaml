@@ -711,6 +711,42 @@ providers:
       - sportsdataverse.rugby_league.nrl_runtime
       - sportsdataverse.rugby_league.nrl_parsers
 
+  lpga:
+    label: LPGA and Epson Tour site data
+    home: https://www.lpga.com
+    auth: none (undocumented routes behind lpga.com and epsontour.com)
+    flat_apis: [lpga]
+    modules:
+      - sportsdataverse.golf.lpga_runtime
+      - sportsdataverse.golf.lpga_parsers
+
+  dpworld:
+    label: DP World Tour page data
+    home: https://www.europeantour.com/dpworld-tour/
+    auth: none (the data its own pages carry)
+    flat_apis: [dpworld]
+    modules:
+      - sportsdataverse.golf.dpworld_runtime
+      - sportsdataverse.golf.dpworld_parsers
+
+  wta:
+    label: WTA API
+    home: https://www.wtatennis.com
+    auth: none (undocumented API behind wtatennis.com)
+    flat_apis: [wta]
+    modules:
+      - sportsdataverse.tennis.wta_runtime
+      - sportsdataverse.tennis.wta_parsers
+
+  unrivaled:
+    label: Unrivaled page data
+    home: https://www.unrivaled.basketball
+    auth: none (the data its own pages carry)
+    flat_apis: [unrivaled]
+    modules:
+      - sportsdataverse.basketball.unrivaled.unrivaled_runtime
+      - sportsdataverse.basketball.unrivaled.unrivaled_parsers
+
   champion_data:
     label: Champion Data match centres
     home: https://www.championdata.com

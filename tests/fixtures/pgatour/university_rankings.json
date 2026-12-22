@@ -1,0 +1,1144 @@
+{
+ "title": "PGA Tour University Ranking",
+ "year": 2027,
+ "weekNum": 50,
+ "description": "The top-25 eligible players in the final PGA Tour University Ranking will earn status on the PGA Tour, Korn Ferry Tour, or PGA Tour Americas.",
+ "throughText": "",
+ "players": [
+  {
+   "playerId": "66416",
+   "displayName": "Preston Stout",
+   "country": "United States",
+   "schoolName": "Oklahoma State University",
+   "rank": 1,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1303.6286",
+   "events": 23,
+   "wins": 5,
+   "top10": 11,
+   "tournaments": [
+    {
+     "name": "World Wide Technology Championship",
+     "playedYear": 2026,
+     "week": 45,
+     "finishPosition": "68",
+     "points": "9.048"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "T3",
+     "points": "15.354"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T10",
+     "points": "10.729"
+    },
+    {
+     "name": "Sahalee Players Championship",
+     "playedYear": 2026,
+     "week": 37,
+     "finishPosition": "T5",
+     "points": "13.121"
+    },
+    {
+     "name": "3M Open",
+     "playedYear": 2026,
+     "week": 30,
+     "finishPosition": "67",
+     "points": "9.783"
+    },
+    {
+     "name": "ISCO Championship",
+     "playedYear": 2026,
+     "week": 28,
+     "finishPosition": "49",
+     "points": "9.960"
+    },
+    {
+     "name": "John Deere Classic",
+     "playedYear": 2026,
+     "week": 27,
+     "finishPosition": "15",
+     "points": "16.117"
+    },
+    {
+     "name": "U.S. Open",
+     "playedYear": 2026,
+     "week": 25,
+     "finishPosition": "T114",
+     "points": "8.996"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "1",
+     "points": "24.858"
+    },
+    {
+     "name": "THE CJ CUP Byron Nelson",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "136",
+     "points": "8.000"
+    },
+    {
+     "name": "NCAA Marana Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "T18",
+     "points": "8.086"
+    },
+    {
+     "name": "Big 12 Men's Golf Championship",
+     "playedYear": 2026,
+     "week": 18,
+     "finishPosition": "1",
+     "points": "22.328"
+    },
+    {
+     "name": "Mountaineer Invitational at Pete Dye",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "1",
+     "points": "19.119"
+    },
+    {
+     "name": "Augusta Haskins Award Invitational",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "T14",
+     "points": "8.989"
+    },
+    {
+     "name": "Maridoe Collegiate",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "T1",
+     "points": "18.275"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "3",
+     "points": "16.613"
+    },
+    {
+     "name": "Cabo Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "1",
+     "points": "23.531"
+    },
+    {
+     "name": "Gators Invitational",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "T7",
+     "points": "10.713"
+    },
+    {
+     "name": "Amer Ari Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T14",
+     "points": "9.594"
+    },
+    {
+     "name": "The Clerico",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "T10",
+     "points": "9.697"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T24",
+     "points": "8.014"
+    },
+    {
+     "name": "The Carmel Cup",
+     "playedYear": 2025,
+     "week": 35,
+     "finishPosition": "12",
+     "points": "9.245"
+    },
+    {
+     "name": "3M Open",
+     "playedYear": 2025,
+     "week": 30,
+     "finishPosition": "77",
+     "points": "9.664"
+    }
+   ]
+  },
+  {
+   "playerId": "67947",
+   "displayName": "Josiah Gilbert",
+   "country": "United States",
+   "schoolName": "Auburn University",
+   "rank": 2,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1108.0361",
+   "events": 18,
+   "wins": 3,
+   "top10": 7,
+   "tournaments": [
+    {
+     "name": "Williams Cup",
+     "playedYear": 2026,
+     "week": 43,
+     "finishPosition": "1",
+     "points": "23.719"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "T20",
+     "points": "8.908"
+    },
+    {
+     "name": "Inverness Intercollegiate",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T26",
+     "points": "7.184"
+    },
+    {
+     "name": "ISCO Championship",
+     "playedYear": 2026,
+     "week": 28,
+     "finishPosition": "99",
+     "points": "8.000"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "3",
+     "points": "17.368"
+    },
+    {
+     "name": "NCAA Athens Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "T4",
+     "points": "12.823"
+    },
+    {
+     "name": "2026 SEC Men's Golf Championship Stroke Play",
+     "playedYear": 2026,
+     "week": 17,
+     "finishPosition": "T7",
+     "points": "11.643"
+    },
+    {
+     "name": "Ford Collegiate",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "T15",
+     "points": "8.742"
+    },
+    {
+     "name": "Mason Rudolph Championship",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "9",
+     "points": "10.078"
+    },
+    {
+     "name": "Valspar Collegiate Invitational",
+     "playedYear": 2026,
+     "week": 13,
+     "finishPosition": "T45",
+     "points": "6.341"
+    },
+    {
+     "name": "The Hayt",
+     "playedYear": 2026,
+     "week": 11,
+     "finishPosition": "T20",
+     "points": "8.237"
+    },
+    {
+     "name": "Southern Highlands Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "T26",
+     "points": "7.994"
+    },
+    {
+     "name": "Gators Invitational",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "T21",
+     "points": "7.582"
+    },
+    {
+     "name": "Amer Ari Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T24",
+     "points": "8.216"
+    },
+    {
+     "name": "The Clerico",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "1",
+     "points": "21.400"
+    },
+    {
+     "name": "Williams Cup",
+     "playedYear": 2025,
+     "week": 43,
+     "finishPosition": "T60",
+     "points": "4.830"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2025,
+     "week": 40,
+     "finishPosition": "T48",
+     "points": "5.680"
+    },
+    {
+     "name": "The Invitational at The Honors Course",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T1",
+     "points": "20.700"
+    }
+   ]
+  },
+  {
+   "playerId": "70695",
+   "displayName": "Ryder Cowan",
+   "country": "United States",
+   "schoolName": "University of Oklahoma",
+   "rank": 3,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1103.0142",
+   "events": 21,
+   "wins": 2,
+   "top10": 9,
+   "tournaments": [
+    {
+     "name": "VidantaWorld Mexico Open",
+     "playedYear": 2026,
+     "week": 44,
+     "finishPosition": "91",
+     "points": "8.000"
+    },
+    {
+     "name": "Williams Cup",
+     "playedYear": 2026,
+     "week": 43,
+     "finishPosition": "T22",
+     "points": "8.188"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "T9",
+     "points": "10.940"
+    },
+    {
+     "name": "2nd Swing Gopher Invitational",
+     "playedYear": 2026,
+     "week": 39,
+     "finishPosition": "1",
+     "points": "15.251"
+    },
+    {
+     "name": "Inverness Intercollegiate",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "4",
+     "points": "13.974"
+    },
+    {
+     "name": "3M Open",
+     "playedYear": 2026,
+     "week": 30,
+     "finishPosition": "85",
+     "points": "8.798"
+    },
+    {
+     "name": "U.S. Open",
+     "playedYear": 2026,
+     "week": 25,
+     "finishPosition": "T23",
+     "points": "18.908"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "T28",
+     "points": "8.464"
+    },
+    {
+     "name": "NCAA Corvallis Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "4",
+     "points": "13.162"
+    },
+    {
+     "name": "2026 SEC Men's Golf Championship Stroke Play",
+     "playedYear": 2026,
+     "week": 17,
+     "finishPosition": "T17",
+     "points": "8.957"
+    },
+    {
+     "name": "Ford Collegiate",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "T24",
+     "points": "7.763"
+    },
+    {
+     "name": "Maridoe Collegiate",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "3",
+     "points": "14.054"
+    },
+    {
+     "name": "Valspar Collegiate Invitational",
+     "playedYear": 2026,
+     "week": 13,
+     "finishPosition": "2",
+     "points": "18.968"
+    },
+    {
+     "name": "Arizona Thunderbirds Intercollegiate",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T8",
+     "points": "9.067"
+    },
+    {
+     "name": "Southern Highlands Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "13",
+     "points": "10.241"
+    },
+    {
+     "name": "Puerto Rico Classic",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "T66",
+     "points": "3.933"
+    },
+    {
+     "name": "Kaanapali Classic by OUTRIGGER",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "1",
+     "points": "15.681"
+    },
+    {
+     "name": "Williams Cup",
+     "playedYear": 2025,
+     "week": 43,
+     "finishPosition": "T27",
+     "points": "7.638"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2025,
+     "week": 40,
+     "finishPosition": "T8",
+     "points": "11.091"
+    },
+    {
+     "name": "The Invitational at The Honors Course",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T13",
+     "points": "9.675"
+    },
+    {
+     "name": "The Carmel Cup",
+     "playedYear": 2025,
+     "week": 35,
+     "finishPosition": "T13",
+     "points": "8.880"
+    }
+   ]
+  },
+  {
+   "playerId": "56847",
+   "displayName": "Adam Bresnu",
+   "country": "Morocco",
+   "schoolName": "Texas Tech University",
+   "rank": 4,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1082.1780",
+   "events": 15,
+   "wins": 1,
+   "top10": 8,
+   "tournaments": [
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "1",
+     "points": "24.316"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T6",
+     "points": "12.361"
+    },
+    {
+     "name": "Inverness Intercollegiate",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T36",
+     "points": "6.430"
+    },
+    {
+     "name": "NCAA Corvallis Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "T26",
+     "points": "6.473"
+    },
+    {
+     "name": "Big 12 Men's Golf Championship",
+     "playedYear": 2026,
+     "week": 18,
+     "finishPosition": "T9",
+     "points": "10.501"
+    },
+    {
+     "name": "Mountaineer Invitational at Pete Dye",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "T8",
+     "points": "9.080"
+    },
+    {
+     "name": "Valspar Collegiate Invitational",
+     "playedYear": 2026,
+     "week": 13,
+     "finishPosition": "T30",
+     "points": "7.559"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T57",
+     "points": "5.617"
+    },
+    {
+     "name": "The Hayt",
+     "playedYear": 2026,
+     "week": 11,
+     "finishPosition": "T13",
+     "points": "9.592"
+    },
+    {
+     "name": "The Prestige",
+     "playedYear": 2026,
+     "week": 8,
+     "finishPosition": "T2",
+     "points": "12.740"
+    },
+    {
+     "name": "Amer Ari Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T5",
+     "points": "13.274"
+    },
+    {
+     "name": "The Clerico",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "3",
+     "points": "14.703"
+    },
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2025,
+     "week": 40,
+     "finishPosition": "T17",
+     "points": "8.616"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T19",
+     "points": "8.688"
+    },
+    {
+     "name": "The Carmel Cup",
+     "playedYear": 2025,
+     "week": 35,
+     "finishPosition": "5",
+     "points": "12.377"
+    }
+   ]
+  },
+  {
+   "playerId": "65752",
+   "displayName": "Luke Poulter",
+   "country": "England",
+   "schoolName": "University of Florida",
+   "rank": 5,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1032.1415",
+   "events": 13,
+   "wins": 1,
+   "top10": 4,
+   "tournaments": [
+    {
+     "name": "Williams Cup",
+     "playedYear": 2026,
+     "week": 43,
+     "finishPosition": "T3",
+     "points": "15.586"
+    },
+    {
+     "name": "Hamptons Intercollegiate",
+     "playedYear": 2026,
+     "week": 41,
+     "finishPosition": "T13",
+     "points": "7.662"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T14",
+     "points": "9.642"
+    },
+    {
+     "name": "Sahalee Players Championship",
+     "playedYear": 2026,
+     "week": 37,
+     "finishPosition": "T25",
+     "points": "7.860"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "T39",
+     "points": "7.702"
+    },
+    {
+     "name": "NCAA Columbus Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "1",
+     "points": "21.947"
+    },
+    {
+     "name": "2026 SEC Men's Golf Championship Stroke Play",
+     "playedYear": 2026,
+     "week": 17,
+     "finishPosition": "T13",
+     "points": "9.939"
+    },
+    {
+     "name": "Calusa Cup",
+     "playedYear": 2026,
+     "week": 15,
+     "finishPosition": "T11",
+     "points": "7.492"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T12",
+     "points": "10.399"
+    },
+    {
+     "name": "SeaBest Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T16",
+     "points": "6.502"
+    },
+    {
+     "name": "Williams Cup",
+     "playedYear": 2025,
+     "week": 43,
+     "finishPosition": "T3",
+     "points": "15.466"
+    },
+    {
+     "name": "Marquette Intercollegiate",
+     "playedYear": 2025,
+     "week": 41,
+     "finishPosition": "T55",
+     "points": "3.628"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T9",
+     "points": "10.352"
+    }
+   ]
+  },
+  {
+   "playerId": "69025",
+   "displayName": "Jack Turner",
+   "country": "United States",
+   "schoolName": "University of Florida",
+   "rank": 6,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "1006.3456",
+   "events": 16,
+   "wins": 0,
+   "top10": 8,
+   "tournaments": [
+    {
+     "name": "Williams Cup",
+     "playedYear": 2026,
+     "week": 43,
+     "finishPosition": "2",
+     "points": "18.745"
+    },
+    {
+     "name": "Hamptons Intercollegiate",
+     "playedYear": 2026,
+     "week": 41,
+     "finishPosition": "3",
+     "points": "12.895"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "81",
+     "points": "2.924"
+    },
+    {
+     "name": "Sahalee Players Championship",
+     "playedYear": 2026,
+     "week": 37,
+     "finishPosition": "7",
+     "points": "12.093"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "T14",
+     "points": "10.509"
+    },
+    {
+     "name": "NCAA Columbus Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "10",
+     "points": "10.131"
+    },
+    {
+     "name": "2026 SEC Men's Golf Championship Stroke Play",
+     "playedYear": 2026,
+     "week": 17,
+     "finishPosition": "T7",
+     "points": "11.643"
+    },
+    {
+     "name": "Calusa Cup",
+     "playedYear": 2026,
+     "week": 15,
+     "finishPosition": "T4",
+     "points": "10.129"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T16",
+     "points": "9.190"
+    },
+    {
+     "name": "Southern Highlands Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "T30",
+     "points": "7.549"
+    },
+    {
+     "name": "Gators Invitational",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "T7",
+     "points": "10.713"
+    },
+    {
+     "name": "SeaBest Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T12",
+     "points": "7.071"
+    },
+    {
+     "name": "Williams Cup",
+     "playedYear": 2025,
+     "week": 43,
+     "finishPosition": "T27",
+     "points": "7.638"
+    },
+    {
+     "name": "Marquette Intercollegiate",
+     "playedYear": 2025,
+     "week": 41,
+     "finishPosition": "2",
+     "points": "12.437"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T17",
+     "points": "9.220"
+    },
+    {
+     "name": "2025 Sahalee Players Championship",
+     "playedYear": 2025,
+     "week": 36,
+     "finishPosition": "T20",
+     "points": "8.127"
+    }
+   ]
+  },
+  {
+   "playerId": "68932",
+   "displayName": "Ethan Fang",
+   "country": "United States",
+   "schoolName": "Oklahoma State University",
+   "rank": 7,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "956.4190",
+   "events": 21,
+   "wins": 2,
+   "top10": 7,
+   "tournaments": [
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "T14",
+     "points": "9.975"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T36",
+     "points": "6.874"
+    },
+    {
+     "name": "Sahalee Players Championship",
+     "playedYear": 2026,
+     "week": 37,
+     "finishPosition": "T5",
+     "points": "13.121"
+    },
+    {
+     "name": "U.S. Open",
+     "playedYear": 2026,
+     "week": 25,
+     "finishPosition": "T132",
+     "points": "8.000"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "T42",
+     "points": "7.497"
+    },
+    {
+     "name": "NCAA Marana Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "T25",
+     "points": "7.192"
+    },
+    {
+     "name": "Big 12 Men's Golf Championship",
+     "playedYear": 2026,
+     "week": 18,
+     "finishPosition": "8",
+     "points": "11.098"
+    },
+    {
+     "name": "Mountaineer Invitational at Pete Dye",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "T47",
+     "points": "5.082"
+    },
+    {
+     "name": "Masters Tournament",
+     "playedYear": 2026,
+     "week": 15,
+     "finishPosition": "T69",
+     "points": "8.853"
+    },
+    {
+     "name": "Augusta Haskins Award Invitational",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "10",
+     "points": "10.441"
+    },
+    {
+     "name": "Maridoe Collegiate",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "T1",
+     "points": "18.275"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T16",
+     "points": "9.190"
+    },
+    {
+     "name": "Cabo Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "T25",
+     "points": "7.834"
+    },
+    {
+     "name": "Gators Invitational",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "T75",
+     "points": "3.989"
+    },
+    {
+     "name": "Amer Ari Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T48",
+     "points": "6.440"
+    },
+    {
+     "name": "Hero Dubai Desert Classic",
+     "playedYear": 2026,
+     "week": 4,
+     "finishPosition": "114",
+     "points": "8.000"
+    },
+    {
+     "name": "The Clerico",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "T7",
+     "points": "10.619"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T9",
+     "points": "10.352"
+    },
+    {
+     "name": "Procore Championship",
+     "playedYear": 2025,
+     "week": 37,
+     "finishPosition": "T113",
+     "points": "8.000"
+    },
+    {
+     "name": "The Carmel Cup",
+     "playedYear": 2025,
+     "week": 35,
+     "finishPosition": "T1",
+     "points": "19.172"
+    },
+    {
+     "name": "The 153rd Open",
+     "playedYear": 2025,
+     "week": 29,
+     "finishPosition": "T79",
+     "points": "10.843"
+    }
+   ]
+  },
+  {
+   "playerId": "70734",
+   "displayName": "Eric Lee",
+   "country": "United States",
+   "schoolName": "Oklahoma State University",
+   "rank": 8,
+   "rankingMovement": "CONSTANT",
+   "rankingMovementAmount": "-",
+   "avg": "942.6283",
+   "events": 18,
+   "wins": 1,
+   "top10": 5,
+   "tournaments": [
+    {
+     "name": "Ben Hogan Collegiate Invitational Presented by Charles Schwab",
+     "playedYear": 2026,
+     "week": 40,
+     "finishPosition": "T26",
+     "points": "7.934"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2026,
+     "week": 38,
+     "finishPosition": "T36",
+     "points": "6.874"
+    },
+    {
+     "name": "Sahalee Players Championship",
+     "playedYear": 2026,
+     "week": 37,
+     "finishPosition": "2",
+     "points": "18.425"
+    },
+    {
+     "name": "U.S. Open",
+     "playedYear": 2026,
+     "week": 25,
+     "finishPosition": "63",
+     "points": "14.195"
+    },
+    {
+     "name": "NCAA DI Men's National Championship- Stroke Play",
+     "playedYear": 2026,
+     "week": 23,
+     "finishPosition": "T49",
+     "points": "7.011"
+    },
+    {
+     "name": "NCAA Marana Regional",
+     "playedYear": 2026,
+     "week": 21,
+     "finishPosition": "T1",
+     "points": "16.738"
+    },
+    {
+     "name": "Big 12 Men's Golf Championship",
+     "playedYear": 2026,
+     "week": 18,
+     "finishPosition": "T19",
+     "points": "8.120"
+    },
+    {
+     "name": "Mountaineer Invitational at Pete Dye",
+     "playedYear": 2026,
+     "week": 16,
+     "finishPosition": "T39",
+     "points": "5.504"
+    },
+    {
+     "name": "Augusta Haskins Award Invitational",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "T23",
+     "points": "7.737"
+    },
+    {
+     "name": "Maridoe Collegiate",
+     "playedYear": 2026,
+     "week": 14,
+     "finishPosition": "T4",
+     "points": "12.297"
+    },
+    {
+     "name": "Pauma Valley Invitational presented by Heads Up",
+     "playedYear": 2026,
+     "week": 12,
+     "finishPosition": "T65",
+     "points": "4.883"
+    },
+    {
+     "name": "Cabo Collegiate",
+     "playedYear": 2026,
+     "week": 10,
+     "finishPosition": "T25",
+     "points": "7.834"
+    },
+    {
+     "name": "Gators Invitational",
+     "playedYear": 2026,
+     "week": 7,
+     "finishPosition": "11",
+     "points": "9.646"
+    },
+    {
+     "name": "Amer Ari Invitational",
+     "playedYear": 2026,
+     "week": 6,
+     "finishPosition": "T14",
+     "points": "9.594"
+    },
+    {
+     "name": "The Clerico",
+     "playedYear": 2025,
+     "week": 44,
+     "finishPosition": "T16",
+     "points": "8.267"
+    },
+    {
+     "name": "Fighting Irish Classic",
+     "playedYear": 2025,
+     "week": 41,
+     "finishPosition": "T46",
+     "points": "4.418"
+    },
+    {
+     "name": "OFCC/Fighting Illini Invitational",
+     "playedYear": 2025,
+     "week": 38,
+     "finishPosition": "T9",
+     "points": "10.352"
+    },
+    {
+     "name": "The Carmel Cup",
+     "playedYear": 2025,
+     "week": 35,
+     "finishPosition": "T9",
+     "points": "9.844"
+    }
+   ]
+  }
+ ]
+}

@@ -10,7 +10,10 @@ docstring:
     header (left out of the example request): the public key pgatour.com''s own frontend
     sends, read from the site on first use. Set the ``PGA_API_KEY`` environment variable
     to supply a key yourself.'
-  - 'Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour. Tournament
+  - 'Tour codes: ``R`` PGA TOUR, ``S`` PGA TOUR Champions, ``H`` Korn Ferry Tour, ``Y`` PGA TOUR
+    Americas, ``U`` PGA TOUR University (a player directory only; the college lists are
+    ``pgatour_university_ranking``, ``pgatour_university_results`` and ``pgatour_university_points``).
+    Shot tracking covers ``R`` and ``H`` events; ``S`` and ``Y`` answer no shots. Tournament
     ids are the tour code, the season and the event number (``R2026014`` is the 2026 Masters):
     read them from ``pgatour_schedule``.'
   raw_doc: 'the operation''s answer (``dict``), its compressed ``payload`` decoded;
@@ -37,7 +40,7 @@ endpoints:
     tour_code: R
     year: 2026
   extra_params:
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -142,7 +145,7 @@ endpoints:
   example_args:
     tour_code: R
   extra_params:
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -166,7 +169,7 @@ endpoints:
     tour_code: R
     year: 2026
   extra_params:
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -197,7 +200,7 @@ endpoints:
     query_key: statId
     required: true
     type: str
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -221,13 +224,15 @@ endpoints:
     tour_code: R
     year: 2025
   extra_params:
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
     default: R
   - description: Points race id, as a string (leading zeros matter); 02671 (the default) is
-      the FedExCup, 02698 the FedExCup Fall.
+      the FedExCup, 02698 the FedExCup Fall. Another tour needs its own id, such as 193 (Champions, Charles
+      Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them. Another tour needs its own id, such as 193 (Champions, Charles
+      Schwab Cup) or 02668 (Korn Ferry points list); pgatour_tour_cups lists them.
     name: cup_id
     query_key: id
     type: str
@@ -281,7 +286,7 @@ endpoints:
   example_args:
     tour_code: R
   extra_params:
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -519,7 +524,7 @@ endpoints:
     query_key: playerId
     required: true
     type: str
-  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour).
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR Americas).
     name: tour_code
     query_key: tourCode
     type: str
@@ -534,6 +539,117 @@ endpoints:
   short: player_results
   summary: 'A player''s career results on a tour: one row per tournament edition played
     (finish, score to par, total, points, money, round scores).'
+- body: json
+  example_args:
+    tour_code: H
+    year: 2026
+  extra_params:
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR
+      Americas).
+    name: tour_code
+    query_key: tourCode
+    type: str
+    default: R
+  - description: Season year, e.g. 2026; omitted, the current season.
+    name: year
+    query_key: year
+    type: int|str
+  method: post
+  parser: parse_pgatour_priority_ranking
+  path: /graphql
+  fixed_params:
+    operation: priorityRankings
+  body_builder: graphql_body
+  returns_schema: native/pgatour/priority_ranking
+  short: priority_ranking
+  summary: 'A tour''s priority ranking: one row per player in each eligibility category, in
+    the order places in a field are filled.'
+- body: json
+  example_args:
+    tour_code: S
+  extra_params:
+  - description: Tour code (R PGA TOUR, S PGA TOUR Champions, H Korn Ferry Tour, Y PGA TOUR
+      Americas).
+    name: tour_code
+    query_key: tour
+    type: str
+    default: R
+  method: post
+  parser: parse_pgatour_tour_cups
+  path: /graphql
+  fixed_params:
+    operation: tourCups
+  body_builder: graphql_body
+  returns_schema: native/pgatour/tour_cups
+  short: tour_cups
+  summary: The leaders of each of a tour's current points races (FedExCup, Charles Schwab Cup,
+    Korn Ferry Tour and Americas points lists), with the race ids ``pgatour_tour_cup`` takes.
+- body: json
+  example_args:
+    year: 2026
+  extra_params:
+  - description: Graduating class, e.g. 2027 (from 2021); omitted, the current class.
+    name: year
+    query_key: year
+    type: int|str
+  - description: Week number of the list, as the tour counts them; omitted, the latest.
+    name: week
+    query_key: week
+    type: int|str
+  method: post
+  parser: parse_pgatour_university_ranking
+  path: /graphql
+  fixed_params:
+    operation: universityRankings
+  body_builder: graphql_body
+  returns_schema: native/pgatour/university_ranking
+  short: university_ranking
+  summary: 'The PGA TOUR University Ranking: one row per college player, with the points average,
+    events, wins and top tens behind it.'
+- body: json
+  example_args:
+    year: 2026
+  extra_params:
+  - description: Graduating class, e.g. 2027 (from 2021); omitted, the current class.
+    name: year
+    query_key: year
+    type: int|str
+  - description: Week number of the list, as the tour counts them; omitted, the latest.
+    name: week
+    query_key: week
+    type: int|str
+  method: post
+  parser: parse_pgatour_university_results
+  path: /graphql
+  fixed_params:
+    operation: universityRankings
+  body_builder: graphql_body
+  returns_schema: native/pgatour/university_results
+  short: university_results
+  summary: 'Event results of the players in the PGA TOUR University Ranking: one row per event (college
+    events and the tour events they played), with finish and points.'
+- body: json
+  example_args:
+    season: 2026
+  extra_params:
+  - description: Graduating class, e.g. 2026 (from 2024); omitted, the latest class.
+    name: season
+    query_key: season
+    type: int|str
+  - description: Week number of the list, as the tour counts them; omitted, the latest.
+    name: week
+    query_key: week
+    type: int|str
+  method: post
+  parser: parse_pgatour_university_points
+  path: /graphql
+  fixed_params:
+    operation: universityTotalPoints
+  body_builder: graphql_body
+  returns_schema: native/pgatour/university_points
+  short: university_points
+  summary: 'The summer points list of a PGA TOUR University class: FedExCup and Korn Ferry Tour
+    points each graduate earned.'
 getter_module: sportsdataverse.golf.pgatour_runtime
 host: https://orchestrator.pgatour.com
 module: pgatour

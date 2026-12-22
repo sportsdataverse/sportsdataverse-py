@@ -7,13 +7,13 @@ toc_max_heading_level: 2
 ---
 # Golf — PGA TOUR GraphQL API (orchestrator.pgatour.com; runtime only, public frontend key or $PGA_API_KEY)
 
-`sportsdataverse.golf` — 21 endpoints.
+`sportsdataverse.golf` — 26 endpoints.
 
 > **Note:** Runtime only: each call sends one GraphQL query to `orchestrator.pgatour.com/graphql`. sdv-py publishes no release assets from this API and ships no bulk or backfill tooling for it.
 
 > **Note:** The request body is `{operationName, query, variables}`; the query document ships in `sportsdataverse/golf/pgatour_queries/`. Every request also carries an `x-api-key` header (left out of the example request): the public key pgatour.com's own frontend sends, read from the site on first use. Set the `PGA_API_KEY` environment variable to supply a key yourself.
 
-> **Note:** Tour codes: `R` PGA TOUR, `S` PGA TOUR Champions, `H` Korn Ferry Tour. Tournament ids are the tour code, the season and the event number (`R2026014` is the 2026 Masters): read them from `pgatour_schedule`.
+> **Note:** Tour codes: `R` PGA TOUR, `S` PGA TOUR Champions, `H` Korn Ferry Tour, `Y` PGA TOUR Americas, `U` PGA TOUR University (a player directory only; the college lists are `pgatour_university_ranking`, `pgatour_university_results` and `pgatour_university_points`). Shot tracking covers `R` and `H` events; `S` and `Y` answer no shots. Tournament ids are the tour code, the season and the event number (`R2026014` is the 2026 Masters): read them from `pgatour_schedule`.
 
 **See also** (this API family):
 
@@ -50,3 +50,8 @@ toc_max_heading_level: 2
 | [pgatour_course_stats](pgatour/other.md#pgatour_course_stats) | Hole difficulty for every course of a tournament: one row per hole per round (scoring average, rank, eagles to double bogeys). |
 | [pgatour_hole_details](pgatour/other.md#pgatour_hole_details) | One hole of one course over a tournament: one row (par, yardage, difficulty rank, counts and shares of eagles to double bogeys). |
 | [pgatour_scorecard_stats](pgatour/other.md#pgatour_scorecard_stats) | One player's stat lines for a tournament: one row per stat per round (performance, scoring and strokes gained, with the season-to-date value). |
+| [pgatour_priority_ranking](pgatour/other.md#pgatour_priority_ranking) | A tour's priority ranking: one row per player in each eligibility category, in the order places in a field are filled. |
+| [pgatour_tour_cups](pgatour/other.md#pgatour_tour_cups) | The leaders of each of a tour's current points races (FedExCup, Charles Schwab Cup, Korn Ferry Tour and Americas points lists), with the race ids … |
+| [pgatour_university_ranking](pgatour/other-2.md#pgatour_university_ranking) | The PGA TOUR University Ranking: one row per college player, with the points average, events, wins and top tens behind it. |
+| [pgatour_university_results](pgatour/other-2.md#pgatour_university_results) | Event results of the players in the PGA TOUR University Ranking: one row per event (college events and the tour events they played), with finish and points. |
+| [pgatour_university_points](pgatour/other-2.md#pgatour_university_points) | The summer points list of a PGA TOUR University class: FedExCup and Korn Ferry Tour points each graduate earned. |

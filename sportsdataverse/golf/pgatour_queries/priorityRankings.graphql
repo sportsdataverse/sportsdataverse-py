@@ -1,0 +1,15 @@
+query PriorityRankings($tourCode: TourCode!, $year: Int) {
+  priorityRankings(tourCode: $tourCode, year: $year) {
+    tourCode
+    year
+    throughText
+    categories {
+      displayName
+      detail
+      players {
+        playerId
+        displayName
+      }
+    }
+  }
+}

@@ -37,6 +37,10 @@ FAMILIES = (
     "squiggle",
     "fivb",
     "ncaa_gql",
+    "lpga",
+    "dpworld",
+    "wta",
+    "unrivaled",
 )
 _DOCS = {
     stem: yaml.safe_load((ROOT / "tools" / "codegen" / "endpoints" / f"{stem}.yaml").read_text(encoding="utf-8"))
@@ -428,3 +432,153 @@ def test_ncaa_graphql_error_is_a_failed_fetch(monkeypatch, message, hint):
     _answer(monkeypatch, {"errors": [{"message": message}]})
     with pytest.raises(AssetFetchError, match=hint):
         _runtime("ncaa_gql")._get("https://sdataprod.ncaa.com/", {"operation": "game", "contest_id": 1})
+
+
+# -- the tours' own sites ------------------------------------------------------------------------------------------
+
+
+def test_lpga_scorecard_adds_up_to_its_rounds():
+    rounds = _frame("lpga", "round_stats").sort("round")
+    holes = _frame("lpga", "scorecard").group_by("round").agg(pl.len(), pl.col("score", "par").sum()).sort("round")
+    assert holes["len"].to_list() == [18] * rounds.height
+    assert holes["score"].to_list() == rounds["score"].to_list()
+    assert (rounds["front_nine"] + rounds["back_nine"]).to_list() == rounds["score"].to_list()
+    running = (holes["score"] - holes["par"]).cum_sum().to_list()
+    assert running == rounds["tournament_to_par"].to_list()
+
+
+@pytest.mark.parametrize("short", ["results", "player_results"])
+def test_lpga_round_scores_add_up_to_the_total(short):
+    for row in _frame("lpga", short).drop_nulls("total").iter_rows(named=True):
+        assert sum(int(s) for s in row["round_scores"]) == row["total"], row
+
+
+def test_lpga_getter_picks_the_host_by_tour(monkeypatch):
+    fake = _answer(monkeypatch, {"result": []})
+    rt, url = _runtime("lpga"), "https://www.lpga.com/-/statistics/statstable"
+    raw = rt._get(url, {"tour": "Epson", "season": 2026})
+    assert fake.calls[0][0].startswith("https://www.epsontour.com/-/statistics/statstable")
+    assert raw["_request"]["tour"] == "epson" and "tour" not in str(fake.calls[0][1:])
+    for bad in ({"tour": "let"}, {"section": "nope"}):
+        with pytest.raises(ValueError, match="must be one of"):
+            rt._get(url, bad)
+    assert len(fake.calls) == 1
+
+
+def test_wta_set_statistics_add_up_to_the_match():
+    stats = _frame("wta", "match_stats")
+    counts = ["aces", "double_faults", "service_points_won", "service_points_played", "total_points_won"]
+    for side in ("a", "b"):
+        rows = stats.filter(pl.col("side") == side)
+        match, sets = rows.filter(pl.col("set_number") == 0), rows.filter(pl.col("set_number") > 0)
+        assert sets.select(pl.col(counts).sum()).rows() == match.select(counts).rows(), side
+
+
+@pytest.mark.parametrize("short", ["tournament_matches", "match_score"])
+def test_wta_winner_won_more_sets(short):
+    done = _frame("wta", short).filter(pl.col("outcome") == "completed")
+    assert done.height
+    for row in done.iter_rows(named=True):
+        sets = [(row[f"set{n}_a"], row[f"set{n}_b"]) for n in (1, 2, 3)]
+        won = sum(a > b for a, b in sets if a is not None and b is not None)
+        lost = sum(a < b for a, b in sets if a is not None and b is not None)
+        assert row["winner"] == ("a" if won > lost else "b"), row
+
+
+def test_wta_discipline_is_spelled_the_way_each_route_wants():
+    query = _runtime("wta")._query
+    ranked, matches = (
+        "https://api.wtatennis.com/tennis/players/ranked",
+        "https://api.wtatennis.com/tennis/players/1/matches",
+    )
+    assert query(ranked, {"discipline": "Doubles"}) == {"type": "rankDoubles", "metric": "DOUBLES"}
+    assert query(matches, {"discipline": "singles", "year": None}) == {"type": "S"}
+    with pytest.raises(ValueError, match="'singles' or 'doubles'"):
+        query(matches, {"discipline": "mixed"})
+
+
+def test_wta_reads_every_page_and_only_the_page_asked_for(monkeypatch):
+    rt, url = _runtime("wta"), "https://api.wtatennis.com/tennis/players/ranked"
+    pages = [{"items": [{"page": p}] * n} for p, n in enumerate((100, 100, 7))]
+    asked: list = []
+
+    def get(_url, params=None, **_):
+        asked.append(params.get("page", 0))
+        return json.loads(json.dumps(pages[params.get("page", 0)]))
+
+    monkeypatch.setattr(rt.FEED, "get", get)
+    assert len(rt._get(url, {})["items"]) == 207 and asked == [0, 1, 2]
+    assert len(rt._get(url, {"page": 2})["items"]) == 7 and asked == [0, 1, 2, 2]
+    pages[:] = [{"items": [{}] * 100}] * (rt.MAX_PAGES + 1)
+    with pytest.raises(ValueError, match="over 60 pages"):
+        rt._get(url, {})
+
+
+def test_dpworld_tour_is_checked_before_any_fetch(monkeypatch):
+    fake = _answer(monkeypatch, {})
+    with pytest.raises(ValueError, match="tour must be one of dpworld-tour"):
+        _runtime("dpworld")._get("https://www.europeantour.com/pga-tour/schedule")
+    assert fake.calls == []
+
+
+def test_dpworld_ranking_points_fall_with_rank():
+    for _, table in _frame("dpworld", "rankings").group_by("ranking_id"):
+        ranked = table.drop_nulls("rank").sort("rank")
+        assert ranked["points"].is_sorted(descending=True) and ranked["player_id"].is_unique().all()
+
+
+def test_unrivaled_game_agrees_across_its_pages():
+    game = {r["team"]: r for r in _frame("unrivaled", "game_summary").iter_rows(named=True)}
+    box = _frame("unrivaled", "box_score")
+    counts = ["points", "field_goals_made", "free_throws_made", "assists", "steals", "blocks", "fouls"]
+    assert set(box["team"]) == set(game)
+    for (team,), rows in box.group_by("team"):
+        assert rows.select(pl.col(counts).sum()).row(0) == tuple(game[team][c] for c in counts), team
+        # the team line also counts rebounds and turnovers credited to no player
+        assert all(rows[c].sum() <= game[team][c] for c in ("rebounds", "turnovers")), team
+    for row in game.values():
+        assert sum(row[f"quarter_{n}"] for n in range(1, 5)) == row["points"]
+    last = _frame("unrivaled", "play_by_play").sort("play").row(-1, named=True)
+    home = {r["home"]: r["points"] for r in game.values()}
+    assert (last["away_score"], last["home_score"]) == (home[False], home[True])
+
+
+def test_unrivaled_standings_balance():
+    table = _frame("unrivaled", "standings")
+    assert table["wins"].sum() == table["losses"].sum()
+    assert table["points_for"].sum() == table["points_against"].sum()
+    assert (table["points_for"] - table["points_against"]).to_list() == table["point_differential"].to_list()
+
+
+# -- the page readers ----------------------------------------------------------------------------------------------
+
+
+def test_a_page_without_its_data_is_a_failed_fetch_and_a_204_is_empty(monkeypatch):
+    from sportsdataverse import _site_pages
+
+    class Page:
+        status_code, text, content, headers, url = 200, "<html><body>Hello</body></html>", b"x", {}, "u"
+
+    monkeypatch.setattr(_site_pages, "download", lambda **_: Page)
+    url = "https://www.unrivaled.basketball/standings"
+    with pytest.raises(AssetFetchError, match="does not carry its data"):
+        _runtime("unrivaled")._get(url)
+    monkeypatch.setattr(Page, "status_code", 204)
+    assert _runtime("unrivaled")._get(url) == {}
+
+
+def test_page_readers_find_the_data_and_nothing_else():
+    from sportsdataverse import _site_pages as sp
+
+    table = "<h2>Quarter <b>1</b></h2><table><tr><th>A</th></tr><tr><td><a href='/p/x'>1 </a><img alt='Mist'></td></tr></table>"
+    assert sp.tables(table) == {
+        "tables": [
+            {"title": "Quarter 1", "columns": ["A"], "rows": [{"cells": ["1"], "href": "/p/x", "images": ["Mist"]}]}
+        ]
+    }
+    stream = json.dumps('5:["$",{"rows":[{"a":1}],"x":2}]\n')
+    assert sp.flight("rows")(f"<script>self.__next_f.push([1,{stream}])</script>") == {"rows": [{"a": 1}]}
+    props = json.dumps({"props": {"pageProps": {"keep": 1, "token": "t"}}})
+    assert sp.next_props("keep")(f'<script id="__NEXT_DATA__" type="application/json">{props}</script>') == {"keep": 1}
+    for read in (sp.tables, sp.articles, sp.flight("rows"), sp.next_props("keep")):
+        assert read("<html></html>") is None

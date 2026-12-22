@@ -1,0 +1,1229 @@
+{
+ "processingTime": 227.21200000000002,
+ "result": {
+  "scorecards": [
+   {
+    "roundNum": 1,
+    "roundName": "Round 1",
+    "player": {
+     "playerId": 99069,
+     "firstName": "Jeeno",
+     "lastName": "Thitikul",
+     "shortName": "Jeeno Thitikul",
+     "countryAbbr": "THA",
+     "profileLink": {
+      "href": "/athletes/jeeno-thitikul/99069/overview",
+      "text": "jeeno-thitikul",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+      "altText": "Jeeno Thitikul",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/tha?c=1",
+      "altText": "THA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "atthaya-thitikul"
+     ]
+    },
+    "holes": [
+     {
+      "par": 5,
+      "label": "1",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "2",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "3",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "4",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "5",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "6",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "7",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "8",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "9",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "10",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "11",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "12",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "13",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "14",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "15",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "16",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "17",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "18",
+      "yardage": 0
+     }
+    ],
+    "scores": [
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 1,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 2,
+      "score": "3"
+     },
+     {
+      "toPar": "+1",
+      "toParName": "bogey",
+      "toParText": "Bogey",
+      "holeNum": 3,
+      "score": "5"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 4,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 5,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 6,
+      "score": "5"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 7,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 8,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 9,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 10,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 11,
+      "score": "4"
+     },
+     {
+      "toPar": "+1",
+      "toParName": "bogey",
+      "toParText": "Bogey",
+      "holeNum": 12,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 13,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 14,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 15,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 16,
+      "score": "2"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 17,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 18,
+      "score": "4"
+     }
+    ],
+    "totals": {
+     "out": 34,
+     "in": 31,
+     "total": 65,
+     "parOut": 36,
+     "parIn": 36,
+     "parTotal": 72,
+     "toPar": "-7"
+    },
+    "statuses": [
+     "-1",
+     "-2",
+     "-1",
+     "-2",
+     "-2",
+     "-2",
+     "-2",
+     "-2",
+     "-2",
+     "-3",
+     "-3",
+     "-2",
+     "-3",
+     "-4",
+     "-5",
+     "-6",
+     "-7",
+     "-7"
+    ],
+    "roundStats": {
+     "fairways": "13/14",
+     "driveDist": "265.0",
+     "putts": "28",
+     "sandSaves": "0/0",
+     "girs": "16/18"
+    }
+   },
+   {
+    "roundNum": 2,
+    "roundName": "Round 2",
+    "player": {
+     "playerId": 99069,
+     "firstName": "Jeeno",
+     "lastName": "Thitikul",
+     "shortName": "Jeeno Thitikul",
+     "countryAbbr": "THA",
+     "profileLink": {
+      "href": "/athletes/jeeno-thitikul/99069/overview",
+      "text": "jeeno-thitikul",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+      "altText": "Jeeno Thitikul",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/tha?c=1",
+      "altText": "THA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "atthaya-thitikul"
+     ]
+    },
+    "holes": [
+     {
+      "par": 5,
+      "label": "1",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "2",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "3",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "4",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "5",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "6",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "7",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "8",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "9",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "10",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "11",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "12",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "13",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "14",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "15",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "16",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "17",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "18",
+      "yardage": 0
+     }
+    ],
+    "scores": [
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 1,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 2,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 3,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 4,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 5,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 6,
+      "score": "5"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 7,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 8,
+      "score": "3"
+     },
+     {
+      "toPar": "+1",
+      "toParName": "bogey",
+      "toParText": "Bogey",
+      "holeNum": 9,
+      "score": "5"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 10,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 11,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 12,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 13,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 14,
+      "score": "5"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 15,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 16,
+      "score": "2"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 17,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 18,
+      "score": "4"
+     }
+    ],
+    "totals": {
+     "out": 36,
+     "in": 31,
+     "total": 67,
+     "parOut": 36,
+     "parIn": 36,
+     "parTotal": 72,
+     "toPar": "-12"
+    },
+    "statuses": [
+     "-8",
+     "-8",
+     "-8",
+     "-8",
+     "-8",
+     "-8",
+     "-8",
+     "-8",
+     "-7",
+     "-7",
+     "-8",
+     "-8",
+     "-9",
+     "-9",
+     "-10",
+     "-11",
+     "-12",
+     "-12"
+    ],
+    "roundStats": {
+     "fairways": "13/14",
+     "driveDist": "252.0",
+     "putts": "31",
+     "sandSaves": "0/0",
+     "girs": "16/18"
+    }
+   },
+   {
+    "roundNum": 3,
+    "roundName": "Round 3",
+    "player": {
+     "playerId": 99069,
+     "firstName": "Jeeno",
+     "lastName": "Thitikul",
+     "shortName": "Jeeno Thitikul",
+     "countryAbbr": "THA",
+     "profileLink": {
+      "href": "/athletes/jeeno-thitikul/99069/overview",
+      "text": "jeeno-thitikul",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+      "altText": "Jeeno Thitikul",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/tha?c=1",
+      "altText": "THA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "atthaya-thitikul"
+     ]
+    },
+    "holes": [
+     {
+      "par": 5,
+      "label": "1",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "2",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "3",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "4",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "5",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "6",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "7",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "8",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "9",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "10",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "11",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "12",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "13",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "14",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "15",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "16",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "17",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "18",
+      "yardage": 0
+     }
+    ],
+    "scores": [
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 1,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 2,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 3,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 4,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 5,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 6,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 7,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 8,
+      "score": "2"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 9,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 10,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 11,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 12,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 13,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 14,
+      "score": "5"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 15,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 16,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 17,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 18,
+      "score": "4"
+     }
+    ],
+    "totals": {
+     "out": 33,
+     "in": 34,
+     "total": 67,
+     "parOut": 36,
+     "parIn": 36,
+     "parTotal": 72,
+     "toPar": "-17"
+    },
+    "statuses": [
+     "-13",
+     "-13",
+     "-13",
+     "-13",
+     "-13",
+     "-14",
+     "-14",
+     "-15",
+     "-15",
+     "-15",
+     "-16",
+     "-16",
+     "-16",
+     "-16",
+     "-16",
+     "-16",
+     "-17",
+     "-17"
+    ],
+    "roundStats": {
+     "fairways": "13/14",
+     "driveDist": "259.0",
+     "putts": "31",
+     "sandSaves": "0/0",
+     "girs": "17/18"
+    }
+   },
+   {
+    "roundNum": 4,
+    "roundName": "Round 4",
+    "player": {
+     "playerId": 99069,
+     "firstName": "Jeeno",
+     "lastName": "Thitikul",
+     "shortName": "Jeeno Thitikul",
+     "countryAbbr": "THA",
+     "profileLink": {
+      "href": "/athletes/jeeno-thitikul/99069/overview",
+      "text": "jeeno-thitikul",
+      "target": "",
+      "pageTags": [
+       "athlete-profile"
+      ]
+     },
+     "hasProfile": true,
+     "profileImage": {
+      "url": "/-/media/images/lpga/players/t/thitikul/jeeno/thitikul_jeeno_hs26_486x486.jpg",
+      "altText": "Jeeno Thitikul",
+      "width": 486,
+      "height": 486,
+      "description": null,
+      "copyright": null
+     },
+     "flagImage": {
+      "url": "/-/media/images/global/countries/tha?c=1",
+      "altText": "THA",
+      "width": 0,
+      "height": 0,
+      "description": null,
+      "copyright": null
+     },
+     "isSponsored": false,
+     "isAmateur": false,
+     "isClubPro": false,
+     "tags": [
+      "atthaya-thitikul"
+     ]
+    },
+    "holes": [
+     {
+      "par": 5,
+      "label": "1",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "2",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "3",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "4",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "5",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "6",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "7",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "8",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "9",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "10",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "11",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "12",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "13",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "14",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "15",
+      "yardage": 0
+     },
+     {
+      "par": 3,
+      "label": "16",
+      "yardage": 0
+     },
+     {
+      "par": 5,
+      "label": "17",
+      "yardage": 0
+     },
+     {
+      "par": 4,
+      "label": "18",
+      "yardage": 0
+     }
+    ],
+    "scores": [
+     {
+      "toPar": "-2",
+      "toParName": "eagle",
+      "toParText": "Eagle",
+      "holeNum": 1,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 2,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 3,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 4,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 5,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 6,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 7,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 8,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 9,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 10,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 11,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 12,
+      "score": "3"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 13,
+      "score": "4"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 14,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 15,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 16,
+      "score": "3"
+     },
+     {
+      "toPar": "-1",
+      "toParName": "birdie",
+      "toParText": "Birdie",
+      "holeNum": 17,
+      "score": "4"
+     },
+     {
+      "toPar": "E",
+      "toParName": "par",
+      "toParText": "Par",
+      "holeNum": 18,
+      "score": "4"
+     }
+    ],
+    "totals": {
+     "out": 32,
+     "in": 33,
+     "total": 65,
+     "parOut": 36,
+     "parIn": 36,
+     "parTotal": 72,
+     "toPar": "-24"
+    },
+    "statuses": [
+     "-19",
+     "-19",
+     "-19",
+     "-20",
+     "-20",
+     "-21",
+     "-21",
+     "-21",
+     "-21",
+     "-22",
+     "-22",
+     "-22",
+     "-22",
+     "-23",
+     "-23",
+     "-23",
+     "-24",
+     "-24"
+    ],
+    "roundStats": {
+     "fairways": "14/14",
+     "driveDist": "258.0",
+     "putts": "29",
+     "sandSaves": "1/1",
+     "girs": "16/18"
+    }
+   }
+  ],
+  "totalStats": {
+   "fairways": "53/56",
+   "driveDist": "258.0",
+   "putts": "119",
+   "sandSaves": "1/1",
+   "girs": "65/72"
+  },
+  "hideStats": false,
+  "labels": {
+   "par": "Par",
+   "hole": "Hole",
+   "status": "Status",
+   "roundPrefix": "R",
+   "in": "IN",
+   "out": "OUT",
+   "tot": "TOT",
+   "roundStats": "Round Stats",
+   "totalStats": "TotalStats",
+   "fairwaysHit": "Fairways Hit",
+   "sandSaves": "Sand Saves",
+   "drivingDistance": "Driving Distance",
+   "putts": "Putts",
+   "puttsPerRound": "Putts",
+   "greensInRegulation": "Greens In Reg"
+  }
+ },
+ "_request": {
+  "tournamentId": 2026077,
+  "entryId": 208960,
+  "tour": "lpga"
+ }
+}

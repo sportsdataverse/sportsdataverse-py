@@ -1,0 +1,143 @@
+api: unrivaled
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call reads one page of unrivaled.basketball. The site''s terms do not allow bulk
+    collection, so sdv-py publishes no data from it and ships no bulk tooling. Requests from one process
+    are spaced at least half a second apart. No key.'
+  - 'Unrivaled is three-on-three: three seven-minute quarters, then a fourth played to a target score.'
+  - Ids are the site's own text ids. ESPN does not cover the league.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such game or player (HTTP 404).'
+  - 'sportsdataverse.errors.AssetFetchError: any other failed fetch: a refusal, a rate limit, a server
+    error, or a page without its data.'
+  see_also:
+  - name: Unrivaled
+    note: schedule, box scores and statistics
+    url: https://www.unrivaled.basketball/schedule
+endpoints:
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
+      site's own choice.
+    name: season
+    query_key: season
+    type: int
+  - default: All
+    description: '``All`` for played and coming games; any other value, the coming ones.'
+    name: games
+    query_key: games
+    type: str
+  parser: parse_unrivaled_schedule
+  path: /schedule
+  returns_schema: native/unrivaled/schedule
+  short: schedule
+  summary: 'A season''s games: date, start time, venue, teams and scores.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
+      site's own choice.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_unrivaled_player_stats
+  path: /stats/player
+  returns_schema: native/unrivaled/player_stats
+  short: player_stats
+  summary: Every player's season statistics.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
+      site's own choice.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_unrivaled_team_stats
+  path: /stats/team
+  returns_schema: native/unrivaled/team_stats
+  short: team_stats
+  summary: Every club's season statistics.
+- parser: parse_unrivaled_players
+  path: /players
+  returns_schema: native/unrivaled/players
+  short: players
+  summary: 'The current rosters: position, height, number and club.'
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
+      site's own choice.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_unrivaled_standings
+  path: /standings
+  returns_schema: native/unrivaled/standings
+  short: standings
+  summary: 'The standings: record, games back, points for and against, streak.'
+- example_args:
+    game_id: 0ovi1o3gceaf
+  parser: parse_unrivaled_box_score
+  path: /game/{game_id}/box-score
+  path_params:
+  - description: Game id, from ``unrivaled_schedule``.
+    name: game_id
+    type: str
+  returns_schema: native/unrivaled/box_score
+  short: box_score
+  summary: A game's player box score.
+- example_args:
+    game_id: 0ovi1o3gceaf
+  parser: parse_unrivaled_play_by_play
+  path: /game/{game_id}/play-by-play
+  path_params:
+  - description: Game id, from ``unrivaled_schedule``.
+    name: game_id
+    type: str
+  returns_schema: native/unrivaled/play_by_play
+  short: play_by_play
+  summary: 'A game''s play-by-play: quarter, clock, club, text and running score.'
+- example_args:
+    game_id: 0ovi1o3gceaf
+  parser: parse_unrivaled_game_summary
+  path: /game/{game_id}
+  path_params:
+  - description: Game id, from ``unrivaled_schedule``.
+    name: game_id
+    type: str
+  returns_schema: native/unrivaled/game_summary
+  short: game_summary
+  summary: "A game's team line: points by quarter and the club's totals. Its rebounds and turnovers include
+    the club's own, which no player is credited with, so they can exceed the box score's."
+- example_args:
+    player: monique-billings-3i2p8x364hv1
+    season: 2026
+  extra_params:
+  - description: Season, named by the year it is played in (2026 is January to March 2026); omitted, the
+      site's own choice.
+    name: season
+    query_key: season
+    type: int
+  parser: parse_unrivaled_player_games
+  path: /player/{player}
+  path_params:
+  - description: 'Name and id as in a player link, such as ``monique-billings-3i2p8x364hv1``: the ``player_id``
+      of ``unrivaled_box_score``.'
+    name: player
+    type: str
+  returns_schema: native/unrivaled/player_games
+  short: player_games
+  summary: A player's box score in every game of a season.
+getter_module: sportsdataverse.basketball.unrivaled.unrivaled_runtime
+host: https://www.unrivaled.basketball
+module: unrivaled
+name_pattern: unrivaled_{short}
+parser_module: basketball.unrivaled.unrivaled_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: unrivaled_

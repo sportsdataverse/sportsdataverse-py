@@ -1,0 +1,279 @@
+{
+ "events": [
+  {
+   "description": "null",
+   "eventTypeCode": "LS",
+   "eventPlayers": [
+    {
+     "players": [
+      {
+       "id": 324166,
+       "firstName": "Elena",
+       "lastName": "Rybakina",
+       "fullName": "Elena Rybakina",
+       "countryCode": "KAZ",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "1",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 325338,
+       "firstName": "Yuliia",
+       "lastName": "Starodubtseva",
+       "fullName": "Yuliia Starodubtseva",
+       "countryCode": "UKR",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 329198,
+       "firstName": "Alina",
+       "lastName": "Charaeva",
+       "fullName": "Alina Charaeva",
+       "countryCode": "ARM",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 329918,
+       "firstName": "Sonay",
+       "lastName": "Kartal",
+       "fullName": "Sonay Kartal",
+       "countryCode": "GBR",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    }
+   ]
+  },
+  {
+   "description": "null",
+   "eventTypeCode": "LD",
+   "eventPlayers": [
+    {
+     "players": [
+      {
+       "id": 320301,
+       "firstName": "Katerina",
+       "lastName": "Siniakova",
+       "fullName": "Katerina Siniakova",
+       "countryCode": "CZE",
+       "dateOfBirth": null,
+       "metadata": null
+      },
+      {
+       "id": 311779,
+       "firstName": "Shuai",
+       "lastName": "Zhang",
+       "fullName": "Shuai Zhang",
+       "countryCode": "CHN",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "1",
+     "eliminated": false,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": true
+    },
+    {
+     "players": [
+      {
+       "id": 325807,
+       "firstName": "Shuo",
+       "lastName": "Feng",
+       "fullName": "Shuo Feng",
+       "countryCode": "CHN",
+       "dateOfBirth": null,
+       "metadata": null
+      },
+      {
+       "id": 324325,
+       "firstName": "Yue",
+       "lastName": "Yuan",
+       "fullName": "Yue Yuan",
+       "countryCode": "CHN",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "WC",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 325725,
+       "firstName": "Caty",
+       "lastName": "McNally",
+       "fullName": "Caty McNally",
+       "countryCode": "USA",
+       "dateOfBirth": null,
+       "metadata": null
+      },
+      {
+       "id": 328818,
+       "firstName": "Janice",
+       "lastName": "Tjen",
+       "fullName": "Janice Tjen",
+       "countryCode": "INA",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 330364,
+       "firstName": "Nikola",
+       "lastName": "Bartunkova",
+       "fullName": "Nikola Bartunkova",
+       "countryCode": "CZE",
+       "dateOfBirth": null,
+       "metadata": null
+      },
+      {
+       "id": 325639,
+       "firstName": "Maja",
+       "lastName": "Chwalinska",
+       "fullName": "Maja Chwalinska",
+       "countryCode": "POL",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    }
+   ]
+  },
+  {
+   "description": "null",
+   "eventTypeCode": "RS",
+   "eventPlayers": [
+    {
+     "players": [
+      {
+       "id": 319413,
+       "firstName": "Quinn",
+       "lastName": "Gleason",
+       "fullName": "Quinn Gleason",
+       "countryCode": "USA",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "ALT",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 334137,
+       "firstName": "Jiayi",
+       "lastName": "Wang",
+       "fullName": "Jiayi Wang",
+       "countryCode": "CHN",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "WC",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 326113,
+       "firstName": "Mina",
+       "lastName": "Hodzic",
+       "fullName": "Mina Hodzic",
+       "countryCode": "GER",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "",
+     "eliminated": true,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    },
+    {
+     "players": [
+      {
+       "id": 327196,
+       "firstName": "Zhuoxuan",
+       "lastName": "Bai",
+       "fullName": "Zhuoxuan Bai",
+       "countryCode": "CHN",
+       "dateOfBirth": null,
+       "metadata": null
+      }
+     ],
+     "seed": "21",
+     "eliminated": false,
+     "entryType": "",
+     "winner": false,
+     "runnerUp": false
+    }
+   ]
+  }
+ ],
+ "_request": {
+  "tournament_id": "1020",
+  "year": "2026",
+  "pageSize": "100"
+ }
+}

@@ -273,6 +273,7 @@ _NONLEAGUE_HOMES = (
     "cbs",
     "yahoo",
     "fox",
+    "unrivaled",
     "euroleague",
     "f1",
     "espn_content",
@@ -297,6 +298,7 @@ _NESTED_HOMES = {
     **{h: f"hockey.{h}" for h in _EURO_HOCKEY_HOMES},
     **{h: f"basketball.{h}" for h in _BASKETBALL_HOMES},
     "del": "hockey.del_",
+    "unrivaled": "basketball.unrivaled",  # 3-on-3, not one of the international leagues
     # cross-sport providers born under providers/ (no top-level alias)
     **{h: f"providers.{h}" for h in ("espn_fantasy", "champion_data", "ncaa_gql")},
     # moved from the top level (old paths alias through sportsdataverse._MOVED)
@@ -391,6 +393,10 @@ _NO_R_DICT_FAMILIES = frozenset(
         "squiggle",
         "fivb",
         "ncaa_gql",
+        "lpga",
+        "dpworld",
+        "wta",
+        "unrivaled",
     },
 )
 
@@ -2639,6 +2645,10 @@ FLAT_APIS = [
     ("squiggle", "australian_football"),  # Squiggle API (api.squiggle.com.au)
     ("fivb", "volleyball"),  # FIVB VIS web service
     ("ncaa_gql", "ncaa_gql"),  # NCAA.com scoreboard GraphQL (sdataprod.ncaa.com)
+    ("lpga", "golf"),  # LPGA and Epson Tour site data (www.lpga.com, www.epsontour.com)
+    ("dpworld", "golf"),  # DP World Tour page data (www.europeantour.com)
+    ("wta", "tennis"),  # WTA API (api.wtatennis.com)
+    ("unrivaled", "unrivaled"),  # Unrivaled page data (www.unrivaled.basketball)
     # wave-2 intake families (espn-content, thesportsdb, football-data.co.uk, openligadb,
     # polymarket, kalshi)
     ("espn_content", "espn_content"),
@@ -2964,6 +2974,7 @@ _COVERAGE_LEAGUES = [
     "pwhl",
     *_HOCKEYTECH_MODULE_LEAGUES,  # ahl/ohl/whl/qmjhl + the promoted junior/minor leagues
     "odds",
+    "unrivaled",
     "euroleague",
     "f1",
     "espn_content",
@@ -3427,6 +3438,10 @@ _FLAT_API_DOC = {
     "squiggle": "Squiggle API (api.squiggle.com.au; tips, ladders and models)",
     "fivb": "FIVB VIS web service (www.fivb.org; runtime only, no key)",
     "ncaa_gql": "NCAA.com scoreboard GraphQL (sdataprod.ncaa.com; runtime only, no key)",
+    "lpga": "LPGA and Epson Tour site data (lpga.com, epsontour.com; runtime only, no key)",
+    "dpworld": "DP World Tour page data (europeantour.com; runtime only, no key)",
+    "wta": "WTA API (api.wtatennis.com; runtime only, no key)",
+    "unrivaled": "Unrivaled page data (unrivaled.basketball; runtime only, no key)",
     "espn_content": "ESPN content API (content.core.api.espn.com/v1, news)",
     "espn_fantasy": "ESPN Fantasy API (lm-api-reads.fantasy.espn.com/apis/v3; public leagues, no cookies)",
     "thesportsdb": "TheSportsDB API v1 (thesportsdb.com; free test key by default, $THESPORTSDB_API_KEY to use your own)",
@@ -5045,6 +5060,7 @@ _LEAGUE_LABELS = {
     "nbasl_orl": "NBA Summer League (Orlando)",
     "nbasl_gs": "NBA Summer League (Golden State)",
     "odds": "Betting odds",
+    "unrivaled": "Unrivaled (3-on-3)",
     "euroleague": "EuroLeague",
     "f1": "Formula 1",
     "espn_content": "ESPN content (news)",

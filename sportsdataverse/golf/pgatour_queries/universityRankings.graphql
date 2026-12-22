@@ -1,0 +1,29 @@
+query UniversityRankings($year: Int, $week: Int) {
+  universityRankings(year: $year, week: $week) {
+    title
+    year
+    weekNum
+    description
+    throughText
+    players {
+      playerId
+      displayName
+      country
+      schoolName
+      rank
+      rankingMovement
+      rankingMovementAmount
+      avg
+      events
+      wins
+      top10
+      tournaments {
+        name
+        playedYear
+        week
+        finishPosition
+        points
+      }
+    }
+  }
+}

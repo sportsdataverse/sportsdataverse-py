@@ -1,0 +1,15 @@
+schema: lpga_stat_tournaments
+kind: dataframe
+columns:
+- name: tour
+  type: character
+  description: ''
+- name: season
+  type: integer
+  description: ''
+- name: tournament_id
+  type: integer
+  description: ''
+- name: tournament
+  type: character
+  description: ''

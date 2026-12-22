@@ -106646,3 +106646,813 @@ ncaa_gql_championship:
   away_seed: Tournament seed of the away team.
   away_winner: True when the away team won.
   broadcaster: Network showing the game.
+lpga_schedule:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  tournament_code: Tournament letter code, the same every year; the key of lpga_results and lpga_tournament_info.
+  tournament: Tournament name with its sponsor.
+  start_date: First day of the tournament.
+  end_date: Last day of the tournament.
+  course: Course the tournament is played on.
+  location: City and state, or city and country.
+  purse: Total prize money in US dollars.
+  points: Points the winner earns in the tour's season race.
+  complete: True once the tournament is finished.
+  winners: 'Names of the champions listed: this edition''s when it is finished, otherwise the defending champions.'
+  winners_season: Season the listed champions won in.
+lpga_results:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  tournament_id: 'Tournament id: the season and an event number in one integer.'
+  tournament_code: Tournament letter code, the same every year; the key of lpga_results and lpga_tournament_info.
+  entry_id: Entry id within the tournament; partners in a team event share it.
+  position: Finishing position as shown, such as 1, T5 or CUT.
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  amateur: True when the player entered as an amateur.
+  team_size: 'Players sharing the entry: 1, or 2 in a team event.'
+  round_scores: Strokes in each round played, in order.
+  total: Total strokes over the rounds played.
+  to_par: Score against par; negative is under par.
+  prize_money: Prize money in US dollars.
+  points: Points earned in the tour's season race.
+  has_scorecards: True when lpga_scorecard has hole scores for the tournament.
+  profile: Address of the player's profile page; the profile argument of lpga_player.
+lpga_scorecard:
+  tour: 'Tour of the row: lpga or epson.'
+  tournament_id: 'Tournament id: the season and an event number in one integer.'
+  entry_id: Entry id within the tournament; partners in a team event share it.
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  round: Round number within the tournament.
+  hole: Hole number, 1 to 18.
+  par: Par of the hole.
+  yardage: Length of the hole in yards; missing where the site has none.
+  score: Strokes taken on the hole.
+  to_par: Strokes against the hole's par; negative is under par.
+  result: Name of the score, such as birdie, par or bogey.
+lpga_round_stats:
+  tour: 'Tour of the row: lpga or epson.'
+  tournament_id: 'Tournament id: the season and an event number in one integer.'
+  entry_id: Entry id within the tournament; partners in a team event share it.
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  round: Round number within the tournament.
+  score: Strokes in the round.
+  front_nine: Strokes on holes 1 to 9.
+  back_nine: Strokes on holes 10 to 18.
+  par: Par of the course for the round.
+  tournament_to_par: Tournament score against par after the round; negative is under par.
+  fairways_hit: Fairways hit from the tee in the round.
+  fairways: Fairways there were to hit in the round.
+  greens_hit: Greens reached in regulation in the round.
+  greens: Greens there were to reach in the round.
+  sand_saves: Times the player got up and down from a greenside bunker.
+  sand_save_chances: Holes on which the player was in a greenside bunker.
+  putts: Putts taken in the round.
+  driving_distance: Average driving distance of the round in yards.
+lpga_tournament_info:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  tournament_code: Tournament letter code, the same every year; the key of lpga_results and lpga_tournament_info.
+  par: Par of the course.
+  yardage: Length of the course in yards.
+  points: Points the winner earns in the tour's season race.
+  purse: Total prize money in US dollars.
+lpga_past_winners:
+  tour: 'Tour of the row: lpga or epson.'
+  tournament_code: Tournament letter code, the same every year; the key of lpga_results and lpga_tournament_info.
+  season: Season (YYYY) the row belongs to.
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  total: Winning total in strokes; missing where the site has none.
+  to_par: Winning score against par; negative is under par.
+  prize_money: Winner's prize money in US dollars.
+  profile: Address of the player's profile page; the profile argument of lpga_player.
+lpga_stat_tournaments:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  tournament_id: 'Tournament id: the season and an event number in one integer.'
+  tournament: Tournament name with its sponsor.
+lpga_stat_tables:
+  tour: 'Tour of the row: lpga or epson.'
+  table_id: Table id, the table_id argument of lpga_stats.
+  table: Name of the statistic table.
+  description: What the table measures, in the tour's words.
+  by_tournament: True when the table can be asked for a single tournament.
+  first_season: First season the table covers.
+  last_season: Last season the table covers.
+lpga_stats:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  tournament_id: Tournament the statistics cover; missing for a whole season.
+  table: Name of the statistic table.
+  table_rank: Player's rank in the table.
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  statistic: Machine name of the statistic, stable across seasons.
+  statistic_name: Statistic as headed on the site.
+  value: Value of the statistic as a number; distances, percentages and money without their unit.
+  display_value: Value as the site shows it, with its unit.
+  rank: Player's rank for this statistic.
+  previous_rank: Rank before the latest update of the table; missing when unranked.
+  profile: Address of the player's profile page; the profile argument of lpga_player.
+lpga_player_seasons:
+  tour: 'Tour of the row: lpga or epson.'
+  player_id: LPGA player id, used by both tours.
+  season: Season (YYYY) the player has tournament results for.
+lpga_player_results:
+  tour: 'Tour of the row: lpga or epson.'
+  season: Season (YYYY) the row belongs to.
+  player_id: LPGA player id, used by both tours.
+  tournament_id: 'Tournament id: the season and an event number in one integer.'
+  tournament: Tournament name with its sponsor.
+  start_date: First day of the tournament.
+  position: Finishing position as shown, such as 1, T5 or CUT.
+  round_scores: Strokes in each round played, in order.
+  total: Total strokes over the rounds played.
+  to_par: Score against par; negative is under par.
+  prize_money: Prize money in US dollars.
+  points: Points earned in the tour's season race.
+lpga_player:
+  tour: 'Tour of the row: lpga or epson.'
+  player_id: LPGA player id, used by both tours.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  pronunciation: How to say the player's name, in the tour's spelling.
+  age: Player's age in years on the day of the call.
+  country: Player's country as a three-letter code.
+  country_name: Player's country, spelled out.
+  rookie_season: Player's rookie season on the tour.
+  season_joined: Season the player joined the tour.
+  rookie: True in the player's rookie season.
+  amateur: True when the player is an amateur.
+  inactive: True when the player no longer competes on the tour.
+wta_rankings:
+  rank: Position in the ranking.
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  player_country: Player's country as a three-letter code.
+  birth_date: Player's date of birth.
+  points: Ranking points behind the position.
+  tournaments_played: Tournaments counted in the ranking.
+  movement: Places gained since the previous list; negative is places lost.
+  ranked_at: Date of the ranking list.
+wta_players:
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  birth_date: Player's date of birth.
+wta_player:
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  birth_date: Player's date of birth.
+wta_player_matches:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  level: Tournament level as the WTA codes it, such as GS for a Grand Slam.
+  start_date: First day of the tournament, not of the match.
+  city: City the tournament is played in.
+  country: Country the tournament is played in.
+  surface: Playing surface in capitals, such as HARD.
+  discipline: singles or doubles.
+  draw: main or qualifying.
+  round: Round as the WTA writes it, such as R32, Q or F.
+  round_number: Order of the round within the draw, from 1.
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  player_country: Player's country as a three-letter code.
+  partner_id: WTA player id of the player's partner; missing in singles.
+  partner: Full name of the player's partner; missing in singles.
+  partner_country: Partner's country as a three-letter code.
+  opponent_id: WTA player id of the opponent; missing for a bye.
+  opponent: Full name of the opponent; missing for a bye.
+  opponent_country: Opponent's country as a three-letter code.
+  opponent_partner_id: WTA player id of the opponent's partner; missing in singles.
+  opponent_partner: Full name of the opponent's partner; missing in singles.
+  opponent_partner_country: Country of the opponent's partner as a three-letter code.
+  player_rank: Player's ranking at the time; missing when the WTA has none.
+  opponent_rank: Opponent's ranking at the time; missing when the WTA has none.
+  player_seed: Player's seed; missing when unseeded.
+  opponent_seed: Opponent's seed; missing when unseeded.
+  player_entry: How the player entered, as the WTA codes it (Q qualifier, W wild card, L lucky loser); missing for a direct entry.
+  opponent_entry: How the opponent entered, as the WTA codes it (Q qualifier, W wild card, L lucky loser); missing for a direct entry.
+  won: True when the player won the match.
+  outcome: 'How the match ended: completed, retired, walkover or bye.'
+  score: Score by set, winner first.
+  ranking_points: Ranking points the player earned at the tournament.
+  prize_money: Prize money the player earned at the tournament, in US dollars.
+wta_player_season:
+  player_id: The player's WTA id, the same in every wta function.
+  year: Season (YYYY) the row covers.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Player's country as a three-letter code.
+  level: Tournament level the row covers, as coded by the WTA (TOUR for tour matches).
+  surface: Surface the row covers; All for every surface.
+  matches: Matches with statistics behind the row.
+  current_rank: Singles ranking now; missing when unranked.
+  year_end_rank: Singles ranking at the end of the season; missing when unranked.
+  aces: Aces served in the season.
+  double_faults: Double faults in the season.
+  first_serve_pct: First serves in, percent.
+  first_serve_points_won: Points won on first serve.
+  first_serve_points_played: Points played on first serve.
+  first_serve_points_won_pct: First-serve points won, percent.
+  second_serve_points_won: Points won on second serve.
+  second_serve_points_played: Points played on second serve.
+  second_serve_points_won_pct: Second-serve points won, percent.
+  service_points_won_pct: Service points won, percent.
+  service_games_played: Service games played.
+  service_games_won_pct: Service games won, percent.
+  break_points_faced: Break points faced on serve.
+  break_points_lost: Break points lost on serve.
+  break_points_saved_pct: Break points saved, percent.
+  first_return_points_won: Points won against the opponent's first serve.
+  first_return_points_played: Points played against the opponent's first serve.
+  first_return_points_won_pct: Points won against the opponent's first serve, percent.
+  second_return_points_won: Points won against the opponent's second serve.
+  second_return_points_played: Points played against the opponent's second serve.
+  second_return_points_won_pct: Points won against the opponent's second serve, percent.
+  return_points_won_pct: Return points won, percent.
+  return_games_played: Return games the player played.
+  return_games_won_pct: Return games won, percent.
+  break_point_chances: Break points played on the opponent's serve.
+  break_points_converted: Break points won on the opponent's serve.
+  break_points_converted_pct: Break points won on the opponent's serve, percent.
+  total_points_won_pct: All points won, percent.
+wta_player_ranking_history:
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  ranked_at: Date of the ranking list.
+  singles_rank: Singles ranking; missing when unranked.
+  doubles_rank: Doubles ranking; missing when unranked.
+  race_singles_rank: Position in the singles race to the WTA Finals; missing when unranked.
+  race_doubles_rank: Position in the doubles race to the WTA Finals; missing when unranked.
+  year_end: True for the last list of a year.
+wta_head_to_head:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  level: Tournament level as the WTA codes it, such as GS for a Grand Slam.
+  start_date: First day of the tournament, not of the match.
+  city: City the tournament is played in.
+  country: Country the tournament is played in.
+  surface: Playing surface in capitals, such as HARD.
+  discipline: singles or doubles.
+  draw: main or qualifying.
+  round: Round as the WTA writes it, such as R32, Q or F.
+  round_number: Order of the round within the draw, from 1.
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  player_country: Player's country as a three-letter code.
+  partner_id: WTA player id of the player's partner; missing in singles.
+  partner: Full name of the player's partner; missing in singles.
+  partner_country: Partner's country as a three-letter code.
+  opponent_id: WTA player id of the opponent; missing for a bye.
+  opponent: Full name of the opponent; missing for a bye.
+  opponent_country: Opponent's country as a three-letter code.
+  opponent_partner_id: WTA player id of the opponent's partner; missing in singles.
+  opponent_partner: Full name of the opponent's partner; missing in singles.
+  opponent_partner_country: Country of the opponent's partner as a three-letter code.
+  player_rank: Player's ranking at the time; missing when the WTA has none.
+  opponent_rank: Opponent's ranking at the time; missing when the WTA has none.
+  player_seed: Player's seed; missing when unseeded.
+  opponent_seed: Opponent's seed; missing when unseeded.
+  player_entry: How the player entered, as the WTA codes it (Q qualifier, W wild card, L lucky loser); missing for a direct entry.
+  opponent_entry: How the opponent entered, as the WTA codes it (Q qualifier, W wild card, L lucky loser); missing for a direct entry.
+  won: True when the player won the match.
+  outcome: 'How the match ended: completed, retired, walkover or bye.'
+  score: Score by set, winner first.
+  ranking_points: Ranking points the player earned at the tournament.
+  prize_money: Prize money the player earned at the tournament, in US dollars.
+wta_tournaments:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  title: Full title of the edition with its sponsor.
+  level: Tournament level, such as Grand Slam, WTA 1000 or ITF.
+  start_date: First day of the tournament.
+  end_date: Last day of the tournament.
+  city: City the tournament is played in.
+  country: Country the tournament is played in.
+  surface: Playing surface, such as Hard, Clay or Grass.
+  indoor: True when played indoors.
+  singles_draw_size: Players in the singles main draw.
+  doubles_draw_size: Teams in the doubles main draw.
+  prize_money: Total prize money in prize_money_currency.
+  prize_money_currency: Currency of the prize money as a three-letter code.
+  status: Where the edition stands, such as past or future.
+  singles_champion_id: WTA player id of the singles champion; missing until the final is played.
+  singles_champion: Name of the singles champion; missing until the final is played.
+  doubles_champions: Names of the doubles champions, joined by a slash.
+wta_tournament:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  title: Full title of the edition with its sponsor.
+  level: Tournament level, such as Grand Slam, WTA 1000 or ITF.
+  start_date: First day of the tournament.
+  end_date: Last day of the tournament.
+  city: City the tournament is played in.
+  country: Country the tournament is played in.
+  surface: Playing surface, such as Hard, Clay or Grass.
+  indoor: True when played indoors.
+  singles_draw_size: Players in the singles main draw.
+  doubles_draw_size: Teams in the doubles main draw.
+  prize_money: Total prize money in prize_money_currency.
+  prize_money_currency: Currency of the prize money as a three-letter code.
+  status: Where the edition stands, such as past or future.
+  singles_champion_id: WTA player id of the singles champion; missing until the final is played.
+  singles_champion: Name of the singles champion; missing until the final is played.
+  doubles_champions: Names of the doubles champions, joined by a slash.
+wta_tournament_matches:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  level: Tournament level, such as Grand Slam or WTA 1000.
+  surface: Playing surface, such as Hard, Clay or Grass.
+  match_id: Match id within the edition, such as LS122.
+  discipline: singles or doubles.
+  draw: main or qualifying.
+  round: 'Round: a number from 1, then Q quarterfinal, S semifinal, F final; missing where the WTA has none.'
+  state: State of the match as the WTA codes it; F is finished.
+  start_time: Start time of the match (UTC).
+  duration: Playing time as HH:MM:SS.
+  court: Court the match is played on.
+  player_a_id: WTA player id of the player on side a.
+  player_a: Name of the player on side a.
+  player_a_country: Country of the player on side a as a three-letter code.
+  partner_a_id: WTA player id of the second player on side a; missing in singles.
+  partner_a: Name of the second player on side a; missing in singles.
+  partner_a_country: Country of the second player on side a as a three-letter code.
+  seed_a: Seed of side a; missing when unseeded.
+  entry_a: How side a entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  player_b_id: WTA player id of the player on side b.
+  player_b: Name of the player on side b.
+  player_b_country: Country of the player on side b as a three-letter code.
+  partner_b_id: WTA player id of the second player on side b; missing in singles.
+  partner_b: Name of the second player on side b; missing in singles.
+  partner_b_country: Country of the second player on side b as a three-letter code.
+  seed_b: Seed of side b; missing when unseeded.
+  entry_b: How side b entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  winner: Side that won, a or b; missing until the match ends.
+  outcome: 'How the match ended: completed, retired or walkover.'
+  score: Score by set, winner first.
+  sets_played: Sets played in the match.
+  set1_a: Games side a won in set 1; missing when the set was not played.
+  set1_b: Games side b won in set 1; missing when the set was not played.
+  set1_tiebreak: Tiebreak points of the side that lost set 1; missing without a tiebreak.
+  set2_a: Games side a won in set 2; missing when the set was not played.
+  set2_b: Games side b won in set 2; missing when the set was not played.
+  set2_tiebreak: Tiebreak points of the side that lost set 2; missing without a tiebreak.
+  set3_a: Games side a won in set 3; missing when the set was not played.
+  set3_b: Games side b won in set 3; missing when the set was not played.
+  set3_tiebreak: Tiebreak points of the side that lost set 3; missing without a tiebreak.
+  point_a: Points of side a in the current game; missing after the match.
+  point_b: Points of side b in the current game; missing after the match.
+  serving: Side that is serving, as the WTA codes it; missing after the match.
+  last_updated: Time of the last update of the score (UTC).
+wta_match_score:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  level: Tournament level, such as Grand Slam or WTA 1000.
+  surface: Playing surface, such as Hard, Clay or Grass.
+  match_id: Match id within the edition, such as LS122.
+  discipline: singles or doubles.
+  draw: main or qualifying.
+  round: 'Round: a number from 1, then Q quarterfinal, S semifinal, F final; missing where the WTA has none.'
+  state: State of the match as the WTA codes it; F is finished.
+  start_time: Start time of the match (UTC).
+  duration: Playing time as HH:MM:SS.
+  court: Court the match is played on.
+  player_a_id: WTA player id of the player on side a.
+  player_a: Name of the player on side a.
+  player_a_country: Country of the player on side a as a three-letter code.
+  partner_a_id: WTA player id of the second player on side a; missing in singles.
+  partner_a: Name of the second player on side a; missing in singles.
+  partner_a_country: Country of the second player on side a as a three-letter code.
+  seed_a: Seed of side a; missing when unseeded.
+  entry_a: How side a entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  player_b_id: WTA player id of the player on side b.
+  player_b: Name of the player on side b.
+  player_b_country: Country of the player on side b as a three-letter code.
+  partner_b_id: WTA player id of the second player on side b; missing in singles.
+  partner_b: Name of the second player on side b; missing in singles.
+  partner_b_country: Country of the second player on side b as a three-letter code.
+  seed_b: Seed of side b; missing when unseeded.
+  entry_b: How side b entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  winner: Side that won, a or b; missing until the match ends.
+  outcome: 'How the match ended: completed, retired or walkover.'
+  score: Score by set, winner first.
+  sets_played: Sets played in the match.
+  set1_a: Games side a won in set 1; missing when the set was not played.
+  set1_b: Games side b won in set 1; missing when the set was not played.
+  set1_tiebreak: Tiebreak points of the side that lost set 1; missing without a tiebreak.
+  set2_a: Games side a won in set 2; missing when the set was not played.
+  set2_b: Games side b won in set 2; missing when the set was not played.
+  set2_tiebreak: Tiebreak points of the side that lost set 2; missing without a tiebreak.
+  set3_a: Games side a won in set 3; missing when the set was not played.
+  set3_b: Games side b won in set 3; missing when the set was not played.
+  set3_tiebreak: Tiebreak points of the side that lost set 3; missing without a tiebreak.
+  point_a: Points of side a in the current game; missing after the match.
+  point_b: Points of side b in the current game; missing after the match.
+  serving: Side that is serving, as the WTA codes it; missing after the match.
+  last_updated: Time of the last update of the score (UTC).
+wta_match_stats:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  match_id: Match id within the edition, such as LS122.
+  set_number: Set the row covers; 0 is the whole match.
+  side: Side of the match, a or b, as in wta_tournament_matches.
+  aces: Aces served by the side.
+  second_serve_aces: Aces on a second serve.
+  double_faults: Double faults by the side.
+  first_serve_points_won: Points won on first serve.
+  first_serve_points_played: Points played on first serve.
+  service_points_won: Points won on serve.
+  service_points_played: Points played on serve.
+  service_games_played: Service games played.
+  break_points_converted: Break points won on the opponent's serve.
+  break_point_chances: Break points played on the opponent's serve.
+  total_points_won: Points won, serving and returning.
+wta_tournament_players:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  event: 'Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying.'
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  player_country: Player's country as a three-letter code.
+  partner_id: WTA player id of the player's partner; missing in singles.
+  partner: Full name of the player's partner; missing in singles.
+  partner_country: Partner's country as a three-letter code.
+  seed: Seed in the event; missing when unseeded.
+  entry: 'How the entry was made: WC wild card, Q qualifier, LL lucky loser, ALT alternate; missing for a direct entry.'
+  eliminated: True once the entry has lost.
+  champion: True for the winner of the event.
+  runner_up: True for the losing finalist.
+wta_tournament_draw:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  event: 'Event code: LS singles, RS singles qualifying, LD doubles, RD doubles qualifying.'
+  event_name: Name of the event, such as Women's Singles.
+  position: Line of the draw, from the top; lines 1 and 2 meet in the first round.
+  player_id: The player's WTA id, the same in every wta function.
+  player: Full name of the player.
+  player_country: Player's country as a three-letter code.
+  partner_id: WTA player id of the player's partner; missing in singles.
+  partner: Full name of the player's partner; missing in singles.
+  partner_country: Partner's country as a three-letter code.
+  seed: Seed in the event; missing when unseeded.
+  rank: Ranking the entry was made with; missing when unranked.
+  entry: 'How the entry was made: WC wild card, Q qualifier, LL lucky loser, ALT alternate; missing for a direct entry.'
+  bye: True for a line that is a bye.
+  group: Group of a round-robin event; missing in a knockout draw.
+wta_live_matches:
+  tournament_id: WTA tournament id, the same in every year.
+  year: Year of the edition.
+  tournament: Tournament name as the WTA registers it, often the city.
+  level: Tournament level, such as Grand Slam or WTA 1000.
+  surface: Playing surface, such as Hard, Clay or Grass.
+  match_id: Match id within the edition, such as LS122.
+  discipline: singles or doubles.
+  draw: main or qualifying.
+  round: 'Round: a number from 1, then Q quarterfinal, S semifinal, F final; missing where the WTA has none.'
+  state: State of the match as the WTA codes it; F is finished.
+  start_time: Start time of the match (UTC).
+  duration: Playing time as HH:MM:SS.
+  court: Court the match is played on.
+  player_a_id: WTA player id of the player on side a.
+  player_a: Name of the player on side a.
+  player_a_country: Country of the player on side a as a three-letter code.
+  partner_a_id: WTA player id of the second player on side a; missing in singles.
+  partner_a: Name of the second player on side a; missing in singles.
+  partner_a_country: Country of the second player on side a as a three-letter code.
+  seed_a: Seed of side a; missing when unseeded.
+  entry_a: How side a entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  player_b_id: WTA player id of the player on side b.
+  player_b: Name of the player on side b.
+  player_b_country: Country of the player on side b as a three-letter code.
+  partner_b_id: WTA player id of the second player on side b; missing in singles.
+  partner_b: Name of the second player on side b; missing in singles.
+  partner_b_country: Country of the second player on side b as a three-letter code.
+  seed_b: Seed of side b; missing when unseeded.
+  entry_b: How side b entered, as the WTA codes it, such as Q, Wc or Ll; missing for a direct entry.
+  winner: Side that won, a or b; missing until the match ends.
+  outcome: 'How the match ended: completed, retired or walkover.'
+  score: Score by set, winner first.
+  sets_played: Sets played in the match.
+  set1_a: Games side a won in set 1; missing when the set was not played.
+  set1_b: Games side b won in set 1; missing when the set was not played.
+  set1_tiebreak: Tiebreak points of the side that lost set 1; missing without a tiebreak.
+  set2_a: Games side a won in set 2; missing when the set was not played.
+  set2_b: Games side b won in set 2; missing when the set was not played.
+  set2_tiebreak: Tiebreak points of the side that lost set 2; missing without a tiebreak.
+  set3_a: Games side a won in set 3; missing when the set was not played.
+  set3_b: Games side b won in set 3; missing when the set was not played.
+  set3_tiebreak: Tiebreak points of the side that lost set 3; missing without a tiebreak.
+  point_a: Points of side a in the current game; missing after the match.
+  point_b: Points of side b in the current game; missing after the match.
+  serving: Side that is serving, as the WTA codes it; missing after the match.
+  last_updated: Time of the last update of the score (UTC).
+dpworld_schedule:
+  tour: 'Tour as in the site''s addresses: dpworld-tour, hotelplanner-tour or legends-tour.'
+  season: Season, named by the year it ends in.
+  event_id: 'Event id: the season and an event number in one integer.'
+  event: Event name with its sponsor.
+  swing: Part of the season the event belongs to, such as Opening Swing.
+  start_date: First day of the event.
+  end_date: Last day of the event.
+  first_tee_time: First tee time of the event (UTC).
+  country: Country the event is played in, as a three-letter code.
+  courses: Courses the event is played on.
+  location: First course with its city and country.
+  purse: Total prize money in purse_currency.
+  purse_currency: Currency of the purse as a three-letter code.
+  counts_for_ranking: True when the event counts toward the season-long ranking.
+  points: Ranking points the event offers.
+  ryder_cup_points: Ryder Cup points the event offers.
+  completed: True once the event is finished.
+  winner_id: player_id of the champion; missing until the event is finished.
+  winner_first_name: First name of the champion.
+  winner_last_name: Last name of the champion, as the tour prints it.
+dpworld_rankings:
+  tour: 'Tour as in the site''s addresses: dpworld-tour, hotelplanner-tour or legends-tour.'
+  season: Season, named by the year it ends in.
+  ranking_id: Id of the ranking list.
+  ranking: Name of the ranking list, such as Race to Dubai or a swing of it.
+  season_long: True for the season-long ranking, False for a part of the season.
+  rank: Position in the ranking; missing when unranked.
+  display_rank: Position as shown, with T for a tie.
+  rank_change: Places gained since the previous event; negative is places lost.
+  player_id: European Tour group player id.
+  first_name: First name of the player.
+  last_name: Last name of the player, as the tour prints it.
+  country: Country as a three-letter code.
+  birth_date: Player's date of birth.
+  points: Points in this ranking.
+  events_played: Events played this season.
+  wins: Events won this season.
+  seconds: Second-place finishes this season.
+  thirds: Third-place finishes this season.
+  fourth_to_tenth: Finishes from fourth to tenth this season.
+  note: Remark the tour attaches to the player, such as Qualifying School graduate.
+  through_event_id: event_id of the last event the ranking includes.
+  through_event: Name of the last event the ranking includes.
+dpworld_players:
+  tour: 'Tour as in the site''s addresses: dpworld-tour, hotelplanner-tour or legends-tour.'
+  player_id: European Tour group player id.
+  first_name: First name of the player.
+  last_name: Last name of the player, as the tour prints it.
+  country: Country as a three-letter code.
+  rank: Position in the season-long ranking; missing when unranked.
+  points: Points in the tour's season-long ranking.
+  events_played: Events played this season.
+  wins: Events won this season.
+  career_wins: Events the player has won on the tour in all seasons.
+  world_rank: Official World Golf Ranking position; missing when unranked.
+  seasons: Seasons the player has played on the tour.
+dpworld_recent_winners:
+  tour: 'Tour as in the site''s addresses: dpworld-tour, hotelplanner-tour or legends-tour.'
+  order: Order of the list; 1 is the latest winner.
+  player_id: European Tour group player id.
+  first_name: First name of the player.
+  last_name: Last name of the player, as the tour prints it.
+  country: Country as a three-letter code.
+  rank: Position in the season-long ranking; missing when unranked.
+  world_rank: Official World Golf Ranking position; missing when unranked.
+  career_wins: Events the player has won on the tour in all seasons.
+unrivaled_schedule:
+  season: Season, named by the year it is played in.
+  game_id: Game id, the text id in the site's addresses.
+  game_date: Date of the game, Eastern time.
+  start_time: Scheduled start (UTC); missing once the game is played.
+  event: Round or special event the game belongs to; missing for a normal league night.
+  venue: Arena the game is played in.
+  playoffs: True for a playoff game.
+  away_team: Club name of the away side.
+  away_score: Points scored by the away side; missing before the game.
+  home_team: Club name of the home side.
+  home_score: Points scored by the home side; missing before the game.
+  final: True once the game is finished.
+unrivaled_player_stats:
+  season: Season, named by the year it is played in.
+  player_id: Player id, the text id in the site's addresses.
+  player: Name of the player.
+  team: Club name, such as Lunar Owls.
+  games: Games played this season.
+  seconds_played: Seconds played over the whole season.
+  minutes: Minutes a game.
+  points: Points scored a game.
+  field_goals_made: Field goals made a game.
+  field_goals_attempted: Field goals attempted a game.
+  field_goal_pct: Field goal percentage, 0 to 100.
+  three_pointers_made: Three-pointers made a game.
+  three_pointers_attempted: Three-pointers attempted a game.
+  three_point_pct: Three-point percentage, 0 to 100.
+  free_throws_made: Free throws made a game.
+  free_throws_attempted: Free throws attempted a game.
+  free_throw_pct: Free throw percentage, 0 to 100.
+  offensive_rebounds: Offensive rebounds a game.
+  defensive_rebounds: Defensive rebounds a game.
+  rebounds: Rebounds a game.
+  assists: Assists per game played.
+  steals: Steals per game played.
+  blocks: Shots blocked a game.
+  turnovers: Turnovers a game.
+  fouls: Fouls committed a game.
+unrivaled_team_stats:
+  season: Season, named by the year it is played in.
+  team_id: Club id, the site's own text id.
+  team: Club name, such as Lunar Owls.
+  games: Games played this season.
+  points: Points scored a game.
+  offensive_rebounds: Offensive rebounds a game.
+  defensive_rebounds: Defensive rebounds a game.
+  rebounds: Rebounds a game.
+  assists: Assists per game played.
+  steals: Steals per game played.
+  blocks: Shots blocked a game.
+  turnovers: Turnovers a game.
+  fouls: Fouls committed a game.
+unrivaled_players:
+  player_id: Player id, the text id in the site's addresses.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  position: 'Position as a letter: G guard, W wing, F forward; missing where the site has none.'
+  height: Height as feet and inches, such as 6-0.
+  jersey: Jersey number; missing where the site has none.
+  team: Club name, such as Lunar Owls.
+  on_roster: True for a player on a club, False for one in the league's Player Pool.
+unrivaled_standings:
+  season: Season, named by the year it is played in.
+  rank: Place in the standings.
+  team: Club name, such as Lunar Owls.
+  wins: Games won this season.
+  losses: Games lost this season.
+  win_pct: Share of games won, 0 to 1.
+  games_back: Games behind the leader.
+  points_for: Points scored over the season.
+  points_against: Points allowed over the season.
+  point_differential: Points scored minus points allowed.
+  streak: Current run of results, such as W3 or L1.
+  clinched_playoffs: True once the club has a playoff place.
+  eliminated: True once the club can no longer reach the playoffs.
+unrivaled_box_score:
+  game_id: Game id, the text id in the site's addresses.
+  team: Club name, such as Lunar Owls.
+  player_id: Player id, the text id in the site's addresses.
+  player: Name of the player.
+  jersey: Jersey number worn in the game.
+  starter: True when the player started the game.
+  played: False for a player who did not get into the game.
+  minutes: Minutes played.
+  points: Points scored in the game or season.
+  field_goals_made: Field goals made, threes included.
+  field_goals_attempted: Field goals attempted, threes included.
+  three_pointers_made: Three-point shots made.
+  three_pointers_attempted: Three-point shots attempted.
+  free_throws_made: Free throws made.
+  free_throws_attempted: Free throws attempted.
+  rebounds: Total rebounds, offensive and defensive.
+  offensive_rebounds: Offensive rebounds.
+  defensive_rebounds: Defensive rebounds.
+  assists: Assists credited to the player or club.
+  steals: Steals credited to the player or club.
+  blocks: Shots blocked by the player or club.
+  turnovers: Turnovers committed.
+  fouls: Personal fouls committed.
+  plus_minus: Club's points minus the opponent's while the player was on court.
+unrivaled_play_by_play:
+  game_id: Game id, the text id in the site's addresses.
+  play: Order of the play in the game, from 1.
+  quarter: Quarter of the game, 1 to 4.
+  clock: 'Clock as shown: time left in quarters 1 to 3, time played in quarter 4.'
+  clock_counts_up: True in quarter 4, which is played to a target score.
+  team: Club the play belongs to; missing for a neutral event.
+  text: Description of the play as published.
+  away_score: Away side's score after the play.
+  home_score: Home side's score after the play.
+unrivaled_game_summary:
+  game_id: Game id, the text id in the site's addresses.
+  team: Club name, such as Lunar Owls.
+  home: True for the home club.
+  quarter_1: Points scored in quarter 1.
+  quarter_2: Points scored in quarter 2.
+  quarter_3: Points scored in quarter 3.
+  quarter_4: Points scored in quarter 4, played to a target score.
+  points: Points scored in the game.
+  field_goals_made: Field goals made, threes included.
+  field_goals_attempted: Field goals attempted, threes included.
+  field_goal_pct: Field goal percentage, 0 to 100.
+  three_pointers_made: Three-point shots made.
+  three_point_pct: Three-point percentage, 0 to 100.
+  free_throws_made: Free throws made.
+  free_throws_attempted: Free throws attempted.
+  free_throw_pct: Free throw percentage, 0 to 100.
+  rebounds: Total rebounds, offensive and defensive.
+  offensive_rebounds: Offensive rebounds.
+  defensive_rebounds: Defensive rebounds.
+  assists: Assists credited to the player or club.
+  steals: Steals credited to the player or club.
+  blocks: Shots blocked by the player or club.
+  turnovers: Turnovers committed.
+  fouls: Personal fouls committed.
+unrivaled_player_games:
+  season: Season, named by the year it is played in.
+  player_id: Player id, the text id in the site's addresses.
+  game_id: Game id, the text id in the site's addresses.
+  game_date: Date of the game, Eastern time.
+  away_team: Club name of the away side.
+  home_team: Club name of the home side.
+  minutes: Minutes played.
+  points: Points scored in the game or season.
+  field_goals_made: Field goals made, threes included.
+  field_goals_attempted: Field goals attempted, threes included.
+  three_pointers_made: Three-point shots made.
+  three_pointers_attempted: Three-point shots attempted.
+  free_throws_made: Free throws made.
+  free_throws_attempted: Free throws attempted.
+  rebounds: Total rebounds, offensive and defensive.
+  offensive_rebounds: Offensive rebounds.
+  defensive_rebounds: Defensive rebounds.
+  assists: Assists credited to the player or club.
+  steals: Steals credited to the player or club.
+  blocks: Shots blocked by the player or club.
+  turnovers: Turnovers committed.
+  fouls: Personal fouls committed.
+pgatour_priority_ranking:
+  tour_code: Tour the ranking is for.
+  season: Season the ranking is for.
+  through: Date or event the ranking is updated through.
+  category_number: Position of the category in the ranking, from 1.
+  category: Name of the eligibility category.
+  category_detail: Terms of the category, such as how many seasons it lasts; missing when the tour gives none.
+  category_order: Position of the player within the category, from 1.
+  player_id: PGA TOUR player id.
+  display_name: Player's name as the site shows it.
+pgatour_tour_cups:
+  tour_code: Tour the race belongs to.
+  cup_id: Id of the race, the cup_id argument of pgatour_tour_cup (whose own column adds the tour and season, R-02671-2026).
+  title: Name of the race.
+  season: Season of the race.
+  through: What the standings are updated through, as the site words it.
+  segment: Part of the race the row belongs to; missing for a race in one piece, as all were in December 2026.
+  rank: Position in the race; ties are written with a T.
+  player_id: PGA TOUR player id.
+  display_name: Player's name as the site shows it.
+  country_code: Player's country as a three-letter code.
+  rank_movement: 'Direction of the move since the previous list: UP, DOWN or CONSTANT.'
+  rank_change: Places gained since the previous list; negative is places lost.
+  total_name: What the total counts, such as Points or Money.
+  total: The player's total, formatted as the site shows it.
+pgatour_university_ranking:
+  class_year: Graduating class the list is for.
+  week: Week of the list.
+  rank: Position in the ranking.
+  player_id: PGA TOUR player id.
+  display_name: Player's name as the site shows it.
+  country: Player's country.
+  school: College the player plays for.
+  points_average: Average points an event, which orders the ranking.
+  events: Events counted in the average.
+  wins: College events won.
+  top_10: Top-ten finishes.
+  rank_movement: 'Direction of the move since the previous list: UP, DOWN or CONSTANT.'
+  rank_change: Places gained since the previous list; negative is places lost.
+pgatour_university_results:
+  class_year: Graduating class the list is for.
+  player_id: PGA TOUR player id.
+  display_name: Player's name as the site shows it.
+  school: College the player plays for.
+  tournament_name: Name of the event.
+  season: Year the event was played.
+  week: Week of the year the event was played.
+  position: Finishing position; ties are written with a T.
+  points: Ranking points the finish earned.
+pgatour_university_points:
+  class_year: Graduating class the list is for.
+  week: Week of the list.
+  rank: Position in the list; ties are written with a T.
+  player_id: PGA TOUR player id.
+  display_name: Player's name as the site shows it.
+  rank_movement: 'Direction of the move since the previous list: UP, DOWN or CONSTANT.'
+  rank_change: Places gained since the previous list; negative is places lost.
+  fedexcup_points: FedExCup points the graduate has in the list.
+  korn_ferry_points: Korn Ferry Tour points the graduate has in the list.
+  combined_points: FedExCup and Korn Ferry Tour points together, which order the list.
