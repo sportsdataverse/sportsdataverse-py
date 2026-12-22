@@ -282,6 +282,23 @@ def _parse_fox_segment(raw: Dict[str, Any], segment_id: str) -> List[Dict[str, A
     return rows
 
 
+def _merge_fox_segments(raws: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The rows of every segment, one per game. A game listed twice takes the cfp segment's label."""
+    rows: List[Dict[str, Any]] = []
+    seen_games: Dict[Any, Dict[str, Any]] = {}
+    for sid, raw in raws.items():
+        for row in _parse_fox_segment(raw, sid):
+            gid = row.get("game_id")
+            if gid is not None and gid in seen_games:
+                if "-cfp-" in sid:
+                    seen_games[gid]["week_label"] = row["week_label"]
+                continue
+            if gid is not None:
+                seen_games[gid] = row
+            rows.append(row)
+    return rows
+
+
 def _fox_segment_ids(season: int, group_id: Union[int, str], **kwargs: Any) -> List[str]:
     """Every Fox scoreboard segment id for a season (regular weeks + postseason).
 
@@ -441,19 +458,7 @@ def fox_cfb_schedule(
             return {}
         return next(iter(raws.values())) if len(raws) == 1 else raws
 
-    rows: List[Dict[str, Any]] = []
-    seen_games: Dict[Any, Dict[str, Any]] = {}
-    for sid, raw in raws.items():
-        for row in _parse_fox_segment(raw, sid):
-            gid = row.get("game_id")
-            if gid is not None and gid in seen_games:  # the cfp segment repeats games the bowls one listed
-                if "-cfp-" in sid:
-                    seen_games[gid]["week_label"] = row["week_label"]
-                continue
-            if gid is not None:
-                seen_games[gid] = row
-            rows.append(row)
-    return _frame(rows, return_as_pandas, _SCHEDULE_COLUMNS)
+    return _frame(_merge_fox_segments(raws), return_as_pandas, _SCHEDULE_COLUMNS)
 
 
 @overload
