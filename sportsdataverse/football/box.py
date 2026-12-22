@@ -10,7 +10,9 @@ player-level defensive and specialist sections and the same air-yards keys.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from functools import reduce
+from typing import TypeVar
 
 import polars as pl
 
@@ -20,9 +22,14 @@ __all__ = [
     "build_situation_box",
     "build_specialists_box",
     "fill_missing",
+    "fill_numbers",
+    "group_totals",
     "player_event_box",
     "sack_part",
 ]
+
+#: A plays frame, eager or lazy: what goes in comes out.
+_Plays = TypeVar("_Plays", pl.DataFrame, pl.LazyFrame)
 
 
 def _ordered_rows(df: "pl.DataFrame", team: str, name: str, volume: str | None = None) -> "pl.DataFrame":
@@ -68,8 +75,9 @@ def air_yards_box(pass_box: "pl.DataFrame", key: str) -> "pl.DataFrame":
     """
     has_air = pl.col("air_yards").is_not_null()
     return (
-        pass_box.group_by(["pos_team", key])
-        .agg(
+        group_totals(
+            pass_box,
+            ["pos_team", key],
             _n_air=has_air.sum(),
             AirYds=pl.col("air_yards").sum(),
             aDOT=pl.col("air_yards").mean(),
@@ -96,7 +104,7 @@ def air_yards_box(pass_box: "pl.DataFrame", key: str) -> "pl.DataFrame":
     )
 
 
-def fill_missing(df: "pl.DataFrame") -> "pl.DataFrame":
+def fill_missing(df: _Plays) -> _Plays:
     """Fill nulls for aggregation: 0.0 for numerics, False for booleans.
 
     ``DataFrame.fill_null(0.0)`` is a SILENT NO-OP on Boolean columns -- polars
@@ -113,6 +121,61 @@ def fill_missing(df: "pl.DataFrame") -> "pl.DataFrame":
     at the one call site that happened to be caught.
     """
     return df.with_columns(pl.col(pl.Boolean).fill_null(False)).fill_null(0.0)
+
+
+def fill_numbers(df: _Plays) -> _Plays:
+    """The NFL box's fill: 0.0 for numerics, and nulls stay in booleans (:func:`fill_missing` fills both)."""
+    return df.fill_null(0.0)
+
+
+def _reads(*exprs: pl.Expr) -> list[str]:
+    """The columns the expressions read, each once, in first-use order."""
+    return list(dict.fromkeys(name for expr in exprs for name in expr.meta.root_names()))
+
+
+def group_totals(
+    frame: pl.DataFrame,
+    keys: list[str],
+    *,
+    where: pl.Expr | None = None,
+    fill: Callable[[pl.LazyFrame], pl.LazyFrame] | None = None,
+    **aggs: pl.Expr,
+) -> pl.DataFrame:
+    """``frame.filter(where).pipe(fill).group_by(keys).agg(**aggs)``, run on the columns it reads alone.
+
+    The plays frame has 300 to 600 columns and a table reads about ten of them. Filtering and filling the rest is
+    most of what a box costs, and Game on Paper builds one for each quarter and half of a game. The numbers are the
+    plain chain's: a column no expression names cannot change them. So name every column with ``pl.col("...")``; a
+    selector or a pattern is not looked up.
+
+    Args:
+        frame: The plays.
+        keys: The grouping columns.
+        where: Rows to keep, before ``fill``; every row when omitted.
+        fill: Null handling for the kept rows (:func:`fill_missing`, or the NFL's numbers-only fill).
+        **aggs: The output columns.
+
+    Returns:
+        One row per group, in no set order.
+
+    Raises:
+        polars.exceptions.ColumnNotFoundError: ``frame`` lacks a column that is read.
+
+    Example:
+        Rushing yards for each offense::
+
+            import polars as pl
+            from sportsdataverse.football.box import fill_missing, group_totals
+            rush = pl.col("rush") == True
+            group_totals(plays, ["pos_team"], where=rush, fill=fill_missing, yards=pl.col("yds_rushed").sum())
+    """
+    exprs = [*aggs.values()] if where is None else [where, *aggs.values()]
+    rows = frame.select(*dict.fromkeys([*keys, *_reads(*exprs)])).lazy()
+    if where is not None:
+        rows = rows.filter(where)
+    if fill is not None:
+        rows = fill(rows)
+    return rows.group_by(keys).agg(**aggs).collect(engine="in-memory")
 
 
 def _first_down_flag(name: str) -> pl.Expr:
@@ -185,12 +248,9 @@ def _first_down_counts(nfl: bool = False) -> dict[str, pl.Expr]:
 
 def _first_down_box(play_df: pl.DataFrame, nfl: bool = False) -> pl.DataFrame:
     """One row per offense (``pos_team``) with the :func:`_first_down_counts` columns, over every play."""
-    return (
-        play_df.filter(pl.col("pos_team").is_not_null())
-        .group_by("pos_team")
-        .agg(**_first_down_counts(nfl))
-        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-    )
+    return group_totals(
+        play_df, ["pos_team"], where=pl.col("pos_team").is_not_null(), **_first_down_counts(nfl)
+    ).with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
 
 
 _START_EP_NEED = {"scrimmage_play", "pos_team", "drive.id", "start.yardsToEndzone"}
@@ -199,7 +259,8 @@ _START_EP_NEED = {"scrimmage_play", "pos_team", "drive.id", "start.yardsToEndzon
 def _drive_first_snaps(df: "pl.DataFrame") -> "pl.DataFrame":
     """Each offense's first scrimmage snap of each drive: ``pos_team, drive.id, start_yte``."""
     return (
-        df.filter((pl.col("scrimmage_play") == True) & pl.col("drive.id").is_not_null())  # noqa: E712
+        df.select(sorted(_START_EP_NEED))
+        .filter((pl.col("scrimmage_play") == True) & pl.col("drive.id").is_not_null())  # noqa: E712
         .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32, strict=False))
         .filter(pl.col("pos_team").is_not_null())
         .group_by(["pos_team", "drive.id"], maintain_order=True)
@@ -274,7 +335,12 @@ def player_event_box(
     """
     if name_col not in play_df.columns or team_col not in play_df.columns:
         return None
-    f = play_df.filter(pl.col(name_col).is_not_null() & pl.col(team_col).is_not_null())
+    needed = [name_col, team_col]
+    if yds_col is not None and yds_col in play_df.columns:
+        needed.append(yds_col)
+    if extra_filter is not None:
+        needed += _reads(extra_filter)
+    f = play_df.select(*dict.fromkeys(needed)).filter(pl.col(name_col).is_not_null() & pl.col(team_col).is_not_null())
     if extra_filter is not None:
         f = f.filter(extra_filter)
     if f.height == 0:
@@ -301,6 +367,8 @@ def sack_part(play_df: pl.DataFrame) -> pl.DataFrame | None:
     split = pl.col("sack_player_name2").is_not_null() if has2 else pl.lit(False)
     credit = pl.when(split).then(pl.lit(0.5)).otherwise(pl.lit(1.0))
     yds = pl.col("yds_sacked").cast(pl.Float64).fill_null(0.0) if "yds_sacked" in play_df.columns else pl.lit(0.0)
+    needed = ("def_pos_team", "sack_player_name", "sack_player_name2", "yds_sacked")
+    play_df = play_df.select(c for c in needed if c in play_df.columns)
     base = play_df.filter(pl.col("sack_player_name").is_not_null() & pl.col("def_pos_team").is_not_null())
     frames = [
         base.select(
@@ -506,6 +574,30 @@ def _down_type_box(scrimmage: pl.DataFrame, flag: str) -> pl.DataFrame:
     )
 
 
+#: every column :func:`build_situation_box` reads itself, beside the two late-down rates its caller passes
+_SITUATION_COLUMNS = (
+    "pos_team",
+    "scrimmage_play",
+    "early_down",
+    "late_down",
+    "middle_8",
+    "pass",
+    "rush",
+    "rz_play",
+    "start.down",
+    "standard_down",
+    "passing_down",
+    "late_down_pass",
+    "late_down_rush",
+    "first_down_created",
+    "EPA",
+    "EPA_success",
+    "EPA_success_late_down",
+    "EPA_success_late_down_pass",
+    "EPA_success_late_down_rush",
+)
+
+
 def build_situation_box(play_df: pl.DataFrame, *, late_pass_rate: pl.Expr, late_rush_rate: pl.Expr) -> pl.DataFrame:
     """Aggregate each offense's scrimmage plays in the published column order.
 
@@ -513,7 +605,8 @@ def build_situation_box(play_df: pl.DataFrame, *, late_pass_rate: pl.Expr, late_
     needs nulls from the full join, not zeros from a conditional sum. CFB and
     NFL supply their own late-down denominators and null handling.
     """
-    scrimmage = play_df.filter(pl.col("scrimmage_play") == True)
+    needed = dict.fromkeys((*_SITUATION_COLUMNS, *_reads(late_pass_rate, late_rush_rate)))
+    scrimmage = play_df.select(*needed).filter(pl.col("scrimmage_play") == True)
 
     early = scrimmage.filter(pl.col("early_down") == True)
     middle = scrimmage.filter(pl.col("middle_8") == True)

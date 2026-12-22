@@ -59,13 +59,13 @@ def pbp() -> pl.DataFrame:
 
 
 def test_full_parity(pbp: pl.DataFrame) -> None:
-    got = ncaa_mbb_possessions(pbp, fix_cross_game_leak=False)
+    got = ncaa_mbb_possessions(pbp, fix_cross_game_leak=False, drop_unknown_players=True)
     exp = load_expected("possessions", POSSESSION_SEG_SCHEMA, LEAGUE)
     assert_frame_parity(got, exp, POSSESSION_SEG_SCHEMA)
 
 
 def test_simple_parity(pbp: pl.DataFrame) -> None:
-    got = ncaa_mbb_possessions(pbp, simple=True)
+    got = ncaa_mbb_possessions(pbp, simple=True, drop_unknown_players=True)
     exp = load_expected("possessions_simple", POSSESSIONS_SIMPLE_SCHEMA, LEAGUE)
     assert_frame_parity(got, exp, POSSESSIONS_SIMPLE_SCHEMA)
 

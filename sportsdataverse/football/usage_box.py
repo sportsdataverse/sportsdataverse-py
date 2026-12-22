@@ -852,7 +852,9 @@ def _st_frame(plays: pl.DataFrame, league: str) -> pl.DataFrame:
         )
     has_type = "type.text" in plays.columns
     exprs.append((pl.col("type.text").cast(pl.Utf8) if has_type else pl.lit(None, dtype=pl.Utf8)).alias("s_type.text"))
-    df = plays.with_columns(exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
+    # the typed copies and the raw columns the rules below read, not the whole plays frame
+    raw = [c for c in ("field_goal_result", "text", "type.text") if c in plays.columns]
+    df = plays.select(*raw, *exprs).filter(pl.col("s_penalty_no_play") == False)  # noqa: E712
     return df.filter(
         pl.col("s_kickoff_play") | pl.col("s_punt") | pl.col("s_fg_attempt") | pl.col("s_xp_attempt")
     ).with_columns(

@@ -1,10 +1,10 @@
 ---
-title: "NFL — additional Python functions — nflverse data releases: combine–nfl_draft"
-sidebar_label: "nflverse data releases: combine–nfl_draft"
+title: "NFL — additional Python functions — nflverse data releases: combine–nfl_contract"
+sidebar_label: "nflverse data releases: combine–nfl_contract"
 sidebar_position: 5
-description: "NFL — additional Python functions — nflverse data releases: combine–nfl_draft — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — nflverse data releases: combine–nfl_contract — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — nflverse data releases: combine–nfl_draft
+# NFL — additional Python functions — nflverse data releases: combine–nfl_contract
 
 ### load_combine {#load_combine}
 
@@ -65,6 +65,10 @@ qbs_2024 = (
 
 Load NFL Historical contracts information
 
+One row per contract, as nflverse publishes it. `season_history` and `contract_history` hold the player's
+whole career and repeat on each of their rows, so exploding them counts every season once per contract. Use
+`load_nfl_contract_seasons` or `load_nfl_contract_history` for those tables.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -73,7 +77,7 @@ Load NFL Historical contracts information
 
 **Returns**
 
-Polars dataframe containing historical contracts available.
+Polars dataframe containing historical contracts available. The data is Over The Cap's, collected by nflverse, and Over The Cap's terms do not allow commercial use.
 
 | col_name | type | description |
 |---|---|---|
@@ -101,9 +105,8 @@ Polars dataframe containing historical contracts available.
 | `draft_round` | Int64 | Round that player was drafted in |
 | `draft_overall` | Int64 |  |
 | `draft_team` | String | Team that drafted player |
-| `cols` | Float64 | Placeholder column retained in the contracts loader output schema; contains no meaningful data in this context. |
-| `season_history` | List | List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus, option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus, other_bonus), money in millions of dollars and a final 'Total' row per nflreadr. |
-| `contract_history` | List | List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status, year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of dollars. |
+| `season_history` | List | List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus, option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus, other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player; load_nfl_contract_seasons() unnests it once. |
+| `contract_history` | List | List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status, year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once. |
 
 **Example**
 
@@ -926,70 +929,25 @@ qbs_2024 = (
 )
 ```
 
-### load_nfl_contracts {#load_nfl_contracts}
+### load_nfl_contract_history {#load_nfl_contract_history}
 
-`load_nfl_contracts(return_as_pandas=False) -> 'pl.DataFrame'`
+`load_nfl_contract_history(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Load NFL Historical contracts information
+Load the contract history of each NFL player, one row per contract and team
 
-**Parameters**
+The contract list inside `load_nfl_contracts`, unnested once per player. It has what the top-level rows
+lack: the contract's type (drafted, free agent, extension, practice squad), how it ended, and how much of it
+was earned.
 
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+A contract that changes teams has a row for each team that held it, usually with the same `year_signed` and the
+full `value` on both, so summing `value` counts it twice. Matt Stafford's 135.0 extension of 2017 is a Lions
+row and a Rams row. `amount_earned` is each team's own share.
 
-**Returns**
+Rows that repeat are kept. A practice-squad player can be elevated, or a veteran cut and re-signed, several
+times in a season on the same terms, and the source gives no date to tell those from an entry made twice.
 
-Polars dataframe containing historical contracts available.
-
-| col_name | type | description |
-|---|---|---|
-| `player` | String | Player name |
-| `position` | String | Primary position as reported by NFL.com |
-| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `is_active` | Boolean | Active contract |
-| `year_signed` | Int64 | Year the contract was signed |
-| `years` | Int64 | Contract length |
-| `value` | Float64 | Total contract value |
-| `apy` | Float64 | Average money per contract year |
-| `guaranteed` | Float64 | Total guaranteed money |
-| `apy_cap_pct` | Float64 | Average money per contract year as percentage of the team's salary cap at signing |
-| `inflated_value` | Float64 | Total contract value inflated to account for the rise of the salary cap |
-| `inflated_apy` | Float64 | Average money per contract year inflated to account for the rise of the salary cap |
-| `inflated_guaranteed` | Float64 | Total guaranteed money inflated to account for the rise of the salary cap |
-| `player_page` | String | Player's OverTheCap url |
-| `otc_id` | Int64 | Over the Cap ID for player |
-| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
-| `date_of_birth` | String |  |
-| `height` | String | Official height, in inches |
-| `weight` | String | Official weight, in pounds |
-| `college` | String | Official college (usually the last one attended) |
-| `draft_year` | Int64 | Year that player was drafted |
-| `draft_round` | Int64 | Round that player was drafted in |
-| `draft_overall` | Int64 |  |
-| `draft_team` | String | Team that drafted player |
-| `cols` | Float64 | Number of contract columns returned in the contracts dataset (metadata artifact from the loader). |
-| `season_history` | List | List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus, option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus, other_bonus), money in millions of dollars and a final 'Total' row per nflreadr. |
-| `contract_history` | List | List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status, year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of dollars. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import load_nfl_contracts
-contracts = load_nfl_contracts()
-contracts.shape
-
-# Pandas round-trip with sort by APY
-
-contracts_pd = load_nfl_contracts(return_as_pandas=True)
-contracts_pd.sort_values("apy", ascending=False).head()
-```
-
-### load_nfl_draft_picks {#load_nfl_draft_picks}
-
-`load_nfl_draft_picks(return_as_pandas=False) -> 'pl.DataFrame'`
-
-Load NFL Draft picks information
+About 1,800 players, most of them on small deals, have a contract in
+`load_nfl_contracts` and no published history, so they are not here.
 
 **Parameters**
 
@@ -999,59 +957,45 @@ Load NFL Draft picks information
 
 **Returns**
 
-Polars dataframe containing NFL Draft picks data available.
+One row per `otc_id` and `contract_number`, sorted that way. The number is the published order: by year signed, but not always in order within a year. Money is in millions of dollars. `year_signed` is null where the source has 0. The data is Over The Cap's, collected by nflverse, and Over The Cap's terms do not allow commercial use.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
-| `round` | Int64 | Draft round |
-| `pick` | Int64 | Draft overall pick |
-| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
-| `pfr_player_id` | String | ID from Pro Football Reference |
-| `cfb_player_id` | String | ID from College Football Reference |
-| `pfr_player_name` | String | Player's name as recorded by PFR |
-| `hof` | Boolean | Whether player has been selected to the Pro Football Hall of Fame |
-| `position` | String | Primary position as reported by NFL.com |
-| `category` | String | Broader category of player positions |
-| `side` | String | O for offense, D for defense, S for special teams |
-| `college` | String | Official college (usually the last one attended) |
-| `age` | Int64 | Age as of last pipeline build, rounded to one decimal. Pipeline is built on a weekly basis. |
-| `to` | Int64 | Final season played in NFL |
-| `allpro` | Int64 | Number of AP First Team All-Pro selections as recorded by PFR |
-| `probowls` | Int64 | Number of Pro Bowls |
-| `seasons_started` | Int64 | Number of seasons recorded as primary starter for position |
-| `w_av` | Int64 | Weighted Approximate Value |
-| `car_av` | Boolean | Career Approximate Value |
-| `dr_av` | Int64 | Draft Approximate Value |
-| `games` | Int64 | Games played in career |
-| `pass_completions` | Int64 | Number of successful completions for a given game |
-| `pass_attempts` | Int64 | Career pass attempts |
-| `pass_yards` | Int64 | Number of yards gained on pass plays |
-| `pass_tds` | Int64 | Career pass touchdowns thrown |
-| `pass_ints` | Int64 | Career pass interceptions thrown |
-| `rush_atts` | Int64 | Career rushing attempts |
-| `rush_yards` | Int64 | The number of rushing yards gained |
-| `rush_tds` | Int64 | Career rushing touchdowns |
-| `receptions` | Int64 | The number of pass receptions. Lateral receptions officially don't count as reception. |
-| `rec_yards` | Int64 | Career receiving yards |
-| `rec_tds` | Int64 | Career receiving touchdowns |
-| `def_solo_tackles` | Int64 | Career solo tackles |
-| `def_ints` | Int64 | Career interceptions |
-| `def_sacks` | Float64 | Number of sacks form this player |
+| `otc_id` | Int32 | Over The Cap player id, the key of this table with contract_number; the number in source_url. |
+| `gsis_id` | String | NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few ids sit on two Over The Cap players. |
+| `player` | String | Player's name as Over The Cap lists it. |
+| `position` | String | Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value per player, not the position when this contract was signed. |
+| `contract_number` | Int32 | Position of the row in the player's published history, starting at 1. Ordered by year signed, but not always in order within a year. |
+| `team` | String | Nickname of the team that held the contract, under the name used at the time (e.g. "Redskins"). A traded or claimed contract has a row for each team. Null on the one row with no team. |
+| `team_abbr` | String | nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers); null where team is null. |
+| `contract_type` | String | Kind of contract: Drafted, UDFA, Extension, UFA, RFA, ERFA, SFA (street free agent), Practice, Franchise, Transition or Other; null where not given. |
+| `status` | String | How the contract stands or ended (e.g. Active, Expired, Terminated, Extended, Renegotiated, Traded, Retired; Elevated for a practice-squad call-up). |
+| `year_signed` | Int32 | Year the contract was signed; null where the source has 0. |
+| `years` | Int32 | Length of the contract in years. |
+| `value` | Float64 | Total value of the contract, in millions of dollars. Repeats on each team's row when the contract changed teams, so a sum counts it more than once. |
+| `apy` | Float64 | Average value per year, in millions of dollars. |
+| `guaranteed` | Float64 | Guaranteed money in the contract, in millions of dollars. |
+| `amount_earned` | Float64 | Amount the player earned from the contract with this team, in millions of dollars. |
+| `percent_earned` | Float64 | amount_earned as a fraction of the contract's value (0.788 = 78.8%), as published. Can be above 1. |
+| `effective_apy` | Float64 | Average the player earned per year played under the contract, in millions of dollars, as published. |
+| `source` | String | Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial use. |
+| `source_url` | String | The player's Over The Cap page. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `AssetFetchError` | The nflverse file could not be fetched. |
 
 **Example**
 
 ```python
-from sportsdataverse.nfl import load_nfl_draft_picks
-picks = load_nfl_draft_picks()
-picks.shape
+from sportsdataverse.nfl import load_nfl_contract_history
+history = load_nfl_contract_history()
+print(history.shape)
 
-# Filter to a single year and round
+# How free-agent contracts end
 
 import polars as pl
-r1_2024 = (
-    load_nfl_draft_picks()
-    .filter((pl.col("season") == 2024) & (pl.col("round") == 1))
-)
+history.filter(pl.col("contract_type") == "UFA").group_by("status").len()
 ```

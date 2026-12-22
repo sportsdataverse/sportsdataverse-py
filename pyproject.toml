@@ -682,6 +682,7 @@ files = [
     "sportsdataverse/nfl/nfl_special_teams.py",
     "sportsdataverse/nfl/nfl_usage_projection.py",
     "sportsdataverse/nfl/nfl_players.py",
+    "sportsdataverse/nfl/nfl_contracts.py",
     "sportsdataverse/nfl/nfl_market.py",
     "sportsdataverse/nfl/nfl_player_props.py",
     "sportsdataverse/nfl/nfl_prediction_constants.py",

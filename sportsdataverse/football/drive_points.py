@@ -55,6 +55,20 @@ _BOARD = ("game_id", "end.homeScore", "end.awayScore")
 #: where the ids sit: the release, then cfbfastR-cfb-data's renamed frame / the processor's ``final.json``
 _HOME_ID = ("homeTeamId", "home_id")
 _OFFENSE_ID = ("pos_team_id", "start.pos_team.id")
+#: every column the rule reads where the frame has it, beside the drive and team ones
+_READS = (
+    *_FLAGS,
+    *_BOARD,
+    *_HOME_ID,
+    *_OFFENSE_ID,
+    "td_play",
+    "touchdown",
+    "scoringPlay",
+    "penalty_no_play",
+    "type.text",
+    "play_type",
+    "drive.result",
+)
 
 
 def _with_home_offense(plays: pl.DataFrame, drive: str) -> pl.DataFrame:
@@ -215,6 +229,7 @@ def with_drive_points(
     if not set(_FLAGS) <= have or not have & {"td_play", "touchdown"}:
         return plays.with_columns(pl.when(pl.col(drive).is_null()).then(0.0).otherwise(from_label).alias(out))
     _warn_if_cut_to_snaps(plays)
+    whole, plays = plays, plays.select(c for c in plays.columns if c in {drive, team, *_READS})
 
     def flag(c: str) -> pl.Expr:
         return pl.col(c).cast(pl.Boolean, strict=False).fill_null(False) if c in have else pl.lit(False)
@@ -255,4 +270,4 @@ def with_drive_points(
         .otherwise(0.0)
     )
     board = _with_board_moves(_with_home_offense(plays, drive), drive, made)
-    return board.with_columns(points.alias(out)).drop("_home", "_ours", "_theirs", "_theirs_new", "_claimed")
+    return whole.with_columns(board.select(points.alias(out)).to_series())  # no step above moves a row

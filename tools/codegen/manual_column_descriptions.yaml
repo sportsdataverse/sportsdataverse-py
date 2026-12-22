@@ -45444,14 +45444,76 @@ wbb_strength_of_schedule:
   wab_pct: 'Percentile of wab within the season: 100 * (n + 1 - rank) / (n + 1).'
   wab_rank: 'Rank of wab within the season among Division I teams: 1 is best, average ties.'
   wins: Wins in played games, against every opponent (non-Division I included).
+load_nfl_contract_history:
+  amount_earned: Amount the player earned from the contract with this team, in millions of dollars.
+  apy: Average value per year, in millions of dollars.
+  contract_number: Position of the row in the player's published history, starting at 1. Ordered by year signed, but not always
+    in order within a year.
+  contract_type: 'Kind of contract: Drafted, UDFA, Extension, UFA, RFA, ERFA, SFA (street free agent), Practice, Franchise,
+    Transition or Other; null where not given.'
+  effective_apy: Average the player earned per year played under the contract, in millions of dollars, as published.
+  gsis_id: NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few
+    ids sit on two Over The Cap players.
+  guaranteed: Guaranteed money in the contract, in millions of dollars.
+  otc_id: Over The Cap player id, the key of this table with contract_number; the number in source_url.
+  percent_earned: amount_earned as a fraction of the contract's value (0.788 = 78.8%), as published. Can be above 1.
+  player: Player's name as Over The Cap lists it.
+  position: Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value
+    per player, not the position when this contract was signed.
+  source: 'Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial
+    use.'
+  source_url: The player's Over The Cap page.
+  status: How the contract stands or ended (e.g. Active, Expired, Terminated, Extended, Renegotiated, Traded, Retired; Elevated
+    for a practice-squad call-up).
+  team: Nickname of the team that held the contract, under the name used at the time (e.g. "Redskins"). A traded or claimed
+    contract has a row for each team. Null on the one row with no team.
+  team_abbr: nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers);
+    null where team is null.
+  value: Total value of the contract, in millions of dollars. Repeats on each team's row when the contract changed teams,
+    so a sum counts it more than once.
+  year_signed: Year the contract was signed; null where the source has 0.
+  years: Length of the contract in years.
+load_nfl_contract_seasons:
+  base_salary: Base salary for the season, in millions of dollars. In the last years of a contract it can be a large placeholder
+    (such as 99.999999, 99.0 or 200.0).
+  cap_number: Salary cap charge for the season as published, in millions of dollars. Not always the sum of the salary and
+    bonus columns.
+  cap_percent: cap_number as a fraction of that season's salary cap (0.244 = 24.4%). Uses a projected cap for the next seasons.
+    Null before the cap began in 1994, for the uncapped 2010, and for seasons too far ahead to project.
+  cap_suspect: True where cap_percent is above 1, a cap number larger than the whole salary cap and so an error at the source.
+    False where cap_percent is null.
+  cash_paid: Cash the player was paid or is due in the season, in millions of dollars.
+  gsis_id: NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few
+    ids sit on two Over The Cap players.
+  guaranteed_salary: Guaranteed money for the season, in millions of dollars. Can include bonuses, so it can be larger than
+    base_salary.
+  option_bonus: This season's cap share of option bonuses, in millions of dollars.
+  otc_id: Over The Cap player id, the key of this table; the number in source_url.
+  other_bonus: Other bonuses for the season, in millions of dollars.
+  per_game_roster_bonus: Roster bonus paid per game active, season total, in millions of dollars.
+  player: Player's name as Over The Cap lists it.
+  position: Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value
+    per player, not the position of that season.
+  prorated_bonus: Share of signing and similar bonuses charged to this season's cap, in millions of dollars.
+  roster_bonus: Roster bonus for the season, in millions of dollars. Can be a placeholder (50.0 or 100.0) in the last years
+    of a contract.
+  season: NFL season the figures are for. Runs past the present for signed contracts, including void years.
+  source: 'Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial
+    use.'
+  source_url: The player's Over The Cap page.
+  team: Team nickname as published, under the name used at the time (e.g. "Redskins", "Commanders"); null on a few rows with
+    no team.
+  team_abbr: nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers);
+    null where team is null.
+  workout_bonus: Offseason workout bonus for the season, in millions of dollars.
 load_contracts:
-  cols: Placeholder column retained in the contracts loader output schema; contains no meaningful data in this context.
   contract_history: List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status,
-    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of
-    dollars.
-  season_history: List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus,
+    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions
+    of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once.
+  season_history: List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus,
     option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus,
-    other_bonus), money in millions of dollars and a final 'Total' row per nflreadr.
+    other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player;
+    load_nfl_contract_seasons() unnests it once.
 load_depth_charts:
   club_code: Three-letter team abbreviation identifying the NFL club on the depth chart row.
   depth_position: Positional grouping label used to place the player on the team's official depth chart (e.g., 'QB', 'WR1',
@@ -51138,13 +51200,13 @@ load_nfl_coach_tendencies:
   ypp_pass: 'yards_pass / passes: yards per pass play. Null when the denominator is 0.'
   ypp_rush: 'yards_rush / rushes: yards per rush. Null when the denominator is 0.'
 load_nfl_contracts:
-  cols: Number of contract columns returned in the contracts dataset (metadata artifact from the loader).
   contract_history: List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status,
-    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of
-    dollars.
-  season_history: List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus,
+    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions
+    of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once.
+  season_history: List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus,
     option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus,
-    other_bonus), money in millions of dollars and a final 'Total' row per nflreadr.
+    other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player;
+    load_nfl_contract_seasons() unnests it once.
 load_nfl_espn_qbr:
   epa_total: Total expected points added across the quarterback's plays (ESPN QBR EPA component).
   exp_sack: QBR points contribution adjustment from expected sacks.
