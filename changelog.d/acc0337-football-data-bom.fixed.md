@@ -1,2 +1,2 @@
-- `football_data_league_season()` and the other Football-Data.co.uk functions name their first column `div` again. The
-  file's byte-order mark had ended up in front of it (`ï»¿div`) (#1801)
+- **Soccer:** `football_data_league_season()` and the other Football-Data.co.uk readers no longer leave a byte-order
+  mark on the first column name, so it is `div` (or `country`) in every season. (#1801)
