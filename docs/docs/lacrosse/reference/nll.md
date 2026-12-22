@@ -11,7 +11,7 @@ toc_max_heading_level: 2
 
 > **Note:** Runtime only: each call sends one GET to the feed behind nll.com, which is undocumented. sdv-py publishes no data from it and ships no bulk tooling. Requests from one process are spaced at least a second apart. No key.
 
-> **Note:** The five `nll_match*` functions read the same answer: with `return_parsed=False` one call gives all of it. The feed gives the time of every goal and penalty; the other statistics are match totals.
+> **Note:** The five `nll_match*` functions read the same answer: with `return_parsed=False` one call gives all of it. The feed gives the time of every goal and penalty; the other statistics are match totals. Goals, penalties and player statistics start with the season ending 2023: for an older match those three functions return no rows, and the score and team statistics are still there.
 
 > **Note:** Team, player and match ids are the league's own, not ESPN's.
 
