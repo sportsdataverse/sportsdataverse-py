@@ -29,7 +29,7 @@ def _current_season() -> int:
     return today.year + (today.month >= 9)
 
 
-def _route_query(url: str, params: dict[str, Any]) -> dict[str, Any]:
+def _route_query(_url: str, params: dict[str, Any]) -> dict[str, Any]:
     """The feed's own query for a wrapper's arguments."""
     query = {k: v for k, v in params.items() if v is not None}
     if query.get("data_type") not in ("schedule", "standings", "teams", "players"):
