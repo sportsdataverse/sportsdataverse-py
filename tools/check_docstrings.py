@@ -6,6 +6,9 @@ carry ``Args:`` (when it takes parameters), ``Returns:``, ``Raises:`` (when its 
 An ``Example:`` section must hold a napoleon literal block (a ``::``). No docstring may hold a
 ``>>>`` doctest prompt.
 
+An overload group shares its runtime implementation's docstring. Only consecutive, bare
+ellipsis stubs imported from typing with a following implementation qualify.
+
 Only module-level functions and classes are walked: the methods of a public class are not
 checked (the audited modules' dataclass helpers such as ``to_dict`` carry one-line docstrings).
 
@@ -53,12 +56,44 @@ def _required(node: ast.AST) -> list[str]:
     return need + ["Example:", "See Also:"]
 
 
+def _overload_stubs(tree: ast.Module) -> set[ast.stmt]:
+    """Recognize typing aliases, leaving orphan stubs and concrete bodies in the audit."""
+    decorators: set[str] = set()
+    pending: list[ast.FunctionDef | ast.AsyncFunctionDef] = []
+    stubs: set[ast.stmt] = set()
+    for node in tree.body:
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module in {"typing", "typing_extensions"}:
+            decorators.update(a.asname or a.name for a in node.names if a.name == "overload")
+        if isinstance(node, ast.Import):
+            decorators.update(
+                f"{a.asname or a.name}.overload" for a in node.names if a.name in {"typing", "typing_extensions"}
+            )
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            pending.clear()
+            continue
+        if pending and node.name != pending[-1].name:
+            pending.clear()
+        if not any(ast.unparse(d) in decorators for d in node.decorator_list):
+            stubs.update(pending)
+            pending.clear()
+            continue
+        match node.body:
+            case [ast.Expr(value=ast.Constant(value=value))] if value is Ellipsis:
+                pending.append(node)
+            case _:
+                pending.clear()
+    return stubs
+
+
 def check_file(path: Path) -> tuple[list[str], int, int]:
     """Return ``(gap lines, missing-section count, doctest-prompt count)`` for one module."""
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     lines: list[str] = []
     missing = prompts = 0
+    stubs = _overload_stubs(tree)
     for node in tree.body:
+        if node in stubs:
+            continue
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or node.name.startswith("_"):
             continue
         doc = ast.get_docstring(node) or ""

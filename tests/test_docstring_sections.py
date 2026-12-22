@@ -30,6 +30,44 @@ def test_every_audited_path_holds_python():
         assert path.is_file() or any(path.rglob("*.py")), f"{p} holds no .py file"
 
 
+def test_overload_group_still_requires_documented_implementation(tmp_path):
+    path = tmp_path / "overloads.py"
+    path.write_text(
+        """from typing import overload as _overload
+@_overload
+def lookup(x: int) -> int: ...
+@_overload
+def lookup(x: str) -> str: ...
+def lookup(x):
+    raise ValueError
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (missing, prompts) == (5, 0)
+    assert lines == [f"{path}:6 lookup: missing Args:, Returns:, Raises:, Example:, See Also:"]
+
+
+def test_orphan_overloads_and_unrelated_decorators_stay_in_audit(tmp_path):
+    path = tmp_path / "orphan.py"
+    path.write_text(
+        """import typing as t
+from other import overload
+@t.overload
+def lost(x): ...
+@overload
+def custom(x): ...
+def custom(x): return x
+@t.overload
+def concrete(x): return x
+def concrete(x): return x
+""",
+        encoding="utf-8",
+    )
+    lines, missing, prompts = check_file(path)
+    assert (len(lines), missing, prompts) == (5, 20, 0)
+
+
 def test_checker_wants_a_literal_block_in_example(tmp_path):
     """R1000-1: an ``Example:`` with prose only (no ``::`` literal block) is a gap."""
     f = tmp_path / "m.py"
