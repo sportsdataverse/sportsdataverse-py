@@ -18,11 +18,18 @@ crashed / hung. An error is never an
 expected outcome, whatever ``expected`` says: otherwise a refactor would orphan a
 ``survive_until`` row with CI green.
 
-Every pytest subprocess (the unmutated baseline and the mutated run alike) gets its own fresh
-``PYTHONPYCACHEPREFIX`` directory plus ``PYTHONDONTWRITEBYTECODE=1``. Without that, a baseline run
-leaves a ``.pyc`` keyed on the source's integer-second mtime and size, and a same-length mutant
-written in the same second imports the ORIGINAL bytecode (a false SURVIVED); a ``.pyc`` left by an
-earlier run or step is ignored the same way.
+Every pytest subprocess (the unmutated baseline and the mutated run alike) runs with
+``PYTHONDONTWRITEBYTECODE=1`` and a ``PYTHONPYCACHEPREFIX`` directory that holds nothing keyed on time.
+Without that, a baseline run leaves a ``.pyc`` keyed on the source's integer-second mtime and size, and a
+same-length mutant written in the same second imports the ORIGINAL bytecode (a false SURVIVED); a ``.pyc``
+left by an earlier run or step is ignored the same way.
+
+With ``CACHE_MIN_ROWS`` rows or more, that directory is filled once, before the first row, with
+``checked-hash`` ``.pyc`` files of the standard library, site-packages and the rows' own trees. Python
+compares such a file with a hash of the source's bytes on every import, so a mutant is always recompiled,
+and everything else is not: an import-only test fell from 17.6 s to 5.7 s (2026-12-22). With an empty
+directory each run compiled polars, pandas and the package again, twice a row, and the nightly shards
+ran out of their 45 minutes.
 
 Usage::
 
@@ -47,6 +54,7 @@ import os
 import shlex
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import time
 from pathlib import Path
@@ -62,6 +70,11 @@ PYTEST_CMD = [sys.executable, "-m", "pytest"]
 PYTEST_ARGS = ["-x", "-q", "-p", "no:cacheprovider"]
 #: Seconds one pytest run may take before the row is an error (and the source is restored).
 ROW_TIMEOUT = 900
+#: Rows from which building the shared bytecode cache (~20 s on 4 cores) costs less than it saves
+#: (~12 s per pytest run, two runs per ``kill`` row).
+CACHE_MIN_ROWS = 3
+#: The interpreter's own trees, compiled into that cache beside the rows' trees.
+LIBRARY_DIRS = tuple(sysconfig.get_path(name) for name in ("stdlib", "platstdlib", "purelib", "platlib"))
 #: pytest exit codes read as "the mutant made the test red": 1 = tests failed, 2 = interrupted
 #: (collection errors under a mutant that breaks an import land here; a mutant that does not
 #: compile is rejected before pytest runs, and a `kill` row's test must be green beforehand).
@@ -211,10 +224,27 @@ def check_site(row: Dict[str, Any], root: Path) -> Optional[str]:
     return None
 
 
-def _pytest(row: Dict[str, Any], root: Path) -> Dict[str, Any]:
+def build_pycache(rows: List[Dict[str, Any]], root: Path, cache: Path) -> None:
+    """Fill ``cache`` with checked-hash bytecode of the interpreter's libraries and the rows' own trees.
+
+    ``checked-hash``, never the default (mtime and size, which a same-second, same-length mutant shares with
+    the original) and never ``unchecked-hash`` (the source is not looked at). A file that does not compile
+    (site-packages ships some templates) gets no ``.pyc`` and is compiled on import, as without the cache, so
+    compileall's exit status is ignored.
+    """
+    tops = {root / Path(rel).parts[0] for r in rows for rel in (r["file"], test_file_of(r))}
+    trees = sorted({*LIBRARY_DIRS, *(str(top) for top in tops if top.exists())})
+    env = {**os.environ, "PYTHONPYCACHEPREFIX": str(cache)}
+    env.pop("PYTHONDONTWRITEBYTECODE", None)
+    cmd = [sys.executable, "-m", "compileall", "-qq", "-j", "0", "--invalidation-mode", "checked-hash", *trees]
+    subprocess.run(cmd, cwd=root, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
+
+
+def _pytest(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> Dict[str, Any]:
+    """Run the row's test. ``pycache``: a directory :func:`build_pycache` filled; None = an empty one."""
     cmd = [*PYTEST_CMD, *shlex.split(row["test"]), *PYTEST_ARGS]
     with tempfile.TemporaryDirectory(prefix="run-mutants-pycache-", ignore_cleanup_errors=True) as cache:
-        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": cache}
+        env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONPYCACHEPREFIX": str(pycache or cache)}
         try:
             # argv is a list built from the committed registry, run with shell=False (no shell parsing).
             # pytest's output is UTF-8; decoding it with the locale codec (cp1252 on Windows) raises in
@@ -235,7 +265,7 @@ def _pytest(row: Dict[str, Any], root: Path) -> Dict[str, Any]:
     return {"rc": proc.returncode, "tail": tail[0] if tail else ""}
 
 
-def run_row(row: Dict[str, Any], root: Path) -> Dict[str, Any]:
+def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> Dict[str, Any]:
     """Apply the mutant, run the test, restore the file. Returns status/rc/seconds/detail."""
     why = check_site(row, root)
     if why:
@@ -244,7 +274,7 @@ def run_row(row: Dict[str, Any], root: Path) -> Dict[str, Any]:
     original = src.read_bytes()
     t0 = time.monotonic()
     if row["expected"] == "kill":  # a red test proves nothing about the mutant
-        base = _pytest(row, root)
+        base = _pytest(row, root, pycache)
         if base["rc"] != 0:
             return {
                 "status": "error",
@@ -254,7 +284,7 @@ def run_row(row: Dict[str, Any], root: Path) -> Dict[str, Any]:
             }
     try:
         src.write_bytes(mutate(original.decode("utf-8"), row).encode("utf-8"))
-        run = _pytest(row, root)
+        run = _pytest(row, root, pycache)
     finally:
         src.write_bytes(original)
     rc = run["rc"]
@@ -341,26 +371,31 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1 if bad else 0
 
     results = []
-    start = time.monotonic()
-    for i, r in enumerate(rows):
-        # ponytail: checked between rows only, so one hung row can still run ROW_TIMEOUT twice past the budget
-        if args.budget is not None and i and time.monotonic() - start >= args.budget:
-            print(f"REGISTRY: {args.budget:g}s budget spent; {len(rows) - i} rows left for the nightly run")
-            break
-        res = run_row(r, args.root)
-        until = survive_until(r)
-        if res["status"] == "error":
-            verdict = "FAIL"  # never expected, whatever `expected` says
-        elif until is None:
-            verdict = "OK" if res["status"] == "killed" else "FAIL"
-        else:
-            verdict = "killed early" if res["status"] == "killed" else f"expected (until {until})"
-        results.append((r, res, verdict))
-        rc = f" rc={res['rc']}" if res.get("rc") is not None else ""
-        detail = f"  {res['detail']}" if res.get("detail") else ""
-        print(
-            f"{res['status'].upper():<9} {r['id']:<42} {r['finding']:<8} {res['seconds']:6.1f}s{rc}  [{verdict}]{detail}"
-        )
+    with tempfile.TemporaryDirectory(prefix="run-mutants-pycache-", ignore_cleanup_errors=True) as tmp:
+        start = time.monotonic()
+        pycache = Path(tmp) if len(rows) >= CACHE_MIN_ROWS else None
+        if pycache:
+            build_pycache(rows, args.root, pycache)
+            print(f"REGISTRY: bytecode cache built in {time.monotonic() - start:.0f}s")
+        for i, r in enumerate(rows):
+            # ponytail: checked between rows only, so one hung row can still run ROW_TIMEOUT twice past the budget
+            if args.budget is not None and i and time.monotonic() - start >= args.budget:
+                print(f"REGISTRY: {args.budget:g}s budget spent; {len(rows) - i} rows left for the nightly run")
+                break
+            res = run_row(r, args.root, pycache)
+            until = survive_until(r)
+            if res["status"] == "error":
+                verdict = "FAIL"  # never expected, whatever `expected` says
+            elif until is None:
+                verdict = "OK" if res["status"] == "killed" else "FAIL"
+            else:
+                verdict = "killed early" if res["status"] == "killed" else f"expected (until {until})"
+            results.append((r, res, verdict))
+            rc = f" rc={res['rc']}" if res.get("rc") is not None else ""
+            detail = f"  {res['detail']}" if res.get("detail") else ""
+            print(
+                f"{res['status'].upper():<9} {r['id']:<42} {r['finding']:<8} {res['seconds']:6.1f}s{rc}  [{verdict}]{detail}"
+            )
 
     groups: Dict[str, List[Any]] = {}
     for r, res, _ in results:
