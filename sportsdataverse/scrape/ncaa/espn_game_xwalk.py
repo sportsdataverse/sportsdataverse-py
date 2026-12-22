@@ -172,7 +172,7 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
     for the games played since. The daily run reads scoreboards instead, and
     2026-27 built a crosswalk of 0 contests, so every published 2027 row had a
     null ``espn_game_id``. A parsed contest
-    (``{root}/{league}/json/{contest_id}.json``) carries the same keys: ``teams``
+    (``{root}/{league}/json/{contest_id}.json``, or ``.json.gz``) carries the same keys: ``teams``
     holds each side's ESPN id and every family row holds the date. Season
     membership comes from ``schedule_master.parquet``.
 
@@ -185,6 +185,8 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
         ``pl.DataFrame`` with the :func:`ncaa_schedule_side` schema. Empty when
         the master index is absent or no contest of the season is parsed yet.
     """
+    from .parse import parsed_path, read_parsed_text
+
     schema = {
         "contest_id": pl.Utf8,
         "game_date": pl.Date,
@@ -206,11 +208,11 @@ def parsed_schedule_side(root: str | Path, league: str, season: int) -> pl.DataF
     )
     rows = []
     for contest_id in ids:
-        path = Path(root) / league / "json" / f"{contest_id}.json"
-        if not path.is_file():
+        path = parsed_path(root, league, contest_id)
+        if path is None:
             continue
         try:
-            parsed = json.loads(path.read_text(encoding="utf-8"))
+            parsed = json.loads(read_parsed_text(path))
         except (OSError, ValueError):
             continue
         sides = {t.get("side"): t.get("espn_team_id") for t in parsed.get("teams") or [] if isinstance(t, dict)}
@@ -458,7 +460,7 @@ def stamp_parsed(root: str | Path, league: str, season: int) -> int:
         Number of parsed contest files rewritten.
     """
     from .identity import _ESPN_GAME_ID_KEY, _PER_GAME_FAMILIES
-    from .parse import write_parsed
+    from .parse import parsed_path, read_parsed_text, write_parsed
 
     path = xwalk_path(root, league, season)
     try:
@@ -472,11 +474,11 @@ def stamp_parsed(root: str | Path, league: str, season: int) -> int:
         if not contest_id:
             continue
         espn_game_id = str(entry["espn_game_id"]) if entry.get("espn_game_id") else None
-        parsed_path = Path(root) / league / "json" / f"{contest_id}.json"
-        if not parsed_path.is_file():
+        stored = parsed_path(root, league, contest_id)
+        if stored is None:
             continue
         try:
-            parsed = json.loads(parsed_path.read_text(encoding="utf-8"))
+            parsed = json.loads(read_parsed_text(stored))
         except (OSError, ValueError):
             continue
         rows = [r for f in _PER_GAME_FAMILIES for r in parsed.get(f) or [] if isinstance(r, dict)]

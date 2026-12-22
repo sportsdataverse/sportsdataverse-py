@@ -1,6 +1,6 @@
 ---
 title: MBB tutorial
-description: "Welcome to Selection-Sunday-grade hoops data! In a handful of lines of Python you're about to pull NCAA Division I men's basketball — full schedules, play-by-play, standings, rosters, statistical…"
+description: "Every Division I game since 2001-02 from the SportsDataverse releases, opponent-adjusted team ratings, and scores, polls and play-by-play from ESPN. No key needed."
 sidebar_label: MBB
 sidebar_position: 4
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/06_mbb_intro.ipynb

@@ -17,7 +17,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 Markets available for a single event
 
-(`/v4/sports/{sport}/events/{eventId}/markets`). Quota: free.
+(`/v4/sports/{sport}/events/{eventId}/markets`). Quota: 1 credit per call.
 
 **Parameters**
 
@@ -419,7 +419,7 @@ toa_sports_odds_history(sport="americanfootball_nfl", date="2023-11-29T22:45:00Z
 
 `toa_sports_participants(sport: 'str' = 'americanfootball_nfl', api_key: 'Optional[str]' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs) -> 'Union[DataFrameT, List]'`
 
-Teams / participants for a sport (`/v4/sports/{sport}/participants`). Quota: free.
+Teams / participants for a sport (`/v4/sports/{sport}/participants`). Quota: 1 credit.
 
 **Parameters**
 
@@ -451,6 +451,8 @@ toa_sports_participants(sport="americanfootball_nfl").head()
 `toa_sports_scores(sport: 'str' = 'americanfootball_nfl', days_from: 'Optional[int]' = None, date_format: 'Optional[str]' = 'iso', event_ids: 'Optional[str]' = None, api_key: 'Optional[str]' = None, *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs) -> 'Union[DataFrameT, List]'`
 
 Live + recently-completed scores for a sport (`/v4/sports/{sport}/scores`).
+
+Quota: 1 credit, or 2 with `days_from`.
 
 **Parameters**
 

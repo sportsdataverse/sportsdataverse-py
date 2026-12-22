@@ -1,4 +1,4 @@
-"""Notebook hygiene: the error-class-preserving safe(), no stale version text, real coverage."""
+"""Notebook hygiene: no hidden failures, no stale version text, real coverage."""
 
 from __future__ import annotations
 
@@ -41,29 +41,40 @@ def test_every_notebook_is_rendered():
     assert {p.stem for p in NOTEBOOKS} == {stem for stem, _label, _pos in TUTORIALS}
 
 
-def _safe_cell(path: Path) -> str | None:
-    """The source of the cell defining the notebook's ``safe()`` helper, if it has one."""
+#: Ways a tutorial used to hide a wrong column name or a failed fetch behind a page that looked fine.
+_HIDES_FAILURES = {
+    r"\bif (\w+) in [\w\[\]\"'.]+\.columns\b": "a wrong column name silently drops the column",
+    r"\bdef safe\b": "a failed fetch becomes a line of text",
+    r"\bexcept\b": "a failed cell must stop the refresh job",
+    r"\belse \(?[\"'][^\"']*(unavailable|no data|not available)": "an empty answer becomes a line of text",
+}
+
+
+def _code(path: Path) -> str:
+    """The code cells only: prose may name these patterns."""
     doc = json.loads(path.read_text(encoding="utf-8"))
-    for cell in doc["cells"]:
-        src = "".join(cell["source"])
-        if "def safe" in src:
-            return src
-    return None
+    return "\n".join("".join(c["source"]) for c in doc["cells"] if c["cell_type"] == "code")
 
 
 @pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.stem)
-def test_safe_names_the_error_classes(nb):
-    """`safe()` must distinguish "nothing there" from "the fetch failed", not hide both.
+def test_no_cell_hides_a_failure(nb):
+    """A tutorial selects real columns and lets a failure raise, so the refresh job can name the cell."""
+    code = _code(nb)
+    hidden = {why for pattern, why in _HIDES_FAILURES.items() if re.search(pattern, code)}
+    assert not hidden, f"{nb.stem}: {sorted(hidden)}"
 
-    Scoped to the cell that defines `safe()`: a narrow `except Exception` elsewhere (say,
-    around an `ast.literal_eval` of a string column) is unrelated to fetch handling.
-    """
-    src = _safe_cell(nb)
-    if src is None:
-        pytest.skip(f"{nb.stem} defines no safe() helper")
-    assert "except (NoDataError, AssetFetchError) as e:" in src, "safe() must not swallow every exception"
-    assert "except Exception" not in src
-    assert "type(e).__name__" in src
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "df.select([c for c in cols if c in df.columns])",
+        "def safe(label, thunk):",
+        "except (NoDataError, AssetFetchError) as e:",
+        'df if df.height else "standings unavailable"',
+    ],
+)
+def test_the_failure_patterns_catch_the_old_cells(line):
+    assert any(re.search(pattern, line) for pattern in _HIDES_FAILURES)
 
 
 @pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.stem)

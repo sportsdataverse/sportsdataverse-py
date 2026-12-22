@@ -1,6 +1,6 @@
 ---
 title: More sources tutorial
-description: "Four smaller surfaces, one notebook."
+description: "Four sources that don't have a tour of their own: the NBA G League, Formula 1, TheSportsDB and ESPN's news feed. None needs a key."
 sidebar_label: More sources
 sidebar_position: 19
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/19_more_sources_intro.ipynb

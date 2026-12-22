@@ -838,6 +838,7 @@ college_baseball:
 
 f1:
   f1_laps: {season: "2024", round: "1"}  # 1129 rows x 17 cols
+  f1_season_results: {season: "2024"}  # 479 rows, 5 requests
 
 global:
   college_softball_state: {plays: {$call: global.espn_college_softball_game_plays, args: {event_id: 401873598, return_parsed: false}}}  # 59 rows x 10 cols

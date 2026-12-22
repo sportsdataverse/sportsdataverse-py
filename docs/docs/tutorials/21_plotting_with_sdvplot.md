@@ -1,6 +1,6 @@
 ---
 title: Plotting with sdvplot tutorial
-description: "sportsdataverse-py fetches the data; sdvplot draws it with the right team logos and colors."
+description: "sportsdataverse gets the data; sdvplot draws it with the right logos and colors."
 sidebar_label: Plotting with sdvplot
 sidebar_position: 21
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/21_plotting_with_sdvplot.ipynb

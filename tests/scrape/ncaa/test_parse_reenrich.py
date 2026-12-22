@@ -17,9 +17,11 @@ import sys
 import time
 from pathlib import Path
 
+import pytest
+
 from sportsdataverse.scrape.ncaa import identity
 from sportsdataverse.scrape.ncaa.bundle import read_bundle
-from sportsdataverse.scrape.ncaa.parse import _main, parse_bundle
+from sportsdataverse.scrape.ncaa.parse import _main, parse_bundle, parsed_path, read_parsed_text, write_parsed
 
 FIX = Path(__file__).resolve().parents[2] / "fixtures" / "ncaa" / "mbb_raw" / "mbb"
 CID = "6607592"
@@ -95,3 +97,71 @@ def test_shards_started_one_after_another_still_cover_every_bundle(tmp_path, mon
         monkeypatch.setattr(sys, "argv", ["ncaa_mbb_03_games_parse.py", "--season", "2027", "--shard", shard_arg])
         _main("mbb", str(tmp_path))
     assert sorted(p.name for p in (tmp_path / "mbb" / "json").glob("*.json")) == ["6607592.json", "6607593.json"]
+
+
+def _packed(root: Path) -> Path:
+    return root / "mbb" / "json" / f"{CID}.json.gz"
+
+
+def _stage03_with(root: Path, monkeypatch, capsys, *flags: str) -> str:
+    identity.load_roster_index.cache_clear()
+    identity.load_team_index.cache_clear()
+    monkeypatch.setattr(sys, "argv", ["ncaa_mbb_03_games_parse.py", "--season", "2027", *flags])
+    _main("mbb", str(root))
+    return capsys.readouterr().out
+
+
+def test_compress_replaces_the_plain_file_with_the_same_record(tmp_path, monkeypatch, capsys):
+    shutil.copytree(FIX, tmp_path / "mbb")
+    _stage03(tmp_path, monkeypatch, capsys)
+    plain = _parsed(tmp_path).read_text(encoding="utf-8")
+    assert not _packed(tmp_path).exists()
+
+    # Without --force the contest counts as parsed and is left as it is.
+    assert "pending=0" in _stage03_with(tmp_path, monkeypatch, capsys, "--compress")
+    assert _parsed(tmp_path).exists() and not _packed(tmp_path).exists()
+
+    _stage03_with(tmp_path, monkeypatch, capsys, "--compress", "--force")
+    assert [p.name for p in _packed(tmp_path).parent.iterdir()] == [f"{CID}.json.gz"]
+    assert parsed_path(tmp_path, "mbb", CID) == _packed(tmp_path)
+    assert read_parsed_text(_packed(tmp_path)) == plain
+    assert _packed(tmp_path).stat().st_size < len(plain) / 10
+
+    # Same record, same bytes; and a later plain run neither re-parses it nor writes a plain copy.
+    first = _packed(tmp_path).read_bytes()
+    assert first[4:8] == b"\0\0\0\0"  # no timestamp in the gzip header
+    assert "pending=0" in _stage03(tmp_path, monkeypatch, capsys)
+    _stage03_with(tmp_path, monkeypatch, capsys, "--force")
+    assert _packed(tmp_path).read_bytes() == first and not _parsed(tmp_path).exists()
+
+
+def test_a_compressed_contest_is_re_enriched_and_stays_compressed(tmp_path, monkeypatch, capsys):
+    shutil.copytree(FIX / "raw", tmp_path / "mbb" / "raw")
+    shutil.copytree(FIX / "teams", tmp_path / "mbb" / "teams")
+    _stage03_with(tmp_path, monkeypatch, capsys, "--compress")
+    an_hour_ago = time.time() - 3600
+    os.utime(_packed(tmp_path), (an_hour_ago, an_hour_ago))
+    shutil.copytree(FIX / "rosters", tmp_path / "mbb" / "rosters")
+    for roster in (tmp_path / "mbb" / "rosters").rglob("*.json"):
+        os.utime(roster)
+
+    assert "reenriched=1" in _stage03(tmp_path, monkeypatch, capsys)
+    assert not _parsed(tmp_path).exists()
+    fresh = parse_bundle(read_bundle(FIX / "raw" / "2027" / f"{CID}.json.gz"), league="mbb", root=tmp_path)
+    assert read_parsed_text(_packed(tmp_path)) == json.dumps(fresh)
+
+
+@pytest.mark.parametrize("kept", [slice(None, -12), slice(0)], ids=["cut short", "zero bytes"])
+def test_a_cut_off_compressed_file_is_an_error_not_an_empty_game(tmp_path, kept):
+    path = write_parsed(tmp_path, "mbb", CID, {"contest_id": CID, "pbp": [{"a": 1}] * 50}, compress=True)
+    path.write_bytes(path.read_bytes()[kept])
+    with pytest.raises(OSError, match="not a complete gzip"):
+        read_parsed_text(path)
+
+
+def test_a_game_compressed_between_the_lookup_and_the_read_is_still_read(tmp_path):
+    record = {"contest_id": CID, "pbp": [{"a": 1}]}
+    plain = write_parsed(tmp_path, "mbb", CID, record)
+    write_parsed(tmp_path, "mbb", CID, record, compress=True)
+    assert not plain.exists()
+    assert json.loads(read_parsed_text(plain)) == record

@@ -1,6 +1,6 @@
 ---
 title: WNBA tutorial
-description: "Welcome! In just a few lines of Python you're about to pull WNBA teams, rosters, schedules, play-by-play, season stats, standings and the draft — all as tidy polars DataFrames that are ready to model."
+description: "Every WNBA game since 2003 with box scores and play-by-play, shot locations, player impact ratings, and live scores, rosters and injuries from ESPN. No key needed."
 sidebar_label: WNBA
 sidebar_position: 3
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/08_wnba_intro.ipynb

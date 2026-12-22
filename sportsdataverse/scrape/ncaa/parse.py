@@ -43,11 +43,13 @@ for the ``get_box_lineup`` -> ``create_lineup_data`` sequence this mirrors):
 
 from __future__ import annotations
 
+import gzip
 import json
 import logging
 import sys
 import os
 import re
+import zlib
 from dataclasses import fields as dc_fields
 from dataclasses import is_dataclass
 from datetime import date, datetime
@@ -515,13 +517,87 @@ def parse_bundle(
     return _with_marker(result, parse_errors)
 
 
-def write_parsed(root: "Union[str, Path]", league: str, contest_id: str, parsed: "dict[str, Any]") -> Path:
-    """Write *parsed* to ``root/{league}/json/{contest_id}.json`` (plain utf-8 JSON, atomic)."""
-    path = Path(root) / league / "json" / f"{contest_id}.json"
-    path.parent.mkdir(parents=True, exist_ok=True)
+def parsed_path(root: "Union[str, Path]", league: str, contest_id: str) -> "Optional[Path]":
+    """The stored parsed file of a contest, compressed or plain; ``None`` when it has neither.
+
+    Args:
+        root: The -raw repo root.
+        league: ``"mbb"`` or ``"wbb"``.
+        contest_id: Contest identifier.
+
+    Returns:
+        ``{contest_id}.json.gz`` when it exists, else ``{contest_id}.json`` when that does. The
+        compressed file wins because :func:`write_parsed` removes the plain one only after it
+        has written the compressed one, so where both exist the plain one is the older.
+    """
+    plain = Path(root) / league / "json" / f"{contest_id}.json"
+    packed = plain.with_name(plain.name + ".gz")
+    return packed if packed.is_file() else plain if plain.is_file() else None
+
+
+def read_parsed_text(path: Path) -> str:
+    """The JSON text of a parsed file, gunzipped when *path* ends in ``.gz``.
+
+    A plain file compressed between :func:`parsed_path` and this read is read from its ``.gz``.
+
+    Args:
+        path: A path :func:`parsed_path` returned.
+
+    Returns:
+        The text exactly as :func:`write_parsed` serialised it.
+
+    Raises:
+        OSError: The file cannot be read, or its gzip stream is damaged or cut short.
+        ValueError: The bytes are not utf-8.
+    """
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError:
+        if path.suffix == ".gz":
+            raise
+        # write_parsed(compress=True) replaced the plain file after parsed_path picked it.
+        path = path.with_name(path.name + ".gz")
+        data = path.read_bytes()
+    if path.suffix == ".gz":
+        if not data:  # gzip.decompress(b"") is b"", not an error
+            raise OSError(f"{path} is not a complete gzip file: it is empty")
+        try:
+            data = gzip.decompress(data)
+        except (EOFError, zlib.error) as exc:
+            raise OSError(f"{path} is not a complete gzip file: {exc}") from exc
+    return data.decode("utf-8")
+
+
+def write_parsed(
+    root: "Union[str, Path]", league: str, contest_id: str, parsed: "dict[str, Any]", *, compress: bool = False
+) -> Path:
+    """Write *parsed* under ``root/{league}/json/`` (utf-8 JSON, atomic), keeping one file per contest.
+
+    Args:
+        root: The -raw repo root.
+        league: ``"mbb"`` or ``"wbb"``.
+        contest_id: Contest identifier, the file name.
+        parsed: The record :func:`parse_bundle` returned.
+        compress: Write ``{contest_id}.json.gz`` and remove a plain ``{contest_id}.json``. A contest
+            already stored compressed stays compressed whatever this says, so re-enriching or
+            stamping it never brings a plain copy back.
+
+    Returns:
+        The path written.
+    """
+    plain = Path(root) / league / "json" / f"{contest_id}.json"
+    packed = plain.with_name(plain.name + ".gz")
+    plain.parent.mkdir(parents=True, exist_ok=True)
+    data = json.dumps(parsed).encode("utf-8")
+    path = plain
+    if compress or packed.is_file():
+        # mtime=0: the same record gives the same bytes, so a re-parse that changes nothing is no git diff.
+        path, data = packed, gzip.compress(data, compresslevel=6, mtime=0)
     tmp_path = path.with_suffix(path.suffix + ".tmp")
-    tmp_path.write_text(json.dumps(parsed), encoding="utf-8")
+    tmp_path.write_bytes(data)
     os.replace(tmp_path, path)
+    if path == packed:
+        plain.unlink(missing_ok=True)
     return path
 
 
@@ -565,10 +641,10 @@ def _reenrich(root: Path, league: str, bundle_path: Path, rosters_mtime: float) 
         Whether the parsed JSON was rewritten.
     """
     contest_id = bundle_path.name[: -len(".json.gz")]
-    path = root / league / "json" / f"{contest_id}.json"
-    if path.stat().st_mtime >= rosters_mtime:
+    path = parsed_path(root, league, contest_id)
+    if path is None or path.stat().st_mtime >= rosters_mtime:
         return False
-    text = path.read_text(encoding="utf-8")
+    text = read_parsed_text(path)
     # write_parsed's json.dumps default separators, so a text match is exact.
     if '"shooter_player_id": null' in text:
         parsed = json.loads(text)
@@ -600,6 +676,29 @@ _ORDER_REPAIRS_HELP = (
     "Parse the pbp with order_repairs=True (event-order repairs and the rebuilt running score). "
     "Pair with --force to reach contests already parsed; without it only new contests get the columns."
 )
+
+
+_COMPRESS_HELP = (
+    "Write {contest_id}.json.gz instead of {contest_id}.json and remove the plain file. "
+    "Pair with --force to convert contests already parsed; without it only new contests are compressed."
+)
+
+
+def _find_bundles(raw_dir: Path, seasons: list[str] | None) -> list[Path]:
+    """Every raw bundle under *raw_dir* (of *seasons* only, when given), sorted; exits 2 when there is none."""
+    bundle_paths = sorted(raw_dir.glob("**/*.json.gz"))
+    if seasons:
+        wanted = {str(s) for s in seasons}
+        bundle_paths = [p for p in bundle_paths if p.parent.name in wanted]
+    if not bundle_paths:
+        scope_msg = ",".join(sorted(seasons)) if seasons else "all seasons"
+        print(
+            f"ERROR: no bundles under {raw_dir} for {scope_msg} -- nothing to parse. "
+            "Check --root (it must be the -raw repo root) and --season.",
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
+    return bundle_paths
 
 
 def _main(default_league: str, default_root: str) -> None:
@@ -638,27 +737,14 @@ def _main(default_league: str, default_root: str) -> None:
         ),
     )
     parser.add_argument("--order-repairs", action="store_true", help=_ORDER_REPAIRS_HELP)
+    parser.add_argument("--compress", action="store_true", help=_COMPRESS_HELP)
     args = parser.parse_args()
     i, n = _parse_shard(args.shard)
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
     root = Path(args.root)
-    raw_dir = root / args.league / "raw"
-    if args.season:
-        wanted = {str(s) for s in args.season}
-        bundle_paths = sorted(p for p in raw_dir.glob("**/*.json.gz") if p.parent.name in wanted)
-    else:
-        bundle_paths = sorted(raw_dir.glob("**/*.json.gz"))
-
-    if not bundle_paths:
-        scope_msg = ",".join(sorted(args.season)) if args.season else "all seasons"
-        print(
-            f"ERROR: no bundles under {raw_dir} for {scope_msg} -- nothing to parse. "
-            "Check --root (it must be the -raw repo root) and --season.",
-            file=sys.stderr,
-        )
-        raise SystemExit(2)
+    bundle_paths = _find_bundles(root / args.league / "raw", args.season)
 
     # Split the BUNDLES across shards, then classify each shard's own share. The raw tree is
     # the same for every shard, but the json tree changes as the other shards write, so
@@ -672,7 +758,7 @@ def _main(default_league: str, default_root: str) -> None:
         # --force makes the stage genuinely re-runnable: identity enrichment and
         # parser fixes land AFTER a season is parsed, and skip-if-exists means
         # those games keep their stale output forever otherwise.
-        if args.force or not (root / args.league / "json" / f"{contest_id}.json").exists():
+        if args.force or parsed_path(root, args.league, contest_id) is None:
             pending.append(path_str)
         else:
             stale.append(path_str)
@@ -687,7 +773,7 @@ def _main(default_league: str, default_root: str) -> None:
         try:
             bundle = read_bundle_with_tabs(path_str, OPTIONAL_PAGE_KEYS)
             parsed = parse_bundle(bundle, league=args.league, root=root, order_repairs=args.order_repairs)
-            write_parsed(root, args.league, parsed["contest_id"], parsed)
+            write_parsed(root, args.league, parsed["contest_id"], parsed, compress=args.compress)
             counts["parsed"] += 1
             if parsed.get("parse_errors"):
                 counts["with_parse_errors"] += 1
