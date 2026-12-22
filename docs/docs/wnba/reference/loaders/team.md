@@ -106,6 +106,49 @@ Release: [espn_wnba_team_season_stats](https://github.com/sportsdataverse/sports
 load_wnba_team_season_stats(seasons=2024)
 ```
 
+## load_wnba_team_power_index
+
+Release: [espn_wnba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_team_power_index/team_power_index_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's WNBA Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. A finished season keeps the last table ESPN computed and the current one is refreshed daily; last_updated says when.
+:::
+
+### Returns {#load_wnba_team_power_index-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `league` | String | League of the table, always `wnba` here. |
+| `season` | Int64 | Season, the calendar year it is played in. |
+| `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December 2022 beside a full-season record. |
+| `team_id` | Int64 | ESPN team identifier, the same id as the league's ESPN schedule and roster loaders. |
+| `team_uid` | String | ESPN composite unique identifier for the team, combining the sport, league and team ids. |
+| `team_abbreviation` | String | ESPN's team abbreviation. |
+| `team_display_name` | String | Full team name including location. |
+| `team_short_display_name` | String | Shortened team name ESPN uses where space is tight. |
+| `team_nickname` | String | Always null: ESPN sends no nickname for WNBA teams in this table. |
+| `bpi` | Float64 | Basketball Power Index: expected point margin against an average opponent on a neutral court. |
+| `bpirank` | Float64 | Rank by `bpi` in the league, 1 the strongest. |
+| `bpioffense` | Float64 | Offensive part of `bpi`, in points; the two parts add up to `bpi`. |
+| `bpidefense` | Float64 | Defensive part of `bpi`, in points, where a higher value is a better defense. |
+| `numwins` | Float64 | Regular-season wins. |
+| `numlosses` | Float64 | Regular-season losses. |
+| `numwins_projections` | Float64 | `numwins` as ESPN repeats it in its projections block. |
+| `numlosses_projections` | Float64 | `numlosses` as ESPN repeats it in its projections block. |
+| `projectedw` | Float64 | Projected overall wins: results to date plus BPI projections of the games left. |
+| `projectedl` | Float64 | Projected overall losses: results to date plus BPI projections of the games left. |
+| `chancemakeplayoffs` | Float64 | Chance to make the playoffs, as a percentage. |
+| `projdraftslot` | Float64 | Projected draft slot of the team's own pick. |
+| `chancemakeplayoffs_playoffs` | Float64 | `chancemakeplayoffs` as ESPN repeats it in its playoffs block. |
+| `chancemakesemifinals` | Float64 | Chance to reach the semifinals, as a percentage. |
+| `chancemakefinals` | Float64 | Chance to reach the WNBA Finals, as a percentage. |
+| `chancechampion` | Float64 | Chance to win the championship, as a percentage. |
+
+```python
+load_wnba_team_power_index(seasons=2025)
+```
+
 ## load_wnba_team_crosswalk
 
 Release: [wnba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_crosswalk/wnba_team_crosswalk_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wnba-data/blob/main/docs/datasets/team_crosswalk.md)

@@ -1,7 +1,7 @@
 ---
 title: "NFL dataset loaders — Usage"
 sidebar_label: "Usage"
-sidebar_position: 9
+sidebar_position: 10
 description: "NFL dataset loaders — Usage — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

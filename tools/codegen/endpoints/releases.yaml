@@ -1585,6 +1585,17 @@ loaders:
   min_season: 2008
   example_args:
     seasons: 2026
+- fn: load_mbb_team_power_index
+  league: mbb
+  base: sdv_releases
+  url: espn_mbb_team_power_index/team_power_index_{season}.parquet
+  tag: espn_mbb_team_power_index
+  notes: "ESPN's men's college Basketball Power Index table, one row per Division I team: the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. A finished season keeps the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. The current season is refreshed daily; last_updated says when ESPN computed a table."
+  min_season: 2008
+  example_args:
+    seasons: 2025
+  id_int64:
+  - team_id
 - fn: load_mbb_team_crosswalk
   league: mbb
   base: sdv_releases
@@ -1685,6 +1696,17 @@ loaders:
   notes: "wnba_game_id stays String, the WNBA Stats game id's dtype; the wnba_*_team_id bridge ids are Int64, as WNBA Stats ships team_id."
   example_args:
     seasons: 2026
+- fn: load_wnba_team_power_index
+  league: wnba
+  base: sdv_releases
+  url: espn_wnba_team_power_index/team_power_index_{season}.parquet
+  tag: espn_wnba_team_power_index
+  notes: "ESPN's WNBA Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. A finished season keeps the last table ESPN computed and the current one is refreshed daily; last_updated says when."
+  min_season: 2023
+  example_args:
+    seasons: 2025
+  id_int64:
+  - team_id
 - fn: load_wnba_team_crosswalk
   league: wnba
   base: sdv_releases
@@ -1898,6 +1920,17 @@ loaders:
   min_season: 1997
   example_args:
     seasons: 2026
+- fn: load_nba_team_power_index
+  league: nba
+  base: sdv_releases
+  url: espn_nba_team_power_index/team_power_index_{season}.parquet
+  tag: espn_nba_team_power_index
+  notes: "ESPN's Basketball Power Index table, one row per team: the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). The current season is refreshed daily; last_updated says when ESPN computed a table."
+  min_season: 2017
+  example_args:
+    seasons: 2025
+  id_int64:
+  - team_id
 - fn: load_nba_tracking_value
   league: nba
   base: sdv_releases
@@ -2681,6 +2714,18 @@ loaders:
   example_args:
     seasons: 2024
   notes: "Published 2002-2026. A season with no asset raises NoDataError."
+- fn: load_nfl_team_power_index
+  league: nfl
+  base: sdv_releases
+  url: espn_nfl_team_power_index/team_power_index_{season}.parquet
+  tag: espn_nfl_team_power_index
+  on_missing: raise
+  notes: "ESPN's Football Power Index table, one row per team: the rating, its offense, defense and special teams parts, efficiencies, schedule ranks and season odds. A season's file holds its latest table, so a finished season keeps the last one ESPN computed; last_updated says when, and it is not always the end: 2015 to 2019 were all computed in October 2020 and 2022 says December 2022. The current season is refreshed daily. For college football use load_cfb_fpi_weekly."
+  min_season: 2015
+  example_args:
+    seasons: 2024
+  id_int64:
+  - team_id
 - fn: load_nfl_team_tendencies
   league: nfl
   base: sdv_releases

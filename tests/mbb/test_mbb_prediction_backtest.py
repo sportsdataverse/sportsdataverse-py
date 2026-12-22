@@ -198,6 +198,29 @@ def test_sos_spearman_vs_espn_bpi(oracle_corpus):
     assert rho >= 0.9, f"SoS spearman vs BPI = {rho:.4f}"
 
 
+def test_ratings_track_espn_bpi_2024(oracle_corpus):
+    """Ratings gate: opponent-adjusted efficiency against ESPN's published BPI, all 362 teams.
+
+    Observed 2026-12-22 (Pearson): net 0.9877, offense 0.9878, defense -0.9818 (ours counts points
+    allowed, ESPN's part rises with a better defense). Without the opponent adjustment the net
+    correlation falls to 0.8358. The fixture's BPI values equal the ``espn_mbb_team_power_index``
+    release row for row.
+    """
+    raw = raw_game_efficiency(oracle_corpus["results_2024"], oracle_corpus["team_box_2024"])
+    j = adjust_efficiency(raw).join(oracle_corpus["espn_bpi_2024"], on="team_id", how="inner")
+    assert j.height == 362
+    net, offense, defense, raw_net = j.select(
+        pl.corr("adj_em", "bpi"),
+        pl.corr("adj_o", "bpi_offense").alias("offense"),
+        pl.corr("adj_d", "bpi_defense").alias("defense"),
+        pl.corr(pl.col("raw_o") - pl.col("raw_d"), pl.col("bpi")).alias("raw"),
+    ).row(0)
+    assert net >= 0.985, net
+    assert offense >= 0.985, offense
+    assert defense <= -0.98, defense
+    assert net > raw_net + 0.1, (net, raw_net)
+
+
 @_ADJ_NET_STILL_MOVING
 def test_neutral_site_calibration_slope(weekly_backtest):
     """Task 6.2 gate: win-prob calibration slope in [0.9, 1.1] on neutral courts.

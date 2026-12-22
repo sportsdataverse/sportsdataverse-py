@@ -106,6 +106,64 @@ Release: [espn_mens_college_basketball_team_season_stats](https://github.com/spo
 load_mbb_team_season_stats(seasons=2025)
 ```
 
+## load_mbb_team_power_index
+
+Release: [espn_mbb_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_team_power_index/team_power_index_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's men's college Basketball Power Index table, one row per Division I team: the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. A finished season keeps the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. The current season is refreshed daily; last_updated says when ESPN computed a table.
+:::
+
+### Returns {#load_mbb_team_power_index-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | Date the row was read from ESPN. A finished season was read once, on 2026-12-22 or later; use `last_updated` for the age of its ratings. |
+| `league` | String | League of the table, always `mbb` here. |
+| `season` | Int64 | Season, named by the year it ends (2024 is 2023-24). |
+| `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. The 2014 to 2016 tables are stamped the morning of the title game, so they leave that game out. |
+| `team_id` | Int64 | ESPN team identifier, the same id as the league's ESPN schedule and roster loaders. |
+| `team_uid` | String | ESPN composite unique identifier for the team, combining the sport, league and team ids. |
+| `team_abbreviation` | String | ESPN's team abbreviation. |
+| `team_display_name` | String | Full team name including location. |
+| `team_short_display_name` | String | Shortened team name ESPN uses where space is tight. |
+| `team_nickname` | String | Short school name, without the mascot. |
+| `bpi` | Float64 | Basketball Power Index: expected point margin against an average opponent on a neutral court. |
+| `bpirank` | Float64 | Rank by `bpi` in Division I, 1 the strongest. |
+| `bpisevendaychangerank` | Float64 | Change in BPI rank over the past seven days. Null before 2017. |
+| `bpioffense` | Float64 | Offensive part of `bpi`, in points; the two parts add up to `bpi`. |
+| `bpidefense` | Float64 | Defensive part of `bpi`, in points, where a higher value is a better defense. |
+| `chancewinconfortie` | Float64 | Chance to win or share the conference regular-season title, as a percentage; 0 or 100 once a season is over. Null for the few teams with no conference play, such as independents. |
+| `sosremrank` | Float64 | Rank of the schedule still to play by difficulty, 1 the hardest. Null for a team with no games left, so almost empty in a finished season. |
+| `wins` | Float64 | Wins in the team's record, conference and NCAA tournaments included. |
+| `losses` | Float64 | Losses in the team's record, conference and NCAA tournaments included. |
+| `projtotalwins` | Float64 | Projected overall wins: results to date plus BPI projections of the games left. |
+| `projtotallosses` | Float64 | Projected overall losses: results to date plus BPI projections of the games left. |
+| `confwins` | Float64 | Conference wins. Null for the few teams with no conference play, such as independents. |
+| `conflosses` | Float64 | Conference losses. Null for the few teams with no conference play, such as independents. |
+| `projconfwins` | Float64 | Projected conference wins: results to date plus BPI projections of the games left. |
+| `projconflosses` | Float64 | Projected conference losses: results to date plus BPI projections of the games left. |
+| `sorrank` | Float64 | Strength of record rank: how hard the team's record would be for a strong team to match against the same schedule. Many teams share a rank. |
+| `projectedtournamentseed` | Float64 | Projected NCAA tournament seed, 1 to 16. Null for teams outside the projected field. |
+| `projectedtournamentorder` | Float64 | Place of the team in ESPN's projected tournament order, 1 the first team in. |
+| `top50bpiwins` | Float64 | Wins over teams in the BPI top 50. |
+| `top50bpilosses` | Float64 | Losses to teams in the BPI top 50. |
+| `sospastrank` | Float64 | Rank of the schedule played so far by difficulty, 1 the hardest. |
+| `sosoutofconfpastrank` | Float64 | Rank of the non-conference schedule played so far by difficulty, 1 the hardest. Null in 2021. |
+| `projectedtournamentseed_tournament` | Float64 | `projectedtournamentseed` as ESPN repeats it in its tournament block. |
+| `projectedtournamentseedactual` | Float64 | Seed the team was given in the NCAA tournament. Null before 2018. In 2020, when no tournament was played, it is an average projected seed with decimals. |
+| `tournamentregion` | Float64 | Always null: ESPN sends no region. |
+| `chancencaachampion` | Float64 | Chance to win the NCAA tournament, as a percentage; 100 marks the champion of a finished season. Null before 2017. |
+| `chancechampgame` | Float64 | Chance to reach the title game, as a percentage. Null before 2017. |
+| `chancefinal4` | Float64 | Chance to reach the Final Four, as a percentage. Null before 2017. |
+| `chanceelite8` | Float64 | Chance to reach the Elite Eight, as a percentage. Null before 2017. |
+| `chancesweet16` | Float64 | Chance to reach the Sweet 16, as a percentage. Null before 2017. |
+| `chanceroundof32` | Float64 | Chance to reach the round of 32, as a percentage. Null before 2017. |
+
+```python
+load_mbb_team_power_index(seasons=2025)
+```
+
 ## load_mbb_team_crosswalk
 
 Release: [mbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_crosswalk) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_crosswalk/mbb_team_crosswalk_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-mbb-data/blob/main/docs/datasets/team_crosswalk.md)
