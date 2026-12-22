@@ -151,6 +151,13 @@ jobs:
         # The same command as the guard-tests-prepush hook. These turned main red after merges while the
         # offline suite that holds them ran on main only.
         run: uv run --frozen python tools/hooks/run_guards.py
+      - name: Report changed-file quality alongside the global gate
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: |
+          set -o pipefail
+          uv run --frozen python tools/changed_quality.py "$BASE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: mutation registry dry-run (every row's snippet occurs once, its test exists)
         run: uv run --frozen python tools/run_mutants.py --dry-run
       - name: mutation rows this change touches (source, test or registry row edited)
