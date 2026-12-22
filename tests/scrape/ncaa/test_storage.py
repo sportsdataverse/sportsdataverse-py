@@ -14,6 +14,7 @@ import pytest
 from sportsdataverse.scrape.ncaa import _storage, bundle, pages, parse
 
 _PATH = "reports/attendance?id=5"
+_MARKER = "<title>NCAA Statistics</title>"  # the storage payload is a captured roster
 _FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
 
 
@@ -28,7 +29,7 @@ def _capture(out, positive, ready, release, results):
         assert release.wait(90)
         return ("page", _html()) if positive else ("no_page", "")
 
-    with patch.object(pages, "_ask_page", response):
+    with patch.object(pages, "_ask_page", response), patch.object(pages, "_marker", return_value=_MARKER):
         results.put(pages.capture_pages([_PATH], out=out, fetcher_factory=object))
 
 
@@ -97,6 +98,7 @@ def test_failed_publication_keeps_previous_file(tmp_path, monkeypatch):
 def test_retry_only_explicitly_selected_empty_capture(tmp_path, monkeypatch):
     file = pages.page_file(tmp_path, _PATH)
     pages._store(file, "")
+    monkeypatch.setattr(pages, "_marker", lambda _: _MARKER)
     monkeypatch.setattr(pages, "_ask_page", lambda *_: ("page", _html()))
     assert list(pages.empty_pages([_PATH], out=tmp_path)) == [_PATH]
     assert pages.capture_pages([_PATH], out=tmp_path, fetcher_factory=object)["skipped"] == 1
