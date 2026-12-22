@@ -65,7 +65,9 @@ def _altitude_kft(df: pl.DataFrame) -> pl.Series:
     """Altitude of each kick in thousands of feet: by ``stadium_id``, else by ``home_team``, else 0."""
     club = pl.col("home_team").replace_strict(STADIUM_ALTITUDE, default=0.0, return_dtype=pl.Float64)
     if "stadium_id" in df.columns:
-        site = pl.col("stadium_id").replace_strict(STADIUM_ID_ALTITUDE, default=None, return_dtype=pl.Float64)
+        # An all-null column can arrive as Null or Float64, which text keys can't be compared with.
+        site = pl.col("stadium_id").cast(pl.Utf8)
+        site = site.replace_strict(STADIUM_ID_ALTITUDE, default=None, return_dtype=pl.Float64)
         club = pl.coalesce(site, club)
     return df.select((club / 1000.0).alias("altitude_kft"))["altitude_kft"]
 

@@ -72,6 +72,13 @@ def test_altitude_reads_the_stadium_before_the_home_club():
     assert k._altitude_kft(df.drop("stadium_id")).to_list() == pytest.approx([0.013, 0.013, 5.195, 0.0])
 
 
+@pytest.mark.parametrize("empty", [None, float("nan")])
+def test_an_empty_stadium_id_column_reads_the_home_club(empty):
+    df = pl.DataFrame({"home_team": ["DEN", "SF"], "stadium_id": [empty, empty]})
+    assert df.schema["stadium_id"] != pl.Utf8
+    assert k._altitude_kft(df).to_list() == pytest.approx([5.195, 0.013])
+
+
 def test_env_dome_neutralized(monkeypatch):
     monkeypatch.setattr(
         k,
