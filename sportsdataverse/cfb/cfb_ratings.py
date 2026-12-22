@@ -50,6 +50,10 @@ from sportsdataverse.cfb.cfb_prediction_constants import RatingsConfig, as_of_ra
 
 __all__ = ["cfb_ratings", "efficiency_ratings", "fei_ratings", "special_teams_ratings"]
 
+# Change when the efficiency fit or its play filter changes. Do not use this
+# variable to label already-fitted prediction constants.
+_RATINGS_ENGINE = "adj-epa-margin-2026-11-25"
+
 _OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "team_id": pl.Utf8,
     "adj_off_epa": pl.Float64,
@@ -57,6 +61,7 @@ _OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "adj_net": pl.Float64,
     "games": pl.Int64,
     "off_pace": pl.Float64,
+    "ratings_engine": pl.Utf8,
 }
 
 _ST_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -92,6 +97,7 @@ _RATINGS_OUTPUT_SCHEMA: dict[str, pl.PolarsDataType] = {
     "fei_off_rank": pl.Int64,
     "fei_def_rank": pl.Int64,
     "fei_net_rank": pl.Int64,
+    "ratings_engine": pl.Utf8,
 }
 
 # `load_cfb_pbp` serves the published `espn_cfb_pbp` asset, which ships ESPN's
@@ -255,7 +261,8 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
         A ``polars.DataFrame`` with one row per ``team_id``: ``team_id``
         (Utf8), ``adj_off_epa`` / ``adj_def_epa`` / ``adj_net`` (Float64),
         ``games`` (Int64), ``off_pace`` (Float64 -- scrimmage plays per game,
-        the tempo input the totals model consumes). Empty (zero-row,
+        the tempo input the totals model consumes), and ``ratings_engine``
+        (Utf8, efficiency-fit provenance). Empty (zero-row,
         correctly-typed) when every play is garbage time.
 
     Raises:
@@ -321,6 +328,7 @@ def efficiency_ratings(plays: pl.DataFrame, *, config: RatingsConfig | None = No
         )
         .with_columns(adj_net=pl.col("adj_off_epa") - pl.col("adj_def_epa"))
         .select("team_id", "adj_off_epa", "adj_def_epa", "adj_net", "games", "off_pace")
+        .with_columns(ratings_engine=pl.lit(_RATINGS_ENGINE))
     )
     return out
 
@@ -603,7 +611,8 @@ def cfb_ratings(
         (Float64, z-score of ``adj_net``), ``fei_off_rank`` (Int64, dense rank
         on ``fei_off`` descending), ``fei_def_rank`` (Int64, dense rank on
         ``fei_def`` **ascending** -- fewer drive EPA allowed ranks better),
-        ``fei_net_rank`` (Int64, dense rank on ``fei_net`` descending).
+        ``fei_net_rank`` (Int64, dense rank on ``fei_net`` descending), and ``ratings_engine``
+        (Utf8, efficiency-fit provenance).
         Zero-row (correctly-typed) when the requested season(s) have no
         published pbp/schedule asset, or when ``as_of_date`` filters out every
         play.
@@ -739,5 +748,6 @@ def cfb_ratings(
         "fei_off_rank",
         "fei_def_rank",
         "fei_net_rank",
+        "ratings_engine",
     )
     return out.to_pandas() if return_as_pandas else out

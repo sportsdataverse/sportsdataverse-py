@@ -7331,6 +7331,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "fei_off_rank": pl.Int64,
         "fei_def_rank": pl.Int64,
         "fei_net_rank": pl.Int64,
+        "ratings_engine": pl.String,
     },
     "loader_schemas:load_cfb_ratings_weekly": {
         "season": pl.Int64,
@@ -7351,6 +7352,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "fei_off_rank": pl.Int64,
         "fei_def_rank": pl.Int64,
         "fei_net_rank": pl.Int64,
+        "ratings_engine": pl.String,
         "through_week": pl.Int32,
     },
     "loader_schemas:load_cfb_receiving": {

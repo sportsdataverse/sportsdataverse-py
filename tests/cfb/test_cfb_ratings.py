@@ -187,6 +187,7 @@ def test_efficiency_ratings_empty_input_returns_documented_schema() -> None:
         "adj_net": pl.Float64,
         "games": pl.Int64,
         "off_pace": pl.Float64,
+        "ratings_engine": pl.Utf8,
     }
 
 
@@ -486,6 +487,7 @@ _RATINGS_COLUMNS = [
     "fei_off_rank",
     "fei_def_rank",
     "fei_net_rank",
+    "ratings_engine",
 ]
 
 _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
@@ -507,6 +509,7 @@ _RATINGS_SCHEMA: dict[str, pl.PolarsDataType] = {
     "fei_off_rank": pl.Int64,
     "fei_def_rank": pl.Int64,
     "fei_net_rank": pl.Int64,
+    "ratings_engine": pl.Utf8,
 }
 
 
@@ -616,6 +619,7 @@ def test_cfb_ratings_full_schema_and_ranks(monkeypatch: pytest.MonkeyPatch) -> N
 
     assert out.columns == _RATINGS_COLUMNS
     assert out.schema == _RATINGS_SCHEMA
+    assert out["ratings_engine"].unique().to_list() == ["adj-epa-margin-2026-11-25"]
     assert out.schema["team_id"] == pl.Utf8
     assert set(out["team_id"].to_list()) == {"A", "B"}
     assert out["season"].to_list() == [_SEASON, _SEASON]
@@ -867,3 +871,98 @@ def test_drop_kneel_downs_prefers_flag_and_validates() -> None:
 
     slim = pl.DataFrame({"pass": [0], "EPA": [0.1]})
     assert_frame_equal(_drop_kneel_downs(slim), slim)  # no flag, no text -> pass-through
+
+
+@pytest.mark.parametrize(
+    ("engine", "expected"),
+    [
+        ("current", "adj-epa-margin-2026-11-25"),
+        ("pre", "spread-aware-pre-2026-11-25"),
+    ],
+)
+def test_weekly_rebuild_replaces_published_engine(monkeypatch, engine, expected):
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    plays = _mini_plays()
+    published = efficiency_ratings(plays).with_columns(
+        season=pl.lit(2024, pl.Int64),
+        through_week=pl.lit(1, pl.Int32),
+        ratings_engine=pl.lit("stale-published-engine"),
+    )
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: published)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", lambda season: plays)
+    out = rebuild_tool.rebuild([2024], engine=engine)
+    assert out.height == published.height
+    assert out["ratings_engine"].unique().to_list() == [expected]
+    assert_frame_equal(
+        out.select("team_id", "adj_net_pre").sort("team_id"),
+        published.select("team_id", pl.col("adj_net").alias("adj_net_pre")).sort("team_id"),
+    )
+
+
+def test_rebuilding_a_captured_snapshot_keeps_the_original_backtest_baseline(monkeypatch):
+    """Seed a first-fit season without replacing the 2024 week-four baseline."""
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    fixtures = Path(__file__).parent / "fixtures" / "cfb_player_war"
+    plays = pl.read_parquet(fixtures / "pbp_2024_w01_04.parquet")
+    schedule = pl.read_parquet(fixtures / "schedule_2024_w01_04.parquet")
+    # The capture labels every game "regular". The rebuild reads ESPN's numeric code.
+    assert plays["season_type"].unique().to_list() == ["regular"]
+    monkeypatch.setattr(rebuild_tool, "load_cfb_pbp", lambda seasons: plays.with_columns(seasonType=pl.lit(2)))
+    monkeypatch.setattr(rebuild_tool, "load_cfb_schedule", lambda seasons: schedule)
+    weekly = pl.read_parquet(_FIX_PBP_2023.with_name("ratings_weekly_2024.parquet"))
+    home_ids = schedule["home_id"].cast(pl.String).to_list()
+    published = weekly.filter((pl.col("through_week") == 4) & pl.col("team_id").is_in(home_ids))
+    assert published.height == 34
+    assert not published["adj_net_pre"].equals(published["adj_net"])
+    # Diagonal concatenation by the release loader leaves a null adj_net_pre
+    # on a season that has never been rebuilt. Keep the two vintages together.
+    plays_2024 = rebuild_tool._season_plays(2024)
+    plays_2026 = pl.read_parquet(_FIX_PBP_2023.parents[1] / "cfb_adjusted_epa" / "fbs_plays_2026_wk1_4.parquet")
+    first_fit = rebuild_tool._pre_engine(plays_2026).with_columns(season=pl.lit(2026, pl.Int64), through_week=pl.lit(4))
+    mixed = pl.concat([published, first_fit], how="diagonal_relaxed")
+    assert mixed["adj_net_pre"].null_count() == first_fit.height == 138
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: mixed)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", {2024: plays_2024, 2026: plays_2026}.__getitem__)
+
+    rebuilt = rebuild_tool.rebuild([2024, 2026])
+    latest = rebuilt.filter(pl.col("season") == 2026)
+    assert not latest["adj_net_pre"].equals(latest["adj_net"])
+    for season, original, column in ((2024, published, "adj_net_pre"), (2026, first_fit, "adj_net")):
+        assert_frame_equal(
+            rebuilt.filter(pl.col("season") == season).select("team_id", "adj_net_pre").sort("team_id"),
+            original.select("team_id", pl.col(column).alias("adj_net_pre")).sort("team_id"),
+            check_exact=True,
+        )
+
+
+def test_pre_engine_rebuild_cannot_reuse_a_current_label(monkeypatch):
+    """Replay both engines on the same 2026 FBS capture with both win probability columns."""
+    from sportsdataverse.cfb.cfb_game_predict import assert_rating_scale
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    plays = pl.read_parquet(_FIX_PBP_2023.parents[1] / "cfb_adjusted_epa" / "fbs_plays_2026_wk1_4.parquet")
+    current = efficiency_ratings(plays).with_columns(season=pl.lit(2026, pl.Int64), through_week=pl.lit(4))
+    assert current["ratings_engine"].unique().to_list() == ["adj-epa-margin-2026-11-25"]
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: current)
+    monkeypatch.setattr(rebuild_tool, "_season_plays", lambda season: plays)
+
+    replay = rebuild_tool.rebuild([2026], engine="pre")
+    assert replay.height == current.height == 138
+    assert replay["ratings_engine"].unique().to_list() == ["spread-aware-pre-2026-11-25"]
+    assert_frame_equal(
+        replay.select("team_id", "adj_net_pre").sort("team_id"),
+        current.select("team_id", pl.col("adj_net").alias("adj_net_pre")).sort("team_id"),
+        check_exact=True,
+    )
+    with pytest.raises(ValueError, match="ratings_engine mismatch"):
+        assert_rating_scale(replay, strict=True)
+
+
+def test_rebuild_rejects_unknown_engine_before_loading_releases(monkeypatch):
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: pytest.fail("unexpected release read"))
+    with pytest.raises(ValueError, match="unsupported engine 'Pre'"):
+        rebuild_tool.rebuild([2024], engine="Pre")
