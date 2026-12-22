@@ -1040,6 +1040,7 @@ categories:
     modules:
       - sportsdataverse.analytics.rolling_windows
       - sportsdataverse.analytics.metric_curves
+      - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
       - sportsdataverse.football.drive_points
       - sportsdataverse.football.tendencies

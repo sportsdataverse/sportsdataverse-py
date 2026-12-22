@@ -77,6 +77,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_stats_game_report_spotlights` | [nba_stats_game_report_spotlights](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_game_report_spotlights) | — |
 | `load_nba_stats_handle_scores` | [nba_stats_handle_scores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_handle_scores) | — |
 | `load_nba_stats_shot_quality` | [nba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_shot_quality) | — |
+| `load_nba_stats_team_strength` | [nba_stats_team_strength](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_strength) | — |
 | `load_nba_stats_zone_defense` | [nba_stats_zone_defense](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_zone_defense) | — |
 
 ## Play
@@ -134,6 +135,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_stats_game_report_spotlights](loaders/stats-3.md#load_nba_stats_game_report_spotlights) | Release: nba_stats_game_report_spotlights · asset … |
 | [load_nba_stats_handle_scores](loaders/stats-3.md#load_nba_stats_handle_scores) | Release: nba_stats_handle_scores · asset … |
 | [load_nba_stats_shot_quality](loaders/stats-3.md#load_nba_stats_shot_quality) | Release: nba_stats_shot_quality · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_shot_quality/shot_quality_{season …` |
+| [load_nba_stats_team_strength](loaders/stats-3.md#load_nba_stats_team_strength) | Release: nba_stats_team_strength · asset … |
 | [load_nba_stats_zone_defense](loaders/stats-3.md#load_nba_stats_zone_defense) | Release: nba_stats_zone_defense · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_zone_defense/zone_defense_{season …` |
 
 ## Team

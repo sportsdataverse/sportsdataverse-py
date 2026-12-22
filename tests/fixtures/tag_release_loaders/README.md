@@ -20,13 +20,16 @@ first three rows are league rows whose `team_id` is null and would not exercise 
 The three `espn_nfl_adv_{player,position_group,team}_usage` files were downloaded again on 2026-12-21, after the
 producer added the red-zone share, air-yard and team touch columns.
 
+The two `*_stats_team_strength` files were downloaded on 2026-12-22 (the NBA one is `team_strength_2027.parquet`,
+the 2026-27 season in progress).
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |
 | `nfl_*`, `espn_nfl_adv_*`, `espn_nfl_drives`, `espn_nfl_player_box` | nfl-data |
 | `espn_nfl_depthcharts`, `espn_mlb_depthcharts` | cfbfastR-cfb-data (`python/espn_depthcharts_daily_snapshot.py`) |
 | `nba_stats_*` | hoopR-nba-stats-data |
-| `wnba_stats_shot_quality` | wehoop-wnba-stats-data |
+| `wnba_stats_shot_quality`, `wnba_stats_team_strength` | wehoop-wnba-stats-data |
 | `ncaa_mhockey_groups`, `ncaa_whockey_groups`, `ncaa_softball_crosswalk` | sdv-reference-data |
 
 Refresh after a producer changes a schema: download the new asset, take `head(3)` again, and update

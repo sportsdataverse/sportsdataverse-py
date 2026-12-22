@@ -1191,6 +1191,7 @@ files = [
     "sportsdataverse/analytics/rolling_windows.py",
     "sportsdataverse/analytics/metric_curves.py",
     "sportsdataverse/analytics/paper_index.py",
+    "sportsdataverse/analytics/basketball_percentiles.py",
     "sportsdataverse/analytics/defense_vs_position.py",
     "sportsdataverse/registry/__init__.py",
     "sportsdataverse/registry/__main__.py",

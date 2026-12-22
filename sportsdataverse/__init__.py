@@ -229,11 +229,20 @@ from sportsdataverse.validation import validate_game
 # Note: top-level sportsdataverse.rolling_windows is this FUNCTION (it shadows the old module
 # alias); the module is sportsdataverse.analytics.rolling_windows -- import its constants with
 # `from sportsdataverse.analytics.rolling_windows import WINDOWS`.
-from sportsdataverse.analytics.rolling_windows import football_events, rolling_windows, shot_events
+from sportsdataverse.analytics.rolling_windows import college_shot_events, football_events, rolling_windows, shot_events
 
 # Metric-by-continuous-axis curves (F4): same pattern -- top-level sportsdataverse.metric_curves
 # is the FUNCTION; import BUCKET_EDGES etc. from sportsdataverse.analytics.metric_curves.
-from sportsdataverse.analytics.metric_curves import football_attempts, metric_curves, nflfastr_attempts, shot_attempts
+from sportsdataverse.analytics.metric_curves import (
+    college_shot_attempts,
+    football_attempts,
+    metric_curves,
+    nflfastr_attempts,
+    shot_attempts,
+)
+
+# Basketball team-game percentile ladders (NBA, WNBA, MBB, WBB).
+from sportsdataverse.analytics.basketball_percentiles import basketball_percentiles, basketball_team_games
 
 # Defense vs position (TFD-2d): same pattern -- top-level sportsdataverse.defense_vs_position
 # is the FUNCTION; import PBP_COLUMNS etc. from sportsdataverse.analytics.defense_vs_position.

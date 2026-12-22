@@ -6,6 +6,276 @@ description: "Package — additional Python functions — Analytics — function
 ---
 # Package — additional Python functions — Analytics
 
+### basketball_percentiles {#basketball_percentiles}
+
+`basketball_percentiles(games: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+The percentile ladder of a season's team-games, one season after another.
+
+Every cell is the linear-interpolated quantile of its column over the season's team-games that
+have a value; a metric that fewer than half of them have is null on every rung. The ladder always
+climbs with the number itself: the 0.99 rung of `tov_pct` is a very turnover-prone night, not a
+good one. There is no `def_rtg` column because both teams of each game are counted, so its
+ladder is `off_rtg`'s; look a defense up there from the top down.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `games` | `DataFrame` |  | `basketball_team_games` rows of one league, any number of seasons. |
+
+**Returns**
+
+99 rows per season, `PERCENTILES_SCHEMA`: `pctile` (0.01-0.99), the `TEAM_GAME_METRICS`, `season` and `team_games` (the team-games ranked: ESPN's women's college box scores cover only part of the schedule before 2016-17).
+
+| col_name | type | description |
+|---|---|---|
+| `pctile` | Float64 | Rung of the ladder, 0.01 to 0.99. |
+| `pts` | Float64 | Value at this rung among the season's team-games of: points scored. Null when fewer than half the team-games have it. |
+| `possessions` | Float64 | Value at this rung among the season's team-games of: possessions of the game, the mean of the two teams' estimates (FGA - OREB + TOV + a free-throw share of FTA). Null when fewer than half the team-games have it. |
+| `pace` | Float64 | Value at this rung among the season's team-games of: possessions per regulation-length game (48 minutes in the NBA, 40 in the WNBA and college). Null when fewer than half the team-games have it. |
+| `off_rtg` | Float64 | Value at this rung among the season's team-games of: points scored per 100 possessions. Null when fewer than half the team-games have it. |
+| `net_rtg` | Float64 | Value at this rung among the season's team-games of: offensive rating minus the opponent's, per 100 possessions. Null when fewer than half the team-games have it. |
+| `efg_pct` | Float64 | Value at this rung among the season's team-games of: effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `ts_pct` | Float64 | Value at this rung among the season's team-games of: true shooting percentage, points over two times (FGA + a free-throw share of FTA) (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `fg_pct` | Float64 | Value at this rung among the season's team-games of: field-goal percentage (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `fg2_pct` | Float64 | Value at this rung among the season's team-games of: two-point percentage (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `fg3_pct` | Float64 | Value at this rung among the season's team-games of: three-point percentage (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `ft_pct` | Float64 | Value at this rung among the season's team-games of: free-throw percentage (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `fg3a_rate` | Float64 | Value at this rung among the season's team-games of: three-point attempts per field-goal attempt. Null when fewer than half the team-games have it. |
+| `ft_rate` | Float64 | Value at this rung among the season's team-games of: free-throw attempts per field-goal attempt. Null when fewer than half the team-games have it. |
+| `tov_pct` | Float64 | Value at this rung among the season's team-games of: turnovers over FGA + a free-throw share of FTA + turnovers (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `orb_pct` | Float64 | Value at this rung among the season's team-games of: offensive rebounds over own offensive plus opponent defensive rebounds (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `drb_pct` | Float64 | Value at this rung among the season's team-games of: defensive rebounds over own defensive plus opponent offensive rebounds (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `ast_pct` | Float64 | Value at this rung among the season's team-games of: assists per made field goal (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `stl_pct` | Float64 | Value at this rung among the season's team-games of: steals per opponent possession (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `blk_pct` | Float64 | Value at this rung among the season's team-games of: blocks per opponent two-point attempt (a 0-1 fraction). Null when fewer than half the team-games have it. |
+| `reb` | Float64 | Value at this rung among the season's team-games of: total rebounds as the box reports them; some older seasons include team rebounds. Null when fewer than half the team-games have it. |
+| `ast` | Float64 | Value at this rung among the season's team-games of: assists. Null when fewer than half the team-games have it. |
+| `stl` | Float64 | Value at this rung among the season's team-games of: steals. Null when fewer than half the team-games have it. |
+| `blk` | Float64 | Value at this rung among the season's team-games of: blocks. Null when fewer than half the team-games have it. |
+| `tov` | Float64 | Value at this rung among the season's team-games of: turnovers, team turnovers included. Null when fewer than half the team-games have it. |
+| `season` | Int64 | Season the ladder covers, as its END year (calendar year for the WNBA). |
+| `team_games` | Int64 | Team-games ranked: two per counted game. |
+
+**Example**
+
+```python
+from sportsdataverse.wnba import load_wnba_schedule, load_wnba_team_boxscore
+from sportsdataverse.analytics.basketball_percentiles import basketball_percentiles, basketball_team_games
+
+games = basketball_team_games(load_wnba_team_boxscore([2026]), load_wnba_schedule([2026]), "wnba")
+ladder = basketball_percentiles(games)
+
+# Pipeline next step (one line)
+
+ladder.filter(ladder["pctile"].is_in([0.1, 0.5, 0.9])).select("pctile", "off_rtg", "tov_pct")
+```
+
+### basketball_team_games {#basketball_team_games}
+
+`basketball_team_games(team_box: 'pl.DataFrame', schedule: 'pl.DataFrame', league: 'str') -> 'pl.DataFrame'`
+
+One row per team and game with the rates a percentile ladder ranks.
+
+Counted: completed regular-season and postseason games (ESPN season types 2 and 3) whose box has
+one home and one away team with field-goal attempts on both sides. NBA and WNBA All-Star games
+and in-season Cup finals are out, and so is the NBA play-in (season type 5). A college game
+counts only when both teams are Division I
+(`sportsdataverse.mbb.mbb_college_season.college_teams`), so blowouts of lower-division
+guests do not stretch the ladder.
+
+`possessions`, `pace`, `off_rtg`, `efg_pct`, `ft_rate`, `tov_pct` and `orb_pct` equal
+`sportsdataverse.nba.nba_game_page.team_game_rates`, null rules included: women's college
+boxes before 2009 record no turnovers, so everything built on possessions is null there, and an
+NBA box whose offensive and defensive rebounds do not add up to the total (every season through
+2018-19, most of 2019-20 and part of 2020-21) has null rebound rates. Women's college boxes before
+2010 that show no assists, steals or blocks for either team did not record them: null, not 0.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `team_box` | `DataFrame` |  | `load_{nba,wnba,mbb,wbb}_team_boxscore` rows, any number of seasons. |
+| `schedule` | `DataFrame` |  | `load_{nba,wnba,mbb,wbb}_schedule` rows for the same seasons. |
+| `league` | `str` |  | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. |
+
+**Returns**
+
+`TEAM_GAMES_SCHEMA`, sorted by season, game and team. Shares are 0-1 fractions; ratings are per 100 possessions; `pace` is possessions per regulation length. `ast_pct` is assists per made field goal, `stl_pct` steals per opponent possession and `blk_pct` blocks per opponent two-point attempt. `net_rtg` is `off_rtg` minus the opponent's.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (calendar year for the WNBA). |
+| `game_id` | Int64 | ESPN game id. |
+| `team_id` | Int64 | ESPN id of the team the row describes. |
+| `opponent_team_id` | Int64 | ESPN id of the opponent. |
+| `pts` | Float64 | Points scored; null when the box cannot support it. |
+| `possessions` | Float64 | Possessions of the game, the mean of the two teams' estimates (FGA - OREB + TOV + a free-throw share of FTA); null when the box cannot support it. |
+| `pace` | Float64 | Possessions per regulation-length game (48 minutes in the NBA, 40 in the WNBA and college); null when the box cannot support it. |
+| `off_rtg` | Float64 | Points scored per 100 possessions; null when the box cannot support it. |
+| `net_rtg` | Float64 | Offensive rating minus the opponent's, per 100 possessions; null when the box cannot support it. |
+| `efg_pct` | Float64 | Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA (a 0-1 fraction); null when the box cannot support it. |
+| `ts_pct` | Float64 | True shooting percentage, points over two times (FGA + a free-throw share of FTA) (a 0-1 fraction); null when the box cannot support it. |
+| `fg_pct` | Float64 | Field-goal percentage (a 0-1 fraction); null when the box cannot support it. |
+| `fg2_pct` | Float64 | Two-point percentage (a 0-1 fraction); null when the box cannot support it. |
+| `fg3_pct` | Float64 | Three-point percentage (a 0-1 fraction); null when the box cannot support it. |
+| `ft_pct` | Float64 | Free-throw percentage (a 0-1 fraction); null when the box cannot support it. |
+| `fg3a_rate` | Float64 | Three-point attempts per field-goal attempt; null when the box cannot support it. |
+| `ft_rate` | Float64 | Free-throw attempts per field-goal attempt; null when the box cannot support it. |
+| `tov_pct` | Float64 | Turnovers over FGA + a free-throw share of FTA + turnovers (a 0-1 fraction); null when the box cannot support it. |
+| `orb_pct` | Float64 | Offensive rebounds over own offensive plus opponent defensive rebounds (a 0-1 fraction); null when the box cannot support it. |
+| `drb_pct` | Float64 | Defensive rebounds over own defensive plus opponent offensive rebounds (a 0-1 fraction); null when the box cannot support it. |
+| `ast_pct` | Float64 | Assists per made field goal (a 0-1 fraction); null when the box cannot support it. |
+| `stl_pct` | Float64 | Steals per opponent possession (a 0-1 fraction); null when the box cannot support it. |
+| `blk_pct` | Float64 | Blocks per opponent two-point attempt (a 0-1 fraction); null when the box cannot support it. |
+| `reb` | Float64 | Total rebounds as the box reports them; some older seasons include team rebounds; null when the box cannot support it. |
+| `ast` | Float64 | Assists; null when the box cannot support it. |
+| `stl` | Float64 | Steals; null when the box cannot support it. |
+| `blk` | Float64 | Blocks; null when the box cannot support it. |
+| `tov` | Float64 | Turnovers, team turnovers included; null when the box cannot support it. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | Unknown `league`. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import load_wbb_schedule, load_wbb_team_boxscore
+from sportsdataverse.analytics.basketball_percentiles import basketball_team_games
+
+games = basketball_team_games(load_wbb_team_boxscore([2026]), load_wbb_schedule([2026]), "wbb")
+
+# Pipeline next step (one line)
+
+games.sort("off_rtg", descending=True).select("game_id", "team_id", "off_rtg", "pts").head()
+```
+
+### college_shot_attempts {#college_shot_attempts}
+
+`college_shot_attempts(shots: 'pl.DataFrame', league: 'str') -> 'pl.DataFrame'`
+
+`fg_pct_by_shot_distance` attempts from released `ncaa_{mbb,wbb}_shots`.
+
+The source is the stats.ncaa.org shot chart (2019 on), whose `dist_ft` is never null. ESPN's
+college play-by-play is not used: it has almost no shot coordinates before 2025-26.
+
+Only shots by Division I teams count (rows with an `espn_team_id`; the others are the
+lower-division side of a non-conference game). The NCAA files one id per player per SEASON, so a
+`player` curve belongs to one season: join seasons on the name, not on the id.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | `load_ncaa_{mbb,wbb}_shots` rows, any number of seasons (project to `COLLEGE_SHOT_ATTEMPT_COLUMNS`). |
+| `league` | `str` |  | `"mbb"` or `"wbb"`. |
+
+**Returns**
+
+one row per shot, `ATTEMPT_SCHEMA`: `season` is the END year, `player_id` the stats.ncaa.org player id (null where the chart names no shooter; the shot still counts for the team and league), `team_id` the ESPN team id, `team_name` the NCAA team name and `id_source` `ncaa`. No EPA.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (2026 = 2025-26). |
+| `metric` | String | Always "fg_pct_by_shot_distance". |
+| `player_id` | String | stats.ncaa.org player id of the shooter as text. The NCAA files a new id every season; null where the chart names no shooter. |
+| `player_name` | String | Shooter's name as the shot chart carries it; null when it names nobody. |
+| `team_id` | String | ESPN team id of the shooting team, as text. |
+| `team_name` | String | NCAA name of the shooting team. |
+| `down` | Int64 | Not used for shots; always null. |
+| `x` | Float64 | Shot distance in feet, from the shot chart. |
+| `success` | Boolean | Whether the shot was made. |
+| `epa` | Float64 | Not used for shots; always null. |
+| `id_source` | String | Always "ncaa": the source of player_id. team_id is ESPN's. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `TypeError` | An id column is float. |
+| `ValueError` | `league` is not `"mbb"` or `"wbb"`. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wbb import load_ncaa_wbb_shots
+from sportsdataverse.analytics.metric_curves import college_shot_attempts, metric_curves
+
+curves = metric_curves(college_shot_attempts(load_ncaa_wbb_shots([2026]), "wbb"), "wbb")
+
+# Pipeline next step (one line)
+
+curves.filter(pl.col("entity_type") == "league").select("x_lo", "attempts", "rate")
+```
+
+### college_shot_events {#college_shot_events}
+
+`college_shot_events(shots: 'pl.DataFrame', schedule: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Field-goal-attempt events from released ESPN men's / women's college shots.
+
+The college twin of `shot_events`: every attempt is an `fga` event (metric `fg_pct`) and a
+three-point attempt is also an `fg3a` event (metric `fg3_pct`); `value` is 1.0 for a make, 0.0
+for a miss. ESPN is the source because its athlete ids follow a player across seasons and schools;
+the stats.ncaa.org ids change every season.
+
+Counted: regular-season and postseason games (ESPN season types 2 and 3), shooters with an id who
+play for a Division I team that season
+(`sportsdataverse.mbb.mbb_college_season.college_teams`). A three is a play worth 3 points or typed
+as one, since ESPN left the value 0 on misses before 2014. Games ESPN logged twice, mostly in 2014-15, are
+counted once. `seq` is the release's row order, which is the play order.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `shots` | `DataFrame` |  | `load_{mbb,wbb}_shots` rows, any number of seasons (project to `COLLEGE_SHOT_COLUMNS`). |
+| `schedule` | `DataFrame` |  | `load_{mbb,wbb}_schedule` rows covering every game in `shots`. |
+
+**Returns**
+
+one row per attempt x unit, `EVENT_SCHEMA`. `season` is the END year, `entity_id` the ESPN athlete id and `entity_name` ESPN's name, which it leaves null on about a quarter of women's shots from 2004 to 2013.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its END year (2026 = 2025-26). |
+| `entity_type` | String | Always "player". |
+| `entity_id` | String | ESPN athlete id of the shooter as text; it follows the player across seasons and schools. |
+| `entity_name` | String | Shooter's name; ESPN leaves it null on about a quarter of women's shots from 2004 to 2013. |
+| `team_id` | String | ESPN team id of the shooter's team for this attempt, as text. |
+| `window_unit` | String | Event unit: "fga" for every field-goal attempt, "fg3a" for a three-point attempt, which appears under both. |
+| `metric` | String | Rate the event feeds: "fg_pct" for "fga" rows, "fg3_pct" for "fg3a" rows. |
+| `game_id` | String | ESPN game id as text; regular-season and postseason games only. |
+| `event_date` | Date | Date of the game, from the schedule. |
+| `seq` | Int64 | Zero-based order of the shot within its game, in the release's row order (the play order). |
+| `value` | Float64 | 1.0 for a make, 0.0 for a miss. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `TypeError` | `athlete_id_1` or `team_id` is float. |
+| `ValueError` | A shot's game is not in `schedule`, or `schedule` repeats a `game_id`. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb import load_mbb_schedule, load_mbb_shots
+from sportsdataverse.analytics.rolling_windows import college_shot_events, rolling_windows
+
+ev = college_shot_events(load_mbb_shots([2025, 2026]), load_mbb_schedule([2025, 2026]))
+rw = rolling_windows(ev, 2026)
+
+# Pipeline next step (one line)
+
+rw.filter((pl.col("window_unit") == "fg3a") & pl.col("qualified")).sort("delta_prev_rank")
+```
+
 ### defense_vs_position {#defense_vs_position}
 
 `defense_vs_position(pbp: 'pl.DataFrame', rosters: 'pl.DataFrame', league: 'str') -> 'pl.DataFrame'`
@@ -229,7 +499,7 @@ League, team and player rate curves from an `ATTEMPT_SCHEMA` frame.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `attempts` | `DataFrame` |  | one row per attempt x metric (from an adapter), any number of seasons. |
-| `league` | `str` |  | `"cfb"`, `"nfl"`, `"nba"` or `"wnba"`. The curves are league-agnostic; `league` only supplies the default `id_source` (`ID_SOURCE`) when the attempts frame carries no `id_source` column. An adapter's column wins, so the ESPN adapter on NFL pbp keeps `espn` whatever `league` says. |
+| `league` | `str` |  | `"cfb"`, `"nfl"`, `"nba"`, `"wnba"`, `"mbb"` or `"wbb"`. The curves are league-agnostic; `league` only supplies the default `id_source` (`ID_SOURCE`) when the attempts frame carries no `id_source` column. An adapter's column wins, so the ESPN adapter on NFL pbp keeps `espn` whatever `league` says. |
 
 **Returns**
 
