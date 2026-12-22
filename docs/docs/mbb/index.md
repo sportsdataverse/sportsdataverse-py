@@ -457,6 +457,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_groups`](reference/loaders/other#load_mbb_groups) | [`load_mbb_groups`](https://hoopR.sportsdataverse.org/reference/load_mbb_groups.html) |
 | [`load_mbb_officials`](reference/loaders/other#load_mbb_officials) | [`load_mbb_officials`](https://hoopR.sportsdataverse.org/reference/load_mbb_officials.html) |
 | [`load_mbb_pbp`](reference/loaders/other#load_mbb_pbp) | [`load_mbb_pbp`](https://hoopR.sportsdataverse.org/reference/load_mbb_pbp.html) |
+| [`load_mbb_percentiles`](reference/loaders/other#load_mbb_percentiles) | [`load_mbb_percentiles`](https://hoopR.sportsdataverse.org/reference/load_mbb_percentiles.html) |
 | [`load_mbb_player_aliases`](reference/loaders/player#load_mbb_player_aliases) | [`load_mbb_player_aliases`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_aliases.html) |
 | [`load_mbb_player_boxscore`](reference/loaders/player#load_mbb_player_boxscore) | [`load_mbb_player_box`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_box.html) |
 | [`load_mbb_player_core`](reference/loaders/player#load_mbb_player_core) | [`load_mbb_player_core`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_core.html) |
@@ -464,6 +465,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_player_season_stats`](reference/loaders/player#load_mbb_player_season_stats) | [`load_mbb_player_stats`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_stats.html) |
 | [`load_mbb_player_value`](reference/loaders/player#load_mbb_player_value) | [`load_mbb_player_value`](https://hoopR.sportsdataverse.org/reference/load_mbb_player_value.html) |
 | [`load_mbb_ratings`](reference/loaders/other#load_mbb_ratings) | [`load_mbb_ratings`](https://hoopR.sportsdataverse.org/reference/load_mbb_ratings.html) |
+| [`load_mbb_rolling_windows`](reference/loaders/other#load_mbb_rolling_windows) | [`load_mbb_rolling_windows`](https://hoopR.sportsdataverse.org/reference/load_mbb_rolling_windows.html) |
 | [`load_mbb_rosters`](reference/loaders/other#load_mbb_rosters) | [`load_mbb_rosters`](https://hoopR.sportsdataverse.org/reference/load_mbb_rosters.html) |
 | [`load_mbb_schedule`](reference/loaders/schedule#load_mbb_schedule) | [`load_mbb_schedule`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule.html) |
 | [`load_mbb_schedule_crosswalk`](reference/loaders/schedule#load_mbb_schedule_crosswalk) | [`load_mbb_schedule_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_schedule_crosswalk.html) |
@@ -476,6 +478,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`load_mbb_team_season_stats`](reference/loaders/team#load_mbb_team_season_stats) | [`load_mbb_team_stats`](https://hoopR.sportsdataverse.org/reference/load_mbb_team_stats.html) |
 | [`load_ncaa_mbb_lineups`](reference/loaders/ncaa#load_ncaa_mbb_lineups) | [`load_ncaa_mbb_lineups`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_lineups.html) |
 | [`load_ncaa_mbb_matchup_stints`](reference/loaders/ncaa#load_ncaa_mbb_matchup_stints) | [`load_ncaa_mbb_matchup_stints`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_matchup_stints.html) |
+| [`load_ncaa_mbb_metric_curves`](reference/loaders/ncaa#load_ncaa_mbb_metric_curves) | [`load_ncaa_mbb_metric_curves`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_metric_curves.html) |
 | [`load_ncaa_mbb_pbp`](reference/loaders/ncaa#load_ncaa_mbb_pbp) | [`load_ncaa_mbb_pbp`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_pbp.html) |
 | [`load_ncaa_mbb_player_box`](reference/loaders/ncaa#load_ncaa_mbb_player_box) | [`load_ncaa_mbb_player_box`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_player_box.html) |
 | [`load_ncaa_mbb_possessions`](reference/loaders/ncaa#load_ncaa_mbb_possessions) | [`load_ncaa_mbb_possessions`](https://hoopR.sportsdataverse.org/reference/load_ncaa_mbb_possessions.html) |
@@ -494,6 +497,9 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ho
 | [`ncaa_espn_school_seasons`](reference/additional/ids-and-crosswalks#ncaa_espn_school_seasons) | [`load_mbb_ncaa_espn_school_seasons`](https://hoopR.sportsdataverse.org/reference/load_mbb_ncaa_espn_school_seasons.html) |
 | [`ncaa_espn_schools`](reference/additional/ids-and-crosswalks#ncaa_espn_schools) | [`load_mbb_ncaa_espn_schools`](https://hoopR.sportsdataverse.org/reference/load_mbb_ncaa_espn_schools.html) |
 | [`ncaa_espn_team_crosswalk`](reference/additional/ids-and-crosswalks#ncaa_espn_team_crosswalk) | [`load_mbb_ncaa_espn_team_crosswalk`](https://hoopR.sportsdataverse.org/reference/load_mbb_ncaa_espn_team_crosswalk.html) |
+| [`ncaa_pbp_canonical`](reference/additional/stats-ncaa-org-4#ncaa_pbp_canonical) | [`ncaa_pbp_canonical`](https://hoopR.sportsdataverse.org/reference/ncaa_pbp_canonical.html) |
+| [`ncaa_pbp_shot_locations`](reference/additional/stats-ncaa-org-4#ncaa_pbp_shot_locations) | [`ncaa_pbp_shot_locations`](https://hoopR.sportsdataverse.org/reference/ncaa_pbp_shot_locations.html) |
+| [`ncaa_possessions_canonical`](reference/additional/stats-ncaa-org-4#ncaa_possessions_canonical) | [`ncaa_possessions_canonical`](https://hoopR.sportsdataverse.org/reference/ncaa_possessions_canonical.html) |
 | [`torvik_game_schedule`](reference/torvik#torvik_game_schedule) | [`torvik_game_schedule`](https://hoopR.sportsdataverse.org/reference/torvik_game_schedule.html) |
 | [`torvik_game_stats`](reference/torvik#torvik_game_stats) | [`torvik_game_stats`](https://hoopR.sportsdataverse.org/reference/torvik_game_stats.html) |
 | [`torvik_player_stats`](reference/torvik#torvik_player_stats) | [`torvik_player_stats`](https://hoopR.sportsdataverse.org/reference/torvik_player_stats.html) |
