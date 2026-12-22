@@ -6,496 +6,605 @@ sidebar_position: 16
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/16_international_basketball_intro.ipynb
 ---
 
-# 🏀🌍 International basketball with `sportsdataverse-py`
+# 🏀 EuroLeague, British, Australian and Spanish basketball
 
 > This page is the executed notebook [`16_international_basketball_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/16_international_basketball_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/16_international_basketball_intro.ipynb) to run it yourself.
 
-The NBA is one league; the rest of the basketball world is dozens. `sportsdataverse-py` wraps the
-feeds behind the biggest of them, and this notebook tours four:
+The NBA is one league. This page covers four others: the EuroLeague, Super League Basketball in Britain, the NBL in Australia and
+Spain's Liga Endesa. No key needed, and the same package covers more than twenty.
 
-| League | Module | Provider |
-|---|---|---|
-| EuroLeague | `sportsdataverse.basketball.euroleague` | EuroLeague Competition Engine |
-| Super League Basketball (UK) | `sportsdataverse.basketball.genius` | Genius Sports LiveStats |
-| NBL (Australia) | `sportsdataverse.basketball.nbl_au` | NBL Rosetta |
-| Liga Endesa (Spain) | `sportsdataverse.basketball.acb` | ACB |
+It ends with a [recipe](#recipe-how-much-can-you-lose-by) for a question every European coach has faced: you are losing on the
+road, the game is gone, and every point still matters. How much can you lose by and still win the pair of games at home?
 
-No API keys, polars by default (`return_as_pandas=True` for pandas), and at the end a EuroLeague
-shot chart drawn on a FIBA court with [sdvplot](https://sdvplot.sportsdataverse.org/). 🎯
-
-## 🧰 The toolbox
-
-| Function | What it gives you |
-|---|---|
-| [`euroleague_seasons`](../euroleague/reference/euroleague/other.md#euroleague_seasons) | Seasons of a competition (`E` = EuroLeague, `U` = EuroCup) |
-| [`euroleague_games`](../euroleague/reference/euroleague/other.md#euroleague_games) | Every game of a season, played or not |
-| [`euroleague_standings`](../euroleague/reference/euroleague/other.md#euroleague_standings) | Standings after a round |
-| [`euroleague_game_points`](../euroleague/reference/euroleague/game.md#euroleague_game_points) | Shot chart of one game (`coord_x` / `coord_y` in cm) |
-| [`slb_competitions`](../genius/reference/additional/genius-sports-livestats-4.md#slb_competitions) | SLB competitions with their END-year season |
-| [`slb_schedule`](../genius/reference/additional/genius-sports-livestats-5.md#slb_schedule) | Every match of an SLB season |
-| [`slb_player_box`](../genius/reference/additional/genius-sports-livestats-5.md#slb_player_box) | Player box score of a finished SLB game |
-| [`slb_shots`](../genius/reference/additional/genius-sports-livestats-5.md#slb_shots) | Shot chart of a finished SLB game |
-| [`nbl_rosetta_standings`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_standings) | NBL regular-season ladder |
-| [`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) | Matches of an NBL season |
-| [`acb_standings`](../acb/reference/acb/other.md#acb_standings) | Liga Endesa table after a round |
-| [`acb_calendar`](../acb/reference/acb/other-2.md#acb_calendar) | Every round of a season with its games |
-
-Genius LiveStats serves many leagues (`wbbl_*`, `bal_*`, `nznbl_*`, `esake_*`, `lfb_*`, ...) with the
-same shape, so the SLB recipes below work for every one of them.
-
-## 🔌 Setup
+## Setup
 
 ```sh
 pip install "sportsdataverse[sdvplot,sportypy]"
 ```
 
-The `sdvplot` extra brings in sdvplot and matplotlib; the `sportypy` extra (GPL-3.0, kept separate on
-purpose) draws the court.
+The two extras are only for the shot chart: [sdvplot](https://sdvplot.sportsdataverse.org/) and the court it draws on.
+
+| You want | Use |
+|---|---|
+| EuroLeague and EuroCup games | [`euroleague_games`](../euroleague/reference/euroleague/other.md#euroleague_games) |
+| The EuroLeague table after any round | [`euroleague_standings`](../euroleague/reference/euroleague/other.md#euroleague_standings) |
+| Every shot of a EuroLeague game | [`euroleague_game_points`](../euroleague/reference/euroleague/game.md#euroleague_game_points) |
+| British games, box scores and shots | [`slb_schedule`](../genius/reference/additional/genius-sports-livestats-5.md#slb_schedule), [`slb_player_box`](../genius/reference/additional/genius-sports-livestats-5.md#slb_player_box), [`slb_shots`](../genius/reference/additional/genius-sports-livestats-5.md#slb_shots) |
+| The Australian table and games | [`nbl_rosetta_standings`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_standings), [`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) |
+| The Spanish table and games | [`acb_standings`](../acb/reference/acb/other.md#acb_standings), [`acb_calendar`](../acb/reference/acb/other-2.md#acb_calendar) |
+
+**Watch the season.** The EuroLeague names a season by the year it starts, so 2025-26 is `E2025`. The other three use the year it
+ends, so the same season is `2026`.
 
 
 ```python
 import matplotlib.pyplot as plt
 import polars as pl
-
-from sportsdataverse.basketball import euroleague as el
+import sdvplot
 from sportsdataverse.basketball import acb, genius, nbl_au
+from sportsdataverse.basketball import euroleague as el
 
-pl.Config.set_tbl_rows(10)
+SEASON = 2026
+EUROLEAGUE_SEASON = f"E{SEASON - 1}"
+```
+
+## EuroLeague
+
+One request returns a whole season of games. Swap the `E` for a `U` to get the EuroCup. The Final Four of 2025-26:
+
+
+```python
+games = el.euroleague_games("E", EUROLEAGUE_SEASON)
+games.filter(pl.col("phase_type_code") == "FF").sort("utc_date").select(
+    pl.col("utc_date").str.slice(0, 10).alias("date"),
+    "game_code",
+    "local_club_name",
+    "local_score",
+    "road_club_name",
+    "road_score",
+)
 ```
 
 
 
 
-    polars.config.Config
+    shape: (3, 6)
+    ┌────────────┬───────────┬────────────────────┬─────────────┬─────────────────┬────────────┐
+    │ date       ┆ game_code ┆ local_club_name    ┆ local_score ┆ road_club_name  ┆ road_score │
+    │ ---        ┆ ---       ┆ ---                ┆ ---         ┆ ---             ┆ ---        │
+    │ str        ┆ str       ┆ str                ┆ i64         ┆ str             ┆ i64        │
+    ╞════════════╪═══════════╪════════════════════╪═════════════╪═════════════════╪════════════╡
+    │ 2026-05-22 ┆ 404       ┆ Olympiacos Piraeus ┆ 79          ┆ Fenerbahce Beko ┆ 61         │
+    │            ┆           ┆                    ┆             ┆ Istanbul        ┆            │
+    │ 2026-05-22 ┆ 405       ┆ Valencia Basket    ┆ 90          ┆ Real Madrid     ┆ 105        │
+    │ 2026-05-24 ┆ 406       ┆ Olympiacos Piraeus ┆ 92          ┆ Real Madrid     ┆ 85         │
+    └────────────┴───────────┴────────────────────┴─────────────┴─────────────────┴────────────┘
 
 
 
-Provider feeds are seasonal and occasionally rate-limited, so a tiny `safe()` helper runs each call
-defensively: you get the frame when the feed is up, and a one-line skip when it isn't, naming whether
-the answer was *nothing there* (`NoDataError`) or *the fetch failed* (`AssetFetchError`). 🛟
+The table takes a round number, so you can see how it stood at any point. Round 38 was the last:
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
+table = el.euroleague_standings("E", EUROLEAGUE_SEASON, "38")
+table.select(
+    "position", "club_editorial_name", "games_won", "games_lost", "points_difference", "home_record", "away_record"
+).head(10)
 ```
 
-## 🇪🇺 EuroLeague
 
-Season codes are the competition letter plus the START year (`E2025` is 2025-26). We take the newest
-season that has a played game, so the notebook works in the off-season too.
+
+
+    shape: (10, 7)
+    ┌──────────┬─────────────────┬───────────┬────────────┬────────────────┬─────────────┬─────────────┐
+    │ position ┆ club_editorial_ ┆ games_won ┆ games_lost ┆ points_differe ┆ home_record ┆ away_record │
+    │ ---      ┆ name            ┆ ---       ┆ ---        ┆ nce            ┆ ---         ┆ ---         │
+    │ i64      ┆ ---             ┆ i64       ┆ i64        ┆ ---            ┆ str         ┆ str         │
+    │          ┆ str             ┆           ┆            ┆ str            ┆             ┆             │
+    ╞══════════╪═════════════════╪═══════════╪════════════╪════════════════╪═════════════╪═════════════╡
+    │ 1        ┆ Olympiacos      ┆ 26        ┆ 12         ┆ +262           ┆ 16-3        ┆ 10-9        │
+    │ 2        ┆ Valencia        ┆ 25        ┆ 13         ┆ +175           ┆ 16-3        ┆ 9-10        │
+    │ 3        ┆ Real            ┆ 24        ┆ 14         ┆ +186           ┆ 18-1        ┆ 6-13        │
+    │ 4        ┆ Fenerbahce      ┆ 24        ┆ 14         ┆ +53            ┆ 14-5        ┆ 10-9        │
+    │ 5        ┆ Zalgiris        ┆ 23        ┆ 15         ┆ +179           ┆ 14-5        ┆ 9-10        │
+    │ 6        ┆ Hapoel Tel Aviv ┆ 23        ┆ 15         ┆ +118           ┆ 13-6        ┆ 10-9        │
+    │ 7        ┆ Panathinaikos   ┆ 22        ┆ 16         ┆ +86            ┆ 13-6        ┆ 9-10        │
+    │ 8        ┆ Monaco          ┆ 22        ┆ 16         ┆ +135           ┆ 14-5        ┆ 8-11        │
+    │ 9        ┆ Barcelona       ┆ 21        ┆ 17         ┆ +20            ┆ 12-7        ┆ 9-10        │
+    │ 10       ┆ Crvena Zvezda   ┆ 21        ┆ 17         ┆ +42            ┆ 13-6        ┆ 8-11        │
+    └──────────┴─────────────────┴───────────┴────────────┴────────────────┴─────────────┴─────────────┘
+
+
+
+### A shot chart
+
+[`euroleague_game_points`](../euroleague/reference/euroleague/game.md#euroleague_game_points) has a row for every shot and every free
+throw that went in. This is the final, game 406. The coordinates are in centimeters from the basket, and
+[`court_coords`](https://sdvplot.sportsdataverse.org/docs/reference/court_coords) turns them into the meters of the court:
 
 
 ```python
-seasons = safe("EuroLeague seasons", lambda: el.euroleague_seasons("E"))
-season_code, games = None, None
-if seasons is not None:
-    for code in seasons.sort("year", descending=True)["code"].head(3):
-        g = safe(f"games {code}", lambda code=code: el.euroleague_games("E", code))
-        if g is not None and g.filter(pl.col("played") == True).height:
-            season_code, games = code, g
-            break
-print("season:", season_code, "| games:", None if games is None else games.shape)
+final = el.euroleague_game_points("406", EUROLEAGUE_SEASON)
+shots = final.filter(pl.col("id_action").str.contains("FG")).with_columns(made=pl.col("points") > 0)
+shots = sdvplot.court_coords(shots, x="coord_x", y="coord_y", provider="euroleague")
+
+fig, axes = plt.subplots(1, 2, figsize=(10, 5.4))
+for ax, (team, name, color) in zip(axes, [("OLY", "Olympiacos", "#d3122e"), ("MAD", "Real Madrid", "#4b2e83")]):
+    mine = shots.filter(pl.col("team") == team)
+    sdvplot.surface("fiba", ax=ax, display_range="defense")
+    hit, miss = mine.filter(pl.col("made") == True), mine.filter(pl.col("made") == False)
+    ax.scatter(miss["court_x"], miss["court_y"], s=38, facecolor="white", edgecolor=color, zorder=20)
+    ax.scatter(hit["court_x"], hit["court_y"], s=38, color=color, zorder=21)
+    ax.set_title(f"{name}: {len(hit)} of {len(mine)}", loc="left", weight="bold")
+fig.suptitle("Every shot of the 2026 EuroLeague final (filled = made)", x=0.01, ha="left", weight="bold")
+plt.tight_layout()
+plt.show()
 ```
 
-    ✅ EuroLeague seasons
 
 
-    ✅ games E2026
-    season: E2026 | games: (380, 94)
+![png](16_international_basketball_intro_files/16_international_basketball_intro_8_0.png)
 
+
+
+**One trap in this table:** the `fastbreak`, `second_chance` and `points_off_turnover` flags are only set on shots that went in. Use
+them to count points. A shooting percentage made from them is always 100.
+
+## Super League Basketball
+
+British games come from Genius Sports, which runs the live stats for many leagues. The last games of the 2025-26 season:
 
 
 ```python
-played = games.filter(pl.col("played") == True).sort("utc_date") if games is not None else None
-cols = ["game_code", "round", "utc_date", "local_club_name", "road_club_name"]
-(played.select([c for c in cols if c in played.columns]).tail(5)
- if played is not None and played.height else "no played games")
+schedule = genius.slb_schedule(season=SEASON).filter(pl.col("status") == "COMPLETE")
+schedule.select("match_id", "date_time", "home_team_name", "home_score", "away_team_name", "away_score").tail()
+```
+
+
+
+
+    shape: (5, 6)
+    ┌──────────┬───────────────┬────────────────────┬────────────┬──────────────────┬────────────┐
+    │ match_id ┆ date_time     ┆ home_team_name     ┆ home_score ┆ away_team_name   ┆ away_score │
+    │ ---      ┆ ---           ┆ ---                ┆ ---        ┆ ---              ┆ ---        │
+    │ i64      ┆ str           ┆ str                ┆ i64        ┆ str              ┆ i64        │
+    ╞══════════╪═══════════════╪════════════════════╪════════════╪══════════════════╪════════════╡
+    │ 2702674  ┆ Apr 24, 2026, ┆ Newcastle Eagles   ┆ 86         ┆ Leicester Riders ┆ 94         │
+    │          ┆ 7:30 PM       ┆                    ┆            ┆                  ┆            │
+    │ 2702676  ┆ Apr 25, 2026, ┆ Surrey 89ers       ┆ 62         ┆ London Lions     ┆ 86         │
+    │          ┆ 6:00 PM       ┆                    ┆            ┆                  ┆            │
+    │ 2702675  ┆ Apr 26, 2026, ┆ Bristol Flyers     ┆ 94         ┆ Newcastle Eagles ┆ 75         │
+    │          ┆ 3:00 PM       ┆                    ┆            ┆                  ┆            │
+    │ 2702677  ┆ Apr 26, 2026, ┆ B. Braun Sheffield ┆ 74         ┆ Manchester       ┆ 82         │
+    │          ┆ 4:00 PM       ┆ Sharks             ┆            ┆ Basketball       ┆            │
+    │ 2702678  ┆ Apr 26, 2026, ┆ Cheshire Phoenix   ┆ 98         ┆ Leicester Riders ┆ 77         │
+    │          ┆ 5:30 PM       ┆                    ┆            ┆                  ┆            │
+    └──────────┴───────────────┴────────────────────┴────────────┴──────────────────┴────────────┘
+
+
+
+Any `match_id` opens the box score:
+
+
+```python
+box = genius.slb_player_box(2702678)
+box.sort("points", descending=True).select(
+    "name",
+    "minutes",
+    "points",
+    "rebounds_total",
+    "assists",
+    "field_goals_made",
+    "field_goals_attempted",
+    "plus_minus_points",
+).head()
+```
+
+
+
+
+    shape: (5, 8)
+    ┌─────────────┬─────────┬────────┬─────────────┬─────────┬─────────────┬─────────────┬─────────────┐
+    │ name        ┆ minutes ┆ points ┆ rebounds_to ┆ assists ┆ field_goals ┆ field_goals ┆ plus_minus_ │
+    │ ---         ┆ ---     ┆ ---    ┆ tal         ┆ ---     ┆ _made       ┆ _attempted  ┆ points      │
+    │ str         ┆ str     ┆ i64    ┆ ---         ┆ i64     ┆ ---         ┆ ---         ┆ ---         │
+    │             ┆         ┆        ┆ i64         ┆         ┆ i64         ┆ i64         ┆ i64         │
+    ╞═════════════╪═════════╪════════╪═════════════╪═════════╪═════════════╪═════════════╪═════════════╡
+    │ L. Rideau   ┆ 30:50   ┆ 18     ┆ 4           ┆ 7       ┆ 7           ┆ 12          ┆ 28          │
+    │ S. White    ┆ 26:48   ┆ 18     ┆ 11          ┆ 3       ┆ 7           ┆ 14          ┆ 27          │
+    │ F.          ┆ 32:48   ┆ 16     ┆ 14          ┆ 2       ┆ 6           ┆ 12          ┆ 20          │
+    │ Policelli   ┆         ┆        ┆             ┆         ┆             ┆             ┆             │
+    │ X. Bledson  ┆ 31:48   ┆ 16     ┆ 5           ┆ 1       ┆ 6           ┆ 15          ┆ -8          │
+    │ T. Cameron  ┆ 19:45   ┆ 15     ┆ 4           ┆ 3       ┆ 6           ┆ 9           ┆ 28          │
+    └─────────────┴─────────┴────────┴─────────────┴─────────┴─────────────┴─────────────┴─────────────┘
+
+
+
+And the shots, with where on the floor and what kind:
+
+
+```python
+genius.slb_shots(2702678).group_by("action_type", "sub_type").agg(shots=pl.len(), made=pl.col("result").sum()).sort(
+    "shots", descending=True
+).head(6)
+```
+
+
+
+
+    shape: (6, 4)
+    ┌─────────────┬──────────────┬───────┬──────┐
+    │ action_type ┆ sub_type     ┆ shots ┆ made │
+    │ ---         ┆ ---          ┆ ---   ┆ ---  │
+    │ str         ┆ str          ┆ u32   ┆ i64  │
+    ╞═════════════╪══════════════╪═══════╪══════╡
+    │ 3pt         ┆ jumpshot     ┆ 56    ┆ 20   │
+    │ 2pt         ┆ jumpshot     ┆ 45    ┆ 9    │
+    │ 2pt         ┆ layup        ┆ 37    ┆ 23   │
+    │ 2pt         ┆ tipinlayup   ┆ 9     ┆ 6    │
+    │ 2pt         ┆ dunk         ┆ 4     ┆ 3    │
+    │ 2pt         ┆ reverselayup ┆ 3     ┆ 2    │
+    └─────────────┴──────────────┴───────┴──────┘
+
+
+
+The same four functions exist for every Genius league. Change `slb` to `wbbl` (British women), `bal` (Africa), `nznbl` (New
+Zealand), `esake` (Greece) or `lfb` (French women).
+
+## NBL Australia
+
+
+```python
+nbl_au.nbl_rosetta_standings(SEASON).sort("position").select(
+    "position", "team_name", "won", "lost", "points_for", "points_against", "streak"
+)
+```
+
+
+
+
+    shape: (10, 7)
+    ┌──────────┬──────────────────────────────┬─────┬──────┬────────────┬────────────────┬────────┐
+    │ position ┆ team_name                    ┆ won ┆ lost ┆ points_for ┆ points_against ┆ streak │
+    │ ---      ┆ ---                          ┆ --- ┆ ---  ┆ ---        ┆ ---            ┆ ---    │
+    │ i64      ┆ str                          ┆ i64 ┆ i64  ┆ i64        ┆ i64            ┆ i64    │
+    ╞══════════╪══════════════════════════════╪═════╪══════╪════════════╪════════════════╪════════╡
+    │ 1        ┆ Sydney Kings                 ┆ 24  ┆ 9    ┆ 3276       ┆ 2879           ┆ 11     │
+    │ 2        ┆ Adelaide 36ers               ┆ 23  ┆ 10   ┆ 3042       ┆ 2890           ┆ 0      │
+    │ 3        ┆ South East Melbourne Phoenix ┆ 22  ┆ 11   ┆ 3324       ┆ 3061           ┆ 0      │
+    │ 4        ┆ Perth Wildcats               ┆ 21  ┆ 12   ┆ 2996       ┆ 2840           ┆ 1      │
+    │ 5        ┆ Melbourne United             ┆ 20  ┆ 13   ┆ 3041       ┆ 2905           ┆ 1      │
+    │ 6        ┆ Tasmania JackJumpers         ┆ 14  ┆ 19   ┆ 2873       ┆ 2884           ┆ 0      │
+    │ 7        ┆ NZ Breakers                  ┆ 13  ┆ 20   ┆ 3022       ┆ 3058           ┆ 1      │
+    │ 8        ┆ Illawarra Hawks              ┆ 13  ┆ 20   ┆ 3074       ┆ 3205           ┆ 2      │
+    │ 9        ┆ Cairns Taipans               ┆ 9   ┆ 24   ┆ 2754       ┆ 3194           ┆ 0      │
+    │ 10       ┆ Brisbane Bullets             ┆ 6   ┆ 27   ┆ 2710       ┆ 3196           ┆ 0      │
+    └──────────┴──────────────────────────────┴─────┴──────┴────────────┴────────────────┴────────┘
+
+
+
+[`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) goes back to 1979, the league's first season.
+
+## Liga Endesa
+
+The Spanish calendar has every game of a season in one request:
+
+
+```python
+spain = acb.acb_calendar(season=SEASON).filter(pl.col("status") == "FINALIZED")
+spain.sort("start").select("start", "home_team", "home_score", "away_team", "away_score").tail()
 ```
 
 
 
 
     shape: (5, 5)
-    ┌───────────┬───────┬──────────────────────┬───────────────────────────┬───────────────────────────┐
-    │ game_code ┆ round ┆ utc_date             ┆ local_club_name           ┆ road_club_name            │
-    │ ---       ┆ ---   ┆ ---                  ┆ ---                       ┆ ---                       │
-    │ str       ┆ i64   ┆ str                  ┆ str                       ┆ str                       │
-    ╞═══════════╪═══════╪══════════════════════╪═══════════════════════════╪═══════════════════════════╡
-    │ 180       ┆ 18    ┆ 2026-12-18T18:30:00Z ┆ Olympiacos Piraeus        ┆ Partizan Mozzart Bet      │
-    │           ┆       ┆                      ┆                           ┆ Belgrade                  │
-    │ 179       ┆ 18    ┆ 2026-12-18T19:00:00Z ┆ FC Bayern Munich          ┆ Panathinaikos AKTOR       │
-    │           ┆       ┆                      ┆                           ┆ Athens                    │
-    │ 177       ┆ 18    ┆ 2026-12-18T19:30:00Z ┆ Kosner Baskonia           ┆ Paris Basketball          │
-    │           ┆       ┆                      ┆ Vitoria-Gastei…           ┆                           │
-    │ 175       ┆ 18    ┆ 2026-12-18T19:30:00Z ┆ Crvena Zvezda Meridianbet ┆ Besiktas Fuzul Istanbul   │
-    │           ┆       ┆                      ┆ Belg…                     ┆                           │
-    │ 178       ┆ 18    ┆ 2026-12-18T19:45:00Z ┆ FC Barcelona              ┆ Virtus Bologna            │
-    └───────────┴───────┴──────────────────────┴───────────────────────────┴───────────────────────────┘
+    ┌─────────────────────┬─────────────────┬────────────┬─────────────────┬────────────┐
+    │ start               ┆ home_team       ┆ home_score ┆ away_team       ┆ away_score │
+    │ ---                 ┆ ---             ┆ ---        ┆ ---             ┆ ---        │
+    │ datetime[μs]        ┆ str             ┆ i64        ┆ str             ┆ i64        │
+    ╞═════════════════════╪═════════════════╪════════════╪═════════════════╪════════════╡
+    │ 2026-06-14 18:00:00 ┆ Asisa Joventut  ┆ 75         ┆ Valencia Basket ┆ 87         │
+    │ 2026-06-18 18:00:00 ┆ Valencia Basket ┆ 112        ┆ Barça           ┆ 113        │
+    │ 2026-06-20 18:00:00 ┆ Valencia Basket ┆ 102        ┆ Barça           ┆ 75         │
+    │ 2026-06-22 18:00:00 ┆ Barça           ┆ 80         ┆ Valencia Basket ┆ 88         │
+    │ 2026-06-24 18:00:00 ┆ Barça           ┆ 84         ┆ Valencia Basket ┆ 108        │
+    └─────────────────────┴─────────────────┴────────────┴─────────────────┴────────────┘
 
 
 
-### Standings after the latest round 🏆
-
-[`euroleague_standings`](../euroleague/reference/euroleague/other.md#euroleague_standings) takes the round as a string.
+And the table:
 
 
 ```python
-last_round = str(played["round"].max()) if played is not None and played.height else None
-stand = safe(f"standings round {last_round}",
-             lambda: el.euroleague_standings("E", season_code, last_round)) if last_round else None
-cols = ["position", "club_name", "games_played", "games_won", "games_lost", "points_difference"]
-(stand.select([c for c in cols if c in stand.columns]).head(10)
- if stand is not None and stand.height else "standings unavailable")
+acb.acb_standings(season=SEASON).sort("position").select(
+    "position", "team", "wins", "losses", "win_pct", "plus_minus"
+).head()
 ```
-
-    ✅ standings round 18
-
-
-
-
-
-    shape: (10, 6)
-    ┌──────────┬───────────────────────────┬──────────────┬───────────┬────────────┬───────────────────┐
-    │ position ┆ club_name                 ┆ games_played ┆ games_won ┆ games_lost ┆ points_difference │
-    │ ---      ┆ ---                       ┆ ---          ┆ ---       ┆ ---        ┆ ---               │
-    │ i64      ┆ str                       ┆ i64          ┆ i64       ┆ i64        ┆ str               │
-    ╞══════════╪═══════════════════════════╪══════════════╪═══════════╪════════════╪═══════════════════╡
-    │ 1        ┆ Olympiacos Piraeus        ┆ 18           ┆ 14        ┆ 4          ┆ +141              │
-    │ 2        ┆ Fenerbahce Tarfin         ┆ 18           ┆ 13        ┆ 5          ┆ +121              │
-    │          ┆ Istanbul                  ┆              ┆           ┆            ┆                   │
-    │ 3        ┆ Panathinaikos AKTOR       ┆ 18           ┆ 13        ┆ 5          ┆ +119              │
-    │          ┆ Athens                    ┆              ┆           ┆            ┆                   │
-    │ 4        ┆ Valencia Basket           ┆ 18           ┆ 12        ┆ 6          ┆ +100              │
-    │ 5        ┆ Dubai Basketball          ┆ 18           ┆ 12        ┆ 6          ┆ +47               │
-    │ 6        ┆ Crvena Zvezda Meridianbet ┆ 18           ┆ 11        ┆ 7          ┆ +81               │
-    │          ┆ Belg…                     ┆              ┆           ┆            ┆                   │
-    │ 7        ┆ Real Madrid               ┆ 18           ┆ 10        ┆ 8          ┆ +102              │
-    │ 8        ┆ Partizan Mozzart Bet      ┆ 18           ┆ 10        ┆ 8          ┆ +8                │
-    │          ┆ Belgrade                  ┆              ┆           ┆            ┆                   │
-    │ 9        ┆ Zalgiris Kaunas           ┆ 18           ┆ 10        ┆ 8          ┆ -10               │
-    │ 10       ┆ Paris Basketball          ┆ 18           ┆ 10        ┆ 8          ┆ -29               │
-    └──────────┴───────────────────────────┴──────────────┴───────────┴────────────┴───────────────────┘
-
-
-
-### A shot chart on a FIBA court 🎯
-
-[`euroleague_game_points`](../euroleague/reference/euroleague/game.md#euroleague_game_points) returns one row
-per field-goal attempt and made free throw, in centimeters with the hoop at the origin.
-`sdvplot.court_coords(..., provider="euroleague")` converts that frame to meters on the FIBA court
-that `sdvplot.surface("fiba")` draws (free throws, encoded `-1, -1`, become null). Both teams shoot at
-one basket, so we draw the defensive half.
-
-
-```python
-import sdvplot
-
-gcode = str(played["game_code"][-1]) if played is not None and played.height else None
-pts = safe(f"shots game {gcode}", lambda: el.euroleague_game_points(gcode, season_code)) if gcode else None
-if pts is not None and pts.height:
-    shots = sdvplot.court_coords(pts, x="coord_x", y="coord_y", provider="euroleague")
-    shots = shots.filter(pl.col("court_x").is_not_null())
-    made = shots.filter(pl.col("id_action").is_in(["2FGM", "3FGM"]))
-    missed = shots.filter(pl.col("id_action").is_in(["2FGA", "3FGA"]))
-    ax = sdvplot.surface("fiba", display_range="defense")
-    ax.scatter(missed["court_x"], missed["court_y"], marker="x", s=30, c="#888888", zorder=20, label="missed")
-    ax.scatter(made["court_x"], made["court_y"], s=30, c="#d62728", zorder=21, label="made")
-    ax.legend(loc="upper right")
-    ax.set_title(f"EuroLeague {season_code} game {gcode}: {shots.height} field-goal attempts")
-    plt.show()
-else:
-    print("no shot data for this game")
-```
-
-    ✅ shots game 178
-
-
-
-
-![png](16_international_basketball_intro_files/16_international_basketball_intro_12_1.png)
-
-
-
-## 🇬🇧 Super League Basketball (Genius Sports)
-
-[`slb_competitions`](../genius/reference/additional/genius-sports-livestats-4.md#slb_competitions) lists the SLB competitions
-Genius hosts; [`slb_schedule`](../genius/reference/additional/genius-sports-livestats-5.md#slb_schedule) defaults to the current one.
-
-
-```python
-comps = safe("SLB competitions", genius.slb_competitions)
-comps.select([c for c in ["comp_id", "label", "season"] if c in comps.columns]).head() if comps is not None else None
-```
-
-    ✅ SLB competitions
-
-
-
-
-
-    shape: (5, 3)
-    ┌─────────┬──────────────────────┬────────┐
-    │ comp_id ┆ label                ┆ season │
-    │ ---     ┆ ---                  ┆ ---    │
-    │ i64     ┆ str                  ┆ i64    │
-    ╞═════════╪══════════════════════╪════════╡
-    │ 49597   ┆ Championship 26-27   ┆ 2027   │
-    │ 39625   ┆ Championship 2024-25 ┆ 2025   │
-    │ 41897   ┆ Championship 2025-26 ┆ 2026   │
-    │ 49599   ┆ Cup 26-27            ┆ 2027   │
-    │ 39732   ┆ Cup 2024-25          ┆ 2025   │
-    └─────────┴──────────────────────┴────────┘
-
-
-
-
-```python
-sched = safe("SLB schedule", genius.slb_schedule)
-done = sched.filter(pl.col("status") == "COMPLETE") if sched is not None else None
-cols = ["match_id", "date_time", "home_team_name", "home_score", "away_team_name", "away_score"]
-(done.select([c for c in cols if c in done.columns]).tail(5)
- if done is not None and done.height else "no completed SLB games yet")
-```
-
-    ✅ SLB schedule
-
 
 
 
 
     shape: (5, 6)
-    ┌──────────┬───────────────┬──────────────────────┬────────────┬──────────────────────┬────────────┐
-    │ match_id ┆ date_time     ┆ home_team_name       ┆ home_score ┆ away_team_name       ┆ away_score │
-    │ ---      ┆ ---           ┆ ---                  ┆ ---        ┆ ---                  ┆ ---        │
-    │ i64      ┆ str           ┆ str                  ┆ i64        ┆ str                  ┆ i64        │
-    ╞══════════╪═══════════════╪══════════════════════╪════════════╪══════════════════════╪════════════╡
-    │ 2882511  ┆ Dec 20, 2026, ┆ Surrey 89ers         ┆ 72         ┆ London Lions         ┆ 69         │
-    │          ┆ 2:00 PM       ┆                      ┆            ┆                      ┆            │
-    │ 2882497  ┆ Dec 20, 2026, ┆ Manchester           ┆ 102        ┆ Newcastle Eagles     ┆ 104        │
-    │          ┆ 3:00 PM       ┆ Basketball           ┆            ┆                      ┆            │
-    │ 2882499  ┆ Dec 20, 2026, ┆ B. Braun Sheffield   ┆ 83         ┆ Caledonia Gladiators ┆ 59         │
-    │          ┆ 4:00 PM       ┆ Sharks               ┆            ┆                      ┆            │
-    │ 2882501  ┆ Dec 20, 2026, ┆ Leicester Riders     ┆ 77         ┆ Cheshire Phoenix     ┆ 100        │
-    │          ┆ 4:00 PM       ┆                      ┆            ┆                      ┆            │
-    │ 2882503  ┆ Dec 20, 2026, ┆ Liverpool Basketball ┆ 94         ┆ Bristol Flyers       ┆ 62         │
-    │          ┆ 4:00 PM       ┆                      ┆            ┆                      ┆            │
-    └──────────┴───────────────┴──────────────────────┴────────────┴──────────────────────┴────────────┘
+    ┌──────────┬─────────────────┬──────┬────────┬───────────┬────────────┐
+    │ position ┆ team            ┆ wins ┆ losses ┆ win_pct   ┆ plus_minus │
+    │ ---      ┆ ---             ┆ ---  ┆ ---    ┆ ---       ┆ ---        │
+    │ i64      ┆ str             ┆ i64  ┆ i64    ┆ f64       ┆ i64        │
+    ╞══════════╪═════════════════╪══════╪════════╪═══════════╪════════════╡
+    │ 1        ┆ Real Madrid     ┆ 26   ┆ 8      ┆ 76.470588 ┆ 254        │
+    │ 2        ┆ Valencia Basket ┆ 25   ┆ 9      ┆ 73.529412 ┆ 389        │
+    │ 3        ┆ Kosner Baskonia ┆ 25   ┆ 9      ┆ 73.529412 ┆ 227        │
+    │ 4        ┆ UCAM Murcia     ┆ 25   ┆ 9      ┆ 73.529412 ┆ 237        │
+    │ 5        ┆ Barça           ┆ 24   ┆ 10     ┆ 70.588235 ┆ 231        │
+    └──────────┴─────────────────┴──────┴────────┴───────────┴────────────┘
 
 
 
-### One game: box score and shots 📋
+## Recipe: how much can you lose by?
 
-Take the latest completed `match_id`, then the player box score
-([`slb_player_box`](../genius/reference/additional/genius-sports-livestats-5.md#slb_player_box)) and the shot chart
-([`slb_shots`](../genius/reference/additional/genius-sports-livestats-5.md#slb_shots), x/y as a percent of the full court).
+**The brief:** you coach a EuroLeague team. You are on the road, down 12 with two minutes left, and the game is gone. You could empty
+the bench. But you play the same team again at home, and if the two of you finish level in the table, the total score of the two
+games decides who goes first. How hard should you fight for those last points?
 
+### 1. Do ties really happen?
 
-```python
-mid = int(done["match_id"][-1]) if done is not None and done.height else None
-box = safe(f"SLB box {mid}", lambda: genius.slb_player_box(mid)) if mid else None
-cols = ["name", "minutes", "points", "rebounds_total", "assists", "field_goals_made", "field_goals_attempted"]
-(box.select([c for c in cols if c in box.columns]).sort("points", descending=True).head(8)
- if box is not None and box.height and "points" in box.columns else "box score unavailable")
-```
-
-    ✅ SLB box 2882503
-
-
-
-
-
-    shape: (8, 7)
-    ┌─────────────┬─────────┬────────┬────────────────┬─────────┬──────────────────┬───────────────────┐
-    │ name        ┆ minutes ┆ points ┆ rebounds_total ┆ assists ┆ field_goals_made ┆ field_goals_attem │
-    │ ---         ┆ ---     ┆ ---    ┆ ---            ┆ ---     ┆ ---              ┆ pted              │
-    │ str         ┆ str     ┆ i64    ┆ i64            ┆ i64     ┆ i64              ┆ ---               │
-    │             ┆         ┆        ┆                ┆         ┆                  ┆ i64               │
-    ╞═════════════╪═════════╪════════╪════════════════╪═════════╪══════════════════╪═══════════════════╡
-    │ D. Bailey   ┆ 29:49   ┆ 28     ┆ 4              ┆ 4       ┆ 9                ┆ 19                │
-    │ N. Stampley ┆ 25:25   ┆ 25     ┆ 4              ┆ 1       ┆ 9                ┆ 13                │
-    │ P. Robinson ┆ 30:21   ┆ 19     ┆ 11             ┆ 8       ┆ 7                ┆ 15                │
-    │ T. Lall     ┆ 18:45   ┆ 12     ┆ 2              ┆ 3       ┆ 4                ┆ 7                 │
-    │ O. Sulaiman ┆ 20:35   ┆ 10     ┆ 6              ┆ 2       ┆ 3                ┆ 8                 │
-    │ C. Holden   ┆ 12:19   ┆ 9      ┆ 1              ┆ 0       ┆ 4                ┆ 8                 │
-    │ D. Lindo    ┆ 9:39    ┆ 7      ┆ 4              ┆ 1       ┆ 3                ┆ 5                 │
-    │ J. Okonkwo  ┆ 14:22   ┆ 6      ┆ 1              ┆ 2       ┆ 3                ┆ 6                 │
-    └─────────────┴─────────┴────────┴────────────────┴─────────┴──────────────────┴───────────────────┘
-
-
+Take every season of the current format, one request each. Leave out 2019-20, which was never finished, and the three Russian
+clubs in 2021-22, whose results were struck from the table. The table itself is just a count of wins:
 
 
 ```python
-sh = safe(f"SLB shots {mid}", lambda: genius.slb_shots(mid)) if mid else None
-(sh.group_by("action_type", "result").len().sort("action_type")
- if sh is not None and sh.height else "no shots for this game")
+seasons = pl.concat(
+    [
+        el.euroleague_games("E", f"E{year}").with_columns(season=pl.lit(year + 1))
+        for year in range(2016, 2026)
+        if year != 2019
+    ],
+    how="diagonal_relaxed",
+).filter((pl.col("phase_type_code") == "RS") & (pl.col("played") == True))
+russian = pl.any_horizontal(pl.col("local_club_code", "road_club_code").is_in(["CSK", "DYR", "UNK"]))
+seasons = seasons.filter(~((pl.col("season") == 2022) & russian))
+
+wins = (
+    seasons.select(
+        "season",
+        team=pl.when(pl.col("local_score") > pl.col("road_score")).then("local_club_code").otherwise("road_club_code"),
+    )
+    .group_by("season", "team")
+    .len("wins")
+)
+ties = wins.with_columns(level=pl.len().over("season", "wins") > 1)
+ties.group_by("season").agg(teams=pl.len(), level_with_someone=pl.col("level").sum()).sort("season")
 ```
 
-    ✅ SLB shots 2882503
 
 
 
+    shape: (9, 3)
+    ┌────────┬───────┬────────────────────┐
+    │ season ┆ teams ┆ level_with_someone │
+    │ ---    ┆ ---   ┆ ---                │
+    │ i32    ┆ u32   ┆ u32                │
+    ╞════════╪═══════╪════════════════════╡
+    │ 2017   ┆ 16    ┆ 10                 │
+    │ 2018   ┆ 16    ┆ 10                 │
+    │ 2019   ┆ 16    ┆ 6                  │
+    │ 2021   ┆ 18    ┆ 7                  │
+    │ 2022   ┆ 15    ┆ 7                  │
+    │ 2023   ┆ 18    ┆ 13                 │
+    │ 2024   ┆ 18    ┆ 10                 │
+    │ 2025   ┆ 18    ┆ 5                  │
+    │ 2026   ┆ 20    ┆ 10                 │
+    └────────┴───────┴────────────────────┘
 
 
-    shape: (4, 3)
-    ┌─────────────┬────────┬─────┐
-    │ action_type ┆ result ┆ len │
-    │ ---         ┆ ---    ┆ --- │
-    │ str         ┆ i64    ┆ u32 │
-    ╞═════════════╪════════╪═════╡
-    │ 2pt         ┆ 1      ┆ 42  │
-    │ 2pt         ┆ 0      ┆ 34  │
-    │ 3pt         ┆ 0      ┆ 48  │
-    │ 3pt         ┆ 1      ┆ 16  │
-    └─────────────┴────────┴─────┘
 
+Half of all teams finish level with somebody. Between teams that are level, their
+[games against each other](https://en.wikipedia.org/wiki/2025%E2%80%9326_EuroLeague_regular_season) come first: wins, then the total score.
+Points scored in overtime don't count.
 
+### 2. Pair up the games
 
-## 🇦🇺 NBL (Australia)
-
-The NBL's Rosetta API takes the season as its END year.
-[`nbl_rosetta_standings`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_standings) gives the ladder;
-[`nbl_rosetta_matches`](../nbl_au/reference/nbl_rosetta/other.md#nbl_rosetta_matches) the match list.
+The data already knows the overtime rule: `local_standings_score` is the score after 40 minutes. Match each game with its return
+game:
 
 
 ```python
-nbl_season = 2026
-ladder = safe(f"NBL ladder {nbl_season}", lambda: nbl_au.nbl_rosetta_standings(nbl_season))
-cols = ["position", "team_name", "won", "lost", "win_percentage", "points_for", "points_against", "streak"]
-(ladder.select([c for c in cols if c in ladder.columns]).sort("position")
- if ladder is not None and ladder.height else "ladder unavailable")
+legs = seasons.select(
+    "season",
+    "utc_date",
+    host="local_club_code",
+    guest="road_club_code",
+    margin=pl.col("local_standings_score") - pl.col("road_standings_score"),
+)
+doubles = legs.join(
+    legs, left_on=["season", "host", "guest"], right_on=["season", "guest", "host"], suffix="_return"
+).filter(pl.col("utc_date") < pl.col("utc_date_return"))
+print(len(doubles), "pairs of games")
 ```
 
-    ✅ NBL ladder 2026
+    1267 pairs of games
 
 
-
-
-
-    shape: (10, 8)
-    ┌──────────┬──────────────────┬─────┬──────┬────────────────┬────────────┬────────────────┬────────┐
-    │ position ┆ team_name        ┆ won ┆ lost ┆ win_percentage ┆ points_for ┆ points_against ┆ streak │
-    │ ---      ┆ ---              ┆ --- ┆ ---  ┆ ---            ┆ ---        ┆ ---            ┆ ---    │
-    │ i64      ┆ str              ┆ i64 ┆ i64  ┆ f64            ┆ i64        ┆ i64            ┆ i64    │
-    ╞══════════╪══════════════════╪═════╪══════╪════════════════╪════════════╪════════════════╪════════╡
-    │ 1        ┆ Sydney Kings     ┆ 24  ┆ 9    ┆ 0.7273         ┆ 3276       ┆ 2879           ┆ 11     │
-    │ 2        ┆ Adelaide 36ers   ┆ 23  ┆ 10   ┆ 0.697          ┆ 3042       ┆ 2890           ┆ 0      │
-    │ 3        ┆ South East       ┆ 22  ┆ 11   ┆ 0.6667         ┆ 3324       ┆ 3061           ┆ 0      │
-    │          ┆ Melbourne        ┆     ┆      ┆                ┆            ┆                ┆        │
-    │          ┆ Phoenix          ┆     ┆      ┆                ┆            ┆                ┆        │
-    │ 4        ┆ Perth Wildcats   ┆ 21  ┆ 12   ┆ 0.6364         ┆ 2996       ┆ 2840           ┆ 1      │
-    │ 5        ┆ Melbourne United ┆ 20  ┆ 13   ┆ 0.6061         ┆ 3041       ┆ 2905           ┆ 1      │
-    │ 6        ┆ Tasmania         ┆ 14  ┆ 19   ┆ 0.4242         ┆ 2873       ┆ 2884           ┆ 0      │
-    │          ┆ JackJumpers      ┆     ┆      ┆                ┆            ┆                ┆        │
-    │ 7        ┆ NZ Breakers      ┆ 13  ┆ 20   ┆ 0.3939         ┆ 3022       ┆ 3058           ┆ 1      │
-    │ 8        ┆ Illawarra Hawks  ┆ 13  ┆ 20   ┆ 0.3939         ┆ 3074       ┆ 3205           ┆ 2      │
-    │ 9        ┆ Cairns Taipans   ┆ 9   ┆ 24   ┆ 0.2727         ┆ 2754       ┆ 3194           ┆ 0      │
-    │ 10       ┆ Brisbane Bullets ┆ 6   ┆ 27   ┆ 0.1818         ┆ 2710       ┆ 3196           ┆ 0      │
-    └──────────┴──────────────────┴─────┴──────┴────────────────┴────────────┴────────────────┴────────┘
-
-
+Now the times it decided something: two teams with the same number of wins, one game each, and nothing left but the total score.
 
 
 ```python
-matches = safe(f"NBL matches {nbl_season}", lambda: nbl_au.nbl_rosetta_matches(nbl_season))
-(matches.group_by("match_status").len() if matches is not None and "match_status" in matches.columns
- else "matches unavailable")
+level_pairs = wins.filter(pl.len().over("season", "wins") == 2)
+decided = (
+    doubles.join(level_pairs, left_on=["season", "host"], right_on=["season", "team"])
+    .join(level_pairs, left_on=["season", "guest", "wins"], right_on=["season", "team", "wins"])
+    .filter((pl.col("margin") > 0) == (pl.col("margin_return") > 0))
+    .with_columns(difference=(pl.col("margin") - pl.col("margin_return")).abs())
+)
+decided.sort("difference", "season").select("season", "host", "guest", "wins", "margin", "margin_return", "difference")
 ```
 
-    ✅ NBL matches 2026
 
 
 
+    shape: (11, 7)
+    ┌────────┬──────┬───────┬──────┬────────┬───────────────┬────────────┐
+    │ season ┆ host ┆ guest ┆ wins ┆ margin ┆ margin_return ┆ difference │
+    │ ---    ┆ ---  ┆ ---   ┆ ---  ┆ ---    ┆ ---           ┆ ---        │
+    │ i32    ┆ str  ┆ str   ┆ u32  ┆ i64    ┆ i64           ┆ i64        │
+    ╞════════╪══════╪═══════╪══════╪════════╪═══════════════╪════════════╡
+    │ 2023   ┆ PAR  ┆ TEL   ┆ 20   ┆ 8      ┆ 9             ┆ 1          │
+    │ 2026   ┆ MCO  ┆ PAN   ┆ 22   ┆ 8      ┆ 10            ┆ 2          │
+    │ 2025   ┆ MUN  ┆ PRS   ┆ 19   ┆ 2      ┆ 5             ┆ 3          │
+    │ 2023   ┆ IST  ┆ RED   ┆ 17   ┆ 13     ┆ 19            ┆ 6          │
+    │ 2018   ┆ KHI  ┆ BAS   ┆ 16   ┆ 1      ┆ 10            ┆ 9          │
+    │ …      ┆ …    ┆ …     ┆ …    ┆ …      ┆ …             ┆ …          │
+    │ 2024   ┆ ZAL  ┆ PAM   ┆ 14   ┆ -15    ┆ -5            ┆ 10         │
+    │ 2026   ┆ RED  ┆ BAR   ┆ 21   ┆ -10    ┆ 0             ┆ 10         │
+    │ 2023   ┆ ZAL  ┆ ULK   ┆ 19   ┆ 20     ┆ 8             ┆ 12         │
+    │ 2024   ┆ VIR  ┆ IST   ┆ 17   ┆ 12     ┆ 24            ┆ 12         │
+    │ 2024   ┆ TEL  ┆ ULK   ┆ 20   ┆ 5      ┆ 35            ┆ 30         │
+    └────────┴──────┴───────┴──────┴────────┴───────────────┴────────────┘
 
 
-    shape: (2, 2)
-    ┌──────────────┬─────┐
-    │ match_status ┆ len │
-    │ ---          ┆ --- │
-    │ str          ┆ u32 │
-    ╞══════════════╪═════╡
-    │ complete     ┆ 206 │
-    │ draft        ┆ 3   │
-    └──────────────┴─────┘
 
+In 2023, Partizan and Maccabi both won 20 games. Partizan won their home game by 8 and Maccabi won theirs by 9. One basket the other
+way, in either game, and they swap places.
 
+### 3. What a road loss costs
 
-## 🇪🇸 Liga Endesa (ACB)
-
-[`acb_standings`](../acb/reference/acb/other.md#acb_standings) defaults to the table after the current round;
-[`acb_calendar`](../acb/reference/acb/other-2.md#acb_calendar) lists every round of the season in one call.
-A bar chart of the table makes the early-season race easy to read.
+Take every team that lost on the road first, group them by how much, and see what happened at home:
 
 
 ```python
-table = safe("ACB standings", acb.acb_standings)
-if table is not None and table.height:
-    t = table.sort("win_pct", "plus_minus")
-    fig, ax = plt.subplots(figsize=(7, 6))
-    ax.barh(t["team"], t["win_pct"], color="#1f4e79")
-    ax.set_xlabel("win %")
-    end = int(t["season"][0])  # END year
-    ax.set_title(f"Liga Endesa {end - 1}-{str(end)[2:]} standings")
-    plt.tight_layout()
-    plt.show()
-else:
-    print("ACB standings unavailable")
+pairs = doubles.filter(pl.col("margin") > 0).select(
+    "season",
+    lost_by="margin",
+    won_return=pl.col("margin_return") > 0,
+    won_pair=pl.col("margin_return") > pl.col("margin"),
+)
+groups = [(1, 2), (3, 5), (6, 9), (10, 14), (15, 19), (20, 60)]
+pl.concat(
+    [
+        pairs.filter(pl.col("lost_by").is_between(low, high)).select(
+            lost_by=pl.lit(f"{low} to {high}"),
+            pairs=pl.len(),
+            won_the_return=(100 * pl.col("won_return").mean()).round(0),
+            won_the_pair=(100 * pl.col("won_pair").mean()).round(0),
+        )
+        for low, high in groups
+    ]
+)
 ```
 
-    ✅ ACB standings
 
 
 
+    shape: (6, 4)
+    ┌──────────┬───────┬────────────────┬──────────────┐
+    │ lost_by  ┆ pairs ┆ won_the_return ┆ won_the_pair │
+    │ ---      ┆ ---   ┆ ---            ┆ ---          │
+    │ str      ┆ u32   ┆ f64            ┆ f64          │
+    ╞══════════╪═══════╪════════════════╪══════════════╡
+    │ 1 to 2   ┆ 97    ┆ 74.0           ┆ 66.0         │
+    │ 3 to 5   ┆ 121   ┆ 60.0           ┆ 50.0         │
+    │ 6 to 9   ┆ 171   ┆ 57.0           ┆ 37.0         │
+    │ 10 to 14 ┆ 145   ┆ 49.0           ┆ 19.0         │
+    │ 15 to 19 ┆ 95    ┆ 48.0           ┆ 13.0         │
+    │ 20 to 60 ┆ 122   ┆ 45.0           ┆ 2.0          │
+    └──────────┴───────┴────────────────┴──────────────┘
 
-![png](16_international_basketball_intro_files/16_international_basketball_intro_23_1.png)
 
 
+Even a team that was blown out wins the return at home 45% of the time. It almost never wins it by enough. That is what the last two
+minutes on the road are about.
+
+### 4. Is it the same every year?
+
+Draw the curve for the first five seasons and the last five. Each point covers losses within two points of it, so the line isn't
+all noise:
 
 
 ```python
-cal = safe("ACB calendar", acb.acb_calendar)
-(cal.group_by("round_number").agg(games=pl.len(), played=pl.col("home_score").is_not_null().sum())
-    .sort("round_number").head(8) if cal is not None and cal.height else "calendar unavailable")
+def curve(rows):
+    return [100 * rows.filter((pl.col("lost_by") - n).abs() <= 2)["won_pair"].mean() for n in range(1, 26)]
+
+
+fig, ax = plt.subplots(figsize=(8, 4.8))
+for name, rows, color in [
+    ("2017 to 2021", pairs.filter(pl.col("season") <= 2021), "#b9c2cb"),
+    ("2022 to 2026", pairs.filter(pl.col("season") > 2021), "#7d8b99"),
+    ("all nine seasons", pairs, "#e35205"),
+]:
+    ax.plot(range(1, 26), curve(rows), color=color, linewidth=3 if color == "#e35205" else 1.8, label=name)
+ax.set_xlabel("points you lost by on the road")
+ax.set_xticks([1, 5, 10, 15, 20, 25])
+ax.set_yticks([0, 25, 50, 75], ["0%", "25%", "50%", "75%"])
+ax.set_ylim(0, 80)
+ax.set_title(
+    "Every point you save on the road counts, up to about 20\nChance of winning the two games on total score, EuroLeague",
+    loc="left",
+    weight="bold",
+)
+ax.legend(frameon=False)
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
 ```
 
-    ✅ ACB calendar
+
+
+![png](16_international_basketball_intro_files/16_international_basketball_intro_30_0.png)
+
+
+
+### 5. Price the last two minutes
+
+
+```python
+chance = dict(zip(range(1, 26), curve(pairs)))
+pl.DataFrame(
+    [
+        {
+            "down": down,
+            "cut_it_to": down - 5,
+            "chance_before": round(chance[down]),
+            "chance_after": round(chance[down - 5]),
+        }
+        for down in (8, 12, 16, 20, 25)
+    ]
+)
+```
 
 
 
 
-
-    shape: (8, 3)
-    ┌──────────────┬───────┬────────┐
-    │ round_number ┆ games ┆ played │
-    │ ---          ┆ ---   ┆ ---    │
-    │ i64          ┆ u32   ┆ u32    │
-    ╞══════════════╪═══════╪════════╡
-    │ 1            ┆ 9     ┆ 9      │
-    │ 2            ┆ 9     ┆ 9      │
-    │ 3            ┆ 9     ┆ 9      │
-    │ 4            ┆ 9     ┆ 9      │
-    │ 5            ┆ 9     ┆ 9      │
-    │ 6            ┆ 9     ┆ 9      │
-    │ 7            ┆ 9     ┆ 9      │
-    │ 8            ┆ 9     ┆ 9      │
-    └──────────────┴───────┴────────┘
+    shape: (5, 4)
+    ┌──────┬───────────┬───────────────┬──────────────┐
+    │ down ┆ cut_it_to ┆ chance_before ┆ chance_after │
+    │ ---  ┆ ---       ┆ ---           ┆ ---          │
+    │ i64  ┆ i64       ┆ i64           ┆ i64          │
+    ╞══════╪═══════════╪═══════════════╪══════════════╡
+    │ 8    ┆ 3         ┆ 36            ┆ 57           │
+    │ 12   ┆ 7         ┆ 19            ┆ 39           │
+    │ 16   ┆ 11        ┆ 13            ┆ 23           │
+    │ 20   ┆ 15        ┆ 6             ┆ 16           │
+    │ 25   ┆ 20        ┆ 0             ┆ 6            │
+    └──────┴───────────┴───────────────┴──────────────┘
 
 
 
-## 🎉 Where to next
+**The answer:** keep your starters in. At 12 down, you win the pair 19% of the time. Cut it to 7 and that doubles to 39%.
+Between 1 and 15 points, each point you save is worth a little over three percentage points. From about 20 down it is worth
+very little, so that is the time to rest people. The coach on the other bench should read the same table: up 7 at home, the game
+isn't over either.
 
-- Every Genius league (`wbbl_`, `bal_`, `nznbl_`, `esake_`, `lfb_`, `lnbm_`, `lub_`) has the same
-  `_schedule` / `_player_box` / `_pbp` / `_shots` set as SLB.
-- More homes under `sportsdataverse.basketball`: `fiba_hub`, `atrium`, `feb`, `scb`, `lba`, `vtb`,
-  `kbl`, `bleague`, `cebl`, `aba` and others; each has a reference page in the sidebar.
-- Shot charts: [sdvplot](https://sdvplot.sportsdataverse.org/)'s `court_coords` also converts NBA and
-  WNBA stats-API shots (`provider="nba"`).
-- NBA, WNBA and college basketball have their own notebooks (`04`, `08`, `06`, `05`).
+Keep the size of the prize in mind. In nine seasons, 11 pairs of level teams were split by total score, about one a season,
+and three of the 11 by three points or fewer. When three or more teams are level, the same rule runs on all the games
+between them, which this table doesn't cover.
+
+The EuroCup and many European leagues also play everyone home and away. Swap `"E"` for `"U"` to check the EuroCup, and read
+its tie-break rule first.
+
+## Where to next
+
+- `sportsdataverse.basketball` has more than twenty other homes, among them Germany (`scb`), Italy (`lba`), Turkey (`tbf`), Japan
+  (`bleague`), Korea (`kbl`), China (`cba`) and FIBA's own events (`fiba_hub`). Each has reference pages in the sidebar.
+- EuroLeague play-by-play and box scores: [`euroleague_game_pbp`](../euroleague/reference/euroleague/game.md#euroleague_game_pbp) and
+  [`euroleague_game_boxscore`](../euroleague/reference/euroleague/game.md#euroleague_game_boxscore).
+- Closer to home: the [NBA](04_nba_intro.md), the [WNBA](08_wnba_intro.md), and college basketball for [men](06_mbb_intro.md) and
+  [women](05_wbb_intro.md).
