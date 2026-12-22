@@ -1,0 +1,111 @@
+"""The per-stat rating's test against the published one: its models, settings, stored scores and guards.
+
+Fixtures and provenance: ``tests/fixtures/nba_stat_memory/README.md``.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from dataclasses import asdict
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_FEATURES
+from sportsdataverse.nba.nba_stat_memory import NBA_STAT_MEMORY_PARAMS
+
+_ROOT = Path(__file__).resolve().parents[2]
+_spec = importlib.util.spec_from_file_location("gate_stat_memory", _ROOT / "tools" / "gate_stat_memory.py")
+gate = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(gate)  # type: ignore[union-attr]
+_FX = _ROOT / "tests" / "fixtures" / "nba_stat_memory"
+
+
+@pytest.fixture(scope="module")
+def scores() -> pl.DataFrame:
+    return pl.read_parquet(_FX / "gate_scores.parquet")
+
+
+def _result(scores: pl.DataFrame, first: int, last: int) -> dict[str, dict]:
+    part = scores.filter(pl.col("season").is_between(first, last))
+    return {k: gate.compare(part, k) for k in gate.GROUPS}
+
+
+def test_params_are_the_fit() -> None:
+    got = asdict(NBA_STAT_MEMORY_PARAMS)
+    for k, v in json.loads((_FX / "fit_params.json").read_text())["params"].items():
+        assert got[k] == v, k
+
+
+def test_models_learn_from_earlier_seasons_only(tmp_path) -> None:
+    """One model a season, 2006-2027, each trained on every season before it; a leaking one is refused."""
+    models = gate.load_models(_FX / "box_prior_models.json")
+    assert list(models) == list(range(gate.START, gate.LAST + 1))
+    for s, m in models.items():
+        assert m.train_seasons == list(range(gate.FIRST, s))
+        assert list(m.feature_names) == list(BOX_PRIOR_FEATURES)
+    assert json.loads(gate.dump_models(models)) == json.loads((_FX / "box_prior_models.json").read_text())
+
+    body = json.loads((_FX / "box_prior_models.json").read_text())
+    body["models"][-1]["train_seasons"].append(gate.LAST)
+    (tmp_path / "leak.json").write_text(json.dumps(body))
+    with pytest.raises(ValueError, match="learned from season 2027"):
+        gate.load_models(tmp_path / "leak.json")
+
+
+def test_the_scores_pass_every_frozen_rule(scores) -> None:
+    """2014-2026, scored once: observed 0.534 bp (0.280 to 0.761), 12 of 13 seasons."""
+    res = _result(scores, 2014, 2026)
+    assert gate.verdict(res) == dict.fromkeys(
+        ("main", "certainty", "no_harm_early", "no_harm_moved", "no_harm_rookie"), True
+    )
+    assert res["all"]["gain_bp"] == pytest.approx(0.534, abs=1e-3)
+    assert res["all"]["ci95_bp"] == pytest.approx([0.280, 0.761], abs=1e-3)
+    assert (res["all"]["seasons_better"], res["all"]["seasons"]) == (12, 13)
+    assert _result(scores, *gate.TUNE)["all"]["gain_bp"] == pytest.approx(0.695, abs=1e-3)
+
+
+def test_the_verdict_can_fail(scores) -> None:
+    """With the two versions swapped the same scores break the main and the certainty rules."""
+    swapped = scores.with_columns(pl.col("version").replace({"published": "stat", "stat": "published"}))
+    rules = gate.verdict(_result(swapped, 2014, 2026))
+    assert not any(rules.values())
+
+
+def test_one_season_is_judged_on_the_pooled_gain(scores) -> None:
+    res = _result(scores, 2019, 2019)
+    assert res["all"]["ci95_bp"] is None
+    assert gate.verdict(res) == {"main": False}  # 2019 is the one season the published rating won
+    assert gate.verdict(_result(scores, 2026, 2026)) == {"main": True}
+
+
+@pytest.mark.parametrize("seasons", [(2014, 2026), (2013, 2014), (2026, 2027)])
+def test_used_seasons_are_refused(tmp_path, seasons) -> None:
+    with pytest.raises(SystemExit, match="scored once"):
+        gate.main(["gate", str(tmp_path), "--raw", str(tmp_path), "--seasons", *map(str, seasons)])
+
+
+@pytest.mark.parametrize("since", [(), ("--since", "2026-12-21")])
+def test_the_forward_check_starts_when_the_version_was_frozen(tmp_path, since) -> None:
+    with pytest.raises(SystemExit, match="from 2026-12-22 on"):
+        gate.main(["gate", str(tmp_path), "--raw", str(tmp_path), "--seasons", "2027", "2027", *since])
+
+
+def test_moved_and_rookie_flags() -> None:
+    """Three real players of 2012-13: a summer move, the same team as the year before, and a first season."""
+    games = pl.read_parquet(_FX / "games_2012_2013_slice.parquet")
+    moves = gate.Moves(games)
+    new_team, stayed, rookie = 255, 2034, 203100
+    team = {p: games.filter((pl.col("player_id") == p) & (pl.col("season") == 2013))["team_id"][0] for p in (255, 2034)}
+    players = np.array([[new_team, new_team], [stayed, stayed], [rookie, stayed]])
+    teams = np.array([team[new_team], team[stayed], team[stayed]])
+    assert moves.moved(players[:2], teams[:2], 2013).tolist() == [True, False]
+    assert moves.rookie(players, 2013).tolist() == [False, False, True]
+
+    traded = games.filter((pl.col("player_id") == 202970) & (pl.col("season") == 2013)).sort("game_date")
+    first, last = traded["team_id"][0], traded["team_id"][-1]
+    assert first != last
+    assert moves.moved(np.array([[202970]]), np.array([last]), 2013).tolist() == [True]

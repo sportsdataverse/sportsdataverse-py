@@ -2,8 +2,8 @@
 
 Real NBA data for `tests/nba/test_nba_stat_memory.py` and `tests/tools/test_fit_stat_memory.py`. Nothing is
 synthetic or edited: rows are only filtered and columns only dropped. Parquet files are zstd level 19. Seasons
-are named by their end year (2013 = 2012-13). No season after 2013 is here: 2014-2026 is the holdout of the
-rating these filters are meant for.
+are named by their end year (2013 = 2012-13). The game data stops at 2013: 2014-2026 is the holdout of the
+rating these filters feed, and appears here only as that test's scores and in the walk-forward box priors.
 
 Inputs read on 2026-12-22:
 
@@ -20,6 +20,9 @@ Inputs read on 2026-12-22:
 | `bio_2013_slice.parquet` | 403 | Their players' age, height in inches and position number |
 | `games_2012_2013_slice.parquet` | 1,851 | `player_stat_games` output for 2011-12 and 2012-13, every 25th player id (23 players, several with a new team) |
 | `fit.json` | | `tools/fit_stat_memory.py` output: per stat, both forms tuned on 2007-2010 and scored on 2011-2013, and refit on 2007-2013 |
+| `box_prior_models.json` | 22 models | The per-stat rating's box priors, one per season 2006-2027, each trained on the seasons before it |
+| `fit_params.json` | | `tools/fit_current_impact.py fit` on the per-stat priors of 2007-2013: `NBA_STAT_MEMORY_PARAMS` |
+| `gate_scores.parquet` | 3,214 | Squared error and possessions of the published and the per-stat rating per weekly date and group, 2007-2026 |
 
 Regenerate the fit (about 90 seconds on 4 cores once the games are cached):
 
@@ -28,3 +31,33 @@ uv run --frozen python tools/fit_stat_memory.py OUT.json --poss-dir POSS --raw R
 ```
 
 The slices were cut from the same inputs with a throwaway script; the filters are the ones in the table.
+
+## The rating test
+
+`tools/gate_stat_memory.py` runs the published `nba_current_impact` and the per-stat version on the same
+possessions, and scores each weekly date on the next 28 days. Gain is the drop in squared error per possession,
+in basis points; the range is 10,000 resamples of whole seasons. The rules (its docstring) were fixed first.
+
+| Seasons | Use | Gain | 95% range | Seasons better |
+|---|---|---:|---|---|
+| 2007-2013 | everything was chosen here | 0.69 | 0.32 to 1.06 | 6 of 7 |
+| 2014-2026 | scored once, 2026-12-22 | 0.53 | 0.28 to 0.76 | 12 of 13 |
+
+The first four weeks (0.71, 0.12 to 1.31), possessions with a player who changed teams (0.49, 0.22 to 0.73) and
+possessions with a rookie (0.76, 0.47 to 1.04) also gain on 2014-2026.
+
+- **2014-2026 is used up.** A changed version cannot be scored on it.
+- **Before publishing:** the unchanged version has to beat the published rating on the weekly dates of 2026-27
+  from 2026-12-22 to the end of the regular season, pooled. One season cannot be resampled, so there is no range
+  and no group rule. Score it once, after the season's last game.
+- `2007-2013` was scored with the scripts this tool was written from; the tool gives the same numbers.
+- The box-prior training rows and the filter fit took height and position from the 2026 `playerindex`, as
+  `tools/fit_box_prior_v2.py` does. The scored priors took them from each season's own, as the published rating does.
+
+```sh
+uv run --frozen python tools/fit_box_prior_v2.py panel D38 --poss-dir POSS --raw RAW
+uv run --frozen python tools/gate_stat_memory.py models OUT --d38 D38 --poss-dir POSS --raw RAW
+uv run --frozen python tools/gate_stat_memory.py priors OUT --published box_prior_v2.json --poss-dir POSS --raw RAW
+uv run --frozen python tools/fit_current_impact.py fit OUT/stat
+uv run --frozen python tools/gate_stat_memory.py gate OUT --raw RAW
+```
