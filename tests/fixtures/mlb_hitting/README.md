@@ -13,8 +13,7 @@
 
 Captured 2026-07-10 via `tools/models/mlb_hitting/capture_fixtures.py` (partial-season
 sample + 4 leaderboard snapshots) and `tools/models/mlb_hitting/build_reference_grid.py`
-(full-season reference grid, run after Task 1.1 landed, per the plan's
-two-step ordering note).
+(full-season reference grid).
 
 | File | Source | Notes |
 |---|---|---|
@@ -23,7 +22,7 @@ two-step ordering note).
 | `swing_take_2024.parquet` | `mlb_statcast_leaderboard_swing_take(year=2024)` | 300 players, full 2024 season. `player_id` is `Int64`. |
 | `home_runs_2024.parquet` | `mlb_statcast_leaderboard_home_runs(year=2024)` | 565 players, full 2024 season. `player_id` is `Int64`. |
 | `park_factors_2024.parquet` | `mlb_statcast_leaderboard_park_factors(year=2024)` | 30 venues, full 2024 season. Keys on `main_team_id` (`Utf8`, MLBAM team id as a string) -- see deviation below. |
-| `reference_grid_2024.parquet` | `mlb_expected_stats.build_outcome_grid` over the FULL 2024 season (717,111 pitches, live pull) | Coarse EV x LA grid at the fitted `GridConfig` (`ev_width=6.0, la_width=5.0`); 3,341 cells. Committed so the Phase-1 gate can (optionally) validate against a full-season grid without a live pull. |
+| `reference_grid_2024.parquet` | `mlb_expected_stats.build_outcome_grid` over the 2024 regular season of the `mlb_statcast` release (711,899 pitches, `game_type == "R"`), rebuilt 2026-12-22 | EV x LA grid at the fitted `GridConfig` (`ev_width=6.0, la_width=5.0`); 566 cells, 123,825 batted balls. Until then the file held 3,341 cells of the seeded 2 mph x 2 degree layout and 116,158 batted balls, and no test read it. The Phase 1 gate now scores the three-week sample with it. |
 
 ## Column-contract deviations from the plan's literal assumptions (confirmed at capture, not guessed)
 

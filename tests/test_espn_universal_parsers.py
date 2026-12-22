@@ -1728,9 +1728,9 @@ _PKG = Path(__file__).parents[1] / "sportsdataverse"
 def _registered() -> Dict[str, Any]:
     """``{short: parser}``: the registry, plus the curated returns-schema parsers it lacks (``teams``)."""
     from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
-    from tools.codegen import generate
+    from tools.codegen import espn_captures
 
-    return {**{k: fn for k, (fn, _) in generate._return_schema_parsers().items()}, **ENDPOINT_PARSERS}
+    return {**{k: fn for k, (fn, _) in espn_captures.schema_parsers().items()}, **ENDPOINT_PARSERS}
 
 
 def _parsers() -> Dict[str, Any]:

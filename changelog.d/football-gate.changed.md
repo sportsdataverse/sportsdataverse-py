@@ -1,0 +1,1 @@
+- **CI:** Run CFB score, EPA and overtime checks on relevant PRs and merge groups. (#1742)

@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from tools.codegen import call_timeout, endpoint_views, render, render_notebooks, spec  # noqa: E402
+from tools.codegen import call_timeout, endpoint_views, espn_captures, render, render_notebooks, spec  # noqa: E402
 from tools.codegen.endpoint_views import (  # noqa: E402
     LOADER_DEPRECATION_REMOVED_IN,
     ResolvedEndpoint,
@@ -1551,6 +1551,12 @@ class _EndpointView:
         self.summary = _normalize_rst(endpoint_spec_summary(ep, doc_extras))
         self.query_params = ep.query_params
         self.fixed_params = ep.fixed_params
+        # ``league_defaults_when`` of this league, by wire key (the template reads ``_params``).
+        wire = {p.python_name: p.api for p in ep.query_params}
+        self.defaults_when = [
+            {"key": wire[name], "value": rule["value"], "when": [wire[w] for w in rule["when"]]}
+            for name, rule in ep.league_defaults_when.get(league.prefix, {}).items()
+        ]
         # ``league_query``: the league slug travels as a query param (the path has no ``{league}``).
         self.league_query = ep.league_query or ""
         self.league_query_value = "league" if league.league_param else repr(league.league)
@@ -2735,30 +2741,6 @@ def _parse_release_tags(text: str) -> list[str]:
     return sorted(tags)
 
 
-# returns_schema name -> (parser callable, "frames" | "dataframe").
-# parse_summary returns a {section: frame} dict; the rest return one frame.
-def _return_schema_parsers() -> dict[str, tuple[Callable[..., Any], str]]:
-    from sportsdataverse import _common_espn_parsers as P
-
-    return {
-        "scoreboard": (P.parse_scoreboard, "dataframe"),
-        "teams": (P.parse_teams, "dataframe"),
-        "team_roster": (P.parse_team_roster, "dataframe"),
-        "standings": (P.parse_standings, "dataframe"),
-        "leaders": (P.parse_leaders, "dataframe"),
-        "summary": (P.parse_summary, "frames"),
-        # deeper-tree endpoints (stable per-parser shapes; captured fixtures)
-        "team_schedule": (P.parse_team_schedule, "dataframe"),
-        "news": (P.parse_news, "dataframe"),
-        "injuries": (P.parse_injuries, "dataframe"),
-        # stat columns named from each sport's `names` / NFL-only `needs`: one schema per captured league
-        "athlete_stats": (P.parse_athlete_stats, "dataframe"),
-        "season_draft": (P.parse_draft, "dataframe"),
-        # optional injury keys differ by league (NFL/MLB add details_detail, MLB has no comments): one per capture
-        "athlete_injuries": (P.parse_items, "dataframe"),
-    }
-
-
 # Curated schemas whose GENERIC ``schemas/<name>.yaml`` (the table the leagues without their own
 # capture fall back to) is written from one league's capture alongside the per-league files.
 _GENERIC_FROM_LEAGUE = {"athlete_injuries": "nba"}
@@ -2773,13 +2755,13 @@ def _espn_parser(name: str) -> Callable[..., Any]:
 
 def _auto_espn_schemas() -> dict:
     """``{short: parser}`` for every ESPN endpoint whose ``returns_schema`` is its own short and that
-    the curated :func:`_return_schema_parsers` does not cover.
+    the curated :func:`espn_captures.schema_parsers` does not cover.
 
     ``--schemas`` writes each one's GENERIC ``schemas/<short>.yaml`` from its one captured league
     (``tools/codegen/capture_fixtures.py`` captures a representative league per endpoint): the
     parser fixes the shape, so every league page can fall back to it."""
     params = spec.load_parameters(ENDPOINTS / "parameters.yaml")
-    curated = _return_schema_parsers()
+    curated = espn_captures.schema_parsers()
     out = {}
     for api in ESPN_APIS:
         for ep in spec.load_espn_api(ENDPOINTS / f"{api}.yaml", params).endpoints:
@@ -2798,9 +2780,9 @@ def _write_auto_espn_schemas(fix_dir: Path, schema_dir: Path) -> int:
     import json
 
     written = 0
-    leagues = _espn_capture_leagues()
+    leagues = espn_captures.league_order()
     for name, parser in sorted(_auto_espn_schemas().items()):
-        fx = next((p for lg in leagues if (p := _espn_capture(name, lg, fix_dir)).exists()), None)
+        fx = next((p for lg in leagues if (p := espn_captures.capture_path(name, lg, fix_dir)).exists()), None)
         if fx is None:
             continue
         result = parser(json.loads(fx.read_text(encoding="utf-8")))
@@ -2876,63 +2858,6 @@ def _cols_from_frame(df: pl.DataFrame | pd.DataFrame, descs: dict) -> list[dict[
     ]
 
 
-_LEAGUES = ["nba", "wnba", "mbb", "wbb", "cfb", "nfl", "mlb", "nhl"]
-_FIX = ROOT / "tests" / "fixtures" / "espn"
-
-
-def _espn_capture_leagues() -> list[str]:
-    """The league prefixes whose ``<name>_<league>.json`` ESPN captures ``--schemas`` reads, in lookup order."""
-    cfg = spec.load_leagues(ENDPOINTS / "leagues.yaml")
-    return _LEAGUES + [lg.prefix for lg in cfg.leagues if lg.prefix not in _LEAGUES]
-
-
-def _espn_capture(name: str, league: str, fix_dir: Path = _FIX) -> Path:
-    """The per-league ESPN capture of endpoint or schema ``name``: ``tests/fixtures/espn/<name>_<league>.json``."""
-    return fix_dir / f"{name}_{league}.json"
-
-
-def _sport_capture(sport: str, league: str, schema_key: str) -> Path:
-    """A soccer/cricket ``site-v2`` capture: ``tests/fixtures/espn/<sport>/<league>/site-v2/<schema_key>.json``."""
-    return _FIX / sport / league / "site-v2" / f"{schema_key}.json"
-
-
-# Sport-specific ESPN parsers (soccer/cricket) emit different column shapes than
-# the generic cross-league parsers, so they get their own per-prefix schema files
-# introspected from the nested tests/fixtures/espn/{sport}/{league}/site-v2/ captures
-# (unioned across captured leagues). Column descriptions are NOT written here -- like
-# every captured schema they carry name+type only and are filled at render time from
-# manual_column_descriptions.yaml (keyed by the `schema:` field). See the
-# returns-table-descriptions design.
-
-# (sport, prefix, [leagues], {endpoint(schema_key): (parser_attr, kind)})
-_SPORT_SPECIFIC_SCHEMAS = [
-    (
-        "soccer",
-        "soccer",
-        ["eng.1", "usa.1", "uefa.champions"],
-        {
-            "scoreboard": ("parse_soccer_scoreboard", "dataframe"),
-            "standings": ("parse_soccer_standings", "dataframe"),
-            "teams": ("parse_soccer_teams", "dataframe"),
-            "team_roster": ("parse_soccer_team_roster", "dataframe"),
-            "summary": ("parse_soccer_summary", "frames"),
-        },
-        "sportsdataverse.soccer.soccer_espn_parsers",
-    ),
-    (
-        "cricket",
-        "cricket",
-        ["8048"],
-        {
-            "scoreboard": ("parse_cricket_scoreboard", "dataframe"),
-            "standings": ("parse_cricket_standings", "dataframe"),
-            "summary": ("parse_cricket_summary", "frames"),
-        },
-        "sportsdataverse.cricket.cricket_espn_parsers",
-    ),
-]
-
-
 def _refresh_sport_specific_return_schemas() -> int:
     """Emit per-prefix schemas for the soccer/cricket sport-specific parsers (see :func:`_sport_specific_schema_docs`)."""
     written = 0
@@ -2956,13 +2881,13 @@ def _sport_specific_schema_docs() -> list[tuple[Path, dict]]:
         return [{"name": n, "type": _pl_to_doc_type(str(t)), "description": ""} for n, t in zip(df.columns, df.dtypes)]
 
     out: list[tuple[Path, dict]] = []
-    for sport, prefix, leagues, endpoints, modpath in _SPORT_SPECIFIC_SCHEMAS:
+    for sport, prefix, leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
         pmod = importlib.import_module(modpath)
         for schema_key, (parser_attr, kind) in endpoints.items():
             parser = getattr(pmod, parser_attr)
             payloads = []
             for lg in leagues:
-                fx = _sport_capture(sport, lg, schema_key)
+                fx = espn_captures.sport_path(sport, lg, schema_key)
                 if fx.exists():
                     payloads.append(json.loads(fx.read_text(encoding="utf-8")))
             if not payloads:
@@ -3040,11 +2965,11 @@ def refresh_return_schemas() -> int:
     import json
 
     written = skipped = 0
-    for name, (parser, kind) in _return_schema_parsers().items():
+    for name, (parser, kind) in espn_captures.schema_parsers().items():
         descs = _desc_lookup(name)
         outdir = ROOT / "tools" / "codegen" / "schemas" / name
-        for league in _LEAGUES:
-            fx = _espn_capture(name, league)
+        for league in espn_captures.CURATED_LEAGUES:
+            fx = espn_captures.capture_path(name, league)
             if not fx.exists():
                 skipped += 1
                 continue
@@ -3073,7 +2998,7 @@ def refresh_return_schemas() -> int:
                 _write_schema_yaml(outdir.parent / f"{name}.yaml", doc)
                 written += 1
 
-    written += _write_auto_espn_schemas(_FIX, ROOT / "tools" / "codegen" / "schemas")
+    written += _write_auto_espn_schemas(espn_captures.FIXTURES, ROOT / "tools" / "codegen" / "schemas")
 
     # --- natives ---
     nat = yaml.safe_load((ROOT / "tools" / "codegen" / "native_fixture_map.yaml").read_text("utf-8")) or {}

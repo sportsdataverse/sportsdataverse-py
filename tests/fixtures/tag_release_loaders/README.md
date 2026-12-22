@@ -17,6 +17,9 @@ from, or the tag's season-less file. `tests/release/test_tag_release_loaders.py`
 `head(3)`: `nfl_metric_curves/metric_curves_2026.parquet` holds the first league, team and player row, because the
 first three rows are league rows whose `team_id` is null and would not exercise the loader's `team_id` cast.
 
+The three `espn_nfl_adv_{player,position_group,team}_usage` files were downloaded again on 2026-12-21, after the
+producer added the red-zone share, air-yard and team touch columns.
+
 | Tags | Producer |
 |---|---|
 | `cfb_*`, `espn_cfb_adv_*` | cfbfastR-cfb-data |

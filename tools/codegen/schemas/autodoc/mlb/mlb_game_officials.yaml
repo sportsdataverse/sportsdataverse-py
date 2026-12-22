@@ -1,0 +1,15 @@
+schema: mlb_game_officials
+kind: dataframe
+columns:
+- name: game_pk
+  type: integer
+  description: ''
+- name: official_id
+  type: integer
+  description: ''
+- name: official_name
+  type: character
+  description: ''
+- name: official_position
+  type: character
+  description: ''

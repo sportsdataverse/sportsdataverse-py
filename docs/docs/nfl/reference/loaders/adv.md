@@ -1,11 +1,11 @@
 ---
-title: "NFL dataset loaders — Advanced stats: defensive–st"
-sidebar_label: "Advanced stats: defensive–st"
+title: "NFL dataset loaders — Advanced stats: defensive–specialists"
+sidebar_label: "Advanced stats: defensive–specialists"
 sidebar_position: 1
-description: "NFL dataset loaders — Advanced stats: defensive–st — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL dataset loaders — Advanced stats: defensive–specialists — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NFL dataset loaders — Advanced stats: defensive–st
+# NFL dataset loaders — Advanced stats: defensive–specialists
 
 ## load_nfl_adv_defensive
 
@@ -157,7 +157,7 @@ load_nfl_adv_drives(seasons=2026)
 Release: [espn_nfl_adv_passing](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_passing) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_passing/adv_passing_{season}.parquet`
 
 :::caution[Coverage]
-Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts. ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons. Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values. In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability. Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006. Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004. A missing season raises NoDataError.
+Each row covers one passer for one offense in one game. Sacks count as plays. A passer with only sacks has zero attempts. ESPN provides air yards only on completions from 2025. Check the columns of each season file before combining seasons. Files without CPOE_att have incomplete completion probabilities. Ignore their CPOE values. In files with CPOE_att, nfl-data matches attempts to nfl_model_pbp at build time and counts those with a usable probability. Estimates require at least one scored attempt and 70% coverage. These model fields are null before 2006, in preseason games and in Pro Bowls. Published for 2002-2026. The producer fills missing 2005-2008 descriptions from GSIS. The pen_epa field is zero in 2002-2004. A missing season raises NoDataError.
 :::
 
 ### Returns {#load_nfl_adv_passing-returns}
@@ -194,6 +194,7 @@ Each row covers one passer for one offense in one game. Sacks count as plays. A 
 | `pen_epa` | Float64 | The qbr_epa weighted mean over the QB's plays carrying a penalty flag; 0 when he had none. 0 on every 2002-2004 row (ESPN's terse early feed lacks it). |
 | `spread` | Float64 | Pregame point spread from the passer's team's side, positive when it was favored (the game's line, from the nflverse schedule's closing line where the producer found one, else ESPN's). |
 | `exp_qbr` | Float64 | Expected QBR: the score of sdv-py's bundled QBR XGBoost model (nfl/models/qbr_model.ubj) on qbr_epa, pass_epa, rush_epa, sack_epa, pen_epa and spread (about 5 to 95 in 2026). |
+| `CPOE_att` | Int64 | Pass attempts with a usable native completion probability. Null before 2006, in preseason games and in Pro Bowls, which have no native probabilities. The count remains available when coverage falls below 70% and the estimates are withheld. |
 | `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
 | `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
 | `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
@@ -237,6 +238,8 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `rz_targets` | Int64 | Targets of the player snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the player snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the player that scored an offensive touchdown. |
+| `air_yards` | Null | Air yards summed over the player's targets, the numerator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `air_yards_targets` | Null | The player's targets that carry air yards, the denominator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
 | `so_rushes` | Int64 | Rushes by the player snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the player snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the player snapped in scoring-opportunity territory. |
@@ -250,6 +253,7 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver, so it can run above a rate over all of the team's targets. |
+| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |
@@ -257,9 +261,13 @@ One row per (game, offense, player): the player_usage section of sdv-py's footba
 | `team_targets` | Int64 | The offense's targets in the game, every standing scrimmage target whether or not a receiver was named; the denominator of target_share. |
 | `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in the game; the denominator of first_down_share. |
 | `team_touches` | Int64 | The offense's rushes plus completions in the game; the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The offense's red-zone rushes plus completions in the game (standing scrimmage plays snapped 20 or fewer yards from the end zone), whether or not a player was named; the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The offense's red-zone targets in the game (standing scrimmage plays snapped 20 or fewer yards from the end zone), whether or not a receiver was named; the denominator of rz_target_share. |
 | `target_share` | Float64 | targets / team_targets, the player's share of the team's targets in the game. |
 | `first_down_share` | Float64 | first_downs / team_first_downs, the player's share of the team's first downs in the game. |
 | `touch_share` | Float64 | touches / team_touches, the player's share of the team's touches in the game. |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches, the player's share of the team's red-zone touches in the game; null when the team had none. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets, the player's share of the team's red-zone targets in the game; null when the team had none. |
 | `player_id` | Int64 | ESPN athlete id of the rusher or receiver, cast to Int64 by the loader (published as a numeric String); null when the play-by-play named the player without an id (most often in 2005-2013, up to 9% of rows), the row then keyed on the name. |
 | `player_name` | String | Player's name as the play-by-play carries it (the first non-null name seen for him in the game). |
 | `position_group` | String | Position group (QB, RB, WR, TE, OL, DL, LB, DB, ST) from the play participants' ESPN position ids; null for every row before 2014, when the feed starts carrying participant positions, and when no participant row carried one. |
@@ -339,6 +347,8 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `rz_targets` | Int64 | Targets of the position group snapped in the red zone. |
 | `rz_touches` | Int64 | Touches (rushes plus receptions) by the position group snapped in the red zone. |
 | `rz_touchdowns` | Int64 | Red-zone rushes and targets of the position group that scored an offensive touchdown. |
+| `air_yards` | Null | Air yards summed over the position group's targets, the numerator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
+| `air_yards_targets` | Null | The position group's targets that carry air yards, the denominator of adot. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
 | `so_rushes` | Int64 | Rushes by the position group snapped in scoring-opportunity territory (40 or fewer yards to the end zone). |
 | `so_targets` | Int64 | Targets of the position group snapped in scoring-opportunity territory. |
 | `so_touches` | Int64 | Touches by the position group snapped in scoring-opportunity territory. |
@@ -352,6 +362,7 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `epa_per_opportunity` | Float64 | epa / opportunities; null with no opportunities. |
 | `epa_per_rush` | Float64 | rush_epa / rushes; null with no rushes. |
 | `epa_per_target` | Float64 | target_epa / targets; null with no targets. It counts only targets with a named receiver whose player has a position group, so it can run above a rate over all of the team's targets. |
+| `adot` | Null | Average depth of target: air_yards / air_yards_targets. Null on every row: the NFL play-by-play charts air yards on completions only, so a per-target depth would really be air yards per reception and the producer leaves it empty. |
 | `rz_touchdown_rate` | Float64 | rz_touchdowns / rz_touches; null with no red-zone touches. |
 | `so_touchdown_rate` | Float64 | so_touchdowns / so_touches; null with no scoring-opportunity touches. |
 | `third_down_rate` | Float64 | third_down_conversions / third_down_opportunities; null with no third-down opportunity. |
@@ -359,9 +370,13 @@ One row per (game, offense, position group): the player_usage counts summed by p
 | `team_targets` | Int64 | The offense's targets in the game, every standing scrimmage target whether or not a receiver was named; the denominator of target_share. |
 | `team_first_downs` | Int64 | The offense's first downs created on standing scrimmage plays in the game; the denominator of first_down_share. |
 | `team_touches` | Int64 | The offense's rushes plus completions in the game; the denominator of touch_share. |
+| `team_rz_touches` | Int64 | The offense's red-zone rushes plus completions in the game (standing scrimmage plays snapped 20 or fewer yards from the end zone), whether or not a player was named; the denominator of rz_touch_share. |
+| `team_rz_targets` | Int64 | The offense's red-zone targets in the game (standing scrimmage plays snapped 20 or fewer yards from the end zone), whether or not a receiver was named; the denominator of rz_target_share. |
 | `target_share` | Float64 | targets / team_targets, the position group's share of the team's targets in the game. |
 | `first_down_share` | Float64 | first_downs / team_first_downs, the position group's share of the team's first downs in the game. |
 | `touch_share` | Float64 | touches / team_touches, the position group's share of the team's touches in the game. |
+| `rz_touch_share` | Float64 | rz_touches / team_rz_touches, the position group's share of the team's red-zone touches in the game; null when the team had none. |
+| `rz_target_share` | Float64 | rz_targets / team_rz_targets, the position group's share of the team's red-zone targets in the game; null when the team had none. |
 | `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
 | `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
 | `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
@@ -572,33 +587,4 @@ One row per (game, team, player name): per-player kicking, punting and return co
 
 ```python
 load_nfl_adv_specialists(seasons=2026)
-```
-
-## load_nfl_adv_st_blocks
-
-Release: [espn_nfl_adv_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_adv_st_blocks) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nfl_adv_st_blocks/adv_st_blocks_{season}.parquet`
-
-:::caution[Coverage]
-One row per (game, blocking team, player) for every named punt or field-goal block: the st_blocks section of sdv-py's football.usage_box.create_usage_box. A game with no named block has no row, so a season holds a few dozen rows. player_id is cast to Int64. Published 2005-2026 (no 2002-2004 asset); a season with no asset raises NoDataError.
-:::
-
-### Returns {#load_nfl_adv_st_blocks-returns}
-
-| col_name | type | description |
-|---|---|---|
-| `def_pos_team_id` | Int64 | ESPN team id of the team that made the block (Int64): the punt's return team for a punt block, the play's defense for a field-goal block. |
-| `def_pos_team` | String | Display name of the team in def_pos_team_id, resolved by the producer from the game header's competitors. |
-| `player_id` | Int64 | ESPN athlete id of the blocker, cast to Int64 by the loader (published as a numeric String); null when the play named him without an id, the row then keyed on the name. |
-| `player_name` | String | Blocker's name as the play carries it (abbreviated text names such as "G.Rousseau" are common). |
-| `punt_blocks` | Int64 | Punts the player blocked in the game (credited as the punt-block player). |
-| `fg_blocks` | Int64 | Field-goal attempts the player blocked in the game (credited as the field-goal-block player). |
-| `blocks` | Int64 | punt_blocks plus fg_blocks. |
-| `game_id` | Int64 | ESPN event id of the game (Int64); with the team (and player or split) columns it keys the row, and it joins to the ESPN NFL schedule and play-by-play. |
-| `season` | Int64 | Season of the game (Int64), keyed by its starting calendar year (2026 for the 2026-27 season), from ESPN's game header. |
-| `week` | Int64 | ESPN week number of the game within its season type (Int64): 1-17 in the regular season (1-18 from 2021). ESPN restarts the count at 1 for the preseason and the postseason, so order by season_type before week. |
-| `season_type` | Int64 | ESPN season-type code of the game (Int64): 1 preseason (only the 2026 asset carries preseason games), 2 regular season, 3 postseason, which in 2007-2019 and 2021 includes the Pro Bowl. |
-| `nflverse_game_id` | String | nflverse game id of the game (String), season_week_away_home such as "2026_06_NO_NYG" (preseason games read like "2026_PRE2_NO_LA"), from the producer's ESPN-to-nflverse crosswalk; null on Pro Bowl rows. |
-
-```python
-load_nfl_adv_st_blocks(seasons=2026)
 ```

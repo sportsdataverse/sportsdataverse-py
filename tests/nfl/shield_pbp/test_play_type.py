@@ -102,10 +102,27 @@ def test_spike_and_kneel_only_relabel_passes_and_runs():
     assert add_description_features(df)["play_type"].to_list() == ["no_play", "qb_spike", "no_play", "qb_kneel"]
 
 
+@pytest.mark.parametrize(
+    ("game_id", "expected"),
+    [
+        ("2000_08_TEN_BAL", [(2849, None, None)]),
+        ("2001_03_SEA_OAK", [(3912, "no_play", 0)]),
+        ("2025_11_HOU_TEN", [(1675, "no_play", 0), (1699, "no_play", 0)]),
+    ],
+)
+def test_statless_unspecified_matches_nflverse(game_id, expected):
+    # nfl-raw 39c52fd5, checked against nflverse-data pbp (2026-12-21).
+    # Only the later seasons encode these declined penalties as no_play.
+    with gzip.open(FIXTURES / f"{game_id}.json.gz", "rt", encoding="utf-8") as src:
+        game = json.load(src)
+    ids = [p["playId"] for p in game["driveChart"]["plays"] if p["playType"] == "UNSPECIFIED" and not p["stats"]]
+    assert sorted(ids) == [row[0] for row in expected]
+    rows = build_pbp(game, game_id=game_id).filter(pl.col("play_id").is_in(ids)).sort("play_id")
+    assert rows.select("play_id", "play_type", "qb_dropback").rows() == expected
+
+
 def test_unspecified_plays_match_nflverse():
-    # 2025_11_HOU_TEN: three Shield UNSPECIFIED plays with no attempt stat. 312 carries an enforced no-play penalty
-    # (nflverse no_play); 1675 and 1699 are penalties declined in punt formation with an empty stats array, which
-    # nflverse's pbp_2025 leaves null. Before this fix all three were null.
+    # Declined penalties in punt formation and the enforced penalty are all no_play.
     path = FIXTURES / "2025_11_HOU_TEN.json.gz"
     if not path.exists():
         pytest.skip("2025_11_HOU_TEN fixture not present")
@@ -113,8 +130,8 @@ def test_unspecified_plays_match_nflverse():
     rows = df.filter(pl.col("shield_play_type") == "UNSPECIFIED").sort("play_id")
     assert rows.select("play_id", "penalty", "play_type").rows() == [
         (312, 1, "no_play"),
-        (1675, 0, None),
-        (1699, 0, None),
+        (1675, 0, "no_play"),
+        (1699, 0, "no_play"),
     ]
 
 
@@ -128,7 +145,7 @@ def test_unspecified_plays_match_nflverse():
         ({"field_goal_attempt": 1}, "field_goal"),
         ({"kickoff_attempt": 1}, "no_play"),  # nflfastR's UNSPECIFIED branch has no kickoff / PAT case
         ({"penalty": 0}, "no_play"),  # stats but no attempt: nflfastR's catch-all
-        ({}, None),  # no stats at all: nflverse publishes a null play_type
+        ({}, None),  # unknown season: keep the conservative null
     ],
 )
 def test_unspecified_follows_nflfastr(row, expected):

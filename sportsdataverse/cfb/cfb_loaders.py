@@ -1756,7 +1756,7 @@ def load_cfb_team_talent(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_team_talent
 
     Args:
-        seasons: an int or iterable of seasons (>= 2005).
+        seasons: an int or iterable of seasons (>= 2004).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -1774,7 +1774,7 @@ def load_cfb_team_talent(seasons, return_as_pandas: bool = False):
         |n_recruits       |Int64   |
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2005.
+        SeasonNotFoundError: if a requested season is below 2004.
 
     Example:
         Quick start::
@@ -1783,8 +1783,8 @@ def load_cfb_team_talent(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2005:
-            raise SeasonNotFoundError("season cannot be less than 2005")
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_team_talent/cfb_team_talent_{season}.parquet"
         )
@@ -4742,6 +4742,18 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_rank                   |Float64 |
         |turnover_luck_def_rank                   |Float64 |
         |turnover_luck_rank                       |Float64 |
+        |fumbles_off                              |Int64   |
+        |luck_fumble_rec_pct_off                  |Float64 |
+        |luck_fumble_rec_pct_off_n                |Int64   |
+        |fumbles_forced_def                       |Int64   |
+        |luck_fumble_rec_pct_def                  |Float64 |
+        |luck_fumble_rec_pct_def_n                |Int64   |
+        |opp_fg_att_def                           |Int64   |
+        |luck_opp_fg_pct_def                      |Float64 |
+        |luck_opp_fg_pct_def_n                    |Int64   |
+        |luck_fumble_rec_pct_off_rank             |Float64 |
+        |luck_fumble_rec_pct_def_rank             |Float64 |
+        |luck_opp_fg_pct_def_rank                 |Float64 |
         |fbs_class                                |String  |
         |valid_games                              |UInt32  |
         |adj_off_epa                              |Float64 |
@@ -4953,6 +4965,9 @@ def load_cfb_team_summaries(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_conf_pct               |Float64 |
         |turnover_luck_def_conf_pct               |Float64 |
         |turnover_luck_conf_pct                   |Float64 |
+        |luck_fumble_rec_pct_off_conf_pct         |Float64 |
+        |luck_fumble_rec_pct_def_conf_pct         |Float64 |
+        |luck_opp_fg_pct_def_conf_pct             |Float64 |
         |adj_off_epa_conf_pct                     |Float64 |
         |adj_def_epa_conf_pct                     |Float64 |
         |net_adj_epa_conf_pct                     |Float64 |
@@ -5794,6 +5809,18 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_rank                   |Float64 |
         |turnover_luck_def_rank                   |Float64 |
         |turnover_luck_rank                       |Float64 |
+        |fumbles_off                              |Int64   |
+        |luck_fumble_rec_pct_off                  |Float64 |
+        |luck_fumble_rec_pct_off_n                |Int64   |
+        |fumbles_forced_def                       |Int64   |
+        |luck_fumble_rec_pct_def                  |Float64 |
+        |luck_fumble_rec_pct_def_n                |Int64   |
+        |opp_fg_att_def                           |Int64   |
+        |luck_opp_fg_pct_def                      |Float64 |
+        |luck_opp_fg_pct_def_n                    |Int64   |
+        |luck_fumble_rec_pct_off_rank             |Float64 |
+        |luck_fumble_rec_pct_def_rank             |Float64 |
+        |luck_opp_fg_pct_def_rank                 |Float64 |
         |fbs_class                                |String  |
         |valid_games                              |UInt32  |
         |adj_off_epa                              |Float64 |
@@ -6005,6 +6032,9 @@ def load_cfb_team_summaries_weekly(seasons, return_as_pandas: bool = False):
         |turnover_luck_off_conf_pct               |Float64 |
         |turnover_luck_def_conf_pct               |Float64 |
         |turnover_luck_conf_pct                   |Float64 |
+        |luck_fumble_rec_pct_off_conf_pct         |Float64 |
+        |luck_fumble_rec_pct_def_conf_pct         |Float64 |
+        |luck_opp_fg_pct_def_conf_pct             |Float64 |
         |adj_off_epa_conf_pct                     |Float64 |
         |adj_def_epa_conf_pct                     |Float64 |
         |net_adj_epa_conf_pct                     |Float64 |
@@ -6326,7 +6356,7 @@ def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
     Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/cfb_special_teams_phase
 
     Args:
-        seasons: an int or iterable of seasons (>= 2014).
+        seasons: an int or iterable of seasons (>= 2004).
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -6370,7 +6400,7 @@ def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
         Every phase is low-reliability on one season (shrunk split-half .19-.41 on 2014-2023). Kick returns are labeled noisier: the one phase whose shrunk value is less reliable split-half than its raw value on 2014-2023 (.259 vs .267), so read a kick return value or rank as a weak signal. A team with no opportunity in a phase (or no rated FG attempt) gets a trailing rank with no meaning: filter on the phase's _n (or fg_att) not null.
 
     Raises:
-        SeasonNotFoundError: if a requested season is below 2014.
+        SeasonNotFoundError: if a requested season is below 2004.
 
     Example:
         Quick start::
@@ -6379,8 +6409,8 @@ def load_cfb_special_teams_phase(seasons, return_as_pandas: bool = False):
     """
     frames, missing = [], []
     for season in _as_season_list(seasons):
-        if int(season) < 2014:
-            raise SeasonNotFoundError("season cannot be less than 2014")
+        if int(season) < 2004:
+            raise SeasonNotFoundError("season cannot be less than 2004")
         df = _read_release_parquet(
             f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/cfb_special_teams_phase/cfb_special_teams_phase_{season}.parquet"
         )

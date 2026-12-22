@@ -48,6 +48,17 @@ does not recognize.
 | `play_by_play_745282.json`       | `/game/745282/playByPlay`      | per-play event log (`allPlays`) |
 | `win_probability_745282.json`    | `/game/745282/winProbability`  | per-play win-probability series |
 
+### Umpires
+
+Real live feeds from the `baseballr-mlb-raw` archive (`mlb/raw/statsapi/<year>/<game_pk>.json.gz`),
+copied 2026-12-22 and cut to the game's id, date and umpires (`gameData.game`, `gameData.datetime`,
+`liveData.boxscore.officials` and its `Umpires` note).
+
+| File | Endpoint | Notes |
+|---|---|---|
+| `feed_officials_446251.json`     | `/v1.1/game/446251/feed/live`  | 2015 NLDS, six umpires |
+| `feed_officials_194639.json`     | `/v1.1/game/194639/feed/live`  | 1988, MLB's record has one of the crew |
+
 To refresh, re-capture with the same URLs and overwrite the files
 (stem-matched). The parser tests are payload-agnostic so newer captures
 will keep working as long as the schema doesn't change.

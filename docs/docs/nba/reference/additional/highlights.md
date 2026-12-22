@@ -615,7 +615,7 @@ finals = espn_nba_schedule(dates=20230102).filter(
 
 ### espn_nba_teams {#espn_nba_teams}
 
-`espn_nba_teams(return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_nba_teams(return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_nba_teams - look up NBA teams
 
@@ -627,7 +627,7 @@ espn_nba_teams - look up NBA teams
 
 **Returns**
 
-Polars dataframe of the NBA teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+pl.DataFrame | pd.DataFrame: One row per team for the NBA teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
 
 | col_name | type | description |
 |---|---|---|

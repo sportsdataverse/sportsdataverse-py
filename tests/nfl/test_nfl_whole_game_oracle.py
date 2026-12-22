@@ -1009,15 +1009,18 @@ def test_EX_1_5_d_plain_snap_without_a_next_play_keeps_possession(game_id):
 
 
 # The half's last snap, ESPN-stated for the other team on "1st & 10": its first down follows from its
-# own gain. nflverse: 2021_02_DEN_JAX play 2030 posteam DEN, 4th & 1, first_down 1; 2021_04_CAR_DAL
-# play 2167 posteam CAR, 2nd & 17, 6 yards, first_down 0.
-_HALF_END_ROWS = {(401326132, 4013261322030): True, (401326383, 4013263832167): False}
+# own gain. nflverse: 2021_02_DEN_JAX play 2030 posteam DEN, 4th & 1, 30 yards, first_down 1; 2021_04_CAR_DAL
+# play 2167 posteam CAR, 2nd & 17, 6 yards, first_down 0. The end down and distance are pinned too: they are what
+# the snap's gain decides (1st & 10; 3rd & 11), and ``first_down_created`` no longer reads them.
+_HALF_END_ROWS = {(401326132, 4013261322030): (True, 1, 10), (401326383, 4013263832167): (False, 3, 11)}
 
 
 @pytest.mark.parametrize(("game_id", "play_id"), list(_HALF_END_ROWS))
 def test_EX_1_5_d_half_ending_snap_keeps_the_ball_and_its_own_first_down(game_id, play_id):
     row = run(game_id).plays.filter(pl.col("id") == play_id).row(0, named=True)
-    assert (row["change_of_poss"], row["first_down_created"]) == (False, _HALF_END_ROWS[(game_id, play_id)])
+    first_down, end_down, end_distance = _HALF_END_ROWS[(game_id, play_id)]
+    assert (row["change_of_poss"], row["first_down_created"]) == (False, first_down)
+    assert (row["end.down"], row["end.distance"]) == (end_down, end_distance)
 
 
 # ESPN types a lateral fumbled away on the last snap "Pass Reception"; a lost fumble is still a possession

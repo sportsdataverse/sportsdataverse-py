@@ -403,7 +403,7 @@ out
 Two more first-party surfaces round out the kit:
 
 - **Stats-REST** (`api.nhle.com/stats/rest`) — clean leaderboard frames.
-  [`nhl_stats_rest_leaders_skaters(attribute=...)`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_skaters)
+  [`nhl_stats_rest_leaders_skaters(attribute=..., cayenneExp=...)`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_skaters)
   returns a tidy top-10 for any attribute (`goals`, `points`, `assists`, …);
   [`nhl_stats_rest_leaders_goalies`](../nhl/reference/nhl_stats_rest.md#nhl_stats_rest_leaders_goalies)
   is the goalie twin.
@@ -413,7 +413,8 @@ Two more first-party surfaces round out the kit:
 
 ```python
 leaders = safe('stats-rest goal leaders',
-               lambda: nhl.nhl_stats_rest_leaders_skaters(attribute='goals'))
+               lambda: nhl.nhl_stats_rest_leaders_skaters(attribute='goals',
+                                                          cayenneExp=f'season={SEASON} and gameType=2'))
 if leaders is not None:
     keep = ['player_full_name', 'player_position_code', 'team_tri_code', 'goals']
     out = leaders.select([c for c in keep if c in leaders.columns]).head(10)
@@ -421,31 +422,6 @@ else:
     out = 'leaders unavailable'
 out
 ```
-
-    ✅ stats-rest goal leaders
-
-
-
-
-
-    shape: (10, 4)
-    ┌───────────────────┬──────────────────────┬───────────────┬───────┐
-    │ player_full_name  ┆ player_position_code ┆ team_tri_code ┆ goals │
-    │ ---               ┆ ---                  ┆ ---           ┆ ---   │
-    │ str               ┆ str                  ┆ str           ┆ i64   │
-    ╞═══════════════════╪══════════════════════╪═══════════════╪═══════╡
-    │ Wayne Gretzky     ┆ C                    ┆ EDM           ┆ 92    │
-    │ Wayne Gretzky     ┆ C                    ┆ EDM           ┆ 87    │
-    │ Brett Hull        ┆ R                    ┆ STL           ┆ 86    │
-    │ Mario Lemieux     ┆ C                    ┆ PIT           ┆ 85    │
-    │ Phil Esposito     ┆ C                    ┆ BOS           ┆ 76    │
-    │ Teemu Selanne     ┆ R                    ┆ WIN           ┆ 76    │
-    │ Alexander Mogilny ┆ R                    ┆ BUF           ┆ 76    │
-    │ Wayne Gretzky     ┆ C                    ┆ EDM           ┆ 73    │
-    │ Brett Hull        ┆ R                    ┆ STL           ┆ 72    │
-    │ Wayne Gretzky     ┆ C                    ┆ EDM           ┆ 71    │
-    └───────────────────┴──────────────────────┴───────────────┴───────┘
-
 
 
 ## 🍳 Cookbook: common NHL tasks

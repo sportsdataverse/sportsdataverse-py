@@ -41,7 +41,7 @@ def _get(
     url: str,
     params: Optional[Dict] = None,
     headers: Optional[Dict[str, str]] = None,
-    **kwargs,
+    **kwargs: object,
 ) -> Union[Dict, List]:
     """GET a JSON payload from ``api.nfl.com``, minting a token if needed.
 

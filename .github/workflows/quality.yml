@@ -161,6 +161,11 @@ jobs:
         run: uv run --frozen mypy
       - name: validation harness contract tests
         run: uv run --frozen pytest tests/contracts/ -q
+      - name: CFB play, scoring and overtime regressions
+        if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || 'HEAD^1' }}
+        run: uv run --frozen python tools/hooks/run_cfb_regressions.py "$BASE"
 
   coverage:
     # Option A (owner decision 2026-10-09): a parallel job, not a step of the
@@ -357,6 +362,11 @@ jobs:
     # runner minutes (12 shards x ~34 min) and 24% of shards went red on main, after the merge. A PR now
     # runs the dry-run plus the rows its diff touches (lint job), and the pre-commit/pre-push hooks run
     # the dry-run. `gh workflow run quality.yml --ref <branch>` runs the full registry for a branch.
+    # 2026-12-22: the registry is at 1,652 rows (~138 per shard), 31,146 s of rows, and 5-9 of the 12
+    # shards hit the 45-min limit every night. Most of each row was the interpreter compiling polars,
+    # pandas and the package again, twice a row, so run_mutants.py now builds one checked-hash bytecode
+    # cache per shard (import-only test 17.6 s -> 5.7 s): ~22 min per shard, estimated from those
+    # timings, not yet measured here. Timeout and shard count are unchanged.
     name: mutation registry (${{ matrix.shard }}/${{ strategy.job-total }})
     # `schedule` fires on the default branch only: a devel-* topic branch gets its full run by dispatch.
     if: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.coverage_only) }}

@@ -109,6 +109,11 @@ class Endpoint:
     # short featured list, so the mbb / wbb wrappers default to Division I (and the season
     # QBR route is 404 without a group, so nfl / cfb default ``group_id`` to 9 / 80).
     league_defaults: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    # Per-league default a query param takes only when another param is sent, keyed by league prefix
+    # (``{"cfb": {"season_type": {"value": 2, "when": [week]}}}``). ESPN's CDN football pages look a week up in
+    # the CURRENT season phase unless told which, yet a plain call must stay bare to get the current games.
+    # Not in the signature (the argument stays ``None``): the wrapper fills it after merging ``params=``.
+    league_defaults_when: Dict[str, Dict[str, Dict[str, object]]] = field(default_factory=dict)
     # ``{replacement: <short>, note: <text>}``: the wrapper still works but warns
     # DeprecationWarning on every call (removed in LOADER_DEPRECATION_REMOVED_IN).
     # ``replacement`` names an ESPN endpoint short in any family; the generator resolves
@@ -610,6 +615,7 @@ def _parse_endpoint(e: dict, registry: Dict[str, Param], path: Path, *, scoped_n
         docstring=_docstring(e.get("docstring"), f"{path.name} {e.get('short')}", scoped_notes=scoped_notes),
         league_example_args={k: dict(v or {}) for k, v in (e.get("league_example_args") or {}).items()},
         league_defaults={k: dict(v or {}) for k, v in (e.get("league_defaults") or {}).items()},
+        league_defaults_when=e.get("league_defaults_when", {}),  # shape checked by validate_league_keys
         deprecated=_deprecated(e, f"{path.name} {e.get('short')}"),
         related=_related(e.get("related"), f"{path.name} {e.get('short')}"),
         method=str(e.get("method") or "get").lower(),
@@ -671,7 +677,7 @@ def validate_league_endpoints(apis: List[EspnApi], cfg: "LeaguesConfig") -> None
 
 
 def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
-    """Reject an ``include_prefixes`` / ``league_example_args`` entry that names no league
+    """Reject an ``include_prefixes`` / ``league_example_args`` / ``league_defaults_when`` entry that names no league
     in ``leagues.yaml``, or an ``exclude_leagues`` entry that is no league's slug -- a typo
     would otherwise silently drop (or keep) the endpoint (or its example) for that league."""
     known = {lg.prefix for lg in cfg.leagues}
@@ -679,7 +685,13 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
     by_short = {e.short: e for a in apis for e in a.endpoints}
     for api in apis:
         for ep in api.endpoints:
-            bad = (set(ep.include_prefixes) | set(ep.league_example_args) | set(ep.league_defaults)) - known
+            _validate_defaults_when(api, ep, cfg)
+            bad = (
+                set(ep.include_prefixes)
+                | set(ep.league_example_args)
+                | set(ep.league_defaults)
+                | set(ep.league_defaults_when)
+            ) - known
             if bad:
                 raise SpecError(f"{api.api}.{ep.short}: unknown league prefix(es) {sorted(bad)}")
             if set(ep.exclude_leagues) - slugs:
@@ -717,6 +729,31 @@ def validate_league_keys(apis: List[EspnApi], cfg: "LeaguesConfig") -> None:
                     )
             _validate_related(api, ep, by_short)
         _validate_deprecated(api.api, api.endpoints, by_short)  # an ESPN replacement may sit in any family
+
+
+def _validate_defaults_when(api: EspnApi, ep: Endpoint, cfg: "LeaguesConfig") -> None:
+    """Every ``league_defaults_when`` rule can fire: ``{league: {query param: {value, when: [other query params]}}}``
+    for a league the endpoint is emitted for, with a value of the param's type (None would never be sent)."""
+    where = f"{api.api}.{ep.short}: league_defaults_when"
+    types = {p.python_name: p.type for p in ep.query_params}
+    if not isinstance(ep.league_defaults_when, dict):
+        raise SpecError(f"{where} must map league prefixes to rules")
+    for prefix, rules in ep.league_defaults_when.items():
+        if not any(lg.prefix == prefix and lg.emits(ep) for lg in cfg.leagues):
+            raise SpecError(f"{where}[{prefix}]: the endpoint is not emitted for that league")
+        if not isinstance(rules, dict) or not rules:
+            raise SpecError(f"{where}[{prefix}] must map query params to {{value: ..., when: [params]}}")
+        for name, rule in rules.items():
+            if name not in types:
+                raise SpecError(f"{where}[{prefix}].{name} is not a query param of the endpoint")
+            if not isinstance(rule, dict) or set(rule) != {"value", "when"}:
+                raise SpecError(f"{where}[{prefix}].{name} must be {{value: ..., when: [params]}}")
+            value, when = rule["value"], rule["when"]
+            if type(value) is not (int if types[name] == "int" else str) or value == "":
+                raise SpecError(f"{where}[{prefix}].{name} value must be of type {types[name]}; got {value!r}")
+            others = [n for n in types if n != name]
+            if not isinstance(when, list) or not when or any(w not in others for w in when):
+                raise SpecError(f"{where}[{prefix}].{name} when must list other query params; got {when!r}")
 
 
 def _validate_deprecated(api_name: str, endpoints: List[Endpoint], by_short: Dict[str, Endpoint]) -> None:

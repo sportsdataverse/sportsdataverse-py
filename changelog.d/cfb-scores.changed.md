@@ -1,0 +1,1 @@
+- **CFB:** Separate CFB running score reconciliation from play processing. (#1747)

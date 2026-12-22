@@ -1,12 +1,30 @@
 schema: advancement_opportunities
 kind: dataframe
 columns:
+- name: game_pk
+  type: integer
+  description: ''
+- name: at_bat_number
+  type: integer
+  description: ''
 - name: runner_id
   type: character
   description: ''
 - name: opp_type
   type: character
   description: ''
+- name: outcome
+  type: character
+  description: ''
 - name: took_extra
   type: integer
+  description: ''
+- name: outs
+  type: integer
+  description: ''
+- name: hit_location
+  type: integer
+  description: ''
+- name: hit_distance_sc
+  type: double
   description: ''

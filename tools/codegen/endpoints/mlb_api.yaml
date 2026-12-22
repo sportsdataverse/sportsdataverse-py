@@ -999,7 +999,7 @@ endpoints:
   returns_schema: native/mlb_api/umpire_games
   summary: Get umpires and associated game for umpireId.
   deprecated:
-    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. A game''s umpires come from the schedule with hydrate=officials.'
+    note: 'statsapi.mlb.com answers HTTP 401 with its ''Please Login'' page for /api/v1/jobs/umpires/games/{umpireId} direct from a residential IP (2026-12-15, gamePk 823570, play b4cd98e8-cca9-3bc9-9429-b0cbd1d40d28, umpire 668915): the route needs an MLB login session the package does not hold. mlb_game_officials reads a game''s umpires from its boxscore; the schedule with hydrate=officials lists them for many games.'
   path: /api/v1/jobs/umpires/games/{umpire_id}
   path_params:
   - name: umpire_id

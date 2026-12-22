@@ -18,7 +18,7 @@
       "label": "Functions over 100 lines"
     },
     "functions_over_200_lines": {
-      "value": 57,
+      "value": 56,
       "better": "lower",
       "label": "Functions over 200 lines"
     },
@@ -33,12 +33,12 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1032,
+      "value": 1056,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
     "lint_outdated_syntax": {
-      "value": 10848,
+      "value": 10826,
       "better": "lower",
       "label": "Outdated syntax a newer Python spells shorter (ruff UP)"
     },
@@ -48,17 +48,17 @@
       "label": "Loops and calls that should be comprehensions (ruff C4)"
     },
     "lint_simplifiable_code": {
-      "value": 93,
+      "value": 88,
       "better": "lower",
       "label": "Code with a simpler equivalent (ruff SIM)"
     },
     "lint_likely_bugs": {
-      "value": 155,
+      "value": 153,
       "better": "lower",
       "label": "Likely-bug patterns such as mutable defaults (ruff B)"
     },
     "lint_return_style": {
-      "value": 115,
+      "value": 101,
       "better": "lower",
       "label": "Redundant or inconsistent returns (ruff RET)"
     },
@@ -83,7 +83,7 @@
       "label": "noqa comments naming an enabled rule that never fires (ruff RUF100)"
     },
     "lint_noqa_for_rules_not_run": {
-      "value": 752,
+      "value": 743,
       "better": "lower",
       "label": "noqa comments naming a rule the project does not run (ruff RUF100)"
     },
@@ -93,27 +93,27 @@
       "label": "Function arguments never used (ruff ARG)"
     },
     "lint_unused_variables": {
-      "value": 2,
+      "value": 0,
       "better": "lower",
       "label": "Local variables assigned but never used (ruff F841)"
     },
     "lint_too_complex_functions": {
-      "value": 224,
+      "value": 223,
       "better": "lower",
       "label": "Functions over complexity 10 (ruff C901)"
     },
     "lint_too_many_branches": {
-      "value": 125,
+      "value": 123,
       "better": "lower",
       "label": "Functions with over 12 branches (ruff PLR0912)"
     },
     "lint_too_many_statements": {
-      "value": 69,
+      "value": 68,
       "better": "lower",
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1000,
+      "value": 1023,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -611,20 +611,24 @@
       "sportsdataverse/basketball/wjbl/__init__.py",
       "sportsdataverse/basketball/wjbl/wjbl_parsers.py",
       "sportsdataverse/basketball/wjbl/wjbl_runtime.py",
+      "sportsdataverse/cache.py",
       "sportsdataverse/cfb/__init__.py",
       "sportsdataverse/cfb/_play_prep.py",
+      "sportsdataverse/cfb/_scores.py",
       "sportsdataverse/cfb/_season_type.py",
       "sportsdataverse/cfb/_team_codes.py",
       "sportsdataverse/cfb/cbs_pbp/__init__.py",
       "sportsdataverse/cfb/cbs_pbp/game_id.py",
       "sportsdataverse/cfb/cbs_pbp/participants.py",
       "sportsdataverse/cfb/cbs_pbp/teams.py",
+      "sportsdataverse/cfb/cbs_pbp/to_espn_summary.py",
       "sportsdataverse/cfb/cfb_actor_details.py",
       "sportsdataverse/cfb/cfb_adjusted_breakdowns.py",
       "sportsdataverse/cfb/cfb_adjusted_epa.py",
       "sportsdataverse/cfb/cfb_advanced_constants.py",
       "sportsdataverse/cfb/cfb_advanced_stats.py",
       "sportsdataverse/cfb/cfb_alt_scramble_labels.py",
+      "sportsdataverse/cfb/cfb_box_invariants.py",
       "sportsdataverse/cfb/cfb_crosswalk.py",
       "sportsdataverse/cfb/cfb_draft_projection.py",
       "sportsdataverse/cfb/cfb_field_position.py",
@@ -658,6 +662,7 @@
       "sportsdataverse/cfb/cfb_simulations.py",
       "sportsdataverse/cfb/cfb_special_teams_phase.py",
       "sportsdataverse/cfb/cfb_standings.py",
+      "sportsdataverse/cfb/cfb_teams.py",
       "sportsdataverse/cfb/cfb_tempo.py",
       "sportsdataverse/cfb/cfb_text_features.py",
       "sportsdataverse/cfb/cfb_transfer_impact.py",
@@ -697,6 +702,7 @@
       "sportsdataverse/f1/f1_extra.py",
       "sportsdataverse/f1/f1_parsers.py",
       "sportsdataverse/football/__init__.py",
+      "sportsdataverse/football/_qbr.py",
       "sportsdataverse/football/_usage_split.py",
       "sportsdataverse/football/aaf/__init__.py",
       "sportsdataverse/football/aaf/pff.py",
@@ -714,9 +720,11 @@
       "sportsdataverse/football/player_war.py",
       "sportsdataverse/football/positions.py",
       "sportsdataverse/football/possession_flags.py",
+      "sportsdataverse/football/series.py",
       "sportsdataverse/football/sources/__init__.py",
       "sportsdataverse/football/sources/contract.py",
       "sportsdataverse/football/sources/dispatch.py",
+      "sportsdataverse/football/sources/idmap.py",
       "sportsdataverse/football/sources/parity.py",
       "sportsdataverse/football/spring_football_constants.py",
       "sportsdataverse/football/spring_football_ep_wp.py",
@@ -819,6 +827,7 @@
       "sportsdataverse/mbb/mbb_game_impact.py",
       "sportsdataverse/mbb/mbb_game_officials.py",
       "sportsdataverse/mbb/mbb_game_predict.py",
+      "sportsdataverse/mbb/mbb_game_rosters.py",
       "sportsdataverse/mbb/mbb_game_stints.py",
       "sportsdataverse/mbb/mbb_lineup_seasons.py",
       "sportsdataverse/mbb/mbb_lineup_stats.py",
@@ -892,6 +901,7 @@
       "sportsdataverse/mbb/mbb_team_ratings.py",
       "sportsdataverse/mbb/mbb_team_season_rates.py",
       "sportsdataverse/mbb/mbb_team_strength.py",
+      "sportsdataverse/mbb/mbb_teams.py",
       "sportsdataverse/mbb/mbb_tournament_eligibility.py",
       "sportsdataverse/mbb/mbb_tournament_runs.py",
       "sportsdataverse/mbb/mbb_transfer_impact.py",
@@ -937,6 +947,7 @@
       "sportsdataverse/mlb/mlb_stuff_plus.py",
       "sportsdataverse/mlb/mlb_swing_decision.py",
       "sportsdataverse/mlb/mlb_team_projection.py",
+      "sportsdataverse/mlb/mlb_teams.py",
       "sportsdataverse/mlb/mlb_umpire_zone.py",
       "sportsdataverse/mlb/mlb_win_expectancy.py",
       "sportsdataverse/nba/__init__.py",
@@ -970,6 +981,7 @@
       "sportsdataverse/nba/nba_game_officials.py",
       "sportsdataverse/nba/nba_game_page.py",
       "sportsdataverse/nba/nba_game_predict.py",
+      "sportsdataverse/nba/nba_game_rosters.py",
       "sportsdataverse/nba/nba_game_splits.py",
       "sportsdataverse/nba/nba_game_stints.py",
       "sportsdataverse/nba/nba_game_story.py",
@@ -1037,6 +1049,7 @@
       "sportsdataverse/nba/nba_team_ratings.py",
       "sportsdataverse/nba/nba_team_season_rates.py",
       "sportsdataverse/nba/nba_team_strength.py",
+      "sportsdataverse/nba/nba_teams.py",
       "sportsdataverse/nba/nba_tracking.py",
       "sportsdataverse/nba/nba_tracking_value.py",
       "sportsdataverse/nba/nba_tracking_value_constants.py",
@@ -1054,6 +1067,7 @@
       "sportsdataverse/nfl/_nfl_fourth_down_ot.py",
       "sportsdataverse/nfl/cbs_pbp/__init__.py",
       "sportsdataverse/nfl/cbs_pbp/game_id.py",
+      "sportsdataverse/nfl/cbs_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/config.py",
       "sportsdataverse/nfl/datasets.py",
       "sportsdataverse/nfl/ep_wp.py",
@@ -1063,6 +1077,7 @@
       "sportsdataverse/nfl/nfl_adjusted_breakdowns.py",
       "sportsdataverse/nfl/nfl_adjusted_epa.py",
       "sportsdataverse/nfl/nfl_adv_loaders.py",
+      "sportsdataverse/nfl/nfl_api_runtime.py",
       "sportsdataverse/nfl/nfl_availability.py",
       "sportsdataverse/nfl/nfl_build.py",
       "sportsdataverse/nfl/nfl_clean.py",
@@ -1071,6 +1086,7 @@
       "sportsdataverse/nfl/nfl_fourth_down.py",
       "sportsdataverse/nfl/nfl_fox_ext.py",
       "sportsdataverse/nfl/nfl_game_excitement.py",
+      "sportsdataverse/nfl/nfl_game_rosters.py",
       "sportsdataverse/nfl/nfl_game_story.py",
       "sportsdataverse/nfl/nfl_gamescript.py",
       "sportsdataverse/nfl/nfl_kicker_rating.py",
@@ -1101,6 +1117,7 @@
       "sportsdataverse/nfl/nfl_stats.py",
       "sportsdataverse/nfl/nfl_tag_loaders.py",
       "sportsdataverse/nfl/nfl_team_week_profile.py",
+      "sportsdataverse/nfl/nfl_teams.py",
       "sportsdataverse/nfl/nfl_text_flags.py",
       "sportsdataverse/nfl/nfl_usage_projection.py",
       "sportsdataverse/nfl/nflpro_parsers.py",
@@ -1123,6 +1140,7 @@
       "sportsdataverse/nfl/shield_pbp/possession.py",
       "sportsdataverse/nfl/shield_pbp/repairs.py",
       "sportsdataverse/nfl/shield_pbp/series.py",
+      "sportsdataverse/nfl/shield_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/sleeper_parsers.py",
       "sportsdataverse/nfl/utils_date.py",
       "sportsdataverse/nfl/yahoo_pbp/__init__.py",
@@ -1145,6 +1163,7 @@
       "sportsdataverse/nhl/nhl_rapm.py",
       "sportsdataverse/nhl/nhl_special_teams.py",
       "sportsdataverse/nhl/nhl_team_ratings.py",
+      "sportsdataverse/nhl/nhl_teams.py",
       "sportsdataverse/nhl/nhl_unit_ratings.py",
       "sportsdataverse/nhl/nhl_war.py",
       "sportsdataverse/nhl/nhl_xg.py",
@@ -1267,6 +1286,7 @@
       "sportsdataverse/venues/_era5.py",
       "sportsdataverse/venues/geo.py",
       "sportsdataverse/venues/weather.py",
+      "sportsdataverse/wbb/__init__.py",
       "sportsdataverse/wbb/herhoopstats.py",
       "sportsdataverse/wbb/wbb_adjustment_ledger.py",
       "sportsdataverse/wbb/wbb_archetypes.py",
@@ -1345,6 +1365,7 @@
       "sportsdataverse/wbb/wbb_team_season_rates.py",
       "sportsdataverse/wbb/wbb_team_stats.py",
       "sportsdataverse/wbb/wbb_team_strength.py",
+      "sportsdataverse/wbb/wbb_teams.py",
       "sportsdataverse/wbb/wbb_tournament_runs.py",
       "sportsdataverse/wbb/wbb_transfer_impact.py",
       "sportsdataverse/wbb/wbb_transfer_projection.py",
@@ -1378,6 +1399,7 @@
       "sportsdataverse/wnba/wnba_game_impact.py",
       "sportsdataverse/wnba/wnba_game_officials.py",
       "sportsdataverse/wnba/wnba_game_predict.py",
+      "sportsdataverse/wnba/wnba_game_rosters.py",
       "sportsdataverse/wnba/wnba_game_stints.py",
       "sportsdataverse/wnba/wnba_lineup_seasons.py",
       "sportsdataverse/wnba/wnba_live.py",
@@ -1411,6 +1433,7 @@
       "sportsdataverse/wnba/wnba_team_season_rates.py",
       "sportsdataverse/wnba/wnba_team_stats.py",
       "sportsdataverse/wnba/wnba_team_strength.py",
+      "sportsdataverse/wnba/wnba_teams.py",
       "sportsdataverse/wnba/wnba_tracking_value.py",
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
@@ -1418,6 +1441,7 @@
       "tools/codegen/build_docs_index.py",
       "tools/codegen/call_timeout.py",
       "tools/codegen/endpoint_views.py",
+      "tools/codegen/espn_captures.py",
       "tools/codegen/generate.py",
       "tools/models/mbb_prediction/fit_pregame_calibration.py",
       "tools/pr_data_diff.py",
@@ -1437,6 +1461,23 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Extend the 1,000-module gate to the generator, scoreboard and worktree preview. Other metrics retain their original baseline."
+    "mypy_provenance": "Protect all 1,056 explicit mypy targets, including 1,023 handwritten library modules.",
+    "ratchet_provenance": {
+      "commit": "667e9847f55",
+      "metrics": [
+        "functions_over_200_lines",
+        "mypy_checked_files",
+        "mypy_handwritten_files",
+        "lint_outdated_syntax",
+        "lint_simplifiable_code",
+        "lint_likely_bugs",
+        "lint_return_style",
+        "lint_noqa_for_rules_not_run",
+        "lint_unused_variables",
+        "lint_too_complex_functions",
+        "lint_too_many_branches",
+        "lint_too_many_statements"
+      ]
+    }
   }
 }

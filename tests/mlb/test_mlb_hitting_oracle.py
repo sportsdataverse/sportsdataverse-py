@@ -34,7 +34,7 @@ from sportsdataverse.mlb.mlb_expected_stats import (
     mlb_expected_stats,
     predict_contact_value,
 )
-from sportsdataverse.mlb.mlb_hitting_constants import mae, spearman_corr
+from sportsdataverse.mlb.mlb_hitting_constants import GRID, mae, spearman_corr
 from sportsdataverse.mlb.mlb_swing_decision import _add_decision, mlb_swing_decision, swing_take_surfaces
 from tests.conftest import skip_if_no_live
 
@@ -80,6 +80,29 @@ def test_expected_ba_concurrent_validity() -> None:
     savant = bb["estimated_ba_using_speedangle"].to_numpy()
     assert spearman_corr(pred, savant) >= 0.95
     assert mae(pred, savant) <= 0.07  # FLOOR: observed ~0.0599 with GRID(ev_w=6, la_w=5, min_n=10)
+
+
+def test_the_full_season_grid_scores_the_sample() -> None:
+    """The committed grid is the 2024 regular season in the current bins, and it agrees with Savant.
+
+    Observed 2026-12-22 on the 14,012 batted balls of the sample: Spearman 0.969 (woba) and 0.973 (ba), against
+    0.952 and 0.955 with the grid of the sample itself.
+    """
+    grid = pl.read_parquet(FIX / "reference_grid_2024.parquet")
+    assert grid.height == 566 and grid["n"].sum() == 123_825
+    assert grid["ev_bin"].max() <= (GRID.ev_max - GRID.ev_min) / GRID.ev_width
+    assert grid["la_bin"].is_between(0, (GRID.la_max - GRID.la_min) / GRID.la_width).all()
+    bb = _add_value_columns(_sample()).filter(
+        (pl.col("type") == "X")
+        & pl.col("launch_speed").is_not_null()
+        & pl.col("launch_angle").is_not_null()
+        & pl.col("estimated_woba_using_speedangle").is_not_null()
+        & pl.col("estimated_ba_using_speedangle").is_not_null()
+    )
+    for value in ("woba", "ba"):
+        pred = predict_contact_value(bb, grid, value=value).to_numpy()
+        savant = bb[f"estimated_{value}_using_speedangle"].to_numpy()
+        assert spearman_corr(pred, savant) >= 0.96
 
 
 def test_expected_stats_player_season_vs_leaderboard() -> None:

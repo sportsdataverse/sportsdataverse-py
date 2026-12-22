@@ -1990,9 +1990,9 @@
   test: tests/nfl/test_nfl_whole_game_oracle.py -k "half_ending_snap and 401326383"
   expected: kill
   note: >-
-    Review R785-2: keeping ESPN's end.down on a half-ending snap whose team is now kept credits
-    ESPN's garbled "1st & 10" as a first down (401326383's 6-yard run on 2nd & 17; 2021 first-half
-    finales agree with nflverse 0.42 with the team alone, 1.0 with the snap's own gain).
+    Review R785-2: keeping ESPN's end.down on a half-ending snap whose team is now kept ends
+    401326383's 6-yard run on 2nd & 17 at ESPN's garbled 1st down instead of 3rd & 11. It used to show
+    in first_down_created too, which since 2026-12-18 counts by yards and no longer reads end.down.
 
 - id: nfl-end-state-half-end-turnover-text
   group: nfl-end-state
@@ -12625,11 +12625,161 @@
   group: ncaa-denial-rotation
   finding: ncaa-denial-convoy
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: '        for skip in (self._tried | self._dead, self._dead):'
+  snippet: '        for skip in (self._tried | self._dead | self._used, self._tried | self._dead, self._dead):'
   mutant: '        for skip in (self._dead,):'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "never_revisit or try_every_proxy"
   expected: kill
   note: Without the untried-first pass, a jump or a +1 step can revisit a proxy within one fetch and leave a healthy one untried.
+
+- id: ncaa-denied-proxy-forgotten
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._used.add(self._pool[self._proxy_idx % n])'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "not_reused_by_later_fetches"
+  expected: kill
+  note: A proxy Akamai denied was forgotten when the next fetch began, so later pages went back to it (2026-12-21).
+
+- id: ncaa-relaunch-keeps-the-session-ip
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'm[1] + uuid.uuid4().hex[:12]'
+  mutant: 'm[0]'
+  test: tests/scrape/ncaa/test_canary_profile.py -k "new_exit_ip"
+  expected: kill
+  note: Decodo pins the exit IP to the session id, so a relaunch that keeps the id goes back to the denied IP.
+
+- id: ncaa-tab-stored-without-its-table
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'and _TAB_TABLE_RE[tab].search(html) is not None'
+  mutant: 'and True'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "without_the_tabs_own_table"
+  expected: kill
+  note: The page header's linescore alone passed for a tab page, which resume would then never fetch again.
+
+- id: ncaa-only-denials-remembered
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: "        if n:\n            self._used.add("
+  mutant: "        if jump and n:\n            self._used.add("
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "dead_port"
+  expected: kill
+  note: With only denials remembered, a port that times out stays the last unused one and nearly every page starts on it.
+
+- id: ncaa-used-proxies-never-cleared
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._used.clear()'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "every_round_of_the_pool"
+  expected: kill
+  note: The memory stops working after one round of the pool.
+
+- id: ncaa-banned-proxy-blocks-the-round
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._used.issuperset(set(pool) - self._dead)'
+  mutant: 'self._used.issuperset(set(pool))'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "every_round_of_the_pool"
+  expected: kill
+  note: A banned proxy is never used again, so counting it means the round never ends.
+
+- id: ncaa-banned-session-entry-retired
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'if "-session-" in username:'
+  mutant: 'if False:'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
+  expected: kill
+  note: A session entry gets a new IP at the next launch; retiring it drains the pool.
+
+- id: ncaa-banned-session-entry-keeps-its-ip
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: '_fresh_session(username) or ""'
+  mutant: 'username'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
+  expected: kill
+  note: A one-entry pool never relaunches on an unchanged entry, so it kept asking on the banned IP.
+
+- id: ncaa-unsolved-session-kept
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._close_context()  # with one proxy in the pool, only this makes the retry a fresh session'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "solve_gives_up"
+  expected: kill
+  note: A one-proxy pool retries on the browser session that just failed to clear.
+
+- id: ncaa-refresh-stores-cut-off-crew
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'if not _is_tab_page(html, tab):'
+  mutant: 'if False:'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "never_stores_a_cut_off_crew"
+  expected: kill
+  note: A page cut after the first official would be kept for good.
+
+- id: ncaa-rejected-tab-page-stays-cached
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: '_drop_cached(fetcher, path)'
+  mutant: 'pass'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "left_in_the_page_cache"
+  expected: kill
+  note: A cut-off page left in the cache is served to the next cache-first caller.
+
+- id: ncaa-refresh-fixed-order
+  group: ncaa-tab-backfill
+  finding: ncaa-refresh-halts-at-same-place
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'random.shuffle(candidates)'
+  mutant: 'pass'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "asks_in_random_order"
+  expected: kill
+  note: Two bad pages side by side halt every night's pass at the same place.
+
+- id: ncaa-blank-crew-stored-in-season
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'if _in_progress(season) and outcome != "no_page" and not tab_has_rows(tab, html):'
+  mutant: 'if False:'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "leaves_a_blank_crew_for_later"
+  expected: kill
+  note: The crew posts days later, and a stored blank page is never asked for again.
+
+- id: ncaa-tab-unreadable-bundle-halts-shard
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'except (OSError, EOFError, ValueError, zlib.error) as exc:  # its tab'
+  mutant: 'except ZeroDivisionError as exc:  # its tab'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "past_an_unreadable_bundle"
+  expected: kill
+  note: One truncated bundle would stop its whole shard.
+
+- id: ncaa-tab-remaining-counts-other-shards
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'str(args.season), c, args.tab) for c in mine)'
+  mutant: 'str(args.season), c, args.tab) for c in bundled)'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "left_of_its_own_shard"
+  expected: kill
+  note: A chunk is done at remaining=0, which other shards' pages would keep it from reaching.
 
 # --- NCAA fetcher: a page the origin answers with HTTP 5xx fails fast (2026-11-26) -------------------
 - id: ncaa-5xx-read-as-unsolved-stub
@@ -14901,7 +15051,7 @@
 - id: cfb-final-score-seed-the-final
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'out = _repair_pass(scores, scoring, final, final)'
   mutant: 'out = _repair_pass(scores, scoring, final, None)'
   test: tests/cfb/test_cfb_final_score_gaps.py -k kickoff_is_not_kept
@@ -14911,7 +15061,7 @@
 - id: cfb-final-score-seed-only-when-it-lands
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: '        if out[-1] == final:'
   mutant: '        if True:'
   test: tests/cfb/test_cfb_final_score_gaps.py -k seeded_repair_that_misses
@@ -14921,9 +15071,9 @@
 - id: cfb-final-score-rebuild-applied
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                home, away = rebuilt'
-  mutant: '                pass'
+  file: sportsdataverse/cfb/_scores.py
+  snippet: '            home, away = rebuilt'
+  mutant: '            pass'
   test: tests/cfb/test_cfb_final_score_gaps.py -k rebuilt_from_the_scoring_plays
   expected: kill
   note: >-
@@ -14931,7 +15081,7 @@
 - id: cfb-final-score-rebuild-must-add-up
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'return (home, away) if ids and (h, a) == finals else None'
   mutant: 'return (home, away) if ids else None'
   test: tests/cfb/test_cfb_final_score_gaps.py -k does_not_add_up
@@ -15014,7 +15164,7 @@
 - id: cfb-final-score-try-two-point-note
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: 'return 2 if re.search(r"(?i)\b(?:two|2-?p(?:oin)?t|conversion)\b", note) else 1'
   mutant: 'return 1'
   test: tests/cfb/test_cfb_final_score_gaps.py -k try_points
@@ -15024,7 +15174,7 @@
 - id: cfb-final-score-safety-and-defensive-two
   group: cfb-final-score-gaps
   finding: NM-0405
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_scores.py
   snippet: '_SCORE_POINTS = {"FG": 3, "SF": 2, "D2P": 2}'
   mutant: '_SCORE_POINTS = {"FG": 3}'
   test: tests/cfb/test_cfb_final_score_gaps.py -k scoring_summary_rebuild

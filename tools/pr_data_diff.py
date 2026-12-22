@@ -25,9 +25,10 @@ the tool runs head's list, and the report says so. The case list covers these so
 - VTB Infobasket, FIBA GDAP, Sportpress, CBA, TBF and KZS schema captures in both output modes;
 - every ESPN ``ENDPOINT_PARSERS`` entry on its per-league captures ``tests/fixtures/espn/<short>_<league>.json``
   (the leagues ``generate.py --schemas`` reads), plus the curated returns-schema parsers
-  (``generate._return_schema_parsers``) on the same captures where the registry does not reach them;
-- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``generate._SPORT_SPECIFIC_SCHEMAS``);
+  (``espn_captures.schema_parsers``) on the same captures where the registry does not reach them;
+- the soccer/cricket ESPN parsers on their ``site-v2`` captures (``espn_captures.SPORT_SCHEMAS``);
 - ACB schema inputs with their request metadata and compressed play-by-play body;
+- basketball schema captures in both modes, including ABA helper rows with game metadata;
 - both output modes on the four provider capture directories below, including nested captures.
 
 A parser that raises is a case-level finding, not a crash. ``diff`` exits 0 on any difference (the
@@ -63,7 +64,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MARKER = "<!-- sdv-data-diff -->"
 MANIFEST = "manifest.json"
 TOOL = "tools/pr_data_diff.py"
-PLAN_VERSION = 5  # optional body transformation before request metadata is applied
+PLAN_VERSION = 6  # SCB stamps each record of an array instead of wrapping the response
 # ``*_id``, ``id``, ``*_key`` and ``*Id``: the id / join-key columns the one-dtype-per-id rule covers.
 ID_RE = re.compile(r"^id$|_id$|_key$|[A-Za-z0-9]Id$")
 NULL_POINTS = 1.0  # a null-rate move is shown when it exceeds this many percentage points
@@ -136,7 +137,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     if str(ROOT) not in sys.path:
         sys.path.insert(0, str(ROOT))
     from sportsdataverse._common_espn_parsers import ENDPOINT_PARSERS
-    from tools.codegen import gen_acb, generate, native_captures
+    from tools.codegen import espn_captures, gen_acb, native_captures
 
     cases: List[Dict[str, str]] = []
     mapped: Dict[str, str] = {}  # parser label -> module:function
@@ -170,7 +171,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
     for case in _basketball_cases(fixtures, mapped):
         cases.append(case)
         covered.add(case["parser"])
-    leagues = generate._espn_capture_leagues()
+    leagues = espn_captures.league_order()
 
     def rel(p: Path) -> str:
         return p.resolve().relative_to(ROOT).as_posix()
@@ -181,7 +182,7 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
         label = f"espn.{short}"
         mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
-            fx = rel(generate._espn_capture(short, lg))
+            fx = rel(espn_captures.capture_path(short, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
                 reached.add((fx, fn.__module__, fn.__qualname__))
@@ -196,21 +197,21 @@ def build_plan(fixtures: Path) -> Dict[str, Any]:
                 )
     # The curated returns-schema parsers (``generate.py --schemas``) read ``<name>_<league>.json`` too, some
     # under a name the registry does not use (``teams`` is ``parse_teams``; the registry calls it ``teams_site``).
-    for name, (fn, _kind) in generate._return_schema_parsers().items():
+    for name, (fn, _kind) in espn_captures.schema_parsers().items():
         label = f"espn.{fn.__name__}"
         mapped[label] = f"{fn.__module__}:{fn.__qualname__}"
         for lg in leagues:
-            fx = rel(generate._espn_capture(name, lg))
+            fx = rel(espn_captures.capture_path(name, lg))
             if (fixtures / fx).exists():
                 covered.add(label)
                 if (fx, fn.__module__, fn.__qualname__) not in reached:
                     cases.append({"parser": label, "module": fn.__module__, "attr": fn.__name__, "fixture": fx})
-    for sport, _prefix, sport_leagues, endpoints, modpath in generate._SPORT_SPECIFIC_SCHEMAS:
+    for sport, _prefix, sport_leagues, endpoints, modpath in espn_captures.SPORT_SCHEMAS:
         for schema_key, (attr, _kind) in endpoints.items():
             label = f"{sport}.{attr}"
             mapped[label] = f"{modpath}:{attr}"
             for lg in sport_leagues:
-                fx = rel(generate._sport_capture(sport, lg, schema_key))
+                fx = rel(espn_captures.sport_path(sport, lg, schema_key))
                 if (fixtures / fx).exists():
                     covered.add(label)
                     cases.append({"parser": label, "module": modpath, "attr": attr, "fixture": fx})
@@ -239,9 +240,9 @@ def _read_plan(path: Path) -> Dict[str, Any]:
         raise ValueError("expected a JSON plan object")
     # Unversioned explicit subsets used the same case format as v4.
     version = plan.get("version", 4)
-    if type(version) is not int or version not in (2, 3, 4, PLAN_VERSION):
+    if type(version) is not int or version not in (2, 3, 4, 5, PLAN_VERSION):
         raise ValueError(f"unsupported replay plan version {version!r}")
-    field = "replay_cases" if version == PLAN_VERSION else "cases"
+    field = "replay_cases" if version >= 5 else "cases"
     cases = plan.get(field)
     if not isinstance(cases, list) or ("cases" in plan and "replay_cases" in plan):
         raise ValueError(f"expected only {field!r} for plan version {version}")
@@ -250,8 +251,10 @@ def _read_plan(path: Path) -> Dict[str, Any]:
             raise ValueError("expected a replay case object")
         if "mode" in case and case["mode"] not in ("polars", "pandas"):
             raise ValueError(f"unsupported capture mode {case['mode']!r}")
-        if "transform" in case and (
-            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages")
+        if case.get("transform") == "scb_request" and version >= 6:
+            _scb_request(case)
+        elif "transform" in case and (
+            version < 5 or case["transform"] not in ("items", "data", "kzs_envelope", "cba_pages", "aba_rows")
         ):
             raise ValueError(f"unsupported capture transform {case['transform']!r} for plan version {version}")
     return {"version": PLAN_VERSION, "replay_cases": cases, "mapped": plan["mapped"], "uncovered": plan["uncovered"]}
@@ -367,8 +370,35 @@ def _error(exc: BaseException) -> str:
     return f"{type(exc).__name__}: {msg[0][:200]}" if msg else type(exc).__name__
 
 
+def _scb_request(case: Dict[str, str]) -> Dict[str, Any]:
+    raw = case.get("metadata")
+    if not isinstance(raw, str):
+        raise ValueError("SCB capture requires encoded metadata")
+    metadata = json.loads(raw)
+    if not isinstance(metadata, dict) or not isinstance(metadata.get("_request"), dict):
+        raise ValueError("SCB capture requires _request metadata")
+    return metadata["_request"]
+
+
+def _prepare_capture(payload: Any, case: Dict[str, str]) -> Any:
+    """Apply the shared plan to either checkout, without importing the other revision's runtime."""
+    if case.get("transform") == "scb_request":
+        request = _scb_request(case)
+        for row in payload if isinstance(payload, list) else [payload]:
+            if isinstance(row, dict):
+                row["_request"] = dict(request)
+        return payload
+    if "transform" in case:
+        payload = _capture_body(payload, case["transform"])
+    if "metadata" in case:
+        payload.update(json.loads(case["metadata"]))
+    return payload
+
+
 def _capture_body(payload: Any, transform: str) -> Any:
     """Reconstruct the provider envelope from the shared fixture bytes on either revision."""
+    if transform == "aba_rows":
+        return {"rows": payload}
     if transform == "kzs_envelope":
         data = payload["data"]
         return data if isinstance(data, dict) else {"items": data}
@@ -397,10 +427,7 @@ def run_cases(cases: Iterable[Dict[str, str]], fixtures: Path, src: Path) -> Dic
             else:
                 text = path.read_text(encoding="utf-8")
                 payload = json.loads(text) if path.suffix == ".json" else text
-            if "transform" in case:
-                payload = _capture_body(payload, case["transform"])
-            if "metadata" in case:
-                payload.update(json.loads(case["metadata"]))
+            payload = _prepare_capture(payload, case)
             if "mode" in case:
                 pandas = case["mode"] == "pandas"
                 with warnings.catch_warnings(record=True) as caught:

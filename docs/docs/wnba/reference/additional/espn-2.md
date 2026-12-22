@@ -331,7 +331,7 @@ frames_pd["Misc"].head()
 
 ### espn_wnba_teams {#espn_wnba_teams}
 
-`espn_wnba_teams(return_as_pandas=False, **kwargs) -> 'pl.DataFrame'`
+`espn_wnba_teams(return_as_pandas: 'bool' = False, **kwargs: 'object') -> 'pl.DataFrame | pd.DataFrame'`
 
 espn_wnba_teams - look up WNBA teams
 
@@ -343,7 +343,7 @@ espn_wnba_teams - look up WNBA teams
 
 **Returns**
 
-Polars dataframe of the WNBA teams, one row per team, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
+pl.DataFrame | pd.DataFrame: One row per team for the WNBA teams, with the columns in the returns table. A payload without teams returns a zero-row frame with those columns. The result is not cached: every call fetches (through the package's opt-in TTL response cache, `sportsdataverse.cache`, when it is on).
 
 | col_name | type | description |
 |---|---|---|

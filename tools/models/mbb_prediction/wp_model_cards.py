@@ -8,8 +8,10 @@ every number on a card comes from a committed artifact:
    holdout season (2026) and the confirmation season (2024) goes through ``score_win_prob`` with the
    shipped booster and with the booster it replaced (``tests/fixtures/<lg>_prediction/baseline_in_game_wp``,
    the bundled model at ``train_in_game_wp.BASELINE_REF``), under both serving priors: ``hfa`` (the game
-   page's: home court alone, 0.5 at a neutral site; the college releases carry no lines) and ``rated``
-   (the release enrichment's weekly as-of ratings prior). Writes ``in_game_wp_<lg>_card_metrics.json``
+   page's without a line: home court alone, 0.5 at a neutral site) and ``rated`` (the release
+   enrichment's weekly as-of ratings prior). Lines in the releases are blanked (``train_in_game_wp._load_pbp``:
+   MBB 2026 gained them on 2026-12-12, after the boosters were fit), so no block scores the market prior the
+   game page serves when a game has a line. Writes ``in_game_wp_<lg>_card_metrics.json``
    (the card blocks, the holdout gate, the pregame prior gate, and the sha256 of the boosters and the fit
    report) and the prior gate's per-game rows ``tests/fixtures/<lg>_prediction/<lg>_rated_prior_games.parquet``.
 2. ``card`` (offline): writes ``sportsdataverse/mbb/models/<lg>_in_game_wp.card.json`` from that json, the
@@ -101,8 +103,10 @@ GATE_RULE = (
 )
 CAVEATS = [
     "Inputs are the margin, the clock, possession and the pregame prior only: no fouls, timeouts, bonus or lineups.",
-    "The college releases carry no lines: the game page serves home court alone (0.5 at a neutral site), while the "
-    "booster trains on the weekly as-of ratings prior, so the game page's prior is the weaker of the two served.",
+    "Scored without betting lines. For a game with no line the game page serves home court alone (0.5 at a neutral "
+    "site), while the booster trains on the weekly as-of ratings prior, so the game page's prior is the weaker of the "
+    "two scored. A game with a line is served the market prior, which no block here scores (the MBB 2026 release "
+    "gained lines on 2026-12-12, after these numbers).",
     "Games with no as-of rating (the season's first days, about 10% of games) are not trained on; served, they get "
     "the HFA fallback.",
     "Train and holdout seasons are whole seasons: out of sample in time, sharing rules eras.",
@@ -258,7 +262,7 @@ def _labelled(lg: str, pbp: pl.DataFrame, model: Any, priors: dict[str, float] |
 
 
 def prior_games(lg: str, season: int, pbp: pl.DataFrame, priors: dict[str, float]) -> pl.DataFrame:
-    """The prior gate's rows: one per finished, untied game (``pro.GAME_COLS``; no college lines)."""
+    """The prior gate's rows: one per finished, untied game (``pro.GAME_COLS``; college lines are blanked)."""
     done = fit._finished(pbp).rename({"home_win": "y"})
     site = pbp.group_by("game_id").agg(pl.col("neutral_site").first())
     return (
@@ -402,7 +406,7 @@ def build_card(lg: str) -> dict[str, Any]:
         "pregame_prior": {
             "rated": "the release enrichment's weekly as-of ratings prior (mbb_win_prob._pregame_probs: games rated "
             "on games strictly before the Monday of their week), passed to home_prior as rated_home_prob",
-            "hfa": "home_prior without it (what the game page serves today): home court, 0.5 at a neutral site",
+            "hfa": "home_prior without it (what the game page serves for a game with no line): home court, 0.5 at a neutral site",
             "holdout_seasons": PRIOR_HOLDOUT,
             "gate": metrics["prior_gate"],
             "gate_by_season": metrics["prior_gate_by_season"],

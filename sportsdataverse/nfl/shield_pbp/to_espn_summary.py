@@ -587,7 +587,7 @@ def shield_to_espn_summary(
     if parsed is None:
         from sportsdataverse.nfl.shield_pbp.build import shield_nfl_pbp
 
-        parsed = shield_nfl_pbp(game_detail=game_detail, enrich=False)
+        parsed = shield_nfl_pbp(game_detail=dict(game_detail), enrich=False)
     rows: Dict[Any, Dict[str, Any]] = {}
     home_abbr = away_abbr = None
     if parsed is not None and parsed.height:

@@ -208,7 +208,7 @@ def _checkout(root: Path, ids: Dict[str, str], **plan: Any) -> Path:
     (root / "tools").mkdir(parents=True)
     (root / "tools" / "pr_data_diff.py").write_text(_STUB_TOOL, encoding="utf-8")
     version = plan.get("version", dd.PLAN_VERSION)
-    field = "replay_cases" if version == dd.PLAN_VERSION else "cases"
+    field = "replay_cases" if version >= 5 else "cases"
     own = {"version": version, field: [{"id": k, "attr": v} for k, v in ids.items()]}
     own |= {"mapped": {}, "uncovered": [], **plan}
     (root / "plan.json").write_text(json.dumps(own), encoding="utf-8")
@@ -424,7 +424,15 @@ def test_profile_runs_a_real_capture_through_the_real_parser(tmp_path):
     full = everything["replay_cases"]
     ran, gaps = {c["parser"] for c in full}, set(everything["uncovered"])
     assert not ran & gaps and ran | gaps <= set(everything["mapped"]) and len(everything["mapped"]) > 2000
-    assert "kbl.teams" in gaps  # kbl has captures, but under names no case reads: counted as a gap
+    assert "kbl.teams" in ran
+    assert not any(label.startswith("kbl.") for label in gaps)
+    # Missing capture directories must stay visible as coverage gaps.
+    missing = set(dd.build_plan(tmp_path)["uncovered"])
+    assert "kbl.teams" in missing
+    for prefix in ("wjbl.", "easl.", "scb."):
+        covered = {label for label in ran if label.startswith(prefix)}
+        assert covered and covered <= missing
+        assert not any(label.startswith(prefix) for label in gaps)
     natives = {c.cap.relative_to(ROOT).as_posix() for c in native_captures.cases()}
     assert {c["fixture"] for c in full} >= natives and len(natives) > 500
     assert len([c for c in full if c.get("registry") == "ENDPOINT_PARSERS"]) > 100
@@ -756,12 +764,12 @@ def test_acb_plan_matches_every_schema_fixture():
         assert_frame_equal(result["frames"][""], gen_acb._frame(case["parser"].split(".")[1]))
 
 
-@pytest.mark.parametrize("version", [2, 3, 4, dd.PLAN_VERSION])
+@pytest.mark.parametrize("version", [2, 3, 4, 5, dd.PLAN_VERSION])
 @pytest.mark.parametrize("request_metadata", [None, '{"_request": {"match_id": 105401}}'])
 def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, monkeypatch, version, request_metadata):
     head = _checkout(tmp_path / "head", {"game": "new"})
     base = _checkout(tmp_path / "base", {"game": "old"}, version=version)
-    previous = '{"_request": {}}' if version == dd.PLAN_VERSION else None
+    previous = '{"_request": {}}' if version >= 5 else None
     for root, req in [(head, request_metadata), (base, previous)]:
         if req is None:
             continue
@@ -780,7 +788,19 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
 
 def test_basketball_plan_matches_schema_captures(tmp_path):
     """Exercise both return modes on the exact provider bodies used to derive schemas."""
-    from tools.codegen import gen_cba, gen_fiba, gen_kzs, gen_sportpress, gen_tbf, gen_vtb
+    from tools.codegen import (
+        gen_aba,
+        gen_cba,
+        gen_easl,
+        gen_fiba,
+        gen_kbl,
+        gen_kzs,
+        gen_scb,
+        gen_sportpress,
+        gen_tbf,
+        gen_vtb,
+        gen_wjbl,
+    )
 
     plan = dd.build_plan(ROOT)
     # v4 launchers index "cases" without consulting the version. A transformed
@@ -793,8 +813,8 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     result = _run("profile", "--src", str(ROOT), "--plan", str(path), "--out", str(tmp_path / "profile"))
     assert result.returncode == 0, result.stderr
     manifest = json.loads((tmp_path / "profile" / "manifest.json").read_text(encoding="utf-8"))
-    frame = pl.read_parquet(tmp_path / "profile" / manifest["frames"][pbp[0]["id"]]["file"])
-    assert frame.height > 0
+    cba_pbp = pl.read_parquet(tmp_path / "profile" / manifest["frames"][pbp[0]["id"]]["file"])
+    assert cba_pbp.height > 0
 
     cases = list(dd._basketball_cases(ROOT, plan["mapped"]))
     labels = {case["parser"] for case in cases}
@@ -802,8 +822,20 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     assert len(selected) == len(cases)
     results = dd.run_cases(selected, ROOT, ROOT)
     expected = {}
+    for key, aba in gen_aba.ENDPOINTS.items():
+        frame = gen_aba._frame(aba)
+        assert frame.height > 0, key
+        expected[f"aba.{key}"] = [frame]
     for key, vtb in gen_vtb.INFOBASKET.items():
         expected[f"vtb_infobasket.{key}"] = gen_vtb._frames("vtb_infobasket", vtb)
+    for key, scb in gen_scb.ENDPOINTS.items():
+        expected[f"scb.{key}"] = [gen_scb._frame(scb)]
+    for key, wjbl in gen_wjbl.ENDPOINTS.items():
+        expected[f"wjbl.{key}"] = [wjbl[1](gen_wjbl._fixture_body(rel)) for rel in wjbl[2]]
+    for key, easl in gen_easl.ENDPOINTS.items():
+        expected[f"easl.{key}"] = [easl[1](gen_easl.load_fixture(rel, ctx)) for rel, ctx in easl[2]]
+    for key, kbl in gen_kbl.ENDPOINTS.items():
+        expected[f"kbl.{key}"] = [kbl[1](gen_kbl.load_fixture(rel, ctx)) for rel, ctx in kbl[2]]
     for key, entry in gen_kzs.ENDPOINTS.items():
         expected[f"kzs.{key}"] = gen_kzs._frames(entry)
     for key, src in gen_sportpress.ENDPOINTS.items():
@@ -819,7 +851,7 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
         parser = dd._resolve(next(c for c in selected if c["parser"] == label), ROOT)
         expected[label] = [parser(gen_fiba._load("fiba_gdap", path)) for path in spec["fixtures"]]
     assert labels == set(expected)
-    assert_frame_equal(frame, expected["cba.pbp"][0], check_exact=True)
+    assert_frame_equal(cba_pbp, expected["cba.pbp"][0], check_exact=True)
     for name, frames in expected.items():
         for mode in ("polars", "pandas"):
             batch = [results[c["id"]] for c in selected if c["parser"] == name and c["mode"] == mode]
@@ -837,6 +869,10 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
     [
         {"version": dd.PLAN_VERSION + 1, "replay_cases": []},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "unknown"}]},
+        {"version": 5, "replay_cases": [{"transform": "scb_request", "metadata": '{"_request": {}}'}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "scb_request"}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "scb_request", "metadata": None}]},
+        {"version": dd.PLAN_VERSION, "replay_cases": [{"transform": "scb_request", "metadata": "{}"}]},
         {"version": dd.PLAN_VERSION, "replay_cases": [{"mode": "unknown"}]},
         {"version": dd.PLAN_VERSION, "cases": [], "replay_cases": []},
         {"version": 4, "cases": [{"transform": "cba_pages"}]},
