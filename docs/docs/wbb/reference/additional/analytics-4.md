@@ -1,10 +1,208 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: wbb_player–wbb_team"
-sidebar_label: "Analytics: wbb_player–wbb_team"
+title: "Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational"
+sidebar_label: "Analytics: wbb_matchup–wbb_situational"
 sidebar_position: 16
-description: "Women's college basketball — additional Python functions — Analytics: wbb_player–wbb_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: wbb_player–wbb_team
+# Women's college basketball — additional Python functions — Analytics: wbb_matchup–wbb_situational
+
+### wbb_matchup_stints {#wbb_matchup_stints}
+
+`wbb_matchup_stints(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college matchup stints: per game, each stretch with the same ten players on the floor.
+
+Delegates to `sportsdataverse.mbb.mbb_game_stints.mbb_matchup_stints` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, game_id, stint_number)`: the teams, `period`, `clock_in` / `clock_out`, `seconds` / `minutes`, each side's five players, `home_pts` / `away_pts`, `home_poss` / `away_poss` and `n_actions`. A period's stints add up to its length.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends. |
+| `game_id` | String | Game id (the NCAA contest id in college, the stats.nba.com game id in the pros). |
+| `home_team_id` | Int64 | Home team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `away_team_id` | Int64 | Away team id (ESPN team id in college; null for a non-Division I side, which has none). |
+| `stint_number` | Int64 | The matchup stint's place in the game, 1 for the first: a new stint starts when either side's five or the period changes. |
+| `period` | Int64 | Period of the stint. |
+| `clock_in` | Float64 | Period clock (seconds left) when the stint began: where the previous stint of the period ended, or the period's full length. |
+| `clock_out` | Float64 | Period clock (seconds left) when the stint ended. |
+| `seconds` | Float64 | Seconds the stint lasted, rounded to 6 places; a period's stints add up to its length, and a stint always has time on it (a substitution's 0-second half-made lineups fold into the next). |
+| `minutes` | Float64 | `seconds` / 60. |
+| `home_player_1` | String | Home on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_2` | String | Home on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_3` | String | Home on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_4` | String | Home on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_player_5` | String | Home on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_1` | String | Away on-floor player 1 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_2` | String | Away on-floor player 2 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_3` | String | Away on-floor player 3 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_4` | String | Away on-floor player 4 of 5 (player ids sorted; null where fewer than five are known). |
+| `away_player_5` | String | Away on-floor player 5 of 5 (player ids sorted; null where fewer than five are known). |
+| `home_pts` | Int64 | Points the home side scored in the stint. |
+| `away_pts` | Int64 | Points the away side scored in the stint. |
+| `home_poss` | Int64 | Home possessions started in the stint. |
+| `away_poss` | Int64 | Away possessions started in the stint. |
+| `n_actions` | Int64 | Stint rows (actions) in the stint. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_matchup_stints
+wbb_matchup_stints(2025).head()
+```
+
+### wbb_official_seasons {#wbb_official_seasons}
+
+`wbb_official_seasons(seasons: 'int | list[int]', *, season_type: 'int | None' = 2, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college official season profiles: games, fouls and FTA per game, pace and home splits.
+
+One row per official and season over the completed games of `season_type` the official
+worked. `fouls_per_game` and `fta_per_game` are both teams' totals from ESPN's team box;
+`pace` is possessions (FGA - ORB + TOV + 0.475 FTA, the college free-throw weight, averaged over the
+two teams) per 40 minutes, over the games' minutes including overtime; `home_win_pct` and
+`home_minus_away_fouls` (home fouls less away fouls, per game) leave out neutral-site
+games. Every rate has `<m>_n`, the games it is computed over. The release keys officials by
+ESPN's `official_id`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
+| `season_type` | `int \| None` | `2` | ESPN's season type: `2` regular season (default), `3` postseason; `None` keeps every type. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(season, official)`: `season`, `official_id` (Int64), `official_name`, `games`, `fouls_per_game`, `fta_per_game`, `pace`, `home_win_pct` and `home_minus_away_fouls`, each rate with its `_n`. A season without an officials release returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `official_id` | Int64 | ESPN official id where the officials release carries one (WNBA, WBB); null where it has names only (NBA, MBB). |
+| `official_name` | String | Official's name, whitespace-normalized; the key when official_id is null. |
+| `games` | Int64 | Completed games of the season type the officials table lists the official on. |
+| `fouls_per_game` | Float64 | Both teams' fouls per game (ESPN team box fouls), over fouls_per_game_n games. |
+| `fouls_per_game_n` | Int64 | Games with a two-team box behind fouls_per_game. |
+| `fta_per_game` | Float64 | Both teams' free-throw attempts per game, over fta_per_game_n games. |
+| `fta_per_game_n` | Int64 | Games with a two-team box behind fta_per_game. |
+| `pace` | Float64 | Possessions (FGA - ORB + TOV + 0.44 FTA, averaged over the two teams) per regulation length (48 minutes NBA, 40 otherwise), over the games' minutes including overtime. |
+| `pace_n` | Int64 | Games with a box possession estimate and a known last period behind pace. |
+| `home_win_pct` | Float64 | Share of the official's non-neutral-site games with a recorded winner that the home team won. |
+| `home_win_pct_n` | Int64 | Non-neutral-site games with a recorded home winner behind home_win_pct. |
+| `home_minus_away_fouls` | Float64 | Home team's fouls minus the away team's, per non-neutral-site game. |
+| `home_minus_away_fouls_n` | Int64 | Non-neutral-site games with a two-team box behind home_minus_away_fouls. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_official_seasons import wbb_official_seasons
+refs = wbb_official_seasons(2026)
+refs.sort("fouls_per_game", descending=True).select("official_name", "games", "fouls_per_game").head()
+```
+
+### wbb_play_styles {#wbb_play_styles}
+
+`wbb_play_styles(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college player play-style archetypes: box, shot and lineup-role features (BB-D20).
+
+Delegates to `sportsdataverse.mbb.mbb_play_style.mbb_play_styles` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons (2025+). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per qualifying `(player_id, season, team_id)`: the ESPN ids, `player`, `min` and the `archetype`, `cluster`, `dist_to_center`, `second_archetype` and `margin`.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | ESPN athlete id of the player, as text (the box and shots releases' athlete id). |
+| `season` | Int64 | Season (2026 is 2025-26). |
+| `team_id` | String | ESPN team id of the team the player-season belongs to, as text. |
+| `player` | String | Player's display name on ESPN. |
+| `min` | Float64 | Season minutes; the qualifier is a quarter of the season's most minutes. |
+| `archetype` | String | Play-style archetype: the label of the nearest frozen KMeans center to the player-season's within-season z-scored box, shot and lineup-role features. |
+| `cluster` | Int64 | Index of the archetype's center in the bundled artifact (0-based). |
+| `dist_to_center` | Float64 | Euclidean distance (z-space) to the archetype's center; small means a prototypical example. |
+| `second_archetype` | String | The next-nearest archetype, the style a hybrid leans toward. |
+| `margin` | Float64 | Distance to the second center minus distance to the nearest; small means a hybrid. |
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_play_styles
+wbb_play_styles(2026).group_by("archetype").len()
+```
+
+### wbb_player_game_expected_box {#wbb_player_game_expected_box}
+
+`wbb_player_game_expected_box(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's college points, rebounds and assists per player-game against his season, per minute and usage-adjusted.
+
+For every played player-game: `<s>_base` is his season per-minute rate times the game's
+minutes; `<s>_exp` scales that by the game's usage and minutes against his season's
+(a Poisson model fitted on earlier seasons, scored on later held-out ones). Both use the
+season without this game (over every game of the season), so a game is never in its own baseline.
+`<s>_exp` is null before the model's first held-out season and where a usage is unknown.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (2026 is 2025-26). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+
+**Returns**
+
+One row per `(game_id, athlete_id)`: `season`, `season_type`, `team_id`, `minutes`, `usg_pct`, `pts` / `reb` / `ast`, the season-without-the-game `rate_games` / `rate_minutes` / `rate_usg_pct`, and `pts_base` / `reb_base` / `ast_base` / `pts_exp` / `reb_exp` / `ast_exp`. A season without a release returns that schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
+| `season_type` | Int64 | ESPN season type of the game (2 regular season, 3 postseason, 5 NBA play-in). |
+| `game_id` | Int64 | ESPN game id, the join key to the schedule and the player box score. |
+| `team_id` | Int64 | ESPN team id of the player's team in the game. |
+| `athlete_id` | Int64 | ESPN athlete id of the player, the join key to the player box score. |
+| `minutes` | Float64 | Minutes played in the game (above 0: a player who did not play has no row). |
+| `usg_pct` | Float64 | Usage: 100 x uses x (team minutes / 5) / (minutes x team uses), uses = FGA + 0.44 FTA + TOV, the team sums over that team-game's players; null where a player of the team-game lacks a count. |
+| `pts` | Int64 | Points in the game. |
+| `reb` | Int64 | Rebounds in the game. |
+| `ast` | Int64 | Assists in the game. |
+| `rate_games` | Int64 | Games of the season without this one (the pros' regular season, every college game) that the expectations read. |
+| `rate_minutes` | Float64 | Minutes of those games. |
+| `rate_usg_pct` | Float64 | Season usage without this game: 100 x sum(uses) / sum(minutes x team uses / (team minutes / 5)); null where no game of it has a usage. |
+| `pts_base` | Float64 | Expected points at the per-minute rate: the season-without-this-game points per minute times the game's minutes; null when that season has no minutes. |
+| `reb_base` | Float64 | Expected rebounds at the per-minute rate, as pts_base. |
+| `ast_base` | Float64 | Expected assists at the per-minute rate, as pts_base. |
+| `pts_exp` | Float64 | Usage-adjusted expected points: pts_base x exp(a + b_usg ln(usg_pct / rate_usg_pct) + b_min ln(minutes / rate minutes per game)), a Poisson fit on earlier seasons (sportsdataverse._common.player_box_expected); null before the model's first held-out season or without both usages. |
+| `reb_exp` | Float64 | Usage-adjusted expected rebounds, as pts_exp. |
+| `ast_exp` | Float64 | Usage-adjusted expected assists, as pts_exp. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.wbb.wbb_player_box_expected import wbb_player_game_expected_box
+games = wbb_player_game_expected_box(2026)
+games.with_columns((pl.col("pts") - pl.col("pts_exp")).alias("pts_vs_exp")).sort("pts_vs_exp").tail()
+```
 
 ### wbb_player_on_off {#wbb_player_on_off}
 
@@ -580,227 +778,4 @@ One row per `(season, team_id, game_id, family, split)` with the columns of `spo
 ```python
 from sportsdataverse.wbb import wbb_situational_team_games
 wbb_situational_team_games(2026).filter(split="clutch").head()
-```
-
-### wbb_strength_of_schedule {#wbb_strength_of_schedule}
-
-`wbb_strength_of_schedule(seasons: 'list[int]', *, as_of_date: 'datetime.date | None' = None, ineligible: 'Iterable[str] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's daily `strength_of_schedule` table: records, SoS, quad résumé, WAB, RPI and a NET estimate.
-
-Delegates to `sportsdataverse.mbb.mbb_strength_of_schedule.mbb_strength_of_schedule` with `league="womens"` (WBB loaders, women's constants and quad ranges; RPI location weights from 2011-12).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `list[int]` |  | Seasons to compute (e.g. `[2024]`). |
-| `as_of_date` | `date \| None` | `None` | Only use games strictly before this date; `None` uses every completed game. |
-| `ineligible` | `Iterable[str] \| None` | `None` | Team ids barred from the NCAA tournament (sets `eligible`); `None` (default) reads the bundled list for each season. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per Division I (season, team_id) -- see the mbb core for the full contract.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by its end year (2024 is 2023-24). |
-| `as_of_date` | Date | The as-of date: only games strictly before it count as played. Null when every completed game is used. |
-| `team_id` | String | ESPN team id (Utf8). |
-| `team` | String | Team (ESPN location name). |
-| `conference_id` | String | ESPN conference id, read off the schedule (Utf8). |
-| `conference` | String | Conference short name. Null for independents, which get no auto-bid. |
-| `eligible` | Boolean | False for a team the caller listed as barred from the NCAA tournament (reclassifying to Division I, a postseason ban). It counts in every rating and résumé but gets no bid. |
-| `wins` | Int64 | Wins in played games, against every opponent (non-Division I included). |
-| `losses` | Int64 | Losses in played games, against every opponent. |
-| `conf_wins` | Int64 | Regular-season conference wins (conference tournaments and multi-team events excluded). |
-| `conf_losses` | Int64 | Regular-season conference losses. |
-| `games` | Int64 | Games behind the ratings (every played game with a usable box score). |
-| `adj_o` | Float64 | Opponent-adjusted offensive efficiency: points per 100 possessions (mbb_team_ratings). |
-| `adj_d` | Float64 | Opponent-adjusted defensive efficiency: points allowed per 100 possessions. |
-| `adj_em` | Float64 | Adjusted efficiency margin, adj_o - adj_d. |
-| `adj_em_z` | Float64 | adj_em z-scored over Division I within the season. |
-| `sos` | Float64 | Strength of schedule: mean opponent adj_em over Division I games. |
-| `wab` | Float64 | Wins above bubble: Division I wins minus a bubble-quality team's expected wins against the same schedule and venues. |
-| `quad1_w` | Int64 | Quad 1 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
-| `quad1_l` | Int64 | Quad 1 losses to Division I opponents, by the same opponent rank and venue ranges. |
-| `quad2_w` | Int64 | Quad 2 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
-| `quad2_l` | Int64 | Quad 2 losses to Division I opponents, by the same opponent rank and venue ranges. |
-| `quad3_w` | Int64 | Quad 3 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
-| `quad3_l` | Int64 | Quad 3 losses to Division I opponents, by the same opponent rank and venue ranges. |
-| `quad4_w` | Int64 | Quad 4 wins over Division I opponents, by the opponent's NET-estimate rank and the venue (NCAA ranges, men's and women's differ). |
-| `quad4_l` | Int64 | Quad 4 losses to Division I opponents, by the same opponent rank and venue ranges. |
-| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins. |
-| `rpi_games` | Int64 | Division I games behind the RPI. |
-| `rpi_wp` | Float64 | RPI winning percentage over Division I games, location weighted: a home win 0.6, a road win 1.4, a home loss 1.4, a road loss 0.6, neutral 1.0 (men's from 2004-05, women's from 2011-12). |
-| `rpi_owp` | Float64 | Opponents' winning percentage: each opponent's unweighted Division I record without its games against this team, averaged over this team's games. |
-| `rpi_oowp` | Float64 | Opponents' opponents' winning percentage: the opponents' rpi_owp averaged over this team's games. |
-| `rpi` | Float64 | NCAA Rating Percentage Index: 0.25 * rpi_wp + 0.50 * rpi_owp + 0.25 * rpi_oowp. |
-| `net_estimate` | Float64 | NET-style score: 0.8 * z(AdjEM) + 0.2 * z(WAB) within the season (the NET's efficiency and results halves; weights fitted to the men's 2024 NET). Both are rated without the preseason prior, as the real NET has none (a team with no box score yet keeps its prior rating, which also enters the season z-scores), so with a prior they differ from the adj_em / wab columns. Higher is better. |
-| `adj_em_rank` | Float64 | Rank of adj_em within the season among Division I teams: 1 is best, average ties. |
-| `adj_em_pct` | Float64 | Percentile of adj_em within the season: 100 * (n + 1 - rank) / (n + 1). |
-| `adj_em_n` | Int64 | Sample size of adj_em: the games behind the ratings. |
-| `sos_rank` | Float64 | Rank of sos (1 = hardest schedule) within the season among Division I teams: 1 is best, average ties. |
-| `sos_pct` | Float64 | Percentile of sos within the season: 100 * (n + 1 - rank) / (n + 1). |
-| `sos_n` | Int64 | Sample size of sos: the team's Division I games. |
-| `wab_rank` | Float64 | Rank of wab within the season among Division I teams: 1 is best, average ties. |
-| `wab_pct` | Float64 | Percentile of wab within the season: 100 * (n + 1 - rank) / (n + 1). |
-| `wab_n` | Int64 | Sample size of wab: the team's Division I games. |
-| `rpi_rank` | Float64 | Rank of rpi within the season among Division I teams: 1 is best, average ties. |
-| `rpi_pct` | Float64 | Percentile of rpi within the season: 100 * (n + 1 - rank) / (n + 1). |
-| `rpi_n` | Int64 | Sample size of rpi: the team's Division I games. |
-| `net_estimate_rank` | Float64 | Rank of net_estimate (the NET-estimate ranking the quads use) within the season among Division I teams: 1 is best, average ties. |
-| `net_estimate_pct` | Float64 | Percentile of net_estimate within the season: 100 * (n + 1 - rank) / (n + 1). |
-| `net_estimate_n` | Int64 | Sample size of net_estimate: the team's Division I games. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_strength_of_schedule
-wbb_strength_of_schedule([2024]).sort("rpi_rank").head(20)
-```
-
-### wbb_team_game_four_factors {#wbb_team_game_four_factors}
-
-`wbb_team_game_four_factors(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college per team and game: the four factors in points against the season's league average.
-
-Delegates to `sportsdataverse.mbb.mbb_team_season_rates.mbb_team_game_four_factors` with
-`league="womens"`. The five `*_pts` columns add up to `pts_vs_exp` exactly; a game with
-no team-box row has `exp_pts` but null factors.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, game_id)`: `poss`, `pts`, `exp_pts`, `pts_vs_exp`, the five `*_pts` columns and the season's league values. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `team_id` | Int64 | ESPN team id (a non-D1 opponent gets no row). |
-| `game_id` | String | The stats.ncaa.org contest id. |
-| `poss` | Int64 | The team's offensive possessions in the game, counted from possession rows. |
-| `pts` | Int64 | Points scored on the team's offensive possessions in the game. From the play-by-play. |
-| `exp_pts` | Float64 | Points a league-average offense scores on the team's counted possessions, lg_ppp x poss. |
-| `pts_vs_exp` | Float64 | Points above (+) or below (-) a league-average offense on the same possessions, pts - exp_pts. The four *_pts factors and residual_pts add up to it exactly; they are null (and do not) when a league value they use has a zero denominator or the game has no counts. |
-| `shooting_pts` | Float64 | Points from shooting: 2 x (eFG% - lg_efg_pct) x FGA, the same shots above a league-average shooter, plus chance_pts x lg_orb_pct x the rebound chances above the league's per FGA: the misses a league-average offense gets back. |
-| `turnover_pts` | Float64 | Points from turnovers: (lg_tov_pct x poss - TOV) x chance_pts, the turnovers saved, each a chance. |
-| `rebounding_pts` | Float64 | Points from offensive rebounding: (OREB - lg_orb_pct x (OREB + opponent DREB)) x chance_pts, the extra offensive rebounds on the team's own rebound chances, each a new chance. |
-| `free_throw_pts` | Float64 | Points from free throws: (FTA - lg_ft_rate x FGA) x (lg_ft_pct - 0.44 x chance_pts), the extra free throws at a league-average make less the share of a chance each uses, plus FTM - lg_ft_pct x FTA, the makes above league FT%. |
-| `residual_pts` | Float64 | The remainder, exactly (pts - box_pts - FGA x the league's pooled (pts - box_pts) / FGA) + chance_pts x (box_poss - poss - FGA x the league's pooled (box_poss - poss) / FGA), box_pts = 2 FGM + 3PM + FTM, box_poss = FGA - OREB + TOV + 0.44 FTA: the play-by-play points' and possessions' distance from the team box beyond the league's. Sums to zero over the league. |
-| `lg_ppp` | Float64 | League points per counted possession in the season, over the priced team-games (those with all their counts). |
-| `lg_efg_pct` | Float64 | League effective field-goal percentage in the season, (FGM + 0.5 3PM) / FGA over the priced team-games (those with all their counts). |
-| `lg_tov_pct` | Float64 | League turnovers per counted possession in the season, over the priced team-games (those with all their counts). |
-| `lg_orb_pct` | Float64 | League offensive-rebound percentage in the season, OREB / (OREB + opponent DREB) over the priced team-games (those with all their counts). |
-| `lg_ft_rate` | Float64 | League free-throw rate in the season, FTA / FGA over the priced team-games (those with all their counts). |
-| `lg_ft_pct` | Float64 | League free-throw percentage in the season, FTM / FTA over the priced team-games (those with all their counts). |
-| `chance_pts` | Float64 | Points a chance is worth, lg_ppp / (1 - lg_tov_pct): a possession that does not end in a turnover. The price of a turnover saved and of an extra offensive rebound. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_team_game_four_factors
-wbb_team_game_four_factors(2025).sort("pts_vs_exp").head()
-```
-
-### wbb_team_game_possessions {#wbb_team_game_possessions}
-
-`wbb_team_game_possessions(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college per team and game: the possession counts behind `wbb_team_season_rates`.
-
-Delegates to `sportsdataverse.mbb.mbb_team_season_rates.mbb_team_game_possessions` with
-`league="womens"`. A team-season's rows of a split add up to its season row.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id, game_id, split)`: `poss`, `opp_poss`, `pts`, `opp_pts` and `seconds`. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `team_id` | Int64 | ESPN team id. Non-D1 opponents have none and get no row. |
-| `game_id` | String | stats.ncaa.org contest id. The game this row's possessions are from. |
-| `split` | String | The season table's split this game is in: all (every game); home or away (neither at a neutral site); close and clutch when the game has clutch possessions. A team-season's rows of a split add up to its wbb_team_season_rates row. |
-| `poss` | Int64 | Offensive possessions in the split, counted from possession rows. |
-| `opp_poss` | Int64 | Defensive possessions in the split (the opponents' offensive possessions). |
-| `pts` | Int64 | Points scored on the team's offensive possessions in the split. |
-| `opp_pts` | Int64 | Points allowed on the team's defensive possessions in the split. |
-| `seconds` | Float64 | Game-clock seconds the team's possessions in the split used; pace over a set of games is regulation minutes x 60 x (poss + opp_poss) / 2 / summed seconds. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_team_game_possessions
-wbb_team_game_possessions(2025).filter(split="all").head()
-```
-
-### wbb_team_luck {#wbb_team_luck}
-
-`wbb_team_luck(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college luck and close-game record: Pythagorean expected wins vs actual, close-game W-L.
-
-Delegates to `sportsdataverse.mbb.mbb_team_luck.mbb_team_luck` with
-`league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2025` is 2024-25). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, team_id)`: `games`, `wins`, `losses`, `pts`, `opp_pts`, `win_pct`, `pythag_win_pct`, `exp_wins`, `luck_wins`, `pbp_games`, the close-game record and the `_rank` / `_pct` / `_n` columns. See the mbb core for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (2025 is 2024-25). |
-| `team_id` | Int64 | ESPN team id. Non-D1 opponents get rows of their own (a game or two) and no ranks. |
-| `games` | Int64 | Games in the season's completed ESPN games, postseason included. |
-| `wins` | Int64 | Wins in the season's completed ESPN games, postseason included. |
-| `losses` | Int64 | Losses in the season's completed ESPN games, postseason included. |
-| `pts` | Int64 | Points scored in those games (final scores). |
-| `opp_pts` | Int64 | Points allowed in those games (final scores). |
-| `win_pct` | Float64 | Win fraction: wins divided by games, from the final scores. |
-| `pythag_win_pct` | Float64 | Pythagorean win fraction: pts^x / (pts^x + opp_pts^x), x = PYTHAG_EXPONENT['wbb'], fitted on past seasons by tools/fit_team_luck_pythag.py. |
-| `exp_wins` | Float64 | Expected wins: pythag_win_pct * games. |
-| `luck_wins` | Float64 | Luck in wins: wins minus exp_wins. Positive means the team won more games than its scoring says it should have. |
-| `pbp_games` | Int64 | Games with published possessions (ncaa_wbb_possessions); close_games is counted among these. A game whose late possessions are missing from the release counts as not close. |
-| `close_games` | Int64 | Close games: at least one possession in play with 5:00 or less left (starting there, or starting before 5:00 and ending after it) in the 4th quarter (the 2nd half before 2015-16) or an overtime, the score within 5 as that possession starts (stats.nba.com's clutch window; BB-D3's close split). The margin is the running sum of the possessions' points, so it can drift from the scoreboard: NBA 2025-26 agrees with an independent ESPN play-by-play recount on 1215 of 1229 games. |
-| `close_wins` | Int64 | Wins in close games. |
-| `close_losses` | Int64 | Losses in close games. |
-| `close_win_pct` | Float64 | close_wins / close_games; null with no close game. |
-| `pythag_win_pct_rank` | Float64 | Rank of pythag_win_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers, or when every qualifier has the same value. |
-| `luck_wins_rank` | Float64 | Rank of luck_wins within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers, or when every qualifier has the same value. |
-| `close_win_pct_rank` | Float64 | Rank of close_win_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, have possessions for at least half their games and played at least five close games (MIN_CLOSE_GAMES); null otherwise, for a null value, or with fewer than five qualifiers, or when every qualifier has the same value. |
-| `pythag_win_pct_pct` | Float64 | Percentile of pythag_win_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null. |
-| `luck_wins_pct` | Float64 | Percentile of luck_wins within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null. |
-| `close_win_pct_pct` | Float64 | Percentile of close_win_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null. |
-| `pythag_win_pct_n` | Int64 | Sample size of pythag_win_pct: games. |
-| `luck_wins_n` | Int64 | Sample size of luck_wins: games. |
-| `close_win_pct_n` | Int64 | Sample size of close_win_pct: close games. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_team_luck
-wbb_team_luck(2025).sort("luck_wins", descending=True).head()
 ```

@@ -1,10 +1,115 @@
 ---
-title: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game"
-sidebar_label: "Analytics: ncaa_wbb–wbb_game"
+title: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv"
+sidebar_label: "Analytics: ncaa_wbb–wbb_epv"
 sidebar_position: 14
-description: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_game
+# Women's college basketball — additional Python functions — Analytics: ncaa_wbb–wbb_epv
+
+### ncaa_wbb_on_off {#ncaa_wbb_on_off}
+
+`ncaa_wbb_on_off(players: 'Union[str, Sequence[str]]', lineups: 'pl.DataFrame', *, included: 'Union[str, Sequence[str], None]' = None, excluded: 'Union[str, Sequence[str], None]' = None, return_as_pandas: 'bool' = False) -> "Union[pl.DataFrame, 'pd.DataFrame']"`
+
+Team stats for every on/off combination of the given WBB players.
+
+Pure delegation to
+`sportsdataverse.mbb.mbb_ncaa_lineups.ncaa_mbb_on_off`
+(wbigballR `on_off_generator`).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `players` | `Union[str, Sequence[str]]` |  | Player name(s) to split on (the `status` axis). |
+| `lineups` | `DataFrame` |  | Lineups frame from `ncaa_wbb_lineups`. |
+| `included` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
+| `excluded` | `Union[str, Sequence[str], None]` | `None` | Optional membership filter forwarded to `ncaa_wbb_player_lineups`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`2^k` rows — `status` + the stat columns.
+
+| col_name | type | description |
+|---|---|---|
+| `status` | String | Status label. |
+| `mins` | Float64 | Total minutes played, summed over every lineup that matches the row's on/off combination; 0 when no lineup matches. |
+| `o_mins` | Float64 | Minutes spent on offense, summed over the lineups matching the row's on/off combination. |
+| `d_mins` | Float64 | Minutes spent on defense, summed over the lineups matching the row's on/off combination. |
+| `o_poss` | Float64 | Offensive possessions, summed over the lineups matching the row's on/off combination. |
+| `d_poss` | Float64 | Defensive (opponent) possessions, summed over the lineups matching the row's on/off combination. |
+| `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions (pts / o_poss * 100), rounded to 3 decimals. |
+| `drtg` | Float64 | Defensive rating: opponent points allowed per 100 defensive possessions (d_pts / d_poss * 100), rounded to 3 decimals. |
+| `netrtg` | Float64 | Net rating, offensive rating minus defensive rating, computed from the unrounded ratings and then rounded to 3 decimals. |
+| `pts` | Float64 | Points scored. |
+| `d_pts` | Float64 | Points allowed to the opponent, summed over the lineups matching the row's on/off combination. |
+| `fga` | Float64 | Field goal attempts. |
+| `d_fga` | Float64 | Opponent field-goal attempts, summed over the matching lineups. |
+| `fgm` | Float64 | Field goals made. |
+| `d_fgm` | Float64 | Opponent field goals made, summed over the matching lineups. |
+| `tpa` | Float64 | Three-point attempts, summed over the matching lineups. |
+| `d_tpa` | Float64 | Opponent three-point attempts, summed over the matching lineups. |
+| `tpm` | Float64 | Three-pointers made, summed over the matching lineups. |
+| `d_tpm` | Float64 | Opponent three-pointers made, summed over the matching lineups. |
+| `fta` | Float64 | Free throw attempts. |
+| `d_fta` | Float64 | Opponent free-throw attempts, summed over the matching lineups. |
+| `ftm` | Float64 | Free throws made. |
+| `d_ftm` | Float64 | Opponent free throws made, summed over the matching lineups. |
+| `rima` | Float64 | Field-goal attempts at the rim, summed over the matching lineups. |
+| `d_rima` | Float64 | Opponent field-goal attempts at the rim, summed over the matching lineups. |
+| `rimm` | Float64 | Field goals made at the rim, summed over the matching lineups. |
+| `d_rimm` | Float64 | Opponent field goals made at the rim, summed over the matching lineups. |
+| `orb` | Float64 | Offensive rebounds, summed over the matching lineups. |
+| `d_orb` | Float64 | Opponent offensive rebounds, summed over the matching lineups. |
+| `drb` | Float64 | Defensive rebounds, summed over the matching lineups. |
+| `d_drb` | Float64 | Opponent defensive rebounds, summed over the matching lineups. |
+| `blk` | Float64 | Blocks. |
+| `d_blk` | Float64 | Blocks by the opponent, summed over the matching lineups. |
+| `to` | Float64 | To. |
+| `d_to` | Float64 | Opponent turnovers, summed over the matching lineups. |
+| `ast` | Float64 | Assists. |
+| `d_ast` | Float64 | Opponent assists, summed over the matching lineups. |
+| `e_poss` | Float64 | Estimated possessions: the average of the team and opponent estimates, each rounded to a whole number and computed as FGA + 0.475 * FTA - offensive rebounds + turnovers. |
+| `fg_pct` | Float64 | Field goal percentage (0-1). |
+| `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga); 0 when undefined. |
+| `tpp` | Float64 | Three-point percentage as a fraction (tpm / tpa); 0 when undefined. |
+| `d_tpp` | Float64 | Opponent three-point percentage as a fraction (d_tpm / d_tpa); 0 when undefined. |
+| `ftp` | Float64 | Free-throw percentage as a fraction (ftm / fta); 0 when undefined. |
+| `d_ftp` | Float64 | Opponent free-throw percentage as a fraction (d_ftm / d_fta); 0 when undefined. |
+| `efg_pct` | Float64 | Effective field-goal percentage as a fraction, (fgm + 0.5 * tpm) / fga. |
+| `d_efg_pct` | Float64 | Opponent effective field-goal percentage as a fraction, (d_fgm + 0.5 * d_tpm) / d_fga. |
+| `ts_pct` | Float64 | True shooting percentage (0-1). |
+| `d_ts_pct` | Float64 | Opponent true-shooting percentage as a fraction, (d_pts / 2) / (d_fga + 0.475 * d_fta). |
+| `rim_pct` | Float64 | Field-goal percentage on shots at the rim, as a fraction (rimm / rima). |
+| `d_rim_pct` | Float64 | Opponent field-goal percentage on shots at the rim, as a fraction (d_rimm / d_rima). |
+| `mid_pct` | Float64 | Mid-range field-goal percentage as a fraction: makes that are neither at the rim nor threes, divided by the matching attempts. |
+| `d_mid_pct` | Float64 | Opponent mid-range field-goal percentage as a fraction: makes that are neither at the rim nor threes, divided by the matching attempts. |
+| `tp_rate` | Float64 | Share of field-goal attempts taken from three, as a fraction (tpa / fga). |
+| `d_tp_rate` | Float64 | Share of opponent field-goal attempts taken from three, as a fraction (d_tpa / d_fga). |
+| `rim_rate` | Float64 | Share of field-goal attempts taken at the rim, as a fraction (rima / fga). |
+| `d_rim_rate` | Float64 | Share of opponent field-goal attempts taken at the rim, as a fraction (d_rima / d_fga). |
+| `mid_rate` | Float64 | Share of field-goal attempts that are mid-range (neither at the rim nor threes), as a fraction of fga. |
+| `d_mid_rate` | Float64 | Share of opponent field-goal attempts that are mid-range (neither at the rim nor threes), as a fraction of d_fga. |
+| `ft_rate` | Float64 | Ft rate. |
+| `d_ft_rate` | Float64 | Opponent free-throw rate, opponent free-throw attempts per field-goal attempt (d_fta / d_fga). |
+| `ast_rate` | Float64 | Share of made field goals that were assisted, as a fraction (ast / fgm). |
+| `d_ast_rate` | Float64 | Share of opponent made field goals that were assisted, as a fraction (d_ast / d_fgm). |
+| `to_rate` | Float64 | To rate. |
+| `d_to_rate` | Float64 | Opponent turnovers per defensive possession, as a fraction (d_to / d_poss). |
+| `blk_rate` | Float64 | Share of opponent field-goal attempts blocked by the team, as a fraction (blk / d_fga). |
+| `o_blk_rate` | Float64 | Share of the team's own field-goal attempts blocked by the opponent, as a fraction (d_blk / fga). |
+| `orb_pct` | Float64 | Offensive rebound percentage. |
+| `drb_pct` | Float64 | Defensive rebound percentage. |
+| `time_per_poss` | Float64 | Average length of an offensive possession in seconds (o_mins / o_poss * 60). |
+| `d_time_per_poss` | Float64 | Average length of a defensive possession in seconds (d_mins / d_poss * 60). |
+
+**Example**
+
+```python
+from sportsdataverse.wbb.wbb_ncaa_lineups import ncaa_wbb_on_off
+onoff = ncaa_wbb_on_off("TE-HINA.PAOPAO", lineups)
+print(onoff.shape)
+```
 
 ### ncaa_wbb_player_combos {#ncaa_wbb_player_combos}
 
@@ -865,186 +970,4 @@ The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_player_games`.
 ```python
 from sportsdataverse.wbb import wbb_epv_player_games
 wbb_epv_player_games(2026).sort("epv_on", descending=True).head()
-```
-
-### wbb_epv_plays {#wbb_epv_plays}
-
-`wbb_epv_plays(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-EPV and EPV added on every women's college play-by-play event inside a possession.
-
-Delegates to `sportsdataverse.mbb.mbb_epv.mbb_epv_plays` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_plays`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends. |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `possession_number` | Int64 | The possession's number in the game, from 1 (the release's, split where the other side shoots). |
-| `step` | Int64 | The event's place in its possession, from 1. |
-| `order_index` | Int64 | The row's order in the game's release play-by-play, from 0. |
-| `action_number` | Int64 | The row's order in the game's release play-by-play (the key of its ten on the floor). |
-| `offense_team_id` | Int64 | ESPN team id of the offense (null for a non-D1 team). |
-| `defense_team_id` | Int64 | ESPN team id of the defense (null for a non-D1 team). |
-| `home_team_id` | Int64 | ESPN team id of the home team (null for a non-D1 team). |
-| `team_id` | Int64 | ESPN team id of the team on the event (null for a non-D1 team). |
-| `person_id` | String | stats.ncaa.org player id on the event; null on a team event. |
-| `event_type` | String | The event in the NBA engine's vocabulary (made_shot, missed_shot, rebound, foul, free_throw, turnover, timeout, jump_ball, substitution, other). |
-| `sub_type` | String | The free-throw trip (Free Throw n of m) or the foul kind (Shooting, Offensive, Technical, Personal). |
-| `description` | String | The play-by-play text of the event (a steal or block is prefixed STEAL / BLOCK). |
-| `off_player_1` | String | stats.ncaa.org player id of offensive player 1 of 5 when the possession started. |
-| `off_player_2` | String | stats.ncaa.org player id of offensive player 2 of 5 when the possession started. |
-| `off_player_3` | String | stats.ncaa.org player id of offensive player 3 of 5 when the possession started. |
-| `off_player_4` | String | stats.ncaa.org player id of offensive player 4 of 5 when the possession started. |
-| `off_player_5` | String | stats.ncaa.org player id of offensive player 5 of 5 when the possession started. |
-| `def_player_1` | String | stats.ncaa.org player id of defensive player 1 of 5 when the possession started. |
-| `def_player_2` | String | stats.ncaa.org player id of defensive player 2 of 5 when the possession started. |
-| `def_player_3` | String | stats.ncaa.org player id of defensive player 3 of 5 when the possession started. |
-| `def_player_4` | String | stats.ncaa.org player id of defensive player 4 of 5 when the possession started. |
-| `def_player_5` | String | stats.ncaa.org player id of defensive player 5 of 5 when the possession started. |
-| `start_type` | Int64 | State: how the possession started, 0 dead ball, 1 timeout, 2 made shot, 3 missed shot, 4 live-ball turnover. |
-| `period` | Int64 | State: the period (halves for men, quarters for women), overtimes folded to 5. |
-| `seconds_remaining` | Float64 | State: seconds left in the period after the event. |
-| `start_margin` | Float64 | State: the offense's lead when the possession started (before its first event). |
-| `transition` | Int64 | State: 0 half court, 1 transition window open (live start, no shot or dead ball yet, within 10 s), 2 a transition possession after its first shot. |
-| `last_event` | Int64 | State: the event just processed, coded by its index in nba_epv.LAST_EVENTS (11 the start). |
-| `ft_pending` | Int64 | State: free throws still to come in the trip (from the release's ft_number of ft_attempts). |
-| `shot_zone` | Int64 | State: zone of the possession's latest shot, 0 none, 1 paint two, 3 other two, 4 three (2 is unused: the feed has no distance). |
-| `points` | Int64 | The offense's points on the event. |
-| `remaining_points` | Int64 | The offense's points after the event to the end of the possession (the model's label). |
-| `is_last` | Boolean | Whether the event is its possession's last. |
-| `next_in_period` | Boolean | Whether another possession follows in the same period. |
-| `epv` | Float64 | Expected points for the offense to the end of the possession, after the event (scaled by the game's as-of scoring level). |
-| `epv_start` | Float64 | EPV at the possession's start. |
-| `epv_before` | Float64 | EPV before the event (the previous event's, or the start's). |
-| `epv_after` | Float64 | EPV after the event; when it ends the possession, minus the opponent's next start over an average start (0 at a period's end). |
-| `epv_added` | Float64 | EPV added: points + epv_after - epv_before, the offense's (the defense's is its negative). |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a season is before the first one served. |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_epv_plays
-wbb_epv_plays(2026).sort("epv_added", descending=True).head()
-```
-
-### wbb_epv_team_games {#wbb_epv_team_games}
-
-`wbb_epv_team_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per women's college team and game: EPV added on offense and allowed on defense.
-
-Delegates to `sportsdataverse.mbb.mbb_epv.mbb_epv_team_games` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-The columns of `sportsdataverse.mbb.mbb_epv.mbb_epv_team_games`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends. |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id of the team (a non-D1 team gets no row). |
-| `opp_team_id` | Int64 | The opponent's ESPN team id (null for a non-D1 opponent). |
-| `off_epv` | Float64 | The team's EPV added with the ball over the game. |
-| `poss` | Int64 | The team's possessions with at least one event. |
-| `def_epv` | Float64 | The opponent's EPV added with the ball over the game. |
-| `opp_poss` | Int64 | The opponent's possessions with at least one event. |
-| `net_epv` | Float64 | off_epv - def_epv. |
-| `off_epv_per_poss` | Float64 | off_epv per possession. |
-| `def_epv_per_poss` | Float64 | def_epv per possession. |
-| `rim_source` | String | Whether the ncaa shots chart covers the game: 'chart' when it places any of the game's field goals (a placed two is zoned by its distance, the rim under 4 ft; an unplaced two still by shot type and paint tag), else 'stand-in' (every two zoned by shot type and paint tag; every game before 2019). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a season is before the first one served. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.wbb import wbb_epv_team_games
-wbb_epv_team_games(2026).group_by("team_id").agg(pl.col("off_epv_per_poss").mean())
-```
-
-### wbb_game_flow {#wbb_game_flow}
-
-`wbb_game_flow(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's college game flow per team and game: runs, droughts, kills, lead changes, time leading, game control.
-
-Delegates to `sportsdataverse.mbb.mbb_game_flow.mbb_game_flow` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per `(season, game_id, team_id)` with the columns of `sportsdataverse.nba.nba_game_flow.nba_game_flow`; `game_id` is the NCAA contest id, `team_id` the ESPN team id. See `sportsdataverse._common.game_flow` for the definitions.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.ncaa.org contest id. |
-| `team_id` | Int64 | ESPN team id; a non-D1 opponent has none and gets no row. |
-| `opp_team_id` | Int64 | The opponent's team id. |
-| `is_home` | Boolean | True for the home side. |
-| `pts` | Int64 | The team's final points: its running score after the last play. |
-| `opp_pts` | Int64 | The opponent's final points. |
-| `won` | Boolean | True when pts > opp_pts. |
-| `game_seconds` | Float64 | Game length in seconds: regulation plus the overtimes played. |
-| `lead_sec` | Float64 | Game-clock seconds with the team ahead; the score after a play holds until the next play. |
-| `trail_sec` | Float64 | Game-clock seconds with the team behind. |
-| `tied_sec` | Float64 | Game-clock seconds with the score level, the clock before the first play included. |
-| `lead_pct` | Float64 | lead_sec / game_seconds. |
-| `lead_changes` | Int64 | How often the leader flipped (a tie is not a lead, and the first lead is not a change); the same on both rows of a game. |
-| `times_tied` | Int64 | How often the score became level, the 0-0 start not counted; the same on both rows of a game. |
-| `largest_lead` | Int64 | The team's biggest lead in points (0 if never ahead). |
-| `largest_deficit` | Int64 | The team's biggest deficit in points (0 if never behind). |
-| `comeback` | Int64 | largest_deficit for a game the team won, else 0. |
-| `max_run` | Int64 | The most points the team scored in a row with the opponent scoring none (an n-0 run); a score correction comes off the run of the side it lowers. 0 if the team never scored. |
-| `runs_10` | Int64 | The team's runs of 10 or more unanswered points. |
-| `opp_runs_10` | Int64 | The opponent's runs of 10 or more unanswered points (a non-D1 opponent's included). |
-| `longest_drought_sec` | Float64 | The longest stretch of game clock between two of the team's scores, counted from the tip to its first score and from its last score to the end. |
-| `avg_margin` | Float64 | Game control: the team's score margin averaged over the game clock. |
-| `avg_wp` | Float64 | Game control: the team's in-game win probability averaged over the game clock (the league's in-game model with a home-court-only prior, 0.5 at a neutral site). |
-| `def_poss` | Int64 | The team's defensive possessions (every row of the possessions release); null for a game with no published possessions. |
-| `stops` | Int64 | Defensive possessions on which the opponent scored no points. |
-| `kills` | Int64 | Kills: each run of n straight stops adds n // 3 (a kill is three straight stops; a run of stops goes on across period breaks). |
-| `double_kills` | Int64 | Double kills: each run of n straight stops adds n // 6 (six straight stops are two kills and one double kill). |
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_game_flow
-wbb_game_flow(2026).sort("max_run").tail()
 ```

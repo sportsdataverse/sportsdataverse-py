@@ -229,6 +229,8 @@ HANDWRITTEN = (
     "calc_player_weights",
     "calc_slow_pseudo_inverse",
     "calculate_aggregated_lineup_stats",
+    "calculate_mbb_player_stats",
+    "calculate_mbb_team_stats",
     "calculate_possessions",
     "calculate_possessions_by_event",
     "calculate_predicted_out",

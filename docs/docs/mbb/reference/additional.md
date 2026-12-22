@@ -370,6 +370,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calc_off_player_luck_adj](additional/analytics.md#calc_off_player_luck_adj) | Offensive 3P-luck adjustment for a single player. |
 | [calc_off_team_luck_adj](additional/analytics.md#calc_off_team_luck_adj) | Offensive 3P-luck adjustment for a team (or lineup). |
 | [calculate_aggregated_lineup_stats](additional/analytics.md#calculate_aggregated_lineup_stats) | Combine all lineups into a single team stat set. |
+| [calculate_mbb_player_stats](additional/analytics.md#calculate_mbb_player_stats) | Add up box-score stats for each men's college basketball player from play-by-play. |
+| [calculate_mbb_team_stats](additional/analytics.md#calculate_mbb_team_stats) | Add up box-score stats, possessions, ratings and the four factors for each men's college basketball team from play-by-play. |
 | [calculate_possessions](additional/analytics.md#calculate_possessions) | Top-level entry point: calculate team/opponent possessions for a |
 | [calculate_possessions_by_event](additional/analytics.md#calculate_possessions_by_event) | Drive the batch loop + per-clump scoring over an already-flattened |
 | [calculate_stats](additional/analytics.md#calculate_stats) | Calculate one direction's possession-fragment for one merged clump |
@@ -386,7 +388,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [lineup_to_team_report](additional/analytics.md#lineup_to_team_report) | Build per-player on/off splits out of a team's lineups. |
 | [mbb_archetypes](additional/analytics.md#mbb_archetypes) | Per-player-season role archetype from the bundled KMeans centers. |
 | [mbb_bracketology](additional/analytics.md#mbb_bracketology) | The daily `bracketology` table: the projected field, seeds and bubble as of a date. |
-| [mbb_coach_careers](additional/analytics.md#mbb_coach_careers) | College head-coach careers over `seasons`: `mbb_coach_seasons` summed per coach. |
+| [mbb_coach_careers](additional/analytics-2.md#mbb_coach_careers) | College head-coach careers over `seasons`: `mbb_coach_seasons` summed per coach. |
 | [mbb_coach_seasons](additional/analytics-2.md#mbb_coach_seasons) | College head-coach seasons: W-L, ratings and four factors of the team-seasons each coached. |
 | [mbb_epv_lineup_games](additional/analytics-2.md#mbb_epv_lineup_games) | Per college five-man unit and game: the EPV added with the unit on the floor. |
 | [mbb_epv_player_games](additional/analytics-2.md#mbb_epv_player_games) | Per college player and game: EPV added on the player's own actions and on-court EPV +/-. |
@@ -398,7 +400,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_game_player_box_splits](additional/analytics-2.md#mbb_game_player_box_splits) | College player box by game, period and garbage time: minutes and counts from the play-by-play. |
 | [mbb_game_player_impact](additional/analytics-2.md#mbb_game_player_impact) | The college game impact box: per player and game, minutes, on-court possessions, +/- and ratings. |
 | [mbb_game_stints](additional/analytics-2.md#mbb_game_stints) | College game stints: per player and game, every stretch on the floor with its clock, points and possessions. |
-| [mbb_game_units](additional/analytics-2.md#mbb_game_units) | College in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
+| [mbb_game_units](additional/analytics-3.md#mbb_game_units) | College in-game units: per 1- to 5-man set of teammates and game, ratings, four factors and shot zones. |
 | [mbb_lineup_seasons](additional/analytics-3.md#mbb_lineup_seasons) | College lineup seasons: 2-, 3- and 5-man units with ratings, four factors and shot zones. |
 | [mbb_matchup_stints](additional/analytics-3.md#mbb_matchup_stints) | College matchup stints: per game, each stretch with the same ten players on the floor. |
 | [mbb_official_seasons](additional/analytics-3.md#mbb_official_seasons) | Men's college official season profiles: games, fouls and FTA per game, pace and home splits. |

@@ -282,6 +282,8 @@ from sportsdataverse.wbb import calculate_rapm as calculate_rapm  # noqa: F401
 from sportsdataverse.wbb import calculate_residual_error as calculate_residual_error  # noqa: F401
 from sportsdataverse.wbb import calculate_sd_rapm as calculate_sd_rapm  # noqa: F401
 from sportsdataverse.wbb import calculate_stats as calculate_stats  # noqa: F401
+from sportsdataverse.wbb import calculate_wbb_player_stats as calculate_wbb_player_stats  # noqa: F401
+from sportsdataverse.wbb import calculate_wbb_team_stats as calculate_wbb_team_stats  # noqa: F401
 from sportsdataverse.wbb import calibration_table as calibration_table  # noqa: F401
 from sportsdataverse.wbb import categorize_bad_lineups as categorize_bad_lineups  # noqa: F401
 from sportsdataverse.wbb import classify_point_value as classify_point_value  # noqa: F401
@@ -762,6 +764,8 @@ __all__ = [
     "calculate_residual_error",
     "calculate_sd_rapm",
     "calculate_stats",
+    "calculate_wbb_player_stats",
+    "calculate_wbb_team_stats",
     "calibration_table",
     "categorize_bad_lineups",
     "classify_point_value",
