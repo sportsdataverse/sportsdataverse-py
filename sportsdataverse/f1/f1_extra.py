@@ -14,7 +14,8 @@ is one page, this loop is the whole race. ``/{season}/results.json`` pages the s
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Dict, Union
+from collections.abc import Callable
+from typing import Any, Union
 
 import pandas as pd
 import polars as pl
@@ -33,7 +34,7 @@ PAGE_LIMIT = 100
 _PAGE_PAUSE_S = 0.25
 
 
-def _all_pages(fetch: Callable[[Dict[str, str]], Any], *, columns: Any, what: str, rows: str) -> pl.DataFrame:
+def _all_pages(fetch: Callable[[dict[str, str]], Any], *, columns: Any, what: str, rows: str) -> pl.DataFrame:
     """Every page of a paged route: ``fetch({"limit", "offset"})`` until ``MRData.total`` rows are read."""
     offset = 0
     frames = []

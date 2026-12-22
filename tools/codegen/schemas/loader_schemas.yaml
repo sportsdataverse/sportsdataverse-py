@@ -13226,6 +13226,61 @@ load_mbb_pbp:
   type: Float64
 - name: home_win_prob
   type: Float64
+load_mbb_percentiles:
+- name: pctile
+  type: Float64
+- name: pts
+  type: Float64
+- name: possessions
+  type: Float64
+- name: pace
+  type: Float64
+- name: off_rtg
+  type: Float64
+- name: net_rtg
+  type: Float64
+- name: efg_pct
+  type: Float64
+- name: ts_pct
+  type: Float64
+- name: fg_pct
+  type: Float64
+- name: fg2_pct
+  type: Float64
+- name: fg3_pct
+  type: Float64
+- name: ft_pct
+  type: Float64
+- name: fg3a_rate
+  type: Float64
+- name: ft_rate
+  type: Float64
+- name: tov_pct
+  type: Float64
+- name: orb_pct
+  type: Float64
+- name: drb_pct
+  type: Float64
+- name: ast_pct
+  type: Float64
+- name: stl_pct
+  type: Float64
+- name: blk_pct
+  type: Float64
+- name: reb
+  type: Float64
+- name: ast
+  type: Float64
+- name: stl
+  type: Float64
+- name: blk
+  type: Float64
+- name: tov
+  type: Float64
+- name: season
+  type: Int64
+- name: team_games
+  type: Int64
 load_mbb_player_aliases:
 - name: league
   type: String
@@ -13524,6 +13579,49 @@ load_mbb_player_value:
   type: Float64
 - name: qualified
   type: Boolean
+load_mbb_rolling_windows:
+- name: season
+  type: Int64
+- name: entity_type
+  type: String
+- name: entity_id
+  type: Int64
+- name: entity_name
+  type: String
+- name: team_id
+  type: Int64
+- name: metric
+  type: String
+- name: window_unit
+  type: String
+- name: window_n
+  type: Int64
+- name: cur
+  type: Float64
+- name: prev
+  type: Float64
+- name: season_start
+  type: Float64
+- name: career_baseline
+  type: Float64
+- name: delta_prev
+  type: Float64
+- name: delta_season
+  type: Float64
+- name: delta_career
+  type: Float64
+- name: delta_prev_rank
+  type: Int64
+- name: n
+  type: Int64
+- name: qualified
+  type: Boolean
+- name: last_event_date
+  type: Date
+- name: as_of_date
+  type: Date
+- name: id_source
+  type: String
 load_mbb_ratings:
 - name: season
   type: Int64
@@ -15386,6 +15484,61 @@ load_nba_pbp:
   type: String
 - name: score_source
   type: String
+load_nba_percentiles:
+- name: pctile
+  type: Float64
+- name: pts
+  type: Float64
+- name: possessions
+  type: Float64
+- name: pace
+  type: Float64
+- name: off_rtg
+  type: Float64
+- name: net_rtg
+  type: Float64
+- name: efg_pct
+  type: Float64
+- name: ts_pct
+  type: Float64
+- name: fg_pct
+  type: Float64
+- name: fg2_pct
+  type: Float64
+- name: fg3_pct
+  type: Float64
+- name: ft_pct
+  type: Float64
+- name: fg3a_rate
+  type: Float64
+- name: ft_rate
+  type: Float64
+- name: tov_pct
+  type: Float64
+- name: orb_pct
+  type: Float64
+- name: drb_pct
+  type: Float64
+- name: ast_pct
+  type: Float64
+- name: stl_pct
+  type: Float64
+- name: blk_pct
+  type: Float64
+- name: reb
+  type: Float64
+- name: ast
+  type: Float64
+- name: stl
+  type: Float64
+- name: blk
+  type: Float64
+- name: tov
+  type: Float64
+- name: season
+  type: Int64
+- name: team_games
+  type: Int64
 load_nba_player_aliases:
 - name: league
   type: String
@@ -20034,6 +20187,35 @@ load_ncaa_mbb_matchup_stints:
   type: String
 - name: away_5
   type: String
+load_ncaa_mbb_metric_curves:
+- name: season
+  type: Int64
+- name: entity_type
+  type: String
+- name: entity_id
+  type: Int64
+- name: entity_name
+  type: String
+- name: team_id
+  type: Int64
+- name: id_source
+  type: String
+- name: metric
+  type: String
+- name: down
+  type: Int64
+- name: x_lo
+  type: Float64
+- name: x_hi
+  type: Float64
+- name: attempts
+  type: Int64
+- name: successes
+  type: Int64
+- name: rate
+  type: Float64
+- name: epa_per_att
+  type: Float64
 load_ncaa_mbb_pbp:
 - name: game_date
   type: String
@@ -21729,6 +21911,35 @@ load_ncaa_wbb_matchup_stints:
   type: String
 - name: away_5
   type: String
+load_ncaa_wbb_metric_curves:
+- name: season
+  type: Int64
+- name: entity_type
+  type: String
+- name: entity_id
+  type: Int64
+- name: entity_name
+  type: String
+- name: team_id
+  type: Int64
+- name: id_source
+  type: String
+- name: metric
+  type: String
+- name: down
+  type: Int64
+- name: x_lo
+  type: Float64
+- name: x_hi
+  type: Float64
+- name: attempts
+  type: Int64
+- name: successes
+  type: Int64
+- name: rate
+  type: Float64
+- name: epa_per_att
+  type: Float64
 load_ncaa_wbb_pbp:
 - name: game_date
   type: String
@@ -32274,6 +32485,61 @@ load_wbb_pbp:
   type: Float64
 - name: home_win_prob
   type: Float64
+load_wbb_percentiles:
+- name: pctile
+  type: Float64
+- name: pts
+  type: Float64
+- name: possessions
+  type: Float64
+- name: pace
+  type: Float64
+- name: off_rtg
+  type: Float64
+- name: net_rtg
+  type: Float64
+- name: efg_pct
+  type: Float64
+- name: ts_pct
+  type: Float64
+- name: fg_pct
+  type: Float64
+- name: fg2_pct
+  type: Float64
+- name: fg3_pct
+  type: Float64
+- name: ft_pct
+  type: Float64
+- name: fg3a_rate
+  type: Float64
+- name: ft_rate
+  type: Float64
+- name: tov_pct
+  type: Float64
+- name: orb_pct
+  type: Float64
+- name: drb_pct
+  type: Float64
+- name: ast_pct
+  type: Float64
+- name: stl_pct
+  type: Float64
+- name: blk_pct
+  type: Float64
+- name: reb
+  type: Float64
+- name: ast
+  type: Float64
+- name: stl
+  type: Float64
+- name: blk
+  type: Float64
+- name: tov
+  type: Float64
+- name: season
+  type: Int64
+- name: team_games
+  type: Int64
 load_wbb_player_aliases:
 - name: league
   type: String
@@ -32572,6 +32838,49 @@ load_wbb_player_value:
   type: Float64
 - name: qualified
   type: Boolean
+load_wbb_rolling_windows:
+- name: season
+  type: Int64
+- name: entity_type
+  type: String
+- name: entity_id
+  type: Int64
+- name: entity_name
+  type: String
+- name: team_id
+  type: Int64
+- name: metric
+  type: String
+- name: window_unit
+  type: String
+- name: window_n
+  type: Int64
+- name: cur
+  type: Float64
+- name: prev
+  type: Float64
+- name: season_start
+  type: Float64
+- name: career_baseline
+  type: Float64
+- name: delta_prev
+  type: Float64
+- name: delta_season
+  type: Float64
+- name: delta_career
+  type: Float64
+- name: delta_prev_rank
+  type: Int64
+- name: n
+  type: Int64
+- name: qualified
+  type: Boolean
+- name: last_event_date
+  type: Date
+- name: as_of_date
+  type: Date
+- name: id_source
+  type: String
 load_wbb_ratings:
 - name: season
   type: Int64
@@ -33609,6 +33918,61 @@ load_wnba_pbp:
   type: String
 - name: score_source
   type: String
+load_wnba_percentiles:
+- name: pctile
+  type: Float64
+- name: pts
+  type: Float64
+- name: possessions
+  type: Float64
+- name: pace
+  type: Float64
+- name: off_rtg
+  type: Float64
+- name: net_rtg
+  type: Float64
+- name: efg_pct
+  type: Float64
+- name: ts_pct
+  type: Float64
+- name: fg_pct
+  type: Float64
+- name: fg2_pct
+  type: Float64
+- name: fg3_pct
+  type: Float64
+- name: ft_pct
+  type: Float64
+- name: fg3a_rate
+  type: Float64
+- name: ft_rate
+  type: Float64
+- name: tov_pct
+  type: Float64
+- name: orb_pct
+  type: Float64
+- name: drb_pct
+  type: Float64
+- name: ast_pct
+  type: Float64
+- name: stl_pct
+  type: Float64
+- name: blk_pct
+  type: Float64
+- name: reb
+  type: Float64
+- name: ast
+  type: Float64
+- name: stl
+  type: Float64
+- name: blk
+  type: Float64
+- name: tov
+  type: Float64
+- name: season
+  type: Int64
+- name: team_games
+  type: Int64
 load_wnba_player_aliases:
 - name: league
   type: String

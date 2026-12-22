@@ -617,6 +617,37 @@ Release: [ncaa_mbb_matchup_stints](https://github.com/sportsdataverse/sportsdata
 load_ncaa_mbb_matchup_stints(seasons=2024)
 ```
 
+## load_ncaa_mbb_metric_curves
+
+Release: [ncaa_mbb_metric_curves](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_metric_curves) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_metric_curves/metric_curves_{season}.parquet`
+
+:::caution[Coverage]
+Field-goal percentage by shot distance in men's college basketball: one row per (league, team or player; distance bucket), built by sportsdataverse.analytics.metric_curves.metric_curves from the stats.ncaa.org shot charts (load_ncaa_mbb_shots). A team row's entity_id and a player row's team_id are ESPN team ids. A player row's entity_id is the stats.ncaa.org player id, which is new every season: ncaa_player_id in load_mbb_player_crosswalk maps it to ESPN. All ids are cast to Int64. Season is the ending year, so 2026 is 2025-26.
+:::
+
+### Returns {#load_ncaa_mbb_metric_curves-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season of the shot charts, as the year it ends in (2026 = 2025-26). |
+| `entity_type` | String | Which aggregate the row is: "league", "team" or "player". |
+| `entity_id` | Int64 | ESPN team id on a team row, the stats.ncaa.org player id on a player row (a new one every season), both Int64; null on the league row. |
+| `entity_name` | String | NCAA team name on a team row, the shooter's name on a player row, null on the league row. |
+| `team_id` | Int64 | ESPN team id (Int64) of the player's team; null on league and team rows (a team row's id is entity_id). |
+| `id_source` | String | Whose player ids entity_id holds: always "ncaa" (stats.ncaa.org). |
+| `metric` | String | Always "fg_pct_by_shot_distance". |
+| `down` | Int64 | Null on every row; only the football curves of the shared contract use it. |
+| `x_lo` | Float64 | Lower edge of the shot-distance bucket in feet, inclusive. |
+| `x_hi` | Float64 | Upper edge of the shot-distance bucket in feet, exclusive. |
+| `attempts` | Int64 | Field-goal attempts in the bucket. An empty bucket has no row. |
+| `successes` | Int64 | Made field goals in the bucket. |
+| `rate` | Float64 | Field-goal percentage in the bucket as a fraction, successes / attempts, with no smoothing. |
+| `epa_per_att` | Float64 | Null on every row; only the football curves of the shared contract use it. |
+
+```python
+load_ncaa_mbb_metric_curves(seasons=2026)
+```
+
 ## load_ncaa_mbb_shots
 
 Release: [ncaa_mbb_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_mbb_shots/ncaa_mbb_shots_{season}.parquet`
