@@ -458,9 +458,10 @@ class _PerContestOfficials:
         return answer
 
 
-def test_refresh_officials_skips_one_failing_contest_and_refreshes_the_rest(tmp_path):
+def test_refresh_officials_skips_one_failing_contest_and_refreshes_the_rest(tmp_path, monkeypatch):
     """Deleted MBB contest 6634732 swept the proxy pool every night (2026-12-02..04) and, sorted first,
     left every contest after it unrefreshed."""
+    monkeypatch.setattr(capture.random, "shuffle", lambda paths: None)
     for cid in ("6634732", "6635843", "6635900"):
         _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
     f = _PerContestOfficials({"6634732": AssetFetchError("pool exhausted"), "6635843": OFFICIALS, "6635900": OFFICIALS})
@@ -470,8 +471,9 @@ def test_refresh_officials_skips_one_failing_contest_and_refreshes_the_rest(tmp_
     assert read_bundle(bundle_path(tmp_path, "mbb", "2027", "6635900"))["pages"]["officials"] == OFFICIALS
 
 
-def test_refresh_officials_halts_on_two_failures_in_a_row(tmp_path):
+def test_refresh_officials_halts_on_two_failures_in_a_row(tmp_path, monkeypatch):
     """Two in a row is the session, not a page: stop like capture's BAN-SUSPECT instead of sweeping the pool again."""
+    monkeypatch.setattr(capture.random, "shuffle", lambda paths: None)
     for cid in ("6634732", "6635843", "6635900"):
         _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
     f = _PerContestOfficials({"6634732": AssetFetchError("a"), "6635843": AssetFetchError("b"), "6635900": OFFICIALS})
@@ -480,9 +482,10 @@ def test_refresh_officials_halts_on_two_failures_in_a_row(tmp_path):
     assert f.paths == ["contests/6634732/officials", "contests/6635843/officials"]  # the third is never asked
 
 
-def test_refresh_officials_answers_between_failures_reset_the_run(tmp_path):
+def test_refresh_officials_answers_between_failures_reset_the_run(tmp_path, monkeypatch):
     """Every answer between two failures resets the run: a page-server error, a NoDataError and a refresh.
     Dropping any one reset makes the second failure halt the pass."""
+    monkeypatch.setattr(capture.random, "shuffle", lambda paths: None)
     from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 
     answers: Dict[str, object] = {
@@ -759,3 +762,26 @@ def test_capture_main_tab_mode_honors_max_contests_and_reports_what_is_left(tmp_
     monkeypatch.setattr(sys, "argv", argv)
     capture._main("wbb", str(tmp_path))
     assert "captured=1 skipped=0 unavailable=0 failed=0 remaining=2" in capsys.readouterr().out
+
+
+def test_refresh_officials_asks_in_random_order_and_skips_an_unreadable_bundle(tmp_path, monkeypatch):
+    """Two bad pages side by side halted every night's pass at the same place."""
+    monkeypatch.setattr(capture.random, "shuffle", lambda paths: paths.reverse())
+    for cid in ("6634732", "6635843", "6635900"):
+        path = _bundle_with_officials(tmp_path, cid, OFFICIALS_BLANK)
+    path.write_bytes(b"")
+    f = _PerContestOfficials({"6634732": OFFICIALS, "6635843": OFFICIALS})
+    counts = capture.refresh_officials(2027, league="mbb", root=tmp_path, fetcher_factory=lambda: f)
+    assert f.paths == ["contests/6635843/officials", "contests/6634732/officials"]
+    assert counts == {"checked": 3, "refreshed": 2, "still_blank": 0, "failed": 0}
+
+
+def test_capture_main_tab_mode_reports_what_is_left_of_its_own_shard(tmp_path, monkeypatch, capsys):
+    for cid in ("1", "2", "3", "4"):
+        write_bundle(tmp_path, "wbb", "2015", cid, CLEAN, urls={}, captured_at="2026-07-13T00:00:00Z")
+    f = _PerContestOfficials({c: OFFICIALS for c in "1234"})
+    monkeypatch.setattr(capture, "_vendor_fetcher", lambda vendor, root, **kw: f)
+    argv = ["capture", "--season", "2015", "--tab", "officials", "--vendor", "v", "--shard", "0/2"]
+    monkeypatch.setattr(sys, "argv", argv)
+    capture._main("wbb", str(tmp_path))
+    assert "captured=2 skipped=0 unavailable=0 failed=0 remaining=0" in capsys.readouterr().out

@@ -22,6 +22,7 @@ from contextlib import suppress
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Union
+from urllib.parse import urlsplit
 
 from sportsdataverse.errors import AssetFetchError, NoDataError, NotAvailableYetError
 
@@ -331,9 +332,16 @@ def refresh_officials(
     # the paths, not the bundles: one decoded bundle in memory at a time
     # a backfilled crew counts: after a fresh clone every bundle is "recent", and rewriting them is the cost
     # the raw_tabs/ files exist to avoid
-    candidates = [p for p in recent if _officials_missing(read_bundle_with_tabs(p, ("officials",))["pages"])]
+    candidates = []
+    for p in recent:
+        try:
+            if _officials_missing(read_bundle_with_tabs(p, ("officials",))["pages"]):
+                candidates.append(p)
+        except (OSError, EOFError, ValueError, zlib.error) as exc:
+            logger.warning("%s is unreadable -- officials refresh skipped it: %s", p.name, exc)
     if not candidates:
         return counts
+    random.shuffle(candidates)  # two bad pages side by side would halt every night's pass at the same place
     fetcher = fetcher_factory()
     in_a_row = 0  # consecutive transport failures: one is that page's, two is the session's
     try:
@@ -424,8 +432,9 @@ def capture_tabs(
     :mod:`.bundle`), so an interrupted run resumes by skipping the files on disk; a bundle that
     already holds rows for the tab is skipped too. A tab the site says it does not have is stored as
     an empty page, so a resume does not ask again. In the season still being played, "not available" and
-    a page with no rows (a crew not posted yet) are counted but not stored, so the next run asks again. Contests are fetched in random order, so two bad
-    ones do not sit next to each other on every run and halt it at the same place.
+    a page with no rows (a crew not posted yet) are counted but not stored, so the next run asks again.
+    Contests are fetched in random order, so two bad ones do not sit next to each other on every run and
+    halt it at the same place.
 
     Contests parsed before the backfill keep their old records until the parse stage runs with ``--force``.
 
@@ -566,7 +575,9 @@ def _vendor_fetcher(
             "vendor %s: %d prox(y/ies), %s",
             vendor_name,
             len(vendor["proxies"]),
-            "new exit IP per browser launch" if "-session-" in vendor["proxies"][0] else "exit IP fixed per port",
+            "new exit IP per browser launch"
+            if "-session-" in (urlsplit(vendor["proxies"][0]).username or "")
+            else "exit IP fixed per port",
         )
 
     cache_dir = Path(root) / ".ncaa_fetch_cache"

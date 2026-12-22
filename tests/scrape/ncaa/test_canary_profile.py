@@ -90,6 +90,7 @@ def test_every_launch_asks_for_a_new_exit_ip_when_the_vendor_pins_it_to_a_sessio
     t.close()
     users = [kw["proxy"]["username"] for kw in launches]
     assert users[2] == "plain"
+    assert all(u.endswith("-sessionduration-30") for u in users[:2])  # the field after the id survives
     ids = [u.removeprefix("user-u-country-us-session-").removesuffix("-sessionduration-30") for u in users[:2]]
     assert len({*ids, "x0"}) == 3 and all(len(i) == 12 for i in ids)
 

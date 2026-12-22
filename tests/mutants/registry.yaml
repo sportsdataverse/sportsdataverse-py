@@ -12625,7 +12625,7 @@
   group: ncaa-denial-rotation
   finding: ncaa-denial-convoy
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: '        for skip in (self._tried | self._dead | self._denied, self._tried | self._dead, self._dead):'
+  snippet: '        for skip in (self._tried | self._dead | self._used, self._tried | self._dead, self._dead):'
   mutant: '        for skip in (self._dead,):'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "never_revisit or try_every_proxy"
   expected: kill
@@ -12635,7 +12635,7 @@
   group: ncaa-denial-rotation
   finding: ncaa-denied-proxy-reuse
   file: sportsdataverse/mbb/mbb_ncaa_fetch.py
-  snippet: 'self._denied.add(self._pool[self._proxy_idx % n])'
+  snippet: 'self._used.add(self._pool[self._proxy_idx % n])'
   mutant: 'pass'
   test: tests/mbb/test_mbb_ncaa_fetch.py -k "not_reused_by_later_fetches"
   expected: kill
@@ -12660,6 +12660,106 @@
   test: tests/scrape/ncaa/test_capture_behaviour.py -k "without_the_tabs_own_table"
   expected: kill
   note: The page header's linescore alone passed for a tab page, which resume would then never fetch again.
+
+- id: ncaa-only-denials-remembered
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: "        if n:\n            self._used.add("
+  mutant: "        if jump and n:\n            self._used.add("
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "dead_port"
+  expected: kill
+  note: With only denials remembered, a port that times out stays the last unused one and nearly every page starts on it.
+
+- id: ncaa-used-proxies-never-cleared
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._used.clear()'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "every_round_of_the_pool"
+  expected: kill
+  note: The memory stops working after one round of the pool.
+
+- id: ncaa-banned-proxy-blocks-the-round
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._used.issuperset(set(pool) - self._dead)'
+  mutant: 'self._used.issuperset(set(pool))'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "every_round_of_the_pool"
+  expected: kill
+  note: A banned proxy is never used again, so counting it means the round never ends.
+
+- id: ncaa-banned-session-entry-retired
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'if proxy and "-session-" in proxy and (status == 403'
+  mutant: 'if False and (status == 403'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "banned_session_entry"
+  expected: kill
+  note: A session entry gets a new IP at the next launch; retiring it drains the pool.
+
+- id: ncaa-unsolved-session-kept
+  group: ncaa-denial-rotation
+  finding: ncaa-denied-proxy-reuse
+  file: sportsdataverse/mbb/mbb_ncaa_fetch.py
+  snippet: 'self._close_context()  # with one proxy in the pool, only this makes the retry a fresh session'
+  mutant: 'pass'
+  test: tests/mbb/test_mbb_ncaa_fetch.py -k "solve_gives_up"
+  expected: kill
+  note: A one-proxy pool retries on the browser session that just failed to clear.
+
+- id: ncaa-refresh-stores-cut-off-crew
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'if not _is_tab_page(html, "officials"):'
+  mutant: 'if False:'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "never_stores_a_cut_off_crew"
+  expected: kill
+  note: A page cut after the first official would be kept for good.
+
+- id: ncaa-refresh-fixed-order
+  group: ncaa-tab-backfill
+  finding: ncaa-refresh-halts-at-same-place
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'random.shuffle(candidates)'
+  mutant: 'pass'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "asks_in_random_order"
+  expected: kill
+  note: Two bad pages side by side halt every night's pass at the same place.
+
+- id: ncaa-blank-crew-stored-in-season
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'if html and _in_progress(season) and not tab_has_rows(tab, html):'
+  mutant: 'if False:'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "leaves_a_blank_crew_for_later"
+  expected: kill
+  note: The crew posts days later, and a stored blank page is never asked for again.
+
+- id: ncaa-tab-unreadable-bundle-halts-shard
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'except (OSError, EOFError, ValueError, zlib.error) as exc:  # its tab'
+  mutant: 'except ZeroDivisionError as exc:  # its tab'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "past_an_unreadable_bundle"
+  expected: kill
+  note: One truncated bundle would stop its whole shard.
+
+- id: ncaa-tab-remaining-counts-other-shards
+  group: ncaa-tab-backfill
+  finding: ncaa-partial-tab-page
+  file: sportsdataverse/scrape/ncaa/capture.py
+  snippet: 'str(args.season), c, args.tab) for c in mine)'
+  mutant: 'str(args.season), c, args.tab) for c in bundled)'
+  test: tests/scrape/ncaa/test_capture_behaviour.py -k "left_of_its_own_shard"
+  expected: kill
+  note: A chunk is done at remaining=0, which other shards' pages would keep it from reaching.
 
 # --- NCAA fetcher: a page the origin answers with HTTP 5xx fails fast (2026-11-26) -------------------
 - id: ncaa-5xx-read-as-unsolved-stub

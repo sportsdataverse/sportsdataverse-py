@@ -697,7 +697,7 @@ class _TermsRefusedError(_TermsGateError):
     (refusals come in windows), which ``fetch_html`` backs off and retries."""
 
 
-_SESSION_ID_RE = re.compile(r"(-session-)\w+")
+_SESSION_ID_RE = re.compile(r"(-session-)[A-Za-z0-9]+")
 
 
 def _fresh_session(username: "str | None") -> "str | None":
@@ -1061,6 +1061,7 @@ class _PlaywrightTransport:
         # rotate-on-transport-error path moves us to a fresh proxy -- which
         # relaunches the browser and runs a genuinely fresh sensor. Returning
         # the stub instead is what let the fetcher mistake it for a success.
+        self._close_context()  # with one proxy in the pool, only this makes the retry a fresh session
         raise RuntimeError(
             f"bm-verify not passed after {self.solve_attempts} attempts ({len(text)}-byte response): {url}"
         )
@@ -1187,9 +1188,9 @@ class NcaaFetcher:
         # are permanent, so a burned proxy must never be handed out again --
         # otherwise rotation cycles straight back into a known-dead IP.
         self._dead: "set[str]" = set()
-        # Proxies Akamai denied a session on. Not dead (a denial is not a ban), but not used
-        # again until every other live proxy has been denied too.
-        self._denied: "set[str]" = set()
+        # Proxies rotated away from, for any reason (denial, timeout, rotate_every). Not dead, but not
+        # used again until every other live proxy has had its turn.
+        self._used: "set[str]" = set()
         self._session: object = None  # lazy curl_cffi.Session (real transport only)
 
     @classmethod
@@ -1321,7 +1322,11 @@ class NcaaFetcher:
                 return text
             marker = _ban_check(text)
             last_err = f"status={status} {marker}"
-            if proxy and (status == 403 or marker != "clean"):
+            if proxy and "-session-" in proxy and (status == 403 or marker != "clean"):
+                # The IP is burned, the entry is not: its next browser launch gets another IP.
+                last_err = f"ban suspected: {last_err}"
+                logger.warning("proxy %s looks banned (%s) -- new exit IP next", _redact_proxy_url(proxy), last_err)
+            elif proxy and (status == 403 or marker != "clean"):
                 # Burned: never hand this IP out again this session.
                 last_err = f"ban suspected: {last_err}"
                 self._dead.add(proxy)
@@ -1364,11 +1369,14 @@ class NcaaFetcher:
         ring at an offset. Shards that keep getting denied step +1 while healthy ones stand still, so they
         catch each other up and then move together. Each follower then lands on the IP the leader was just
         denied on. Baseball 2013 on 2026-11-24 (8 shards, 50 ports) went from 0.7 to 14 denials per saved
-        contest that way. A random step breaks the bunch. The denied proxy is also remembered, across fetches.
+        contest that way. A random step breaks the bunch.
+
+        Whatever the reason, the proxy is remembered across fetches (see :meth:`_pick_proxy`): with only denials
+        remembered, one dead port is soon the only proxy left "unused", and nearly every page starts on it.
         """
         n = len(self._pool)
-        if jump and n:
-            self._denied.add(self._pool[self._proxy_idx % n])
+        if n:
+            self._used.add(self._pool[self._proxy_idx % n])
         self._proxy_idx += self._rng.randrange(1, n) if jump and n > 2 else 1
         self._since_rotate = 0
         logger.debug("rotating proxy: %s%s", why, " (session denied: random jump)" if jump else "")
@@ -1377,13 +1385,13 @@ class NcaaFetcher:
         """Next non-dead proxy in ring order, or ``None`` when every proxy is burned.
 
         Within one fetch, a proxy not tried yet comes first, so a mix of denial jumps and +1 steps cannot use
-        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do. A proxy that
-        was denied a session in an earlier fetch is passed over until every live one has been.
+        up the attempts while a live proxy goes untried. Once all are tried, any live proxy will do. A proxy
+        rotated away from in an earlier fetch is passed over until every live one has had its turn.
         The ``[""]`` sentinel (custom transport, no pool) is never marked dead.
         """
-        if self._denied.issuperset(set(pool) - self._dead):
-            self._denied.clear()
-        for skip in (self._tried | self._dead | self._denied, self._tried | self._dead, self._dead):
+        if self._used.issuperset(set(pool) - self._dead):
+            self._used.clear()
+        for skip in (self._tried | self._dead | self._used, self._tried | self._dead, self._dead):
             for k in range(len(pool)):
                 proxy = pool[(self._proxy_idx + k) % len(pool)]
                 if proxy not in skip:
