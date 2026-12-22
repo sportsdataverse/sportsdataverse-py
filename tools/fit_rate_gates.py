@@ -122,10 +122,10 @@ def gate(m: float) -> int:
 MAX_EXTRAPOLATION = 2.0
 
 
-def fit_m(points: list[tuple[float, float, int]]) -> float:
+def fit_m(points: list[tuple[float, float, int]], max_extrapolation: float = MAX_EXTRAPOLATION) -> float:
     """Least-squares ``M`` of ``r(n) = n / (n + M)`` over ``(n, r, entities)`` points.
 
-    ``inf`` when the fit lands past :data:`MAX_EXTRAPOLATION` times the largest ``n`` (the curve
+    ``inf`` when the fit lands past ``max_extrapolation`` times the largest ``n`` (the curve
     never comes near 0.5, so a finite ``M`` would be a guess); ``nan`` under three points.
     """
     pts = [p for p in points if np.isfinite(p[1])]
@@ -135,7 +135,7 @@ def fit_m(points: list[tuple[float, float, int]]) -> float:
     grid = np.geomspace(n.min() / 50, n.max() * 200, 6000)
     sse = (k * (r - n / (n + grid[:, None])) ** 2).sum(axis=1)
     m = float(grid[int(np.argmin(sse))])
-    return float("inf") if m > MAX_EXTRAPOLATION * n.max() else m
+    return float("inf") if m > max_extrapolation * n.max() else m
 
 
 def _corr(a: pl.Series, b: pl.Series) -> float:

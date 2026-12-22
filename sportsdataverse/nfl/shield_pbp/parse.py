@@ -21,6 +21,8 @@ from sportsdataverse.nfl.model_vars import (
     NFLVERSE_DRIVE_CODE_NO_COMMA_LAST_SEASON,
     NFLVERSE_DRIVE_PROVIDER_TEXT_LAST_SEASON,
     NFLVERSE_STATLESS_NO_PLAY_FIRST_SEASON,
+    SHIELD_PENALTY_TRY_FIRST_SEASON,
+    SHIELD_PENALTY_TRY_LAST_SEASON,
 )
 from sportsdataverse.nfl.shield_pbp.game_id import _RELOCATED, _nflverse_abbr, _team_abbr, nflverse_game_id
 
@@ -624,6 +626,62 @@ def _resolve_teams_and_game_id(
     return home_abbr, away_abbr, team_by_id, game_id
 
 
+def _merge_base_stats(row: dict[str, Any], stat_row: dict[str, Any]) -> None:
+    """Populate the stable play columns with nflfastR defaults for missing stats."""
+    for col in _BASE_INDICATORS:
+        row[col] = int(stat_row.get(col) or 0)
+    for col in _BASE_COUNTS:
+        # nflfastR sums these; the per-play value when no stat fires is 0 (not null).
+        row[col] = int(stat_row.get(col) or 0)
+    for col in _BASE_NUMERICS:
+        row[col] = stat_row.get(col)
+    for col in _BASE_PLAYERS:
+        row[col] = stat_row.get(col)
+
+
+def _penalty_try(play: dict[str, Any], team: str) -> bool:
+    """Match an uncredited try between a touchdown and the live attempt.
+
+    The XP board is also used for between-downs notices. Require evidence
+    of a kick or conversion formation, and only a penalty stat. In particular,
+    a blocked kick can mention a defensive two-point return in its text.
+    """
+    if play.get("playType") not in ("PENALTY", "XP_KICK") or play.get("playScored"):
+        return False
+    board = (play.get("prePlayByPlay") or "").split()
+    if len(board) < 2 or board[1] != "XP" or _GAMEBOOK_TO_NFLVERSE.get(board[0], board[0]) != team:
+        return False
+    stats = play.get("stats") or []
+    if len(stats) != 1 or stats[0].get("statType") != 93:
+        return False
+    desc = play.get("playDescription") or ""
+    return play["playType"] == "XP_KICK" or any(
+        marker in desc
+        for marker in ("(Kick formation)", "(Pass formation)", "extra point", "TWO-POINT CONVERSION ATTEMPT")
+    )
+
+
+def _try_possession(
+    play: dict[str, Any],
+    stat_row: dict[str, Any],
+    posteam: str | None,
+    last_td_team: str | None,
+    pending_try: str | None,
+    recover_penalties: bool,
+) -> tuple[str | None, str | None]:
+    """Return this play's offense and the team still eligible for another nullified try."""
+    if posteam is None:
+        # Tries after defensive and return touchdowns fall between drive
+        # ranges. nflfastR assigns the scoring team for fixed_drive.
+        if stat_row.get("extra_point_attempt") == 1 or stat_row.get("two_point_attempt") == 1:
+            posteam = last_td_team
+        # Only a penalty-only try can extend a sequence (BAL at MIA, 2015).
+        # Keep the original spot and attempt flags on each nullified play.
+        elif pending_try is not None and recover_penalties and _penalty_try(play, pending_try):
+            return pending_try, pending_try
+    return posteam, None
+
+
 def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFrame:
     """Parse one Shield game payload into a base play-level polars frame.
 
@@ -649,7 +707,14 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     drive_by_seq = {d.get("sequence"): d for d in dc.get("drives") or [] if d.get("sequence") is not None}
 
     rows: List[Dict[str, Any]] = []
-    last_td_team: Optional[str] = None
+    last_td_team: str | None = None
+    pending_try: str | None = None
+    # Earlier backfills and the 1999 correction live in nfl-data. Limit this to the replayed seasons.
+    recover_penalties = (
+        season is not None
+        and SHIELD_PENALTY_TRY_FIRST_SEASON <= season <= SHIELD_PENALTY_TRY_LAST_SEASON
+        and season_type in ("REG", "POST")
+    )
     for p in plays:
         if p.get("playDeleted"):
             continue
@@ -657,12 +722,10 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         pos_team_id = _posteam_for(float(seq) if seq is not None else None, ranges)
         posteam = team_by_id.get(pos_team_id) if pos_team_id else None
         stat_row = sum_play_stats(p.get("stats") or [])
-        # A try after a defensive or return touchdown falls between the drive ranges; nflverse gives it to
-        # the team that scored, which is what lets nflfastR's fixed_drive cascade see the possession change.
-        if posteam is None and (stat_row.get("extra_point_attempt") == 1 or stat_row.get("two_point_attempt") == 1):
-            posteam = last_td_team
+        posteam, pending_try = _try_possession(p, stat_row, posteam, last_td_team, pending_try, recover_penalties)
         if p.get("playScored") and p.get("scoringPlayType") == "TOUCHDOWN":
             last_td_team = team_by_id.get(p.get("scoringTeamId"))
+            pending_try = last_td_team
         defteam = None
         if posteam is not None:
             defteam = away_abbr if posteam == home_abbr else home_abbr
@@ -719,16 +782,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             "special_teams_play_type": p.get("specialTeamsPlayType"),
             "sp": 1 if p.get("playScored") else 0,  # nflverse scoring-play indicator
         }
-        # Merge the requested stable columns (default 0 / None when absent).
-        for col in _BASE_INDICATORS:
-            row[col] = int(stat_row.get(col) or 0)
-        for col in _BASE_COUNTS:
-            # nflfastR sums these; the per-play value when no stat fires is 0 (not null).
-            row[col] = int(stat_row.get(col) or 0)
-        for col in _BASE_NUMERICS:
-            row[col] = stat_row.get(col)
-        for col in _BASE_PLAYERS:
-            row[col] = stat_row.get(col)
+        _merge_base_stats(row, stat_row)
         # Per-play points (for the running score), attributed to home/away.
         pts = _SCORING_POINTS.get(p.get("scoringPlayType"), 0) if p.get("playScored") else 0
         score_team = team_by_id.get(p.get("scoringTeamId"))
