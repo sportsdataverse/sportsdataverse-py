@@ -9,10 +9,10 @@ def test_owner_swap_preserves_both_sides():
     path = Path(__file__).resolve().parents[2] / "sportsdataverse/cfb/cfb_pbp.py"
     source = path.read_text(encoding="utf8")
     before = findings(source)
-    after = findings(source.replace("def __helper_cfb_pbp_features(", "def replacement("))
+    after = findings(source.replace("def create_box_score(", "def replacement("))
     assert sum(before.values()) == sum(after.values())
     assert "CFBPlayProcess.replacement exceeds 200 lines" in after - before
-    assert "CFBPlayProcess.__helper_cfb_pbp_features exceeds 100 lines" in before - after
+    assert "CFBPlayProcess.create_box_score exceeds 100 lines" in before - after
 
 
 def test_broad_catches_and_suppressions_are_scoped():

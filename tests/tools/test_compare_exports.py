@@ -83,3 +83,57 @@ def test_unstamped_or_ambiguous_nba_releases_are_never_verified():
     for count in (0, 1, 2):
         with pytest.raises(ValueError):
             alignment({"dataset": "nba_player_impact", "seasons": [{"season": 2025}] * count}, 2025)
+
+
+def test_loader_domain_error_is_compared_instead_of_stopping_the_report():
+    from unittest.mock import patch
+
+    from sportsdataverse.errors import NoDataError
+    from tools.compare_exports import _loader_cases
+
+    with patch("sportsdataverse.load_mbb_pbp", side_effect=NoDataError("No games")):
+        cases = _loader_cases(Path(__file__).resolve().parents[2] / "tests/fixtures/espn")
+    assert len(cases) == 4
+    assert all(record == {"raises": "NoDataError"} for record in cases.values())
+
+
+def test_report_records_id_and_empty_schema_drift(tmp_path, monkeypatch):
+    import json
+    import sys
+
+    import polars as pl
+    import sportsdataverse as sdv
+    from tools import compare_exports
+
+    fixtures = Path(__file__).resolve().parents[2] / "tests/fixtures/espn"
+    baseline = compare_exports._loader_cases(fixtures)
+    load = sdv.load_mbb_pbp
+
+    def changed(*args, **kwargs):
+        frame = load(*args, **kwargs)
+        if isinstance(frame, pl.DataFrame):
+            return frame.drop("play_id") if frame.is_empty() else frame.with_columns(pl.col("game_id").cast(pl.Int64))
+        return frame
+
+    monkeypatch.setattr(sdv, "load_mbb_pbp", changed)
+    candidate = compare_exports._loader_cases(fixtures)
+    report = tmp_path / "compatibility.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["compare_exports", "mbb", "--base", "before", "--fixtures", str(fixtures), "--report", str(report)],
+    )
+    monkeypatch.setattr(compare_exports, "_read", lambda *args: {})
+    monkeypatch.setattr(
+        compare_exports, "_read_probes", lambda root, _: baseline if root == Path("before") else candidate
+    )
+    assert compare_exports.main() == 1
+    changes = json.loads(report.read_text(encoding="utf8"))["behavior"]
+    assert set(changes) == {
+        "load_mbb_pbp.release.polars",
+        "load_mbb_pbp.release.polars.arrow",
+        "load_mbb_pbp.absent.polars",
+        "load_mbb_pbp.absent.polars.arrow",
+    }
+    assert [dict(schema)["game_id"] for schema in changes["load_mbb_pbp.release.polars.arrow"]] == ["int32", "int64"]
+    assert ["play_id" in dict(record["schema"]) for record in changes["load_mbb_pbp.absent.polars"]] == [True, False]

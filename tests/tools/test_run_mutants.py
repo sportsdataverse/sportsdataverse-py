@@ -415,3 +415,12 @@ def test_report_accounts_for_cap_timeout_and_invalid_sites(capsys):
     assert report_selection(rows, results) == {"killed": 1, "survived": 1, "invalid": 1, "timeout": 1, "untested": 1}
     out = capsys.readouterr().out
     assert "5 selected" in out and "(nightly registry): late" in out
+
+
+def test_capped_order_interleaves_scoring_and_storage_without_losing_rows():
+    rows = rm.load_registry(rm.REGISTRY)
+    ordered = rm.prioritize(rows)
+    assert sorted(r["id"] for r in ordered) == sorted(r["id"] for r in rows)
+    assert "scor" in ordered[0]["id"] or ordered[0]["file"].endswith("/_scores.py")
+    assert ordered[1]["file"].endswith(("/ncaa/pages.py", "/ncaa/capture.py"))
+    assert rm.prioritize(ordered) == ordered

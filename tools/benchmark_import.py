@@ -171,7 +171,7 @@ def _report(samples: list[Sample], version: str) -> dict[str, object]:
         raise RuntimeError("Parity differs between fresh processes")
     imports = [round(s["import_ms"], 3) for s in samples]
     loads = [round(s["first_load_ms"], 3) for s in samples]
-    metrics = {
+    metrics: dict[str, list[float] | list[int]] = {
         "import_ms": imports,
         "first_load_ms": loads,
         "box_ms": [round(s["box_ms"], 3) for s in samples],
