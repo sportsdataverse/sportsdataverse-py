@@ -36,6 +36,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nfl_usage_st_returners` | [espn_nfl_usage_st_returners](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_returners) | — |
 | `load_nfl_usage_st_blocks` | [espn_nfl_usage_st_blocks](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_blocks) | — |
 | `load_nfl_usage_st_team` | [espn_nfl_usage_st_team](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_usage_st_team) | — |
+| `load_nfl_team_power_index` | [espn_nfl_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_power_index) | — |
 | `load_nfl_team_tendencies` | [espn_nfl_team_tendencies](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_tendencies) | — |
 | `load_nfl_coach_tendencies` | [espn_nfl_coach_tendencies](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_coach_tendencies) | — |
 | `load_nfl_coach_careers` | [espn_nfl_coach_careers](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_coach_careers) | — |
@@ -129,11 +130,12 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 
 | Function | Summary |
 |---|---|
-| [load_nfl_team_tendencies](loaders/team.md#load_nfl_team_tendencies) | Release: espn_nfl_team_tendencies · asset … |
-| [load_nfl_team_group_seasons](loaders/team-2.md#load_nfl_team_group_seasons) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_team_group_seasons_{season}.parquet` |
-| [load_nfl_team_aliases](loaders/team-2.md#load_nfl_team_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_team_aliases.parquet` |
-| [load_nfl_team_adjustment_ledger](loaders/team-2.md#load_nfl_team_adjustment_ledger) | Release: nfl_team_adjustment_ledger · asset … |
-| [load_nfl_team_opponent_splits](loaders/team-2.md#load_nfl_team_opponent_splits) | Release: nfl_team_opponent_splits · asset … |
+| [load_nfl_team_power_index](loaders/team.md#load_nfl_team_power_index) | Release: espn_nfl_team_power_index · asset … |
+| [load_nfl_team_tendencies](loaders/team-2.md#load_nfl_team_tendencies) | Release: espn_nfl_team_tendencies · asset … |
+| [load_nfl_team_group_seasons](loaders/team-3.md#load_nfl_team_group_seasons) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_team_group_seasons_{season}.parquet` |
+| [load_nfl_team_aliases](loaders/team-3.md#load_nfl_team_aliases) | Release: nfl_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nfl_groups/nfl_team_aliases.parquet` |
+| [load_nfl_team_adjustment_ledger](loaders/team-3.md#load_nfl_team_adjustment_ledger) | Release: nfl_team_adjustment_ledger · asset … |
+| [load_nfl_team_opponent_splits](loaders/team-3.md#load_nfl_team_opponent_splits) | Release: nfl_team_opponent_splits · asset … |
 
 ## Usage
 

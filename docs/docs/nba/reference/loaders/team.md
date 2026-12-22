@@ -144,6 +144,59 @@ nba_team_id is Int64, as NBA Stats ships team_id, so the bridge joins without a 
 load_nba_team_crosswalk(seasons=2026)
 ```
 
+## load_nba_team_power_index
+
+Release: [espn_nba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_team_power_index/team_power_index_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). Seasons to 2026 were read once; from 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
+:::
+
+### Returns {#load_nba_team_power_index-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
+| `league` | String | League of the table, always `nba` here. |
+| `season` | Int64 | Season, named by the year it ends (2024 is 2023-24). |
+| `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December 2022 beside a full-season record. |
+| `team_id` | Int64 | ESPN team identifier, the same id as the league's ESPN schedule and roster loaders. |
+| `team_uid` | String | ESPN composite unique identifier for the team, combining the sport, league and team ids. |
+| `team_abbreviation` | String | ESPN's team abbreviation. |
+| `team_display_name` | String | Full team name including location. |
+| `team_short_display_name` | String | Shortened team name ESPN uses where space is tight. |
+| `team_nickname` | String | Always null: ESPN sends no nickname for NBA teams in this table. |
+| `bpi` | Float64 | Basketball Power Index: expected point margin against an average opponent on a neutral court. |
+| `bpirank` | Float64 | Rank by `bpi` among the 30 teams, 1 the strongest. Null for 2017 to 2020, when ESPN's number is not a rank. |
+| `bpioffense` | Float64 | Offensive part of `bpi`, in points; the two parts add up to `bpi`. |
+| `bpidefense` | Float64 | Defensive part of `bpi`, in points, where a higher value is a better defense. |
+| `playoffbpi` | Float64 | Average BPI over the playoffs, counting past, scheduled and possible later playoff games. Null before 2022. |
+| `offtalent` | Float64 | Player-based part of offensive BPI, from ESPN's RPM. Filled for 2022 only. |
+| `deftalent` | Float64 | Player-based part of defensive BPI, from ESPN's RPM. Filled for 2022 only. |
+| `numwins` | Float64 | Wins in the team's record, playoffs included from 2022 on. |
+| `numlosses` | Float64 | Losses in the team's record, playoffs included from 2022 on. |
+| `projectedw` | Float64 | Projected overall wins: results to date plus BPI projections of the games left. |
+| `projectedl` | Float64 | Projected overall losses: results to date plus BPI projections of the games left. |
+| `probwindiv` | Float64 | Chance to win the division, as a percentage. |
+| `probmakeplayoffs` | Float64 | Chance to make the playoffs, as a percentage. |
+| `top6seed` | Float64 | Chance of a top 6 playoff seed, as a percentage. Null before 2022. |
+| `playinchance` | Float64 | Chance of being in a Play-In game, as a percentage. Null before 2022. |
+| `playoffseed` | Float64 | Projected playoff seed. Null before 2022. |
+| `projdraftslot` | Float64 | Projected draft slot of the team's own pick. |
+| `probno1draftpick` | Float64 | Chance of the first overall draft pick after all pick trades and swaps, as a percentage. |
+| `playoffbpi_playoffs` | Float64 | `playoffbpi` as ESPN repeats it in its playoffs block. |
+| `playoffoff` | Float64 | Offensive part of the playoff BPI, in points. Null before 2022. |
+| `playoffdef` | Float64 | Defensive part of the playoff BPI, in points, where a higher value is a better defense. Null before 2022. |
+| `probmakeplayoffs_playoffs` | Float64 | `probmakeplayoffs` as ESPN repeats it in its playoffs block. |
+| `probmakeconfsemi` | Float64 | Chance to reach the conference semifinals, as a percentage. |
+| `probmakeconfchamp` | Float64 | Chance to reach the conference finals, as a percentage. |
+| `probmaketitlegame` | Float64 | Chance to reach the NBA Finals, as a percentage. |
+| `probwintitle` | Float64 | Chance to win the NBA Finals, as a percentage. |
+
+```python
+load_nba_team_power_index(seasons=2025)
+```
+
 ## load_nba_team_group_seasons
 
 Release: [nba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_groups) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_team_group_seasons_{season}.parquet`

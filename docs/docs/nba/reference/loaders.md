@@ -59,6 +59,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_nba_current_impact` | [nba_current_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_current_impact) | — |
 | `load_nba_shot_value` | [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) | — |
 | `load_nba_shot_xfg` | [nba_shot_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_shot_value) | — |
+| `load_nba_team_power_index` | [espn_nba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_power_index) | — |
 | `load_nba_tracking_value` | [nba_tracking_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_tracking_value) | — |
 | `load_nba_playtype` | [nba_playtype](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_playtype) | — |
 | `load_nba_play_context_team` | [nba_play_context](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_play_context) | — |
@@ -145,6 +146,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_team_boxscore](loaders/team.md#load_nba_team_boxscore) | Release: espn_nba_team_boxscores · asset … |
 | [load_nba_team_season_stats](loaders/team.md#load_nba_team_season_stats) | Release: espn_nba_team_season_stats · asset … |
 | [load_nba_team_crosswalk](loaders/team.md#load_nba_team_crosswalk) | Release: nba_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_crosswalk/nba_team_crosswalk_{season}.parquet` · … |
+| [load_nba_team_power_index](loaders/team.md#load_nba_team_power_index) | Release: espn_nba_team_power_index · asset … |
 | [load_nba_team_group_seasons](loaders/team.md#load_nba_team_group_seasons) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_team_group_seasons_{season}.parquet` |
 | [load_nba_team_aliases](loaders/team.md#load_nba_team_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_team_aliases.parquet` |
 

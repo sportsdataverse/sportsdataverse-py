@@ -69,6 +69,34 @@ def test_adj_net_tracks_fpi(oracle_corpus):
     assert spearman_corr(j["adj_net"].to_numpy(), j["fpi"].to_numpy()) >= 0.85
 
 
+@pytest.mark.parametrize("season,pbp", [(2022, "pbp_2022_ridge"), (2023, "pbp_2023_sample")])
+def test_ratings_track_espn_efficiencies(season, pbp):
+    """Pin the parts of the rating to ESPN's own opponent-adjusted efficiencies, two seasons.
+
+    Observed 2026-12-22 (2022 / 2023, 32 teams, Pearson): offense 0.9781 / 0.9725, defense
+    -0.9109 / -0.8666 (ours counts EPA allowed, ESPN's rises with a better defense), net
+    0.9262 / 0.9463. Raw EPA per play sits as close to ESPN's numbers as the adjusted rating
+    does, so this pins the parts and their signs and does not prove the adjustment. Rows from the
+    published ``espn_nfl_team_power_index`` release.
+    """
+    index = pl.read_parquet(FIXTURES.parent / "power_index" / "nfl_team_power_index.parquet").filter(
+        pl.col("season") == season
+    )
+    index = index.with_columns(team=pl.col("team_abbreviation").replace({"WSH": "WAS", "LAR": "LA"}))
+    mine = efficiency_ratings(pl.read_parquet(FIXTURES / f"{pbp}.parquet"))
+    assert mine.schema["team_id"] == index.schema["team"] == pl.Utf8
+    j = mine.join(index, left_on="team_id", right_on="team", how="inner")
+    assert j.height == 32
+    off, dfn, net = j.select(
+        pl.corr("adj_off_epa", "offefficiency"),
+        pl.corr("adj_def_epa", "defefficiency").alias("dfn"),
+        pl.corr("adj_net", "totefficiency").alias("net"),
+    ).row(0)
+    assert off >= 0.97, off
+    assert dfn <= -0.86, dfn
+    assert net >= 0.92, net
+
+
 def test_adj_off_tracks_raw_team_epa(oracle_corpus):
     """Gate: spearman(adj_off_epa, raw off_epa_per_play) >= 0.90 (observed 0.9652).
 

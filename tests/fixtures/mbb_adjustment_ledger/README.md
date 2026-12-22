@@ -21,5 +21,8 @@ eff = raw_game_efficiency(_normalize_schedule(load_schedule([2025])), load_team_
 eff.write_parquet("game_eff_mbb_2025.parquet", compression="zstd", compression_level=19)
 ```
 
+Since 2026-12-22 `_league_loaders` also rates the 6 finished games whose team box ESPN lacks (12,582 rows);
+to rebuild these exact rows, pass `load_mbb_team_boxscore([2025])` instead of `load_team_box([2025])`.
+
 Ids are `Utf8`. Used by `tests/mbb/test_mbb_adjustment_ledger.py` for the spec's
 pre-registered B1 gates (exact sum, leave-one-game-out against independent reruns).
