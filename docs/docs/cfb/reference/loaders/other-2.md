@@ -362,6 +362,7 @@ Release: [cfb_ratings_weekly](https://github.com/sportsdataverse/sportsdataverse
 | `fei_off_rank` | Int64 | National rank of fei_off at the snapshot week: dense rank, descending, 1 = highest offensive drive-efficiency rating. |
 | `fei_def_rank` | Int64 | National rank of fei_def at the snapshot week: dense rank, ascending -- fewer drive EPA allowed ranks better, 1 = best defense. |
 | `fei_net_rank` | Int64 | National rank of fei_net at the snapshot week: dense rank, descending, 1 = highest net drive-efficiency rating. |
+| `ratings_engine` | String | Identifier of the efficiency model used for this snapshot. Older releases may omit this column. |
 | `through_week` | Int32 | Regular-season week the snapshot runs through; the ratings were refit using only games kicking off on or before that week's final kickoff date. |
 
 ```python

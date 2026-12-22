@@ -898,3 +898,29 @@ def test_weekly_rebuild_replaces_published_engine(monkeypatch, engine, expected)
         out.select("team_id", "adj_net_pre").sort("team_id"),
         published.select("team_id", pl.col("adj_net").alias("adj_net_pre")).sort("team_id"),
     )
+
+
+def test_rebuilding_a_captured_snapshot_keeps_the_original_backtest_baseline(monkeypatch):
+    """Refit the captured week-four home teams without replacing their historic ratings."""
+    from tools.validation import cfb_ratings_weekly_rebuild as rebuild_tool
+
+    fixtures = Path(__file__).parent / "fixtures" / "cfb_player_war"
+    plays = pl.read_parquet(fixtures / "pbp_2024_w01_04.parquet")
+    schedule = pl.read_parquet(fixtures / "schedule_2024_w01_04.parquet")
+    # The capture labels every game "regular". The rebuild reads ESPN's numeric code.
+    assert plays["season_type"].unique().to_list() == ["regular"]
+    monkeypatch.setattr(rebuild_tool, "load_cfb_pbp", lambda seasons: plays.with_columns(seasonType=pl.lit(2)))
+    monkeypatch.setattr(rebuild_tool, "load_cfb_schedule", lambda seasons: schedule)
+    weekly = pl.read_parquet(_FIX_PBP_2023.with_name("ratings_weekly_2024.parquet"))
+    home_ids = schedule["home_id"].cast(pl.String).to_list()
+    published = weekly.filter((pl.col("through_week") == 4) & pl.col("team_id").is_in(home_ids))
+    assert published.height == 34
+    assert not published["adj_net_pre"].equals(published["adj_net"])
+    monkeypatch.setattr(rebuild_tool, "load_cfb_ratings_weekly", lambda seasons: published)
+
+    rebuilt = rebuild_tool.rebuild([2024])
+    assert_frame_equal(
+        rebuilt.select("team_id", "adj_net_pre").sort("team_id"),
+        published.select("team_id", "adj_net_pre").sort("team_id"),
+        check_exact=True,
+    )
