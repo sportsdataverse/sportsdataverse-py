@@ -81,6 +81,7 @@ from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
 )
 from sportsdataverse.nba.nba_stat_memory import (
     NBA_STAT_MEMORY,
+    NBA_STAT_MEMORY_PARAMS,
     StatMemory,
     player_stat_games,
     stat_line,

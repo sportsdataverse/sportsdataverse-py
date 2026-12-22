@@ -13,7 +13,8 @@ here each stat keeps its own memory. Three steps, chained by ``tools/fit_stat_me
    ``box_prior_features(line=...)`` and ``current_impact_prior(line=...)`` take in place of their window rates.
 
 Everything as of a date uses games dated strictly before it. Nothing here is on by default: the published
-``nba_current_impact`` still reads the window line.
+``nba_current_impact`` still reads the window line. The rating test's settings are :data:`NBA_STAT_MEMORY` with
+:data:`NBA_STAT_MEMORY_PARAMS` and a box prior trained on these lines (``tools/gate_stat_memory.py models``).
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from typing import Literal
 import numpy as np
 import pandas as pd
 import polars as pl
+
+from sportsdataverse.nba.nba_current_impact import CurrentImpactParams
 
 _OFF = [f"off_player_{i}" for i in range(1, 6)]
 _DEF = [f"def_player_{i}" for i in range(1, 6)]
@@ -94,6 +97,17 @@ NBA_STAT_MEMORY: dict[str, StatMemory] = {
     "fg3_pct": StatMemory("kalman", 138.2, drift=5.502e-07, season=8.618e-05, team=1.938e-07),
     "mpg": StatMemory("kalman", 0.8781, drift=0.002268, season=3.022e-06, team=0.2888),
 }
+
+#: The rating filter's shock and drift SDs when its prior is built on :data:`NBA_STAT_MEMORY` lines, fitted on
+#: 2006-07 to 2012-13 as ``tools/fit_current_impact.py`` fits the published ones (28-day forward error; Nelder-Mead
+#: stopped at its 80-evaluation cap). With these the per-stat rating beat the published ``nba_current_impact`` on
+#: 2014-2026, scored once (``tools/gate_stat_memory.py``). It is not published.
+NBA_STAT_MEMORY_PARAMS: CurrentImpactParams = CurrentImpactParams(
+    entry_sd=0.9465403086081231,
+    season_sd=0.3565476895829341,
+    team_sd=0.05155682556073294,
+    drift_sd=0.023290438763853605,
+)
 
 
 def player_stat_games(

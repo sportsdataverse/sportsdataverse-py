@@ -1,0 +1,345 @@
+"""Test the per-stat memory inside the daily NBA rating: today's ``nba_current_impact`` against the per-stat version.
+
+Both versions run the same filter (:mod:`sportsdataverse.nba.nba_current_impact`) on the same possessions. They
+differ in the prior each player is pulled toward:
+
+* ``published`` -- today's rating: a 365-day window of box lines, the box-prior models it ships with
+  (``--published``, hoopR-nba-stats-data ``models/box_prior_v2.json``) and its shock SDs;
+* ``stat`` -- :data:`~sportsdataverse.nba.nba_stat_memory.NBA_STAT_MEMORY` lines, box-prior models learned on
+  those lines, and :data:`~sportsdataverse.nba.nba_stat_memory.NBA_STAT_MEMORY_PARAMS`.
+
+Stages (``OUT`` keeps their files; a season already on disk is skipped):
+
+* ``models`` -- one walk-forward box-prior model per season 2006-2027, learned from the seasons before it (career
+  RAPM target, as ``tools/fit_box_prior_v2.py``) on the per-stat line at each training season's end. ``--d38``
+  is the ``panel`` output of that tool. Writes ``box_prior_models.json``.
+* ``priors`` -- each season's possessions and both priors at every weekly date. Ages, heights and positions come
+  from that season's own files, as the published pipeline reads them.
+* ``gate`` -- every weekly date of ``--seasons`` scored on the next 28 days of possessions of the season. Writes
+  ``gate_<first>_<last>.json`` and its scores (``.parquet``: squared error per version, date and group).
+
+The rules, fixed before any scoring: the per-stat version's pooled error is lower; the 2.5% quantile of that gain
+is above zero when whole seasons are resampled 10,000 times; and the gain's 95% range is not wholly below zero in
+the first four weeks of a season, on possessions with a player who changed teams, or on possessions with a rookie.
+
+Everything was chosen on 2007-2013. **2014-2026 was scored once, on 2026-12-22, and is used up**: ``gate`` refuses
+to read it. A changed version needs new games. The seasons left are 2026-27 on, and one season cannot be
+resampled, so ``--since`` scores it on the pooled gain alone (the rule is in
+``tests/fixtures/nba_stat_memory/README.md``).
+
+Usage::
+
+    uv run --frozen python tools/gate_stat_memory.py models OUT --d38 DIR --poss-dir DIR --raw DIR
+    uv run --frozen python tools/gate_stat_memory.py priors OUT --published box_prior_v2.json --poss-dir DIR --raw DIR
+    uv run --frozen python tools/gate_stat_memory.py gate OUT --raw DIR
+    uv run --frozen python tools/gate_stat_memory.py gate OUT --raw DIR --seasons 2027 2027 --since 2026-12-22
+"""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import importlib.util
+import json
+import multiprocessing as mp
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+
+from sportsdataverse.nba.nba_box_prior import (
+    BoxPriorModel,
+    box_prior_features,
+    career_rapm_target,
+    train_box_prior,
+)
+from sportsdataverse.nba.nba_current_impact import CurrentImpactParams, current_impact_prior, run_current_impact
+from sportsdataverse.nba.nba_possessions import nba_raw_store_season_frame
+from sportsdataverse.nba.nba_rapm import RAPM_PENALTY
+from sportsdataverse.nba.nba_stat_memory import (
+    NBA_STAT_MEMORY,
+    NBA_STAT_MEMORY_PARAMS,
+    STAT_EXPOSURE,
+    GameSequence,
+    player_stat_games,
+    stat_line,
+    stat_state,
+)
+
+_spec = importlib.util.spec_from_file_location("fit_current_impact", Path(__file__).with_name("fit_current_impact.py"))
+_ci = importlib.util.module_from_spec(_spec)  # type: ignore[arg-type]
+_spec.loader.exec_module(_ci)  # type: ignore[union-attr]
+_d38 = _ci._d38
+
+FIRST, START, LAST = 1997, 2006, 2027  # first box season; first filtered season; last season with a model
+TUNE = (2007, 2013)
+SPENT = range(2014, 2027)  # scored once on 2026-12-22, never again
+EARLY_DAYS, BOOT = 28, 10_000
+PARAMS = {"published": CurrentImpactParams(), "stat": NBA_STAT_MEMORY_PARAMS}
+GROUPS = ("all", "early", "moved", "rookie")
+
+
+def dump_models(models: dict[int, BoxPriorModel]) -> str:
+    """The models as JSON, in the layout of the published ``box_prior_v2.json``."""
+    keys = ("o_coef", "o_intercept", "d_coef", "d_intercept")
+    rows = [
+        {
+            "season": m.season,
+            "train_seasons": m.train_seasons,
+            "feature_names": m.feature_names,
+            **{k: np.asarray(getattr(m, k)).tolist() for k in keys},
+        }
+        for m in models.values()
+    ]
+    return json.dumps({"models": rows})
+
+
+def load_models(path: Path) -> dict[int, BoxPriorModel]:
+    """``{season: model}``; a model from 2006 on that learned from its own season or a later one raises."""
+    out = {}
+    for r in json.loads(path.read_text(encoding="utf-8"))["models"]:
+        s = int(r["season"])
+        if s >= START and max(r["train_seasons"]) >= s:
+            raise ValueError(f"the {s} box prior learned from season {max(r['train_seasons'])}")
+        arrays = {k: np.asarray(r[k]) for k in ("o_coef", "o_intercept", "d_coef", "d_intercept")}
+        out[s] = BoxPriorModel(
+            feature_names=r["feature_names"], season=s, train_seasons=[int(t) for t in r["train_seasons"]], **arrays
+        )
+    return out
+
+
+def _games(out: Path, last: int, poss_dir: str | None, raw: str) -> pl.DataFrame:
+    f = out / f"games_{last}.parquet"
+    if not f.exists():
+        rows = []
+        for s in range(FIRST, last + 1):
+            poss = _d38._poss(s, poss_dir).with_columns(pl.lit(s, pl.Int64).alias("season"))
+            rows.append(player_stat_games(_d38._logs(s, raw)[0], poss))
+        pl.concat(rows).sort("player_id", "game_date", "game_id").write_parquet(f)
+    return pl.read_parquet(f)
+
+
+class Lines:
+    """The per-stat line of any date, with every stat's filter run once."""
+
+    def __init__(self, games: pl.DataFrame) -> None:
+        self.games, self.seq = games, GameSequence(games)
+        self.states = {
+            s: stat_state(self.seq, games[f"{s}_x"].to_numpy(), games[f"{s}_n"].to_numpy(), NBA_STAT_MEMORY[s])
+            for s in STAT_EXPOSURE
+        }
+
+    def __call__(self, as_of: dt.date, season: int) -> pl.DataFrame:
+        return stat_line(self.games, NBA_STAT_MEMORY, as_of, season, seq=self.seq, states=self.states)
+
+
+def models(out: Path, d38: Path, poss_dir: str | None, raw: str, last: int) -> None:
+    line = Lines(_games(out, last - 1, poss_dir, raw))
+    ages, static = pl.read_parquet(d38 / "ages.parquet"), pl.read_parquet(d38 / "static.parquet")
+    feats = {}
+    for s in range(FIRST, last):
+        lp, lt = _d38._logs(s, raw)
+        end = dt.date.fromisoformat(lp["game_date"].max()[:10]) + dt.timedelta(days=1)
+        bio = ages.filter(pl.col("season") == s).join(static, on="player_id", how="left")
+        f = box_prior_features(lp, lt, _d38._poss(s, poss_dir), bio, line=line(end, s))
+        feats[s] = f.with_columns(pl.lit(s, pl.Int64).alias("season"))
+    grams = {s: _d38._gram(d38, s) for s in range(FIRST, last)}
+    fitted = {}
+    for s in range(START, last + 1):
+        train = list(range(FIRST, s))
+        target = career_rapm_target(
+            {t: grams[t] for t in train}, ages, seasons=train, center=s, penalty=RAPM_PENALTY["00"]
+        )
+        x = pl.concat([feats[t] for t in train]).join(
+            target.select("player_id", "season", "o_target", "d_target"), on=["player_id", "season"], how="inner"
+        )
+        fitted[s] = train_box_prior(x, season=s)
+        print(f"model {s}: trained on {train[0]}-{train[-1]}", flush=True)
+    (out / "box_prior_models.json").write_text(dump_models(fitted) + "\n", encoding="utf-8", newline="\n")
+
+
+def _bio(season: int, raw: str) -> pl.DataFrame:
+    """Age, height and listed position from the season's own files; every player either file names."""
+    age = nba_raw_store_season_frame(
+        "leaguedashplayerbiostats", season, "regular-season_totals", raw_store_dir=raw
+    ).select(pl.col("player_id").cast(pl.Int64), pl.col("age").cast(pl.Float64))
+    idx = nba_raw_store_season_frame("playerindex", season, None, raw_store_dir=raw).select(
+        pl.col("person_id").cast(pl.Int64).alias("player_id"),
+        pl.col("height").map_elements(_d38._height, return_dtype=pl.Float64).alias("height_in"),
+        pl.col("position").map_elements(_d38._position_to_num, return_dtype=pl.Float64).alias("position_num"),
+    )
+    return idx.unique("player_id").join(age.unique("player_id"), on="player_id", how="full", coalesce=True)
+
+
+def _season_priors(job: tuple) -> int:
+    s, out, last, published, poss_dir, raw = job
+    line = Lines(_games(out, last, poss_dir, raw))
+    use = {"published": load_models(published)[s], "stat": load_models(out / "box_prior_models.json")[s]}
+    frames = []
+    for t in (s - 1, s):
+        lp, lt = _d38._logs(t, raw)
+        days = lp.select("game_id", pl.col("game_date").str.slice(0, 10).str.to_date()).unique("game_id")
+        frames.append((lp, lt, _d38._poss(t, poss_dir).join(days, on="game_id", how="inner")))
+    poss = frames[1][2].with_columns(pl.lit(s, pl.Int64).alias("season")).select(_ci._KEEP)
+    both = [pl.concat([a, b], how="diagonal_relaxed") for a, b in zip(*frames, strict=True)]
+    bio = _bio(s, raw)
+    for v, model in use.items():
+        rows = [
+            current_impact_prior(*both, bio, model, d, line=line(d, s) if v == "stat" else None)
+            for d in _ci.eval_dates(poss["game_date"])
+        ]
+        (out / v).mkdir(exist_ok=True)
+        poss.write_parquet(out / v / f"poss_{s}.parquet")
+        pl.concat(rows).with_columns(pl.lit("window").alias("kind")).write_parquet(out / v / f"priors_{s}.parquet")
+    return s
+
+
+def priors(out: Path, published: Path, poss_dir: str | None, raw: str, last: int, workers: int) -> None:
+    _games(out, last, poss_dir, raw)
+    todo = [s for s in range(START, last + 1) if not (out / "stat" / f"priors_{s}.parquet").exists()]
+    with ProcessPoolExecutor(workers, mp_context=mp.get_context("spawn")) as ex:
+        for s in ex.map(_season_priors, [(s, out, last, published, poss_dir, raw) for s in todo]):
+            print(f"priors {s}", flush=True)
+
+
+class Moves:
+    """Who is new to his team or to the league, from the regular-season box logs since 1996-97."""
+
+    def __init__(self, logs: pl.DataFrame) -> None:
+        logs = logs.sort("game_date", "game_id")
+        by = logs.group_by("player_id", "season", maintain_order=True)
+        teams = by.agg(pl.col("team_id").first().alias("first"), pl.col("team_id").last().alias("last"))
+        self.teams = {(p, s): (a, b) for p, s, a, b in teams.iter_rows()}
+        self.debut = dict(logs.group_by("player_id").agg(pl.col("season").min()).iter_rows())
+
+    def moved(self, players: np.ndarray, team: np.ndarray, season: int) -> np.ndarray:
+        """Per possession: a player whose team is not his first of the season or not his last of the season before."""
+        ids, at = np.unique(players, return_inverse=True)
+        at = at.reshape(players.shape)
+        first = np.array([self.teams.get((p, season), (0, 0))[0] for p in ids.tolist()])[at]
+        before = np.array([self.teams.get((p, season - 1), (0, 0))[1] for p in ids.tolist()])[at]
+        t = team[:, None]
+        return (((first > 0) & (t != first)) | ((before > 0) & (t != before))).any(1)
+
+    def rookie(self, players: np.ndarray, season: int) -> np.ndarray:
+        """Per possession: a player with no regular-season game before this season."""
+        ids, at = np.unique(players, return_inverse=True)
+        return np.array([self.debut.get(p, season) == season for p in ids.tolist()])[at.reshape(players.shape)].any(1)
+
+
+def _score(job: tuple) -> pl.DataFrame:
+    v, out, seasons, since, raw = job
+    data = _ci._Data(out / v, range(START, max(seasons) + 1))
+    logs = [
+        _d38._logs(s, raw)[0].select(
+            pl.lit(s, pl.Int64).alias("season"),
+            pl.col("player_id", "team_id").cast(pl.Int64),
+            "game_id",
+            pl.col("game_date").str.slice(0, 10),
+        )
+        for s in range(FIRST, max(seasons) + 1)
+    ]
+    moves = Moves(pl.concat(logs))
+    dates = {s: [d for d in data.dates[s] if since is None or d >= since] for s in seasons}
+    poss = pl.concat([data.poss[s] for s in data.seasons])
+    snaps = run_current_impact(poss, data.window_priors(), [d for s in seasons for d in dates[s]], params=PARAMS[v])
+    rows = []
+    for s in seasons:
+        p = data.poss[s]
+        off, de = p.select(_ci._OFF).to_numpy(), p.select(_ci._DEF).to_numpy()
+        flag = {
+            "moved": moves.moved(off, p["offense_team_id"].to_numpy(), s)
+            | moves.moved(de, p["defense_team_id"].to_numpy(), s),
+            "rookie": moves.rookie(off, s) | moves.rookie(de, s),
+        }
+        day, y = p["game_date"].to_numpy(), p["points"].to_numpy().astype(np.float64)
+        for d in dates[s]:
+            a, b = np.searchsorted(day, [np.datetime64(d), np.datetime64(d + dt.timedelta(days=_ci.HORIZON_DAYS))])
+            masks = {"all": np.ones(b - a, bool), **{k: m[a:b] for k, m in flag.items()}}
+            if (d - data.dates[s][0]).days < EARLY_DAYS:
+                masks["early"] = masks["all"]
+            r, ref = snaps[d][1], data.ref(d)
+            for k, m in masks.items():
+                sse, n = _ci.score(r, (off[a:b][m], de[a:b][m], y[a:b][m]), ref)
+                rows.append((v, s, d, k, sse, n))
+    return pl.DataFrame(rows, schema=["version", "season", "as_of", "group", "sse", "n"], orient="row")
+
+
+def compare(scores: pl.DataFrame, group: str) -> dict:
+    """The per-stat version's gain over the published one (basis points of squared error) in one group."""
+    q = scores.filter(pl.col("group") == group).group_by("season", "version").agg(pl.col("sse", "n").sum())
+    q = q.pivot("version", index="season", values=["sse", "n"]).sort("season")
+    old, new, n = (q[c].to_numpy() for c in ("sse_published", "sse_stat", "n_stat"))
+    if not np.array_equal(n, q["n_published"].to_numpy()):
+        raise AssertionError("the two versions scored different possessions")
+    gain = 1e4 * (old - new) / n
+    ci = None
+    if n.size > 1:
+        i = np.random.default_rng(0).integers(0, n.size, (BOOT, n.size))
+        boot = 1e4 * (old[i].sum(1) - new[i].sum(1)) / n[i].sum(1)
+        ci = [float(x) for x in np.quantile(boot, [0.025, 0.975])]
+    return {
+        "gain_bp": float(1e4 * (old.sum() - new.sum()) / n.sum()),
+        "ci95_bp": ci,
+        "seasons_better": int((gain > 0).sum()),
+        "seasons": int(n.size),
+        "per_season_bp": {str(s): round(float(g), 3) for s, g in zip(q["season"], gain, strict=True)},
+        "mse": {"published": float(old.sum() / n.sum()), "stat": float(new.sum() / n.sum())},
+        "n": int(n.sum()),
+    }
+
+
+def verdict(res: dict[str, dict]) -> dict[str, bool]:
+    """The frozen rules, from :func:`compare` of every group (one season: the pooled gain only)."""
+    out = {"main": res["all"]["gain_bp"] > 0}
+    if res["all"]["ci95_bp"] is not None:
+        out["certainty"] = res["all"]["ci95_bp"][0] > 0
+        out |= {f"no_harm_{k}": res[k]["ci95_bp"][1] >= 0 for k in GROUPS[1:]}
+    return out
+
+
+def gate(out: Path, raw: str, seasons: range, since: dt.date | None) -> dict:
+    if set(seasons) & set(SPENT):
+        raise SystemExit("2014-2026 was scored once on 2026-12-22 and cannot be used again: score new games")
+    with ProcessPoolExecutor(2, mp_context=mp.get_context("spawn")) as ex:
+        scores = pl.concat(ex.map(_score, [(v, out, seasons, since, raw) for v in PARAMS]))
+    res = {k: compare(scores, k) for k in GROUPS if k in set(scores["group"])}
+    rules = verdict(res)
+    body = {"seasons": [seasons[0], seasons[-1]], "since": since and str(since), "groups": res, "rules": rules}
+    body["pass"] = all(rules.values())
+    f = out / f"gate_{seasons[0]}_{seasons[-1]}.json"
+    scores.write_parquet(f.with_suffix(".parquet"))
+    f.write_text(json.dumps(body, indent=1) + "\n", encoding="utf-8", newline="\n")
+    print(json.dumps({k: [r["gain_bp"], r["ci95_bp"]] for k, r in res.items()} | {"pass": body["pass"]}), flush=True)
+    return body
+
+
+def main(argv: list[str] | None = None) -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("stage", choices=["models", "priors", "gate"])
+    ap.add_argument("out", type=Path)
+    ap.add_argument("--d38", type=Path, help="fit_box_prior_v2.py panel output (models)")
+    ap.add_argument("--published", type=Path, help="the published rating's box_prior_v2.json (priors)")
+    ap.add_argument("--poss-dir")
+    ap.add_argument("--raw", default=_d38.LG.raw)
+    ap.add_argument("--last", type=int, default=LAST, help="last season to build (models, priors)")
+    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--seasons", type=int, nargs=2, default=TUNE, metavar=("FIRST", "LAST"))
+    ap.add_argument("--since", type=dt.date.fromisoformat, help="score only dates from this one on (gate)")
+    a = ap.parse_args(argv)
+    a.out.mkdir(parents=True, exist_ok=True)
+    if a.stage == "models":
+        if a.d38 is None:
+            ap.error("models needs --d38")
+        models(a.out, a.d38, a.poss_dir, a.raw, a.last)
+    elif a.stage == "priors":
+        if a.published is None:
+            ap.error("priors needs --published")
+        priors(a.out, a.published, a.poss_dir, a.raw, a.last, a.workers)
+    else:
+        gate(a.out, a.raw, range(a.seasons[0], a.seasons[1] + 1), a.since)
+
+
+if __name__ == "__main__":
+    main()
