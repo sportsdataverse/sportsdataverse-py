@@ -6,112 +6,92 @@ sidebar_position: 20
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/20_espn_fantasy_intro.ipynb
 ---
 
-# 🏆 ESPN Fantasy with `sportsdataverse-py`
+# 🏆 Fantasy leagues on ESPN
 
 > This page is the executed notebook [`20_espn_fantasy_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/20_espn_fantasy_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/20_espn_fantasy_intro.ipynb) to run it yourself.
 
-ESPN runs five fantasy games on one platform: football (`ffl`), men's basketball (`fba`), baseball (`flb`), hockey (`fhl`) and women's basketball (`wfba`). `sportsdataverse.providers.espn_fantasy` reads the parts of it that are **public**: the games and seasons, the pro-team schedules, the player universe, ESPN's default scoring, player news, and the public leagues ESPN lists in its draft lobby.
+ESPN runs fantasy games for football, men's and women's basketball, baseball and hockey. `espn_fantasy` reads the public part of
+them: who owns whom, what each stat is worth, the schedules, and every league that is open to view. No account needed.
 
-No account and no cookies. A private league answers HTTP 401 and is out of scope.
+It ends with a [recipe](#recipe-who-do-you-stream-this-week): you have a few roster spots to turn over every Monday, so find out
+which kind of free agent is worth picking up.
 
-## 🧰 The toolbox
-
-| Function | What it gives you |
-|---|---|
-| [`espn_fantasy_games`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_games) | Every fantasy game and its current season |
-| [`espn_fantasy_players`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_players) | The player universe of a season, with ownership |
-| [`espn_fantasy_pro_schedule`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_pro_schedule) | Pro games by scoring period |
-| [`espn_fantasy_default_scoring`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_default_scoring) | ESPN's default points per stat |
-| [`espn_fantasy_league_directory`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_directory) | ESPN's public leagues |
-| [`espn_fantasy_league_teams`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_teams) | A public league's standings |
-| [`espn_fantasy_league_matchups`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_matchups) | Its head-to-head schedule |
-| [`espn_fantasy_player_pool`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_player_pool) | Its free agents and rostered players |
-| [`espn_fantasy_player_news`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_player_news) | News items for one player |
-
-## 🔌 Setup
+## Setup
 
 ```sh
-pip install "sportsdataverse"
+pip install sportsdataverse matplotlib
 ```
+
+| You want | Use |
+|---|---|
+| Every fantasy game and its current season | [`espn_fantasy_games`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_games) |
+| All players, and how many leagues own them | [`espn_fantasy_players`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_players) |
+| Which real games count in which week | [`espn_fantasy_pro_schedule`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_pro_schedule) |
+| What each stat is worth | [`espn_fantasy_default_scoring`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_default_scoring) |
+| Public leagues | [`espn_fantasy_league_directory`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_directory) |
+| A league's standings | [`espn_fantasy_league_teams`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_teams) |
+| Its head-to-head results | [`espn_fantasy_league_matchups`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_matchups) |
+| Its free agents | [`espn_fantasy_player_pool`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_player_pool) |
+| News about a player | [`espn_fantasy_player_news`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_player_news) |
+
+The first argument is always the game: `ffl` for football, `fba` and `wfba` for basketball, `flb` for baseball, `fhl` for hockey.
 
 
 ```python
-import polars as pl
+import datetime as dt
+import json
 
+import matplotlib.pyplot as plt
+import polars as pl
+from sportsdataverse import nba
 from sportsdataverse.providers import espn_fantasy as ef
 
-pl.Config.set_tbl_rows(10)
-pl.Config.set_fmt_str_lengths(50)
+SEASON = 2027
 ```
 
+## Games and seasons
 
-
-
-    polars.config.Config
-
-
-
-Fantasy routes are seasonal: an off-season game lists no public leagues, and a league that is still drafting has empty rosters. A small `safe()` helper prints a one-line skip instead of stopping the notebook, naming whether the answer was *nothing there* (`NoDataError`) or *the fetch failed* (`AssetFetchError`). 🛟
+Football seasons are named for the year they start, and basketball and hockey for the year they end, so the NBA season of
+2026-27 is `2027`. A scoring period is a week in football and a day everywhere else.
 
 
 ```python
-from sportsdataverse.errors import AssetFetchError, NoDataError
-
-def safe(label, thunk):
-    try:
-        out = thunk()
-        print(f"✅ {label}")
-        return out
-    except (NoDataError, AssetFetchError) as e:
-        print(f"\u23ed\ufe0f  {label}: {type(e).__name__}: {e}")
-        return None
+ef.espn_fantasy_games().select("game_abbrev", "game_name", "current_season_id", "current_scoring_period_id")
 ```
 
-## 🎮 Games and seasons
 
-Season ids are ESPN's own: football is named by the year it **starts** (`2026` = fall 2026), basketball and hockey by the year they **end** (2026-27 = `2027`). `espn_fantasy_games` gives each game's current one.
+
+
+    shape: (5, 4)
+    ┌─────────────┬───────────────────────────┬───────────────────┬───────────────────────────┐
+    │ game_abbrev ┆ game_name                 ┆ current_season_id ┆ current_scoring_period_id │
+    │ ---         ┆ ---                       ┆ ---               ┆ ---                       │
+    │ str         ┆ str                       ┆ i64               ┆ i64                       │
+    ╞═════════════╪═══════════════════════════╪═══════════════════╪═══════════════════════════╡
+    │ FFL         ┆ Fantasy Football          ┆ 2026              ┆ 16                        │
+    │ FLB         ┆ Fantasy Baseball          ┆ 2026              ┆ 188                       │
+    │ FBA         ┆ Fantasy Basketball        ┆ 2027              ┆ 64                        │
+    │ FHL         ┆ Fantasy Hockey            ┆ 2027              ┆ 85                        │
+    │ WFBA        ┆ Fantasy Womens Basketball ┆ 2026              ┆ 141                       │
+    └─────────────┴───────────────────────────┴───────────────────┴───────────────────────────┘
+
+
+
+## Players and who owns them
+
+`percent_owned` is the share of ESPN leagues in which the player is on a team. `player_id` is ESPN's athlete id, the same one as
+in the [box scores](04_nba_intro.md), so the two tables join directly.
 
 
 ```python
-games = ef.espn_fantasy_games()
-season = dict(games.select(pl.col("game_abbrev").str.to_lowercase(), "current_season_id").iter_rows())
-games.select("game_abbrev", "game_name", "pro_sport_abbrev", "current_season_id", "current_scoring_period_id")
+players = ef.espn_fantasy_players("fba", SEASON)
+players.select("player_id", "full_name", "pro_team_id", "percent_owned").sort("percent_owned", descending=True).head()
 ```
 
 
 
 
-    shape: (5, 5)
-    ┌─────────────┬──────────────────────┬──────────────────┬───────────────────┬──────────────────────┐
-    │ game_abbrev ┆ game_name            ┆ pro_sport_abbrev ┆ current_season_id ┆ current_scoring_peri │
-    │ ---         ┆ ---                  ┆ ---              ┆ ---               ┆ od_id                │
-    │ str         ┆ str                  ┆ str              ┆ i64               ┆ ---                  │
-    │             ┆                      ┆                  ┆                   ┆ i64                  │
-    ╞═════════════╪══════════════════════╪══════════════════╪═══════════════════╪══════════════════════╡
-    │ FFL         ┆ Fantasy Football     ┆ NFL              ┆ 2026              ┆ 15                   │
-    │ FLB         ┆ Fantasy Baseball     ┆ MLB              ┆ 2026              ┆ 188                  │
-    │ FBA         ┆ Fantasy Basketball   ┆ NBA              ┆ 2027              ┆ 63                   │
-    │ FHL         ┆ Fantasy Hockey       ┆ NHL              ┆ 2027              ┆ 84                   │
-    │ WFBA        ┆ Fantasy Womens       ┆ WNBA             ┆ 2026              ┆ 141                  │
-    │             ┆ Basketball           ┆                  ┆                   ┆                      │
-    └─────────────┴──────────────────────┴──────────────────┴───────────────────┴──────────────────────┘
-
-
-
-## 🧑‍🤝‍🧑 The player universe
-
-`espn_fantasy_players` returns every active player of a season with the share of ESPN leagues that roster them. `player_id` is ESPN's athlete id, the same one ESPN's other APIs use.
-
-
-```python
-players = ef.espn_fantasy_players("fba", season["fba"])
-players.sort("percent_owned", descending=True).select("player_id", "full_name", "pro_team_id", "percent_owned").head(10)
-```
-
-
-
-
-    shape: (10, 4)
+    shape: (5, 4)
     ┌───────────┬─────────────────────────┬─────────────┬───────────────┐
     │ player_id ┆ full_name               ┆ pro_team_id ┆ percent_owned │
     │ ---       ┆ ---                     ┆ ---         ┆ ---           │
@@ -122,80 +102,97 @@ players.sort("percent_owned", descending=True).select("player_id", "full_name", 
     │ 4278073   ┆ Shai Gilgeous-Alexander ┆ 25          ┆ 99.94         │
     │ 3908809   ┆ Donovan Mitchell        ┆ 5           ┆ 99.93         │
     │ 3945274   ┆ Luka Doncic             ┆ 13          ┆ 99.93         │
-    │ 3032977   ┆ Giannis Antetokounmpo   ┆ 14          ┆ 99.92         │
-    │ 5041939   ┆ Cooper Flagg            ┆ 6           ┆ 99.92         │
-    │ 3136195   ┆ Karl-Anthony Towns      ┆ 18          ┆ 99.92         │
-    │ 4431678   ┆ Tyrese Maxey            ┆ 20          ┆ 99.91         │
-    │ 4065648   ┆ Jayson Tatum            ┆ 2           ┆ 99.91         │
     └───────────┴─────────────────────────┴─────────────┴───────────────┘
 
 
 
-## 📅 Pro schedule and scoring
+## What a stat is worth
 
-Football's scoring period is the NFL week; for the other games it is a day. The pro schedule says which pro games count toward each period, and ESPN's default template says what each stat is worth.
+ESPN's standard scoring comes in several versions, one per `league_default_id`. Number 2 is head-to-head points. Stats are
+numbered, so name the ones you need. These eleven are the whole basketball points formula:
 
 
 ```python
-sched = ef.espn_fantasy_pro_schedule("ffl", season["ffl"])
-sched.group_by("scoring_period_id").agg(pl.len().alias("pro_games")).sort("scoring_period_id").head(6)
+STATS = {
+    0: "points",
+    1: "blocks",
+    2: "steals",
+    3: "assists",
+    6: "rebounds",
+    11: "turnovers",
+    13: "field_goals_made",
+    14: "field_goals_attempted",
+    15: "free_throws_made",
+    16: "free_throws_attempted",
+    17: "three_point_field_goals_made",
+}
+scoring = ef.espn_fantasy_default_scoring("fba", SEASON, league_default_id=2)
+worth = {STATS[stat]: points for stat, points in scoring.select("stat_id", "points").sort("stat_id").iter_rows()}
+worth
 ```
 
 
 
 
-    shape: (6, 2)
-    ┌───────────────────┬───────────┐
-    │ scoring_period_id ┆ pro_games │
-    │ ---               ┆ ---       │
-    │ i64               ┆ u32       │
-    ╞═══════════════════╪═══════════╡
-    │ 1                 ┆ 16        │
-    │ 2                 ┆ 16        │
-    │ 3                 ┆ 16        │
-    │ 4                 ┆ 16        │
-    │ 5                 ┆ 15        │
-    │ 6                 ┆ 14        │
-    └───────────────────┴───────────┘
+    {'points': 1.0,
+     'blocks': 4.0,
+     'steals': 4.0,
+     'assists': 2.0,
+     'rebounds': 1.0,
+     'turnovers': -2.0,
+     'field_goals_made': 2.0,
+     'field_goals_attempted': -1.0,
+     'free_throws_made': 1.0,
+     'free_throws_attempted': -1.0,
+     'three_point_field_goals_made': 1.0}
 
 
+
+Add those up and a made two is worth 3, a made three 5, a made free throw 1, and any miss costs 1. A steal or a block is worth 4.
+
+## Which games count
+
+The schedule ties every real game to its scoring period. In football, that is how to find the weeks when teams are off:
 
 
 ```python
-scoring = ef.espn_fantasy_default_scoring("ffl", season["ffl"], league_default_id=1)
-scoring.select("scoring_type", "stat_id", "points").sort("points", descending=True).head(8)
+ef.espn_fantasy_pro_schedule("ffl", 2026).group_by(week="scoring_period_id").agg(games=pl.len()).filter(
+    pl.col("games") < 16
+).sort("week")
 ```
 
 
 
 
-    shape: (8, 3)
-    ┌──────────────┬─────────┬────────┐
-    │ scoring_type ┆ stat_id ┆ points │
-    │ ---          ┆ ---     ┆ ---    │
-    │ str          ┆ i64     ┆ f64    │
-    ╞══════════════╪═════════╪════════╡
-    │ H2H_POINTS   ┆ 25      ┆ 6.0    │
-    │ H2H_POINTS   ┆ 43      ┆ 6.0    │
-    │ H2H_POINTS   ┆ 63      ┆ 6.0    │
-    │ H2H_POINTS   ┆ 93      ┆ 6.0    │
-    │ H2H_POINTS   ┆ 101     ┆ 6.0    │
-    │ H2H_POINTS   ┆ 102     ┆ 6.0    │
-    │ H2H_POINTS   ┆ 103     ┆ 6.0    │
-    │ H2H_POINTS   ┆ 104     ┆ 6.0    │
-    └──────────────┴─────────┴────────┘
+    shape: (9, 2)
+    ┌──────┬───────┐
+    │ week ┆ games │
+    │ ---  ┆ ---   │
+    │ i64  ┆ u32   │
+    ╞══════╪═══════╡
+    │ 5    ┆ 15    │
+    │ 6    ┆ 14    │
+    │ 7    ┆ 14    │
+    │ 8    ┆ 14    │
+    │ 9    ┆ 15    │
+    │ 10   ┆ 14    │
+    │ 11   ┆ 13    │
+    │ 13   ┆ 14    │
+    │ 14   ┆ 15    │
+    └──────┴───────┘
 
 
 
-## 🏟️ A public league
+## Look inside a league
 
-ESPN's draft lobby lists public leagues anyone can join; every one of them is readable by id. Leagues whose draft is over have rosters and played matchups.
+The directory lists public leagues from ESPN's draft lobby. Anyone can read them by `league_id`. Take one that has filled up and
+drafted:
 
 
 ```python
-lobby = ef.espn_fantasy_league_directory("fba", season["fba"])
-done = lobby.filter(pl.col("full") == True).sort("draft_date")
-done.select("league_id", "league_name", "scoring_type", "draft_type", "draft_date").head(5)
+lobby = ef.espn_fantasy_league_directory("fba", SEASON)
+drafted = lobby.filter(pl.col("full") == True).sort("draft_date")
+drafted.select("league_id", "league_name", "scoring_type", "draft_type", "draft_date").head()
 ```
 
 
@@ -208,27 +205,25 @@ done.select("league_id", "league_name", "scoring_type", "draft_type", "draft_dat
     │ i64        ┆ str                           ┆ str          ┆ str        ┆ datetime[ms, UTC]       │
     ╞════════════╪═══════════════════════════════╪══════════════╪════════════╪═════════════════════════╡
     │ 1535462463 ┆ Minnesota Pro H2H Points      ┆ H2H_POINTS   ┆ SNAKE      ┆ 2026-11-11 00:18:00 UTC │
-    │            ┆ League                        ┆              ┆            ┆                         │
+    │            ┆ Leagu…                        ┆              ┆            ┆                         │
     │ 1804910101 ┆ San Antonio Pro H2H Points    ┆ H2H_POINTS   ┆ SNAKE      ┆ 2026-11-11 00:23:00 UTC │
-    │            ┆ League                        ┆              ┆            ┆                         │
+    │            ┆ Lea…                          ┆              ┆            ┆                         │
     │ 1109550710 ┆ Toronto Pro H2H Points League ┆ H2H_POINTS   ┆ SNAKE      ┆ 2026-11-12 00:18:00 UTC │
     │ 535080381  ┆ Charlotte Pro H2H Points      ┆ H2H_POINTS   ┆ SNAKE      ┆ 2026-11-12 00:23:00 UTC │
-    │            ┆ League                        ┆              ┆            ┆                         │
+    │            ┆ Leagu…                        ┆              ┆            ┆                         │
     │ 254471202  ┆ Toronto Beginner H2H Points   ┆ H2H_POINTS   ┆ SNAKE      ┆ 2026-11-12 00:38:00 UTC │
-    │            ┆ League                        ┆              ┆            ┆                         │
+    │            ┆ Le…                           ┆              ┆            ┆                         │
     └────────────┴───────────────────────────────┴──────────────┴────────────┴─────────────────────────┘
 
 
 
 
 ```python
-league_id = done["league_id"][0] if done.height else None
-teams = safe("league teams", lambda: ef.espn_fantasy_league_teams("fba", season["fba"], league_id)) if league_id else None
-teams.select("team_id", "wins", "losses", "points_for", "playoff_seed").sort("playoff_seed") if teams is not None else None
+LEAGUE = drafted["league_id"][0]
+ef.espn_fantasy_league_teams("fba", SEASON, LEAGUE).select(
+    "team_id", "wins", "losses", "points_for", "playoff_seed"
+).sort("playoff_seed")
 ```
-
-    ✅ league teams
-
 
 
 
@@ -239,123 +234,379 @@ teams.select("team_id", "wins", "losses", "points_for", "playoff_seed").sort("pl
     │ ---     ┆ ---  ┆ ---    ┆ ---        ┆ ---          │
     │ i64     ┆ i64  ┆ i64    ┆ f64        ┆ i64          │
     ╞═════════╪══════╪════════╪════════════╪══════════════╡
-    │ 6       ┆ 5    ┆ 0      ┆ 6159.0     ┆ 1            │
-    │ 2       ┆ 5    ┆ 0      ┆ 4943.0     ┆ 2            │
-    │ 3       ┆ 4    ┆ 1      ┆ 5244.0     ┆ 3            │
-    │ 4       ┆ 4    ┆ 1      ┆ 4941.0     ┆ 4            │
-    │ 5       ┆ 2    ┆ 3      ┆ 5171.0     ┆ 5            │
-    │ 7       ┆ 2    ┆ 3      ┆ 4004.0     ┆ 6            │
-    │ 1       ┆ 1    ┆ 4      ┆ 4114.0     ┆ 7            │
-    │ 8       ┆ 1    ┆ 4      ┆ 3676.0     ┆ 8            │
-    │ 10      ┆ 1    ┆ 4      ┆ 3406.0     ┆ 9            │
-    │ 9       ┆ 0    ┆ 5      ┆ 3396.0     ┆ 10           │
+    │ 6       ┆ 5    ┆ 0      ┆ 6307.0     ┆ 1            │
+    │ 2       ┆ 5    ┆ 0      ┆ 5179.0     ┆ 2            │
+    │ 3       ┆ 4    ┆ 1      ┆ 5434.0     ┆ 3            │
+    │ 4       ┆ 4    ┆ 1      ┆ 5182.0     ┆ 4            │
+    │ 5       ┆ 2    ┆ 3      ┆ 5334.0     ┆ 5            │
+    │ 7       ┆ 2    ┆ 3      ┆ 4148.0     ┆ 6            │
+    │ 1       ┆ 1    ┆ 4      ┆ 4159.0     ┆ 7            │
+    │ 8       ┆ 1    ┆ 4      ┆ 3892.0     ┆ 8            │
+    │ 10      ┆ 1    ┆ 4      ┆ 3527.0     ┆ 9            │
+    │ 9       ┆ 0    ┆ 5      ┆ 3686.0     ┆ 10           │
     └─────────┴──────┴────────┴────────────┴──────────────┘
 
 
 
 
 ```python
-matchups = safe("league matchups", lambda: ef.espn_fantasy_league_matchups("fba", season["fba"], league_id)) if league_id else None
-matchups.filter(pl.col("winner") != "UNDECIDED").tail(5) if matchups is not None else None
+matchups = ef.espn_fantasy_league_matchups("fba", SEASON, LEAGUE)
+matchups.filter(pl.col("winner") != "UNDECIDED").select(
+    "matchup_period_id", "home_team_id", "home_total_points", "away_total_points", "away_team_id", "winner"
+).head()
 ```
 
-    ✅ league matchups
 
 
 
-
-
-    shape: (5, 10)
-    ┌───────────┬───────────┬───────────┬───────────┬───┬───────────┬───────────┬───────────┬──────────┐
-    │ league_id ┆ season_id ┆ matchup_i ┆ matchup_p ┆ … ┆ home_team ┆ away_team ┆ home_tota ┆ away_tot │
-    │ ---       ┆ ---       ┆ d         ┆ eriod_id  ┆   ┆ _id       ┆ _id       ┆ l_points  ┆ al_point │
-    │ i64       ┆ i64       ┆ ---       ┆ ---       ┆   ┆ ---       ┆ ---       ┆ ---       ┆ s        │
-    │           ┆           ┆ i64       ┆ i64       ┆   ┆ i64       ┆ i64       ┆ f64       ┆ ---      │
-    │           ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆ f64      │
-    ╞═══════════╪═══════════╪═══════════╪═══════════╪═══╪═══════════╪═══════════╪═══════════╪══════════╡
-    │ 153546246 ┆ 2027      ┆ 41        ┆ 9         ┆ … ┆ 8         ┆ 9         ┆ 1104.0    ┆ 731.0    │
-    │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 42        ┆ 9         ┆ … ┆ 10        ┆ 4         ┆ 602.0     ┆ 1164.0   │
-    │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 43        ┆ 9         ┆ … ┆ 7         ┆ 5         ┆ 775.0     ┆ 1224.0   │
-    │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 44        ┆ 9         ┆ … ┆ 3         ┆ 2         ┆ 1204.0    ┆ 1349.0   │
-    │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    │ 153546246 ┆ 2027      ┆ 45        ┆ 9         ┆ … ┆ 6         ┆ 1         ┆ 1498.0    ┆ 909.0    │
-    │ 3         ┆           ┆           ┆           ┆   ┆           ┆           ┆           ┆          │
-    └───────────┴───────────┴───────────┴───────────┴───┴───────────┴───────────┴───────────┴──────────┘
+    shape: (5, 6)
+    ┌───────────────────┬──────────────┬───────────────────┬───────────────────┬──────────────┬────────┐
+    │ matchup_period_id ┆ home_team_id ┆ home_total_points ┆ away_total_points ┆ away_team_id ┆ winner │
+    │ ---               ┆ ---          ┆ ---               ┆ ---               ┆ ---          ┆ ---    │
+    │ i64               ┆ i64          ┆ f64               ┆ f64               ┆ i64          ┆ str    │
+    ╞═══════════════════╪══════════════╪═══════════════════╪═══════════════════╪══════════════╪════════╡
+    │ 5                 ┆ 6            ┆ 1257.0            ┆ 909.0             ┆ 9            ┆ HOME   │
+    │ 5                 ┆ 1            ┆ 1046.0            ┆ 1277.0            ┆ 3            ┆ AWAY   │
+    │ 5                 ┆ 2            ┆ 991.0             ┆ 929.0             ┆ 7            ┆ HOME   │
+    │ 5                 ┆ 5            ┆ 1269.0            ┆ 852.0             ┆ 10           ┆ HOME   │
+    │ 5                 ┆ 4            ┆ 1101.0            ┆ 737.0             ┆ 8            ┆ HOME   │
+    └───────────────────┴──────────────┴───────────────────┴───────────────────┴──────────────┴────────┘
 
 
 
-The player pool answers *who is still available?* The `X-Fantasy-Filter` header narrows it: here, the ten most-owned free agents.
+`espn_fantasy_player_pool` answers "who is still available?" in that league. The filter is ESPN's own JSON: this one asks for
+free agents, most owned first.
 
 
 ```python
-fa_filter = '{"players":{"limit":10,"sortPercOwned":{"sortPriority":1,"sortAsc":false},'
-fa_filter += '"filterStatus":{"value":["FREEAGENT","WAIVERS"]}}}'
-pool = safe("free agents", lambda: ef.espn_fantasy_player_pool("fba", season["fba"], league_id, fantasy_filter=fa_filter)) if league_id else None
-pool.select("player_id", "full_name", "status", "percent_owned") if pool is not None else None
+FREE_AGENTS = json.dumps(
+    {
+        "players": {
+            "limit": 10,
+            "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
+            "filterStatus": {"value": ["FREEAGENT", "WAIVERS"]},
+        }
+    }
+)
+ef.espn_fantasy_player_pool("fba", SEASON, LEAGUE, fantasy_filter=FREE_AGENTS).select(
+    "player_id", "full_name", "status", "injury_status", "percent_owned"
+)
 ```
 
-    ✅ free agents
 
 
 
-
-
-    shape: (10, 4)
-    ┌───────────┬────────────────────┬───────────┬───────────────┐
-    │ player_id ┆ full_name          ┆ status    ┆ percent_owned │
-    │ ---       ┆ ---                ┆ ---       ┆ ---           │
-    │ i64       ┆ str                ┆ str       ┆ f64           │
-    ╞═══════════╪════════════════════╪═══════════╪═══════════════╡
-    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ 70.41         │
-    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ 62.91         │
-    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ 61.35         │
-    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ 55.45         │
-    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ 55.14         │
-    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ 52.27         │
-    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ 51.84         │
-    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ 48.18         │
-    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ 42.52         │
-    │ 3134908   ┆ Jakob Poeltl       ┆ FREEAGENT ┆ 40.94         │
-    └───────────┴────────────────────┴───────────┴───────────────┘
+    shape: (10, 5)
+    ┌───────────┬────────────────────┬───────────┬───────────────┬───────────────┐
+    │ player_id ┆ full_name          ┆ status    ┆ injury_status ┆ percent_owned │
+    │ ---       ┆ ---                ┆ ---       ┆ ---           ┆ ---           │
+    │ i64       ┆ str                ┆ str       ┆ str           ┆ f64           │
+    ╞═══════════╪════════════════════╪═══════════╪═══════════════╪═══════════════╡
+    │ 5160992   ┆ Alex Sarr          ┆ FREEAGENT ┆ ACTIVE        ┆ 71.11         │
+    │ 4277961   ┆ Jaren Jackson Jr.  ┆ FREEAGENT ┆ ACTIVE        ┆ 62.78         │
+    │ 4433249   ┆ Moussa Diabate     ┆ FREEAGENT ┆ ACTIVE        ┆ 60.7          │
+    │ 4591725   ┆ Ryan Rollins       ┆ FREEAGENT ┆ ACTIVE        ┆ 55.79         │
+    │ 4432194   ┆ Day'Ron Sharpe     ┆ FREEAGENT ┆ OUT           ┆ 54.32         │
+    │ 4278049   ┆ Daniel Gafford     ┆ FREEAGENT ┆ ACTIVE        ┆ 53.08         │
+    │ 4431767   ┆ Christian Braun    ┆ FREEAGENT ┆ ACTIVE        ┆ 51.11         │
+    │ 4277847   ┆ Wendell Carter Jr. ┆ FREEAGENT ┆ ACTIVE        ┆ 48.05         │
+    │ 4683778   ┆ Jared McCain       ┆ FREEAGENT ┆ ACTIVE        ┆ 44.41         │
+    │ 5107199   ┆ Daniss Jenkins     ┆ FREEAGENT ┆ ACTIVE        ┆ 41.36         │
+    └───────────┴────────────────────┴───────────┴───────────────┴───────────────┘
 
 
 
-## 📰 Player news
+A private league answers with an error, because it needs its owner's login, and the package does not take one. For your own
+private league, use `espn_fantasy_players` and its ownership numbers instead, as the recipe does.
+
+## News
+
+The note next to a player's name in the ESPN app:
 
 
 ```python
-top = players.sort("percent_owned", descending=True)["player_id"][0]
-news = safe("player news", lambda: ef.espn_fantasy_player_news("fba", top))
-news.select("published", "type", "headline").head(5) if news is not None else None
+star = players.sort("percent_owned", descending=True)["player_id"][0]
+ef.espn_fantasy_player_news("fba", star).select("published", "type", "headline").head()
 ```
-
-    ✅ player news
-
 
 
 
 
     shape: (5, 3)
-    ┌─────────────────────────┬──────────┬─────────────────────────────────────────────────────┐
-    │ published               ┆ type     ┆ headline                                            │
-    │ ---                     ┆ ---      ┆ ---                                                 │
-    │ datetime[ms, UTC]       ┆ str      ┆ str                                                 │
-    ╞═════════════════════════╪══════════╪═════════════════════════════════════════════════════╡
-    │ 2026-12-21 18:00:57 UTC ┆ Rotowire ┆ Wembanyama (rest) has been ruled out for Monday's … │
-    │ 2026-12-21 16:42:54 UTC ┆ Rotowire ┆ Wembanyama posted 27 points (8-17 FG, 0-3 3Pt, 11-… │
-    │ 2026-12-21 05:02:05 UTC ┆ Media    ┆ Wemby slams it over Stephon Castle and lets him kn… │
-    │ 2026-12-21 02:40:26 UTC ┆ Media    ┆ San Antonio Spurs vs. New Orleans Pelicans: Game H… │
-    │ 2026-12-21 00:18:27 UTC ┆ Media    ┆ Victor Wembanyama gets up for the rejection         │
-    └─────────────────────────┴──────────┴─────────────────────────────────────────────────────┘
+    ┌─────────────────────────┬──────────┬─────────────────────────────────┐
+    │ published               ┆ type     ┆ headline                        │
+    │ ---                     ┆ ---      ┆ ---                             │
+    │ datetime[ms, UTC]       ┆ str      ┆ str                             │
+    ╞═════════════════════════╪══════════╪═════════════════════════════════╡
+    │ 2026-12-21 18:00:57 UTC ┆ Rotowire ┆ Wembanyama (rest) has been rul… │
+    │ 2026-12-21 16:42:54 UTC ┆ Rotowire ┆ Wembanyama posted 27 points (8… │
+    │ 2026-12-21 05:02:05 UTC ┆ Media    ┆ Wemby slams it over Stephon Ca… │
+    │ 2026-12-21 02:40:26 UTC ┆ Media    ┆ San Antonio Spurs vs. New Orle… │
+    │ 2026-12-21 00:18:27 UTC ┆ Media    ┆ Victor Wembanyama gets up for … │
+    └─────────────────────────┴──────────┴─────────────────────────────────┘
 
 
 
-## 🧭 Where next
+## Recipe: who do you stream this week?
 
-- Every wrapper takes `return_parsed=False` for the raw body and `return_as_pandas=True` for pandas.
-- `team_id` is unique only inside one league; join league tables on `(league_id, team_id)`.
-- Private leagues need their owner's `espn_s2` / `SWID` cookies; this package does not take them.
-- The full list is on the [reference page](../espn_fantasy/reference/espn_fantasy.md).
+**The brief:** you play in a head-to-head points league. The top of your roster never changes, but you use the last few spots to
+"stream": every Monday you drop someone and add a free agent for the week. Do you want the best player left, the one who is on
+fire, or the one with the most games?
+
+### 1. Get the data
+
+Three finished seasons to learn from, and this one. The box scores have every stat in the scoring formula, so each player's
+fantasy points for each game are one line.
+
+
+```python
+LEARN = [2024, 2025, 2026]
+
+box = (
+    nba.load_nba_player_boxscore([*LEARN, SEASON])
+    .filter((pl.col("season_type") == 2) & (pl.col("minutes") > 0))
+    .select(
+        "season",
+        "athlete_id",
+        pl.col("team_id").cast(pl.Int64),
+        player="athlete_display_name",
+        team="team_abbreviation",
+        date="game_date",
+        fantasy=pl.sum_horizontal(pl.col(stat) * points for stat, points in worth.items()),
+    )
+    .sort("date")
+)
+box.sort("fantasy", descending=True).select("date", "player", "team", "fantasy").head(3)
+```
+
+
+
+
+    shape: (3, 4)
+    ┌────────────┬───────────────────┬──────┬─────────┐
+    │ date       ┆ player            ┆ team ┆ fantasy │
+    │ ---        ┆ ---               ┆ ---  ┆ ---     │
+    │ date       ┆ str               ┆ str  ┆ f64     │
+    ╞════════════╪═══════════════════╪══════╪═════════╡
+    │ 2023-12-25 ┆ Luka Doncic       ┆ DAL  ┆ 119.0   │
+    │ 2026-11-04 ┆ Victor Wembanyama ┆ SA   ┆ 119.0   │
+    │ 2024-01-26 ┆ Luka Doncic       ┆ DAL  ┆ 117.0   │
+    └────────────┴───────────────────┴──────┴─────────┘
+
+
+
+And every team's games, played or still to come:
+
+
+```python
+schedule = nba.load_nba_schedule([*LEARN, SEASON]).filter(pl.col("season_type") == 2)
+team_games = pl.concat(
+    [
+        schedule.select(team_id=pl.col(side).cast(pl.Int64), date=pl.col("game_date").cast(pl.Date))
+        for side in ("home_id", "away_id")
+    ]
+)
+len(team_games)
+```
+
+
+
+
+    9886
+
+
+
+### 2. What you could have known on a Monday
+
+`board` is the page you would have had in front of you on any Monday: each player's average, his last five games, and how many
+games his team plays that week. It uses nothing from after that morning.
+
+
+```python
+def board(season, monday):
+    past = box.filter((pl.col("season") == season) & (pl.col("date") < monday))
+    week = team_games.filter(pl.col("date").is_between(monday, monday + dt.timedelta(days=6)))
+    return (
+        past.group_by("athlete_id")
+        .agg(
+            pl.col("player", "team", "team_id").last(),
+            average=pl.col("fantasy").mean(),
+            last_five=pl.col("fantasy").tail(5).mean(),
+            total=pl.col("fantasy").sum(),
+            played=pl.len(),
+            latest=pl.col("date").max(),
+        )
+        .sort("athlete_id")
+        .with_columns(place=pl.col("total").rank("ordinal", descending=True))
+        .filter((pl.col("played") >= 5) & (pl.col("latest") >= monday - dt.timedelta(days=7)))
+        .join(week.group_by("team_id").agg(games=pl.len()), on="team_id", how="left")
+        .with_columns(pl.col("games").fill_null(0))
+    )
+```
+
+Now rebuild that page for every Monday of three seasons, starting a month in. Ownership numbers from the past are not kept, so
+call a player a free agent if at least 130 others had more fantasy points by then: that is ten teams of thirteen. Then add what
+he really scored that week.
+
+
+```python
+played_weeks = box.filter(pl.col("season").is_in(LEARN)).with_columns(monday=pl.col("date").dt.truncate("1w"))
+mondays = played_weeks.select("season", "monday").unique().sort("monday")
+mondays = mondays.filter(pl.int_range(pl.len()).over("season") >= 4)
+actual = played_weeks.group_by("athlete_id", "monday").agg(scored=pl.col("fantasy").sum())
+
+free_agents = (
+    pl.concat(
+        [board(season, monday).with_columns(season=season, monday=monday) for season, monday in mondays.iter_rows()]
+    )
+    .filter(pl.col("place") > 130)
+    .join(actual, on=["athlete_id", "monday"], how="left")
+    .with_columns(pl.col("scored").fill_null(0))
+    .sort("season", "monday", "athlete_id")
+)
+print(f"{len(mondays)} Mondays, about {len(free_agents) // len(mondays)} free agents to choose from each time")
+```
+
+    63 Mondays, about 257 free agents to choose from each time
+
+
+### 3. Try four ways to choose
+
+Each rule picks its five favorites every Monday. The score is what they went on to give you that week, zeros for the injured
+included.
+
+
+```python
+RULES = {
+    "Hot hand: last five games": pl.col("last_five"),
+    "Best player: season average": pl.col("average"),
+    "Most games, best average first": pl.col("games") + pl.col("average") / 1000,
+    "Average x games this week": pl.col("average") * pl.col("games"),
+}
+picks = pl.concat(
+    [
+        free_agents.filter(score.rank("ordinal", descending=True).over("season", "monday") <= 5).with_columns(
+            rule=pl.lit(rule)
+        )
+        for rule, score in RULES.items()
+    ]
+)
+results = picks.group_by("rule").agg(per_pickup=pl.col("scored").mean()).sort("per_pickup")
+picks.pivot("season", index="rule", values="scored", aggregate_function="mean", sort_columns=True).join(
+    results, on="rule"
+).sort("per_pickup").with_columns(pl.exclude("rule").round(1))
+```
+
+
+
+
+    shape: (4, 5)
+    ┌────────────────────────────────┬───────┬───────┬──────┬────────────┐
+    │ rule                           ┆ 2024  ┆ 2025  ┆ 2026 ┆ per_pickup │
+    │ ---                            ┆ ---   ┆ ---   ┆ ---  ┆ ---        │
+    │ str                            ┆ f64   ┆ f64   ┆ f64  ┆ f64        │
+    ╞════════════════════════════════╪═══════╪═══════╪══════╪════════════╡
+    │ Hot hand: last five games      ┆ 92.9  ┆ 93.1  ┆ 82.9 ┆ 89.6       │
+    │ Best player: season average    ┆ 105.7 ┆ 93.8  ┆ 82.5 ┆ 94.0       │
+    │ Most games, best average first ┆ 110.2 ┆ 91.7  ┆ 86.8 ┆ 96.3       │
+    │ Average x games this week      ┆ 110.6 ┆ 100.1 ┆ 90.0 ┆ 100.2      │
+    └────────────────────────────────┴───────┴───────┴──────┴────────────┘
+
+
+
+### 4. Is the gap real?
+
+A rule can win on average because of one lucky month. So compare the best rule with the hot hand Monday by Monday:
+
+
+```python
+weekly = (
+    picks.group_by("season", "monday", "rule")
+    .agg(pl.col("scored").sum())
+    .pivot("rule", index=["season", "monday"], values="scored")
+)
+gap = weekly["Average x games this week"] - weekly["Hot hand: last five games"]
+print(f"{gap.mean():.0f} more points a week from five pickups, give or take {gap.std() / len(gap) ** 0.5:.0f}")
+print(f"Better in {(gap > 0).sum()} weeks, worse in {(gap < 0).sum()}, same players in {(gap == 0).sum()}")
+```
+
+    53 more points a week from five pickups, give or take 12
+    Better in 44 weeks, worse in 19, same players in 0
+
+
+### 5. The chart
+
+
+```python
+fig, ax = plt.subplots(figsize=(8, 3.2))
+colors = ["#b8c0c8"] * (len(results) - 1) + ["#1b7f4b"]
+bars = ax.barh(results["rule"], results["per_pickup"], color=colors)
+ax.bar_label(bars, fmt="%.0f", padding=4)
+ax.set_xlim(0, 118)
+ax.set_xlabel("fantasy points per pickup in the week that followed")
+ax.set_title("Count the games, and don't chase the hot hand", loc="left", weight="bold")
+ax.spines[["top", "right"]].set_visible(False)
+plt.show()
+```
+
+
+
+![png](20_espn_fantasy_intro_files/20_espn_fantasy_intro_32_0.png)
+
+
+
+### 6. This week's list
+
+Now use it for real. `percent_owned` says who is actually available: under half of all ESPN leagues is a fair cut. The page is
+dated Monday, December 21, 2026. Set `WEEK` to any Monday for your own list.
+
+
+```python
+WEEK = dt.date(2026, 12, 21)
+
+available = players.filter(pl.col("percent_owned") < 50).select(athlete_id="player_id", owned="percent_owned")
+board(SEASON, WEEK).join(available, on="athlete_id").with_columns(expect=pl.col("average") * pl.col("games")).sort(
+    "expect", descending=True
+).select("player", "team", "owned", "games", pl.col("average", "last_five", "expect").round(1)).head(10)
+```
+
+
+
+
+    shape: (10, 7)
+    ┌────────────────────┬──────┬───────┬───────┬─────────┬───────────┬────────┐
+    │ player             ┆ team ┆ owned ┆ games ┆ average ┆ last_five ┆ expect │
+    │ ---                ┆ ---  ┆ ---   ┆ ---   ┆ ---     ┆ ---       ┆ ---    │
+    │ str                ┆ str  ┆ f64   ┆ u32   ┆ f64     ┆ f64       ┆ f64    │
+    ╞════════════════════╪══════╪═══════╪═══════╪═════════╪═══════════╪════════╡
+    │ Ajay Mitchell      ┆ OKC  ┆ 31.03 ┆ 4     ┆ 30.8    ┆ 31.4      ┆ 123.4  │
+    │ Jrue Holiday       ┆ POR  ┆ 45.37 ┆ 4     ┆ 28.9    ┆ 25.0      ┆ 115.7  │
+    │ Daniss Jenkins     ┆ DET  ┆ 41.36 ┆ 4     ┆ 28.7    ┆ 31.4      ┆ 114.9  │
+    │ Paul Reed          ┆ DET  ┆ 23.54 ┆ 4     ┆ 28.3    ┆ 27.2      ┆ 113.1  │
+    │ Aday Mara          ┆ OKC  ┆ 37.25 ┆ 4     ┆ 28.1    ┆ 35.2      ┆ 112.5  │
+    │ Wendell Carter Jr. ┆ ORL  ┆ 48.05 ┆ 4     ┆ 28.0    ┆ 21.0      ┆ 111.8  │
+    │ Jalen Suggs        ┆ ORL  ┆ 39.08 ┆ 4     ┆ 27.5    ┆ 42.2      ┆ 109.9  │
+    │ Isaiah Joe         ┆ DET  ┆ 19.99 ┆ 4     ┆ 26.4    ┆ 21.4      ┆ 105.6  │
+    │ Grayson Allen      ┆ CHA  ┆ 20.5  ┆ 4     ┆ 26.3    ┆ 28.6      ┆ 105.0  │
+    │ Duncan Robinson    ┆ DET  ┆ 30.64 ┆ 4     ┆ 26.2    ┆ 24.4      ┆ 105.0  │
+    └────────────────────┴──────┴───────┴───────┴─────────┴───────────┴────────┘
+
+
+
+**The answer:** count the games. Multiply each free agent's season average by the number of games his team plays this week, and take
+the top of that list. Over three seasons that was worth 11 points more per pickup than taking whoever had the best last five
+games, or more than 50 a week if you turn over five spots. Chasing the hot hand was the worst of the four.
+
+Two things the test leaves out. It assumes you can start every game, so on a night when your lineup is full an extra game is
+worth nothing. And it does not read the injury report, which you should.
+
+To use it for the WNBA, load `wnba.load_wnba_player_boxscore` and ask for the `wfba` scoring. For your own league's settings,
+replace `worth` with your points; for a public league, [`espn_fantasy_league_scoring`](../espn_fantasy/reference/espn_fantasy.md#espn_fantasy_league_scoring)
+returns them.
+
+## Where to next
+
+- The box scores and schedules behind the recipe: the [NBA tour](04_nba_intro.md)
+- Rosters, drafts, box scores and transactions of a league are on the
+  [fantasy reference page](../espn_fantasy/reference/espn_fantasy.md)
+- `team_id` starts again at 1 in every league, so join league tables on `league_id` and `team_id` together
