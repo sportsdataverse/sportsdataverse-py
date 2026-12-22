@@ -1,0 +1,62 @@
+venue_id,venue_name,latitude,longitude,elevation_m,tz,geo_source,elev_source
+1,Angel Stadium,33.80019,-117.8824,46.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+2,Oriole Park at Camden Yards,39.28379,-76.62169,10.1,America/New_York,MLB Stats API,MLB Stats API
+3,Fenway Park,42.34646,-71.09744,6.4,America/New_York,MLB Stats API,MLB Stats API
+4,Rate Field,41.83,-87.63417,181.4,America/Chicago,MLB Stats API,MLB Stats API
+5,Progressive Field,41.49586,-81.68525,199.0,America/New_York,MLB Stats API,MLB Stats API
+7,Kauffman Stadium,39.05157,-94.48048,260.9,America/Chicago,MLB Stats API,MLB Stats API
+8,Hubert H. Humphrey Metrodome,44.97389,-93.25806,256.0,America/Chicago,Wikidata Q1072186,Terrain Tiles
+9,Yankee Stadium I,40.82694,-73.92833,5.0,America/New_York,"curated: East 161st Street and River Avenue, the first Yankee Stadium",Terrain Tiles
+10,Oakland Coliseum,37.75151,-122.2007,3.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+12,Tropicana Field,27.76778,-82.6525,4.6,America/New_York,MLB Stats API,MLB Stats API
+13,Globe Life Park in Arlington,32.75132,-97.08268,166.1,America/Chicago,MLB Stats API,MLB Stats API
+14,Rogers Centre,43.64155,-79.38915,82.3,America/Toronto,MLB Stats API,MLB Stats API
+15,Chase Field,33.4453,-112.06669,331.0,America/Phoenix,MLB Stats API,MLB Stats API
+16,Turner Field,33.73528,-84.38944,331.0,America/New_York,Wikidata Q28449162,MLB Stats API
+17,Wrigley Field,41.94817,-87.6555,181.4,America/Chicago,MLB Stats API,MLB Stats API
+18,Cinergy Field,39.09667,-84.50833,148.0,America/New_York,Wikidata Q153824,Terrain Tiles
+19,Coors Field,39.75604,-104.99414,1581.9,America/Denver,MLB Stats API,MLB Stats API
+20,Sun Life Stadium,25.95806,-80.23889,2.0,America/New_York,Wikidata,Terrain Tiles
+22,UNIQLO Field at Dodger Stadium,34.07368,-118.24053,157.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+24,Olympic Stadium,45.558,-73.552,29.0,America/Toronto,MLB Stats API,Terrain Tiles
+25,Shea Stadium,40.75556,-73.84806,3.0,America/New_York,Wikidata Q1056326,Terrain Tiles
+26,Veterans Stadium,39.90667,-75.17111,5.0,America/New_York,Wikidata Q1545870,Terrain Tiles
+28,Qualcomm Stadium,32.78306,-117.11944,21.0,America/Los_Angeles,Wikidata Q956072,Terrain Tiles
+30,Busch Stadium I,38.62389,-90.19306,138.0,America/Chicago,"curated: Busch Memorial Stadium, beside the present Busch Stadium",Terrain Tiles
+31,PNC Park,40.4469,-80.00575,237.7,America/New_York,MLB Stats API,MLB Stats API
+32,American Family Field,43.02838,-87.97099,182.0,America/Chicago,MLB Stats API,MLB Stats API
+680,T-Mobile Park,47.59133,-122.33251,3.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+2392,Daikin Park,29.75697,-95.35551,13.7,America/Chicago,MLB Stats API,MLB Stats API
+2394,Comerica Park,42.33912,-83.04869,182.9,America/Detroit,MLB Stats API,MLB Stats API
+2395,Oracle Park,37.77838,-122.38945,0.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+2397,Tokyo Dome,35.7056,139.7519,5.0,Asia/Tokyo,MLB Stats API,Terrain Tiles
+2504,The Stadium at the ESPN Wide World of Sports,28.33725,-81.55613,30.0,America/New_York,MLB Stats API,Terrain Tiles
+2523,George M. Steinbrenner Field,27.97997,-82.50702,10.4,America/New_York,MLB Stats API,MLB Stats API
+2529,Sutter Health Park,38.57994,-121.51246,7.3,America/Los_Angeles,MLB Stats API,MLB Stats API
+2535,Hiram Bithorn Stadium,18.41666,-66.07282,3.0,America/Puerto_Rico,MLB Stats API,Terrain Tiles
+2536,TD Ballpark,27.97458,-82.79133,5.8,America/New_York,MLB Stats API,MLB Stats API
+2602,Great American Ball Park,39.09739,-84.50661,163.1,America/New_York,MLB Stats API,MLB Stats API
+2680,Petco Park,32.70786,-117.15728,7.0,America/Los_Angeles,MLB Stats API,MLB Stats API
+2681,Citizens Bank Park,39.90539,-75.16717,6.1,America/New_York,MLB Stats API,MLB Stats API
+2701,Walmart Park,25.71833,-100.31583,529.0,America/Monterrey,curated: Estadio de Beisbol Monterrey,Terrain Tiles
+2721,Robert F. Kennedy Memorial Stadium,38.89,-76.97194,4.0,America/New_York,Wikidata Q153312,Terrain Tiles
+2735,Journey Bank Ballpark,41.24198,-77.04751,157.0,America/New_York,MLB Stats API,Terrain Tiles
+2756,Sahlen Field,42.88077,-78.87395,178.3,America/New_York,MLB Stats API,MLB Stats API
+2889,Busch Stadium,38.62257,-90.19287,140.2,America/Chicago,MLB Stats API,MLB Stats API
+3289,Citi Field,40.75753,-73.84559,3.0,America/New_York,MLB Stats API,MLB Stats API
+3309,Nationals Park,38.87286,-77.0075,10.7,America/New_York,MLB Stats API,MLB Stats API
+3312,Target Field,44.98183,-93.27789,252.4,America/Chicago,MLB Stats API,MLB Stats API
+3313,Yankee Stadium,40.82919,-73.9265,16.8,America/New_York,MLB Stats API,MLB Stats API
+3949,Rickwood Field,33.50233,-86.85636,167.0,America/Chicago,MLB Stats API,Terrain Tiles
+4169,loanDepot park,25.77796,-80.21952,3.0,America/New_York,MLB Stats API,MLB Stats API
+4589,Sydney Cricket Ground,-33.89167,151.22472,41.0,Australia/Sydney,"curated: Moore Park, Sydney",Terrain Tiles
+4705,Truist Park,33.89067,-84.46764,305.1,America/New_York,MLB Stats API,MLB Stats API
+5010,Fort Bragg Field,35.1447,-79.0094,90.0,America/New_York,"curated: Fort Bragg, North Carolina",Terrain Tiles
+5150,Gocheok Sky Dome,37.4982,126.867,13.0,Asia/Seoul,MLB Stats API,Terrain Tiles
+5325,Globe Life Field,32.7473,-97.08182,166.1,America/Chicago,MLB Stats API,MLB Stats API
+5340,Estadio Alfredo Harp Helu,19.40389,-99.08528,2231.0,America/Mexico_City,"curated: Ciudad Deportiva, Mexico City",Terrain Tiles
+5355,Las Vegas Ballpark,36.15261,-115.32989,917.0,America/Los_Angeles,MLB Stats API,Terrain Tiles
+5365,TD Ameritrade Park,41.25861,-95.93779,318.0,America/Chicago,MLB Stats API,Terrain Tiles
+5381,London Stadium,51.53861,-0.01639,9.0,Europe/London,curated: Queen Elizabeth Olympic Park; the MLB Stats API gives central London,Terrain Tiles
+5445,Field of Dreams,42.49824,-91.05649,303.0,America/Chicago,MLB Stats API,Terrain Tiles
+6130,Bristol Motor Speedway,36.5156,-82.2569,441.0,America/New_York,Wikidata Q383490; the MLB Stats API gives a point in Georgia,Terrain Tiles

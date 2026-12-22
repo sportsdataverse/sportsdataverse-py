@@ -33,7 +33,7 @@ from typing import TYPE_CHECKING, Final
 import polars as pl
 
 from sportsdataverse.venues.geo import _haversine_km, _utc_offset_hours
-from sportsdataverse.venues.venues_loaders import load_espn_venues
+from sportsdataverse.venues.venues_loaders import LOCATIONS_SCHEMA, load_espn_venues
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -41,35 +41,17 @@ if TYPE_CHECKING:
 __all__ = ["team_game_locations"]
 
 #: Schedule rows with one of these statuses were not played, so they set nobody's rest or travel.
-NOT_PLAYED: Final = ("STATUS_CANCELED", "STATUS_FORFEIT", "STATUS_POSTPONED")
+NOT_PLAYED: Final = (
+    "STATUS_CANCELED",
+    "STATUS_FORFEIT",
+    "STATUS_FORFEIT_AWAY",
+    "STATUS_FORFEIT_HOME",
+    "STATUS_POSTPONED",
+)
 
 #: Share of a team's hosted games the schedule must place before its most-used venue is the team's home.
 MIN_PLACED: Final = 0.5
 
-#: Output columns of :func:`team_game_locations`.
-LOCATIONS_SCHEMA: Final[dict[str, pl.DataType]] = {
-    "game_id": pl.Int64(),
-    "season": pl.Int64(),
-    "season_type": pl.Int64(),
-    "game_date": pl.Date(),
-    "start_utc": pl.Datetime("us", "UTC"),
-    "team_id": pl.Int64(),
-    "opponent_id": pl.Int64(),
-    "is_home": pl.Boolean(),
-    "neutral_site": pl.Boolean(),
-    "venue_id": pl.Int64(),
-    "venue_source": pl.String(),
-    "home_venue_id": pl.Int64(),
-    "home_venue_source": pl.String(),
-    "dist_from_home_km": pl.Float64(),
-    "elev_diff_m": pl.Float64(),
-    "tz_shift_from_home": pl.Float64(),
-    "prev_game_id": pl.Int64(),
-    "rest_days": pl.Int64(),
-    "b2b": pl.Boolean(),
-    "travel_km": pl.Float64(),
-    "tz_shift": pl.Float64(),
-}
 _REQUIRED: Final = ("game_id", "season", "game_date", "home_id", "away_id", "neutral_site", "venue_id")
 _SITE: Final = ("latitude", "longitude", "elevation_m", "tz")
 
@@ -92,7 +74,11 @@ def _schedule(games: pl.DataFrame) -> pl.DataFrame:
         pl.col("game_date").cast(pl.Date)
         if games.schema["game_date"] != pl.String
         else pl.col("game_date").str.to_date(),
-        start.str.to_datetime("%Y-%m-%dT%H:%MZ", time_unit="us").dt.replace_time_zone("UTC").alias("start_utc"),
+        # "...T00:20Z" (ESPN), "...T00:20:00Z" or "...T00:20:00.000Z": the minute is all that is read
+        start.str.slice(0, 16)
+        .str.to_datetime("%Y-%m-%dT%H:%M", time_unit="us")
+        .dt.replace_time_zone("UTC")
+        .alias("start_utc"),
         pl.col("neutral_site").cast(pl.Boolean).fill_null(False),
     )
     if out["game_id"].n_unique() != out.height:

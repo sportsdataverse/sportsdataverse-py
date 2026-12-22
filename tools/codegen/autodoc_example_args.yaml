@@ -892,6 +892,7 @@ wexp:
 
 # --- venues (docs/docs/reference/subpackages/venues.md); weather: Buffalo, 2023-01-15, and London abroad ---
 venues:
+  load_game_locations: {league: nba, seasons: 2025}
   team_game_locations: {games: {$call: nba.load_nba_schedule, args: {seasons: [2025]}}}  # 2648 rows x 21 cols
   weather_stations_nearest: {lat: 42.774, lon: -78.787}
   weather_observed: {station: KBUF, start: 2023-01-15T15:00:00Z, end: 2023-01-15T21:00:00Z}
