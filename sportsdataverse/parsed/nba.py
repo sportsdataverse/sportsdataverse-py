@@ -167,6 +167,7 @@ from sportsdataverse.nba import RemlFit as RemlFit  # noqa: F401
 from sportsdataverse.nba import RidgeRapmModel as RidgeRapmModel  # noqa: F401
 from sportsdataverse.nba import SeasonGram as SeasonGram  # noqa: F401
 from sportsdataverse.nba import SpmCoefficients as SpmCoefficients  # noqa: F401
+from sportsdataverse.nba import StatMemory as StatMemory  # noqa: F401
 from sportsdataverse.nba import ValidationReport as ValidationReport  # noqa: F401
 from sportsdataverse.nba import WalkForwardResult as WalkForwardResult  # noqa: F401
 from sportsdataverse.nba import add_ctg_shot_zones as add_ctg_shot_zones  # noqa: F401
@@ -504,6 +505,7 @@ from sportsdataverse.nba import player_props as player_props  # noqa: F401
 from sportsdataverse.nba import player_rates as player_rates  # noqa: F401
 from sportsdataverse.nba import player_second_chance_box as player_second_chance_box  # noqa: F401
 from sportsdataverse.nba import player_second_chance_season as player_second_chance_season  # noqa: F401
+from sportsdataverse.nba import player_stat_games as player_stat_games  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_pbp as players_on_court_from_pbp  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_quarter_boxscores as players_on_court_from_quarter_boxscores  # noqa: F401
 from sportsdataverse.nba import players_on_court_from_rotation as players_on_court_from_rotation  # noqa: F401
@@ -548,6 +550,7 @@ from sportsdataverse.nba import shot_selection_quality as shot_selection_quality
 from sportsdataverse.nba import shrink_clutch as shrink_clutch  # noqa: F401
 from sportsdataverse.nba import spotrac_team_cap as spotrac_team_cap  # noqa: F401
 from sportsdataverse.nba import starters_on_court_counts as starters_on_court_counts  # noqa: F401
+from sportsdataverse.nba import stat_line as stat_line  # noqa: F401
 from sportsdataverse.nba import team_game_rates as team_game_rates  # noqa: F401
 from sportsdataverse.nba import team_pace_projection as team_pace_projection  # noqa: F401
 from sportsdataverse.nba import team_play_context as team_play_context  # noqa: F401
@@ -581,6 +584,7 @@ __all__ = [
     "RidgeRapmModel",
     "SeasonGram",
     "SpmCoefficients",
+    "StatMemory",
     "ValidationReport",
     "WalkForwardResult",
     "add_ctg_shot_zones",
@@ -1045,6 +1049,7 @@ __all__ = [
     "player_rates",
     "player_second_chance_box",
     "player_second_chance_season",
+    "player_stat_games",
     "players_on_court_from_pbp",
     "players_on_court_from_quarter_boxscores",
     "players_on_court_from_rotation",
@@ -1089,6 +1094,7 @@ __all__ = [
     "shrink_clutch",
     "spotrac_team_cap",
     "starters_on_court_counts",
+    "stat_line",
     "team_game_rates",
     "team_pace_projection",
     "team_play_context",

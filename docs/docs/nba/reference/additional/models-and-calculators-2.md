@@ -1,10 +1,51 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: game_page–nba_in"
-sidebar_label: "Models and calculators: game_page–nba_in"
+title: "NBA — additional Python functions — Models and calculators: game_minutes–nba_in"
+sidebar_label: "Models and calculators: game_minutes–nba_in"
 sidebar_position: 14
-description: "NBA — additional Python functions — Models and calculators: game_page–nba_in — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: game_minutes–nba_in — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: game_page–nba_in
+# NBA — additional Python functions — Models and calculators: game_minutes–nba_in
+
+### game_minutes {#game_minutes}
+
+`game_minutes(periods: 'int', *, league_id: 'Optional[str]' = None, league: 'Optional[str]' = None, regulation_periods: 'Optional[int]' = None) -> 'int'`
+
+Minutes played in a game of `periods` periods: the league's regulation length plus five per overtime.
+
+Regulation is 48 minutes in the NBA and 40 in the WNBA and both college leagues (two 20-minute
+halves or four 10-minute quarters); every overtime is 5 minutes. A period past the game's
+`regulation_periods` is an overtime, so period 3 of a halves game is the first overtime.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `periods` | `int` |  | Highest period number played. |
+| `league_id` | `Optional[str]` | `None` | Legacy alias: `"00"` NBA / `"10"` WNBA. |
+| `league` | `Optional[str]` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+| `regulation_periods` | `Optional[int]` | `None` | The game's regulation periods (2 or 4); default `game_regulation_periods` for the league without a season (MBB 2, otherwise 4). |
+
+**Returns**
+
+Game minutes.
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `TypeError` | If `periods` is `None` or another non-numeric type. |
+| `ValueError` | If `periods` is a string that is not an integer, the league is unknown, or `league` contradicts `league_id`. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_page import game_minutes
+game_minutes(5)  # 53
+
+# A double-overtime men's college game (two halves + two OTs)
+
+game_minutes(4, league="mbb")  # 50
+```
 
 ### game_page_frames {#game_page_frames}
 

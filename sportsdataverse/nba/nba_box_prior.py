@@ -277,6 +277,7 @@ def box_prior_features(
     *,
     game_ids: Sequence[str] | None = None,
     pad_poss: float = BOX_PRIOR_PAD_POSS,
+    line: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """One season's box-prior features: league-relative, padded box rates plus player and lineup context.
@@ -296,6 +297,8 @@ def box_prior_features(
         game_ids: Restrict logs and possessions to these games (a fold's training games: the leakage
             guard of the held-out and chronological tests).
         pad_poss: Padding possessions.
+        line: Already filtered league-relative rates (:func:`~sportsdataverse.nba.nba_stat_memory.stat_line`)
+            to use instead of the padded window rates; a player without a row is league average.
         return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
 
     Returns:
@@ -335,6 +338,10 @@ def box_prior_features(
         (pl.col("height_in").fill_null((pl.col("height_in") * w).sum() / w.filter(pl.col("height_in").is_not_null()).sum())).alias("_h"),
         (pl.col("position_num").fill_null(3.0) - 3.0).alias("position_c"),
     )  # fmt: skip
+    if line is not None:
+        cols = [*[f"{s}_rel" for s in _RATES], "mpg_rel"]
+        f = f.drop(cols).join(line.select("player_id", *cols), on="player_id", how="left", validate="1:1")
+        f = f.with_columns((pl.col("oreb_rel") + pl.col("dreb_rel")).alias("reb_pad"))  # nulls become 0 below
     f = f.with_columns(
         (pl.col("age_c") ** 2).alias("age_c2"),
         (pl.col("_h") - (pl.col("_h") * w).sum() / w.sum()).alias("height_rel"),

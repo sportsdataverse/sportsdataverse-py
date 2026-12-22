@@ -19,7 +19,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 313 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 316 | — |
 
 ## ESPN {#espn}
 
@@ -110,6 +110,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`RidgeRapmModel`](reference/additional/models-and-calculators#RidgeRapmModel)
 - [`SeasonGram`](reference/additional/models-and-calculators#SeasonGram)
 - [`SpmCoefficients`](reference/additional/models-and-calculators#SpmCoefficients)
+- [`StatMemory`](reference/additional/models-and-calculators#StatMemory)
 - [`ValidationReport`](reference/additional/models-and-calculators#ValidationReport)
 - [`WalkForwardResult`](reference/additional/models-and-calculators#WalkForwardResult)
 - [`adjust_efficiency`](reference/additional/models-and-calculators#adjust_efficiency)
@@ -131,7 +132,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`fit_reml_prior_ridge`](reference/additional/models-and-calculators#fit_reml_prior_ridge)
 - [`game_excitement`](reference/additional/models-and-calculators#game_excitement)
 - [`game_lines`](reference/additional/models-and-calculators#game_lines)
-- [`game_minutes`](reference/additional/models-and-calculators#game_minutes)
+- [`game_minutes`](reference/additional/models-and-calculators-2#game_minutes)
 - [`game_page_frames`](reference/additional/models-and-calculators-2#game_page_frames)
 - [`game_page_tables`](reference/additional/models-and-calculators-2#game_page_tables)
 - [`game_regulation_periods`](reference/additional/models-and-calculators-2#game_regulation_periods)
@@ -170,6 +171,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`player_props`](reference/additional/models-and-calculators-4#player_props)
 - [`player_second_chance_box`](reference/additional/models-and-calculators-4#player_second_chance_box)
 - [`player_second_chance_season`](reference/additional/models-and-calculators-4#player_second_chance_season)
+- [`player_stat_games`](reference/additional/models-and-calculators-4#player_stat_games)
 - [`predict_margin`](reference/additional/models-and-calculators-4#predict_margin)
 - [`predict_total`](reference/additional/models-and-calculators-4#predict_total)
 - [`raw_game_efficiency`](reference/additional/models-and-calculators-4#raw_game_efficiency)
@@ -180,7 +182,8 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`season_gram`](reference/additional/models-and-calculators-4#season_gram)
 - [`second_chance_plays`](reference/additional/models-and-calculators-4#second_chance_plays)
 - [`shot_coordinates`](reference/additional/models-and-calculators-4#shot_coordinates)
-- [`team_game_rates`](reference/additional/models-and-calculators-4#team_game_rates)
+- [`stat_line`](reference/additional/models-and-calculators-5#stat_line)
+- [`team_game_rates`](reference/additional/models-and-calculators-5#team_game_rates)
 - [`team_second_chance_box`](reference/additional/models-and-calculators-5#team_second_chance_box)
 - [`team_second_chance_season`](reference/additional/models-and-calculators-5#team_second_chance_season)
 - [`train_box_prior`](reference/additional/models-and-calculators-5#train_box_prior)
