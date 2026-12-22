@@ -19,6 +19,7 @@ from pathlib import Path
 
 import polars as pl
 
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba.nba_game_page import shot_coordinates
 from sportsdataverse.nba.nba_game_splits import team_game_splits
 from sportsdataverse.nba.nba_game_story import _games as _story_games
@@ -211,9 +212,7 @@ def internal(lg: str, pbp: pl.DataFrame, tb: pl.DataFrame, pb: pl.DataFrame, run
     }
     if run_splits:
         s_rows = []
-        for _, one in pbp.sort("game_id", "game_play_number", maintain_order=True).group_by(
-            "game_id", maintain_order=True
-        ):
+        for _, one in _sort_in_play_order(pbp).group_by("game_id", maintain_order=True):
             one = shot_coordinates(one) if {"coordinate_x_raw", "coordinate_y_raw"} <= set(one.columns) else one
             s = team_game_splits(one, league=lg)
             s_rows.append(

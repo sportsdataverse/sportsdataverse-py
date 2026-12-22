@@ -34,8 +34,8 @@ Definitions:
   :func:`~sportsdataverse.nba.nba_second_chance.team_second_chance_box`' and
   :func:`~sportsdataverse.nba.nba_second_chance.player_second_chance_box`': the offense's plays after
   its first offensive rebound of the possession. Like every split here they read the plays in the order
-  given (play order, as the loaders and the game page give them); the box functions sort each game by
-  ``game_play_number`` first.
+  given, so sort them first where a game has a corrected order (``order_index``); the box functions sort each
+  game themselves, by ``order_index`` where every play has one, else by ``game_play_number``.
 * **Live turnover** -- a steal is credited on it: in the turnover's text, or (college) a ``Steal``
   play by the other team beside it within :data:`STEAL_GAP_SECONDS`. ``pts_off_live_tov`` /
   ``pts_off_dead_tov`` are the points a team scored on possessions started by the opponent's live /
