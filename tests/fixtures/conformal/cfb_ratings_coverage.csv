@@ -1,0 +1,111 @@
+target,method,level,scope,part,n,coverage,half
+A game margin,conformal,0.800000,bucket,0,423,0.799054,23.119163
+A game margin,conformal,0.800000,bucket,1,263,0.806084,21.175962
+A game margin,conformal,0.800000,bucket,2,276,0.800725,21.886738
+A game margin,conformal,0.800000,bucket,3,385,0.862338,21.358305
+A game margin,conformal,0.800000,pooled,2024-2025,1347,0.818857,21.886738
+A game margin,conformal,0.800000,season,2020,422,0.817536,22.457302
+A game margin,conformal,0.800000,season,2021,641,0.795632,22.693346
+A game margin,conformal,0.800000,season,2022,648,0.811728,21.759334
+A game margin,conformal,0.800000,season,2023,666,0.812312,22.806508
+A game margin,conformal,0.800000,season,2024,668,0.808383,22.483743
+A game margin,conformal,0.800000,season,2025,679,0.829161,21.886738
+A game margin,conformal,0.900000,bucket,0,423,0.893617,30.710518
+A game margin,conformal,0.900000,bucket,1,263,0.901141,27.418205
+A game margin,conformal,0.900000,bucket,2,276,0.905797,27.005294
+A game margin,conformal,0.900000,bucket,3,385,0.940260,27.201776
+A game margin,conformal,0.900000,pooled,2024-2025,1347,0.910913,27.418205
+A game margin,conformal,0.900000,season,2020,422,0.909953,28.805269
+A game margin,conformal,0.900000,season,2021,641,0.895476,28.571616
+A game margin,conformal,0.900000,season,2022,648,0.919753,28.057850
+A game margin,conformal,0.900000,season,2023,666,0.899399,27.972011
+A game margin,conformal,0.900000,season,2024,668,0.907186,27.815670
+A game margin,conformal,0.900000,season,2025,679,0.914580,27.201776
+A game margin,late weeks only,0.800000,bucket,0,423,0.763593,22.073847
+A game margin,late weeks only,0.800000,bucket,1,263,0.809886,20.521934
+A game margin,late weeks only,0.800000,bucket,2,276,0.804348,20.521934
+A game margin,late weeks only,0.800000,bucket,3,385,0.844156,20.521934
+A game margin,late weeks only,0.800000,pooled,2024-2025,1347,0.804009,20.521934
+A game margin,late weeks only,0.800000,season,2020,422,0.767773,21.090472
+A game margin,late weeks only,0.800000,season,2021,641,0.811232,22.986060
+A game margin,late weeks only,0.800000,season,2022,648,0.805556,21.759334
+A game margin,late weeks only,0.800000,season,2023,666,0.791291,21.502205
+A game margin,late weeks only,0.800000,season,2024,668,0.803892,22.073847
+A game margin,late weeks only,0.800000,season,2025,679,0.804124,20.521934
+A game margin,late weeks only,0.900000,bucket,0,423,0.877069,28.622136
+A game margin,late weeks only,0.900000,bucket,1,263,0.920152,27.012349
+A game margin,late weeks only,0.900000,bucket,2,276,0.916667,27.012349
+A game margin,late weeks only,0.900000,bucket,3,385,0.940260,27.012349
+A game margin,late weeks only,0.900000,pooled,2024-2025,1347,0.911656,27.012349
+A game margin,late weeks only,0.900000,season,2020,422,0.867299,27.001974
+A game margin,late weeks only,0.900000,season,2021,641,0.898596,28.708775
+A game margin,late weeks only,0.900000,season,2022,648,0.901235,27.665894
+A game margin,late weeks only,0.900000,season,2023,666,0.887387,27.625159
+A game margin,late weeks only,0.900000,season,2024,668,0.913174,28.622136
+A game margin,late weeks only,0.900000,season,2025,679,0.910162,27.012349
+A game margin,shipped margin_sd,0.800000,bucket,0,423,0.787234,21.835845
+A game margin,shipped margin_sd,0.800000,bucket,1,263,0.821293,21.835845
+A game margin,shipped margin_sd,0.800000,bucket,2,276,0.811594,21.835845
+A game margin,shipped margin_sd,0.800000,bucket,3,385,0.857143,21.835845
+A game margin,shipped margin_sd,0.800000,pooled,2024-2025,1347,0.818857,21.835845
+A game margin,shipped margin_sd,0.800000,season,2020,422,0.779621,21.835845
+A game margin,shipped margin_sd,0.800000,season,2021,641,0.781591,21.835845
+A game margin,shipped margin_sd,0.800000,season,2022,648,0.797840,21.835845
+A game margin,shipped margin_sd,0.800000,season,2023,666,0.797297,21.835845
+A game margin,shipped margin_sd,0.800000,season,2024,668,0.803892,21.835845
+A game margin,shipped margin_sd,0.800000,season,2025,679,0.833579,21.835845
+A game margin,shipped margin_sd,0.900000,bucket,0,423,0.872340,28.026003
+A game margin,shipped margin_sd,0.900000,bucket,1,263,0.916350,28.026003
+A game margin,shipped margin_sd,0.900000,bucket,2,276,0.913043,28.026003
+A game margin,shipped margin_sd,0.900000,bucket,3,385,0.937662,28.026003
+A game margin,shipped margin_sd,0.900000,pooled,2024-2025,1347,0.907944,28.026003
+A game margin,shipped margin_sd,0.900000,season,2020,422,0.883886,28.026003
+A game margin,shipped margin_sd,0.900000,season,2021,641,0.887676,28.026003
+A game margin,shipped margin_sd,0.900000,season,2022,648,0.902778,28.026003
+A game margin,shipped margin_sd,0.900000,season,2023,666,0.893393,28.026003
+A game margin,shipped margin_sd,0.900000,season,2024,668,0.902695,28.026003
+A game margin,shipped margin_sd,0.900000,season,2025,679,0.913108,28.026003
+B season-end rating,conformal,0.800000,bucket,0,971,0.765191,0.219461
+B season-end rating,conformal,0.800000,bucket,1,1080,0.776852,0.121418
+B season-end rating,conformal,0.800000,bucket,2,1080,0.758333,0.070416
+B season-end rating,conformal,0.800000,bucket,3,1080,0.756481,0.025519
+B season-end rating,conformal,0.800000,pooled,2024-2025,4211,0.764189,0.090667
+B season-end rating,conformal,0.800000,season,2020,1475,0.589831,0.061906
+B season-end rating,conformal,0.800000,season,2021,1894,0.873284,0.121458
+B season-end rating,conformal,0.800000,season,2022,1924,0.874740,0.120407
+B season-end rating,conformal,0.800000,season,2023,1952,0.859631,0.119361
+B season-end rating,conformal,0.800000,season,2024,2079,0.742665,0.089776
+B season-end rating,conformal,0.800000,season,2025,2132,0.785178,0.090667
+B season-end rating,conformal,0.900000,bucket,0,971,0.863028,0.280452
+B season-end rating,conformal,0.900000,bucket,1,1080,0.882407,0.158061
+B season-end rating,conformal,0.900000,bucket,2,1080,0.873148,0.087732
+B season-end rating,conformal,0.900000,bucket,3,1080,0.858333,0.039704
+B season-end rating,conformal,0.900000,pooled,2024-2025,4211,0.869390,0.113603
+B season-end rating,conformal,0.900000,season,2020,1475,0.698305,0.090645
+B season-end rating,conformal,0.900000,season,2021,1894,0.956177,0.161293
+B season-end rating,conformal,0.900000,season,2022,1924,0.963617,0.160856
+B season-end rating,conformal,0.900000,season,2023,1952,0.940061,0.160856
+B season-end rating,conformal,0.900000,season,2024,2079,0.855219,0.113603
+B season-end rating,conformal,0.900000,season,2025,2132,0.883208,0.112726
+B season-end rating,late weeks only,0.800000,bucket,0,971,0.240989,0.059535
+B season-end rating,late weeks only,0.800000,bucket,1,1080,0.424074,0.059535
+B season-end rating,late weeks only,0.800000,bucket,2,1080,0.650000,0.059535
+B season-end rating,late weeks only,0.800000,bucket,3,1080,0.933333,0.059535
+B season-end rating,late weeks only,0.800000,pooled,2024-2025,4211,0.570411,0.059535
+B season-end rating,late weeks only,0.800000,season,2020,1475,0.475254,0.049778
+B season-end rating,late weeks only,0.800000,season,2021,1894,0.719113,0.087362
+B season-end rating,late weeks only,0.800000,season,2022,1924,0.529106,0.049211
+B season-end rating,late weeks only,0.800000,season,2023,1952,0.606045,0.053819
+B season-end rating,late weeks only,0.800000,season,2024,2079,0.528139,0.047551
+B season-end rating,late weeks only,0.800000,season,2025,2132,0.611632,0.059535
+B season-end rating,late weeks only,0.900000,bucket,0,971,0.338826,0.082560
+B season-end rating,late weeks only,0.900000,bucket,1,1080,0.557407,0.082560
+B season-end rating,late weeks only,0.900000,bucket,2,1080,0.789815,0.082560
+B season-end rating,late weeks only,0.900000,bucket,3,1080,0.978704,0.082560
+B season-end rating,late weeks only,0.900000,pooled,2024-2025,4211,0.674662,0.082560
+B season-end rating,late weeks only,0.900000,season,2020,1475,0.595932,0.070154
+B season-end rating,late weeks only,0.900000,season,2021,1894,0.823126,0.130490
+B season-end rating,late weeks only,0.900000,season,2022,1924,0.659044,0.072667
+B season-end rating,late weeks only,0.900000,season,2023,1952,0.697746,0.074935
+B season-end rating,late weeks only,0.900000,season,2024,2079,0.638288,0.069768
+B season-end rating,late weeks only,0.900000,season,2025,2132,0.710131,0.082560
