@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from tools import maintainer_inventory
 from tools.quality_scoreboard import _target_regressions, handwritten_files, mypy_targets
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,3 +73,9 @@ def test_configured_and_protected_mypy_paths_agree():
     assert not [path for path in actual if not (ROOT / path).is_file()]
     assert board["metrics"]["mypy_checked_files"]["value"] == len(actual)
     assert _handwritten_count_matches(board, actual, len(set(actual).intersection(handwritten_files(ROOT))))
+
+
+def test_maintainer_guide_matches_the_protected_inventory():
+    guide = maintainer_inventory.GUIDE.read_text(encoding="utf-8")
+    expected = maintainer_inventory.update(guide, maintainer_inventory.render(ROOT))
+    assert guide == expected, "Refresh the module table with python -m tools.maintainer_inventory"
