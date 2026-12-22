@@ -13,6 +13,9 @@ from typing import Any
 import polars as pl
 
 _Key = tuple[str, str, str]
+_Row = dict[str, Any]
+_Names = dict[tuple[str, str], set[str]]
+_Event = list[tuple[_Key, int, float]]
 
 
 def _name(value: str) -> str:
@@ -47,17 +50,7 @@ def _rush_gain(row: dict[str, Any]) -> int | None:
     return None
 
 
-def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) -> pl.DataFrame:
-    """Use a play-derived correction only when the count and resulting yards agree exactly."""
-    if not official or long.is_empty():
-        return long
-    # Most games have none of these specific attribution cases.
-    if not any(
-        long[k].cast(pl.Float64, strict=False).fill_null(0).ne(0).any()
-        for k in ("aborted_play", "penalty_declined", "yds_lateral")
-        if k in long.columns
-    ):
-        return long
+def _official_lines(official: list[_Row]) -> tuple[dict[_Key, list[_Row]], _Names]:
     lines: dict[_Key, list[dict[str, Any]]] = defaultdict(list)
     names: dict[tuple[str, str], set[str]] = defaultdict(set)
     for line in official:
@@ -69,6 +62,48 @@ def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) ->
         if label := _name(str(line.get("athlete") or "")):
             names[team, label].add(pid)
 
+    return lines, names
+
+
+def _events(rows: list[_Row], names: _Names) -> tuple[dict[_Key, list[int]], dict[_Key, int], list[_Event]]:
+    indices: dict[_Key, list[int]] = defaultdict(list)
+    targets: dict[_Key, int] = defaultdict(int)
+    pending: list[_Event] = []
+    for i, row in enumerate(rows):
+        team, pid = str(row["pos_team"]), str(row["player_id"])
+        if row["role"] == "rush":
+            key = (team, pid, "rushing")
+            indices[key].append(i)
+            gain = _rush_gain(row)
+            if gain is not None and gain != row["yards"]:
+                pending.append([(key, i, gain - row["yards"])])
+            continue
+        key = (team, pid, "receiving")
+        targets[key] += 1
+        if not row["u_completion"]:
+            continue
+        indices[key].append(i)
+        lateral = row.get("yds_lateral")
+        if isinstance(lateral, (int, float)) and lateral and (recipient := row.get("lateral_player_name")):
+            matches = names[team, _name(str(recipient))]
+            if len(matches) == 1 and pid not in matches:
+                other = (team, next(iter(matches)), "receiving")
+                pending.append([(key, i, -lateral), (other, -1, lateral)])
+
+    return indices, targets, pending
+
+
+def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) -> pl.DataFrame:
+    """Use a play-derived correction only when the count and resulting yards agree exactly."""
+    if not official or long.is_empty() or long["yards"].null_count():
+        return long
+    # Most games have none of these specific attribution cases.
+    if not any(
+        long[k].cast(pl.Float64, strict=False).fill_null(0).ne(0).any()
+        for k in ("aborted_play", "penalty_declined", "yds_lateral")
+        if k in long.columns
+    ):
+        return long
     keys = {
         "pos_team",
         "player_id",
@@ -92,32 +127,10 @@ def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) ->
         "yds_lateral",
     }
     rows = long.select(sorted(keys.intersection(long.columns))).to_dicts()
-    indices: dict[_Key, list[int]] = defaultdict(list)
-    targets: dict[_Key, int] = defaultdict(int)
-    pending: list[list[tuple[_Key, int, float]]] = []
-    for i, row in enumerate(rows):
-        team, pid = str(row["pos_team"]), str(row["player_id"])
-        if row["yards"] is None:
-            return long
-        if row["role"] == "rush":
-            key = (team, pid, "rushing")
-            indices[key].append(i)
-            gain = _rush_gain(row)
-            if gain is not None and gain != row["yards"]:
-                pending.append([(key, i, gain - row["yards"])])
-            continue
-        key = (team, pid, "receiving")
-        targets[key] += 1
-        if not row["u_completion"]:
-            continue
-        indices[key].append(i)
-        lateral = row.get("yds_lateral")
-        if isinstance(lateral, (int, float)) and lateral and (recipient := row.get("lateral_player_name")):
-            matches = names[team, _name(str(recipient))]
-            if len(matches) == 1 and pid not in matches:
-                other = (team, next(iter(matches)), "receiving")
-                pending.append([(key, i, -lateral), (other, -1, lateral)])
-
+    lines, names = _official_lines(official)
+    indices, targets, pending = _events(rows, names)
+    if not pending:
+        return long
     affected = Counter(key for event in pending for key, _, _ in event)
 
     def matches_box(key: _Key, delta: float) -> bool:
@@ -139,4 +152,4 @@ def reconcile_usage_yards(long: pl.DataFrame, official: list[dict[str, Any]]) ->
         if all(matches_box(key, delta) for key, _, delta in event):
             for key, i, delta in event:
                 adjustments[indices[key][0] if i == -1 else i] += delta
-    return long.with_columns(pl.Series("_usage_yard_delta", adjustments)) if pending else long
+    return long.with_columns(pl.Series("_usage_yard_delta", adjustments))
