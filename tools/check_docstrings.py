@@ -6,9 +6,11 @@ carry ``Args:`` (when it takes parameters), ``Returns:``, ``Raises:`` (when its 
 An ``Example:`` section must hold a napoleon literal block (a ``::``). No docstring may hold a
 ``>>>`` doctest prompt.
 
+An overload group shares its runtime implementation's docstring. Only consecutive, bare
+ellipsis stubs imported from typing with a following implementation qualify.
+
 Only module-level functions and classes are walked: the methods of a public class are not
 checked (the audited modules' dataclass helpers such as ``to_dict`` carry one-line docstrings).
-``@overload`` stubs are skipped: the function they describe carries the docstring.
 
     uv run python tools/check_docstrings.py sportsdataverse/find.py sportsdataverse/validation
 
@@ -54,8 +56,66 @@ def _required(node: ast.AST) -> list[str]:
     return need + ["Example:", "See Also:"]
 
 
-def _is_overload(node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef) -> bool:
-    return any(ast.unparse(d) in ("overload", "_overload", "typing.overload") for d in node.decorator_list)
+def _update_overloads(node: ast.stmt, aliases: dict[str, str]) -> None:
+    """Track the name bound by each import, invalidating aliases when rebound."""
+    typing_modules = {"typing", "typing_extensions"}
+    if isinstance(node, (ast.Import, ast.ImportFrom)):
+        for item in node.names:
+            name = item.asname or item.name.split(".")[0]
+            aliases.pop(name, None)
+            if isinstance(node, ast.Import):
+                if item.name in typing_modules:
+                    aliases[name] = f"{name}.overload"
+            elif item.name == "*":
+                aliases.clear()
+            elif not node.level and node.module in typing_modules and item.name == "overload":
+                aliases[name] = name
+    elif aliases:
+        _invalidate_bindings(node, aliases)
+
+
+def _invalidate_bindings(node: ast.AST, aliases: dict[str, str]) -> None:
+    """Follow module writes without descending into local scopes."""
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        aliases.pop(node.name, None)
+    elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        aliases.pop(node.id, None)
+    elif isinstance(node, ast.Lambda) or (isinstance(node, ast.AnnAssign) and node.value is None):
+        return
+    else:
+        for child in ast.iter_child_nodes(node):
+            # Iteration targets are local. Assignment expressions in filters can still bind module names.
+            if isinstance(node, ast.comprehension) and child is node.target:
+                continue
+            _invalidate_bindings(child, aliases)
+
+
+def _overload_stubs(tree: ast.Module) -> set[ast.stmt]:
+    """Recognize typing aliases, leaving orphan stubs and concrete bodies in the audit."""
+    aliases: dict[str, str] = {}
+    pending: list[ast.FunctionDef | ast.AsyncFunctionDef] = []
+    stubs: set[ast.stmt] = set()
+    for node in tree.body:
+        # Decorators resolve before the function binds its own name.
+        overloaded = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and any(
+            ast.unparse(d) in aliases.values() for d in node.decorator_list
+        )
+        _update_overloads(node, aliases)
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            pending.clear()
+            continue
+        if pending and node.name != pending[-1].name:
+            pending.clear()
+        if not overloaded:
+            stubs.update(pending)
+            pending.clear()
+            continue
+        match node.body:
+            case [ast.Expr(value=ast.Constant(value=value))] if value is Ellipsis:
+                pending.append(node)
+            case _:
+                pending.clear()
+    return stubs
 
 
 def check_file(path: Path) -> tuple[list[str], int, int]:
@@ -63,10 +123,11 @@ def check_file(path: Path) -> tuple[list[str], int, int]:
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     lines: list[str] = []
     missing = prompts = 0
+    stubs = _overload_stubs(tree)
     for node in tree.body:
-        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or node.name.startswith("_"):
+        if node in stubs:
             continue
-        if _is_overload(node):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or node.name.startswith("_"):
             continue
         doc = ast.get_docstring(node) or ""
         gaps = [s for s in _required(node) if s not in doc]
