@@ -63,6 +63,8 @@ from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_
 from sportsdataverse.football.box import _one_name_per_player
 from sportsdataverse.football.box import build_defensive_players_box as _build_defensive_players_box
 from sportsdataverse.football.box import build_specialists_box as _build_specialists_box
+from sportsdataverse.football.box import fill_numbers as _fill_numbers
+from sportsdataverse.football.box import group_totals as _group_totals
 from sportsdataverse.football.espn_box import espn_passes_defended as _espn_passes_defended
 from sportsdataverse.football.espn_box import parse_espn_player_box as _parse_espn_player_box
 from sportsdataverse.football.espn_box import parse_espn_team_box as _parse_espn_team_box
@@ -8143,9 +8145,10 @@ class NFLPlayProcess(object):
             .otherwise(None)
         )
         passer_box = (
-            pass_box.fill_null(0.0)
-            .group_by(["pos_team", "passer_player_name"])
-            .agg(
+            _group_totals(
+                pass_box,
+                ["pos_team", "passer_player_name"],
+                fill=_fill_numbers,
                 Comp=pl.col("completion").sum(),
                 Att=pl.col("pass_attempt").sum(),
                 Yds=pl.col("yds_receiving").sum(),
@@ -8188,8 +8191,9 @@ class NFLPlayProcess(object):
             return pl.when(pl.col(w).sum() > 0).then((pl.col(x) * pl.col(w)).sum() / pl.col(w).sum()).otherwise(0.0)
 
         pass_qbr = (
-            pass_qbr_box.group_by(["pos_team", "athlete_name"])
-            .agg(
+            _group_totals(
+                pass_qbr_box,
+                ["pos_team", "athlete_name"],
                 qbr_epa=wmean("qbr_epa", "weight"),
                 sack_epa=wmean("sack_epa", "sack_weight"),
                 pass_epa=wmean("pass_epa", "pass_weight"),
@@ -8215,12 +8219,17 @@ class NFLPlayProcess(object):
         # on the team row) follow nflverse and ESPN's box: a kneel-down is the kneeler's carry.
         # The EPA / WPA / SR / Fum columns, and the team `rushes` / `rush_yards` the rush rates
         # divide by, stay on designed rushes (`rush_box`); a sack stays a pass play.
-        rush_count_box = play_df.filter(
-            ((pl.col("rush") == True) & (pl.col("scrimmage_play") == True)) | (pl.col("kneel_down") == True)
-        ).fill_null(0.0)
+        rush_count_box = (
+            play_df.select(
+                "pos_team", "rusher_player_name", "yds_rushed", "rush_td", "rush", "scrimmage_play", "kneel_down"
+            )
+            .filter(((pl.col("rush") == True) & (pl.col("scrimmage_play") == True)) | (pl.col("kneel_down") == True))
+            .pipe(_fill_numbers)
+        )
         rusher_count_box = (
-            rush_count_box.group_by(["pos_team", "rusher_player_name"])
-            .agg(
+            _group_totals(
+                rush_count_box,
+                ["pos_team", "rusher_player_name"],
                 Car=pl.len(),
                 Yds=pl.col("yds_rushed").sum(),
                 Rush_TD=pl.col("rush_td").sum(),
@@ -8230,9 +8239,10 @@ class NFLPlayProcess(object):
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         )
         rusher_box = (
-            rush_box.fill_null(0.0)
-            .group_by(["pos_team", "rusher_player_name"])
-            .agg(
+            _group_totals(
+                rush_box,
+                ["pos_team", "rusher_player_name"],
+                fill=_fill_numbers,
                 EPA=pl.col("EPA").sum(),
                 EPA_per_Play=pl.col("EPA").mean(),
                 WPA=pl.col("wpa").sum(),
@@ -8254,9 +8264,10 @@ class NFLPlayProcess(object):
         else:
             _recv_yds = pl.col("yds_receiving")
         receiver_box = (
-            pass_box.fill_null(0.0)
-            .group_by(["pos_team", "receiver_player_name"])
-            .agg(
+            _group_totals(
+                pass_box,
+                ["pos_team", "receiver_player_name"],
+                fill=_fill_numbers,
                 Rec=pl.col("completion").sum(),
                 Tar=pl.col("target").sum(),
                 Yds=_recv_yds.sum(),
@@ -8286,9 +8297,12 @@ class NFLPlayProcess(object):
 
             known = {_key(n): n for n in receiver_box["receiver_player_name"].drop_nulls().to_list()}
             laterals = (
-                pass_box.filter(pl.col("lateral_player_name").is_not_null())
-                .group_by(["pos_team", "lateral_player_name"])
-                .agg(Yds_lateral=pl.col("yds_lateral").fill_null(0).sum())
+                _group_totals(
+                    pass_box,
+                    ["pos_team", "lateral_player_name"],
+                    where=pl.col("lateral_player_name").is_not_null(),
+                    Yds_lateral=pl.col("yds_lateral").fill_null(0).sum(),
+                )
                 .with_columns(
                     pos_team=pl.col("pos_team").cast(pl.Int32),
                     receiver_player_name=pl.col("lateral_player_name").map_elements(
@@ -8305,8 +8319,9 @@ class NFLPlayProcess(object):
             )
 
         team_base_box = (
-            play_df.group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
                 EPA_plays=pl.col("play").sum(),
                 # an interception's statYardage is the RETURN, the defense's yards: zero it, as CFB does
                 total_yards=pl.when(pl.col("int") == True).then(0).otherwise(pl.col("statYardage")).sum(),
@@ -8317,9 +8332,10 @@ class NFLPlayProcess(object):
         )
 
         team_pen_box = (
-            play_df.filter(pl.col("penalty_flag") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("penalty_flag") == True,
                 total_pen_yards=pl.col("statYardage").sum(),
                 EPA_penalty=pl.col("EPA_penalty").sum(),
                 penalty_first_downs_created=pl.col("penalty_1st_conv").sum(),
@@ -8330,9 +8346,10 @@ class NFLPlayProcess(object):
         )
 
         team_scrimmage_box = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("scrimmage_play") == True,
                 scrimmage_plays=pl.col("scrimmage_play").sum(),
                 EPA_overall_off=pl.col("EPA").sum(),
                 EPA_overall_offense=pl.col("EPA").sum(),
@@ -8353,9 +8370,10 @@ class NFLPlayProcess(object):
         )
 
         team_sp_box = (
-            play_df.filter(pl.col("sp") == True)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=pl.col("sp") == True,
                 special_teams_plays=pl.col("sp").sum(),
                 EPA_sp=pl.col("EPA_sp").sum(),
                 EPA_special_teams=pl.col("EPA_sp").sum(),
@@ -8371,10 +8389,11 @@ class NFLPlayProcess(object):
         )
 
         team_scrimmage_box_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_numbers,
                 passes=pl.col("pass").sum(),
                 pass_yards=pl.col("yds_receiving").sum(),
                 # NFL box "net passing yards": gross passing yards less the yards lost to sacks
@@ -8398,10 +8417,11 @@ class NFLPlayProcess(object):
         )
 
         team_scrimmage_box_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_numbers,
                 rushes=pl.col("rush").sum(),
                 rush_yards=pl.col("yds_rushed").sum(),
                 yards_per_rush=pl.col("yds_rushed").mean(),
@@ -8422,8 +8442,9 @@ class NFLPlayProcess(object):
         # nflverse / ESPN box totals (kneel-downs included; see rush_count_box). `rushes` /
         # `rush_yards` above stay designed rushes: the rush rates and EPA divide by them.
         team_rush_count_box = (
-            rush_count_box.group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                rush_count_box,
+                ["pos_team"],
                 rushing_attempts=pl.len(),
                 rushing_yards=pl.col("yds_rushed").sum(),
             )
@@ -8432,10 +8453,11 @@ class NFLPlayProcess(object):
         )
 
         team_rush_base_box = (
-            play_df.filter((pl.col("scrimmage_play") == True))
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("scrimmage_play") == True),
+                fill=_fill_numbers,
                 rushes_rate=pl.col("rush").mean(),
                 first_downs_created=pl.col("first_down_created").sum(),
                 first_downs_created_rate=pl.col("first_down_created").mean(),
@@ -8445,10 +8467,11 @@ class NFLPlayProcess(object):
         )
 
         team_rush_power_box = (
-            play_df.filter((pl.col("power_rush_attempt") == True) & (pl.col("scrimmage_play") == True))
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("power_rush_attempt") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_numbers,
                 EPA_rushing_power=pl.col("EPA").sum(),
                 EPA_rushing_power_per_play=pl.col("EPA").mean(),
                 rushing_power_success=pl.col("power_rush_success").sum(),
@@ -8468,10 +8491,11 @@ class NFLPlayProcess(object):
         )
 
         team_rush_box = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
+                fill=_fill_numbers,
                 rushing_stuff=pl.col("stuffed_run").sum(),
                 rushing_stuff_rate=pl.col("stuffed_run").mean(),
                 rushing_stopped=pl.col("stopped_run").sum(),
@@ -8491,12 +8515,13 @@ class NFLPlayProcess(object):
         )
 
         team_rush_opp_box = (
-            play_df.filter(
-                (pl.col("rush") == True) & (pl.col("scrimmage_play") == True) & (pl.col("opportunity_run") == True),
-            )
-            .fill_null(0.0)
-            .group_by(["pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["pos_team"],
+                where=(pl.col("rush") == True)
+                & (pl.col("scrimmage_play") == True)
+                & (pl.col("opportunity_run") == True),
+                fill=_fill_numbers,
                 rushing_highlight_yards_per_opp=pl.col("opp_highlight_yards").mean(),
             )
             .with_columns(pl.col(pl.Float32).round(2))
@@ -8574,9 +8599,10 @@ class NFLPlayProcess(object):
         )
 
         def_base_box = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=pl.col("scrimmage_play") == True,
                 scrimmage_plays=pl.col("scrimmage_play").sum(),
                 TFL=pl.col("TFL").sum(),
                 TFL_pass=pl.col("TFL_pass").sum(),
@@ -8599,9 +8625,10 @@ class NFLPlayProcess(object):
         )
 
         def_box_havoc_pass = (
-            play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
                 num_pass_plays=pl.col("pass").sum(),
                 havoc_total_pass=pl.col("havoc").sum(),
                 havoc_total_pass_rate=pl.col("havoc").mean(),
@@ -8616,9 +8643,10 @@ class NFLPlayProcess(object):
         )
 
         def_box_havoc_rush = (
-            play_df.filter((pl.col("rush") == True) & (pl.col("scrimmage_play") == True))
-            .group_by(["def_pos_team"])
-            .agg(
+            _group_totals(
+                play_df,
+                ["def_pos_team"],
+                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
                 havoc_total_rush=pl.col("havoc").sum(),
                 havoc_total_rush_rate=pl.col("havoc").mean(),
             )
@@ -8658,12 +8686,9 @@ class NFLPlayProcess(object):
             .rename({"team": "pos_team"})
             .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         )
-        to_aux = (
-            play_df.filter(pl.col("scrimmage_play") == True)
-            .group_by(["pos_team"])
-            .agg(pass_breakups=pl.col("pass_breakup").sum())
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        to_aux = _group_totals(
+            play_df, ["pos_team"], where=pl.col("scrimmage_play") == True, pass_breakups=pl.col("pass_breakup").sum()
+        ).with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
         # Fumbles sit on the same plays as fumbles_lost (every play, kicks included) and on the
         # team that put the ball on the ground: on a punt pos_team is the KICKING team, so a
         # returner's muff grouped by pos_team lands on the wrong side.

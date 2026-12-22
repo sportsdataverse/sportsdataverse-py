@@ -33,6 +33,7 @@ __all__ = [
     "load_wnba_team_season_stats",
     "load_wnba_player_crosswalk",
     "load_wnba_schedule_crosswalk",
+    "load_wnba_team_power_index",
     "load_wnba_team_crosswalk",
     "load_wnba_player_core",
     "load_wnba_player_impact",
@@ -62,6 +63,7 @@ __all__ = [
     "load_wnba_team_aliases",
     "load_wnba_player_aliases",
     "load_wnba_stats_shot_quality",
+    "load_wnba_stats_team_strength",
 ]
 
 
@@ -1254,6 +1256,86 @@ def load_wnba_schedule_crosswalk(seasons, return_as_pandas: bool = False):
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_team_power_index(seasons, return_as_pandas: bool = False):
+    """Load espn_wnba_team_power_index (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_team_power_index
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2023).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                    |type                                      |
+        |:---------------------------|:-----------------------------------------|
+        |as_of_date                  |Date                                      |
+        |league                      |String                                    |
+        |season                      |Int64                                     |
+        |last_updated                |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id                     |Int64                                     |
+        |team_uid                    |String                                    |
+        |team_abbreviation           |String                                    |
+        |team_display_name           |String                                    |
+        |team_short_display_name     |String                                    |
+        |team_nickname               |String                                    |
+        |bpi                         |Float64                                   |
+        |bpirank                     |Float64                                   |
+        |bpioffense                  |Float64                                   |
+        |bpidefense                  |Float64                                   |
+        |numwins                     |Float64                                   |
+        |numlosses                   |Float64                                   |
+        |numwins_projections         |Float64                                   |
+        |numlosses_projections       |Float64                                   |
+        |projectedw                  |Float64                                   |
+        |projectedl                  |Float64                                   |
+        |chancemakeplayoffs          |Float64                                   |
+        |projdraftslot               |Float64                                   |
+        |chancemakeplayoffs_playoffs |Float64                                   |
+        |chancemakesemifinals        |Float64                                   |
+        |chancemakefinals            |Float64                                   |
+        |chancechampion              |Float64                                   |
+
+    Note:
+        ESPN's WNBA Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Seasons to 2025 were read once and hold the last table ESPN computed; from 2026 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2023.
+
+    Example:
+        Quick start::
+
+            load_wnba_team_power_index(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2023:
+            raise SeasonNotFoundError("season cannot be less than 2023")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_wnba_team_power_index/team_power_index_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_team_power_index: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_team_power_index")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -3262,5 +3344,133 @@ def load_wnba_stats_shot_quality(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_wnba_stats_shot_quality")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_wnba_stats_team_strength(seasons, return_as_pandas: bool = False):
+    """Load wnba_stats_team_strength (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_team_strength
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1997).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name         |type    |
+        |:----------------|:-------|
+        |season           |Int64   |
+        |team_id          |Int64   |
+        |games            |Int64   |
+        |wins             |Int64   |
+        |losses           |Int64   |
+        |poss             |Int64   |
+        |opp_poss         |Int64   |
+        |pts              |Int64   |
+        |opp_pts          |Int64   |
+        |adj_off_rtg      |Float64 |
+        |adj_def_rtg      |Float64 |
+        |adj_net_rtg      |Float64 |
+        |sos              |Float64 |
+        |sov              |Float64 |
+        |off_rtg          |Float64 |
+        |def_rtg          |Float64 |
+        |net_rtg          |Float64 |
+        |pace             |Float64 |
+        |efg_pct          |Float64 |
+        |tov_pct          |Float64 |
+        |orb_pct          |Float64 |
+        |ft_rate          |Float64 |
+        |opp_efg_pct      |Float64 |
+        |opp_tov_pct      |Float64 |
+        |opp_orb_pct      |Float64 |
+        |opp_ft_rate      |Float64 |
+        |adj_off_rtg_rank |Float64 |
+        |adj_def_rtg_rank |Float64 |
+        |adj_net_rtg_rank |Float64 |
+        |sos_rank         |Float64 |
+        |sov_rank         |Float64 |
+        |off_rtg_rank     |Float64 |
+        |def_rtg_rank     |Float64 |
+        |net_rtg_rank     |Float64 |
+        |pace_rank        |Float64 |
+        |efg_pct_rank     |Float64 |
+        |tov_pct_rank     |Float64 |
+        |orb_pct_rank     |Float64 |
+        |ft_rate_rank     |Float64 |
+        |opp_efg_pct_rank |Float64 |
+        |opp_tov_pct_rank |Float64 |
+        |opp_orb_pct_rank |Float64 |
+        |opp_ft_rate_rank |Float64 |
+        |adj_off_rtg_pct  |Float64 |
+        |adj_def_rtg_pct  |Float64 |
+        |adj_net_rtg_pct  |Float64 |
+        |sos_pct          |Float64 |
+        |sov_pct          |Float64 |
+        |off_rtg_pct      |Float64 |
+        |def_rtg_pct      |Float64 |
+        |net_rtg_pct      |Float64 |
+        |pace_pct         |Float64 |
+        |efg_pct_pct      |Float64 |
+        |tov_pct_pct      |Float64 |
+        |orb_pct_pct      |Float64 |
+        |ft_rate_pct      |Float64 |
+        |opp_efg_pct_pct  |Float64 |
+        |opp_tov_pct_pct  |Float64 |
+        |opp_orb_pct_pct  |Float64 |
+        |opp_ft_rate_pct  |Float64 |
+        |adj_off_rtg_n    |Int64   |
+        |adj_def_rtg_n    |Int64   |
+        |adj_net_rtg_n    |Int64   |
+        |sos_n            |Int64   |
+        |sov_n            |Int64   |
+        |off_rtg_n        |Int64   |
+        |def_rtg_n        |Int64   |
+        |net_rtg_n        |Int64   |
+        |pace_n           |Int64   |
+        |efg_pct_n        |Int64   |
+        |tov_pct_n        |Int64   |
+        |orb_pct_n        |Int64   |
+        |ft_rate_n        |Int64   |
+        |opp_efg_pct_n    |Int64   |
+        |opp_tov_pct_n    |Int64   |
+        |opp_orb_pct_n    |Int64   |
+        |opp_ft_rate_n    |Int64   |
+
+    Note:
+        One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.wnba.wnba_team_strength from the WNBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the calendar year. The current season is as of the last nightly refresh.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1997.
+
+    Example:
+        Quick start::
+
+            load_wnba_stats_team_strength(seasons=2026)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1997:
+            raise SeasonNotFoundError("season cannot be less than 1997")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_team_strength/team_strength_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_wnba_stats_team_strength: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_wnba_stats_team_strength")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out

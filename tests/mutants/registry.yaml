@@ -12434,8 +12434,8 @@
   group: nflverse-pbp-columns
   finding: nfl-model-pbp-columns
   file: sportsdataverse/nfl/shield_pbp/parse.py
-  snippet: '"time_of_day": p.get("playStartTime"),'
-  mutant: '"time_of_day": p.get("playEndTime"),'
+  snippet: 'p.get("playDescription") or "", p.get("playStartTime")'
+  mutant: 'p.get("playDescription") or "", p.get("playEndTime")'
   test: tests/nfl/shield_pbp/test_nflverse_columns.py::test_feed_columns_match_nflverse
   expected: kill
   note: nflverse's time_of_day is the snap time, not the play's end.

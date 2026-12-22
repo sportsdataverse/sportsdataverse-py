@@ -1,4 +1,4 @@
-"""SDV-native NFL reference tables (the ``nfl_*`` release tags built by nfl-data), and the release
+"""SDV-native NFL reference tables (the ``nfl_*`` release tags built by nfl-data), ESPN's power index, and the release
 registry every lane G NFL loader reads through.
 
 Hand-written (NFL is not a generated-loader league), so a season with no asset raises ``NoDataError``,
@@ -25,6 +25,7 @@ __all__ = [
     "load_nfl_rushing",
     "load_nfl_team_adjustment_ledger",
     "load_nfl_team_opponent_splits",
+    "load_nfl_team_power_index",
 ]
 
 #: ``load_nfl_<name>`` -> (release url template, first published season, id columns cast to Int64)
@@ -89,6 +90,11 @@ _NFL_TAG_RELEASES: dict[str, tuple[str, int, tuple[str, ...]]] = {
         (),
     ),
     "team_opponent_splits": (SDVRELEASES + "nfl_team_opponent_splits/team_opponent_splits_{season}.parquet", 1999, ()),
+    "team_power_index": (
+        SDVRELEASES + "espn_nfl_team_power_index/team_power_index_{season}.parquet",
+        2015,
+        ("team_id",),
+    ),
 }
 
 
@@ -482,3 +488,44 @@ def load_nfl_team_opponent_splits(
               the release and its assets
     """
     return _load_nfl_tag_release("team_opponent_splits", seasons, return_as_pandas)
+
+
+@cached_loader
+def load_nfl_team_power_index(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+    """Load ESPN's NFL Football Power Index table (``espn_nfl_team_power_index`` release).
+
+    One row per team and read date (``as_of_date``): the rating, its offense, defense and special teams parts,
+    efficiencies, schedule ranks and season odds. Seasons to 2025 were read once and hold the last table ESPN
+    computed; from 2026 a row per team is added every day, so keep the last ``as_of_date`` for the newest table.
+    ``last_updated`` says when ESPN computed it, and that is not always the end of a season: 2015 to 2019 were all
+    computed in October 2020 and 2022 says December 2022. Published 2015-2026; a season with no asset raises
+    NoDataError.
+
+    Args:
+        seasons (int | list[int] | bool | None): Seasons to load, as the season's starting calendar year (2024 = the
+            2024-25 season), 2015 through the current season. Each season is one release asset. ``None`` loads the
+            current season, ``True`` every published season, and ``[]`` an empty frame (no request).
+        return_as_pandas (bool): If True, returns a pandas dataframe. If False,
+            returns a polars dataframe.
+
+    Returns:
+        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+            ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
+
+    Raises:
+        SeasonNotFoundError: If a requested season is before 2015.
+        NoDataError: If a requested season has no published asset.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nfl import load_nfl_team_power_index
+            df = load_nfl_team_power_index(seasons=[2024])
+            print(df.sort("fpirank").select("team_abbreviation", "fpi").head())
+
+        See Also:
+            * ``load_cfb_fpi_weekly`` -- college football's FPI, week by week
+            * `espn_nfl_team_power_index <https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nfl_team_power_index>`_ --
+              the release and its assets
+    """
+    return _load_nfl_tag_release("team_power_index", seasons, return_as_pandas)

@@ -1,10 +1,216 @@
 ---
-title: "NFL — additional Python functions — nflverse data releases: nfl_espn–nfl_players"
-sidebar_label: "nflverse data releases: nfl_espn–nfl_players"
+title: "NFL — additional Python functions — nflverse data releases: nfl_contract–nfl_player"
+sidebar_label: "nflverse data releases: nfl_contract–nfl_player"
 sidebar_position: 6
-description: "NFL — additional Python functions — nflverse data releases: nfl_espn–nfl_players — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — nflverse data releases: nfl_contract–nfl_player — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — nflverse data releases: nfl_espn–nfl_players
+# NFL — additional Python functions — nflverse data releases: nfl_contract–nfl_player
+
+### load_nfl_contract_seasons {#load_nfl_contract_seasons}
+
+`load_nfl_contract_seasons(return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Load NFL cap and cash figures, one row per player and season
+
+The yearly breakdown inside `load_nfl_contracts`, unnested once per player. The upstream "Total" rows are
+dropped and `season` is an integer. Seasons run past the present, to the void years of current contracts.
+
+Money is in millions of dollars and is left as published, so read these with care:
+
+* A team's rows do not add up to its salary cap. What a team is still charged for a player who has left is not
+  here: Russell Wilson's 2024 row is the Steelers' 1.21, with nothing for the Broncos.
+* `cap_number` is the published figure. It is not the sum of the parts on about a third of the rows.
+* `base_salary` and `roster_bonus` in a contract's last years can be large placeholders (such as 99.999999,
+  99.0 or 50.0) that are never meant to be paid. Use `cap_number` or `cash_paid` for future seasons.
+* After a contract voids, its leftover bonus is charged to one season's `cap_number`. The seasons after that
+  show 0 there and still list the bonus shares.
+* `cap_suspect` marks a cap number larger than the whole salary cap, an error at the source.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+One row per `otc_id` and `season`, sorted that way. `gsis_id` joins to the other nflverse tables; it is null on a few percent of rows, and a few ids sit on two Over The Cap players, so key on `otc_id`. The data is Over The Cap's, collected by nflverse, and Over The Cap's terms do not allow commercial use.
+
+| col_name | type | description |
+|---|---|---|
+| `otc_id` | Int32 | Over The Cap player id, the key of this table; the number in source_url. |
+| `gsis_id` | String | NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few ids sit on two Over The Cap players. |
+| `player` | String | Player's name as Over The Cap lists it. |
+| `position` | String | Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value per player, not the position of that season. |
+| `season` | Int32 | NFL season the figures are for. Runs past the present for signed contracts, including void years. |
+| `team` | String | Team nickname as published, under the name used at the time (e.g. "Redskins", "Commanders"); null on a few rows with no team. |
+| `team_abbr` | String | nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers); null where team is null. |
+| `base_salary` | Float64 | Base salary for the season, in millions of dollars. In the last years of a contract it can be a large placeholder (such as 99.999999, 99.0 or 200.0). |
+| `prorated_bonus` | Float64 | Share of signing and similar bonuses charged to this season's cap, in millions of dollars. |
+| `option_bonus` | Float64 | This season's cap share of option bonuses, in millions of dollars. |
+| `roster_bonus` | Float64 | Roster bonus for the season, in millions of dollars. Can be a placeholder (50.0 or 100.0) in the last years of a contract. |
+| `workout_bonus` | Float64 | Offseason workout bonus for the season, in millions of dollars. |
+| `per_game_roster_bonus` | Float64 | Roster bonus paid per game active, season total, in millions of dollars. |
+| `other_bonus` | Float64 | Other bonuses for the season, in millions of dollars. |
+| `guaranteed_salary` | Float64 | Guaranteed money for the season, in millions of dollars. Can include bonuses, so it can be larger than base_salary. |
+| `cap_number` | Float64 | Salary cap charge for the season as published, in millions of dollars. Not always the sum of the salary and bonus columns. |
+| `cap_percent` | Float64 | cap_number as a fraction of that season's salary cap (0.244 = 24.4%). Uses a projected cap for the next seasons. Null before the cap began in 1994, for the uncapped 2010, and for seasons too far ahead to project. |
+| `cash_paid` | Float64 | Cash the player was paid or is due in the season, in millions of dollars. |
+| `cap_suspect` | Boolean | True where cap_percent is above 1, a cap number larger than the whole salary cap and so an error at the source. False where cap_percent is null. |
+| `source` | String | Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial use. |
+| `source_url` | String | The player's Over The Cap page. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `AssetFetchError` | The nflverse file could not be fetched. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_contract_seasons
+seasons = load_nfl_contract_seasons()
+print(seasons.shape)
+
+# The largest cap numbers of 2025
+
+import polars as pl
+seasons.filter(pl.col("season") == 2025).sort("cap_number", descending=True).head(10)
+```
+
+### load_nfl_contracts {#load_nfl_contracts}
+
+`load_nfl_contracts(return_as_pandas=False) -> 'pl.DataFrame'`
+
+Load NFL Historical contracts information
+
+One row per contract, as nflverse publishes it. `season_history` and `contract_history` hold the player's
+whole career and repeat on each of their rows, so exploding them counts every season once per contract. Use
+`load_nfl_contract_seasons` or `load_nfl_contract_history` for those tables.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe containing historical contracts available. The data is Over The Cap's, collected by nflverse, and Over The Cap's terms do not allow commercial use.
+
+| col_name | type | description |
+|---|---|---|
+| `player` | String | Player name |
+| `position` | String | Primary position as reported by NFL.com |
+| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
+| `is_active` | Boolean | Active contract |
+| `year_signed` | Int64 | Year the contract was signed |
+| `years` | Int64 | Contract length |
+| `value` | Float64 | Total contract value |
+| `apy` | Float64 | Average money per contract year |
+| `guaranteed` | Float64 | Total guaranteed money |
+| `apy_cap_pct` | Float64 | Average money per contract year as percentage of the team's salary cap at signing |
+| `inflated_value` | Float64 | Total contract value inflated to account for the rise of the salary cap |
+| `inflated_apy` | Float64 | Average money per contract year inflated to account for the rise of the salary cap |
+| `inflated_guaranteed` | Float64 | Total guaranteed money inflated to account for the rise of the salary cap |
+| `player_page` | String | Player's OverTheCap url |
+| `otc_id` | Int64 | Over the Cap ID for player |
+| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
+| `date_of_birth` | String |  |
+| `height` | String | Official height, in inches |
+| `weight` | String | Official weight, in pounds |
+| `college` | String | Official college (usually the last one attended) |
+| `draft_year` | Int64 | Year that player was drafted |
+| `draft_round` | Int64 | Round that player was drafted in |
+| `draft_overall` | Int64 |  |
+| `draft_team` | String | Team that drafted player |
+| `season_history` | List | List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus, option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus, other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player; load_nfl_contract_seasons() unnests it once. |
+| `contract_history` | List | List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status, year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_contracts
+contracts = load_nfl_contracts()
+contracts.shape
+
+# Pandas round-trip with sort by APY
+
+contracts_pd = load_nfl_contracts(return_as_pandas=True)
+contracts_pd.sort_values("apy", ascending=False).head()
+```
+
+### load_nfl_draft_picks {#load_nfl_draft_picks}
+
+`load_nfl_draft_picks(return_as_pandas=False) -> 'pl.DataFrame'`
+
+Load NFL Draft picks information
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+
+**Returns**
+
+Polars dataframe containing NFL Draft picks data available.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `round` | Int64 | Draft round |
+| `pick` | Int64 | Draft overall pick |
+| `team` | String | NFL team. Uses official abbreviations as per NFL.com |
+| `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
+| `pfr_player_id` | String | ID from Pro Football Reference |
+| `cfb_player_id` | String | ID from College Football Reference |
+| `pfr_player_name` | String | Player's name as recorded by PFR |
+| `hof` | Boolean | Whether player has been selected to the Pro Football Hall of Fame |
+| `position` | String | Primary position as reported by NFL.com |
+| `category` | String | Broader category of player positions |
+| `side` | String | O for offense, D for defense, S for special teams |
+| `college` | String | Official college (usually the last one attended) |
+| `age` | Int64 | Age as of last pipeline build, rounded to one decimal. Pipeline is built on a weekly basis. |
+| `to` | Int64 | Final season played in NFL |
+| `allpro` | Int64 | Number of AP First Team All-Pro selections as recorded by PFR |
+| `probowls` | Int64 | Number of Pro Bowls |
+| `seasons_started` | Int64 | Number of seasons recorded as primary starter for position |
+| `w_av` | Int64 | Weighted Approximate Value |
+| `car_av` | Boolean | Career Approximate Value |
+| `dr_av` | Int64 | Draft Approximate Value |
+| `games` | Int64 | Games played in career |
+| `pass_completions` | Int64 | Number of successful completions for a given game |
+| `pass_attempts` | Int64 | Career pass attempts |
+| `pass_yards` | Int64 | Number of yards gained on pass plays |
+| `pass_tds` | Int64 | Career pass touchdowns thrown |
+| `pass_ints` | Int64 | Career pass interceptions thrown |
+| `rush_atts` | Int64 | Career rushing attempts |
+| `rush_yards` | Int64 | The number of rushing yards gained |
+| `rush_tds` | Int64 | Career rushing touchdowns |
+| `receptions` | Int64 | The number of pass receptions. Lateral receptions officially don't count as reception. |
+| `rec_yards` | Int64 | Career receiving yards |
+| `rec_tds` | Int64 | Career receiving touchdowns |
+| `def_solo_tackles` | Int64 | Career solo tackles |
+| `def_ints` | Int64 | Career interceptions |
+| `def_sacks` | Float64 | Number of sacks form this player |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_draft_picks
+picks = load_nfl_draft_picks()
+picks.shape
+
+# Filter to a single year and round
+
+import polars as pl
+r1_2024 = (
+    load_nfl_draft_picks()
+    .filter((pl.col("season") == 2024) & (pl.col("round") == 1))
+)
+```
 
 ### load_nfl_espn_qbr {#load_nfl_espn_qbr}
 
@@ -774,107 +980,4 @@ kicking = load_nfl_player_stats(seasons=[2025], kicking=True)
 # A single season (2025 and 2026 live only in the weekly release)
 
 stats_2025 = load_nfl_player_stats(seasons=[2025])
-```
-
-### load_nfl_players {#load_nfl_players}
-
-`load_nfl_players(return_as_pandas=False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame'`
-
-Load the nflverse NFL player-identity master.
-
-Reads nflverse's published `players.parquet` — a one-row-per-player
-identity master that is the union of **seven** upstream systems (GSIS, ESPN,
-NGS roster, Pro-Football-Reference, OverTheCap, PFF, and the Sleeper / Yahoo
-cross-walk). It is the canonical source for cross-system identifier
-columns (`gsis_id`, `espn_id`, `pfr_id`, `pff_id`, `otc_id`,
-`smart_id`, `esb_id`, `nfl_id`) plus name, position, physical, draft,
-and status fields.
-
-This is the **full identity master**. For an SDV-native, public-source-only
-alternative that does not depend on the nflverse release, see
-`sportsdataverse.nfl.build_nfl_players` (ESPN-athletes tier only) and
-`sportsdataverse.nfl.nfl_players_crosswalk` (a thin ID-only slice of
-this same parquet).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | If `True`, return a `pandas.DataFrame`; otherwise a `polars.DataFrame` (default). |
-| `source` | `str` | `'nflverse'` | Which player-master release to read. `"nflverse"` (the default, also accepts `None`) returns the nflverse seven-system `players.parquet` identity master described above. `"sportsdataverse"` / `"sdv"` returns the SDV-native `nfl_players` release built by `sportsdataverse.nfl.build_nfl_players` from the **public NFL Shield / ESPN-athletes** surface, with `gsis_id` and the other cross-system IDs enriched by a best-effort join against the nflverse player master. The SDV tier is a partial build: its columns are a subset of nflverse's and cross-system IDs are sparser (notably pre-2016), though `espn_id` is populated. The default stays `"nflverse"`. Any other value raises `ValueError`. |
-
-**Returns**
-
-One-row-per-player identity master. `return_as_pandas` narrows the return to a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `gsis_id` | String | NFL Game Statistics & Information System player identifier, the canonical nflverse player key. |
-| `display_name` | String | Player's full display name as published by nflverse. |
-| `common_first_name` | String | Player's commonly used first name (the name they go by, which may differ from their legal first name). |
-| `first_name` | String | Player's legal first name. |
-| `last_name` | String | Player's last name. |
-| `short_name` | String | Abbreviated name (typically first initial plus last name). |
-| `football_name` | String | Player's preferred on-field name as used in broadcast and box-score contexts. |
-| `suffix` | String | Generational or honorific name suffix (e.g., Jr., Sr., III), when present. |
-| `esb_id` | String | Elias Sports Bureau player identifier. |
-| `nfl_id` | String | NFL.com / Shield player identifier. |
-| `pfr_id` | String | Pro-Football-Reference player identifier. |
-| `pff_id` | String | Pro Football Focus player identifier. |
-| `otc_id` | String | OverTheCap player identifier (salary-cap data source). |
-| `espn_id` | String | ESPN athlete identifier. |
-| `smart_id` | String | NFL SMART (Standard Media and Reference Table) globally unique player identifier. |
-| `birth_date` | String | Player's date of birth (ISO YYYY-MM-DD). |
-| `position_group` | String | Broad positional grouping the player belongs to (e.g., QB, RB, WR, DL). |
-| `position` | String | Player's specific listed position abbreviation. |
-| `ngs_position_group` | String | Positional grouping as classified by NFL Next Gen Stats. |
-| `ngs_position` | String | Specific position as classified by NFL Next Gen Stats. |
-| `height` | Int64 | Player's height in inches. |
-| `weight` | Int64 | Player's listed weight in pounds. |
-| `headshot` | String | URL to the player's official headshot image. |
-| `college_name` | String | Name of the college the player attended. |
-| `college_conference` | String | Athletic conference of the player's college. |
-| `jersey_number` | String | Player's uniform / jersey number. |
-| `rookie_season` | Int64 | Season (year) the player entered the league as a rookie. |
-| `last_season` | Int64 | Most recent season (year) the player appeared on an NFL roster. |
-| `latest_team` | String | Abbreviation of the most recent team the player was rostered on. |
-| `status` | String | Player's current roster status (e.g., active, retired, free agent). |
-| `ngs_status` | String | Player status as reported by NFL Next Gen Stats. |
-| `ngs_status_short_description` | String | Short human-readable description of the NFL Next Gen Stats status. |
-| `years_of_experience` | Int64 | Number of accrued NFL seasons of experience. |
-| `pff_position` | String | Player's position as classified by Pro Football Focus. |
-| `pff_status` | String | Player's status as classified by Pro Football Focus. |
-| `draft_year` | Int64 | Year the player was selected in the NFL Draft (null if undrafted). |
-| `draft_round` | Int64 | Round in which the player was drafted (null if undrafted). |
-| `draft_pick` | Int64 | Overall pick number at which the player was drafted (null if undrafted). |
-| `draft_team` | String | Abbreviation of the team that drafted the player (null if undrafted). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `source` is not one of `"nflverse"`, `None`, `"sportsdataverse"`, or `"sdv"`. |
-| `Exception` | Propagates any network / parquet-read error from the underlying `pl.read_parquet` against the release URL. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl import load_nfl_players
-players = load_nfl_players()
-print(players.shape)
-
-# Pandas round-trip
-
-players_pd = load_nfl_players(return_as_pandas=True)
-players_pd.head()
-
-# SDV-native player master (public Shield/ESPN-athletes build; subset of nflverse columns, sparser cross-IDs)
-
-players_sdv = load_nfl_players(source="sdv")
-players_sdv.select(["display_name", "position", "espn_id"]).head()
-
-# Pipeline next step (one line)
-
-import polars as pl
-load_nfl_players().select(["gsis_id", "display_name", "position"]).head()
 ```

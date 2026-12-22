@@ -2903,6 +2903,30 @@ college_baseball_wpa:
   re_before: RE24 of the base-out state before the PA.
   run_value: re_after minus re_before, plus runs scored on the play.
   wpa: Home-perspective win-probability added.
+college_shot_attempts:
+  season: 'Season as its END year (2026 = 2025-26).'
+  metric: 'Always "fg_pct_by_shot_distance".'
+  player_id: 'stats.ncaa.org player id of the shooter as text. The NCAA files a new id every season; null where the chart names no shooter.'
+  player_name: 'Shooter''s name as the shot chart carries it; null when it names nobody.'
+  team_id: 'ESPN team id of the shooting team, as text.'
+  team_name: 'NCAA name of the shooting team.'
+  down: 'Not used for shots; always null.'
+  x: 'Shot distance in feet, from the shot chart.'
+  success: 'Whether the shot was made.'
+  epa: 'Not used for shots; always null.'
+  id_source: 'Always "ncaa": the source of player_id. team_id is ESPN''s.'
+college_shot_events:
+  season: 'Season as its END year (2026 = 2025-26).'
+  entity_type: 'Always "player".'
+  entity_id: 'ESPN athlete id of the shooter as text; it follows the player across seasons and schools.'
+  entity_name: 'Shooter''s name; ESPN leaves it null on about a quarter of women''s shots from 2004 to 2013.'
+  team_id: 'ESPN team id of the shooter''s team for this attempt, as text.'
+  window_unit: 'Event unit: "fga" for every field-goal attempt, "fg3a" for a three-point attempt, which appears under both.'
+  metric: 'Rate the event feeds: "fg_pct" for "fga" rows, "fg3_pct" for "fg3a" rows.'
+  game_id: 'ESPN game id as text; regular-season and postseason games only.'
+  event_date: 'Date of the game, from the schedule.'
+  seq: 'Zero-based order of the shot within its game, in the release''s row order (the play order).'
+  value: '1.0 for a make, 0.0 for a miss.'
 college_softball_re24:
   base_state: 3-char base occupancy code ("_" = empty, "1"/"2"/"3" = occupied), e.g. "1_3" for runners on first and third.
   n: Number of plate appearances observed starting in this base-out state, excluding the bottom of the 7th inning and later.
@@ -4817,7 +4841,7 @@ espn_nfl_pbp_nflverse:
   season_type: REG, POST or PRE.
   side_of_field: Abbreviation of the team whose half the ball is in, or 50 at midfield.
   special: '0/1 flag: special-teams play (kickoff, punt, field goal, extra point).'
-  special_teams_play: '0/1 flag: special-teams play as nflverse flags it (a made field goal is left out).'
+  special_teams_play: '0/1 flag: special-teams play as nflverse flags it (field goals only through 2002).'
   spread_line: 'Home team''s point spread (positive when the home team is favored): the schedule''s when given, else ESPN''s.'
   stadium_id: nflverse stadium id, from the schedule.
   surface: Playing surface, from the schedule.
@@ -12436,6 +12460,45 @@ load_nba_shot_xfg:
   xfg: 'Make chance (0-1): xfg_booster after one logit shift per season so the regular-season mean equals that season''s observed
     regular-season make rate. Every season type gets the same shift.'
   xpoints: 'Expected points of the attempt: xfg x shot_value.'
+load_nba_team_power_index:
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
+  league: League of the table, always `nba` here.
+  season: Season, named by the year it ends (2024 is 2023-24).
+  last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December
+    2022 beside a full-season record.'
+  team_id: ESPN team identifier, the same id as the league's ESPN schedule and roster loaders.
+  team_uid: ESPN composite unique identifier for the team, combining the sport, league and team ids.
+  team_abbreviation: ESPN's team abbreviation.
+  team_display_name: Full team name including location.
+  team_short_display_name: Shortened team name ESPN uses where space is tight.
+  team_nickname: 'Always null: ESPN sends no nickname for NBA teams in this table.'
+  bpi: 'Basketball Power Index: expected point margin against an average opponent on a neutral court.'
+  bpirank: Rank by `bpi` among the 30 teams, 1 the strongest. Null for 2017 to 2020, when ESPN's number is not a rank.
+  bpioffense: Offensive part of `bpi`, in points; the two parts add up to `bpi`.
+  bpidefense: Defensive part of `bpi`, in points, where a higher value is a better defense.
+  playoffbpi: Average BPI over the playoffs, counting past, scheduled and possible later playoff games. Null before 2022.
+  offtalent: Player-based part of offensive BPI, from ESPN's RPM. Filled for 2022 only.
+  deftalent: Player-based part of defensive BPI, from ESPN's RPM. Filled for 2022 only.
+  numwins: Wins in the team's record, playoffs included from 2022 on.
+  numlosses: Losses in the team's record, playoffs included from 2022 on.
+  projectedw: 'Projected overall wins: results to date plus BPI projections of the games left.'
+  projectedl: 'Projected overall losses: results to date plus BPI projections of the games left.'
+  probwindiv: Chance to win the division, as a percentage.
+  probmakeplayoffs: Chance to make the playoffs, as a percentage.
+  top6seed: Chance of a top 6 playoff seed, as a percentage. Null before 2022.
+  playinchance: Chance of being in a Play-In game, as a percentage. Null before 2022.
+  playoffseed: Projected playoff seed. Null before 2022.
+  projdraftslot: Projected draft slot of the team's own pick.
+  probno1draftpick: Chance of the first overall draft pick after all pick trades and swaps, as a percentage.
+  playoffbpi_playoffs: '`playoffbpi` as ESPN repeats it in its playoffs block.'
+  playoffoff: Offensive part of the playoff BPI, in points. Null before 2022.
+  playoffdef: Defensive part of the playoff BPI, in points, where a higher value is a better defense. Null before 2022.
+  probmakeplayoffs_playoffs: '`probmakeplayoffs` as ESPN repeats it in its playoffs block.'
+  probmakeconfsemi: Chance to reach the conference semifinals, as a percentage.
+  probmakeconfchamp: Chance to reach the conference finals, as a percentage.
+  probmaketitlegame: Chance to reach the NBA Finals, as a percentage.
+  probwintitle: Chance to win the NBA Finals, as a percentage.
 load_nba_tracking_value:
   season: NBA season, ending year (2026 = 2025-26). Regular season totals.
   player_id: NBA stats person id.
@@ -19956,6 +20019,63 @@ ajhl_season_id:
   season_yr: 'End year of the season the row belongs to, read from its name: "2025-26", "2025/26" and "2025-2026" are 2026,
     "26-27" is 2027, a compact "2425" is 2025. A preseason or exhibition named with the one year it starts in belongs to the
     next season ("2026 Pre-season" is 2027). Null when the name holds no year.'
+basketball_percentiles:
+  pctile: 'Rung of the ladder, 0.01 to 0.99.'
+  pts: 'Value at this rung among the season''s team-games of: points scored. Null when fewer than half the team-games have it.'
+  possessions: 'Value at this rung among the season''s team-games of: possessions of the game, the mean of the two teams'' estimates (FGA - OREB + TOV + a free-throw share of FTA). Null when fewer than half the team-games have it.'
+  pace: 'Value at this rung among the season''s team-games of: possessions per regulation-length game (48 minutes in the NBA, 40 in the WNBA and college). Null when fewer than half the team-games have it.'
+  off_rtg: 'Value at this rung among the season''s team-games of: points scored per 100 possessions. Null when fewer than half the team-games have it.'
+  net_rtg: 'Value at this rung among the season''s team-games of: offensive rating minus the opponent''s, per 100 possessions. Null when fewer than half the team-games have it.'
+  efg_pct: 'Value at this rung among the season''s team-games of: effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  ts_pct: 'Value at this rung among the season''s team-games of: true shooting percentage, points over two times (FGA + a free-throw share of FTA) (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  fg_pct: 'Value at this rung among the season''s team-games of: field-goal percentage (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  fg2_pct: 'Value at this rung among the season''s team-games of: two-point percentage (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  fg3_pct: 'Value at this rung among the season''s team-games of: three-point percentage (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  ft_pct: 'Value at this rung among the season''s team-games of: free-throw percentage (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  fg3a_rate: 'Value at this rung among the season''s team-games of: three-point attempts per field-goal attempt. Null when fewer than half the team-games have it.'
+  ft_rate: 'Value at this rung among the season''s team-games of: free-throw attempts per field-goal attempt. Null when fewer than half the team-games have it.'
+  tov_pct: 'Value at this rung among the season''s team-games of: turnovers over FGA + a free-throw share of FTA + turnovers (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  orb_pct: 'Value at this rung among the season''s team-games of: offensive rebounds over own offensive plus opponent defensive rebounds (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  drb_pct: 'Value at this rung among the season''s team-games of: defensive rebounds over own defensive plus opponent offensive rebounds (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  ast_pct: 'Value at this rung among the season''s team-games of: assists per made field goal (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  stl_pct: 'Value at this rung among the season''s team-games of: steals per opponent possession (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  blk_pct: 'Value at this rung among the season''s team-games of: blocks per opponent two-point attempt (a 0-1 fraction). Null when fewer than half the team-games have it.'
+  reb: 'Value at this rung among the season''s team-games of: total rebounds as the box reports them; some older seasons include team rebounds. Null when fewer than half the team-games have it.'
+  ast: 'Value at this rung among the season''s team-games of: assists. Null when fewer than half the team-games have it.'
+  stl: 'Value at this rung among the season''s team-games of: steals. Null when fewer than half the team-games have it.'
+  blk: 'Value at this rung among the season''s team-games of: blocks. Null when fewer than half the team-games have it.'
+  tov: 'Value at this rung among the season''s team-games of: turnovers, team turnovers included. Null when fewer than half the team-games have it.'
+  season: 'Season the ladder covers, as its END year (calendar year for the WNBA).'
+  team_games: 'Team-games ranked: two per counted game.'
+basketball_team_games:
+  season: 'Season as its END year (calendar year for the WNBA).'
+  game_id: 'ESPN game id; two rows a game, one for each team.'
+  team_id: 'ESPN id of the team the row describes.'
+  opponent_team_id: 'ESPN id of the opponent.'
+  pts: 'Points scored; null when the box cannot support it.'
+  possessions: 'Possessions of the game, the mean of the two teams'' estimates (FGA - OREB + TOV + a free-throw share of FTA); null when the box cannot support it.'
+  pace: 'Possessions per regulation-length game (48 minutes in the NBA, 40 in the WNBA and college); null when the box cannot support it.'
+  off_rtg: 'Points scored per 100 possessions; null when the box cannot support it.'
+  net_rtg: 'Offensive rating minus the opponent''s, per 100 possessions; null when the box cannot support it.'
+  efg_pct: 'Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA (a 0-1 fraction); null when the box cannot support it.'
+  ts_pct: 'True shooting percentage, points over two times (FGA + a free-throw share of FTA) (a 0-1 fraction); null when the box cannot support it.'
+  fg_pct: 'Field-goal percentage (a 0-1 fraction); null when the box cannot support it.'
+  fg2_pct: 'Two-point percentage (a 0-1 fraction); null when the box cannot support it.'
+  fg3_pct: 'Three-point percentage (a 0-1 fraction); null when the box cannot support it.'
+  ft_pct: 'Free-throw percentage (a 0-1 fraction); null when the box cannot support it.'
+  fg3a_rate: 'Three-point attempts per field-goal attempt; null when the box cannot support it.'
+  ft_rate: 'Free-throw attempts per field-goal attempt; null when the box cannot support it.'
+  tov_pct: 'Turnovers over FGA + a free-throw share of FTA + turnovers (a 0-1 fraction); null when the box cannot support it.'
+  orb_pct: 'Offensive rebounds over own offensive plus opponent defensive rebounds (a 0-1 fraction); null when the box cannot support it.'
+  drb_pct: 'Defensive rebounds over own defensive plus opponent offensive rebounds (a 0-1 fraction); null when the box cannot support it.'
+  ast_pct: 'Assists per made field goal (a 0-1 fraction); null when the box cannot support it.'
+  stl_pct: 'Steals per opponent possession (a 0-1 fraction); null when the box cannot support it.'
+  blk_pct: 'Blocks per opponent two-point attempt (a 0-1 fraction); null when the box cannot support it.'
+  reb: 'Total rebounds as the box reports them; some older seasons include team rebounds; null when the box cannot support it.'
+  ast: 'Assists; null when the box cannot support it.'
+  stl: 'Steals; null when the box cannot support it.'
+  blk: 'Blocks; null when the box cannot support it.'
+  tov: 'Turnovers, team turnovers included; null when the box cannot support it.'
 bchl_season_id:
   game_type_label: 'Game type read from the season name, first match wins: "preseason" (pre-season, preseason), "playoffs"
     (playoff, post), "exhibition", else "regular". One-off events such as all-star games are labeled "regular" too; season
@@ -45324,14 +45444,76 @@ wbb_strength_of_schedule:
   wab_pct: 'Percentile of wab within the season: 100 * (n + 1 - rank) / (n + 1).'
   wab_rank: 'Rank of wab within the season among Division I teams: 1 is best, average ties.'
   wins: Wins in played games, against every opponent (non-Division I included).
+load_nfl_contract_history:
+  amount_earned: Amount the player earned from the contract with this team, in millions of dollars.
+  apy: Average value per year, in millions of dollars.
+  contract_number: Position of the row in the player's published history, starting at 1. Ordered by year signed, but not always
+    in order within a year.
+  contract_type: 'Kind of contract: Drafted, UDFA, Extension, UFA, RFA, ERFA, SFA (street free agent), Practice, Franchise,
+    Transition or Other; null where not given.'
+  effective_apy: Average the player earned per year played under the contract, in millions of dollars, as published.
+  gsis_id: NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few
+    ids sit on two Over The Cap players.
+  guaranteed: Guaranteed money in the contract, in millions of dollars.
+  otc_id: Over The Cap player id, the key of this table with contract_number; the number in source_url.
+  percent_earned: amount_earned as a fraction of the contract's value (0.788 = 78.8%), as published. Can be above 1.
+  player: Player's name as Over The Cap lists it.
+  position: Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value
+    per player, not the position when this contract was signed.
+  source: 'Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial
+    use.'
+  source_url: The player's Over The Cap page.
+  status: How the contract stands or ended (e.g. Active, Expired, Terminated, Extended, Renegotiated, Traded, Retired; Elevated
+    for a practice-squad call-up).
+  team: Nickname of the team that held the contract, under the name used at the time (e.g. "Redskins"). A traded or claimed
+    contract has a row for each team. Null on the one row with no team.
+  team_abbr: nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers);
+    null where team is null.
+  value: Total value of the contract, in millions of dollars. Repeats on each team's row when the contract changed teams,
+    so a sum counts it more than once.
+  year_signed: Year the contract was signed; null where the source has 0.
+  years: Length of the contract in years.
+load_nfl_contract_seasons:
+  base_salary: Base salary for the season, in millions of dollars. In the last years of a contract it can be a large placeholder
+    (such as 99.999999, 99.0 or 200.0).
+  cap_number: Salary cap charge for the season as published, in millions of dollars. Not always the sum of the salary and
+    bonus columns.
+  cap_percent: cap_number as a fraction of that season's salary cap (0.244 = 24.4%). Uses a projected cap for the next seasons.
+    Null before the cap began in 1994, for the uncapped 2010, and for seasons too far ahead to project.
+  cap_suspect: True where cap_percent is above 1, a cap number larger than the whole salary cap and so an error at the source.
+    False where cap_percent is null.
+  cash_paid: Cash the player was paid or is due in the season, in millions of dollars.
+  gsis_id: NFL GSIS player id (e.g. "00-0033077"), for joining other nflverse tables. Null where nflverse has none; a few
+    ids sit on two Over The Cap players.
+  guaranteed_salary: Guaranteed money for the season, in millions of dollars. Can include bonuses, so it can be larger than
+    base_salary.
+  option_bonus: This season's cap share of option bonuses, in millions of dollars.
+  otc_id: Over The Cap player id, the key of this table; the number in source_url.
+  other_bonus: Other bonuses for the season, in millions of dollars.
+  per_game_roster_bonus: Roster bonus paid per game active, season total, in millions of dollars.
+  player: Player's name as Over The Cap lists it.
+  position: Position on the player's active contract, or else the most recently signed one (e.g. QB, LT, ED). It is one value
+    per player, not the position of that season.
+  prorated_bonus: Share of signing and similar bonuses charged to this season's cap, in millions of dollars.
+  roster_bonus: Roster bonus for the season, in millions of dollars. Can be a placeholder (50.0 or 100.0) in the last years
+    of a contract.
+  season: NFL season the figures are for. Runs past the present for signed contracts, including void years.
+  source: 'Where the row comes from: always "nflverse_otc" (Over The Cap, through nflverse). Over The Cap does not allow commercial
+    use.'
+  source_url: The player's Over The Cap page.
+  team: Team nickname as published, under the name used at the time (e.g. "Redskins", "Commanders"); null on a few rows with
+    no team.
+  team_abbr: nflverse abbreviation of the team's current franchise (e.g. "LV" for the Raiders in any city, "TEN" for the Oilers);
+    null where team is null.
+  workout_bonus: Offseason workout bonus for the season, in millions of dollars.
 load_contracts:
-  cols: Placeholder column retained in the contracts loader output schema; contains no meaningful data in this context.
   contract_history: List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status,
-    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of
-    dollars.
-  season_history: List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus,
+    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions
+    of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once.
+  season_history: List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus,
     option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus,
-    other_bonus), money in millions of dollars and a final 'Total' row per nflreadr.
+    other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player;
+    load_nfl_contract_seasons() unnests it once.
 load_depth_charts:
   club_code: Three-letter team abbreviation identifying the NFL club on the depth chart row.
   depth_position: Positional grouping label used to place the player on the team's official depth chart (e.g., 'QB', 'WR1',
@@ -45496,6 +45678,41 @@ load_mbb_ratings:
     so each season is centered at zero with unit spread.
   adj_tempo: Opponent-adjusted possessions per 40 minutes, solved by the same fixed point as the efficiency ratings under
     the additive model that a game's pace is the two teams' tempos less the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
+load_mbb_team_adjustment_ledger:
+  season: Season, named by the year it ends (2025 = 2024-25).
+  game_id: ESPN game id (text).
+  date: Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against.
+  team_id: ESPN team id (text) of the team this row describes.
+  opp_team_id: ESPN team id (text) of its opponent.
+  is_home: True when the team is the home side.
+  neutral_site: True for a neutral-site game (no home edge).
+  poss: Possessions in the game (box estimate averaged over both teams).
+  off_eff: Points scored per 100 possessions in the game.
+  def_eff: Points allowed per 100 possessions in the game.
+  league_avg: 'The season''s mean off_eff over every game row: the solver''s baseline.'
+  home_term: 'Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense
+    and defense terms).'
+  opp_adj_o: The opponent's season adjusted offensive efficiency (adj_o) at the fixed point.
+  opp_adj_d: The opponent's season adjusted defensive efficiency (adj_d) at the fixed point.
+  opp_adj_em: The opponent's season adjusted efficiency margin (adj_em).
+  game_adj_o: 'The game''s offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team''s adj_o is the mean
+    of these over its games.'
+  game_adj_d: 'The game''s defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team''s adj_d is the mean
+    over its games.'
+  game_adj_em: 'game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game''s term in the season adj_em.'
+  games: The team's games in the season (the solver's count).
+  weight: 'The game''s weight in the team''s season rating: 1 / games.'
+  contribution_o: 'game_adj_o * weight: per team these sum to adj_o (to 1e-6).'
+  contribution_d: 'game_adj_d * weight: per team these sum to adj_d (to 1e-6).'
+  contribution_em: 'game_adj_em * weight: per team these sum to adj_em (to 1e-6).'
+  adj_o: The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at
+    1e-4, so it can differ by about 4e-4.
+  adj_d: The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better).
+  adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
+  loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
+    from the graph-Laplacian form). Null for a team whose only game it is.'
+  team: The rated team's display name, from the schedule.
+  opponent: The opponent's display name, from the schedule.
 load_mbb_schedule:
   away_current_rank: Poll ranking ESPN listed for the away team at game time (unranked teams carry a sentinel value).
   away_linescores: Period-by-period scores for the away team as a delimited string from ESPN's schedule feed.
@@ -45563,6 +45780,55 @@ load_mbb_team_group_seasons:
     says which.'
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
+load_mbb_team_power_index:
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
+  league: League of the table, always `mbb` here.
+  season: Season, named by the year it ends (2024 is 2023-24).
+  last_updated: UTC time ESPN stamps on the table. The 2014 to 2016 tables are stamped the morning of the title game, so
+    they leave that game out.
+  team_id: ESPN team identifier, the same id as the league's ESPN schedule and roster loaders.
+  team_uid: ESPN composite unique identifier for the team, combining the sport, league and team ids.
+  team_abbreviation: ESPN's team abbreviation.
+  team_display_name: Full team name including location.
+  team_short_display_name: Shortened team name ESPN uses where space is tight.
+  team_nickname: Short school name, without the mascot.
+  bpi: 'Basketball Power Index: expected point margin against an average opponent on a neutral court.'
+  bpirank: Rank by `bpi` in Division I, 1 the strongest.
+  bpisevendaychangerank: Change in BPI rank over the past seven days. Null before 2017.
+  bpioffense: Offensive part of `bpi`, in points; the two parts add up to `bpi`.
+  bpidefense: Defensive part of `bpi`, in points, where a higher value is a better defense.
+  chancewinconfortie: Chance to win or share the conference regular-season title, as a percentage; 0 or 100 once a season
+    is over. Null for the few teams with no conference play, such as independents.
+  sosremrank: Rank of the schedule still to play by difficulty, 1 the hardest. Null for a team with no games left, so almost
+    empty in a finished season.
+  wins: Wins in the team's record, conference and NCAA tournaments included.
+  losses: Losses in the team's record, conference and NCAA tournaments included.
+  projtotalwins: 'Projected overall wins: results to date plus BPI projections of the games left.'
+  projtotallosses: 'Projected overall losses: results to date plus BPI projections of the games left.'
+  confwins: Conference wins. Null for the few teams with no conference play, such as independents.
+  conflosses: Conference losses. Null for the few teams with no conference play, such as independents.
+  projconfwins: 'Projected conference wins: results to date plus BPI projections of the games left.'
+  projconflosses: 'Projected conference losses: results to date plus BPI projections of the games left.'
+  sorrank: 'Strength of record rank: how hard the team''s record would be for a strong team to match against the same schedule.
+    Many teams share a rank.'
+  projectedtournamentseed: Projected NCAA tournament seed, 1 to 16. Null for teams outside the projected field.
+  projectedtournamentorder: Place of the team in ESPN's projected tournament order, 1 the first team in.
+  top50bpiwins: Wins over teams in the BPI top 50.
+  top50bpilosses: Losses to teams in the BPI top 50.
+  sospastrank: Rank of the schedule played so far by difficulty, 1 the hardest.
+  sosoutofconfpastrank: Rank of the non-conference schedule played so far by difficulty, 1 the hardest. Null in 2021.
+  projectedtournamentseed_tournament: '`projectedtournamentseed` as ESPN repeats it in its tournament block.'
+  projectedtournamentseedactual: Seed the team was given in the NCAA tournament. Null before 2018. In 2020, when no tournament
+    was played, it is an average projected seed with decimals.
+  tournamentregion: 'Always null: ESPN sends no region.'
+  chancencaachampion: Chance to win the NCAA tournament, as a percentage; 100 marks the champion of a finished season. Null
+    before 2017.
+  chancechampgame: Chance to reach the title game, as a percentage. Null before 2017.
+  chancefinal4: Chance to reach the Final Four, as a percentage. Null before 2017.
+  chanceelite8: Chance to reach the Elite Eight, as a percentage. Null before 2017.
+  chancesweet16: Chance to reach the Sweet 16, as a percentage. Null before 2017.
+  chanceroundof32: Chance to reach the round of 32, as a percentage. Null before 2017.
 load_mbb_team_season_stats:
   stat_description: ESPN's prose glossary definition of the statistic named in stat_name, for example defining field goal
     percentage as the ratio of field goals made to field goals attempted.
@@ -50969,13 +51235,13 @@ load_nfl_coach_tendencies:
   ypp_pass: 'yards_pass / passes: yards per pass play. Null when the denominator is 0.'
   ypp_rush: 'yards_rush / rushes: yards per rush. Null when the denominator is 0.'
 load_nfl_contracts:
-  cols: Number of contract columns returned in the contracts dataset (metadata artifact from the loader).
   contract_history: List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status,
-    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of
-    dollars.
-  season_history: List of structs, one per league year covered by the contract (year as a string, team, base_salary, prorated_bonus,
+    year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions
+    of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once.
+  season_history: List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus,
     option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus,
-    other_bonus), money in millions of dollars and a final 'Total' row per nflreadr.
+    other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player;
+    load_nfl_contract_seasons() unnests it once.
 load_nfl_espn_qbr:
   epa_total: Total expected points added across the quarterback's plays (ESPN QBR EPA component).
   exp_sack: QBR points contribution adjustment from expected sacks.
@@ -51362,6 +51628,53 @@ load_nfl_team_group_seasons:
     says which.'
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
+load_nfl_team_power_index:
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
+  league: League of the table, always `nfl` here.
+  season: Season, named by the year it starts.
+  last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December
+    2022 beside a full-season record.'
+  team_id: ESPN team identifier, the same id as the league's ESPN schedule and roster loaders.
+  team_uid: ESPN composite unique identifier for the team, combining the sport, league and team ids.
+  team_abbreviation: ESPN's team abbreviation.
+  team_display_name: Full team name including location.
+  team_short_display_name: Shortened team name ESPN uses where space is tight.
+  team_nickname: Nickname label ESPN carries for the team.
+  fpi: 'Football Power Index: expected point margin against an average opponent on a neutral field.'
+  epaoffense: Offensive part of `fpi`, in points.
+  epadefense: Defensive part of `fpi`, in points, where a higher value is a better defense.
+  epaspecialteams: Special teams part of `fpi`, in points.
+  fpirank: Rank by `fpi` among the 32 teams, 1 the strongest.
+  accomplishmentrank: 'Strength of record rank: how hard the team''s record would be for a strong team to match against
+    the same schedule.'
+  avgsosrank: Rank of the schedule played so far by difficulty, 1 the hardest.
+  sosremainingrank: Rank of the schedule still to play by difficulty, 1 the hardest. Null in every finished season but 2022.
+  gamecontrolrank: 'Game control rank: how hard it would be for a strong team to control games from start to end the way
+    this one did.'
+  avgingamewprank: Rank by average in-game win probability.
+  rankchange7days: Change in FPI rank from the previous week.
+  numwins: Wins in the team's record, playoffs included.
+  numlosses: Losses in the team's record, playoffs included.
+  numties: Ties in the team's record.
+  projectedw: 'Projected overall wins: results to date plus FPI projections of the games left.'
+  projectedl: 'Projected overall losses: results to date plus FPI projections of the games left.'
+  probwinout: Chance to win every remaining game, as a percentage.
+  probwinconf: Chance to win the conference, as a percentage. Null from 2021 on and 0 before; use `probmaketitlegame`.
+  probwindiv: Chance to win the division, as a percentage.
+  probmakeplayoffs: Chance to make the playoffs, as a percentage.
+  probmakedivplayoffs: Chance to reach the divisional round, as a percentage.
+  probmaketitlegame: Chance to reach the Super Bowl, as a percentage.
+  probwintitle: Chance to win the Super Bowl, as a percentage.
+  probmakeconfchamp: Chance to reach the conference championship game, as a percentage.
+  totefficiency: 'Overall efficiency, 0 to 100: offense, defense and special teams per play, adjusted for opponents.'
+  totefficiencyrank: Rank by `totefficiency` among the 32 teams.
+  offefficiency: Offensive efficiency per play, 0 to 100, adjusted for the defenses faced.
+  offefficiencyrank: Rank by `offefficiency` among the 32 teams.
+  defefficiency: Defensive efficiency per play, 0 to 100, adjusted for the offenses faced; higher is better.
+  defefficiencyrank: Rank by `defefficiency` among the 32 teams.
+  stefficiency: Special teams efficiency per play, 0 to 100, adjusted for the units faced.
+  stefficiencyrank: Rank by `stefficiency` among the 32 teams.
 load_nfl_team_stats:
   def_2pt_atts: Number of defensive two-point conversion returns attempted by the team (nflfastR stat id 403).
   def_2pt_made: Number of successful defensive two-point conversion returns by the team (nflfastR stat id 404).
@@ -53919,6 +54232,41 @@ load_wbb_ratings:
   adj_tempo: Opponent-adjusted tempo in possessions per 40 minutes, produced by the same fixed-point adjustment as the efficiencies
     applied to game possessions under the additive model poss = tempo_i + tempo_j minus the season's mean. A season asset built before December 2026 counts overtime in full and reads about 0.5 possessions high.
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
+load_wbb_team_adjustment_ledger:
+  season: Season, named by the year it ends (2025 = 2024-25).
+  game_id: ESPN game id (text).
+  date: Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against.
+  team_id: ESPN team id (text) of the team this row describes.
+  opp_team_id: ESPN team id (text) of its opponent.
+  is_home: True when the team is the home side.
+  neutral_site: True for a neutral-site game (no home edge).
+  poss: Possessions in the game (box estimate averaged over both teams).
+  off_eff: Points scored per 100 possessions in the game.
+  def_eff: Points allowed per 100 possessions in the game.
+  league_avg: 'The season''s mean off_eff over every game row: the solver''s baseline.'
+  home_term: 'Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense
+    and defense terms).'
+  opp_adj_o: The opponent's season adjusted offensive efficiency (adj_o) at the fixed point.
+  opp_adj_d: The opponent's season adjusted defensive efficiency (adj_d) at the fixed point.
+  opp_adj_em: The opponent's season adjusted efficiency margin (adj_em).
+  game_adj_o: 'The game''s offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team''s adj_o is the mean
+    of these over its games.'
+  game_adj_d: 'The game''s defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team''s adj_d is the mean
+    over its games.'
+  game_adj_em: 'game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game''s term in the season adj_em.'
+  games: The team's games in the season (the solver's count).
+  weight: 'The game''s weight in the team''s season rating: 1 / games.'
+  contribution_o: 'game_adj_o * weight: per team these sum to adj_o (to 1e-6).'
+  contribution_d: 'game_adj_d * weight: per team these sum to adj_d (to 1e-6).'
+  contribution_em: 'game_adj_em * weight: per team these sum to adj_em (to 1e-6).'
+  adj_o: The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; wbb_team_ratings stops at
+    1e-4, so it can differ by about 4e-4.
+  adj_d: The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better).
+  adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
+  loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
+    from the graph-Laplacian form). Null for a team whose only game it is.'
+  team: The rated team's display name, from the schedule.
+  opponent: The opponent's display name, from the schedule.
 load_wbb_rosters:
   season: Season as its 4-digit ending year (integer; 2026 = 2025-26). A 'YYYY-YY' string is not accepted.
 load_wbb_schedule:
@@ -54060,6 +54408,84 @@ load_wnba_player_aliases:
   valid_from: First season the id is on that team, inclusive (calendar year).
   valid_to: Last season the id is on that team, inclusive (calendar year). A gap or a change of match method splits the window
     into two rows.
+load_wnba_stats_team_strength:
+  season: 'Season (calendar year).'
+  team_id: 'stats.wnba.com team id (e.g. 1611661313 = New York Liberty).'
+  games: 'Games with at least one possession in the season.'
+  wins: 'Games won. From the schedule''s final scores, regular season only.'
+  losses: 'Games lost. From the schedule''s final scores, regular season only; a game never played counts for neither side.'
+  poss: 'Possessions. The team''s offensive possessions counted from the possession rows.'
+  opp_poss: 'Defensive possessions in the season (the opponents'' offensive possessions).'
+  pts: 'Points scored by the team. Over its offensive possessions.'
+  opp_pts: 'Points scored by the opponent. Over the team''s defensive possessions.'
+  adj_off_rtg: 'Adjusted offensive rating: points per 100 possessions against an average defense on a neutral court. The ridge intercept plus the team''s offense coefficient (points per 100 on each possession on offense, defense and home terms).'
+  adj_def_rtg: 'Adjusted defensive rating: points allowed per 100 possessions against an average offense on a neutral court. The ridge intercept plus the team''s defense coefficient; lower is better.'
+  adj_net_rtg: 'Adjusted net rating: adj_off_rtg minus adj_def_rtg.'
+  sos: 'Strength of schedule: the mean adj_net_rtg of the opponents of the team''s completed games, one weight per game (an opponent met four times counts four times).'
+  sov: 'Strength of victory: the mean adj_net_rtg of the opponents the team beat, one weight per win; null with no win.'
+  off_rtg: 'Offensive rating: points scored per 100 offensive possessions.'
+  def_rtg: 'Defensive rating: points allowed per 100 defensive possessions.'
+  net_rtg: 'Net rating: off_rtg minus def_rtg.'
+  pace: 'Possessions per 40 minutes, computed from the possessions and their game clock.'
+  efg_pct: 'Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction.'
+  tov_pct: 'Turnovers per offensive possession, as a fraction.'
+  orb_pct: 'Offensive rebound rate: offensive rebounds over offensive-rebound chances (own OREB plus the defense''s DREB), as a fraction.'
+  ft_rate: 'Free-throw rate, FTA / FGA.'
+  opp_efg_pct: 'Opponents'' effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction.'
+  opp_tov_pct: 'Opponents'' turnovers per possession (turnovers forced), as a fraction.'
+  opp_orb_pct: 'Opponents'' offensive rebound rate, as a fraction (one minus the team''s defensive rebound rate).'
+  opp_ft_rate: 'Opponents'' free-throw rate, FTA / FGA.'
+  adj_off_rtg_rank: 'Rank of adj_off_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  adj_def_rtg_rank: 'Rank of adj_def_rtg within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  adj_net_rtg_rank: 'Rank of adj_net_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  sos_rank: 'Rank of sos within the season (the highest value ranks 1; the hardest schedule ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  sov_rank: 'Rank of sov within the season (the highest value ranks 1; the strongest wins rank 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  off_rtg_rank: 'Rank of off_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose off_rtg_n is at least 660 offensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  def_rtg_rank: 'Rank of def_rtg within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose def_rtg_n is at least 810 defensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  net_rtg_rank: 'Rank of net_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose net_rtg_n is at least 840 possessions (offense plus defense) (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  pace_rank: 'Rank of pace within the season, 1 = fastest. Among teams with at least half the most games played and pace_n of at least 7.'
+  efg_pct_rank: 'Rank of efg_pct within the season, 1 = best. Among teams with at least half the most games played and efg_pct_n of at least 750.'
+  tov_pct_rank: 'Rank of tov_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose tov_pct_n is at least 1,100 offensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  orb_pct_rank: 'Rank of orb_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose orb_pct_n is at least 220 offensive-rebound chances (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  ft_rate_rank: 'Rank of ft_rate within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose ft_rate_n is at least 720 field-goal attempts (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_efg_pct_rank: 'Rank of opp_efg_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_efg_pct_n is at least 1,300 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_tov_pct_rank: 'Rank of opp_tov_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_tov_pct_n is at least 350 defensive possessions (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_orb_pct_rank: 'Rank of opp_orb_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_orb_pct_n is at least 860 opponent offensive-rebound chances (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_ft_rate_rank: 'Rank of opp_ft_rate within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_ft_rate_n is at least 880 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  adj_off_rtg_pct: 'Percentile of adj_off_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_def_rtg_pct: 'Percentile of adj_def_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_net_rtg_pct: 'Percentile of adj_net_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  sos_pct: 'Percentile of sos within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  sov_pct: 'Percentile of sov within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  off_rtg_pct: 'Percentile of off_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  def_rtg_pct: 'Percentile of def_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  net_rtg_pct: 'Percentile of net_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  pace_pct: 'Percentile of pace within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  efg_pct_pct: 'Percentile of efg_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  tov_pct_pct: 'Percentile of tov_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  orb_pct_pct: 'Percentile of orb_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  ft_rate_pct: 'Percentile of ft_rate within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_efg_pct_pct: 'Percentile of opp_efg_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_orb_pct_pct: 'Percentile of opp_orb_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_ft_rate_pct: 'Percentile of opp_ft_rate within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_off_rtg_n: 'Sample size of adj_off_rtg: the team''s offensive possessions in the season.'
+  adj_def_rtg_n: 'Sample size of adj_def_rtg: the team''s defensive possessions in the season.'
+  adj_net_rtg_n: 'Sample size of adj_net_rtg: the team''s offensive plus defensive possessions in the season.'
+  sos_n: 'Sample size of sos: the completed games against a rated opponent.'
+  sov_n: 'Sample size of sov: the wins against a rated opponent.'
+  off_rtg_n: 'Sample size of off_rtg: the team''s offensive possessions in the season.'
+  def_rtg_n: 'Sample size of def_rtg: the team''s defensive possessions in the season.'
+  net_rtg_n: 'Sample size of net_rtg: the team''s offensive plus defensive possessions in the season.'
+  pace_n: 'Sample size of pace: the game clock the season''s possessions used, in regulation games (48 minutes, 40 in the WNBA and college), rounded: about the games played, overtime adding a little.'
+  efg_pct_n: 'Sample size of efg_pct: the team''s field-goal attempts in the season.'
+  tov_pct_n: 'Sample size of tov_pct: the team''s offensive possessions in the season.'
+  orb_pct_n: 'Sample size of orb_pct: the team''s offensive-rebound chances in the season.'
+  ft_rate_n: 'Sample size of ft_rate: the team''s field-goal attempts in the season.'
+  opp_efg_pct_n: 'Sample size of opp_efg_pct: the opponents'' field-goal attempts in the season.'
+  opp_tov_pct_n: 'Sample size of opp_tov_pct: the team''s defensive possessions in the season.'
+  opp_orb_pct_n: 'Sample size of opp_orb_pct: the opponents'' offensive-rebound chances in the season.'
+  opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponents'' field-goal attempts in the season.'
 load_wnba_team_aliases:
   evidence: The release asset or sportsdataverse/sdv-reference-data file the row came from.
   id_kind: '"team" when source_id is the source''s id for this sport''s team, or "school" when it is one id for every sport
@@ -54460,6 +54886,35 @@ load_wnba_team_group_seasons:
     says which.'
   team_id_source: 'Id space of team_id (in this table: espn).'
   team_name: Team name as of that season, not today's.
+load_wnba_team_power_index:
+  as_of_date: UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily
+    reads began has one. Use `last_updated` for the age of the ratings.
+  league: League of the table, always `wnba` here.
+  season: Season, the calendar year it is played in.
+  last_updated: 'UTC time ESPN stamps on the table. It can predate the rest of the row: NFL 2022 and NBA 2022 say December
+    2022 beside a full-season record.'
+  team_id: ESPN team identifier, the same id as the league's ESPN schedule and roster loaders.
+  team_uid: ESPN composite unique identifier for the team, combining the sport, league and team ids.
+  team_abbreviation: ESPN's team abbreviation.
+  team_display_name: Full team name including location.
+  team_short_display_name: Shortened team name ESPN uses where space is tight.
+  team_nickname: 'Always null: ESPN sends no nickname for WNBA teams in this table.'
+  bpi: 'Basketball Power Index: expected point margin against an average opponent on a neutral court.'
+  bpirank: Rank by `bpi` in the league, 1 the strongest.
+  bpioffense: Offensive part of `bpi`, in points; the two parts add up to `bpi`.
+  bpidefense: Defensive part of `bpi`, in points, where a higher value is a better defense.
+  numwins: Regular-season wins.
+  numlosses: Regular-season losses.
+  numwins_projections: '`numwins` as ESPN repeats it in its projections block.'
+  numlosses_projections: '`numlosses` as ESPN repeats it in its projections block.'
+  projectedw: 'Projected overall wins: results to date plus BPI projections of the games left.'
+  projectedl: 'Projected overall losses: results to date plus BPI projections of the games left.'
+  chancemakeplayoffs: Chance to make the playoffs, as a percentage.
+  projdraftslot: Projected draft slot of the team's own pick.
+  chancemakeplayoffs_playoffs: '`chancemakeplayoffs` as ESPN repeats it in its playoffs block.'
+  chancemakesemifinals: Chance to reach the semifinals, as a percentage.
+  chancemakefinals: Chance to reach the WNBA Finals, as a percentage.
+  chancechampion: Chance to win the championship, as a percentage.
 load_wnba_team_season_stats:
   season: Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted.
   stat_description: Human-readable description of the statistic the row reports.
@@ -94960,6 +95415,11 @@ adjustment_ledger:
   adj_em: 'adj_o - adj_d: the team''s season adjusted efficiency margin.'
   loo_influence: 'How far the team''s adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact,
     from the graph-Laplacian form). Null for a team whose only game it is.'
+main_schedule_group:
+  def_eff: Points allowed per 100 possessions in the game.
+  off_eff: Points scored per 100 possessions in the game.
+  opp_team_id: ESPN team id (text) of its opponent.
+  ot_periods: Overtimes the game went to, 0 when the schedule does not say.
 mbb_adjustment_ledger:
   season: Season, named by the year it ends (2025 = 2024-25).
   game_id: ESPN game id (text).
@@ -96095,6 +96555,84 @@ load_nba_stats_shot_quality:
     share a rank), as nba.com ranks it. 1 on every row while avg_rotation_degrees is all 0.0.
   avg_defender_pressure_score_rank: Rank of avg_defender_pressure_score among the season type's rows (1 = the highest value;
     tied values share a rank), as nba.com ranks it.
+load_nba_stats_team_strength:
+  season: 'Season as its ENDING year (2026 = 2025-26).'
+  team_id: 'stats.nba.com team id (e.g. 1610612737 = Atlanta Hawks).'
+  games: 'Games with at least one possession in the season.'
+  wins: 'Games won. From the schedule''s final scores, regular season only.'
+  losses: 'Games lost. From the schedule''s final scores, regular season only; a game never played counts for neither side.'
+  poss: 'Possessions. The team''s offensive possessions counted from the possession rows.'
+  opp_poss: 'Defensive possessions in the season (the opponents'' offensive possessions).'
+  pts: 'Points scored by the team. Over its offensive possessions.'
+  opp_pts: 'Points scored by the opponent. Over the team''s defensive possessions.'
+  adj_off_rtg: 'Adjusted offensive rating: points per 100 possessions against an average defense on a neutral court. The ridge intercept plus the team''s offense coefficient (points per 100 on each possession on offense, defense and home terms).'
+  adj_def_rtg: 'Adjusted defensive rating: points allowed per 100 possessions against an average offense on a neutral court. The ridge intercept plus the team''s defense coefficient; lower is better.'
+  adj_net_rtg: 'Adjusted net rating: adj_off_rtg minus adj_def_rtg.'
+  sos: 'Strength of schedule: the mean adj_net_rtg of the opponents of the team''s completed games, one weight per game (an opponent met four times counts four times).'
+  sov: 'Strength of victory: the mean adj_net_rtg of the opponents the team beat, one weight per win; null with no win.'
+  off_rtg: 'Offensive rating: points scored per 100 offensive possessions.'
+  def_rtg: 'Defensive rating: points allowed per 100 defensive possessions.'
+  net_rtg: 'Net rating: off_rtg minus def_rtg.'
+  pace: 'Possessions per 48 minutes, computed from the possessions and their game clock.'
+  efg_pct: 'Effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction.'
+  tov_pct: 'Turnovers per offensive possession, as a fraction.'
+  orb_pct: 'Offensive rebound rate: offensive rebounds over offensive-rebound chances (own OREB plus the defense''s DREB), as a fraction.'
+  ft_rate: 'Free-throw rate, FTA / FGA.'
+  opp_efg_pct: 'Opponents'' effective field-goal percentage, (FGM + 0.5 * 3PM) / FGA, as a fraction.'
+  opp_tov_pct: 'Opponents'' turnovers per possession (turnovers forced), as a fraction.'
+  opp_orb_pct: 'Opponents'' offensive rebound rate, as a fraction (one minus the team''s defensive rebound rate).'
+  opp_ft_rate: 'Opponents'' free-throw rate, FTA / FGA.'
+  adj_off_rtg_rank: 'Rank of adj_off_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  adj_def_rtg_rank: 'Rank of adj_def_rtg within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  adj_net_rtg_rank: 'Rank of adj_net_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  sos_rank: 'Rank of sos within the season (the highest value ranks 1; the hardest schedule ranks 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  sov_rank: 'Rank of sov within the season (the highest value ranks 1; the strongest wins rank 1; ties average), among teams that played at least half the most games any team played in the season; null for a non-qualifier, a null value, or fewer than five qualifiers.'
+  off_rtg_rank: 'Rank of off_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose off_rtg_n is at least 1,300 offensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  def_rtg_rank: 'Rank of def_rtg within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose def_rtg_n is at least 2,000 defensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  net_rtg_rank: 'Rank of net_rtg within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose net_rtg_n is at least 2,000 possessions (offense plus defense) (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  pace_rank: 'Rank of pace within the season, 1 = fastest. Among teams with at least half the most games played and pace_n of at least 5.'
+  efg_pct_rank: 'Rank of efg_pct within the season, 1 = best. Among teams with at least half the most games played and efg_pct_n of at least 1,200.'
+  tov_pct_rank: 'Rank of tov_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose tov_pct_n is at least 1,400 offensive possessions (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  orb_pct_rank: 'Rank of orb_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose orb_pct_n is at least 410 offensive-rebound chances (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  ft_rate_rank: 'Rank of ft_rate within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose ft_rate_n is at least 1,300 field-goal attempts (the sample at which the rate is half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_efg_pct_rank: 'Rank of opp_efg_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_efg_pct_n is at least 1,900 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_tov_pct_rank: 'Rank of opp_tov_pct within the season (the highest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_tov_pct_n is at least 960 defensive possessions (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_orb_pct_rank: 'Rank of opp_orb_pct within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_orb_pct_n is at least 1,200 opponent offensive-rebound chances (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  opp_ft_rate_rank: 'Rank of opp_ft_rate within the season (the lowest value ranks 1; ties average), among teams that played at least half the most games any team played in the season, whose opp_ft_rate_n is at least 1,500 opponent field-goal attempts (the sample at which the rate was, on the fit seasons, half signal); null for a non-qualifier, a sample under that gate, a null rate, or fewer than five qualifiers.'
+  adj_off_rtg_pct: 'Percentile of adj_off_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_def_rtg_pct: 'Percentile of adj_def_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_net_rtg_pct: 'Percentile of adj_net_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  sos_pct: 'Percentile of sos within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  sov_pct: 'Percentile of sov within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  off_rtg_pct: 'Percentile of off_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  def_rtg_pct: 'Percentile of def_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  net_rtg_pct: 'Percentile of net_rtg within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  pace_pct: 'Percentile of pace within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  efg_pct_pct: 'Percentile of efg_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  tov_pct_pct: 'Percentile of tov_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  orb_pct_pct: 'Percentile of orb_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  ft_rate_pct: 'Percentile of ft_rate within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_efg_pct_pct: 'Percentile of opp_efg_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_tov_pct_pct: 'Percentile of opp_tov_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_orb_pct_pct: 'Percentile of opp_orb_pct within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  opp_ft_rate_pct: 'Percentile of opp_ft_rate within the season among the same qualified teams: 100 * (n + 1 - rank) / (n + 1), n the number ranked, so the best team is under 100 and nobody is 0; null when the rank is null.'
+  adj_off_rtg_n: 'Sample size of adj_off_rtg: the team''s offensive possessions in the season.'
+  adj_def_rtg_n: 'Sample size of adj_def_rtg: the team''s defensive possessions in the season.'
+  adj_net_rtg_n: 'Sample size of adj_net_rtg: the team''s offensive plus defensive possessions in the season.'
+  sos_n: 'Sample size of sos: the completed games against a rated opponent.'
+  sov_n: 'Sample size of sov: the wins against a rated opponent.'
+  off_rtg_n: 'Sample size of off_rtg: the team''s offensive possessions in the season.'
+  def_rtg_n: 'Sample size of def_rtg: the team''s defensive possessions in the season.'
+  net_rtg_n: 'Sample size of net_rtg: the team''s offensive plus defensive possessions in the season.'
+  pace_n: 'Sample size of pace: the game clock the season''s possessions used, in regulation games (48 minutes, 40 in the WNBA and college), rounded: about the games played, overtime adding a little.'
+  efg_pct_n: 'Sample size of efg_pct: the team''s field-goal attempts in the season.'
+  tov_pct_n: 'Sample size of tov_pct: the team''s offensive possessions in the season.'
+  orb_pct_n: 'Sample size of orb_pct: the team''s offensive-rebound chances in the season.'
+  ft_rate_n: 'Sample size of ft_rate: the team''s field-goal attempts in the season.'
+  opp_efg_pct_n: 'Sample size of opp_efg_pct: the opponents'' field-goal attempts in the season.'
+  opp_tov_pct_n: 'Sample size of opp_tov_pct: the team''s defensive possessions in the season.'
+  opp_orb_pct_n: 'Sample size of opp_orb_pct: the opponents'' offensive-rebound chances in the season.'
+  opp_ft_rate_n: 'Sample size of opp_ft_rate: the opponents'' field-goal attempts in the season.'
 load_nba_stats_zone_defense:
   season: Season as its END year (2027 = the 2026-27 season), matching the asset filename; the loader's seasons argument is
     the START year, so seasons=2026 returns season 2027 (Int64).
@@ -98548,6 +99086,102 @@ calculate_expected_points:
     as outdoors.'
   retractable: 'Roof one-hot for the expected-points model (nflfastR mapping): 1 when the stadium roof is open, closed, retractable
     or missing, otherwise 0.'
+calculate_cfb_player_stats:
+  attempts: 'Pass attempts: completions, incompletions and interceptions, not sacks.'
+  carries: Rushing attempts. Sacks are not carries here; a college box score counts them as rushes.
+  completion_pct: Completions per attempt, as a 0-1 fraction.
+  completions: Passes completed.
+  epa_per_carry: Rushing EPA per carry.
+  epa_per_dropback: Passing EPA per attempt or sack.
+  epa_per_target: Receiving EPA per target.
+  games: Games with at least one play credited to the player.
+  interceptions: Passes intercepted. The feed names no passer on some, so a season can fall short of the box score.
+  passer_rating: 'NCAA passing efficiency: (8.4 x yards + 330 x touchdowns + 100 x completions - 200 x interceptions) / attempts.'
+  passing_epa: Expected points added over all attempts and sacks.
+  passing_first_downs: Completions that gained the distance needed or scored.
+  passing_tds: Touchdown passes thrown.
+  passing_yards: Yards gained on completed passes.
+  player_id: ESPN's athlete id. Null when the feed never gives this player one; the row is then keyed on the name.
+  player_name: The player's name as the feed spells it most often that season.
+  receiving_epa: Expected points added over all targets.
+  receiving_first_downs: Receptions that gained the distance needed or scored.
+  receiving_tds: Receiving touchdowns.
+  receiving_yards: Yards gained on receptions.
+  receptions: Completed passes credited to the player as the receiver.
+  rushing_epa: Expected points added over all carries.
+  rushing_first_downs: Carries that gained the distance needed or scored.
+  rushing_tds: Rushing touchdowns.
+  rushing_yards: Yards gained on carries, sacks left out.
+  sack_yards: Yards lost to sacks, as a negative number.
+  sacks: Times the passer was sacked on a dropback.
+  season: Season the plays are from.
+  targets: Passes the feed credits to the player as the target, from its receiver columns or the play text.
+  team: Name of the player's team, as the play-by-play has it.
+  team_id: ESPN's id of the team on offense. Null for a frame without team ids, such as load_cfb_pbp_r.
+  yards_per_attempt: Passing yards per attempt.
+  yards_per_carry: Rushing yards per carry, sacks left out.
+  yards_per_reception: Receiving yards per reception.
+calculate_cfb_team_stats:
+  attempts: 'Pass attempts: completions, incompletions and interceptions, not sacks.'
+  attempts_allowed: 'The same total for opponents against this defense: pass attempts: completions, incompletions and interceptions,
+    not sacks.'
+  carries: Rushing attempts. Sacks are not carries here; a college box score counts them as rushes.
+  carries_allowed: 'The same total for opponents against this defense: rushing attempts. Sacks are not carries here; a college
+    box score counts them as rushes.'
+  completions: Passes completed.
+  completions_allowed: 'The same total for opponents against this defense: passes completed.'
+  epa: Expected points added over all runs and dropbacks.
+  epa_allowed: 'The same total for opponents against this defense: expected points added over all runs and dropbacks.'
+  epa_per_carry: Rushing EPA per carry.
+  epa_per_carry_allowed: 'The same total for opponents against this defense: rushing EPA per carry.'
+  epa_per_dropback: Passing EPA per attempt or sack.
+  epa_per_dropback_allowed: 'The same total for opponents against this defense: passing EPA per attempt or sack.'
+  epa_per_play: EPA per run or dropback.
+  epa_per_play_allowed: 'The same total for opponents against this defense: EPA per run or dropback.'
+  games: Games with at least one run or dropback by either side.
+  interceptions: Interceptions thrown.
+  interceptions_allowed: Interceptions made by this defense (thrown by opponents).
+  passing_epa: Expected points added over all attempts and sacks.
+  passing_epa_allowed: 'The same total for opponents against this defense: expected points added over all attempts and sacks.'
+  passing_first_downs: Completions that gained the distance needed or scored.
+  passing_first_downs_allowed: 'The same total for opponents against this defense: completions that gained the distance needed
+    or scored.'
+  passing_tds: Passing touchdowns.
+  passing_tds_allowed: 'The same total for opponents against this defense: passing touchdowns.'
+  passing_yards: Yards gained on completed passes.
+  passing_yards_allowed: 'The same total for opponents against this defense: yards gained on completed passes.'
+  plays: Runs and dropbacks on offense.
+  plays_allowed: 'The same total for opponents against this defense: runs and dropbacks on offense.'
+  rushing_epa: Expected points added over all carries.
+  rushing_epa_allowed: 'The same total for opponents against this defense: expected points added over all carries.'
+  rushing_first_downs: Carries that gained the distance needed or scored.
+  rushing_first_downs_allowed: 'The same total for opponents against this defense: carries that gained the distance needed
+    or scored.'
+  rushing_tds: Rushing touchdowns.
+  rushing_tds_allowed: 'The same total for opponents against this defense: rushing touchdowns.'
+  rushing_yards: Yards gained on carries, sacks left out.
+  rushing_yards_allowed: 'The same total for opponents against this defense: yards gained on carries, sacks left out.'
+  sack_yards: Yards lost to sacks, as a negative number.
+  sack_yards_allowed: 'The same total for opponents against this defense: yards lost to sacks, as a negative number.'
+  sacks: Times the team's passers were sacked.
+  sacks_allowed: Sacks made by this defense (the opponents' sacks taken).
+  season: Season the plays are from.
+  success_rate: Share of plays with a positive EPA, as a 0-1 fraction.
+  success_rate_allowed: 'The same total for opponents against this defense: share of plays with a positive EPA, as a 0-1 fraction.'
+  team: Team name, as the play-by-play has it.
+  team_id: ESPN's team id. Null for a frame without team ids, such as load_cfb_pbp_r.
+  total_yards: Passing plus rushing yards, less the yards lost to sacks.
+  total_yards_allowed: 'The same total for opponents against this defense: passing plus rushing yards, less the yards lost
+    to sacks.'
+  yards_per_attempt: Passing yards per attempt.
+  yards_per_attempt_allowed: 'The same total for opponents against this defense: passing yards per attempt.'
+  yards_per_carry: Rushing yards per carry, sacks left out.
+  yards_per_carry_allowed: 'The same total for opponents against this defense: rushing yards per carry, sacks left out.'
+clean_cfb_pbp:
+  away_team_division: 'Division of the away team: fbs, fcs, ii or iii.'
+  home_team_division: 'Division of the home team: fbs, fcs, ii or iii.'
+  td_check: 1 when the play type, once fumbles are settled, does not say touchdown yet; 0 when it does (cfbfastR's
+    working column).
 calculate_nfl_series_conversion_rates:
   def_1st: Share of opponent series against the team whose series result was "First down", as a 0-1 fraction.
   def_fg: Share of opponent series against the team that ended in a field-goal series result, as a 0-1 fraction.

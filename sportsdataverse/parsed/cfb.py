@@ -346,6 +346,8 @@ from sportsdataverse.cfb import add_era_columns as add_era_columns  # noqa: F401
 from sportsdataverse.cfb import add_play_type_canonical as add_play_type_canonical  # noqa: F401
 from sportsdataverse.cfb import assert_rating_scale as assert_rating_scale  # noqa: F401
 from sportsdataverse.cfb import blue_chip_ratio as blue_chip_ratio  # noqa: F401
+from sportsdataverse.cfb import calculate_cfb_player_stats as calculate_cfb_player_stats  # noqa: F401
+from sportsdataverse.cfb import calculate_cfb_team_stats as calculate_cfb_team_stats  # noqa: F401
 from sportsdataverse.cfb import calculate_completion_probability as calculate_completion_probability  # noqa: F401
 from sportsdataverse.cfb import calculate_epa as calculate_epa  # noqa: F401
 from sportsdataverse.cfb import calculate_expected_points as calculate_expected_points  # noqa: F401
@@ -393,6 +395,7 @@ from sportsdataverse.cfb import cfb_touchback_yardline_expr as cfb_touchback_yar
 from sportsdataverse.cfb import cfb_transfer_impact as cfb_transfer_impact  # noqa: F401
 from sportsdataverse.cfb import cfb_transfer_moves as cfb_transfer_moves  # noqa: F401
 from sportsdataverse.cfb import check_box_invariants as check_box_invariants  # noqa: F401
+from sportsdataverse.cfb import clean_cfb_pbp as clean_cfb_pbp  # noqa: F401
 from sportsdataverse.cfb import create_drive_summary as create_drive_summary  # noqa: F401
 from sportsdataverse.cfb import create_situational_stats as create_situational_stats  # noqa: F401
 from sportsdataverse.cfb import dominance_ratings as dominance_ratings  # noqa: F401
@@ -575,6 +578,8 @@ __all__ = [
     "add_play_type_canonical",
     "assert_rating_scale",
     "blue_chip_ratio",
+    "calculate_cfb_player_stats",
+    "calculate_cfb_team_stats",
     "calculate_completion_probability",
     "calculate_epa",
     "calculate_expected_points",
@@ -622,6 +627,7 @@ __all__ = [
     "cfb_transfer_impact",
     "cfb_transfer_moves",
     "check_box_invariants",
+    "clean_cfb_pbp",
     "create_drive_summary",
     "create_situational_stats",
     "dominance_ratings",

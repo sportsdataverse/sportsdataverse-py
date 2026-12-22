@@ -100,6 +100,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fox_cfb_teams](additional/fox-sports-api.md#fox_cfb_teams) | Fox Sports CFB team directory (one row per team). |
 | [fox_to_espn_summary](additional/fox-sports-api.md#fox_to_espn_summary) | Adapt a Fox `cfb/event/{id}/data` payload into the ESPN-summary shape. |
 
+## Play-by-play processing
+
+| Function | Summary |
+|---|---|
+| [clean_cfb_pbp](additional/play-by-play-processing.md#clean_cfb_pbp) | Clean cfbfastR-shaped college football plays: settle each play type and add the play flags. |
+
 ## Models and calculators
 
 | Function | Summary |
@@ -159,9 +165,11 @@ generated API-endpoint wrappers (those have their own reference pages).
 | Function | Summary |
 |---|---|
 | [add_play_type_canonical](additional/analytics.md#add_play_type_canonical) | Append `play_type_canonical` (and optionally `play_type_family`). |
+| [calculate_cfb_player_stats](additional/analytics.md#calculate_cfb_player_stats) | Add up passing, rushing and receiving stats for each college football player from play-by-play. |
+| [calculate_cfb_team_stats](additional/analytics.md#calculate_cfb_team_stats) | Add up each college football team's offense, and what its defense allowed, from play-by-play. |
 | [canonical_play_type_expr](additional/analytics.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
-| [cfb_adjusted_tempo](additional/analytics.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
-| [cfb_game_excitement](additional/analytics.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
+| [cfb_adjusted_tempo](additional/analytics-2.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
+| [cfb_game_excitement](additional/analytics-2.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
 | [cfb_games_from_schedule](additional/analytics-2.md#cfb_games_from_schedule) | Map a `load_cfb_schedule()` frame into the seedr engine `games` schema. |
 | [cfb_player_havoc](additional/analytics-2.md#cfb_player_havoc) | CFB player havoc per season: tackles for loss, sacks, pass breakups, interceptions and forced fumbles, per game. |

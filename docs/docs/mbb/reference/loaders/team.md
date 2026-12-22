@@ -78,6 +78,52 @@ Release: [espn_mens_college_basketball_team_boxscores](https://github.com/sports
 load_mbb_team_boxscore(seasons=2024)
 ```
 
+## load_mbb_team_adjustment_ledger
+
+Release: [mbb_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_team_adjustment_ledger) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_team_adjustment_ledger/mbb_team_adjustment_ledger_{season}.parquet`
+
+:::caution[Coverage]
+How each game adds up to a men's college team's season rating: one row per (season, game_id, team_id) with the game's opponent-adjusted offense, defense and margin, built by mbb_adjustment_ledger. contribution_em is the game's share of adj_em (the shares add up to it), not how far the game moved it: loo_influence is that. Seasons start in 2005, the first with team boxes for most games. A team with no schedule link to the rest is left out of its season. adj_em is the season rating without the preseason prior, as in load_mbb_ratings; the two can differ by a few points for a team with a game that had no ESPN team box, until that season's ratings are rebuilt. Season is the ending year, so 2025 is 2024-25.
+:::
+
+### Returns {#load_mbb_team_adjustment_ledger-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season, named by the year it ends (2025 = 2024-25). |
+| `game_id` | String | ESPN game id (text). |
+| `date` | Date | Calendar day the game was played (ESPN's game_date), the key an as-of cutoff compares against. |
+| `team_id` | String | ESPN team id (text) of the team this row describes. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | True when the team is the home side. |
+| `neutral_site` | Boolean | True for a neutral-site game (no home edge). |
+| `poss` | Float64 | Possessions in the game (box estimate averaged over both teams). |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `league_avg` | Float64 | The season's mean off_eff over every game row: the solver's baseline. |
+| `home_term` | Float64 | Home edge on the net rating for this row: +hfa at home, -hfa away, 0 neutral (split +-hfa/2 between the offense and defense terms). |
+| `opp_adj_o` | Float64 | The opponent's season adjusted offensive efficiency (adj_o) at the fixed point. |
+| `opp_adj_d` | Float64 | The opponent's season adjusted defensive efficiency (adj_d) at the fixed point. |
+| `opp_adj_em` | Float64 | The opponent's season adjusted efficiency margin (adj_em). |
+| `game_adj_o` | Float64 | The game's offensive term: off_eff - (opp_adj_d - league_avg) - home_term / 2. The team's adj_o is the mean of these over its games. |
+| `game_adj_d` | Float64 | The game's defensive term: def_eff - (opp_adj_o - league_avg) + home_term / 2. The team's adj_d is the mean over its games. |
+| `game_adj_em` | Float64 | game_adj_o - game_adj_d = (off_eff - def_eff) + opp_adj_em - home_term: the game's term in the season adj_em. |
+| `games` | Int64 | The team's games in the season (the solver's count). |
+| `weight` | Float64 | The game's weight in the team's season rating: 1 / games. |
+| `contribution_o` | Float64 | game_adj_o * weight: per team these sum to adj_o (to 1e-6). |
+| `contribution_d` | Float64 | game_adj_d * weight: per team these sum to adj_d (to 1e-6). |
+| `contribution_em` | Float64 | game_adj_em * weight: per team these sum to adj_em (to 1e-6). |
+| `adj_o` | Float64 | The team's season adjusted offensive efficiency (no preseason prior), solved to 1e-12; mbb_team_ratings stops at 1e-4, so it can differ by about 4e-4. |
+| `adj_d` | Float64 | The team's season adjusted defensive efficiency (no preseason prior), on the same basis as adj_o (lower is better). |
+| `adj_em` | Float64 | adj_o - adj_d: the team's season adjusted efficiency margin. |
+| `loo_influence` | Float64 | How far the team's adj_em would move without this game: adj_em minus the adj_em of a rerun without it (exact, from the graph-Laplacian form). Null for a team whose only game it is. |
+| `team` | String | The rated team's display name, from the schedule. |
+| `opponent` | String | The opponent's display name, from the schedule. |
+
+```python
+load_mbb_team_adjustment_ledger(seasons=2025)
+```
+
 ## load_mbb_team_season_stats
 
 Release: [espn_mens_college_basketball_team_season_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_team_season_stats) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_team_season_stats/team_season_stats_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/hoopR-mbb-data/blob/main/docs/datasets/team_season_stats.md)
@@ -104,6 +150,64 @@ Release: [espn_mens_college_basketball_team_season_stats](https://github.com/spo
 
 ```python
 load_mbb_team_season_stats(seasons=2025)
+```
+
+## load_mbb_team_power_index
+
+Release: [espn_mbb_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_team_power_index) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_team_power_index/team_power_index_{season}.parquet`
+
+:::caution[Coverage]
+ESPN's men's college Basketball Power Index table, one row per Division I team and read date (as_of_date): the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. Seasons to 2026 were read once and hold the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. From 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
+:::
+
+### Returns {#load_mbb_team_power_index-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `as_of_date` | Date | UTC date the table was read from ESPN. The current season has one read a day; a season finished before daily reads began has one. Use `last_updated` for the age of the ratings. |
+| `league` | String | League of the table, always `mbb` here. |
+| `season` | Int64 | Season, named by the year it ends (2024 is 2023-24). |
+| `last_updated` | Datetime(time_unit='us', time_zone='UTC') | UTC time ESPN stamps on the table. The 2014 to 2016 tables are stamped the morning of the title game, so they leave that game out. |
+| `team_id` | Int64 | ESPN team identifier, the same id as the league's ESPN schedule and roster loaders. |
+| `team_uid` | String | ESPN composite unique identifier for the team, combining the sport, league and team ids. |
+| `team_abbreviation` | String | ESPN's team abbreviation. |
+| `team_display_name` | String | Full team name including location. |
+| `team_short_display_name` | String | Shortened team name ESPN uses where space is tight. |
+| `team_nickname` | String | Short school name, without the mascot. |
+| `bpi` | Float64 | Basketball Power Index: expected point margin against an average opponent on a neutral court. |
+| `bpirank` | Float64 | Rank by `bpi` in Division I, 1 the strongest. |
+| `bpisevendaychangerank` | Float64 | Change in BPI rank over the past seven days. Null before 2017. |
+| `bpioffense` | Float64 | Offensive part of `bpi`, in points; the two parts add up to `bpi`. |
+| `bpidefense` | Float64 | Defensive part of `bpi`, in points, where a higher value is a better defense. |
+| `chancewinconfortie` | Float64 | Chance to win or share the conference regular-season title, as a percentage; 0 or 100 once a season is over. Null for the few teams with no conference play, such as independents. |
+| `sosremrank` | Float64 | Rank of the schedule still to play by difficulty, 1 the hardest. Null for a team with no games left, so almost empty in a finished season. |
+| `wins` | Float64 | Wins in the team's record, conference and NCAA tournaments included. |
+| `losses` | Float64 | Losses in the team's record, conference and NCAA tournaments included. |
+| `projtotalwins` | Float64 | Projected overall wins: results to date plus BPI projections of the games left. |
+| `projtotallosses` | Float64 | Projected overall losses: results to date plus BPI projections of the games left. |
+| `confwins` | Float64 | Conference wins. Null for the few teams with no conference play, such as independents. |
+| `conflosses` | Float64 | Conference losses. Null for the few teams with no conference play, such as independents. |
+| `projconfwins` | Float64 | Projected conference wins: results to date plus BPI projections of the games left. |
+| `projconflosses` | Float64 | Projected conference losses: results to date plus BPI projections of the games left. |
+| `sorrank` | Float64 | Strength of record rank: how hard the team's record would be for a strong team to match against the same schedule. Many teams share a rank. |
+| `projectedtournamentseed` | Float64 | Projected NCAA tournament seed, 1 to 16. Null for teams outside the projected field. |
+| `projectedtournamentorder` | Float64 | Place of the team in ESPN's projected tournament order, 1 the first team in. |
+| `top50bpiwins` | Float64 | Wins over teams in the BPI top 50. |
+| `top50bpilosses` | Float64 | Losses to teams in the BPI top 50. |
+| `sospastrank` | Float64 | Rank of the schedule played so far by difficulty, 1 the hardest. |
+| `sosoutofconfpastrank` | Float64 | Rank of the non-conference schedule played so far by difficulty, 1 the hardest. Null in 2021. |
+| `projectedtournamentseed_tournament` | Float64 | `projectedtournamentseed` as ESPN repeats it in its tournament block. |
+| `projectedtournamentseedactual` | Float64 | Seed the team was given in the NCAA tournament. Null before 2018. In 2020, when no tournament was played, it is an average projected seed with decimals. |
+| `tournamentregion` | Float64 | Always null: ESPN sends no region. |
+| `chancencaachampion` | Float64 | Chance to win the NCAA tournament, as a percentage; 100 marks the champion of a finished season. Null before 2017. |
+| `chancechampgame` | Float64 | Chance to reach the title game, as a percentage. Null before 2017. |
+| `chancefinal4` | Float64 | Chance to reach the Final Four, as a percentage. Null before 2017. |
+| `chanceelite8` | Float64 | Chance to reach the Elite Eight, as a percentage. Null before 2017. |
+| `chancesweet16` | Float64 | Chance to reach the Sweet 16, as a percentage. Null before 2017. |
+| `chanceroundof32` | Float64 | Chance to reach the round of 32, as a percentage. Null before 2017. |
+
+```python
+load_mbb_team_power_index(seasons=2025)
 ```
 
 ## load_mbb_team_crosswalk

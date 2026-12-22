@@ -1276,11 +1276,16 @@ def load_nfl_depth_charts(seasons: List[int], return_as_pandas=False) -> pl.Data
 def load_nfl_contracts(return_as_pandas=False) -> pl.DataFrame:
     """Load NFL Historical contracts information
 
+    One row per contract, as nflverse publishes it. ``season_history`` and ``contract_history`` hold the player's
+    whole career and repeat on each of their rows, so exploding them counts every season once per contract. Use
+    ``load_nfl_contract_seasons`` or ``load_nfl_contract_history`` for those tables.
+
     Args:
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: Polars dataframe containing historical contracts available.
+        pl.DataFrame: Polars dataframe containing historical contracts available. The data is Over The Cap's,
+        collected by nflverse, and Over The Cap's terms do not allow commercial use.
 
     Example:
         Quick start::

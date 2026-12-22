@@ -18,6 +18,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mbb_schedule` | [espn_mens_college_basketball_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_schedules) | — |
 | `load_mbb_team_boxscore` | [espn_mens_college_basketball_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_team_boxscores) | — |
 | `load_mbb_ratings` | [mbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_ratings) | — |
+| `load_mbb_team_adjustment_ledger` | [mbb_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_team_adjustment_ledger) | — |
 | `load_mbb_player_value` | [mbb_player_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_player_value) | — |
 | `load_mbb_shots` | [espn_mens_college_basketball_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_shots) | — |
 | `load_mbb_standings` | [espn_mens_college_basketball_standings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_standings) | — |
@@ -28,6 +29,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_mbb_team_season_stats` | [espn_mens_college_basketball_team_season_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_team_season_stats) | — |
 | `load_mbb_player_crosswalk` | [mbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_crosswalk) | — |
 | `load_mbb_schedule_crosswalk` | [mbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_crosswalk) | — |
+| `load_mbb_team_power_index` | [espn_mbb_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_team_power_index) | — |
 | `load_mbb_team_crosswalk` | [mbb_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_crosswalk) | — |
 | `load_mbb_player_core` | [espn_mens_college_basketball_player_core](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mens_college_basketball_player_core) | — |
 | `load_ncaa_mbb_pbp` | [ncaa_mbb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_mbb_pbp) | — |
@@ -91,7 +93,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Function | Summary |
 |---|---|
 | [load_mbb_team_boxscore](loaders/team.md#load_mbb_team_boxscore) | Release: espn_mens_college_basketball_team_boxscores · asset … |
+| [load_mbb_team_adjustment_ledger](loaders/team.md#load_mbb_team_adjustment_ledger) | Release: mbb_team_adjustment_ledger · asset … |
 | [load_mbb_team_season_stats](loaders/team.md#load_mbb_team_season_stats) | Release: espn_mens_college_basketball_team_season_stats · asset … |
+| [load_mbb_team_power_index](loaders/team.md#load_mbb_team_power_index) | Release: espn_mbb_team_power_index · asset … |
 | [load_mbb_team_crosswalk](loaders/team.md#load_mbb_team_crosswalk) | Release: mbb_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_crosswalk/mbb_team_crosswalk_{season}.parquet` · … |
 | [load_mbb_team_group_seasons](loaders/team.md#load_mbb_team_group_seasons) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_team_group_seasons_{season}.parquet` |
 | [load_mbb_team_aliases](loaders/team.md#load_mbb_team_aliases) | Release: mbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_groups/mbb_team_aliases.parquet` |

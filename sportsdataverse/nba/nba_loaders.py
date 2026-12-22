@@ -66,6 +66,7 @@ __all__ = [
     "load_nba_current_impact",
     "load_nba_shot_value",
     "load_nba_shot_xfg",
+    "load_nba_team_power_index",
     "load_nba_tracking_value",
     "load_nba_playtype",
     "load_nba_play_context_team",
@@ -84,6 +85,7 @@ __all__ = [
     "load_nba_stats_game_report_spotlights",
     "load_nba_stats_handle_scores",
     "load_nba_stats_shot_quality",
+    "load_nba_stats_team_strength",
     "load_nba_stats_zone_defense",
 ]
 
@@ -4550,6 +4552,96 @@ def load_nba_shot_xfg(seasons, return_as_pandas: bool = False):
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
+def load_nba_team_power_index(seasons, return_as_pandas: bool = False):
+    """Load espn_nba_team_power_index (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_nba_team_power_index
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2017).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                  |type                                      |
+        |:-------------------------|:-----------------------------------------|
+        |as_of_date                |Date                                      |
+        |league                    |String                                    |
+        |season                    |Int64                                     |
+        |last_updated              |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id                   |Int64                                     |
+        |team_uid                  |String                                    |
+        |team_abbreviation         |String                                    |
+        |team_display_name         |String                                    |
+        |team_short_display_name   |String                                    |
+        |team_nickname             |String                                    |
+        |bpi                       |Float64                                   |
+        |bpirank                   |Float64                                   |
+        |bpioffense                |Float64                                   |
+        |bpidefense                |Float64                                   |
+        |playoffbpi                |Float64                                   |
+        |offtalent                 |Float64                                   |
+        |deftalent                 |Float64                                   |
+        |numwins                   |Float64                                   |
+        |numlosses                 |Float64                                   |
+        |projectedw                |Float64                                   |
+        |projectedl                |Float64                                   |
+        |probwindiv                |Float64                                   |
+        |probmakeplayoffs          |Float64                                   |
+        |top6seed                  |Float64                                   |
+        |playinchance              |Float64                                   |
+        |playoffseed               |Float64                                   |
+        |projdraftslot             |Float64                                   |
+        |probno1draftpick          |Float64                                   |
+        |playoffbpi_playoffs       |Float64                                   |
+        |playoffoff                |Float64                                   |
+        |playoffdef                |Float64                                   |
+        |probmakeplayoffs_playoffs |Float64                                   |
+        |probmakeconfsemi          |Float64                                   |
+        |probmakeconfchamp         |Float64                                   |
+        |probmaketitlegame         |Float64                                   |
+        |probwintitle              |Float64                                   |
+
+    Note:
+        ESPN's Basketball Power Index table, one row per team and read date (as_of_date): the rating, its offense and defense parts, projected record, playoff odds and draft slot. Season is the ending year, so 2025 is 2024-25. ESPN has no usable 2021 table, so that season is not published. Don't read 2017 to 2020 (all computed in October 2020) and later seasons as one series: 2018 to 2020 follow opponent-adjusted regular-season results almost exactly (correlation 0.99), 2022 on less closely (0.84 to 0.97). Seasons to 2026 were read once; from 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2017.
+
+    Example:
+        Quick start::
+
+            load_nba_team_power_index(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2017:
+            raise SeasonNotFoundError("season cannot be less than 2017")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_nba_team_power_index/team_power_index_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_team_power_index: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_team_power_index")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
 def load_nba_tracking_value(seasons, return_as_pandas: bool = False):
     """Load nba_tracking_value (sportsdataverse-data release).
 
@@ -5953,6 +6045,147 @@ def load_nba_stats_shot_quality(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_nba_stats_shot_quality")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_nba_stats_team_strength(seasons, return_as_pandas: bool = False):
+    """Load nba_stats_team_strength (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_team_strength
+
+    Args:
+        seasons: an int or iterable of seasons (>= 1996).
+            Pass the season's START year (e.g. ``1996`` for the
+            1996-97 season); the published asset is keyed by the
+            END year and the loader translates internally.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        .. warning:: The ``season`` COLUMN carries the END year -- it is the
+           published asset's own stamp and is **not** the ``seasons`` argument
+           you passed. ``load_nba_stats_team_strength(seasons=2024)`` returns rows whose
+           ``season`` reads ``2025`` (the 2024-25 season).
+           Every ``nba_stats`` loader stamps the END year as of the
+           2026-08-13 republish, so they agree with each other and with
+           the ``nba`` (ESPN) schema. Football (``cfb``, ``nfl``) still
+           names a season by its STARTING year, so normalize before
+           joining on ``season`` across those.
+
+        |col_name         |type    |
+        |:----------------|:-------|
+        |season           |Int64   |
+        |team_id          |Int64   |
+        |games            |Int64   |
+        |wins             |Int64   |
+        |losses           |Int64   |
+        |poss             |Int64   |
+        |opp_poss         |Int64   |
+        |pts              |Int64   |
+        |opp_pts          |Int64   |
+        |adj_off_rtg      |Float64 |
+        |adj_def_rtg      |Float64 |
+        |adj_net_rtg      |Float64 |
+        |sos              |Float64 |
+        |sov              |Float64 |
+        |off_rtg          |Float64 |
+        |def_rtg          |Float64 |
+        |net_rtg          |Float64 |
+        |pace             |Float64 |
+        |efg_pct          |Float64 |
+        |tov_pct          |Float64 |
+        |orb_pct          |Float64 |
+        |ft_rate          |Float64 |
+        |opp_efg_pct      |Float64 |
+        |opp_tov_pct      |Float64 |
+        |opp_orb_pct      |Float64 |
+        |opp_ft_rate      |Float64 |
+        |adj_off_rtg_rank |Float64 |
+        |adj_def_rtg_rank |Float64 |
+        |adj_net_rtg_rank |Float64 |
+        |sos_rank         |Float64 |
+        |sov_rank         |Float64 |
+        |off_rtg_rank     |Float64 |
+        |def_rtg_rank     |Float64 |
+        |net_rtg_rank     |Float64 |
+        |pace_rank        |Float64 |
+        |efg_pct_rank     |Float64 |
+        |tov_pct_rank     |Float64 |
+        |orb_pct_rank     |Float64 |
+        |ft_rate_rank     |Float64 |
+        |opp_efg_pct_rank |Float64 |
+        |opp_tov_pct_rank |Float64 |
+        |opp_orb_pct_rank |Float64 |
+        |opp_ft_rate_rank |Float64 |
+        |adj_off_rtg_pct  |Float64 |
+        |adj_def_rtg_pct  |Float64 |
+        |adj_net_rtg_pct  |Float64 |
+        |sos_pct          |Float64 |
+        |sov_pct          |Float64 |
+        |off_rtg_pct      |Float64 |
+        |def_rtg_pct      |Float64 |
+        |net_rtg_pct      |Float64 |
+        |pace_pct         |Float64 |
+        |efg_pct_pct      |Float64 |
+        |tov_pct_pct      |Float64 |
+        |orb_pct_pct      |Float64 |
+        |ft_rate_pct      |Float64 |
+        |opp_efg_pct_pct  |Float64 |
+        |opp_tov_pct_pct  |Float64 |
+        |opp_orb_pct_pct  |Float64 |
+        |opp_ft_rate_pct  |Float64 |
+        |adj_off_rtg_n    |Int64   |
+        |adj_def_rtg_n    |Int64   |
+        |adj_net_rtg_n    |Int64   |
+        |sos_n            |Int64   |
+        |sov_n            |Int64   |
+        |off_rtg_n        |Int64   |
+        |def_rtg_n        |Int64   |
+        |net_rtg_n        |Int64   |
+        |pace_n           |Int64   |
+        |efg_pct_n        |Int64   |
+        |tov_pct_n        |Int64   |
+        |orb_pct_n        |Int64   |
+        |ft_rate_n        |Int64   |
+        |opp_efg_pct_n    |Int64   |
+        |opp_tov_pct_n    |Int64   |
+        |opp_orb_pct_n    |Int64   |
+        |opp_ft_rate_n    |Int64   |
+
+    Note:
+        One row per (season, team), regular season only: possession-adjusted offensive, defensive and net ratings (a ridge regression with a home-court term), strength of schedule and of victory, pace and the four factors for and against, built by sportsdataverse.nba.nba_team_strength from the NBA Stats possessions and schedules. Every metric carries _rank (1 = best), _pct (percentile) and _n (its sample). season is the END year, so load_nba_stats_team_strength(2025) returns season 2026. The current season is as of the last nightly refresh.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 1996.
+
+    Example:
+        Quick start::
+
+            load_nba_stats_team_strength(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 1996:
+            raise SeasonNotFoundError("season cannot be less than 1996")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_team_strength/team_strength_{season + 1}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_nba_stats_team_strength: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_nba_stats_team_strength")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 

@@ -18,6 +18,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wbb_schedule` | [espn_womens_college_basketball_schedules](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_schedules) | — |
 | `load_wbb_team_boxscore` | [espn_womens_college_basketball_team_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_team_boxscores) | — |
 | `load_wbb_ratings` | [wbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_ratings) | — |
+| `load_wbb_team_adjustment_ledger` | [wbb_team_adjustment_ledger](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_team_adjustment_ledger) | — |
 | `load_wbb_player_value` | [wbb_player_value](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_player_value) | — |
 | `load_wbb_game_rosters` | [espn_womens_college_basketball_game_rosters](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_game_rosters) | — |
 | `load_wbb_officials` | [espn_womens_college_basketball_officials](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_officials) | — |
@@ -91,6 +92,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | Function | Summary |
 |---|---|
 | [load_wbb_team_boxscore](loaders/team.md#load_wbb_team_boxscore) | Release: espn_womens_college_basketball_team_boxscores · asset … |
+| [load_wbb_team_adjustment_ledger](loaders/team.md#load_wbb_team_adjustment_ledger) | Release: wbb_team_adjustment_ledger · asset … |
 | [load_wbb_team_season_stats](loaders/team.md#load_wbb_team_season_stats) | Release: espn_womens_college_basketball_team_season_stats · asset … |
 | [load_wbb_team_crosswalk](loaders/team.md#load_wbb_team_crosswalk) | Release: wbb_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_crosswalk/wbb_team_crosswalk_{season}.parquet` · … |
 | [load_wbb_team_group_seasons](loaders/team.md#load_wbb_team_group_seasons) | Release: wbb_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_groups/wbb_team_group_seasons_{season}.parquet` |

@@ -285,6 +285,8 @@ from sportsdataverse.nfl import load_nfl_adv_turnover as load_nfl_adv_turnover  
 from sportsdataverse.nfl import load_nfl_coach_careers as load_nfl_coach_careers  # noqa: F401
 from sportsdataverse.nfl import load_nfl_coach_tendencies as load_nfl_coach_tendencies  # noqa: F401
 from sportsdataverse.nfl import load_nfl_combine as load_nfl_combine  # noqa: F401
+from sportsdataverse.nfl import load_nfl_contract_history as load_nfl_contract_history  # noqa: F401
+from sportsdataverse.nfl import load_nfl_contract_seasons as load_nfl_contract_seasons  # noqa: F401
 from sportsdataverse.nfl import load_nfl_contracts as load_nfl_contracts  # noqa: F401
 from sportsdataverse.nfl import load_nfl_defense_vs_position as load_nfl_defense_vs_position  # noqa: F401
 from sportsdataverse.nfl import load_nfl_depth_charts as load_nfl_depth_charts  # noqa: F401
@@ -327,6 +329,7 @@ from sportsdataverse.nfl import load_nfl_team_adjustment_ledger as load_nfl_team
 from sportsdataverse.nfl import load_nfl_team_aliases as load_nfl_team_aliases  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_group_seasons as load_nfl_team_group_seasons  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_opponent_splits as load_nfl_team_opponent_splits  # noqa: F401
+from sportsdataverse.nfl import load_nfl_team_power_index as load_nfl_team_power_index  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_stats as load_nfl_team_stats  # noqa: F401
 from sportsdataverse.nfl import load_nfl_team_tendencies as load_nfl_team_tendencies  # noqa: F401
 from sportsdataverse.nfl import load_nfl_teams as load_nfl_teams  # noqa: F401
@@ -667,6 +670,8 @@ __all__ = [
     "load_nfl_coach_careers",
     "load_nfl_coach_tendencies",
     "load_nfl_combine",
+    "load_nfl_contract_history",
+    "load_nfl_contract_seasons",
     "load_nfl_contracts",
     "load_nfl_defense_vs_position",
     "load_nfl_depth_charts",
@@ -709,6 +714,7 @@ __all__ = [
     "load_nfl_team_aliases",
     "load_nfl_team_group_seasons",
     "load_nfl_team_opponent_splits",
+    "load_nfl_team_power_index",
     "load_nfl_team_stats",
     "load_nfl_team_tendencies",
     "load_nfl_teams",

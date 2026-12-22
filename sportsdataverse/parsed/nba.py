@@ -347,11 +347,13 @@ from sportsdataverse.nba import load_nba_stats_synergy as load_nba_stats_synergy
 from sportsdataverse.nba import load_nba_stats_team_boxscores as load_nba_stats_team_boxscores  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_team_game_logs as load_nba_stats_team_game_logs  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_team_season_stats as load_nba_stats_team_season_stats  # noqa: F401
+from sportsdataverse.nba import load_nba_stats_team_strength as load_nba_stats_team_strength  # noqa: F401
 from sportsdataverse.nba import load_nba_stats_zone_defense as load_nba_stats_zone_defense  # noqa: F401
 from sportsdataverse.nba import load_nba_team_aliases as load_nba_team_aliases  # noqa: F401
 from sportsdataverse.nba import load_nba_team_boxscore as load_nba_team_boxscore  # noqa: F401
 from sportsdataverse.nba import load_nba_team_crosswalk as load_nba_team_crosswalk  # noqa: F401
 from sportsdataverse.nba import load_nba_team_group_seasons as load_nba_team_group_seasons  # noqa: F401
+from sportsdataverse.nba import load_nba_team_power_index as load_nba_team_power_index  # noqa: F401
 from sportsdataverse.nba import load_nba_team_season_stats as load_nba_team_season_stats  # noqa: F401
 from sportsdataverse.nba import load_nba_tracking_value as load_nba_tracking_value  # noqa: F401
 from sportsdataverse.nba import load_rapm_ryan_davis as load_rapm_ryan_davis  # noqa: F401
@@ -883,11 +885,13 @@ __all__ = [
     "load_nba_stats_team_boxscores",
     "load_nba_stats_team_game_logs",
     "load_nba_stats_team_season_stats",
+    "load_nba_stats_team_strength",
     "load_nba_stats_zone_defense",
     "load_nba_team_aliases",
     "load_nba_team_boxscore",
     "load_nba_team_crosswalk",
     "load_nba_team_group_seasons",
+    "load_nba_team_power_index",
     "load_nba_team_season_stats",
     "load_nba_tracking_value",
     "load_rapm_ryan_davis",

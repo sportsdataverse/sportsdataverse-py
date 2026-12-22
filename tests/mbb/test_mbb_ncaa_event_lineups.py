@@ -17,9 +17,11 @@ from pathlib import Path
 import pandas as pd
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse.mbb.mbb_ncaa_game_pbp import parse_ncaa_bb_game_pbp
 from sportsdataverse.mbb.mbb_ncaa_possession_seg import ncaa_mbb_possessions
+from sportsdataverse.wbb.wbb_ncaa_possession_seg import ncaa_wbb_possessions
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa"
 HALVES, QUARTERS = (2, 1200, 300), (4, 600, 300)
@@ -154,3 +156,31 @@ def test_possessions_stay_one_row_each(game: str, simple: bool) -> None:
     key = ["game_id", "poss_num"] if simple else ["game_id", "period", "poss_num"]
     assert poss.height > 0
     assert poss.select(key).n_unique() == poss.height
+
+
+@pytest.mark.parametrize("game", [*GAMES, "6424024"])
+def test_possessions_add_up_to_the_final(game: str) -> None:
+    """Every possession is kept, so a game's possession points are its final score."""
+    p = _parse(game)
+    poss = ncaa_mbb_possessions(p)
+    assert poss.height == p["poss_num"].n_unique()
+    assert poss["pts"].sum() == p["home_score"].max() + p["away_score"].max()
+
+
+@pytest.mark.parametrize(("game", "kept", "dropped"), [("6416178", 122, 120), ("6424024", 158, 151)])
+def test_unknown_player_blanks_a_slot_not_the_possession(game: str, kept: int, dropped: int) -> None:
+    """A log with a missing sub leaves a slot null, after the known names; R dropped the possession."""
+    p = _parse(game)
+    home, away = ([f"{side}_{i}" for i in range(1, 6)] for side in ("home", "away"))
+    unknown = pl.any_horizontal(pl.col(home + away).is_null())
+    poss = ncaa_mbb_possessions(p)
+    r = ncaa_mbb_possessions(p, drop_unknown_players=True)
+    assert (poss.height, r.height) == (kept, dropped)
+    assert ncaa_wbb_possessions(p, drop_unknown_players=True).height == dropped
+    assert poss.filter(unknown).height == kept - dropped
+    assert_frame_equal(
+        poss.filter(~unknown).drop("start_event_type"), r.drop("start_event_type"), check_row_order=False
+    )
+    for five in (home, away):
+        names = poss.select(pl.concat_list(five).alias("five"))["five"].to_list()
+        assert all(row == sorted(n for n in row if n) + [None] * row.count(None) for row in names)

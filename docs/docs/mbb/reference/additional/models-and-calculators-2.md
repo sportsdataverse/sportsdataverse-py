@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame"
-sidebar_label: "Models and calculators: build_net–mbb_pregame"
+title: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_predict"
+sidebar_label: "Models and calculators: build_net–mbb_predict"
 sidebar_position: 14
-description: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_pregame
+# Men's college basketball — additional Python functions — Models and calculators: build_net–mbb_predict
 
 ### build_net_points {#build_net_points}
 
@@ -1006,9 +1006,51 @@ from sportsdataverse._common.metrics import mae
 mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 ```
 
+### main_schedule_group {#main_schedule_group}
+
+`main_schedule_group(game_eff: 'pl.DataFrame') -> 'pl.DataFrame'`
+
+Each season's games among its largest group of teams linked by the schedule.
+
+Teams with no chain of games to the rest (a few small schools in a full season, most of the field
+in its first days) have no rating on the same scale, and `adjustment_ledger` refuses a
+season that holds them. A game always lies inside one group, so the teams kept keep all of theirs.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `game_eff` | `DataFrame` |  | Output of `~sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`. |
+
+**Returns**
+
+`game_eff` without the rows of the smaller groups, in its original order. Groups of equal size are broken by the lowest `team_id`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | Unique game identifier. |
+| `season` | Int64 | Season year. |
+| `date` | Date | Date in YYYY-MM-DD format. |
+| `team_id` | String | Unique team identifier. |
+| `opp_team_id` | String | ESPN team id (text) of its opponent. |
+| `is_home` | Boolean | Whether the team was home. |
+| `neutral_site` | Boolean | Neutral site. |
+| `poss` | Float64 | Poss. |
+| `off_eff` | Float64 | Points scored per 100 possessions in the game. |
+| `def_eff` | Float64 | Points allowed per 100 possessions in the game. |
+| `ot_periods` | Int64 | Overtimes the game went to, 0 when the schedule does not say. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_adjustment_ledger import adjustment_ledger, main_schedule_group
+from sportsdataverse.mbb.mbb_team_ratings import raw_game_efficiency
+ledger = adjustment_ledger(main_schedule_group(raw_game_efficiency(sched, box)))
+```
+
 ### mbb_adjustment_ledger {#mbb_adjustment_ledger}
 
-`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+`mbb_adjustment_ledger(seasons: 'int | list[int]', *, league: 'str' = 'mens', loo: 'bool' = True, main_group: 'bool' = False, team_names: 'bool' = False, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
 
 Load a season's schedule and team box and build its `adjustment_ledger`.
 
@@ -1019,11 +1061,13 @@ Load a season's schedule and team box and build its `adjustment_ledger`.
 | `seasons` | `int \| list[int]` |  | A season (e.g. `2025` = 2024-25) or list of seasons. |
 | `league` | `str` | `'mens'` | `"mens"` / `"womens"`. |
 | `loo` | `bool` | `True` | Fill `loo_influence` (a few seconds per men's season). |
+| `main_group` | `bool` | `False` | Rate only each season's main schedule group (`main_schedule_group`). Some seasons hold a few teams with no schedule link to the rest and raise without it. |
+| `team_names` | `bool` | `False` | Append the display names `team` and `opponent` from the schedule. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
 **Returns**
 
-One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
+One row per (season, game_id, team_id) in `LEDGER_SCHEMA`, plus `team` and `opponent` with `team_names=True` (null where the schedule has no name).
 
 | col_name | type | description |
 |---|---|---|
@@ -1059,8 +1103,13 @@ One row per (season, game_id, team_id) in `LEDGER_SCHEMA`.
 
 ```python
 from sportsdataverse.mbb.mbb_adjustment_ledger import mbb_adjustment_ledger
-ledger = mbb_adjustment_ledger(2025)
+ledger = mbb_adjustment_ledger(2025, team_names=True)
 ledger.filter(pl.col("team_id") == "248").sort("loo_influence")
+
+# The published tables, already built
+
+from sportsdataverse.mbb import load_mbb_team_adjustment_ledger
+ledger = load_mbb_team_adjustment_ledger(2025)
 ```
 
 ### mbb_box_bpm {#mbb_box_bpm}
@@ -1300,67 +1349,4 @@ One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype
 from sportsdataverse.mbb.mbb_game_predict import mbb_predict_games
 from sportsdataverse.mbb.mbb_team_ratings import mbb_team_ratings
 preds = mbb_predict_games(games, mbb_team_ratings([2024]))
-```
-
-### mbb_pregame_projections {#mbb_pregame_projections}
-
-`mbb_pregame_projections(season: 'int', *, league: 'str' = 'mens', prior_games: 'float | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Rated pregame projection for every ESPN game of a college season, as of each game's date.
-
-The number the game page's pregame card prints: the closed form on each team's adjusted
-efficiency margin before the game, with the preseason prior blended in; see the module
-docstring for the model and the as-of boundary.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | The season, named by the year it ends (`2027` is 2026-27). |
-| `league` | `str` | `'mens'` | `"mens"` (MBB) or `"womens"` (WBB). |
-| `prior_games` | `float \| None` | `None` | The prior's weight in games; `None` (default) takes the fitted weight (4 men, 3 women), `0` turns the blend off. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-One row per game of the ESPN schedule release (scheduled games included): `season`, `game_id`, `game_date`, `as_of_date` (the ratings use completed games dated strictly before it), `home_team_id` / `away_team_id` (ESPN ids, Utf8, the `mbb_ratings` key), `neutral_site`, each side's `rating` (AdjEM with the prior), `rank` (dense, 1 best), `games` and `rating_raw` (AdjEM without the prior), `prior_games`, `hfa` (points, 0 at a neutral site), `exp_home_margin` (points) and `rated_home_prob`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int32 | Season, named by the year it ends (2027 is 2026-27; the WNBA season is its calendar year). |
-| `game_id` | Int32 | ESPN game id (Int32). |
-| `game_date` | Date | Game date (ESPN schedule). |
-| `as_of_date` | Date | The ratings use the completed games dated strictly before this date: the game's date, or the day after the last completed game for a game not yet reached. |
-| `home_team_id` | String | ESPN home team id (Utf8, the mbb_ratings / wbb_ratings team_id key). |
-| `away_team_id` | String | ESPN away team id (Utf8). |
-| `neutral_site` | Boolean | Neutral-site flag; a neutral game gets no home term. |
-| `home_rating` | Float64 | Home team's adjusted efficiency margin before the game with the preseason prior blended in (AdjEM, points per 100 over an average opponent); its prior alone before its first game. |
-| `away_rating` | Float64 | Away team's adjusted efficiency margin before the game, on the same basis. |
-| `home_rank` | Int64 | Dense rank of home_rating among the teams rated as of the date (1 = best). |
-| `away_rank` | Int64 | Dense rank of away_rating among the teams rated as of the date. |
-| `home_games` | Int64 | Home team's games behind its rating (0 before its first game). |
-| `away_games` | Int64 | Away team's games behind its rating. |
-| `home_rating_raw` | Float64 | Home team's AdjEM before the game without the prior: the season-to-date mbb_ratings number. |
-| `away_rating_raw` | Float64 | Away team's AdjEM before the game without the prior. |
-| `prior_games` | Float64 | The preseason prior's weight in games (4 men, 3 women); 0 when the blend is off or the previous season is not released. |
-| `hfa` | Float64 | Home-court term in points (the league's fitted hfa), 0 at a neutral site. |
-| `exp_home_margin` | Float64 | Expected home margin in points, the producer's closed form on the two ratings (positive favors the home team). |
-| `rated_home_prob` | Float64 | Pregame home win probability, Phi(k * exp_home_margin / margin_sd) with the league's fitted margin_sd and its pre-registered temperature k (PREGAME_PROB_CALIBRATION: 1.0 men, the closed form; 1.1603 women, fit on 2015-2020 and 2022-2025 and held out on 2026); null when a side has no rating. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `league` is not `"mens"` or `"womens"`. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_pregame_projection import mbb_pregame_projections
-out = mbb_pregame_projections(2026)
-out.select("game_id", "game_date", "exp_home_margin", "rated_home_prob").head()
-
-# Women's, with no blend
-
-mbb_pregame_projections(2026, league="womens", prior_games=0)
 ```

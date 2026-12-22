@@ -37,6 +37,7 @@ from sportsdataverse._common.ratings import (
     overtime_periods,
     regulation_possessions,
 )
+from sportsdataverse.nba.nba_game_page import _repair_shifted_rebounds
 from sportsdataverse.nba.nba_loaders import load_nba_schedule, load_nba_team_boxscore
 from sportsdataverse.nba.nba_prediction_constants import as_of_ratings_split, get_constants
 
@@ -103,6 +104,7 @@ def raw_game_efficiency(schedule: pl.DataFrame, team_box: pl.DataFrame) -> pl.Da
     if schedule.height == 0 or team_box.height == 0:
         return pl.DataFrame(schema=_EFF_SCHEMA)
 
+    team_box = _repair_shifted_rebounds(team_box)
     box = team_box.select(
         id_text(team_box, "game_id"),
         id_text(team_box, "team_id"),

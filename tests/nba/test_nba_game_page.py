@@ -371,11 +371,19 @@ def test_usage_uses_the_repaired_team_turnovers() -> None:
     assert got != pytest.approx(usg(tm["total_turnovers"]))
 
 
-def test_unreconciled_pre_2013_rebound_split_nulls_orb_pct() -> None:
-    # 271128023 GS @ SAC: ESPN shows 12+13 vs 71 (GS) and 5+19 vs 80 (SAC) rebounds (#757)
+def test_the_shifted_2007_08_rebounds_give_the_players_orb_pct() -> None:
+    # 271128023 GS @ SAC: ESPN shows 12+13 vs 71 (GS) and 5+19 vs 80 (SAC) rebounds (#757). The columns are
+    # shifted by one; the same payload's player box holds the real ones.
+    from sportsdataverse.nba.nba_player_box import helper_nba_player_box
+
+    final = json.loads((FIX / "summary_nba_2007_team_box.json").read_text(encoding="utf-8"))
+    sums = helper_nba_player_box(final).group_by("team_id").agg(pl.col("^(offensive|defensive)_rebounds$").sum())
+    own = {t: (o, d) for t, o, d in sums.select("team_id", "offensive_rebounds", "defensive_rebounds").iter_rows()}
     out = gp.team_game_rates(_team_box_from("summary_nba_2007_team_box.json"))
-    assert out["orb_pct"].to_list() == [None, None]
-    assert out["pace"].null_count() == 0
+    assert len(own) == out.height == 2
+    for team, orb_pct in out.select("team_id", "orb_pct").iter_rows():
+        (orb, _), (_, opp_drb) = own[team], next(v for t, v in own.items() if t != team)
+        assert orb_pct == pytest.approx(orb / (orb + opp_drb))
 
 
 def test_null_total_rebounds_keeps_orb_pct() -> None:
@@ -383,19 +391,13 @@ def test_null_total_rebounds_keeps_orb_pct() -> None:
     assert gp.team_game_rates(box)["orb_pct"].null_count() == 0
 
 
-def test_reconciled_rebound_split_keeps_orb_pct() -> None:
+def test_team_rebounds_in_the_total_leave_orb_pct_alone() -> None:
+    # NBA totals of 1994-2020 also count about eight team rebounds; the split itself equals the players' sums.
     box = _team_box_from("summary_nba.json").head(2)
     assert ((box["offensive_rebounds"] + box["defensive_rebounds"]) == box["total_rebounds"]).all()
-    out = gp.team_game_rates(box).sort("team_id")
-    assert out["orb_pct"].null_count() == 0
-    # one team's split breaking nulls orb_pct for both rows (each uses the other's DRB)
-    broken = box.with_columns(
-        pl.when(pl.col("team_id") == pl.col("team_id").min())
-        .then(pl.col("total_rebounds") + 1)
-        .otherwise(pl.col("total_rebounds"))
-        .alias("total_rebounds")
-    )
-    assert gp.team_game_rates(broken)["orb_pct"].to_list() == [None, None]
+    with_team = box.with_columns(pl.col("total_rebounds") + 8)
+    assert gp.team_game_rates(with_team).equals(gp.team_game_rates(box))
+    assert gp.team_game_rates(box)["orb_pct"].null_count() == 0
 
 
 def test_wnba_regulation_is_40_minutes_and_overtime_5() -> None:

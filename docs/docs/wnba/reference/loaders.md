@@ -27,6 +27,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_team_season_stats` | [espn_wnba_team_season_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_team_season_stats) | — |
 | `load_wnba_player_crosswalk` | [wnba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_crosswalk) | — |
 | `load_wnba_schedule_crosswalk` | [wnba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_crosswalk) | — |
+| `load_wnba_team_power_index` | [espn_wnba_team_power_index](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_team_power_index) | — |
 | `load_wnba_team_crosswalk` | [wnba_crosswalk](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_crosswalk) | — |
 | `load_wnba_player_core` | [espn_wnba_player_core](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_wnba_player_core) | — |
 | `load_wnba_player_impact` | [wnba_player_impact](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_player_impact) | — |
@@ -56,6 +57,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_wnba_team_aliases` | [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) | — |
 | `load_wnba_player_aliases` | [wnba_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_groups) | — |
 | `load_wnba_stats_shot_quality` | [wnba_stats_shot_quality](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shot_quality) | — |
+| `load_wnba_stats_team_strength` | [wnba_stats_team_strength](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_team_strength) | — |
 
 ## Player
 
@@ -95,6 +97,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_wnba_stats_shots](loaders/stats.md#load_wnba_stats_shots) | Release: wnba_stats_shots · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_shots/shots_{season}.parquet` |
 | [load_wnba_stats_team_boxscores](loaders/stats.md#load_wnba_stats_team_boxscores) | Release: wnba_stats_team_boxscores · asset … |
 | [load_wnba_stats_shot_quality](loaders/stats.md#load_wnba_stats_shot_quality) | Release: wnba_stats_shot_quality · asset … |
+| [load_wnba_stats_team_strength](loaders/stats.md#load_wnba_stats_team_strength) | Release: wnba_stats_team_strength · asset … |
 
 ## Team
 
@@ -102,6 +105,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 |---|---|
 | [load_wnba_team_boxscore](loaders/team.md#load_wnba_team_boxscore) | Release: espn_wnba_team_boxscores · asset … |
 | [load_wnba_team_season_stats](loaders/team.md#load_wnba_team_season_stats) | Release: espn_wnba_team_season_stats · asset … |
+| [load_wnba_team_power_index](loaders/team.md#load_wnba_team_power_index) | Release: espn_wnba_team_power_index · asset … |
 | [load_wnba_team_crosswalk](loaders/team.md#load_wnba_team_crosswalk) | Release: wnba_crosswalk · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_crosswalk/wnba_team_crosswalk_{season}.parquet` … |
 | [load_wnba_team_group_seasons](loaders/team.md#load_wnba_team_group_seasons) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_team_group_seasons_{season}.parquet` |
 | [load_wnba_team_aliases](loaders/team.md#load_wnba_team_aliases) | Release: wnba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_groups/wnba_team_aliases.parquet` |

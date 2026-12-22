@@ -148,6 +148,7 @@ providers:
     release_bases: [nflverse]
     modules:
       - sportsdataverse.nfl.nfl_loaders
+      - sportsdataverse.nfl.nfl_contracts
 
   sdv_releases:
     label: sportsdataverse-data releases
@@ -867,6 +868,7 @@ categories:
       - sportsdataverse.wbb.wbb_pbp
       - sportsdataverse.wnba.wnba_pbp
       - sportsdataverse.nfl.nfl_clean
+      - sportsdataverse.cfb.cfb_clean
       - sportsdataverse.nfl.nfl_build
       - sportsdataverse.football.sources.*
       - sportsdataverse.football.play_participants
@@ -1040,6 +1042,7 @@ categories:
     modules:
       - sportsdataverse.analytics.rolling_windows
       - sportsdataverse.analytics.metric_curves
+      - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
       - sportsdataverse.football.drive_points
       - sportsdataverse.venues.locations
@@ -1191,6 +1194,7 @@ categories:
       - sportsdataverse.cfb.cfb_tempo
       - sportsdataverse.cfb.cfb_resume
       - sportsdataverse.cfb.cfb_standings
+      - sportsdataverse.cfb.cfb_season_stats
       - sportsdataverse.nfl.nfl_season_standings
       - sportsdataverse.cfb.cfb_season_odds
       - sportsdataverse.cfb.cfb_drive_summary

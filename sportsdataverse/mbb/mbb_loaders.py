@@ -24,6 +24,7 @@ __all__ = [
     "load_mbb_schedule",
     "load_mbb_team_boxscore",
     "load_mbb_ratings",
+    "load_mbb_team_adjustment_ledger",
     "load_mbb_player_value",
     "load_mbb_shots",
     "load_mbb_standings",
@@ -34,6 +35,7 @@ __all__ = [
     "load_mbb_team_season_stats",
     "load_mbb_player_crosswalk",
     "load_mbb_schedule_crosswalk",
+    "load_mbb_team_power_index",
     "load_mbb_team_crosswalk",
     "load_mbb_player_core",
     "load_ncaa_mbb_pbp",
@@ -578,6 +580,86 @@ def load_mbb_ratings(seasons, return_as_pandas: bool = False):
     # over the years) -- union columns, null-fill gaps.
     # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_from_schema("loader_schemas:load_mbb_ratings")
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_team_adjustment_ledger(seasons, return_as_pandas: bool = False):
+    """Load mbb_team_adjustment_ledger (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mbb_team_adjustment_ledger
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2005).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name        |type    |
+        |:---------------|:-------|
+        |season          |Int64   |
+        |game_id         |String  |
+        |date            |Date    |
+        |team_id         |String  |
+        |opp_team_id     |String  |
+        |is_home         |Boolean |
+        |neutral_site    |Boolean |
+        |poss            |Float64 |
+        |off_eff         |Float64 |
+        |def_eff         |Float64 |
+        |league_avg      |Float64 |
+        |home_term       |Float64 |
+        |opp_adj_o       |Float64 |
+        |opp_adj_d       |Float64 |
+        |opp_adj_em      |Float64 |
+        |game_adj_o      |Float64 |
+        |game_adj_d      |Float64 |
+        |game_adj_em     |Float64 |
+        |games           |Int64   |
+        |weight          |Float64 |
+        |contribution_o  |Float64 |
+        |contribution_d  |Float64 |
+        |contribution_em |Float64 |
+        |adj_o           |Float64 |
+        |adj_d           |Float64 |
+        |adj_em          |Float64 |
+        |loo_influence   |Float64 |
+        |team            |String  |
+        |opponent        |String  |
+
+    Note:
+        How each game adds up to a men's college team's season rating: one row per (season, game_id, team_id) with the game's opponent-adjusted offense, defense and margin, built by mbb_adjustment_ledger. contribution_em is the game's share of adj_em (the shares add up to it), not how far the game moved it: loo_influence is that. Seasons start in 2005, the first with team boxes for most games. A team with no schedule link to the rest is left out of its season. adj_em is the season rating without the preseason prior, as in load_mbb_ratings; the two can differ by a few points for a team with a game that had no ESPN team box, until that season's ratings are rebuilt. Season is the ending year, so 2025 is 2024-25.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2005.
+
+    Example:
+        Quick start::
+
+            load_mbb_team_adjustment_ledger(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2005:
+            raise SeasonNotFoundError("season cannot be less than 2005")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mbb_team_adjustment_ledger/mbb_team_adjustment_ledger_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_team_adjustment_ledger: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_team_adjustment_ledger")
+    )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 
@@ -1256,6 +1338,101 @@ def load_mbb_schedule_crosswalk(seasons, return_as_pandas: bool = False):
     # Pin these ids to Int32, the dtype the ESPN release family (pbp, box, schedule,
     # shots) ships them as, so a join on them is schema-equal; a String key raises.
     out = _cast_ids_int32(out, ["espn_game_id", "home_espn_team_id", "away_espn_team_id"])
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_mbb_team_power_index(seasons, return_as_pandas: bool = False):
+    """Load espn_mbb_team_power_index (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_mbb_team_power_index
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2008).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name                           |type                                      |
+        |:----------------------------------|:-----------------------------------------|
+        |as_of_date                         |Date                                      |
+        |league                             |String                                    |
+        |season                             |Int64                                     |
+        |last_updated                       |Datetime(time_unit='us', time_zone='UTC') |
+        |team_id                            |Int64                                     |
+        |team_uid                           |String                                    |
+        |team_abbreviation                  |String                                    |
+        |team_display_name                  |String                                    |
+        |team_short_display_name            |String                                    |
+        |team_nickname                      |String                                    |
+        |bpi                                |Float64                                   |
+        |bpirank                            |Float64                                   |
+        |bpisevendaychangerank              |Float64                                   |
+        |bpioffense                         |Float64                                   |
+        |bpidefense                         |Float64                                   |
+        |chancewinconfortie                 |Float64                                   |
+        |sosremrank                         |Float64                                   |
+        |wins                               |Float64                                   |
+        |losses                             |Float64                                   |
+        |projtotalwins                      |Float64                                   |
+        |projtotallosses                    |Float64                                   |
+        |confwins                           |Float64                                   |
+        |conflosses                         |Float64                                   |
+        |projconfwins                       |Float64                                   |
+        |projconflosses                     |Float64                                   |
+        |sorrank                            |Float64                                   |
+        |projectedtournamentseed            |Float64                                   |
+        |projectedtournamentorder           |Float64                                   |
+        |top50bpiwins                       |Float64                                   |
+        |top50bpilosses                     |Float64                                   |
+        |sospastrank                        |Float64                                   |
+        |sosoutofconfpastrank               |Float64                                   |
+        |projectedtournamentseed_tournament |Float64                                   |
+        |projectedtournamentseedactual      |Float64                                   |
+        |tournamentregion                   |Float64                                   |
+        |chancencaachampion                 |Float64                                   |
+        |chancechampgame                    |Float64                                   |
+        |chancefinal4                       |Float64                                   |
+        |chanceelite8                       |Float64                                   |
+        |chancesweet16                      |Float64                                   |
+        |chanceroundof32                    |Float64                                   |
+
+    Note:
+        ESPN's men's college Basketball Power Index table, one row per Division I team and read date (as_of_date): the rating, its offense and defense parts, record, strength of record, schedule ranks and NCAA tournament projections. Season is the ending year, so 2025 is 2024-25. Seasons to 2026 were read once and hold the last table ESPN computed: after the title game in most years, that morning in 2014 to 2016, and 12 March in 2020. From 2027 a row per team is added every day, so keep the last as_of_date for the newest table. last_updated says when ESPN computed it.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2008.
+
+    Example:
+        Quick start::
+
+            load_mbb_team_power_index(seasons=2025)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2008:
+            raise SeasonNotFoundError("season cannot be less than 2008")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mbb_team_power_index/team_power_index_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn("load_mbb_team_power_index: no data for season(s) {missing} (skipped)".format(missing=missing))
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_mbb_team_power_index")
+    )
+    # Producers shipped this id with differing dtypes across releases; pin it here
+    # so a cross-dataset join cannot silently match nothing.
+    out = _cast_ids_int64(out, ["team_id"])
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
 

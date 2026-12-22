@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field"
 sidebar_label: "Models and calculators: cfb_ratings–fit_field"
-sidebar_position: 10
+sidebar_position: 11
 description: "College football — additional Python functions — Models and calculators: cfb_ratings–fit_field — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — Models and calculators: cfb_ratings–fit_field
