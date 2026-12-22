@@ -194,6 +194,12 @@ at `19865a79e3`, trimmed 2026-10-20): 252462426, 292900218, 400548291, 401282272
 (Florida Atlantic @ Old Dominion, 2021, at `3beb80ebeb`) and 401858241 (Missouri State @ SMU, 2026, at
 `d5cda396ae`), each with a touchdown row whose two-point result ESPN's pointAfterAttempt and the scoreboard disagree on
 (`test_two_point_result_follows_the_scoreboard_where_espn_disagrees`, #1636). They are not `summary_*` files either.
+One more is trimmed the same way for
+`tests/cfb/test_cfb_two_point_flags.py::test_a_try_espn_files_twice_counts_once`: 312670328 (Colorado State @ Utah
+State, 2011, a second-overtime try filed twice under period 5; from `cfbfastR-cfb-raw/cfb/json/raw/312670328.json`,
+read from its `main` branch 2026-12-20).
+`overtime_feed/` holds 12 trimmed captures (`<id>_trimmed.json.gz`), the overtime feed defects of
+`tests/cfb/test_cfb_overtime_feed.py`; its own README gives each one's source. They are not `summary_*` files either.
 `final_score/` holds 13 trimmed captures (the `trimmed` form above, from `cfbfastR-cfb-raw/cfb/json/raw/<id>.json` at
 `b598a0f3c0`, committed there 2026-07-29, trimmed 2026-12-12): the 2025 games whose play-by-play ended on a score that
 is not the final (`tests/cfb/test_cfb_final_score_gaps.py`, NM-0405). 401752730, 401752794, 401752863, 401756906,
