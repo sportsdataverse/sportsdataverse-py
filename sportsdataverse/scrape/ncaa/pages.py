@@ -12,32 +12,44 @@ import logging
 import os
 import random
 import re
+import zlib
 from collections.abc import Callable, Iterable
 from functools import partial
 from html import unescape
 from pathlib import Path
 from typing import Any
 
-from .capture import _FAILURES_IN_A_ROW, _MIN_BYTES, _ask_page, _env_int, _opened, _parse_shard, _vendor_fetcher, shard
+from .capture import (
+    _FAILURES_IN_A_ROW,
+    _MIN_BYTES,
+    _ask_page,
+    _env_int,
+    _in_progress,
+    _opened,
+    _parse_shard,
+    _vendor_fetcher,
+)
 from .seasons import ncaa_season_divisions
 
 logger = logging.getLogger(__name__)
 
 __all__ = ["capture_pages", "page_file", "season_page_paths", "stored_page"]
 
-#: What a whole page of each kind holds, checked on real pages 2026-12-21. The first pattern that matches wins.
+#: What a whole page of each kind holds, checked on real pages 2026-12-21. A rankings page must show the year asked for.
 _MARKERS = tuple(
     (re.compile(path), marker)
     for path, marker in (
         (r"teams/history/\w+/\d+", 'id="team_history_data_table"'),
         (r"teams/coaches_summary/\w+/\d+", 'id="coaches_summary_data_table"'),
-        (r"rankings\?.*", 'name="acadyr"'),
+        (r"rankings\?academic_year=(\d+)&.*", r'value="\1.0" selected'),
         (r"reports/\w+\?id=\d+", 'id="stat_grid"'),
         (r"selection_rankings/season_divisions/\d+/nitty_gritties", "Thru Games"),
         (r"selection_rankings/nitty_gritties/\d+", 'id="selection_rankings_nitty_gritty_data_table"'),
         (r"selection_rankings/nitty_gritties/\d+/teams/\d+/team_sheet", 'id="team_sheet_'),
     )
 )
+#: An HTTP 5xx is the site's answer, not the session's, but this many in a row is an outage.
+_OUTAGE = 10
 #: The site's division numbers per sport (football: FBS and FCS).
 _DIVISIONS = {"MBB": (1,), "WBB": (1,), "MBA": (1,), "MFB": (11, 12)}
 _ORG_RE = re.compile(r"/teams/history/(\w+)/(\d+)")
@@ -50,8 +62,8 @@ _SHEET_RE = re.compile(r"/(selection_rankings/nitty_gritties/\d+/teams/\d+/team_
 
 def _marker(path: str) -> str:
     for pattern, marker in _MARKERS:
-        if pattern.fullmatch(path):
-            return marker
+        if match := pattern.fullmatch(path):
+            return match.expand(marker)
     raise ValueError(f"no page kind for {path!r}")
 
 
@@ -63,11 +75,27 @@ def page_file(out: str | Path, path: str) -> Path:
 
 
 def stored_page(out: str | Path, path: str) -> str | None:
-    """The stored page at site path *path*: ``""`` if the site has none, ``None`` if it was not captured."""
+    """The stored page at site path *path*: ``""`` if the site has none, ``None`` if it was not captured.
+
+    A damaged file is deleted and counts as not captured, so the next run fetches the page again.
+    """
+    file = page_file(out, path)
     try:
-        return gzip.decompress(page_file(out, path).read_bytes()).decode("utf-8")
+        with gzip.open(file) as stream:
+            html = stream.read().decode("utf-8")
+        if html or _stored(file):  # gzip reads a zero-byte file as empty text; "the site has none" is 20 bytes
+            return html
+        raise EOFError("zero bytes")
     except FileNotFoundError:
         return None
+    except (OSError, EOFError, ValueError, zlib.error) as exc:
+        logger.warning("%s is damaged, deleted: %s", file, exc)
+        file.unlink(missing_ok=True)
+        return None
+
+
+def _stored(file: Path) -> bool:
+    return file.exists() and file.stat().st_size > 0
 
 
 def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int], org_ids: Iterable[str]) -> list[str]:
@@ -77,7 +105,8 @@ def season_page_paths(out: str | Path, sport: str, academic_years: Iterable[int]
         out: The directory pages are stored under.
         sport: stats.ncaa.org sport code: ``"MBB"``, ``"WBB"``, ``"MBA"`` or ``"MFB"``.
         academic_years: Ending years of the academic years wanted (2026 = 2025-26). Finished seasons only: an
-            index page is stored once, so one taken mid-season would hide the later reports.
+            index page is stored once, so one taken mid-season would hide the later reports. The history and
+            coaches pages have no year and do include the running season; delete them to take them again.
         org_ids: The schools' ``org_id``, see :func:`_org_ids`.
 
     Returns:
@@ -126,7 +155,8 @@ def capture_pages(
     """Fetch and store every page of *paths* that is not on disk yet.
 
     A page the site says it does not have is stored empty, so a resume does not ask again. A cut-off page is
-    not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place.
+    not stored. Pages are fetched in random order, so two bad ones do not halt every run at the same place, and
+    each is looked up on disk again just before its turn, so several processes can work through one list.
 
     Args:
         paths: Site paths, e.g. from :func:`season_page_paths`.
@@ -140,7 +170,8 @@ def capture_pages(
 
     Raises:
         ValueError: A path is of no known page kind; nothing was fetched.
-        SystemExit: Two pages in a row failed: the session is the problem. Re-run after a cooldown.
+        SystemExit: Two pages in a row failed (the session is the problem), or ten in a row were an HTTP 5xx
+            (the site is). Re-run after a cooldown.
 
     Example:
         Quick start::
@@ -153,20 +184,24 @@ def capture_pages(
         :func:`~sportsdataverse.scrape.ncaa.capture.capture_contests`: The game pages.
     """
     markers = {path: _marker(path) for path in paths}
-    todo = [path for path in markers if not page_file(out, path).exists()]
+    todo = [path for path in markers if not _stored(page_file(out, path))]
     counts = {"captured": 0, "skipped": len(markers) - len(todo), "unavailable": 0, "failed": 0}
     if not todo:
         return counts
     random.shuffle(todo)
-    in_a_row = 0
+    limits, last, in_a_row = {"failed": _FAILURES_IN_A_ROW, "not_served": _OUTAGE}, "", 0
     with _opened(fetcher_factory) as fetcher:
         for path in todo:
             if max_pages is not None and counts["captured"] + counts["unavailable"] >= max_pages:
                 break
+            if _stored(page_file(out, path)):  # another process got it meanwhile
+                counts["skipped"] += 1
+                continue
             outcome, html = _ask_page(fetcher, path, partial(_is_whole, marker=markers[path]))
-            in_a_row = in_a_row + 1 if outcome == "failed" else 0
-            if in_a_row >= _FAILURES_IN_A_ROW:
-                raise SystemExit(f"BAN-SUSPECT: page capture halted at {path}: {html}")
+            last, in_a_row = outcome, in_a_row + 1 if outcome == last else 1
+            if in_a_row >= limits.get(outcome, len(todo) + 1):
+                reason = "BAN-SUSPECT" if outcome == "failed" else "OUTAGE"
+                raise SystemExit(f"{reason}: page capture halted at {path} after {counts}: {html}")
             if outcome in ("failed", "not_served", "not_yet"):
                 counts["failed"] += 1
                 continue
@@ -181,7 +216,7 @@ def _is_whole(html: str, marker: str) -> bool:
 
 def _store(file: Path, html: str) -> None:
     file.parent.mkdir(parents=True, exist_ok=True)
-    tmp = file.with_name(file.name + ".tmp")
+    tmp = file.with_name(f"{file.name}.{os.getpid()}.tmp")  # two processes may store the same page
     tmp.write_bytes(gzip.compress(html.encode("utf-8"), mtime=0))
     os.replace(tmp, file)
 
@@ -196,35 +231,35 @@ def _main(argv: list[str] | None = None) -> None:
     parser.add_argument("--years", required=True, help="Finished academic years by ending year, e.g. 2010-2026.")
     parser.add_argument("--vendor", required=True, help="Vendor name in <vendor-root>/canary_vendors.toml.")
     parser.add_argument("--vendor-root", required=True, help="Directory holding canary_vendors.toml.")
-    parser.add_argument("--shard", default="0/1", help="This process's shard as 'i/N'.")
+    parser.add_argument("--shard", default="0/1", help="Process i of N as 'i/N'; all work on one list.")
     parser.add_argument("--max-pages", type=int, default=_env_int("NCAA_MAX_PAGES", None))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     i, n = _parse_shard(args.shard)
     first, _, last = args.years.partition("-")
     years = range(int(first), int(last or first) + 1)
+    if _in_progress(years[-1]):
+        parser.error(f"--years: {years[-1]} is not finished")
     orgs = _org_ids(args.schedule_html, args.sport)
     if not orgs:
         raise SystemExit(f"no {args.sport} schools found under {args.schedule_html}")
 
     def todo() -> list[str]:
-        paths = shard(season_page_paths(args.out, args.sport, years, orgs), i, n)
-        return [path for path in paths if not page_file(args.out, path).exists()]
+        paths = season_page_paths(args.out, args.sport, years, orgs)
+        return [path for path in paths if not _stored(page_file(args.out, path))]
 
     left, pages = args.max_pages, todo()
-    while pages and (left is None or left > 0):  # the pages of one round lead to the next round's
+    before: list[str] = []
+    while pages != before and (left is None or left > 0):  # the pages of one round lead to the next round's
         counts = capture_pages(
             pages,
             out=args.out,
             fetcher_factory=lambda: _vendor_fetcher(args.vendor, args.vendor_root, shard_i=i, shard_n=n),
             max_pages=left,
         )
-        stored = counts["captured"] + counts["unavailable"]
         print(" ".join(f"{k}={v}" for k, v in counts.items()), flush=True)
-        left = None if left is None else left - stored
-        pages = todo()
-        if not stored:
-            break
+        left = None if left is None else left - counts["captured"] - counts["unavailable"]
+        before, pages = pages, todo()
     print(f"sport={args.sport} orgs={len(orgs)} remaining={len(pages)}")
 
 

@@ -419,8 +419,9 @@ def _drop_cached(fetcher: Any, path: str) -> None:
     if config is not None:
         cached = cached_path(path, cache_dir=config.cache_dir)
         cached.unlink(missing_ok=True)
-        with suppress(OSError):  # another tab of the contest is cached there
-            cached.parent.rmdir()
+        if path.startswith("contests/"):  # other folders are shared with processes that may be writing there
+            with suppress(OSError):  # another tab of the contest is cached there
+                cached.parent.rmdir()
 
 
 def _in_progress(season: int) -> bool:

@@ -5,16 +5,30 @@ from __future__ import annotations
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
+from sportsdataverse.mbb.mbb_ncaa_fetch import _PageServerError
 from sportsdataverse.scrape.ncaa import pages as P
 
 _NIT = "selection_rankings/nitty_gritties"
 _INDEX_2026 = "selection_rankings/season_divisions/18703/nitty_gritties"  # MBB 2025-26 in the bundled id table
 _RANKINGS = "rankings?academic_year=2026&division=1&sport_code=MBB"
 _FILLER = "<!-- site chrome -->" * 600
+#: One line copied from a real page of each kind (2026-12-21): what tells the kinds apart. The team sheet's is
+#: rebuilt from its id: four real sheets passed live that day, none was kept.
+_REAL = {
+    "teams/history/": '<table  id="team_history_data_table"  class="mytbl dataTable" >',
+    "teams/coaches_summary/": '<table  id="coaches_summary_data_table"  class="mytbl dataTable" >',
+    "rankings?academic_year=2026&": '<option value="2026.0" selected >2025-26</option>',
+    "rankings?academic_year=2012&": '<option value="2012.0" selected >2011-12</option>',
+    "reports/": '<table width="100%" class="mytable" align="center" id="stat_grid">',
+    "selection_rankings/season_divisions/": "<th>Thru Games</th>",
+    "team_sheet": '<div id="team_sheet_609469">',
+    f"{_NIT}/": '<table id="selection_rankings_nitty_gritty_data_table" class="display dataTable">',
+}
 
 
 def _page(path: str, links: str = "") -> str:
-    return f"<html>{_FILLER}<table {P._marker(path)}></table>{links}</html>"
+    line = next(line for part, line in _REAL.items() if part in path)
+    return f"<html>{_FILLER}{line}{links}</html>"
 
 
 class _Site:
@@ -94,7 +108,7 @@ def test_a_missing_page_is_remembered_and_a_cut_off_one_is_not_stored(tmp_path):
 @pytest.mark.parametrize("bad", ["small", "other"])
 def test_a_page_of_another_kind_is_refused(tmp_path, bad):
     path = "teams/history/MBB/1"
-    page = {"small": f"<html>{P._marker(path)}</html>", "other": _page("teams/coaches_summary/MBB/1")}[bad]
+    page = {"small": _page(path).replace(_FILLER, ""), "other": _page("teams/coaches_summary/MBB/1")}[bad]
     counts = P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: _Site({path: page}))
     assert counts["failed"] == 1 and not P.page_file(tmp_path, path).exists()
 
@@ -107,21 +121,100 @@ def test_two_failures_in_a_row_halt_the_run_and_close_the_browser(tmp_path):
     assert len(site.asked) == 2 and site.closed == 1
 
 
+def _in_order(tmp_path, monkeypatch, answers: str) -> _Site:
+    """Capture one page per letter, in order: ``w`` is a whole page, ``f`` a denied one, ``5`` an HTTP 502."""
+    monkeypatch.setattr(P.random, "shuffle", lambda paths: None)
+    errors = {"f": AssetFetchError("denied"), "5": _PageServerError("HTTP 502")}
+    paths = [f"teams/history/MBB/{i}" for i in range(len(answers))]
+    site = _Site({path: errors.get(a) or _page(path) for path, a in zip(paths, answers)})
+    try:
+        P.capture_pages(paths, out=tmp_path, fetcher_factory=lambda: site)
+    finally:
+        stored = [P.page_file(tmp_path, path).exists() for path in paths[: len(site.asked)]]
+        assert stored == [a == "w" for a in answers[: len(site.asked)]]  # an error page is never stored as "none"
+    return site
+
+
+def test_failures_apart_from_each_other_do_not_halt(tmp_path, monkeypatch):
+    assert len(_in_order(tmp_path, monkeypatch, "fwf5f" + "5" * 9 + "w").asked) == 15
+
+
+def test_ten_server_errors_in_a_row_halt_the_run(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit, match="OUTAGE"):
+        _in_order(tmp_path, monkeypatch, "5" * 10 + "w")
+
+
+def test_a_page_another_process_stored_meanwhile_is_not_fetched_again(tmp_path):
+    paths = [f"teams/history/MBB/{i}" for i in range(3)]
+    site = _Site({path: _page(path) for path in paths})
+
+    def other_process_first():
+        P._store(P.page_file(tmp_path, paths[1]), _page(paths[1]))
+        return site
+
+    counts = P.capture_pages(paths, out=tmp_path, fetcher_factory=other_process_first)
+    assert counts == {"captured": 2, "skipped": 1, "unavailable": 0, "failed": 0} and paths[1] not in site.asked
+
+
+@pytest.mark.parametrize("damage", [lambda good: b"", lambda good: good[:-9], lambda good: b"x" + good])
+def test_a_damaged_file_is_dropped_and_fetched_again(tmp_path, damage):
+    file = P.page_file(tmp_path, _RANKINGS)
+    P._store(file, _page(_RANKINGS))
+    file.write_bytes(damage(file.read_bytes()))
+    assert P.stored_page(tmp_path, _RANKINGS) is None and not file.exists()
+    file.touch()  # a zero-byte file nobody reads is fetched again too
+    assert P.capture_pages([_RANKINGS], out=tmp_path, fetcher_factory=lambda: _Site(_season()))["captured"] == 1
+
+
+def test_a_rankings_page_of_another_year_is_refused(tmp_path):
+    path = _RANKINGS.replace("2026", "2012")
+    site = _Site({path: _page(_RANKINGS)})  # the site falls back to its newest year
+    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["failed"] == 1
+    site.pages[path] = _page(path)
+    assert P.capture_pages([path], out=tmp_path, fetcher_factory=lambda: site)["captured"] == 1
+
+
 def test_an_unknown_path_is_refused_before_anything_is_fetched(tmp_path):
     with pytest.raises(ValueError, match="no page kind"):
         P.capture_pages(["contests/1/box_score"], out=tmp_path, fetcher_factory=lambda: pytest.fail("opened"))
 
 
-def test_the_cli_follows_links_within_its_page_limit(tmp_path, monkeypatch, capsys):
+@pytest.fixture
+def cli(tmp_path, monkeypatch):
+    """``(site, args)``: the command line over one season's site."""
     html = tmp_path / "html" / "2026"
     html.mkdir(parents=True)
     (html / "609469.html").write_text('<a href="/teams/history/MBB/657">h</a><a href="/teams/history/WBB/9">w</a>')
     site = _Site(_season())
     monkeypatch.setattr(P, "_vendor_fetcher", lambda *a, **k: site)
+    monkeypatch.setattr(P, "_in_progress", lambda year: year >= 2027)
     args = ["--sport", "MBB", "--out", str(tmp_path / "mbb"), "--schedule-html", str(tmp_path / "html")]
-    args += ["--years", "2026", "--vendor", "v", "--vendor-root", str(tmp_path)]
+    return site, [*args, "--years", "2026", "--vendor", "v", "--vendor-root", str(tmp_path)]
+
+
+def test_the_cli_follows_links_within_its_page_limit(cli, capsys):
+    site, args = cli
     P._main([*args, "--max-pages", "3"])
     assert len(site.asked) == 3
     P._main(args)
     assert sorted(site.asked) == sorted(site.pages)
     assert capsys.readouterr().out.rstrip().endswith("sport=MBB orgs=1 remaining=0")
+
+
+def test_one_process_of_several_gets_every_page_the_others_lead_to(cli):
+    site, args = cli  # the pages found later are nobody's share, so a process that owned none would leave them
+    P._main([*args, "--shard", "1/4"])
+    assert sorted(site.asked) == sorted(site.pages)
+
+
+def test_the_cli_stops_at_a_page_that_always_fails(cli, capsys):
+    site, args = cli
+    site.pages["teams/history/MBB/657"] = AssetFetchError("denied")
+    P._main(args)
+    assert capsys.readouterr().out.rstrip().endswith("remaining=1")
+
+
+def test_the_cli_refuses_a_running_season(cli):
+    with pytest.raises(SystemExit):
+        P._main([*cli[1], "--years", "2025-2027"])
+    assert not cli[0].asked
