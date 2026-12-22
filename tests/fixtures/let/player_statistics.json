@@ -1,0 +1,56 @@
+{
+ "member": "912606",
+ "stats": {
+  "tourn_details": [
+   {
+    "stats_code": "X1",
+    "stats_name": "Stroke Averages",
+    "tour": "LET",
+    "pos": "4",
+    "value": "70.77",
+    "rh_type": "R",
+    "rh_played": "61"
+   },
+   {
+    "stats_code": "X3",
+    "stats_name": "Total Strokes above/below Par",
+    "tour": "LET",
+    "pos": "5",
+    "value": "-80",
+    "rh_type": "R",
+    "rh_played": "61"
+   },
+   {
+    "stats_code": "Y2",
+    "stats_name": "Average Versus Par (Par 3)",
+    "tour": "LET",
+    "pos": "30=",
+    "value": "+0.05",
+    "rh_type": "R",
+    "rh_played": "61"
+   },
+   {
+    "stats_code": "Z2",
+    "stats_name": "Average Driving Distance (Yds)",
+    "tour": "LET",
+    "pos": "59",
+    "value": "255.33",
+    "rh_type": "H",
+    "rh_played": "118"
+   },
+   {
+    "stats_code": "Z3",
+    "stats_name": "Greens in Regulation (%)",
+    "tour": "LET",
+    "pos": "26",
+    "value": "73.41%",
+    "rh_type": "H",
+    "rh_played": "1098"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "player": "912606"
+ }
+}

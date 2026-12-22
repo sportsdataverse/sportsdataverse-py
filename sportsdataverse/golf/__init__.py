@@ -16,3 +16,7 @@ from sportsdataverse.golf.dpworld_parsers import *  # noqa: F401,F403
 # World Amateur Golf Ranking, college events included (runtime only).
 from sportsdataverse.golf.wagr import *
 from sportsdataverse.golf.wagr_parsers import *
+
+# Ladies European Tour data files (runtime only).
+from sportsdataverse.golf.let import *
+from sportsdataverse.golf.let_parsers import *

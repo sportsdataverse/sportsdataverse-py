@@ -738,6 +738,15 @@ providers:
       - sportsdataverse.golf.wagr_runtime
       - sportsdataverse.golf.wagr_parsers
 
+  let:
+    label: Ladies European Tour
+    home: https://ladieseuropeantour.com
+    auth: none (undocumented data files behind ladieseuropeantour.com)
+    flat_apis: [let]
+    modules:
+      - sportsdataverse.golf.let_runtime
+      - sportsdataverse.golf.let_parsers
+
   cricsheet:
     label: Cricsheet
     home: https://cricsheet.org

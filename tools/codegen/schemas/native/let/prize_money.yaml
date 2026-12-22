@@ -1,0 +1,33 @@
+schema: let_prize_money
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: event_id
+  type: character
+  description: ''
+- name: event
+  type: character
+  description: ''
+- name: fund
+  type: character
+  description: ''
+- name: fund_total
+  type: number
+  description: ''
+- name: place
+  type: integer
+  description: ''
+- name: prize_money
+  type: number
+  description: ''
+- name: prize_percent
+  type: number
+  description: ''
+- name: purse
+  type: integer
+  description: ''
+- name: purse_currency
+  type: character
+  description: ''

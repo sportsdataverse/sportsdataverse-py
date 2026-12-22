@@ -46,6 +46,7 @@ FAMILIES = (
     "unrivaled",
     "nll",
     "wagr",
+    "let",
     "cricsheet",
 )
 _DOCS = {
@@ -963,3 +964,148 @@ def test_page_readers_find_the_data_and_nothing_else():
     assert sp.next_props("keep")(f'<script id="__NEXT_DATA__" type="application/json">{props}</script>') == {"keep": 1}
     for read in (sp.tables, sp.articles, sp.flight("rows"), sp.next_props("keep")):
         assert read("<html></html>") is None
+
+
+_LET = "https://api.euro.ocs-software.com/let/cache/let/2026"
+
+
+def test_let_holes_and_rounds_add_up_to_the_total():
+    board = _frame("let", "leaderboard")
+    finished = board.filter(pl.col("status").is_null())
+    assert 0 < finished.height < board.height, "one of the sample's players withdrew: rounds, and no total"
+    for row in finished.iter_rows(named=True):
+        assert sum(row["round_scores"]) == row["score"]
+        assert sum(row["rounds_to_par"]) == row["to_par"]
+    holes = _frame("let", "hole_scores")
+    assert holes.filter(pl.col("score") - pl.col("par") != pl.col("to_par")).height == 0
+    totals = holes.group_by("player_id").agg(pl.col("score", "to_par").sum())
+    both = totals.join(finished, on="player_id", suffix="_board")
+    assert both.height == 1
+    assert both["score"].to_list() == both["score_board"].to_list()
+    assert both["to_par"].to_list() == both["to_par_board"].to_list()
+
+
+def test_let_only_played_rounds_have_a_to_par():
+    board = _frame("let", "leaderboard")
+    played = board["round_scores"].list.len()
+    assert played.min() < 4, "one of the sample's players missed the cut"
+    assert board["rounds_to_par"].list.len().to_list() == played.to_list()
+
+
+def test_let_a_malformed_divider_is_no_player():
+    raw = _load("let", "results")
+    raw["result"]["result_entry"] = [{"pos": []}, {"pos": {}}]
+    assert _parser("let", "parse_let_results")(raw).height == 0
+
+
+def test_let_files_never_reach_the_response_cache(monkeypatch):
+    seen = {}
+
+    def get(url, params=None, **kwargs):
+        seen.update(kwargs)
+        return {"full_name": "A", "_request": {"season": "2026"}}
+
+    monkeypatch.setattr(_runtime("let").FEED, "get", get)
+    _runtime("let")._get(f"{_LET}/tmticx", cache_ttl=3600)
+    assert seen["cache_ttl"] == 0
+
+
+def test_let_the_cut_line_splits_the_result():
+    results = _frame("let", "results")
+    assert results["made_cut"].to_list() == [True, True, True, True, False, None]
+    assert results["status"].to_list()[-1] is not None, "a player who withdrew neither made nor missed the cut"
+    assert results["qualified"].null_count() == results.height
+
+
+def test_let_prize_money_is_in_euros_whatever_the_purse():
+    """The payouts of a US$5,000,000 tournament add up to 4,164,511: euros, as the file's own word says."""
+    results = _frame("let", "results")
+    purse = _frame("let", "schedule").filter(pl.col("event_id") == results["event_id"][0]).row(0, named=True)
+    assert (purse["purse"], purse["purse_currency"]) == (5_000_000, "USD")
+    assert results["currency"].unique().to_list() == ["EUR"]
+
+
+@pytest.mark.parametrize(
+    "text, purse, currency",
+    [
+        ("US$5,000,000", 5_000_000, "USD"),
+        ("USD $4,500.000", 4_500_000, "USD"),
+        ("R 2,000,000", 2_000_000, "ZAR"),
+        ("€330,000", 330_000, "EUR"),
+        ("$650,000", 650_000, "$"),
+        ("", None, None),
+    ],
+)
+def test_let_purse_spellings(text, purse, currency):
+    entry = {**_load("let", "schedule")["tournaments"]["tournaments_entry"][0], "total_prize_fund": text}
+    row = _parser("let", "parse_let_schedule")({"tournaments": {"tournaments_entry": [entry]}}).row(0, named=True)
+    assert (row["purse"], row["purse_currency"]) == (purse, currency)
+
+
+def test_let_a_purse_that_is_no_amount_warns():
+    entry = {**_load("let", "schedule")["tournaments"]["tournaments_entry"][0], "total_prize_fund": "$1,300.00"}
+    with pytest.warns(SchemaDriftWarning, match="purse"):
+        df = _parser("let", "parse_let_schedule")({"tournaments": {"tournaments_entry": [entry]}})
+    assert df["purse"][0] is None
+
+
+def test_let_par_comes_from_the_course_the_player_was_on():
+    """A tournament on two courses has one ``course_par``, so the par of a hole is its score less its to par."""
+    raw = _load("let", "hole_scores")
+    before = _parser("let", "parse_let_hole_scores")(raw)
+    after = _parser("let", "parse_let_hole_scores")({**raw, "course_par": {"R1": "3,3,3"}})
+    assert after.equals(before)
+
+
+@pytest.mark.parametrize(
+    "short, change, column",
+    [("tee_times", {"draw_date": "soon"}, "tee_time"), ("hole_scores", {"hole_vspars_R1": "x,x"}, "par")],
+)
+def test_let_a_malformed_date_or_hole_warns_and_keeps_the_rows(short, change, column):
+    raw = _load("let", short)
+    for entry in raw["scores"]["scores_entry"] if short == "hole_scores" else [raw]:
+        entry.update(change)
+    with pytest.warns(SchemaDriftWarning, match=column):
+        df = _parser("let", f"parse_let_{short}")(raw)
+    assert df.height == _frame("let", short).height
+    assert df[column].null_count() > 0
+
+
+def test_let_contacts_and_keys_are_dropped_at_any_depth(monkeypatch):
+    """The field names are the site's own; the values here are made up."""
+    private = ["tel", "addr1", "course_fax", "course_manager", "company_name", "tm_passcode", "mos_bank_iban"]
+    private += ["mk_api_client", "sms_user", "youtube_key", "contact_email", "caddies", "ad_files", "medianet"]
+    body = {"full_name": "A", "prize_funds": {"fund": [{"fund_name": "F", **dict.fromkeys(private, "x")}]}}
+    _answer(monkeypatch, {**body, **dict.fromkeys(private, "x")})
+    got = _runtime("let")._get(f"{_LET}/2026-1918-tmticx.json")
+    assert got == {
+        "full_name": "A",
+        "prize_funds": {"fund": [{"fund_name": "F"}]},
+        "_request": {"season": "2026", "event": "1918"},
+    }
+
+
+def test_let_an_empty_answer_or_another_player_is_no_data(monkeypatch):
+    """The site answers ``{}`` for a missing file, and the start of an id with the first player it fits."""
+    rt = _runtime("let")
+    _answer(monkeypatch, {}, {"member": "101234"}, {"member": "912606"})
+    with pytest.raises(NoDataError, match="no file"):
+        rt._get(f"{_LET}/2026-ooms-oom-ZZ.json")
+    with pytest.raises(NoDataError, match="no player 1 "):
+        rt._get(f"{_LET}/2026-players-1")
+    assert rt._get(f"{_LET}/2026-players-912606")["member"] == "912606"
+
+
+def test_let_every_route_stamps_what_it_was_asked(monkeypatch):
+    asked = {
+        "tmticx": {},
+        "2026-ooms-oom-PT.json": {"table": "PT"},
+        "2026-stats-stats-X1.json": {"statistic": "X1"},
+        "2026-TM01-tmticx.json": {"event": "TM01"},
+        "2026-1918-result-result-PF.json": {"event": "1918"},
+        "2026-1918-scores-latest.json": {"event": "1918"},
+        "2026-1918-draw-R2-draw.json": {"event": "1918", "round": "2"},
+    }
+    _answer(monkeypatch, *[{"x": 1}] * len(asked))
+    for route, stamp in asked.items():
+        assert _runtime("let")._get(f"{_LET}/{route}")["_request"] == {"season": "2026", **stamp}

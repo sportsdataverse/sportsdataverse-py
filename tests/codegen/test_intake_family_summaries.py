@@ -42,6 +42,7 @@ FAMILIES = (
     "unrivaled",
     "nll",
     "wagr",
+    "let",
     "cricsheet",
     "champion_data",
     "afl",

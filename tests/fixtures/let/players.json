@@ -1,0 +1,54 @@
+{
+ "players": {
+  "players_entry": [
+   {
+    "code": "911050",
+    "forename": "Lakareber",
+    "playing_name": "Lakareber Abe",
+    "nationality": "USA",
+    "playlastname": "Abe",
+    "turned_pro": "99/99/2018",
+    "joined_tour": "99/99/2023"
+   },
+   {
+    "code": "912595",
+    "forename": "Nicole",
+    "playing_name": "Nicole Abelar",
+    "nationality": "PHI",
+    "playlastname": "Abelar",
+    "turned_pro": "99/99/2025",
+    "joined_tour": "99/99/2026"
+   },
+   {
+    "code": "912563",
+    "forename": "Anna",
+    "playing_name": "Anna Abom",
+    "nationality": "IRL",
+    "playlastname": "Abom",
+    "turned_pro": "/  /",
+    "joined_tour": "/  /"
+   },
+   {
+    "code": "910535",
+    "forename": "Ya",
+    "playing_name": "Ya-Chi Chang",
+    "nationality": "TPE",
+    "playlastname": "Chang",
+    "turned_pro": "99/99/",
+    "joined_tour": "99/99/"
+   },
+   {
+    "code": "912606",
+    "forename": "Anna",
+    "playing_name": "Anna Huang",
+    "nationality": "CAN",
+    "playlastname": "Huang",
+    "turned_pro": "99/99/2025",
+    "joined_tour": "99/99/2025"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026"
+ }
+}

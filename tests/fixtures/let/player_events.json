@@ -1,0 +1,65 @@
+{
+ "member": "912606",
+ "tourns": {
+  "tourn_details": [
+   {
+    "tourn_code": "2016",
+    "tourn_name": "PIF Saudi Ladies International",
+    "tourn_start": "11/02/26",
+    "entry_text": "Entered for tournament",
+    "t_score": "148",
+    "t_vspar": "+4",
+    "r1_score": "70",
+    "r2_score": "78",
+    "r3_score": "",
+    "r4_score": "",
+    "r5_score": "",
+    "final_pos": "105=",
+    "winnings": "0.00",
+    "cut": "Y"
+   },
+   {
+    "tourn_code": "2027",
+    "tourn_name": "Amundi German Masters",
+    "tourn_start": "14/05/26",
+    "entry_text": "Entered for tournament",
+    "t_score": "285",
+    "t_vspar": "-7",
+    "r1_score": "72",
+    "r2_score": "72",
+    "r3_score": "69",
+    "r4_score": "72",
+    "r5_score": "",
+    "final_pos": "3=",
+    "winnings": "16,450.00",
+    "cut": "N"
+   },
+   {
+    "tourn_code": "1918",
+    "tourn_name": "Andalucia Open de Espana",
+    "tourn_start": "26/11/26",
+    "entry_text": "Entered for tournament",
+    "t_score": "265",
+    "t_vspar": "-19",
+    "r1_score": "67",
+    "r2_score": "63",
+    "r3_score": "66",
+    "r4_score": "69",
+    "r5_score": "",
+    "final_pos": "1",
+    "winnings": "105,000.00",
+    "cut": "N"
+   },
+   {
+    "tourn_code": "1217",
+    "tourn_name": "MCB Ladies Classic - Mauritius",
+    "tourn_start": "01/05/26",
+    "entry_text": "Withdrawn"
+   }
+  ]
+ },
+ "_request": {
+  "season": "2026",
+  "player": "912606"
+ }
+}

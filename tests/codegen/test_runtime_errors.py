@@ -679,6 +679,7 @@ _URL = {
     "unrivaled_runtime": "https://www.unrivaled.basketball/schedule",
     "nll_runtime": "https://nllstatsapp.aordev.com/",
     "wagr_runtime": "https://worldgolfranking2021api.wagr.com/api/wagr/getCountries",
+    "let_runtime": "https://api.euro.ocs-software.com/let/cache/let/2026/tmticx",
     "cricsheet_runtime": "https://cricsheet.org/register/people.csv",
 }
 _KWARGS: Dict[str, Callable[[], Dict[str, Any]]] = {

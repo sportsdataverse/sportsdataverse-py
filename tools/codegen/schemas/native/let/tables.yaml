@@ -1,0 +1,21 @@
+schema: let_tables
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: kind
+  type: character
+  description: ''
+- name: table_id
+  type: character
+  description: ''
+- name: table
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: tour
+  type: character
+  description: ''

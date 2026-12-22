@@ -107733,6 +107733,193 @@ wagr_turned_pro:
   turned_pro_date: Date the player turned professional.
   first_ranked_year: Year of the first ranking the player was in.
   first_ranked_week: Week of the first ranking the player was in.
+let_schedule:
+  season: Season (year) of the tournament.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  event_type: Kind of tournament, such as LET Tournament or Pre-Qualifying.
+  start_date: First day of the tournament; null while it is to be confirmed.
+  end_date: Last day of the tournament; null while it is to be confirmed.
+  rounds: Rounds the tournament is played over.
+  rounds_played: Rounds completed so far.
+  field_size: Number of players in the field.
+  major: Whether the tournament is a major.
+  match_play: Whether the tournament is match play.
+  canceled: Whether the tournament was canceled.
+  final: Whether the result is final.
+  course: Name of the course.
+  city: City of the course.
+  country: Country of the course.
+  latitude: Latitude of the course in degrees; null where the file has none.
+  longitude: Longitude of the course in degrees; null where the file has none.
+  par: Par of the course.
+  hole_pars: Par of each hole, in order.
+  hole_yards: Length of each hole in yards, in order.
+  purse: Prize fund as announced, in ``purse_currency``; null where none is published.
+  purse_currency: Currency of the announced prize fund, as a three-letter code; ``$`` where the file does not say whose dollar.
+  winner_id: The tour's id for the winner; null before the end.
+  winner: Name of the winner, with their country.
+let_players:
+  season: Season (year) the row belongs to.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  turned_pro_year: Year the player turned professional; null where unknown.
+  joined_tour_year: Year the player joined the tour; null where unknown.
+let_tables:
+  season: Season (year) the row belongs to.
+  kind: 'Which function reads the table: ``standings`` or ``statistics``.'
+  table_id: Code to pass to ``let_standings`` or ``let_statistics``.
+  table: Name of the standings table or statistic.
+  short_name: Short name of the table or statistic.
+  tour: Tour the table belongs to, such as LET.
+let_standings:
+  season: Season (year) the row belongs to.
+  table_id: Code of the table, as ``let_standings`` takes it.
+  table: Name of the table, such as Order of Merit.
+  position: Place in the table.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  value: 'What the table ranks by: points, or euros in the Money List.'
+  events_played: Tournaments played in the season.
+  rounds_played: Rounds played in the season.
+  wins: Tournaments won in the season.
+  top_tens: Top-ten finishes in the season.
+  low_round: Lowest round of the season, in strokes.
+let_statistics:
+  season: Season (year) the row belongs to.
+  statistic_id: Code of the statistic, as ``let_statistics`` takes it.
+  statistic: Name of the statistic.
+  position: Place in the statistic.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  value: The player's value in the statistic, in its own unit (strokes, yards, percent).
+  events_played: Tournaments played in the season.
+  rounds_played: Rounds played in the season.
+let_prize_money:
+  season: Season (year) the row belongs to.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  fund: Name of the prize fund.
+  fund_total: Total of the prize fund, in euros.
+  place: Finishing place the prize goes to.
+  prize_money: Prize for the place, in euros.
+  prize_percent: Share of the prize fund, in percent.
+  purse: Prize fund as announced, in ``purse_currency``; null where none is published.
+  purse_currency: Currency of the announced prize fund, as a three-letter code; ``$`` where the file does not say whose dollar.
+let_results:
+  season: Season (year) the row belongs to.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  position: Place as the tour lists it, for players who missed the cut or retired too (see ``made_cut`` and ``status``).
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  amateur: Whether the player is an amateur; null where the file does not say.
+  score: Total strokes over the rounds played.
+  to_par: Total strokes over or under par.
+  status: Why the player has no finish, such as ``WDN`` (withdrew) or ``RTD`` (retired); null otherwise.
+  round_scores: Strokes in each round, in order.
+  made_cut: Whether the player made the cut; null where there was none or the player withdrew.
+  qualified: Whether the player qualified, in a qualifying event; null in any other.
+  prize_money: Prize money won, in ``currency``; null for an amateur.
+  currency: 'Currency of ``prize_money``: euros, whatever the purse was announced in.'
+  points: Order of Merit points earned.
+let_leaderboard:
+  season: Season (year) the row belongs to.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  position: Place on the leaderboard; null for a player without one.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  amateur: Whether the player is an amateur; null where the file does not say.
+  world_rank: Place in the women's world ranking; null for a player who is not ranked.
+  score: Total strokes over the rounds played.
+  to_par: Total strokes over or under par.
+  status: Why the player has no finish, such as ``WDN`` (withdrew) or ``RTD`` (retired); null otherwise.
+  round_scores: Strokes in each round, in order.
+  rounds_to_par: Strokes over or under par in each round, in order.
+let_hole_scores:
+  season: Season (year) the row belongs to.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  country: Country of the player, as a three-letter code.
+  round: Round of the tournament, from 1.
+  hole: Hole of the course, 1 to 18.
+  par: Par of the hole on the course the player was on.
+  score: Strokes on the hole.
+  to_par: Strokes over or under par on the hole.
+  putts: Putts on the hole; null where not recorded.
+  fairway_hit: Whether the drive found the fairway; null where not recorded or on a par 3.
+  green_hit: Whether the green was hit in regulation; null where not recorded.
+  driving_distance: Length of the drive in yards; null where not measured.
+  sand_save: Whether the player got down in two from a bunker; null where not in one or not recorded.
+let_tee_times:
+  season: Season (year) the row belongs to.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  round: Round of the tournament, from 1.
+  group: Number of the group.
+  tee_time: Tee time, in the course's local time.
+  start_hole: Hole the group starts on.
+  place_in_group: Order of the player in the group.
+  player_id: The tour's id for the player.
+  player: Full name of the player.
+  first_name: First name of the player.
+  last_name: Last name of the player.
+  country: Country of the player, as a three-letter code.
+  amateur: Whether the player is an amateur; null where the file does not say.
+  world_rank: Place in the women's world ranking; null for a player who is not ranked.
+let_player_events:
+  season: Season (year) the row belongs to.
+  player_id: The tour's id for the player.
+  event_id: The tour's code for the tournament, as the other ``let_*`` functions take it.
+  event: Name of the tournament.
+  start_date: First day of the tournament.
+  entry_status: Status of the entry, such as entered or withdrawn.
+  position: Place as the tour lists it, for a missed cut too (see ``missed_cut``); null where the player has none.
+  tied: Whether the place is shared with another player.
+  score: Total strokes over the rounds played.
+  to_par: Total strokes over or under par.
+  round_scores: Strokes in each round, in order.
+  missed_cut: Whether the player missed the cut.
+  prize_money: Prize money won, in euros.
+let_player_standings:
+  season: Season (year) the row belongs to.
+  player_id: The tour's id for the player.
+  table_id: Code of the table, as ``let_standings`` takes it.
+  table: Name of the table, such as Order of Merit.
+  tour: Tour the table belongs to, such as LET.
+  position: Place in the table.
+  tied: Whether the place is shared with another player.
+  points: Points in the table.
+  prize_money: Prize money counted in the table, in euros.
+let_player_statistics:
+  season: Season (year) the row belongs to.
+  player_id: The tour's id for the player.
+  statistic_id: Code of the statistic, as ``let_statistics`` takes it.
+  statistic: Name of the statistic.
+  tour: Tour the table belongs to, such as LET.
+  position: Place in the statistic.
+  tied: Whether the place is shared with another player.
+  value: The player's value in the statistic, in its own unit (strokes, yards, percent).
+  sample: Number of rounds or holes the value is taken over.
+  sample_unit: What ``sample`` counts, such as rounds.
 cricsheet_datasets:
   dataset: Name of the set of matches, the ``dataset`` the match functions take.
   name: Title of the set on Cricsheet's download page.
