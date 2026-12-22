@@ -1808,7 +1808,8 @@ def _shootout_attempt_team(attempt: pl.Expr) -> pl.Expr:
 def _ot_try_team(scoring_plays: list[dict] | None, init: dict, columns: _Collection[str]) -> pl.Expr:
     """The team of an overtime two-point row ESPN files with no start team, else null.
 
-    A made try takes the team the scoring summary credits, any other the team of the drive ESPN files it in.
+    A made offensive try takes the team the scoring summary credits, a miss the team of the drive.
+    A defensive return credits the opponent, so it must leave the attempting offense unchanged.
     Evaluate it before ``start.team.id`` is filled from the neighboring rows: left to that fill, an attempt
     alone under its period label (``_shootout_attempt_team`` needs two) took the team of the row before it.
     401112489's winning try went to North Carolina and two North Carolina misses to Virginia Tech; 401127093,
@@ -1828,7 +1829,7 @@ def _ot_try_team(scoring_plays: list[dict] | None, init: dict, columns: _Collect
         (pl.col("period.number") >= 5)
         & pl.col("start.team.id").is_null()
         & (pl.col("type.text").is_in(_TWO_POINT_TRY_TYPES) | pl.col("text").str.contains(r"(?i)two[- ]point"))
-        & ~pl.col("type.text").fill_null("").str.contains(r"(?i)touchdown|field goal")
+        & ~pl.col("type.text").fill_null("").str.contains(r"(?i)touchdown|field goal|defensive")
     ).fill_null(False)
     by_summary = pl.when(pl.col("scoringPlay") == True).then(
         pl.col("id").cast(pl.Utf8).replace_strict(credited, default=None, return_dtype=pl.Int32)
@@ -5215,8 +5216,8 @@ def _shootout_slot_periods(
 ) -> None:
     """Put the shootout attempts in their periods around the ones ESPN numbers, in place in ``derived``.
 
-    Each shootout period has one attempt per team. An attempt ESPN labels past the first overtime keeps its
-    label; the others, in row order, take their team's next period with that slot free. 401628439 (Georgia
+    Each shootout period has one attempt per team. Only labels at or after the season's first shootout
+    period reserve a slot. Earlier attempts take their team's next free slot in row order. 401628439 (Georgia
     Tech @ Georgia, 2024, eight overtimes) files the fifth overtime's two made attempts after the seventh, so
     counted one by one the sixth to eighth overtimes' misses read a period early. A timeout or flag ESPN files
     in the shootout goes with its team's next attempt, and so does a flag on a two-point try ahead of the first
@@ -5224,10 +5225,10 @@ def _shootout_slot_periods(
     goes before ``first``, the season's first shootout period, though a made one ESPN labels 5 in a feed that
     numbers its overtimes keeps that label until it is placed.
     """
-    taken = {(rows.labels[i], rows.teams[i]) for i in attempts if rows.labels[i] > 5}
+    taken = {(rows.labels[i], rows.teams[i]) for i in attempts if rows.labels[i] >= first}
     floor = max(min(derived[i] for i in attempts), first)
     for i in attempts:
-        if rows.labels[i] > 5 or rows.teams[i] not in firsts:
+        if rows.labels[i] >= first or rows.teams[i] not in firsts:
             continue
         period = floor
         while (period, rows.teams[i]) in taken:
@@ -5336,9 +5337,9 @@ def _ot_possession_periods(df: pl.DataFrame, overtimes: int | None = None) -> pl
     two or more snaps before that row: then the first possession's opening is a flag or a misread spot
     (272860096, 252600228) and the first snap opens it. A row ESPN labels past the first overtime is
     in that overtime, and so is a scoring row once ESPN numbers any overtime past the first; the flag that
-    opens a possession is in its overtime, and the shootout's attempts fill their periods around the numbered
-    ones (:func:`_shootout_slot_periods`). So ``period`` can step back along the rows at a numbered row or a
-    late score.
+    opens a possession is in its overtime. Shootout attempts are an exception: labels before the season's
+    first shootout period are reassigned by :func:`_shootout_slot_periods`. So ``period`` can step back
+    along the rows at a numbered row or a late score.
 
     Returns None, leaving ESPN's labels, unless period 5 holds three possessions that open at the 25: a feed
     that numbers its overtimes, or one without spots (2004), is left as it is. ``overtimes``

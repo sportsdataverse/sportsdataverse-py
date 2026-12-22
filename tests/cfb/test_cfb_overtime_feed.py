@@ -48,6 +48,7 @@ from sportsdataverse.cfb.cfb_pbp import (
     _drop_overtime_refilings,
     _linescore_overtimes,
     _ot_possession_periods,
+    _ot_try_team,
     _OvertimeRows,
 )
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series
@@ -444,6 +445,39 @@ def test_the_header_count_caps_the_overtimes():
     uncapped = _ot_possession_periods(frame)
     assert uncapped is not None and uncapped.max() > 6
     assert frame["period"].max() == 6
+
+
+def test_defensive_return_does_not_give_the_scorer_possession():
+    """Exercise missing-team recovery on Toledo's PAT returned by Pitt and Pitt's OT pass.
+
+    The capture has both start teams. Mask them and present the return with an overtime
+    label and two-point wording to exercise the fallback on both scoring plays.
+    """
+    plays = _plays(401677180)
+    pair = plays.filter(pl.col("id").is_in([401677180101885703, 401677180107320276]))
+    assert pair["start.pos_team.id"].to_list() == [2649, 221]
+    assert pair["EP_end"][0] == -2
+    missing = pair.with_columns(
+        pl.lit(None, dtype=pl.String).alias("start.team.id"),
+        pl.lit(7).alias("period.number"),
+        pl.col("text").str.replace("PAT", "Two-Point"),
+    )
+    init = {"homeTeamId": 2649, "homeTeamAbbrev": "TOL", "awayTeamId": 221, "awayTeamAbbrev": "PITT"}
+    override = _ot_try_team(_summary(401677180)["scoringPlays"], init, missing.columns)
+    assert missing.select(override).to_series().to_list() == [None, 221]
+
+
+def test_shootout_attempt_numbered_before_the_first_legal_round():
+    """Mislabel Alabama's first shootout pass as OT2. Auburn's OT3 and Alabama's OT4 stay anchored."""
+    plays = _plays(401282146)
+    early = plays.with_columns(
+        pl.when(pl.col("id") == 401282146108360259).then(6).otherwise(pl.col("period.number")).alias("period.number")
+    )
+    periods = _ot_possession_periods(early, overtimes=4)
+    assert periods is not None
+    assert early["period.number"].tail(3).to_list() == [6, 7, 8]
+    assert periods.tail(3).to_list() == [7, 7, 8]
+    assert periods.equals(plays["period"])
 
 
 def test_a_numbered_row_anchors_the_count_forward_only():
