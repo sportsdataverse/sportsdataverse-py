@@ -23,6 +23,7 @@ tests can run offline.
 | `db_fpecr_latest_slice.csv` | header + 3 verbatim data lines (0-based data rows 211, 505, 560) of `NFL_FF_RANKINGS_DRAFT_URL` — `.../files/db_fpecr_latest.csv` | 2026-09-17 |
 | `fp_latest_weekly_slice.csv` | header + 2 verbatim data lines (0-based data rows 0, 550) of `NFL_FF_RANKINGS_WEEK_URL` — `.../files/fp_latest_weekly.csv` | 2026-09-17 |
 | `games_2023_2024_head3.parquet` | first 3 rows of season 2023 and of 2024 from `NFL_TEAM_SCHEDULE_URL` (nflverse `schedules/games.parquet`, 7,548 rows x 46 columns on capture), read with `use_pyarrow=True` | 2026-10-18 |
+| `historical_contracts_slice.parquet` | every row (67) of 17 players from `NFL_CONTRACTS_URL` (nflverse `contracts/historical_contracts.parquet`, 54,343 rows x 26 columns, stamped 2026-12-21 02:02:40 EST), filtered on `otc_id`: 20, 35, 304, 1060, 1108, 2856, 2918, 3233, 3706, 4334, 4773, 4797, 4848, 5189, 5531, 6555, 8604 | 2026-12-22 |
 
 Why this pair: the two seasons of the same release dataset differ in **both**
 ways a `pl.concat(..., how="vertical")` cannot survive.
@@ -58,3 +59,15 @@ The three DynastyProcess slices back the `load_nfl_ff_playerids` /
   null in every row of the live capture, so no real row exercises them.
 - `fp_latest_weekly_slice.csv`: the Josh Allen QB row and a DST row;
   `fantasypros_id` infers `Int64` and matches one playerids row.
+
+What each player of `historical_contracts_slice.parquet` is there for:
+
+- Repeated contracts: 20 (J.D. Walton). One contract on two teams' rows after a trade: 1060 (Matt Stafford).
+- Impossible cap numbers: 304 (Sheldon Brown, 2009) and 6555 (Albert Haynesworth, 2006).
+- `season_history` that is one all-null struct: 2856 (Travis Beckum); that is null: 5531 (Kyle Kragen); with a
+  year "0" row: 5189 (Taylor Bertolet); with a blank team: 4773 (Cyrus Jones).
+- `contract_history` with `year_signed` 0: 2918 (Brian Waters); with a blank `contract_type`: 3233 (Tay Glover-Wright).
+- Two players on one `gsis_id`: 3706 (Josh Harris) and 4334 (Kevin White).
+- Positions that differ between contracts: 1108 (Greg Van Roten, active contract) and 35 (Omar Bolden, none active).
+- Historic team names: 8604 (Steve McNair, Oilers) and 4797 (Kendall Fuller, Redskins, Washington, Commanders).
+- Four contract rows with the same 17 seasons on each, with placeholder salaries: 4848 (Dak Prescott).

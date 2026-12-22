@@ -148,6 +148,7 @@ providers:
     release_bases: [nflverse]
     modules:
       - sportsdataverse.nfl.nfl_loaders
+      - sportsdataverse.nfl.nfl_contracts
 
   sdv_releases:
     label: sportsdataverse-data releases

@@ -73,9 +73,6 @@ columns:
 - name: draft_team
   type: character
   description: ''
-- name: cols
-  type: double
-  description: ''
 - name: season_history
   type: list
   description: ''

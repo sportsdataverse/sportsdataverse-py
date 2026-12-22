@@ -55,7 +55,7 @@ full reference.
 | [`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) | Weekly snap counts & snap-share % per player | 📦 nflverse release |
 | [`load_nfl_depth_charts`](../nfl/reference/loaders/other-2.md#load_nfl_depth_charts) | Weekly depth charts, one row per slotted player | 📦 nflverse release |
 | [`load_nfl_schedule`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_schedule) | Game results + lines, one row per game | 📦 nflverse release |
-| [`load_nfl_draft_picks`](../nfl/reference/additional/nflverse-data-releases.md#load_nfl_draft_picks) | Every draft pick + career value, one row per pick | 📦 nflverse release |
+| [`load_nfl_draft_picks`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_draft_picks) | Every draft pick + career value, one row per pick | 📦 nflverse release |
 | `get_current_nfl_season` · `most_recent_nfl_season` | Season helpers | 🟢 helper |
 
 
