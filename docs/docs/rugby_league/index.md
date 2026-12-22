@@ -10,6 +10,7 @@ description: "sdv-py Rugby league: endpoint references, dataset loaders and pars
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `sports.core.api.espn.com` | 43 | none |
+| [NRL.com page data](#nrl-com-page-data) | `www.nrl.com` | 8 | none (undocumented routes behind nrl.com) |
 
 ## ESPN {#espn}
 
@@ -17,6 +18,12 @@ description: "sdv-py Rugby league: endpoint references, dataset loaders and pars
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 7 |
 | [ESPN core API (v2)](reference/core) | 36 |
+
+## NRL.com page data {#nrl-com-page-data}
+
+| Reference | Functions |
+|---|---:|
+| [NRL.com page data (www.nrl.com; runtime only, no key)](reference/nrl) | 8 |
 
 ## Examples
 

@@ -10,6 +10,7 @@ description: "sdv-py Rugby union: endpoint references, dataset loaders and parse
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `sports.core.api.espn.com` | 38 | none |
+| [World Rugby API v3](#world-rugby-api-v3) | `api.wr-rims-prod.pulselive.com` | 10 | none (undocumented API behind world.rugby) |
 
 ## ESPN {#espn}
 
@@ -17,6 +18,12 @@ description: "sdv-py Rugby union: endpoint references, dataset loaders and parse
 |---|---:|
 | [ESPN site API (v2)](reference/site) | 7 |
 | [ESPN core API (v2)](reference/core) | 31 |
+
+## World Rugby API v3 {#world-rugby-api-v3}
+
+| Reference | Functions |
+|---|---:|
+| [World Rugby API v3 (api.wr-rims-prod.pulselive.com; runtime only, no key)](reference/world_rugby) | 10 |
 
 ## Examples
 

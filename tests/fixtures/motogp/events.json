@@ -1,0 +1,812 @@
+{
+ "items": [
+  {
+   "country": {
+    "iso": "TH",
+    "name": "Thailand",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/THA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "a8bd93f8-8e7e-4669-ae1c-1f3f5156b4e7",
+    "name": "Chang International Circuit",
+    "legacy_id": 106,
+    "place": "Buriram",
+    "nation": "THA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "PT Grand Prix of Thailand",
+   "date_end": "2026-03-01",
+   "toad_api_uuid": "364a0bd9-d3c2-4ab3-a4cd-211ff469953e",
+   "date_start": "2026-02-27",
+   "additional_name": "THAILAND",
+   "name": "GRAND PRIX OF THAILAND",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 1
+    },
+    {
+     "categoryId": 2,
+     "eventId": 1
+    },
+    {
+     "categoryId": 1,
+     "eventId": 1
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "THA",
+   "id": "f3fd8ba7-2966-46bd-8687-b92047f5e733",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "BR",
+    "name": "Brazil",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/BRA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/BRA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/BRA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/BRA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/BRA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "dc7c629b-f6e2-410e-860a-1ca0f28beb8f",
+    "name": "Autódromo Internacional de Goiânia - Ayrton Senna",
+    "legacy_id": 39,
+    "place": "Goiania",
+    "nation": "BRA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "Estrella Galicia 0,0 Grand Prix of Brazil",
+   "date_end": "2026-03-22",
+   "toad_api_uuid": "11588b5a-f76c-4c8e-ae06-acba82ff1303",
+   "date_start": "2026-03-20",
+   "additional_name": "BRAZIL",
+   "name": "GRAND PRIX OF BRAZIL",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 2
+    },
+    {
+     "categoryId": 2,
+     "eventId": 2
+    },
+    {
+     "categoryId": 1,
+     "eventId": 2
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "BRA",
+   "id": "738a8b22-f744-4c75-847b-a2565dce17de",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "US",
+    "name": "United States of America",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/USA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/USA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/USA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/USA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/USA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "5b97d826-e527-43e9-b696-09f61cf4559c",
+    "name": "Circuit Of The Americas",
+    "legacy_id": 101,
+    "place": "Austin",
+    "nation": "USA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "Red Bull Grand Prix of The United States",
+   "date_end": "2026-03-29",
+   "toad_api_uuid": "8c83648e-8ec9-40f1-9ba0-b0f19883e7d7",
+   "date_start": "2026-03-27",
+   "additional_name": "USA",
+   "name": "GRAND PRIX OF THE UNITED STATES",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 3
+    },
+    {
+     "categoryId": 2,
+     "eventId": 3
+    },
+    {
+     "categoryId": 1,
+     "eventId": 3
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "USA",
+   "id": "782c929d-faaf-44e2-9d6f-0fde033855be",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "ES",
+    "name": "Spain",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/SPA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/SPA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/SPA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/SPA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/SPA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "763812ea-9435-4c1c-b61b-a0c14ccdfbe4",
+    "name": "Circuito de Jerez - Ángel Nieto",
+    "legacy_id": 4,
+    "place": "Jerez de la Frontera",
+    "nation": "SPA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "Estrella Galicia 0,0 Grand Prix of Spain",
+   "date_end": "2026-04-26",
+   "toad_api_uuid": "a24be69b-8472-4aa4-9e83-d3610e0f1d98",
+   "date_start": "2026-04-24",
+   "additional_name": "SPAIN",
+   "name": "GRAND PRIX OF SPAIN",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 5
+    },
+    {
+     "categoryId": 2,
+     "eventId": 5
+    },
+    {
+     "categoryId": 1,
+     "eventId": 5
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "SPA",
+   "id": "506917f4-179d-4e1d-b750-805c15bab8d7",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "FR",
+    "name": "France",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/FRA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/FRA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/FRA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/FRA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/FRA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "ebb41e75-8664-4dfd-b0eb-07f24bd5fb92",
+    "name": "Le Mans",
+    "legacy_id": 8,
+    "place": "Le Mans",
+    "nation": "FRA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "Michelin Grand Prix of France",
+   "date_end": "2026-05-10",
+   "toad_api_uuid": "4237f175-c6a4-4d1e-b658-82962baf3fa3",
+   "date_start": "2026-05-08",
+   "additional_name": "FRANCE ",
+   "name": "GRAND PRIX DE FRANCE",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 6
+    },
+    {
+     "categoryId": 2,
+     "eventId": 6
+    },
+    {
+     "categoryId": 1,
+     "eventId": 6
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "FRA",
+   "id": "edcfdba3-7a1f-44f3-8fe8-1f8a6609770c",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "ES",
+    "name": "Spain",
+    "region_iso": "CT"
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/CAT/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/CAT/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/CAT/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/CAT/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/CAT/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "2218098d-ab2d-498b-a633-1a4a39119e9e",
+    "name": "Circuit de Barcelona-Catalunya",
+    "legacy_id": 13,
+    "place": "Barcelona",
+    "nation": "SPA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "Monster Energy Grand Prix of Catalonia",
+   "date_end": "2026-05-17",
+   "toad_api_uuid": "200bf59d-3db2-4e17-a903-4be204fa3496",
+   "date_start": "2026-05-15",
+   "additional_name": "CATALONIA",
+   "name": "GRAND PRIX OF CATALONIA",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 7
+    },
+    {
+     "categoryId": 2,
+     "eventId": 7
+    },
+    {
+     "categoryId": 1,
+     "eventId": 7
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "CAT",
+   "id": "a0251657-afe5-4d90-a66f-d4779babd571",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "IT",
+    "name": "Italy",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/ITA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/ITA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/ITA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/ITA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/ITA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "1ab286fc-eb24-4980-85a8-b7b940f46e13",
+    "name": "Autodromo Internazionale del Mugello",
+    "legacy_id": 6,
+    "place": "Mugello",
+    "nation": "ITA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "BREMBO GRAND PRIX OF ITALY ",
+   "date_end": "2026-05-31",
+   "toad_api_uuid": "bf2104f9-f5cc-4a99-a993-cb5d01bccd24",
+   "date_start": "2026-05-29",
+   "additional_name": "ITALY",
+   "name": "GRAND PRIX OF ITALY",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 8
+    },
+    {
+     "categoryId": 2,
+     "eventId": 8
+    },
+    {
+     "categoryId": 1,
+     "eventId": 8
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "ITA",
+   "id": "dd266adb-3930-4099-a3d1-a9807362f048",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "HU",
+    "name": "Hungary",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/HUN/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/HUN/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/HUN/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/HUN/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/HUN/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "c2119f01-e758-41a7-a721-d5baec22deb9",
+    "name": "Balaton Park Circuit",
+    "legacy_id": 115,
+    "place": "\tBalatonfokajár",
+    "nation": "HUN",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "GRAND PRIX OF HUNGARY ",
+   "date_end": "2026-06-07",
+   "toad_api_uuid": "a37708ab-914c-433f-83d4-e55d1b95ccc3",
+   "date_start": "2026-06-05",
+   "additional_name": "HUNGARY",
+   "name": "GRAND PRIX OF HUNGARY",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 9
+    },
+    {
+     "categoryId": 2,
+     "eventId": 9
+    },
+    {
+     "categoryId": 1,
+     "eventId": 9
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "HUN",
+   "id": "4bd780c9-9da4-48c6-a69f-ebfd6bf8a425",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "CZ",
+    "name": "Czechia",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/CZE/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/CZE/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/CZE/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/CZE/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/CZE/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "b8664e71-95a8-4c71-b093-96a23fa839df",
+    "name": "CREDITAS Autodrom Brno",
+    "legacy_id": 11,
+    "place": "Brno",
+    "nation": "CZE",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "MONSTER ENERGY GRAND PRIX OF CZECHIA ",
+   "date_end": "2026-06-21",
+   "toad_api_uuid": "c2018c5e-fb82-4058-b359-1b7d9769e703",
+   "date_start": "2026-06-19",
+   "additional_name": "CZECHIA",
+   "name": "GRAND PRIX OF CZECHIA",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 10
+    },
+    {
+     "categoryId": 2,
+     "eventId": 10
+    },
+    {
+     "categoryId": 1,
+     "eventId": 10
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "CZE",
+   "id": "f9d2e80c-431b-485f-afcf-671950648ad7",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "NL",
+    "name": "Netherlands",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/NED/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/NED/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/NED/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/NED/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/NED/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "f4f9b0e8-1319-4d4f-a5ae-6cf193b01fca",
+    "name": "TT Circuit Assen",
+    "legacy_id": 7,
+    "place": "Assen",
+    "nation": "NED",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "TISSOT GRAND PRIX OF THE NETHERLANDS ",
+   "date_end": "2026-06-28",
+   "toad_api_uuid": "47c25c37-d307-4d45-b1ed-b1cb5e811975",
+   "date_start": "2026-06-26",
+   "additional_name": "NETHERLANDS",
+   "name": "GRAND PRIX OF THE NETHERLANDS",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 11
+    },
+    {
+     "categoryId": 2,
+     "eventId": 11
+    },
+    {
+     "categoryId": 1,
+     "eventId": 11
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "NED",
+   "id": "83804cb1-a417-4213-b727-37f84b26d36e",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "DE",
+    "name": "Germany",
+    "region_iso": ""
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/GER/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/GER/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/GER/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/GER/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/GER/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "551f87c7-1940-48b0-bce7-1ad8de7ce548",
+    "name": "Sachsenring",
+    "legacy_id": 51,
+    "place": "Sachsenring",
+    "nation": "GER",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "LIQUI MOLY GRAND PRIX OF GERMANY ",
+   "date_end": "2026-07-12",
+   "toad_api_uuid": "259be6f4-c23c-4dc2-bc42-7664842f6409",
+   "date_start": "2026-07-10",
+   "additional_name": "GERMANY ",
+   "name": "GRAND PRIX OF GERMANY",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 12
+    },
+    {
+     "categoryId": 2,
+     "eventId": 12
+    },
+    {
+     "categoryId": 1,
+     "eventId": 12
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "GER",
+   "id": "b26a84f7-2d9b-4cc5-a3e5-3d1abe916d8c",
+   "status": "FINISHED"
+  },
+  {
+   "country": {
+    "iso": "ES",
+    "name": "Spain",
+    "region_iso": "AR"
+   },
+   "event_files": {
+    "circuit_information": {
+     "url": "https://resources.motogp.com/files/results/2026/ARA/CircuitInformation.pdf",
+     "menu_position": 1
+    },
+    "podiums": {
+     "url": "https://resources.motogp.com/files/results/2026/ARA/Podiums.pdf",
+     "menu_position": 2
+    },
+    "pole_positions": {
+     "url": "https://resources.motogp.com/files/results/2026/ARA/PolePositions.pdf",
+     "menu_position": 2
+    },
+    "nations_statistics": {
+     "url": "https://resources.motogp.com/files/results/2026/ARA/table2.pdf",
+     "menu_position": 2
+    },
+    "riders_all_time": {
+     "url": "https://resources.motogp.com/files/results/2026/ARA/table4.pdf",
+     "menu_position": 2
+    }
+   },
+   "circuit": {
+    "id": "50209e25-6cd8-4d8d-912e-c48a06275a8a",
+    "name": "MotorLand Aragón",
+    "legacy_id": 100,
+    "place": "Alcañiz",
+    "nation": "SPA",
+    "events_id": null
+   },
+   "test": false,
+   "sponsored_name": "MICHELIN® GRAND PRIX OF ARAGON ",
+   "date_end": "2026-08-30",
+   "toad_api_uuid": "86abdbde-5e3d-45b1-a1f0-f74044a90eb3",
+   "date_start": "2026-08-28",
+   "additional_name": "ARAGON",
+   "name": "GRAND PRIX OF ARAGON",
+   "legacy_id": [
+    {
+     "categoryId": 3,
+     "eventId": 14
+    },
+    {
+     "categoryId": 2,
+     "eventId": 14
+    },
+    {
+     "categoryId": 1,
+     "eventId": 14
+    }
+   ],
+   "season": {
+    "id": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+    "year": 2026,
+    "current": false,
+    "active": true
+   },
+   "short_name": "ARA",
+   "id": "23b7a561-17e4-4aa6-9be3-2529a5b69938",
+   "status": "FINISHED"
+  }
+ ],
+ "_request": {
+  "seasonUuid": "e88b4e43-2209-47aa-8e83-0e0b1cedde6e",
+  "isFinished": "true"
+ }
+}

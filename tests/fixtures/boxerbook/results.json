@@ -1,0 +1,576 @@
+{
+ "days": 7,
+ "from": "2026-12-16",
+ "to": "2026-12-22",
+ "country": null,
+ "division": null,
+ "truncated": false,
+ "bouts": [
+  {
+   "id": 210134,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Keisuke Hashimoto",
+    "record": null
+   },
+   "b": {
+    "name": "Hiroshi Kodama",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "draw",
+   "method": "MD",
+   "round": null,
+   "time": null,
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210134/keisuke-hashimoto-vs-hiroshi-kodama",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210135,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Takumi Fujisaki",
+    "record": null
+   },
+   "b": {
+    "name": "Haku Okitsuji",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "a",
+   "method": "DEC",
+   "round": null,
+   "time": null,
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210135/takumi-fujisaki-vs-haku-okitsuji",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210136,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Ryuka Kawano",
+    "record": null
+   },
+   "b": {
+    "name": "Shosei Tokumaru",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "a",
+   "method": "TKO",
+   "round": 1,
+   "time": "0:56",
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210136/ryuka-kawano-vs-shosei-tokumaru",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210137,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Ryota Kozuki",
+    "record": null
+   },
+   "b": {
+    "name": "Fuyusei Okoge",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "a",
+   "method": "UD",
+   "round": null,
+   "time": null,
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210137/ryota-kozuki-vs-fuyusei-okoge",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210138,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Toshiki Emi",
+    "record": null
+   },
+   "b": {
+    "name": "Haruo Yamazaki",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "draw",
+   "method": "MD",
+   "round": null,
+   "time": null,
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210138/toshiki-emi-vs-haruo-yamazaki",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210139,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Hayato Yokoyama",
+    "record": null
+   },
+   "b": {
+    "name": "Kenta Ryokaku",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "b",
+   "method": "TD",
+   "round": 4,
+   "time": "2:17",
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210139/hayato-yokoyama-vs-kenta-ryokaku",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210140,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Chittamaat Ponmuttar",
+    "record": null
+   },
+   "b": {
+    "name": "Nodoka Furukawa",
+    "record": null
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "b",
+   "method": "TKO",
+   "round": 5,
+   "time": "1:40",
+   "confirmation": "official",
+   "division": "other",
+   "title_text": null,
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210140/chittamaat-ponmuttar-vs-nodoka-furukawa",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 210141,
+   "date": "2026-12-20",
+   "a": {
+    "name": "Kazuki Kyohara",
+    "record": null
+   },
+   "b": {
+    "id": 1692,
+    "name": "Yūki Nonaka",
+    "slug": "yuki-nonaka-q11645014",
+    "record": "38-13-3",
+    "country": "JP"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "a",
+   "method": "UD",
+   "round": null,
+   "time": null,
+   "confirmation": "official",
+   "division": "smid",
+   "title_text": "日本スーパー・ミドル級タイトルマッチ",
+   "event_id": 5240,
+   "url": "https://boxerbook.com/bouts/210141/kazuki-kyohara-vs-yuki-nonaka",
+   "sources": [
+    {
+     "name": "Japan Boxing Commission — Match schedule",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    },
+    {
+     "name": "Japan Boxing Commission — 試合報告書",
+     "url": "https://jbc.or.jp/2026%e5%b9%b412%e6%9c%8820%e6%97%a5-%e5%90%89%e9%87%8e%e3%83%b6%e9%87%8c%e7%94%ba%e6%96%87%e5%8c%96%e4%bd%93%e8%82%b2%e9%a4%a8/"
+    }
+   ]
+  },
+  {
+   "id": 204421,
+   "date": "2026-12-20",
+   "a": {
+    "id": 16033,
+    "name": "Jarrell Miller",
+    "slug": "jarrell-miller-q6160989",
+    "record": "28-1-2",
+    "country": "US"
+   },
+   "b": {
+    "id": 8250,
+    "name": "Tony Yoka",
+    "slug": "tony-yoka-q2029136",
+    "record": "17-4-0",
+    "country": "FR"
+   },
+   "display": [
+    "a",
+    "b"
+   ],
+   "winner": "a",
+   "method": "TKO",
+   "round": 4,
+   "time": null,
+   "confirmation": "single_source",
+   "division": "hea",
+   "title_text": null,
+   "event_id": 21120,
+   "url": "https://boxerbook.com/bouts/204421/jarrell-miller-vs-tony-yoka",
+   "sources": [
+    {
+     "name": "ESPN — Boxing schedule",
+     "url": "https://www.espn.com/boxing/story/_/id/12508267/boxing-schedule#2026-12-20-jarrell-miller-tony-yoka"
+    },
+    {
+     "name": "Promoter websites and press",
+     "url": "https://www.matchroomboxing.com/events/"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-311#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-e2e#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-49b#2026-12-20-accra"
+    },
+    {
+     "name": "DAZN — Schedule",
+     "url": "https://www.dazn.com/es-ES/schedule#miller-yoka"
+    },
+    {
+     "name": "YouTube (official promoter and broadcaster channels)",
+     "url": "https://www.youtube.com/watch?v=7tPolspFlL4"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-6a2#2026-12-20-accra"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://britishboxingnews.co.uk/news/miller-and-tony-yoka-exchange-words/"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://fightnews.com/weights-from-accra-ghana-miller-yoka-card/202972"
+    },
+    {
+     "name": "English Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Jarrell_Miller"
+    },
+    {
+     "name": "X posts (whitelisted promoters, broadcasters, sanctioning bodies and boxing media)",
+     "url": "https://x.com/ringmagazine/status/2134782068504621065"
+    }
+   ]
+  },
+  {
+   "id": 209678,
+   "date": "2026-12-20",
+   "a": {
+    "id": 2720,
+    "name": "Theophilus Allotey",
+    "slug": "theophilus-allotey-q125149017",
+    "record": "1-0-0",
+    "country": "GH"
+   },
+   "b": {
+    "id": 6801,
+    "name": "Charlie Edwards",
+    "slug": "charlie-edwards-q16535879",
+    "record": "21-3-0",
+    "country": "GB"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "a",
+   "method": "KO",
+   "round": 10,
+   "time": "2:06",
+   "confirmation": "single_source",
+   "division": "sfly",
+   "title_text": null,
+   "event_id": 21120,
+   "url": "https://boxerbook.com/bouts/209678/theophilus-allotey-vs-charlie-edwards",
+   "sources": [
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-311#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-e2e#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-49b#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-6a2#2026-12-20-accra"
+    },
+    {
+     "name": "ESPN — Boxing schedule",
+     "url": "https://www.espn.com/boxing/story/_/id/12508267/boxing-schedule#2026-12-20-jarrell-miller-tony-yoka"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://www.boxingnews24.com/2026/12/jarrell-miller-wins-comeback-knockout-over-tony-yoka-theo-lopez-allotey-stops-charlie-edwards/"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://www.skysports.com/boxing/news/13626155/jarrell-miller-stops-tony-yoka-after-climbing-off-the-canvas-in-dramatic-heavyweight-fight-in-ghana"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://www.fightmag.com/video-jarrell-miller-gets-dropped-en-route-to-ko-win-over-tony-yoka/"
+    },
+    {
+     "name": "X posts (whitelisted promoters, broadcasters, sanctioning bodies and boxing media)",
+     "url": "https://x.com/ringmagazine/status/2134773736553242786"
+    },
+    {
+     "name": "YouTube (official promoter and broadcaster channels)",
+     "url": "https://www.youtube.com/watch?v=Ilg1ik1wzFU"
+    }
+   ]
+  },
+  {
+   "id": 209679,
+   "date": "2026-12-20",
+   "a": {
+    "id": 17362,
+    "name": "Reece Bellotti",
+    "slug": "reece-bellotti-q70599881",
+    "record": "20-9-0",
+    "country": "GB"
+   },
+   "b": {
+    "id": 417,
+    "name": "Samuel Takyi",
+    "slug": "samuel-takyi-q107675127",
+    "record": null,
+    "country": "GH"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "b",
+   "method": "UD",
+   "round": 10,
+   "time": null,
+   "confirmation": "official",
+   "division": "lig",
+   "title_text": "WBA AFRICA LIGHTWEIGHT",
+   "event_id": 21120,
+   "url": "https://boxerbook.com/bouts/209679/reece-bellotti-vs-samuel-takyi",
+   "sources": [
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-311#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-e2e#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-49b#2026-12-20-accra"
+    },
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-6a2#2026-12-20-accra"
+    },
+    {
+     "name": "ESPN — Boxing schedule",
+     "url": "https://www.espn.com/boxing/story/_/id/12508267/boxing-schedule#2026-12-20-jarrell-miller-tony-yoka"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://fightnews.com/weights-from-accra-ghana-miller-yoka-card/202972"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://www.boxingnews24.com/2026/12/jarrell-miller-wins-comeback-knockout-over-tony-yoka-theo-lopez-allotey-stops-charlie-edwards/"
+    },
+    {
+     "name": "News reports (whitelisted sports media)",
+     "url": "https://www.dazn.com/en-CA/news/boxing/jarrell-big-baby-miller-vs-tony-yoka-live-blog-live-updates-results-highlights/q1l3ibhmuno811ay4c303mj42"
+    },
+    {
+     "name": "X posts (whitelisted promoters, broadcasters, sanctioning bodies and boxing media)",
+     "url": "https://x.com/DAZNBoxing/status/2134731289076908188"
+    },
+    {
+     "name": "WBA Fights Master Scores",
+     "url": "https://www.wbaboxing.com/wba-fights-master-scores#2026-12-20-reece-bellotti-vs-samuel-takyi"
+    }
+   ]
+  },
+  {
+   "id": 210162,
+   "date": "2026-12-19",
+   "a": {
+    "id": 6885,
+    "name": "Yoann Kongolo",
+    "slug": "yoann-kongolo-q16683703",
+    "record": "18-4-1",
+    "country": "CD"
+   },
+   "b": {
+    "id": 8173,
+    "name": "Oleksandr Khyzhniak",
+    "slug": "oleksandr-khyzhniak-q20070537",
+    "record": "3-1-0",
+    "country": "UA"
+   },
+   "display": [
+    "b",
+    "a"
+   ],
+   "winner": "b",
+   "method": "TKO",
+   "round": 5,
+   "time": "2:24",
+   "confirmation": "official",
+   "division": "lhea",
+   "title_text": "WBA GOLD INTERNATIONAL LIGHT HEAVYWEIGHT",
+   "event_id": 23882,
+   "url": "https://boxerbook.com/bouts/210162/yoann-kongolo-vs-oleksandr-khyzhniak",
+   "sources": [
+    {
+     "name": "Dan Rafael's daily fight schedule",
+     "url": "https://danrafael.substack.com/p/the-updated-daily-fight-schedule-6a2#2026-12-19-lviv"
+    },
+    {
+     "name": "DAZN — Schedule",
+     "url": "https://www.dazn.com/es-US/schedule#khyzhniak-kongolo"
+    },
+    {
+     "name": "WBA Fights Master Scores",
+     "url": "https://www.wbaboxing.com/wba-fights-master-scores#2026-12-19-oleksandr-khyzhniak-vs-yoann-kongolo"
+    }
+   ]
+  }
+ ],
+ "url": "https://boxerbook.com/results",
+ "attribution": {
+  "source": "Boxerbook",
+  "license": "Boxerbook data terms",
+  "terms": "https://boxerbook.com/terms#data",
+  "url": "https://boxerbook.com/results"
+ },
+ "as_of": "2026-12-22T13:48:44Z",
+ "_request": {
+  "days": "7"
+ }
+}

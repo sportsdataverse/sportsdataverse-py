@@ -1,0 +1,193 @@
+{
+ "label": "Mens Rugby Union",
+ "entries": [
+  {
+   "team": {
+    "id": "42",
+    "altId": "6f456794-9a4a-4623-abba-c7f93fbaf7d7",
+    "name": "France",
+    "abbreviation": "FRA",
+    "countryCode": "FRA",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 90.57989255289209,
+   "pos": 1,
+   "previousPts": 90.57989255289209,
+   "previousPos": 1
+  },
+  {
+   "team": {
+    "id": "36",
+    "altId": "f683c048-abc7-4713-9286-4dd1921a3285",
+    "name": "Ireland",
+    "abbreviation": "IRE",
+    "countryCode": "IRL",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 90.42958747421743,
+   "pos": 2,
+   "previousPts": 90.42958747421743,
+   "previousPos": 2
+  },
+  {
+   "team": {
+    "id": "37",
+    "altId": "ec6ede05-0367-4b75-a66d-2d7a58950dcd",
+    "name": "New Zealand",
+    "abbreviation": "NZL",
+    "countryCode": "NZL",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 90.16510039515038,
+   "pos": 3,
+   "previousPts": 90.16510039515038,
+   "previousPos": 3
+  },
+  {
+   "team": {
+    "id": "39",
+    "altId": "a49729a5-a9e7-4a53-b18b-13b81d4752f4",
+    "name": "South Africa",
+    "abbreviation": "RSA",
+    "countryCode": "ZAF",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 89.17416328239179,
+   "pos": 4,
+   "previousPts": 89.17416328239179,
+   "previousPos": 4
+  },
+  {
+   "team": {
+    "id": "34",
+    "altId": "b543a019-7df4-4ba0-b1e9-bc796d20df88",
+    "name": "England",
+    "abbreviation": "ENG",
+    "countryCode": "ENG",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 87.4759960783091,
+   "pos": 5,
+   "previousPts": 87.4759960783091,
+   "previousPos": 5
+  },
+  {
+   "team": {
+    "id": "35",
+    "altId": "84c81e4f-f67a-4812-9800-df4c554de009",
+    "name": "Scotland",
+    "abbreviation": "SCO",
+    "countryCode": "SCO",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 83.91160764376335,
+   "pos": 6,
+   "previousPts": 83.91160764376335,
+   "previousPos": 6
+  },
+  {
+   "team": {
+    "id": "40",
+    "altId": "04d2f378-4674-4932-a2bf-9f36537b4618",
+    "name": "Argentina",
+    "abbreviation": "ARG",
+    "countryCode": "ARG",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 82.99635843301115,
+   "pos": 7,
+   "previousPts": 82.99635843301115,
+   "previousPos": 7
+  },
+  {
+   "team": {
+    "id": "38",
+    "altId": "d655c863-3956-41fe-955d-02f7d2d00bc5",
+    "name": "Australia",
+    "abbreviation": "AUS",
+    "countryCode": "AUS",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 82.51081865267545,
+   "pos": 8,
+   "previousPts": 82.51081865267545,
+   "previousPos": 8
+  },
+  {
+   "team": {
+    "id": "33",
+    "altId": "f035348b-384c-4de8-aa26-5d417a2d006b",
+    "name": "Wales",
+    "abbreviation": "WAL",
+    "countryCode": "WAL",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 79.64561715912473,
+   "pos": 9,
+   "previousPts": 79.64561715912473,
+   "previousPos": 9
+  },
+  {
+   "team": {
+    "id": "46",
+    "altId": "a33b6311-14e8-4ab9-82ef-5c4c0c5abcc0",
+    "name": "Fiji",
+    "abbreviation": "FIJ",
+    "countryCode": "FJI",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 77.23788989601242,
+   "pos": 10,
+   "previousPts": 77.23788989601242,
+   "previousPos": 10
+  },
+  {
+   "team": {
+    "id": "41",
+    "altId": "0879dded-32cc-4bee-bb36-7372f5da4eab",
+    "name": "Italy",
+    "abbreviation": "ITA",
+    "countryCode": "ITA",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 76.38694107602662,
+   "pos": 11,
+   "previousPts": 76.38694107602662,
+   "previousPos": 11
+  },
+  {
+   "team": {
+    "id": "720",
+    "altId": "54fa7c9a-b7d9-4b88-b21b-b5f672df97d8",
+    "name": "Georgia",
+    "abbreviation": "GEO",
+    "countryCode": "GEO",
+    "annotations": null,
+    "metadata": {}
+   },
+   "pts": 74.85592803159957,
+   "pos": 12,
+   "previousPts": 74.85592803159957,
+   "previousPos": 12
+  }
+ ],
+ "effective": {
+  "millis": 1797854490406,
+  "gmtOffset": 0.0,
+  "label": "2026-12-21"
+ },
+ "_request": {
+  "sport": "mru"
+ }
+}

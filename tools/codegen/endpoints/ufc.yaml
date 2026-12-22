@@ -1,0 +1,75 @@
+api: ufc
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the statistics files ufc.com''s event pages poll. They are
+    undocumented and the UFC''s terms do not allow bulk collection, so sdv-py publishes no data from them
+    and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No key.'
+  - Event, bout and fighter ids are the UFC's own, not ESPN's. An event page names its id (``1300``);
+    ``ufc_event`` gives the ``fight_id`` of each bout.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such event or bout.'
+  see_also:
+  - name: UFC events
+    note: the event pages these files feed
+    url: https://www.ufc.com/events
+  - name: espn_mma_scoreboard
+    note: ESPN's MMA cards and results
+    url: https://py.sportsdataverse.org/docs/mma/
+endpoints:
+- example_args:
+    event_id: 1300
+  parser: parse_ufc_event
+  path: /event/live/{event_id}.json
+  path_params:
+  - description: UFC event id.
+    name: event_id
+    type: int
+  returns_schema: native/ufc/event
+  short: event
+  summary: 'A UFC card: one row per bout with both corners, the referee, the method and the time it ended.'
+- example_args:
+    event_id: 1300
+  parser: parse_ufc_fighters
+  path: /event/live/{event_id}.json
+  path_params:
+  - description: UFC event id.
+    name: event_id
+    type: int
+  returns_schema: native/ufc/fighters
+  short: fighters
+  summary: 'The fighters of a UFC card: one row per fighter per bout with record, measurements, outcome
+    and bonuses.'
+- example_args:
+    event_id: 1300
+  parser: parse_ufc_scorecards
+  path: /event/live/{event_id}.json
+  path_params:
+  - description: UFC event id.
+    name: event_id
+    type: int
+  returns_schema: native/ufc/scorecards
+  short: scorecards
+  summary: 'The judges'' scorecards of a UFC card: one row per judge per fighter.'
+- example_args:
+    fight_id: 12617
+  parser: parse_ufc_fight_stats
+  path: /fight/live/{fight_id}.json
+  path_params:
+  - description: UFC fight id, from ``ufc_event``.
+    name: fight_id
+    type: int
+  returns_schema: native/ufc/fight_stats
+  short: fight_stats
+  summary: 'One bout''s statistics by round and in total: strikes by target and position, takedowns, knockdowns
+    and control time.'
+getter_module: sportsdataverse.mma.ufc_runtime
+host: https://d29dxerjsp82wz.cloudfront.net/api/v3
+module: ufc
+name_pattern: ufc_{short}
+parser_module: mma.ufc_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: ufc_

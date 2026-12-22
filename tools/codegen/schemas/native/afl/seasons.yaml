@@ -1,0 +1,18 @@
+schema: afl_seasons
+kind: dataframe
+columns:
+- name: season_id
+  type: integer
+  description: ''
+- name: season_name
+  type: character
+  description: ''
+- name: short_name
+  type: character
+  description: ''
+- name: current_round
+  type: integer
+  description: ''
+- name: provider_id
+  type: character
+  description: ''

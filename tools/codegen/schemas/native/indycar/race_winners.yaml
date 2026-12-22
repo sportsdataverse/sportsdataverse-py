@@ -1,0 +1,33 @@
+schema: indycar_race_winners
+kind: dataframe
+columns:
+- name: race_date
+  type: date
+  description: ''
+- name: track_name
+  type: character
+  description: ''
+- name: track_type
+  type: character
+  description: ''
+- name: driver_id
+  type: integer
+  description: ''
+- name: driver_name
+  type: character
+  description: ''
+- name: team_name
+  type: character
+  description: ''
+- name: car
+  type: character
+  description: ''
+- name: car_number
+  type: character
+  description: ''
+- name: start_position
+  type: integer
+  description: ''
+- name: average_speed
+  type: number
+  description: ''

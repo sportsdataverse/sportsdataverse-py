@@ -1,0 +1,21 @@
+schema: ufc_scorecards
+kind: dataframe
+columns:
+- name: event_id
+  type: integer
+  description: ''
+- name: fight_id
+  type: integer
+  description: ''
+- name: judge_id
+  type: integer
+  description: ''
+- name: judge_name
+  type: character
+  description: ''
+- name: fighter_id
+  type: integer
+  description: ''
+- name: score
+  type: integer
+  description: ''

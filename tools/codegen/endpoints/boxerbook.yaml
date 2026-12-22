@@ -1,0 +1,111 @@
+api: boxerbook
+docstring:
+  example_import: true
+  notes:
+  - Data from Boxerbook (https://boxerbook.com). Its terms ask for that credit, with a link, wherever
+    the data is shown.
+  - Runtime only, one GET a call. These routes need no key; an address gets 60 requests a minute and 50
+    a day, and a refused call (HTTP 429) raises ``AssetFetchError``.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such division: rankings take a code (``hea``, ``w_fea``, ``p4p``),
+    not a name.'
+  - 'sportsdataverse.errors.AssetFetchError: also past the keyless limit of 60 requests a minute and 50
+    a day (HTTP 429).'
+  see_also:
+  - name: Boxerbook
+    note: the source; credit it with a link
+    url: https://boxerbook.com
+endpoints:
+- extra_params:
+  - choices:
+    - today
+    - tonight
+    - weekend
+    - 30d
+    default: 30d
+    description: 'Window: today, tonight, weekend or 30d.'
+    name: when
+    query_key: when
+    type: str
+  - description: Two-letter country code of the bout, e.g. ``GB``.
+    name: country
+    query_key: country
+    type: str
+  - description: Division code, e.g. ``hea`` (heavyweight), ``w_fea`` (women's featherweight).
+    name: division
+    query_key: division
+    type: str
+  parser: parse_boxerbook_schedule
+  path: /schedule
+  returns_schema: native/boxerbook/schedule
+  short: schedule
+  summary: 'Professional boxing bouts to come: one row per bout with both boxers, titles, venue and broadcasters.'
+- extra_params:
+  - default: 7
+    description: Days to look back, 1 to 14.
+    name: days
+    query_key: days
+    type: int
+  - description: Two-letter country code of the bout, e.g. ``GB``.
+    name: country
+    query_key: country
+    type: str
+  - description: Division code, e.g. ``hea`` (heavyweight), ``w_fea`` (women's featherweight).
+    name: division
+    query_key: division
+    type: str
+  parser: parse_boxerbook_results
+  path: /results
+  returns_schema: native/boxerbook/results
+  short: results
+  summary: 'Recent professional boxing results: one row per bout with the winner, method and round.'
+- example_args:
+    query: canelo
+  extra_params:
+  - description: Name, or part of one.
+    name: query
+    query_key: q
+    required: true
+    type: str
+  parser: parse_boxerbook_boxer_search
+  path: /boxers/search
+  returns_schema: native/boxerbook/boxer_search
+  short: boxer_search
+  summary: Find boxers by name.
+- example_args:
+    division: hea
+  extra_params:
+  - choices:
+    - boxerbook
+    - wbc
+    - wba
+    - ibf
+    - wbo
+    - ring
+    - tbrb
+    - wban
+    default: boxerbook
+    description: 'Whose rankings: boxerbook, wbc, wba, ibf, wbo, ring, tbrb or wban.'
+    name: publisher
+    query_key: publisher
+    type: str
+  parser: parse_boxerbook_rankings
+  path: /rankings/{division}
+  path_params:
+  - description: Division code, e.g. ``hea`` (heavyweight), ``w_fea`` (women's featherweight); ``p4p``
+      and ``w_p4p`` are pound for pound.
+    name: division
+    type: str
+  returns_schema: native/boxerbook/rankings
+  short: rankings
+  summary: A division's rankings by Boxerbook, a sanctioning body, The Ring, the TBRB or WBAN.
+getter_module: sportsdataverse.boxing.boxerbook_runtime
+host: https://boxerbook.com/v1
+module: boxerbook
+name_pattern: boxerbook_{short}
+parser_module: boxing.boxerbook_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: boxerbook_

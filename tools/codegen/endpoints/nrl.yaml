@@ -1,0 +1,155 @@
+api: nrl
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET for the data behind an nrl.com page. The routes are undocumented,
+    so sdv-py publishes no data from them and ships no bulk tooling. Requests from one process are spaced
+    at least half a second apart. No key.'
+  - Match functions take ``match_path`` from ``nrl_schedule``, not a number. ``champion_data_*`` has more
+    NRL player statistics per match under other ids.
+  raises:
+  - 'sportsdataverse.errors.NoDataError: no such competition, round, match or player.'
+  see_also:
+  - name: NRL.com
+    note: draw, ladder and match centre
+    url: https://www.nrl.com/draw/
+  - name: espn_rugby_league_scoreboard
+    note: ESPN's rugby league scoreboards
+    url: https://py.sportsdataverse.org/docs/rugby_league/
+endpoints:
+- example_args:
+    round: 1
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  - description: Round number; finals weeks continue the count.
+    name: round
+    query_key: round
+    required: true
+    type: int
+  - default: 111
+    description: 'Competition id: 111 NRL Premiership, 161 NRLW, 116 State of Origin, 156 women''s State
+      of Origin, 113 NSW Cup, 114 Hostplus Cup.'
+    name: competition_id
+    query_key: competition
+    type: int
+  parser: parse_nrl_schedule
+  path: /draw/data
+  returns_schema: native/nrl/schedule
+  short: schedule
+  summary: One round's fixtures and results.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  - default: 111
+    description: 'Competition id: 111 NRL Premiership, 161 NRLW, 116 State of Origin, 156 women''s State
+      of Origin, 113 NSW Cup, 114 Hostplus Cup.'
+    name: competition_id
+    query_key: competition
+    type: int
+  parser: parse_nrl_ladder
+  path: /ladder/data
+  returns_schema: native/nrl/ladder
+  short: ladder
+  summary: 'The ladder: played, wins, points for and against, home and away records, streak.'
+- example_args:
+    match_path: nrl-premiership/2026/round-1/knights-v-cowboys
+  parser: parse_nrl_match_lineups
+  path: /draw/{match_path}/data
+  path_params:
+  - description: 'A match address from ``nrl_schedule``: competition, season, round and match, e.g. ``nrl-premiership/2026/round-1/knights-v-cowboys``.'
+    name: match_path
+    type: str
+  returns_schema: native/nrl/match_lineups
+  short: match_lineups
+  summary: Both team lists of a match, one row per player.
+- example_args:
+    match_path: nrl-premiership/2026/round-1/knights-v-cowboys
+  parser: parse_nrl_match_timeline
+  path: /draw/{match_path}/data
+  path_params:
+  - description: 'A match address from ``nrl_schedule``: competition, season, round and match, e.g. ``nrl-premiership/2026/round-1/knights-v-cowboys``.'
+    name: match_path
+    type: str
+  returns_schema: native/nrl/match_timeline
+  short: match_timeline
+  summary: A match's tries, kicks, penalties, errors and interchanges in order.
+- example_args:
+    match_path: nrl-premiership/2026/round-1/knights-v-cowboys
+  parser: parse_nrl_match_team_stats
+  path: /draw/{match_path}/data
+  path_params:
+  - description: 'A match address from ``nrl_schedule``: competition, season, round and match, e.g. ``nrl-premiership/2026/round-1/knights-v-cowboys``.'
+    name: match_path
+    type: str
+  returns_schema: native/nrl/match_team_stats
+  short: match_team_stats
+  summary: Team statistics of a match, one row per statistic per side.
+- example_args:
+    match_path: nrl-premiership/2026/round-1/knights-v-cowboys
+  parser: parse_nrl_match_player_stats
+  path: /draw/{match_path}/data
+  path_params:
+  - description: 'A match address from ``nrl_schedule``: competition, season, round and match, e.g. ``nrl-premiership/2026/round-1/knights-v-cowboys``.'
+    name: match_path
+    type: str
+  returns_schema: native/nrl/match_player_stats
+  short: match_player_stats
+  summary: Player statistics of a match, one row per player.
+- example_args:
+    season: 2026
+  extra_params:
+  - description: Season (YYYY).
+    name: season
+    query_key: season
+    required: true
+    type: int
+  - default: 111
+    description: 'Competition id: 111 NRL Premiership, 161 NRLW, 116 State of Origin, 156 women''s State
+      of Origin, 113 NSW Cup, 114 Hostplus Cup.'
+    name: competition_id
+    query_key: competition
+    type: int
+  parser: parse_nrl_season_leaders
+  path: /stats/data
+  returns_schema: native/nrl/season_leaders
+  short: season_leaders
+  summary: The first five players and clubs of each season statistic.
+- example_args:
+    team_id: 500003
+  extra_params:
+  - description: Club id, from ``nrl_schedule``.
+    name: team_id
+    query_key: team
+    required: true
+    type: int
+  - default: 111
+    description: 'Competition id: 111 NRL Premiership, 161 NRLW, 116 State of Origin, 156 women''s State
+      of Origin, 113 NSW Cup, 114 Hostplus Cup.'
+    name: competition_id
+    query_key: competition
+    type: int
+  parser: parse_nrl_players
+  path: /players/data
+  returns_schema: native/nrl/players
+  short: players
+  summary: A club's current players.
+getter_module: sportsdataverse.rugby_league.nrl_runtime
+host: https://www.nrl.com
+module: nrl
+name_pattern: nrl_{short}
+parser_module: rugby_league.nrl_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: nrl_

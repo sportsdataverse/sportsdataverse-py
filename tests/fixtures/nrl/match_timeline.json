@@ -1,0 +1,930 @@
+{
+ "matchId": "20261110110",
+ "matchMode": "Post",
+ "matchState": "FullTime",
+ "updated": "2026-04-16T23:12:48Z",
+ "gameSeconds": 4800,
+ "roundNumber": 1,
+ "roundTitle": "Round 1",
+ "startTime": "2026-03-01T02:15:00Z",
+ "url": "https://www.nrl.com/draw/nrl-premiership/2026/round-1/knights-v-cowboys/",
+ "homeTeam": {
+  "teamId": 500003,
+  "nickName": "Knights",
+  "name": "Newcastle Knights",
+  "score": 28,
+  "captainPlayerId": 504870,
+  "theme": {
+   "key": "knights",
+   "logos": {
+    "badge-basic24-mono.svg": "202612210316",
+    "badge-basic24.svg": "202611262206",
+    "badge-light.png": "202611262206",
+    "badge-light.svg": "202611262206",
+    "badge.png": "202611262206",
+    "badge.svg": "202611262206",
+    "header-background.png": "202612210316",
+    "header-background.svg": "202612210316",
+    "silhouette.png": "202612210316",
+    "silhouette.svg": "202612210316",
+    "text.svg": "202611262206",
+    "badge-basic16.svg": "202611262206",
+    "badge-basic16-light.svg": "202611262206",
+    "badge-basic24-light.svg": "202611262206"
+   }
+  },
+  "players": [
+   {
+    "firstName": "Kalyn",
+    "lastName": "Ponga",
+    "position": "Fullback",
+    "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500003/Kalyn%20Ponga%20_260129_Knights_MK725.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Kalyn%20Ponga%20_260129_Knights_MK725.png?center=0.5%2C0.5",
+    "url": "https://www.newcastleknights.com.au/teams/nrl-premiership/newcastle-knights/kalyn-ponga/",
+    "playerId": 504870,
+    "number": 1,
+    "isCaptain": true,
+    "isOnField": true
+   },
+   {
+    "firstName": "Dominic",
+    "lastName": "Young",
+    "position": "Winger",
+    "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500003/Dominic%20Young%20_260129_Knights_MK885.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Dominic%20Young%20_260129_Knights_MK885.png?center=0.5%2C0.5",
+    "url": "https://www.newcastleknights.com.au/teams/nrl-premiership/newcastle-knights/dominic-young/",
+    "playerId": 100008071,
+    "number": 2,
+    "isOnField": true
+   },
+   {
+    "firstName": "Dane",
+    "lastName": "Gagai",
+    "position": "Centre",
+    "headImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500003/Dane%20Gagai%20_260129_Knights_MK1405.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?http://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500003/Dane%20Gagai%20_260129_Knights_MK1405.png?center=0.5%2C0.5",
+    "url": "https://www.newcastleknights.com.au/teams/nrl-premiership/newcastle-knights/dane-gagai/",
+    "playerId": 500043,
+    "number": 3,
+    "isOnField": true
+   }
+  ],
+  "coaches": [
+   {
+    "firstName": "Justin",
+    "lastName": "Holbrook",
+    "profileId": 50167,
+    "position": "Coach",
+    "headImage": "https://www.newcastleknights.com.au/SysSiteAssets/teams/coaches/2026/justin-holbrook-_260129_knights_mk9351.png?center=0.37%2C0.54",
+    "url": "https://www.newcastleknights.com.au/teams/nrl-premiership/newcastle-knights/justin-holbrook/"
+   }
+  ],
+  "scoring": {
+   "conversions": {
+    "summaries": [
+     "Kalyn Ponga 7'",
+     "Kalyn Ponga 14'",
+     "Kalyn Ponga 46'"
+    ],
+    "attempts": 5,
+    "made": 4
+   },
+   "halfTimeScore": 12,
+   "tries": {
+    "summaries": [
+     "Fletcher Sharpe 6'",
+     "Greg Marzhew 13'",
+     "Bradman Best 45'"
+    ],
+    "made": 5
+   }
+  },
+  "url": "https://www.newcastleknights.com.au/teams/nrl-premiership/newcastle-knights/"
+ },
+ "awayTeam": {
+  "teamId": 500012,
+  "nickName": "Cowboys",
+  "name": "North Queensland Cowboys",
+  "score": 18,
+  "captainPlayerId": 506424,
+  "theme": {
+   "key": "cowboys",
+   "logos": {
+    "badge-basic24-light.svg": "202612210315",
+    "badge-basic24-mono.svg": "202612210315",
+    "badge-basic24.svg": "202612210315",
+    "badge-light.png": "202612210315",
+    "badge-light.svg": "202612210315",
+    "badge.png": "202612210315",
+    "badge.svg": "202612210315",
+    "header-background.png": "202612210315",
+    "header-background.svg": "202612210315",
+    "silhouette.png": "202612210315",
+    "silhouette.svg": "202612210315",
+    "text.svg": "202612210315"
+   }
+  },
+  "players": [
+   {
+    "firstName": "Scott",
+    "lastName": "Drinkwater",
+    "position": "Fullback",
+    "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500012/Drinkwater%2CS%20260109_CD_0729.JPG.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500012/Drinkwater%2CS%20260109_CD_0729.JPG.png?center=0.5%2C0.5",
+    "url": "https://www.cowboys.com.au/teams/nrl-premiership/north-queensland-cowboys/scott-drinkwater/",
+    "playerId": 504087,
+    "number": 1,
+    "isOnField": true
+   },
+   {
+    "firstName": "Braidon",
+    "lastName": "Burns",
+    "position": "Winger",
+    "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500012/Burns%2CB%20260109_CD_1790.JPG.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500012/Burns%2CB%20260109_CD_1790.JPG.png?center=0.5%2C0.5",
+    "url": "https://www.cowboys.com.au/teams/nrl-premiership/north-queensland-cowboys/braidon-burns/",
+    "playerId": 506040,
+    "number": 2,
+    "isOnField": true
+   },
+   {
+    "firstName": "Tom",
+    "lastName": "Dearden",
+    "position": "Halfback",
+    "headImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Profile%20Headshots/111/2026/500012/Dearden%2CT%20260109_CD_0477.JPG.png?center=0.3%2C0.5",
+    "bodyImage": "/remote.axd?https://rugbyimages.statsperform.com/Player%20Bodyshots/111/2026/500012/Dearden%2CT%20260109_CD_0477.JPG.png?center=0.5%2C0.5",
+    "url": "https://www.cowboys.com.au/teams/nrl-premiership/north-queensland-cowboys/tom-dearden/",
+    "playerId": 506424,
+    "number": 7,
+    "isCaptain": true,
+    "isOnField": true
+   }
+  ],
+  "coaches": [
+   {
+    "firstName": "Todd ",
+    "lastName": "Payten",
+    "profileId": 50238,
+    "position": "Coach",
+    "headImage": "https://www.cowboys.com.au/SysSiteAssets/teams/coach/todd-payten-260109_cd_1556.jpg1.png?center=0.29%2C0.49",
+    "url": "https://www.cowboys.com.au/teams/nrl-premiership/north-queensland-cowboys/todd-payten/"
+   }
+  ],
+  "scoring": {
+   "conversions": {
+    "summaries": [
+     "Jake Clifford 26'",
+     "Jake Clifford 31'",
+     "Jake Clifford 53'"
+    ],
+    "attempts": 3,
+    "made": 3
+   },
+   "halfTimeScore": 12,
+   "tries": {
+    "summaries": [
+     "Heilum Luki 25'",
+     "Murray Taulagi 30'",
+     "Murray Taulagi 51'"
+    ],
+    "made": 3
+   }
+  },
+  "discipline": {
+   "sinBin": {
+    "summaries": [
+     "Braidon Burns 71'"
+    ]
+   }
+  },
+  "url": "https://www.cowboys.com.au/teams/nrl-premiership/north-queensland-cowboys/"
+ },
+ "venue": "Allegiant Stadium",
+ "venueCity": "Las Vegas",
+ "animateMatchClock": true,
+ "attendance": 45719,
+ "competition": {
+  "competitionId": 111,
+  "name": "Telstra Premiership",
+  "theme": {
+   "key": "nrl-premiership",
+   "logos": {
+    "badge-light.png": "202612210316",
+    "badge-light.svg": "202612210316",
+    "badge.png": "202612210316",
+    "badge.svg": "202612210316"
+   }
+  }
+ },
+ "groundConditions": "Good",
+ "hasExtraTime": true,
+ "hasOnFieldTracking": true,
+ "officials": [
+  {
+   "firstName": "Ashley",
+   "lastName": "Klein",
+   "profileId": 500039,
+   "position": "Referee",
+   "headImage": "https://www.nrl.com/contentassets/83877c45ca144f2690d06991113ef234/kleina-referees-2023_nrl_0054-head-shot.png?center=0.37%2C0.52",
+   "url": "https://www.nrl.com/operations/the-officials/match-officials/ashley-klein/"
+  },
+  {
+   "firstName": "Dave",
+   "lastName": "Munro",
+   "profileId": 500034,
+   "position": "Touch Judge",
+   "headImage": "https://www.nrl.com/contentassets/2bd50149790f49329680533f4e7c0e7c/munrod-referees-2023_nrl_0107-head-shot.png?center=0.41%2C0.51",
+   "url": "https://www.nrl.com/operations/the-officials/match-officials/dave-munro/"
+  },
+  {
+   "firstName": "Belinda",
+   "lastName": "Sharpe",
+   "profileId": 500045,
+   "position": "Touch Judge",
+   "headImage": "https://www.nrl.com/contentassets/61d31bdd9acf4423a7c20471e6c7eb1b/sharpeb-referees-2023_nrl_0131-head-shot.png?center=0.47%2C0.52",
+   "url": "https://www.nrl.com/operations/the-officials/match-officials/belinda-sharpe/"
+  }
+ ],
+ "positionGroups": [
+  {
+   "title": "Backs",
+   "positions": [
+    {
+     "name": "Fullback",
+     "homeProfileId": 504870,
+     "awayProfileId": 504087
+    },
+    {
+     "name": "Winger",
+     "homeProfileId": 100008071,
+     "awayProfileId": 506040
+    },
+    {
+     "name": "Centre",
+     "homeProfileId": 500043,
+     "awayProfileId": 100008940
+    }
+   ]
+  },
+  {
+   "title": "Forwards",
+   "positions": [
+    {
+     "name": "Prop",
+     "homeProfileId": 503523,
+     "awayProfileId": 500405
+    },
+    {
+     "name": "Hooker",
+     "homeProfileId": 504597,
+     "awayProfileId": 505460
+    },
+    {
+     "name": "Prop",
+     "homeProfileId": 507915,
+     "awayProfileId": 500301
+    }
+   ]
+  },
+  {
+   "title": "Interchange",
+   "positions": [
+    {
+     "name": "Interchange",
+     "homeProfileId": 500622,
+     "awayProfileId": 504377
+    },
+    {
+     "name": "Interchange",
+     "homeProfileId": 509579,
+     "awayProfileId": 506555
+    },
+    {
+     "name": "Interchange",
+     "homeProfileId": 509527,
+     "awayProfileId": 100004869
+    }
+   ]
+  }
+ ],
+ "segmentCount": 2,
+ "segmentDuration": 2400,
+ "showTeamPositions": false,
+ "showPlayerPositions": true,
+ "stats": {
+  "topPerformers": [
+   {
+    "title": "Most Tackles",
+    "homeTotal": 48.0,
+    "homePlayerId": 504597,
+    "awayTotal": 48.0,
+    "awayPlayerId": 100001946
+   },
+   {
+    "title": "Most Run Metres",
+    "homeTotal": 198.0,
+    "homePlayerId": 504325,
+    "awayTotal": 188.0,
+    "awayPlayerId": 506040
+   },
+   {
+    "title": "Most Line Breaks",
+    "homeTotal": 1.0,
+    "homePlayerId": 504870,
+    "awayTotal": 1.0,
+    "awayPlayerId": 508443
+   }
+  ],
+  "groups": [
+   {
+    "title": "Possession & Completions",
+    "stats": [
+     {
+      "title": "Possession %",
+      "type": "PercentageCombined",
+      "homeValue": {
+       "value": 49.0,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 51.0,
+       "isLeader": true
+      },
+      "keyStatOrder": 1
+     },
+     {
+      "title": "Time In Possession",
+      "type": "Number",
+      "units": "Minutes",
+      "homeValue": {
+       "value": 1668.0,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 1726.0,
+       "isLeader": true
+      }
+     },
+     {
+      "title": "Completion Rate",
+      "type": "PercentageAndFraction",
+      "homeValue": {
+       "value": 75.0,
+       "numerator": 31,
+       "denominator": 41,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 76.0,
+       "numerator": 33,
+       "denominator": 43,
+       "isLeader": true
+      }
+     }
+    ]
+   },
+   {
+    "title": "Attack",
+    "stats": [
+     {
+      "title": "All Runs",
+      "type": "Number",
+      "homeValue": {
+       "value": 191.0,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 201.0,
+       "isLeader": true
+      },
+      "keyStatOrder": 2
+     },
+     {
+      "title": "All Run Metres",
+      "type": "Number",
+      "homeValue": {
+       "value": 1745.0,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 1855.0,
+       "isLeader": true
+      },
+      "keyStatOrder": 3
+     },
+     {
+      "title": "Average Play The Ball Speed",
+      "type": "Range",
+      "units": "Seconds",
+      "homeValue": {
+       "value": 3.4,
+       "isLeader": false
+      },
+      "awayValue": {
+       "value": 3.3,
+       "isLeader": true
+      },
+      "maxValue": 5.0
+     }
+    ]
+   },
+   {
+    "title": "Passing",
+    "stats": [
+     {
+      "title": "Offloads",
+      "type": "Number",
+      "homeValue": {
+       "value": 12.0,
+       "isLeader": true
+      },
+      "awayValue": {
+       "value": 7.0,
+       "isLeader": false
+      }
+     },
+     {
+      "title": "Receipts",
+      "type": "Number",
+      "homeValue": {
+       "value": 464.0,
+       "isLeader": true
+      },
+      "awayValue": {
+       "value": 453.0,
+       "isLeader": false
+      }
+     },
+     {
+      "title": "Total Passes",
+      "type": "Number",
+      "homeValue": {
+       "value": 263.0,
+       "isLeader": true
+      },
+      "awayValue": {
+       "value": 248.0,
+       "isLeader": false
+      }
+     }
+    ]
+   }
+  ],
+  "players": {
+   "homeTeam": [
+    {
+     "playerId": 504870,
+     "allRunMetres": 157,
+     "allRuns": 18,
+     "bombKicks": 3,
+     "crossFieldKicks": 1,
+     "conversions": 4,
+     "conversionAttempts": 5,
+     "dummyHalfRuns": 0,
+     "dummyHalfRunMetres": 0,
+     "dummyPasses": 9,
+     "errors": 0,
+     "fantasyPointsTotal": 80,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 1,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 80.0,
+     "grubberKicks": 1,
+     "handlingErrors": 0,
+     "hitUps": 0,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 0,
+     "intercepts": 0,
+     "kicks": 9,
+     "kicksDead": 0,
+     "kicksDefused": 2,
+     "kickMetres": 261,
+     "kickReturnMetres": 40,
+     "lineBreakAssists": 0,
+     "lineBreaks": 1,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 80,
+     "missedTackles": 0,
+     "offloads": 2,
+     "offsideWithinTenMetres": 1,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 0,
+     "passesToRunRatio": 1.33,
+     "passes": 24,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 3.3,
+     "penalties": 0,
+     "points": 8,
+     "penaltyGoals": 0,
+     "postContactMetres": 37,
+     "receipts": 50,
+     "ruckInfringements": 0,
+     "sendOffs": 0,
+     "sinBins": 0,
+     "stintOne": 4800,
+     "tackleBreaks": 8,
+     "tackleEfficiency": 100.0,
+     "tacklesMade": 8,
+     "tries": 0,
+     "tryAssists": 2,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    },
+    {
+     "playerId": 100008071,
+     "allRunMetres": 195,
+     "allRuns": 19,
+     "bombKicks": 0,
+     "crossFieldKicks": 0,
+     "conversions": 0,
+     "conversionAttempts": 0,
+     "dummyHalfRuns": 0,
+     "dummyHalfRunMetres": 0,
+     "dummyPasses": 0,
+     "errors": 3,
+     "fantasyPointsTotal": 56,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 0,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 0.0,
+     "grubberKicks": 0,
+     "handlingErrors": 3,
+     "hitUps": 0,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 0,
+     "intercepts": 0,
+     "kicks": 0,
+     "kicksDead": 0,
+     "kicksDefused": 2,
+     "kickMetres": 0,
+     "kickReturnMetres": 42,
+     "lineBreakAssists": 1,
+     "lineBreaks": 1,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 80,
+     "missedTackles": 0,
+     "offloads": 1,
+     "offsideWithinTenMetres": 0,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 0,
+     "passesToRunRatio": 0.16,
+     "passes": 3,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 3.85,
+     "penalties": 0,
+     "points": 4,
+     "penaltyGoals": 0,
+     "postContactMetres": 68,
+     "receipts": 23,
+     "ruckInfringements": 0,
+     "sendOffs": 0,
+     "sinBins": 0,
+     "stintOne": 4800,
+     "tackleBreaks": 9,
+     "tackleEfficiency": 0.0,
+     "tacklesMade": 0,
+     "tries": 1,
+     "tryAssists": 1,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    },
+    {
+     "playerId": 505626,
+     "allRunMetres": 126,
+     "allRuns": 15,
+     "bombKicks": 2,
+     "crossFieldKicks": 1,
+     "conversions": 0,
+     "conversionAttempts": 0,
+     "dummyHalfRuns": 0,
+     "dummyHalfRunMetres": 0,
+     "dummyPasses": 13,
+     "errors": 1,
+     "fantasyPointsTotal": 37,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 0,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 0.0,
+     "grubberKicks": 1,
+     "handlingErrors": 1,
+     "hitUps": 1,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 2,
+     "intercepts": 0,
+     "kicks": 8,
+     "kicksDead": 0,
+     "kicksDefused": 1,
+     "kickMetres": 263,
+     "kickReturnMetres": 0,
+     "lineBreakAssists": 1,
+     "lineBreaks": 0,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 80,
+     "missedTackles": 5,
+     "offloads": 1,
+     "offsideWithinTenMetres": 2,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 0,
+     "passesToRunRatio": 3.4,
+     "passes": 51,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 3.14,
+     "penalties": 0,
+     "points": 0,
+     "penaltyGoals": 0,
+     "postContactMetres": 48,
+     "receipts": 70,
+     "ruckInfringements": 1,
+     "sendOffs": 0,
+     "sinBins": 0,
+     "stintOne": 4800,
+     "tackleBreaks": 0,
+     "tackleEfficiency": 75.0,
+     "tacklesMade": 21,
+     "tries": 0,
+     "tryAssists": 0,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    }
+   ],
+   "awayTeam": [
+    {
+     "playerId": 504087,
+     "allRunMetres": 117,
+     "allRuns": 19,
+     "bombKicks": 2,
+     "crossFieldKicks": 0,
+     "conversions": 0,
+     "conversionAttempts": 0,
+     "dummyHalfRuns": 1,
+     "dummyHalfRunMetres": 7,
+     "dummyPasses": 3,
+     "errors": 2,
+     "fantasyPointsTotal": 21,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 0,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 0.0,
+     "grubberKicks": 1,
+     "handlingErrors": 1,
+     "hitUps": 0,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 0,
+     "intercepts": 0,
+     "kicks": 3,
+     "kicksDead": 0,
+     "kicksDefused": 2,
+     "kickMetres": 71,
+     "kickReturnMetres": 36,
+     "lineBreakAssists": 0,
+     "lineBreaks": 0,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 68,
+     "missedTackles": 2,
+     "offloads": 1,
+     "offsideWithinTenMetres": 0,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 0,
+     "passesToRunRatio": 1.42,
+     "passes": 27,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 4.4,
+     "penalties": 0,
+     "points": 0,
+     "penaltyGoals": 0,
+     "postContactMetres": 9,
+     "receipts": 42,
+     "ruckInfringements": 0,
+     "sendOffs": 0,
+     "sinBins": 0,
+     "stintOne": 1171,
+     "stintTwo": 2887,
+     "tackleBreaks": 3,
+     "tackleEfficiency": 66.67,
+     "tacklesMade": 4,
+     "tries": 0,
+     "tryAssists": 0,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    },
+    {
+     "playerId": 506040,
+     "allRunMetres": 188,
+     "allRuns": 17,
+     "bombKicks": 0,
+     "crossFieldKicks": 0,
+     "conversions": 0,
+     "conversionAttempts": 0,
+     "dummyHalfRuns": 4,
+     "dummyHalfRunMetres": 54,
+     "dummyPasses": 2,
+     "errors": 2,
+     "fantasyPointsTotal": 31,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 0,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 0.0,
+     "grubberKicks": 0,
+     "handlingErrors": 3,
+     "hitUps": 0,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 0,
+     "intercepts": 0,
+     "kicks": 0,
+     "kicksDead": 0,
+     "kicksDefused": 1,
+     "kickMetres": 0,
+     "kickReturnMetres": 37,
+     "lineBreakAssists": 0,
+     "lineBreaks": 0,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 71,
+     "missedTackles": 3,
+     "offloads": 1,
+     "offsideWithinTenMetres": 0,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 1,
+     "passesToRunRatio": 0.06,
+     "passes": 1,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 3.35,
+     "penalties": 1,
+     "points": 0,
+     "penaltyGoals": 0,
+     "postContactMetres": 82,
+     "receipts": 20,
+     "ruckInfringements": 0,
+     "sendOffs": 0,
+     "sinBins": 1,
+     "stintOne": 4260,
+     "tackleBreaks": 8,
+     "tackleEfficiency": 62.5,
+     "tacklesMade": 5,
+     "tries": 0,
+     "tryAssists": 0,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    },
+    {
+     "playerId": 505894,
+     "allRunMetres": 53,
+     "allRuns": 8,
+     "bombKicks": 2,
+     "crossFieldKicks": 0,
+     "conversions": 3,
+     "conversionAttempts": 3,
+     "dummyHalfRuns": 0,
+     "dummyHalfRunMetres": 0,
+     "dummyPasses": 0,
+     "errors": 2,
+     "fantasyPointsTotal": 37,
+     "fieldGoals": 0,
+     "forcedDropOutKicks": 0,
+     "fortyThirtyKicks": 0,
+     "fortyTwentyKicks": 0,
+     "goals": 0,
+     "goalConversionRate": 100.0,
+     "grubberKicks": 1,
+     "handlingErrors": 1,
+     "hitUps": 1,
+     "hitUpRunMetres": 0,
+     "ineffectiveTackles": 1,
+     "intercepts": 0,
+     "kicks": 10,
+     "kicksDead": 0,
+     "kicksDefused": 1,
+     "kickMetres": 334,
+     "kickReturnMetres": 0,
+     "lineBreakAssists": 0,
+     "lineBreaks": 0,
+     "lineEngagedRuns": 0,
+     "minutesPlayed": 80,
+     "missedTackles": 2,
+     "offloads": 0,
+     "offsideWithinTenMetres": 0,
+     "oneOnOneLost": 0,
+     "oneOnOneSteal": 0,
+     "onePointFieldGoals": 0,
+     "onReport": 0,
+     "passesToRunRatio": 2.75,
+     "passes": 22,
+     "playTheBallTotal": 0,
+     "playTheBallAverageSpeed": 3.78,
+     "penalties": 2,
+     "points": 6,
+     "penaltyGoals": 0,
+     "postContactMetres": 13,
+     "receipts": 38,
+     "ruckInfringements": 0,
+     "sendOffs": 0,
+     "sinBins": 0,
+     "stintOne": 4800,
+     "tackleBreaks": 2,
+     "tackleEfficiency": 85.0,
+     "tacklesMade": 17,
+     "tries": 0,
+     "tryAssists": 1,
+     "twentyFiftyKicks": 0,
+     "twentyFortyKicks": 0,
+     "twoPointFieldGoals": 0
+    }
+   ],
+   "meta": [
+    {
+     "title": "General",
+     "stats": [
+      {
+       "name": "minutesPlayed",
+       "title": "Mins Played",
+       "type": "Number",
+       "units": "Minutes"
+      }
+     ]
+    },
+    {
+     "title": "Scoring",
+     "stats": [
+      {
+       "name": "points",
+       "title": "Points",
+       "type": "Number"
+      },
+      {
+       "name": "tries",
+       "title": "Tries",
+       "type": "Number"
+      },
+      {
+       "name": "conversions",
+       "title": "Conversions",
+       "type": "Number"
+      }
+     ]
+    },
+    {
+     "title": "Fantasy",
+     "stats": [
+      {
+       "name": "fantasyPointsTotal",
+       "title": "Total Points",
+       "type": "Number"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "timeline": [
+  {
+   "title": "KICK OFF",
+   "type": "GameTime",
+   "gameSeconds": 0,
+   "teamId": 0
+  },
+  {
+   "title": "Penalty - Ball Strip",
+   "type": "Penalty",
+   "gameSeconds": 74,
+   "playerId": 505894,
+   "teamId": 500012
+  },
+  {
+   "title": "Try",
+   "type": "Try",
+   "gameSeconds": 1532,
+   "playerId": 100001946,
+   "teamId": 500012,
+   "homeScore": 12,
+   "awayScore": 4
+  }
+ ],
+ "weather": "Indoor",
+ "_request": {
+  "match_path": "nrl-premiership/2026/round-1/knights-v-cowboys"
+ }
+}

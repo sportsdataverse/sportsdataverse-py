@@ -1,0 +1,222 @@
+api: ncaa_gql
+docstring:
+  example_import: true
+  notes:
+  - 'Runtime only: each call sends one GET to the GraphQL gateway behind ncaa.com''s scoreboards. It is
+    undocumented and the site''s terms do not allow bulk collection, so sdv-py publishes no data from
+    it and ships no bulk tooling. Requests from one process are spaced at least half a second apart. No
+    key. It is not stats.ncaa.org.'
+  - The gateway answers stored queries by hash, collected by ``henrygd/ncaa-api`` (MIT License). When
+    ncaa.com changes one, the call raises ``AssetFetchError`` saying the hash is out of date.
+  - One set of functions covers every sport and division. ``contest_id`` comes from ``ncaa_gql_scoreboard``;
+    ``ncaa_gql_game`` says which of the other functions have data for a game.
+  raises:
+  - 'ValueError: a sport the function has no query for.'
+  - 'sportsdataverse.errors.AssetFetchError: ncaa.com changed the stored query, so its hash is out of
+    date.'
+  see_also:
+  - name: NCAA scoreboards
+    note: the pages this gateway feeds
+    url: https://www.ncaa.com/scoreboard
+endpoints:
+- example_args:
+    division: 1
+    season: 2026
+    sport_code: WVB
+  extra_params:
+  - description: 'Sport code: MFB football, MBB / WBB basketball, MBA baseball, WSB softball, MSO / WSO
+      soccer, WVB / MVB volleyball, WFH field hockey, MIH / WIH ice hockey, MLA / WLA lacrosse, MWP /
+      WWP water polo.'
+    name: sport_code
+    query_key: sport_code
+    required: true
+    type: str
+  - description: 'NCAA division: 1, 2 or 3; for football 11 is FBS and 12 is FCS.'
+    name: division
+    query_key: division
+    required: true
+    type: int
+  - description: 'The year the academic year starts in: 2026 is 2026-27, so spring 2027 sports are 2026.'
+    name: season
+    query_key: season
+    required: true
+    type: int
+  fixed_params:
+    operation: schedule_dates
+  parser: parse_ncaa_gql_schedule_dates
+  path: /
+  returns_schema: native/ncaa_gql/schedule_dates
+  short: schedule_dates
+  summary: 'The dates of a season with games in one sport and division (football: the weeks), with the
+    number of games.'
+- example_args:
+    contest_date: 12/17/2026
+    division: 1
+    season: 2026
+    sport_code: WVB
+  extra_params:
+  - description: 'Sport code: MFB football, MBB / WBB basketball, MBA baseball, WSB softball, MSO / WSO
+      soccer, WVB / MVB volleyball, WFH field hockey, MIH / WIH ice hockey, MLA / WLA lacrosse, MWP /
+      WWP water polo.'
+    name: sport_code
+    query_key: sport_code
+    required: true
+    type: str
+  - description: 'NCAA division: 1, 2 or 3; for football 11 is FBS and 12 is FCS.'
+    name: division
+    query_key: division
+    required: true
+    type: int
+  - description: 'The year the academic year starts in: 2026 is 2026-27, so spring 2027 sports are 2026.'
+    name: season
+    query_key: season
+    required: true
+    type: int
+  - description: Day as MM/DD/YYYY. Omitted (with ``week``), the whole season.
+    name: contest_date
+    query_key: contest_date
+    type: str
+  - description: Football week, in place of ``contest_date``.
+    name: week
+    query_key: week
+    type: int
+  fixed_params:
+    operation: scoreboard
+  parser: parse_ncaa_gql_scoreboard
+  path: /
+  returns_schema: native/ncaa_gql/scoreboard
+  short: scoreboard
+  summary: 'A day''s games (football: a week''s): teams, scores, ranks, seeds, status and start time.'
+- example_args:
+    contest_id: 6645228
+  extra_params:
+  - description: Contest id, from ``ncaa_gql_scoreboard``.
+    name: contest_id
+    query_key: contest_id
+    required: true
+    type: int
+  fixed_params:
+    operation: game
+  parser: parse_ncaa_gql_game
+  path: /
+  returns_schema: native/ncaa_gql/game
+  short: game
+  summary: 'One game: teams, records, score, venue and which other functions have data for it.'
+- example_args:
+    contest_id: 6645228
+    sport_code: WVB
+  extra_params:
+  - description: Contest id, from ``ncaa_gql_scoreboard``.
+    name: contest_id
+    query_key: contest_id
+    required: true
+    type: int
+  - description: Sport code of the game, as in ``ncaa_gql_scoreboard`` (each sport has its own query);
+      water polo has none.
+    name: sport_code
+    query_key: sport_code
+    required: true
+    type: str
+  fixed_params:
+    operation: boxscore
+  parser: parse_ncaa_gql_boxscore
+  path: /
+  returns_schema: native/ncaa_gql/boxscore
+  short: boxscore
+  summary: A player box score, one row per statistic per player.
+- example_args:
+    contest_id: 6645228
+    sport_code: WVB
+  extra_params:
+  - description: Contest id, from ``ncaa_gql_scoreboard``.
+    name: contest_id
+    query_key: contest_id
+    required: true
+    type: int
+  - description: Sport code of the game, as in ``ncaa_gql_scoreboard`` (each sport has its own query);
+      water polo has none.
+    name: sport_code
+    query_key: sport_code
+    required: true
+    type: str
+  fixed_params:
+    operation: team_stats
+  parser: parse_ncaa_gql_team_stats
+  path: /
+  returns_schema: native/ncaa_gql/team_stats
+  short: team_stats
+  summary: Team statistics of a game, one row per statistic per team.
+- example_args:
+    contest_id: 6645228
+    sport_code: WVB
+  extra_params:
+  - description: Contest id, from ``ncaa_gql_scoreboard``.
+    name: contest_id
+    query_key: contest_id
+    required: true
+    type: int
+  - description: Sport code of the game, as in ``ncaa_gql_scoreboard`` (football and basketball have their
+      own queries).
+    name: sport_code
+    query_key: sport_code
+    required: true
+    type: str
+  fixed_params:
+    operation: pbp
+  parser: parse_ncaa_gql_pbp
+  path: /
+  returns_schema: native/ncaa_gql/pbp
+  short: pbp
+  summary: A game's play-by-play.
+- example_args:
+    contest_id: 6640609
+  extra_params:
+  - description: Contest id, from ``ncaa_gql_scoreboard``.
+    name: contest_id
+    query_key: contest_id
+    required: true
+    type: int
+  fixed_params:
+    operation: scoring_summary
+  parser: parse_ncaa_gql_scoring_summary
+  path: /
+  returns_schema: native/ncaa_gql/scoring_summary
+  short: scoring_summary
+  summary: The scores of a football, soccer, field hockey, ice hockey or lacrosse game in order.
+- example_args:
+    division: 1
+    sport_url: volleyball-women
+    year: 2026
+  extra_params:
+  - description: Sport as in ncaa.com addresses, e.g. ``volleyball-women``, ``basketball-men``.
+    name: sport_url
+    query_key: sport_url
+    required: true
+    type: str
+  - description: 'NCAA division: 1, 2 or 3; for football 11 is FBS and 12 is FCS.'
+    name: division
+    query_key: division
+    required: true
+    type: int
+  - description: The year the championship is played in.
+    name: year
+    query_key: year
+    required: true
+    type: int
+  fixed_params:
+    operation: championship
+  parser: parse_ncaa_gql_championship
+  path: /
+  returns_schema: native/ncaa_gql/championship
+  short: championship
+  summary: The bracket of an NCAA championship, one row per game.
+getter_module: sportsdataverse.providers.ncaa_gql.ncaa_gql_runtime
+host: https://sdataprod.ncaa.com
+module: ncaa_gql
+name_pattern: ncaa_gql_{short}
+parser_module: providers.ncaa_gql.ncaa_gql_parsers
+passthrough_query: false
+qualifier: ''
+runtime_imports:
+- _get
+schema_prefix: ncaa_gql_

@@ -1,0 +1,15 @@
+schema: afl_competitions
+kind: dataframe
+columns:
+- name: competition_id
+  type: integer
+  description: ''
+- name: code
+  type: character
+  description: ''
+- name: competition_name
+  type: character
+  description: ''
+- name: provider_id
+  type: character
+  description: ''

@@ -1,0 +1,33 @@
+schema: nascar_cautions
+kind: dataframe
+columns:
+- name: season
+  type: integer
+  description: ''
+- name: series_id
+  type: integer
+  description: ''
+- name: race_id
+  type: integer
+  description: ''
+- name: caution_number
+  type: integer
+  description: ''
+- name: start_lap
+  type: integer
+  description: ''
+- name: end_lap
+  type: integer
+  description: ''
+- name: reason
+  type: character
+  description: ''
+- name: comment
+  type: character
+  description: ''
+- name: beneficiary_car_number
+  type: character
+  description: ''
+- name: flag_state
+  type: integer
+  description: ''

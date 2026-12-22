@@ -1,0 +1,713 @@
+{
+ "items": [
+  {
+   "boutId": 1,
+   "date": "1912-06-24",
+   "boxers": {
+    "boxerA": {
+     "championId": 2,
+     "name": {
+      "first": "Frank",
+      "last": "Klaus",
+      "short": "Klaus"
+     },
+     "born": "1887-12-30"
+    },
+    "boxerB": {
+     "championId": 26,
+     "name": {
+      "first": "Georges",
+      "last": "Carpentier",
+      "short": "Carpentier"
+     },
+     "born": "1894-01-12"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "DQ",
+    "totalRounds": 19
+   },
+   "scheduledRounds": 20,
+   "weight": {
+    "class": "Middleweight",
+    "lb": "160"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 2,
+   "date": "1912-07-04",
+   "boxers": {
+    "boxerA": {
+     "championId": 1,
+     "name": {
+      "first": "Jack",
+      "last": "Johnson",
+      "short": "Johnson"
+     },
+     "born": "1878-03-31"
+    },
+    "boxerB": {
+     "name": "Fireman Jim Flynn"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "DQ",
+    "totalRounds": 9
+   },
+   "scheduledRounds": 45,
+   "weight": {
+    "class": "Heavyweight",
+    "lb": "175+"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Heavyweight",
+      "lb": "175+"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 3,
+   "date": "1913-02-17",
+   "boxers": {
+    "boxerA": {
+     "championId": 3,
+     "name": {
+      "first": "Bob",
+      "last": "Moha",
+      "short": "Moha"
+     },
+     "born": "1890-06-06"
+    },
+    "boxerB": {
+     "name": "Cyclone Johnny Thompson"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "NWS",
+    "totalRounds": 10
+   },
+   "scheduledRounds": 10,
+   "weight": {
+    "class": "Light Heavyweight",
+    "lb": "175"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Light Heavyweight",
+      "lb": "175"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 4,
+   "date": "1913-03-05",
+   "boxers": {
+    "boxerA": {
+     "championId": 2,
+     "name": {
+      "first": "Frank",
+      "last": "Klaus",
+      "short": "Klaus"
+     },
+     "born": "1887-12-30"
+    },
+    "boxerB": {
+     "name": "Billy Papke"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "DQ",
+    "totalRounds": 15
+   },
+   "scheduledRounds": 20,
+   "weight": {
+    "class": "Middleweight",
+    "lb": "160"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 5,
+   "date": "1913-04-11",
+   "boxers": {
+    "boxerA": {
+     "championId": 36,
+     "name": {
+      "first": "Eugene",
+      "last": "Criqui",
+      "short": "Criqui"
+     },
+     "born": "1893-08-15"
+    },
+    "boxerB": {
+     "championId": 4,
+     "name": {
+      "first": "Sid",
+      "last": "Smith",
+      "short": "Smith"
+     },
+     "born": "1889-02-02"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER B",
+    "methodOfVictory": "UD",
+    "totalRounds": 20
+   },
+   "scheduledRounds": 20,
+   "weight": {
+    "class": "Flyweight",
+    "lb": "112"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Flyweight",
+      "lb": "112"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 6,
+   "date": "1913-05-12",
+   "boxers": {
+    "boxerA": {
+     "championId": 6,
+     "name": {
+      "first": "Johnny",
+      "last": "Coulon",
+      "short": "Coulon"
+     },
+     "born": "1889-02-12"
+    },
+    "boxerB": {
+     "name": "Frank Bradley"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER B",
+    "methodOfVictory": "NWS",
+    "totalRounds": 6
+   },
+   "scheduledRounds": 6,
+   "weight": {
+    "class": "Bantamweight",
+    "lb": "118"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Bantamweight",
+      "lb": "118"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 7,
+   "date": "1913-06-02",
+   "boxers": {
+    "boxerA": {
+     "championId": 9,
+     "name": {
+      "first": "Bill",
+      "last": "Ladbury",
+      "short": "Ladbury"
+     },
+     "born": "1891-10-14"
+    },
+    "boxerB": {
+     "championId": 4,
+     "name": {
+      "first": "Sid",
+      "last": "Smith",
+      "short": "Smith"
+     },
+     "born": "1889-02-02"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "RTD",
+    "totalRounds": 11
+   },
+   "scheduledRounds": 20,
+   "weight": {
+    "class": "Flyweight",
+    "lb": "112"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Flyweight",
+      "lb": "112"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 8,
+   "date": "1913-06-23",
+   "boxers": {
+    "boxerA": {
+     "championId": 6,
+     "name": {
+      "first": "Johnny",
+      "last": "Coulon",
+      "short": "Coulon"
+     },
+     "born": "1889-02-12"
+    },
+    "boxerB": {
+     "name": "Frankie Burns"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "DRAW",
+    "methodOfVictory": "NWS",
+    "totalRounds": 10
+   },
+   "scheduledRounds": 10,
+   "weight": {
+    "class": "Bantamweight",
+    "lb": "118"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Bantamweight",
+      "lb": "118"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 9,
+   "date": "1913-07-04",
+   "boxers": {
+    "boxerA": {
+     "name": "Mexican Joe Rivers"
+    },
+    "boxerB": {
+     "championId": 7,
+     "name": {
+      "first": "Willie",
+      "last": "Ritchie",
+      "short": "Ritchie"
+     },
+     "born": "1891-02-13"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER B",
+    "methodOfVictory": "KO",
+    "totalRounds": 11
+   },
+   "scheduledRounds": 20,
+   "weight": {
+    "class": "Lightweight",
+    "lb": "135"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Lightweight",
+      "lb": "135"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 10,
+   "date": "1913-10-11",
+   "boxers": {
+    "boxerA": {
+     "championId": 10,
+     "name": {
+      "first": "George",
+      "last": "Chip",
+      "short": "Chip"
+     },
+     "born": "1888-08-25"
+    },
+    "boxerB": {
+     "championId": 2,
+     "name": {
+      "first": "Frank",
+      "last": "Klaus",
+      "short": "Klaus"
+     },
+     "born": "1887-12-30"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "KO",
+    "totalRounds": 6
+   },
+   "scheduledRounds": 6,
+   "weight": {
+    "class": "Middleweight",
+    "lb": "160"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    },
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 11,
+   "date": "1913-11-25",
+   "boxers": {
+    "boxerA": {
+     "championId": 10,
+     "name": {
+      "first": "George",
+      "last": "Chip",
+      "short": "Chip"
+     },
+     "born": "1888-08-25"
+    },
+    "boxerB": {
+     "name": "Tim O'Neil"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "NWS",
+    "totalRounds": 10
+   },
+   "scheduledRounds": 10,
+   "weight": {
+    "class": "Middleweight",
+    "lb": "160"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    },
+    {
+     "weight": {
+      "class": "Middleweight",
+      "lb": "160"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": null,
+    "venue": null,
+    "locality": null,
+    "country": null,
+    "latitude": null,
+    "longitude": null
+   }
+  },
+  {
+   "boutId": 157,
+   "date": "1923-07-26",
+   "boxers": {
+    "boxerA": {
+     "championId": 29,
+     "name": {
+      "first": "Johnny",
+      "last": "Dundee",
+      "short": "Dundee"
+     },
+     "born": "1893-11-19"
+    },
+    "boxerB": {
+     "championId": 36,
+     "name": {
+      "first": "Eugene",
+      "last": "Criqui",
+      "short": "Criqui"
+     },
+     "born": "1893-08-15"
+    }
+   },
+   "status": "FINISHED",
+   "result": {
+    "winner": "BOXER A",
+    "methodOfVictory": "PTS",
+    "totalRounds": 15
+   },
+   "scheduledRounds": 15,
+   "weight": {
+    "class": "Featherweight",
+    "lb": "126"
+   },
+   "titles": [
+    {
+     "weight": {
+      "class": "Featherweight",
+      "lb": "126"
+     },
+     "org": {
+      "name": {
+       "full": "International Boxing Union",
+       "short": "IBU",
+       "abbreviation": "IBU"
+      }
+     },
+     "active": false
+    },
+    {
+     "weight": {
+      "class": "Featherweight",
+      "lb": "126"
+     },
+     "org": {
+      "name": {
+       "full": "New York State Athletic Commission",
+       "short": "NYSAC",
+       "abbreviation": "NYSAC"
+      }
+     },
+     "active": false
+    }
+   ],
+   "location": {
+    "locationId": 6,
+    "venue": "Polo Grounds",
+    "locality": "Upper Manhattan, New York City, New York",
+    "country": "USA",
+    "latitude": 40.8303,
+    "longitude": -73.9375
+   }
+  }
+ ],
+ "_request": {}
+}

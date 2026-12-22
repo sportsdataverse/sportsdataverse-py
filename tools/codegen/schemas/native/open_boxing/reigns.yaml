@@ -1,0 +1,36 @@
+schema: open_boxing_reigns
+kind: dataframe
+columns:
+- name: reign_id
+  type: integer
+  description: ''
+- name: champion_id
+  type: integer
+  description: ''
+- name: champion_name
+  type: character
+  description: ''
+- name: weight_class
+  type: character
+  description: ''
+- name: organization
+  type: character
+  description: ''
+- name: organization_name
+  type: character
+  description: ''
+- name: title_active
+  type: logical
+  description: ''
+- name: begins
+  type: date
+  description: ''
+- name: ends
+  type: date
+  description: ''
+- name: end_reason
+  type: character
+  description: ''
+- name: current
+  type: logical
+  description: ''

@@ -1,0 +1,87 @@
+{
+ "meta": {
+  "code": 200,
+  "pagination": {
+   "page": 0,
+   "numPages": 1,
+   "pageSize": 100,
+   "numEntries": 18
+  }
+ },
+ "competitions": [
+  {
+   "id": 1,
+   "providerId": "CD_C014",
+   "code": "AFL",
+   "name": "Toyota AFL Premiership"
+  },
+  {
+   "id": 2,
+   "providerId": "CD_C101",
+   "code": "AFL",
+   "name": "AFL Preseason"
+  },
+  {
+   "id": 3,
+   "providerId": "CD_C264",
+   "code": "AFLW",
+   "name": "NAB AFLW"
+  },
+  {
+   "id": 4,
+   "providerId": "CD_C584",
+   "code": "U18B",
+   "name": "NAB League Boys"
+  },
+  {
+   "id": 5,
+   "providerId": "CD_C574",
+   "code": "U18G",
+   "name": "Talent League Girls"
+  },
+  {
+   "id": 6,
+   "providerId": "CD_C644",
+   "code": "U18G",
+   "name": "NAB League Girls"
+  },
+  {
+   "id": 7,
+   "providerId": "CD_C015",
+   "code": "VFL",
+   "name": "VFL Premiership"
+  },
+  {
+   "id": 8,
+   "providerId": "CD_C136",
+   "name": ""
+  },
+  {
+   "id": 9,
+   "providerId": "CD_C664",
+   "code": "AFL",
+   "name": "AAMI AFL Origin"
+  },
+  {
+   "id": 11,
+   "providerId": "CD_C464",
+   "code": "VFLW",
+   "name": "VFLW"
+  },
+  {
+   "id": 12,
+   "providerId": "CD_C120",
+   "code": "WAFL",
+   "name": "WAFL Premiership"
+  },
+  {
+   "id": 13,
+   "providerId": "CD_C011",
+   "code": "U18B",
+   "name": "Talent League Boys"
+  }
+ ],
+ "_request": {
+  "pageSize": "100"
+ }
+}

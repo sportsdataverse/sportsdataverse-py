@@ -1,3 +1,7 @@
 from __future__ import annotations
 
 from sportsdataverse.volleyball.volleyball_espn_ext import *
+
+# The league's own feed (runtime only): generated wrappers + their parsers.
+from sportsdataverse.volleyball.fivb import *
+from sportsdataverse.volleyball.fivb_parsers import *

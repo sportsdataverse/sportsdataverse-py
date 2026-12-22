@@ -1,0 +1,1037 @@
+{
+ "LiveEventDetail": {
+  "EventId": 1300,
+  "Name": "UFC Fight Night: Emmett vs. Vallejos",
+  "StartTime": "2026-03-14T21:00Z",
+  "TimeZone": "GMT-07:00",
+  "Status": "Final",
+  "LiveEventId": null,
+  "LiveFightId": null,
+  "LiveRoundNumber": null,
+  "LiveRoundElapsedTime": null,
+  "Organization": {
+   "OrganizationId": 1,
+   "Name": "Ultimate Fighting Championship"
+  },
+  "Location": {
+   "City": "Las Vegas",
+   "State": "Nevada",
+   "Country": "USA",
+   "TriCode": "USA",
+   "VenueId": 316,
+   "Venue": "Meta Apex"
+  },
+  "FightCard": [
+   {
+    "FightId": 12617,
+    "FightOrder": 1,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-03-15T00:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2773,
+      "MMAId": 134271,
+      "Name": {
+       "FirstName": "Josh",
+       "LastName": "Emmett",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Phoenix",
+       "State": "Arizona",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Sacramento",
+       "State": "California",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 19,
+       "Losses": 7,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1985-03-04",
+      "Age": 41,
+      "Stance": "Orthodox",
+      "Weight": 145.0,
+      "Height": 66.0,
+      "Reach": 70.0,
+      "UFCLink": "http://www.ufc.com/athlete/Josh-Emmett",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 146.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4066,
+      "MMAId": 174771,
+      "Name": {
+       "FirstName": "Kevin",
+       "LastName": "Vallejos",
+       "NickName": "El Chino"
+      },
+      "Born": {
+       "City": "Mar del Plata",
+       "State": "Buenos Aires",
+       "Country": "Argentina",
+       "TriCode": "ARG"
+      },
+      "FightingOutOf": {
+       "City": "Mar del Plata",
+       "State": "Buenos Aires",
+       "Country": "Argentina",
+       "TriCode": "ARG"
+      },
+      "Record": {
+       "Wins": 19,
+       "Losses": 1,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "2001-12-08",
+      "Age": 25,
+      "Stance": "Switch",
+      "Weight": 145.0,
+      "Height": 67.0,
+      "Reach": 68.0,
+      "UFCLink": "http://www.ufc.com/athlete/Kevin-Vallejos",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 145.5,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 1,
+     "EndingTime": "3:33",
+     "EndingStrike": "Punches",
+     "EndingTarget": "Head",
+     "EndingPosition": "At Distance",
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 6,
+     "CatchWeight": null,
+     "Weight": "136-145",
+     "Description": "Featherweight",
+     "Abbreviation": "FTW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 3,
+     "FirstName": "Herb",
+     "LastName": "Dean"
+    },
+    "RuleSet": {
+     "PossibleRounds": 5,
+     "Description": "5 Rnd (5-5-5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 101106,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:41:28Z"
+     },
+     {
+      "ActionId": 101108,
+      "FighterId": 4066,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:45:08Z"
+     },
+     {
+      "ActionId": 101109,
+      "FighterId": 2773,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:48:25Z"
+     },
+     {
+      "ActionId": 101110,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:51:26Z"
+     },
+     {
+      "ActionId": 101113,
+      "FighterId": 2773,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "3:40",
+      "Timestamp": "2026-03-15T02:55:52Z"
+     }
+    ]
+   },
+   {
+    "FightId": 12581,
+    "FightOrder": 2,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-03-15T00:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2908,
+      "MMAId": 153219,
+      "Name": {
+       "FirstName": "Amanda",
+       "LastName": "Lemos",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Belem",
+       "State": "Para",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "FightingOutOf": {
+       "City": null,
+       "State": "Para",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "Record": {
+       "Wins": 15,
+       "Losses": 7,
+       "Draws": 1,
+       "NoContests": 0
+      },
+      "DOB": "1987-05-22",
+      "Age": 39,
+      "Stance": "Southpaw",
+      "Weight": 115.0,
+      "Height": 64.0,
+      "Reach": 65.0,
+      "UFCLink": "http://www.ufc.com/athlete/Amanda-Lemos",
+      "WeightClasses": [
+       {
+        "WeightClassId": 32,
+        "WeightClassOrder": 1,
+        "Description": "Women's Strawweight",
+        "Abbreviation": "WSW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 116.0,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 3031,
+      "MMAId": 147514,
+      "Name": {
+       "FirstName": "Gillian",
+       "LastName": "Robertson",
+       "NickName": "The Savage"
+      },
+      "Born": {
+       "City": "Niagara Falls",
+       "State": "Ontario",
+       "Country": "Canada",
+       "TriCode": "CAN"
+      },
+      "FightingOutOf": {
+       "City": "Niagara Falls",
+       "State": "Ontario",
+       "Country": "Canada",
+       "TriCode": "CAN"
+      },
+      "Record": {
+       "Wins": 17,
+       "Losses": 9,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1995-05-17",
+      "Age": 31,
+      "Stance": "Orthodox",
+      "Weight": 115.0,
+      "Height": 65.0,
+      "Reach": 63.0,
+      "UFCLink": "http://www.ufc.com/athlete/Gillian-Robertson",
+      "WeightClasses": [
+       {
+        "WeightClassId": 32,
+        "WeightClassOrder": 1,
+        "Description": "Women's Strawweight",
+        "Abbreviation": "WSW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 116.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Unanimous",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 32,
+       "JudgeFirstName": "Eric",
+       "JudgeLastName": "Colon",
+       "Fighters": [
+        {
+         "FighterId": 2908,
+         "Score": 28
+        },
+        {
+         "FighterId": 3031,
+         "Score": 29
+        }
+       ]
+      },
+      {
+       "JudgeId": 14,
+       "JudgeFirstName": "Sal",
+       "JudgeLastName": "D'amato",
+       "Fighters": [
+        {
+         "FighterId": 2908,
+         "Score": 28
+        },
+        {
+         "FighterId": 3031,
+         "Score": 29
+        }
+       ]
+      },
+      {
+       "JudgeId": 315,
+       "JudgeFirstName": "Ron",
+       "JudgeLastName": "McCarthy",
+       "Fighters": [
+        {
+         "FighterId": 2908,
+         "Score": 28
+        },
+        {
+         "FighterId": 3031,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 32,
+     "CatchWeight": null,
+     "Weight": "106-115",
+     "Description": "Women's Strawweight",
+     "Abbreviation": "WSW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 42,
+     "FirstName": "Keith",
+     "LastName": "Peterson"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 101074,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:11:13Z"
+     },
+     {
+      "ActionId": 101076,
+      "FighterId": 3031,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:13:23Z"
+     },
+     {
+      "ActionId": 101077,
+      "FighterId": 2908,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:14:50Z"
+     },
+     {
+      "ActionId": 101078,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T02:16:45Z"
+     },
+     {
+      "ActionId": 101081,
+      "FighterId": 3031,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "3:02",
+      "Timestamp": "2026-03-15T02:20:35Z"
+     }
+    ]
+   },
+   {
+    "FightId": 12672,
+    "FightOrder": 3,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-03-15T00:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 2119,
+      "MMAId": 121633,
+      "Name": {
+       "FirstName": "Andre",
+       "LastName": "Fili",
+       "NickName": "Touchy"
+      },
+      "Born": {
+       "City": "Federal Way",
+       "State": "Washington",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Las Vegas",
+       "State": "Nevada",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 26,
+       "Losses": 14,
+       "Draws": 0,
+       "NoContests": 1
+      },
+      "DOB": "1990-06-25",
+      "Age": 36,
+      "Stance": "Orthodox",
+      "Weight": 145.0,
+      "Height": 71.0,
+      "Reach": 74.0,
+      "UFCLink": "http://www.ufc.com/athlete/Andre-Fili",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 145.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4276,
+      "MMAId": 158504,
+      "Name": {
+       "FirstName": "Jose",
+       "LastName": "Delgado",
+       "NickName": null
+      },
+      "Born": {
+       "City": "Yuma",
+       "State": "Arizona",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "FightingOutOf": {
+       "City": "Phoenix",
+       "State": "Arizona",
+       "Country": "USA",
+       "TriCode": "USA"
+      },
+      "Record": {
+       "Wins": 12,
+       "Losses": 3,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1998-04-21",
+      "Age": 28,
+      "Stance": "Switch",
+      "Weight": 145.0,
+      "Height": 71.0,
+      "Reach": 73.0,
+      "UFCLink": "http://www.ufc.com/athlete/Jose-Miguel-Delgado",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 146.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "Decision - Split",
+     "EndingRound": 3,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": [
+      {
+       "JudgeId": 228,
+       "JudgeFirstName": "Mike",
+       "JudgeLastName": "Bell",
+       "Fighters": [
+        {
+         "FighterId": 2119,
+         "Score": 28
+        },
+        {
+         "FighterId": 4276,
+         "Score": 29
+        }
+       ]
+      },
+      {
+       "JudgeId": 17,
+       "JudgeFirstName": "Chris",
+       "JudgeLastName": "Lee",
+       "Fighters": [
+        {
+         "FighterId": 2119,
+         "Score": 29
+        },
+        {
+         "FighterId": 4276,
+         "Score": 28
+        }
+       ]
+      },
+      {
+       "JudgeId": 70,
+       "JudgeFirstName": "Junichiro",
+       "JudgeLastName": "Kamijo",
+       "Fighters": [
+        {
+         "FighterId": 2119,
+         "Score": 28
+        },
+        {
+         "FighterId": 4276,
+         "Score": 29
+        }
+       ]
+      }
+     ]
+    },
+    "WeightClass": {
+     "WeightClassId": 6,
+     "CatchWeight": null,
+     "Weight": "136-145",
+     "Description": "Featherweight",
+     "Abbreviation": "FTW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 122,
+     "FirstName": "Chris",
+     "LastName": "Tognoni"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 101043,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:41:39Z"
+     },
+     {
+      "ActionId": 101045,
+      "FighterId": 4276,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:42:40Z"
+     },
+     {
+      "ActionId": 101046,
+      "FighterId": 2119,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:43:59Z"
+     },
+     {
+      "ActionId": 101047,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:45:34Z"
+     },
+     {
+      "ActionId": 101050,
+      "FighterId": 4276,
+      "Type": "takedown_attempt",
+      "RoundNumber": 1,
+      "RoundTime": "3:18",
+      "Timestamp": "2026-03-15T01:48:48Z"
+     }
+    ]
+   },
+   {
+    "FightId": 12616,
+    "FightOrder": 4,
+    "Status": "Final",
+    "CardSegment": "Main",
+    "CardSegmentStartTime": "2026-03-15T00:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4471,
+      "MMAId": 187859,
+      "Name": {
+       "FirstName": "Marwan",
+       "LastName": "Rahiki",
+       "NickName": "Freaky"
+      },
+      "Born": {
+       "City": "Rabat",
+       "State": null,
+       "Country": "Morocco",
+       "TriCode": "MAR"
+      },
+      "FightingOutOf": {
+       "City": "Sydney",
+       "State": "New South Wales",
+       "Country": "Australia",
+       "TriCode": "AUS"
+      },
+      "Record": {
+       "Wins": 9,
+       "Losses": 1,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "2002-05-10",
+      "Age": 24,
+      "Stance": "Orthodox",
+      "Weight": 145.0,
+      "Height": 68.0,
+      "Reach": 72.0,
+      "UFCLink": "http://www.ufc.com/athlete/Marwan-Rahiki",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 146.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4481,
+      "MMAId": 164919,
+      "Name": {
+       "FirstName": "Harry",
+       "LastName": "Hardwick",
+       "NickName": "Houdini"
+      },
+      "Born": {
+       "City": "Middlesbrough",
+       "State": "England",
+       "Country": "United Kingdom",
+       "TriCode": "GBR"
+      },
+      "FightingOutOf": {
+       "City": "Middlesbrough",
+       "State": "England",
+       "Country": "United Kingdom",
+       "TriCode": "GBR"
+      },
+      "Record": {
+       "Wins": 13,
+       "Losses": 5,
+       "Draws": 1,
+       "NoContests": 0
+      },
+      "DOB": "1994-09-29",
+      "Age": 32,
+      "Stance": "Switch",
+      "Weight": 145.0,
+      "Height": 68.0,
+      "Reach": 71.0,
+      "UFCLink": "http://www.ufc.com/athlete/Harry-Hardwick",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 145.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 2,
+     "EndingTime": "5:00",
+     "EndingStrike": null,
+     "EndingTarget": null,
+     "EndingPosition": null,
+     "EndingSubmission": null,
+     "EndingNotes": "Corner Stoppage",
+     "FightOfTheNight": true,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 6,
+     "CatchWeight": null,
+     "Weight": "136-145",
+     "Description": "Featherweight",
+     "Abbreviation": "FTW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 291,
+     "FirstName": "Eric",
+     "LastName": "McMahon"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 101028,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:11:33Z"
+     },
+     {
+      "ActionId": 101030,
+      "FighterId": 4481,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:13:40Z"
+     },
+     {
+      "ActionId": 101031,
+      "FighterId": 4471,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:15:18Z"
+     },
+     {
+      "ActionId": 101032,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-15T01:17:11Z"
+     },
+     {
+      "ActionId": 101037,
+      "FighterId": 4481,
+      "Type": "takedown_attempt",
+      "RoundNumber": 2,
+      "RoundTime": "2:11",
+      "Timestamp": "2026-03-15T01:27:55Z"
+     }
+    ]
+   },
+   {
+    "FightId": 12661,
+    "FightOrder": 10,
+    "Status": "Final",
+    "CardSegment": "Prelims1",
+    "CardSegmentStartTime": "2026-03-14T21:00Z",
+    "CardSegmentBroadcaster": "Paramount+",
+    "Fighters": [
+     {
+      "FighterId": 4062,
+      "MMAId": 175601,
+      "Name": {
+       "FirstName": "Bolaji",
+       "LastName": "Oki",
+       "NickName": "The Zulu Warrior"
+      },
+      "Born": {
+       "City": "Jette",
+       "State": "Brussels-Capital",
+       "Country": "Belgium",
+       "TriCode": "BEL"
+      },
+      "FightingOutOf": {
+       "City": "Brussels",
+       "State": "Brussels-Capital",
+       "Country": "Belgium",
+       "TriCode": "BEL"
+      },
+      "Record": {
+       "Wins": 10,
+       "Losses": 5,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1995-11-15",
+      "Age": 31,
+      "Stance": "Orthodox",
+      "Weight": 145.0,
+      "Height": 70.0,
+      "Reach": 73.0,
+      "UFCLink": "http://www.ufc.com/athlete/Bolaji-Oki",
+      "WeightClasses": [
+       {
+        "WeightClassId": 6,
+        "WeightClassOrder": 1,
+        "Description": "Featherweight",
+        "Abbreviation": "FTW"
+       }
+      ],
+      "Corner": "Red",
+      "WeighIn": 155.5,
+      "Outcome": {
+       "OutcomeId": 2,
+       "Outcome": "Loss"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": false
+     },
+     {
+      "FighterId": 4358,
+      "MMAId": 167439,
+      "Name": {
+       "FirstName": "Manoel",
+       "LastName": "Sousa",
+       "NickName": "Manumito"
+      },
+      "Born": {
+       "City": "Acarau",
+       "State": "Ceara",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "FightingOutOf": {
+       "City": "Sao Paulo",
+       "State": "Sao Paulo",
+       "Country": "Brazil",
+       "TriCode": "BRA"
+      },
+      "Record": {
+       "Wins": 15,
+       "Losses": 1,
+       "Draws": 0,
+       "NoContests": 0
+      },
+      "DOB": "1997-06-04",
+      "Age": 29,
+      "Stance": "Orthodox",
+      "Weight": 155.0,
+      "Height": 69.0,
+      "Reach": 70.0,
+      "UFCLink": "http://www.ufc.com/athlete/Manoel-Sousa",
+      "WeightClasses": [
+       {
+        "WeightClassId": 5,
+        "WeightClassOrder": 1,
+        "Description": "Lightweight",
+        "Abbreviation": "LW"
+       }
+      ],
+      "Corner": "Blue",
+      "WeighIn": 155.0,
+      "Outcome": {
+       "OutcomeId": 1,
+       "Outcome": "Win"
+      },
+      "KOOfTheNight": false,
+      "SubmissionOfTheNight": false,
+      "PerformanceOfTheNight": true
+     }
+    ],
+    "Result": {
+     "Method": "KO/TKO",
+     "EndingRound": 3,
+     "EndingTime": "4:12",
+     "EndingStrike": "Punch",
+     "EndingTarget": "Head",
+     "EndingPosition": "At Distance",
+     "EndingSubmission": null,
+     "EndingNotes": null,
+     "FightOfTheNight": false,
+     "FightScores": []
+    },
+    "WeightClass": {
+     "WeightClassId": 5,
+     "CatchWeight": null,
+     "Weight": "146-155",
+     "Description": "Lightweight",
+     "Abbreviation": "LW"
+    },
+    "Accolades": [],
+    "Referee": {
+     "RefereeId": 42,
+     "FirstName": "Keith",
+     "LastName": "Peterson"
+    },
+    "RuleSet": {
+     "PossibleRounds": 3,
+     "Description": "3 Rnd (5-5-5)"
+    },
+    "FightNightTracking": [
+     {
+      "ActionId": 100829,
+      "FighterId": null,
+      "Type": "fight_open",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-14T22:34:02Z"
+     },
+     {
+      "ActionId": 100831,
+      "FighterId": 4358,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-14T22:36:16Z"
+     },
+     {
+      "ActionId": 100832,
+      "FighterId": 4062,
+      "Type": "walkout",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-14T22:38:20Z"
+     },
+     {
+      "ActionId": 100833,
+      "FighterId": null,
+      "Type": "tale_of_the_tape",
+      "RoundNumber": null,
+      "RoundTime": null,
+      "Timestamp": "2026-03-14T22:40:33Z"
+     },
+     {
+      "ActionId": 100836,
+      "FighterId": 4358,
+      "Type": "knockdown",
+      "RoundNumber": 1,
+      "RoundTime": "4:17",
+      "Timestamp": "2026-03-14T22:42:51Z"
+     }
+    ]
+   }
+  ]
+ },
+ "_request": {
+  "event_id": "1300"
+ }
+}

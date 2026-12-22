@@ -1,0 +1,15 @@
+schema: motogp_categories
+kind: dataframe
+columns:
+- name: category_id
+  type: character
+  description: ''
+- name: category_name
+  type: character
+  description: ''
+- name: legacy_id
+  type: integer
+  description: ''
+- name: season_id
+  type: character
+  description: ''

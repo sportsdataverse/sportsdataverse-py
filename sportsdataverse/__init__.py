@@ -134,6 +134,7 @@ from sportsdataverse.golf import *  # noqa: F401,F403,E402
 from sportsdataverse.tennis import *
 from sportsdataverse.racing import *
 from sportsdataverse.mma import *
+from sportsdataverse.boxing import *
 from sportsdataverse.rugby import *
 from sportsdataverse.rugby_league import *
 from sportsdataverse.australian_football import *
