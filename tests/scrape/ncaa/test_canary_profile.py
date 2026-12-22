@@ -136,8 +136,9 @@ def test_a_new_session_gets_the_shared_files_and_nothing_else(fake_browser, monk
         "i_0": _entry("1/0/_dk_x x https://x.example/?u=https://stats.ncaa.org/assets/x.js"),
         "index": b"idx",
     }
-    for name, data in entries.items():
+    for age, (name, data) in enumerate(entries.items()):  # i_0 is the newest, so it would win if it matched
         (cache / name).write_bytes(data)
+        os.utime(cache / name, (age, age))
 
     getattr(t, ensure)({"http": "http://u:p@host:10002"})  # rotated: a new profile
     seeded = Path(launches[1]["user_data_dir"], P._CACHE_SUBDIR)
@@ -160,7 +161,7 @@ def test_a_remembered_file_names_no_session():
     assert P._without_session(clean) == clean  # its checksums hold, or Chromium would drop the file
 
 
-@pytest.mark.parametrize("cut", ["body", "tail", "bit", "short"])
+@pytest.mark.parametrize("cut", ["body", "tail", "bit", "header", "magic", "short"])
 def test_a_damaged_file_is_not_remembered(cut):
     key = f"{_SITE}/assets/a.js"
     good = _entry(key)
@@ -169,21 +170,33 @@ def test_a_damaged_file_is_not_remembered(cut):
         "body": good[: at + 2],
         "tail": good[:-10],
         "bit": good[:at] + b"X" + good[at + 1 :],
+        "header": good.replace(b"peer", b"pear"),
+        "magic": good[:-24] + b"\0" + good[-23:],
         "short": _entry(key, body=b"bo"),  # an aborted download: whole records, less body than the header says
     }
     assert P._without_session(good) is not None
     assert P._without_session(damaged[cut]) is None
 
 
-def test_a_deploy_replaces_the_old_file_and_a_full_disk_only_costs_traffic(tmp_path, monkeypatch):
+def test_a_deploy_replaces_the_old_file(tmp_path, monkeypatch):
     monkeypatch.setattr(P, "_shared_files", {})
-    for i, name in enumerate(("old", "new")):
-        cache = tmp_path / name / P._CACHE_SUBDIR
-        cache.mkdir(parents=True)
-        (cache / "index").write_bytes(b"idx")
-        (cache / f"{i}_0").write_bytes(_entry(f"{_SITE}/assets/{name}.js"))
-        P._keep_shared_files(tmp_path / name)
-    assert [name for name, _ in P._shared_files.values()] == ["1_0", "index"]
+    cache = tmp_path / P._CACHE_SUBDIR
+    cache.mkdir(parents=True)
+    names = ("1_0", "2_0")
+    for name in names:
+        (cache / name).write_bytes(_entry(f"{_SITE}/assets/{name}.js"))
+    P._keep_shared_files(tmp_path)  # no index yet: Chromium was killed
+    assert P._shared_files == {}
+    (cache / "index").write_bytes(b"idx")
+    for new in names:  # the old file was seeded into the same cache; both ways round, as the listing order is arbitrary
+        for name in names:
+            os.utime(cache / name, (name == new, name == new))
+        P._keep_shared_files(tmp_path)
+        assert P._shared_files["js"][0] == new
+
+
+def test_a_full_disk_only_costs_traffic(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "_shared_files", {"js": ("1_0", b"x")})
 
     def _full(self, *_a, **_k):
         raise OSError(28, "No space left on device")

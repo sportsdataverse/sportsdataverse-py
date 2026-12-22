@@ -50,12 +50,13 @@ def _keep_shared_files(profile: str | Path) -> None:
     """
     cache = Path(profile, _CACHE_SUBDIR)
     try:
-        for file in cache.glob("*_0"):
+        # Oldest first: after a site deploy the old file is still in the cache it was seeded into, and the new one wins.
+        for file in sorted(cache.glob("*_0"), key=lambda f: f.stat().st_mtime_ns):
             shared = _SHARED_FILE_RE.fullmatch(_cache_key(file).rpartition(" ")[2])
             entry = _without_session(file.read_bytes()) if shared else None
             if shared and entry:
-                _shared_files[shared["kind"] or "monitor"] = (file.name, entry)
                 _shared_files["index"] = ("index", (cache / "index").read_bytes())
+                _shared_files[shared["kind"] or "monitor"] = (file.name, entry)
     except OSError:  # Chromium may still be writing into it
         return
 
