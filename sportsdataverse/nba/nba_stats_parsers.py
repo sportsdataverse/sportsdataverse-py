@@ -98,6 +98,8 @@ def _result_sets(raw: dict) -> list:
         if isinstance(raw.get("typeGrouping"), str) and not carried:  # zonedefenseteamleaders echoes its ``type``
             records = [{**r, "TYPE_GROUPING": raw["typeGrouping"]} if isinstance(r, dict) else r for r in records]
         return [_row_list_result_set(_ROW_LIST_SETS[lists[0]], records)]
+    if lists == ["teams"] and "seasonYear" in raw:
+        return [_cup_standings_result_set(raw)]
     known = [k for k in lists if k in _ROW_LIST_SETS]
     if known:
         # a row key next to other lists: a reshaped Inside the Game body (or not one at all), so read nothing but say so
@@ -164,6 +166,34 @@ def _row_list_result_set(name: str, records: list) -> dict:
         "headers": [_ROW_LIST_ID_KEYS[h] if _ROW_LIST_ID_KEYS.get(h, h) not in headers else h for h in headers],
         "rowSet": [[r.get(h) for h in headers] for r in rows],
     }
+
+
+def _cup_standings_result_set(raw: dict) -> dict:
+    """``iststandings`` (the NBA Cup): one row per team, its group games spread over numbered columns.
+
+    The body is ``{leagueId, seasonYear, ..., teams: [{..., games: [{gameId, gameNumber, ...}, ...]}, ...]}``.
+    The set name and the ``gameId1`` ... ``outcome4`` columns are ``nba_api``'s ``ISTStandings``.
+
+    Args:
+        raw: The response body.
+
+    Returns:
+        A result-set dict (``name``/``headers``/``rowSet``), one row per team object.
+    """
+    rows = []
+    for team in raw["teams"]:
+        if not isinstance(team, dict):
+            continue
+        row = {"leagueId": raw.get("leagueId"), "seasonYear": raw["seasonYear"]}
+        row |= {k: v for k, v in team.items() if k != "games"}
+        games = team.get("games")
+        for game in games if isinstance(games, list) else []:
+            if not isinstance(game, dict):
+                continue
+            number = game.get("gameNumber")
+            row |= {f"{k}{number}": v for k, v in game.items() if k != "gameNumber"}
+        rows.append(row)
+    return _row_list_result_set("Standings", rows)
 
 
 def _play_by_play_v3_result_set(game: dict) -> dict:

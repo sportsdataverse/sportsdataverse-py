@@ -892,6 +892,10 @@
   "mlb_expected_stats_postseason_2015.parquet",
   "mlb_expected_stats_postseason_2026.parquet"
  ],
+ "mlb_officials": [
+  "mlb_officials_1988.parquet",
+  "mlb_officials_2026.parquet"
+ ],
  "mlb_pbp": [
   "mlb_pbp_1988.parquet",
   "mlb_pbp_2026.parquet"

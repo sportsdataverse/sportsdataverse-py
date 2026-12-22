@@ -59,6 +59,7 @@ __all__ = [
     "nba_stats_homepagev2",
     "nba_stats_hustlestatsboxscore",
     "nba_stats_infographicfanduelplayer",
+    "nba_stats_iststandings",
     "nba_stats_leaderstiles",
     "nba_stats_leaguedashlineups",
     "nba_stats_leaguedashoppptshot",
@@ -2756,6 +2757,64 @@ def nba_stats_infographicfanduelplayer(
     if return_parsed:
         return parse_nba_stats_result_sets(
             raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/infographicfanduelplayer"
+        )
+    return raw
+
+
+def nba_stats_iststandings(
+    league_id: Optional[str] = "00",
+    season: Optional[str] = None,
+    section: Optional[str] = "group",
+    *,
+    return_parsed: bool = True,
+    return_as_pandas: bool = False,
+    **kwargs,
+) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+    """NBA Cup group standings, one row per team with its group games side by side; 2023-24 onward.
+
+    Endpoint: ``GET https://stats.nba.com/stats/iststandings``
+    Example URL: https://stats.nba.com/stats/iststandings?LeagueID=00&Season=2025-26&Section=group
+
+    Args:
+        league_id: LeagueID query parameter.
+        season: Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. An NBA season tips off in late October and becomes the default in November (``2025-26`` through October 2026, ``2026-27`` from November 2026); a G League season (regular season from late December) in January; a Summer League (played in July, which stats.nba.com labels ``2026-27`` in 2026) in August; a draft combine (May) in June; a draft (``drafthistory``, a year; late June) in July. With season type ``Playoffs`` / ``PlayIn`` (or ``commonplayoffseries``) the NBA and the G League roll over in May, after their playoffs start; with ``All Star`` the NBA rolls over in March, after the February game (the G League has no All-Star rows and keeps its own rule). A month table cannot follow a lockout or pandemic calendar (1998-99, 2011-12, 2020-21): pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed.
+        section: ``group`` (the default) for the group tables or ``wildcard`` for the wild-card race.
+        return_parsed: parse the payload through parse_nba_stats_result_sets -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        **kwargs: Forwarded to the underlying HTTP getter.
+
+    Returns:
+        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+
+    Raises:
+        NoDataError: The host answered 404 -- the requested resource does not exist.
+        ValueError: The host answered 400 / 422 -- the request is wrong; retrying cannot help.
+        AssetFetchError: The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty.
+        ImportError: ``curl_cffi`` is not installed -- stats.nba.com / stats.wnba.com block plain ``requests``, so the transport needs it (``pip install curl_cffi`` or ``sportsdataverse[all]``).
+
+    Example:
+        Quick start::
+
+            nba_stats_iststandings(league_id='00', season='2025-26')
+
+    Notes:
+        * Rows come from the payload's ``teams`` list (result set ``Standings``, as in ``nba_api``). Each team's four group games are spread over numbered columns, ``game_id1`` to ``outcome4``.
+    """
+    _caller_params = kwargs.pop("params", None) or {}
+    _params = {
+        "LeagueID": league_id,
+        "Season": season_latest_with_data(season),
+        "Section": section,
+    }
+    _params.update(_caller_params)
+    raw = _get(
+        "https://stats.nba.com/stats/iststandings",
+        params=_params,
+        **kwargs,
+    )
+    if return_parsed:
+        return parse_nba_stats_result_sets(
+            raw, return_as_pandas=return_as_pandas, documented_table="native/nba_stats/iststandings"
         )
     return raw
 

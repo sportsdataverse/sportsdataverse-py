@@ -172,6 +172,13 @@ _ITG_DOCS: Dict[str, Dict[str, tuple]] = {
                 "Season types ``Regular Season``, ``Playoffs`` and ``PlayIn`` answer (2025-26); ``IST`` is HTTP 500.",
             ],
         ),
+        "iststandings": (
+            "NBA Cup group standings, one row per team with its group games side by side; 2023-24 onward.",
+            [
+                "Rows come from the payload's ``teams`` list (result set ``Standings``, as in ``nba_api``). Each team's "
+                "four group games are spread over numbered columns, ``game_id1`` to ``outcome4``.",
+            ],
+        ),
         "handlescore": (
             "Handle scores, one row per handle (a ball-handling possession segment) scoring 60 or more; 2025-26 onward.",
             [
@@ -238,6 +245,7 @@ _ITG_SEASON_TYPE_DOCS = {
     ),
 }
 _ITG_PARAM_DOCS = {
+    "Section": "``group`` (the default) for the group tables or ``wildcard`` for the wild-card race.",
     "TeamID": "Team filter; ``0`` (the default) for every team.",
     "PlayerID": "Player filter; leave it ``None`` for every player (an empty string is HTTP 400).",
     "GameID": "Game filter, a 10-digit game id; leave it ``None`` for every game.",
@@ -389,6 +397,15 @@ _SEASON_KEYS = ("Season", "SeasonYear")
 # nbagl_schedule() calls it with season = year_to_season(most_recent_nba_season() - 1). wehoop does
 # not wrap it (wnba_schedule() reads the CDN), so the WNBA wrapper borrows the call like any other.
 _SEASON_CALL_NOT_IN_CATALOG = {"scheduleleaguev2": "=year_to_season(most_recent_nba_season() - 1)"}
+# Python names the Inside the Game wrappers shipped with (0.2.0); the catalog spells these query keys plainly.
+_ITG_PARAM_NAMES = {
+    "TeamID": "team_id_nullable",
+    "PlayerID": "player_id_nullable",
+    "GameID": "game_id_nullable",
+    "type": "type_grouping",
+}
+# Shipped parameters the catalog does not list: dropping one would break a caller that passes it.
+_SHIPPED_PARAMS = {"leverageleaders": [{"name": "team_id", "query_key": "TeamID", "type": "str", "default": "0"}]}
 # The documented example call passes a fixed season: the default itself depends on today's date,
 # and a docs page rendered from it would drift (and fail generate.py --check) at every rollover.
 _SEASON_EXAMPLE = {"nba_stats": "2024-25", "wnba_stats": "2024", "nbagl_stats": "2024-25"}
@@ -558,7 +575,11 @@ def _endpoint_entry(
 ) -> Dict[str, Any]:
     extra: List[Dict[str, Any]] = []
     has_league = False
-    for p in ep["params"]:
+    itg = ep["slug"] in _ITG_DOCS.get(stem, {})
+    params = ep["params"] + _SHIPPED_PARAMS.get(ep["slug"], [])
+    if itg:  # TeamID came first among the id filters when these shipped, and callers may pass it by position
+        params = sorted(params, key=lambda p: p["query_key"] in ("PlayerID", "GameID"))
+    for p in params:
         if p["query_key"] == "LeagueID":
             # normalize the routing param to a clean, uniform python name + pin the stem default
             extra.append({"name": "league_id", "query_key": "LeagueID", "type": "str", "default": default_league})
@@ -571,7 +592,8 @@ def _endpoint_entry(
                 per_league = p.get("league_defaults") or {}
                 default = next(
                     (v for _, v in sorted(per_league.items()) if str(v).startswith("=")),
-                    _SEASON_CALL_NOT_IN_CATALOG.get(ep["slug"]),
+                    # nba.com's own pages carry no R default, and the API answers HTTP 500 without a season
+                    "=" if itg else _SEASON_CALL_NOT_IN_CATALOG.get(ep["slug"]),
                 )
             param: Dict[str, Any] = {
                 # the catalog spells GameID ``gameid`` on boxscoresummaryv3/boxscorehustlev2;
@@ -580,6 +602,8 @@ def _endpoint_entry(
                 "query_key": p["query_key"],
                 "type": "str",
             }
+            if itg:
+                param["name"] = _ITG_PARAM_NAMES.get(p["query_key"], param["name"])
             if isinstance(default, str) and default.startswith("="):
                 if p["query_key"] in _SEASON_KEYS:
                     # the latest season with rows, re-dated per league/endpoint by the runtime
@@ -588,16 +612,18 @@ def _endpoint_entry(
                 default = None  # an R call has no literal; the transform (if any) resolves it per call
             if p["query_key"] == "SeasonType":
                 param["description"] = _SEASON_TYPE_DOC[stem]
-            if ep["slug"] in _ITG_DOCS.get(stem, {}):
+            if itg:
                 if p["query_key"] in _ITG_PARAM_DOCS:
                     param["description"] = _ITG_PARAM_DOCS[p["query_key"]]
+                elif p["query_key"] == "Season" and ep["slug"] == "iststandings":
+                    param["description"] = _SEASON_DOC[stem]
                 elif p["query_key"] in ("Season", "SeasonType"):
                     param["description"] = _ITG_SEASON_TYPE_DOCS.get(
                         (stem, ep["slug"]) if p["query_key"] == "SeasonType" else (),
                         _ITG_SEASON_DOCS[stem][p["query_key"] == "SeasonType"],
                     )
             param["default"] = _DEFAULT_OVERRIDES.get(
-                (stem, ep["slug"], p["query_key"]), _clean_default(p["name"], p["query_key"], default)
+                (stem, ep["slug"], p["query_key"]), _clean_default(param["name"], p["query_key"], default)
             )
             if default_league == "20" and param["default"] is None and _nba_entity_default(p):
                 # hoopR names an NBA entity here and the sweep has no G League one (GROUP_ID): required, so a
