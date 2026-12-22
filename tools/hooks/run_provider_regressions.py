@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NCAA = tuple(
+NCAA = ("tests/scrape/test_scrape_ncaa_league.py",) + tuple(
     f"tests/scrape/ncaa/test_{name}.py"
     for name in ("storage", "pages", "games", "parse_reenrich", "espn_game_xwalk_in_season")
 )
@@ -49,6 +49,7 @@ def selected_tests(paths: list[str]) -> tuple[str, ...]:
             )
         )
         or (path.startswith(("sportsdataverse/", "tests/")) and "_ncaa" in path)
+        or path in NCAA
         or path == "sportsdataverse/mbb/mbb_shots_adapter.py"
         for path in paths
     ):
