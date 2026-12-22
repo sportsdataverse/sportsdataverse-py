@@ -159,12 +159,43 @@ def test_cache_params_are_order_insensitive(reset_cache):
     assert cache.cache_get("https://x.example/a", {"b": 2, "a": 1}) == {"key": "ab"}
 
 
+@pytest.mark.parametrize("mode", ["memory", "filesystem"])
+@pytest.mark.parametrize("ttl", [True, False])
+def test_boolean_ttl_rejected_before_read_or_write(mode, ttl, tmp_cache_dir, reset_cache):
+    from sportsdataverse import cache
+
+    cache.set_cache_mode(mode)
+    url = "https://example.org/resource"
+    cache.cache_set(url, None, {"version": 1})
+    with pytest.raises(TypeError, match="ttl must be"):
+        cache.cache_set(url, None, {"version": 2}, ttl=ttl)
+    with pytest.raises(TypeError, match="ttl must be"):
+        cache.cache_get(url, ttl=ttl)
+    assert cache.cache_get(url) == {"version": 1}
+
+
+def test_default_ttl_validates_before_replacing_previous_duration(monkeypatch):
+    from sportsdataverse import cache
+
+    monkeypatch.setattr(cache, "_DEFAULT_TTL_OVERRIDE", None)
+    cache.set_default_ttl(1.5)
+    for value in (True, False):
+        with pytest.raises(TypeError, match="ttl must be"):
+            cache.set_default_ttl(value)
+    assert cache._resolve_ttl("https://example.org/resource") == timedelta(seconds=1.5)
+    cache.set_default_ttl(None)
+    assert cache._resolve_ttl("https://example.org/resource") == cache.DEFAULT_TTL
+
+
 def test_cache_off_mode_short_circuits(reset_cache):
     from sportsdataverse import cache
 
     cache.set_cache_mode("off")
     cache.cache_set("https://x.example/a", None, {"value": 1})
     assert cache.cache_get("https://x.example/a") is None
+    # Disabled caches do not inspect TTLs.
+    cache.cache_set("https://x.example/a", None, {}, ttl=False)
+    assert cache.cache_get("https://x.example/a", ttl=False) is None
     # And the memory dict stayed empty
     assert not cache._MEMORY_CACHE
 
