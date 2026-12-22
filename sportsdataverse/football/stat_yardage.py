@@ -138,6 +138,20 @@ def repair_stat_yardage(plays: pl.DataFrame) -> pl.DataFrame:
         .when(own_end)
         .then(start - end)
     )
+    out = out.with_columns(
+        pl.when(pl.col("_bad"))
+        .then(gained)
+        .otherwise(pl.col("statYardage"))
+        .cast(plays.schema["statYardage"])
+        .alias("statYardage"),
+        *_repaired_end_state(plays, end_columns, has_next),
+    )
+    return _repair_drive_yards(out, own_snap=~kick & ~attempt & is_play).drop("_bad", "_raw", "_next")
+
+
+def _repaired_end_state(plays: pl.DataFrame, end_columns: list[str], has_next: pl.Expr) -> list[pl.Expr]:
+    """A repaired play's ``end.*`` columns: the next snap's when there is one, else null where ESPN's own cannot be."""
+    end = pl.col("end.yardsToEndzone").cast(pl.Float64, strict=False)
     off_field = (~end.is_between(-1, 100)).fill_null(False)  # -1 is ESPN's own "missing"
     no_distance = pl.lit(False)
     if "distance" in end_columns:
@@ -148,24 +162,16 @@ def repair_stat_yardage(plays: pl.DataFrame) -> pl.DataFrame:
         "distance": no_distance,
         **dict.fromkeys(_END_TEXTS, off_field | no_distance),
     }
-    out = out.with_columns(
-        pl.when(pl.col("_bad"))
-        .then(gained)
-        .otherwise(pl.col("statYardage"))
-        .cast(plays.schema["statYardage"])
-        .alias("statYardage"),
-        *(
-            pl.when(pl.col("_bad") & has_next)
-            .then(following.field(c))
-            .when(pl.col("_bad") & lost.get(c, pl.lit(False)))
-            .then(None)
-            .otherwise(pl.col(f"end.{c}"))
-            .cast(plays.schema[f"end.{c}"])
-            .alias(f"end.{c}")
-            for c in end_columns
-        ),
-    )
-    return _repair_drive_yards(out, own_snap=~kick & ~attempt & is_play).drop("_bad", "_raw", "_next")
+    return [
+        pl.when(pl.col("_bad") & has_next)
+        .then(pl.col("_next").struct.field(c))
+        .when(pl.col("_bad") & lost.get(c, pl.lit(False)))
+        .then(None)
+        .otherwise(pl.col(f"end.{c}"))
+        .cast(plays.schema[f"end.{c}"])
+        .alias(f"end.{c}")
+        for c in end_columns
+    ]
 
 
 def _repair_drive_yards(plays: pl.DataFrame, own_snap: pl.Expr) -> pl.DataFrame:
