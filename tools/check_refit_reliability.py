@@ -66,6 +66,7 @@ HALF_SHARE = 0.5
 MIN_SHOTS = 50
 N_BOOT = 1000
 N_WAR_BOOT = 300
+Z90 = 1.6448536
 SEEDS = (1, 2, 3, 4, 5)
 SEED = 20261222
 LEAGUE_ID = {"nba": "00", "wnba": "10"}
@@ -199,7 +200,7 @@ class ProData:
     poss: pl.DataFrame
     players: pl.DataFrame
     teams: pl.DataFrame
-    bio: pl.DataFrame | None
+    bio: pl.DataFrame
 
     @property
     def games(self) -> list[str]:
@@ -218,38 +219,81 @@ def _regular(df: pl.DataFrame) -> pl.DataFrame:
 
 
 def load_pro(data: Path, league: str, season: int, possessions: Path | None = None) -> ProData:
-    """Read one season from the published files on disk (``possessions`` swaps in another producer's file)."""
+    """Read one season from the files on disk (``possessions`` swaps in another producer's file)."""
     root = _pro_root(data, league)
-    logs = _regular(pl.read_parquet(root / f"player_game_logs/parquet/player_game_logs_{season}.parquet"))
+    logs, teams, bio = _store(data, league, season)
     logs = logs.unique(["game_id", "player_id"], keep="first", maintain_order=True)
     dates = logs.select("game_id", pl.col("game_date").cast(pl.Utf8).str.slice(0, 10)).unique("game_id")
     src = possessions or root / f"possessions/parquet/{league}_possessions_{season}.parquet"
     poss = _regular(pl.read_parquet(src)).drop_nulls(["points", *OFF, *DEF])
-    poss = poss.drop([c for c in ("game_date",) if c in poss.columns]).join(dates, on="game_id", how="left")
+    poss = poss.drop([c for c in ("game_date",) if c in poss.columns])
+    poss = poss.join(dates, on="game_id", how="left", maintain_order="left", validate="m:1")
     if poss["game_date"].null_count():
         # a game missing from the logs keeps its place by id, which runs in schedule order
+        poss = poss.sort("game_id", maintain_order=True)
         poss = poss.with_columns(pl.col("game_date").fill_null(strategy="forward").fill_null(strategy="backward"))
-    counted = ["min", "fga", "oreb", "tov", "fta", "pts", "plus_minus"]
-    teams = logs.group_by("game_id", "team_id").agg(pl.col(c).cast(pl.Float64).sum() for c in counted)
-    path = root / f"rosters/parquet/rosters_{season}.parquet"
-    return ProData(league, season, poss, logs, teams, _bio(pl.read_parquet(path)) if path.exists() else None)
+    return ProData(league, season, poss, logs, teams, bio)
 
 
-def _bio(rosters: pl.DataFrame) -> pl.DataFrame:
+def _store(data: Path, league: str, season: int) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """Player logs, team logs and player facts from the raw store, as each league's impact build reads them.
+
+    The WNBA build repairs its team logs (``_repair_team_logs`` in wehoop-wnba-stats-data): team minutes are the
+    sum of the players' (the column is garbage before 2005), team turnovers the larger of the column and that
+    sum. It also fills an age missing from the season with the latest of the three before it plus the gap.
+    """
     from sportsdataverse.nba.nba_player_positions import _position_to_num
+    from sportsdataverse.nba.nba_possessions import nba_raw_store_season_frame
 
-    feet = pl.col("height").str.extract(r"^(\d+)-", 1).cast(pl.Float64)
-    inch = pl.col("height").str.extract(r"-(\d+)$", 1).cast(pl.Float64)
-    return (
-        rosters.select(
-            pl.col("player_id").cast(pl.Int64),
-            pl.col("age").cast(pl.Float64, strict=False),
-            (12 * feet + inch).alias("height_in"),
-            pl.col("position").map_elements(_position_to_num, return_dtype=pl.Float64).alias("position_num"),
+    repo = "hoopR-dev/hoopR-nba-stats-raw/nba" if league == "nba" else "wehoop-dev/wehoop-wnba-stats-raw/wnba"
+    raw = str(data / f"{repo}_stats/json")
+
+    def read(endpoint: str, year: int, variant: str | None) -> pl.DataFrame | None:
+        return nba_raw_store_season_frame(endpoint, year, variant, raw_store_dir=raw)
+
+    logs, teams = (read("leaguegamelog", season, v) for v in ("regular-season_p", "regular-season"))
+    idx = read("playerindex", season, None)
+    if logs is None or teams is None or idx is None:
+        raise FileNotFoundError(f"{season} is not in the raw store {raw}")
+    logs, teams = (_regular(x.with_columns(pl.col("team_id").cast(pl.Int64))) for x in (logs, teams))
+    logs = logs.with_columns(pl.col("player_id").cast(pl.Int64))
+    if league == "wnba":
+        number = [pl.col(c).cast(pl.Float64, strict=False) for c in ("min", "tov")]
+        sums = logs.group_by("game_id", "team_id").agg(number[0].sum().alias("_m"), number[1].sum().alias("_t"))
+        teams = teams.join(sums, on=["game_id", "team_id"], how="left", validate="1:1").with_columns(
+            pl.col("_m").fill_null(0.0).alias("min"),
+            pl.max_horizontal(number[1].fill_null(0.0), pl.col("_t").fill_null(0.0)).alias("tov"),
         )
-        .unique("player_id", keep="first", maintain_order=True)
-        .drop_nulls("player_id")
-    )
+        teams = teams.drop("_m", "_t")
+    ages = []
+    for k in range(4 if league == "wnba" else 1):
+        a = read("leaguedashplayerbiostats", season - k, "regular-season_totals")
+        if a is not None and a.height:
+            age = (pl.col("age").cast(pl.Float64) + k).alias("age")
+            ages.append(a.select(pl.col("player_id").cast(pl.Int64), age, pl.lit(k).alias("k")).drop_nulls("age"))
+    old = pl.concat(ages).sort("k", maintain_order=True).unique("player_id", keep="first").drop("k")
+    pid = "person_id" if "person_id" in idx.columns else "player_id"
+    facts = idx.select(
+        pl.col(pid).cast(pl.Int64).alias("player_id"),
+        _inches(pl.col("height")).alias("height_in"),
+        pl.col("position").map_elements(_position_to_num, return_dtype=pl.Float64).alias("position_num"),
+    ).unique("player_id", keep="first", maintain_order=True)
+    return logs, teams, facts.join(old, on="player_id", how="full", coalesce=True)
+
+
+def _inches(h: pl.Expr) -> pl.Expr:
+    """``6-7`` as 79 inches."""
+    return 12 * h.str.extract(r"^(\d+)-", 1).cast(pl.Float64) + h.str.extract(r"-(\d+)$", 1).cast(pl.Float64)
+
+
+def _prior_means(d: ProData, games: list[str] | None, poss: pl.DataFrame, model: Any) -> dict[int, tuple[float, float]]:
+    """The box prior's ``(o, d)`` per player on the box lines of ``games``, padded as the league's producer pads."""
+    from sportsdataverse.nba.nba_box_prior import BOX_PRIOR_PAD_POSS, apply_box_prior, box_prior_features
+    from sportsdataverse.wnba.wnba_current_impact import WNBA_BOX_PRIOR_PAD_POSS
+
+    pad = BOX_PRIOR_PAD_POSS if d.league == "nba" else WNBA_BOX_PRIOR_PAD_POSS
+    f = apply_box_prior(box_prior_features(d.players, d.teams, poss, d.bio, game_ids=games, pad_poss=pad), model)
+    return {r[0]: (r[1], r[2]) for r in f.select("player_id", "o_prior", "d_prior").iter_rows()}
 
 
 def _spm(d: ProData, games: list[str] | None, target: pl.DataFrame, coef: Any = None) -> tuple[pl.DataFrame, Any]:
@@ -278,10 +322,11 @@ def _as_prior(spm: pl.DataFrame) -> dict[int, tuple[float, float]]:
     return {r[0]: (r[1], r[2]) for r in spm.select("player_id", "ospm", "dspm").iter_rows()}
 
 
-def _box_model(data: Path, season: int) -> Any:
+def _box_model(data: Path, league: str, season: int) -> Any:
     from sportsdataverse.nba.nba_box_prior import BoxPriorModel
 
-    rows = json.loads((data / "hoopR-dev/hoopR-nba-stats-data/models/box_prior_v2.json").read_text())["models"]
+    path = _pro_root(data, league).parent / "models/box_prior_v2.json"
+    rows = json.loads(path.read_text(encoding="utf-8"))["models"]
     r = next((x for x in rows if int(x["season"]) == season), None)
     if r is None:
         return None
@@ -292,14 +337,28 @@ def _box_model(data: Path, season: int) -> Any:
 
 
 def _war_halves(d: ProData, parts: list[pl.DataFrame], ratings: list[pl.DataFrame], boot: bool) -> list[pl.DataFrame]:
-    """WAR per half from ``ratings[h]`` (``player_id, v``) and the half's own possessions and team margins."""
+    """WAR per half from ``ratings[h]`` (``player_id, v``) and the half's own possessions and team margins.
+
+    WAR adds up over games, and splitting the league's games leaves a team with, say, 45 in one half and 37 in
+    the other. The interval holds a team's number of games fixed, so each half is scaled to half its season.
+    """
     from sportsdataverse._common.player_war import player_war, season_rows
     from sportsdataverse.nba.nba_player_war import _possession_games
 
     out = []
+    season = pl.concat([p.select("game_id", pl.col("offense_team_id").alias("team_id")).unique() for p in parts])
+    season = season.group_by("team_id").agg(pl.len().alias("_all"))
     for part, rating in zip(parts, ratings, strict=True):
         sched = part.select("game_id").unique().with_columns(pl.lit("regular-season").alias("season_type"))
         pg, tg = _possession_games(part.with_columns(pl.lit(d.season).cast(pl.Int64).alias("season")), sched)
+        scale = tg.group_by("team_id").agg(pl.len().alias("_half")).join(season, on="team_id", validate="1:1")
+        scale = scale.select("team_id", (pl.col("_all") / 2 / pl.col("_half")).alias("_k"))
+        pg = pg.join(scale, on="team_id", validate="m:1").with_columns(pl.col("poss") * pl.col("_k")).drop("_k")
+        tg = (
+            tg.join(scale, on="team_id", validate="m:1")
+            .with_columns(pl.col("poss", "margin") * pl.col("_k"))
+            .drop("_k")
+        )
         stints, net = season_rows(pg, tg)
         stints = stints.join(rating.rename({"v": "rapm"}), on="player_id", how="left", validate="m:1").with_columns(
             pl.lit(None, pl.Utf8).alias("player_name"), pl.lit(0.0).alias("min")
@@ -315,7 +374,6 @@ def pro_season(
 ) -> pl.DataFrame:
     """Every rating of one pro season under one split: a row per player, metric and part."""
     from sportsdataverse.nba.nba_adj_rapm import nba_adj_rapm
-    from sportsdataverse.nba.nba_box_prior import apply_box_prior, box_prior_features
     from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
 
     lid = LEAGUE_ID[d.league]
@@ -364,34 +422,28 @@ def pro_season(
         add("adj_rapm", a_once, a_refit, sides("o_adj_rapm", "d_adj_rapm"))
         if extras:
             season_adj = adj(d.poss, prev[0]).select("player_id", pl.col("adj_rapm").alias("v"))
-            w_once = _war_halves(d, parts, [season_adj, season_adj], boot=False)
+            w_once = _war_halves(d, parts, [season_adj, season_adj], boot=True)
             w_refit = _war_halves(
                 d, parts, [a.select("player_id", pl.col("adj_rapm").alias("v")) for a in a_refit], boot=True
             )
             add("war", w_once, w_refit, {"total": pl.col("v")})
-            se = [((pl.col("war_hi") - pl.col("war_lo")) / (2 * 1.6448536)).alias(f"se_{h}") for h in (0, 1)]
-            both = (
-                w_refit[0]
-                .select(pl.col("player_id").cast(pl.Utf8), se[0])
-                .join(w_refit[1].select(pl.col("player_id").cast(pl.Utf8), se[1]), on="player_id")
-            )
-            out[-1] = out[-1].join(both, on="player_id", how="left")
+            for name, pair in (("se_once", w_once), ("se", w_refit)):
+                se = (pl.col("war_hi") - pl.col("war_lo")) / (2 * Z90)
+                for h in (0, 1):
+                    e = pair[h].select(pl.col("player_id").cast(pl.Utf8), se.alias(f"{name}_{h}"))
+                    out[-1] = out[-1].join(e, on="player_id", how="left", validate="1:1")
 
-    model = _box_model(data, d.season) if d.league == "nba" else None
-    if model is not None and d.bio is not None:
-
-        def box(games: list[str] | None, p: pl.DataFrame) -> dict[int, tuple[float, float]]:
-            f = apply_box_prior(box_prior_features(d.players, d.teams, p, d.bio, game_ids=games), model)
-            return {r[0]: (r[1], r[2]) for r in f.select("player_id", "o_prior", "d_prior").iter_rows()}
+    model = _box_model(data, d.league, d.season)
+    if model is not None:
 
         def reml(p: pl.DataFrame, prior: dict[int, tuple[float, float]]) -> pl.DataFrame:
             fit = nba_reml_rapm(p, prior, penalty="fixed", league_id=lid)
             assert isinstance(fit, pl.DataFrame)
             return fit
 
-        season_prior = box(None, d.poss)
+        season_prior = _prior_means(d, None, d.poss, model)
         r_once = [reml(p, season_prior) for p in parts]
-        r_refit = [reml(p, box(ids[h], p)) for h, p in enumerate(parts)]
+        r_refit = [reml(p, _prior_means(d, ids[h], p, model)) for h, p in enumerate(parts)]
         add("reml_rapm", r_once, r_refit, sides("o_reml_rapm", "d_reml_rapm"))
 
     v = pts_per_shot(d.poss)
@@ -736,24 +788,27 @@ def curves(players: pl.DataFrame, bins: int = 12, min_bin: int = 30) -> pl.DataF
 
 
 def war_coverage(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
-    """Share of players whose two half-season WARs agree within the published interval's own width."""
+    """Share of players whose two half-season WARs agree within the published interval's own width (aim: 0.90).
+
+    ``refit`` lets each half rate its players. ``fixed_rating`` gives both halves the season's rating, which is
+    all the interval claims to cover: it is the control that says whether a shortfall comes from the ratings.
+    """
     d = players.filter((pl.col("metric") == "war") & (pl.col("split") == "alternate"))
     rows = []
     for (league, season), g in d.group_by("league", "season", maintain_order=True):
         g = g.filter(pl.min_horizontal("poss_0", "poss_1") >= min_sample(str(league), "war"))
-        g = g.drop_nulls(["se_0", "se_1"]).sort("player_id")
+        g = g.drop_nulls(["se_0", "se_1", "se_once_0", "se_once_1"]).sort("player_id")
         if g.height < 20:
             continue
-        z = ((g["refit_0"] - g["refit_1"]) / (g["se_0"] ** 2 + g["se_1"] ** 2).sqrt()).to_numpy()
-        ok = (np.abs(z) <= 1.6448536).astype(float)
-        b = ok[np.random.default_rng(SEED).integers(0, len(ok), (n_boot, len(ok)))].mean(axis=1)
-        rows.append(
-            {
-                "league": league, "season": season, "players": len(ok), "coverage": float(ok.mean()),
-                "coverage_lo": float(np.percentile(b, 2.5)), "coverage_hi": float(np.percentile(b, 97.5)),
-                "z_sd": float(np.std(z, ddof=1)),
-            }
-        )  # fmt: skip
+        row = {"league": league, "season": season, "players": g.height}
+        for name, v, se in (("refit", "refit", "se"), ("fixed_rating", "once", "se_once")):
+            z = ((g[f"{v}_0"] - g[f"{v}_1"]) / (g[f"{se}_0"] ** 2 + g[f"{se}_1"] ** 2).sqrt()).to_numpy()
+            ok = (np.abs(z) <= Z90).astype(float)
+            b = ok[np.random.default_rng(SEED).integers(0, len(ok), (n_boot, len(ok)))].mean(axis=1)
+            lo, hi = np.percentile(b, [2.5, 97.5])
+            row |= {f"{name}_coverage": float(ok.mean()), f"{name}_lo": float(lo), f"{name}_hi": float(hi)}
+            row |= {f"{name}_z_sd": float(np.std(z, ddof=1))}
+        rows.append(row)
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
@@ -796,7 +851,13 @@ def _cached(path: Path, build: Callable[[], pl.DataFrame]) -> pl.DataFrame:
     return pl.read_parquet(path)
 
 
-def run(league: str, seasons: list[int], data: Path, out: Path, seeds: tuple[int, ...] = SEEDS) -> None:
+def _possessions(released: Path, league: str, season: int) -> Path:
+    return released / league / f"{league}_possessions_{season}.parquet"
+
+
+def run(
+    league: str, seasons: list[int], data: Path, out: Path, released: Path | None, seeds: tuple[int, ...] = SEEDS
+) -> None:
     """Fit every metric of each season and save one player file per season, split and source."""
     providers = {"nba": "NBA Stats", "wnba": "NBA Stats", "mbb": "NCAA", "wbb": "NCAA"}
     for season in seasons:
@@ -808,8 +869,10 @@ def run(league: str, seasons: list[int], data: Path, out: Path, seeds: tuple[int
                 _cached(out / name, lambda s=shots, p=provider: shot_season(s, league, p, season))
         t1 = time.time()
         if league in LEAGUE_ID:
-            d = load_pro(data, league, season)
-            before = load_pro(data, league, season - 1) if season > 1997 else None
+            assert released is not None
+            d = load_pro(data, league, season, _possessions(released, league, season))
+            last = season - 1
+            before = load_pro(data, league, last, _possessions(released, league, last)) if season > 1997 else None
             for seed in (None, *seeds):
                 f = out / f"{league}_ratings_{season}{'' if seed is None else f'_seed{seed}'}.parquet"
                 if not f.exists():
@@ -821,14 +884,123 @@ def run(league: str, seasons: list[int], data: Path, out: Path, seeds: tuple[int
         print(f"{league} {season}: shots {t1 - t0:.0f}s, ratings {time.time() - t1:.0f}s", flush=True)
 
 
+def _agree(a: pl.DataFrame, b: pl.DataFrame) -> dict[str, Any]:
+    """Correlation and largest gap of two ``player_id, v`` frames on the players in both."""
+    j = a.drop_nulls("v").join(b.drop_nulls("v"), on="player_id", how="inner", suffix="_b", validate="1:1")
+    gap = (j["v"] - j["v_b"]).abs()
+    return {"players": j.height, "agree_r": j.select(pl.corr("v", "v_b")).item(), "largest_gap": gap.max()}
+
+
+def _total(f: Fit) -> pl.DataFrame:
+    return f.ratings().select("player_id", (pl.col("o_rapm") + pl.col("d_rapm")).alias("v"))
+
+
+def _halves_r(d: ProData, half: dict[str, int]) -> dict[str, Any]:
+    """Refit reliability of plain RAPM on ``d``'s possessions, over the games in ``half``."""
+    lid = LEAGUE_ID[d.league]
+    poss = d.poss.filter(pl.col("game_id").is_in(list(half)))
+    h_of = np.array([half[g] for g in poss["game_id"].to_list()])
+    fits = [fit_rapm(poss.filter(pl.Series(h_of == h)), lid) for h in (0, 1)]
+    n = [on_court(f).select("player_id", (pl.col("n_o") + pl.col("n_d")).alias("n")) for f in fits]
+    j = _total(fits[0]).join(_total(fits[1]), on="player_id", suffix="_b")
+    j = j.join(n[0], on="player_id").join(n[1], on="player_id", suffix="_b")
+    j = j.filter(pl.min_horizontal("n", "n_b") >= min_sample(d.league, "rapm"))
+    return {
+        "games": poss["game_id"].n_unique(),
+        "possessions": poss.height,
+        "r_refit": j.select(pl.corr("v", "v_b")).item(),
+    }
+
+
+def producers(league: str, seasons: list[int], data: Path, released: Path, others: dict[str, Path]) -> pl.DataFrame:
+    """The same season through other producers: the published ratings and each possession folder in ``others``.
+
+    ``agree_r`` compares full-season ratings with the main fit. ``r_refit`` is the split-half reliability of
+    plain RAPM on that producer's possessions, on the main fit's halves.
+    """
+    from sportsdataverse.nba.nba_adj_rapm import nba_adj_rapm
+    from sportsdataverse.nba.nba_reml_rapm import nba_reml_rapm
+
+    lid, root, rows = LEAGUE_ID[league], _pro_root(data, league), []
+    for season in seasons:
+        d = load_pro(data, league, season, _possessions(released, league, season))
+        full, half = _total(fit_rapm(d.poss, lid)), alternate(d.games)
+        key = {"league": league, "season": season}
+        rows.append(key | {"producer": "published possessions", "metric": "rapm"} | _halves_r(d, half))
+
+        name = f"{league}_player_impact_{season}.parquet"
+        local = released / league / name  # a freshly downloaded file wins over the checkout's copy
+        impact = pl.read_parquet(local if local.exists() else root / "player_impact/parquet" / name)
+        impact = impact.filter(pl.col("season_type") == "Regular Season")
+
+        def published(col: str, impact: pl.DataFrame = impact) -> pl.DataFrame:
+            return impact.select("player_id", pl.col(col).alias("v"))
+
+        rated = key | {"producer": "published rating"}
+        rows.append(rated | {"metric": "rapm"} | _agree(full, published("rapm")))
+        spm = _spm(d, None, fit_rapm(d.poss, lid).ratings())[0]
+        rows.append(
+            rated | {"metric": "spm"} | _agree(spm.select("player_id", pl.col("spm").alias("v")), published("spm"))
+        )
+        if season > 1997:
+            last = load_pro(data, league, season - 1, _possessions(released, league, season - 1))
+            prior = _spm(last, None, fit_rapm(last.poss, lid).ratings())[0]
+            adj = pl.DataFrame(nba_adj_rapm(d.poss, _as_prior(prior), league_id=lid, n_samples=0))
+            mine = adj.select("player_id", pl.col("adj_rapm").alias("v"))
+            rows.append(rated | {"metric": "adj_rapm"} | _agree(mine, published("adj_rapm")))
+        model = _box_model(data, league, season)
+        if model is not None:
+            means = _prior_means(d, None, d.poss, model)
+            reml = pl.DataFrame(nba_reml_rapm(d.poss, means, penalty="fixed", league_id=lid))
+            mine = reml.select("player_id", (pl.col("o_reml_rapm") + pl.col("d_reml_rapm")).alias("v"))
+            rows.append(rated | {"metric": "reml_rapm"} | _agree(mine, published("reml_rapm")))
+
+        for producer, folder in others.items():
+            path = _possessions(folder, league, season)
+            if path.exists():
+                o = load_pro(data, league, season, path)
+                same = _agree(full, _total(fit_rapm(o.poss, lid)))
+                rows.append(key | {"producer": producer, "metric": "rapm"} | _halves_r(o, half) | same)
+        print(f"{league} {season}: producers compared", flush=True)
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def fresh(league: str, seasons: list[int], data: Path, folder: Path) -> None:
+    """Parse whole seasons again from the raw store with this checkout, offline, into ``folder``."""
+    from sportsdataverse.nba.nba_season_compile import compile_nba_season
+
+    repo = "hoopR-dev/hoopR-nba-stats-raw/nba" if league == "nba" else "wehoop-dev/wehoop-wnba-stats-raw/wnba"
+    for season in seasons:
+        path = _possessions(folder, league, season)
+        if path.exists():
+            continue
+        t0 = time.time()
+        d = compile_nba_season(
+            season,
+            cache_dir=str(folder / "cache" / f"{league}_{season}"),
+            delay_s=0.0,
+            raw_store_dir=str(data / f"{repo}_stats/json"),
+            raw_store_readonly=True,
+            league_id=LEAGUE_ID[league],
+        )
+        path.parent.mkdir(parents=True, exist_ok=True)
+        pl.DataFrame(d).write_parquet(path)
+        print(
+            f"{league} {season}: parsed {pl.DataFrame(d)['game_id'].n_unique()} games in {time.time() - t0:.0f}s",
+            flush=True,
+        )
+
+
 def report(out: Path, write: bool) -> None:
     """Summaries of everything fitted so far; ``--write`` saves them beside the tests."""
-    files = sorted(out.glob("*.parquet"))
+    files = sorted(f for f in out.glob("*.parquet") if "_producers_" not in f.name)
     if not files:
         raise SystemExit(f"nothing fitted in {out}")
     players = pl.concat([pl.read_parquet(f) for f in files], how="diagonal")
     s = summarize(players)
     tables = {"summary": s, "verdicts": verdicts(s), "curves": curves(players), "war_coverage": war_coverage(players)}
+    if made := sorted(out.glob("*_producers_*.parquet")):
+        tables["producers"] = pl.concat([pl.read_parquet(f) for f in made], how="diagonal").sort("league", "season")
     for name, t in tables.items():
         print(f"{name}: {t.height} rows")
         if write:
@@ -844,6 +1016,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--league", choices=sorted(ERAS), required=True)
     r.add_argument("--seasons", type=int, nargs="+", required=True)
     r.add_argument("--data", type=Path, required=True, help="the folder holding the sibling data repos")
+    r.add_argument("--released", type=Path, help="<dir>/<league>/ with the published possession files (nba, wnba)")
+    r.add_argument("--producers", action="store_true", help="compare producers instead of fitting the metrics")
+    r.add_argument("--other", action="append", default=[], metavar="NAME=DIR", help="another producer's files")
+    r.add_argument("--fresh", type=Path, metavar="DIR", help="parse the seasons again from the raw store into DIR")
     r.add_argument("--no-seeds", action="store_true", help="skip the five random splits")
     r.add_argument("--score", action="store_true", help="score the test seasons, once")
     p = sub.add_parser("report")
@@ -854,10 +1030,19 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "report":
         report(a.out, a.write)
         return 0
+    if a.fresh:
+        fresh(a.league, a.seasons, a.data, a.fresh)
+        return 0
+    if a.league in LEAGUE_ID and a.released is None:
+        ap.error("--released is required for the NBA and WNBA")
+    if a.producers and a.league not in LEAGUE_ID:
+        ap.error("--producers compares NBA and WNBA files")
     test = [s for s in a.seasons if s >= TEST_SEASONS[0]]
-    if test:
-        log = RESULTS / "scored.json"
-        done = json.loads(log.read_text()) if log.exists() else {}
+    log = RESULTS / "scored.json"
+    done = json.loads(log.read_text()) if log.exists() else {}
+    if test and a.producers and a.league not in done:
+        raise SystemExit("score the test seasons before comparing their producers")
+    if test and not a.producers:
         if not a.score:
             raise SystemExit(f"{test} are test seasons: pass --score, once, after the earlier seasons are committed")
         if sorted(test) != list(TEST_SEASONS) or len(test) != len(a.seasons):
@@ -867,7 +1052,13 @@ def main(argv: list[str] | None = None) -> int:
         RESULTS.mkdir(parents=True, exist_ok=True)
         done[a.league] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
         log.write_text(json.dumps(done, indent=2) + "\n", encoding="utf-8", newline="\n")
-    run(a.league, a.seasons, a.data, a.out, () if a.no_seeds else SEEDS)
+    if a.producers:
+        t = producers(
+            a.league, a.seasons, a.data, a.released, {n: Path(d) for n, _, d in (o.partition("=") for o in a.other)}
+        )
+        t.write_parquet(a.out / f"{a.league}_producers_{min(a.seasons)}_{max(a.seasons)}.parquet")
+        return 0
+    run(a.league, a.seasons, a.data, a.out, a.released, () if a.no_seeds else SEEDS)
     return 0
 
 
