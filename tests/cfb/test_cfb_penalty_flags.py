@@ -286,17 +286,13 @@ def test_parenthesised_yardage_is_captured_as_a_number() -> None:
     assert [None if v is None else int(v) for v in vals] == [15, -5, 10]
 
 
-def test_implausible_penalty_yardage_is_rejected() -> None:
-    """No penalty enforcement produces 35 yards. 401424416 p143 carries ESPN's own
-    corrupt text ("1035 yards"), from which the parser recovered `'035'` -> 35.
+def test_corrupt_penalty_yardage_takes_the_measured_value() -> None:
+    """401424416 p143 carries ESPN's own corrupt text ("1035 yards") for a tripping foul.
 
-    Past 25 yards, every one of the 53 such rows in 2022-24 is either the parser
-    seizing a nearby number that is not the penalty (a rush gain, a field-goal
-    distance, a kick distance on an offsetting flag) or ESPN stating an impossible
-    one. Publishing 0 says "no reliable penalty yardage"; publishing 35 asserts a
-    35-yard penalty. The bound stays loose -- legitimate values reach ~25, since
-    ESPN reports net spot change on pass interference -- so only the unarguable
-    cases are caught.
+    The parser used to recover `'035'` -> 35, which the 25-yard bound turned into 0 ("no reliable
+    penalty yardage"). The next snap, 1st & 25 at the 30 from 1st & 10 at the 15, says 15 yards, so
+    that is what is published (NM-0542). The bound itself is tested on its own in
+    test_cfb_attribution.py::test_penalty_yardage_past_the_bound_is_rejected.
     """
     import json
     from pathlib import Path
@@ -324,7 +320,7 @@ def test_implausible_penalty_yardage_is_rejected() -> None:
     plays = pl.from_dicts(out["plays"], infer_schema_length=None)
     row = plays.filter(pl.col("game_play_number") == 143).row(0, named=True)
     assert "1035 yards" in row["text"], "fixture drifted; this play should carry ESPN's corrupt yardage"
-    assert row["penalty_yards_signed"] == 0, f"implausible yardage survived: {row['penalty_yards_signed']}"
+    assert row["penalty_yards_signed"] == -15, f"not the measured 15 yards: {row['penalty_yards_signed']}"
 
     # and the game's other penalties keep theirs
     pens = plays.filter(pl.col("penalty_flag") == True)  # noqa: E712
