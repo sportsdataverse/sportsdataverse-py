@@ -321,33 +321,33 @@ The 108-column play-by-play frame (zero rows when the game is not found).
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
 | `game_time` | String | Game start time. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Seconds elapsed since the start of the game at the time of the event. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
-| `player_1` | String |  |
-| `player_2` | String |  |
+| `event_team` | String | Name of the team credited with the event, matching the home or away team name. |
+| `event_description` | String | Play-by-play text of the event from stats.ncaa.org, with the assist text appended after a hyphen when an assist is merged into the shot row. |
+| `player_1` | String | Primary player credited with the event, such as the shooter on a shot or the player entering or leaving on a substitution; team events carry a team label instead. |
+| `player_2` | String | Player credited with the assist on the play; null when no assist is merged into the row. |
 | `event_type` | String | Event / play type code (V2 PBP). |
-| `event_result` | String |  |
+| `event_result` | String | Result of a shot attempt, `made` or `missed`. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `event_length` | Int64 |  |
-| `poss_num` | Int64 |  |
-| `poss_team` | String |  |
-| `poss_length` | Int64 |  |
-| `is_transition` | Boolean |  |
-| `home_1` | String |  |
-| `home_2` | String |  |
-| `home_3` | String |  |
-| `home_4` | String |  |
-| `home_5` | String |  |
-| `away_1` | String |  |
-| `away_2` | String |  |
-| `away_3` | String |  |
-| `away_4` | String |  |
-| `away_5` | String |  |
+| `event_length` | Int64 | Seconds elapsed since the previous event, or since the start of the game for the first event. |
+| `poss_num` | Int64 | Sequential number of the possession the event belongs to, counted across the whole game. |
+| `poss_team` | String | Name of the team in possession of the ball for the possession the event belongs to. |
+| `poss_length` | Int64 | Seconds of the possession used up through this event, a running total of `event_length` within `poss_num`. |
+| `is_transition` | Boolean | True when the row belongs to a transition possession: its first event is a shot, a steal or a foul by the defense within 10 seconds of the previous event, and the possession before it ended normally. Adapted from bigballR. |
+| `home_1` | String | First listed of the five home team players on the court for the event. |
+| `home_2` | String | Second listed of the five home team players on the court for the event. |
+| `home_3` | String | Third listed of the five home team players on the court for the event. |
+| `home_4` | String | Fourth listed of the five home team players on the court for the event. |
+| `home_5` | String | Fifth listed of the five home team players on the court for the event. |
+| `away_1` | String | First listed of the five away team players on the court for the event. |
+| `away_2` | String | Second listed of the five away team players on the court for the event. |
+| `away_3` | String | Third listed of the five away team players on the court for the event. |
+| `away_4` | String | Fourth listed of the five away team players on the court for the event. |
+| `away_5` | String | Fifth of the five away-team players listed as on the court for the play (`away_1` to `away_5`). |
 | `status` | String | Status label. |
-| `is_garbage_time` | Boolean |  |
+| `is_garbage_time` | Boolean | True when the play falls in garbage time, the late stretch of a game whose outcome is effectively decided. |
 | `sub_deviate` | Int64 |  |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |

@@ -340,7 +340,7 @@ Polars dataframe containing team stats available for the requested seasons. `sea
 | `fumble_recovery_opp` | Int64 | Number of fumbles recovered by the team from the opposing offense (defensive fumble recoveries). |
 | `fumble_recovery_yards_opp` | Int64 | Total yards gained by the team on returns of opponent fumble recoveries. |
 | `fumble_recovery_tds` | Int64 | Number of touchdowns scored by the team on fumble recoveries (own or opponent). |
-| `penalties` | Int64 |  |
+| `penalties` | Int64 | Number of penalties called against the team during the game or season period. |
 | `penalty_yards` | Int64 | Yards gained (or lost) by the posteam from the penalty. |
 | `timeouts` | Int64 | Number of timeouts remaining or used by the team during the game or period covered. |
 | `fumbles_forced_by_opp` | Int64 | Fumbles by the team's players that were forced by the opponent, counted across all units (offense, defense and special teams). |
@@ -348,16 +348,16 @@ Polars dataframe containing team stats available for the requested seasons. `sea
 | `fumbles_out_of_bounds` | Int64 | Fumbles by the team's players where the ball went out of bounds, forced or not; each is also counted in fumbles_forced_by_opp or fumbles_not_forced. |
 | `fumbles_total` | Int64 | Total fumbles by the team's players across all units; equals fumbles_forced_by_opp + fumbles_not_forced. |
 | `fumbles_lost_total` | Int64 | Total fumbles lost by the team's players, counted across all units. |
-| `punt_returns` | Int64 |  |
-| `punt_return_yards` | Int64 |  |
+| `punt_returns` | Int64 | Number of punts the team returned during the game or season period. |
+| `punt_return_yards` | Int64 | Total yards the team gained on punt returns, which can be negative when returns lost yardage. |
 | `kickoff_returns` | Int64 | Total number of kickoff return attempts by the team. |
 | `kickoff_return_yards` | Int64 | Total yards gained by the team on kickoff returns during the period covered. |
-| `fg_made` | Int64 |  |
+| `fg_made` | Int64 | Number of field goals the team made during the game or season period. |
 | `fg_att` | Int64 | Total field goal attempts by the team's kicker during the period covered. |
 | `fg_missed` | Int64 | Total number of field goal attempts that were missed (not blocked, not made) by the team's kicker. |
 | `fg_blocked` | Int64 | Total number of field goal attempts that were blocked by the opposing defense. |
 | `fg_long` | Int64 | Distance in yards of the team's longest successful field goal during the period covered. |
-| `fg_pct` | Float64 |  |
+| `fg_pct` | Float64 | Share of the team's field goal attempts that were made, on a 0 to 1 scale. |
 | `fg_made_0_19` | Int64 | Number of field goals made by the team from 0–19 yards. |
 | `fg_made_20_29` | Int64 | Number of field goals made by the team from 20–29 yards. |
 | `fg_made_30_39` | Int64 | Number of field goals made by the team from 30–39 yards. |
@@ -440,12 +440,12 @@ Polars dataframe containing teams available.
 | col_name | type | description |
 |---|---|---|
 | `team_abbr` | String | Official team abbreveation |
-| `team_name` | String |  |
-| `team_id` | Int64 |  |
+| `team_name` | String | Full team name, including the city or state prefix and the nickname, such as Arizona Cardinals. |
+| `team_id` | Int64 | Numeric identifier for the NFL team franchise, which can be shared by more than one row of the table. |
 | `team_nick` | String | Team nickname or mascot name (e.g., 'Chiefs', 'Patriots'). |
 | `team_conf` | String | Conference the team belongs to (e.g., 'AFC', 'NFC'). |
 | `team_division` | String | Division within the conference the team belongs to (e.g., 'AFC East'). |
-| `team_color` | String |  |
+| `team_color` | String | Primary brand color for the team in hexadecimal format, such as #97233F. |
 | `team_color2` | String | Secondary brand color for the team, expressed as a hex color code. |
 | `team_color3` | String | Tertiary brand color for the team, expressed as a hex color code. |
 | `team_color4` | String | Quaternary brand color for the team, expressed as a hex color code. |

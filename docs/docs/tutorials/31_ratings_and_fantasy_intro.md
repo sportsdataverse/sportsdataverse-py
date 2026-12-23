@@ -29,7 +29,7 @@ pip install "sportsdataverse[all]" matplotlib
 | Every NFL player, with injuries and depth chart spots | [`sleeper_players`](../nfl/reference/sleeper/other.md#sleeper_players) |
 | Who people are adding right now | [`sleeper_trending_adds`](../nfl/reference/sleeper/other.md#sleeper_trending_adds) |
 | Your own Sleeper league | [`sleeper_league`](../nfl/reference/sleeper/other.md#sleeper_league), [`sleeper_rosters`](../nfl/reference/sleeper/other.md#sleeper_rosters), [`sleeper_matchups`](../nfl/reference/sleeper/other.md#sleeper_matchups) |
-| Weekly NFL stats, with fantasy points | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_player_stats) |
+| Weekly NFL stats, with fantasy points | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_player_stats) |
 
 
 ```python

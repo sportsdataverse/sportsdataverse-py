@@ -85,7 +85,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`calculate_epa`](reference/additional/models-and-calculators#calculate_epa)
 - [`calculate_expected_points`](reference/additional/models-and-calculators#calculate_expected_points)
 - [`calculate_field_goal_probability`](reference/additional/models-and-calculators#calculate_field_goal_probability)
-- [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down)
+- [`calculate_fourth_down`](reference/additional/models-and-calculators-2#calculate_fourth_down)
 - [`calculate_qbr`](reference/additional/models-and-calculators-2#calculate_qbr)
 - [`calculate_two_point_probability`](reference/additional/models-and-calculators-2#calculate_two_point_probability)
 - [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability)
@@ -133,7 +133,7 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`add_play_type_canonical`](reference/additional/analytics#add_play_type_canonical)
 - [`calculate_cfb_player_stats`](reference/additional/analytics#calculate_cfb_player_stats)
 - [`calculate_cfb_team_stats`](reference/additional/analytics#calculate_cfb_team_stats)
-- [`canonical_play_type_expr`](reference/additional/analytics#canonical_play_type_expr)
+- [`canonical_play_type_expr`](reference/additional/analytics-2#canonical_play_type_expr)
 - [`cfb_adjusted_tempo`](reference/additional/analytics-2#cfb_adjusted_tempo)
 - [`cfb_advanced_stats`](reference/additional/highlights#cfb_advanced_stats)
 - [`cfb_game_excitement`](reference/additional/analytics-2#cfb_game_excitement)
@@ -151,8 +151,8 @@ description: "sdv-py College football: endpoint references, dataset loaders and 
 - [`create_situational_stats`](reference/additional/analytics-2#create_situational_stats)
 - [`dominance_ratings`](reference/additional/analytics-2#dominance_ratings)
 - [`make_ratings_compute_results`](reference/additional/analytics-2#make_ratings_compute_results)
-- [`play_type_family_expr`](reference/additional/analytics-2#play_type_family_expr)
-- [`rating_intervals`](reference/additional/analytics-2#rating_intervals)
+- [`play_type_family_expr`](reference/additional/analytics-3#play_type_family_expr)
+- [`rating_intervals`](reference/additional/analytics-3#rating_intervals)
 
 ### Dates and seasons {#dates-and-seasons}
 
@@ -192,7 +192,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`cf
 | [`calculate_epa`](reference/additional/models-and-calculators#calculate_epa) | [`calculate_epa`](https://cfbfastR.sportsdataverse.org/reference/calculate_epa.html) |
 | [`calculate_expected_points`](reference/additional/models-and-calculators#calculate_expected_points) | [`calculate_expected_points`](https://cfbfastR.sportsdataverse.org/reference/calculate_expected_points.html) |
 | [`calculate_field_goal_probability`](reference/additional/models-and-calculators#calculate_field_goal_probability) | [`calculate_field_goal_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_field_goal_probability.html) |
-| [`calculate_fourth_down`](reference/additional/models-and-calculators#calculate_fourth_down) | [`calculate_fourth_down`](https://cfbfastR.sportsdataverse.org/reference/calculate_fourth_down.html) |
+| [`calculate_fourth_down`](reference/additional/models-and-calculators-2#calculate_fourth_down) | [`calculate_fourth_down`](https://cfbfastR.sportsdataverse.org/reference/calculate_fourth_down.html) |
 | [`calculate_qbr`](reference/additional/models-and-calculators-2#calculate_qbr) | [`calculate_qbr`](https://cfbfastR.sportsdataverse.org/reference/calculate_qbr.html) |
 | [`calculate_two_point_probability`](reference/additional/models-and-calculators-2#calculate_two_point_probability) | [`calculate_two_point_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_two_point_probability.html) |
 | [`calculate_win_probability`](reference/additional/models-and-calculators-2#calculate_win_probability) | [`calculate_win_probability`](https://cfbfastR.sportsdataverse.org/reference/calculate_win_probability.html) |

@@ -822,7 +822,7 @@ One row per `(shot_zone_basic, shot_zone_area, shot_zone_range)`: `... base_fg_p
 | `shot_zone_basic` | String | Shot zone (e.g. 'Restricted Area', 'Mid-Range', 'Above the Break 3'). |
 | `shot_zone_area` | String | Shot zone area ('Left Side', 'Right Side', 'Center'). |
 | `shot_zone_range` | String | Shot zone range ('Less Than 8 ft.', '8-16 ft.', '16-24 ft.', etc.). |
-| `base_fg_pct` | Float64 |  |
+| `base_fg_pct` | Float64 | League-average field goal percentage for the shot zone, taken from `fg_pct` in the provider's league averages. |
 | `is_three` | Boolean | Whether the zone counts as a three-point zone, true when the basic zone name contains "3" (e.g., "Above the Break 3", "Left Corner 3"). |
 
 **Example**

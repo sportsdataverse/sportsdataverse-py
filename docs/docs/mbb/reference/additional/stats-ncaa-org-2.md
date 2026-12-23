@@ -1475,8 +1475,8 @@ polars.DataFrame (or pandas with `return_as_pandas=True`): per-game rows in the 
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
 | `efg_pct` | Float64 | Effective field-goal percentage as a fraction, (fgm + 0.5 * tpm) / fga; 0 when the player attempted no field goals. |
 | `fouls` | Float64 | Personal fouls. |
-| `dq` | Float64 |  |
-| `tech` | Float64 |  |
+| `dq` | Float64 | Disqualifications charged to the player (summed across games when `multi_games` aggregation is used). |
+| `tech` | Float64 | Technical fouls charged to the player (summed across games when `multi_games` aggregation is used). |
 
 **Raises**
 
@@ -1529,10 +1529,10 @@ One row per game with columns `date, start_time, home, away, box_id, game_id, ho
 | col_name | type | description |
 |---|---|---|
 | `date` | String | Date in YYYY-MM-DD format. |
-| `start_time` | String |  |
+| `start_time` | String | Scheduled start time of the game as text, taken from the time portion of the game's date and time on the stats.ncaa.org scoreboard. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
-| `box_id` | String |  |
+| `box_id` | String | Contest id issued by stats.ncaa.org for the game's box score, identical to `game_id` and null for games without a box score. |
 | `game_id` | String | Unique game identifier. |
 | `home_score` | String | Home team score at the time of the play. |
 | `away_score` | String | Away team score at the time of the play. |

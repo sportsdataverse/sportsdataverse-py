@@ -988,7 +988,7 @@ Recruiting athletes.
 | `athlete_weight` | Float64 | Recruit's weight in pounds (e.g., 285.0). |
 | `status_description` | String | Text description of the recruit's current recruiting status (e.g., "Signed"). |
 | `status_id` | Int64 | Numeric code for the recruit's current recruiting status (e.g., 3 for "Signed"). |
-| `athlete_hometown_zip_code` | String |  |
+| `athlete_hometown_zip_code` | String | ZIP code of the recruit's hometown. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
 | `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
 

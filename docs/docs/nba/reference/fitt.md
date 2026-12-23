@@ -48,15 +48,15 @@ FPI.
 | `projectedl` | Float64 | Projected final regular-season loss total for the team. |
 | `probwindiv` | Float64 | Probability that the team wins its division, as a percentage. |
 | `probmakeplayoffs` | Float64 | Probability that the team makes the playoffs, as a percentage. |
-| `top6seed` | Float64 |  |
-| `playinchance` | Float64 |  |
-| `playoffseed` | Float64 | Playoffseed. |
+| `top6seed` | Float64 | Probability that the team finishes as a top 6 seed in its conference, as a percentage from 0 to 100. |
+| `playinchance` | Float64 | Probability that the team plays in the play-in tournament, as a percentage from 0 to 100. |
+| `playoffseed` | Float64 | Team's seed position in its conference for the playoffs, where 1 is the top seed; values run past the playoff cutoff. |
 | `projdraftslot` | Float64 | Projected position of the team in the upcoming draft order. |
 | `probno1draftpick` | Float64 | Probability that the team gets the number 1 overall draft pick, as a percentage. |
-| `playoffbpi_playoffs` | Float64 |  |
-| `playoffoff` | Float64 |  |
-| `playoffdef` | Float64 |  |
-| `probmakeplayoffs_playoffs` | Float64 |  |
+| `playoffbpi_playoffs` | Float64 | Team's BPI rating as used for playoff projections, on a net points scale, equal to the sum of `playoffoff` and `playoffdef`. |
+| `playoffoff` | Float64 | Offensive component of the team's playoff BPI, on a points scale where higher means a stronger offense. |
+| `playoffdef` | Float64 | Defensive component of the team's playoff BPI, on a points scale where higher means a stronger defense. |
+| `probmakeplayoffs_playoffs` | Float64 | Probability that the team makes the playoffs, as a percentage from 0 to 100. |
 | `probmakeconfsemi` | Float64 | Probability that the team reaches the conference semifinals, as a percentage. |
 | `probmakeconfchamp` | Float64 | Probability that the team reaches the conference finals, as a percentage. |
 | `probmaketitlegame` | Float64 | Probability that the team reaches the title game or final series, as a percentage. |

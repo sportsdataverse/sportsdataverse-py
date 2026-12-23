@@ -1,10 +1,77 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: game_minutes–nba_in"
-sidebar_label: "Models and calculators: game_minutes–nba_in"
+title: "NBA — additional Python functions — Models and calculators: game_lines–nba_expected"
+sidebar_label: "Models and calculators: game_lines–nba_expected"
 sidebar_position: 14
-description: "NBA — additional Python functions — Models and calculators: game_minutes–nba_in — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: game_lines–nba_expected — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: game_minutes–nba_in
+# NBA — additional Python functions — Models and calculators: game_lines–nba_expected
+
+### game_lines {#game_lines}
+
+`game_lines(lines_checkpoints: 'pl.DataFrame', crosswalk: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str | None' = None) -> 'pl.DataFrame'`
+
+Per ESPN game: opening and closing spread, total and moneylines, the no-vig market WP, and the result.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `lines_checkpoints` | `DataFrame` |  | The odds store's `lines_checkpoints` rows (any sports and years: rows of other sports are ignored). Needs `event_id`, `sport_key`, `home_team`, `away_team`, `bookmaker_key`, `market_key`, `outcome_name`, `open_price` / `open_point`, `close_price` / `close_point` and `close_mins_before`. |
+| `crosswalk` | `DataFrame` |  | The odds store's `espn_crosswalk` (`sport_key`, `event_id`, `espn_game_id`, `match_method`). |
+| `schedule` | `DataFrame` |  | The league's ESPN schedule (`load_<league>_schedule`): `game_id`, `season`, `home_score`, `away_score`, `status_type_completed`. Only its games are returned, with its `season`. |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
+
+**Returns**
+
+One row per game with a line, `GAME_LINES_SCHEMA`: `game_id`, `season`, the odds `event_id` (the one with the most quotes when the crosswalk maps two events to a game), `n_books` (books with a closing quote), `spread_home_open` / `_close` (betting convention, negative when home is favored), `total_open` / `_close`, `ml_home` / `ml_away` `_open` / `_close` (American), `market_home_wp` / `market_away_wp` `_open` / `_close` (no vig, the pair sums to 1), and for completed games `home_margin`, `ats_result` (`"home"` / `"away"` / `"push"`: who covered the closing spread) and `total_result` (`"over"` / `"under"` / `"push"` against the closing total). A column the books did not quote is null; an empty frame with those columns when nothing matches.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int32 | ESPN game id, the join key to the schedule, play-by-play and box-score frames. |
+| `season` | Int32 | ESPN season of the game, from the schedule. |
+| `event_id` | String | Odds-store event id the lines come from (the one with the most quotes when two map to the game). |
+| `n_books` | UInt32 | Sportsbooks with a closing (pre-tip) quote on the game. |
+| `spread_home_open` | Float64 | Median opening spread on ESPN's home team, betting convention (negative when home is favored). |
+| `spread_home_close` | Float64 | Median closing spread on ESPN's home team, betting convention (negative when home is favored). |
+| `total_open` | Float64 | Median opening game total (over/under points). |
+| `total_close` | Float64 | Median closing game total (over/under points). |
+| `ml_home_open` | Float64 | Median opening moneyline on the home team, American odds (median taken on the decimal price). |
+| `ml_away_open` | Float64 | Median opening moneyline on the away team, American odds. |
+| `ml_home_close` | Float64 | Median closing moneyline on the home team, American odds. |
+| `ml_away_close` | Float64 | Median closing moneyline on the away team, American odds. |
+| `market_home_wp_open` | Float64 | No-vig home win probability from the opening moneylines, median over books. |
+| `market_away_wp_open` | Float64 | No-vig away win probability from the opening moneylines (1 - market_home_wp_open). |
+| `market_home_wp_close` | Float64 | No-vig home win probability from the closing moneylines, median over books. |
+| `market_away_wp_close` | Float64 | No-vig away win probability from the closing moneylines (1 - market_home_wp_close). |
+| `home_margin` | Int32 | Final home score minus away score; null until the game is completed. |
+| `ats_result` | String | Who covered the closing spread (home, away or push); null until completed. |
+| `total_result` | String | The final total against the closing total (over, under or push); null until completed. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the league is unknown. |
+| `polars.exceptions.ColumnNotFoundError` | If a required column is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_game_lines import game_lines
+from sportsdataverse.nba.nba_loaders import load_nba_schedule
+odds = "odds-data/odds"  # a local checkout of the odds store
+lines = game_lines(
+    pl.read_parquet(f"{odds}/lines_checkpoints_202[45].parquet"),
+    pl.read_parquet(f"{odds}/espn_crosswalk.parquet"),
+    load_nba_schedule([2025]),
+    league="nba",
+)
+
+# Against the spread
+
+lines.group_by("ats_result").len()
+```
 
 ### game_minutes {#game_minutes}
 
@@ -327,10 +394,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | col_name | type | description |
 |---|---|---|
 | `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
+| `sec_left` | Float64 | Seconds left in the game at the start of the play, floored at 0, so overtime plays count as 0 seconds left. |
+| `sqrt_sec_left` | Float64 | Square root of `sec_left`, the seconds left in the game at the start of the play, with overtime plays at 0. |
 | `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
-| `home_has_ball` | Int64 |  |
+| `home_has_ball` | Int64 | 1 when the team credited with the play's event is the home team, 0 otherwise, including dead-ball plays and plays with no known team. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
 
@@ -424,17 +491,17 @@ tech FT).
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
-| `start_seconds_remaining` | Float64 |  |
-| `end_seconds_remaining` | Float64 |  |
+| `defense_team_id` | Int64 | Unique identifier for the team on defense during the possession. |
+| `start_order_index` | Int64 | `order_index` of the play-by-play action that starts the possession. |
+| `end_order_index` | Int64 | `order_index` of the last play-by-play action the possession covers. |
+| `start_seconds_remaining` | Float64 | Seconds left in the period at the possession's first play-by-play row, which can differ from the moment the ball changed hands. |
+| `end_seconds_remaining` | Float64 | Seconds left in the period when the possession ended. |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
-| `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
+| `number_in_period` | Int64 | Sequence number of the possession within its period, starting at 1. |
+| `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
+| `count_as_possession` | Boolean | True when the possession is counted as a possession in totals and filters. |
+| `fg2a` | Int64 | Two-point field goal attempts. |
 | `fg2m` | Int64 | Two-point field goals the offense made during the possession. These count at their realized value (2 points each) in la_points. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
@@ -443,17 +510,17 @@ tech FT).
 | `oreb` | Int64 | Offensive rebounds. |
 | `dreb` | Int64 | Defensive rebounds. |
 | `tov` | Int64 | Turnovers. |
-| `off_player_1` | Int64 |  |
-| `off_player_2` | Int64 |  |
-| `off_player_3` | Int64 |  |
-| `off_player_4` | Int64 |  |
-| `off_player_5` | Int64 |  |
-| `def_player_1` | Int64 |  |
-| `def_player_2` | Int64 |  |
-| `def_player_3` | Int64 |  |
-| `def_player_4` | Int64 |  |
-| `def_player_5` | Int64 |  |
-| `lineup_source` | String |  |
+| `off_player_1` | Int64 | Unique identifier for the first of the five listed players on offense during the possession. |
+| `off_player_2` | Int64 | Unique identifier for the second of the five listed players on offense during the possession. |
+| `off_player_3` | Int64 | Unique identifier for the third of the five listed players on offense during the possession. |
+| `off_player_4` | Int64 | Unique identifier for the fourth of the five listed players on offense during the possession. |
+| `off_player_5` | Int64 | Unique identifier for the fifth of the five listed players on offense during the possession. |
+| `def_player_1` | Int64 | Unique identifier for the first of the five listed players on defense during the possession. |
+| `def_player_2` | Int64 | Unique identifier for the second of the five listed players on defense during the possession. |
+| `def_player_3` | Int64 | Unique identifier for the third of the five listed players on defense during the possession. |
+| `def_player_4` | Int64 | Unique identifier for the fourth of the five listed players on defense during the possession. |
+| `def_player_5` | Int64 | Unique identifier for the fifth of the five listed players on defense during the possession. |
+| `lineup_source` | String | Producer used to determine the on-court lineups for the possessions: `rotation`, `quarter_box` or `pbp`, constant across the returned frame. |
 | `la_points` | Float64 | Luck-adjusted expected points for the offense on the possession: 2×fg2m, plus 3× the sum of each offensive shooter's 3-point attempts times their estimated 3P%, plus the sum of each offensive shooter's free-throw attempts times their estimated FT%. Shooting rates are shrunk toward the pooled mean unless supplied, and defense-team shooters such as technical free-throw shooters are excluded. |
 
 **Example**
@@ -876,7 +943,7 @@ Frame with `DECAY_RAPM_SCHEMA`. Empty input, or an `asof` that drops every posse
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `o_decay_rapm` | Float64 | Offensive component of the player's time-decay RAPM, in points per 100 possessions (the ridge coefficient on points scored × 100). When an as-of date is given, later possessions are dropped and the rest are weighted by 0.5^(days_ago / half_life_days); with no as-of date every possession is weighted equally and the fit matches plain RAPM. |
-| `d_decay_rapm` | Float64 |  |
+| `d_decay_rapm` | Float64 | Defensive component of the player's time-decay RAPM, in points per 100 possessions, added to `o_decay_rapm` to give `decay_rapm`. |
 | `decay_rapm` | Float64 | Total time-decay RAPM, computed as the sum of the offensive and defensive components (o_decay_rapm + d_decay_rapm). |
 | `off_poss` | Int64 | Count of offensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
 | `def_poss` | Int64 | Count of defensive possessions the player appeared in among the possessions used in the fit, after any as-of date cutoff. |
@@ -1026,110 +1093,4 @@ t = nba_expected_turnovers("2023-24", base=base_df, player_mix=mix_df)
 # Pipeline next step
 
 t.filter(pl.col("poss") >= 200).sort("ball_security_skill", descending=True)
-```
-
-### nba_four_factor_rapm {#nba_four_factor_rapm}
-
-`nba_four_factor_rapm(possessions: 'pl.DataFrame', *, alphas: 'np.ndarray | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design.
-
-Each factor is regressed on the identical offense/defense design matrix,
-differing only in the per-possession response (`_FACTOR_RESPONSES`).
-Output mirrors the oracle's `RA_*__Off/__Def` layout. **DECISION 5/6/7**
-govern the response definitions.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | Possession+lineup frame carrying team-level `fg2m, fg3m, ftm, oreb, tov` and the ten lineup columns. Must also carry a `points` column -- `~sportsdataverse.nba.nba_rapm.build_rapm_design` (invoked internally) requires it unconditionally even though none of the four factor responses use it. `offense_team_id` is NOT required here (unlike `nba_la_rapm`): none of the four factor responses need the offense-only shooter join. |
-| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override, shared by all four factor fits. `None` (default) auto-selects `oracle_rapm_alphas` evaluated at the possession count -- the operative WP2 oracle schedule. |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-Frame with `FOUR_FACTOR_SCHEMA` — `{factor}__off` / `{factor}__def` columns per factor, plus possession counts. Empty input → zero-row frame.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `efg__off` | Float64 | Offensive shooting RAPM: the player's estimated effect on his team's points from field goals, per 100 possessions, from a ridge regression; higher is better. It is fit on field-goal points, not on effective field-goal percentage itself. |
-| `efg__def` | Float64 | Defensive shooting RAPM: the player's estimated effect on opponents' points from field goals, per 100 possessions, from a ridge regression, signed so that positive means the opponent scores fewer. It is fit on field-goal points, not on effective field-goal percentage itself. |
-| `ftr__off` | Float64 | Offensive free-throw RAPM: the player's estimated effect on his team's made free throws, per 100 possessions, from a ridge regression; higher is better. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
-| `ftr__def` | Float64 | Defensive free-throw RAPM: the player's estimated effect on opponents' made free throws, per 100 possessions, from a ridge regression, signed so that positive means the opponent makes fewer. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
-| `orbd__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on the offensive-rebounding factor response, given as the coefficient × 100 (per 100 possessions); higher means a better offensive effect. |
-| `orbd__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponents' offensive-rebounding factor response, given as the negated coefficient × 100 (per 100 possessions); positive means the player limits opponent offensive rebounds. |
-| `tov__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on turnovers, fit on the negated turnover response and given as the coefficient × 100 (per 100 possessions); higher is better, so turnover-prone players score lower. |
-| `tov__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponent turnovers, per 100 possessions, signed so that higher is better; a higher value means the player forces more takeaways. |
-| `off_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on offense, taken as the column sum of the design matrix's offense columns. |
-| `def_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on defense, taken as the column sum of the design matrix's defense columns. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_rapm_variants import nba_four_factor_rapm
-ff = nba_four_factor_rapm(season_poss)
-print(ff.sort("efg__off", descending=True).head())
-```
-
-### nba_in_game_win_prob {#nba_in_game_win_prob}
-
-`nba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Per-play home win probability from the bundled in-game model.
-
-Scores `in_game_features` through the committed artifact
-(`sportsdataverse/nba/models/nba_in_game_wp.ubj` for NBA, `wnba_in_game_wp.ubj`
-for WNBA): a shallow monotone-constrained xgboost booster fit by
-`tools/models/nba_prediction/train_in_game_wp.py` (NBA on 2022, 2023 and 2025,
-held out on 2026; WNBA on 2021-2024, held out on 2025). Within the final minute
-the clock reaches the model only through `margin_per_sqrt_sec`, so at a fixed
-lead the probability moves toward the leader as time runs out. This is the raw
-model output: it never applies the game result. `nba_game_page.score_win_prob` sets the
-last play of a finished game to the result, and that settle step is small now but
-not always zero (the WNBA booster saturates near 0.99 for a lead of 5 or more).
-
-Gate note: the plan's concurrent oracle (stats.nba.com
-`winprobabilitypbp` HOME_PCT) is a dead endpoint, so this model is
-validated ONLY on realized-outcome calibration, not against a native WP
-feed. See the fixtures README + SDD ledger.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_nba_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`). |
-| `pregame_home_prob` | `float` |  | Pregame home win probability (e.g. from `win_prob_from_margin`). |
-| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League (selects the bundled artifact). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per play: the `in_game_features` columns plus `home_win_prob`.
-
-| col_name | type | description |
-|---|---|---|
-| `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
-| `sec_left` | Float64 | Seconds remaining in regulation at the start of the play, taken from start_game_seconds_remaining and clipped at 0, so overtime plays count as 0 seconds left. |
-| `sqrt_sec_left` | Float64 | Square root of sec_left, the seconds remaining in regulation (overtime counts as 0). |
-| `pregame_logit` | Float64 | Log-odds of the pregame home win probability passed to the function, clipped to [1e-6, 1 - 1e-6] before the logit; the same constant on every row of the game. |
-| `home_has_ball` | Int64 | 1 when the play's event team is the home team, else 0; dead-ball plays and plays with no team are 0. |
-| `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
-| `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
-| `home_win_prob` | Float64 | Model-estimated probability (0 to 1) that the home team wins, scored per play from the bundled in-game model. This is the raw model output and does not apply the final game result. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ImportError` | If the bundled artifact is an xgboost `.ubj` and `xgboost` is not installed. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-pbp = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
-wp = nba_in_game_win_prob(pbp, 0.62)
 ```

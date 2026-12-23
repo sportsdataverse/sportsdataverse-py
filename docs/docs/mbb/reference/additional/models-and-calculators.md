@@ -1053,7 +1053,7 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | True when play-by-play data is available for the game. |
 | `recent` | Boolean | Recent. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `notes_type` | String | Notes type. |
@@ -1093,9 +1093,9 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `home_conference_id` | Int64 | Unique identifier for home conference. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `home_winner` | Boolean | Home team's winner. |
-| `home_current_rank` | Float64 |  |
-| `home_linescores` | String |  |
-| `home_records` | String |  |
+| `home_current_rank` | Float64 | Home team's current ranking, where 1 is the best and 99 is the placeholder for an unranked team. |
+| `home_linescores` | String | Home team's points in each period, stored as text listing the period number, value and display value. |
+| `home_records` | String | Home team's win-loss records, stored as text listing each record's name, type and summary, including the overall record. |
 | `away_team_id` | Int64 | Unique identifier for the away team. |
 | `away_uid` | String | Away team's uid. |
 | `away_location` | String | Away team's location. |
@@ -1111,9 +1111,9 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `away_conference_id` | Int64 | Unique identifier for away conference. |
 | `away_score` | Int64 | Away team score at the time of the play. |
 | `away_winner` | Boolean | Away team's winner. |
-| `away_current_rank` | Float64 |  |
-| `away_linescores` | String |  |
-| `away_records` | String |  |
+| `away_current_rank` | Float64 | Away team's current ranking, where 1 is the best and 99 is the placeholder for an unranked team. |
+| `away_linescores` | String | Away team's points in each period, stored as text listing the period number, value and display value. |
+| `away_records` | String | Away team's win-loss records, stored as text listing each record's name, type and summary, including the overall record. |
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season year. |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
@@ -1123,8 +1123,8 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `groups_name` | String | Groups name. |
 | `groups_short_name` | String | Groups short name. |
 | `groups_is_conference` | Boolean | Groups is conference. |
-| `game_json` | Boolean |  |
-| `game_json_url` | String |  |
+| `game_json` | Boolean | True when a JSON data file is available for the game. |
+| `game_json_url` | String | URL of the game's JSON file in the sportsdataverse `hoopR-mbb-raw` repository on GitHub. |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `PBP` | Boolean |  |
@@ -1177,9 +1177,9 @@ The subset with `season < target_season`.
 | `turnovers` | Float64 | Total turnovers. |
 | `points` | Float64 | Points scored. |
 | `player_id` | String | Unique player identifier. |
-| `fga_rim` | Float64 |  |
-| `fga_mid` | Float64 |  |
-| `fga_three` | Float64 |  |
+| `fga_rim` | Float64 | Field goal attempts at the rim, counted from shot data; 0 for every player in seasons without shot data. |
+| `fga_mid` | Float64 | Mid-range field goal attempts (two-pointers away from the rim); in seasons without shot data, all two-point attempts. |
+| `fga_three` | Float64 | Three-point field goal attempts, counted from shot data or taken from the box score in seasons without shot data. |
 
 **Example**
 
@@ -1346,15 +1346,15 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `time` | String | Time / clock value. |
 | `clock_minutes` | Int64 | Clock minutes split out for convenience. |
 | `clock_seconds` | Int64 | Clock seconds split out for convenience. |
-| `home_timeout_called` | Boolean |  |
-| `away_timeout_called` | Boolean |  |
-| `lag_period` | Int64 |  |
-| `lead_period` | Int64 |  |
+| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
+| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
+| `lag_period` | Int64 | Period number of the previous play. |
+| `lead_period` | Int64 | Period number of the next play. |
 | `lag_half` | Int64 | A lag column on the half |
 | `lead_half` | Int64 | A lead column on the half |
-| `start_period_seconds_remaining` | Int64 |  |
+| `start_period_seconds_remaining` | Int64 | Seconds remaining in the period at the start of the play. |
 | `start_game_seconds_remaining` | Int64 | Seconds remaining in the game at the start of the play. |
-| `end_period_seconds_remaining` | Int64 |  |
+| `end_period_seconds_remaining` | Int64 | Seconds remaining in the period at the end of the play. |
 | `end_game_seconds_remaining` | Int64 | Seconds remaining in the game at the end of the play. |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
@@ -1362,8 +1362,8 @@ The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COL
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
 | `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
-| `athlete_name_1` | String |  |
-| `athlete_name_2` | String |  |
+| `athlete_name_1` | String | Name of the primary athlete on the play (e.g. shooter), matching `athlete_id_1`. |
+| `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
 | `athlete_name_3` | String |  |
 | `media_id` | String | Media identifier (video / image). |
 | `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |

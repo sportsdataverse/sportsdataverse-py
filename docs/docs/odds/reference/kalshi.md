@@ -36,16 +36,16 @@ One event, optionally with its markets nested.
 | `collateral_return_type` | String |  |
 | `event_ticker` | String | Exchange ticker that uniquely identifies the event. |
 | `exchange_index` | Int64 |  |
-| `last_updated_ts` | String |  |
+| `last_updated_ts` | String | UTC timestamp of the event's last update in ISO 8601 format, with `0001-01-01T00:00:00Z` as a placeholder rather than a real date. |
 | `markets` | String | JSON-encoded list of the markets listed under the event. |
 | `mutually_exclusive` | Boolean | Flag for whether the event's markets are mutually exclusive, so that at most one of them can resolve Yes. |
 | `series_ticker` | String | Ticker of the series the event belongs to. |
-| `settlement_sources` | String |  |
+| `settlement_sources` | String | JSON-encoded list of the sources used to settle the event's markets, each with a `name` and a `url`. |
 | `strike_period` | String |  |
 | `sub_title` | String | Secondary headline shown under the event title. |
 | `title` | String | Headline title of the event as shown on the exchange. |
-| `product_metadata_competition` | String |  |
-| `product_metadata_competition_scope` | String |  |
+| `product_metadata_competition` | String | Name of the competition the event belongs to, such as Pro Football. |
+| `product_metadata_competition_scope` | String | Part of the competition the event covers, such as Game for an event on a single game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -91,7 +91,7 @@ Events, filterable by series and status; cursor-paged.
 | `last_updated_ts` | String | Timestamp of the event record's most recent update, as an ISO 8601 UTC string with fractional seconds. |
 | `mutually_exclusive` | Boolean | Whether the event's markets are mutually exclusive, so at most one of them can resolve Yes. |
 | `series_ticker` | String | Ticker of the Kalshi series the event belongs to (e.g., "KXNFLGAME"). |
-| `settlement_sources` | String |  |
+| `settlement_sources` | String | JSON-style list of the sources used to settle the event's markets, each with a `name` and a `url`. |
 | `strike_period` | String |  |
 | `sub_title` | String | Short secondary label for the event, such as abbreviated matchup and date (e.g., "TB vs DAL (Oct 8)"). |
 | `title` | String | Full display title of the event (e.g., "TB Buccaneers vs DAL Cowboys"). |
@@ -327,9 +327,9 @@ Order book of a market (fixed-point dollar levels).
 
 | col_name | type | description |
 |---|---|---|
-| `side` | String |  |
-| `price` | String |  |
-| `size` | String |  |
+| `side` | String | Side of the market the price level belongs to, either `yes` or `no`. |
+| `price` | String | Price of the order book level in dollars, as a fixed-point string with four decimals such as 0.7800. |
+| `size` | String | Quantity resting at the price level on that side of the book, as a decimal string such as 45938.68. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -468,10 +468,10 @@ Public trades, filterable by market; cursor-paged.
 |---|---|---|
 | `count_fp` | String | Number of contracts exchanged in the trade, as a fixed-point decimal string (e.g., "1.00"). |
 | `created_time` | String | Timestamp when the trade executed, as an ISO 8601 UTC string with fractional seconds (e.g., "2026-10-06T06:38:16.55614Z"). |
-| `is_block_trade` | Boolean |  |
+| `is_block_trade` | Boolean | True when the trade was a block trade. |
 | `no_price_dollars` | String | Price paid per No contract in the trade, in dollars as a fixed-point decimal string (e.g., "0.1900"); it complements the Yes price to $1. |
-| `taker_book_side` | String |  |
-| `taker_outcome_side` | String |  |
+| `taker_book_side` | String | Order book side of the taker in the trade, `bid` or `ask`; `bid` goes with a `yes` taker and `ask` with a `no` taker. |
+| `taker_outcome_side` | String | Outcome side the taker took in the trade, `yes` or `no`. |
 | `taker_side` | String | Side the taker took in the trade, "yes" or "no". |
 | `ticker` | String | Ticker of the market the trade occurred in, e.g. "KXNFLGAME-26OCT08TBDAL-DAL". |
 | `trade_id` | String | Unique identifier of the trade, as a UUID string. |

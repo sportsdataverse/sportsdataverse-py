@@ -47,11 +47,11 @@ A one-row-per-player `DataFrame` with the documented schema (`espn_id`, `full_na
 | `last_name` | String | Last name of player |
 | `position` | String | Primary position as reported by NFL.com |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `jersey` | String |  |
+| `jersey` | String | Jersey number of the player as listed by ESPN, stored as text. |
 | `height` | Float64 | Official height, in inches |
 | `weight` | Float64 | Official weight, in pounds |
 | `birth_date` | String | Player birth date (sourced from NFL. Other sources may differ) |
-| `status` | String |  |
+| `status` | String | Player's roster status as reported by ESPN, stored as text. |
 | `headshot_url` | String | A URL string that points to player photos used by NFL.com (or sometimes ESPN) |
 | `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
 | `esb_id` | String | Player ID for Elias Sports Bureau |

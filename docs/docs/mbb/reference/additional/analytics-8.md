@@ -1,10 +1,58 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: test_positional–weighted_avg"
-sidebar_label: "Analytics: test_positional–weighted_avg"
+title: "Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg"
+sidebar_label: "Analytics: strength_of–weighted_avg"
 sidebar_position: 23
-description: "Men's college basketball — additional Python functions — Analytics: test_positional–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: test_positional–weighted_avg
+# Men's college basketball — additional Python functions — Analytics: strength_of–weighted_avg
+
+### strength_of_schedule {#strength_of_schedule}
+
+`strength_of_schedule(results: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
+
+Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `results` | `DataFrame` |  | Games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. Games without a result (null or equal scores, which is how ESPN ships one not played) are ignored, and so are games `status_type_completed` marks unfinished, when that column is there. |
+| `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). `results`' team ids (or ESPN's `home_id` / `away_id`) are cast to the dtype of `ratings['team_id']`. |
+| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (quad thresholds, HFA, bubble EM). |
+
+**Returns**
+
+One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. quad4_l, quality_wins`. `sos` is the mean opponent `adj_em` (rank 1 = hardest schedule); quads follow the NET venue-adjusted opponent-rank thresholds; `quality_wins` is Quad-1 + Quad-2 wins; `wab` is actual wins minus a bubble-quality team's expected wins against the same schedule. Empty input returns the schema with zero rows.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season year. |
+| `team_id` | String | Unique team identifier. |
+| `sos` | Float64 | Strength of schedule. |
+| `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
+| `wab` | Float64 | Wins above bubble. |
+| `quad1_w` | Int64 | Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad1_l` | Int64 | Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
+| `quad2_w` | Int64 | Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad2_l` | Int64 | Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
+| `quad3_w` | Int64 | Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad3_l` | Int64 | Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
+| `quad4_w` | Int64 | Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quad4_l` | Int64 | Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
+| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins (quad1_w + quad2_w). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a team id in `results` has no safe cast to `ratings['team_id']`'s dtype. |
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
+resume = strength_of_schedule(results, ratings)
+```
 
 ### test_positional_aware_filter {#test_positional_aware_filter}
 

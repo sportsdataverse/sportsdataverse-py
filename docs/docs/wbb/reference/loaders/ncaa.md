@@ -43,11 +43,11 @@ Release: [ncaa_wbb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
 | `game_time` | String | Game start time. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Seconds of game time elapsed since the opening tip when the event occurred, counting up across periods. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
+| `event_team` | String | Name of the team credited with the event, such as South Carolina. |
+| `event_description` | String | Play-by-play text of the event, giving the player or team, the action and any details, such as Jennifer Aadland, 3pt jumpshot missed. |
 | `player_1` | String | Name of the primary player credited on the event (shooter, fouler, rebounder, etc.), as scraped from stats.ncaa.org. |
 | `player_2` | String | Name of the secondary player on the event (e.g., the assister or the player subbed for), when present. |
 | `event_type` | String | Event / play type code (V2 PBP). |
@@ -71,7 +71,7 @@ Release: [ncaa_wbb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `status` | String | Status label. |
 | `is_garbage_time` | Boolean | Flag marking events in garbage time under the score-margin and clock rule of the pbp builder. |
 | `sub_deviate` | Int64 | Per-game count of substitution-tracking deviations found while walking lineups forward; nonzero flags imperfect substitution data. |
-| `contest_id` | String |  |
+| `contest_id` | String | Game identifier issued by stats.ncaa.org. |
 | `home_ncaa_team_id` | String | stats.ncaa.org team identifier for the home team. |
 | `home_espn_team_id` | Int32 | ESPN home team id (NA for bart-only rows). |
 | `away_ncaa_team_id` | String | stats.ncaa.org team identifier for the away team. |

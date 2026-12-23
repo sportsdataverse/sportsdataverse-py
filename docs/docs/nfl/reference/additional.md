@@ -81,7 +81,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [load_nfl_nextgen_stats](additional/nflverse-data-releases-2.md#load_nfl_nextgen_stats) | Load NFL NextGen Stats data going back to 2016. |
 | [load_nfl_officials](additional/nflverse-data-releases-2.md#load_nfl_officials) | Load NFL Officials information |
 | [load_nfl_pfr_advstats](additional/nflverse-data-releases-2.md#load_nfl_pfr_advstats) | Load Pro-Football Reference advanced statistics going back to 2018. |
-| [load_nfl_player_stats](additional/nflverse-data-releases-2.md#load_nfl_player_stats) | Load NFL player stats data |
+| [load_nfl_player_stats](additional/nflverse-data-releases-3.md#load_nfl_player_stats) | Load NFL player stats data |
 | [load_nfl_players](additional/nflverse-data-releases-3.md#load_nfl_players) | Load the nflverse NFL player-identity master. |
 | [load_nfl_schedule](additional/nflverse-data-releases-3.md#load_nfl_schedule) | Load NFL schedule data |
 | [load_nfl_team_stats](additional/nflverse-data-releases-3.md#load_nfl_team_stats) | Load NFL team stats data going back to 1999 |
@@ -169,7 +169,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [fg_make_probability](additional/models-and-calculators-8.md#fg_make_probability) | Predict FG make probability from the bundled `fg_model` (public wrapper). |
 | [fit_nfl_field_position_ep](additional/models-and-calculators-8.md#fit_nfl_field_position_ep) | Fit the NFL EP-by-starting-yardline curve from released `espn_nfl_pbp` plays. |
 | [get_2pt_probs](additional/models-and-calculators-8.md#get_2pt_probs) | The PAT-vs-2pt decision surface for post-touchdown states (CFB-shaped). |
-| [get_2pt_wp](additional/models-and-calculators-8.md#get_2pt_wp) | Win probability of the PAT-vs-2pt choice after a touchdown (nfl4th `get_2pt_wp`). |
+| [get_2pt_wp](additional/models-and-calculators-9.md#get_2pt_wp) | Win probability of the PAT-vs-2pt choice after a touchdown (nfl4th `get_2pt_wp`). |
 | [get_4th_down_probs](additional/models-and-calculators-9.md#get_4th_down_probs) | Full 4th-down decision surface (nfl4th `add_4th_probs`) + recommendation. |
 | [get_fg_wp](additional/models-and-calculators-10.md#get_fg_wp) | Expected win probability of attempting a field goal (nfl4th `get_fg_wp`). |
 | [get_go_wp](additional/models-and-calculators-11.md#get_go_wp) | Expected win probability of going for it on 4th down (nfl4th `get_go_wp`). |

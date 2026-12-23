@@ -231,7 +231,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`fa
 | [`espn_nhl_season_info`](reference/core/season#espn_nhl_season_info) | [`espn_nhl_season_info`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_info.html) |
 | [`espn_nhl_season_players`](reference/core/season#espn_nhl_season_players) | [`espn_nhl_season_players`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_players.html) |
 | [`espn_nhl_season_pointer`](reference/core/season#espn_nhl_season_pointer) | [`espn_nhl_season_pointer`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_pointer.html) |
-| [`espn_nhl_season_powerindex`](reference/core/season#espn_nhl_season_powerindex) | [`espn_nhl_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex.html) |
+| [`espn_nhl_season_powerindex`](reference/core/season-2#espn_nhl_season_powerindex) | [`espn_nhl_season_powerindex`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex.html) |
 | [`espn_nhl_season_powerindex_leaders`](reference/core/season-2#espn_nhl_season_powerindex_leaders) | [`espn_nhl_season_powerindex_leaders`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_powerindex_leaders.html) |
 | [`espn_nhl_season_team`](reference/core/season#espn_nhl_season_team) | [`espn_nhl_season_team`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_team.html) |
 | [`espn_nhl_season_teams`](reference/core/season#espn_nhl_season_teams) | [`espn_nhl_season_teams`](https://fastRhockey.sportsdataverse.org/reference/espn_nhl_season_teams.html) |

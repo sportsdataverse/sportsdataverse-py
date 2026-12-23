@@ -282,15 +282,15 @@ see the core function's Returns table.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `inning` | Int64 |  |
-| `half` | String |  |
-| `base_state` | String |  |
-| `outs` | Int64 |  |
+| `game_id` | String | ESPN identifier for the game. |
+| `inning` | Int64 | Inning in which the play took place, starting at 1. |
+| `half` | String | Half of the inning in which the play took place: `top` or `bottom`. |
+| `base_state` | String | Bases occupied before the play, as three characters for first, second and third, with an underscore for an empty base (such as `1_3`). |
+| `outs` | Int64 | Number of outs in the half-inning, paired with `base_state` to give the base-out state for the play. |
 | `runs_before` | Int64 |  |
 | `runs_after` | Int64 |  |
-| `batting_team_id` | String |  |
-| `play_seq` | Int64 |  |
+| `batting_team_id` | String | ESPN identifier for the team at bat. |
+| `play_seq` | Int64 | Sequence number giving the play's place in the play order. |
 | `score_diff` | Int64 |  |
 
 **Example**

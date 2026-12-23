@@ -15,19 +15,19 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | col_name | type | description |
 |---|---|---|
 | `contest_id` | String | NCAA contest identifier for the game, as a numeric string (e.g., "5336664"). |
-| `drive_number` | Int64 | Sequential drive number within the game (1-indexed). |
-| `play_number` | Int64 | Sequential play number within the game (1-indexed). |
-| `offense` | String | Full name of the offense (team in possession) on the play. |
-| `drive_result` | String | Drive result code (`drive_`-prefixed; every drive-level column is carried with this prefix). |
+| `drive_number` | Int64 | Sequence number of the drive within the game, starting at 1 and counting both teams' possessions. |
+| `play_number` | Int64 | Sequence number of the play within its drive, starting at 1. |
+| `offense` | String | Name of the team in possession on the drive, such as Boise St. |
+| `drive_result` | String | Short code for how the drive containing the play ended, such as TD, PUNT or DOWNS. |
 | `drive_scored` | Boolean | Whether the possession containing this play ended in points for the offense. |
-| `down` | Int64 | Down of the play (1-4). |
+| `down` | Int64 | Down on which the play was run, from 1 to 4. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
-| `yard_line` | String | Field-position yard line at the start of the play (0-50 scale from the offense's side). |
+| `yard_line` | String | Ball position at the snap, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU42. |
 | `yard_line_side` | String | Which team's territory the ball was on at the snap ('OFF' own side, 'DEF' opponent side); pairs with yard_line_number for absolute field position. |
 | `yard_line_number` | Int64 | Yard line at the snap (0-50); pairs with yard_line_side for absolute field position. |
 | `play_type` | String | CFBD play type label (e.g. "Rush", "Pass Reception", "Field Goal Good"). |
 | `clock` | String | Game clock display value at the play (`MM:SS`). |
-| `yards_gained` | Int64 | Net yards gained by the offense on the play. |
+| `yards_gained` | Int64 | Yards gained by the offense on the play, negative for a loss. |
 | `formation` | String | Offensive formation or personnel grouping reported for the play (e.g. 'Shotgun', 'I-Formation'), when the source narrative names it. |
 | `passer` | String | Name of the player who threw the pass on the play, usually in "Last,First" form (e.g., "Rourke,Kurtis"). |
 | `rusher` | String | Name of the ball carrier on a rushing play, usually in "Last,First" form (e.g., "Joseph,Lexington"). |
@@ -52,22 +52,22 @@ Release: [ncaa_mfb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/
 | `return_yards` | Int64 | Return yards on a kickoff or punt, parsed from the play text's "return N yards"; null on all other plays (interception and fumble returns are not captured) and on kicks with no return. |
 | `punt_yards` | Int64 | Gross yards traveled on a punt, before any return. |
 | `fg_distance` | Int64 | Distance in yards of a field goal attempt. |
-| `fg_made` | Boolean | TRUE when the field goal attempt was successful. |
+| `fg_made` | Boolean | True when the play was a successful field goal. |
 | `is_first_down` | Boolean | Whether the play resulted in a first down for the offense. |
 | `is_touchdown` | Boolean | Whether the play resulted in a touchdown. |
 | `is_safety` | Boolean | Whether the play resulted in a safety. |
 | `is_fumble` | Boolean | Whether a fumble occurred on the play, regardless of which team recovered it. |
-| `is_turnover` | Boolean | `TRUE` if the play was a turnover. |
+| `is_turnover` | Boolean | True when the play resulted in a turnover. |
 | `turnover_type` | String | Kind of turnover on the play, if any (e.g. 'interception', 'fumble lost'); null when no turnover occurred. |
 | `out_of_bounds` | Boolean | True when the play text mentions "out of bounds", false otherwise; null on non-play rows (drive starts, period markers, timeouts, coin tosses). |
 | `no_play` | Boolean | Whether the play was negated (e.g. by a penalty on the preceding down) and is excluded from drive/stat totals. |
 | `fair_catch` | Boolean | Whether the returner called a fair catch on a kickoff or punt. |
-| `penalty_flag` | Boolean | TRUE when a penalty was flagged on the play. |
+| `penalty_flag` | Boolean | True when a penalty was called on the play. |
 | `penalty_team` | String | Abbreviation of the penalized team (e.g., "IND"); null when no penalty was recorded. |
 | `penalty_type` | String | Name of the penalty called on the play (e.g., "False Start", "Personal Foul"); null when no penalty occurred. |
 | `penalty_player` | String | Name of the player penalized on the play, when a penalty occurred. |
 | `penalty_yards` | Int64 | Yards assessed for the penalty on the play; null when no penalty occurred. |
-| `end_yard_line` | String | Yard line at the end of the play. |
+| `end_yard_line` | String | Ball position at the end of the play, written as the abbreviation of the team whose side it is on plus the yard line, such as BSU34. |
 | `play_text` | String | Free-form text description of the play from the CFBD feed. |
 | `espn_game_id` | String |  |
 | `season` | Int64 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
@@ -84,12 +84,12 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | ESPN game identifier. |
-| `id_play` | Int64 | Unique CFBD play identifier (concatenates game_id and play index). |
-| `drive_id` | Int64 | CFBD drive identifier the play belongs to. |
+| `id_play` | Int64 | Unique play identifier, made of the `game_id` followed by the `game_play_number` padded to four digits. |
+| `drive_id` | Int64 | Unique drive identifier, made of the `game_id` followed by the `drive_number` padded to two digits. |
 | `game_play_number` | Int64 | Sequential play number within the game (excludes timeouts/end markers). |
-| `half_play_number` | Int64 | Sequential play number within the current half. |
-| `drive_play_number` | Int64 | Sequential play number within the current drive. |
-| `drive_number` | Int64 | Sequential drive number within the game (1-indexed). |
+| `half_play_number` | Int64 | Sequential play number within the half. |
+| `drive_play_number` | Int64 | Sequential play number within the drive. |
+| `drive_number` | Int64 | Sequential drive number within the game, counting both teams' drives. |
 | `season` | Int64 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 | `year` | Int64 | Four-digit season year (e.g. 2019). |
 | `week` | Int64 | Game week of the season. |
@@ -97,75 +97,75 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `half` | Int64 | Half indicator (1 or 2). |
 | `clock.minutes` | Int64 | Minutes remaining on the game clock at the start of the play (cfbfastR schema column). |
 | `clock.seconds` | Int64 | Seconds remaining within the current minute on the game clock at the start of the play (cfbfastR schema column). |
-| `TimeSecsRem` | Int64 | Seconds remaining in the half at the start of the play. |
+| `TimeSecsRem` | Int64 | Seconds remaining in regulation at the start of the play, counting down from 3600 across all four quarters. |
 | `Under_two` | Boolean | TRUE when under two minutes remain in the half. |
-| `pos_team` | String | Team name in possession at the start of the play (offense, kickoff-aware). |
-| `def_pos_team` | String | Team name on defense at the start of the play. |
-| `offense_play` | String | Offensive team name as labeled by CFBD on the play. |
-| `defense_play` | String | Defensive team name as labeled by CFBD on the play. |
+| `pos_team` | String | Name of the team with possession on the play. |
+| `def_pos_team` | String | Name of the team defending against the team with possession (`pos_team`). |
+| `offense_play` | String | Name of the team on offense for the play. |
+| `defense_play` | String | Name of the team on defense for the play. |
 | `home` | String | Home team name. |
 | `away` | String | Away team name. |
-| `pos_team_score` | Int64 | Score for the team in possession at the start of the play. |
-| `def_pos_team_score` | Int64 | Score for the defensive team at the start of the play. |
-| `offense_score` | Int64 | Offense team score at the start of the play. |
-| `defense_score` | Int64 | Defense team score at the start of the play. |
-| `pos_score_diff` | Int64 | Score differential from the possession team's perspective. |
-| `score_pts` | Int64 | Points scored on the play. |
+| `pos_team_score` | Int64 | Game score of the team with possession (`pos_team`). |
+| `def_pos_team_score` | Int64 | Game score of the team defending against the team with possession (`def_pos_team`). |
+| `offense_score` | Int64 | Game score of the team on offense (`offense_play`). |
+| `defense_score` | Int64 | Game score of the team on defense (`defense_play`). |
+| `pos_score_diff` | Int64 | Score margin for the team with possession, `pos_team_score` minus `def_pos_team_score`, negative when it trails. |
+| `score_pts` | Int64 | Net points on the play for the team in `pos_team`, its points minus the opponent's, such as 6, 3 or 1. Negative when the opponent scores, as on a defensive touchdown or a safety, and 0 when neither team scores. |
 | `scoring_play` | Boolean | `TRUE` if the play resulted in a score. |
 | `scoring` | Boolean | TRUE when the play results in a score (TD, FG, safety, two-point conversion). |
-| `down` | Int64 | Down of the play (1-4). |
+| `down` | Int64 | Down of the play, from 1 to 4. |
 | `distance` | Int64 | Yards to gain for a first down (or to the goal line in goal-to-go situations). |
-| `yard_line` | String | Field-position yard line at the start of the play (0-50 scale from the offense's side). |
-| `yards_to_goal` | Int64 | Distance in yards from the offense's spot to the opponent's goal line (0-100). |
-| `yards_to_goal_end` | Int64 | Yards to opponent end zone at the end of the play. |
-| `Goal_To_Go` | Boolean | TRUE when the offense is in a goal-to-go situation. |
-| `log_ydstogo` | Float64 | Natural log of distance-to-go (model feature). |
-| `yards_gained` | Int64 | Net yards gained by the offense on the play. |
+| `yard_line` | String | Field position at the start of the play, as the abbreviation of the team whose side of the field it is on plus the yard line, such as ISU35. |
+| `yards_to_goal` | Int64 | Yards from the line of scrimmage to the opponent's goal line at the start of the play. |
+| `yards_to_goal_end` | Int64 | Yards remaining to the goal line at the end of the play. |
+| `Goal_To_Go` | Boolean | True when the play is a goal-to-go situation. |
+| `log_ydstogo` | Float64 | Natural logarithm of the yards to go, so 0.0 means 1 yard to go. |
+| `yards_gained` | Int64 | Yards gained on the play, negative for a loss. |
 | `play_type` | String | CFBD play type label (e.g. "Rush", "Pass Reception", "Field Goal Good"). |
-| `orig_play_type` | String | Original CFBD play type label before cfbfastR cleaning. |
+| `orig_play_type` | String | Play type as a lowercase category label, such as `rush`, `extra_point` or `period_marker`. |
 | `play_text` | String | Free-form text description of the play from the CFBD feed. |
-| `rush` | Boolean | Binary flag for a rushing play. |
-| `rush_td` | Boolean | Binary flag for a rushing touchdown. |
-| `pass` | Boolean | Binary flag for a passing play (includes sacks). |
-| `pass_td` | Boolean | Binary flag for a passing touchdown. |
-| `pass_attempt` | Boolean | Binary flag for a pass attempt. |
-| `completion` | Boolean | Binary flag for a completed pass. |
-| `target` | Boolean | Binary flag for a targeted receiver on the play. |
-| `sack` | Boolean | Binary flag for a sack (duplicate of sack_vec for downstream use). |
+| `rush` | Boolean | True when the play is a rush. |
+| `rush_td` | Boolean | True when the play is a rushing touchdown. |
+| `pass` | Boolean | True when the play is a pass play. |
+| `pass_td` | Boolean | True when the play is a passing touchdown. |
+| `pass_attempt` | Boolean | True when the play counts as a pass attempt. |
+| `completion` | Boolean | True when the play is a completed pass. |
+| `target` | Boolean | True when the play has a pass target, meaning a pass thrown to a receiver. |
+| `sack` | Boolean | True when the quarterback was sacked on the play. |
 | `sack_vec` | Boolean | Binary flag for a sack play. |
-| `int` | Boolean | Binary flag for an interception. |
-| `int_td` | Boolean | Binary flag for an interception returned for a touchdown. |
-| `turnover_vec` | Boolean | Binary flag for any play classified as a turnover. |
-| `downs_turnover` | Boolean | Binary flag for a turnover on downs. |
-| `touchdown` | Boolean | Binary flag for a touchdown (duplicate of td_play for downstream use). |
-| `td_play` | Boolean | Binary flag for a touchdown play. |
-| `safety` | Boolean | Binary flag for a safety. |
-| `fumble_vec` | Boolean | Binary flag for a play involving a fumble. |
-| `punt` | Boolean | Binary flag for a punt play. |
-| `punt_play` | Boolean | Binary flag for any punt-related play (includes blocks/returns). |
-| `kickoff_play` | Boolean | Binary flag for a kickoff play. |
+| `int` | Boolean | True when a pass was intercepted on the play. |
+| `int_td` | Boolean | True when the play had both an interception and a touchdown. Which team scored is not checked. |
+| `turnover_vec` | Boolean | True when the play is flagged as a turnover. |
+| `downs_turnover` | Boolean | True when the play ended in a turnover on downs. |
+| `touchdown` | Boolean | True when a touchdown was scored on the play. |
+| `td_play` | Boolean | True when a touchdown was scored on the play. |
+| `safety` | Boolean | True when the play resulted in a safety. |
+| `fumble_vec` | Boolean | True when there was a fumble on the play. |
+| `punt` | Boolean | True when the play was a punt. |
+| `punt_play` | Boolean | True when the play was a punting play. |
+| `kickoff_play` | Boolean | True when the play was a kickoff. |
 | `kick_play` | Boolean | Binary flag for any kicking play (kickoff or field goal). |
-| `fg_inds` | Boolean | Binary flag for a field goal attempt. |
-| `fg_made` | Boolean | TRUE when the field goal attempt was successful. |
-| `punt_blocked` | Boolean | Binary flag for a blocked punt. |
-| `punt_fair_catch` | Boolean | Binary flag for a punt fair catch. |
-| `firstD_by_yards` | Boolean | Binary flag for a new first down via yards gained. |
-| `firstD_by_penalty` | Boolean | Binary flag for a new first down via penalty. |
-| `penalty_flag` | Boolean | TRUE when a penalty was flagged on the play. |
-| `penalty_no_play` | Boolean | TRUE when the penalty nullified the play (no play counted). |
-| `penalty_declined` | Boolean | TRUE when the penalty was declined. |
-| `penalty_offset` | Boolean | TRUE when offsetting penalties were called. |
-| `penalty_text` | String | TRUE when penalty information is detectable in the play text. |
-| `yds_penalty` | Int64 | Yardage assessed on the penalty. |
-| `rusher_player_name` | String | Name of the rusher on a rushing play. |
-| `passer_player_name` | String | Name of the passer on a passing play. |
-| `receiver_player_name` | String | Name of the receiver on a passing play. |
-| `interception_player_name` | String | Name of the defender credited with the interception. |
-| `punter_player_name` | String | Name of the punter. |
-| `punt_returner_player_name` | String | Name of the punt returner. |
-| `fg_kicker_player_name` | String | Name of the field goal kicker. |
-| `kickoff_player_name` | String | Name of the kickoff specialist. |
-| `kickoff_returner_player_name` | String | Name of the kickoff returner. |
+| `fg_inds` | Boolean | True when the play was a field goal attempt. |
+| `fg_made` | Boolean | True when the field goal attempt was good, and False when it was not. |
+| `punt_blocked` | Boolean | True when the punt was blocked. |
+| `punt_fair_catch` | Boolean | True when the punt was fielded with a fair catch. |
+| `firstD_by_yards` | Boolean | True when the play was a first down and no penalty was flagged on it. |
+| `firstD_by_penalty` | Boolean | True when the play was a first down and a penalty was flagged on it. Whether the penalty caused the first down is not checked. |
+| `penalty_flag` | Boolean | True when a penalty was called on the play. |
+| `penalty_no_play` | Boolean | True when a penalty caused the down to be ruled no play. |
+| `penalty_declined` | Boolean | True when a penalty on the play was declined. |
+| `penalty_offset` | Boolean | True when penalties on the play offset each other. |
+| `penalty_text` | String | Name of the penalty called on the play, such as Pass Interference. |
+| `yds_penalty` | Int64 | Length of the penalty on the play, in yards. |
+| `rusher_player_name` | String | Player who ran the ball on the play, as First Last. |
+| `passer_player_name` | String | Player who threw the pass on the play, as First Last. |
+| `receiver_player_name` | String | Receiver the play text names on a pass play, as First Last. |
+| `interception_player_name` | String | Defender who intercepted the pass, as First Last. |
+| `punter_player_name` | String | Player who punted the ball, as First Last. |
+| `punt_returner_player_name` | String | Player named as the returner on a punt, as First Last; can be filled when `yds_punt_return` is null. |
+| `fg_kicker_player_name` | String | Kicker on a field goal attempt, as First Last; can also be filled on rows where `yds_fg` is null. |
+| `kickoff_player_name` | String | Player who kicked off, as First Last. |
+| `kickoff_returner_player_name` | String | Player named as the returner on a kickoff, as First Last. |
 | `solo_tackle_1_player_name` | String | The tackler, when the text names exactly one on a non-sack play, as "First Last" (ESPN's CFB encoding of a solo tackle). |
 | `assist_tackle_1_player_name` | String | First of two tacklers the text names on a non-sack play ("First Last"). ESPN's CFB feed encodes a shared tackle as two assisted tackles, so two names fill assist_tackle_1/2 and leave solo_tackle_1 null. |
 | `assist_tackle_2_player_name` | String | Second of two tacklers the text names on a non-sack play ("First Last"); see assist_tackle_1_player_name. |
@@ -180,27 +180,27 @@ Release: [ncaa_mfb_pbp_cfbfastr](https://github.com/sportsdataverse/sportsdatave
 | `long_snapper_player_name` | String | Long snapper on a kick try or field goal, from the text's "(H: ..., LS: ...)" note, as "First Last". |
 | `formation` | String | The page's own formation label at the start of the play text ('Shotgun', 'No Huddle-Shotgun', 'Wildcat', 'Pistol', ...); null when the text names none. |
 | `out_of_bounds` | Boolean | Whether the play text says the ball carrier went out of bounds. |
-| `yds_rushed` | Int64 | Rushing yards gained on the play. |
-| `yds_receiving` | Int64 | Receiving yards gained on the play. |
-| `yds_sacked` | Int64 | Yards lost on the sack. |
-| `yds_punted` | Int64 | Yards the ball traveled on the punt. |
+| `yds_rushed` | Int64 | Yards gained on the rush, negative when the play lost yardage. |
+| `yds_receiving` | Int64 | Receiving yards gained on the play, negative when the catch lost yardage. |
+| `yds_sacked` | Int64 | Yards lost on the sack, given as a positive number. |
+| `yds_punted` | Int64 | Distance of the punt in yards, separate from any return yardage in `yds_punt_return`. |
 | `yds_punt_return` | Int64 | Yards gained on the punt return. |
-| `yds_kickoff` | Int64 | Yards the ball traveled on the kickoff. |
+| `yds_kickoff` | Int64 | Distance of the kickoff in yards, separate from any return yardage in `yds_kickoff_return`. |
 | `yds_kickoff_return` | Int64 | Yards gained on the kickoff return. |
-| `yds_int_return` | Int64 | Yards gained on an interception return. |
+| `yds_int_return` | Int64 | Yards gained on the interception return. |
 | `yds_fg` | Int64 | Distance of the field goal attempt in yards. |
-| `drive_result` | String | Drive result code (`drive_`-prefixed; every drive-level column is carried with this prefix). |
-| `drive_scoring` | Boolean | Binary flag for a scoring drive. |
+| `drive_result` | String | Short code for how the drive ended, such as PUNT, TD or DOWNS. |
+| `drive_scoring` | Boolean | True when the drive ended in a score. |
 | `ot_synthesized` | Boolean | Whether this row's overtime clock/period fields were synthesized rather than sourced directly -- stats.ncaa.org reports no running clock in overtime, so OT plays are assigned a synthetic countdown. |
 | `game_completed` | Boolean | Whether the game is over, repeated on every row - the score is not tied and the page printed "End of game" in the fourth quarter or later (pages from 2021 also print it at halftime, which does not count) or, without that line, its last printed clock reads 0:00 in the fourth quarter or later with no touchdown waiting on its try. In overtime the line that ended regulation makes it true as soon as the overtime score is untied, even while overtime goes on. add_ep_wp reads it. |
-| `lag_pos_team` | String | Possession team on the previous play (lag value). |
-| `lead_pos_team` | String | Possession team on the next play (lead value). |
-| `lag_play_type` | String | Play type on the previous play (lag value). |
-| `lead_play_type` | String | Play type on the next play (lead value). |
-| `lag_play_text` | String | Play text from the previous play (lag value). |
-| `lead_play_text` | String | Play text from the next play (lead value). |
+| `lag_pos_team` | String | Team in possession on the previous play, the prior row's `pos_team`. |
+| `lead_pos_team` | String | Name of the team in `pos_team` on the next play. |
+| `lag_play_type` | String | Play type description of the previous play, such as Pass Reception. |
+| `lead_play_type` | String | Play type description of the next play, such as Pass Incompletion. |
+| `lag_play_text` | String | Play description text of the previous play. |
+| `lead_play_text` | String | Play description text of the next play. |
 | `change_of_pos_team` | Boolean | Binary flag for change of possession-team on the play. |
-| `play_after_turnover` | Boolean | Binary flag indicating the play immediately following a turnover. |
+| `play_after_turnover` | Boolean | True when the play comes right after a turnover. |
 | `n_plays_in_game` | UInt32 | Total number of plays in the game this row belongs to, repeated on every row for convenience. |
 | `espn_game_id` | String |  |
 
@@ -216,20 +216,20 @@ Release: [ncaa_mfb_drives](https://github.com/sportsdataverse/sportsdataverse-da
 | col_name | type | description |
 |---|---|---|
 | `contest_id` | String | NCAA contest identifier of the game the drive belongs to, stored as a string (e.g., "5336664"). |
-| `drive_number` | Int64 | Sequential drive number within the game (1-indexed). |
+| `drive_number` | Int64 | Sequence number of the drive within the game, counted across both teams and starting at 1. |
 | `quarter` | Int64 | Quarter in which the drive started (1-4 for regulation, 5+ for overtime periods). |
 | `period` | Int64 | Period (quarter) number. |
 | `team` | String | Team name. |
-| `start_period` | Int64 | Period (quarter) in which the drive starts. |
+| `start_period` | Int64 | Period of the game in which the drive started, with 1-4 for the four quarters. |
 | `start_how` | String | How the drive began (e.g. 'Kickoff', 'Interception', 'Fumble', 'Downs', 'Punt'). |
-| `start_clock` | String | Game clock display value at the start of the drive. |
-| `start_yard_line` | String | Yard line at the start of the play. |
-| `end_period` | Int64 | Period (quarter) in which the drive ends. |
+| `start_clock` | String | Game clock when the drive started, as time remaining in the period in MM:SS format. |
+| `start_yard_line` | String | Field position where the drive started, as a team abbreviation for the side of the field followed by the yard line, such as MSU25. |
+| `end_period` | Int64 | Period of the game in which the drive ended, with 1-4 for the four quarters. |
 | `end_how` | String | How the drive ended (e.g. 'Touchdown', 'Punt', 'Interception', 'Fumble', 'End of Half'). |
-| `end_clock` | String | Game clock display value at the end of the drive. |
-| `end_yard_line` | String | Yard line at the end of the play. |
+| `end_clock` | String | Game clock when the drive ended, as time remaining in the period in MM:SS format. |
+| `end_yard_line` | String | Field position where the drive ended, as a team abbreviation for the side of the field followed by the yard line, such as DUQ31. |
 | `n_plays` | Int64 | Number of plays run during the drive. |
-| `yards` | Int64 | Total yards gained on the drive. |
+| `yards` | Int64 | Net yards gained on the drive, negative when the team lost ground. |
 | `espn_game_id` | String |  |
 | `season` | Int64 | Season as a 4-digit starting year (integer). A 'YYYY-YY' string is not accepted. |
 
@@ -380,10 +380,10 @@ Release: [ncaa_mfb_player_stats](https://github.com/sportsdataverse/sportsdatave
 | `ko_ret_yds` | String | Kickoff return yards. |
 | `kick_ret_tds` | String | Touchdowns scored on kick returns. |
 | `long_kor` | String | Longest kickoff return, in yards. |
-| `sacks` | String | Team sacks. |
+| `sacks` | String | Sacks credited on defense in the game, with half sacks counted as 0.5. |
 | `solo_tack` | String | Solo (unassisted) tackles. |
 | `asst_tack` | String | Assisted tackles. |
-| `tackles` | String | Team tackles. |
+| `tackles` | String | Tackles recorded in the game, with solo and assisted tackles also listed separately in `solo_tack` and `asst_tack`. |
 | `fgm` | String |  |
 | `fga` | String |  |
 | `fg_blocks_allowed` | String | Field goals blocked against the player's unit. |

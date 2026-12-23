@@ -60,21 +60,21 @@ Team details.
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
-| `oppositeteam` | String |  |
+| `yearawarded` | Int64 | Year the team won the championship, as a four-digit year such as 1949. |
+| `oppositeteam` | String | Name of the opponent the team beat to win the championship, sometimes with the franchise's current nickname in parentheses, such as Syracuse Nationals (76ers). |
 
 **TeamAwardsConf**
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
+| `yearawarded` | Int64 | Four-digit year in which the team was awarded the conference title. |
 | `oppositeteam` | String |  |
 
 **TeamAwardsDiv**
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
+| `yearawarded` | Int64 | Year the team was awarded the division title, as a four-digit number. |
 | `oppositeteam` | String |  |
 
 **TeamHof**
@@ -85,7 +85,7 @@ Team details.
 | `player` | String | Player name. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `jersey` | String | Jersey number worn by the player. |
-| `seasonswithteam` | String |  |
+| `seasonswithteam` | String | Season or seasons the Hall of Fame player spent with the team, given as 4-digit years separated by commas, such as 2013, 2020, 2022. |
 | `year` | Int64 | 4-digit year. |
 
 **TeamRetired**
@@ -96,7 +96,7 @@ Team details.
 | `player` | String | Player name. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `jersey` | String | Jersey number worn by the player. |
-| `seasonswithteam` | String |  |
+| `seasonswithteam` | String | Span of years the person was with the team, written as start and end years joined by a hyphen, such as 1996-2016. |
 | `year` | Int64 | 4-digit year. |
 
 **TeamAwardsCommCup**
@@ -627,9 +627,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique NBA Stats identifier of the player whose on-court or off-court status the row's team stats are split by. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status the row's team stats are split by, in 'Last, First' format. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `w` | String | Wins. |
 | `l` | String | Losses. |
@@ -704,9 +704,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique NBA Stats identifier of the player whose time on the court defines the team's shooting split. |
+| `vs_player_name` | String | Name of the player identified by `vs_player_id`, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row, with On meaning the player was on the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -720,9 +720,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique NBA Stats identifier of the player the team is compared against, whose on-court or off-court status defines the split. |
+| `vs_player_name` | String | Name of the player identified by `vs_player_id`, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -749,9 +749,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique NBA Stats identifier of the versus player whose on-court status the team's shooting is split by. |
+| `vs_player_name` | String | Name of the versus player identified by `vs_player_id`, in last name, first name format. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -765,9 +765,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique NBA Stats identifier of the player whose on-court or off-court status the row's team shooting is split by. |
+| `vs_player_name` | String | Name of the player identified by `vs_player_id`, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |

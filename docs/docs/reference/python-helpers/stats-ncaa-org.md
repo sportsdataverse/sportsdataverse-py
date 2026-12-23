@@ -27,7 +27,7 @@ see the core function's Returns table.
 | col_name | type | description |
 |---|---|---|
 | `base_state` | String | 3-char base occupancy code ("_" = empty, "1"/"2"/"3" = occupied), e.g. "1_3" for runners on first and third. |
-| `outs` | Int64 |  |
+| `outs` | Int64 | Number of outs in the half-inning at the start of the plate appearance, which together with `base_state` defines the base-out state. |
 | `run_expectancy` | Float64 | Empirical mean runs scored from this state through the end of the half-inning (RE24), fit on plate appearances outside the bottom of the 7th inning and later. |
 | `n` | Int64 | Number of plate appearances observed starting in this base-out state, excluding the bottom of the 7th inning and later. |
 
@@ -57,15 +57,15 @@ see the core function's Returns table.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `inning` | Int64 |  |
-| `half` | String |  |
-| `base_state` | String |  |
-| `outs` | Int64 |  |
+| `game_id` | String | ESPN event id of the college softball game. |
+| `inning` | Int64 | Inning in which the play took place, starting at 1. |
+| `half` | String | Half of the inning in which the play took place, top or bottom. |
+| `base_state` | String | Which bases are occupied by runners, paired with `outs` to look up run expectancy. |
+| `outs` | Int64 | Number of outs in the half-inning, paired with `base_state` to look up run expectancy. |
 | `runs_before` | Int64 |  |
 | `runs_after` | Int64 |  |
-| `batting_team_id` | String |  |
-| `play_seq` | Int64 |  |
+| `batting_team_id` | String | ESPN team id of the team at bat. |
+| `play_seq` | Int64 | Sequence number that places the play in order. |
 | `score_diff` | Int64 |  |
 
 **Example**
@@ -96,12 +96,12 @@ see the core function's Returns table.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
+| `game_id` | String | ESPN id of the game in which the plate appearance took place. |
 | `play_seq` | Int64 | 0-based game-global plate-appearance order (sorted by ESPN atBatId); joins back to college_softball_state. |
 | `re_before` | Float64 | RE24 of the base-out state before the PA, looked up in the matrix fit on the same state frame; 0.0 when that state is absent from the matrix. |
 | `re_after` | Float64 | RE24 of the base-out state after the PA (the next PA's before-state in the same half-inning); 0.0 for the last PA of a half-inning. |
 | `run_value` | Float64 | re_after minus re_before, plus runs scored on the play (change in the combined cumulative score). |
-| `wpa` | Float64 |  |
+| `wpa` | Float64 | Win probability added, the change in win probability credited to the plate appearance. |
 
 **Example**
 

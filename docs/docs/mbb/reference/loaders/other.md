@@ -83,7 +83,7 @@ Published seasons: every season from the floor except 2004 and 2005, which the r
 | `media_id` | String | Media identifier (video / image). |
 | `score_source` | String | Where this game's home_score/away_score come from: 'rebuilt' (summed from the scoring plays and equal to the official final on the last play) or 'espn' (ESPN's per-play values, kept when the rebuild misses the final or the game has no final). Absent from seasons published before the repair. Select it by name: it is the play-by-play builder's last column, but a release can carry columns after it. |
 | `pregame_home_prob` | Float64 | Model's pre-game win probability for the home team (0-1), constant within a game. Present only on assets published with the WP model (2003, 2006-07 to 2019-20 and the 2021+ republishes); absent on other seasons (rules/mbb.yaml#mbb-2003-pbp-wp-columns). |
-| `home_win_prob` | Float64 |  |
+| `home_win_prob` | Float64 | Estimated probability that the home team wins the game, given at each play, on a 0 to 1 scale where higher favors the home team. |
 
 ```python
 load_mbb_pbp(seasons=2024)

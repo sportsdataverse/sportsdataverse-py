@@ -287,7 +287,7 @@ Team dash lineups.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_id` | String |  |
+| `group_id` | String | NBA Stats player ids of the lineup's members, joined by hyphens with a leading and trailing hyphen. |
 | `group_name` | String | The lineup's players as a ' - ' separated string of abbreviated names (two to five players, by group_quantity). |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `w` | Int64 | Games won, out of the games the row covers. |
@@ -341,7 +341,7 @@ Team dash lineups.
 | `pfd_rank` | Int64 | Rank for personal fouls drawn within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `pts_rank` | Int64 | Rank for points within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `plus_minus_rank` | Int64 | Rank for plus-minus within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
-| `sum_time_played` | Int64 |  |
+| `sum_time_played` | Int64 | Total time the lineup played, on a scale where 3000 equals one minute on court for a five-player lineup. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

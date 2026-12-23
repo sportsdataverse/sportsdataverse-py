@@ -523,8 +523,8 @@ Get a league resource
 |---|---|---|
 | `league_id` | Int64 | Sleeper league id, as a string. |
 | `league_abbr` | String | Short CBS code for the league, e.g. NFL, NHL, NCAAB, EPL. |
-| `league_name` | String |  |
-| `sport_id` | Int64 |  |
+| `league_name` | String | Full name of the league, such as National Football League. |
+| `sport_id` | Int64 | CBS id of the sport the league plays, as an integer; the NFL carries 1. |
 | `league_type` | String | Single-character CBS classification code for the league; all seventeen captured leagues carry M and CBS does not publish the rest of the code set. |
 | `teams` | String |  |
 | `color_primary` | String | Primary brand color of the league as six hex digits, inconsistently prefixed with a hash (#003369 for the NFL, 002D72 for MLB); null for the leagues CBS carries no palette for. |
@@ -706,7 +706,7 @@ Get team resources associated to a season
 | `color_hex_dex` | String | Six-digit team color drawn from CBS's own color index, with no leading hash and an empty string where unset; it can differ slightly from color_primary_hex (96223E against 97233f for the Arizona Cardinals). |
 | `color_primary_hex` | String | Team's primary color as six hex digits with no leading hash, e.g. 97233f. |
 | `color_secondary_hex` | String | Team's secondary color as six hex digits with no leading hash, e.g. 000000. |
-| `players` | String |  |
+| `players` | String | Nested list of the team's player records, JSON-encoded, with `[]` when the list is empty. |
 | `league` | String | Nested league record for the team, JSON-encoded when present; null unless requested. |
 | `standings` | String | Nested standings sub-resource for the team, JSON-encoded when present; null unless the request asked for it through the endpoint's resources parameter, which defaults to none. |
 | `conference` | String | Nested conference record for the team, JSON-encoded when present; null unless requested. |

@@ -115,7 +115,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String |  |
+| `group` | String | Title of the group (bucket) under which Fox lists the conference in its directory. |
 | `fox_id` | String | Fox group id of the conference as a string, the trailing number of content_uri (e.g. '9' for the ACC); the same ids are the groupId filters in the Fox scoreboard navigation. |
 | `abbreviation` | String | Metric abbreviation. |
 | `name` | String | Position name (e.g. `Quarterback`). |
@@ -193,7 +193,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `leaderboard` | String | Which of Fox's boards the row is from, named after the stat it ranks (e.g. 'pyds', 'att_g'). Fox stacks several top-25 boards in one answer, each with its own columns, so filter on this first. |
-| `players` | String |  |
+| `players` | String | Rank of the row's player on its leaderboard, from Fox's column headed players; the player's name is in `v1`. |
 | `v1` | String | Abbreviated player name, first initial plus surname (e.g. 'M. Alejado'), from Fox's untitled second column; the players column beside it holds the rank. |
 | `comp` | String | Pass completions as a string (e.g. '81'). Filled only on the 25 rows of Fox's COMP table; null on the rows of the other two top-25 tables stacked into the default passing frame. |
 | `gp` | String |  |
@@ -234,7 +234,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team name. |
 | `spread` | String | Pre-game point spread from the selected provider. |
 | `to_win` | String | The team's moneyline in American odds, kept as a signed string (e.g. '-1818', '+923'); a bare '-' when no price is posted. |
-| `total` | String |  |
+| `total` | String | Over/under betting line on the combined points scored in the game, stored as text. |
 
 **Example**
 
@@ -294,10 +294,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `ranking` | String | National rank of the team's overall SP+ rating (1 = best). |
 | `v1` | String | Places the team moved since the previous poll, as an unsigned string (e.g. '3'); null when Fox shows no movement. The parser drops Fox's up/down flag, so a rise and a fall look the same. |
 | `v2` | String | Team short name as Fox prints it in the poll, with first-place votes in parentheses when it got any (e.g. 'Texas (56)', 'Ohio State', 'Miami (FL) (4)'). |
-| `pts` | String |  |
+| `pts` | String | Total voting points the team received in the poll, as a string; higher totals mean a better ranking. |
 | `entity_id` | String | Fox id of the row's linked team as a string: the trailing number of the row's entityLink contentUri. |
 | `team` | String | Team name. |
-| `rank_change` | Int64 |  |
+| `rank_change` | Int64 | Places the team moved since the previous poll, as an integer; null when Fox shows no movement. |
 
 **Example**
 
@@ -352,7 +352,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `selection_list` | String | Which Fox navigation list the row came from: 'groupList' (group filters such as FEATURED, TOP 25, ACC) or 'selectionList' (the season's week segments); the parser also emits 'dailyList', which CFB samples never show. |
 | `id` | String | 247Sports referencing id for the recruit. |
-| `title` | String |  |
+| `title` | String | Display label Fox Sports gives the navigation selection, for example the name of a group filter on a `groupList` row. |
 | `date` | String | Date of the poll release. |
 | `uri` | String | Absolute Bifrost API URL of the week segment (e.g. 'https://api.foxsports.com/bifrost/v1/cfb/league/scores-segment/2026-1-1?groupId=-4'); null on every groupList row. |
 | `web_url` | String | Site-relative foxsports.com path for the selection, e.g. '/college-football/scores?groupId=9' on a group row. |
@@ -400,7 +400,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `category` | String | CFBD stats category name (e.g. passing, rushing, defensive). |
-| `stat` | String |  |
+| `stat` | String | Fox's display title for the statistic the player leads in, the longer label that goes with `stat_abbreviation`. |
 | `stat_abbreviation` | String | Fox's short code for the leader's stat (e.g. 'PYDS', 'PTD', 'RECYDS'); some codes contain a space, such as 'KR YDS'. |
 | `player` | String | Player name. |
 | `value` | String | Metric value. |
@@ -438,7 +438,7 @@ A polars DataFrame (default; empty when no market is posted), a pandas DataFrame
 | `team` | String | Team name. |
 | `spread` | String | Pre-game point spread from the selected provider. |
 | `to_win` | String | Moneyline price for the team to win the game, kept as the odds string Fox displays in the six-pack's "to win" column. |
-| `total` | String |  |
+| `total` | String | Game total (over/under) entry on the team's row, kept as the odds text Fox displays in its total column. |
 
 **Example**
 
@@ -791,10 +791,10 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | ESPN team id. |
 | `position_group` | String | Position group of the recruits (e.g. Offensive Line, Defensive Back). |
 | `player` | String | Player name. |
-| `pos` | String |  |
-| `cls` | String |  |
-| `ht` | String |  |
-| `wt` | String |  |
+| `pos` | String | Player's listed position on the Fox Sports roster. |
+| `cls` | String | Player's academic class on the Fox Sports roster. |
+| `ht` | String | Player's listed height, as text in the format Fox Sports supplies. |
+| `wt` | String | Player's listed weight, as text in the format Fox Sports supplies. |
 | `athlete_id` | String | ESPN athlete id. |
 
 **Example**
@@ -854,7 +854,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String |  |
+| `group` | String | Title of the group (bucket) the team is listed under in Fox's team navigation. |
 | `fox_id` | String | Fox Bifrost team id as a string, the trailing number of content_uri; the same id fox_cfb_teams returns as fox_team_id from this endpoint. |
 | `abbreviation` | String | Metric abbreviation. |
 | `name` | String | Position name (e.g. `Quarterback`). |
