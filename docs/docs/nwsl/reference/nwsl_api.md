@@ -34,10 +34,10 @@ All competitions StatsPerform tracks for NWSL (league + friendlies/cups).
 |---|---|---|
 | `competition_id` | String | Composite Competition id (Utf8 join key). |
 | `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
-| `name` | String | Stage display name. |
-| `official_name` | String | Official team name. |
-| `short_name` | String | Short team name. |
-| `acronym_name` | String | 3-letter team code. |
+| `name` | String | Competition name, e.g. Baltic Cup. |
+| `official_name` | String | Official name of the competition. |
+| `short_name` | String | Short name of the competition. |
+| `acronym_name` | String | Acronym of the competition, e.g. NWSL; the full name where it has none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -108,7 +108,7 @@ Team lineups (starting XI + bench + staff) for a match.
 | `media_first_name` | String | Media-style first name. |
 | `media_last_name` | String | Media-style last name. |
 | `shirt_name` | String | Name printed on the shirt. |
-| `short_name` | String | Short team name. |
+| `short_name` | String | Player's short name, e.g. T. Davidson. |
 | `display_name` | String | Display name; often empty, use short_name. |
 | `nationality` | String | Nationality name. |
 | `nationality_iso_code` | String | ISO country code. |
@@ -129,12 +129,12 @@ Team lineups (starting XI + bench + staff) for a match.
 | `team_id` | String | Composite Team id (Utf8 join key). |
 | `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `staff_id` | String | NWSL id of the staff member (nwsl::Football_Official::...). |
-| `short_name` | String | Short team name. |
+| `short_name` | String | Staff member's short name, e.g. C. Armas. |
 | `display_name` | String | Display name; often empty, use short_name. |
 | `media_first_name` | String | Media-style first name. |
 | `media_last_name` | String | Media-style last name. |
-| `role_label` | String | Human position label (e.g. `Forward`). |
-| `role` | Int64 | Numeric position/role code. |
+| `role_label` | String | Job of the staff member, e.g. Team Manager. |
+| `role` | Int64 | Numeric code of the staff member's job, e.g. 103. |
 | `events` | String | In-match events attributed to the player (goals/cards/subs). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -174,13 +174,13 @@ Match days (rounds) for a season.
 |---|---|---|
 | `match_set_id` | String | Composite match-day (match set) id. |
 | `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
-| `name` | String | Stage display name. |
+| `name` | String | Name of the match day, e.g. Matchday 1. |
 | `season_id` | String | Composite Season id (Utf8 join key). |
 | `competition_id` | String | Composite Competition id (Utf8 join key). |
 | `round_id` | String | Composite id of the round. |
 | `stage_id` | String | Composite Stage id (`nwsl::Football_Stage::{hex}`). |
 | `index` | String | Ordinal position of the match day within the season. |
-| `short_name` | String | Short team name. |
+| `short_name` | String | Short name of the match day, e.g. MD 1. |
 | `match_set_format_id` | String | Identifier of the match-day format. |
 | `type` | String | Type discriminator for the record. |
 | `start_date_utc` | String | Season window start (ISO-8601 UTC). |
@@ -236,7 +236,7 @@ Player-stats leaderboard for a season (paginated).
 | `media_first_name` | String | Media-style first name. |
 | `media_last_name` | String | Media-style last name. |
 | `shirt_name` | String | Name printed on the shirt. |
-| `short_name` | String | Short team name. |
+| `short_name` | String | Player's short name, e.g. L. LaBonta. |
 | `display_name` | String | Display name; often empty, use short_name. |
 | `nationality` | String | Nationality name. |
 | `nationality_iso_code` | String | ISO country code. |
@@ -412,13 +412,13 @@ Matches across one or more seasons within a US-format date window.
 | `away_editorial_club_text_colour` | String | Away club editorial: club text color (hex). |
 | `match_set_match_set_id` | String | Match day (round): Composite match-day (match set) id. |
 | `match_set_provider_id` | String | Match day (round): underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
-| `match_set_name` | String | Match day (round): stage display name. |
+| `match_set_name` | String | Name of the match day or round, e.g. Final. |
 | `match_set_season_id` | String | Match day (round): Composite Season id (Utf8 join key). |
 | `match_set_competition_id` | String | Match day (round): Composite Competition id (Utf8 join key). |
 | `match_set_round_id` | String | Match day (round): Composite id of the round. |
 | `match_set_stage_id` | String | Match day (round): Composite Stage id (`nwsl::Football_Stage::{hex}`). |
 | `match_set_index` | String | Match day (round): ordinal position of the match day within the season. |
-| `match_set_short_name` | String | Match day (round): short team name. |
+| `match_set_short_name` | String | Short name of the match day or round, e.g. Final. |
 | `match_set_match_set_format_id` | String | Match day (round): identifier of the match-day format. |
 | `match_set_type` | String | Match day (round): type discriminator for the record. |
 | `match_set_start_date_utc` | String | Match day (round): Season window start (ISO-8601 UTC). |

@@ -1487,6 +1487,9 @@ endpoints:
   short: playbook_race
   summary: Yahoo shangrila persisted query `playbookRace` -> one row per `games` entry
 - docstring:
+    notes:
+    - Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no
+      ``leagues`` table.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:
@@ -2322,6 +2325,9 @@ endpoints:
   short: team_search
   summary: Yahoo shangrila persisted query `teamSearch` -> one row per `teams` entry
 - docstring:
+    notes:
+    - Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no
+      ``leagues`` table.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:

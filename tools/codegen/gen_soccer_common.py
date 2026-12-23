@@ -523,6 +523,7 @@ def schema_doc(
     path: Optional[Path],
     parser: Callable[..., Any],
     descriptions: List[Dict[str, str]],
+    by_section: Optional[Dict[str, Dict[str, str]]] = None,
 ) -> Dict[str, Any]:
     """The returns-schema of an endpoint, from its parser run over a committed capture.
 
@@ -534,6 +535,8 @@ def schema_doc(
         path: capture file, or ``None`` when the route has no committed sample.
         parser: the parser the endpoint YAML declares.
         descriptions: description maps, as :func:`columns_from_frame` takes them.
+        by_section: a map consulted before the others for one section, for a name that means something else in
+            each table (``role`` of a club, a coach and a referee). The key of a single-frame endpoint is ``""``.
 
     Returns:
         The schema document (an empty column list when there is no capture).
@@ -543,10 +546,18 @@ def schema_doc(
     parsed: Any = pl.DataFrame()
     if path is not None and path.exists():
         parsed = parser(json.loads(path.read_text(encoding="utf-8")))
+    own = by_section or {}
     if isinstance(parsed, dict):
-        frames = [{"section": key, "columns": columns_from_frame(df, descriptions)} for key, df in parsed.items()]
+        frames = [
+            {"section": key, "columns": columns_from_frame(df, [own.get(key, {}), *descriptions])}
+            for key, df in parsed.items()
+        ]
         return {"schema": short, "kind": "frames", "frames": frames}
-    return {"schema": short, "kind": "dataframe", "columns": columns_from_frame(parsed, descriptions)}
+    return {
+        "schema": short,
+        "kind": "dataframe",
+        "columns": columns_from_frame(parsed, [own.get("", {}), *descriptions]),
+    }
 
 
 _PATH_TOKEN = re.compile(r"\{([^}]+)\}")

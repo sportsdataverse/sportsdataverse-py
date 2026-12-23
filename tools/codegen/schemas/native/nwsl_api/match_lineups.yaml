@@ -80,7 +80,7 @@ frames:
   - description: Name printed on the shirt.
     name: shirt_name
     type: character
-  - description: Short team name.
+  - description: Player's short name, e.g. T. Davidson.
     name: short_name
     type: character
   - description: Display name; often empty, use short_name.
@@ -130,7 +130,7 @@ frames:
   - description: NWSL id of the staff member (nwsl::Football_Official::...).
     name: staff_id
     type: character
-  - description: Short team name.
+  - description: Staff member's short name, e.g. C. Armas.
     name: short_name
     type: character
   - description: Display name; often empty, use short_name.
@@ -142,10 +142,10 @@ frames:
   - description: Media-style last name.
     name: media_last_name
     type: character
-  - description: Human position label (e.g. `Forward`).
+  - description: Job of the staff member, e.g. Team Manager.
     name: role_label
     type: character
-  - description: Numeric position/role code.
+  - description: Numeric code of the staff member's job, e.g. 103.
     name: role
     type: integer
   - description: In-match events attributed to the player (goals/cards/subs).

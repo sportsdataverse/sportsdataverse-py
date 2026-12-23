@@ -37,24 +37,24 @@ Legacy player season Defense leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
-| `player_team_team_logo_url` | String |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `player_player_cutout_url` | String |  |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -97,24 +97,24 @@ Legacy player season Kicking leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
-| `player_team_team_logo_url` | String |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `player_player_cutout_url` | String |  |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -157,8 +157,8 @@ Legacy player season Passing leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String | Human-readable name of the stat type (e.g., "Games"). |
-| `abbreviation` | String | Short column abbreviation for the stat type (e.g., "G"). |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
 | `sort_order` | String | Direction the leader board ranks this stat type, such as "DESCENDING". |
 
 **leagues**
@@ -214,23 +214,23 @@ Legacy player season Punting leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `player_player_cutout_url` | String |  |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -273,24 +273,24 @@ Legacy player season Receiving leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
-| `player_team_team_logo_url` | String |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `player_player_cutout_url` | String |  |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -333,24 +333,24 @@ Legacy player season Returns leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
-| `player_team_team_logo_url` | String |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `player_player_cutout_url` | String |  |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -393,27 +393,27 @@ Legacy player season Rushing leaders (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `player_display_name` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `player_display_name` | String | Player's full name. |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team_display_name` | String |  |
-| `player_team_abbreviation` | String |  |
-| `player_team_team_logo_url` | String |  |
-| `player_team_team_logo_height` | Int64 |  |
-| `player_team_team_logo_width` | Int64 |  |
+| `player_team_display_name` | String | Short name of the player's team, such as `Texas Tech`. |
+| `player_team_abbreviation` | String | Abbreviation of the player's team, such as `TTU`. |
+| `player_team_team_logo_url` | String | Image URL of the logo of the player's team. |
+| `player_team_team_logo_height` | Int64 | Height in pixels of the logo of the player's team. |
+| `player_team_team_logo_width` | Int64 | Width in pixels of the logo of the player's team. |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias_url` | String |  |
-| `player_player_cutout_url` | String |  |
-| `player_player_cutout_height` | Float64 |  |
-| `player_player_cutout_width` | Float64 |  |
+| `player_alias_url` | String | Yahoo page URL of the player. |
+| `player_player_cutout_url` | String | URL of the player's cutout photo, from the nested player object. |
+| `player_player_cutout_height` | Float64 | Height in pixels of the player's cutout photo, from the nested player object. |
+| `player_player_cutout_width` | Float64 | Width in pixels of the player's cutout photo, from the nested player object. |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -457,30 +457,30 @@ Legacy team season Defense (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_location` | String |  |
-| `team_nickname` | String |  |
-| `team_alias_url` | String |  |
-| `team_team_logo_url` | String |  |
-| `team_team_logo_height` | Int64 |  |
-| `team_team_logo_width` | Int64 |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_location` | String | City or place the team is named for, such as `Dallas`. |
+| `team_nickname` | String | Team's nickname, such as `Cowboys`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_height` | Int64 | Height in pixels of the team's standard logo. |
+| `team_team_logo_width` | Int64 | Width in pixels of the team's standard logo. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -523,25 +523,25 @@ Legacy team season Kicking (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -584,25 +584,25 @@ Legacy team season Kickoffs (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -645,30 +645,30 @@ Legacy team season Offense (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_location` | String |  |
-| `team_nickname` | String |  |
-| `team_alias_url` | String |  |
-| `team_team_logo_url` | String |  |
-| `team_team_logo_height` | Int64 |  |
-| `team_team_logo_width` | Int64 |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_location` | String | City or place the team is named for, such as `Dallas`. |
+| `team_nickname` | String | Team's nickname, such as `Cowboys`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_height` | Int64 | Height in pixels of the team's standard logo. |
+| `team_team_logo_width` | Int64 | Width in pixels of the team's standard logo. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -711,30 +711,30 @@ Legacy team season Passing (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_location` | String |  |
-| `team_nickname` | String |  |
-| `team_alias_url` | String |  |
-| `team_team_logo_url` | String |  |
-| `team_team_logo_height` | Int64 |  |
-| `team_team_logo_width` | Int64 |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_location` | String | City or place the team is named for, such as `Dallas`. |
+| `team_nickname` | String | Team's nickname, such as `Cowboys`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_height` | Int64 | Height in pixels of the team's standard logo. |
+| `team_team_logo_width` | Int64 | Width in pixels of the team's standard logo. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -777,25 +777,25 @@ Legacy team Passing defense allowed (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -838,25 +838,25 @@ Legacy team season Punting (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -899,25 +899,25 @@ Legacy team season Receiving (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -960,25 +960,25 @@ Legacy team Receiving defense allowed (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1021,25 +1021,25 @@ Legacy team season Returns (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1082,30 +1082,30 @@ Legacy team season Rushing (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_location` | String |  |
-| `team_nickname` | String |  |
-| `team_alias_url` | String |  |
-| `team_team_logo_url` | String |  |
-| `team_team_logo_height` | Int64 |  |
-| `team_team_logo_width` | Int64 |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_location` | String | City or place the team is named for, such as `Dallas`. |
+| `team_nickname` | String | Team's nickname, such as `Cowboys`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_height` | Int64 | Height in pixels of the team's standard logo. |
+| `team_team_logo_width` | Int64 | Width in pixels of the team's standard logo. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1148,25 +1148,25 @@ Legacy team Rushing defense allowed (NCAAF)
 | col_name | type | description |
 |---|---|---|
 | `stat_id` | String | Yahoo stat-type key the leader board is built on (e.g., "PASSING_YARDS", "GAMES_RUSHING"). |
-| `display_name` | String |  |
-| `abbreviation` | String |  |
-| `sort_order` | String |  |
+| `display_name` | String | Name of the stat, such as `Games`. |
+| `abbreviation` | String | Abbreviation of the stat, such as `G` for games. |
+| `sort_order` | String | Order that ranks the stat best first, such as `DESCENDING`. |
 
 **cut_types**
 
 | col_name | type | description |
 |---|---|---|
-| `cut_type_id` | String |  |
-| `display_name` | String |  |
+| `cut_type_id` | String | Yahoo's id for the split, such as `HOME`, `AWAY` or `DAY`. |
+| `display_name` | String | Name of the split, such as `Home`, `Away` or `Day`. |
 
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `stats` | String |  |
-| `team_abbreviation` | String |  |
-| `team_display_name` | String |  |
-| `team_alias_url` | String |  |
+| `stats` | String | JSON-encoded list of stats, each with a `statId` and a `value`. |
+| `team_abbreviation` | String | Team abbreviation, such as `DAL`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

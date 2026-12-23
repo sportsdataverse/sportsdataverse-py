@@ -4070,6 +4070,9 @@ def yahoo_playbook_team(
         Quick start::
 
             yahoo_playbook_team()
+
+    Notes:
+        * Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no ``leagues`` table.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -6419,6 +6422,9 @@ def yahoo_team_stats_leaders_v2(
         Quick start::
 
             yahoo_team_stats_leaders_v2()
+
+    Notes:
+        * Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no ``leagues`` table.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {

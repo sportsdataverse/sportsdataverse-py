@@ -340,3 +340,13 @@ def test_statcast_integer_beyond_uint64_survives_as_text():
     frame = pd.json_normalize([{"metric": 2**64}])
     assert _to_output(frame, False)["metric"].to_list() == [str(2**64)]
     assert frame.iloc[0, 0] == 2**64
+
+
+def test_numeric_text_leaves_a_number_too_large_for_int64_as_text():
+    import pandas as pd
+
+    from sportsdataverse.mlb.mlb_statcast_parsers import _numeric_text
+
+    out = _numeric_text(pd.DataFrame({"big": ["18446744073709551616", "1"], "id": ["2889", "15"]}))
+    assert out["big"].tolist() == ["18446744073709551616", "1"]
+    assert str(out["id"].dtype) == "Int64"

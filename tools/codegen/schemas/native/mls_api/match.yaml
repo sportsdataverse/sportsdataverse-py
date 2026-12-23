@@ -48,28 +48,28 @@ frames:
   - description: Series type (e.g. regular)
     name: series_type
     type: character
-  - description: First-half elapsed seconds
+  - description: Elapsed time of the first half, in milliseconds.
     name: total_time_first_half
     type: integer
-  - description: Second-half elapsed seconds
+  - description: Elapsed time of the second half, in milliseconds.
     name: total_time_second_half
     type: integer
-  - description: First-half playing seconds
+  - description: Time the ball was in play in the first half, in milliseconds.
     name: playing_time_first_half
     type: integer
-  - description: Second-half playing seconds
+  - description: Time the ball was in play in the second half, in milliseconds.
     name: playing_time_second_half
     type: integer
-  - description: First-half stoppage seconds
+  - description: Stoppage time of the first half.
     name: total_time_first_half_extra
     type: integer
-  - description: Second-half stoppage seconds
+  - description: Stoppage time of the second half.
     name: total_time_second_half_extra
     type: integer
-  - description: Penalty-shootout total seconds
+  - description: Elapsed time of the penalty shootout.
     name: total_time_penalty
     type: integer
-  - description: Penalty-shootout playing seconds
+  - description: Playing time of the penalty shootout.
     name: playing_time_penalty
     type: integer
   - description: Free-form notes
@@ -264,7 +264,7 @@ frames:
   - description: Sportec id of the person (MLS-OBJ-...).
     name: person_id
     type: character
-  - description: '`home` / `away`'
+  - description: Job of the staff member, e.g. headcoach.
     name: role
     type: character
   - description: Short name
@@ -281,7 +281,7 @@ frames:
   - description: Sportec id of the person (MLS-OBJ-...).
     name: person_id
     type: character
-  - description: '`home` / `away`'
+  - description: Job of the official, e.g. videoRefereeAssistant.
     name: role
     type: character
   - description: Short name
@@ -289,7 +289,7 @@ frames:
     type: character
   section: referees
 - columns:
-  - description: Scheduled kickoff timestamp (ISO 8601).
+  - description: Date of the match (YYYY-MM-DD).
     name: match_date
     type: character
   - description: Home Sportec club id

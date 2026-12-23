@@ -9,7 +9,7 @@ frames:
   - description: Name of the competition.
     name: competition
     type: character
-  - description: Group name (tournaments)
+  - description: Conference or group the table ranks, e.g. EASTERN CONFERENCE.
     name: group
     type: character
   - description: Leagues Cup group; empty outside that competition.
@@ -41,7 +41,7 @@ frames:
   - description: Sportec season id
     name: season_id
     type: character
-  - description: Group name (tournaments)
+  - description: Conference or group the club is ranked in, e.g. EASTERN CONFERENCE.
     name: group
     type: character
   - description: Kind of table, e.g. conference.

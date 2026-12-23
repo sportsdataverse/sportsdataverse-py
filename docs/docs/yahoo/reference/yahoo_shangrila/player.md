@@ -33,26 +33,26 @@ Yahoo shangrila persisted query `playerBasic` -> tables: players, leagues
 
 | col_name | type | description |
 |---|---|---|
-| `display_name` | String |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `player_id` | String |  |
-| `positions` | String |  |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `positions` | String | JSON-encoded list of the player's positions, each with a `positionId` and an abbreviation. |
 | `uniform_number` | String | Jersey number the player wears for the team. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
-| `team_display_name` | String |  |
-| `team_team_id` | String |  |
-| `injury_last_updated` | String |  |
-| `injury_report_date` | String |  |
-| `injury_end_date` | String |  |
-| `injury_type_name` | String |  |
-| `injury_description` | String |  |
-| `injury_type_id` | String |  |
-| `injury_type_abbr` | String |  |
-| `injury_start_date` | String |  |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_team_id` | String | Yahoo team id, read from the nested team object. |
+| `injury_last_updated` | String | When Yahoo last updated the injury report. |
+| `injury_report_date` | String | Date the injury was reported, with its UTC offset, such as `2026-10-30-05:00`. |
+| `injury_end_date` | String | Date the injury ended; null while Yahoo sends no end date. |
+| `injury_type_name` | String | Injury status as displayed, such as `60-day IL`. |
+| `injury_description` | String | Injured body part or illness, such as `Shoulder`. |
+| `injury_type_id` | String | Yahoo's id for the injury status, such as `IL60`. |
+| `injury_type_abbr` | String | Abbreviation of the injury status, such as `IL60`. |
+| `injury_start_date` | String | Date the injury began, with its UTC offset. |
 
 **leagues**
 
@@ -100,13 +100,13 @@ Yahoo shangrila persisted query `playerCareerStats` -> one row per `players` ent
 
 | col_name | type | description |
 |---|---|---|
-| `positions` | String |  |
+| `positions` | String | JSON-encoded list of the player's positions, each with a `positionId` and an abbreviation. |
 | `stats_by_season` | String | JSON-encoded per-season statistical lines for the player. |
 | `total_stats` | String | JSON-encoded career-total statistical line summing the player's seasons. |
 | `career_stats` | String | JSON-encoded career statistical totals for the player across every season. |
-| `stats_by_season_fielding` | String |  |
-| `total_stats_fielding` | String |  |
-| `career_stats_fielding` | String |  |
+| `stats_by_season_fielding` | String | JSON-encoded fielding statistics for the player, one block per season. |
+| `total_stats_fielding` | String | JSON-encoded fielding totals for the player, each with its season and season phase. |
+| `career_stats_fielding` | String | JSON-encoded career fielding statistics for the player; Yahoo gives the career line season 0. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -150,10 +150,10 @@ Yahoo shangrila persisted query `playerGameLog` -> one row per `players` entry
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | String |  |
-| `active` | Boolean |  |
-| `positions` | String |  |
-| `team_id` | String |  |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `active` | Boolean | True when Yahoo lists the player as active. |
+| `positions` | String | JSON-encoded list of the player's positions, each with a `positionId` and an abbreviation. |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
 | `player_game_stats` | String | JSON-encoded per-game statistical lines for the player across the requested game log. |
 | `player_season_stats` | String | JSON-encoded season statistical totals for the player. |
 
@@ -191,9 +191,9 @@ Yahoo shangrila persisted query `playerProps` -> one row per `players` entry
 
 | col_name | type | description |
 |---|---|---|
-| `games` | String |  |
-| `player_id` | String |  |
-| `display_name` | String |  |
+| `games` | String | JSON-encoded list of games, each with its Yahoo game id. |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -235,19 +235,19 @@ Yahoo shangrila persisted query `playerSearch` -> one row per `leagues.players` 
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | String |  |
-| `active` | Boolean |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `display_name` | String |  |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `active` | Boolean | True when Yahoo lists the player as active. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `suggested_headshot_url` | String |  |
-| `team_team_id` | String |  |
-| `team_display_name` | String |  |
-| `team_full_name` | String |  |
-| `team_alias_url` | String |  |
-| `team_team_logo_url` | String |  |
-| `team_team_logo_white_url` | String |  |
+| `suggested_headshot_url` | String | URL of the headshot Yahoo suggests for the player. |
+| `team_team_id` | String | Yahoo team id, read from the nested team object. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
+| `team_full_name` | String | Full name of the player's team, such as `Baltimore Orioles`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_white_url` | String | Image URL of the team's white logo. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -295,10 +295,10 @@ Yahoo shangrila persisted query `playerSeasonStats` -> one row per `players` ent
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | String |  |
-| `active` | Boolean |  |
-| `positions` | String |  |
-| `team_id` | String |  |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `active` | Boolean | True when Yahoo lists the player as active. |
+| `positions` | String | JSON-encoded list of the player's positions, each with a `positionId` and an abbreviation. |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
 | `player_season_stats` | String | JSON-encoded season statistical totals for the player. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

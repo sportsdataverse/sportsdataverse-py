@@ -87,6 +87,7 @@ _BY_SPORT = (
     "The columns depend on the sport. The table below is from a baseball response (2026-12-23); "
     "a football one has other columns, among them {football}."
 )
+_ONLY_TEAMS = "Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no ``leagues`` table."
 _NOTES = {
     "game_stats_leaders": _BY_SPORT.format(
         football="``league_football_team_season_stats0`` to ``league_football_team_season_stats11``"
@@ -103,6 +104,8 @@ _NOTES = {
         football="``header_stats_passing``, ``season_stats_passing`` and the same pair for rushing, receiving, "
         "defense, kicking and punting"
     ),
+    "playbook_team": _ONLY_TEAMS,
+    "team_stats_leaders_v2": _ONLY_TEAMS,
     "season_team_stats_football_punting": "Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), "
     "so the ``leagues`` columns below are those of the kicking, kickoff and return queries, which have the same form.",
 }

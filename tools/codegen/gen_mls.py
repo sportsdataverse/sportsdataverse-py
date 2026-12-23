@@ -188,6 +188,30 @@ _EXTRA: Dict[str, str] = {
     "away_abbreviation": "Away club abbreviation, e.g. TOR.",
 }
 
+# Columns whose name means something else in one table of a payload, read before the maps above.
+_BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
+    "match": {
+        "staff": {"role": "Job of the staff member, e.g. headcoach."},
+        "referees": {"role": "Job of the official, e.g. videoRefereeAssistant."},
+        "last_matches": {"match_date": "Date of the match (YYYY-MM-DD)."},
+        "match_information": {
+            "total_time_first_half": "Elapsed time of the first half, in milliseconds.",
+            "total_time_second_half": "Elapsed time of the second half, in milliseconds.",
+            "playing_time_first_half": "Time the ball was in play in the first half, in milliseconds.",
+            "playing_time_second_half": "Time the ball was in play in the second half, in milliseconds.",
+            # Only zeros in the capture, so the unit is not proven for these four.
+            "total_time_first_half_extra": "Stoppage time of the first half.",
+            "total_time_second_half_extra": "Stoppage time of the second half.",
+            "total_time_penalty": "Elapsed time of the penalty shootout.",
+            "playing_time_penalty": "Playing time of the penalty shootout.",
+        },
+    },
+    "standings": {
+        "tables": {"group": "Conference or group the table ranks, e.g. EASTERN CONFERENCE."},
+        "entries": {"group": "Conference or group the club is ranked in, e.g. EASTERN CONFERENCE."},
+    },
+}
+
 
 def _snake_token(token: str) -> str:
     return underscore(token)
@@ -281,7 +305,9 @@ def main() -> None:
         short, _host, parser, capture = _ROUTES[path]
         write_yaml(
             schema_dir / f"{short}.yaml",
-            schema_doc(short, _capture_path(refs, short, capture), _PARSERS[parser], descriptions),
+            schema_doc(
+                short, _capture_path(refs, short, capture), _PARSERS[parser], descriptions, _BY_SECTION.get(short)
+            ),
         )
     print(f"mls_api: {len(ops)} endpoints")
 

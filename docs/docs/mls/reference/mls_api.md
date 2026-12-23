@@ -328,14 +328,14 @@ Single match detail incl. lineups + referees (stats-api).
 | `section_name` | String | Season section / phase |
 | `competition_label` | String | Short competition label |
 | `series_type` | String | Series type (e.g. regular) |
-| `total_time_first_half` | Int64 | First-half elapsed seconds |
-| `total_time_second_half` | Int64 | Second-half elapsed seconds |
-| `playing_time_first_half` | Int64 | First-half playing seconds |
-| `playing_time_second_half` | Int64 | Second-half playing seconds |
-| `total_time_first_half_extra` | Int64 | First-half stoppage seconds |
-| `total_time_second_half_extra` | Int64 | Second-half stoppage seconds |
-| `total_time_penalty` | Int64 | Penalty-shootout total seconds |
-| `playing_time_penalty` | Int64 | Penalty-shootout playing seconds |
+| `total_time_first_half` | Int64 | Elapsed time of the first half, in milliseconds. |
+| `total_time_second_half` | Int64 | Elapsed time of the second half, in milliseconds. |
+| `playing_time_first_half` | Int64 | Time the ball was in play in the first half, in milliseconds. |
+| `playing_time_second_half` | Int64 | Time the ball was in play in the second half, in milliseconds. |
+| `total_time_first_half_extra` | Int64 | Stoppage time of the first half. |
+| `total_time_second_half_extra` | Int64 | Stoppage time of the second half. |
+| `total_time_penalty` | Int64 | Elapsed time of the penalty shootout. |
+| `playing_time_penalty` | Int64 | Playing time of the penalty shootout. |
 | `other_information` | String | Free-form notes |
 | `match_type` | String | Match classification |
 | `match_scheduled` | Boolean | Whether kickoff is scheduled |
@@ -417,7 +417,7 @@ Single match detail incl. lineups + referees (stats-api).
 | `first_name` | String | First name |
 | `last_name` | String | Last name |
 | `person_id` | String | Sportec id of the person (MLS-OBJ-...). |
-| `role` | String | `home` / `away` |
+| `role` | String | Job of the staff member, e.g. headcoach. |
 | `short_name` | String | Short name |
 
 **referees**
@@ -427,14 +427,14 @@ Single match detail incl. lineups + referees (stats-api).
 | `first_name` | String | First name |
 | `last_name` | String | Last name |
 | `person_id` | String | Sportec id of the person (MLS-OBJ-...). |
-| `role` | String | `home` / `away` |
+| `role` | String | Job of the official, e.g. videoRefereeAssistant. |
 | `short_name` | String | Short name |
 
 **last_matches**
 
 | col_name | type | description |
 |---|---|---|
-| `match_date` | String | Scheduled kickoff timestamp (ISO 8601). |
+| `match_date` | String | Date of the match (YYYY-MM-DD). |
 | `home_team_id` | String | Home Sportec club id |
 | `home_team_name` | String | Home club name |
 | `home_team_short_name` | String | Home short name |
@@ -908,7 +908,7 @@ Standings table for a competition season (stats-api).
 | `type` | String | Type discriminator for the record. |
 | `competition_id` | String | Sportec competition id |
 | `competition` | String | Name of the competition. |
-| `group` | String | Group name (tournaments) |
+| `group` | String | Conference or group the table ranks, e.g. EASTERN CONFERENCE. |
 | `leagues_cup_group` | String | Leagues Cup group; empty outside that competition. |
 | `category` | String | Kind of table, e.g. conference. |
 | `time_scope` | String | Whether the table is live or a past match day's, e.g. live. |
@@ -923,7 +923,7 @@ Standings table for a competition season (stats-api).
 |---|---|---|
 | `competition_id` | String | Sportec competition id |
 | `season_id` | String | Sportec season id |
-| `group` | String | Group name (tournaments) |
+| `group` | String | Conference or group the club is ranked in, e.g. EASTERN CONFERENCE. |
 | `category` | String | Kind of table, e.g. conference. |
 | `type` | String | Type discriminator for the record. |
 | `position` | Int64 | Table position/rank |

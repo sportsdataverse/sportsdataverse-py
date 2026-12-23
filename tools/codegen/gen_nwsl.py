@@ -151,6 +151,41 @@ _EXTRA: Dict[str, str] = {
     "staff_id": "NWSL id of the staff member (nwsl::Football_Official::...).",
 }
 
+# Columns whose name means something else in one table of a payload, read before the maps above.
+_BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
+    "match_lineups": {
+        "players": {"short_name": "Player's short name, e.g. T. Davidson."},
+        "staff": {
+            "short_name": "Staff member's short name, e.g. C. Armas.",
+            "role": "Numeric code of the staff member's job, e.g. 103.",
+            "role_label": "Job of the staff member, e.g. Team Manager.",
+        },
+    },
+    "competitions": {
+        "": {
+            "name": "Competition name, e.g. Baltic Cup.",
+            "official_name": "Official name of the competition.",
+            "short_name": "Short name of the competition.",
+            "acronym_name": "Acronym of the competition, e.g. NWSL; the full name where it has none.",
+        }
+    },
+    "matchdays": {
+        "": {"name": "Name of the match day, e.g. Matchday 1.", "short_name": "Short name of the match day, e.g. MD 1."}
+    },
+    "player_stats": {
+        "": {
+            "short_name": "Player's short name, e.g. L. LaBonta.",
+            "team_short_name": "Club: short team name.",  # else it is composed from the player's text above
+        }
+    },
+    "season_matches": {
+        "": {
+            "match_set_name": "Name of the match day or round, e.g. Final.",
+            "match_set_short_name": "Short name of the match day or round, e.g. Final.",
+        }
+    },
+}
+
 
 def _emit_path(path: str) -> str:
     tail = path[len(BASE_PATH) :]
@@ -236,7 +271,7 @@ def main() -> None:
     rewrite_schema_dir(schema_dir)
     for path, _op in ops:
         short, parser, capture, fallback = _ROUTES[path]
-        doc = schema_doc(short, _capture_path(refs, capture), _PARSERS[parser], descriptions)
+        doc = schema_doc(short, _capture_path(refs, capture), _PARSERS[parser], descriptions, _BY_SECTION.get(short))
         if doc["kind"] == "frames":
             write_yaml(schema_dir / f"{short}.yaml", doc)
             continue

@@ -133,10 +133,10 @@ def _numeric_text(df: pd.DataFrame) -> pd.DataFrame:
             continue
         try:
             values = pd.to_numeric(df[col])
-        except (ValueError, TypeError):
+            whole = (values.dropna() % 1 == 0).all() and not present.str.contains(".", regex=False).any()
+            df[col] = values.astype("Int64" if whole else "Float64")
+        except (ValueError, TypeError, OverflowError):  # text, or a whole number too large for Int64
             continue
-        whole = (values.dropna() % 1 == 0).all() and not present.str.contains(".", regex=False).any()
-        df[col] = values.astype("Int64" if whole else "Float64")
     return df
 
 
