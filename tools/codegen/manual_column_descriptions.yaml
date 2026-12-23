@@ -104003,9 +104003,9 @@ fox_mbb_boxscore:
     player rows, as shown in the feed rather than cleaned like the stat names.
 fox_mbb_pbp:
   left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null.
-    The left team is the away team, except at some neutral sites. A 0-0 score is null: Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
+    The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
   right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null.
-    The right team is the home team, except at some neutral sites. A 0-0 score is null: Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
+    The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
   left_team: Abbreviation of the team shown in the left column of the period's play list. It is taken from the period group,
     so every play in that period carries the same value.
   right_team: Abbreviation of the team shown in the right column of the period's play list. It is taken from the period group,

@@ -482,8 +482,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team-side label or team identifier. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
-| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team. |
-| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team. |
+| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team. A 0-0 score is null. |
+| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team. A 0-0 score is null. |
 | `play_text` | String | Play description text. |
 
 **Raises**
