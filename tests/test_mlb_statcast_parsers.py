@@ -1,6 +1,7 @@
 from __future__ import annotations
 from pathlib import Path
 import polars as pl
+import pytest
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "mlb_statcast"
 
@@ -307,3 +308,14 @@ def test_player_page_served_as_html_200_reaches_the_parser(monkeypatch):
     assert calls == ["https://baseballsavant.mlb.com/savant-player/592450"] * 2
     assert df.shape == (2, 266)
     assert df.equals(parse_mlb_statcast_player(page))
+
+
+def test_csv_reader_failure_is_not_an_empty_release(monkeypatch):
+    from sportsdataverse.mlb import mlb_statcast_parsers as parsers
+
+    def failed_reader(*args, **kwargs):
+        raise RuntimeError("reader failed")
+
+    monkeypatch.setattr(parsers.pd, "read_csv", failed_reader)
+    with pytest.raises(RuntimeError, match="reader failed"):
+        parsers._csv_to_frame((FIX / "search_small.csv").read_text())

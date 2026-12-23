@@ -429,7 +429,7 @@ def _link_ids(link: Any) -> Dict[str, Any]:
         d = zlib.decompressobj()
         out = d.decompress(base64.urlsafe_b64decode(tok + "=" * (-len(tok) % 4)), _MAX_STATE_BYTES)
         obj = json.loads(out)
-    except Exception:
+    except (ValueError, zlib.error, RecursionError):
         return {}
     return obj if isinstance(obj, dict) else {}
 
