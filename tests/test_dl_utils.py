@@ -1,13 +1,15 @@
 from __future__ import annotations
 
+import json
 import types
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from email.utils import format_datetime
 
 import pytest
 import requests
 
-from sportsdataverse.dl_utils import _MAX_RETRY_AFTER, _parse_retry_after, _retry_delay, download
+from sportsdataverse.dl_utils import _MAX_RETRY_AFTER, _parse_retry_after, _retry_delay, download, key_check
 from sportsdataverse.errors import NoDataError, NoESPNDataError
 from tests.conftest import skip_if_no_live
 
@@ -988,3 +990,13 @@ def test_the_off_switch_also_stops_a_sticky_leg(monkeypatch):
     calls.clear()
     download(_SITE, num_retries=0)
     assert {leg for _, leg in calls} == {"direct"}
+
+
+def test_missing_keys_have_independent_array_fallbacks() -> None:
+    capture = Path(__file__).parent / "fixtures/espn/athlete_bio_nba.json"
+    payload = json.loads(capture.read_text(encoding="utf8"))
+    first = key_check(payload, "boxscore")
+    first.setflags(write=False)
+    assert key_check(payload, "boxscore").flags.writeable
+    assert key_check(payload, "boxscore", None) is None
+    assert key_check(payload, "boxscore", first) is first
