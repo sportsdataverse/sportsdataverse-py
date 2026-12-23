@@ -6537,6 +6537,8 @@ def _resolve_return_spots(plays: pl.DataFrame) -> pl.DataFrame:
 _VENDOR_LEAD = r"^(?:\(\d{1,2}:\d{2}\) ?)?(?:No Huddle-Shotgun |No Huddle |Shotgun |Pistol )?(?:#\d+ )?[^,;()#]{0,40}?"
 #: A flag that leaves the snap standing: never "NO PLAY", a score "nullified by penalty" or a grounding (a sack).
 _SNAP_WIPED_RE = r"(?i)\bno play\b|\bnullified\b|\bintentional grounding\b"
+#: "#46 O.Straw punt 40 yards to the UNT00": the vendor's wording of a punt.
+_VENDOR_PUNT_RE = _VENDOR_LEAD + r" punt -?\d+ yards?\b"
 
 
 def _penalty_typed_snap() -> pl.Expr:
@@ -6562,21 +6564,32 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
     #24 E.Porter" as "Fumble Recovery (Opponent)" (401864511), and a snap with a foul after it, or a declined one, as
     "Penalty". ESPN itself typed the same kick "Kickoff" through 2024. Read as a fumble, a kickoff kept the kicking
     team in possession. A run or a pass with an enforced foul keeps "Penalty": it is a carry or an attempt
-    (``__add_rush_pass_flags``) but stays out of the team's scrimmage plays, as #1556 settled.
+    (``__add_rush_pass_flags``) but stays out of the team's scrimmage plays, as #1556 settled. So does a punt with an
+    enforced foul on the kicker: the box counts the punt, but the kicking team keeps the ball (401868188), and the type
+    "Punt" values the next snap for the receivers.
+
+    ESPN ends a snap with a declined foul where the foul would have put it: a 3-yard catch on 3rd & 10 at the 34 ends
+    3rd & 15 at the 39 (401858209). The next snap says where the ball went, else (a half's last play, a live game's
+    latest) the end stays at the start.
     """
     ruling = _ruling_text()
     ty = pl.col("type.text")
     flagged = _penalty_typed_snap()
     declined = flagged & ruling.str.contains(r"(?i)\bdeclined\b") & ~ruling.str.contains(r"\d yards? from \w")
     kick = ty.is_in(["Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Fumble"]) | flagged
+    kicker_re = r"(?i)\b(?:running into|roughing) (?:the )?kicker\b"
+    # that foul declined, not another one on the play
+    kicker_fouled = ruling.str.contains(kicker_re) & ~ruling.str.contains(kicker_re + r"(?: \([^)]*\))? *declined\b")
 
     def _says(verb: str) -> pl.Expr:
         return ruling.str.contains(_VENDOR_LEAD + verb)
 
-    return plays.with_columns(
+    typed = plays.with_columns(
+        declined.alias("_declined"),
+        ty.alias("_was"),
         pl.when(kick & _says(r" kickoff -?\d+ yards?\b"))
         .then(pl.lit("Kickoff"))
-        .when(kick & _says(r" punt -?\d+ yards?\b"))
+        .when(kick & ruling.str.contains(_VENDOR_PUNT_RE) & ~kicker_fouled)
         .then(pl.lit("Punt"))
         .when(flagged & _says(r" sacked for\b"))
         .then(pl.lit("Sack"))
@@ -6589,8 +6602,18 @@ def _resolve_vendor_snap_types(plays: pl.DataFrame) -> pl.DataFrame:
         .when(declined & _says(r" rush (?:(?:left|right|middle) )?for\b"))
         .then(pl.lit("Rush"))
         .otherwise(ty)
-        .alias("type.text")
+        .alias("type.text"),
     )
+    stood = pl.col("_declined") & (pl.col("type.text") != pl.col("_was"))
+    return typed.with_columns(
+        pl.when(stood & _in_same_half(_next_real_play))
+        .then(_next_real_play(f"start.{key}"))
+        .when(stood)
+        .then(pl.col(f"start.{key}"))
+        .otherwise(pl.col(f"end.{key}"))
+        .alias(f"end.{key}")
+        for key in ("team.id", "down", "distance", "yardLine", "yardsToEndzone")
+    ).drop("_declined", "_was")
 
 
 def _resolve_try_types(plays: pl.DataFrame) -> pl.DataFrame:
@@ -7761,7 +7784,9 @@ class CFBPlayProcess(object):
                 # a blocked punt out of the end zone is typed "Safety": the kick still happened (66 rows). Not
                 # "On a punt, ball is snapped through the endzone", where it did not.
                 punt=pl.col("type.text").is_in(punt_vec)
-                | ((pl.col("type.text") == "Safety") & pl.col("text").str.contains(r"(?i)\bpunt (?:blocked|for|-?\d)")),
+                | ((pl.col("type.text") == "Safety") & pl.col("text").str.contains(r"(?i)\bpunt (?:blocked|for|-?\d)"))
+                # still typed "Penalty": the kicker was fouled and his team kept the ball
+                | (_penalty_typed_snap() & _ruling_text().str.contains(_VENDOR_PUNT_RE)).fill_null(False),
                 punt_play=pl.col("text").str.contains("(?i)punt"),
             )
             .with_columns(
@@ -10795,18 +10820,22 @@ class CFBPlayProcess(object):
             else pl.lit(False)
         )
         # 2007-13, mostly 2010: the touchdown keeps its own type and its text ends with the kick ("Dion Lewis rush
-        # for 3 yards for a TOUCHDOWN. Dan Hutchins extra point GOOD."). Most have no try row; where one follows, it
-        # has the kick (272870068 files Jaekle's blocked kick both ways).
-        next_type = (
-            pl.when(~pl.col("type.text").str.contains(r"(?i)^(?:timeout|penalty|end\b)"))
-            .then(pl.col("type.text"))
-            .shift(-1)
-            .backward_fill()
+        # for 3 yards for a TOUCHDOWN. Dan Hutchins extra point GOOD."). Most have no try row; where there is one, it
+        # has the kick (272870068 files Jaekle's blocked kick both ways). It is a try row before the next touchdown, or
+        # one before this touchdown that the previous touchdown does not account for (282780167).
+        # A touchdown row typed as its own kick (283562653) is the touchdown, not a try row.
+        is_td = is_td_row.fill_null(False)
+        is_try_row = (
+            pl.col("type.text").str.contains(r"(?i)extra point|two-point|2pt|\bPAT\b").fill_null(False) & ~is_td
         )
+        td_no = is_td.cum_sum()
+        tries = is_try_row.sum().over(td_no)
+        spare_before = tries.shift(1).fill_null(0) > (td_no > 1).cast(pl.Int64)
         folded_kick_row = folded_kick_row | (
             (pl.col("season") < CFB_ESPN_TRY_ON_TD_ROW_FROM)
             & (pl.col("text").str.contains(xp_old_re) | pl.col("text").str.contains(xp_ncaa_re)).fill_null(False)
-            & ~next_type.str.contains(r"(?i)extra point|two-point|2pt|\bPAT\b").fill_null(False)
+            & (tries == 0)
+            & ~spare_before
         )
         gated = (
             ((pl.col("season") >= CFB_ESPN_TRY_ON_TD_ROW_FROM) | folded_kick_row)

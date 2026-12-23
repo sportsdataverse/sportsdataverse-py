@@ -94,6 +94,12 @@ YARDS = [
         "#7 L.Winfield rush right for 20 yards gain (2)",
         {"type.text": "Penalty", "rush": True, "yds_rushed": 2},
     ),
+    # the same with no parentheses: a carry, still out of the team's scrimmage plays (#1556)
+    (
+        401762512,
+        "(08:53) #3 C.Hellums rush left for 4 yards gain to the Tulsa37",
+        {"type.text": "Penalty", "rush": True, "yds_rushed": 4, "scrimmage_play": False},
+    ),
 ]
 
 
@@ -133,13 +139,17 @@ VENDOR = [
     (401864533, "#95 E.Baulch punt 39 yards", {"type.text": "Punt", "yds_punted": 39, "yds_punt_return": -1}),
     (401862843, "#46 O.Straw punt 55 yards to the UNT00, Touchback PENALTY", {"type.text": "Punt", "punt_tb": True}),
     (401856751, "sacked for loss of 2 yards to the UK35", {"type.text": "Sack", "sack": True, "yds_sacked": -2}),
-    (401757309, "#9 S.Locklear pass complete short left to #89 J.Schuchts caught at UTEP32", {"completion": True}),
+    (
+        401757309,
+        "#9 S.Locklear pass complete short left to #89 J.Schuchts caught at UTEP32",
+        {"type.text": "Pass Reception"},
+    ),
     (401858221, "Ineligible Downfield on Pass declined", {"type.text": "Pass Incompletion", "pass_attempt": True}),
     # an enforced foul leaves the attempt, but the type stays "Penalty" and out of the team's scrimmage plays
     (
         401866447,
         "(12:43) Shotgun #6 K.Luster pass incomplete short right to #1",
-        {"type.text": "Penalty", "pass_attempt": True},
+        {"type.text": "Penalty", "pass_attempt": True, "scrimmage_play": False},
     ),
     (401628424, "Conner Weigman pass intercepted by Tayden Barnes", {"type.text": "Interception Return", "int": True}),
 ]
@@ -148,6 +158,29 @@ VENDOR = [
 @pytest.mark.parametrize("game_id, needle, want", VENDOR)
 def test_vendor_snaps_typed_by_what_followed(game_id, needle, want):
     _check(game_id, needle, want)
+
+
+@pytest.mark.parametrize("game_id, tries", [(282780167, 3), (302452440, 8)])
+def test_a_kick_with_its_own_row_counts_once(game_id, tries):
+    # New Mexico's kick is filed before the pick-six it follows, Eastern Washington's after the next kickoff. The box
+    # has 3 and 10. The second stays two short: the text of two of Nevada's seven touchdowns names no kick
+    assert _plays(game_id)["xp_attempt"].sum() == tries
+
+
+def test_a_foul_on_the_kicker_leaves_him_the_ball():
+    # roughing the kicker, first down: the box counts the punt, and the kicking team runs the next play
+    row = _plays(401868188).filter(pl.col("text").str.contains("C.Heimbach punt 42 yards to the GWU10", literal=True))
+    assert row.select("type.text", "punt", "yds_punted").row(0) == ("Penalty", True, 42)
+    assert row["EP_end"][0] > 0
+    assert row["start.pos_team.id"][0] == row["end.pos_team.id"][0]
+
+
+def test_a_declined_foul_does_not_move_the_ball():
+    # ESPN ends the play where the declined foul would have put it (3rd & 5 at the 48 ends 1st & 10 at the 53)
+    plays = _plays(401858221)
+    at = plays["text"].str.contains("Ineligible Downfield on Pass declined").arg_true()[0]
+    ends = plays.select("end.down", "end.distance", "end.yardsToEndzone").row(at)
+    assert ends == plays.select("start.down", "start.distance", "start.yardsToEndzone").row(at + 1)
 
 
 def test_a_score_filed_twice_does_not_score_twice():
@@ -160,5 +193,6 @@ def test_a_score_filed_twice_does_not_score_twice():
 def test_a_wiped_snap_stays_a_penalty():
     plays = pl.concat([_plays(g).select("orig_play_type", "type.text", "text") for g in (401862843, 401869969)])
     wiped = plays.filter((pl.col("orig_play_type") == "Penalty") & pl.col("text").str.contains("NO PLAY"))
-    assert wiped.height > 0
+    # one of them says "punt", "pass" or "rush" like a snap that stood
+    assert wiped["text"].str.contains(r"\b(?:kickoff|punt|pass (?:in)?complete|rush)\b").any()
     assert set(wiped["type.text"]) == {"Penalty"}

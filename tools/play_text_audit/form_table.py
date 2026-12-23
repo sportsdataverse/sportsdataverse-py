@@ -18,7 +18,9 @@ Nothing is pooled across sources or producers, and a form passes only if every s
 does: ``failing`` names the ones that do not, ``unproven`` the ones with too little to go on (a wrong
 play, but fewer than ``MIN_BAD``, or fewer than ``MIN_CHECKED`` checked plays). Unproven is not a pass:
 a form with no failing season or era but an unproven one has the status ``unproven``, never
-``read_right``. Check more games there.
+``read_right``. Check more games there. A form under ``RIGHT_FLOOR`` over all its plays keeps its failing
+status even when no single season has ``MIN_BAD`` wrong plays (``failing`` is then empty): one play, read
+wrong, is a known misread.
 
     python tools/play_text_audit/form_table.py --self-test
 """
@@ -277,7 +279,7 @@ def _selftest() -> None:
     want = ["read_right", "misread", "read_partly", "not_read", "nothing_to_read", "not_checked"]
     assert g["status"].to_list() == want, g["status"].to_list()
     t = {r["form"]: r for r in form_table(g).iter_rows(named=True)}
-    # one right and one wrong: the form is misread, and its example is the play that failed
+    # one right and one wrong: the form is misread although no season has two, and its example is the play that failed
     assert t["r"]["status"] == "misread" and t["r"]["examples"][0]["problems"] == ["yards: says 3, reads 8"], t["r"]
     assert [t[f]["status"] for f in ("rf", "r2", "t", "m")] == want[2:], t
     c = coverage(g).row(0, named=True)
