@@ -48094,6 +48094,30 @@ load_ncaa_baseball_pbp:
   scoring_runners: List of runner names who scored on the play.
   strikeout_type: 'How the strikeout ended: ''swinging'' or ''looking''.'
   unearned: Whether the run(s) on the play were scored as unearned.
+load_ncaa_baseball_player_batting_from_pbp:
+  contest_id: stats.ncaa.org contest id of the game.
+  game_date: Date of the game as the NCAA page writes it.
+  team: School name as the play-by-play writes it.
+  team_id: stats.ncaa.org id of the team that season.
+  number: Uniform number the box page lists for the player.
+  name: Player name the box page lists.
+  position: Position the box page lists for the player.
+  pa: Plate appearances found in the plays.
+  ab: At bats found in the plays.
+  r: Runs scored by the player in the plays.
+  h: Hits found in the plays.
+  2b: Doubles hit by the batter.
+  3b: Triples hit by the batter.
+  hr: Home runs hit by the batter.
+  rbi: Runs batted in credited in the play text.
+  bb: Walks drawn by the batter.
+  hbp: Times the batter was hit by a pitch.
+  k: Times the batter struck out.
+  sf: Sacrifice flies hit by the batter.
+  sh: Sacrifice hits (bunts) laid down by the batter.
+  sb: Stolen bases on plays of their own; steals inside another play are missed.
+  cs: Times the runner was caught stealing; undercounted, because one inside another play is missed.
+  season: Calendar year the season was played in.
 load_ncaa_baseball_player_stats:
   2b: Doubles hit by the batter.
   2b_a: Doubles allowed by the pitcher.
