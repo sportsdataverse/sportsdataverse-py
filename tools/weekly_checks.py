@@ -54,29 +54,40 @@ class Audit:
         return None
 
     @staticmethod
-    def _parse_page(raw, sha):
-        rows = json.loads(raw)["jobs"]
+    def _parse_page(raw, run, page):
+        response = json.loads(raw)
+        rows = response["jobs"]
+        total = response.get("total_count")
+        if total is not None and len(rows) != max(0, min(100, total - (page - 1) * 100)):
+            raise ValueError("incomplete job page")
         if not isinstance(rows, list) or any(
             not isinstance(job, dict)
-            or job.get("head_sha") != sha
+            or job.get("head_sha") != run["head_sha"]
+            or job.get("run_id", run["id"]) != run["id"]
+            or job.get("run_attempt", run["run_attempt"]) != run["run_attempt"]
+            or (job.get("conclusion") == "success" and not job.get("completed_at"))
             or not isinstance(job.get("name"), str)
             or "conclusion" not in job
             for job in rows
         ):
             raise ValueError("invalid job page")
+        for job in rows:
+            for key in ("created_at", "started_at", "completed_at"):
+                if job.get(key) is not None and timestamp(str(job[key])).tzinfo is None:
+                    raise ValueError("missing timezone")
         return rows
 
-    def _page(self, path, target, sha):
+    def _page(self, path, target, run, page):
         if target and target.is_file():
             try:
-                return self._parse_page(target.read_bytes(), sha)
+                return self._parse_page(target.read_bytes(), run, page)
             except (ValueError, KeyError, TypeError):
                 pass
         raw = self.read(path)
         if raw is None:
             return None
         try:
-            rows = self._parse_page(raw, sha)
+            rows = self._parse_page(raw, run, page)
         except (ValueError, KeyError, TypeError):
             self.errors.append(path)
             return None
@@ -96,7 +107,7 @@ class Audit:
             target = None
             if self.cache and run["status"] == "completed" and re.fullmatch("[a-f0-9]{40}", sha):
                 target = self.cache / prefix / f"{sha}-{page}.json"
-            jobs_page = self._page(path, target, sha)
+            jobs_page = self._page(path, target, run, page)
             if jobs_page is None:
                 return []
             rows.extend(jobs_page)
