@@ -10,12 +10,13 @@ import io
 import json
 import subprocess
 import zipfile
+from functools import lru_cache
 from datetime import datetime, timedelta, timezone
 
 if __package__:
-    from .main_checks import history, jobs, timestamp
+    from .main_checks import REQUIRED, history, jobs, timestamp
 else:
-    from main_checks import history, jobs, timestamp
+    from main_checks import REQUIRED, history, jobs, timestamp
 
 
 def fetch(path):
@@ -68,40 +69,81 @@ def evidence(runs, artifacts):
             yield run, rows
 
 
-def reconcile(reports):
-    """Show observed nightly coverage, never infer that a PR itself was tested."""
+@lru_cache(maxsize=None)
+def included(head, revision):
+    """An absent object, shallow clone or squash is insufficient evidence."""
+    if not head or not revision:
+        return False
+    return subprocess.run(["git", "merge-base", "--is-ancestor", head, revision], capture_output=True).returncode == 0
+
+
+def reconcile(reports, contains=included):
+    """Track each deferred change until a descendant nightly exercises it."""
     deferred = {}
     for run, rows in sorted(reports, key=lambda pair: pair[0]["created_at"]):
         for row in rows:
             key = row["id"], row["definition"]
+            cases = deferred.setdefault(key, {})
             if run["event"] != "schedule":
                 if row["status"] == "untested":
-                    if key not in deferred or deferred[key].get("outcome") == "killed":
-                        deferred[key] = {"id": row["id"], "since": run["created_at"], "run": run["id"]}
+                    cases[run["id"]] = {
+                        "id": row["id"],
+                        "since": run["created_at"],
+                        "run": run["id"],
+                        "head": run["head_sha"],
+                    }
                 continue
-            if key in deferred and run["created_at"] > deferred[key]["since"]:
-                entry = deferred[key]
-                entry.update(nightly=run["id"], revision=run["head_sha"], outcome=row["status"])
-    return sorted(deferred.values(), key=lambda case: case["since"])
+            for case in cases.values():
+                if case.get("outcome") == "killed" or run["created_at"] <= case["since"]:
+                    continue
+                if contains(case["head"], run["head_sha"]):
+                    case.update(nightly=run["id"], revision=run["head_sha"], outcome=row["status"])
+    return sorted((case for cases in deferred.values() for case in cases.values()), key=lambda c: c["since"])
 
 
-def queue(runs):
-    newer = set()
+def queue(runs, commits, fetch_jobs=jobs):
+    """Time each main push through the earliest observed verified descendant."""
+    positions = {sha: index for index, sha in enumerate(commits)}
+    verified = {}
     result = []
     for run in sorted(runs, key=lambda r: r["id"], reverse=True):
-        delay = None
-        if run.get("run_started_at") and run["run_attempt"] == 1:
-            delay = (timestamp(run["run_started_at"]) - timestamp(run["created_at"])).total_seconds()
+        sha = run["head_sha"]
+        start = timestamp(run["created_at"])
+        attempt = fetch_jobs(run)
+        required = [job for job in attempt if job["name"] in REQUIRED and job["head_sha"] == sha]
+        started = [timestamp(j["started_at"]) for j in required if j.get("started_at") and j["conclusion"] != "skipped"]
+        if sha in positions and run["conclusion"] == "success":
+            if next(history([sha], [run], lambda _: attempt))[2] == "verified":
+                verified[sha] = max(timestamp(j["completed_at"]) for j in required)
+        first = run["run_attempt"] == 1
         result.append(
             {
                 "run": run["id"],
-                "revision": run["head_sha"],
-                "queue_seconds": delay,
+                "revision": sha,
+                "workflow_start_seconds": (timestamp(run["run_started_at"]) - start).total_seconds()
+                if first and run.get("run_started_at")
+                else None,
+                "first_job_seconds": (min(started) - start).total_seconds() if first and started else None,
+                "job_wait_seconds": {
+                    j["name"]: (timestamp(j["started_at"]) - timestamp(j["created_at"])).total_seconds()
+                    for j in required
+                    if j.get("started_at") and j.get("created_at") and j["conclusion"] != "skipped"
+                },
+                "missing_jobs": sorted(
+                    REQUIRED - {j["name"] for j in required if j.get("started_at") and j["conclusion"] != "skipped"}
+                ),
                 "status": run["conclusion"] or run["status"],
-                "cancelled_with_newer_push": run["conclusion"] == "cancelled" and bool(newer),
+                "cancelled_with_newer_push": run["conclusion"] == "cancelled" and bool(result),
+                "_start": start,
             }
         )
-        newer.add(run["head_sha"])
+    for row in result:
+        start = row.pop("_start")
+        index = positions.get(row["revision"], -1)
+        candidates = [(end, sha) for sha, end in verified.items() if positions[sha] <= index and end >= start]
+        end, revision = min(candidates, default=(None, None))
+        row["verified_by"] = revision
+        row["verification_seconds"] = (end - start).total_seconds() if end else None
     return result
 
 
@@ -113,16 +155,24 @@ def main():
     cases = reconcile(reports)
     pending = [case for case in cases if case.get("outcome") != "killed"]
     commits = subprocess.check_output(
-        ["git", "rev-list", "--first-parent", "-100", "origin/main"], text=True
+        ["git", "rev-list", "--first-parent", "-1000", "origin/main"], text=True
     ).splitlines()
-    lag = next((n for n, _, status, _ in history(commits, pushes, jobs) if status == "verified"), None)
+    timings = queue(pushes, commits)
+    green = {row["verified_by"] for row in timings}
+    lag = next((n for n, sha in enumerate(commits) if sha in green), None)
+    reported = {run["id"] for run, _ in reports}
     print(
         json.dumps(
             {
                 "since": start,
                 "mutation_artifacts": len(reports),
                 "verified_main_lag": lag,
-                "pushes": queue(pushes),
+                "pushes": timings,
+                "no_mutation_artifact": sorted(
+                    run["id"]
+                    for run in runs.values()
+                    if run["event"] in {"pull_request", "merge_group", "schedule"} and run["id"] not in reported
+                ),
                 "oldest_outstanding": next(iter(pending), None),
                 "deferred_cases": cases,
                 "scope": "Observed artifacts only. Nightly outcomes apply to the listed main revision, not the PR.",

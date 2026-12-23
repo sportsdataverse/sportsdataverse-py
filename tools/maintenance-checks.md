@@ -40,16 +40,20 @@ python tools/weekly_checks.py > weekly.json
 ```
 
 The summary reports the latest verified main lag in commits, each main push,
-and the oldest deferred mutation without a subsequent matching kill. Queue
-seconds use workflow start time, excluding retries. They do not measure job
-runner allocation. A cancellation followed by a newer push can indicate a
+and the oldest deferred mutation without a subsequent matching kill. Workflow startup and the first required job start are measured
+from the original push run creation, excluding retries. Job wait measures each
+required job from creation to start. Verification time ends at the first observed
+completion of both required jobs on that revision or a newer first-parent
+revision within the last 1,000 main commits. A null value means no evidence.
+The report fetches one jobs page per push. Missing mutation artifacts can
+also mean no mutations were selected. A cancellation followed by a newer push can indicate a
 superseded run. GitHub does not supply the cancellation reason here.
 
 Each PR or merge group still receives at most 20 mutations and 600 seconds.
 The full scheduled job writes one file per shard. A nightly entry must match
-the ID and registry definition and start later than the deferral. The revision
-shown is the nightly main SHA. It does not prove that a PR was merged or that
-its revision was tested. Historical runs without artifacts, expired artifacts
+the ID and registry definition and start later than the deferral. Only a verified Git ancestor of the nightly revision is
+credited. Missing local history and squash merges can leave a deferral open.
+Each PR run is tracked separately, even when the mutation definition repeats. Historical runs without artifacts, expired artifacts
 and interrupted uploads cannot supply individual outcomes. A report with no
 artifacts gives no mutation coverage evidence.
 
