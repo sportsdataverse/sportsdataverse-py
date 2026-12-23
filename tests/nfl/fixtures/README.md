@@ -280,7 +280,7 @@ row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])
   `nfl_4th_down_models` pair, `74020522…` and `56444fc0…`.) The local-only test
   `test_nfl4th_replay_was_recorded_from_the_cached_boosters_local_only` fails when the cached boosters
   change; re-record then.
-- **Recorded** 2026-12-03 (xgboost 3.3.0, polars 2.2, Python 3.13) from the sdv-py root with
+- **Recorded** 2026-12-23, for the expected points model of #1837 (xgboost 3.3.0, polars 2.2, Python 3.13) from the sdv-py root with
   `PYTHONPATH=. uv run --frozen --all-extras python tests/nfl/fixtures/record_nfl4th_replay.py`. That
   needs the boosters in the local model cache and never downloads them. The replayed scores equal the
   live scores on all 606 plays.
