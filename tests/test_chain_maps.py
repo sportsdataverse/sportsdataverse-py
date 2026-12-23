@@ -142,10 +142,30 @@ def test_late_and_close_knows_halves_from_quarters(steps):
     men, same = (cm.ncaa_basketball_chain_steps(_read("mbb_pbp"), k) for k in ("mbb", "wbb"))
     first = pl.col("step") == 0
     assert men.filter(first & late).height == same.filter(first & late).height == 24
+    # one impossible clock does not turn quarters into halves
+    first_row = pl.int_range(pl.len()).over("game_id") == 0
+    clock = pl.when(first_row).then(3299).otherwise("seconds_remaining")
+    odd = _read("nba_pbp").with_columns(clock.cast(pl.Float64).alias("seconds_remaining"))
+    assert cm.nba_chain_steps(odd, _read("nba_poss")).filter(first & late).height == 54
     # a game of quarters is only late in the fourth
     p = _read("nba_pbp").with_columns(pl.col("game_id").cast(pl.String))
     assert p["seconds_remaining"].max() <= 720 and p["period"].max() >= 4
     assert steps["nba"].filter(first & late).height == 54
+
+
+def test_flagrant_free_throws_leave_the_ball_with_the_offense():
+    raw = _read("nba_pbp")
+    trip = raw.filter(
+        (pl.col("event_type") == "free_throw")
+        & (pl.col("ft_trip_kind").is_in(["technical", "flagrant", "and_one"]) == False)
+    ).row(0, named=True)
+    here = (pl.col("game_id") == trip["game_id"]) & (pl.col("possession_number") == trip["possession_number"])
+    kind = pl.when(here & (pl.col("event_type") == "free_throw")).then(pl.lit("flagrant")).otherwise("ft_trip_kind")
+    edge = pl.col("edge") == "technical or flagrant free throws"
+    before = cm.nba_chain_steps(raw, _read("nba_poss"))
+    after = cm.nba_chain_steps(raw.with_columns(kind.alias("ft_trip_kind")), _read("nba_poss"))
+    assert after.filter(edge).height == before.filter(edge).height + 1
+    assert after["points"].sum() == before["points"].sum()
 
 
 def test_football_survives_gaps_in_the_feed(steps):
@@ -169,7 +189,135 @@ def test_a_play_logged_out_of_order_does_not_cut_a_drive_in_two(steps):
     here = (pl.col("game_id").cast(pl.String) == "401772510") & (n == 18)
     late = raw.with_columns(game_play_number=pl.when(here).then(23.5).otherwise(n))
     assert late.sort("game_id", "game_play_number")["drive.id"].rle().len() > raw["drive.id"].rle().len()
-    assert cm.football_chain_steps(late, "nfl")["unit"].n_unique() == steps["nfl"]["unit"].n_unique()
+    got, want = cm.football_chain_steps(late, "nfl"), steps["nfl"]
+    assert got["unit"].n_unique() == want["unit"].n_unique()
+    ends = pl.col("next_node").str.starts_with(cm.END)
+    assert got.filter(ends)["next_node"].to_list() == want.filter(ends)["next_node"].to_list()
+
+
+def _play(kind="Rush", points=0, result="TD", **more):
+    return (
+        {"type.text": kind, "pos_score_pts": points, "drive.result": result, "int": False}
+        | {
+            "start.distance": 10,
+            "start.yardsToEndzone": 60,
+        }
+        | more
+    )
+
+
+def test_the_play_that_ended_a_drive_comes_last():
+    run, score, kick = _play(), _play("Rushing Touchdown", 7), _play("Punt", result="PUNT")
+    assert cm._close_drive([run, score, run]) == ([run, run, score], 0.0)  # a run logged late
+    assert cm._close_drive([run, score, _play("Penalty", -2)]) == ([run, score], 2.0)  # a penalty on the try
+    early = _play(result="PUNT")
+    assert cm._close_drive([early, kick, kick]) == ([early, kick], 0.0)  # one punt logged twice
+    muffed = [_play("Punt"), run, score]
+    assert cm._close_drive(muffed) == (muffed, 0.0)  # the offense got a muffed punt back and scored
+    unnamed = [kick | {"drive.result": None}, run]
+    assert cm._close_drive(unnamed) == (unnamed, 0.0)
+    good, blank = _play("Field Goal Good", 3, "FG"), _play("Field Goal Good", 0, "FG")
+    assert cm._close_drive([run, good, blank]) == ([run, good], 0.0)  # the copy with the points is kept
+    assert cm._close_drive([run, good, good]) == ([run, good], 3.0)
+    miss = _play("Field Goal Missed", 0, "MISSED FG")
+    assert cm._close_drive([miss, run, good]) == ([miss, run, good], 0.0)  # the last one ends it
+    assert cm._close_drive([miss, run]) == ([run, miss], 0.0)
+    other = _play("Field Goal Good", 3, "PUNT")
+    assert cm._close_drive([other, run]) == ([run, other], 0.0)  # a made field goal ends it whatever the result says
+    safety = _play("Safety", -2, "SF")
+    assert cm._close_drive([safety, _play("Penalty")]) == ([safety], 0.0)
+    fake = _play("Pass Incompletion", **{"start.yardsToEndzone": 3})
+    assert cm._close_drive([run, score, fake]) == ([run, score], 0.0)  # a try logged as 1st and 10 from the 3
+    # the NFL through 2003 or so logs a two-point try as its own row
+    six = _play("Passing Touchdown", 6)
+    (good,), off = cm._close_drive([six, _play("Two Point Pass", 2)])
+    (bad,), _ = cm._close_drive([six, _play("Two Point Rush")])
+    assert (good["pos_score_pts"], off, bad["pos_score_pts"], bad["two_point_conv_result"]) == (8, 0.0, 6, "failure")
+    (again,), off = cm._close_drive([six, _play("Passing Touchdown", 1)])
+    assert (again["pos_score_pts"], off) == (7, 0.0)
+    assert cm._close_drive([six, _play("Two Point Pass", -2)]) == ([six], 2.0)  # returned by the defense
+
+
+def test_points_logged_after_the_drive_ended_are_off_the_chain(steps):
+    raw = _read("nfl_pbp")
+    kick = raw.filter((pl.col("type.text") == "Field Goal Good") & (pl.col("pos_score_pts") == 3)).head(1)
+    got = cm.football_chain_steps(pl.concat([raw, kick]), "nfl")
+    assert got.filter(pl.col("edge") == "after the drive ended")["points"].to_list() == [3]
+    assert got["points"].sum() == steps["nfl"]["points"].sum() + 3
+    assert got.filter(pl.col("unit").is_not_null())["points"].sum() == (
+        steps["nfl"].filter(pl.col("unit").is_not_null())["points"].sum()
+    )
+
+
+@pytest.mark.parametrize("league", ["nfl", "cfb"])
+def test_no_drive_runs_past_a_score(steps, league):
+    scored = (pl.col("node") == "Try after touchdown") | (
+        (pl.col("node") == "Field goal try") & (pl.col("edge") == "good")
+    )
+    out = steps[league].filter(scored)
+    assert out.height > 0 and out["next_node"].str.starts_with(cm.END).all()
+
+
+def test_college_overtime_is_off_the_chain(steps):
+    raw, want = _read("cfb_pbp").with_columns(pl.col("game_id").cast(pl.String)), steps["cfb"]
+    scored = raw.filter(pl.col("pos_score_pts") >= 6).row(-1, named=True)
+    here = (pl.col("game_id") == scored["game_id"]) & (pl.col("drive.id") == scored["drive.id"])
+    period = pl.when(here).then(5).otherwise("period.number").cast(raw.schema["period.number"])
+    got = cm.football_chain_steps(raw.with_columns(period.alias("period.number")), "cfb")
+    assert got["unit"].drop_nulls().n_unique() == want["unit"].drop_nulls().n_unique() - 1
+    assert got.filter(pl.col("edge") == "overtime")["points"].sum() == scored["pos_score_pts"]
+    assert got["points"].sum() == want["points"].sum()
+
+
+def test_hockey_rows_logged_to_the_other_team():
+    rows = [
+        ("FACEOFF", "home", None),
+        ("BLOCKED_SHOT", "away", None),  # logged to the blocker
+        ("GIVEAWAY", "home", None),  # logged to the team that lost the puck
+        ("HIT", "home", None),  # logged to the hitter
+        ("SHOT", "away", None),
+        ("STOP", None, "icing"),
+    ]
+    game = pl.DataFrame(rows, schema=["event_type", "event_team_type", "reason"], orient="row").with_columns(
+        game_id=1, period_type=pl.lit("REGULAR"), x_fixed=69.0, home_skaters=5, away_skaters=5
+    )
+    assert cm.nhl_chain_steps(game)["next_node"].to_list() == [
+        "Our shot missed or blocked",
+        "They win the puck",
+        "They take a hit",
+        "Their shot on goal",
+        "END:Icing",
+    ]
+
+
+def test_a_dead_ball_rebound_goes_to_the_team_that_got_it():
+    miss = ("shot", "Three", 0, 3, False)
+    for ours, edge, end in (
+        (True, "offensive rebound", "Clock runs out"),
+        (False, "defensive rebound", "Defensive rebound"),
+    ):
+        steps, ending = cm._basketball_unit([miss, ("dead", ours)])
+        assert ("Miss, ball loose", edge, 0, 0) in steps and ending == end
+
+
+def _shot(num, of=2, made=1, kind="ft", team=1, secs=60):
+    return {"kind": kind, "num": num, "of": of, "made": made, "team": team, "secs": secs}
+
+
+def test_rows_in_one_possession_are_put_in_order():
+    one, two = _shot(1), _shot(2)
+    assert cm._in_order([two, one]) == [one, two]  # a shuffled trip
+    assert cm._in_order([one, two, one, two]) == [one, two, one, two]  # two trips at one clock reading
+    assert cm._in_order([one, _shot(1, kind="dead"), two]) == [one, two]  # a dead-ball rebound inside a trip
+    miss, last = _shot(1, 1, 0, "shot"), _shot(2, made=0)
+    ours, theirs = _shot(1, 1, 0, "oreb"), _shot(1, 1, 0, "dreb", team=2)
+    assert cm._in_order([ours, miss]) == [miss, ours]
+    assert cm._in_order([theirs, last]) == [last, theirs]
+    front = _shot(1, made=0)
+    assert cm._in_order([front, theirs, last]) == [front, last, theirs]  # nothing is loose until the last shot
+    assert cm._in_order([miss, ours, miss]) == [miss, ours, miss]  # the first miss already has its rebound
+    later = miss | {"secs": 50}
+    assert cm._in_order([ours, later]) == [ours, later]
 
 
 def test_a_stray_first_row_does_not_name_the_drives_offense(steps):
@@ -221,6 +369,14 @@ def test_mlb_counts_carry_run_values():
     assert ends["END:Walk"] == logged["walk"] + logged["intent_walk"] == 18
     assert ends["END:Strikeout"] == logged["strikeout"] and ends["END:Home run"] == logged["home_run"]
     assert s["unit"].n_unique() == _read("mlb_pbp").height - 1  # a plate appearance with no pitches
+    # a foul bunt with two strikes is strike three
+    p, c = _read("mlb_pbp"), _read("mlb_pitches")
+    third = (pl.col("strikes") == 3) & pl.col("call_code").is_in(["S", "C"])
+    assert c.filter(third).height > 0
+    bunt = c.with_columns(pl.when(third).then(pl.lit("L")).otherwise("call_code").alias("call_code"))
+    assert (
+        cm.mlb_count_chain_steps(p, bunt).filter(pl.col("next_node") == "END:Strikeout").height == ends["END:Strikeout"]
+    )
     walks = s.filter(pl.col("next_node") == "END:Walk")
     assert walks["node"].str.starts_with("3-").all() and (walks["edge"] == "ball").all()
 
@@ -262,6 +418,12 @@ def test_mlb_ignores_repeated_rows_and_stops_at_a_walk_off(steps):
             [("ft", 1, 1, 0, "1and1"), ("dreb",)],
             ["New possession", "One-and-one", "Miss, ball loose"],
             "Defensive rebound",
+        ),
+        # a dead-ball rebound counts only when a miss is loose
+        (
+            [("dead", True), ("shot", "Three", 0, 3, False), ("dead", True), ("to", True)],
+            ["New possession", "Three", "Miss, ball loose", "Second chance"],
+            "Live-ball turnover",
         ),
         ([], ["New possession"], "Clock runs out"),
     ],

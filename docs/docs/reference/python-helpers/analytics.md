@@ -181,7 +181,15 @@ about 16% too many possessions. Compare `units` with another source too.
 **Example**
 
 ```python
-from sportsdataverse.analytics.chain_maps import chain_game_check
+import polars as pl
+from sportsdataverse.analytics.chain_maps import chain_game_check, mlb_inning_chain_steps
+from sportsdataverse.mlb import load_mlb_pbp, load_mlb_schedule
+games = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").unique("game_pk")
+finals = games.select(
+    pl.col("game_pk").cast(pl.String).alias("game_id"),
+    final_points=pl.col("home_score") + pl.col("away_score"),
+)
+steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(games, on="game_pk", how="semi"))
 chain_game_check(steps, finals).filter(pl.col("gap") != 0)
 ```
 
@@ -213,10 +221,18 @@ Where units start and what one is worth: the first draw of a simulator.
 | `points_per_unit` | Float64 | Mean points per unit in the split. |
 | `against_per_unit` | Float64 | Mean points per unit for the other team in the split. |
 
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If a unit does not end exactly once, or `by` is not a split of `steps`. |
+
 **Example**
 
 ```python
-from sportsdataverse.analytics.chain_maps import chain_starts
+from sportsdataverse.analytics.chain_maps import chain_starts, ncaa_basketball_chain_steps
+from sportsdataverse.mbb import load_ncaa_mbb_pbp
+steps = ncaa_basketball_chain_steps(load_ncaa_mbb_pbp([2026]), "mbb")
 chain_starts(steps, by="how_started")
 ```
 
@@ -270,8 +286,10 @@ From each node: what happens, where it goes, how often, and what it is worth.
 **Example**
 
 ```python
-from sportsdataverse.analytics.chain_maps import chain_transitions
-labels = {"league": "NBA", "season": "2025-26", "provider": "NBA Stats", "producer": "sdv-py"}
+from sportsdataverse.analytics.chain_maps import chain_transitions, ncaa_basketball_chain_steps
+from sportsdataverse.mbb import load_ncaa_mbb_pbp
+steps = ncaa_basketball_chain_steps(load_ncaa_mbb_pbp([2026]), "mbb")
+labels = {"league": "MBB", "season": "2025-26", "provider": "NCAA", "producer": "sdv-py"}
 chain_transitions(steps, by="how_started", **labels)
 ```
 
@@ -561,7 +579,8 @@ att.group_by("metric").agg(pl.len(), pl.col("success").mean())
 Drive steps for the NFL or college football from the ESPN releases.
 
 Kickoffs, snaps with no down, distance or spot and (in college) overtime drives are not on the chain; their points
-come back as rows with a null `unit`. A play logged out of order goes back to its own drive.
+come back as rows with a null `unit`. A play logged out of order goes back to its own
+drive, before the play that ended it; penalties and repeats logged after the end are left out.
 
 **Parameters**
 
@@ -735,7 +754,7 @@ pitches, or whose pitches do not reach the logged result, is left out.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games. |
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games: the rows do not say which they are, the schedule does. |
 | `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. |
 
 **Returns**
@@ -758,9 +777,12 @@ pitches, or whose pitches do not reach the logged result, is left out.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
-from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches
-steps = mlb_count_chain_steps(load_mlb_pbp([2026]), load_mlb_pitches([2026]))
+from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches, load_mlb_schedule
+regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
+pbp = load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi")
+steps = mlb_count_chain_steps(pbp, load_mlb_pitches([2026]))
 ```
 
 ### mlb_inning_chain_steps {#mlb_inning_chain_steps}
@@ -777,7 +799,7 @@ expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games. |
+| `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games: the rows do not say which they are, the schedule does. |
 
 **Returns**
 
@@ -798,9 +820,11 @@ expectancy as `sportsdataverse.mlb.mlb_markov_run_expectancy`.
 **Example**
 
 ```python
+import polars as pl
 from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
-from sportsdataverse.mlb import load_mlb_pbp
-steps = mlb_inning_chain_steps(load_mlb_pbp([2026]))
+from sportsdataverse.mlb import load_mlb_pbp, load_mlb_schedule
+regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
+steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi"))
 ```
 
 ### nba_chain_steps {#nba_chain_steps}
