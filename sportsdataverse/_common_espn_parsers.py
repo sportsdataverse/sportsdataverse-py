@@ -2092,24 +2092,24 @@ def _documented_or_bare_empty(documented_table: Optional[str], return_as_pandas:
 
 @_overload
 def parse_items(
-    payload: Dict, return_as_pandas: _Literal[False] = False, documented_table: Optional[str] = None
+    payload: dict, return_as_pandas: _Literal[False] = False, documented_table: str | None = None
 ) -> pl.DataFrame: ...
 
 
 @_overload
 def parse_items(
-    payload: Dict, return_as_pandas: _Literal[True], documented_table: Optional[str] = None
+    payload: dict, return_as_pandas: _Literal[True], documented_table: str | None = None
 ) -> pd.DataFrame: ...
 
 
 @_overload
 def parse_items(
-    payload: Dict, return_as_pandas: bool, documented_table: Optional[str] = None
+    payload: dict, return_as_pandas: bool, documented_table: str | None = None
 ) -> pl.DataFrame | pd.DataFrame: ...
 
 
 def parse_items(
-    payload: Dict, return_as_pandas: bool = False, documented_table: Optional[str] = None
+    payload: dict, return_as_pandas: bool = False, documented_table: str | None = None
 ) -> pl.DataFrame | pd.DataFrame:
     """Parse an ESPN paginated / list response into a tidy frame.
 
