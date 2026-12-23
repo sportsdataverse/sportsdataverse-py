@@ -87,7 +87,6 @@ def _drive_inputs(play_df: pl.DataFrame, *, ot_drive_ids: bool, ot_own_half: boo
     cols = play_df.columns
     txt = pl.col("text") if "text" in cols else pl.col("desc")
     type_txt = pl.col("type.text") if "type.text" in cols else pl.lit("")
-    eoh = pl.col("end_of_half").cast(pl.Boolean) if "end_of_half" in cols else pl.lit(False)
     # nflverse books a muffed punt the kicking team recovers as a punt with the returner's lost
     # fumble (helper_add_fixed_drives.R:91-97 then opens a drive). ESPN's text says "MUFFS", so
     # fumble_lost is False on it, and its pre-2014 type is not a punt (EX-1.1-a).

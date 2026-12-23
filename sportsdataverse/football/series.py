@@ -109,7 +109,7 @@ def add_series_data(
 
     play_df = _conversion_events(play_df, penalty, normalplay, can_convert, end_rows)
     play_df = _earned_yards(play_df, normalplay, penalty, can_convert)
-    play_df = _earned_penalties(play_df, penalty, can_convert, stands, end_rows)
+    play_df = _earned_penalties(play_df, stands, end_rows)
     play_df = _half_history(play_df)
     play_df = _series_boundaries(play_df, to_ep)
     if series_start:
@@ -295,9 +295,7 @@ def _earned_yards(
     )
 
 
-def _earned_penalties(
-    play_df: pl.DataFrame, penalty: Collection[str], can_convert: pl.Expr, stands: pl.Expr, end_rows: list[str]
-) -> pl.DataFrame:
+def _earned_penalties(play_df: pl.DataFrame, stands: pl.Expr, end_rows: list[str]) -> pl.DataFrame:
     return play_df.with_columns(
         first_down_penalty=(
             (pl.col("penalty_1st_conv") == True).or_(
