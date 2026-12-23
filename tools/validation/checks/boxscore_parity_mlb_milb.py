@@ -131,16 +131,15 @@ def feed_lines(payload: dict[str, Any]) -> Lines:
     for play in payload["liveData"]["plays"]["allPlays"]:
         fielding = "home" if play["about"]["halfInning"] == "top" else "away"
         # one error is repeated on the row of every runner it moved
-        errors[fielding] += len(
-            {
-                (move["details"].get("playIndex"), credit["player"]["id"], credit["credit"])
-                for move in play["runners"]
-                for credit in move.get("credits") or []
-                if credit["credit"] in _ERRORS
-            }
-        )
-        # a dropped foul moves nobody, so it is only a line of the at-bat
-        errors[fielding] += sum(e["details"].get("eventType") == "error" for e in play["playEvents"])
+        charged = {
+            (move["details"].get("playIndex"), credit["player"]["id"], credit["credit"])
+            for move in play["runners"]
+            for credit in move.get("credits") or []
+            if credit["credit"] in _ERRORS
+        }
+        # an error that moves nobody, such as a dropped foul, is only a line of the at-bat; others are listed twice
+        alone = {e.get("index") for e in play["playEvents"] if e["details"].get("eventType") == "error"}
+        errors[fielding] += len(charged) + len(alone - {index for index, _, _ in charged})
     return {side: {**lines[side], "e": errors[side]} for side in _SIDES}
 
 

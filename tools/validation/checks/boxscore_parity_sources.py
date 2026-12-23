@@ -502,7 +502,7 @@ def mlb_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
         # One steal can be split over several movement rows of the same runner.
         for runner, event in {(m["details"]["runner"]["id"], m["details"]["eventType"] or "") for m in moves}:
             hit("sb", event.startswith("stolen_base"), who=runner)
-        # The box charges a runner who is safe only because the throw was dropped. ``movementReason`` names him; a
+        # The box charges a runner who is safe only because of an error. ``movementReason`` names him; a
         # runner who moves up on the same event has the event type but another reason.
         for _, runner in {
             (m["details"].get("playIndex"), m["details"]["runner"]["id"])

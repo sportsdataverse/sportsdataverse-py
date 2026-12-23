@@ -117,6 +117,8 @@ def test_a_dropped_foul_is_an_error_and_a_shared_error_counts_once() -> None:
         ("ordinary_caught_stealing", 1, 0),
         ("trailing_runner", 1, 0),  # a second runner moved up on the same event: one caught stealing, not two
         ("catcher_interference", 0, 1),  # charged to the catcher as an error
+        ("infield_interference", 0, 1),
+        ("interference_listed_twice", 0, 1),  # an infielder's, on the runner's row and as a line of the at-bat
     ],
 )
 def test_charges_the_box_makes_when_nobody_is_out(play: str, caught: int, errors: int) -> None:

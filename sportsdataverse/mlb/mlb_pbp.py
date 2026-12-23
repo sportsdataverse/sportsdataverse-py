@@ -17,7 +17,7 @@ def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
         game_id (int): ESPN game id (the "event id"). Obtainable from
             :func:`espn_mlb_schedule`.
         raw (bool): No effect: the full nested payload is returned either way. For tidy frames call
-            :func:`espn_mlb_summary`, whose ``plays`` frame has one row per pitch and play result.
+            :func:`espn_mlb_summary`, whose ``plays`` frame has one row per pitch, play result and other ESPN line.
 
     Returns:
         Dict: The Site v2 summary payload. Top-level keys typically include
