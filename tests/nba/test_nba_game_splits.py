@@ -132,6 +132,56 @@ def test_splits_add_up_and_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: st
         assert r["ppp"] == pytest.approx(r["points"] / r["possessions"])
 
 
+#: Older feeds that name the stealer another way ("Stolen by X", "X lost ball turnover Y") or type a play as
+#: another event (NBA 400278282: "makes two point shot" typed "Offensive Rebound"; WNBA 320913006, most of the game)
+OLDER = [
+    ("nba", "nba_260424014.json.gz"),
+    ("nba", "nba_400278282.json.gz"),
+    ("nba", "nba_400578573.json.gz"),
+    ("wnba", "wnba_320913006.json.gz"),
+]
+
+
+@pytest.mark.parametrize(("lg", "name"), OLDER)
+def test_older_feeds_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> None:
+    f = _frames(monkeypatch, lg, name)
+    box = f["team_box"].select(
+        pl.col("team_id").cast(pl.Int32),
+        pl.col("opponent_team_id").cast(pl.Int32).alias("opp"),
+        *("field_goals_made", "field_goals_attempted", "steals"),
+    )
+    j = f["team_game_splits"].join(box, on="team_id").join(box.select(team_id="opp", opp_steals="steals"), on="team_id")
+    assert j.height == 2
+    assert j["live_tov"].to_list() == j["opp_steals"].to_list()
+    assert j["fgm"].to_list() == j["field_goals_made"].to_list()
+    assert j["fga"].to_list() == j["field_goals_attempted"].to_list()
+    players = f["player_game_splits"].join(
+        f["player_box"].select(pl.col("athlete_id").cast(pl.Int32), pl.col("rebounds").fill_null(0).alias("box")),
+        on="athlete_id",
+    )
+    off = players.filter(pl.col("rebounds") != pl.col("box")).select("athlete_id", "rebounds", "box").rows()
+    assert off == ([(4016, 5, 6)] if name == "nba_400278282.json.gz" else [])  # ESPN sent five of Thabeet's six
+
+
+def test_a_rebound_typed_as_a_shot_is_the_players_rebound(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MBB 320140036 types five rebounds as shots ("Hank Thorns Defensive Rebound." as "Three Point Jump Shot")."""
+    f = _frames(monkeypatch, "mbb", "mbb_320140036.json.gz")
+    box = f["player_box"].select(pl.col("athlete_id").cast(pl.Int32), "athlete_display_name", box="rebounds")
+    j = f["player_game_splits"].join(box, on="athlete_id")
+    players = ["Amric Fields", "Hank Thorns", "Wes Eikmeier", "Will Bell"]
+    j = j.filter(pl.col("athlete_display_name").is_in(players)).sort("athlete_display_name")
+    assert j.select("rebounds", "box").rows() == [(4, 4), (2, 2), (5, 5), (8, 8)]
+
+
+def test_a_college_steal_row_typed_as_a_turnover_makes_the_turnover_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    """WBB through 2013 types "X Steal." as "Lost Ball Turnover": no turnover itself, and the one beside it is live."""
+    raw = _raw("wbb_310630130.json.gz")
+    steals = sum(str(p.get("text")).endswith(" Steal.") for p in raw["plays"])
+    f = _frames(monkeypatch, "wbb", "wbb_310630130.json.gz")
+    live = f["team_game_splits"]["live_tov"].sum()
+    assert steals >= 5 and 0.9 * steals <= live <= steals, (live, steals)
+
+
 @pytest.mark.parametrize(("lg", "name"), GAMES)
 def test_player_splits_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> None:
     f = _frames(monkeypatch, lg, name)
