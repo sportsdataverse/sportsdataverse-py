@@ -113085,16 +113085,8 @@ racing_schedule:
   short_name: Short name of the racing series, such as `NASCAR`.
 team_injuries:
   players: JSON-encoded list of the team's injured players, each with the injury.
-tennis_matches_by_date:
-  display_name: Name of the tournament, such as `Wimbledon`.
-tennis_tournament:
-  display_name: Name of the tournament, such as `Wimbledon`.
 tennis_tournaments:
   display_name: Name of the tournament, such as `Wimbledon`.
-tennis_tournaments_by_date:
-  display_name: Name of the tournament, such as `Wimbledon`.
-  league_short_name: Short name of the tour, such as `ATP`.
-  tournament_id: Yahoo's number for the tournament, such as 65.
 trending_event_ids:
   event_id: Yahoo id of the trending event, a game id such as `nba.g.2026122225`.
 "*/yahoo":
@@ -115176,3 +115168,68 @@ yahoo_cfb_player_season_stats:
   targets: Passes thrown to the player as the intended receiver during the season.
   punt_yards: Total yards on the player's punts during the season.
   receptions: Passes the player caught during the season.
+tennis_matches:
+  tournament_id: 'Yahoo tournament id, the same every season (e.g. "65", Wimbledon).'
+  tournament_name: 'Tournament name, sponsor included (e.g. "Rolex Shanghai Masters").'
+  tournament_status: 'Status Yahoo gives the tournament (e.g. "FINAL").'
+  tournament_start: 'Start of the tournament as Yahoo sends it (ISO 8601, US Central offset).
+    yahoo_tennis_tournaments_by_date does not send it: null there.'
+  tournament_end: 'End of the tournament as Yahoo sends it (ISO 8601, US Central offset). Null from
+    yahoo_tennis_tournaments_by_date.'
+  venue_city: 'City of the tournament (e.g. "London"). Null from yahoo_tennis_tournaments_by_date.'
+  venue_state: 'State of the tournament, where Yahoo names one. Null from yahoo_tennis_tournaments_by_date.'
+  venue_country: 'Country of the tournament (e.g. "England"). Null from yahoo_tennis_tournaments_by_date.'
+  season: 'Season year (e.g. 2026). Null from yahoo_tennis_tournaments_by_date.'
+  level: 'Tier Yahoo gives the tournament (e.g. "GRAND_SLAM"); null when it gives none, 2021 included. Null from
+    yahoo_tennis_tournaments_by_date.'
+  event_id: 'Yahoo id of the draw the match belongs to, in one season (e.g. "ten.e.1853").'
+  event_name: 'Draw the match belongs to (e.g. "Men''s Singles", "Mixed Doubles"). Null from
+    yahoo_tennis_tournaments_by_date; gender and match_type name the draw there.'
+  gender: '"MEN", "WOMEN" or "MIXED".'
+  match_type: '"SINGLES" or "DOUBLES".'
+  match_id: 'Yahoo match id (e.g. "ten.g.15753055"); the game_id argument of yahoo_playbook_tennis_match.'
+  match_date: 'Day of the match (YYYY-MM-DD).'
+  start_time: 'Start of the match as Yahoo sends it (ISO 8601, US Central offset).'
+  match_status: '"FINAL", "FORFEITED" (a retirement, with the scores up to it, or a walkover, with none) or "CANCELLED"
+    on past matches. A few 2021 "FINAL" matches have no set scores.'
+  round: 'Round name (e.g. "Round of 128", "Quarterfinals", "Finals").'
+  winner: 'Side that won: 1 for the player_1 columns, 2 for player_2. Null when nobody won.'
+  url: 'The match on sports.yahoo.com; null for 2021.'
+  player_1_id: 'Yahoo player id of the first side''s player (the first of a doubles pair), e.g. "ten.p.1068".'
+  player_1_name: 'Name of the first side''s player (the first of a doubles pair).'
+  player_1_country: 'Country of the first side''s player; null when Yahoo names none.'
+  player_1_partner_id: 'Yahoo player id of the first side''s second player in doubles; null in singles.'
+  player_1_partner_name: 'Name of the first side''s second player in doubles; null in singles.'
+  player_1_partner_country: 'Country of the first side''s second player; null in singles, and when Yahoo names none.'
+  player_1_seed: 'Seed of the first side in this draw; null when unseeded.'
+  player_1_sets_won: 'Sets the first side won: Yahoo''s own count, else counted from the set scores of a finished
+    match. Null when there is neither.'
+  player_1_set_1: 'Games the first side won in set 1; null when the set was not played.'
+  player_1_set_1_tiebreak: 'Points the first side won in the set 1 tiebreak; null when the set had none.'
+  player_1_set_2: 'Games the first side won in set 2; null when the set was not played.'
+  player_1_set_2_tiebreak: 'Points the first side won in the set 2 tiebreak; null when the set had none.'
+  player_1_set_3: 'Games the first side won in set 3; null when the set was not played.'
+  player_1_set_3_tiebreak: 'Points the first side won in the set 3 tiebreak; null when the set had none.'
+  player_1_set_4: 'Games the first side won in set 4; null when the set was not played.'
+  player_1_set_4_tiebreak: 'Points the first side won in the set 4 tiebreak; null when the set had none.'
+  player_1_set_5: 'Games the first side won in set 5; null when the set was not played.'
+  player_1_set_5_tiebreak: 'Points the first side won in the set 5 tiebreak; null when the set had none.'
+  player_2_id: 'Yahoo player id of the second side''s player (the first of a doubles pair), e.g. "ten.p.1068".'
+  player_2_name: 'Name of the second side''s player (the first of a doubles pair).'
+  player_2_country: 'Country of the second side''s player; null when Yahoo names none.'
+  player_2_partner_id: 'Yahoo player id of the second side''s second player in doubles; null in singles.'
+  player_2_partner_name: 'Name of the second side''s second player in doubles; null in singles.'
+  player_2_partner_country: 'Country of the second side''s second player; null in singles, and when Yahoo names none.'
+  player_2_seed: 'Seed of the second side in this draw; null when unseeded.'
+  player_2_sets_won: 'Sets the second side won: Yahoo''s own count, else counted from the set scores of a finished
+    match. Null when there is neither.'
+  player_2_set_1: 'Games the second side won in set 1; null when the set was not played.'
+  player_2_set_1_tiebreak: 'Points the second side won in the set 1 tiebreak; null when the set had none.'
+  player_2_set_2: 'Games the second side won in set 2; null when the set was not played.'
+  player_2_set_2_tiebreak: 'Points the second side won in the set 2 tiebreak; null when the set had none.'
+  player_2_set_3: 'Games the second side won in set 3; null when the set was not played.'
+  player_2_set_3_tiebreak: 'Points the second side won in the set 3 tiebreak; null when the set had none.'
+  player_2_set_4: 'Games the second side won in set 4; null when the set was not played.'
+  player_2_set_4_tiebreak: 'Points the second side won in the set 4 tiebreak; null when the set had none.'
+  player_2_set_5: 'Games the second side won in set 5; null when the set was not played.'
+  player_2_set_5_tiebreak: 'Points the second side won in the set 5 tiebreak; null when the set had none.'

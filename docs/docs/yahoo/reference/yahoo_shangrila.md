@@ -62,7 +62,7 @@ toc_max_heading_level: 2
 | [yahoo_playbook_team](yahoo_shangrila/playbook-2.md#yahoo_playbook_team) | Yahoo shangrila persisted query `playbookTeam` -> tables: teams, leagues |
 | [yahoo_playbook_team_basic](yahoo_shangrila/playbook-2.md#yahoo_playbook_team_basic) | Yahoo shangrila persisted query `playbookTeamBasic` -> one row per `teams` entry |
 | [yahoo_playbook_team_social_share](yahoo_shangrila/playbook-2.md#yahoo_playbook_team_social_share) | Yahoo shangrila persisted query `playbookTeamSocialShare` -> one row per `teams` entry |
-| [yahoo_playbook_tennis_match](yahoo_shangrila/playbook-2.md#yahoo_playbook_tennis_match) | Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events` entry |
+| [yahoo_playbook_tennis_match](yahoo_shangrila/playbook-2.md#yahoo_playbook_tennis_match) | One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no point-by-point and no match statistics |
 
 ## Player
 
@@ -116,10 +116,10 @@ toc_max_heading_level: 2
 
 | Function | Summary |
 |---|---|
-| [yahoo_tennis_matches_by_date](yahoo_shangrila/tennis.md#yahoo_tennis_matches_by_date) | Yahoo shangrila persisted query `tennisMatchesByDate` -> one row per `tennisTournaments` entry |
-| [yahoo_tennis_tournament](yahoo_shangrila/tennis.md#yahoo_tennis_tournament) | Yahoo shangrila persisted query `tennisTournament` -> one row per `tennisTournaments` entry |
-| [yahoo_tennis_tournaments](yahoo_shangrila/tennis.md#yahoo_tennis_tournaments) | Yahoo shangrila persisted query `tennisTournaments` -> one row per `tennisTournaments` entry |
-| [yahoo_tennis_tournaments_by_date](yahoo_shangrila/tennis.md#yahoo_tennis_tournaments_by_date) | Yahoo shangrila persisted query `tennisTournamentsByDate` -> one row per `tennisTournaments` entry |
+| [yahoo_tennis_matches_by_date](yahoo_shangrila/tennis.md#yahoo_tennis_matches_by_date) | One tennis tournament's matches on one day -> one row per match |
+| [yahoo_tennis_tournament](yahoo_shangrila/tennis.md#yahoo_tennis_tournament) | One tennis tournament's draws, men's, women's and mixed -> one row per match |
+| [yahoo_tennis_tournaments](yahoo_shangrila/tennis.md#yahoo_tennis_tournaments) | The season's tennis tournaments -> one row per event (a tournament's singles and doubles are two) |
+| [yahoo_tennis_tournaments_by_date](yahoo_shangrila/tennis.md#yahoo_tennis_tournaments_by_date) | Every tennis match Yahoo lists on one day, all tournaments -> one row per match |
 
 ## Other
 
