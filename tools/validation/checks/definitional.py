@@ -1133,9 +1133,9 @@ RULES: dict[str, tuple[Rule, ...]] = {
 # offensive player. Only count jersey tokens in the role's own grammatical slot.
 _JERSEY_AT_SNAP = r"^(?:\([^)]*\)\s*)*\[\d+\]"
 _ATTRIBUTION = {
-    "passer_iff_pass_attempt": ("desc", "passer_player_name", _JERSEY_AT_SNAP),
+    "passer_iff_pass_attempt": ("desc", "passer_player_name", _JERSEY_AT_SNAP + r" (?:pass|sacked)\b"),
     "rusher_iff_rush_attempt": ("desc", "rusher_player_name", _JERSEY_AT_SNAP),
-    "receiver_populated_on_completion": ("desc", "receiver_player_name", r"\bto \[\d+\]"),
+    "receiver_populated_on_completion": ("desc", "receiver_player_name", r"\bpass to \[\d+\]"),
     "passer_populated_on_pass": ("text", "passer_player_name", r"^\s*-?\s*\d+[a-zA-Z]?\s+(?:pass|sacked)\b"),
 }
 
