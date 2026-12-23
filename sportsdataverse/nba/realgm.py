@@ -62,6 +62,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Sequence
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._html_tables import html_tables
 from sportsdataverse.errors import AssetFetchError
 
@@ -312,7 +313,7 @@ def _pick(tables: Sequence[pl.DataFrame], must_have: Sequence[str] = ()) -> Opti
 def _finish(frame: Optional[pl.DataFrame], return_as_pandas: bool) -> Any:
     """Return *frame* (or a zero-row frame when ``None``) as polars or pandas."""
     out = pl.DataFrame() if frame is None else frame
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 def _single_table(

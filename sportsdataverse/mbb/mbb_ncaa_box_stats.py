@@ -44,6 +44,7 @@ from typing import TYPE_CHECKING, Iterable, Literal, Optional, Protocol, Union, 
 import polars as pl
 from bs4 import Tag
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.mbb_ncaa_fetch import NcaaFetcher
 from sportsdataverse.mbb.mbb_ncaa_html import parse_html
@@ -544,5 +545,5 @@ def ncaa_mbb_box_scores(
     if multi_games:
         df = _aggregate_multi_games(df)
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df

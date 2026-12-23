@@ -56,6 +56,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_dtypes import DTYPES
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_runtime import REQUEST_KEY, end_year
 from sportsdataverse.dl_utils import underscore
@@ -229,7 +230,7 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
                 df = df.with_columns(missing)
             # documented columns first, in documented order (so frames stack), then any column the body added
             df = df.select([*columns, *[c for c in df.columns if c not in set(columns)]])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _entity(name: str, value: Mapping[str, Any]) -> Dict[str, Any]:

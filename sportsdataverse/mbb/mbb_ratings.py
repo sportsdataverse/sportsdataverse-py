@@ -219,7 +219,7 @@ oversight in this port.
 
 from __future__ import annotations
 
-from typing import Any, Callable, Literal
+from typing import Any, Callable, Literal, NamedTuple
 
 from sportsdataverse._common.possessions import COLLEGE_FT_POSSESSION_WEIGHT
 from sportsdataverse.mbb.mbb_lineup_stats import LineupStatSet, _field_val, _num
@@ -412,6 +412,111 @@ def build_productivity(
         "Usage_Bonus": usage_bonus,
         "SoS_Bonus": sos_bonus,
     }
+
+
+class _ReboundCredit(NamedTuple):
+    team_orb_pct: float
+    num_team_plays: float
+    team_play_pct: float
+    credit_to_rebounder: float
+    credit_to_scorer: float
+    team_orb_weight: float
+    team_score_rebound_pct: float
+    team_orb_contrib: float
+
+
+def _rebound_credit(
+    *,
+    team_orb: float,
+    opponent_drb: float,
+    roster_orb: float,
+    team_fga: float,
+    team_fta: float,
+    team_tov: float,
+    actual_fta_to_poss: float,
+    team_scoring_poss: float,
+) -> _ReboundCredit:
+    """Allocate offensive rebound credit between the rebounder and the scorer."""
+    team_orb_pct = team_orb / (team_orb + opponent_drb) if (team_orb + opponent_drb) > 0 else 0.0
+    num_team_plays = team_fga + team_fta * actual_fta_to_poss + team_tov
+    team_play_pct = team_scoring_poss / num_team_plays if num_team_plays > 0 else 0.0
+
+    credit_to_rebounder = (1 - team_orb_pct) * team_play_pct
+    credit_to_scorer = team_orb_pct * (1 - team_play_pct)
+    team_orb_weight_denom = credit_to_rebounder + credit_to_scorer
+    team_orb_weight = credit_to_rebounder / team_orb_weight_denom if team_orb_weight_denom > 0 else 0.0
+
+    team_score_rebound_pct = (roster_orb * team_play_pct) / team_scoring_poss if team_scoring_poss > 0 else 0.0
+    team_orb_contrib = team_orb_weight * team_score_rebound_pct
+    return _ReboundCredit(
+        team_orb_pct=team_orb_pct,
+        num_team_plays=num_team_plays,
+        team_play_pct=team_play_pct,
+        credit_to_rebounder=credit_to_rebounder,
+        credit_to_scorer=credit_to_scorer,
+        team_orb_weight=team_orb_weight,
+        team_score_rebound_pct=team_score_rebound_pct,
+        team_orb_contrib=team_orb_contrib,
+    )
+
+
+class _ShotProduction(NamedTuple):
+    rim_poss: float
+    mid_poss: float
+    three_poss: float
+    rim_pts_prod: float
+    mid_pts_prod: float
+    three_pts_prod: float
+    pprod_fg_part: float
+    pprod_ast_part: float
+    ast_three_pprod: float
+    ast_two_pprod: float
+    ast_two_poss: float
+    ast_three_poss: float
+
+
+def _shot_production(
+    *,
+    made: list[float],
+    real_attempts: list[float],
+    fgm_minus_assist_penalty: list[float],
+    ast_part: list[float],
+    team_orb_contrib: float,
+    team_orb_pct: float,
+) -> _ShotProduction:
+    """Keep shot-location possessions and points on the same rebound-adjusted basis."""
+    shot_poss_decomp = [
+        fgm_minus_assist_penalty[ii] * (1 - team_orb_contrib)
+        + (real_attempts[ii] - made[ii]) * (1 - RETAIN_POSS_WITH_REBOUND_RATE * team_orb_pct)
+        for ii in range(3)
+    ]
+    rim_poss, mid_poss, three_poss = shot_poss_decomp
+
+    pprod_fg_part = _sum_by(fgm_minus_assist_penalty, lambda f, ii: f * _SHOT_BONUS[ii])
+
+    pprod_fg_decomp = [fgm_minus_assist_penalty[ii] * _SHOT_BONUS[ii] * (1 - team_orb_contrib) for ii in range(3)]
+    rim_pts_prod, mid_pts_prod, three_pts_prod = pprod_fg_decomp
+
+    pprod_ast_part = _sum_by(ast_part, lambda a, ii: _SHOT_BONUS[ii] * a)
+
+    ast_three_pprod = ast_part[2] * _SHOT_BONUS[2] * (1 - team_orb_contrib)
+    ast_two_pprod = (pprod_ast_part - ast_three_pprod) * (1 - team_orb_contrib)
+    ast_two_poss = (ast_part[0] + ast_part[1]) * (1 - team_orb_contrib)
+    ast_three_poss = ast_part[2] * (1 - team_orb_contrib)
+    return _ShotProduction(
+        rim_poss=rim_poss,
+        mid_poss=mid_poss,
+        three_poss=three_poss,
+        rim_pts_prod=rim_pts_prod,
+        mid_pts_prod=mid_pts_prod,
+        three_pts_prod=three_pts_prod,
+        pprod_fg_part=pprod_fg_part,
+        pprod_ast_part=pprod_ast_part,
+        ast_three_pprod=ast_three_pprod,
+        ast_two_pprod=ast_two_pprod,
+        ast_two_poss=ast_two_poss,
+        ast_three_poss=ast_three_poss,
+    )
 
 
 def build_o_rtg(
@@ -641,59 +746,48 @@ def build_o_rtg(
     team_prob_hit_1plus_ft = 1 - (1 - team_ftm / team_fta) ** 2
     team_scoring_poss = team_fgm + team_prob_hit_1plus_ft * team_fta * actual_fta_to_poss if team_fta > 0 else 0.0
 
-    team_orb_pct = team_orb / (team_orb + opponent_drb) if (team_orb + opponent_drb) > 0 else 0.0
-    num_team_plays = team_fga + team_fta * actual_fta_to_poss + team_tov
-    team_play_pct = team_scoring_poss / num_team_plays if num_team_plays > 0 else 0.0
+    rebounds = _rebound_credit(
+        team_orb=team_orb,
+        opponent_drb=opponent_drb,
+        roster_orb=roster_orb,
+        team_fga=team_fga,
+        team_fta=team_fta,
+        team_tov=team_tov,
+        actual_fta_to_poss=actual_fta_to_poss,
+        team_scoring_poss=team_scoring_poss,
+    )
+    orb_part = orb * rebounds.team_orb_weight * rebounds.team_play_pct
 
-    credit_to_rebounder = (1 - team_orb_pct) * team_play_pct
-    credit_to_scorer = team_orb_pct * (1 - team_play_pct)
-    team_orb_weight_denom = credit_to_rebounder + credit_to_scorer
-    team_orb_weight = credit_to_rebounder / team_orb_weight_denom if team_orb_weight_denom > 0 else 0.0
-
-    team_score_rebound_pct = (roster_orb * team_play_pct) / team_scoring_poss if team_scoring_poss > 0 else 0.0
-    team_orb_contrib = team_orb_weight * team_score_rebound_pct
-
-    orb_part = orb * team_orb_weight * team_play_pct
-
-    sc_poss = (fg_part + sum(ast_part) + ft_part) * (1 - team_orb_contrib) + orb_part
+    sc_poss = (fg_part + sum(ast_part) + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
     # (legacy assist code)
-    sc_poss_classic = (fg_part_classic + ast_part_classic + ft_part) * (1 - team_orb_contrib) + orb_part
+    sc_poss_classic = (fg_part_classic + ast_part_classic + ft_part) * (1 - rebounds.team_orb_contrib) + orb_part
 
     # Note: this is the main vector for leaking poss (more noticeable in small samples)
-    fgx_poss = (fga - fgm) * (1 - RETAIN_POSS_WITH_REBOUND_RATE * team_orb_pct)
+    fgx_poss = (fga - fgm) * (1 - RETAIN_POSS_WITH_REBOUND_RATE * rebounds.team_orb_pct)
     ftx_poss = prob_miss_both_ft * actual_fta_to_poss * fta if fta > 0 else 0.0
     tot_poss = sc_poss + fgx_poss + ftx_poss + tov
 
-    shot_poss_decomp = [
-        fgm_minus_assist_penalty[ii] * (1 - team_orb_contrib)
-        + (real_attempts[ii] - made[ii]) * (1 - RETAIN_POSS_WITH_REBOUND_RATE * team_orb_pct)
-        for ii in range(3)
-    ]
-    rim_poss, mid_poss, three_poss = shot_poss_decomp
-
+    shots = _shot_production(
+        made=made,
+        real_attempts=real_attempts,
+        fgm_minus_assist_penalty=fgm_minus_assist_penalty,
+        ast_part=ast_part,
+        team_orb_contrib=rebounds.team_orb_contrib,
+        team_orb_pct=rebounds.team_orb_pct,
+    )
     pprod_fg_part_classic = pts_from_fg * (1 - team_assist_contrib_classic)
-    pprod_fg_part = _sum_by(fgm_minus_assist_penalty, lambda f, ii: f * _SHOT_BONUS[ii])
-
-    pprod_fg_decomp = [fgm_minus_assist_penalty[ii] * _SHOT_BONUS[ii] * (1 - team_orb_contrib) for ii in range(3)]
-    rim_pts_prod, mid_pts_prod, three_pts_prod = pprod_fg_decomp
-
     other_efg = (team_fgm - fgm + 0.5 * (team_3pm - fg3pm)) / others_fga if others_fga > 0 else 0.0
     other_pts_per_fgm = (team_pts_from_fg - pts_from_fg) / others_fgm if others_fgm > 0 else 0.0
     pprod_ast_part_classic = 0.5 * other_efg * ast * other_pts_per_fgm
-    pprod_ast_part = _sum_by(ast_part, lambda a, ii: _SHOT_BONUS[ii] * a)
-
-    ast_three_pprod = ast_part[2] * _SHOT_BONUS[2] * (1 - team_orb_contrib)
-    ast_two_pprod = (pprod_ast_part - ast_three_pprod) * (1 - team_orb_contrib)
-    ast_two_poss = (ast_part[0] + ast_part[1]) * (1 - team_orb_contrib)
-    ast_three_poss = ast_part[2] * (1 - team_orb_contrib)
-
     team_fts_hit_1plus = team_prob_hit_1plus_ft * actual_fta_to_poss * team_fta if team_fta > 0 else 0.0
     team_pts_per_score = team_pts / (team_fgm + team_fts_hit_1plus) if (team_fgm + team_fts_hit_1plus) > 0 else 0.0
-    pprod_orb_part = orb * team_orb_weight * team_play_pct * team_pts_per_score
+    pprod_orb_part = orb * rebounds.team_orb_weight * rebounds.team_play_pct * team_pts_per_score
 
-    pprod = (pprod_fg_part + pprod_ast_part + ftm) * (1 - team_orb_contrib) + pprod_orb_part
+    pprod = (shots.pprod_fg_part + shots.pprod_ast_part + ftm) * (1 - rebounds.team_orb_contrib) + pprod_orb_part
     # Legacy assist algo:
-    pprod_classic = (pprod_fg_part_classic + pprod_ast_part_classic + ftm) * (1 - team_orb_contrib) + pprod_orb_part
+    pprod_classic = (pprod_fg_part_classic + pprod_ast_part_classic + ftm) * (
+        1 - rebounds.team_orb_contrib
+    ) + pprod_orb_part
     tot_poss_classic = sc_poss_classic + fgx_poss + ftx_poss + tov
     o_rtg_classic = 100 * (pprod_classic / tot_poss_classic) if tot_poss > 0 else 0.0
 
@@ -754,7 +848,7 @@ def build_o_rtg(
             "teamFgm": team_fgm,
             "teamFta": team_fta,
             "teamFtPct": team_ftm / team_fta if team_fta > 0 else 0.0,
-            "teamOrbPct": team_orb_pct,
+            "teamOrbPct": rebounds.team_orb_pct,
             "teamTo": team_tov,
             "teamPoss": team_poss,
             # 1] Points produced calcs:
@@ -763,16 +857,16 @@ def build_o_rtg(
             "teamFtHitOnePlus": team_fts_hit_1plus,
             "teamProbFtHitOnePlus": team_prob_hit_1plus_ft,
             "rosterOrb": roster_orb,
-            "teamOrbCreditToRebounder": credit_to_rebounder,
-            "teamOrbCreditToScorer": credit_to_scorer,
-            "teamScoreFromReboundPct": team_score_rebound_pct,
-            "teamOrbWeight": team_orb_weight,
+            "teamOrbCreditToRebounder": rebounds.credit_to_rebounder,
+            "teamOrbCreditToScorer": rebounds.credit_to_scorer,
+            "teamScoreFromReboundPct": rebounds.team_score_rebound_pct,
+            "teamOrbWeight": rebounds.team_orb_weight,
             "othersAssist": others_ast,
             "otherEfg": other_efg,
             "otherEfgInfo": [f"{100 * v:.1f}" for v in reversed(capped_efg_by_shot_type)],  # (3p first)
             "otherPtsPerFgm": other_pts_per_fgm,
-            "teamOrbContribPct": team_orb_contrib,
-            "teamScoredPlayPct": team_play_pct,
+            "teamOrbContribPct": rebounds.team_orb_contrib,
+            "teamScoredPlayPct": rebounds.team_play_pct,
             # Old school vs new assist%:
             "teamAssistRate_Classic": q_ast_classic,
             "ppFgTeamAstPct_Classic": team_assist_contrib_classic,
@@ -782,9 +876,9 @@ def build_o_rtg(
             # Pts produced:
             "ptsProd": pprod,
             "ppOrb": pprod_orb_part,
-            "ppAssist": pprod_ast_part,
+            "ppAssist": shots.pprod_ast_part,
             "ppAssist_Classic": pprod_ast_part_classic,
-            "ppFg": pprod_fg_part,
+            "ppFg": shots.pprod_fg_part,
             # 2] Possession Calcs:
             "ftPoss": actual_fta_to_poss * fta,
             "actualFtaToPoss": actual_fta_to_poss,
@@ -798,7 +892,7 @@ def build_o_rtg(
             "astPart_Classic": ast_part_classic,
             "orbPart": orb_part,
             "teamScoringPoss": team_scoring_poss,
-            "teamPlays": num_team_plays,
+            "teamPlays": rebounds.num_team_plays,
             "adjPoss": tot_poss,
             "scoringPoss": sc_poss,
             "fgxPoss": fgx_poss,
@@ -819,16 +913,16 @@ def build_o_rtg(
             "adjORtg": adj_o_rtg,
             "adjORtgPlus": adj_o_rtg_plus,
             # Some decomposition for Net Points calcs:
-            "rimPoss": rim_poss,
-            "midPoss": mid_poss,
-            "threePoss": three_poss,
-            "astThreePoss": ast_three_poss,
-            "astTwoPoss": ast_two_poss,
-            "rimPtsProd": rim_pts_prod,
-            "midPtsProd": mid_pts_prod,
-            "threePtsProd": three_pts_prod,
-            "astThreePProd": ast_three_pprod,
-            "astTwoPProd": ast_two_pprod,
+            "rimPoss": shots.rim_poss,
+            "midPoss": shots.mid_poss,
+            "threePoss": shots.three_poss,
+            "astThreePoss": shots.ast_three_poss,
+            "astTwoPoss": shots.ast_two_poss,
+            "rimPtsProd": shots.rim_pts_prod,
+            "midPtsProd": shots.mid_pts_prod,
+            "threePtsProd": shots.three_pts_prod,
+            "astThreePProd": shots.ast_three_pprod,
+            "astTwoPProd": shots.ast_two_pprod,
             # Adjustment for pts/possession discrepancies (set by callers, default identity):
             "adjPtsFactor": 1,
             "adjPossFactor": 1,

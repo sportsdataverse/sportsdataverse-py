@@ -1,0 +1,176 @@
+{
+ "data": {
+  "games": [
+   {
+    "bets": [],
+    "broadcastChannels": [
+     {
+      "name": "Paramount+",
+      "abbr": "Param"
+     }
+    ],
+    "cardDetails": {
+     "fightTypeDisplayName": "Main",
+     "fightType": "MAIN_CARD"
+    },
+    "currentRound": {
+     "displayName": "Round 3",
+     "shortDisplayName": "R3",
+     "period": 3
+    },
+    "displayName": null,
+    "eventGroupId": "combat.e.2144",
+    "fightId": "combat.g.13587134",
+    "fighterOne": {
+     "fighterRanks": [
+      {
+       "rank": 7,
+       "rankDate": "2026-12-16-08:00"
+      }
+     ],
+     "record": [
+      {
+       "displayName": "21-4-0"
+      }
+     ],
+     "displayName": "Arnold Allen",
+     "firstName": "Arnold",
+     "lastName": "Allen",
+     "playerCutout": {
+      "width": 3504,
+      "lastUpdated": "2024-06-04T16:03:34-05:00",
+      "imageType": "LARGE_CUTOUT_HD",
+      "url": "https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/06042024/2093227.png",
+      "height": 2336,
+      "playerId": "combat.p.2093227"
+     },
+     "playerId": "combat.p.2093227",
+     "fightingOutOfCountry": {
+      "name": "Great Britain",
+      "flagImages": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+        "width": 300,
+        "height": 300
+       }
+      ],
+      "flagImage": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+        "width": 300,
+        "height": 300
+       }
+      ]
+     },
+     "birthCountryDetails": {
+      "name": "Great Britain",
+      "flagImages": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+        "width": 300,
+        "height": 300
+       }
+      ],
+      "flagImage": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+        "width": 300,
+        "height": 300
+       }
+      ]
+     }
+    },
+    "fighterTwo": {
+     "fighterRanks": [
+      {
+       "rank": 4,
+       "rankDate": "2026-12-16-08:00"
+      }
+     ],
+     "record": [
+      {
+       "displayName": "18-3-0"
+      }
+     ],
+     "displayName": "Jean Silva",
+     "firstName": "Jean",
+     "lastName": "Silva",
+     "playerCutout": {
+      "width": 3504,
+      "lastUpdated": "2024-05-21T15:01:25-05:00",
+      "imageType": "LARGE_CUTOUT_HD",
+      "url": "https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/05212024/4031479.png",
+      "height": 2336,
+      "playerId": "combat.p.4031479"
+     },
+     "playerId": "combat.p.4031479",
+     "fightingOutOfCountry": {
+      "name": "Brazil",
+      "flagImages": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+        "width": 300,
+        "height": 300
+       }
+      ],
+      "flagImage": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+        "width": 300,
+        "height": 300
+       }
+      ]
+     },
+     "birthCountryDetails": {
+      "name": "Brazil",
+      "flagImages": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+        "width": 300,
+        "height": 300
+       }
+      ],
+      "flagImage": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+        "width": 300,
+        "height": 300
+       }
+      ]
+     }
+    },
+    "league": {
+     "displayShort": "MMA",
+     "leagueId": 37,
+     "currentSeason": 2026,
+     "shortName": "UFC"
+    },
+    "event": {
+     "displayName": "UFC 324: Gaethje vs. Pimblett"
+    },
+    "season": 2026,
+    "status": "FINAL",
+    "startDate": "2026-01-24-06:00",
+    "startTime": "2026-01-24T20:31:00-06:00",
+    "weightClassDetails": {
+     "weightClass": "MMA_FEATHERWEIGHT",
+     "weightClassDisplayName": "Featherweight"
+    },
+    "winnerInfo": {
+     "winnerId": "combat.p.4031479",
+     "winTime": "5:00",
+     "winMethodDetails": {
+      "winMethod": "JUDGES_DECISION",
+      "winMethodDisplayName": "Judge's Decision",
+      "winMethodShortDisplayName": "DEC"
+     },
+     "winRound": {
+      "shortDisplayName": "R3",
+      "period": 3
+     }
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

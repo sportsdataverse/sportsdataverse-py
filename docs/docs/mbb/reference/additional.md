@@ -286,7 +286,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [bootstrap_ari](additional/models-and-calculators.md#bootstrap_ari) | Cluster stability: mean ARI between the full fit and bootstrap refits. |
 | [brier_score](additional/models-and-calculators.md#brier_score) | Mean squared error between predicted probabilities and binary outcomes. |
 | [build_d_rtg](additional/models-and-calculators.md#build_d_rtg) | Individual defensive rating (Dean-Oliver DRtg) + diagnostics. |
-| [build_mbb_season_wp](additional/models-and-calculators.md#build_mbb_season_wp) | A season's play-by-play with win-probability columns joined in. |
+| [build_mbb_season_wp](additional/models-and-calculators-2.md#build_mbb_season_wp) | A season's play-by-play with win-probability columns joined in. |
 | [build_net_points](additional/models-and-calculators-2.md#build_net_points) | Decompose ORtg/DRtg + RAPM into a Net-Points-like breakdown. |
 | [build_o_rtg](additional/models-and-calculators-2.md#build_o_rtg) | Individual offensive rating (Dean-Oliver ORtg) + diagnostics. |
 | [build_player_context](additional/models-and-calculators-2.md#build_player_context) | Build the context object the RAPM matrix-solve layer consumes. |
@@ -319,8 +319,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mbb_box_bpm](additional/models-and-calculators-2.md#mbb_box_bpm) | Per-player-season box Plus/Minus (offense, defense, total). |
 | [mbb_bracket_sim](additional/models-and-calculators-2.md#mbb_bracket_sim) | Single-elimination Monte Carlo over a bracket-ordered field. |
 | [mbb_draft_projection](additional/models-and-calculators-2.md#mbb_draft_projection) | Draft probability, projected pick, and pro tier per player-season. |
-| [mbb_in_game_win_prob](additional/models-and-calculators-2.md#mbb_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
-| [mbb_predict_games](additional/models-and-calculators-2.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
+| [mbb_in_game_win_prob](additional/models-and-calculators-3.md#mbb_in_game_win_prob) | Per-play home win probability from the bundled in-game model. |
+| [mbb_predict_games](additional/models-and-calculators-3.md#mbb_predict_games) | Vectorized pregame predictions for a schedule of games. |
 | [mbb_pregame_projections](additional/models-and-calculators-3.md#mbb_pregame_projections) | Rated pregame projection for every ESPN game of a college season, as of each game's date. |
 | [mbb_recruiting_projection](additional/models-and-calculators-3.md#mbb_recruiting_projection) | Expected freshman box-BPM per recruit + over/under-performance residual. |
 | [mbb_season_projections](additional/models-and-calculators-3.md#mbb_season_projections) | The daily `season_sim` table: projected W-L, conference standings, title and bid odds. |
@@ -449,7 +449,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pos_class_to_score](additional/analytics-7.md#pos_class_to_score) | Ordinal "positional weight" for a position class, PG=1000..C=8000. |
 | [project_bracket](additional/analytics-7.md#project_bracket) | Select and seed a tournament field from a per-team résumé frame. |
 | [regress_shot_quality](additional/analytics-7.md#regress_shot_quality) | Shrink a small-sample shot-quality stat toward its positional average. |
-| [strength_of_schedule](additional/analytics-7.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
+| [strength_of_schedule](additional/analytics-8.md#strength_of_schedule) | Per-team SoS + Quad 1-4 record + WAB from completed games and ratings. |
 | [test_positional_aware_filter](additional/analytics-8.md#test_positional_aware_filter) | Check a positional-aware filter (from `build_positional_aware_filter`) |
 | [using_roster_pos](additional/analytics-8.md#using_roster_pos) | Reconcile a stats-derived position class against roster metadata. |
 | [weighted_avg](additional/analytics-8.md#weighted_avg) | Merge `obj` into `mutable_acc` with possession weighting. |

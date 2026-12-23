@@ -1163,5 +1163,5 @@ as it stands.
 - [Every MLB function](../mlb/index.md), grouped by source.
 - [`load_mlb_re24_matrix`](../mlb/reference/loaders/other.md#load_mlb_re24_matrix) for run values by base and out, and
   [`load_mlb_xera`](../mlb/reference/loaders/other.md#load_mlb_xera) for the ERA a pitcher's contact deserved.
-- [College baseball and other sources](19_more_sources.md).
-- [Player careers across leagues](22_player_career_card.md).
+- [College baseball and other sources](19_more_sources_intro.md).
+- [Player careers across leagues](22_espn_core_v2_players.md).

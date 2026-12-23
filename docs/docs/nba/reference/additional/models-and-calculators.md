@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines"
-sidebar_label: "Models and calculators: AdjRapmModel–game_lines"
+title: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement"
+sidebar_label: "Models and calculators: AdjRapmModel–game_excitement"
 sidebar_position: 13
-description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_lines
+# NBA — additional Python functions — Models and calculators: AdjRapmModel–game_excitement
 
 ### AdjRapmModel {#AdjRapmModel}
 
@@ -633,7 +633,7 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 | `team_id` | String | Unique team identifier. |
 | `adj_off_rtg` | Float64 | Opponent- and home-court-adjusted offensive rating for the team-season, in points scored per 100 possessions. It comes from an iterative fixed point that removes each opponent's current adjusted defensive rating relative to the league baseline, and the home-court adjustment (plus half the home-court advantage at home, minus half away). |
 | `adj_def_rtg` | Float64 | Opponent- and home-court-adjusted defensive rating for the team-season, in points allowed per 100 possessions; lower is better. It comes from the same iterative fixed point as adj_off_rtg, removing each opponent's current adjusted offensive rating relative to the league baseline and a home-court term of the opposite sign (half the home-court advantage added back at home, taken off away, none at neutral sites). |
-| `adj_net_rtg` | Float64 |  |
+| `adj_net_rtg` | Float64 | Opponent- and home-court-adjusted net rating for the team-season, in points per 100 possessions: `adj_off_rtg` minus `adj_def_rtg`; higher is better. |
 | `raw_off_rtg` | Float64 | Unadjusted offensive rating for the team-season, in points scored per 100 possessions. Possessions are estimated as FGA - OREB + TO + 0.44 * FTA, averaged over both teams, with no opponent or home-court adjustment. |
 | `raw_def_rtg` | Float64 | Unadjusted defensive rating for the team-season, in opponent points per 100 possessions, with possessions averaged over the two teams' estimates and no opponent or home-court adjustment. |
 | `games` | Int64 | Games played. |
@@ -675,7 +675,7 @@ One row per (season, team_id): `season, team_id, adj_pace, raw_pace` (the mean b
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
 | `adj_pace` | Float64 | Opponent-adjusted pace for the team-season, in possessions per regulation game (overtime scaled out). It is solved by fixed-point iteration under the additive model poss = pace_team + pace_opp - the season's mean pace, so each opponent's own adjusted pace is removed. |
-| `raw_pace` | Float64 |  |
+| `raw_pace` | Float64 | Mean pace for the team-season before the opponent adjustment, in possessions per regulation game (overtime scaled out). |
 
 **Example**
 
@@ -768,12 +768,12 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `season` | Int64 | Season year. |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `team_id` | String | Unique team identifier. |
-| `opp_team_id` | String |  |
+| `opp_team_id` | String | Unique team identifier of the opponent in the game. |
 | `is_home` | Boolean | Whether the team was home. |
 | `neutral_site` | Boolean | Neutral site. |
 | `poss` | Float64 | Poss. |
-| `off_rtg` | Float64 |  |
-| `def_rtg` | Float64 |  |
+| `off_rtg` | Float64 | Offensive rating of the team in the game, in points scored per 100 possessions. |
+| `def_rtg` | Float64 | Defensive rating of the team in the game, in points allowed per 100 possessions, where lower is better. |
 
 **Example**
 
@@ -1334,71 +1334,4 @@ game_excitement(score_win_prob(one))
 from sportsdataverse.mbb.mbb_loaders import load_mbb_pbp
 one = load_mbb_pbp([2026]).filter(pl.col("game_id") == 401830342)
 game_excitement(score_win_prob(one, league="mbb"), league="mbb")
-```
-
-### game_lines {#game_lines}
-
-`game_lines(lines_checkpoints: 'pl.DataFrame', crosswalk: 'pl.DataFrame', schedule: 'pl.DataFrame', *, league: 'str | None' = None) -> 'pl.DataFrame'`
-
-Per ESPN game: opening and closing spread, total and moneylines, the no-vig market WP, and the result.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `lines_checkpoints` | `DataFrame` |  | The odds store's `lines_checkpoints` rows (any sports and years: rows of other sports are ignored). Needs `event_id`, `sport_key`, `home_team`, `away_team`, `bookmaker_key`, `market_key`, `outcome_name`, `open_price` / `open_point`, `close_price` / `close_point` and `close_mins_before`. |
-| `crosswalk` | `DataFrame` |  | The odds store's `espn_crosswalk` (`sport_key`, `event_id`, `espn_game_id`, `match_method`). |
-| `schedule` | `DataFrame` |  | The league's ESPN schedule (`load_<league>_schedule`): `game_id`, `season`, `home_score`, `away_score`, `status_type_completed`. Only its games are returned, with its `season`. |
-| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA). |
-
-**Returns**
-
-One row per game with a line, `GAME_LINES_SCHEMA`: `game_id`, `season`, the odds `event_id` (the one with the most quotes when the crosswalk maps two events to a game), `n_books` (books with a closing quote), `spread_home_open` / `_close` (betting convention, negative when home is favored), `total_open` / `_close`, `ml_home` / `ml_away` `_open` / `_close` (American), `market_home_wp` / `market_away_wp` `_open` / `_close` (no vig, the pair sums to 1), and for completed games `home_margin`, `ats_result` (`"home"` / `"away"` / `"push"`: who covered the closing spread) and `total_result` (`"over"` / `"under"` / `"push"` against the closing total). A column the books did not quote is null; an empty frame with those columns when nothing matches.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | Int32 | ESPN game id, the join key to the schedule, play-by-play and box-score frames. |
-| `season` | Int32 | ESPN season of the game, from the schedule. |
-| `event_id` | String | Odds-store event id the lines come from (the one with the most quotes when two map to the game). |
-| `n_books` | UInt32 | Sportsbooks with a closing (pre-tip) quote on the game. |
-| `spread_home_open` | Float64 | Median opening spread on ESPN's home team, betting convention (negative when home is favored). |
-| `spread_home_close` | Float64 | Median closing spread on ESPN's home team, betting convention (negative when home is favored). |
-| `total_open` | Float64 | Median opening game total (over/under points). |
-| `total_close` | Float64 | Median closing game total (over/under points). |
-| `ml_home_open` | Float64 | Median opening moneyline on the home team, American odds (median taken on the decimal price). |
-| `ml_away_open` | Float64 | Median opening moneyline on the away team, American odds. |
-| `ml_home_close` | Float64 | Median closing moneyline on the home team, American odds. |
-| `ml_away_close` | Float64 | Median closing moneyline on the away team, American odds. |
-| `market_home_wp_open` | Float64 | No-vig home win probability from the opening moneylines, median over books. |
-| `market_away_wp_open` | Float64 | No-vig away win probability from the opening moneylines (1 - market_home_wp_open). |
-| `market_home_wp_close` | Float64 | No-vig home win probability from the closing moneylines, median over books. |
-| `market_away_wp_close` | Float64 | No-vig away win probability from the closing moneylines (1 - market_home_wp_close). |
-| `home_margin` | Int32 | Final home score minus away score; null until the game is completed. |
-| `ats_result` | String | Who covered the closing spread (home, away or push); null until completed. |
-| `total_result` | String | The final total against the closing total (over, under or push); null until completed. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league is unknown. |
-| `polars.exceptions.ColumnNotFoundError` | If a required column is missing. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_game_lines import game_lines
-from sportsdataverse.nba.nba_loaders import load_nba_schedule
-odds = "odds-data/odds"  # a local checkout of the odds store
-lines = game_lines(
-    pl.read_parquet(f"{odds}/lines_checkpoints_202[45].parquet"),
-    pl.read_parquet(f"{odds}/espn_crosswalk.parquet"),
-    load_nba_schedule([2025]),
-    league="nba",
-)
-
-# Against the spread
-
-lines.group_by("ats_result").len()
 ```

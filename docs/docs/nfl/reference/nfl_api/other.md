@@ -395,7 +395,7 @@ GET /football/v2/combine/profiles — one row per combine prospect.
 | `pro_forty_yard_dash_designation` | String | Designation for the pro-day 40-yard dash (OFFICIAL or UNOFFICIAL). |
 | `pro_forty_yard_dash_seconds` | Float64 | Pro-day 40-yard-dash time, in seconds. |
 | `bench_press_designation` | String | Designation for the bench-press result (OFFICIAL or UNOFFICIAL). |
-| `bench_press_repetitions` | Float64 | Number of 225 lb bench-press repetitions. |
+| `bench_press_repetitions` | Int64 | Number of 225 lb bench-press repetitions. |
 | `broad_jump_designation` | String | Designation for the broad-jump result (OFFICIAL or UNOFFICIAL). |
 | `broad_jump_inches` | Float64 | Broad-jump distance, in inches. |
 | `forty_yard_dash_designation` | String | Designation for the 40-yard-dash result (OFFICIAL or UNOFFICIAL). |
@@ -552,28 +552,13 @@ GET /football/v2/experience/weekly-game-details — one row per game (bare list)
 | col_name | type | description |
 |---|---|---|
 | `id` | String | NFL.com Shield GUID for the game. |
-| `home_team_id` | String | NFL.com Shield GUID of the home team. |
-| `home_team_current_logo` | String | Templated URL of the home team's current logo. |
-| `home_team_full_name` | String | Full home-team name (e.g. "Kansas City Chiefs"). |
-| `away_team_id` | String | NFL.com Shield GUID of the away team. |
-| `away_team_current_logo` | String | Templated URL of the away team's current logo. |
-| `away_team_full_name` | String | Full away-team name (e.g. "Baltimore Ravens"). |
 | `category` | String | Game category / window (e.g. SNF, MNF, TNF). |
+| `hide_category` | Boolean | Whether NFL.com hides the category label. |
 | `date` | String | Game date (YYYY-MM-DD). |
 | `time` | String | ISO 8601 kickoff timestamp. |
-| `broadcast_info_home_network_channels` | String | JSON-stringified array of broadcast channels in the home market. |
-| `broadcast_info_away_network_channels` | String | JSON-stringified array of broadcast channels in the away market. |
-| `broadcast_info_international_watch_options` | String | JSON-stringified array of international broadcaster options by country. |
-| `broadcast_info_streaming_networks` | String | JSON-stringified array of streaming-network objects. |
-| `broadcast_info_territory` | String | Broadcast territory designation (e.g. NATIONAL, REGIONAL). |
-| `broadcast_info_audio_networks` | String | JSON-stringified array of audio-broadcast network objects. |
 | `game_type` | String | Game type classification (e.g. UNSPECIFIED, REG, WC). |
 | `international` | Boolean | Whether the game is played at an international venue. |
 | `neutral_site` | Boolean | Whether the game is played at a neutral site. |
-| `venue_id` | String | NFL.com Shield GUID of the venue. |
-| `venue_name` | String | Venue name (e.g. "GEHA Field at Arrowhead Stadium"). |
-| `venue_city` | String | Venue city. |
-| `venue_country` | String | Venue country. |
 | `season` | Int64 | Season (year) of the game. |
 | `season_type` | String | Season type code (PRE, REG, or POST). |
 | `status` | String | Game status (e.g. SCHEDULED, INGAME, FINAL). |
@@ -584,6 +569,26 @@ GET /football/v2/experience/weekly-game-details — one row per game (bare list)
 | `ticket_vendors` | String | JSON-stringified array of ticket-vendor objects (vendor name, URL). |
 | `extensions` | String | JSON-stringified array of extension objects (empty when none). |
 | `version` | Int64 | Record version number. |
+| `replays` | String | JSON-stringified array of replay objects (populated only when include_replays=true). |
+| `tagged_videos` | String | JSON-stringified array of tagged-video objects (populated only when include_tagged_videos=true). |
+| `away_team_standings` | String | JSON-stringified away-team standings object (populated only when include_standings=true). |
+| `home_team_standings` | String | JSON-stringified home-team standings object (populated only when include_standings=true). |
+| `home_team_id` | String | NFL.com Shield GUID of the home team. |
+| `home_team_current_logo` | String | Templated URL of the home team's current logo. |
+| `home_team_full_name` | String | Full home-team name (e.g. "Kansas City Chiefs"). |
+| `away_team_id` | String | NFL.com Shield GUID of the away team. |
+| `away_team_current_logo` | String | Templated URL of the away team's current logo. |
+| `away_team_full_name` | String | Full away-team name (e.g. "Baltimore Ravens"). |
+| `broadcast_info_home_network_channels` | String | JSON-stringified array of broadcast channels in the home market. |
+| `broadcast_info_away_network_channels` | String | JSON-stringified array of broadcast channels in the away market. |
+| `broadcast_info_international_watch_options` | String | JSON-stringified array of international broadcaster options by country. |
+| `broadcast_info_streaming_networks` | String | JSON-stringified array of streaming-network objects. |
+| `broadcast_info_territory` | String | Broadcast territory designation (e.g. NATIONAL, REGIONAL). |
+| `broadcast_info_audio_networks` | String | JSON-stringified array of audio-broadcast network objects. |
+| `venue_id` | String | NFL.com Shield GUID of the venue. |
+| `venue_name` | String | Venue name (e.g. "GEHA Field at Arrowhead Stadium"). |
+| `venue_city` | String | Venue city. |
+| `venue_country` | String | Venue country. |
 | `summary_game_id` | String | NFL.com Shield GUID for the game (from the embedded live summary). |
 | `summary_offset` | Int64 | Live-feed sequence offset for the embedded summary snapshot. |
 | `summary_attendance` | Int64 | Announced game attendance (from the embedded summary). |
@@ -623,10 +628,6 @@ GET /football/v2/experience/weekly-game-details — one row per game (bare list)
 | `drive_chart_drives` | String | JSON-stringified array of drive objects (sequence, team, result, etc.). |
 | `drive_chart_plays` | String | JSON-stringified array of play objects within the drive chart. |
 | `drive_chart_scoring_summaries` | String | JSON-stringified array of scoring-summary objects (sequence, scores, clock). |
-| `replays` | String | JSON-stringified array of replay objects (populated only when include_replays=true). |
-| `tagged_videos` | String | JSON-stringified array of tagged-video objects (populated only when include_tagged_videos=true). |
-| `away_team_standings` | String | JSON-stringified away-team standings object (populated only when include_standings=true). |
-| `home_team_standings` | String | JSON-stringified home-team standings object (populated only when include_standings=true). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

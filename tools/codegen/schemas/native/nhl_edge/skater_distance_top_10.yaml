@@ -137,5 +137,5 @@ columns:
   type: character
   description: ''
 - name: distance_max_per_game_overlay_game_outcome_ot_periods
-  type: double
+  type: integer
   description: ''

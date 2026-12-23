@@ -225,17 +225,21 @@ def check_schedule(league: str, case: str, monkeypatch) -> None:
         assert first.height == len(events) and first.equals(second)
         assert body == _payload(f"scoreboard_{league}.json")
     elif case == "integer_with_a_missing_value":
-        # B-M16 / R981-1: one event without ``attendance`` turns the column Float64 on the pandas hop; the frame
-        # restores the documented integer (ids no longer reach that branch: they are cast first, task 5.2)
+        # B-M16 / R981-1: one event without ``attendance`` leaves the documented integer an integer, and so does an
+        # attendance sent as 17845.0, the case the schedule's own restore covers (ids are cast before it, task 5.2)
         bad = copy.deepcopy(body)
         if len(_events(bad)) < 2:  # a one-event capture borrows a sibling's real event
             sibling = "wbb" if league == "mbb" else "nba"
             bad["events"].append(copy.deepcopy(_payload(f"scoreboard_{sibling}.json")["events"][0]))
         bad["events"][0]["competitions"][0].pop("attendance", None)
         want = [c.get("attendance") for e in _events(bad) for c in e["competitions"][:1]]
-        df, _ = _call(league, "schedule", monkeypatch, bad, **kwargs)
-        assert df.schema["attendance"] == pl.Int64, df.schema["attendance"]
-        assert df["attendance"].to_list() == want
+        for as_float in (False, True):
+            for comp in [c for e in _events(bad) for c in e["competitions"][:1]] if as_float else []:
+                if comp.get("attendance") is not None:
+                    comp["attendance"] = float(comp["attendance"])
+            df, _ = _call(league, "schedule", monkeypatch, bad, **kwargs)
+            assert df.schema["attendance"] == pl.Int64, df.schema["attendance"]
+            assert df["attendance"].to_list() == want
     elif case == "rank_not_default":
         df, _ = _call(league, "schedule", monkeypatch, body, **kwargs)
         # NFL competitors carry no curatedRank (0 of 15 in the capture): the columns are all null, and

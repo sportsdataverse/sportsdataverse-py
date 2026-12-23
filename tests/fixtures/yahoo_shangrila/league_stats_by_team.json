@@ -1,0 +1,96 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "footballStats": [
+     {
+      "team": {
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+       },
+       "displayName": "Atlanta",
+       "abbreviation": "ATL",
+       "nickname": "Falcons",
+       "fullName": "Atlanta Falcons"
+      },
+      "stats": [
+       {
+        "value": "1.1",
+        "statId": "PASSING_TOUCHDOWNS_PER_GAME",
+        "statType": {
+         "abbreviation": "TD/G",
+         "displayName": "Passing Touchdowns per Game",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Passing",
+          "statTypeGroupId": "PASSING"
+         }
+        }
+       },
+       {
+        "value": "332",
+        "statId": "RECEPTIONS",
+        "statType": {
+         "abbreviation": "Rec",
+         "displayName": "Receptions",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "team": {
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       },
+       "displayName": "Buffalo",
+       "abbreviation": "BUF",
+       "nickname": "Bills",
+       "fullName": "Buffalo Bills"
+      },
+      "stats": [
+       {
+        "value": "1.7",
+        "statId": "PASSING_TOUCHDOWNS_PER_GAME",
+        "statType": {
+         "abbreviation": "TD/G",
+         "displayName": "Passing Touchdowns per Game",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Passing",
+          "statTypeGroupId": "PASSING"
+         }
+        }
+       },
+       {
+        "value": "344",
+        "statId": "RECEPTIONS",
+        "statType": {
+         "abbreviation": "Rec",
+         "displayName": "Receptions",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

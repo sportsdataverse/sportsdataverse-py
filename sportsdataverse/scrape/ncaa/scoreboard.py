@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Callable, Iterable, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.scrape.ncaa.seasons import ncaa_season_division_id, ncaa_sport_code
 
 if TYPE_CHECKING:
@@ -106,7 +107,7 @@ def parse_ncaa_scoreboard_contests(
         },
         schema=SCOREBOARD_CONTESTS_SCHEMA,
     )
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _scoreboard_path(season_division_id: int, d: date) -> str:
@@ -190,4 +191,4 @@ def ncaa_scoreboard_contests(
 
         with NcaaFetcher.with_browser() as fetcher:
             df = _run(lambda path: fetcher.fetch_html(path, force=True))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

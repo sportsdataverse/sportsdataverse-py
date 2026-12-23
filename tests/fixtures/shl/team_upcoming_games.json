@@ -1,0 +1,169 @@
+{
+ "upcomingGames": [
+  {
+   "date": "2 jan",
+   "time": "17:00",
+   "uuid": "e7nsc6vwcs",
+   "startDateTime": "2027-01-02T17:00:00.000Z",
+   "state": "pre-game",
+   "overtime": false,
+   "shootout": false,
+   "ssgtUuid": "qa98unlbd6",
+   "homeTeamInfo": {
+    "status": "N/A",
+    "uuid": "41c4-41c4BiYZU",
+    "ownerInstanceId": "lhc1_lhc",
+    "code": "LHC",
+    "names": {
+     "code": "LHC",
+     "short": "Linköping",
+     "long": "Linköping HC",
+     "full": "Linköping Hockey Club",
+     "codeSite": "LHC",
+     "shortSite": "Linköping",
+     "fullSite": "Linköping Hockey Club",
+     "longSite": "Linköping HC"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/lhc1_lhc.svg"
+   },
+   "awayTeamInfo": {
+    "status": "N/A",
+    "uuid": "087a-087aTQv9u",
+    "ownerInstanceId": "fhc1_fhc",
+    "code": "FHC",
+    "names": {
+     "code": "FHC",
+     "short": "Frölunda ",
+     "long": "Frölunda HC",
+     "full": "Frölunda Hockey Club",
+     "codeSite": "FHC",
+     "shortSite": "Frölunda",
+     "fullSite": "Frölunda Hockey Club / Herr",
+     "longSite": "Frölunda HC"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/fhc1_fhc.svg"
+   },
+   "venueInfo": {
+    "uuid": "qQ9-eef1bihTH",
+    "name": "Saab Arena"
+   },
+   "seriesInfo": {
+    "uuid": "qQ9-bb0bzEWUk",
+    "code": "SHL",
+    "displayName": "SHL"
+   }
+  },
+  {
+   "date": "5 jan",
+   "time": "18:00",
+   "uuid": "mz71fn9bzd",
+   "startDateTime": "2027-01-05T18:00:00.000Z",
+   "state": "pre-game",
+   "overtime": false,
+   "shootout": false,
+   "ssgtUuid": "qa98unlbd6",
+   "homeTeamInfo": {
+    "status": "N/A",
+    "uuid": "087a-087aTQv9u",
+    "ownerInstanceId": "fhc1_fhc",
+    "code": "FHC",
+    "names": {
+     "code": "FHC",
+     "short": "Frölunda ",
+     "long": "Frölunda HC",
+     "full": "Frölunda Hockey Club",
+     "codeSite": "FHC",
+     "shortSite": "Frölunda",
+     "fullSite": "Frölunda Hockey Club / Herr",
+     "longSite": "Frölunda HC"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/fhc1_fhc.svg"
+   },
+   "awayTeamInfo": {
+    "status": "N/A",
+    "uuid": "3db0-3db09jXTE",
+    "ownerInstanceId": "hv711_hv71",
+    "code": "HV71",
+    "names": {
+     "code": "HV71",
+     "short": "HV71",
+     "long": "HV71",
+     "full": "HV71",
+     "codeSite": "HV71",
+     "shortSite": "HV71",
+     "fullSite": "HV71",
+     "longSite": "HV71"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/hv711_hv71.svg"
+   },
+   "venueInfo": {
+    "uuid": "qQ9-f9a9cjS0U",
+    "name": "Scandinavium"
+   },
+   "seriesInfo": {
+    "uuid": "qQ9-bb0bzEWUk",
+    "code": "SHL",
+    "displayName": "SHL"
+   }
+  },
+  {
+   "date": "7 jan",
+   "time": "18:00",
+   "uuid": "w3dj6z6p8c",
+   "startDateTime": "2027-01-07T18:00:00.000Z",
+   "state": "pre-game",
+   "overtime": false,
+   "shootout": false,
+   "ssgtUuid": "qa98unlbd6",
+   "homeTeamInfo": {
+    "status": "N/A",
+    "uuid": "1ab8-1ab8bfj7N",
+    "ownerInstanceId": "bif1_bif",
+    "code": "BIF",
+    "names": {
+     "code": "BIF",
+     "short": "Brynäs",
+     "long": "Brynäs IF",
+     "full": "Brynäs Idrottsförening",
+     "codeSite": "BIF",
+     "shortSite": "Brynäs",
+     "fullSite": "Brynäs Idrottsförening",
+     "longSite": "Brynäs IF"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/bif1_bif.svg"
+   },
+   "awayTeamInfo": {
+    "status": "N/A",
+    "uuid": "087a-087aTQv9u",
+    "ownerInstanceId": "fhc1_fhc",
+    "code": "FHC",
+    "names": {
+     "code": "FHC",
+     "short": "Frölunda ",
+     "long": "Frölunda HC",
+     "full": "Frölunda Hockey Club",
+     "codeSite": "FHC",
+     "shortSite": "Frölunda",
+     "fullSite": "Frölunda Hockey Club / Herr",
+     "longSite": "Frölunda HC"
+    },
+    "score": "N/A",
+    "icon": "https://sportality.cdn.s8y.se/team-logos/fhc1_fhc.svg"
+   },
+   "venueInfo": {
+    "uuid": "qQ9-c197RkPRc",
+    "name": "Monitor ERP Arena"
+   },
+   "seriesInfo": {
+    "uuid": "qQ9-bb0bzEWUk",
+    "code": "SHL",
+    "displayName": "SHL"
+   }
+  }
+ ]
+}

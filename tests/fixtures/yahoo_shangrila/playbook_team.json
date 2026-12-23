@@ -1,0 +1,300 @@
+{
+ "data": {
+  "teams": [
+   {
+    "injuredPlayers": [
+     {
+      "playerId": "nfl.p.29875",
+      "injury": {
+       "startDate": "2026-12-17-06:00"
+      }
+     }
+    ],
+    "transactions": [
+     {
+      "playerId": "nfl.p.42873",
+      "transactionDate": "2026-12-21-08:00"
+     }
+    ],
+    "sport": {
+     "name": "Football"
+    },
+    "league": {
+     "name": "National Football League",
+     "shortName": "NFL",
+     "currentSeasonPhase": "REGULAR_SEASON",
+     "currentSeason": 2026,
+     "statSeason": [
+      {
+       "season": 2026
+      }
+     ]
+    },
+    "teamId": "nfl.t.21",
+    "conferenceId": 2,
+    "fullName": "Philadelphia Eagles",
+    "displayName": "Philadelphia",
+    "location": "Philadelphia",
+    "nickname": "Eagles",
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/4c7L4sZhULItVuFgBDQVwg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/LMc69gy_HY3HmJb_Ncl8xg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "path": "/nfl/teams/philadelphia/",
+     "subpages": [
+      {
+       "url": "https://sports.yahoo.com/nfl/teams/philadelphia/news/",
+       "type": "news"
+      },
+      {
+       "url": "https://sports.yahoo.com/nfl/teams/philadelphia/schedule/",
+       "type": "schedule"
+      }
+     ]
+    },
+    "lastGames": [
+     {
+      "gameId": "nfl.g.20261219021",
+      "displayName": "Seattle @ Philadelphia",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/seattle-seahawks-philadelphia-eagles-20261219021/"
+      },
+      "startDate": "2026-12-19-06:00",
+      "startTime": "2026-12-19T16:00:00-06:00",
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.26",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/AZXllGC7.OL7ey5VrBRNdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/QxVKPbh0LyJu9xBoCN20yw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.26",
+       "displayName": "Seattle",
+       "fullName": "Seattle Seahawks",
+       "abbreviation": "SEA",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/qliSFESLdnPcqy3agRliZg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/HR0_ATjh.xaecCAq7EW8Ow--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "homeScore": 17,
+      "awayScore": 25,
+      "winningTeamId": "nfl.t.26",
+      "displayResult": "L 25-17",
+      "teamPossessingBall": null
+     },
+     {
+      "gameId": "nfl.g.20261213021",
+      "displayName": "Indianapolis @ Philadelphia",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/indianapolis-colts-philadelphia-eagles-20261213021/"
+      },
+      "startDate": "2026-12-13-06:00",
+      "startTime": "2026-12-13T12:00:00-06:00",
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.11",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/AZXllGC7.OL7ey5VrBRNdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/QxVKPbh0LyJu9xBoCN20yw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.11",
+       "displayName": "Indianapolis",
+       "fullName": "Indianapolis Colts",
+       "abbreviation": "IND",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/DKKm76LkitwIEoxeDyyOuA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/7hiXmv2I9Qv_tmJ4e3btiw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "homeScore": 0,
+      "awayScore": 27,
+      "winningTeamId": "nfl.t.11",
+      "displayResult": "L 27-0",
+      "teamPossessingBall": null
+     }
+    ],
+    "nextGames": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "displayName": "Houston @ Philadelphia",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+      },
+      "startDate": "2026-12-24-06:00",
+      "startTime": "2026-12-24T19:15:00-06:00",
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.34",
+      "status": "PREGAME",
+      "statusDisplayName": "Dec 24, 7:15 PM CST",
+      "broadcastChannels": [
+       {
+        "name": "Amazon Prime Video",
+        "abbr": "AMZN",
+        "displayName": "Prime Video"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/AZXllGC7.OL7ey5VrBRNdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/QxVKPbh0LyJu9xBoCN20yw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.34",
+       "displayName": "Houston",
+       "fullName": "Houston Texans",
+       "abbreviation": "HOU",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/23o9Y8csYEwR49VXVRxo2A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/DvHpeeja7YkJCoPbwVqw6A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+       },
+       "rankPolls": []
+      }
+     },
+     {
+      "gameId": "nfl.g.20270103025",
+      "displayName": "Philadelphia @ San Francisco",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/philadelphia-eagles-san-francisco-49ers-20270103025/"
+      },
+      "startDate": "2027-01-03-06:00",
+      "startTime": "2027-01-03T15:25:00-06:00",
+      "homeTeamId": "nfl.t.25",
+      "awayTeamId": "nfl.t.21",
+      "status": "PREGAME",
+      "statusDisplayName": "Jan 3, 3:25 PM CST",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.25",
+       "displayName": "San Francisco",
+       "fullName": "San Francisco 49ers",
+       "abbreviation": "SF",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/BUv688sAVxCfXQYI.PeuVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/Ms.DZtN3gx6qAF5fCLViPg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF.png.cf.webp"
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/AZXllGC7.OL7ey5VrBRNdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/QxVKPbh0LyJu9xBoCN20yw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+       },
+       "rankPolls": []
+      }
+     }
+    ],
+    "nextGameTicketData": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "league": {
+       "fullName": "nfl"
+      },
+      "gametimeTicketUrl": "https://gametime.co/nfl-football/houston-texans-at-philadelphia-eagles-thursday-night-football-tickets/12-24-2026-philadelphia-pa-lincoln-financial-field/events/695de056b6d92c5111f91455?utm_campaign=yahoo_integration&utm_source=yahoo",
+      "gameTicketPrice": {
+       "price": "17.00",
+       "currencySymbol": "$"
+      },
+      "status": "PREGAME"
+     }
+    ],
+    "teamStandings": {
+     "conferenceId": 2,
+     "conference": {
+      "name": "NFC",
+      "shortName": "NFC"
+     },
+     "displayName": "4th",
+     "fullName": "4th NFC East",
+     "position": 4,
+     "sequence": 4,
+     "teamRecord": {
+      "displayName": "4-10",
+      "wins": 4,
+      "ties": 0,
+      "losses": 10
+     }
+    },
+    "gametimeTicketUrl": "https://gametime.co/philadelphia-eagles-tickets/performers/nflphi?utm_source=yahoo&utm_campaign=yahoo-partnership",
+    "conference": {
+     "name": "NFC",
+     "shortName": "NFC",
+     "conferenceId": 2
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

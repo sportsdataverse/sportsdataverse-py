@@ -15,7 +15,7 @@ frames:
 - section: kpoy_table_2
   columns:
   - name: column_0
-    type: double
+    type: integer
     description: ''
   - name: player
     type: character

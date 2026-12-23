@@ -73,11 +73,11 @@ choosing between arms.
 
 The trainers live in [`nfl-data`](https://github.com/sportsdataverse/nfl-data)
 under `python/model_training/` (read at `98cfb72`); its `models/REGISTRY.md` holds
-the gates and cadence. No NFL booster ships a card in sdv-py.
+the gates and cadence. Each of these boosters has a `*.card.json` beside it.
 
 | artifact | fitting script | bundled in | release byte-identical |
 |---|---|---|---|
-| `sportsdataverse/nfl/models/ep_model.ubj` | `play_level` at nfl-data `bbe7269` (nflfastR's `cal_data` rows and roof mapping, 1999-2025 `nfl_model_pbp`) | this PR | no (refit after the 09-10 release; `nfl_model_artifacts` is republished when nfl-data#84 merges) |
+| `sportsdataverse/nfl/models/ep_model.ubj` | `play_level` at nfl-data `bbe7269` (nflfastR's `cal_data` rows and roof mapping, 1999-2025 `nfl_model_pbp`) | this PR | no (refit after the 09-10 release; the `nfl_model_artifacts` copy is the June 2026 fit, from before that refit, and this package does not read it) |
 | `sportsdataverse/nfl/models/wp_naive.ubj` | `play_level` | `c61e0d9ad1` | yes |
 | `sportsdataverse/nfl/models/wp_spread.ubj` | `play_level` | `c61e0d9ad1` | yes |
 | `sportsdataverse/nfl/models/cp_model.ubj` | `play_level` at nfl-data#88 (trained from 2009) | this PR | no (refit after the 09-10 release; `nfl_model_artifacts` is republished with the nfl-data follow-up) |
@@ -221,7 +221,7 @@ scripts) closes the gap.
 
 Not cited from package source, so outside the test, but still gaps:
 
-- No NFL or MLB booster ships a card; of the basketball boosters, the four in-game WP models and `wnba_epv.ubj` do (`nba_epv.ubj` and the college EPV boosters ship none).
+- No MLB booster ships a card; of the basketball boosters, the four in-game WP models and `wnba_epv.ubj` do (`nba_epv.ubj` and the college EPV boosters ship none).
 - `nfl-data`'s registry lists the NFL QBR fitting script as TODO; the trainer
   named above (`cfb_qbr/qbr_xgb.R`) is the one the 2.7 feature-order fix traced
   the artifact to, not an NFL-trained replacement.

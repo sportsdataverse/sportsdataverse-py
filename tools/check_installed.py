@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verify", type=Path)
     parser.add_argument("--base", type=Path)
+    parser.add_argument("--types", action="store_true", help="Check typed consumers against the installed wheel")
     parser.add_argument("--runs", type=int, default=1)
     args = parser.parse_args()
     if args.verify:
@@ -68,6 +70,17 @@ def main():
             site = Path(tmp) / label
             build(source, site)
             subprocess.run([sys.executable, "-I", str(script), "--verify", str(site)], cwd=tmp, check=True)
+            if args.types and label == "candidate":
+                consumer = source / "tests" / "typing"
+                # Copy the program outside the checkout. Mypy resolves the installed package first.
+                probe = Path(tmp) / "import_boundaries.py"
+                probe.write_bytes((consumer / probe.name).read_bytes())
+                subprocess.run(
+                    [sys.executable, "-I", "-m", "mypy", "--config-file", str(consumer / "imports.ini"), str(probe)],
+                    env=dict(os.environ, MYPYPATH=str(site)),
+                    cwd=site,
+                    check=True,
+                )
             # Use the same benchmark, assets and interpreter for both builds.
             cmd = [
                 sys.executable,

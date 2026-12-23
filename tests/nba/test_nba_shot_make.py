@@ -203,3 +203,17 @@ def test_bad_model_or_missing_location_raises():
         score_shot_xpoints(shots.head(5), la, model="lattice")
     with pytest.raises(ValueError, match="loc_x"):
         score_shot_xpoints(shots.head(5).drop("loc_x"), la, model="location")
+
+
+def test_a_shot_with_no_recorded_location_gets_no_probability():
+    # 2009-10 (the README of bb_shot_zones): 1,543 attempts of these 40 games sit at (0, 0), location not recorded
+    shots = pl.read_parquet(_FIX / "bb_shot_zones" / "nba_stats_shots_2010.parquet")
+    pbp = shots.with_columns(
+        period=pl.lit(1), clock=pl.lit("PT06M00.00S"), is_field_goal=pl.lit(1), action_type=pl.col("shot_result")
+    )
+    scored = add_shot_make_prob(pbp)
+    origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
+    assert scored.filter(origin)["xfg"].null_count() == 1543
+    assert scored.filter(origin.not_())["xfg"].null_count() == 0
+    # without the game id the season is unknown, so (0, 0) is taken as a spot (as the docstring says)
+    assert add_shot_make_prob(pbp.drop("game_id")).filter(origin)["xfg"].null_count() == 0

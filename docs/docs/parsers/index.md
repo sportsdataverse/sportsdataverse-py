@@ -107,9 +107,14 @@ Every parser obeys these rules:
 3. **Output columns are snake-cased** via
    [`sportsdataverse.dl_utils.underscore`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/sportsdataverse/dl_utils.py)
    (e.g. `displayName` → `display_name`, `shotsOnGoal` → `shots_on_goal`).
-4. **Uses `pandas.json_normalize` for flattening** then converts to
+4. **Flattens nested JSON through pandas**, then converts to
    polars at the end. Mixed-type object columns are stringified to
    keep polars ingestion clean.
+5. **Keeps whole numbers whole.** A JSON column whose values are all integers
+   is `Int64` even when some rows have no value. In pandas such a column
+   is the nullable `Int64` (a gap is `pd.NA`); with no gap it is `int64`
+   (an id column is always `Int64`).
+   Statcast search files are CSV, so their columns have the documented types.
 
 ## ENDPOINT_PARSERS registry
 
@@ -225,7 +230,7 @@ frames["shots"].select("shooter_last_name", "exp_fg_pct", "shot_made")
 
 1. Write the parser in `sportsdataverse/_common_espn_parsers.py`
    following the existing pattern (empty-payload guard,
-   `pd.json_normalize`, `_snake_columns`, `_to_output`).
+   `_json_normalize`, `_snake_columns`, `_to_output`).
 2. Add an entry to `ENDPOINT_PARSERS` mapping the short name to the
    parser.
 3. The `return_parsed=True` shim picks it up automatically on next

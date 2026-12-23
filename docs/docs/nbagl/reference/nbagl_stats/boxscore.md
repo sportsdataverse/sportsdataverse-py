@@ -47,8 +47,8 @@ Box score advanced v2.
 | `e_def_rating` | Float64 | Estimated defensive rating: points allowed per 100 possessions using the estimated-possession formula. |
 | `def_rating` | Float64 | Points allowed per 100 possessions while on the floor. |
 | `e_net_rating` | Float64 | Estimated net rating: estimated offensive rating minus estimated defensive rating. |
-| `net_rating` | Float64 |  |
-| `ast_pct` | Float64 |  |
+| `net_rating` | Float64 | Net rating: `off_rating` minus `def_rating`, the point differential per 100 possessions while the player is on the floor. |
+| `ast_pct` | Float64 | Share of teammates' made field goals the player assisted while on the floor, as a fraction from 0 to 1. |
 | `ast_tov` | Float64 | Ratio of assists to turnovers. |
 | `ast_ratio` | Float64 | Assists per 100 possessions used. |
 | `oreb_pct` | Float64 | Percentage of available offensive rebounds grabbed while on the floor. |
@@ -56,14 +56,14 @@ Box score advanced v2.
 | `reb_pct` | Float64 | Percentage of all available rebounds grabbed while on the floor. |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
-| `ts_pct` | Float64 |  |
+| `ts_pct` | Float64 | True shooting percentage, as a fraction: PTS / (2 * (FGA + 0.44 * FTA)). |
 | `usg_pct` | Float64 | Percentage of team plays used while on the floor. |
 | `e_usg_pct` | Float64 | Estimated usage percentage using the stats API's estimated-possession formula. |
 | `e_pace` | Float64 | Estimated pace: team possessions per regulation game, from the estimated-possession formula. |
-| `pace` | Float64 |  |
-| `pace_per40` | Float64 |  |
-| `poss` | Int64 |  |
-| `pie` | Float64 |  |
+| `pace` | Float64 | Possessions per 48 minutes while the player is on the floor. |
+| `pace_per40` | Float64 | Possessions per 40 minutes while the player is on the floor, equal to `pace` scaled by 40/48. |
+| `poss` | Int64 | Number of possessions played while the player was on the floor. |
+| `pie` | Float64 | Player Impact Estimate: the player's share of the game's overall statistical production while on the floor, as a fraction where higher is better. |
 
 **TeamStats**
 
@@ -80,8 +80,8 @@ Box score advanced v2.
 | `e_def_rating` | Float64 | Estimated defensive rating: points allowed per 100 possessions using the estimated-possession formula. |
 | `def_rating` | Float64 | Points allowed per 100 possessions while on the floor. |
 | `e_net_rating` | Float64 | Estimated net rating: estimated offensive rating minus estimated defensive rating. |
-| `net_rating` | Float64 |  |
-| `ast_pct` | Float64 |  |
+| `net_rating` | Float64 | Net rating: `off_rating` minus `def_rating`, the team's point margin per 100 possessions. |
+| `ast_pct` | Float64 | Share of the team's made field goals that were assisted, on a 0 to 1 scale. |
 | `ast_tov` | Float64 | Ratio of assists to turnovers. |
 | `ast_ratio` | Float64 | Assists per 100 possessions used. |
 | `oreb_pct` | Float64 | Percentage of available offensive rebounds grabbed while on the floor. |
@@ -90,14 +90,14 @@ Box score advanced v2.
 | `e_tm_tov_pct` | Float64 | Estimated team turnover percentage, the share of possessions that end in a turnover. Values appear on a 0-100 scale (e.g., 11.765). |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
-| `ts_pct` | Float64 |  |
+| `ts_pct` | Float64 | True shooting percentage: points / (2 * (FGA + 0.44 * FTA)), as a fraction where 0.5 means 50%. |
 | `usg_pct` | Float64 | Percentage of team plays used while on the floor. |
 | `e_usg_pct` | Float64 | Estimated usage percentage using the stats API's estimated-possession formula. |
 | `e_pace` | Float64 | Estimated pace: team possessions per regulation game, from the estimated-possession formula. |
-| `pace` | Float64 |  |
-| `pace_per40` | Float64 |  |
-| `poss` | Int64 |  |
-| `pie` | Float64 |  |
+| `pace` | Float64 | Possessions per 48 minutes of play. |
+| `pace_per40` | Float64 | Pace expressed as possessions per 40 minutes of play. |
+| `poss` | Int64 | Possessions the team played in the game. |
+| `pie` | Float64 | Player Impact Estimate for the team: its share of the game's total statistical production, on a 0 to 1 scale where higher is better. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -154,7 +154,7 @@ Box score advanced v3.
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
-| `position` | String |  |
+| `position` | String | Player's position abbreviation, such as F for forward. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
 | `minutes` | String | Minutes played, as MM:SS text. |
@@ -176,10 +176,10 @@ Box score advanced v3.
 | `usage_percentage` | Float64 | Percentage of team plays used by the player while on the floor, as a decimal. |
 | `estimated_usage_percentage` | Float64 | Estimated percentage of team plays used by the player while on the floor, as a decimal. |
 | `estimated_pace` | Float64 | Estimated pace (possessions per 48 minutes) from the stats API's estimated-metrics family. |
-| `pace` | Float64 |  |
+| `pace` | Float64 | Possessions per 48 minutes while the player was on the floor (pace). |
 | `pace_per40` | Float64 | Pace normalized to possessions per 40 minutes. |
-| `possessions` | Float64 |  |
-| `pie` | Float64 |  |
+| `possessions` | Float64 | Number of possessions played while the player was on the floor. |
+| `pie` | Float64 | Player Impact Estimate (PIE), the player's share of overall game events while on the floor, as a decimal. |
 
 **TeamStats**
 
@@ -206,17 +206,17 @@ Box score advanced v3.
 | `offensive_rebound_percentage` | Float64 | Percentage of available offensive rebounds secured while on the floor, as a decimal. |
 | `defensive_rebound_percentage` | Float64 | Percentage of available defensive rebounds secured while on the floor, as a decimal. |
 | `rebound_percentage` | Float64 | Percentage of all available rebounds secured while on the floor, as a decimal. |
-| `estimated_team_turnover_percentage` | Float64 |  |
+| `estimated_team_turnover_percentage` | Float64 | Estimated team turnovers per 100 possessions, on a 0 to 100 scale. |
 | `turnover_ratio` | Float64 | Turnovers per 100 possessions used (turnover ratio). |
 | `effective_field_goal_percentage` | Float64 | Effective field goal percentage (weights made threes at 1.5), as a decimal. |
 | `true_shooting_percentage` | Float64 | True shooting percentage (accounts for threes and free throws), as a decimal. |
 | `usage_percentage` | Float64 | Percentage of team plays used by the player while on the floor, as a decimal. |
 | `estimated_usage_percentage` | Float64 | Estimated percentage of team plays used by the player while on the floor, as a decimal. |
 | `estimated_pace` | Float64 | Estimated pace (possessions per 48 minutes) from the stats API's estimated-metrics family. |
-| `pace` | Float64 |  |
+| `pace` | Float64 | Possessions per 48 minutes (pace). |
 | `pace_per40` | Float64 | Pace normalized to possessions per 40 minutes. |
-| `possessions` | Float64 |  |
-| `pie` | Float64 |  |
+| `possessions` | Float64 | Number of possessions the team had in the game. |
+| `pie` | Float64 | Player Impact Estimate (PIE) for the team, its share of the game's overall statistical production, as a decimal. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -353,7 +353,7 @@ Box score four factors v3.
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
-| `position` | String |  |
+| `position` | String | Player's position as a letter code, such as F for forward. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
 | `minutes` | String | Minutes played, as MM:SS text. |
@@ -438,15 +438,15 @@ Box score hustle v2.
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
-| `position` | String |  |
+| `position` | String | Player's position on the court, as a letter abbreviation. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
 | `minutes` | String | Minutes played in the game. |
-| `points` | Int64 |  |
+| `points` | Int64 | Points the player scored in the game. |
 | `contested_shots` | Int64 | Opponent shot attempts contested in the game. |
 | `contested_shots2pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots3pt` | Int64 | Opponent three-point attempts contested. |
-| `deflections` | Int64 |  |
+| `deflections` | Int64 | Number of times the player deflected the ball on defense in the game. |
 | `charges_drawn` | Int64 | Offensive charges drawn. |
 | `screen_assists` | Int64 | Screens that led directly to a teammate's made field goal (screen assists). |
 | `screen_assist_points` | Int64 | Points teammates scored directly off the player's screen assists. |
@@ -472,11 +472,11 @@ Box score hustle v2.
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `minutes` | String | Minutes played by the team's players together in the game. |
-| `points` | Int64 |  |
+| `points` | Int64 | Points the team scored in the game. |
 | `contested_shots` | Int64 | Opponent shot attempts contested in the game. |
 | `contested_shots2pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots3pt` | Int64 | Opponent three-point attempts contested. |
-| `deflections` | Int64 |  |
+| `deflections` | Int64 | Opponent passes or ball-handling the team's defenders got a hand on (deflections) in the game. |
 | `charges_drawn` | Int64 | Offensive charges drawn. |
 | `screen_assists` | Int64 | Screens that led directly to a teammate's made field goal (screen assists). |
 | `screen_assist_points` | Int64 | Points teammates scored directly off the player's screen assists. |
@@ -678,7 +678,7 @@ Box score misc v3.
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
-| `position` | String |  |
+| `position` | String | Player's position in the game as a letter abbreviation, such as F for forward. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
 | `minutes` | String | Minutes played, as MM:SS text. |
@@ -690,7 +690,7 @@ Box score misc v3.
 | `opp_points_second_chance` | Int64 | Opponent second-chance points scored while on the floor. |
 | `opp_points_fast_break` | Int64 | Opponent fast-break points scored while on the floor. |
 | `opp_points_paint` | Int64 | Opponent points in the paint scored while on the floor. |
-| `blocks` | Int64 |  |
+| `blocks` | Int64 | Opponent shot attempts blocked by the player. |
 | `blocks_against` | Int64 | Player's shot attempts that were blocked by opponents. |
 | `fouls_personal` | Int64 | Personal fouls committed. |
 | `fouls_drawn` | Int64 | Personal fouls drawn. |
@@ -716,7 +716,7 @@ Box score misc v3.
 | `opp_points_second_chance` | Int64 | Opponent second-chance points scored while on the floor. |
 | `opp_points_fast_break` | Int64 | Opponent fast-break points scored while on the floor. |
 | `opp_points_paint` | Int64 | Opponent points in the paint scored while on the floor. |
-| `blocks` | Int64 |  |
+| `blocks` | Int64 | Opponent shot attempts blocked by the team. |
 | `blocks_against` | Int64 | Player's shot attempts that were blocked by opponents. |
 | `fouls_personal` | Int64 | Personal fouls committed. |
 | `fouls_drawn` | Int64 | Personal fouls drawn. |
@@ -771,7 +771,7 @@ Box score player track v3.
 | `family_name` | String | Display name for familyname associated with this NBA or WNBA Stats row. |
 | `name_i` | String | NBA or WNBA Stats value for namei in the boxscoreplayertrackv3 result set. |
 | `player_slug` | String | URL slug for playerslug used by NBA or WNBA Stats pages. |
-| `position` | String |  |
+| `position` | String | Player's position as a letter code, such as F for forward. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | NBA or WNBA Stats value for jerseynum in the boxscoreplayertrackv3 result set. |
 | `minutes` | String | Minutes played, as MM:SS text. |
@@ -780,11 +780,11 @@ Box score player track v3.
 | `rebound_chances_offensive` | Int64 | Rebounding metric for reboundchancesoffensive in the requested NBA or WNBA Stats split. |
 | `rebound_chances_defensive` | Int64 | Rebounding metric for reboundchancesdefensive in the requested NBA or WNBA Stats split. |
 | `rebound_chances_total` | Int64 | Rebounding metric for reboundchancestotal in the requested NBA or WNBA Stats split. |
-| `touches` | Int64 |  |
+| `touches` | Int64 | Number of times the player touched the ball in the game, from player tracking. |
 | `secondary_assists` | Int64 | Passing or assist metric for secondaryassists in the requested NBA or WNBA Stats split. |
 | `free_throw_assists` | Int64 | Shooting metric for freethrowassists in the requested NBA or WNBA Stats split. |
-| `passes` | Int64 |  |
-| `assists` | Int64 |  |
+| `passes` | Int64 | Number of passes the player made in the game, from player tracking. |
+| `assists` | Int64 | Assists the player recorded in the game. |
 | `contested_field_goals_made` | Int64 | Shooting metric for contestedfieldgoalsmade in the requested NBA or WNBA Stats split. |
 | `contested_field_goals_attempted` | Int64 | Shooting metric for contestedfieldgoalsattempted in the requested NBA or WNBA Stats split. |
 | `contested_field_goal_percentage` | Float64 | Percentage or rate for contestedfieldgoalpercentage in the requested NBA or WNBA Stats split. |
@@ -813,11 +813,11 @@ Box score player track v3.
 | `rebound_chances_offensive` | Int64 | Rebounding metric for reboundchancesoffensive in the requested NBA or WNBA Stats split. |
 | `rebound_chances_defensive` | Int64 | Rebounding metric for reboundchancesdefensive in the requested NBA or WNBA Stats split. |
 | `rebound_chances_total` | Int64 | Rebounding metric for reboundchancestotal in the requested NBA or WNBA Stats split. |
-| `touches` | Int64 |  |
+| `touches` | Int64 | Player-tracking count of times the team's players touched the ball in the game. |
 | `secondary_assists` | Int64 | Passing or assist metric for secondaryassists in the requested NBA or WNBA Stats split. |
 | `free_throw_assists` | Int64 | Shooting metric for freethrowassists in the requested NBA or WNBA Stats split. |
-| `passes` | Int64 |  |
-| `assists` | Int64 |  |
+| `passes` | Int64 | Player-tracking count of passes made by the team's players in the game. |
+| `assists` | Int64 | Assists credited to the team in the game. |
 | `contested_field_goals_made` | Int64 | Shooting metric for contestedfieldgoalsmade in the requested NBA or WNBA Stats split. |
 | `contested_field_goals_attempted` | Int64 | Shooting metric for contestedfieldgoalsattempted in the requested NBA or WNBA Stats split. |
 | `contested_field_goal_percentage` | Float64 | Percentage or rate for contestedfieldgoalpercentage in the requested NBA or WNBA Stats split. |
@@ -978,7 +978,7 @@ Box score scoring v3.
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
-| `position` | String |  |
+| `position` | String | Player's position as a letter abbreviation, such as F for forward. |
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
 | `minutes` | String | Minutes played, as MM:SS text. |

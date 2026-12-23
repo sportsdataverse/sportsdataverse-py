@@ -59,7 +59,7 @@ columns:
   type: integer
   description: ''
 - name: total9_inn_games
-  type: double
+  type: integer
   description: ''
 - name: total_extra_inn_games
   type: integer
@@ -95,7 +95,7 @@ columns:
   type: integer
   description: ''
 - name: total9_inn_games_without_extra_inn
-  type: double
+  type: integer
   description: ''
 - name: total9_inn_games_scheduled
   type: integer
@@ -122,7 +122,7 @@ columns:
   type: integer
   description: ''
 - name: pr_portal_calculated_fields_total9_inn_games
-  type: double
+  type: integer
   description: ''
 - name: pr_portal_calculated_fields_total_extra_inn_games
   type: integer
@@ -140,11 +140,11 @@ columns:
   type: character
   description: ''
 - name: total7_inn_games_scheduled
-  type: double
+  type: integer
   description: ''
 - name: total7_inn_games_without_extra_inn
-  type: double
+  type: integer
   description: ''
 - name: total7_inn_games_completed_early
-  type: double
+  type: integer
   description: ''

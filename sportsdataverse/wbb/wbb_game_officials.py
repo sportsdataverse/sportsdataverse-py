@@ -28,7 +28,7 @@ from typing import Any, Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download, underscore
 
 _LEAGUE_SLUG: str = "womens-college-basketball"
@@ -203,7 +203,7 @@ def _espn_basketball_game_officials(
     )
     df = df.select(_OUTPUT_COLUMNS)
 
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _parse_official(item: dict[str, Any]) -> dict[str, Any]:
@@ -257,7 +257,7 @@ def _empty_frame(
     """
     _ = game_id, season  # arguments retained for API symmetry; no rows -> nothing to attach
     empty = pl.DataFrame(schema=_polars_schema())
-    return empty.to_pandas() if return_as_pandas else empty
+    return _as_pandas(empty) if return_as_pandas else empty
 
 
 def _opt_str(value: Any) -> str | None:

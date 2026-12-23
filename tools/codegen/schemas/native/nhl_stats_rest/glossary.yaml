@@ -11,7 +11,7 @@ columns:
   type: character
   description: ''
 - name: first_season_for_stat
-  type: double
+  type: integer
   description: ''
 - name: full_name
   type: character

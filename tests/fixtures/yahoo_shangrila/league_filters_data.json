@@ -1,0 +1,98 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "currentLeagueDay": [
+     {
+      "date": "2026-12-22-06:00",
+      "games": []
+     }
+    ],
+    "teams": [
+     {
+      "teamId": "nfl.t.1"
+     }
+    ],
+    "currentWeek": 15,
+    "currentSeasonPhase": "REGULAR_SEASON",
+    "currentSeason": 2026,
+    "currentLeagueSeason": [
+     {
+      "endDate": "2031-02-15T17:30:00-06:00",
+      "name": "2026",
+      "season": 2026,
+      "startDate": "2026-02-09T17:30:00-06:00"
+     }
+    ],
+    "leagueSeasons": [
+     {
+      "season": 2013,
+      "name": "2013",
+      "startDate": "2012-09-06T05:00:00-05:00",
+      "endDate": "2014-02-03T17:30:00-06:00",
+      "hasGames": true
+     },
+     {
+      "season": 2014,
+      "name": "2014",
+      "startDate": "2014-02-03T17:30:00-06:00",
+      "endDate": "2015-02-02T17:30:00-06:00",
+      "hasGames": true
+     }
+    ],
+    "leagueWeeks": [
+     {
+      "week": 1,
+      "seasonPhase": "PRESEASON",
+      "season": 2025,
+      "displayName": "Hall of Fame",
+      "startDate": "2025-02-12T08:00:00Z",
+      "endDate": "2025-08-06T07:00:00Z"
+     },
+     {
+      "week": 2,
+      "seasonPhase": "PRESEASON",
+      "season": 2025,
+      "displayName": "Pre Week 1",
+      "startDate": "2025-08-06T07:00:00Z",
+      "endDate": "2025-08-13T07:00:00Z"
+     }
+    ],
+    "currentSeasonLeagueWeeks": [
+     {
+      "week": 1,
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2026,
+      "displayName": "Week 1",
+      "startDate": "2026-08-30T07:00:00Z"
+     }
+    ],
+    "currentGameSeasonPhase": "REGULAR_SEASON",
+    "conferences": [
+     {
+      "conferenceId": 2,
+      "name": "NFC",
+      "divisionId": 5,
+      "shortName": "NFC",
+      "abbreviation": null
+     },
+     {
+      "conferenceId": 1,
+      "name": "AFC",
+      "divisionId": 1,
+      "shortName": "AFC",
+      "abbreviation": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

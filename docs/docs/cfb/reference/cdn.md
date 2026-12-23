@@ -349,7 +349,7 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `point_after_attempt_id` | Int64 | Point-after-attempt id on a scoring play. |
 | `point_after_attempt_text` | String | Point-after-attempt text (e.g. `Extra Point Good`). |
 | `point_after_attempt_abbreviation` | String | Point-after-attempt abbreviation. |
-| `point_after_attempt_value` | Float64 | Points added by the point-after attempt. |
+| `point_after_attempt_value` | Int64 | Points added by the point-after attempt. |
 | `media_id` | Int64 | ESPN media id for the outlet. |
 
 **scoring_plays**
@@ -733,7 +733,7 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `point_after_attempt_id` | Int64 | Point-after-attempt id on a scoring play. |
 | `point_after_attempt_text` | String | Point-after-attempt text (e.g. `Extra Point Good`). |
 | `point_after_attempt_abbreviation` | String | Point-after-attempt abbreviation. |
-| `point_after_attempt_value` | Float64 | Points added by the point-after attempt. |
+| `point_after_attempt_value` | Int64 | Points added by the point-after attempt. |
 | `media_id` | Int64 | ESPN media id for the outlet. |
 
 **scoring_plays**

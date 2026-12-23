@@ -136,27 +136,27 @@ one row per unblocked shot (`SHOT`/`MISSED_SHOT`/`GOAL`) carrying every era one-
 | `rebound` | Int64 | 1 when the preceding event was a SHOT, MISSED_SHOT or GOAL no more than 2 seconds earlier, otherwise 0. |
 | `rush` | Int64 | 1 when the preceding event was in the neutral or defensive zone (relative to its own team) no more than 4 seconds earlier, otherwise 0. |
 | `cross_ice_event` | Int64 | 1 when the preceding event was in the offensive zone, occurred no more than 2 seconds earlier, and the y coordinate switched sides across the middle (from above 3 to below -3, or the reverse), otherwise 0. |
-| `wrist_shot` | Int64 |  |
-| `snap_shot` | Int64 |  |
-| `slap_shot` | Int64 |  |
-| `backhand` | Int64 |  |
-| `wrap_around` | Int64 |  |
-| `tip_in` | Int64 |  |
-| `deflected` | Int64 |  |
-| `poke` | Int64 |  |
-| `batted` | Int64 |  |
-| `between_legs` | Int64 |  |
-| `cradle` | Int64 |  |
-| `last_faceoff` | Int64 |  |
-| `last_giveaway` | Int64 |  |
-| `last_takeaway` | Int64 |  |
-| `last_blocked_shot` | Int64 |  |
-| `last_hit` | Int64 |  |
-| `last_missed_shot` | Int64 |  |
-| `last_shot` | Int64 |  |
-| `last_stop` | Int64 |  |
-| `last_penalty` | Int64 |  |
-| `last_goal` | Int64 |  |
+| `wrist_shot` | Int64 | 1 when the shot was a wrist shot, 0 for any other recorded shot type. |
+| `snap_shot` | Int64 | 1 when the shot was a snap shot, 0 for any other recorded shot type. |
+| `slap_shot` | Int64 | 1 when the shot was a slap shot, 0 for any other recorded shot type. |
+| `backhand` | Int64 | 1 when the shot was a backhand, 0 for any other recorded shot type. |
+| `wrap_around` | Int64 | 1 when the shot was a wrap-around, 0 for any other recorded shot type. |
+| `tip_in` | Int64 | 1 when the shot was a tip-in, 0 for any other recorded shot type. |
+| `deflected` | Int64 | 1 when the shot type was recorded as deflected, 0 for any other recorded shot type. |
+| `poke` | Int64 | 1 when the shot type was recorded as a poke, 0 for any other recorded shot type. |
+| `batted` | Int64 | 1 when the shot type was recorded as batted, 0 for any other recorded shot type. |
+| `between_legs` | Int64 | 1 when the shot type was recorded as between the legs, 0 for any other recorded shot type. |
+| `cradle` | Int64 | 1 when the shot type was recorded as a cradle, 0 for any other recorded shot type. |
+| `last_faceoff` | Int64 | 1 when the event immediately before the shot in the same period was a faceoff, otherwise 0. |
+| `last_giveaway` | Int64 | 1 when the event immediately before the shot in the same period was a giveaway, otherwise 0. |
+| `last_takeaway` | Int64 | 1 when the event immediately before the shot in the same period was a takeaway, otherwise 0. |
+| `last_blocked_shot` | Int64 | 1 when the event immediately before the shot in the same period was a blocked shot, otherwise 0. |
+| `last_hit` | Int64 | 1 when the event immediately before the shot in the same period was a hit, otherwise 0. |
+| `last_missed_shot` | Int64 | 1 when the event immediately before the shot in the same period was a missed shot, otherwise 0. |
+| `last_shot` | Int64 | 1 when the event immediately before the shot in the same period had type `SHOT`, otherwise 0, with missed shots, blocked shots and goals flagged separately. |
+| `last_stop` | Int64 | 1 when the event immediately before the shot in the same period was a stoppage in play, otherwise 0. |
+| `last_penalty` | Int64 | 1 when the event immediately before the shot in the same period was a penalty, otherwise 0. |
+| `last_goal` | Int64 | 1 when the event immediately before the shot in the same game and period was a goal, otherwise 0. |
 
 **Example**
 

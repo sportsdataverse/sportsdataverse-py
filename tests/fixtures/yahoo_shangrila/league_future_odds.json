@@ -1,0 +1,671 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "bets": [
+     {
+      "eventDisplayName": "Florida Atlantic at Louisiana-Monroe",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804183175,
+        "americanOdds": -1273,
+        "decimalOdds": "1.079",
+        "name": "Florida Atlantic",
+        "shortName": "Florida Atlantic",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "ncaaf.t.2294"
+        ],
+        "teams": [
+         {
+          "abbreviation": "FAU",
+          "alias": {
+           "path": "/ncaaf/teams/florida-atlantic/"
+          },
+          "teamId": "ncaaf.t.2294",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/CZkXheefMpQtT6kMS6bljQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260701/Florida_Atlantic_Owls_500_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/mfR8nSToOiKZofD2O8p9IQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260701/Florida_Atlantic_Owls_500.png"
+          },
+          "displayName": "Florida Atlantic",
+          "fullName": "Florida Atlantic Owls",
+          "nickname": "Owls",
+          "primaryColor": "003366"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804183176,
+        "americanOdds": 702,
+        "decimalOdds": "8.020",
+        "name": "Louisiana-Monroe",
+        "shortName": "Louisiana-Monroe",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "ncaaf.t.103"
+        ],
+        "teams": [
+         {
+          "abbreviation": "ULM",
+          "alias": {
+           "path": "/ncaaf/teams/louisiana-monroe/"
+          },
+          "teamId": "ncaaf.t.103",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/EYovNlwQtH8HCfHGKmMbCw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250717/500px/ULM_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/07Jcqy4EBqdRk41WeD7QyA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250717/500px/ULM.png"
+          },
+          "displayName": "LA Monroe",
+          "fullName": "Louisiana-Monroe Warhawks",
+          "nickname": "Warhawks",
+          "primaryColor": "800029"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 264786282
+     },
+     {
+      "eventDisplayName": "Bowling Green at Miami (OH)",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804623848,
+        "americanOdds": -616,
+        "decimalOdds": "1.162",
+        "name": "Miami (OH)",
+        "shortName": "Miami (OH)",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "ncaaf.t.53"
+        ],
+        "teams": [
+         {
+          "abbreviation": "M-OH",
+          "alias": {
+           "path": "/ncaaf/teams/miami-(oh)/"
+          },
+          "teamId": "ncaaf.t.53",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/jh5xMCHblKh1jhXnccUJJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/1lEgxhJVBOvWf4g9_WgFTA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh.png"
+          },
+          "displayName": "Miami (OH)",
+          "fullName": "Miami (OH) RedHawks",
+          "nickname": "RedHawks",
+          "primaryColor": "b61e2e"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804623849,
+        "americanOdds": 387,
+        "decimalOdds": "4.870",
+        "name": "Bowling Green",
+        "shortName": "Bowling Green",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "ncaaf.t.49"
+        ],
+        "teams": [
+         {
+          "abbreviation": "BGSU",
+          "alias": {
+           "path": "/ncaaf/teams/bowling-green/"
+          },
+          "teamId": "ncaaf.t.49",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/sqfzhlKZNno2xWvqzLnstw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/bowling_green_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/Hio_kj8MmRvSwcbSPhBGDQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/bowling_green.png"
+          },
+          "displayName": "Bowling Green",
+          "fullName": "Bowling Green Falcons",
+          "nickname": "Falcons",
+          "primaryColor": "fe5000"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 265008783
+     }
+    ],
+    "league": "NCAAF"
+   },
+   {
+    "bets": [
+     {
+      "eventDisplayName": "Panthers at Browns",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804279641,
+        "americanOdds": -115,
+        "decimalOdds": "1.870",
+        "name": "Cleveland",
+        "shortName": "Cleveland",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nfl.t.5"
+        ],
+        "teams": [
+         {
+          "abbreviation": "CLE",
+          "alias": {
+           "path": "/nfl/teams/cleveland/"
+          },
+          "teamId": "nfl.t.5",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/afgW9THCc4lvIN556J4yrg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/bogIURlu6fKqN7T.jLeF8g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025.png"
+          },
+          "displayName": "Cleveland",
+          "fullName": "Cleveland Browns",
+          "nickname": "Browns",
+          "primaryColor": "311D00"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804279640,
+        "americanOdds": -115,
+        "decimalOdds": "1.870",
+        "name": "Carolina",
+        "shortName": "Carolina",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nfl.t.29"
+        ],
+        "teams": [
+         {
+          "abbreviation": "CAR",
+          "alias": {
+           "path": "/nfl/teams/carolina/"
+          },
+          "teamId": "nfl.t.29",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/7ZP.TMgHJ83peIu1YYk.7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/202509/500px/panthers_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/epB.0TuVdKrTQ1j1vpMTjw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_CAR.png"
+          },
+          "displayName": "Carolina",
+          "fullName": "Carolina Panthers",
+          "nickname": "Panthers",
+          "primaryColor": "0085CA"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 264834605
+     },
+     {
+      "eventDisplayName": "Jets at Lions",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804279706,
+        "americanOdds": -507,
+        "decimalOdds": "1.197",
+        "name": "NY Jets",
+        "shortName": "NY Jets",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nfl.t.20"
+        ],
+        "teams": [
+         {
+          "abbreviation": "NYJ",
+          "alias": {
+           "path": "/nfl/teams/ny-jets/"
+          },
+          "teamId": "nfl.t.20",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/tqsVWAZOOmSqeuFi2xZD9w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/202509/500px/jets2025_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/EHrtDNBkQhMw7MthHO1BCQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/202509/500px/jets2025_dbg.png"
+          },
+          "displayName": "NY Jets",
+          "fullName": "New York Jets",
+          "nickname": "Jets",
+          "primaryColor": "115740"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804279707,
+        "americanOdds": 341,
+        "decimalOdds": "4.410",
+        "name": "Detroit",
+        "shortName": "Detroit",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nfl.t.8"
+        ],
+        "teams": [
+         {
+          "abbreviation": "DET",
+          "alias": {
+           "path": "/nfl/teams/detroit/"
+          },
+          "teamId": "nfl.t.8",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/O_.EYbBTZN_t.lamnp2hMw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DET_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/2iN1OpsxaBJA0L6VZzKYIw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DET.png"
+          },
+          "displayName": "Detroit",
+          "fullName": "Detroit Lions",
+          "nickname": "Lions",
+          "primaryColor": "0076B6"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 264834640
+     }
+    ],
+    "league": "NFL"
+   },
+   {
+    "bets": [
+     {
+      "eventDisplayName": "Jazz at Nuggets",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804774650,
+        "americanOdds": -3500,
+        "decimalOdds": "1.029",
+        "name": "Utah",
+        "shortName": "Utah",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nba.t.26"
+        ],
+        "teams": [
+         {
+          "abbreviation": "UTA",
+          "alias": {
+           "path": "/nba/teams/utah/"
+          },
+          "teamId": "nba.t.26",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/lIz0Xhd1AWbH.eb43hGBdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250520/500px/Jazz.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/O4N7mNzwtwayNL3ySpPJkA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250520/500px/Jazz_dbg.png"
+          },
+          "displayName": "Utah",
+          "fullName": "Utah Jazz",
+          "nickname": "Jazz",
+          "primaryColor": "4e008e"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804774649,
+        "americanOdds": 1208,
+        "decimalOdds": "13.080",
+        "name": "Denver",
+        "shortName": "Denver",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nba.t.7"
+        ],
+        "teams": [
+         {
+          "abbreviation": "DEN",
+          "alias": {
+           "path": "/nba/teams/denver/"
+          },
+          "teamId": "nba.t.7",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/qoNrQf0u2ebOXleGCc.TcA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20181213/500x500/nuggets_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/5EEYzRPhJ.moutWXmDCqSQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20181213/500x500/nuggets.png"
+          },
+          "displayName": "Denver",
+          "fullName": "Denver Nuggets",
+          "nickname": "Nuggets",
+          "primaryColor": "0e2240"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 265084644
+     },
+     {
+      "eventDisplayName": "Warriors at Clippers",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 804774657,
+        "americanOdds": -151,
+        "decimalOdds": "1.662",
+        "name": "LA",
+        "shortName": "LA",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nba.t.12"
+        ],
+        "teams": [
+         {
+          "abbreviation": "LAC",
+          "alias": {
+           "path": "/nba/teams/la-clippers/"
+          },
+          "teamId": "nba.t.12",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/ioHbu9XN.P7Z50YL9VtSqg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20241016/500px/Clippers2_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/l3K24g_HEbVpuZdKBYMakw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20241016/500px/Clippers2.png"
+          },
+          "displayName": "LA Clippers",
+          "fullName": "Los Angeles Clippers",
+          "nickname": "Clippers",
+          "primaryColor": "12173f"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 804774658,
+        "americanOdds": 118,
+        "decimalOdds": "2.180",
+        "name": "Golden State",
+        "shortName": "Golden State",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "nba.t.9"
+        ],
+        "teams": [
+         {
+          "abbreviation": "GS",
+          "alias": {
+           "path": "/nba/teams/golden-state/"
+          },
+          "teamId": "nba.t.9",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/yjdLZIRdT4urQrzqHA2Btw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20191016/500x500/warriors_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/wqdDzHKxfpAim.xcVfIgRQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20191016/500x500/warriors.png"
+          },
+          "displayName": "Golden State",
+          "fullName": "Golden State Warriors",
+          "nickname": "Warriors",
+          "primaryColor": "1d428a"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 265084648
+     }
+    ],
+    "league": "NBA"
+   },
+   {
+    "bets": [
+     {
+      "eventDisplayName": "Tempo at Sun",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 803890018,
+        "americanOdds": -8000,
+        "decimalOdds": "1.013",
+        "name": "Connecticut",
+        "shortName": "Connecticut",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "wnba.t.12"
+        ],
+        "teams": [
+         {
+          "abbreviation": "CON",
+          "alias": {
+           "path": "/wnba/teams/connecticut/"
+          },
+          "teamId": "wnba.t.12",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/kcq6eRA781KZc6QvBRH6Jw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sun_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/c.IuQS3mmKykvI7U2gbRlQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sun.png"
+          },
+          "displayName": "Connecticut",
+          "fullName": "Connecticut Sun",
+          "nickname": "Sun",
+          "primaryColor": "ff3e00"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 803890017,
+        "americanOdds": 4000,
+        "decimalOdds": "41.000",
+        "name": "Toronto",
+        "shortName": "Toronto",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "wnba.t.48"
+        ],
+        "teams": [
+         {
+          "abbreviation": "TOR",
+          "alias": {
+           "path": "/wnba/teams/toronto/"
+          },
+          "teamId": "wnba.t.48",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/BUUZ5XrUtsOapuHc.OlZtQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260413/500px/toronto_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/4vqBvRJoaHOsp42UjjJrsA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260413/500px/torontotempo_dbg.png"
+          },
+          "displayName": "Toronto",
+          "fullName": "Toronto Tempo",
+          "nickname": "Tempo",
+          "primaryColor": "b3c7e7"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 264637667
+     },
+     {
+      "eventDisplayName": "Valkyries at Sparks",
+      "baseCategory": "FUTURES",
+      "eventState": "LIVE",
+      "name": "1st Quarter Matchup Moneyline",
+      "closeTime": "2036-12-31T23:59:59Z",
+      "shortName": "1st Quarter Matchup Moneyline",
+      "type": "CONFERENCE_WINNER_FUTURE",
+      "status": "AVAILABLE",
+      "options": [
+       {
+        "id": 803914277,
+        "americanOdds": -413,
+        "decimalOdds": "1.242",
+        "name": "Golden State",
+        "shortName": "Golden State",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "wnba.t.19"
+        ],
+        "teams": [
+         {
+          "abbreviation": "GSV",
+          "alias": {
+           "path": "/wnba/teams/golden-state/"
+          },
+          "teamId": "wnba.t.19",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/gu2kDiRlh1oO0JjlHPGMXw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250520/500px/Valkyrie_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/h5DIQ9uzQGc8Wg7NUvYWoQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20250520/500px/Valkyrie.png"
+          },
+          "displayName": "Golden State",
+          "fullName": "Golden State Valkyries",
+          "nickname": "Valkyries",
+          "primaryColor": "ffffff"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       },
+       {
+        "id": 803914278,
+        "americanOdds": 288,
+        "decimalOdds": "3.880",
+        "name": "Los Angeles",
+        "shortName": "Los Angeles",
+        "status": "AVAILABLE",
+        "teamIds": [
+         "wnba.t.4"
+        ],
+        "teams": [
+         {
+          "abbreviation": "LAS",
+          "alias": {
+           "path": "/wnba/teams/los-angeles/"
+          },
+          "teamId": "wnba.t.4",
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/J3GVoIX_mWj1g8MOO9r1tg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sparks_wbg.png"
+          },
+          "teamLogoDark": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/pBombRGctq_.nBThNte8Kg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sparks.png"
+          },
+          "displayName": "Los Angeles",
+          "fullName": "Los Angeles Sparks",
+          "nickname": "Sparks",
+          "primaryColor": "fcb824"
+         }
+        ],
+        "isCorrect": null,
+        "optionDetails": [],
+        "wagerPercentage": null
+       }
+      ],
+      "id": 264650054
+     }
+    ],
+    "league": "WNBA",
+    "displayShort": "WNBA"
+   },
+   {},
+   {
+    "bets": [],
+    "league": "WCS",
+    "name": null
+   },
+   {
+    "bets": [],
+    "league": "SOCCER",
+    "name": "Soccer"
+   }
+  ]
+ },
+ "extensions": {}
+}

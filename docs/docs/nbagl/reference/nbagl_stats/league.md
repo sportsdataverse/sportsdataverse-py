@@ -38,9 +38,9 @@ League game log.
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
-| `game_date` | String |  |
-| `matchup` | String |  |
-| `wl` | String |  |
+| `game_date` | String | Date the game was played, as YYYY-MM-DD text. |
+| `matchup` | String | Team abbreviations for the game with the row's team first, `vs.` when it is at home and `@` when it is away, such as OKL @ DEL. |
+| `wl` | String | Result of the game for the row's team, W for a win and L for a loss. |
 | `min` | Int64 | Minutes played in the game. |
 | `fgm` | Int64 | Field goals made in the game. |
 | `fga` | Int64 | Field goals attempted in the game. |
@@ -108,7 +108,7 @@ League leaders.
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
 | `player` | String | Player's full name. |
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `team` | String |  |
+| `team` | String | Abbreviation of the player's team, such as OSC. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `min` | Float64 | Minutes played, in the unit `per_mode48` selects. |
 | `fgm` | Float64 | Field goals made, in the unit `per_mode48` selects. |
@@ -128,7 +128,7 @@ League leaders.
 | `blk` | Float64 | Blocked shots, in the unit `per_mode48` selects. |
 | `tov` | Float64 | Turnovers, in the unit `per_mode48` selects. |
 | `pts` | Float64 | Points scored, in the unit `per_mode48` selects. |
-| `eff` | Float64 |  |
+| `eff` | Float64 | Efficiency: points, rebounds, assists, steals and blocks minus missed field goals, missed free throws and turnovers, in the unit `per_mode48` selects. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -191,16 +191,16 @@ League lineup viz.
 
 | col_name | type | description |
 |---|---|---|
-| `group_id` | String |  |
+| `group_id` | String | Lineup identifier made of the five players' NBA Stats player ids, joined by hyphens with a leading and trailing hyphen. |
 | `group_name` | String | The lineup's five players as a ' - ' separated string of abbreviated names. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
 | `off_rating` | Float64 | Points scored per 100 possessions with the lineup on the floor (offensive rating). |
 | `def_rating` | Float64 | Points allowed per 100 possessions with the lineup on the floor (defensive rating). |
-| `net_rating` | Float64 |  |
+| `net_rating` | Float64 | Point differential per 100 possessions with the lineup on the floor, `off_rating` minus `def_rating` (net rating). |
 | `pace` | Float64 |  |
-| `ts_pct` | Float64 |  |
+| `ts_pct` | Float64 | True shooting percentage of the lineup, which accounts for two-pointers, three-pointers and free throws, as a decimal. |
 | `fta_rate` | Float64 | Free throw attempts per field goal attempt for the lineup. |
 | `tm_ast_pct` | Float64 | Percentage of the lineup's made field goals that were assisted, as a decimal. |
 | `pct_fga_2_pt` | Float64 | Share of field goal attempts taken as two-pointers, as a decimal. |
@@ -376,24 +376,24 @@ League standings v3.
 | `team_city` | String | City or region in the team's name, such as College Park. |
 | `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_slug` | String | URL slug for teamslug used by NBA or WNBA Stats pages. |
-| `conference` | String |  |
+| `conference` | String | Conference the team belongs to, `East` or `West`. |
 | `conference_record` | String | NBA or WNBA Stats value for conferencerecord in the leaguestandingsv3 result set. |
 | `playoff_rank` | Int64 | NBA or WNBA Stats value for playoffrank in the leaguestandingsv3 result set. |
 | `clinch_indicator` | String | NBA or WNBA Stats value for clinchindicator in the leaguestandingsv3 result set. |
-| `division` | String |  |
+| `division` | String | Name of the division the team is assigned to, such as West; it can be null. |
 | `division_record` | String | NBA or WNBA Stats value for divisionrecord in the leaguestandingsv3 result set. |
 | `division_rank` | Int64 | NBA or WNBA Stats value for divisionrank in the leaguestandingsv3 result set. |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
+| `wins` | Int64 | Games the team won in the season. |
+| `losses` | Int64 | Games the team lost in the season. |
 | `win_pct` | Float64 | Winning percentage for the team or split represented by this row. |
 | `league_rank` | Int64 | NBA or WNBA Stats value for leaguerank in the leaguestandingsv3 result set. |
-| `record` | String |  |
-| `home` | String |  |
-| `road` | String |  |
-| `l10` | String |  |
+| `record` | String | Team's overall win-loss record for the season, written as wins-losses, such as 24-10. |
+| `home` | String | Team's win-loss record in home games, written as wins-losses, such as 13-4. |
+| `road` | String | Team's win-loss record in road games, written as wins-losses, such as 11-6. |
+| `l10` | String | Team's win-loss record over its last 10 games, written as wins-losses, such as 9-1. |
 | `last10_home` | String | NBA or WNBA Stats value for last10home in the leaguestandingsv3 result set. |
 | `last10_road` | String | NBA or WNBA Stats value for last10road in the leaguestandingsv3 result set. |
-| `ot` | String |  |
+| `ot` | String | Team's win-loss record in overtime games, written as wins-losses, such as 3-0. |
 | `three_pts_or_less` | String | Scoring or score-margin metric for threeptsorless in the requested NBA or WNBA Stats split. |
 | `ten_pts_or_more` | String | Scoring or score-margin metric for tenptsormore in the requested NBA or WNBA Stats split. |
 | `long_home_streak` | Int64 | NBA or WNBA Stats value for longhomestreak in the leaguestandingsv3 result set. |
@@ -461,7 +461,7 @@ League standings v3.
 | `league_games_back` | Float64 | NBA or WNBA Stats value for leaguegamesback in the leaguestandingsv3 result set. |
 | `playoff_seeding` | Int64 | NBA or WNBA Stats value for playoffseeding in the leaguestandingsv3 result set. |
 | `clinched_post_season` | Int64 | Flag indicating clinchedpostseason for the requested NBA or WNBA Stats context. |
-| `neutral` | String |  |
+| `neutral` | String | Team's win-loss record in neutral-site games, written as wins-losses, such as 0-0. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -14,6 +14,7 @@ Plays falling between drives (kickoffs / PATs / timeouts) get a null posteam.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any, Dict, List, Optional
 
 import polars as pl
@@ -675,6 +676,14 @@ def _merge_base_stats(row: dict[str, Any], stat_row: dict[str, Any]) -> None:
         row[col] = stat_row.get(col)
     for col in _BASE_PLAYERS:
         row[col] = stat_row.get(col)
+    if stat_row and row["yards_gained"] is None:
+        # No yardage stat fires on a play that gained nothing, or on a try. nflfastR writes 0 there
+        # (2 on a good try); only rows with no stats at all (END QUARTER, GAME, a delay notice) stay null.
+        # The drive and series results compare this with ydstogo, so a null loses the turnover on downs of
+        # a fourth-down incompletion. The feed's own yardsGained is no substitute: it credits 9 yards to a
+        # blocked field goal.
+        good_try = stat_row.get("two_point_rush_good") or stat_row.get("two_point_pass_good")
+        row["yards_gained"] = 2 if good_try else 0
 
 
 def _penalty_try(play: dict[str, Any], team: str) -> bool:
@@ -720,6 +729,20 @@ def _try_possession(
     return posteam, None
 
 
+def _drive_chart(game: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Allow missing charts but reject malformed provider data before indexing rows."""
+    chart = game.get("driveChart")
+    if chart is None:
+        return {}
+    if not isinstance(chart, Mapping):
+        raise ValueError("Shield driveChart must be an object")
+    for key in ("plays", "drives"):
+        rows = chart.get(key)
+        if rows is not None and (not isinstance(rows, list) or any(not isinstance(row, Mapping) for row in rows)):
+            raise ValueError(f"Shield driveChart.{key} must be an array of objects")
+    return chart
+
+
 def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFrame:
     """Parse one Shield game payload into a base play-level polars frame.
 
@@ -736,7 +759,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     season = int(game["season"]) if game.get("season") is not None else None
     season_type = game.get("seasonType")
     week = _nflverse_week(game.get("week"), season, season_type)
-    dc = game.get("driveChart") or {}
+    dc = _drive_chart(game)
     plays = dc.get("plays") or []
 
     home_abbr, away_abbr, team_by_id, game_id = _resolve_teams_and_game_id(game, season, game_id)
@@ -781,9 +804,6 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         clock_str = _impute_clock(clock_str, p.get("playDescription"))
         qsr = _clock_to_seconds(clock_str)
         half_sr, game_sr = _seconds_remaining(quarter, qsr)
-        yards_gained = stat_row.get("yards_gained")
-        if yards_gained is None:
-            yards_gained = p.get("yardsGained")
 
         feed_type = _feed_type(p.get("playType"), stat_row, season)
         row: Dict[str, Any] = {
@@ -810,7 +830,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
             "half_seconds_remaining": half_sr,
             "game_seconds_remaining": game_sr,
             "play_type": _play_type(stat_row, feed_type, p.get("playDescription"), season=season),
-            "yards_gained": yards_gained,
+            "yards_gained": None,  # _merge_base_stats
             "desc": p.get("playDescription"),
             # SDV extension: the same text with each player's jersey number ("31-Da.Johnson"), which nflfastR's
             # name-to-id rules read (2020 HOU's two "D.Johnson" rushers, #25 and #31). On 96-100% of plays in 1999

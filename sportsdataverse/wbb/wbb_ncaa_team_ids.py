@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.mbb.mbb_ncaa_team_ids import _ncaa_bb_team_ids, resolve_ncaa_team_id
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -53,4 +54,4 @@ def ncaa_wbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, 
             print(df.shape)
     """
     df = _ncaa_bb_team_ids("wbb")
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

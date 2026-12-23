@@ -1,0 +1,13 @@
+{
+  "model_type": "ot_wp_out",
+  "features": [
+    "yardline_100",
+    "down",
+    "ydstogo",
+    "posteam_spread",
+    "season_c"
+  ],
+  "num_boost_round": 305,
+  "sha256": "f222569cf7b643eda352b4a54195fd60366f020f08e9d026f3d4ed469c4aed13",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

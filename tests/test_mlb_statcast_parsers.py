@@ -126,6 +126,16 @@ def test_parse_html_leaderboard_extracts_data_array():
     assert df2.height == 1 and df2["name"][0] == "y"
 
 
+def test_parse_html_leaderboard_types_the_numbers():
+    """Savant quotes the numbers of its park-factors page; they come back as numbers, names stay text."""
+    from sportsdataverse.mlb.mlb_statcast_parsers import parse_mlb_statcast_html_leaderboard
+
+    df = parse_mlb_statcast_html_leaderboard((FIX / "leaderboard_park_factors.html").read_text(encoding="utf-8"))
+    assert df.height == 3
+    assert df.schema["index_runs"] == pl.Int64 and df.schema["venue_id"] == pl.Int64
+    assert df.schema["venue_name"] == pl.String and df.schema["year_range"] == pl.String
+
+
 def test_parse_html_leaderboard_missing_is_zero_rows():
     from sportsdataverse.mlb.mlb_statcast_parsers import parse_mlb_statcast_html_leaderboard
 
@@ -330,3 +340,13 @@ def test_statcast_integer_beyond_uint64_survives_as_text():
     frame = pd.json_normalize([{"metric": 2**64}])
     assert _to_output(frame, False)["metric"].to_list() == [str(2**64)]
     assert frame.iloc[0, 0] == 2**64
+
+
+def test_numeric_text_leaves_a_number_too_large_for_int64_as_text():
+    import pandas as pd
+
+    from sportsdataverse.mlb.mlb_statcast_parsers import _numeric_text
+
+    out = _numeric_text(pd.DataFrame({"big": ["18446744073709551616", "1"], "id": ["2889", "15"]}))
+    assert out["big"].tolist() == ["18446744073709551616", "1"]
+    assert str(out["id"].dtype) == "Int64"

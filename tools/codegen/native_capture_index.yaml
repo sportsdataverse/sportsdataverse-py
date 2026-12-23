@@ -6,6 +6,9 @@
 #
 # An entry must be a response of that endpoint's own route (not a file that happens to parse), and the
 # parser must emit rows from it. A new capture saved as tests/fixtures/<stem>/<short>.json needs no entry.
+asa:
+  players_goals_added: asa/players_goals-added.json
+  teams_goals_added: asa/teams_goals-added.json
 atrium:
   box_score: atrium/14__fixture_detail__statistics.json
   competition_player_stats: atrium/12__statistics_competition_persons.json
@@ -342,15 +345,20 @@ mlb_statcast:
   leaderboard_catcher_framing: mlb_statcast/leaderboard_catcher_framing.csv
   leaderboard_catcher_stance: mlb_statcast/leaderboard_catcher_stance.csv
   leaderboard_catcher_throwing: mlb_statcast/leaderboard_catcher_throwing.csv
+  leaderboard_custom: mlb_statcast/leaderboard_custom.csv
   leaderboard_exit_velocity_barrels: mlb_statcast/leaderboard_exit_velocity_barrels.csv
   leaderboard_expected_stats: mlb_statcast/leaderboard_expected_stats.csv
+  leaderboard_fielding_run_value: mlb_statcast/leaderboard_fielding_run_value.html
   leaderboard_home_runs: mlb_statcast/leaderboard_home_runs.csv
   leaderboard_outfield_directional_oaa: mlb_statcast/leaderboard_outfield_directional_oaa.csv
   leaderboard_outfield_jump: mlb_statcast/leaderboard_outfield_jump.csv
   leaderboard_outs_above_average: mlb_statcast/leaderboard_outs_above_average.csv
+  leaderboard_park_factors: mlb_statcast/leaderboard_park_factors.html
   leaderboard_percentile_rankings: mlb_statcast/leaderboard_percentile_rankings.csv
   leaderboard_pitch_arsenal_stats: mlb_statcast/leaderboard_pitch_arsenal_stats.csv
+  leaderboard_pitch_arsenals: mlb_statcast/leaderboard_pitch_arsenals.csv
   leaderboard_pitch_movement: mlb_statcast/leaderboard_pitch_movement.csv
+  leaderboard_pitch_tempo: mlb_statcast/leaderboard_pitch_tempo.csv
   leaderboard_pitcher_running_game: mlb_statcast/leaderboard_pitcher_running_game.csv
   leaderboard_poptime: mlb_statcast/leaderboard_poptime.csv
   leaderboard_running_splits: mlb_statcast/leaderboard_running_splits.csv
@@ -366,9 +374,11 @@ mls_api:
   competition_seasons: mls_api/statsapi_competitions_seasons.json
   competitions: mls_api/statsapi_competitions.json
   content_seasons: mls_api/dapi_seasons_query.json
+  match: mls_api/statsapi_match_single.json
   season_matches: mls_api/statsapi_matches_by_season.json
   sportapi_club_players: mls_api/sportapi_players_byclub.json
   sportapi_match: mls_api/sportapi_match_single.json
+  standings: mls_api/statsapi_standings_conference.json
 nationalleague:
   current_games: nationalleague/games__current.json
   game_overview: nationalleague/games__gameId.json
@@ -396,6 +406,7 @@ nbl_rosetta:
   match_team_box: nbl_rosetta/full/match__match_id__live__all--nbl_2025.json
   next_match: nbl_rosetta/next__match__for__org__year--wnbl_2026.json
   next_match_team: nbl_rosetta/next__match__for__team__team_code__org__year--nbl_2026.json
+  player_game_log: nbl_rosetta/live/player_game_log.json
   seasons: nbl_rosetta/org__seasons--wnbl.json
   standings: nbl_rosetta/org__standings__year__regular--wnbl_2014.json
   stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id--nbl_2025.json
@@ -404,6 +415,7 @@ nbl_rosetta:
   team_stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id__team__team_code--wnbl_2025.json
 nwsl_api:
   competitions: nwsl_api/sdp_competitions.json
+  match_lineups: nwsl_api/sdp_match_lineups.json
   player_stats: nwsl_api/sdp_stats_players.json
   season_matches: nwsl_api/sdp_multipleSeasonMatches.json
   team_stats: nwsl_api/sdp_stats_teams.json

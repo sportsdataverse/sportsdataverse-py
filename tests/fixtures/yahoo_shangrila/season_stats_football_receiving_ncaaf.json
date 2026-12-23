@@ -1,0 +1,169 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RECEIVING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RECEPTIONS",
+    "displayName": "Receptions",
+    "abbreviation": "Rec",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RECEIVING_YARDS",
+    "displayName": "Receiving Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Danny Scudero",
+       "playerId": "ncaaf.p.449475",
+       "team": {
+        "displayName": "Colorado",
+        "abbreviation": "COLO",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/8RlA_TyamRLGsRARboy1ZA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20190531/500x500/colorado_s.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/449475/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "12"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "88"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Skyler Bell",
+       "playerId": "ncaaf.p.327238",
+       "team": {
+        "displayName": "Connecticut",
+        "abbreviation": "CONN",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/oU87hqRFHI.QHKdEGnGgnQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181212/500x500/connecticut.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/327238/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "12"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "101"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Wyatt Young",
+       "playerId": "ncaaf.p.457478",
+       "team": {
+        "displayName": "Oklahoma St.",
+        "abbreviation": "OKST",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/aWRB4sdzqhZbmEeZazCUBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20250409/500px/oklahomast.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/457478/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "14"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "70"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Jeremiah Smith",
+       "playerId": "ncaaf.p.455576",
+       "team": {
+        "displayName": "Ohio St.",
+        "abbreviation": "OSU",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/eXvqyXj63rgWnT4RkZZOTQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/ohio_state.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/455576/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/E4Sz8jOU7NRaFB6uZZZvDA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08052026/455576.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "13"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "87"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

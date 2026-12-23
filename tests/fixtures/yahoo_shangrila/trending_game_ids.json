@@ -1,0 +1,25 @@
+{
+ "data": {
+  "trendingGames": [
+   {
+    "gameId": "nfl.g.20261224021",
+    "game": {
+     "seasonPhase": "REGULAR_SEASON"
+    }
+   },
+   {
+    "gameId": "nfl.g.20261225003",
+    "game": {
+     "seasonPhase": "REGULAR_SEASON"
+    }
+   },
+   {
+    "gameId": "nfl.g.20261225007",
+    "game": {
+     "seasonPhase": "REGULAR_SEASON"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

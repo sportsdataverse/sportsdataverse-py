@@ -41,7 +41,7 @@ from typing import TYPE_CHECKING, List, Optional
 
 import requests
 
-from sportsdataverse._codegen_runtime import _CHROME_UA, _download_json
+from sportsdataverse._codegen_runtime import _CHROME_UA, _as_pandas, _download_json
 from sportsdataverse.dl_utils import _ENV_TIMEOUT, _env_int, download
 
 if TYPE_CHECKING:
@@ -151,7 +151,7 @@ def _to_frame(records: list[dict] | dict, return_as_pandas: bool) -> pl.DataFram
         df = pl.json_normalize(recs, separator="_", max_level=2, infer_schema_length=None)
     except TypeError:
         df = pl.json_normalize(recs, separator="_", max_level=2, infer_schema_length=None, strict=False)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 # --------------------------------------------------------------------------- #
@@ -248,7 +248,7 @@ def nfl_ngs_statboard_leaders(
     out = pl.concat(frames, how="diagonal_relaxed")
     cols = ["category", *[c for c in out.columns if c != "category"]]
     out = out.select(cols)
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 # --------------------------------------------------------------------------- #
@@ -484,7 +484,7 @@ def nfl_ngs_gamecenter_overview(
     out = pl.concat(frames, how="diagonal_relaxed").with_columns(pl.lit(str(game_id)).alias("gameId"))
     lead = [c for c in ("side", "gameId") if c in out.columns]
     out = out.select([*lead, *[c for c in out.columns if c not in lead]])
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 # --------------------------------------------------------------------------- #
@@ -804,7 +804,7 @@ def scrape_ngs_week(
         pl.lit(season_type).alias("season_type"),
         pl.lit(int(week)).alias("week"),
     )
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 def scrape_ngs_season(
@@ -917,7 +917,7 @@ def scrape_ngs_season(
     # values; de-dupe on (season, week, player_gsis_id) like ngs-data does.
     if "player_gsis_id" in out.columns:
         out = out.unique(subset=["season", "week", "player_gsis_id"], keep="first")
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 __all__ = [

@@ -1,0 +1,114 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "footballStats": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "displayName": "Week 1",
+      "week": 1,
+      "weekStats": [
+       {
+        "player": {
+         "playerId": "nfl.p.28391",
+         "displayName": "Dante Fowler Jr.",
+         "shortDisplayName": "D. Fowler Jr.",
+         "firstName": "Dante",
+         "lastName": "Fowler Jr.",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/28391/"
+         },
+         "team": {
+          "displayName": "Seattle",
+          "abbreviation": "SEA"
+         }
+        },
+        "stats": [
+         {
+          "value": null,
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Yds",
+           "displayName": "Rushing Yards",
+           "sortOrder": "DESCENDING",
+           "statTypeGroup": {
+            "displayName": "Rushing",
+            "statTypeGroupId": "RUSHING"
+           }
+          }
+         },
+         {
+          "value": null,
+          "statId": "RETURN_YARDS_PER_PUNT",
+          "statType": {
+           "abbreviation": "Avg",
+           "displayName": "Yards per Punt Return",
+           "sortOrder": "DESCENDING",
+           "statTypeGroup": {
+            "displayName": "Returns",
+            "statTypeGroupId": "RETURNS"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "player": {
+         "playerId": "nfl.p.29261",
+         "displayName": "Kenny Clark",
+         "shortDisplayName": "K. Clark",
+         "firstName": "Kenny",
+         "lastName": "Clark",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/29261/"
+         },
+         "team": {
+          "displayName": "Dallas",
+          "abbreviation": "DAL"
+         }
+        },
+        "stats": [
+         {
+          "value": null,
+          "statId": "RUSHING_YARDS",
+          "statType": {
+           "abbreviation": "Yds",
+           "displayName": "Rushing Yards",
+           "sortOrder": "DESCENDING",
+           "statTypeGroup": {
+            "displayName": "Rushing",
+            "statTypeGroupId": "RUSHING"
+           }
+          }
+         },
+         {
+          "value": null,
+          "statId": "RETURN_YARDS_PER_PUNT",
+          "statType": {
+           "abbreviation": "Avg",
+           "displayName": "Yards per Punt Return",
+           "sortOrder": "DESCENDING",
+           "statTypeGroup": {
+            "displayName": "Returns",
+            "statTypeGroupId": "RETURNS"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

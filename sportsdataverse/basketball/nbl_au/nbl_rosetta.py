@@ -603,6 +603,8 @@ _PARSER_COLUMNS = {
         "sc_double_figure_count",
         "sc_season_total",
         "season_end_year",
+        "sc_breakdown_double_double_value",
+        "sc_breakdown_double_double_points",
     ],
     "player_stats": [
         "org",

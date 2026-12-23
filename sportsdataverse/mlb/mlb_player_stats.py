@@ -54,6 +54,17 @@ def espn_mlb_player_stats(
     return_as_pandas: Literal[False] = ...,
     **kwargs: Any,
 ) -> pl.DataFrame: ...
+@overload
+def espn_mlb_player_stats(
+    athlete_id: int,
+    season: int,
+    *,
+    season_type: str = ...,
+    total: bool = ...,
+    raw: Literal[False] = ...,
+    return_as_pandas: bool,
+    **kwargs: Any,
+) -> pl.DataFrame | pd.DataFrame: ...
 def espn_mlb_player_stats(
     athlete_id: int,
     season: int,

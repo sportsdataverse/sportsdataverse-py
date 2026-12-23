@@ -1,10 +1,51 @@
 ---
-title: "College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict"
-sidebar_label: "Models and calculators: calculate_qbr–cfb_predict"
+title: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict"
+sidebar_label: "Models and calculators: calculate_fourth–cfb_predict"
 sidebar_position: 10
-description: "College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
+description: "College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# College football — additional Python functions — Models and calculators: calculate_qbr–cfb_predict
+# College football — additional Python functions — Models and calculators: calculate_fourth–cfb_predict
+
+### calculate_fourth_down {#calculate_fourth_down}
+
+`calculate_fourth_down(df: 'pl.DataFrame', *, season: 'int | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
+
+Fourth-down conversion model output for each row.
+
+Mirrors the shape of `sportsdataverse.nfl`'s calculators. Rows may come
+from a play-by-play frame or be typed by hand to ask a hypothetical; only
+the model card's declared columns are required, and extra columns pass
+through untouched.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `df` | `DataFrame` |  | Frame carrying `down`, `distance`, `yards_to_goal`, `posteam_total`, `posteam_spread`, plus either a `season` column or the `season` argument when the model consumes an era feature. |
+| `season` | `int \| None` | `None` | Season used to derive era columns when `df` has none. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+`df` with `fd_conversion_prob` (probability the gain reaches `distance`) and `fd_expected_yards` appended. Input columns are preserved, so chaining two calculators is lossless.
+
+| col_name | type | description |
+|---|---|---|
+| `fd_conversion_prob` | Float64 | Probability that the modeled gain reaches the distance needed to convert on fourth down. |
+| `fd_expected_yards` | Float64 | Mean gain in yards across the fourth-down model’s predicted gain distribution. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | When a declared feature is missing; the message names each absent column and the model that wanted it. |
+
+**Example**
+
+```python
+from sportsdataverse.cfb import calculate_fourth_down
+calculate_fourth_down(df, season=2024)
+```
 
 ### calculate_qbr {#calculate_qbr}
 

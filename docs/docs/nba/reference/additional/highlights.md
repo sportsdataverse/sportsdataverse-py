@@ -533,7 +533,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `recent` | Boolean | Recent. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `broadcast` | String | Broadcast information string. |
-| `highlights` | List |  |
+| `highlights` | List | List of ESPN highlight records for the game, each a dictionary with fields such as `id`, `cerebroId` and `source`; an empty list when there are none. |
 | `notes_type` | String | Notes type. |
 | `notes_headline` | String | Notes headline. |
 | `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
@@ -639,7 +639,7 @@ pl.DataFrame | pd.DataFrame: One row per team for the NBA teams, with the column
 | `team_is_active` | Boolean | TRUE if the team is currently active. |
 | `team_is_all_star` | Boolean | TRUE if the row represents an All-Star team. |
 | `team_location` | String | Team city or location string. |
-| `team_logos` | List |  |
+| `team_logos` | List | List of the team's logo images hosted by ESPN, each entry holding fields such as `href` (image URL), `height` and `alt`. |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_nickname` | String | Team nickname. |
 | `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |

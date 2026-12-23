@@ -95,17 +95,32 @@ frames:
   - name: pct_points_c
     type: double
     description: ''
+  - name: pct_points_c_rk
+    type: integer
+    description: ''
   - name: pct_points_pf
     type: double
+    description: ''
+  - name: pct_points_pf_rk
+    type: integer
     description: ''
   - name: pct_points_sf
     type: double
     description: ''
+  - name: pct_points_sf_rk
+    type: integer
+    description: ''
   - name: pct_points_sg
     type: double
     description: ''
+  - name: pct_points_sg_rk
+    type: integer
+    description: ''
   - name: pct_points_pg
     type: double
+    description: ''
+  - name: pct_points_pg_rk
+    type: integer
     description: ''
 - section: table_2
   columns:
@@ -115,17 +130,32 @@ frames:
   - name: pct_off_rebs_c
     type: double
     description: ''
+  - name: pct_off_rebs_c_rk
+    type: integer
+    description: ''
   - name: pct_off_rebs_pf
     type: double
+    description: ''
+  - name: pct_off_rebs_pf_rk
+    type: integer
     description: ''
   - name: pct_off_rebs_sf
     type: double
     description: ''
+  - name: pct_off_rebs_sf_rk
+    type: integer
+    description: ''
   - name: pct_off_rebs_sg
     type: double
     description: ''
+  - name: pct_off_rebs_sg_rk
+    type: integer
+    description: ''
   - name: pct_off_rebs_pg
     type: double
+    description: ''
+  - name: pct_off_rebs_pg_rk
+    type: integer
     description: ''
 - section: table_3
   columns:
@@ -135,15 +165,30 @@ frames:
   - name: pct_def_rebs_c
     type: double
     description: ''
+  - name: pct_def_rebs_c_rk
+    type: integer
+    description: ''
   - name: pct_def_rebs_pf
     type: double
+    description: ''
+  - name: pct_def_rebs_pf_rk
+    type: integer
     description: ''
   - name: pct_def_rebs_sf
     type: double
     description: ''
+  - name: pct_def_rebs_sf_rk
+    type: integer
+    description: ''
   - name: pct_def_rebs_sg
     type: double
     description: ''
+  - name: pct_def_rebs_sg_rk
+    type: integer
+    description: ''
   - name: pct_def_rebs_pg
     type: double
+    description: ''
+  - name: pct_def_rebs_pg_rk
+    type: integer
     description: ''

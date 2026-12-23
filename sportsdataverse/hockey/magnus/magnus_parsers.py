@@ -47,6 +47,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Tuple
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
     "parse_magnus_competitions",
@@ -96,7 +97,7 @@ _DIGITS = re.compile(r"\d+")
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _at(obj: Any, *keys: str) -> Any:

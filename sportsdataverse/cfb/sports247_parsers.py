@@ -20,6 +20,8 @@ from typing import Any, Dict, List, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only, _object_rows
 
@@ -40,7 +42,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     # no keys; surface them under a single ``value`` column. Every scalar, not just a leading
     # one: pandas 3 raises on a scalar after a dict, pandas 2 reads it as an empty row (WB-providers-2).
     rows = [r if isinstance(r, dict) else {"value": r} for r in rows if r is not None]  # a null row is no row
-    df = pd.json_normalize(rows, sep="_")
+    df = _json_normalize(rows, sep="_")
     df.columns = [underscore(str(c)) for c in df.columns]
     for c in df.columns:
         if df[c].dtype == object:
@@ -57,7 +59,7 @@ def _records_frame(raw: Any, return_as_pandas: bool, where: str) -> Union[pl.Dat
     rows = raw[key] if key else _extract_rows(raw)
     # stacklevel 5: _object_rows <- here <- the parser <- its _data_only wrapper <- the caller
     df = _rows_to_frame(_object_rows(rows, f"{where}.{key}" if key else where, stacklevel=5) or [])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _extract_rows(raw: Any) -> List[Dict[str, Any]]:
@@ -109,7 +111,7 @@ def parse_sports247_result_set(
     .. _recruitR: https://github.com/sportsdataverse/recruitR
     """
     df = _rows_to_frame(_extract_rows(raw))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 @_data_only

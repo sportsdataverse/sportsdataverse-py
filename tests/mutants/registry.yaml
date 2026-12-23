@@ -4433,11 +4433,11 @@
   finding: A-L60
   file: sportsdataverse/nhl/nhl_api_web_parsers.py
   snippet: |-
-    df = pd.json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(_object_rows(items), sep="_")
         except _SHAPE_ERRORS as exc:
             _warn_schema_drift(where, exc)
   mutant: |-
-    df = pd.json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(_object_rows(items), sep="_")
         except _SHAPE_ERRORS as exc:
             pass
   test: tests/test_nhl_api_web_parsers.py -k schema_drift
@@ -4459,11 +4459,11 @@
   finding: A-L60
   file: sportsdataverse/mlb/mlb_api_parsers.py
   snippet: |-
-    df = pd.json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(_object_rows(items), sep="_")
         except _SHAPE_ERRORS as exc:
             _warn_schema_drift(where, exc)
   mutant: |-
-    df = pd.json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(_object_rows(items), sep="_")
         except _SHAPE_ERRORS as exc:
             pass
   test: tests/test_mlb_api_parsers.py -k schema_drift
@@ -5186,7 +5186,7 @@
   mutant: 'source = pl.col(col)'
   test: tests/test_sports247_site_pages_parsers.py -k "json_number and float_with_null"
   expected: kill
-  note: a Float64 jersey (a null beside it) became "3.0"
+  note: a Float64 jersey (a JSON 3.0) became "3.0"
 
 - id: cfb-yahoo-adapter-missing-id-normalised
   group: provider-casts
@@ -5476,7 +5476,7 @@
   mutant: 'elif False:'
   test: tests/wbb/test_wbb_schedule_teams_offline.py -k integer_with_a_missing_value
   expected: kill
-  note: 'attendance arrives Float64 when one event lacks it (the pandas hop); documented integer. Re-pointed in task 5.2 (R981-1): ids are cast before this branch, so tournament_id no longer reaches it'
+  note: 'attendance sent as a JSON decimal (17845.0) stays Float64; documented integer. Re-pointed in task 5.2 (R981-1): ids are cast before this branch, so tournament_id no longer reaches it'
 
 - id: nfl-schedule-rank-default-99
   group: espn-schedule
@@ -7436,8 +7436,8 @@
   group: share-private-bodies
   finding: A-N15
   file: sportsdataverse/nhl/nhl_records_parsers.py
-  snippet: "from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _snake_columns\n"
-  mutant: "from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _snake_columns\n\n\ndef _empty_frame(return_as_pandas=False):\n    df = pd.DataFrame()\n    return df if return_as_pandas else pl.DataFrame()\n"
+  snippet: "from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _json_normalize, _snake_columns\n"
+  mutant: "from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _json_normalize, _snake_columns\n\n\ndef _empty_frame(return_as_pandas=False):\n    df = pd.DataFrame()\n    return df if return_as_pandas else pl.DataFrame()\n"
   test: tests/test_shared_private_bodies.py -k _empty_frame
   expected: kill
   note: The pre-6.1d state, the NHL Records parsers' own copy of the empty-frame helper.
@@ -7572,7 +7572,7 @@
   group: dtype-contract-5-1
   finding: B-L36
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '        return df.to_pandas().astype({c: "Int64" for c, t in PBP_SCHEMA.items() if t == pl.Int64})'
+  snippet: '        return _as_pandas(df).astype({c: "Int64" for c, t in PBP_SCHEMA.items() if t == pl.Int64})'
   mutant: '        return df.to_pandas()'
   test: tests/baseball/test_college_baseball_ncaa_pbp.py -k "count_columns"
   expected: kill
@@ -7658,7 +7658,7 @@
   mutant: '    df = df'
   test: tests/hockeytech/test_parsers.py -k "on_the_ice"
   expected: kill
-  note: R978-4, a shift still on the ice makes end_s Float64.
+  note: R978-4, end_s has no integer type before any shift of the game has ended.
 
 - id: pin-documented-float-back-to-int64
   group: dtype-contract-5-1
@@ -7776,8 +7776,8 @@
   group: dtype-contract-5-2
   finding: B-M15
   file: sportsdataverse/mlb/mlb_schedule.py
-  snippet: '    df = _schedule_ids(pl.from_pandas(pd.DataFrame(rows)))'
-  mutant: '    df = pl.from_pandas(pd.DataFrame(rows))'
+  snippet: '    df = _schedule_ids(pl.from_pandas(_rows_frame(rows)))'
+  mutant: '    df = pl.from_pandas(_rows_frame(rows))'
   test: tests/mlb/test_mlb_schedule_teams_offline.py -k "schedule_offline and id_dtypes"
   expected: kill
   note: espn_mlb_schedule emits game_id / venue_id / home_id / away_id as String again.
@@ -7870,11 +7870,15 @@
   group: dtype-contract-5-2
   finding: A-M14
   file: sportsdataverse/_codegen_runtime.py
-  snippet: '            out[col] = pd.array(df[col].to_list(), dtype=str(dtype))'
-  mutant: '            pass'
+  snippet: |-
+    if dtype in (pl.Int64, pl.Int32) and (col == "id" or col.endswith("_id")):
+                out[col] = pd.array(df[col].to_list(), dtype=str(dtype))
+  mutant: |-
+    if dtype in (pl.Int64, pl.Int32) and (col == "id" or col.endswith("_id")):
+                pass
   test: tests/test_espn_universal_parsers.py -k "pandas_ids_are_nullable_int64_never_float"
   expected: kill
-  note: The pandas output of a parser reads a null-bearing id as float64 again (R981-2).
+  note: The pandas output of a parser types an id column with no gap as numpy int64 again (R981-2).
 
 - id: nhl-id-cast-refusal-warns
   group: dtype-contract-5-2
@@ -7914,7 +7918,7 @@
   mutant: '        out = pl.from_pandas(df)'
   test: tests/test_nhl_aux_parsers.py -k "edge_id_with_a_missing_value"
   expected: kill
-  note: An EDGE id with a missing value is Float64 again (R986-4).
+  note: An EDGE id the feed sends as text stays a String (R986-4; a missing one is kept whole by _json_normalize).
 
 - id: parser-id-cast-covers-the-bare-id
   group: dtype-contract-5-2
@@ -7924,7 +7928,7 @@
   mutant: '    cols = [c for c in df.columns if c.endswith("_id") and c not in text_ids]'
   test: tests/test_nhl_aux_parsers.py -k "bare_id_with_a_missing_value"
   expected: kill
-  note: A bare id column (records id) with a missing value is Float64 again (R986-4).
+  note: A bare id column (records id) the feed sends as text stays a String (R986-4).
 
 - id: parser-id-cast-skips-text-by-design-ids
   group: dtype-contract-5-2
@@ -8143,9 +8147,9 @@
   file: sportsdataverse/nhl/nhl_api_web_parsers.py
   snippet: '        out = _cast_id_columns(pl.from_pandas(df), "NHL api-web parser")'
   mutant: '        out = pl.from_pandas(df)'
-  test: tests/test_nhl_aux_parsers.py -k "ids_int64 and pbp_2024_scf_g7"
+  test: tests/test_nhl_aux_parsers.py -k "api_web_id_sent_as_text"
   expected: kill
-  note: parse_nhl_web_pbp emits details_player_id and the other event ids as Float64 again.
+  note: An api-web id the feed sends as text stays a String (a missing one is kept whole by _json_normalize).
 
 - id: nhl-records-parser-ids-int64
   group: dtype-contract-5-2
@@ -11840,11 +11844,11 @@
   group: bb-shot-zones
   finding: BB-D35
   file: sportsdataverse/nba/nba_shot_zone_profiles.py
-  snippet: '        located = located & ~((pl.col("season") <= WNBA_PLACEHOLDER_THROUGH) & (x == 0) & (y == 0))'
-  mutant: '        located = located'
-  test: tests/nba/test_nba_shot_zone_profiles.py::test_wnba_placeholders_are_unlocated
+  snippet: '    located = located & is_unlocated(s.columns).not_()'
+  mutant: '    located = located'
+  test: tests/nba/test_nba_shot_zone_profiles.py::test_placeholders_are_unlocated_unless_the_type_is_a_rim_shot
   expected: kill
-  note: The 944 hoop-centre placeholders of the WNBA 2010 fixture would all count as rim attempts.
+  note: A jumper with no recorded location would count as a rim attempt.
 
 - id: bb-sz-wnba-corner-band
   group: bb-shot-zones
@@ -15640,9 +15644,9 @@
 - id: cfb-0245-scorer-is-snap-team
   group: cfb-0245
   finding: ACC-2026-0245
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
-  mutant: '            pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
+  file: sportsdataverse/cfb/_play_labels.py
+  snippet: '        pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
+  mutant: '        pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-
@@ -16990,8 +16994,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                # goal-to-go"
-  mutant: '                # goal-to-go'
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            # goal-to-go"
+  mutant: '            # goal-to-go'
   test: tests/football/test_first_down_created.py
   expected: kill
   note: ESPN stored a distance of 0 for goal to go from the 10 or farther in 2005-2013.
@@ -17000,8 +17004,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                .and_(\n"
-  mutant: "                .and_(\n"
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            .and_(\n"
+  mutant: "            .and_(\n"
   test: tests/football/test_first_down_created.py
   expected: kill
   note: a declined foul on a play with no gain is no first down because its stored distance is 0.
@@ -17994,3 +17998,49 @@
   expected: kill
   note: >-
     A later runner's out would count for the row's lead player as well.
+- id: whole-number-pandas-exit-floats-a-gap
+  group: whole-number-columns
+  finding: ACC-2026-0415
+  file: sportsdataverse/_codegen_runtime.py
+  snippet: |-
+    if dtype.is_integer() and df[col].null_count():
+  mutant: |-
+    if False:
+  test: 'tests/test_whole_number_columns.py -k play_by_play'
+  expected: kill
+  note: >-
+    The pandas output would turn a whole-number column with a gap into decimals again.
+- id: whole-number-html-text-ignored
+  group: whole-number-columns
+  finding: ACC-2026-0415
+  file: sportsdataverse/_html_tables.py
+  snippet: |-
+    numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled)]
+  mutant: |-
+    numbers = [None if pd.isna(v) else int(v) for v in frame.iloc[:, j]]
+  test: 'tests/test_whole_number_columns.py -k html'
+  expected: kill
+  note: >-
+    A long id in an HTML column with a gap would be rounded through a decimal.
+- id: whole-number-html-nested-table
+  group: whole-number-columns
+  finding: ACC-2026-0415
+  file: sportsdataverse/_html_tables.py
+  snippet: 'converters=converters, attrs={"data-sdv-outer": "1"}'
+  mutant: 'converters=converters'
+  test: 'tests/test_whole_number_columns.py -k inside'
+  expected: kill
+  note: >-
+    A page with a table nested in a cell would fail to parse.
+- id: whole-number-nfl-penalty-yards-float
+  group: whole-number-columns
+  finding: ACC-2026-0415
+  file: sportsdataverse/nfl/nfl_pbp.py
+  snippet: |-
+    "penalty.yards": pl.Int64
+  mutant: |-
+    "penalty.yards": pl.Float64
+  test: 'tests/test_whole_number_columns.py -k nfl_optional'
+  expected: kill
+  note: >-
+    NFL penalty yards would be decimals while college football has whole numbers.

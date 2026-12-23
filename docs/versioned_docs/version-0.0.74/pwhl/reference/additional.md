@@ -1135,6 +1135,13 @@ PWHL team roster for a given team + season.
 | `player_image` | character | URL of the player's official roster photograph from the PWHL HockeyTech feed. |
 | `catches` | character | Catching hand (goalies). |
 
+### `pwhl_pbp(game_id, return_as_pandas=False)` {#pwhl_pbp}
+
+Fetch play-by-play for a single PWHL game using its integer `game_id`.
+The function joins live events with game and shift data. Each row describes
+one event, with clock, coordinates, shot geometry and on-ice players.
+Set `return_as_pandas=True` to receive a pandas table instead of Polars.
+
 ### `pwhl_teams(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, return_as_pandas: 'bool' = False) -> 'Any'` {#pwhl_teams}
 
 PWHL teams for a given season.

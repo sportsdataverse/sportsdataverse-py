@@ -46,6 +46,6 @@ columns:
   type: integer
 - description: ''
   name: settings_priority
-  type: numeric
+  type: integer
 kind: dataframe
 schema: transactions

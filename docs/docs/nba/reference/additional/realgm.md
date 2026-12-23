@@ -847,7 +847,7 @@ One row per team (`team`, `gp`, `mpg`, `ppg`, `rpg`, `apg`, ... for `"Averages"`
 | `drb_pct` | Float64 | Defensive rebound percentage. |
 | `trb_pct` | Float64 |  |
 | `ast_pct` | Float64 | Assist percentage. |
-| `tov_pct` | Float64 |  |
+| `tov_pct` | Float64 | Turnover percentage, the team's turnovers as a share of its possessions or plays. |
 | `stl_pct` | Float64 | Steals percentage (0-1 decimal). |
 | `blk_pct` | Float64 | Blocks percentage (0-1 decimal). |
 | `pps` | Float64 |  |

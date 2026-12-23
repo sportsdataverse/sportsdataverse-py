@@ -1,0 +1,384 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "weekly_football": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2026,
+      "displayName": "Week 15",
+      "week": 15,
+      "stats": [
+       {
+        "player": {
+         "playerId": "nfl.p.27081",
+         "displayName": "Tony Jefferson",
+         "shortDisplayName": "T. Jefferson",
+         "firstName": "Tony",
+         "lastName": "Jefferson",
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/By22wAbmNEmfDVRcSr97LQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/09092026/27081.1.png"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/27081/"
+         },
+         "team": {
+          "displayName": "LA Chargers",
+          "abbreviation": "LAC",
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/.wjezjqbX4FsYmhZG8vUeA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png"
+          },
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/zujuTBXviB9u0rMR0wkTVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png"
+          }
+         }
+        },
+        "team": {
+         "displayName": "LA Chargers",
+         "abbreviation": "LAC",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/.wjezjqbX4FsYmhZG8vUeA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/zujuTBXviB9u0rMR0wkTVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png"
+         }
+        },
+        "stats": [
+         {
+          "value": null,
+          "statId": "SACKS_YARDS_LOST",
+          "statType": {
+           "abbreviation": "YdsL",
+           "displayName": "Yards Lost",
+           "genericAbbreviation": "YdsL",
+           "shortName": "Yards Lost",
+           "statTypeGroup": {
+            "displayName": "Sacked",
+            "statTypeGroupId": "SACKED"
+           }
+          }
+         },
+         {
+          "value": null,
+          "statId": "RECEIVING_YARDS_PER_RECEPTION",
+          "statType": {
+           "abbreviation": "Y/R",
+           "displayName": "Yards per Reception",
+           "genericAbbreviation": "Y/R",
+           "shortName": "Avg",
+           "statTypeGroup": {
+            "displayName": "Receiving",
+            "statTypeGroupId": "RECEIVING"
+           }
+          }
+         }
+        ]
+       },
+       {
+        "player": {
+         "playerId": "nfl.p.27533",
+         "displayName": "Khalil Mack",
+         "shortDisplayName": "K. Mack",
+         "firstName": "Khalil",
+         "lastName": "Mack",
+         "suggestedHeadshot": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/nGRl2zc.HHaqbeSJmEIvcg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/09092026/27533.1.png"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/players/27533/"
+         },
+         "team": {
+          "displayName": "LA Chargers",
+          "abbreviation": "LAC",
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/.wjezjqbX4FsYmhZG8vUeA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png"
+          },
+          "teamLogo": {
+           "url": "https://s.yimg.com/iu/api/res/1.2/zujuTBXviB9u0rMR0wkTVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png"
+          }
+         }
+        },
+        "team": {
+         "displayName": "LA Chargers",
+         "abbreviation": "LAC",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/.wjezjqbX4FsYmhZG8vUeA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/zujuTBXviB9u0rMR0wkTVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png"
+         }
+        },
+        "stats": [
+         {
+          "value": null,
+          "statId": "SACKS_YARDS_LOST",
+          "statType": {
+           "abbreviation": "YdsL",
+           "displayName": "Yards Lost",
+           "genericAbbreviation": "YdsL",
+           "shortName": "Yards Lost",
+           "statTypeGroup": {
+            "displayName": "Sacked",
+            "statTypeGroupId": "SACKED"
+           }
+          }
+         },
+         {
+          "value": null,
+          "statId": "RECEIVING_YARDS_PER_RECEPTION",
+          "statType": {
+           "abbreviation": "Y/R",
+           "displayName": "Yards per Reception",
+           "genericAbbreviation": "Y/R",
+           "shortName": "Avg",
+           "statTypeGroup": {
+            "displayName": "Receiving",
+            "statTypeGroupId": "RECEIVING"
+           }
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "individual_football": [
+     {
+      "player": {
+       "playerId": "nfl.p.7200",
+       "displayName": "Aaron Rodgers",
+       "shortDisplayName": "A. Rodgers",
+       "firstName": "Aaron",
+       "lastName": "Rodgers",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/ggfTKR1rgP.FFdkDPd2p5A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08202025/7200.png"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/7200/"
+       },
+       "team": {
+        "displayName": "Pittsburgh",
+        "abbreviation": "PIT",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/MyNbGrKHUyJQdxo9qY_DTw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/sEhEne1HiOwj5WRBRtiZWQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT.png"
+        }
+       }
+      },
+      "team": {
+       "displayName": "Pittsburgh",
+       "abbreviation": "PIT",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/MyNbGrKHUyJQdxo9qY_DTw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/sEhEne1HiOwj5WRBRtiZWQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT.png"
+       }
+      },
+      "stats": [
+       {
+        "value": "257",
+        "statId": "SACKS_YARDS_LOST",
+        "statType": {
+         "abbreviation": "YdsL",
+         "displayName": "Yards Lost",
+         "genericAbbreviation": "YdsL",
+         "shortName": "Yards Lost",
+         "statTypeGroup": {
+          "displayName": "Sacked",
+          "statTypeGroupId": "SACKED"
+         }
+        }
+       },
+       {
+        "value": null,
+        "statId": "RECEIVING_YARDS_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "Y/R",
+         "displayName": "Yards per Reception",
+         "genericAbbreviation": "Y/R",
+         "shortName": "Avg",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "player": {
+       "playerId": "nfl.p.8432",
+       "displayName": "Nick Folk",
+       "shortDisplayName": "N. Folk",
+       "firstName": "Nick",
+       "lastName": "Folk",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/9srPqtJ50mHr.YDhpNcIPA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08112026/8432.1.png"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/8432/"
+       },
+       "team": {
+        "displayName": "Atlanta",
+        "abbreviation": "ATL",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/EajlQAmkOgCBt2h4CpfoaQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/66rrCWAuYNet_tP91sMeYA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png"
+        }
+       }
+      },
+      "team": {
+       "displayName": "Atlanta",
+       "abbreviation": "ATL",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/EajlQAmkOgCBt2h4CpfoaQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/66rrCWAuYNet_tP91sMeYA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png"
+       }
+      },
+      "stats": [
+       {
+        "value": null,
+        "statId": "SACKS_YARDS_LOST",
+        "statType": {
+         "abbreviation": "YdsL",
+         "displayName": "Yards Lost",
+         "genericAbbreviation": "YdsL",
+         "shortName": "Yards Lost",
+         "statTypeGroup": {
+          "displayName": "Sacked",
+          "statTypeGroupId": "SACKED"
+         }
+        }
+       },
+       {
+        "value": null,
+        "statId": "RECEIVING_YARDS_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "Y/R",
+         "displayName": "Yards per Reception",
+         "genericAbbreviation": "Y/R",
+         "shortName": "Avg",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     }
+    ],
+    "team_football": [
+     {
+      "team": {
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+       },
+       "displayName": "Atlanta",
+       "abbreviation": "ATL",
+       "nickname": "Falcons",
+       "fullName": "Atlanta Falcons",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/EajlQAmkOgCBt2h4CpfoaQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/66rrCWAuYNet_tP91sMeYA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png"
+       }
+      },
+      "stats": [
+       {
+        "value": "155",
+        "statId": "SACKS_YARDS_LOST",
+        "statType": {
+         "abbreviation": "YdsL",
+         "displayName": "Yards Lost",
+         "genericAbbreviation": "YdsL",
+         "shortName": "Yards Lost",
+         "statTypeGroup": {
+          "displayName": "Sacked",
+          "statTypeGroupId": "SACKED"
+         }
+        }
+       },
+       {
+        "value": "11.6",
+        "statId": "RECEIVING_YARDS_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "Y/R",
+         "displayName": "Yards per Reception",
+         "genericAbbreviation": "Y/R",
+         "shortName": "Avg",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "team": {
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       },
+       "displayName": "Buffalo",
+       "abbreviation": "BUF",
+       "nickname": "Bills",
+       "fullName": "Buffalo Bills",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/ncFGDsstksLs56GCixLx9A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/5W2D52lQL1wk3NlBqgzttA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png"
+       }
+      },
+      "stats": [
+       {
+        "value": "179",
+        "statId": "SACKS_YARDS_LOST",
+        "statType": {
+         "abbreviation": "YdsL",
+         "displayName": "Yards Lost",
+         "genericAbbreviation": "YdsL",
+         "shortName": "Yards Lost",
+         "statTypeGroup": {
+          "displayName": "Sacked",
+          "statTypeGroupId": "SACKED"
+         }
+        }
+       },
+       {
+        "value": "12.7",
+        "statId": "RECEIVING_YARDS_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "Y/R",
+         "displayName": "Yards per Reception",
+         "genericAbbreviation": "Y/R",
+         "shortName": "Avg",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

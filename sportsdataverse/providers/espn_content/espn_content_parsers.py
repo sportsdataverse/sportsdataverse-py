@@ -31,6 +31,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _pandas_ids
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -59,7 +60,7 @@ def _encode(value: Any) -> Any:
 def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
-    pdf = pd.json_normalize(rows, sep="_")
+    pdf = _json_normalize(rows, sep="_")
     pdf.columns = [underscore(str(c)) for c in pdf.columns]
     # Two source shapes make ``pl.from_pandas`` raise, and this parser promises a frame:
     # two keys that snake_case to one name (``pdf[name]`` would be a DataFrame), and one key

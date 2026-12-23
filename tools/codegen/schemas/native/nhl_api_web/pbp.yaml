@@ -44,10 +44,10 @@ columns:
   type: integer
   description: ''
 - name: details_x_coord
-  type: double
+  type: integer
   description: ''
 - name: details_y_coord
-  type: double
+  type: integer
   description: ''
 - name: details_zone_code
   type: character
@@ -62,10 +62,10 @@ columns:
   type: integer
   description: ''
 - name: details_away_sog
-  type: double
+  type: integer
   description: ''
 - name: details_home_sog
-  type: double
+  type: integer
   description: ''
 - name: details_reason
   type: character
@@ -89,7 +89,7 @@ columns:
   type: character
   description: ''
 - name: details_duration
-  type: double
+  type: integer
   description: ''
 - name: details_committed_by_player_id
   type: integer
@@ -104,43 +104,43 @@ columns:
   type: integer
   description: ''
 - name: details_scoring_player_total
-  type: double
+  type: integer
   description: ''
 - name: details_assist1_player_id
   type: integer
   description: ''
 - name: details_assist1_player_total
-  type: double
+  type: integer
   description: ''
 - name: details_assist2_player_id
   type: integer
   description: ''
 - name: details_assist2_player_total
-  type: double
+  type: integer
   description: ''
 - name: details_away_score
-  type: double
+  type: integer
   description: ''
 - name: details_home_score
-  type: double
+  type: integer
   description: ''
 - name: details_highlight_clip_sharing_url
   type: character
   description: ''
 - name: details_highlight_clip
-  type: double
+  type: integer
   description: ''
 - name: details_discrete_clip
-  type: double
+  type: integer
   description: ''
 - name: details_discrete_clip_fr
-  type: double
+  type: integer
   description: ''
 - name: details_highlight_clip_sharing_url_fr
   type: character
   description: ''
 - name: details_highlight_clip_fr
-  type: double
+  type: integer
   description: ''
 - name: details_secondary_reason
   type: character

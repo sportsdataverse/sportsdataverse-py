@@ -206,7 +206,7 @@ Team roster.
 | `status_name` | String | Status name. |
 | `status_type` | String | Status type. |
 | `status_abbreviation` | String | Status abbreviation. |
-| `debut_year` | Float64 | Debut year. |
+| `debut_year` | Int64 | Debut year. |
 | `college_id` | Int64 | College id. |
 | `college_guid` | String | College guid. |
 | `college_mascot` | String | College mascot. |

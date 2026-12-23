@@ -17,8 +17,12 @@ is changed, so totals over a cut list can fall short of the feed's own. No key i
 |---|---|---|
 | `teams.json` | `/` | none |
 | `games.json` | `/` | `round=1, season=2026` |
+| `games_finals.json` | `/` | `season=2026` |
 | `sources.json` | `/` | none |
 | `tips.json` | `/` | `round=1, season=2026` |
 | `standings.json` | `/` | `round=3, season=2026` |
 | `projected_ladder.json` | `/` | `round=3, season=2026` |
 | `power_rankings.json` | `/` | `round=3, season=2026` |
+
+`games_finals.json` was captured 2026-12-23, after the season. Of the 218 games it keeps the eleven finals and one
+draw (Collingwood v Hawthorn, round 8), in order of start time.

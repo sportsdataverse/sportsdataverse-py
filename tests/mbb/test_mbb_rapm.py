@@ -990,3 +990,18 @@ def test_calc_collinearity_diag_pseudo_real_data_smoke(inputs: dict, rating_inpu
     assert results["correl_matrix"].shape == (context["num_players"], context["num_players"])
     assert len(results["lineup_combos"]) == context["num_players"]
     assert set(results["player_combos"].keys()) == set(context["col_to_player"])
+
+
+def test_collinearity_on_short_lineup_window(rapm_inputs: dict) -> None:
+    """Seven captured lineup rows span eight player columns in the upstream oracle."""
+    context = _semi_real_test_context(rapm_inputs["reducedFilteredLineups"])
+    window = np.array(_SEMI_REAL_TEST_OFF_WEIGHTS)[[0, 1, 2, 3, 4, 6, 7]]
+    assert window.shape == (7, 8)
+    result = calc_collinearity_diag(window, context)
+    singular = np.linalg.svd(window, compute_uv=False)
+    np.testing.assert_allclose(result["lineup_combos"], singular[0] / singular[::-1])
+    assert len(result["player_combos"]) == 8
+    assert all(len(values) == 7 for values in result["player_combos"].values())
+    for invalid in (window[:, :-1], np.column_stack((window, window[:, 0])), window[0]):
+        with pytest.raises(ValueError, match="one column per player"):
+            calc_collinearity_diag(invalid, context)

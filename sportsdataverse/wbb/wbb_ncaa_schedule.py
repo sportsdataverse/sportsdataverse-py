@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.mbb.mbb_ncaa_schedule import (
     _fetch_html,
     _resolve_id,
@@ -77,7 +78,7 @@ def ncaa_wbb_team_schedule(
     resolved = _resolve_id(team_id, team, season, "wbb")
     html = _fetch_html(fetcher, f"teams/{resolved}")
     df = parse_ncaa_bb_team_schedule(html, resolved, league="wbb")
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def ncaa_wbb_team_roster(
@@ -122,4 +123,4 @@ def ncaa_wbb_team_roster(
     resolved = _resolve_id(team_id, team, season, "wbb")
     html = _fetch_html(fetcher, f"teams/{resolved}/roster")
     df = parse_ncaa_bb_team_roster(html, resolved)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

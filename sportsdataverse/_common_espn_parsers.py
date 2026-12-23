@@ -132,7 +132,7 @@ from sportsdataverse._common.espn_scoreboard import (
     _scoreboard_event_parsing as _scoreboard_event_parsing,
     scoreboard_rows as _scoreboard_rows,
 )
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _json_normalize, _rows_frame
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.espn_snapshots import parse_depthchart_snapshot
 from sportsdataverse.errors import (
@@ -330,7 +330,7 @@ def parse_scoreboard(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
     rows = _scoreboard_rows(payload)
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -390,7 +390,7 @@ def parse_teams(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame |
     except _SHAPE_ERRORS as exc:  # the walk to the team objects met another shape
         _warn_schema_drift("parse_teams: teams", exc)
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(cleaned, sep="_")  # a list of {"team": dict} always normalizes
+    df = _json_normalize(cleaned, sep="_")  # a list of {"team": dict} always normalizes
     return _to_output(_snake_columns(df), return_as_pandas)
 
 
@@ -481,7 +481,7 @@ def parse_standings(payload: Dict, return_as_pandas: bool = False) -> pl.DataFra
     if not rows:
         return _empty_frame(return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -555,7 +555,7 @@ def parse_groups(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame 
     if not rows:
         return _empty_frame(return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -613,7 +613,7 @@ def parse_fpi(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | p
                 row[key] = value
         rows.append(row)
 
-    df = pd.json_normalize(rows)
+    df = _json_normalize(rows)
     out = _ids_int64(pl.from_pandas(df))
     return _output_frame(out, return_as_pandas, arrow=True)
 
@@ -664,7 +664,7 @@ def parse_weekly_powerindex(payload: Dict, return_as_pandas: bool = False) -> pl
                 row[key] = f.get("value")
         rows.append(row)
 
-    out = _ids_int64(pl.from_pandas(pd.json_normalize(rows)))
+    out = _ids_int64(pl.from_pandas(_json_normalize(rows)))
     return _output_frame(out, return_as_pandas, arrow=True)
 
 
@@ -722,11 +722,11 @@ def parse_athlete_overview(payload: Dict, return_as_pandas: bool = False) -> pl.
 
     if not rows:
         # Fallback: flatten whatever is in the payload
-        df = pd.json_normalize(payload, sep="_")
+        df = _json_normalize(payload, sep="_")
         df = _snake_columns(df)
         return _to_output(df, return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -821,7 +821,7 @@ def parse_athlete_stats(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
             categories = [{"labels": labels, "splits": splits, "name": "default"}]
 
     if not categories:
-        df = pd.json_normalize(payload, sep="_")
+        df = _json_normalize(payload, sep="_")
         return _to_output(_snake_columns(df), return_as_pandas)
 
     rows: List[dict] = []
@@ -832,7 +832,7 @@ def parse_athlete_stats(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
     if not rows:
         return _empty_frame(return_as_pandas)
 
-    return _to_output(_int64_columns(_snake_columns(pd.DataFrame(rows)), ("season", "team_id")), return_as_pandas)
+    return _to_output(_int64_columns(_snake_columns(_rows_frame(rows)), ("season", "team_id")), return_as_pandas)
 
 
 # ===========================================================================
@@ -955,7 +955,7 @@ def parse_athlete_gamelog(payload: Dict, return_as_pandas: bool = False) -> pl.D
     if not rows:
         return _empty_frame(return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -1009,10 +1009,10 @@ def parse_athlete_splits(payload: Dict, return_as_pandas: bool = False) -> pl.Da
 
     if not rows:
         # Safe fallback
-        df = pd.json_normalize(payload, sep="_")
+        df = _json_normalize(payload, sep="_")
         return _to_output(_snake_columns(df), return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -1120,7 +1120,7 @@ def parse_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
         return _empty_frame(return_as_pandas)
 
     identity = [c for c in rows[0] if c not in stat_cols]
-    df = pd.DataFrame(rows).reindex(columns=[*identity, *stat_cols])
+    df = _rows_frame(rows).reindex(columns=[*identity, *stat_cols])
     # values[] is numeric or null; a category no athlete on the page has (all null) must stay Float64,
     # not ride the pandas hop to an all-null String column
     for col in stat_cols:
@@ -1178,7 +1178,7 @@ def parse_coaches(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame
                         row[f"{k}_{k2}"] = v2
         rows.append(row)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -1238,7 +1238,7 @@ def parse_draft(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame |
 
         if not all_picks:
             return _empty_frame(return_as_pandas)
-        df = pd.json_normalize(_object_rows(all_picks), sep="_")
+        df = _json_normalize(_object_rows(all_picks), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_draft: rounds" if rounds else "parse_draft: all_picks", exc)
         return _empty_frame(return_as_pandas)
@@ -1295,7 +1295,7 @@ def parse_event_competitor_roster(payload: Dict, return_as_pandas: bool = False)
                 row.setdefault(k, entry[k])
         rows.append(row)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -1328,10 +1328,10 @@ def parse_event_competitor_statistics(payload: Dict, return_as_pandas: bool = Fa
 
     rows = _split_stat_rows(payload)
     if not rows:
-        df = pd.json_normalize(payload, sep="_")
+        df = _json_normalize(payload, sep="_")
         return _to_output(_snake_columns(df), return_as_pandas)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2013,7 +2013,7 @@ def parse_event_competitor_linescores(payload: Dict, return_as_pandas: bool = Fa
                         row[f"{k}_{k2}"] = v2
         rows.append(row)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2078,7 +2078,7 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                 row[k] = str(v)
         rows.append(row)
 
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2188,7 +2188,7 @@ def parse_items(
             stacklevel=2,
         )
     try:
-        df = pd.json_normalize(_object_rows(rows), sep="_")
+        df = _json_normalize(_object_rows(rows), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_items: items", exc)
         return _documented_or_bare_empty(documented_table, return_as_pandas)
@@ -2233,7 +2233,7 @@ def parse_team_schedule(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
     if not isinstance(events, list) or not events:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(events), sep="_")
+        df = _json_normalize(_object_rows(events), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_team_schedule: events", exc)
         return _empty_frame(return_as_pandas)
@@ -2297,10 +2297,10 @@ def parse_team_roster(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
             rows += [{"position_group": group.get("position"), **player} for player in players]
         if not rows:
             return _empty_frame(return_as_pandas)
-        df = pd.json_normalize(rows, sep="_")  # rows built here are objects: this always normalizes
+        df = _json_normalize(rows, sep="_")  # rows built here are objects: this always normalizes
     else:
         try:
-            df = pd.json_normalize(_object_rows(athletes), sep="_")
+            df = _json_normalize(_object_rows(athletes), sep="_")
         except _SHAPE_ERRORS as exc:
             _warn_schema_drift("parse_team_roster: athletes", exc)
             return _empty_frame(return_as_pandas)
@@ -2342,7 +2342,7 @@ def parse_news(payload: Dict, return_as_pandas: bool = False) -> pl.DataFrame | 
     if not isinstance(articles, list) or not articles:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(articles), sep="_")
+        df = _json_normalize(_object_rows(articles), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_news: articles", exc)
         return _empty_frame(return_as_pandas)
@@ -2379,7 +2379,7 @@ def parse_transactions(payload: Dict, return_as_pandas: bool = False) -> pl.Data
     if not isinstance(records, list) or not records:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(records), sep="_")
+        df = _json_normalize(_object_rows(records), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_transactions: records", exc)
         return _empty_frame(return_as_pandas)
@@ -2419,7 +2419,7 @@ def parse_injuries(payload: Dict, return_as_pandas: bool = False) -> pl.DataFram
     if not isinstance(teams, list) or not teams:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(teams), sep="_")
+        df = _json_normalize(_object_rows(teams), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_injuries: teams", exc)
         return _empty_frame(return_as_pandas)
@@ -2542,7 +2542,7 @@ def parse_summary_boxscore_player(payload: Dict, return_as_pandas: bool = False)
 
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2599,7 +2599,7 @@ def parse_summary_boxscore_team(payload: Dict, return_as_pandas: bool = False) -
 
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2627,7 +2627,7 @@ def parse_summary_plays(payload: Dict, return_as_pandas: bool = False) -> pl.Dat
     if not isinstance(plays, list) or not plays:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(plays), sep="_")
+        df = _json_normalize(_object_rows(plays), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_summary_plays: plays", exc)
         return _empty_frame(return_as_pandas)
@@ -2662,7 +2662,7 @@ def parse_summary_winprobability(payload: Dict, return_as_pandas: bool = False) 
     if not isinstance(wp, list) or not wp:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(wp), sep="_")
+        df = _json_normalize(_object_rows(wp), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_summary_winprobability: wp", exc)
         return _empty_frame(return_as_pandas)
@@ -2725,7 +2725,7 @@ def parse_summary_leaders(payload: Dict, return_as_pandas: bool = False) -> pl.D
 
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2734,7 +2734,7 @@ def _single_row(payload_dict: object, return_as_pandas: bool) -> pl.DataFrame | 
     """Flatten a dict to a single-row frame; zero-row frame on empty."""
     if not isinstance(payload_dict, dict) or not payload_dict:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(payload_dict, sep="_")
+    df = _json_normalize(payload_dict, sep="_")
     # Stringify any list-valued cells so polars can ingest.
     for col in df.columns:
         if df[col].apply(lambda v: isinstance(v, list)).any():
@@ -2748,7 +2748,7 @@ def _row_per_item(items: object, return_as_pandas: bool, where: str) -> pl.DataF
     if not isinstance(items, list) or not items:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(items), sep="_")
+        df = _json_normalize(_object_rows(items), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift(where, exc)
         return _empty_frame(return_as_pandas)
@@ -2858,7 +2858,7 @@ def parse_summary_against_the_spread(payload: Dict, return_as_pandas: bool = Fal
             rows.append(row)
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -2909,7 +2909,7 @@ def parse_summary_standings(payload: Dict, return_as_pandas: bool = False) -> pl
             rows.append(row)
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 

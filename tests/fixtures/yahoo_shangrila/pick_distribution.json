@@ -1,0 +1,1268 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "ncaafGames": [
+     {
+      "gameId": "ncaaf.g.202612220053",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "College Football",
+       "shortName": "NCAAF"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaaf/delaware-fightin-blue-hens-miami-(oh)-redhawks-202612220053/"
+      },
+      "awayTeam": {
+       "primaryColor": "0d1ba0",
+       "secondaryColor": "ffd800",
+       "teamId": "ncaaf.t.195",
+       "abbreviation": "DEL",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/J8N61luuBnCTL2tipgtebw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20260702/Delaware_Fightin__Blue_Hens_500_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "b61e2e",
+       "secondaryColor": "000000",
+       "teamId": "ncaaf.t.53",
+       "abbreviation": "M-OH",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/jh5xMCHblKh1jhXnccUJJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/miami_oh_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T18:30:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818780544,
+          "americanOdds": 10000,
+          "decimalOdds": "101.000",
+          "name": "Delaware",
+          "shortName": "+10000",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.195"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818780545,
+          "americanOdds": -6678,
+          "decimalOdds": "1.015",
+          "name": "Miami (OH)",
+          "shortName": "-6678",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.53"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271748946
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T18:30:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366190,
+          "americanOdds": 164,
+          "decimalOdds": "2.640",
+          "name": "Miami (OH)",
+          "shortName": "+164",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.53"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366191,
+          "americanOdds": -194,
+          "decimalOdds": "1.515",
+          "name": "Delaware",
+          "shortName": "-194",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.195"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576480
+       }
+      ]
+     },
+     {
+      "gameId": "ncaaf.g.202612220175",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "College Football",
+       "shortName": "NCAAF"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaaf/toledo-rockets-georgia-southern-eagles-202612220175/"
+      },
+      "awayTeam": {
+       "primaryColor": "15397f",
+       "secondaryColor": "ffda00",
+       "teamId": "ncaaf.t.55",
+       "abbreviation": "TOL",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/jNHn4VL6nGWXGcXpJ2n7_Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/toledo_wbgs.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "011e41",
+       "secondaryColor": "a3aaae",
+       "teamId": "ncaaf.t.175",
+       "abbreviation": "GASO",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/BzRuE0GIMM__g.m8LWWDZQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/georgia_southern_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T22:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 816366294,
+          "americanOdds": -500,
+          "decimalOdds": "1.200",
+          "name": "Georgia Southern",
+          "shortName": "-500",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.175"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 816366295,
+          "americanOdds": 400,
+          "decimalOdds": "5.000",
+          "name": "Toledo",
+          "shortName": "+400",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.55"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 270576532
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818815622,
+          "americanOdds": 2708,
+          "decimalOdds": "28.080",
+          "name": "Toledo",
+          "shortName": "+2708",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.55"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818815623,
+          "americanOdds": -8099,
+          "decimalOdds": "1.012",
+          "name": "Georgia Southern",
+          "shortName": "-8099",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaaf.t.175"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271766331
+       }
+      ]
+     }
+    ],
+    "conferences": [
+     {
+      "conferenceId": 1,
+      "name": "Atlantic Coast",
+      "divisionId": 1
+     },
+     {
+      "conferenceId": 4,
+      "name": "Big Ten",
+      "divisionId": 1
+     }
+    ]
+   },
+   {
+    "nflGames": [
+     {
+      "gameId": "nfl.g.20261217024",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "National Football League",
+       "shortName": "NFL"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/san-francisco-49ers-los-angeles-chargers-20261217024/"
+      },
+      "awayTeam": {
+       "primaryColor": "aa0000",
+       "secondaryColor": "b3995d",
+       "teamId": "nfl.t.25",
+       "abbreviation": "SF",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/GA6m2DmgzGjzBlkesaCXjw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "0080c6",
+       "secondaryColor": "ffc20e",
+       "teamId": "nfl.t.24",
+       "abbreviation": "LAC",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/UCws_FSKm7DpG5MsbbPCgg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-18T01:15:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 814396091,
+          "americanOdds": 390,
+          "decimalOdds": "4.900",
+          "name": "LA Chargers",
+          "shortName": "+390",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.24"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "4.99"
+         },
+         {
+          "id": 814396092,
+          "americanOdds": -538,
+          "decimalOdds": "1.186",
+          "name": "San Francisco",
+          "shortName": "-538",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.25"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "95.01"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 269635947
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 817924673,
+          "americanOdds": -9131,
+          "decimalOdds": "1.011",
+          "name": "San Francisco",
+          "shortName": "-9131",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.25"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 817924674,
+          "americanOdds": 1467,
+          "decimalOdds": "15.670",
+          "name": "LA Chargers",
+          "shortName": "+1467",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.24"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271329129
+       }
+      ]
+     },
+     {
+      "gameId": "nfl.g.20261219021",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "National Football League",
+       "shortName": "NFL"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/seattle-seahawks-philadelphia-eagles-20261219021/"
+      },
+      "awayTeam": {
+       "primaryColor": "002244",
+       "secondaryColor": "69be28",
+       "teamId": "nfl.t.26",
+       "abbreviation": "SEA",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/zeZgG0.uoJeKirR7Gnb6gA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "teamId": "nfl.t.21",
+       "abbreviation": "PHI",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/xz4BhKY_W2B4dy41O95FfQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-19T22:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954341,
+          "americanOdds": 500,
+          "decimalOdds": "6.000",
+          "name": "Philadelphia",
+          "shortName": "+500",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "3.74"
+         },
+         {
+          "id": 787954342,
+          "americanOdds": -730,
+          "decimalOdds": "1.137",
+          "name": "Seattle",
+          "shortName": "-730",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.26"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "96.26"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 257463473
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818310497,
+          "americanOdds": -2908,
+          "decimalOdds": "1.034",
+          "name": "Seattle",
+          "shortName": "-2908",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.26"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818310498,
+          "americanOdds": 2867,
+          "decimalOdds": "29.670",
+          "name": "Philadelphia",
+          "shortName": "+2867",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271519432
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "nbaGames": [
+     {
+      "gameId": "nba.g.2026122227",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "National Basketball Association",
+       "shortName": "NBA"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nba/toronto-raptors-washington-wizards-2026122227/"
+      },
+      "awayTeam": {
+       "primaryColor": "ce1141",
+       "secondaryColor": "000000",
+       "teamId": "nba.t.28",
+       "abbreviation": "TOR",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/k_I_CvQscPUQ4chjdpiQBw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_wbgs.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "002b5c",
+       "secondaryColor": "e31837",
+       "teamId": "nba.t.27",
+       "abbreviation": "WAS",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/JLqiJ_djPgKNyGf1XpOaeA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20181221/500x500/wizards_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-23T00:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818720081,
+          "americanOdds": 102,
+          "decimalOdds": "2.020",
+          "name": "Washington",
+          "shortName": "+102",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.27"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "52.66"
+         },
+         {
+          "id": 818720082,
+          "americanOdds": -122,
+          "decimalOdds": "1.820",
+          "name": "Toronto",
+          "shortName": "-122",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.28"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "47.34"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271719707
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-23T00:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818836148,
+          "americanOdds": 2800,
+          "decimalOdds": "29.000",
+          "name": "Toronto",
+          "shortName": "+2800",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.28"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818836149,
+          "americanOdds": -1408,
+          "decimalOdds": "1.071",
+          "name": "Washington",
+          "shortName": "-1408",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.27"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271776475
+       }
+      ]
+     },
+     {
+      "gameId": "nba.g.2026122225",
+      "status": "IN_PROGRESS",
+      "statusDisplayName": "4th 9:42",
+      "league": {
+       "name": "National Basketball Association",
+       "shortName": "NBA"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nba/detroit-pistons-oklahoma-city-thunder-2026122225/"
+      },
+      "awayTeam": {
+       "primaryColor": "c8102e",
+       "secondaryColor": "006bb6",
+       "teamId": "nba.t.8",
+       "abbreviation": "DET",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/.69pRgWZV.W1uhrzLj5Zew--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20181214/500x500/pistons_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "007ac1",
+       "secondaryColor": "ef3b24",
+       "teamId": "nba.t.25",
+       "abbreviation": "OKC",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/9HhqVl6XckH43c2VtvKt6w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nba/20181218/500x500/thunder_wbgs.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-23T01:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818721852,
+          "americanOdds": -100,
+          "decimalOdds": "2.000",
+          "name": "Oklahoma City",
+          "shortName": "-100",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.25"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "72.2"
+         },
+         {
+          "id": 818721853,
+          "americanOdds": -119,
+          "decimalOdds": "1.840",
+          "name": "Detroit",
+          "shortName": "-119",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.8"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": "27.8"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271720641
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818853142,
+          "americanOdds": -499,
+          "decimalOdds": "1.200",
+          "name": "Detroit",
+          "shortName": "-499",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.8"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818853143,
+          "americanOdds": 346,
+          "decimalOdds": "4.460",
+          "name": "Oklahoma City",
+          "shortName": "+346",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nba.t.25"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271784941
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "ncaabGames": [
+     {
+      "gameId": "ncaab.g.202612221090",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "College Basketball",
+       "shortName": "NCAAB"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/charleston-southern-buccaneers-iu-indy-jaguars-202612221090/"
+      },
+      "awayTeam": {
+       "primaryColor": "072f67",
+       "secondaryColor": "c7ae5e",
+       "teamId": "ncaab.t.111",
+       "abbreviation": "CHSO",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yCa5IPG51xoCc_yQnTLAig--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20231120/500x500/charlestonsouthernncaaw_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "C7CDD2",
+       "secondaryColor": "5B636A",
+       "teamId": "ncaab.t.1090",
+       "abbreviation": "IUIN",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/SsEZH0bPbLfBrAvRvCsNLg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaab/20181218/500x500/iupui_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T17:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818703154,
+          "americanOdds": 177,
+          "decimalOdds": "2.770",
+          "name": "Charleston Southern",
+          "shortName": "+177",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.111"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818703155,
+          "americanOdds": -212,
+          "decimalOdds": "1.472",
+          "name": "IUPUI",
+          "shortName": "-212",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.1090"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271711490
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818765839,
+          "americanOdds": 1900,
+          "decimalOdds": "20.000",
+          "name": "Charleston Southern",
+          "shortName": "+1900",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.111"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818765840,
+          "americanOdds": -15000,
+          "decimalOdds": "1.007",
+          "name": "IUPUI",
+          "shortName": "-15000",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.1090"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271741582
+       }
+      ]
+     },
+     {
+      "gameId": "ncaab.g.202612220598",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "College Basketball",
+       "shortName": "NCAAB"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/western-kentucky-hilltoppers-tulane-green-wave-202612220598/"
+      },
+      "awayTeam": {
+       "primaryColor": "c60c30",
+       "secondaryColor": "1e1e1e",
+       "teamId": "ncaab.t.639",
+       "abbreviation": "WKU",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/UDqyCe._Gd45Qm403qv.mg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaab/20181217/500x500/western_kentucky_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "006747",
+       "secondaryColor": "43b02a",
+       "teamId": "ncaab.t.598",
+       "abbreviation": "TULN",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bOTY_SyVYthfes1khjgYLg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/ncaab/20181231/500x500/tulane_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-22T17:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818634413,
+          "americanOdds": -519,
+          "decimalOdds": "1.193",
+          "name": "Western Kentucky",
+          "shortName": "-519",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.639"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818634414,
+          "americanOdds": 389,
+          "decimalOdds": "4.890",
+          "name": "Tulane",
+          "shortName": "+389",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.598"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271677478
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818766356,
+          "americanOdds": 165,
+          "decimalOdds": "2.650",
+          "name": "Tulane",
+          "shortName": "+165",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.598"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818766357,
+          "americanOdds": -265,
+          "decimalOdds": "1.380",
+          "name": "Western Kentucky",
+          "shortName": "-265",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "ncaab.t.639"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271741846
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "mlbGames": []
+   },
+   {
+    "nhlGames": [
+     {
+      "gameId": "nhl.g.2026122205",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "National Hockey League",
+       "shortName": "NHL"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nhl/toronto-maple-leafs-detroit-red-wings-2026122205/"
+      },
+      "awayTeam": {
+       "primaryColor": "002664",
+       "secondaryColor": "ffffff",
+       "teamId": "nhl.t.21",
+       "abbreviation": "TOR",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/0CGKT9o2jZaqKzOGVP9Sqw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20181126/nhl/500x500/mapleleafs_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "ce1126",
+       "secondaryColor": "ffffff",
+       "teamId": "nhl.t.5",
+       "abbreviation": "DET",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/sO.N2Wggg5xQvTcWZvV1vw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20181126/nhl/500x500/redwings_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-23T00:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818590122,
+          "americanOdds": -167,
+          "decimalOdds": "1.599",
+          "name": "Detroit",
+          "shortName": "-167",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.5"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "89.14"
+         },
+         {
+          "id": 818590123,
+          "americanOdds": 140,
+          "decimalOdds": "2.400",
+          "name": "Toronto",
+          "shortName": "+140",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.21"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "10.86"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271655570
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818839175,
+          "americanOdds": -2500,
+          "decimalOdds": "1.040",
+          "name": "Detroit",
+          "shortName": "-2500",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.5"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818839176,
+          "americanOdds": 950,
+          "decimalOdds": "10.500",
+          "name": "Toronto",
+          "shortName": "+950",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.21"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271778041
+       }
+      ]
+     },
+     {
+      "gameId": "nhl.g.2026122212",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "league": {
+       "name": "National Hockey League",
+       "shortName": "NHL"
+      },
+      "alias": {
+       "url": "https://sports.yahoo.com/nhl/boston-bruins-new-york-islanders-2026122212/"
+      },
+      "awayTeam": {
+       "primaryColor": "ffb81c",
+       "secondaryColor": "000000",
+       "teamId": "nhl.t.1",
+       "abbreviation": "BOS",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/FaDVtw0ZHbNdfs7e_9qgDg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/boston-bruins_wbg.png"
+       }
+      },
+      "homeTeam": {
+       "primaryColor": "00539b",
+       "secondaryColor": "f47d30",
+       "teamId": "nhl.t.12",
+       "abbreviation": "NYI",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/3sUMSqFygBRjNlTmj.RjPg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/20181126/nhl/500x500/islanders_wbg.png"
+       }
+      },
+      "bets": [
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-23T00:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 818590128,
+          "americanOdds": -102,
+          "decimalOdds": "1.980",
+          "name": "NY Islanders",
+          "shortName": "-102",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.12"
+          ],
+          "isCorrect": true,
+          "optionDetails": [],
+          "wagerPercentage": "39.45"
+         },
+         {
+          "id": 818590129,
+          "americanOdds": -118,
+          "decimalOdds": "1.847",
+          "name": "Boston",
+          "shortName": "-118",
+          "status": "CLOSED",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.1"
+          ],
+          "isCorrect": false,
+          "optionDetails": [],
+          "wagerPercentage": "60.55"
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271655573
+       },
+       {
+        "baseCategory": "MONEY_LINE",
+        "eventState": "LIVE",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2036-12-31T23:59:59Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 818839181,
+          "americanOdds": -10000,
+          "decimalOdds": "1.010",
+          "name": "NY Islanders",
+          "shortName": "-10000",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.12"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         },
+         {
+          "id": 818839182,
+          "americanOdds": 2018,
+          "decimalOdds": "21.180",
+          "name": "Boston",
+          "shortName": "+2018",
+          "status": "AVAILABLE",
+          "gameIds": [],
+          "playerIds": [],
+          "teamIds": [
+           "nhl.t.1"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "wagerPercentage": null
+         }
+        ],
+        "provider": "ACTION_NETWORK",
+        "id": 271778044
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "wnbaGames": []
+   },
+   {
+    "soccerGames": []
+   }
+  ]
+ },
+ "extensions": {}
+}

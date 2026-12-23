@@ -1,11 +1,11 @@
 ---
-title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–racing_schedule"
-sidebar_label: "Other: oly_medal–racing_schedule"
-sidebar_position: 8
-description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–racing_schedule — function reference in sdv-py, the SportsDataverse Python package."
+title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–module_game"
+sidebar_label: "Other: oly_medal–module_game"
+sidebar_position: 9
+description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–module_game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–racing_schedule
+# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: oly_medal–module_game
 
 **See also** (this API family):
 
@@ -31,11 +31,11 @@ Yahoo shangrila persisted query `OlyMedalCount` -> one row per `olympics` entry
 
 | col_name | type | description |
 |---|---|---|
-| `display_name` | String |  |
-| `short_display_name` | String |  |
-| `start_date` | String |  |
-| `end_date` | String |  |
-| `season` | Int64 |  |
+| `display_name` | String | Name of the Games, such as `Paris 2024 Summer Olympics`. |
+| `short_display_name` | String | Short name of the Games, such as `Paris`. |
+| `start_date` | String | When the Games start, with its UTC offset. |
+| `end_date` | String | When the Games end, with its UTC offset. |
+| `season` | Int64 | Year of the Games. |
 | `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
 | `olympic_team` | String | JSON-encoded national team node whose medal count this row reports. |
 
@@ -73,9 +73,9 @@ Yahoo shangrila persisted query `OlySeasons` -> one row per `olympics` entry
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 |  |
-| `display_name` | String |  |
-| `type` | String |  |
+| `season` | Int64 | Year of the Games. |
+| `display_name` | String | Name of the Games, such as `Paris 2024 Summer Olympics`. |
+| `type` | String | Summer or winter Games, such as `SUMMER_OLYMPICS`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -111,27 +111,27 @@ Yahoo shangrila persisted query `alias` -> one row per `pageMetaData` entry
 
 | col_name | type | description |
 |---|---|---|
-| `page_type` | String |  |
-| `league_short_name` | String |  |
+| `page_type` | String | Kind of Yahoo page the alias opens, such as `entity_home`. |
+| `league_short_name` | String | Section of the site the page belongs to, such as `top`. |
 | `league_display_name` | String | Display name of the league as rendered on the aliased page. |
 | `entity_type` | String | Kind of entity the alias record points at (e.g., "team", "player", "league"). |
 | `subpage_translation` | String | Localized display label for the subpage this alias record describes. |
 | `entity_alias` | String | Alias template Yahoo serves the entity's own page under. |
 | `subpage_alias` | String | Alias template for the subpage this alias record describes. |
+| `game` | String | Game the page is about; null when the page is about something else. |
+| `match` | String | Alias template Yahoo serves the match page under for this league. |
+| `race` | String | Alias template Yahoo serves the motorsport race page under for this league. |
+| `league` | String | League the page is about; null when the page is about something else. |
+| `team` | String | Team the page is about; null when the page is about something else. |
+| `golf_tournament` | String | Alias template Yahoo serves the golf-tournament page under for this league. |
+| `tennis_tournament` | String | Alias template Yahoo serves the tennis-tournament page under for this league. |
+| `player` | String | Player the page is about; null when the page is about something else. |
 | `hotlist_data_desktop_space_id` | String | Content-space identifier for the desktop hotlist module rendered on the aliased page. |
 | `hotlist_data_tablet_space_id` | String | Content-space identifier for the tablet hotlist module rendered on the aliased page. |
 | `hotlist_data_mobile_space_id` | String | Content-space identifier for the mobile hotlist module rendered on the aliased page. |
 | `entity_list_id_desktop_list_id` | String | Identifier of the curated desktop entity list rendered on the aliased page. |
 | `entity_list_id_mobile_list_id` | String | Identifier of the curated mobile entity list rendered on the aliased page. |
 | `entity_list_id_tablet_list_id` | String | Identifier of the curated tablet entity list rendered on the aliased page. |
-| `game` | String |  |
-| `match` | String | Alias template Yahoo serves the match page under for this league. |
-| `race` | String | Alias template Yahoo serves the motorsport race page under for this league. |
-| `league` | String |  |
-| `team` | String |  |
-| `golf_tournament` | String | Alias template Yahoo serves the golf-tournament page under for this league. |
-| `tennis_tournament` | String | Alias template Yahoo serves the tennis-tournament page under for this league. |
-| `player` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -167,21 +167,38 @@ Yahoo shangrila persisted query `articleListCardPlayers` -> one row per `players
 
 | col_name | type | description |
 |---|---|---|
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `short_display_name` | String | Player's initial and last name, such as `T. O'Neill`. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
-| `player_id` | String |  |
-| `display_name` | String |  |
-| `short_display_name` | String |  |
-| `player_cutout` | String | JSON-encoded image node for the player's transparent cut-out portrait. |
-| `team_alias` | String | JSON-encoded alias object for the entity's team, carrying its Yahoo page URL and path. |
-| `team_display_name` | String |  |
+| `player_cutout_width` | Int64 | Width in pixels of the player's cutout photo. |
+| `player_cutout_image_type` | String | Yahoo's image type of the player's cutout photo. |
+| `player_cutout_url` | String | URL of the player's cutout photo. |
+| `player_cutout_height` | Int64 | Height in pixels of the player's cutout photo. |
+| `player_cutout_player_id` | String | Yahoo player id the cutout photo belongs to. |
+| `team_alias_path` | String | Path of the team's Yahoo page. |
+| `team_alias_lang` | String | Language of the team's Yahoo page, such as `en-US`. |
+| `team_alias_url` | String | Yahoo page URL of the team. |
+| `team_alias_domain` | String | Site the team's Yahoo page is on, such as `https://sports.yahoo.com`. |
+| `team_display_name` | String | Team's short name, such as `Dallas`. |
 | `team_primary_color` | String | Primary brand color of the entity's team, as a hex RGB string without the leading hash. |
 | `team_secondary_color` | String | Secondary brand color of the entity's team, as a hex RGB string without the leading hash. |
-| `team_team_id` | String |  |
-| `team_team_logo_white` | String | JSON-encoded image node for the team's white knockout logo. |
-| `team_team_logo` | String | JSON-encoded image node for the team's standard logo. |
+| `team_team_id` | String | Yahoo team id, read from the nested team object. |
+| `team_team_logo_white_width` | Int64 | Width in pixels of the team's white logo. |
+| `team_team_logo_white_last_updated` | String | When the team's white logo was last updated. |
+| `team_team_logo_white_image_type` | String | Yahoo's image type of the team's white logo, `TEAM_LOGO_WHITE`. |
+| `team_team_logo_white_url` | String | Image URL of the team's white logo. |
+| `team_team_logo_white_height` | Int64 | Height in pixels of the team's white logo. |
+| `team_team_logo_white_team_id` | String | Yahoo team id the white logo belongs to. |
+| `team_team_logo_width` | Int64 | Width in pixels of the team's standard logo. |
+| `team_team_logo_last_updated` | String | When the team's standard logo was last updated. |
+| `team_team_logo_image_type` | String | Yahoo's image type of the team's standard logo, `TEAM_LOGO`. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_height` | Int64 | Height in pixels of the team's standard logo. |
+| `team_team_logo_team_id` | String | Yahoo team id the standard logo belongs to. |
 | `team_gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the team's home games. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -218,28 +235,28 @@ Yahoo shangrila persisted query `articleListCardTeams` -> one row per `teams` en
 
 | col_name | type | description |
 |---|---|---|
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `secondary_color` | String | Team's second color, as a hex code without the `#`. |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
-| `display_name` | String |  |
-| `nickname` | String |  |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
-| `team_id` | String |  |
-| `team_logo_white_width` | String | Pixel width of the team's white knockout logo image. |
+| `team_logo_white_width` | Int64 | Pixel width of the team's white knockout logo image. |
 | `team_logo_white_last_updated` | String | Timestamp at which the team's white knockout logo asset was last refreshed. |
-| `team_logo_white_image_type` | String | File format of the team's white knockout logo asset (e.g., "png"). |
+| `team_logo_white_image_type` | String | Yahoo's image type of the team's white logo, `TEAM_LOGO_WHITE`. |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
-| `team_logo_white_height` | String | Pixel height of the team's white knockout logo image. |
+| `team_logo_white_height` | Int64 | Pixel height of the team's white knockout logo image. |
 | `team_logo_white_team_id` | String | Yahoo composite team id the white knockout logo asset belongs to. |
-| `team_logo_width` | String | Pixel width of the team's standard logo image. |
+| `team_logo_width` | Int64 | Pixel width of the team's standard logo image. |
 | `team_logo_last_updated` | String | Timestamp at which the team's standard logo asset was last refreshed. |
-| `team_logo_image_type` | String | File format of the team's standard logo asset (e.g., "png"). |
+| `team_logo_image_type` | String | Yahoo's image type of the team's standard logo, `TEAM_LOGO`. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
-| `team_logo_height` | String | Pixel height of the team's standard logo image. |
+| `team_logo_height` | Int64 | Pixel height of the team's standard logo image. |
 | `team_logo_team_id` | String | Yahoo composite team id the standard logo asset belongs to. |
-| `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -275,9 +292,9 @@ Yahoo shangrila persisted query `basicPlayers` -> one row per `players` entry
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | String |  |
-| `display_name` | String |  |
-| `suggested_headshot` | String | JSON-encoded image node for the headshot Yahoo recommends for this player. |
+| `player_id` | String | Yahoo player id, such as `mlb.p.10215`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `suggested_headshot_url` | String | URL of the headshot Yahoo suggests for the player. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -315,7 +332,7 @@ Yahoo shangrila persisted query `bettingDisclaimer` -> one row per `bettingDiscl
 | col_name | type | description |
 |---|---|---|
 | `disclaimer_id` | String | Identifier of the responsible-gambling disclaimer block to render alongside the odds. |
-| `text` | String |  |
+| `text` | String | Betting disclaimer Yahoo shows beside its odds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -353,8 +370,9 @@ Yahoo shangrila persisted query `combatEventFights` -> one row per `leagues` ent
 
 | col_name | type | description |
 |---|---|---|
-| `short_name` | String |  |
-| `full_name` | String |  |
+| `short_name` | String | Short name of the promotion, such as `UFC`. |
+| `full_name` | String | Yahoo's key for the league, such as `combat.l.ufc`. |
+| `events` | String | JSON-encoded list of fight cards, each with its Yahoo event id and name. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -391,8 +409,10 @@ Yahoo shangrila persisted query `combatSchedule` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `short_name` | String |  |
-| `full_name` | String |  |
+| `short_name` | String | Short name of the promotion, such as `UFC`. |
+| `full_name` | String | Yahoo's key for the league, such as `combat.l.ufc`. |
+| `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
+| `events` | String | JSON-encoded list of fight cards, each with its Yahoo event id and name. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -494,7 +514,13 @@ Yahoo shangrila persisted query `draft` -> one row per `leagues` entry
 
 ### Returns {#yahoo_draft-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `draft_order` | String | JSON-encoded list of draft picks, each with its round, pick numbers, team id, season and notes. |
+| `draft_results` | String | JSON-encoded list of the prospect's draft picks, each with its round, overall pick, team id, grade and comment. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_draft-raises}
@@ -528,7 +554,35 @@ Yahoo shangrila persisted query `draftProspects` -> one row per `leagues` entry
 
 ### Returns {#yahoo_draft_prospects-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `url` | String | Path of the prospect's Yahoo page, such as `/ncaaf/players/313674/`. |
+| `player_id` | String | Yahoo id of the draft prospect, such as `nflprospects.p.26903`. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `height` | Int64 | Player's height in inches. |
+| `weight` | Int64 | Player's weight in pounds. |
+| `college_name` | String | College the prospect plays for, such as `Georgia`. |
+| `player_unique_id` | String | Yahoo player id of the player, such as `ncaaf.p.3743295`. |
+| `player_image` | String | Photo of the player; null when Yahoo has none. |
+| `player_image_mobile` | String | Photo of the player for small screens; null when Yahoo has none. |
+| `draft_ranking` | String | JSON-encoded list of the prospect's draft rankings, overall and at the position. |
+| `team_display_name` | String | Short name of the prospect's college team, such as `Georgia`. |
+| `team_abbreviation` | String | Abbreviation of the prospect's college team, such as `UGA`. |
+| `team_primary_color` | String | Primary brand color of the entity's team, as a hex RGB string without the leading hash. |
+| `team_secondary_color` | String | Secondary brand color of the entity's team, as a hex RGB string without the leading hash. |
+| `team_team_logo_url` | String | Image URL of the team's standard logo. |
+| `team_team_logo_white_url` | String | Image URL of the team's white logo. |
+| `position_name` | String | Player's position, such as `Defensive Tackle`. |
+| `position_abbreviation` | String | Abbreviation of the player's position, such as `DT`. |
+| `player_headshot_url` | String | URL of the player's headshot. |
+| `player_headshot_mobile_url` | String | URL of the player's headshot for small screens. |
+| `player_headshot` | String | Headshot of the player; null when Yahoo has none. |
+| `player_headshot_mobile` | String | Headshot of the player for small screens; null when Yahoo has none. |
+| `team` | String | Team that drafted the prospect; null before the draft. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_draft_prospects-raises}
@@ -560,7 +614,21 @@ Yahoo shangrila persisted query `driverResults` -> one row per `players` entry
 
 ### Returns {#yahoo_driver_results-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `race_id` | String | Yahoo id of the race, such as `motorsports.g.2957`. |
+| `race` | String | Alias template Yahoo serves the motorsport race page under for this league. |
+| `place` | Int64 | Place the driver finished in. |
+| `points` | Int64 | Championship points the driver earned in the race. |
+| `race_start_date` | String | Date of the race, with its UTC offset. |
+| `race_display_name` | String | Name of the race. |
+| `race_alias_url` | String | Yahoo page URL of the race. |
+| `race_league_display_abbr` | String | Abbreviation of the racing series, such as `F1`. |
+| `race_league_display_short` | String | Short name of the racing series, such as `F1`. |
+| `race_league_full_name` | String | Yahoo's key for the racing series, such as `motorsports.l.f1`. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_driver_results-raises}
@@ -591,7 +659,15 @@ Yahoo shangrila persisted query `driverSplits` -> one row per `players` entry
 
 ### Returns {#yahoo_driver_splits-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as Yahoo numbers it, such as 2025. |
+| `stats` | String | JSON-encoded list of the driver's stats, each with its `statId`, stat type and value. |
+| `league_season_season` | Int64 | Season the league is in, as Yahoo numbers it. |
+| `league_short_name` | String | Short name of the racing series, such as `F1`. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_driver_splits-raises}
@@ -625,7 +701,8 @@ Yahoo shangrila persisted query `featuredGameIds` -> one row per `featuredGames`
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
+| `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
+| `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -661,9 +738,10 @@ Yahoo shangrila persisted query `gametimeGame` -> one row per `games` entry
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
+| `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
-| `game_ticket_price` | String | Lowest available ticket price for the game from the Gametime affiliate feed, in US dollars. |
+| `game_ticket_price_currency_symbol` | String | Currency symbol of the ticket price, such as `$`. |
+| `game_ticket_price_price` | String | Ticket price Yahoo shows for the game, such as 17.00. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -700,7 +778,7 @@ Yahoo shangrila persisted query `gametimeTeam` -> one row per `teams` entry
 | col_name | type | description |
 |---|---|---|
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
-| `team_id` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -720,7 +798,7 @@ yahoo_gametime_team()
 
 ## yahoo_golf_tournament_seasons
 
-Yahoo shangrila persisted query `golfTournamentSeasons` (response body not captured; shape unknown)
+Yahoo shangrila persisted query `golfTournamentSeasons` -> one row per `golfTournaments` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/golfTournamentSeasons`
 
@@ -732,7 +810,16 @@ Yahoo shangrila persisted query `golfTournamentSeasons` (response body not captu
 
 ### Returns {#yahoo_golf_tournament_seasons-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `event_group_id` | String | Yahoo event id shared by the editions of one event, such as `golf.e.792`, `ten.e.2041` or `combat.e.2144`. |
+| `season` | Int64 | Season of the tour, such as 2027. |
+| `association` | String | Governing tour that sanctions the event (e.g., "pga"). |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_golf_tournament_seasons-raises}
@@ -769,25 +856,25 @@ Yahoo shangrila persisted query `golfTournaments` -> one row per `golfTournament
 
 | col_name | type | description |
 |---|---|---|
-| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
-| `event_group_id` | String | Yahoo identifier that groups the rounds or legs making up a single tournament. |
-| `name` | String |  |
-| `display_name` | String |  |
-| `start_time` | String |  |
-| `start_date` | String |  |
-| `end_date` | String |  |
-| `status` | String |  |
+| `event_group_id` | String | Yahoo event id shared by the editions of one event, such as `golf.e.792`, `ten.e.2041` or `combat.e.2144`. |
+| `name` | String | Name of the golf event. |
+| `display_name` | String | Display name of the golf event; null where `name` holds it. |
+| `start_time` | String | Start time, with its UTC offset, such as `2025-06-30T19:05:00-05:00`. |
+| `start_date` | String | Date it starts, with its UTC offset, such as `2026-11-26-08:00`. |
+| `end_date` | String | Date it ends, with its UTC offset, such as `2026-11-29-08:00`. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
 | `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
 | `player_tournament_stats` | String | JSON-encoded per-player statistics recorded at the golf tournament. |
 | `purse` | String | Total prize money on offer at the tournament, in US dollars. |
 | `major` | Boolean | Flag indicating that the golf tournament is one of the sport's majors. |
+| `par` | Int64 | Total par of the event's rounds, such as 288 for four rounds of par 72; 0 before Yahoo sets it. |
+| `yardage` | Int64 | Total yardage of the event's rounds, such as 27640 for four rounds of 6910; 0 before Yahoo sets it. |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `venue_display_name` | String | Name of the venue hosting the event. |
 | `venue_country` | String | Country the venue is located in. |
-| `venue_city` | String |  |
-| `venue_state` | String |  |
-| `par` | Int64 | Par of the golf course in play for the tournament. |
-| `yardage` | Int64 | Total yardage of the golf course in play for the tournament. |
+| `venue_city` | String | City of the venue. |
+| `venue_state` | String | State of the venue; null when Yahoo has none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -825,22 +912,24 @@ Yahoo shangrila persisted query `golfTournamentsBasic` -> one row per `golfTourn
 
 | col_name | type | description |
 |---|---|---|
-| `event_group_id` | String | Yahoo identifier that groups the rounds or legs making up a single tournament. |
-| `start_time` | String |  |
-| `start_date` | String |  |
-| `end_date` | String |  |
-| `season` | Int64 |  |
+| `event_group_id` | String | Yahoo event id shared by the editions of one event, such as `golf.e.792`, `ten.e.2041` or `combat.e.2144`. |
+| `start_time` | String | Start time, with its UTC offset, such as `2025-06-30T19:05:00-05:00`. |
+| `start_date` | String | Date it starts, with its UTC offset, such as `2026-11-26-08:00`. |
+| `end_date` | String | Date it ends, with its UTC offset, such as `2026-11-29-08:00`. |
+| `season` | Int64 | Season the event counts for; an event played in November 2026 can belong to season 2027. |
 | `clubs` | String | JSON-encoded list of the golf clubs hosting the tournament. |
 | `courses` | String | JSON-encoded list of the courses in play at the tournament, with their par and yardage. |
-| `name` | String |  |
-| `status` | String |  |
+| `name` | String | Name of the golf event. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
+| `association` | String | Governing tour that sanctions the event (e.g., "pga"). |
+| `purse` | String | Total prize money on offer at the tournament, in US dollars. |
+| `scoring_system` | String | Scoring system of the golf event, such as `STROKE`. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
-| `association` | String | Governing tour that sanctions the event (e.g., "pga"). |
-| `league_short_name` | String |  |
-| `league_full_name` | String | Full league name (e.g., "NCAA Football"). |
+| `league_short_name` | String | Short name of the tour, such as `EURO`. |
+| `league_full_name` | String | Yahoo's key for the league, such as `mlb`, `golf.l.euro` or `motorsports.l.f1`. |
+| `league_alias_path` | String | Path of the league's Yahoo page. |
 | `league_alias` | String | JSON-encoded Yahoo alias object for the league, carrying its site URL and path. |
-| `purse` | String | Total prize money on offer at the tournament, in US dollars. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -878,95 +967,176 @@ Yahoo shangrila persisted query `moduleGame` -> one row per `games` entry
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `display_name` | String |  |
-| `league_name` | String |  |
-| `league_full_name` | String | Full league name (e.g., "NCAA Football"). |
-| `league_display_abbr` | String | Compact league abbreviation used in dense UI alongside the game. |
-| `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `league_short_name` | String |  |
-| `league_sport` | String | Sport the league belongs to (e.g., "football"). |
-| `league_alias` | String | JSON-encoded Yahoo alias object for the league, carrying its site URL and path. |
-| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `away_team_id` | String |  |
-| `away_team_record` | String |  |
-| `away_team_full_name` | String |  |
-| `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
-| `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
-| `away_team_secondary_color` | String | Secondary brand color of the away team, as a hex RGB string without the leading hash. |
-| `away_team_display_name` | String |  |
-| `away_team_abbreviation` | String |  |
-| `away_team_location` | String |  |
-| `away_team_gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the away team's games. |
-| `away_team_alias` | String | JSON-encoded Yahoo alias object for the away team, carrying its site URL and path. |
-| `away_team_nickname` | String |  |
-| `away_team_last_games` | String | JSON-encoded list of the away team's most recently completed games. |
-| `away_team_team_logo_white` | String | JSON-encoded image node for the away team's white knockout logo, used on dark backgrounds. |
-| `away_team_team_logo` | String | JSON-encoded image node for the away team's standard logo. |
-| `away_team_team_standings` | String | JSON-encoded standings node for the away team, carrying its record, position and streak. |
-| `away_team_rank_polls` | String | JSON-encoded list of the poll rankings the away team currently holds. |
-| `away_team_playoff_seeds` | String | JSON-encoded list of the away team's playoff-seed entries for the season. |
-| `home_team_id` | String |  |
-| `home_team_record` | String |  |
-| `home_team_full_name` | String |  |
-| `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
-| `home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash. |
-| `home_team_secondary_color` | String | Secondary brand color of the home team, as a hex RGB string without the leading hash. |
-| `home_team_display_name` | String |  |
-| `home_team_abbreviation` | String |  |
-| `home_team_location` | String |  |
-| `home_team_gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the home team's games. |
-| `home_team_alias` | String | JSON-encoded Yahoo alias object for the home team, carrying its site URL and path. |
-| `home_team_nickname` | String |  |
-| `home_team_last_games` | String | JSON-encoded list of the home team's most recently completed games. |
-| `home_team_team_logo_white` | String | JSON-encoded image node for the home team's white knockout logo, used on dark backgrounds. |
-| `home_team_team_logo` | String | JSON-encoded image node for the home team's standard logo. |
-| `home_team_team_standings` | String | JSON-encoded standings node for the home team, carrying its record, position and streak. |
-| `home_team_rank_polls` | String | JSON-encoded list of the poll rankings the home team currently holds. |
-| `home_team_playoff_seeds` | String | JSON-encoded list of the home team's playoff-seed entries for the season. |
-| `away_score` | Int64 |  |
-| `home_score` | Int64 |  |
-| `start_time` | String |  |
-| `start_date` | String |  |
-| `if_necessary` | String |  |
-| `status` | String |  |
+| `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
+| `display_name` | String | Name of the game, such as `Baltimore @ Texas`. |
+| `season` | Int64 | Season as Yahoo numbers it, such as 2025. |
+| `away_team_id` | String | Yahoo team id of the away team, such as `mlb.t.1`. |
+| `home_team_id` | String | Yahoo team id of the home team, such as `mlb.t.1`. |
+| `away_score` | Int64 | Away team's score. |
+| `home_score` | Int64 | Home team's score. |
+| `start_time` | String | Start time, with its UTC offset, such as `2025-06-30T19:05:00-05:00`. |
+| `start_date` | String | Date it starts, with its UTC offset, such as `2026-11-26-08:00`. |
+| `if_necessary` | Boolean | True for a playoff game that is played only if the series needs it. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
 | `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
-| `season` | Int64 |  |
 | `season_phase` | String | Phase of the season the game falls in (e.g., "season.phase.season"). |
-| `time_left` | String |  |
-| `tournament_id` | String |  |
+| `time_left` | String | Time left in the period in progress; null once the game is final. |
+| `tournament_id` | String | Yahoo's number for the tournament the game belongs to; null outside a tournament. |
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
 | `game_ticket_price` | String | Lowest available ticket price for the game from the Gametime affiliate feed, in US dollars. |
 | `playoff_series` | String | JSON-encoded playoff-series node the game belongs to. |
 | `winning_team_id` | String | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
 | `broadcast_channels` | String | JSON-encoded list of the channels broadcasting the event. |
-| `news_break_subtext` | String | Secondary line of the news-break banner attached to the game. |
-| `news_break_title` | String | Headline of the news-break banner attached to the game. |
-| `news_break_url` | String | URL of the article behind the game's news-break banner. |
-| `news_break_uuid` | String | Yahoo content UUID of the article behind the game's news-break banner. |
+| `news_break` | String | Breaking-news item attached to the game; null when there is none. |
 | `brief` | String | Short editorial blurb summarizing the game's state or result. |
 | `event_extended_display_name` | String | Long-form event title used for marquee games, such as a bowl or rivalry name. |
 | `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
+| `tv_coverage` | String | Network carrying the game, as a short broadcast abbreviation (e.g., "CBS", "ESPN"). |
+| `away_line_score` | String | JSON-encoded per-period scoring line for the away team. |
+| `outs` | String | Outs in the half-inning in progress; null once the game is final. |
+| `strikes` | String | Strikes in the count of the at-bat in progress; null once the game is final. |
+| `balls` | String | Balls in the count of the at-bat in progress; null once the game is final. |
+| `batter` | String | Yahoo's batter at the plate; null once the game is final. |
+| `pitcher` | String | Yahoo's pitcher on the mound; null once the game is final. |
+| `first_base_runner` | String | Runner on first base; null when the base is empty and once the game is final. |
+| `second_base_runner` | String | Runner on second base; null when the base is empty and once the game is final. |
+| `third_base_runner` | String | Runner on third base; null when the base is empty and once the game is final. |
+| `last_play` | String | JSON-encoded last play of the game. |
+| `home_line_score` | String | JSON-encoded per-period scoring line for the home team. |
+| `saving_pitcher` | String | Pitcher credited with the save; null when there was no save. |
+| `league_name` | String | Full name of the league, such as `National Football League`. |
+| `league_full_name` | String | Yahoo's key for the league, such as `mlb`, `golf.l.euro` or `motorsports.l.f1`. |
+| `league_display_abbr` | String | Compact league abbreviation used in dense UI alongside the game. |
+| `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
+| `league_short_name` | String | Short name of the league, such as `NFL`. |
+| `league_sport_name` | String | Sport the league plays, such as `Baseball`. |
+| `league_alias_url` | String | Yahoo page URL of the league. |
+| `league_alias_subpages` | String | JSON-encoded list of the pages under the league's Yahoo page, each with a `url` and a `type`. |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `away_team_record_display_name` | String | Win-loss record Yahoo shows for the away team with this game, such as `36-47`. |
+| `away_team_full_name` | String | Away team's full name, such as `Baltimore Orioles`. |
+| `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
+| `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
+| `away_team_secondary_color` | String | Secondary brand color of the away team, as a hex RGB string without the leading hash. |
+| `away_team_display_name` | String | Short name of the away team, such as `Chi Cubs`. |
+| `away_team_abbreviation` | String | Away team's abbreviation, such as `BAL`. |
+| `away_team_location` | String | City or place the away team is named for, such as `Baltimore`. |
+| `away_team_gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the away team's games. |
+| `away_team_alias_url` | String | Yahoo page URL of the away team. |
+| `away_team_alias_subpages` | String | JSON-encoded list of the pages under the away team's Yahoo page, each with a `url` and a `type`. |
+| `away_team_alias_scoreboard_links` | String | JSON-encoded list of scoreboard links for the away team, each with a `url` and a `type`. |
+| `away_team_nickname` | String | Nickname of the away team, such as `Dodgers`. |
+| `away_team_last_games` | String | JSON-encoded list of the away team's most recently completed games. |
+| `away_team_team_logo_white_url` | String | Image URL of the away team's white logo, for dark backgrounds. |
+| `away_team_team_logo_url` | String | Image URL of the away team's standard logo. |
+| `away_team_team_standings_team_record_wins` | Int64 | Wins in the away team's standings record. |
+| `away_team_team_standings_team_record_games_played` | Int64 | Games the away team has played in the standings' season. |
+| `away_team_team_standings_team_record_ties` | String | Ties in the away team's standings record; null in a sport without ties. |
+| `away_team_team_standings_team_record_display_name` | String | The away team's record in the standings, such as `93-69`. |
+| `away_team_team_standings_team_record_league_id` | String | Yahoo's number for the league of the away team's standings record, such as 5. |
+| `away_team_team_standings_team_record_team_id` | String | Yahoo team id the away team's standings record belongs to. |
+| `away_team_team_standings_team_record_season` | Int64 | Season the away team's standings record covers. |
+| `away_team_team_standings_team_record_losses` | Int64 | Losses in the away team's standings record. |
+| `away_team_team_standings_team_record_played` | Int64 | Games the away team has played in the standings' season; Yahoo sends the count under this name too. |
+| `away_team_team_standings_team_record_win_pct` | String | Winning percentage of the away team's standings record, such as .574. |
+| `away_team_playoff_seeds` | String | JSON-encoded list of the away team's playoff-seed entries for the season. |
+| `home_team_record_display_name` | String | Win-loss record Yahoo shows for the home team with this game, such as `36-47`. |
+| `home_team_full_name` | String | Home team's full name, such as `Baltimore Orioles`. |
+| `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
+| `home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash. |
+| `home_team_secondary_color` | String | Secondary brand color of the home team, as a hex RGB string without the leading hash. |
+| `home_team_display_name` | String | Short name of the home team, such as `Chi Cubs`. |
+| `home_team_abbreviation` | String | Home team's abbreviation, such as `BAL`. |
+| `home_team_location` | String | City or place the home team is named for, such as `Baltimore`. |
+| `home_team_gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the home team's games. |
+| `home_team_alias_url` | String | Yahoo page URL of the home team. |
+| `home_team_alias_subpages` | String | JSON-encoded list of the pages under the home team's Yahoo page, each with a `url` and a `type`. |
+| `home_team_alias_scoreboard_links` | String | JSON-encoded list of scoreboard links for the home team, each with a `url` and a `type`. |
+| `home_team_nickname` | String | Home team's nickname, such as `Rangers`. |
+| `home_team_last_games` | String | JSON-encoded list of the home team's most recently completed games. |
+| `home_team_team_logo_white_url` | String | Image URL of the home team's white logo, for dark backgrounds. |
+| `home_team_team_logo_url` | String | Image URL of the home team's standard logo. |
+| `home_team_team_standings_team_record_wins` | Int64 | Wins in the home team's standings record. |
+| `home_team_team_standings_team_record_games_played` | Int64 | Games the home team has played in the standings' season. |
+| `home_team_team_standings_team_record_ties` | String | Ties in the home team's standings record; null in a sport without ties. |
+| `home_team_team_standings_team_record_display_name` | String | The home team's record in the standings, such as `93-69`. |
+| `home_team_team_standings_team_record_league_id` | String | Yahoo's number for the league of the home team's standings record, such as 5. |
+| `home_team_team_standings_team_record_team_id` | String | Yahoo team id the home team's standings record belongs to. |
+| `home_team_team_standings_team_record_season` | Int64 | Season the home team's standings record covers. |
+| `home_team_team_standings_team_record_losses` | Int64 | Losses in the home team's standings record. |
+| `home_team_team_standings_team_record_played` | Int64 | Games the home team has played in the standings' season; Yahoo sends the count under this name too. |
+| `home_team_team_standings_team_record_win_pct` | String | Winning percentage of the home team's standings record, such as .574. |
+| `home_team_playoff_seeds` | String | JSON-encoded list of the home team's playoff-seed entries for the season. |
+| `game_odds_summary_favorite_id` | String | Yahoo composite team id of the pregame betting favorite. |
 | `venue_display_name` | String | Name of the venue hosting the event. |
-| `venue_city` | String |  |
+| `venue_city` | String | City of the venue. |
 | `venue_cover_type` | String | Whether the venue is open-air, domed or fitted with a retractable roof. |
-| `venue_state` | String |  |
+| `venue_state` | String | State of the venue; null when Yahoo has none. |
 | `venue_venue_id` | String | Yahoo identifier of the venue hosting the event. |
 | `venue_country` | String | Country the venue is located in. |
-| `tv_coverage` | String | Network carrying the game, as a short broadcast abbreviation (e.g., "CBS", "ESPN"). |
-| `weather` | String |  |
-| `away_line_score` | String | JSON-encoded per-period scoring line for the away team. |
-| `current_period_period` | String | Ordinal number of the period currently in progress within the game. |
-| `field_position` | String | Ball spot expressed on Yahoo's 0-100 field scale, measured toward the offense's target goal line. |
-| `field_position_display_name` | String | Ball spot rendered the way a scoreboard shows it (e.g., "MICH 35"). |
-| `home_line_score` | String | JSON-encoded per-period scoring line for the home team. |
-| `home_timeouts_remaining` | Int64 |  |
-| `away_timeouts_remaining` | Int64 |  |
-| `last_play` | String |  |
-| `game_stat_leaders` | String | JSON-encoded pointer to the per-category statistical leaders for the game. |
-| `team_possessing_ball` | String | Yahoo team id of the side currently possessing the ball. |
-| `recap_videos` | String | JSON-encoded list of recap videos published for the game. |
-| `week` | Int64 |  |
+| `weather_event_id` | String | Number of the game the forecast is for, the last part of its Yahoo game id. |
+| `weather_last_updated` | String | When the forecast was last updated. |
+| `weather_high_temperature` | Int64 | Forecast high temperature for the game. |
+| `weather_temperature` | Int64 | Temperature at the game. |
+| `weather_condition_code` | Int64 | Yahoo's number for the weather condition, such as 27. |
+| `current_period_period` | Int64 | Ordinal number of the period currently in progress within the game. |
+| `current_period_inning_stage` | String | Stage of the inning: `TOP`, `BOTTOM` or `END`. |
+| `home_starting_pitcher_batting_side` | String | Side the home team's starting pitcher bats from, such as `LEFT`. |
+| `home_starting_pitcher_display_name` | String | Full name of the home team's starting pitcher. |
+| `home_starting_pitcher_team_id` | String | Yahoo team id of the home team's starting pitcher's team, such as `mlb.t.16`. |
+| `home_starting_pitcher_team_abbreviation` | String | Abbreviation of the home team's starting pitcher's team, such as `CHC`. |
+| `home_starting_pitcher_team_display_name` | String | Short name of the home team's starting pitcher's team, such as `Chi Cubs`. |
+| `home_starting_pitcher_team_team_id` | String | Yahoo team id of the home team's starting pitcher's team, read from the nested team object; the same value as `home_starting_pitcher_team_id`. |
+| `home_starting_pitcher_team_team_logo_white_url` | String | Image URL of the white logo of the home team's starting pitcher's team, for dark backgrounds. |
+| `home_starting_pitcher_team_team_logo_url` | String | Image URL of the standard logo of the home team's starting pitcher's team. |
+| `home_starting_pitcher_team_playoff_seeds` | String | JSON-encoded list of the playoff seeds held by the home team's starting pitcher's team, each with a `seedNumber`. |
+| `home_starting_pitcher_short_display_name` | String | Initial and last name of the home team's starting pitcher, such as `T. Rogers`. |
+| `home_starting_pitcher_player_season_stats` | String | JSON-encoded list of season stat blocks for the home team's starting pitcher. |
+| `home_starting_pitcher_player_game_stats` | String | JSON-encoded list of stat blocks for the home team's starting pitcher in this game. |
+| `home_starting_pitcher_alias_url` | String | Yahoo page URL of the home team's starting pitcher. |
+| `away_starting_pitcher_batting_side` | String | Side the away team's starting pitcher bats from, such as `LEFT`. |
+| `away_starting_pitcher_display_name` | String | Full name of the away team's starting pitcher. |
+| `away_starting_pitcher_team_id` | String | Yahoo team id of the away team's starting pitcher's team, such as `mlb.t.16`. |
+| `away_starting_pitcher_team_abbreviation` | String | Abbreviation of the away team's starting pitcher's team, such as `CHC`. |
+| `away_starting_pitcher_team_display_name` | String | Short name of the away team's starting pitcher's team, such as `Chi Cubs`. |
+| `away_starting_pitcher_team_team_id` | String | Yahoo team id of the away team's starting pitcher's team, read from the nested team object; the same value as `away_starting_pitcher_team_id`. |
+| `away_starting_pitcher_team_team_logo_white_url` | String | Image URL of the white logo of the away team's starting pitcher's team, for dark backgrounds. |
+| `away_starting_pitcher_team_team_logo_url` | String | Image URL of the standard logo of the away team's starting pitcher's team. |
+| `away_starting_pitcher_team_playoff_seeds` | String | JSON-encoded list of the playoff seeds held by the away team's starting pitcher's team, each with a `seedNumber`. |
+| `away_starting_pitcher_short_display_name` | String | Initial and last name of the away team's starting pitcher, such as `T. Rogers`. |
+| `away_starting_pitcher_player_season_stats` | String | JSON-encoded list of season stat blocks for the away team's starting pitcher. |
+| `away_starting_pitcher_player_game_stats` | String | JSON-encoded list of stat blocks for the away team's starting pitcher in this game. |
+| `away_starting_pitcher_alias_url` | String | Yahoo page URL of the away team's starting pitcher. |
+| `winning_pitcher_batting_side` | String | Side the winning pitcher bats from, such as `LEFT`. |
+| `winning_pitcher_display_name` | String | Full name of the winning pitcher. |
+| `winning_pitcher_team_id` | String | Yahoo team id of the winning pitcher's team, such as `mlb.t.16`. |
+| `winning_pitcher_team_abbreviation` | String | Abbreviation of the winning pitcher's team, such as `CHC`. |
+| `winning_pitcher_team_display_name` | String | Short name of the winning pitcher's team, such as `Chi Cubs`. |
+| `winning_pitcher_team_team_id` | String | Yahoo team id of the winning pitcher's team, read from the nested team object; the same value as `winning_pitcher_team_id`. |
+| `winning_pitcher_team_team_logo_white_url` | String | Image URL of the white logo of the winning pitcher's team, for dark backgrounds. |
+| `winning_pitcher_team_team_logo_url` | String | Image URL of the standard logo of the winning pitcher's team. |
+| `winning_pitcher_team_playoff_seeds` | String | JSON-encoded list of the playoff seeds held by the winning pitcher's team, each with a `seedNumber`. |
+| `winning_pitcher_short_display_name` | String | Initial and last name of the winning pitcher, such as `T. Rogers`. |
+| `winning_pitcher_player_season_stats` | String | JSON-encoded list of season stat blocks for the winning pitcher. |
+| `winning_pitcher_player_game_stats` | String | JSON-encoded list of stat blocks for the winning pitcher in this game. |
+| `winning_pitcher_alias_url` | String | Yahoo page URL of the winning pitcher. |
+| `losing_pitcher_batting_side` | String | Side the losing pitcher bats from, such as `LEFT`. |
+| `losing_pitcher_display_name` | String | Full name of the losing pitcher. |
+| `losing_pitcher_team_id` | String | Yahoo team id of the losing pitcher's team, such as `mlb.t.16`. |
+| `losing_pitcher_team_abbreviation` | String | Abbreviation of the losing pitcher's team, such as `CHC`. |
+| `losing_pitcher_team_display_name` | String | Short name of the losing pitcher's team, such as `Chi Cubs`. |
+| `losing_pitcher_team_team_id` | String | Yahoo team id of the losing pitcher's team, read from the nested team object; the same value as `losing_pitcher_team_id`. |
+| `losing_pitcher_team_team_logo_white_url` | String | Image URL of the white logo of the losing pitcher's team, for dark backgrounds. |
+| `losing_pitcher_team_team_logo_url` | String | Image URL of the standard logo of the losing pitcher's team. |
+| `losing_pitcher_team_playoff_seeds` | String | JSON-encoded list of the playoff seeds held by the losing pitcher's team, each with a `seedNumber`. |
+| `losing_pitcher_short_display_name` | String | Initial and last name of the losing pitcher, such as `T. Rogers`. |
+| `losing_pitcher_player_season_stats` | String | JSON-encoded list of season stat blocks for the losing pitcher. |
+| `losing_pitcher_player_game_stats` | String | JSON-encoded list of stat blocks for the losing pitcher in this game. |
+| `losing_pitcher_alias_url` | String | Yahoo page URL of the losing pitcher. |
+| `home_team_game_stats_team_id` | String | Yahoo team id the home team's game stats belong to, such as `mlb.t.19`. |
+| `home_team_game_stats_stats` | String | JSON-encoded list of the home team's stats in this game, each with a `statId` and a `value`. |
+| `away_team_game_stats_team_id` | String | Yahoo team id the away team's game stats belong to, such as `mlb.t.19`. |
+| `away_team_game_stats_stats` | String | JSON-encoded list of the away team's stats in this game, each with a `statId` and a `value`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -982,377 +1152,4 @@ Yahoo shangrila persisted query `moduleGame` -> one row per `games` entry
 
 ```python
 yahoo_module_game()
-```
-
-## yahoo_motorsport_standings
-
-Yahoo shangrila persisted query `motorsportStandings` -> one row per `leagues` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/motorsportStandings`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/motorsportStandings](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/motorsportStandings)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | league query parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-
-### Returns {#yahoo_motorsport_standings-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `name` | String |  |
-| `full_name` | String |  |
-| `current_league_season` | String | Yahoo league-season identifier for the season currently in progress. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_motorsport_standings-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_motorsport_standings-example}
-
-```python
-yahoo_motorsport_standings()
-```
-
-## yahoo_nascar_drivers
-
-Yahoo shangrila persisted query `nascarDrivers` -> one row per `leagues` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/nascarDrivers`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/nascarDrivers](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/nascarDrivers)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | league query parameter. |
-
-### Returns {#yahoo_nascar_drivers-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `players` | String |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_nascar_drivers-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_nascar_drivers-example}
-
-```python
-yahoo_nascar_drivers()
-```
-
-## yahoo_nav_dropdown_tray
-
-Yahoo shangrila persisted query `navDropdownTray` -> tables: nfl, nhl, nba, mlb, wnba, ncaab, ncaaf, ncaaw, sportsbook_legal_states
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/navDropdownTray`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/navDropdownTray](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/navDropdownTray)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `getSoccerData` | `get_soccer_data` |  |  | `Y` | getSoccerData query parameter. |
-| `soccerLeagueIds` | `soccer_league_ids` |  |  | `Y` | soccerLeagueIds query parameter. |
-| `soccerTeamIds` | `soccer_team_ids` |  |  | `Y` | soccerTeamIds query parameter. |
-
-### Returns {#yahoo_nav_dropdown_tray-returns}
-
-**`return_parsed=True`** (default) — A dict of polars/pandas DataFrames keyed by the payload's `data` collections (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**nfl**
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `teams` | String |  |
-
-**nhl**
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `teams` | String |  |
-
-**nba**
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `teams` | String |  |
-
-**mlb**
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `teams` | String |  |
-
-**wnba**
-
-| col_name | type | description |
-|---|---|---|
-| `short_name` | String |  |
-| `teams` | String |  |
-
-**ncaab**
-
-| col_name | type | description |
-|---|---|---|
-| `poll_name` | String |  |
-| `rank` | String |  |
-| `team_id` | String |  |
-| `team` | String |  |
-
-**ncaaf**
-
-| col_name | type | description |
-|---|---|---|
-| `poll_name` | String |  |
-| `rank` | String |  |
-| `team_id` | String |  |
-| `team` | String |  |
-
-**ncaaw**
-
-| col_name | type | description |
-|---|---|---|
-| `poll_name` | String |  |
-| `rank` | String |  |
-| `team_id` | String |  |
-| `team` | String |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_nav_dropdown_tray-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_nav_dropdown_tray-example}
-
-```python
-yahoo_nav_dropdown_tray()
-```
-
-## yahoo_pick_distribution
-
-Yahoo shangrila persisted query `pickDistribution` -> one row per `leagues` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/pickDistribution`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/pickDistribution](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/pickDistribution)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | league query parameter. |
-| `dates` | `dates` |  |  | `Y` | Date or date range filter (YYYYMMDD or YYYYMMDD-YYYYMMDD). |
-| `count` | `count` |  |  | `Y` | count query parameter. |
-
-### Returns {#yahoo_pick_distribution-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `ncaaf_games` | String | JSON-encoded list of NCAAF game nodes carrying the pick or odds distribution for the slate. |
-| `conferences` | String | JSON-encoded list of the league's conference nodes, each carrying an id, a name and its member teams. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_pick_distribution-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_pick_distribution-example}
-
-```python
-yahoo_pick_distribution()
-```
-
-## yahoo_playoff_bracket
-
-Yahoo shangrila persisted query `playoffBracket` -> one row per `leagues.bracketSlots` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffBracket`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffBracket](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffBracket)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | league query parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `tournament` | `tournament` |  |  | `Y` | tournament query parameter. |
-| `type` | `type` |  |  | `Y` | type query parameter. |
-| `playoffRounds` | `playoff_rounds` |  |  | `Y` | playoffRounds query parameter. |
-
-### Returns {#yahoo_playoff_bracket-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `conference` | String |  |
-| `id` | String |  |
-| `location` | String |  |
-| `playoff_round` | String | Playoff round the series belongs to. |
-| `display_order` | String | Position of the bracket slot within its round, controlling top-to-bottom rendering. |
-| `season` | String |  |
-| `max_games` | String | Maximum number of games the playoff series can run to. |
-| `winner_bracket_slot_id` | String | Identifier of the bracket slot the winner of this slot advances into. |
-| `playoff_series` | String | JSON-encoded playoff-series node the game belongs to. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_playoff_bracket-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_playoff_bracket-example}
-
-```python
-yahoo_playoff_bracket()
-```
-
-## yahoo_playoff_series_game
-
-Yahoo shangrila persisted query `playoffSeriesGame` -> one row per `games` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffSeriesGame`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffSeriesGame](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playoffSeriesGame)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `gameId` | `game_id` |  |  | `Y` | gameId query parameter. |
-
-### Returns {#yahoo_playoff_series_game-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `playoff_series` | String | JSON-encoded playoff-series node the game belongs to. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_playoff_series_game-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_playoff_series_game-example}
-
-```python
-yahoo_playoff_series_game()
-```
-
-## yahoo_polymarket_game
-
-Yahoo shangrila persisted query `polymarketGame` -> one row per `games` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/polymarketGame`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/polymarketGame](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/polymarketGame)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `gameId` | `game_id` |  |  | `Y` | gameId query parameter. |
-
-### Returns {#yahoo_polymarket_game-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `polymarket_url` | String | Polymarket prediction-market URL for wagering on the game. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_polymarket_game-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_polymarket_game-example}
-
-```python
-yahoo_polymarket_game()
-```
-
-## yahoo_racing_schedule
-
-Yahoo shangrila persisted query `racingSchedule` -> one row per `leagues` entry
-
-**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule`
-
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `league` | `league` |  |  | `Y` | league query parameter. |
-| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
-| `today` | `today` |  |  | `Y` | today query parameter. |
-| `hasSeries` | `has_series` |  |  | `Y` | hasSeries query parameter. |
-
-### Returns {#yahoo_racing_schedule-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
-| `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#yahoo_racing_schedule-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#yahoo_racing_schedule-example}
-
-```python
-yahoo_racing_schedule()
 ```

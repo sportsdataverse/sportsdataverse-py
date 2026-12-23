@@ -34,6 +34,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.fiba_hub import fiba_dtypes
 from sportsdataverse.dl_utils import underscore
 
@@ -170,4 +171,4 @@ def _finish(
             df = df.with_columns(missing)
         if order and names:
             df = df.select([*[c for c in names if c in df.columns], *[c for c in df.columns if c not in names]])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

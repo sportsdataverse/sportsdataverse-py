@@ -45,7 +45,7 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download, underscore
 from sportsdataverse.errors import NoDataError
 
@@ -192,7 +192,7 @@ def _espn_player_stats(
 
     frame = pl.DataFrame({k: [v] for k, v in row.items()}, schema_overrides=dict.fromkeys(stat_cols, pl.Float64))
     if return_as_pandas:
-        return frame.to_pandas()
+        return _as_pandas(frame)
     return frame
 
 

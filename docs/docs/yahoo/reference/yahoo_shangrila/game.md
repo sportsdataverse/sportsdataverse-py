@@ -30,20 +30,20 @@ Yahoo shangrila persisted query `gamePropBets` -> one row per `games` entry
 
 | col_name | type | description |
 |---|---|---|
+| `game_id` | String | Yahoo game id, such as `nfl.g.20261224021`. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
+| `active_prop_bets` | String | JSON-encoded list of the prop-bet markets currently open for the game. |
+| `game_props` | String | JSON-encoded list of player and game prop markets offered on the game. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
-| `game_id` | String |  |
-| `status` | String |  |
 | `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
 | `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
-| `away_team_display_name` | String |  |
+| `away_team_display_name` | String | Short name of the away team, such as `Chi Cubs`. |
 | `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
 | `home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash. |
-| `home_team_display_name` | String |  |
-| `active_prop_bets` | String | JSON-encoded list of the prop-bet markets currently open for the game. |
-| `game_props` | String | JSON-encoded list of player and game prop markets offered on the game. |
+| `home_team_display_name` | String | Short name of the home team, such as `Chi Cubs`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -237,74 +237,69 @@ Yahoo shangrila persisted query `gameStatsLeaders` -> one row per `games` entry
 
 | col_name | type | description |
 |---|---|---|
-| `status` | String |  |
-| `league_full_name` | String | Full league name (e.g., "NCAA Football"). |
-| `league_football_team_season_stats0` | String | JSON-encoded league-wide team season-stat leader board occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats1` | String | JSON-encoded league-wide team season-stat leader board occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats2` | String | JSON-encoded league-wide team season-stat leader board occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats3` | String | JSON-encoded league-wide team season-stat leader board occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats4` | String | JSON-encoded league-wide team season-stat leader board occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats5` | String | JSON-encoded league-wide team season-stat leader board occupying slot 5 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats6` | String | JSON-encoded league-wide team season-stat leader board occupying slot 6 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats7` | String | JSON-encoded league-wide team season-stat leader board occupying slot 7 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats8` | String | JSON-encoded league-wide team season-stat leader board occupying slot 8 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats9` | String | JSON-encoded league-wide team season-stat leader board occupying slot 9 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats10` | String | JSON-encoded league-wide team season-stat leader board occupying slot 10 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `league_football_team_season_stats11` | String | JSON-encoded league-wide team season-stat leader board occupying slot 11 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `status` | String | Status, such as `PREGAME` or `FINAL`. |
 | `game_leader_stats0` | String | JSON-encoded in-game statistical leader board occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `game_leader_stats1` | String | JSON-encoded in-game statistical leader board occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `game_leader_stats2` | String | JSON-encoded in-game statistical leader board occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `game_leader_stats3` | String | JSON-encoded in-game statistical leader board occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_game_stats0_stats` | String | JSON-encoded away-team game-stat block occupying slot 0 of that team's game-stats list; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_game_stats1_stats` | String | JSON-encoded away-team game-stat block occupying slot 1 of that team's game-stats list; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_game_stats0_stats` | String | JSON-encoded home-team game-stat block occupying slot 0 of that team's game-stats list; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_game_stats1_stats` | String | JSON-encoded home-team game-stat block occupying slot 1 of that team's game-stats list; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `game_leader_stats4` | String | JSON-encoded in-game statistical leader board occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `away_team_game_stats0` | String | JSON-encoded away-team game-stat block occupying slot 0 of that team's game-stats list; null when Yahoo sends none for the slot. |
+| `away_team_game_stats1` | String | JSON-encoded away-team game-stat block occupying slot 1 of that team's game-stats list; null when Yahoo sends none for the slot. |
+| `home_team_game_stats0` | String | JSON-encoded home-team game-stat block occupying slot 0 of that team's game-stats list; null when Yahoo sends none for the slot. |
+| `home_team_game_stats1` | String | JSON-encoded home-team game-stat block occupying slot 1 of that team's game-stats list; null when Yahoo sends none for the slot. |
 | `home_team_lineup` | String | JSON-encoded starting lineup fielded by the home team. |
 | `away_team_lineup` | String | JSON-encoded starting lineup fielded by the away team. |
-| `away_team_id` | String |  |
-| `away_team_full_name` | String |  |
+| `away_team_id` | String | Yahoo team id of the away team, such as `mlb.t.1`. |
+| `home_team_id` | String | Yahoo team id of the home team, such as `mlb.t.1`. |
+| `league_full_name` | String | Yahoo's key for the league, such as `mlb`, `golf.l.euro` or `motorsports.l.f1`. |
+| `league_baseball_team_season_stats0` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats1` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats2` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats3` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats4` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats5` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 5 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats6` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 6 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats7` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 7 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats8` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 8 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats9` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 9 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats10` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 10 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `league_baseball_team_season_stats11` | String | JSON-encoded league-wide baseball team season-stat leader board occupying slot 11 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `away_team_full_name` | String | Away team's full name, such as `Baltimore Orioles`. |
 | `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
 | `away_team_primary_color` | String | Primary brand color of the away team, as a hex RGB string without the leading hash. |
 | `away_team_secondary_color` | String | Secondary brand color of the away team, as a hex RGB string without the leading hash. |
-| `away_team_display_name` | String |  |
-| `away_team_abbreviation` | String |  |
-| `away_team_team_logo_white` | String | JSON-encoded image node for the away team's white knockout logo, used on dark backgrounds. |
-| `away_team_team_logo` | String | JSON-encoded image node for the away team's standard logo. |
-| `away_team_league` | String | JSON-encoded league node identifying the league the away team plays in. |
+| `away_team_display_name` | String | Short name of the away team, such as `Chi Cubs`. |
+| `away_team_abbreviation` | String | Away team's abbreviation, such as `BAL`. |
+| `away_team_team_logo_white_url` | String | Image URL of the away team's white logo, for dark backgrounds. |
+| `away_team_team_logo_url` | String | Image URL of the away team's standard logo. |
+| `away_team_league_short_name` | String | Short name of the league the away team plays in, such as `MLB`. |
+| `away_team_league_display_short` | String | Short name of the league the away team plays in, such as `MLB`. |
+| `away_team_league_full_name` | String | Yahoo's key for the league the away team plays in, such as `mlb`. |
 | `away_team_season_leader_stats0` | String | JSON-encoded away-team season leader board occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `away_team_season_leader_stats1` | String | JSON-encoded away-team season leader board occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `away_team_season_leader_stats2` | String | JSON-encoded away-team season leader board occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `away_team_season_leader_stats3` | String | JSON-encoded away-team season leader board occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `away_team_season_leader_stats4` | String | JSON-encoded away-team season leader board occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `away_team_player_season_stats0` | String | JSON-encoded away-team player season-stat block occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `away_team_player_season_stats1` | String | JSON-encoded away-team player season-stat block occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats2` | String | JSON-encoded away-team player season-stat block occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats3` | String | JSON-encoded away-team player season-stat block occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats4` | String | JSON-encoded away-team player season-stat block occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats5` | String | JSON-encoded away-team player season-stat block occupying slot 5 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats6` | String | JSON-encoded away-team player season-stat block occupying slot 6 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `away_team_player_season_stats7` | String | JSON-encoded away-team player season-stat block occupying slot 7 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_id` | String |  |
-| `home_team_full_name` | String |  |
+| `home_team_full_name` | String | Home team's full name, such as `Baltimore Orioles`. |
 | `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
 | `home_team_primary_color` | String | Primary brand color of the home team, as a hex RGB string without the leading hash. |
 | `home_team_secondary_color` | String | Secondary brand color of the home team, as a hex RGB string without the leading hash. |
-| `home_team_display_name` | String |  |
-| `home_team_abbreviation` | String |  |
-| `home_team_team_logo_white` | String | JSON-encoded image node for the home team's white knockout logo, used on dark backgrounds. |
-| `home_team_team_logo` | String | JSON-encoded image node for the home team's standard logo. |
-| `home_team_league` | String | JSON-encoded league node identifying the league the home team plays in. |
+| `home_team_display_name` | String | Short name of the home team, such as `Chi Cubs`. |
+| `home_team_abbreviation` | String | Home team's abbreviation, such as `BAL`. |
+| `home_team_team_logo_white_url` | String | Image URL of the home team's white logo, for dark backgrounds. |
+| `home_team_team_logo_url` | String | Image URL of the home team's standard logo. |
+| `home_team_league_short_name` | String | Short name of the league the home team plays in, such as `MLB`. |
+| `home_team_league_display_short` | String | Short name of the league the home team plays in, such as `MLB`. |
+| `home_team_league_full_name` | String | Yahoo's key for the league the home team plays in, such as `mlb`. |
 | `home_team_season_leader_stats0` | String | JSON-encoded home-team season leader board occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `home_team_season_leader_stats1` | String | JSON-encoded home-team season leader board occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `home_team_season_leader_stats2` | String | JSON-encoded home-team season leader board occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `home_team_season_leader_stats3` | String | JSON-encoded home-team season leader board occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
+| `home_team_season_leader_stats4` | String | JSON-encoded home-team season leader board occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `home_team_player_season_stats0` | String | JSON-encoded home-team player season-stat block occupying slot 0 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 | `home_team_player_season_stats1` | String | JSON-encoded home-team player season-stat block occupying slot 1 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats2` | String | JSON-encoded home-team player season-stat block occupying slot 2 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats3` | String | JSON-encoded home-team player season-stat block occupying slot 3 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats4` | String | JSON-encoded home-team player season-stat block occupying slot 4 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats5` | String | JSON-encoded home-team player season-stat block occupying slot 5 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats6` | String | JSON-encoded home-team player season-stat block occupying slot 6 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
-| `home_team_player_season_stats7` | String | JSON-encoded home-team player season-stat block occupying slot 7 of that list in the payload; the slots are positional, so read the block's own stat ids rather than assuming a fixed category order. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -19,7 +19,7 @@ from typing import Any, Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download
 
 _LEAGUE_SLUG: str = "womens-college-basketball"
@@ -227,11 +227,11 @@ def _espn_basketball_standings(
     if not rows:
         empty_schema = _build_empty_schema()
         empty = pl.DataFrame(schema=empty_schema)
-        return empty.to_pandas() if return_as_pandas else empty
+        return _as_pandas(empty) if return_as_pandas else empty
 
     df = pl.DataFrame(rows, schema=_build_empty_schema())
 
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _build_empty_schema() -> dict[str, type[pl.DataType] | pl.DataType]:

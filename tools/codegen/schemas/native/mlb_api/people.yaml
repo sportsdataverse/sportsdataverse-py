@@ -128,5 +128,5 @@ columns:
   type: character
   description: ''
 - name: draft_year
-  type: double
+  type: integer
   description: ''

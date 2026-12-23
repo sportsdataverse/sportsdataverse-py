@@ -1,0 +1,283 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.21",
+    "displayName": "Philadelphia",
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "gametimeTicketUrl": "https://gametime.co/philadelphia-eagles-tickets/performers/nflphi?utm_source=yahoo&utm_campaign=yahoo-partnership",
+    "byeWeeks": [
+     {
+      "week": 9,
+      "season": 2025
+     }
+    ],
+    "games": [
+     {
+      "gameId": "nfl.g.20250807021",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/cincinnati-bengals-philadelphia-eagles-20250807021/"
+      },
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.4",
+      "opposingTeam": {
+       "teamId": "nfl.t.4",
+       "displayName": "Cincinnati",
+       "fullName": "Cincinnati Bengals",
+       "abbreviation": "CIN",
+       "nickname": "Bengals",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/F9SrY40LdIaiejeFs.f7.A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_CIN_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/MVZvXwPou4LXViMtCcgtdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_CIN.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "6-11"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cincinnati/"
+       }
+      },
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/HjErtDBhb1tyhKDpDENPtQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/PLP0BKz4Z53tWkzLUI4r1Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "11-6"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "homeTeamRecord": {
+       "displayName": "1-0",
+       "wins": 1,
+       "losses": 0,
+       "ties": 0
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.4",
+       "displayName": "Cincinnati",
+       "fullName": "Cincinnati Bengals",
+       "abbreviation": "CIN",
+       "nickname": "Bengals",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/F9SrY40LdIaiejeFs.f7.A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_CIN_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/MVZvXwPou4LXViMtCcgtdw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_CIN.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "6-11"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cincinnati/"
+       }
+      },
+      "awayTeamRecord": {
+       "displayName": "0-1",
+       "wins": 0,
+       "losses": 1,
+       "ties": 0
+      },
+      "season": 2025,
+      "winningTeamId": "nfl.t.21",
+      "seasonPhase": "PRESEASON",
+      "startDate": "2025-08-07-05:00",
+      "startTime": "2025-08-07T18:30:00-05:00",
+      "status": "FINAL",
+      "broadcastChannels": [
+       {
+        "abbr": "NFL+",
+        "name": "NFL+",
+        "displayName": "NFL+"
+       }
+      ],
+      "week": 2,
+      "awayScore": 27,
+      "homeScore": 34,
+      "statusDisplayName": "Final",
+      "displayResult": "W 27-34",
+      "playoffSeries": null,
+      "gametimeTicketUrl": null,
+      "gameTicketPrice": null,
+      "venue": {
+       "displayName": "Lincoln Financial Field"
+      }
+     },
+     {
+      "gameId": "nfl.g.20250816021",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/cleveland-browns-philadelphia-eagles-20250816021/"
+      },
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.5",
+      "opposingTeam": {
+       "teamId": "nfl.t.5",
+       "displayName": "Cleveland",
+       "fullName": "Cleveland Browns",
+       "abbreviation": "CLE",
+       "nickname": "Browns",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/m9GlmtcLxKBd0DQnSMkycA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/y0n2tOQypb8Bu5N45Gzvbg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "5-12"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cleveland/"
+       }
+      },
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/HjErtDBhb1tyhKDpDENPtQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/PLP0BKz4Z53tWkzLUI4r1Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "11-6"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+       }
+      },
+      "homeTeamRecord": {
+       "displayName": "1-1",
+       "wins": 1,
+       "losses": 1,
+       "ties": 0
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.5",
+       "displayName": "Cleveland",
+       "fullName": "Cleveland Browns",
+       "abbreviation": "CLE",
+       "nickname": "Browns",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/m9GlmtcLxKBd0DQnSMkycA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/y0n2tOQypb8Bu5N45Gzvbg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/202509/500px/Browns2025.png"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "5-12"
+        }
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cleveland/"
+       }
+      },
+      "awayTeamRecord": {
+       "displayName": "2-0",
+       "wins": 2,
+       "losses": 0,
+       "ties": 0
+      },
+      "season": 2025,
+      "winningTeamId": "nfl.t.5",
+      "seasonPhase": "PRESEASON",
+      "startDate": "2025-08-16-05:00",
+      "startTime": "2025-08-16T12:00:00-05:00",
+      "status": "FINAL",
+      "broadcastChannels": [
+       {
+        "abbr": "NFLN",
+        "name": "NFL Network",
+        "displayName": "NFL Network"
+       }
+      ],
+      "week": 3,
+      "awayScore": 22,
+      "homeScore": 13,
+      "statusDisplayName": "Final",
+      "displayResult": "L 22-13",
+      "playoffSeries": null,
+      "gametimeTicketUrl": null,
+      "gameTicketPrice": null,
+      "venue": {
+       "displayName": "Lincoln Financial Field"
+      }
+     }
+    ],
+    "leagues": [
+     {
+      "currentSeason": 2026,
+      "currentSeasonPhase": "REGULAR_SEASON",
+      "leagueSeasons": [
+       {
+        "name": "2013",
+        "season": 2013
+       },
+       {
+        "name": "2014",
+        "season": 2014
+       }
+      ],
+      "leagueWeeks": [
+       {
+        "week": 1,
+        "seasonPhase": "PRESEASON",
+        "endDate": "2025-08-06T07:00:00Z",
+        "startDate": "2025-02-12T08:00:00Z"
+       },
+       {
+        "week": 2,
+        "seasonPhase": "PRESEASON",
+        "endDate": "2025-08-13T07:00:00Z",
+        "startDate": "2025-08-06T07:00:00Z"
+       }
+      ]
+     }
+    ],
+    "fullName": "Philadelphia Eagles",
+    "abbreviation": "PHI",
+    "nickname": "Eagles",
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/HjErtDBhb1tyhKDpDENPtQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/PLP0BKz4Z53tWkzLUI4r1Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+    },
+    "teamStandings": {
+     "teamRecord": {
+      "displayName": "11-6"
+     }
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -13,7 +13,7 @@ from typing import Dict, Iterable, List, Optional, Set, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _object_rows
 
@@ -119,6 +119,25 @@ def _csv_to_frame(
         # result composes with a populated one instead of poisoning it.
         out = out.with_columns(pl.col(c).cast(pl.Null) for c in out.columns if out.schema[c] == pl.String)
     return out
+
+
+def _numeric_text(df: pd.DataFrame) -> pd.DataFrame:
+    """Type every column of numeric strings as numbers, as :func:`_csv_to_frame` types a CSV column.
+
+    The park-factors page serializes its ids, counts and indexes as strings (``"venue_id": "2889"``). Whole
+    numbers become nullable ``Int64``, others ``Float64``; a column with any other text is left as read.
+    """
+    for col in df.columns:
+        present = df[col].dropna()
+        if present.empty or not all(isinstance(v, str) for v in present):
+            continue
+        try:
+            values = pd.to_numeric(df[col])
+            whole = (values.dropna() % 1 == 0).all() and not present.str.contains(".", regex=False).any()
+            df[col] = values.astype("Int64" if whole else "Float64")
+        except (ValueError, TypeError, OverflowError):  # text, or a whole number too large for Int64
+            continue
+    return df
 
 
 def _html_decode_var(html: str, var_name: str) -> Union[Dict, List, None]:
@@ -238,7 +257,7 @@ def parse_mlb_statcast_gamefeed(payload: Dict, return_as_pandas: bool = False) -
     records = _object_rows(rows, "parse_mlb_statcast_gamefeed: team_home/team_away/exit_velocity")
     if not records:
         return _empty_frame(return_as_pandas)
-    df = _snake_columns(pd.json_normalize(records, sep="_"))
+    df = _snake_columns(_json_normalize(records, sep="_"))
     _warn_uncast_ids(_pin_id_columns(df), stacklevel=2)  # parse_mlb_statcast_gamefeed <- caller
     return _to_output(df, return_as_pandas)
 
@@ -274,7 +293,7 @@ def parse_mlb_statcast_schedule(payload: Dict, return_as_pandas: bool = False) -
     records = _object_rows(games, "parse_mlb_statcast_schedule: schedule.dates[].games")
     if not records:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(records, sep="_")
+    df = _json_normalize(records, sep="_")
     return _to_output(_snake_columns(df), return_as_pandas)
 
 
@@ -303,8 +322,8 @@ def parse_mlb_statcast_html_leaderboard(payload: str, return_as_pandas: bool = F
     rows = _object_rows(rows, "parse_mlb_statcast_html_leaderboard: data") if isinstance(rows, list) else None
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(rows, sep="_")
-    return _to_output(_snake_columns(df), return_as_pandas)
+    df = _numeric_text(_snake_columns(_json_normalize(rows, sep="_")))
+    return _to_output(df, return_as_pandas)
 
 
 def parse_mlb_statcast_player(
@@ -340,5 +359,5 @@ def parse_mlb_statcast_player(
     rows = _object_rows(rows, f"parse_mlb_statcast_player: serverVals.{section}") if isinstance(rows, list) else None
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(rows, sep="_")
+    df = _json_normalize(rows, sep="_")
     return _to_output(_snake_columns(df), return_as_pandas)

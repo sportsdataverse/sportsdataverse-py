@@ -13,7 +13,7 @@ frames:
     type: character
     description: ''
   - name: wt
-    type: double
+    type: integer
     description: ''
   - name: yr
     type: character
@@ -93,7 +93,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: double
+    type: integer
     description: ''
   - name: opponent
     type: character
@@ -117,7 +117,7 @@ frames:
     type: double
     description: ''
   - name: mp
-    type: double
+    type: integer
     description: ''
   - name: o_rtg
     type: integer
@@ -126,7 +126,7 @@ frames:
     type: integer
     description: ''
   - name: pts
-    type: double
+    type: integer
     description: ''
   - name: 2_pt
     type: character
@@ -138,25 +138,25 @@ frames:
     type: character
     description: ''
   - name: or
-    type: double
+    type: integer
     description: ''
   - name: dr
-    type: double
+    type: integer
     description: ''
   - name: a
-    type: double
+    type: integer
     description: ''
   - name: to
-    type: double
+    type: integer
     description: ''
   - name: blk
-    type: double
+    type: integer
     description: ''
   - name: stl
-    type: double
+    type: integer
     description: ''
   - name: pf
-    type: double
+    type: integer
     description: ''
   - name: fd_s
     type: character
@@ -173,7 +173,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: double
+    type: integer
     description: ''
   - name: opponent
     type: character
@@ -197,7 +197,7 @@ frames:
     type: character
     description: ''
   - name: mp
-    type: double
+    type: integer
     description: ''
   - name: o_rtg
     type: integer
@@ -206,7 +206,7 @@ frames:
     type: integer
     description: ''
   - name: pts
-    type: double
+    type: integer
     description: ''
   - name: 2_pt
     type: character
@@ -218,25 +218,25 @@ frames:
     type: character
     description: ''
   - name: or
-    type: double
+    type: integer
     description: ''
   - name: dr
-    type: double
+    type: integer
     description: ''
   - name: a
-    type: double
+    type: integer
     description: ''
   - name: to
-    type: double
+    type: integer
     description: ''
   - name: blk
-    type: double
+    type: integer
     description: ''
   - name: stl
-    type: double
+    type: integer
     description: ''
   - name: pf
-    type: double
+    type: integer
     description: ''
   - name: fd_s
     type: character
@@ -253,7 +253,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: double
+    type: integer
     description: ''
   - name: opponent
     type: character
@@ -277,16 +277,16 @@ frames:
     type: character
     description: ''
   - name: mp
-    type: double
+    type: integer
     description: ''
   - name: o_rtg
-    type: double
+    type: integer
     description: ''
   - name: pct_ps
-    type: double
+    type: integer
     description: ''
   - name: pts
-    type: double
+    type: integer
     description: ''
   - name: 2_pt
     type: character
@@ -298,25 +298,25 @@ frames:
     type: character
     description: ''
   - name: or
-    type: double
+    type: integer
     description: ''
   - name: dr
-    type: double
+    type: integer
     description: ''
   - name: a
-    type: double
+    type: integer
     description: ''
   - name: to
-    type: double
+    type: integer
     description: ''
   - name: blk
-    type: double
+    type: integer
     description: ''
   - name: stl
-    type: double
+    type: integer
     description: ''
   - name: pf
-    type: double
+    type: integer
     description: ''
   - name: fd_s
     type: character
@@ -333,7 +333,7 @@ frames:
     type: character
     description: ''
   - name: column_0_rk_rk
-    type: double
+    type: integer
     description: ''
   - name: opponent
     type: character
@@ -357,16 +357,16 @@ frames:
     type: character
     description: ''
   - name: mp
-    type: double
+    type: integer
     description: ''
   - name: o_rtg
-    type: double
+    type: integer
     description: ''
   - name: pct_ps
-    type: double
+    type: integer
     description: ''
   - name: pts
-    type: double
+    type: integer
     description: ''
   - name: 2_pt
     type: character
@@ -378,25 +378,25 @@ frames:
     type: character
     description: ''
   - name: or
-    type: double
+    type: integer
     description: ''
   - name: dr
-    type: double
+    type: integer
     description: ''
   - name: a
-    type: double
+    type: integer
     description: ''
   - name: to
-    type: double
+    type: integer
     description: ''
   - name: blk
-    type: double
+    type: integer
     description: ''
   - name: stl
-    type: double
+    type: integer
     description: ''
   - name: pf
-    type: double
+    type: integer
     description: ''
   - name: fd_s
     type: character

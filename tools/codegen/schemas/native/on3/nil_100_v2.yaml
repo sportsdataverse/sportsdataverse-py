@@ -55,7 +55,7 @@ columns:
   type: character
 - description: ''
   name: person_age
-  type: numeric
+  type: integer
 - description: ''
   name: person_tags
   type: character
@@ -97,7 +97,7 @@ columns:
   type: character
 - description: ''
   name: person_high_school_default_asset_key
-  type: numeric
+  type: integer
 - description: ''
   name: person_high_school_default_asset_domain_override
   type: character
@@ -127,10 +127,10 @@ columns:
   type: character
 - description: ''
   name: person_high_school_default_asset_height
-  type: numeric
+  type: integer
 - description: ''
   name: person_high_school_default_asset_width
-  type: numeric
+  type: integer
 - description: ''
   name: person_high_school_default_asset_asset_type
   type: character
@@ -148,7 +148,7 @@ columns:
   type: character
 - description: ''
   name: person_high_school_default_asset_duration
-  type: numeric
+  type: integer
 - description: ''
   name: person_high_school_default_asset_mime_type
   type: character

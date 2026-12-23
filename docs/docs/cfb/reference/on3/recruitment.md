@@ -238,16 +238,16 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `player_nil_status` | String | On3 NIL valuation status of the player (e.g. Normal). |
 | `player_nil_value` | Int64 | On3 NIL valuation of the player in US dollars. |
 | `player_sport` | String | Nested sport object of the player (null when On3 ships none). |
-| `pick_organization_asset_url_key` | Float64 | On3 asset key behind the RPM pick's program's logo link. |
+| `pick_organization_asset_url_key` | Int64 | On3 asset key behind the RPM pick's program's logo link. |
 | `pick_organization_asset_url_url` | String | Full CDN URL of the RPM pick's program's logo link. |
 | `pick_organization_asset_url_slug` | String | URL slug of the program the RPM pick's program's logo link belongs to. |
 | `pick_organization_asset_url_full_name` | String | Full name of the program the RPM pick's program's logo link belongs to. |
 | `pick_organization_full_name` | String | Full name of the RPM pick's program (e.g. 'Alabama Crimson Tide'). |
-| `pick_organization_key` | Float64 | On3 numeric key of the RPM pick's program. |
+| `pick_organization_key` | Int64 | On3 numeric key of the RPM pick's program. |
 | `pick_organization_name` | String | Short name of the RPM pick's program. |
 | `pick_organization_mascot` | String | Mascot of the RPM pick's program. |
 | `pick_organization_abbreviation` | String | Abbreviation of the RPM pick's program. |
-| `pick_organization_asset_key` | Float64 | On3 asset key of the RPM pick's program's logo asset. |
+| `pick_organization_asset_key` | Int64 | On3 asset key of the RPM pick's program's logo asset. |
 | `pick_organization_asset_domain_override` | String | CDN domain override for the RPM pick's program's logo asset (usually null). |
 | `pick_organization_asset_domain` | String | CDN domain serving the RPM pick's program's logo asset. |
 | `pick_organization_asset_source_override` | String | Source-path override for the RPM pick's program's logo asset (usually null). |
@@ -257,18 +257,18 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `pick_organization_asset_caption` | String | Editorial caption attached to the RPM pick's program's logo asset (usually null). |
 | `pick_organization_asset_category` | String | Editorial category label of the RPM pick's program's logo asset (usually null). |
 | `pick_organization_asset_alt_text` | String | Accessibility alt text of the RPM pick's program's logo asset (usually null). |
-| `pick_organization_asset_height` | Float64 | Pixel height of the RPM pick's program's logo asset. |
-| `pick_organization_asset_width` | Float64 | Pixel width of the RPM pick's program's logo asset. |
+| `pick_organization_asset_height` | Int64 | Pixel height of the RPM pick's program's logo asset. |
+| `pick_organization_asset_width` | Int64 | Pixel width of the RPM pick's program's logo asset. |
 | `pick_organization_asset_asset_type` | String | On3 asset-type discriminator of the RPM pick's program's logo asset (e.g. Image). |
 | `pick_organization_asset_file_system` | String | Storage file-system flag of the RPM pick's program's logo asset. |
 | `pick_organization_asset_path` | String | Storage path of the RPM pick's program's logo asset. |
 | `pick_organization_asset_type` | String | Media type field of the RPM pick's program's logo asset (file extension, e.g. png). |
 | `pick_organization_asset_thumbnail` | String | Thumbnail variant of the RPM pick's program's logo asset (video assets; usually null). |
-| `pick_organization_asset_duration` | Float64 | Duration of the RPM pick's program's logo asset when it is a video (usually null or 0). |
+| `pick_organization_asset_duration` | Int64 | Duration of the RPM pick's program's logo asset when it is a video (usually null or 0). |
 | `pick_organization_asset_mime_type` | String | MIME type of the RPM pick's program's logo asset. |
 | `pick_organization_slug` | String | URL slug of the RPM pick's program on On3. |
 | `pick_organization_primary_color` | String | Primary hex color of the RPM pick's program. |
-| `pick_expert_key` | Float64 | On3 key of the pick's expert. |
+| `pick_expert_key` | Int64 | On3 key of the pick's expert. |
 | `pick_expert_name` | String | Display name of the pick's expert. |
 | `pick_expert_nice_name` | String | URL slug of the pick's expert. |
 | `pick_expert_twitter_handle` | String | Twitter/X handle of the pick's expert, when listed. |
@@ -278,7 +278,7 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `pick_expert_job_title` | String | Job title of the pick's expert, when listed. |
 | `pick_expert_site_affiliation` | String | On3 site the pick's expert writes for, when listed. |
 | `pick_expert_profile_picture` | String | Profile picture of the pick's expert (nested; usually null). |
-| `pick_expert_profile_picture_response_key` | Float64 | On3 asset key of the expert's profile-picture asset. |
+| `pick_expert_profile_picture_response_key` | Int64 | On3 asset key of the expert's profile-picture asset. |
 | `pick_expert_profile_picture_response_domain_override` | String | CDN domain override for the expert's profile-picture asset (usually null). |
 | `pick_expert_profile_picture_response_domain` | String | CDN domain serving the expert's profile-picture asset. |
 | `pick_expert_profile_picture_response_source_override` | String | Source-path override for the expert's profile-picture asset (usually null). |
@@ -295,16 +295,16 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `pick_expert_profile_picture_response_path` | String | Storage path of the expert's profile-picture asset. |
 | `pick_expert_profile_picture_response_type` | String | Media type field of the expert's profile-picture asset (file extension, e.g. png). |
 | `pick_expert_profile_picture_response_thumbnail` | String | Thumbnail variant of the expert's profile-picture asset (video assets; usually null). |
-| `pick_expert_profile_picture_response_duration` | Float64 | Duration of the expert's profile-picture asset when it is a video (usually null or 0). |
+| `pick_expert_profile_picture_response_duration` | Int64 | Duration of the expert's profile-picture asset when it is a video (usually null or 0). |
 | `pick_expert_profile_picture_response_mime_type` | String | MIME type of the expert's profile-picture asset. |
-| `player_high_school_key` | Float64 | On3 numeric key of the player's high school. |
+| `player_high_school_key` | Int64 | On3 numeric key of the player's high school. |
 | `player_high_school_full_name` | String | Full name of the player's high school (e.g. 'Alabama Crimson Tide'). |
 | `player_high_school_name_2` | String | High-school display name on the player's record (json_normalize de-duplication suffix). |
 | `player_high_school_known_as` | String | Common short name of the player's high school, when On3 lists one. |
 | `player_high_school_mascot` | String | Mascot of the player's high school. |
 | `player_high_school_abbreviation` | String | Abbreviation of the player's high school. |
 | `player_high_school_asset_url` | String | Convenience CDN URL of the player's high school's logo. |
-| `player_high_school_default_asset_key` | Float64 | On3 asset key of the player's high school's logo asset. |
+| `player_high_school_default_asset_key` | Int64 | On3 asset key of the player's high school's logo asset. |
 | `player_high_school_default_asset_domain_override` | String | CDN domain override for the player's high school's logo asset (usually null). |
 | `player_high_school_default_asset_domain` | String | CDN domain serving the player's high school's logo asset. |
 | `player_high_school_default_asset_source_override` | String | Source-path override for the player's high school's logo asset (usually null). |
@@ -314,14 +314,14 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `player_high_school_default_asset_caption` | String | Editorial caption attached to the player's high school's logo asset (usually null). |
 | `player_high_school_default_asset_category` | String | Editorial category label of the player's high school's logo asset (usually null). |
 | `player_high_school_default_asset_alt_text` | String | Accessibility alt text of the player's high school's logo asset (usually null). |
-| `player_high_school_default_asset_height` | Float64 | Pixel height of the player's high school's logo asset. |
-| `player_high_school_default_asset_width` | Float64 | Pixel width of the player's high school's logo asset. |
+| `player_high_school_default_asset_height` | Int64 | Pixel height of the player's high school's logo asset. |
+| `player_high_school_default_asset_width` | Int64 | Pixel width of the player's high school's logo asset. |
 | `player_high_school_default_asset_asset_type` | String | On3 asset-type discriminator of the player's high school's logo asset (e.g. Image). |
 | `player_high_school_default_asset_file_system` | String | Storage file-system flag of the player's high school's logo asset. |
 | `player_high_school_default_asset_path` | String | Storage path of the player's high school's logo asset. |
 | `player_high_school_default_asset_type` | String | Media type field of the player's high school's logo asset (file extension, e.g. png). |
 | `player_high_school_default_asset_thumbnail` | String | Thumbnail variant of the player's high school's logo asset (video assets; usually null). |
-| `player_high_school_default_asset_duration` | Float64 | Duration of the player's high school's logo asset when it is a video (usually null or 0). |
+| `player_high_school_default_asset_duration` | Int64 | Duration of the player's high school's logo asset when it is a video (usually null or 0). |
 | `player_high_school_default_asset_mime_type` | String | MIME type of the player's high school's logo asset. |
 | `player_high_school_slug` | String | URL slug of the player's high school on On3. |
 | `player_high_school_primary_color` | String | Primary hex color of the player's high school. |
@@ -330,12 +330,12 @@ Latest RPM (prediction) picks feed — paged {list,pagination}
 | `player_high_school_division` | String | Division or classification of the player's high school (e.g. NCAA-FB). |
 | `player_high_school_site_keys` | String | JSON-encoded On3 site keys covering the player's high school (usually null). |
 | `player_high_school_url_slug` | String | URL slug variant of the player's high school's page, with the key appended. |
-| `player_rating_key` | Float64 | On3 key of the player's On3 rating record. |
+| `player_rating_key` | Int64 | On3 key of the player's On3 rating record. |
 | `player_rating_rating` | Float64 | Numeric value of the player's On3 rating (0-100 scale). |
-| `player_rating_stars` | Float64 | Star rating of the player's On3 rating (2-5). |
-| `player_rating_national_rank` | Float64 | National rank of the player's On3 rating. |
-| `player_rating_position_rank` | Float64 | Position rank of the player's On3 rating. |
-| `player_rating_state_rank` | Float64 | State rank of the player's On3 rating. |
+| `player_rating_stars` | Int64 | Star rating of the player's On3 rating (2-5). |
+| `player_rating_national_rank` | Int64 | National rank of the player's On3 rating. |
+| `player_rating_position_rank` | Int64 | Position rank of the player's On3 rating. |
+| `player_rating_state_rank` | Int64 | State rank of the player's On3 rating. |
 | `player_rating_position_abbr` | String | Position abbreviation the player's On3 rating was assigned at. |
 | `player_rating_state_abbr` | String | State abbreviation the player's On3 rating was assigned in. |
 | `player_rating_five_star_plus` | String | Five-star-plus flag on the player's On3 rating. |

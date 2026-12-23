@@ -9,12 +9,6 @@ columns:
   name: full_name
   type: character
 - description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_path
-  type: character
-- description: ''
   name: primary_color
   type: character
 - description: ''
@@ -22,6 +16,12 @@ columns:
   type: character
 - description: ''
   name: abbreviation
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_path
   type: character
 - description: ''
   name: league_short_name
@@ -37,6 +37,9 @@ columns:
   type: character
 - description: ''
   name: team_logo_white_url
+  type: character
+- description: ''
+  name: alias
   type: character
 kind: dataframe
 schema: team_search

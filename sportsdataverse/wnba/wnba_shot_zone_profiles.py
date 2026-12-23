@@ -1,8 +1,8 @@
 """WNBA season shot profile by zone (BB-D35) -- thin shims over the NBA core (league_id='10').
 
 :mod:`sportsdataverse.nba.nba_shot_zone_profiles` is league-agnostic: ``league_id="10"`` reads the
-``wnba_stats_shots`` release, keeps the corner-band test alone (the WNBA corner sat nearer than
-22 ft until 2013) and leaves the 1997-2010 hoop-center placeholder attempts unlocated.
+``wnba_stats_shots`` release and keeps the corner-band test alone (the WNBA corner sat nearer than
+22 ft until 2013).
 """
 
 from __future__ import annotations

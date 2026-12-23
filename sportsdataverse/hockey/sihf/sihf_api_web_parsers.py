@@ -37,6 +37,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = [
@@ -235,7 +236,7 @@ _TABLE_DTYPES: Dict[str, Any] = {
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _col(alias: str) -> str:

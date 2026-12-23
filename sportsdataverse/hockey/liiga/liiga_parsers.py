@@ -61,7 +61,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _cast_ids_int64
+from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 from sportsdataverse.hockey.liiga.liiga_dtypes import DTYPES
@@ -274,7 +274,7 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
             missing = [pl.lit(None, dtype=_dtype_for(c, schema)).alias(c) for c in columns if c not in df.columns]
             if missing:
                 df = df.with_columns(missing)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _rename(row: Dict[str, Any], old: str, new: str) -> Dict[str, Any]:

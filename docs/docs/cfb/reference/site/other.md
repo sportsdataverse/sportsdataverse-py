@@ -436,7 +436,7 @@ Summary.
 | `point_after_attempt_id` | Int64 | Point-after-attempt id on a scoring play. |
 | `point_after_attempt_text` | String | Point-after-attempt text (e.g. `Extra Point Good`). |
 | `point_after_attempt_abbreviation` | String | Point-after-attempt abbreviation. |
-| `point_after_attempt_value` | Float64 | Points added by the point-after attempt. |
+| `point_after_attempt_value` | Int64 | Points added by the point-after attempt. |
 | `media_id` | Int64 | ESPN media id for the outlet. |
 
 **scoring_plays**
@@ -682,10 +682,10 @@ Conferences.
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String | Ranking source short name (e.g. `AP Poll`). |
-| `is_conference` | Boolean | `TRUE` for an actual conference, `FALSE` for a division roll-up. |
+| `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 | `group_id` of the parent node (`NA` at the root). |
-| `depth` | Int64 |  |
-| `children_count` | Int64 |  |
+| `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |
+| `children_count` | Int64 | Number of groups directly beneath this one in the hierarchy, with 0 when there are none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

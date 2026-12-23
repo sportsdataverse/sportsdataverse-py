@@ -38,6 +38,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
     "parse_tbf_seasons",
@@ -704,7 +705,7 @@ def _frame(short: str, rows: List[Dict[str, Any]], columns: Optional[Sequence[st
             schema[extra] = S
             data[extra] = [None] * len(rows)
     df = pl.DataFrame(data, schema=schema)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 def _req(raw: Any) -> Dict[str, Any]:

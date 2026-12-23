@@ -66,7 +66,7 @@ GET /api/v1/game/{gamePk}/playByPlay — play-by-play with at-bat detail.
 | `matchup_pitcher_link` | String | The MLB Stats API relative URL linking to the pitcher's player resource for this matchup. |
 | `matchup_pitch_hand_code` | String | A single-character code indicating the pitcher's throwing hand for this matchup (e.g., 'L' for left, 'R' for right). |
 | `matchup_pitch_hand_description` | String | The human-readable description of the pitcher's throwing arm for this matchup (e.g., 'Left', 'Right'). |
-| `matchup_post_on_first_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on first base after the play concluded. |
+| `matchup_post_on_first_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on first base after the play concluded. |
 | `matchup_post_on_first_full_name` | String | The full name of the baserunner on first base after the play concluded, if applicable. |
 | `matchup_post_on_first_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on first base after the play. |
 | `matchup_batter_hot_cold_zones` | String | A serialized representation of the batter's hot and cold zone effectiveness data for this matchup context. |
@@ -74,16 +74,16 @@ GET /api/v1/game/{gamePk}/playByPlay — play-by-play with at-bat detail.
 | `matchup_splits_batter` | String | A string describing the batter's situational split relevant to this matchup (e.g., 'vs. Right' or 'vs. Left'). |
 | `matchup_splits_pitcher` | String | A string describing the pitcher's situational split relevant to this matchup (e.g., 'vs. Left' or 'vs. Right'). |
 | `matchup_splits_men_on_base` | String | A string describing the baserunner configuration applicable to the batter's situational split for this plate appearance. |
-| `matchup_post_on_second_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on second base after the play concluded. |
+| `matchup_post_on_second_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on second base after the play concluded. |
 | `matchup_post_on_second_full_name` | String | The full name of the baserunner on second base after the play concluded, if applicable. |
 | `matchup_post_on_second_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on second base after the play. |
-| `matchup_post_on_third_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on third base after the play concluded. |
+| `matchup_post_on_third_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on third base after the play concluded. |
 | `matchup_post_on_third_full_name` | String | The full name of the baserunner on third base after the play concluded, if applicable. |
 | `matchup_post_on_third_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on third base after the play. |
 | `review_details_is_overturned` | Boolean | Boolean flag indicating whether the original on-field call was reversed as a result of the replay review. |
 | `review_details_in_progress` | Boolean | Boolean flag indicating whether the umpire review of this play was still ongoing at the time of data capture. |
 | `review_details_review_type` | String | The type of review mechanism applied to this play (e.g., 'managerChallenge', 'umpireReview'). |
-| `review_details_challenge_team_id` | Float64 | The MLB Stats API numeric identifier for the team that initiated the manager's challenge review on this play. |
+| `review_details_challenge_team_id` | Int64 | The MLB Stats API numeric identifier for the team that initiated the manager's challenge review on this play. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

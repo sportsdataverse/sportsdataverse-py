@@ -1,0 +1,92 @@
+{
+ "data": {
+  "players": [
+   {
+    "driverSeasonStats": [
+     {
+      "season": 2026,
+      "leagueSeason": {
+       "season": 2026
+      },
+      "league": {
+       "shortName": "F1"
+      },
+      "stats": [
+       {
+        "statId": "PLACE",
+        "statType": {
+         "displayName": "Place",
+         "abbreviation": "Place"
+        },
+        "value": "2"
+       },
+       {
+        "statId": "RACES",
+        "statType": {
+         "displayName": "Races",
+         "abbreviation": "Races"
+        },
+        "value": "188"
+       }
+      ]
+     },
+     {
+      "season": 2025,
+      "leagueSeason": {
+       "season": 2025
+      },
+      "league": {
+       "shortName": "F1"
+      },
+      "stats": [
+       {
+        "statId": "PLACE",
+        "statType": {
+         "displayName": "Place",
+         "abbreviation": "Place"
+        },
+        "value": "2"
+       },
+       {
+        "statId": "RACES",
+        "statType": {
+         "displayName": "Races",
+         "abbreviation": "Races"
+        },
+        "value": "189"
+       }
+      ]
+     },
+     {
+      "season": 2024,
+      "leagueSeason": {
+       "season": 2024
+      },
+      "league": {
+       "shortName": "F1"
+      },
+      "stats": [
+       {
+        "statId": "PLACE",
+        "statType": {
+         "displayName": "Place",
+         "abbreviation": "Place"
+        },
+        "value": "1"
+       },
+       {
+        "statId": "RACES",
+        "statType": {
+         "displayName": "Races",
+         "abbreviation": "Races"
+        },
+        "value": "113"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

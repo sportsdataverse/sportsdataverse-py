@@ -1,0 +1,653 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "mlb.g.451101114",
+    "displayName": "LA Dodgers @ Toronto - World Series",
+    "season": 2025,
+    "seasonPhase": "POSTSEASON",
+    "league": {
+     "name": "Major League Baseball",
+     "fullName": "mlb"
+    },
+    "sport": {
+     "name": "Baseball"
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/mlb/los-angeles-dodgers-toronto-blue-jays-451101114/"
+    },
+    "awayScore": 5,
+    "basicAwayTeam": {
+     "abbreviation": "LAD",
+     "displayName": "LA Dodgers",
+     "teamId": "mlb.t.19",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/AynvEP.ep696KjVUuiYQdg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/mlb/20190319/500x500/dodgers_wbgs.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/7hUibrXGLO0bBIWM7EWoag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/mlb/20190312/500x500/dodgers.png"
+     },
+     "playoffSeeds": [
+      {
+       "seedNumber": 3
+      },
+      {
+       "seedNumber": 2
+      }
+     ],
+     "nickname": "Dodgers",
+     "primaryColor": "005a9c",
+     "secondaryColor": "a5acaf"
+    },
+    "awayTeam": {
+     "fullName": "Los Angeles Dodgers",
+     "teamId": "mlb.t.19",
+     "primaryColor": "005a9c",
+     "secondaryColor": "a5acaf",
+     "displayName": "LA Dodgers",
+     "abbreviation": "LAD",
+     "location": "Los Angeles",
+     "alias": {
+      "url": "https://sports.yahoo.com/mlb/teams/la-dodgers/"
+     },
+     "nickname": "Dodgers",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/qIYlacubNRgcbqAB_1Pwqw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190319/500x500/dodgers_wbgs.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/kfXmKSTx6fOfGUM67rtOrw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190312/500x500/dodgers.png"
+     },
+     "teamLogoWhiteLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/VnU1uNTxp4U6u.OgE4L.3w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190319/500x500/dodgers_wbgs.png.cf.webp"
+     },
+     "teamLogoLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/F5v._ewEF5wCZcQt6EMfyQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190312/500x500/dodgers.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "wins": 93,
+       "gamesPlayed": 162,
+       "ties": null,
+       "displayName": "93-69",
+       "leagueId": 5,
+       "teamId": "mlb.t.19",
+       "season": 2025,
+       "losses": 69,
+       "played": 162,
+       "winPct": ".574"
+      }
+     },
+     "playoffSeeds": [
+      {
+       "seedNumber": 3
+      }
+     ]
+    },
+    "awayTeamRecord": null,
+    "awayTeamId": "mlb.t.19",
+    "gameOddsSummary": {
+     "pregameOddsDisplay": "-135, O/U 8",
+     "favoriteId": "mlb.t.19",
+     "underdogTeamPredictedScore": null,
+     "favoriteTeamPredictedScore": null
+    },
+    "bets": [],
+    "partialGameBets": [],
+    "brief": "World Series: Game 7, Dodgers won series 4-3",
+    "broadcastChannels": [
+     {
+      "name": "FOX",
+      "abbr": "FOX",
+      "displayName": "FOX"
+     }
+    ],
+    "homeScore": 4,
+    "homeTeam": {
+     "fullName": "Toronto Blue Jays",
+     "teamId": "mlb.t.14",
+     "primaryColor": "134a8e",
+     "secondaryColor": "1d2d5c",
+     "displayName": "Toronto",
+     "abbreviation": "TOR",
+     "location": "Toronto",
+     "alias": {
+      "url": "https://sports.yahoo.com/mlb/teams/toronto/"
+     },
+     "nickname": "Blue Jays",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/H6fRRqvx6Nh6SHPUar1BUQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays_wbg.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/Yjl69X_QfXkvVrTO10.dfg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays.png"
+     },
+     "teamLogoWhiteLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/Vr_9iLHIm.VUwZJIt7A1OQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays_wbg.png.cf.webp"
+     },
+     "teamLogoLarge": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/pIGqyGCKfaMDudGDpGdJEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays.png.cf.webp"
+     },
+     "teamStandings": {
+      "teamRecord": {
+       "wins": 94,
+       "gamesPlayed": 162,
+       "ties": null,
+       "displayName": "94-68",
+       "leagueId": 5,
+       "teamId": "mlb.t.14",
+       "season": 2025,
+       "losses": 68,
+       "played": 162,
+       "winPct": ".580"
+      }
+     },
+     "playoffSeeds": [
+      {
+       "seedNumber": 1
+      }
+     ]
+    },
+    "homeTeamRecord": null,
+    "homeTeamId": "mlb.t.14",
+    "basicHomeTeam": {
+     "abbreviation": "TOR",
+     "displayName": "Toronto",
+     "teamId": "mlb.t.14",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/nvZ0mBUG_jRZLLDjF8Nz4Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays_wbg.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/ZQcDW_JeG9FfyFREgovS9A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/20181022/500x500/bluejays.png"
+     },
+     "playoffSeeds": [
+      {
+       "seedNumber": 1
+      }
+     ],
+     "nickname": "Blue Jays",
+     "primaryColor": "134a8e",
+     "secondaryColor": "1d2d5c"
+    },
+    "startDate": "2025-11-01-05:00",
+    "startTime": "2025-11-01T19:00:00-05:00",
+    "status": "FINAL",
+    "statusDisplayName": "Final / 11",
+    "fullStatusDisplayName": "Final / 11",
+    "timeLeft": null,
+    "venue": {
+     "displayName": "Rogers Centre",
+     "city": "Toronto",
+     "coverType": "RETRACTABLE_ROOF",
+     "state": "ON",
+     "venueId": "mlb.v.265",
+     "country": "CAN"
+    },
+    "weather": {
+     "eventId": 451101114,
+     "lastUpdated": "2025-11-02T00:00:00-05:00",
+     "highTemperature": 51,
+     "temperature": 38,
+     "conditionCode": 27
+    },
+    "gameWinProbabilityTimeLine": {
+     "winProbabilityTimeline": [
+      {
+       "homeScore": 0,
+       "awayScore": 0,
+       "homeTeamProbability": 44.5,
+       "awayTeamProbability": 55.5,
+       "clock": "Pregame",
+       "time": "2025-11-01T18:58:00-05:00",
+       "drawProbability": null
+      },
+      {
+       "homeScore": 0,
+       "awayScore": 0,
+       "homeTeamProbability": 42.9,
+       "awayTeamProbability": 57.1,
+       "clock": "Top 1",
+       "time": "2025-11-01T19:12:29-05:00",
+       "drawProbability": null
+      }
+     ]
+    },
+    "xmStation": {
+     "homeStationUrl": "https://sxm.app.link/Yahoo/mlb/team/toronto-blue-jays",
+     "awayStationUrl": "https://sxm.app.link/Yahoo/mlb/team/los-angeles-dodgers",
+     "shouldShow": false,
+     "showAt": "2025-11-01T18:50:00-05:00"
+    },
+    "playoffSeries": {
+     "games": [
+      {
+       "status": "FINAL"
+      },
+      {
+       "status": "FINAL"
+      }
+     ],
+     "highSeedTeamId": "mlb.t.14",
+     "lowSeedTeamId": "mlb.t.19",
+     "highSeedWins": 3,
+     "lowSeedWins": 4,
+     "highSeed": 1,
+     "lowSeed": 3
+    },
+    "regularSeasonSeries": {
+     "games": [
+      {
+       "status": "FINAL"
+      },
+      {
+       "status": "FINAL"
+      }
+     ]
+    },
+    "isHalftime": null,
+    "regulationPeriods": [
+     {
+      "shortDisplayName": "Bot 1st",
+      "period": 1,
+      "displayName": "Bottom 1st",
+      "overtime": false
+     },
+     {
+      "shortDisplayName": "Bot 2nd",
+      "period": 2,
+      "displayName": "Bottom 2nd",
+      "overtime": false
+     }
+    ],
+    "currentPeriod": {
+     "shortDisplayName": "End 11th",
+     "period": 11,
+     "displayName": "End 11th",
+     "overtime": false,
+     "inningStage": "END"
+    },
+    "awayTeamLineup": [
+     {
+      "player": {
+       "displayName": "Shohei Ohtani",
+       "shortDisplayName": "S. Ohtani",
+       "playerId": "mlb.p.10835",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/10835/"
+       },
+       "teamId": "mlb.t.19",
+       "uniformNumber": "17",
+       "positionIds": [
+        "DESIGNATED_HITTER"
+       ],
+       "throwingHand": "RIGHT",
+       "battingSide": "LEFT",
+       "firstName": "Shohei",
+       "lastName": "Ohtani",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/Z7UnKbdCntB.GjAt1.3SKQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03192026/10835.png"
+       },
+       "gameBattingStats": [
+        {
+         "stats": [
+          {
+           "statId": "AT_BATS",
+           "value": "5"
+          },
+          {
+           "statId": "BATTING_AVERAGE",
+           "value": ".333"
+          }
+         ]
+        }
+       ],
+       "gamePitchingStats": [
+        {
+         "stats": [
+          {
+           "statId": "INNINGS_PITCHED",
+           "value": "2.1"
+          },
+          {
+           "statId": "PITCHES_THROWN",
+           "value": "51"
+          }
+         ]
+        }
+       ]
+      },
+      "order": 1,
+      "positionId": "DESIGNATED_HITTER",
+      "positions": [
+       {
+        "positionId": "DESIGNATED_HITTER"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Will Smith",
+       "shortDisplayName": "W. Smith",
+       "playerId": "mlb.p.10642",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/10642/"
+       },
+       "teamId": "mlb.t.19",
+       "uniformNumber": "16",
+       "positionIds": [
+        "CATCHER",
+        "DESIGNATED_HITTER"
+       ],
+       "throwingHand": "RIGHT",
+       "battingSide": "RIGHT",
+       "firstName": "Will",
+       "lastName": "Smith",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/Mce8vxd5pVAsd7fdYt1GLg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03192026/10642.png"
+       },
+       "gameBattingStats": [
+        {
+         "stats": [
+          {
+           "statId": "AT_BATS",
+           "value": "6"
+          },
+          {
+           "statId": "BATTING_AVERAGE",
+           "value": ".267"
+          }
+         ]
+        }
+       ],
+       "gamePitchingStats": []
+      },
+      "order": 2,
+      "positionId": "CATCHER",
+      "positions": [
+       {
+        "positionId": "CATCHER"
+       }
+      ]
+     }
+    ],
+    "homeTeamLineup": [
+     {
+      "player": {
+       "displayName": "George Springer",
+       "shortDisplayName": "G. Springer",
+       "playerId": "mlb.p.9339",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/9339/"
+       },
+       "teamId": "mlb.t.14",
+       "uniformNumber": "4",
+       "positionIds": [
+        "DESIGNATED_HITTER"
+       ],
+       "throwingHand": "RIGHT",
+       "battingSide": "RIGHT",
+       "firstName": "George",
+       "lastName": "Springer",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/1Fb80ewAynDiHNAyKHZkJQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03242026/9339.1.png"
+       },
+       "gameBattingStats": [
+        {
+         "stats": [
+          {
+           "statId": "AT_BATS",
+           "value": "6"
+          },
+          {
+           "statId": "BATTING_AVERAGE",
+           "value": ".381"
+          }
+         ]
+        }
+       ],
+       "gamePitchingStats": []
+      },
+      "order": 1,
+      "positionId": "DESIGNATED_HITTER",
+      "positions": [
+       {
+        "positionId": "DESIGNATED_HITTER"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Nathan Lukes",
+       "shortDisplayName": "N. Lukes",
+       "playerId": "mlb.p.12714",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/12714/"
+       },
+       "teamId": "mlb.t.14",
+       "uniformNumber": "38",
+       "positionIds": [
+        "RIGHT_FIELD",
+        "DESIGNATED_HITTER"
+       ],
+       "throwingHand": "RIGHT",
+       "battingSide": "LEFT",
+       "firstName": "Nathan",
+       "lastName": "Lukes",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/5LzArodV9QYSxGB5VNaIXg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03242026/12714.1.png"
+       },
+       "gameBattingStats": [
+        {
+         "stats": [
+          {
+           "statId": "AT_BATS",
+           "value": "3"
+          },
+          {
+           "statId": "BATTING_AVERAGE",
+           "value": ".174"
+          }
+         ]
+        }
+       ],
+       "gamePitchingStats": []
+      },
+      "order": 2,
+      "positionId": "LEFT_FIELD",
+      "positions": [
+       {
+        "positionId": "LEFT_FIELD"
+       }
+      ]
+     }
+    ],
+    "winningTeamId": "mlb.t.19",
+    "baseballGameNotes": {
+     "umpires": "2B-Mark Wegner. 3B-John Tumpane. 1B-Adrian Johnson. RF-Adam Hamari. HP-Jordan Baker. LF-Alan Porter.",
+     "wind": "5 MPH, N.",
+     "duration": "4:07",
+     "weather": "43 degrees. Clear .",
+     "homeRunning": "SB - E Clement (1, 2nd base off T Glasnow). CS - G Springer (1, 2nd base off S Ohtani).",
+     "homeBatting": "2B - A Giménez (2), E Clement (6), V Guerrero Jr (5). HR - B Bichette (1, 3rd inning off S Ohtani, 2 on, 1 out). RBI - A Giménez (12), B Bichette 3 (6). S - I Kiner-Falefa, N Lukes. Runners left in scoring position, 2 out - A Giménez 2, E Clement 2, D Schneider, V Guerrero Jr 2. GIDP - A Kirk. Team LOB - 14.",
+     "homeFielding": null,
+     "homePitching": "Pitches-strikes - M Scherzer 54-34, L Varland 9-7, C Bassitt 26-16, T Yesavage 21-13, J Hoffman 22-13, S Domínguez 27-13, S Bieber 13-8. Ground balls-fly balls - M Scherzer 2-6, L Varland 1-2, C Bassitt 3-1, T Yesavage 3-2, J Hoffman 1-2, S Domínguez 3-1, S Bieber 3-1. Batters faced - M Scherzer 18, L Varland 3, C Bassitt 6, T Yesavage 6, J Hoffman 5, S Domínguez 6, S Bieber 4.",
+     "awayRunning": null,
+     "awayBatting": "2B - W Smith (2). HR - M Muncy (3, 8th inning off T Yesavage, 0 on, 1 out), M Rojas (1, 9th inning off J Hoffman, 0 on, 1 out), W Smith (2, 11th inning off S Bieber, 0 on, 2 out). RBI - T Hernández (13), W Smith (8), T Edman (8), M Rojas (2), M Muncy (3). 2-out RBI - W Smith. SF - T Hernández, T Edman. Runners left in scoring position, 2 out - M Betts, T Edman, E Hernández 2, M Rojas, F Freeman. GIDP - F Freeman. Team LOB - 10.",
+     "awayFielding": null,
+     "awayPitching": "WP - S Ohtani. Pitches-strikes - S Ohtani 51-31, J Wrobleski 21-15, T Glasnow 38-23, E Sheehan 20-14, B Snell 28-16, Y Yamamoto 34-21. Ground balls-fly balls - S Ohtani 1-2, J Wrobleski 1-0, T Glasnow 2-0, E Sheehan 1-0, B Snell 0-1, Y Yamamoto 4-2. Batters faced - S Ohtani 13, J Wrobleski 7, T Glasnow 10, E Sheehan 5, B Snell 6, Y Yamamoto 10."
+    },
+    "atBatPitches": [],
+    "awayLineScore": [
+     {
+      "score": 0,
+      "period": {
+       "shortDisplayName": "Bot 1st",
+       "isOvertime": false,
+       "period": 1,
+       "displayName": "Bottom 1st"
+      }
+     },
+     {
+      "score": 0,
+      "period": {
+       "shortDisplayName": "Bot 2nd",
+       "isOvertime": false,
+       "period": 2,
+       "displayName": "Bottom 2nd"
+      }
+     }
+    ],
+    "awayTeamGameStats": {
+     "teamId": "mlb.t.19",
+     "stats": [
+      {
+       "statId": "RUNS",
+       "value": "5"
+      },
+      {
+       "statId": "HITS",
+       "value": "11"
+      }
+     ]
+    },
+    "dueUpPlayers": null,
+    "homeLineScore": [
+     {
+      "score": 0,
+      "period": {
+       "shortDisplayName": "Bot 1st",
+       "isOvertime": false,
+       "period": 1,
+       "displayName": "Bottom 1st"
+      }
+     },
+     {
+      "score": 0,
+      "period": {
+       "shortDisplayName": "Bot 2nd",
+       "isOvertime": false,
+       "period": 2,
+       "displayName": "Bottom 2nd"
+      }
+     }
+    ],
+    "homeTeamGameStats": {
+     "teamId": "mlb.t.14",
+     "stats": [
+      {
+       "statId": "RUNS",
+       "value": "4"
+      },
+      {
+       "statId": "HITS",
+       "value": "14"
+      }
+     ]
+    },
+    "playByPlay": [
+     {
+      "playId": 21999999,
+      "period": 21,
+      "homeScore": 4,
+      "awayScore": 5,
+      "isScoring": false,
+      "text": "End of Inning (0 Runs, 1 Hit, 0 Errors)",
+      "playTypeId": "INNING",
+      "playTime": "2025-11-01T23:18:23-05:00",
+      "gamePeriod": {
+       "shortDisplayName": "Bot 11th",
+       "period": 11,
+       "displayName": "Bottom 11th",
+       "overtime": false,
+       "inningStage": "BOTTOM",
+       "inningStageShortName": "Bot"
+      },
+      "lastUpdated": "2025-11-01T23:18:26-05:00",
+      "playerIds": [],
+      "playInfo": {
+       "typeId": "INNING",
+       "runs": 0,
+       "hits": 1,
+       "errors": 0
+      }
+     },
+     {
+      "playId": 21040301,
+      "period": 21,
+      "homeScore": null,
+      "awayScore": null,
+      "isScoring": false,
+      "text": "[mlb.p.11853] grounded into double play, [mlb.p.12741] out",
+      "playTypeId": "RESULT",
+      "playTime": "2025-11-01T23:18:23-05:00",
+      "gamePeriod": {
+       "shortDisplayName": "Bot 11th",
+       "period": 11,
+       "displayName": "Bottom 11th",
+       "overtime": false,
+       "inningStage": "BOTTOM",
+       "inningStageShortName": "Bot"
+      },
+      "lastUpdated": "2025-11-01T23:18:40-05:00",
+      "playerIds": [
+       "mlb.p.11853",
+       "mlb.p.12741"
+      ],
+      "playInfo": {
+       "hitAngle": -3,
+       "ballHit": true,
+       "pitches": [
+        {
+         "balls": 0,
+         "pitchType": "CUT_FASTBALL",
+         "horizontal": 8200,
+         "vertical": -6000,
+         "velocity": 92,
+         "result": "FOUL_BALL",
+         "sequence": 1,
+         "strikes": 1,
+         "resultDisplayName": "Foul Ball",
+         "pitchTypeDisplayName": "Cut Fastball",
+         "pitcherId": "mlb.p.63423",
+         "batterId": "mlb.p.11853"
+        },
+        {
+         "balls": 0,
+         "pitchType": "CURVEBALL",
+         "horizontal": -4100,
+         "vertical": -4300,
+         "velocity": 80,
+         "result": "STRIKE_LOOKING",
+         "sequence": 2,
+         "strikes": 2,
+         "resultDisplayName": "Called Strike",
+         "pitchTypeDisplayName": "Curveball",
+         "pitcherId": "mlb.p.63423",
+         "batterId": "mlb.p.11853"
+        }
+       ],
+       "hitStyle": "GROUND",
+       "hitDistance": 190,
+       "runs": null,
+       "pitcherId": "mlb.p.63423",
+       "batterId": "mlb.p.11853"
+      }
+     }
+    ],
+    "runnerOnFirstBaseId": null,
+    "runnerOnSecondBaseId": null,
+    "runnerOnThirdBaseId": null,
+    "balls": null,
+    "strikes": null,
+    "outs": null,
+    "challenges": {
+     "homeAbsRemaining": null,
+     "awayAbsRemaining": null,
+     "awayAbsUsedSuccessful": null,
+     "homeAbsUsedSuccessful": null,
+     "awayAbsUsedFailed": null,
+     "homeAbsUsedFailed": null
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -27,7 +27,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | col_name | type | description |
 |---|---|---|
 | `athlete_id` | Int64 | ESPN athlete identifier (echoed from arg). |
-| `athlete_uid` | String |  |
+| `athlete_uid` | String | ESPN universal identifier (UID) string for the athlete. |
 | `athlete_guid` | String | ESPN globally unique identifier (GUID) string for the athlete, stable across ESPN systems. |
 | `athlete_type` | String | ESPN athlete-type label from the athlete resource, naming the sport the athlete record belongs to (e.g., "hockey"). |
 | `alternate_id` | Int64 | Alternate player identifier. |
@@ -59,7 +59,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `hand_display_value` | String | Hand display value. |
 | `contracts_href` | String | ESPN API hypermedia URL pointing to the contract history resource for this player. |
 | `experience_years` | Int64 | Experience years. |
-| `draft_display_text` | String |  |
+| `draft_display_text` | String | Formatted text summarizing the player's draft details. |
 | `draft_round` | Int64 | Draft round. |
 | `draft_year` | Int64 | Draft year the lottery applies to. |
 | `draft_selection` | Int64 | Overall pick number at which the player was selected in the draft. |
@@ -404,7 +404,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `home_color` | String | Home team primary color hex. |
 | `home_alternate_color` | String | Home team alternate color hex. |
 | `home_is_active` | Boolean |  |
-| `home_venue_id` | Int64 |  |
+| `home_venue_id` | Int64 | ESPN venue identifier listed for the home team, which can differ from the game's own `venue_id`. |
 | `home_logo` | String | Home team logo URL. |
 | `home_score` | String | Home team final score. |
 | `home_linescores` | List | Period-by-period goal totals for the home team, stored as an array of integer scores indexed by period. |
@@ -419,7 +419,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `away_color` | String | Away team primary color hex. |
 | `away_alternate_color` | String | Away team alternate color hex. |
 | `away_is_active` | Boolean |  |
-| `away_venue_id` | Int64 |  |
+| `away_venue_id` | Int64 | ESPN venue identifier listed for the away team, as distinct from `venue_id`, which identifies where the game is played. |
 | `away_logo` | String | Away team logo URL. |
 | `away_score` | String | Away team final score. |
 | `away_linescores` | List | Period-by-period goal totals for the away team, stored as an array of integer scores indexed by period. |

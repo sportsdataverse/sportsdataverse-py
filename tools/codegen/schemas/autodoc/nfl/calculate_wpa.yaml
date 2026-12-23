@@ -116,7 +116,7 @@ columns:
   type: character
   description: ''
 - name: pointAfterAttempt.id
-  type: double
+  type: integer
   description: ''
 - name: pointAfterAttempt.text
   type: character
@@ -125,7 +125,7 @@ columns:
   type: character
   description: ''
 - name: pointAfterAttempt.value
-  type: double
+  type: integer
   description: ''
 - name: drive.id
   type: character
@@ -1673,7 +1673,7 @@ columns:
   type: character
   description: ''
 - name: penalty.yards
-  type: double
+  type: integer
   description: ''
 - name: review.team.$ref
   type: character
@@ -1685,7 +1685,7 @@ columns:
   type: logical
   description: ''
 - name: yardsAfterCatch
-  type: double
+  type: integer
   description: ''
 - name: out_of_bounds
   type: Int8

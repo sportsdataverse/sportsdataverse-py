@@ -180,15 +180,15 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `hand_abbreviation` | String | Hand abbreviation. |
 | `hand_display_value` | String | Hand display value. |
 | `starter` | Boolean | TRUE if the player was in the starting lineup; FALSE otherwise. |
-| `jersey_right` | String |  |
+| `jersey_right` | String | Jersey number listed for the player on the game roster entry, alongside `jersey` from the athlete record. |
 | `valid` | Boolean | Valid. |
 | `did_not_play` | Boolean | TRUE if the player did not appear in the game. |
 | `display_name` | String | Display name. |
 | `reason` | String | Reason. |
 | `ejected` | Boolean | TRUE if the player was ejected from the game. |
 | `athlete_href` | String | URL of the ESPN Core v2 athlete resource that the roster entry links to. |
-| `position_href` | String |  |
-| `statistics_href` | String |  |
+| `position_href` | String | ESPN core API URL for the player's position resource. |
+| `statistics_href` | String | ESPN core API URL for the player's statistics from the game. |
 | `team_id` | Int64 | Unique team identifier. |
 | `order` | Int64 | Display order within the result set. |
 | `home_away` | String | Game venue label ('home' or 'away'). |

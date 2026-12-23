@@ -228,6 +228,19 @@ def test_box_fouls_drawn_pairs_use_a_plain_hyphen() -> None:
         assert table["fd_s"].str.contains(r"^\d+-\d+$").all()
 
 
+def test_game_plan_position_tables_keep_the_team_row() -> None:
+    """The team's cells hold a value and its rank ("16.0 294"), the ``D-I Avg`` row's only a value."""
+    html = json.loads((_FIX / "game_plan.json").read_text(encoding="utf-8"))
+    tables = kenpom_runtime.parse_kenpom_page(html)
+    shares = {"table_1": "pct_points_c", "table_2": "pct_off_rebs_c", "table_3": "pct_def_rebs_c"}
+    team = {"table_1": (16.0, 294), "table_2": (48.5, 17), "table_3": (25.3, 201)}
+    average = {"table_1": 19.4, "table_2": 35.7, "table_3": 25.9}
+    for name, column in shares.items():
+        table = tables[name].select("column_0", column, f"{column}_rk")
+        assert table.rows() == [("Duke", *team[name]), ("D-I Avg", average[name], None)]
+        assert table.schema == {"column_0": pl.Utf8, column: pl.Float64, f"{column}_rk": pl.Int64}
+
+
 def test_win_probability_without_the_script_is_empty() -> None:
     assert kenpom_runtime.parse_kenpom_win_probability(_MEMBER_PAGE) == {}
     assert kenpom_runtime.parse_kenpom_page(_WINPROB) == {}  # why the generic parser could not serve this page

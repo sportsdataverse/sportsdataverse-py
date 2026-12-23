@@ -230,10 +230,10 @@ frames:
     type: character
     description: ''
   - name: coordinate_x
-    type: double
+    type: integer
     description: Coordinate x.
   - name: coordinate_y
-    type: double
+    type: integer
     description: Coordinate y.
   - name: shot_info_id
     type: integer

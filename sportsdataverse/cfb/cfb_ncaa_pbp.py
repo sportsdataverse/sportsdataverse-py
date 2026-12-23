@@ -26,6 +26,7 @@ from typing import TYPE_CHECKING, Union
 
 import polars as pl
 from bs4 import BeautifulSoup
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.cfb.cfb_ncaa_text_flags import add_ncaa_text_flags
 
 if TYPE_CHECKING:
@@ -833,7 +834,7 @@ def parse_cfb_ncaa_pbp(
     df = _frame_columns(
         pl.DataFrame(rows, schema=PBP_SCHEMA) if rows else pl.DataFrame(schema=PBP_SCHEMA), rows, codes, own
     )
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _frame_columns(df: pl.DataFrame, rows: list[dict], codes: list[str], own: dict[str, str]) -> pl.DataFrame:
@@ -943,4 +944,4 @@ def parse_cfb_ncaa_drive_titles(
                 }
             )
     df = pl.DataFrame(rows, schema=DRIVE_TITLES_SCHEMA) if rows else pl.DataFrame(schema=DRIVE_TITLES_SCHEMA)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

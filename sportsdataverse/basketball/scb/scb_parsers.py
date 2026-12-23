@@ -61,6 +61,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.scb.scb_dtypes import DTYPES
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
@@ -274,7 +275,7 @@ def _frame(parser: str, rows: List[Dict[str, Any]], columns: Columns, return_as_
         code = _code(parser, n, vals)
         series.append(pl.Series(n, [_COERCE[code](v) for v in vals], dtype=_CODES[code], strict=False))
     df = pl.DataFrame(series) if series else pl.DataFrame()
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] = ()) -> Dict[str, Any]:

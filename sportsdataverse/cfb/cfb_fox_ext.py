@@ -171,7 +171,9 @@ def _frame(
     if return_as_pandas:
         import pandas as pd
 
-        return pd.DataFrame(rows, columns=list(columns) if not rows and columns else None)
+        from sportsdataverse._parser_common import _rows_frame
+
+        return _rows_frame(rows) if rows else pd.DataFrame(columns=list(columns) if columns else None)
     if not rows and columns:
         return pl.DataFrame(schema={c: pl.Utf8 for c in columns})
     return pl.DataFrame(rows, infer_schema_length=None)

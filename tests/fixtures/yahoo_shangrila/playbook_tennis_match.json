@@ -1,0 +1,233 @@
+{
+ "data": {
+  "events": [
+   {
+    "eventId": "ten.g.15746094",
+    "startTime": "2025-10-17T19:00:00-05:00",
+    "startDate": "2025-10-17-05:00",
+    "broadcastChannels": [],
+    "sport": {
+     "name": "Tennis"
+    },
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "tennisRound": {
+     "roundNumber": 6,
+     "displayName": "Semifinals",
+     "displayShortName": "SF"
+    },
+    "tournament": {
+     "events": [
+      {
+       "eventDisplayName": "Women's Doubles"
+      }
+     ],
+     "season": 2025,
+     "previousChampions": [],
+     "displayName": "WTA 125K Rio de Janeiro, Brazil",
+     "purse": {
+      "amount": 115000,
+      "currencySymbol": "$"
+     },
+     "surface": "Clay",
+     "venue": {
+      "country": "Brazil",
+      "coverType": null,
+      "city": "Rio de Janeiro",
+      "state": null,
+      "displayName": "TechSet Academy"
+     }
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/tennis/2025/wta-125k-rio-de-janeiro-brazil/womens-doubles/martins-pigossi-romero-gormaz-wuerth-15746094/"
+    },
+    "league": {
+     "name": "Women's Tennis Association",
+     "displayShort": "WTA",
+     "shortName": "WTA",
+     "sport": {
+      "name": "Tennis"
+     },
+     "alias": null
+    },
+    "side1Players": [
+     {
+      "playerId": "ten.p.5770",
+      "firstName": "Ingrid",
+      "lastName": "Martins",
+      "displayName": "Ingrid Martins",
+      "shortDisplayName": "I. Martins",
+      "rank": [],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/M8zZTXB5AmMXn8vIwXSkDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png"
+        }
+       ],
+       "name": "Brazil"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/M8zZTXB5AmMXn8vIwXSkDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png"
+        }
+       ],
+       "name": "Brazil"
+      },
+      "age": 30,
+      "birthDate": "1996-08-22",
+      "birthCity": "",
+      "birthState": "",
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": null,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": null,
+      "forehand": "RIGHT"
+     },
+     {
+      "playerId": "ten.p.5470",
+      "firstName": "Laura",
+      "lastName": "Pigossi",
+      "displayName": "Laura Pigossi",
+      "shortDisplayName": "L. Pigossi",
+      "rank": [
+       {
+        "rank": 96
+       }
+      ],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/M8zZTXB5AmMXn8vIwXSkDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png"
+        }
+       ],
+       "name": "Brazil"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/M8zZTXB5AmMXn8vIwXSkDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png"
+        }
+       ],
+       "name": "Brazil"
+      },
+      "age": 32,
+      "birthDate": "1994-08-02",
+      "birthCity": "Sao Paulo",
+      "birthState": "",
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": null,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": null,
+      "forehand": "RIGHT"
+     }
+    ],
+    "side1Seed": 1,
+    "side2Players": [
+     {
+      "playerId": "ten.p.34398",
+      "firstName": "Leyre",
+      "lastName": "Romero Gormaz",
+      "displayName": "Leyre Romero Gormaz",
+      "shortDisplayName": "L. Romero Gormaz",
+      "rank": [
+       {
+        "rank": 102
+       }
+      ],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/z7e3HrZLHeqlI3j8GZgCKA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190531/spain_300x300.png"
+        }
+       ],
+       "name": "Spain"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/z7e3HrZLHeqlI3j8GZgCKA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190531/spain_300x300.png"
+        }
+       ],
+       "name": "Spain"
+      },
+      "age": 24,
+      "birthDate": "2002-04-06",
+      "birthCity": null,
+      "birthState": null,
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": null,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": null,
+      "forehand": "LEFT"
+     },
+     {
+      "playerId": "ten.p.34478",
+      "firstName": "Tara",
+      "lastName": "Wuerth",
+      "displayName": "Tara Wuerth",
+      "shortDisplayName": "T. Wuerth",
+      "rank": [],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/5mBaBQsrUfesTEIS7DNq5Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/world-flags/20210711/300x300/croatia_300x300.png"
+        }
+       ],
+       "name": "Croatia"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/5mBaBQsrUfesTEIS7DNq5Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/world-flags/20210711/300x300/croatia_300x300.png"
+        }
+       ],
+       "name": "Croatia"
+      },
+      "age": 24,
+      "birthDate": "2002-09-30",
+      "birthCity": null,
+      "birthState": null,
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": null,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": null,
+      "forehand": "RIGHT"
+     }
+    ],
+    "side2Seed": 3,
+    "winnerIds": [
+     "ten.p.34398",
+     "ten.p.34478"
+    ],
+    "currentSet": null,
+    "setScores": [
+     {
+      "setNumber": 1,
+      "side1Score": 5,
+      "side1TieBreakerScore": null,
+      "side2Score": 7,
+      "side2TieBreakerScore": null
+     },
+     {
+      "setNumber": 2,
+      "side1Score": 4,
+      "side1TieBreakerScore": null,
+      "side2Score": 6,
+      "side2TieBreakerScore": null
+     }
+    ],
+    "bets": []
+   }
+  ]
+ },
+ "extensions": {}
+}

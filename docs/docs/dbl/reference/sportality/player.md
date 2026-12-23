@@ -41,6 +41,8 @@ Box score with jersey and Genius shirt numbers (2023/24 on).
 | `last_name` | String | Family name (surname) of the player. |
 | `nr` | Int64 | Jersey number (null on the bench and totals rows). |
 | `pos` | String | Position code of the line (G, F, C; null on the bench and totals rows). |
+| `team_number` | Int64 | Team number in the game (1 home, 2 away) as Genius numbers the shirt table. |
+| `pno` | Int64 | Genius shirt-table number of the player (player-stats only). |
 | `mins` | String | Minutes played as 'MM:SS' (null on the bench and totals rows). |
 | `pts` | Int64 | Number of points scored. |
 | `fg` | String | Field goals as 'made-attempted'. |
@@ -62,8 +64,6 @@ Box score with jersey and Genius shirt numbers (2023/24 on).
 | `pf` | Int64 | Personal fouls. |
 | `f_on` | Int64 | Fouls on (fouls drawn). |
 | `plus_minus` | Int64 | Plus/minus while on court. |
-| `team_number` | Int64 | Team number in the game (1 home, 2 away) as Genius numbers the shirt table. |
-| `pno` | Int64 | Genius shirt-table number of the player (player-stats only). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

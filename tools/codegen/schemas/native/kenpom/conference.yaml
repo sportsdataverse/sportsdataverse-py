@@ -223,7 +223,7 @@ frames:
     type: double
     description: ''
   - name: conference_2
-    type: double
+    type: integer
     description: ''
   - name: conference_3
     type: character

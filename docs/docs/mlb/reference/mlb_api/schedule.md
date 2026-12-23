@@ -225,7 +225,7 @@ View schedule info for postseason based on series.
 | `total_items` | Int64 | Total schedule items on the date. |
 | `total_games` | Int64 | Total games on the date. |
 | `total_games_in_progress` | Int64 | Games currently in progress on the date. |
-| `games` | String |  |
+| `games` | String | List of game records in the postseason series, stored as text, each with fields such as `gamePk`, `gameGuid` and `link`. |
 | `sort_order` | Int64 | Display sort order for the sport. |
 | `series_id` | String | Series identifier (e.g. 'W_1'). |
 | `series_sort_number` | Int64 | Sort number for the series. |

@@ -21,6 +21,7 @@ import polars as pl
 if TYPE_CHECKING:
     import pandas as pd
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = ["parse_torvik_csv", "parse_torvik_game_stats", "parse_torvik_player_stats", "parse_torvik_game_schedule"]
@@ -131,7 +132,7 @@ def parse_torvik_csv(payload: object, return_as_pandas: bool = False) -> Union[p
             # quoted field) is "no data", same contract as an empty payload above.
             df = pl.DataFrame()
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df
 
 
@@ -201,7 +202,7 @@ def _positional_frame(rows: List[list], cols: List[str], strs: set, ints: set) -
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, "pd.DataFrame"]:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_torvik_game_stats(payload: Any, return_as_pandas: bool = False) -> Union[pl.DataFrame, "pd.DataFrame"]:

@@ -404,30 +404,30 @@ Extended skater and goalie game stats per team (2023/24 on).
 | `line` | Int64 | Line (unit) number the player was listed on. |
 | `g` | Float64 | Number of goals scored. |
 | `a` | Float64 | Number of assists credited. |
+| `tp` | Float64 | Points (goals + assists). |
+| `shg` | Float64 | Shorthanded goals. |
 | `ppg` | Float64 | Power-play goals. |
 | `sw` | Float64 | Number of shots that missed the net. |
 | `pim` | Float64 | Penalty minutes. |
 | `sog` | Float64 | Number of shots on goal. |
 | `ppsog` | Float64 | Power-play shots on goal. |
+| `nep` | Float64 | On ice for goals against (count). |
+| `pop` | Float64 | On ice for goals for (count). |
 | `plus_minus` | Float64 | Plus/minus in the game. |
 | `toi` | String | Time on ice (mm:ss). Clock/duration as an mm:ss string. |
 | `hits` | Float64 | Body checks delivered. |
+| `fo_tot` | Float64 | Face-offs taken. |
 | `fow` | Float64 | Number of face-offs won. |
 | `fol` | Float64 | Face-offs lost. |
+| `num_pen` | Float64 | Number of penalties. |
 | `fo_perc` | Float64 | Face-off win %. |
+| `ms` | Float64 | Missed shots (wide + blocked). |
+| `bk_s` | Float64 | Number of blocked shots. |
 | `ga` | Float64 | Number of goals conceded (goals against). |
 | `soga` | Float64 | Shots on goal against. |
 | `spga` | Float64 | Unverified goalie column (box score). |
 | `svs` | Float64 | Number of saves made by the goalie. |
 | `svs_perc` | Float64 | Save percentage of the game as a FRACTION 0-1 (e.g. '0.9655...'); integer 0 for a goalie without shots. Numeric, but sent as a string in some rows and as a number in others. |
-| `tp` | Float64 | Points (goals + assists). |
-| `shg` | Float64 | Shorthanded goals. |
-| `nep` | Float64 | On ice for goals against (count). |
-| `pop` | Float64 | On ice for goals for (count). |
-| `fo_tot` | Float64 | Face-offs taken. |
-| `num_pen` | Float64 | Number of penalties. |
-| `ms` | Float64 | Missed shots (wide + blocked). |
-| `bk_s` | Float64 | Number of blocked shots. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

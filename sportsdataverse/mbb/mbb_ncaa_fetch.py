@@ -737,12 +737,17 @@ _STOP_AFTER: dict[type[Exception], tuple[int, type[AssetFetchError]]] = {
 # rotating on it relaunches the browser AND spends a fresh Terms acceptance from
 # the site-wide budget -- so retry once on the same page first. A second drop in a
 # row is the proxy, and raises (rotates) exactly as before.
+# Browser transports have independent exception hierarchies. Never turn a
+# Python implementation error into a page failure or exhaust the proxy pool.
+_IMPLEMENTATION_ERRORS = (AssertionError, AttributeError, NameError, TypeError, NotImplementedError)
 _DROPPED_FETCH = "TypeError: Failed to fetch"
 
 
 def _fetch_in_page(page: Any, url: str) -> "tuple[int, str]":
     try:
         result = page.evaluate(_RAW_FETCH_JS, url)
+    except _IMPLEMENTATION_ERRORS:
+        raise
     except Exception as exc:  # only a dropped request is retried
         if _DROPPED_FETCH not in str(exc):
             raise
@@ -780,6 +785,8 @@ def _raw_fetch(page: Any, url: str, nav_timeout_ms: int) -> "tuple[int, str]":
             with page.expect_navigation(timeout=nav_timeout_ms) as nav:
                 page.click("#stats-access-button")
             landed = nav.value
+    except _IMPLEMENTATION_ERRORS:
+        raise
     except Exception as exc:
         raise _TermsAcceptError(f"stats.ncaa.org terms acceptance failed: {url}: {exc}") from exc
     if landed is not None and landed.url == url:
@@ -950,7 +957,7 @@ class _PlaywrightTransport:
             _keep_shared_files(self._temp_dir.name)
             try:
                 self._temp_dir.cleanup()
-            except Exception:  # noqa: BLE001 - Chromium may still be writing into it
+            except OSError:  # Chromium may still be writing into it
                 # Our PID is alive, so the orphan sweep would never reclaim this dir;
                 # remove what we can now rather than strand it for the process lifetime.
                 shutil.rmtree(self._temp_dir.name, ignore_errors=True)
@@ -1226,15 +1233,11 @@ class NcaaFetcher:
                 status, text = transport(url, proxies, headers)
                 if _is_server_error(status, text):
                     raise _ServerErrorAnswer(f"stats.ncaa.org answered HTTP {status}: {url}")
+            except _IMPLEMENTATION_ERRORS:
+                raise
             except (ImportError, _TermsGateError):
-                # A missing optional dependency is a SETUP error, not a transport
-                # error, and no amount of proxy rotation installs patchright.
-                # Rotating on it burned the whole pool (with backoff between each
-                # attempt) and then reported the real cause under a "failed after
-                # rotating proxies" headline -- which reads as a ban and sends the
-                # reader hunting for an IP problem that does not exist. Re-raise so
-                # the install instruction from _ensure_page is the error. Same for
-                # the Terms gate: no proxy rotation gets past it.
+                # Rotating cannot install a dependency or clear a terms gate.
+                # Preserve the setup hint instead of reporting pool exhaustion.
                 raise
             except Exception as exc:  # rotate on any transport failure
                 last_err = str(exc)

@@ -1,0 +1,123 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RUSHING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RUSHING_ATTEMPTS",
+    "displayName": "Rushing Attempts",
+    "abbreviation": "Att",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RUSHING_YARDS",
+    "displayName": "Rushing Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "BUF",
+       "displayName": "Buffalo",
+       "location": "Buffalo",
+       "nickname": "Bills",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/5W2D52lQL1wk3NlBqgzttA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "547"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "BAL",
+       "displayName": "Baltimore",
+       "location": "Baltimore",
+       "nickname": "Ravens",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/baltimore/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/.iP3RKY3t.Afvcxy3BjtqA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BAL.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "507"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CHI",
+       "displayName": "Chicago",
+       "location": "Chicago",
+       "nickname": "Bears",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/chicago/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/xTfrBp2ZL6dXCEOW6aIHFA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20230905/500px/bears_new.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "505"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -305,13 +305,13 @@ df.sort((pl.col("valid_time") - ko).abs()).head(1)
 
 The observed weather for a venue: US airport METARs at home, ERA5 at the venue abroad.
 
-For a US venue (`country_iso` `US`, or the territories `PR`, `GU`, `MP`, `VI`), the
-METARs (`weather_observed`) of the nearest US airport within `max_station_km` that reported
-in the window, trying up to three. Every other venue, and a US venue with no such airport, gets
-hourly ERA5 at the venue (`weather_reanalysis`). Non-US stations are never fetched: their
-reports fall under WMO Resolution 40. Every row says which path made it: `source`
-(`metar_station` / `era5_reanalysis`) and `source_kind` (`observed_station` / `reanalysis`),
-with `distance_km` from the venue to the station or grid cell.
+For a US venue (`country_iso` `US`, or the territories `PR`, `GU`, `MP`, `VI`), the METARs
+(`weather_observed`) of the nearest US airport within `max_station_km` that reported in the window,
+trying up to three; a station that reports from farther away than that is skipped. Every other venue, and a
+US venue with no such airport, gets hourly ERA5 at the venue (`weather_reanalysis`). Non-US stations
+are never fetched: their reports fall under WMO Resolution 40. Every row says which path made it: `source`
+(`metar_station` / `era5_reanalysis`) and `source_kind` (`observed_station` / `reanalysis`), with
+`distance_km` from the venue to the station or grid cell.
 
 **Parameters**
 

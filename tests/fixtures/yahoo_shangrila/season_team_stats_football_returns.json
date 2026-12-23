@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RETURNS",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PUNT_RETURNS",
+    "displayName": "Punt Returns",
+    "abbreviation": "PR",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PUNT_RETURN_YARDS",
+    "displayName": "Punt Return Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "NYJ",
+       "displayName": "NY Jets",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/ny-jets/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "17"
+       },
+       {
+        "statId": "PUNT_RETURNS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "DAL",
+       "displayName": "Dallas",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/dallas/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "17"
+       },
+       {
+        "statId": "PUNT_RETURNS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CIN",
+       "displayName": "Cincinnati",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cincinnati/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "17"
+       },
+       {
+        "statId": "PUNT_RETURNS",
+        "value": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

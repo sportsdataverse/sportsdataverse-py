@@ -121,7 +121,7 @@ Matches of one matchday.
 | `last_update_date_time` | String | Timestamp of the provider's last update to the match record, as an ISO-8601 string without an offset (e.g., "2025-08-23T22:58:40.453"). |
 | `match_is_finished` | Boolean | Whether the match has been completed. |
 | `match_results` | String | JSON-encoded list of result snapshots for the match (e.g., half-time and final), each with result id, name, type kind, description, order and the points (goals) for team1 and team2. |
-| `goals` | String |  |
+| `goals` | String | JSON-encoded list of goals in the match, each with fields such as the goal id, the score for team1 and team2, and the match minute. |
 | `location` | String |  |
 | `number_of_viewers` | String |  |
 | `group_group_name` | String | Name of the matchday or round grouping the match belongs to (e.g., "1. Spieltag"). |
@@ -213,7 +213,7 @@ Last change timestamp (bare ISO string).
 
 | col_name | type | description |
 |---|---|---|
-| `value` | String |  |
+| `value` | String | Date and time of the last change to the OpenLigaDB data for the requested league, season and group, as an ISO 8601 string with no time zone offset. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -250,10 +250,10 @@ All leagues (shortcut, season, sport).
 |---|---|---|
 | `league_id` | String | Numeric identifier the source assigns to the league season entry. |
 | `league_name` | String | Display name of the league. |
-| `league_shortcut` | String |  |
-| `league_season` | String |  |
+| `league_shortcut` | String | Short code OpenLigaDB uses for the league, such as `bl1`. |
+| `league_season` | String | Season of the league entry as a four-digit year, the starting year when the season spans two years, such as `2007` for 2007/2008. |
 | `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_sport_name` | String |  |
+| `sport_sport_name` | String | Name of the sport the league belongs to, in German, such as `Fußball`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -295,12 +295,12 @@ One match.
 | `league_id` | String | Provider identifier of the league season the match belongs to, stored as text. |
 | `league_name` | String | Full name of the league season (e.g., "1. Fußball-Bundesliga 2025/2026"). |
 | `league_season` | Int64 | Starting year of the league season (e.g., 2025 for 2025/2026). |
-| `league_shortcut` | String |  |
+| `league_shortcut` | String | Short code the provider uses for the league the match belongs to, such as `bl1` for the 1. Fußball-Bundesliga. |
 | `match_date_time_utc` | String | Scheduled kickoff as an ISO-8601 UTC timestamp with a trailing Z (e.g., "2025-08-23T13:30:00Z"). |
 | `last_update_date_time` | String | Timestamp of the provider's most recent update to the match record, as a local ISO-8601 string with fractional seconds. |
 | `match_is_finished` | Boolean | Whether the match has been completed. |
 | `match_results` | String | JSON-encoded list of result entries (e.g., half-time and final), each with the points of team 1 and team 2, a result type kind such as "HalfTime", an order id, a result type id and a result name. |
-| `goals` | String |  |
+| `goals` | String | JSON-encoded list of goals in the match, each with fields including a goal id, the score of team 1 and team 2, and the match minute. |
 | `location` | String | Venue of the match as supplied by the provider; null when no venue is recorded. |
 | `number_of_viewers` | String | Reported attendance for the match; null when not recorded. |
 | `group_group_name` | String | Label of the matchday or round the match belongs to (e.g., "1. Spieltag"). |
@@ -362,8 +362,8 @@ Next match of a team (404 text once the season is over).
 | `match_date_time_utc` | String | Scheduled kickoff in UTC as an ISO 8601 string with a trailing Z (e.g., "2026-10-10T13:30:00Z"). |
 | `last_update_date_time` | String | Timestamp of the provider's most recent update to this match record, as an ISO 8601 local-time string with fractional seconds. |
 | `match_is_finished` | Boolean | Whether the match has been completed; false for a fixture that has not yet been played. |
-| `match_results` | String |  |
-| `goals` | String |  |
+| `match_results` | String | List of result entries for the match, stored as text; `[]` when no results are recorded, as for a fixture not yet played. |
+| `goals` | String | List of goals recorded for the match, stored as text; `[]` when none are recorded, as for a fixture not yet played. |
 | `location` | String | Venue information for the match when the provider supplies it; null when no venue is recorded. |
 | `number_of_viewers` | String | Reported attendance for the match; null when not recorded, as is typical before kickoff. |
 | `group_group_name` | String | Label of the matchday or round the match belongs to (e.g., "5. Spieltag"). |
@@ -426,7 +426,7 @@ All matches of a season.
 | `last_update_date_time` | String | Timestamp of the provider's most recent update to the match record (e.g., "2025-08-23T22:58:40.453"). |
 | `match_is_finished` | Boolean | Whether the match has been completed. |
 | `match_results` | String | JSON-encoded list of result entries (e.g., half-time and final), each with result id, name, type, order, description and the points or goals for each team. |
-| `goals` | String |  |
+| `goals` | String | JSON-encoded list of goals in the match, each with goal id, the score for each team and the match minute, among other fields. |
 | `location` | String |  |
 | `number_of_viewers` | String |  |
 | `group_group_name` | String | Name of the round or matchday the match belongs to (e.g., "1. Spieltag"). |
@@ -478,18 +478,18 @@ League table.
 
 | col_name | type | description |
 |---|---|---|
-| `team_info_id` | String |  |
-| `team_name` | String |  |
-| `short_name` | String |  |
-| `team_icon_url` | String |  |
-| `points` | Int64 |  |
-| `opponent_goals` | Int64 |  |
-| `goals` | Int64 |  |
-| `matches` | Int64 |  |
-| `won` | Int64 |  |
-| `lost` | Int64 |  |
-| `draw` | Int64 |  |
-| `goal_diff` | Int64 |  |
+| `team_info_id` | String | OpenLigaDB id of the team, as a string. |
+| `team_name` | String | Full name of the team, such as FC Bayern München. |
+| `short_name` | String | Short name of the team, such as Bayern. |
+| `team_icon_url` | String | URL of the team's logo image. |
+| `points` | Int64 | League points the team has in the table, with three for a win and one for a draw. |
+| `opponent_goals` | Int64 | Goals the team conceded across its league matches. |
+| `goals` | Int64 | Goals the team scored across its league matches. |
+| `matches` | Int64 | League matches the team has played. |
+| `won` | Int64 | League matches the team won. |
+| `lost` | Int64 | League matches the team lost. |
+| `draw` | Int64 | League matches the team drew. |
+| `goal_diff` | Int64 | Goal difference, as goals scored minus goals conceded; positive when the team scored more than it conceded. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -527,9 +527,9 @@ Teams of a league-season.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | ESPN numeric identifier for the team. |
-| `team_name` | String |  |
+| `team_name` | String | Full name of the team, such as 1. FC Köln. |
 | `short_name` | String | Shortened name of the team. |
-| `team_icon_url` | String |  |
+| `team_icon_url` | String | URL of the team's logo image. |
 | `team_group_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
