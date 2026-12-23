@@ -1,0 +1,190 @@
+"""College baseball and softball plays against a second company's box: ESPN's.
+
+``boxscore_parity_sources`` grades ``ncaa_baseball_pbp`` against the NCAA's own individual stats page. This module
+puts an ESPN ``summary`` payload (``sports/baseball/{college-baseball,college-softball}/summary``) on the same keys:
+
+* :func:`espn_box` -- ESPN's team and batter box, on the keys of ``ncaa_baseball_box``.
+* :func:`espn_plays` -- ESPN's own play rows. They carry the school scorer's wording, so the stats.ncaa.org parser
+  reads them, and ESPN adds its own count of outs, which the text can be graded on.
+* :func:`grade_outs` -- the parser's outs against ESPN's count, play by play.
+
+The two boxes come from different companies but can start from the same scorer's file, so agreement shows that the
+plays add up, not that the scorer was right.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any, Mapping
+
+import polars as pl
+
+from sportsdataverse.baseball.college_baseball.college_baseball_ncaa_pbp import decompose_college_baseball_plays
+from tools.validation.checks.boxscore_parity_sources import _surname
+
+c = pl.col
+
+#: Our stat name -> ESPN's name in ``boxscore.teams[].statistics[name=batting]``.
+ESPN_TEAM = {
+    **{"ab": "atBats", "r": "runs", "h": "hits", "2b": "doubles", "3b": "triples", "hr": "homeRuns", "rbi": "RBIs"},
+    **{"bb": "walks", "hbp": "hitByPitch", "k": "strikeouts", "sf": "sacFlies", "sh": "sacHits"},
+    **{"sb": "stolenBases", "cs": "caughtStealing"},
+}
+#: Our stat name -> ESPN's column in ``boxscore.players[].statistics[type=batting]``.
+ESPN_PLAYER = {"ab": "AB", "r": "R", "h": "H", "hr": "HR", "rbi": "RBI", "bb": "BB", "k": "K"}
+
+
+_ESPN_NAME = r"[A-Z]\. [A-Z][\w.'\u2019-]*(?: [A-Z][\w.'\u2019-]*)*"
+#: ESPN writes its own play text for the softball games it scores pitch by pitch (2022 on: "A. Yoder to second"). Each
+#: pair turns one of its phrases into the school scorer's.
+_ESPN_WORDING = [
+    (re.compile(p), r)
+    for p, r in (
+        # "homered to center, C. Fagan, E. Ritter and J. Bailey scored": three runs
+        (rf"({_ESPN_NAME}),? and (?={_ESPN_NAME} scored)", r"\1 scored, "),
+        (rf"(?<=, )({_ESPN_NAME}), (?={_ESPN_NAME} scored)", r"\1 scored, "),
+        (rf"(?<=on error)\. (?={_ESPN_NAME} (?:scored|advanced|out)\b)", "; "),
+        (rf"^({_ESPN_NAME}) safe (?:at \w+ )?on (?=(?:throwing |fielding )?error\b)", r"\1 reached on a "),
+        (r"\bpicked off (first|second|third)\b", r"out at \1, picked off"),
+        (rf", (?={_ESPN_NAME} (?: ?out|to|scored|tagged|safe|advanced|doubled)\b)", "; "),
+        (rf"((?:^|; ){_ESPN_NAME}) to (second|third)\b", r"\1 advanced to \2"),
+        (r"\btagged out at\b|  out at\b", " out at"),
+        (r"\bdoubled off (first|second|third)\b", r"out at \1"),
+        (r"\breached on (?:an? )?(?:bunt|infield) single\b", "singled"),
+        (r"\breached fielder's choice\b", "reached on a fielder's choice"),
+        (r"\bsacrificed\b[^,;]*, safe at first on (error[^,;.]*)", r"reached on a \1, SAC, bunt"),
+        (r"\bsafe at first on\b", "reached on a"),
+        (r"\bsacrificed\b|\bhit sacrifice bunt\b", "grounded out, SAC, bunt"),
+        (r"\bautomatic out (first|second|third)\b", r"out at \1"),
+        (r"\bcaught stealing ?(second|third|home)\b", r"out at \1, caught stealing"),
+        (r" on runner's fielder's choice\b", ""),
+        (r"\bhit (?=sacrifice fly\b)", "hit a "),
+        (r"^(?:- )?(?:[A-Z]{1,2} )?(\S+) relieved pitcher\.$", r"\1 to p."),
+        (r"^(\S+) catching\.$", r"\1 to c."),
+        (
+            r"^(\S+) (?:in|at) ((?:left|center|right) field|first base|second base|third base|shortstop)\.$",
+            r"\1 to dh.",
+        ),
+        (r"^(.+) hit for .*$", r"\1 pinch hit for X."),
+        (r"^(.+) ran for .*$", r"\1 pinch ran for X."),
+    )
+]
+
+
+def _scorer_wording(text: str) -> str:
+    for pattern, replacement in _ESPN_WORDING:
+        text = pattern.sub(replacement, text)
+    return text
+
+
+def _whole(value: Any) -> "int | None":
+    text = str(value if value is not None else "")
+    return int(text) if text.isdigit() else None
+
+
+def _sides(payload: Mapping[str, Any]) -> "dict[str, str]":
+    """ESPN team id -> ``home`` / ``away``."""
+    competition = payload["header"]["competitions"][0]
+    return {str(t["team"]["id"]): t["homeAway"] for t in competition["competitors"]}
+
+
+def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, pl.DataFrame]":
+    """ESPN's team and batter box for one game.
+
+    Args:
+        payload: Raw ``summary`` payload.
+        game_id: Id to stamp on every row (the stats.ncaa.org contest id when grading NCAA plays).
+
+    Returns:
+        ``(team, player)``; ``team_id`` is ``home`` or ``away`` and ``player_id`` the folded last name. Teammates who
+        share a last name are left out of the player frame, since the plays cannot tell them apart. A side ESPN has
+        no box for is absent, and ``sf`` / ``sh`` are null when ESPN counts none for either side.
+    """
+    sides, teams, players = _sides(payload), [], []
+    box = payload.get("boxscore") or {}
+    for t in box.get("teams") or []:
+        batting = next((s.get("stats") for s in t.get("statistics") or [] if s.get("name") == "batting"), None)
+        if batting:
+            got = {s["name"]: s.get("displayValue") for s in batting}
+            row = {k: _whole(got.get(v)) for k, v in ESPN_TEAM.items()}
+            teams.append({"game_id": game_id, "team_id": sides[str(t["team"]["id"])], **row})
+    for t in box.get("players") or []:
+        for block in t.get("statistics") or []:
+            if block.get("type") != "batting":
+                continue
+            for a in block.get("athletes") or []:
+                got = dict(zip(block["names"], a.get("stats") or [], strict=False))
+                row = {k: _whole(got.get(v)) for k, v in ESPN_PLAYER.items()}
+                name = (a.get("athlete") or {}).get("displayName")
+                players.append({"game_id": game_id, "team_id": sides[str(t["team"]["id"])], "name": name, **row})
+    key = {"game_id": pl.String, "team_id": pl.String}
+    team = pl.DataFrame(teams, schema={**key, **dict.fromkeys(ESPN_TEAM, pl.Int64)})
+    if (((payload.get("header") or {}).get("season") or {}).get("year") or 0) >= 2020:
+        # ESPN prints 0 for every sacrifice since then: a game with none on either side is unchecked, not zero
+        team = team.with_columns(pl.when(c(k).sum() > 0).then(c(k)).alias(k) for k in ("sf", "sh"))
+    player = pl.DataFrame(players, schema={**key, "name": pl.String, **dict.fromkeys(ESPN_PLAYER, pl.Int64)})
+    player = (
+        player.with_columns(player_id=_surname(c("name")))
+        .filter(c("player_id").is_not_null() & (pl.len().over("game_id", "team_id", "player_id") == 1))
+        .select("game_id", "team_id", "player_id", *ESPN_PLAYER)
+    )
+    return team, player
+
+
+def espn_plays(payload: Mapping[str, Any], game_id: str) -> pl.DataFrame:
+    """ESPN's play rows read by the stats.ncaa.org play parser.
+
+    Args:
+        payload: Raw ``summary`` payload.
+        game_id: Id to stamp on every row.
+
+    Returns:
+        The parser's frame (``batting`` / ``fielding`` are ``home`` / ``away``) plus ``espn_outs``, ESPN's count of
+        outs in the half-inning beside the play. Empty when the game has no plays.
+    """
+    rows, outs = [], []
+    for p in payload.get("plays") or []:
+        half = str((p.get("period") or {}).get("type") or "").lower()
+        if (p.get("type") or {}).get("text") != "Play Result" or not p.get("text") or half not in ("top", "bottom"):
+            continue
+        away = half == "top"
+        rows.append(
+            {
+                "contest_id": game_id,
+                "inning": (p.get("period") or {}).get("number"),
+                "inning_top_bot": "top" if away else "bot",
+                "batting": "away" if away else "home",
+                "fielding": "home" if away else "away",
+                "score_away": p.get("awayScore"),
+                "score_home": p.get("homeScore"),
+                "description": _scorer_wording(p["text"]),
+            }
+        )
+        outs.append(p.get("outs"))
+    return decompose_college_baseball_plays(rows).with_columns(pl.Series("espn_outs", outs, dtype=pl.Int64))
+
+
+def grade_outs(plays: pl.DataFrame) -> pl.DataFrame:
+    """The parser's outs against ESPN's own count, one row per play.
+
+    ESPN shows the outs *before* the play in most games (never above two) and *after* it in the 2026 softball feed
+    (up to three), so each game is read by the largest count it reaches. A roster row may say 0, or follow the third
+    out, so it is left out of the count and not graded; an out hidden in one shows up on the play before it.
+
+    Args:
+        plays: One or more games from :func:`espn_plays`.
+
+    Returns:
+        ``plays`` plus ``espn_change`` (the outs ESPN's count moves by; a half-inning's last play takes it to three,
+        and the game's last half-inning may stop short, so its last play is null) and ``outs_ok``.
+    """
+    half = ["contest_id", "inning", "inning_top_bot"]
+    order = pl.struct("inning", bottom=c("inning_top_bot") == "bot")
+    last_half = order == order.max().over("contest_id")
+    count = pl.when(c("play_type") != "substitution").then(c("espn_outs")).cum_max().over(half)
+    following = count.shift(-1).backward_fill().over(half)
+    before = pl.when(following.is_not_null() | last_half).then(following).otherwise(3) - count
+    after = count - count.forward_fill().shift(1).over(half).fill_null(0)
+    return plays.with_columns(
+        espn_change=pl.when(c("espn_outs").max().over("contest_id") == 3).then(after).otherwise(before)
+    ).with_columns(outs_ok=c("espn_change") == c("outs_on_play"))

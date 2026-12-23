@@ -325,6 +325,9 @@ _global:
   gameid: Date-encoded Yahoo composite game id for this row (e.g., "ncaaf.g.202509200023").
   gametime_ticket_url: Gametime affiliate ticket-purchase URL for the event or team.
   golf_tournament: Alias template Yahoo serves the golf-tournament page under for this league.
+  goalie_out_first: First name of the goalie leaving the ice on a goalie change.
+  goalie_out_id: Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`.
+  goalie_out_last: Last name of the goalie leaving the ice on a goalie change.
   has_points: True when the race pays championship points.
   header_stats_batting: JSON-encoded headline batting statistics shown at the top of the player's page.
   header_stats_pitching: JSON-encoded headline pitching statistics shown at the top of the player's page.
@@ -47515,6 +47518,8 @@ load_mlb_pbp:
   post_on_first_id: Person id on first base after the plate appearance; null when unoccupied.
   post_on_second_id: Person id on second base after the plate appearance; null when unoccupied.
   post_on_third_id: Person id on third base after the plate appearance; null when unoccupied.
+  game_type: statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship
+    series, `W` World Series), from the season's `mlb_schedules` release; null when that release has no such game.
 load_mlb_pitches:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pbp and mlb_runners.
@@ -103798,14 +103803,15 @@ decompose_college_baseball_plays:
     (1-2 KBFX).").
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
-  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present
-    (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field").
+  fielded_position: Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after
+    "putout by"), or the field location the ball was hit to when the text names no fielder; on a hit, where the ball went,
+    not who made a later throw; never a base a runner reached.
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
   inning: Inning the play occurred in, counting from 1.
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
-  is_double_play: True when the description mentions a double play.
+  is_double_play: True when the batter's own clause says double play, including a strikeout or a hit that ends in one.
   is_hit: True when the batter got a hit (single, double, triple or home run).
   is_out: True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row
     of their own.
@@ -103821,7 +103827,8 @@ decompose_college_baseball_plays:
     inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true.
   rbi: Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0
     when absent).
-  runners_advanced: List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second").
+  runners_advanced: List of bases gained on the play without scoring, each formatted "<runner>-><base>" (e.g., "Smith->second"),
+    including the batter's own extra bases, steals of second and third, and every base of a runner who moves twice.
   runs_scored: 'Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring
     or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score.'
   sac_type: Kind of sacrifice, "bunt" or "fly"; null when the play is not one.
@@ -104009,6 +104016,10 @@ fox_mbb_boxscore:
   stat_group: Text of the first header cell of the Fox boxscore table the row came from, which labels that table's group of
     player rows, as shown in the feed rather than cleaned like the stat names.
 fox_mbb_pbp:
+  left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null.
+    The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
+  right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null.
+    The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games.
   left_team: Abbreviation of the team shown in the left column of the period's play list. It is taken from the period group,
     so every play in that period carries the same value.
   right_team: Abbreviation of the team shown in the right column of the period's play list. It is taken from the period group,
@@ -104072,6 +104083,10 @@ fox_nba_boxscore:
   stat_group: Label from the first header cell of the Fox boxscore table the row came from, naming the stat group of that table.
     It is the same for every player-stat row parsed from that table.
 fox_nba_pbp:
+  left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null.
+    The left team is the away team. A 0-0 score is null.
+  right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null.
+    The right team is the home team. A 0-0 score is null.
   left_team: Abbreviation of the team shown in the left column of Fox's play-by-play layout. It is taken from the period group,
     so every play in a period carries the same value.
   right_team: Abbreviation of the team shown in the right column of Fox's play-by-play layout. It is taken from the period group,
@@ -104136,6 +104151,10 @@ fox_nhl_boxscore:
   stat: Stat name taken from the boxscore table's column header after the first, lowercased with runs of non-word characters
     replaced by underscores (an empty header becomes "v"). Pairs with `value` to give one stat per row.
 fox_nhl_pbp:
+  left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The left team is the away team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score.
+  right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The right team is the home team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score.
   left_team: Abbreviation of the team shown in the left column of the play-by-play for this period, repeated on every play in
     the period. Taken from the feed's period group.
   play_text: Free-text description of the play as written in the play-by-play feed.
@@ -104171,6 +104190,10 @@ fox_nhl_team_stats:
   stat_abbreviation: Short abbreviation of the leader stat as Fox labels it (the leader entry's statAbbreviation), e.g. a column-header
     code for the stat.
 fox_wbb_pbp:
+  left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The left team is the away team, except at some neutral sites. A 0-0 score is null.
+  right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The right team is the home team, except at some neutral sites. A 0-0 score is null.
   left_team: Abbreviation of the team in the left score column of Fox's play-by-play layout, taken from the period group and
     repeated on every play in that period.
   right_team: Abbreviation of the team in the right score column of Fox's play-by-play layout, taken from the period group and
@@ -104186,6 +104209,10 @@ fox_wbb_team_stats:
   stat_abbreviation: Short abbreviation Fox shows for the stat this leader row ranks, as text, taken from the leader entry's
     statAbbreviation field.
 fox_wnba_pbp:
+  left_score: Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The left team is the away team. A 0-0 score is null.
+  right_score: Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null.
+    The right team is the home team. A 0-0 score is null.
   left_team: Abbreviation of the team shown in the left column of the period's play list, taken from the period group's leftTeamAbbr.
   right_team: Abbreviation of the team shown in the right column of the period's play list, taken from the period group's rightTeamAbbr.
 fox_wnba_standings:

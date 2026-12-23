@@ -32,6 +32,13 @@ class _GameData(_TypedDict, total=False):
     awayTeamNameAlt: str
 
 
+_LIST_SECTIONS = (
+    "plays", "seasonseries", "videos", "broadcasts", "pickcenter", "onIce", "againstTheSpread", "odds",
+    "winprobability", "teamInfo", "espnWP", "leaders",
+)  # fmt: skip
+_DICT_SECTIONS = ("boxscore", "format", "gameInfo", "article", "header", "season", "standings")
+
+
 def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     """espn_nhl_pbp() - Pull the game by id. Data from API endpoints - `nhl/playbyplay`, `nhl/summary`
 
@@ -96,22 +103,9 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     pbp_txt = {}
     summary_url = f"http://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event={game_id}"
     summary = _download_json(download, summary_url, **kwargs)
-    for k in [
-        "plays",
-        "seasonseries",
-        "videos",
-        "broadcasts",
-        "pickcenter",
-        "onIce",
-        "againstTheSpread",
-        "odds",
-        "winprobability",
-        "teamInfo",
-        "espnWP",
-        "leaders",
-    ]:
+    for k in _LIST_SECTIONS:
         pbp_txt[k] = key_check(obj=summary, key=k, replacement=np.array([]))
-    for k in ["boxscore", "format", "gameInfo", "article", "header", "season", "standings"]:
+    for k in _DICT_SECTIONS:
         pbp_txt[k] = key_check(obj=summary, key=k, replacement={})
     for k in ["news", "shop"]:
         if k in pbp_txt.keys():
@@ -170,10 +164,13 @@ def nhl_pbp_disk(game_id: int | str, path_to_json: str | os.PathLike[str]) -> di
 
 
 def helper_nhl_pbp(game_id: int, pbp_txt: dict) -> dict:
+    # a summary saved as ESPN sent it leaves out the sections it had nothing for
+    pbp_txt = {**{k: [] for k in _LIST_SECTIONS}, **{k: {} for k in _DICT_SECTIONS}, **pbp_txt}
     init = helper_nhl_pickcenter(pbp_txt)
     pbp_txt, init = helper_nhl_game_data(pbp_txt, init)
 
-    if (pbp_txt["playByPlaySource"] != "none") & (len(pbp_txt["plays"]) > 1):
+    # 2002-03 and 2003-04 say playByPlaySource "none" and still carry their goals and penalties
+    if len(pbp_txt["plays"]) > 0:
         pbp_txt = helper_nhl_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()
@@ -293,7 +290,8 @@ def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dic
         .with_columns(
             game_id=pl.lit(game_id).cast(pl.Int32),
             id=(pl.col("id").cast(pl.Int64)),
-            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int32),
+            # 2009-10 to 2015-16 number their plays past Int32 ("100001937165130")
+            sequenceNumber=pl.col("sequenceNumber").cast(pl.Int64),
             season=pl.lit(pbp_txt["header"]["season"]["year"]).cast(pl.Int32),
             seasonType=pl.lit(pbp_txt["header"]["season"]["type"]),
             homeTeamId=pl.lit(init["homeTeamId"]).cast(pl.Int32),

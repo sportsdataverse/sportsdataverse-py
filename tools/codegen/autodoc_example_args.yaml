@@ -196,7 +196,7 @@ nba:
   espn_nba_game_rosters: {game_id: 401585183}  # 25 rows x 92 cols
   fox_nba_boxscore: {game_id: '106422'}  # 326 rows x 7 cols
   fox_nba_odds: {game_id: "106422"}  # 2 rows x 5 cols
-  fox_nba_pbp: {game_id: '106422'}  # 448 rows x 10 cols
+  fox_nba_pbp: {game_id: '106422'}  # 448 rows x 12 cols
   fox_nba_standings: {team_id: '1'}  # 30 rows x 11 cols
   fox_nba_team_gamelog: {team_id: '1'}  # 165 rows x 8 cols
   fox_nba_team_roster: {team_id: '1'}  # 21 rows x 9 cols
@@ -363,7 +363,7 @@ wnba:
   wnba_live_boxscore: {game_id: "1022600097"}
   fox_wnba_boxscore: {game_id: "2278"}  # 392 rows x 7 cols
   fox_wnba_odds: {game_id: "2278"}  # 2 rows x 5 cols
-  fox_wnba_pbp: {game_id: "2278"}  # 374 rows x 10 cols
+  fox_wnba_pbp: {game_id: "2278"}  # 374 rows x 12 cols
   fox_wnba_standings: {team_id: "3"}  # 30 rows x 16 cols
   fox_wnba_team_gamelog: {team_id: "3"}  # 165 rows x 8 cols
   fox_wnba_team_roster: {team_id: "3"}  # 14 rows x 9 cols
@@ -440,7 +440,7 @@ mbb:
   ncaa_mbb_team_ids: {}  # 6006 rows x 4 cols
   fox_mbb_boxscore: {game_id: 262052}  # 314 rows x 7 cols
   fox_mbb_odds: {game_id: 262052}  # 2 rows x 5 cols
-  fox_mbb_pbp: {game_id: 262052}  # 333 rows x 10 cols
+  fox_mbb_pbp: {game_id: 262052}  # 333 rows x 12 cols
   fox_mbb_standings: {team_id: 27}  # 18 rows x 13 cols
   fox_mbb_team_gamelog: {team_id: 27}  # 110 rows x 8 cols
   fox_mbb_team_roster: {team_id: 27}  # 16 rows x 8 cols
@@ -641,7 +641,7 @@ wbb:
   transfer_cohort: {rosters: {$call: wbb.wbb_box_bpm, args: {seasons: [2025, 2026]}}}  # 1104 rows x 5 cols
   fox_wbb_boxscore: {game_id: "389046"}  # 300 rows x 7 cols
   fox_wbb_odds: {game_id: "389046"}  # 2 rows x 5 cols
-  fox_wbb_pbp: {game_id: "389046"}  # 297 rows x 10 cols
+  fox_wbb_pbp: {game_id: "389046"}  # 297 rows x 12 cols
   fox_wbb_standings: {team_id: "11"}  # 11 rows x 13 cols
   fox_wbb_team_gamelog: {team_id: "11"}  # 110 rows x 8 cols
   fox_wbb_team_roster: {team_id: "11"}  # 13 rows x 7 cols
@@ -722,7 +722,7 @@ nhl:
   nhl_edge_skating_value: {season: 2024}  # 0 rows x 8 cols (schema-only: no producer for detail_frames)
   fox_nhl_boxscore: {game_id: "44398"}  # 438 rows x 7 cols
   fox_nhl_odds: {game_id: "44398"}  # 2 rows x 5 cols
-  fox_nhl_pbp: {game_id: "44398"}  # 817 rows x 10 cols
+  fox_nhl_pbp: {game_id: "44398"}  # 817 rows x 12 cols
   fox_nhl_team_roster: {team_id: "1"}  # 22 rows x 9 cols
   fox_nhl_standings: {team_id: "1"}  # 128 rows x 24 cols
   fox_nhl_team_gamelog: {team_id: "1"}  # 50 rows x 8 cols

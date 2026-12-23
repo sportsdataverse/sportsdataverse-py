@@ -11,7 +11,7 @@
 
 Captured 2026-10-13 from `site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=<id>`,
 trimmed to the keys the clock path reads (`header`, `plays`, `boxscore`, `gameInfo`, `pickcenter`,
-`odds`, `format`); other parser keys take their defaults. `plays` is unmodified. Used by
+`odds`, `format`); other parser keys take their defaults. `plays` is unmodified in the two 2024-25 files. Used by
 `tests/nhl/test_nhl_pbp.py`.
 
 | File | Game | Why |
@@ -19,7 +19,12 @@ trimmed to the keys the clock path reads (`header`, `plays`, `boxscore`, `gameIn
 | `summary_401672983.json` | 2024-05-23 EDM 3 at DAL 2 (2OT), WCF G1, season type 3; NHL id 2023030321 | playoff overtime is 20:00 (P4 runs 0:00 -> 20:00) |
 | `summary_401688272.json` | 2025-01-11 DAL at MTL (MTL home), shootout, season type 2; NHL id 2024020673 | regular-season overtime ends at 5:00; the shootout (P5) clock is 0:00 on every row |
 
-ESPN's NHL `clock.displayValue` is elapsed time in the period; every period opens with a 0:00
+Captured 2026-12-23 from the same address, one game from each older shape of the feed (`test_every_play_of_the_older_seasons_is_read`):
+`summary_221121014.json` (2002-03) and `summary_231121002.json` (2003-04) list goals and penalties only and call their
+source "none"; `summary_291120002.json` (2009-10), `summary_400442646.json` (2013-14) and `summary_400815181.json`
+(2015-16) number plays above the 32-bit limit. Those three keep their first 40 plays.
+
+In the 2024-25 files `clock.displayValue` is elapsed time in the period; every period opens with a 0:00
 `Period Start` row and closes with a `Period End` row at the period's length.
 
 ## NHL API play-by-play of the same games
