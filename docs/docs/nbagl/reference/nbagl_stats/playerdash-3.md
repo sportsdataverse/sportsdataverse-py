@@ -1,7 +1,7 @@
 ---
 title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Player dashboards: playerdashboardbygeneralsplits"
 sidebar_label: "Player dashboards: playerdashboardbygeneralsplits"
-sidebar_position: 11
+sidebar_position: 12
 description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Player dashboards: playerdashboardbygeneralsplits — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -51,32 +51,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -119,32 +119,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -187,32 +187,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -255,32 +255,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -323,32 +323,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -391,32 +391,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |
@@ -459,32 +459,32 @@ Player dashboard by general splits.
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
 | `group_value` | String | Specific grouping value for this dashboard or split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `dd2` | Int64 | Double-doubles for the requested NBA or WNBA Stats split. |
 | `td3` | Int64 | Triple-doubles for the requested NBA or WNBA Stats split. |

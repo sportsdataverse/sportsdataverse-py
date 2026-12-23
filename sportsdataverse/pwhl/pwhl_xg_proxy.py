@@ -1200,6 +1200,9 @@ def pwhl_shot_xg(
     Returns:
         One row per on-net shot with the :data:`_SHOT_XG_SCHEMA` columns, in
         pbp order. Zero-row (typed) when ``pbp`` is empty or has no shot rows.
+        ``empty_net`` and ``penalty_shot`` are ``"1"`` / ``"0"`` on shots that
+        scored and null on the rest: the feed records them for goals only. A
+        penalty shot is its own event in the feed, so it has no row here.
 
     Example:
         Quick start::
@@ -1222,7 +1225,12 @@ def pwhl_shot_xg(
         model = fit_pwhl_coord_xg(pbp, calibrate_strength=calibrate_strength)
 
     enriched = _add_preshot_context(pbp)
-    shots = enriched.filter(pl.col("event") == "shot")
+    # HockeyTech flags empty-net and penalty-shot goals on the `goal` row that follows the scoring shot.
+    next_is_goal = pl.col("event").shift(-1).over("game_id") == "goal"
+    shots = enriched.with_columns(
+        pl.coalesce(pl.col(c), pl.when(next_is_goal).then(pl.col(c).shift(-1).over("game_id"))).alias(c)
+        for c in ("empty_net", "penalty_shot")
+    ).filter(pl.col("event") == "shot")
     if shots.height == 0:
         out = pl.DataFrame(schema=_SHOT_XG_SCHEMA)
         return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
