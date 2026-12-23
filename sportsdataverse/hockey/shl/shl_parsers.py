@@ -375,6 +375,9 @@ def parse_shl_schedule(raw: Any, *, return_as_pandas: bool = False, columns: Opt
                 row.update(_flatten(v, _TEAM_PREFIX[k]))
             else:
                 row.update(_flatten({k: v}))
+        for key in [k for k in row if k.endswith("_score")]:
+            if row[key] in ("N/A", ""):  # an unplayed game's score, on the upcoming-games route
+                row[key] = None
         rows.append(row)
     return _finish(_frame(rows), columns, return_as_pandas)
 

@@ -1,0 +1,252 @@
+{
+ "data": {
+  "tennisTournaments": [
+   {
+    "gender": "WOMEN",
+    "eventGroupId": "ten.e.2041",
+    "displayName": "Brisbane International presented by Evie",
+    "matchType": "DOUBLES",
+    "surface": "Hard",
+    "startTime": "2026-01-02T18:00:00-06:00",
+    "endTime": "2026-01-10T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Su-Wei Hsieh",
+      "playerId": "ten.p.3702"
+     },
+     {
+      "displayName": "Jelena Ostapenko",
+      "playerId": "ten.p.5714"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/brisbane-international-presented-by-evie/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/brisbane-international-presented-by-evie/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Mirra Andreeva",
+      "playerId": "ten.p.34416"
+     },
+     {
+      "displayName": "Diana Shnaider",
+      "playerId": "ten.p.34465"
+     }
+    ],
+    "venue": {
+     "country": "Australia",
+     "city": "Brisbane",
+     "state": null
+    }
+   },
+   {
+    "gender": "WOMEN",
+    "eventGroupId": "ten.e.2044",
+    "displayName": "ASB Classic",
+    "matchType": "DOUBLES",
+    "surface": "Hard",
+    "startTime": "2026-01-03T18:00:00-06:00",
+    "endTime": "2026-01-11T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Hanyu Guo",
+      "playerId": "ten.p.32779"
+     },
+     {
+      "displayName": "Kristina Mladenovic",
+      "playerId": "ten.p.4724"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/asb-classic/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/asb-classic/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Xinyu Jiang",
+      "playerId": "ten.p.32717"
+     },
+     {
+      "displayName": "Fang-Hsien Wu",
+      "playerId": "ten.p.34486"
+     }
+    ],
+    "venue": {
+     "country": "New Zealand",
+     "city": "Auckland",
+     "state": null
+    }
+   },
+   {
+    "gender": "WOMEN",
+    "eventGroupId": "ten.e.2062",
+    "displayName": "Workday Canberra International",
+    "matchType": "SINGLES",
+    "surface": "Hard",
+    "startTime": "2026-01-03T18:00:00-06:00",
+    "endTime": "2026-01-10T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Joanna Garland",
+      "playerId": "ten.p.34543"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/workday-canberra-international/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/workday-canberra-international/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Aoi Ito",
+      "playerId": "ten.p.35311"
+     }
+    ],
+    "venue": {
+     "country": "Australia",
+     "city": "Canberra",
+     "state": null
+    }
+   },
+   {
+    "gender": "MEN",
+    "eventGroupId": "ten.e.2048",
+    "displayName": "BANK OF CHINA HONG KONG TENNIS OPEN",
+    "matchType": "SINGLES",
+    "surface": "Hard",
+    "startTime": "2026-01-04T18:00:00-06:00",
+    "endTime": "2026-01-11T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Alexander Bublik",
+      "playerId": "ten.p.22096"
+     }
+    ],
+    "alias": null,
+    "previousChampions": [
+     {
+      "displayName": "Alexandre Muller",
+      "playerId": "ten.p.32683"
+     }
+    ],
+    "venue": {
+     "country": "Hong Kong",
+     "city": "Hong Kong",
+     "state": null
+    }
+   },
+   {
+    "gender": "MEN",
+    "eventGroupId": "ten.e.2086",
+    "displayName": "Delray Beach Open by VITACOST.com",
+    "matchType": "DOUBLES",
+    "surface": "Hard",
+    "startTime": "2026-02-15T18:00:00-06:00",
+    "endTime": "2026-02-22T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Austin Krajicek",
+      "playerId": "ten.p.4678"
+     },
+     {
+      "displayName": "Nikola Mektic",
+      "playerId": "ten.p.4726"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/delray-beach-open-by-vitacostcom/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/delray-beach-open-by-vitacostcom/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Miomir Kecmanovic",
+      "playerId": "ten.p.32812"
+     },
+     {
+      "displayName": "Brandon Nakashima",
+      "playerId": "ten.p.33933"
+     }
+    ],
+    "venue": {
+     "country": null,
+     "city": null,
+     "state": null
+    }
+   },
+   {
+    "gender": "WOMEN",
+    "eventGroupId": "ten.e.2119",
+    "displayName": "Austin WTA 125",
+    "matchType": "DOUBLES",
+    "surface": "Hard",
+    "startTime": "2026-03-08T19:00:00-05:00",
+    "endTime": "2026-03-14T07:00:00-05:00",
+    "tournamentStatus": "FINAL",
+    "champions": [],
+    "alias": {
+     "path": "/tennis/2026/austin-wta-125/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/austin-wta-125/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Maria Kozyreva",
+      "playerId": "ten.p.34967"
+     },
+     {
+      "displayName": "Iryna Shymanovich",
+      "playerId": "ten.p.34583"
+     }
+    ],
+    "venue": null
+   },
+   {
+    "gender": "WOMEN",
+    "eventGroupId": "ten.e.2129",
+    "displayName": "Credit One Charleston Open",
+    "matchType": "SINGLES",
+    "surface": null,
+    "startTime": "2026-03-29T19:00:00-05:00",
+    "endTime": "2026-04-05T07:00:00-05:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Jessica Pegula",
+      "playerId": "ten.p.5245"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/credit-one-charleston-open/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/credit-one-charleston-open/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Jessica Pegula",
+      "playerId": "ten.p.5245"
+     }
+    ],
+    "venue": {
+     "country": "United States",
+     "city": "Charleston, SC",
+     "state": null
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

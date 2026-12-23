@@ -1,0 +1,37 @@
+{
+ "data": {
+  "teams": [
+   {
+    "alias": {
+     "path": "/nfl/teams/philadelphia/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "displayName": "Philadelphia",
+    "nickname": "Eagles",
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "teamId": "nfl.t.21",
+    "teamLogoWhite": {
+     "width": 500,
+     "lastUpdated": "2019-07-24T22:12:22-05:00",
+     "imageType": "TEAM_LOGO_WHITE",
+     "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png",
+     "height": 500,
+     "teamId": "nfl.t.21"
+    },
+    "teamLogo": {
+     "width": 500,
+     "lastUpdated": "2019-07-24T22:11:55-05:00",
+     "imageType": "TEAM_LOGO",
+     "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png",
+     "height": 500,
+     "teamId": "nfl.t.21"
+    },
+    "gametimeTicketUrl": "https://gametime.co/philadelphia-eagles-tickets/performers/nflphi?utm_source=yahoo&utm_campaign=yahoo-partnership"
+   }
+  ]
+ },
+ "extensions": {}
+}

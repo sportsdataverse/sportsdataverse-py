@@ -1,12 +1,12 @@
 columns:
 - description: ''
-  name: sport_name
-  type: character
-- description: ''
   name: short_display_name
   type: character
 - description: ''
-  name: suggested_headshot
+  name: sport_name
+  type: character
+- description: ''
+  name: suggested_headshot_url
   type: character
 - description: ''
   name: team_primary_color
@@ -15,7 +15,7 @@ columns:
   name: team_secondary_color
   type: character
 - description: ''
-  name: team_league
+  name: team_league_short_name
   type: character
 kind: dataframe
 schema: playbook_player_social_share

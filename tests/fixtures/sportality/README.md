@@ -5,6 +5,7 @@
 - [Basketligaen fixtures (`www.basketligaen.dk/api`)](#basketligaen-fixtures-wwwbasketligaendkapi)
   - [Truncated route samples (`*.json` beside this file)](#truncated-route-samples-json-beside-this-file)
   - [Full bodies (`full/`)](#full-bodies-full)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -68,3 +69,13 @@ come from these, not from the 3-row samples:
 
 Ten live requests were spent in all: eight for these bodies and two for the runtime smoke test (`sportality_ssgt_uuid` and
 `sportality_game_overview`), each at least 1 s apart.
+
+## Live parser captures (2026-12-23)
+
+Real responses saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`, long lists cut to
+their first rows. Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `player_box.json` | `sportality_player_box(game_uuid='c4hh5nig6t')` |
+| `team_upcoming_games.json` | `sportality_team_upcoming_games(team_uuid='rfo82vr830')` |

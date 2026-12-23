@@ -13,6 +13,15 @@ columns:
 - name: key_year
   type: integer
   description: "Key year."
+- name: is_sport_mlb
+  type: integer
+  description: "1 for a major-league park, 0 otherwise."
+- name: is_sport_milb
+  type: integer
+  description: "1 for a minor-league park, 0 otherwise."
+- name: sport_id
+  type: integer
+  description: "MLB Stats API sport id (1 = MLB)."
 - name: key_bat_side
   type: character
   description: "Key bat side."

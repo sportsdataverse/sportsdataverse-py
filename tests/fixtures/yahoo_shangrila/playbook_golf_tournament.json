@@ -1,0 +1,233 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "EARNINGS",
+    "displayName": "Earnings",
+    "abbreviation": "Earnings",
+    "contextAgnosticAbbreviation": "Earnings",
+    "shortName": "Earnings",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "events": [
+   {
+    "eventGroupId": "golf.e.792",
+    "currentRound": 4,
+    "startTime": "2026-11-25T13:55:00-06:00",
+    "startDate": "2026-11-26-08:00",
+    "endDate": "2026-11-29-08:00",
+    "clubs": [
+     {
+      "name": "The Lakes GC",
+      "country": {
+       "name": "Australia"
+      },
+      "city": "Sydney",
+      "state": null
+     }
+    ],
+    "courses": [
+     {
+      "courseId": 2080,
+      "golfHoles": [
+       {
+        "par": 4,
+        "yardage": 399,
+        "holeNumber": 1
+       },
+       {
+        "par": 4,
+        "yardage": 459,
+        "holeNumber": 2
+       }
+      ],
+      "par": 72,
+      "yardage": 6910
+     }
+    ],
+    "par": 288,
+    "yardage": 27640,
+    "rounds": 4,
+    "name": "BMW Australian PGA Championship",
+    "status": "FINAL",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/bmw-australian-pga-championship/"
+    },
+    "season": 2027,
+    "broadcastChannels": [
+     {
+      "name": "GOLF CHANNEL",
+      "abbr": "GOLFC"
+     }
+    ],
+    "association": "EUROPEAN",
+    "league": {
+     "shortName": "EURO",
+     "fullName": "golf.l.euro"
+    },
+    "scoringSystem": "STROKE",
+    "purse": "1511638.00",
+    "players": [
+     {
+      "playerId": "golf.p.365",
+      "country": {
+       "name": "Australia",
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/MOJXT1rPQirXFi7NtfWEvQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9NDA-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png"
+        }
+       ]
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/SnmJ4QcgrwDjzyPsII7B3g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/xe/i/us/sp/v/golf_cutout/players_l/08202019/365.png.cf.webp"
+      },
+      "displayName": "Peter Lonard",
+      "shortDisplayName": "P. Lonard",
+      "alias": {
+       "url": "https://sports.yahoo.com/golf/players/Peter+Lonard/365/"
+      }
+     },
+     {
+      "playerId": "golf.p.1803",
+      "country": {
+       "name": "Australia",
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/MOJXT1rPQirXFi7NtfWEvQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9NDA-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png"
+        }
+       ]
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/e1pqWfvLF1YxkELkBhG9qw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/xe/i/us/sp/v/golf/players_l/20180604/1803.png.cf.webp"
+      },
+      "displayName": "Geoff Ogilvy",
+      "shortDisplayName": "G. Ogilvy",
+      "alias": {
+       "url": "https://sports.yahoo.com/golf/players/Geoff+Ogilvy/1803/"
+      }
+     }
+    ],
+    "playerTournamentStats": [
+     {
+      "tournamentScore": -16,
+      "tournamentScoreDisplay": "-16",
+      "player": {
+       "playerId": "golf.p.21550",
+       "country": {
+        "name": "Germany",
+        "flagImage": [
+         {
+          "url": "https://s.yimg.com/iu/api/res/1.2/X9vVz7MKY2I3emQQo3bFZQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9NDA-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/ger_300x300dbg.png"
+         }
+        ]
+       },
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/LSRsRxg3Vc.sTnYDyTvf6w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEwMDt3PTEwMA--/https://s.yimg.com/xe/i/us/sp/v/golf_cutout/players_l/01062023/21550.png.cf.webp"
+       },
+       "displayName": "Nicolai Von Dellingshausen",
+       "shortDisplayName": "N. Von Dellingshausen",
+       "alias": {
+        "url": "https://sports.yahoo.com/golf/players/Nicolai+Von+Dellingshausen/21550/"
+       },
+       "golferTournamentStates": [
+        {
+         "status": "FINISHED",
+         "golferRounds": [
+          {
+           "holesCompleted": 18,
+           "teeTime": "2026-11-25T20:15:00-06:00",
+           "round": 1
+          },
+          {
+           "holesCompleted": 18,
+           "teeTime": "2026-11-26T15:00:00-06:00",
+           "round": 2
+          }
+         ]
+        }
+       ]
+      },
+      "rank": "1",
+      "stats": [
+       {
+        "statId": "EARNINGS",
+        "value": "$282412.00"
+       }
+      ],
+      "roundResults": [
+       {
+        "score": -5,
+        "strokes": 67,
+        "round": 1
+       },
+       {
+        "score": -8,
+        "strokes": 64,
+        "round": 2
+       }
+      ]
+     },
+     {
+      "tournamentScore": -14,
+      "tournamentScoreDisplay": "-14",
+      "player": {
+       "playerId": "golf.p.24541",
+       "country": {
+        "name": "Australia",
+        "flagImage": [
+         {
+          "url": "https://s.yimg.com/iu/api/res/1.2/MOJXT1rPQirXFi7NtfWEvQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9NDA-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png"
+         }
+        ]
+       },
+       "suggestedHeadshot": null,
+       "displayName": "Haydn Barron",
+       "shortDisplayName": "H. Barron",
+       "alias": {
+        "url": "https://sports.yahoo.com/golf/players/Haydn+Barron/24541/"
+       },
+       "golferTournamentStates": [
+        {
+         "status": "FINISHED",
+         "golferRounds": [
+          {
+           "holesCompleted": 18,
+           "teeTime": "2026-11-25T14:20:00-06:00",
+           "round": 1
+          },
+          {
+           "holesCompleted": 18,
+           "teeTime": "2026-11-26T19:35:00-06:00",
+           "round": 2
+          }
+         ]
+        }
+       ]
+      },
+      "rank": "T2",
+      "stats": [
+       {
+        "statId": "EARNINGS",
+        "value": "$123486.00"
+       }
+      ],
+      "roundResults": [
+       {
+        "score": -8,
+        "strokes": 64,
+        "round": 1
+       },
+       {
+        "score": 3,
+        "strokes": 75,
+        "round": 2
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

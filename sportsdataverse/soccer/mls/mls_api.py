@@ -308,7 +308,7 @@ def mls_match(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Single match detail incl. lineups + referees (stats-api).
 
     Endpoint: ``GET https://stats-api.mlssoccer.com/matches/{match_id}``
@@ -316,12 +316,12 @@ def mls_match(
 
     Args:
         match_id: match_id path parameter.
-        return_parsed: parse the payload through parse_mls_match -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_mls_match -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The MLS host returned 404 (unknown id, or an unplayed match on ``/matches/{matchId}``). On the season-addressable stats-api endpoints (``season_matches``, ``standings``, ``competition_seasons``) a season before 2024 has no addressable id -- the stats-api serves 2024+ only.
@@ -651,7 +651,7 @@ def mls_standings(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Standings table for a competition season (stats-api).
 
     Endpoint: ``GET https://stats-api.mlssoccer.com/competitions/{competition_id}/seasons/{season_id}/standings``
@@ -663,12 +663,12 @@ def mls_standings(
         category: Standings grouping: conference | overall
         standings_type: home | away split (optional)
         is_live: Include live in-progress results
-        return_parsed: parse the payload through parse_mls_standings -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_mls_standings -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The MLS host returned 404 (unknown id, or an unplayed match on ``/matches/{matchId}``). On the season-addressable stats-api endpoints (``season_matches``, ``standings``, ``competition_seasons``) a season before 2024 has no addressable id -- the stats-api serves 2024+ only.

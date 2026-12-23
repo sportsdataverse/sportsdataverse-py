@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RECEIVING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RECEPTIONS",
+    "displayName": "Receptions",
+    "abbreviation": "Rec",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RECEIVING_YARDS",
+    "displayName": "Receiving Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "DAL",
+       "displayName": "Dallas",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/dallas/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "419"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "LAR",
+       "displayName": "LA Rams",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/la-rams/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "388"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "DET",
+       "displayName": "Detroit",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/detroit/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RECEIVING",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS",
+        "value": "394"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

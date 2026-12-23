@@ -1,3 +1,27 @@
-columns: []
+columns:
+- description: ''
+  name: event_group_id
+  type: character
+- description: ''
+  name: tournament_id
+  type: character
+- description: ''
+  name: display_name
+  type: character
+- description: ''
+  name: match_type
+  type: character
+- description: ''
+  name: tournament_status
+  type: character
+- description: ''
+  name: gender
+  type: character
+- description: ''
+  name: events
+  type: character
+- description: ''
+  name: league_short_name
+  type: character
 kind: dataframe
 schema: tennis_tournaments_by_date

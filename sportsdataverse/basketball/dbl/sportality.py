@@ -435,6 +435,8 @@ _PARSER_COLUMNS = {
         "last_name",
         "nr",
         "pos",
+        "team_number",
+        "pno",
         "mins",
         "pts",
         "fg",
@@ -456,8 +458,6 @@ _PARSER_COLUMNS = {
         "pf",
         "f_on",
         "plus_minus",
-        "team_number",
-        "pno",
     ],
     "player_h2h": [
         "uuid",

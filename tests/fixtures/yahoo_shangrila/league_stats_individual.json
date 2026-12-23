@@ -1,0 +1,114 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "footballStats": [
+     {
+      "player": {
+       "playerId": "nfl.p.6763",
+       "displayName": "Philip Rivers",
+       "shortDisplayName": "P. Rivers",
+       "firstName": "Philip",
+       "lastName": "Rivers",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/6763/"
+       },
+       "team": {
+        "displayName": "Indianapolis",
+        "abbreviation": "IND"
+       }
+      },
+      "team": {
+       "displayName": "Indianapolis",
+       "abbreviation": "IND"
+      },
+      "stats": [
+       {
+        "value": "2",
+        "statId": "RUSHING_ATTEMPTS",
+        "statType": {
+         "abbreviation": "Att",
+         "displayName": "Rushing Attempts",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Rushing",
+          "statTypeGroupId": "RUSHING"
+         }
+        }
+       },
+       {
+        "value": null,
+        "statId": "YARDS_AFTER_CATCH_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "YAC/R",
+         "displayName": "Yards After Catch per Reception",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     },
+     {
+      "player": {
+       "playerId": "nfl.p.7200",
+       "displayName": "Aaron Rodgers",
+       "shortDisplayName": "A. Rodgers",
+       "firstName": "Aaron",
+       "lastName": "Rodgers",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/7200/"
+       },
+       "team": {
+        "displayName": "Pittsburgh",
+        "abbreviation": "PIT"
+       }
+      },
+      "team": {
+       "displayName": "Pittsburgh",
+       "abbreviation": "PIT"
+      },
+      "stats": [
+       {
+        "value": "21",
+        "statId": "RUSHING_ATTEMPTS",
+        "statType": {
+         "abbreviation": "Att",
+         "displayName": "Rushing Attempts",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Rushing",
+          "statTypeGroupId": "RUSHING"
+         }
+        }
+       },
+       {
+        "value": "0.0",
+        "statId": "YARDS_AFTER_CATCH_PER_RECEPTION",
+        "statType": {
+         "abbreviation": "YAC/R",
+         "displayName": "Yards After Catch per Reception",
+         "sortOrder": "DESCENDING",
+         "statTypeGroup": {
+          "displayName": "Receiving",
+          "statTypeGroupId": "RECEIVING"
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

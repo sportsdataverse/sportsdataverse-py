@@ -1,0 +1,1077 @@
+{
+ "data": {
+  "games": [
+   {
+    "status": "FINAL",
+    "league": {
+     "fullName": "mlb",
+     "baseballTeamSeasonStats0": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats1": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats2": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats3": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats4": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats5": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats6": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats7": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats8": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats9": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats10": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ],
+     "baseballTeamSeasonStats11": [
+      {
+       "team": {
+        "teamId": "mlb.t.16",
+        "displayName": "Chi Cubs"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      },
+      {
+       "team": {
+        "teamId": "mlb.t.30",
+        "displayName": "Tampa Bay"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ]
+      }
+     ]
+    },
+    "gameLeaderStats0": [],
+    "gameLeaderStats1": [],
+    "gameLeaderStats2": [],
+    "gameLeaderStats3": [],
+    "gameLeaderStats4": [],
+    "awayTeamGameStats0": null,
+    "awayTeamGameStats1": null,
+    "homeTeamGameStats0": null,
+    "homeTeamGameStats1": null,
+    "homeTeamLineup": [
+     {
+      "positionClass": "B",
+      "subOrder": 1,
+      "isStarter": true,
+      "positionId": "SHORTSTOP",
+      "gamePositions": [
+       {
+        "name": "Shortstop",
+        "abbreviation": "SS",
+        "positionId": "SHORTSTOP"
+       }
+      ],
+      "order": 1,
+      "player": {
+       "displayName": "Trea Turner",
+       "shortDisplayName": "T. Turner",
+       "playerId": "mlb.p.10056",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/10056/"
+       },
+       "positionIds": [
+        "SHORTSTOP",
+        "DESIGNATED_HITTER"
+       ],
+       "playerGameStats0": [],
+       "playerGameStats1": []
+      }
+     },
+     {
+      "positionClass": "B",
+      "subOrder": 1,
+      "isStarter": true,
+      "positionId": "DESIGNATED_HITTER",
+      "gamePositions": [
+       {
+        "name": "Designated Hitter",
+        "abbreviation": "DH",
+        "positionId": "DESIGNATED_HITTER"
+       }
+      ],
+      "order": 2,
+      "player": {
+       "displayName": "Kyle Schwarber",
+       "shortDisplayName": "K. Schwarber",
+       "playerId": "mlb.p.9861",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/9861/"
+       },
+       "positionIds": [
+        "DESIGNATED_HITTER",
+        "FIRST_BASE"
+       ],
+       "playerGameStats0": [],
+       "playerGameStats1": []
+      }
+     }
+    ],
+    "awayTeamLineup": [
+     {
+      "positionClass": "B",
+      "subOrder": 1,
+      "isStarter": true,
+      "positionId": "LEFT_FIELD",
+      "gamePositions": [
+       {
+        "name": "Left Field",
+        "abbreviation": "LF",
+        "positionId": "LEFT_FIELD"
+       }
+      ],
+      "order": 1,
+      "player": {
+       "displayName": "Rob Refsnyder",
+       "shortDisplayName": "R. Refsnyder",
+       "playerId": "mlb.p.9851",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/9851/"
+       },
+       "positionIds": [
+        "DESIGNATED_HITTER",
+        "RIGHT_FIELD"
+       ],
+       "playerGameStats0": [],
+       "playerGameStats1": []
+      }
+     },
+     {
+      "positionClass": "B",
+      "subOrder": 2,
+      "isStarter": false,
+      "positionId": "LEFT_FIELD",
+      "gamePositions": [
+       {
+        "name": "Pinch Hitter",
+        "abbreviation": "PH",
+        "positionId": "PINCH_HITTER"
+       },
+       {
+        "name": "Left Field",
+        "abbreviation": "LF",
+        "positionId": "LEFT_FIELD"
+       }
+      ],
+      "order": 1,
+      "player": {
+       "displayName": "Roman Anthony",
+       "shortDisplayName": "R. Anthony",
+       "playerId": "mlb.p.60108",
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/players/60108/"
+       },
+       "positionIds": [
+        "LEFT_FIELD",
+        "DESIGNATED_HITTER"
+       ],
+       "playerGameStats0": [],
+       "playerGameStats1": []
+      }
+     }
+    ],
+    "awayTeamId": "mlb.t.2",
+    "awayTeam": {
+     "fullName": "Boston Red Sox",
+     "teamId": "mlb.t.2",
+     "primaryColor": "bd3039",
+     "secondaryColor": "0c2340",
+     "displayName": "Boston",
+     "abbreviation": "BOS",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/Ax5qKnFja1J2hsPeBuMznQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/mlb/20211123/500x500/Boston-Red-Sox_wbg.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/SrDBJ7K6xOuUtD5mhjRXBA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/mlb/20211123/500x500/Boston-Red-Sox.png.cf.webp"
+     },
+     "league": {
+      "shortName": "MLB",
+      "displayShort": "MLB",
+      "fullName": "mlb"
+     },
+     "seasonLeaderStats0": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "157"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2csgQ4jeex1cehHKrQpiJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/12731.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/12731/"
+        },
+        "lastName": "Abreu",
+        "displayName": "Wilyer Abreu",
+        "shortDisplayName": "W. Abreu",
+        "playerId": "mlb.p.12731",
+        "firstName": "Wilyer",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RIGHT_FIELD",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats1": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "157"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2csgQ4jeex1cehHKrQpiJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/12731.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/12731/"
+        },
+        "lastName": "Abreu",
+        "displayName": "Wilyer Abreu",
+        "shortDisplayName": "W. Abreu",
+        "playerId": "mlb.p.12731",
+        "firstName": "Wilyer",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RIGHT_FIELD",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats2": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "157"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2csgQ4jeex1cehHKrQpiJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/12731.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/12731/"
+        },
+        "lastName": "Abreu",
+        "displayName": "Wilyer Abreu",
+        "shortDisplayName": "W. Abreu",
+        "playerId": "mlb.p.12731",
+        "firstName": "Wilyer",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RIGHT_FIELD",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats3": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "157"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2csgQ4jeex1cehHKrQpiJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/12731.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/12731/"
+        },
+        "lastName": "Abreu",
+        "displayName": "Wilyer Abreu",
+        "shortDisplayName": "W. Abreu",
+        "playerId": "mlb.p.12731",
+        "firstName": "Wilyer",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RIGHT_FIELD",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats4": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "157"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2csgQ4jeex1cehHKrQpiJw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/12731.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/12731/"
+        },
+        "lastName": "Abreu",
+        "displayName": "Wilyer Abreu",
+        "shortDisplayName": "W. Abreu",
+        "playerId": "mlb.p.12731",
+        "firstName": "Wilyer",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RIGHT_FIELD",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "playerSeasonStats0": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "2"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/y16kHzL37Or7km37xkpMbg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/8616.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8616/"
+        },
+        "lastName": "Chapman",
+        "displayName": "Aroldis Chapman",
+        "shortDisplayName": "A. Chapman",
+        "playerId": "mlb.p.8616",
+        "firstName": "Aroldis",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RELIEF_PITCHER"
+        ]
+       }
+      },
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "64"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/R.cJ9jX6OcNV2yCOFiaVVg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/9571.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/9571/"
+        },
+        "lastName": "Story",
+        "displayName": "Trevor Story",
+        "shortDisplayName": "T. Story",
+        "playerId": "mlb.p.9571",
+        "firstName": "Trevor",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "SHORTSTOP",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "playerSeasonStats1": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "2"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/y16kHzL37Or7km37xkpMbg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/8616.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8616/"
+        },
+        "lastName": "Chapman",
+        "displayName": "Aroldis Chapman",
+        "shortDisplayName": "A. Chapman",
+        "playerId": "mlb.p.8616",
+        "firstName": "Aroldis",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "RELIEF_PITCHER"
+        ]
+       }
+      },
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "64"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/R.cJ9jX6OcNV2yCOFiaVVg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/9571.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/9571/"
+        },
+        "lastName": "Story",
+        "displayName": "Trevor Story",
+        "shortDisplayName": "T. Story",
+        "playerId": "mlb.p.9571",
+        "firstName": "Trevor",
+        "teamId": "mlb.t.2",
+        "positionIds": [
+         "SHORTSTOP",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ]
+    },
+    "homeTeamId": "mlb.t.22",
+    "homeTeam": {
+     "fullName": "Philadelphia Phillies",
+     "teamId": "mlb.t.22",
+     "primaryColor": "e81828",
+     "secondaryColor": "002d72",
+     "displayName": "Philadelphia",
+     "abbreviation": "PHI",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/LHxcc7XeluXnmP_NZhAs3A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/mlb/20190403/500x500/phillies_wbgs.png.cf.webp"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/EmB8e66kgN5etWxQfpN56Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/mlb/20190403/500x500/phillies_s.png.cf.webp"
+     },
+     "league": {
+      "shortName": "MLB",
+      "displayShort": "MLB",
+      "fullName": "mlb"
+     },
+     "seasonLeaderStats0": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats1": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats2": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats3": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "seasonLeaderStats4": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      }
+     ],
+     "playerSeasonStats0": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      },
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "123"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/xtPNWdeLHR0hOe0HmPW.iA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/9718.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/9718/"
+        },
+        "lastName": "Realmuto",
+        "displayName": "J.T. Realmuto",
+        "shortDisplayName": "J. Realmuto",
+        "playerId": "mlb.p.9718",
+        "firstName": "J.T.",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "CATCHER"
+        ]
+       }
+      }
+     ],
+     "playerSeasonStats1": [
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "162"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/D2GrpEZwmtyD9QDKRjrG7A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/8875.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/8875/"
+        },
+        "lastName": "Harper",
+        "displayName": "Bryce Harper",
+        "shortDisplayName": "B. Harper",
+        "playerId": "mlb.p.8875",
+        "firstName": "Bryce",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "FIRST_BASE",
+         "DESIGNATED_HITTER"
+        ]
+       }
+      },
+      {
+       "season": 2026,
+       "seasonPhase": "REGULAR_SEASON",
+       "league": {
+        "fullName": "mlb"
+       },
+       "stats": [
+        {
+         "statId": "GAMES_BATTING",
+         "value": "123"
+        }
+       ],
+       "player": {
+        "suggestedHeadshot": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/xtPNWdeLHR0hOe0HmPW.iA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03202026/9718.1.png"
+        },
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/players/9718/"
+        },
+        "lastName": "Realmuto",
+        "displayName": "J.T. Realmuto",
+        "shortDisplayName": "J. Realmuto",
+        "playerId": "mlb.p.9718",
+        "firstName": "J.T.",
+        "teamId": "mlb.t.22",
+        "positionIds": [
+         "CATCHER"
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

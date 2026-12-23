@@ -8,5 +8,11 @@ columns:
 - description: ''
   name: current_league_season
   type: character
+- description: ''
+  name: league_seasons
+  type: character
+- description: ''
+  name: driver_season_stats
+  type: character
 kind: dataframe
 schema: motorsport_standings

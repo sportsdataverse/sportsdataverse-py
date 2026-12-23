@@ -1,0 +1,14 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "nhl.g.2025061726",
+    "playoffSeries": {
+     "seriesScores": "Florida wins series 4-2",
+     "seriesScoresShort": "FLA win 4-2"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

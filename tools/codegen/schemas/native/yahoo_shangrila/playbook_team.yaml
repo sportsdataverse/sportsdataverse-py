@@ -1,26 +1,17 @@
 frames:
 - columns:
   - description: ''
-    name: sport_sport_id
+    name: injured_players
     type: character
   - description: ''
-    name: sport_name
-    type: character
-  - description: ''
-    name: league_name
-    type: character
-  - description: ''
-    name: league_short_name
-    type: character
-  - description: ''
-    name: league_current_season_phase
+    name: transactions
     type: character
   - description: ''
     name: team_id
     type: character
   - description: ''
     name: conference_id
-    type: integer
+    type: character
   - description: ''
     name: full_name
     type: character
@@ -40,13 +31,40 @@ frames:
     name: secondary_color
     type: character
   - description: ''
+    name: last_games
+    type: character
+  - description: ''
+    name: next_games
+    type: character
+  - description: ''
+    name: next_game_ticket_data
+    type: character
+  - description: ''
+    name: gametime_ticket_url
+    type: character
+  - description: ''
+    name: sport_name
+    type: character
+  - description: ''
+    name: league_name
+    type: character
+  - description: ''
+    name: league_short_name
+    type: character
+  - description: ''
+    name: league_current_season_phase
+    type: character
+  - description: ''
+    name: league_current_season
+    type: integer
+  - description: ''
+    name: league_stat_season
+    type: character
+  - description: ''
     name: team_logo_white_url
     type: character
   - description: ''
     name: team_logo_url
-    type: character
-  - description: ''
-    name: alias_navigation_links
     type: character
   - description: ''
     name: alias_url
@@ -55,40 +73,16 @@ frames:
     name: alias_path
     type: character
   - description: ''
-    name: last_games
-    type: character
-  - description: ''
-    name: next_games
-    type: character
-  - description: ''
-    name: division_name
-    type: character
-  - description: ''
-    name: division_teams
-    type: character
-  - description: ''
-    name: conference_short_name
-    type: character
-  - description: ''
-    name: conference_name
-    type: character
-  - description: ''
-    name: conference_conference_id
-    type: character
-  - description: ''
-    name: conference_team_standings
-    type: character
-  - description: ''
-    name: conference_abbreviation
-    type: character
-  - description: ''
-    name: team_standings_team
+    name: alias_subpages
     type: character
   - description: ''
     name: team_standings_conference_id
     type: character
   - description: ''
-    name: team_standings_conference
+    name: team_standings_conference_name
+    type: character
+  - description: ''
+    name: team_standings_conference_short_name
     type: character
   - description: ''
     name: team_standings_display_name
@@ -98,48 +92,31 @@ frames:
     type: character
   - description: ''
     name: team_standings_position
-    type: character
+    type: integer
   - description: ''
     name: team_standings_sequence
+    type: integer
+  - description: ''
+    name: team_standings_team_record_display_name
     type: character
   - description: ''
-    name: team_standings_team_record
+    name: team_standings_team_record_wins
+    type: integer
+  - description: ''
+    name: team_standings_team_record_ties
+    type: integer
+  - description: ''
+    name: team_standings_team_record_losses
+    type: integer
+  - description: ''
+    name: conference_name
     type: character
   - description: ''
-    name: team_standings_conference_position
+    name: conference_short_name
     type: character
   - description: ''
-    name: team_standings_points_for
-    type: character
-  - description: ''
-    name: team_standings_points_against
-    type: character
-  - description: ''
-    name: team_standings_clinched_playoff
-    type: character
-  - description: ''
-    name: team_standings_clinched_division
-    type: character
-  - description: ''
-    name: team_standings_streak_display
-    type: character
-  - description: ''
-    name: gametime_ticket_url
-    type: character
-  - description: ''
-    name: football_team_season_stats
-    type: character
-  - description: ''
-    name: football_player_season_stats
-    type: character
-  - description: ''
-    name: injured_players
-    type: character
-  - description: ''
-    name: transactions
+    name: conference_conference_id
     type: character
   section: teams
-- columns: []
-  section: leagues
 kind: frames
 schema: playbook_team

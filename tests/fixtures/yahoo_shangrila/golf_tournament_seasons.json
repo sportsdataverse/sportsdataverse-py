@@ -1,0 +1,25 @@
+{
+ "data": {
+  "golfTournaments": [
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/bmw-australian-pga-championship/",
+     "path": "/golf/european-tour/2027/bmw-australian-pga-championship/"
+    },
+    "eventGroupId": "golf.e.792",
+    "season": 2027,
+    "association": "EUROPEAN"
+   },
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2025/bmw-australian-pga-championship/",
+     "path": "/golf/european-tour/2025/bmw-australian-pga-championship/"
+    },
+    "eventGroupId": "golf.e.792",
+    "season": 2025,
+    "association": "EUROPEAN"
+   }
+  ]
+ },
+ "extensions": {}
+}

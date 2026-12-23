@@ -57,7 +57,7 @@ columns:
 - description: 'Away club: club''s standings rank at the time of the request.'
   name: away_club_rank
   type: character
-- description: ''
+- description: Round number; 0 for a regular-season match.
   name: round_number
   type: integer
 - description: Group label within the round (tournaments).
@@ -94,7 +94,7 @@ columns:
 - description: 'Home club: short name'
   name: home_short_name
   type: character
-- description: ''
+- description: Home club abbreviation, e.g. MTL.
   name: home_abbreviation
   type: character
 - description: 'Home club: brand background color (hex).'
@@ -131,7 +131,7 @@ columns:
 - description: 'Away club: short name'
   name: away_short_name
   type: character
-- description: ''
+- description: Away club abbreviation, e.g. TOR.
   name: away_abbreviation
   type: character
 - description: 'Away club: brand background color (hex).'

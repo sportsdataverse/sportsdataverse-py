@@ -39,5 +39,6 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `rosters.json` | `nfl_rosters(season=2024)` |
 | `standings.json` | `nfl_standings(season=2024, season_type='REG', week=18)` |
 | `teams_history.json` | `nfl_teams_history(season=2024)` |
+| `weekly_game_details.json` | `nfl_weekly_game_details(season=2024, season_type='REG', week=1)` |
 | `weeks.json` | `nfl_weeks(season=2024, season_type='REG')` |
 | `weeks_by_date.json` | `nfl_weeks_by_date(date='2024-09-08')` |

@@ -1,0 +1,135 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_DEFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "SOLO_TACKLES",
+    "displayName": "Solo Tackles",
+    "abbreviation": "Solo",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "TACKLE_ASSISTS",
+    "displayName": "Tackle Assists",
+    "abbreviation": "Ast",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "David Bailey",
+       "playerId": "ncaaf.p.333231",
+       "team": {
+        "displayName": "Texas Tech",
+        "abbreviation": "TTU",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/78YT3QaRY7_.cbWuRL05cg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260721/500px/texastech_dbg.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Outside Linebacker",
+         "abbreviation": "OLB",
+         "positionId": "OUTSIDE_LINEBACKER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/333231/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "14"
+       },
+       {
+        "statId": "SOLO_TACKLES",
+        "value": "32"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Nadame Tucker",
+       "playerId": "ncaaf.p.333460",
+       "team": {
+        "displayName": "W. Michigan",
+        "abbreviation": "WMU",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/0OUdcGPJCrnqvE6QO8580g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20251016/500px/westernmichigan.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Defensive End",
+         "abbreviation": "DE",
+         "positionId": "DEFENSIVE_END"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/333460/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "13"
+       },
+       {
+        "statId": "SOLO_TACKLES",
+        "value": "34"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Anthony Smith",
+       "playerId": "ncaaf.p.336528",
+       "team": {
+        "displayName": "Minnesota",
+        "abbreviation": "MINN",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/P.gObVEkONs_E32f4jFBiw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260702/Minnesota_Golden_Gophers_500.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Defensive Lineman",
+         "abbreviation": "DL",
+         "positionId": "DEFENSIVE_LINEMAN"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/336528/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/sLLmEgzvpID_p9KMS5Z8FQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08042026/336528.1.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "12"
+       },
+       {
+        "statId": "SOLO_TACKLES",
+        "value": "22"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

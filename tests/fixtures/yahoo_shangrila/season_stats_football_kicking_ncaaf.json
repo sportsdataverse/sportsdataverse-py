@@ -1,0 +1,169 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_KICKING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "FIELD_GOALS_MADE_0_19",
+    "displayName": "Field Goals Made (0-19 Yards)",
+    "abbreviation": "FGM19",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "FIELD_GOAL_ATTEMPTS_0_19",
+    "displayName": "Field Goals Attempted (0-19 Yards)",
+    "abbreviation": "FGA19",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Lucas Carneiro",
+       "playerId": "ncaaf.p.340768",
+       "team": {
+        "displayName": "Mississippi",
+        "abbreviation": "MISS",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/d0sdhsEVsOdrGx3Oge6VDg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260702/Ole_Miss_Rebels_500.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Kicker",
+         "abbreviation": "K",
+         "positionId": "KICKER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/340768/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "15"
+       },
+       {
+        "statId": "FIELD_GOALS_MADE_0_19",
+        "value": "0"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Kansei Matsuzawa",
+       "playerId": "ncaaf.p.451612",
+       "team": {
+        "displayName": "Hawaii",
+        "abbreviation": "HAW",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/mbmhyoeIXgyYMNKw99Fuqw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/hawaii.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Kicker",
+         "abbreviation": "K",
+         "positionId": "KICKER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/451612/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "13"
+       },
+       {
+        "statId": "FIELD_GOALS_MADE_0_19",
+        "value": "1"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Aidan Birr",
+       "playerId": "ncaaf.p.333276",
+       "team": {
+        "displayName": "Georgia Tech",
+        "abbreviation": "GT",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/v7UGPfJk8TUkToHo1DCwxg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181129/500X500/georgia_tech.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Kicker/Punter",
+         "abbreviation": "K/P",
+         "positionId": "KICKER_PUNTER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/333276/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "13"
+       },
+       {
+        "statId": "FIELD_GOALS_MADE_0_19",
+        "value": "1"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Will Bettridge",
+       "playerId": "ncaaf.p.333308",
+       "team": {
+        "displayName": "Virginia",
+        "abbreviation": "UVA",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/XGGfKT1w.bhN.YU_wXso2A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260702/virginia_500.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Kicker",
+         "abbreviation": "K",
+         "positionId": "KICKER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/333308/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/P2BuFAqFz_NYp_5Z5JCaKg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08042026/333308.1.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "14"
+       },
+       {
+        "statId": "FIELD_GOALS_MADE_0_19",
+        "value": "0"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -1,0 +1,23 @@
+{
+ "data": {
+  "players": [
+   {
+    "sport": {
+     "name": "Football"
+    },
+    "shortDisplayName": "T. Kelce",
+    "suggestedHeadshot": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/vIY395xWuutLspudOrFiCg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTIyMDt3PTI2MA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08192026/26686.png"
+    },
+    "team": {
+     "primaryColor": "e31837",
+     "secondaryColor": "ffb612",
+     "league": {
+      "shortName": "NFL"
+     }
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

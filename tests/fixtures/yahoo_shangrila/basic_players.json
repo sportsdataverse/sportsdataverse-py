@@ -1,0 +1,17 @@
+{
+ "data": {
+  "players": [
+   {
+    "playerId": "mlb.p.10215",
+    "displayName": "Tyler O'Neill",
+    "suggestedHeadshot": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/p3K_HtI89RsqUP.VbXazmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/10215.png"
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/mlb/players/10215/"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

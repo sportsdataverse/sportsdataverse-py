@@ -1,0 +1,169 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RETURNS",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "KICKOFF_RETURNS",
+    "displayName": "Kickoff Returns",
+    "abbreviation": "KR",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "KICKOFF_RETURN_YARDS",
+    "displayName": "Kickoff Return Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Kole Wilson",
+       "playerId": "ncaaf.p.346176",
+       "team": {
+        "displayName": "Baylor",
+        "abbreviation": "BAY",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/JvynsEkeeR31BDYQzfso8g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20211221/500x500/Baylor-Bears.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/346176/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "10"
+       },
+       {
+        "statId": "KICKOFF_RETURNS",
+        "value": "30"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Brandon Hills",
+       "playerId": "ncaaf.p.405837",
+       "team": {
+        "displayName": "Akron",
+        "abbreviation": "AKR",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Xdof4bZV_iOts57lzcSYIg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260701/arkron_500.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/405837/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "10"
+       },
+       {
+        "statId": "KICKOFF_RETURNS",
+        "value": "28"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Jaylen Jenkins",
+       "playerId": "ncaaf.p.338761",
+       "team": {
+        "displayName": "Texas St.",
+        "abbreviation": "TXST",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/viUdx_24oyZK7j0Pwl6URA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181210/500x500/texas_state.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Running Back",
+         "abbreviation": "RB",
+         "positionId": "RUNNING_BACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/338761/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "9"
+       },
+       {
+        "statId": "KICKOFF_RETURNS",
+        "value": "23"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Quentin Gibson",
+       "playerId": "ncaaf.p.469101",
+       "team": {
+        "displayName": "Colorado",
+        "abbreviation": "COLO",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/8RlA_TyamRLGsRARboy1ZA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20190531/500x500/colorado_s.png"
+        }
+       },
+       "positions": [
+        {
+         "name": "Wide Receiver",
+         "abbreviation": "WR",
+         "positionId": "WIDE_RECEIVER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/469101/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bHandvKCsE8RNk8DH7h_Dg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08052026/469101.1.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RETURNS",
+        "value": "9"
+       },
+       {
+        "statId": "KICKOFF_RETURNS",
+        "value": "25"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

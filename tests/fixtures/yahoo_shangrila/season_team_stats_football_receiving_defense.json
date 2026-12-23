@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_DEFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RECEPTIONS_ALLOWED",
+    "displayName": "Receptions Allowed",
+    "abbreviation": "Rec",
+    "sortOrder": "ASCENDING"
+   },
+   {
+    "statId": "RECEIVING_YARDS_ALLOWED",
+    "displayName": "Receiving Yards Allowed",
+    "abbreviation": "RecYds",
+    "sortOrder": "ASCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "BUF",
+       "displayName": "Buffalo",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS_ALLOWED",
+        "value": "277"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "MIN",
+       "displayName": "Minnesota",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/minnesota/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS_ALLOWED",
+        "value": "279"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CLE",
+       "displayName": "Cleveland",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cleveland/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RECEPTIONS_ALLOWED",
+        "value": "308"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

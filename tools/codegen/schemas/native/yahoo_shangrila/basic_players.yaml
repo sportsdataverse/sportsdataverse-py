@@ -6,7 +6,7 @@ columns:
   name: display_name
   type: character
 - description: ''
-  name: suggested_headshot
+  name: suggested_headshot_url
   type: character
 - description: ''
   name: alias_url

@@ -638,16 +638,16 @@ GET /leaderboard/pitch-arsenals — pitch arsenals (velo/spin/movement) leaderbo
 |---|---|---|
 | `last_name, first_name` | String | Last name, first name. |
 | `pitcher` | Int64 | MLBAM id of the pitcher. |
-| `ff_batter` | String | Ff batter. |
-| `si_batter` | String | Si batter. |
-| `fc_batter` | String | Fc batter. |
-| `sl_batter` | String | Sl batter. |
-| `ch_batter` | String | Ch batter. |
-| `cu_batter` | String | Cu batter. |
-| `fs_batter` | String | Fs batter. |
-| `kn_batter` | String | Kn batter. |
-| `st_batter` | String | St batter. |
-| `sv_batter` | String | Sv batter. |
+| `ff_avg_speed` | Float64 | Average speed of the four-seam fastball, in mph. |
+| `si_avg_speed` | Float64 | Average speed of the sinker, in mph. |
+| `fc_avg_speed` | Float64 | Average speed of the cutter, in mph. |
+| `sl_avg_speed` | Float64 | Average speed of the slider, in mph. |
+| `ch_avg_speed` | Float64 | Average speed of the changeup, in mph. |
+| `cu_avg_speed` | Float64 | Average speed of the curveball, in mph. |
+| `fs_avg_speed` | Float64 | Average speed of the splitter, in mph. |
+| `kn_avg_speed` | Float64 | Average speed of the knuckleball, in mph. |
+| `st_avg_speed` | Float64 | Average speed of the sweeper, in mph. |
+| `sv_avg_speed` | Float64 | Average speed of the slurve, in mph. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -811,9 +811,11 @@ GET /leaderboard/pitch-tempo — pitch-tempo leaderboard.
 | `entity_code` | String | Entity code. |
 | `team_id` | Int64 | MLBAM team id. |
 | `total_pitches` | Int64 | Total pitches. |
+| `total_pitches_1` | Int64 | Repeat of total_pitches (Savant names two columns the same). |
 | `total_pitches_empty` | Int64 | Total pitches empty. |
 | `median_seconds_empty` | Float64 | Median tempo (s) with bases empty. |
 | `total_pitches_onbase` | Int64 | Total pitches onbase. |
+| `median_seconds_empty_1` | Float64 | Repeat of median_seconds_empty (Savant names two columns the same). |
 | `freq_hot` | Float64 | Freq hot. |
 | `freq_warm` | Float64 | Freq warm. |
 | `freq_cold` | Float64 | Freq cold. |

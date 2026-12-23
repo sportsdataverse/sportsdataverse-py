@@ -1,0 +1,182 @@
+{
+ "data": {
+  "teams": [
+   {
+    "playoffSeries": [
+     {
+      "games": [
+       {
+        "broadcastChannels": [
+         {
+          "abbr": "Amaz"
+         },
+         {
+          "abbr": "MSG"
+         }
+        ],
+        "gameId": "nba.g.2025120928",
+        "homeScore": 101,
+        "awayScore": 117,
+        "alias": {
+         "url": "https://sports.yahoo.com/nba/new-york-knicks-toronto-raptors-2025120928/"
+        },
+        "homeTeamId": "nba.t.28",
+        "awayTeamId": "nba.t.18",
+        "winningTeamId": "nba.t.18",
+        "status": "FINAL",
+        "statusDisplayName": "Final",
+        "startDate": "2025-12-09-06:00",
+        "startTime": "2025-12-09T19:30:00-06:00",
+        "seasonPhase": "REGULAR_SEASON",
+        "homeTeam": {
+         "abbreviation": "TOR",
+         "displayName": "Toronto",
+         "teamId": "nba.t.28",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/ti_KE17OnRq18TNoX5250A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_wbgs.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/V_ewHhRiCTKOVSOp1Iaqvw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_s.png"
+         },
+         "playoffSeeds": []
+        },
+        "awayTeam": {
+         "abbreviation": "NY",
+         "displayName": "New York",
+         "teamId": "nba.t.18",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/RTsAKCVquKR8mQuyGhAcpw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20181226/500x500/knicks_wbg.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/a3dWWqFc0mcGfU.D3gTOBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20181226/500x500/knicks.png"
+         },
+         "playoffSeeds": []
+        }
+       }
+      ],
+      "seriesScores": null,
+      "lowSeedTeamId": "nba.t.18",
+      "highSeedTeamId": "nba.t.28"
+     },
+     {
+      "games": [
+       {
+        "broadcastChannels": [
+         {
+          "abbr": "Amaz"
+         }
+        ],
+        "gameId": "nba.g.2026041805",
+        "homeScore": 126,
+        "awayScore": 113,
+        "alias": {
+         "url": "https://sports.yahoo.com/nba/toronto-raptors-cleveland-cavaliers-2026041805/"
+        },
+        "homeTeamId": "nba.t.5",
+        "awayTeamId": "nba.t.28",
+        "winningTeamId": "nba.t.5",
+        "status": "FINAL",
+        "statusDisplayName": "Final",
+        "startDate": "2026-04-18-05:00",
+        "startTime": "2026-04-18T12:00:00-05:00",
+        "seasonPhase": "POSTSEASON",
+        "homeTeam": {
+         "abbreviation": "CLE",
+         "displayName": "Cleveland",
+         "teamId": "nba.t.5",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/FoweoNK2gRReDhuecl5zuA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20220917/500x500/cavaliers_wbg.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/p5hkDeLy3j0hysnBjM9xAA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20220917/500x500/cavaliers.png"
+         },
+         "playoffSeeds": [
+          {
+           "seedNumber": 4
+          }
+         ]
+        },
+        "awayTeam": {
+         "abbreviation": "TOR",
+         "displayName": "Toronto",
+         "teamId": "nba.t.28",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/ti_KE17OnRq18TNoX5250A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_wbgs.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/V_ewHhRiCTKOVSOp1Iaqvw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_s.png"
+         },
+         "playoffSeeds": [
+          {
+           "seedNumber": 5
+          }
+         ]
+        }
+       },
+       {
+        "broadcastChannels": [
+         {
+          "abbr": "Pea"
+         },
+         {
+          "abbr": "NBCSN"
+         }
+        ],
+        "gameId": "nba.g.2026042005",
+        "homeScore": 115,
+        "awayScore": 105,
+        "alias": {
+         "url": "https://sports.yahoo.com/nba/toronto-raptors-cleveland-cavaliers-2026042005/"
+        },
+        "homeTeamId": "nba.t.5",
+        "awayTeamId": "nba.t.28",
+        "winningTeamId": "nba.t.5",
+        "status": "FINAL",
+        "statusDisplayName": "Final",
+        "startDate": "2026-04-20-05:00",
+        "startTime": "2026-04-20T18:00:00-05:00",
+        "seasonPhase": "POSTSEASON",
+        "homeTeam": {
+         "abbreviation": "CLE",
+         "displayName": "Cleveland",
+         "teamId": "nba.t.5",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/FoweoNK2gRReDhuecl5zuA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20220917/500x500/cavaliers_wbg.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/p5hkDeLy3j0hysnBjM9xAA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20220917/500x500/cavaliers.png"
+         },
+         "playoffSeeds": [
+          {
+           "seedNumber": 4
+          }
+         ]
+        },
+        "awayTeam": {
+         "abbreviation": "TOR",
+         "displayName": "Toronto",
+         "teamId": "nba.t.28",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/ti_KE17OnRq18TNoX5250A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_wbgs.png"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/V_ewHhRiCTKOVSOp1Iaqvw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTkwO3c9OTA-/https://s.yimg.com/cv/apiv2/default/nba/20190508/500x500/raptors_s.png"
+         },
+         "playoffSeeds": [
+          {
+           "seedNumber": 5
+          }
+         ]
+        }
+       }
+      ],
+      "seriesScores": "Cleveland wins series 4-3",
+      "lowSeedTeamId": "nba.t.28",
+      "highSeedTeamId": "nba.t.5"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}
