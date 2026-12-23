@@ -199,7 +199,7 @@ def report(rows: list[dict]) -> dict:
     seasons = defaultdict(list)
     by_season = defaultdict(list)
     played = []
-    skipped = Counter()
+    skipped: Counter[str] = Counter()
     for row in rows:
         if row["status"] != "changed":
             continue
