@@ -65,6 +65,8 @@ FORCE_VOCAB = frozenset(
         "Safety",
         "safety",
         "PAT",
+        "MISSED",
+        "BLOCKED",
         "Spike",
         "SPIKE",
         "spike",

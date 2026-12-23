@@ -419,6 +419,13 @@ _VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
 _VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to [A-Z]|\bCatch made by\b"
 # Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
 _VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
+# Fox and CBS names, "N.Weishar" or "E.St.Brown", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
+# runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
+_VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
+_VENDOR_PASSER_RE = (
+    r"^(" + _VENDOR_NAME + r") (?:steps back to pass\. (?:" + _VENDOR_NAME + r" )?)?(?i:(?:pass )?(?:in)?complete)\b"
+)
+_VENDOR_SHORT_RECEIVER_RE = r"^" + _VENDOR_NAME + r" complete to (" + _VENDOR_NAME + r")(?:\.|,|$| )"
 # Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
 _VENDOR_XP_RE = r"([A-Z][\w'\.\-]*(?: [A-Z][\w'\.\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
 _VENDOR_PAT_RE = r"\(([^()]+?) (made|missed) PAT\)"
@@ -9366,7 +9373,7 @@ class CFBPlayProcess(object):
                 yds_fg=pl.coalesce(
                     pl.col("text")
                     .str.extract(
-                        r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yard Field",
+                        r"(?i)(\d+)\s?Yd Field|(?i)(\d+)\s?YD FG|(?i)(\d+)\s?Yard FG|(?i)(\d+)\s?Field|(?i)(\d+)\s?Yards? Field",
                         0,
                     )
                     .str.extract(r"(\d+)")
@@ -10349,6 +10356,19 @@ class CFBPlayProcess(object):
                     | pl.col("receiver_player").str.contains(r"^#\d{1,3}$"),
                 )
                 .then(None)
+                .otherwise(pl.col("receiver_player")),
+            )
+            .with_columns(
+                pass_player=pl.when(pl.col("pass") == True)
+                .then(
+                    # the readers above leave "" or "TEAM" where they find nobody
+                    pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)  # noqa: E712
+                    .then(pl.col("pass_player"))
+                    .otherwise(pl.coalesce(pl.col("text").str.extract(_VENDOR_PASSER_RE), "pass_player"))
+                )
+                .otherwise(pl.col("pass_player")),
+                receiver_player=pl.when(pl.col("pass") == True)
+                .then(pl.coalesce(pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE), "receiver_player"))
                 .otherwise(pl.col("receiver_player")),
             )
             .with_columns(
