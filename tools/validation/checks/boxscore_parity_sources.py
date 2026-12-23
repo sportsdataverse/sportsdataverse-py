@@ -555,8 +555,13 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     p = pbp.rename({"contest_id": "game_id", "batting": "team_id"}).filter(c("team_id").is_not_null())
     kind, sac = c("play_type"), c("sac_type").fill_null("")
-    pa = kind.is_in(list(_NCAA_PA))
     text = c("description").fill_null("")
+    # "Cyr out at first p to 2b to 1b": the batter's own out carries no verb of its own. A runner's says how he was out,
+    # and names no throw from the infield to the bag otherwise.
+    at_first = (
+        (kind == "out") & text.str.contains(r"^\D*?\bout at first\b") & ~text.str.contains(r"picked off|caught|pickoff")
+    )
+    pa = kind.is_in(list(_NCAA_PA)) | at_first
     count = {
         "ab": _n(pa & ~kind.is_in(["walk", "hit_by_pitch"]) & (sac == "")),
         "h": _n(kind.is_in(["single", "double", "triple", "home_run"])),
