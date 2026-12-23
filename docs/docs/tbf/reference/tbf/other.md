@@ -33,8 +33,8 @@ Deprecated, removed in 0.4.0. The 20 most recent TBF seasons, domestic and inter
 | `season_id` | Int64 | Internal TBF season id (key space: TBF seasons, global across leagues: 174 = 2026-2027, 172 = 2025-2026; the odd ids are international UA- seasons). Never an sdv key: use season (END year). |
 | `season_label` | String | Season label as TBF writes it, 'YYYY-YYYY' (start and end year). |
 | `season` | Int64 | Season END year (2027 = the 2026-2027 season), read from the 'YYYY-YYYY' label or the request; the sdv season key. Not the internal TBF season id (season_id). |
-| `start_date` | String | Season start, Turkey local time (Europe/Istanbul, UTC+3), ISO 8601 without zone: domestic seasons run 07-01 to 06-30, international ones 10-01 to 09-30. |
-| `end_date` | String | Season end, Turkey local time (Europe/Istanbul, UTC+3), ISO 8601 without zone ('2027-06-30T23:59:00'). |
+| `start_date` | Date | Season start, Turkey local time (Europe/Istanbul, UTC+3), ISO 8601 without zone: domestic seasons run 07-01 to 06-30, international ones 10-01 to 09-30. |
+| `end_date` | Date | Season end, Turkey local time (Europe/Istanbul, UTC+3), ISO 8601 without zone ('2027-06-30T23:59:00'). |
 | `international` | Boolean | True for the international UA- seasons (odd season ids); false for domestic ones. |
 
 **`return_parsed=False`** — the raw body (`dict`): the TBF envelope `{data, isSuccess, message, problemDetails}` with personal fields redacted, plus `_request` (the season, competition, game and team ids the runtime resolved).
@@ -267,8 +267,8 @@ Deprecated, removed in 0.4.0. Schedule and results of one league-season: the gam
 | `season_id` | Int64 | Internal TBF season id (key space: TBF seasons, global across leagues: 174 = 2026-2027, 172 = 2025-2026; the odd ids are international UA- seasons). Never an sdv key: use season (END year). |
 | `season_label` | String | Season label as TBF writes it, 'YYYY-YYYY' (start and end year). |
 | `season` | Int64 | Season END year (2027 = the 2026-2027 season), read from the 'YYYY-YYYY' label or the request; the sdv season key. Not the internal TBF season id (season_id). |
-| `tipoff` | String | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3); the API sends no offset. |
-| `match_date` | String | Tip-off date 'YYYY-MM-DD' (Turkey local). |
+| `tipoff` | Datetime | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3); the API sends no offset. |
+| `match_date` | Date | Tip-off date 'YYYY-MM-DD' (Turkey local). |
 | `week` | String | Week label: 'N. Hafta' (week N) or the playoff round ('Playoff Final'). |
 | `phase` | Int64 | Phase code as an integer: 1 = first half of the regular season; see tbf_weeks. |
 | `status_id` | Int64 | Game status code: 1 = played (Oynandi), 4 = not played (Oynanmadi), 19 = fixture without a date and time. Cast to an integer from the 1 / 1.0 the API sends. |
@@ -330,8 +330,8 @@ Deprecated, removed in 0.4.0. Every TBF game played on one date, grouped by comp
 | `season_id` | Int64 | Internal TBF season id (key space: TBF seasons, global across leagues: 174 = 2026-2027, 172 = 2025-2026; the odd ids are international UA- seasons). Never an sdv key: use season (END year). |
 | `season_label` | String | Season label as TBF writes it, 'YYYY-YYYY' (start and end year). |
 | `season` | Int64 | Season END year (2027 = the 2026-2027 season), read from the 'YYYY-YYYY' label or the request; the sdv season key. Not the internal TBF season id (season_id). |
-| `tipoff` | String | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3); the API sends no offset. |
-| `match_date` | String | Tip-off date 'YYYY-MM-DD'; equals the MatchDate parameter (checked). |
+| `tipoff` | Datetime | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3); the API sends no offset. |
+| `match_date` | Date | Tip-off date 'YYYY-MM-DD'; equals the MatchDate parameter (checked). |
 | `week` | String | Week (hafta) label or number: 'N. Hafta' on schedule rows, the number on standings rows, a playoff round name later in the season. |
 | `phase` | Int64 | Phase code as a string ('1' = first half of the regular season); see get-league-weeks devre_ID. |
 | `status_id` | Int64 | Game status code: 1 = played (Oynandi), 4 = not played (Oynanmadi), 19 = fixture without a date and time. Cast to an integer from the 1 / 1.0 the API sends. |

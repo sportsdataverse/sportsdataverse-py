@@ -15,6 +15,7 @@
   - [Site v2 and Core v2 parser captures (2026-12-15, ACC-0336)](#site-v2-and-core-v2-parser-captures-2026-12-15-acc-0336)
   - [Dead-route re-probe captures (2026-12-15, ACC-0336)](#dead-route-re-probe-captures-2026-12-15-acc-0336)
   - [PWHL captures (2026-12-22, #1730)](#pwhl-captures-2026-12-22-1730)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -349,3 +350,45 @@ Untrimmed response bodies, captured 2026-12-22 04:07 UTC. Used by `tests/codegen
 | `summary_pwhl.json` | Site v2 `hockey/pwhl/summary?event=401935222` | VAN at MIN. ESPN sets `boxscoreAvailable: false`: `plays` and every box score statistics list are empty |
 | `teams_pwhl.json` | Site v2 `hockey/pwhl/teams?limit=1000` | 12 teams |
 | `standings_pwhl.json` | v2 `hockey/pwhl/standings` (no season sent) | 2026-27, 2 conferences of 6 teams |
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries. In the `cdn_*` pages, the blocks no parser reads (ads, analytics, navigation, news) are
+removed; `standings`, and the player box in `cdn_playbyplay_nfl.json`, keep more entries so every column still appears.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `athlete_fights_mma.json` | `espn_mma_player_fights(league='ufc', athlete_id='4049391')` |
+| `athlete_record_mma.json` | `espn_mma_player_record(league='ufc', athlete_id='4049391')` |
+| `cdn_boxscore_nba.json` | `espn_nba_cdn_boxscore(game_id='401705127')` |
+| `cdn_playbyplay_nfl.json` | `espn_nfl_cdn_playbyplay(game_id='401671881')` |
+| `cdn_rankings_cfb.json` | `espn_cfb_cdn_rankings(season=2024, week=5, season_type=2)` |
+| `cdn_schedule_nfl.json` | `espn_nfl_cdn_schedule(season=2024, week=5, season_type=2)` |
+| `cdn_scoreboard_nba.json` | `espn_nba_cdn_scoreboard(date='20250115')` |
+| `circuit_racing.json` | `espn_racing_circuit(league='f1', circuit_id=601)` |
+| `circuits_racing.json` | `espn_racing_circuits(league='f1')` |
+| `event_competitions_mma.json` | `espn_mma_game_competitions(league='ufc', event_id='600061400')` |
+| `event_competitions_racing.json` | `espn_racing_game_competitions(league='f1', event_id='600057451')` |
+| `event_competitions_tennis.json` | `espn_tennis_game_competitions(league='atp', event_id='189-2026')` |
+| `event_competitor_status_racing.json` | `espn_racing_game_team_status(league='f1', event_id='600057451', cid='401839147', team_id='4665')` |
+| `event_statistics_racing.json` | `espn_racing_game_statistics(league='f1', event_id='600057451', cid='401839147')` |
+| `season_athlete_eventlog_mma.json` | `espn_mma_season_player_eventlog(league='ufc', season=2026, athlete_id='4049391')` |
+| `season_athlete_eventlog_racing.json` | `espn_racing_season_player_eventlog(league='f1', season=2026, athlete_id='4665')` |
+| `season_athlete_eventlog_tennis.json` | `espn_tennis_season_player_eventlog(league='atp', season=2026, athlete_id='9250')` |
+| `season_athlete_racing.json` | `espn_racing_season_player(league='f1', season=2026, athlete_id='4665')` |
+| `season_athlete_statistics_tennis.json` | `espn_tennis_season_player_statistics(league='atp', season=2026, season_type=2, athlete_id='9250')` |
+| `season_athlete_tennis.json` | `espn_tennis_season_player(league='atp', season=2026, athlete_id='9250')` |
+| `season_manufacturer_racing.json` | `espn_racing_season_manufacturer(league='f1', season=2026, manufacturer_id=106967)` |
+| `season_manufacturers_racing.json` | `espn_racing_season_manufacturers(league='f1', season=2026)` |
+| `season_type_standing_racing.json` | `espn_racing_season_type_standing(league='f1', season=2026, season_type=2, standings_id=0)` |
+| `season_type_standings_racing.json` | `espn_racing_season_type_standings(league='f1', season=2026, season_type=2)` |
+| `season_week_ranking_tennis.json` | `espn_tennis_season_week_ranking(league='atp', season=2026, season_type=2, week=51, ranking_id=1)` |
+| `teams_site_mlb.json` | `espn_mlb_teams_site()` |
+| `teams_site_nba.json` | `espn_nba_teams_site()` |
+| `teams_site_nfl.json` | `espn_nfl_teams_site()` |
+| `teams_site_nhl.json` | `espn_nhl_teams_site()` |
+| `tournament_season_tennis.json` | `espn_tennis_tournament_season(league='atp', tournament_id='189', season=2026)` |
+| `tournament_seasons_tennis.json` | `espn_tennis_tournament_seasons(league='atp', tournament_id='189')` |
+| `tournament_tennis.json` | `espn_tennis_tournament(league='atp', tournament_id='189')` |

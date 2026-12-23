@@ -202,7 +202,7 @@ A club's games in a competition edition.
 | `current_quarter` | Int64 | Not sent by this route (always null). |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `home_wins` | Int64 | Not sent by this route (series records are in acb_matchlist). |
 | `home_losses` | Int64 | Not sent by this route (series records are in acb_matchlist). |
 | `away_wins` | Int64 | Not sent by this route (series records are in acb_matchlist). |
@@ -572,7 +572,7 @@ A club's single-game records (best performance per statistic).
 | `stat` | String | Record category in snake_case (rating, points, rebounds, assists, steals, ...). |
 | `value` | Float64 | The record value (a count; Float64 so every category fits). |
 | `game_id` | Int64 | Match id of the record game (legacy sequence for old games). |
-| `game_date` | String | Date of the record game (UTC midnight). |
+| `game_date` | Datetime | Date of the record game (UTC midnight). |
 | `player_id` | Int64 | ACB license number: the person id everywhere. A player's box-score `player.id`, their play-by-play and shot `playerLicenseId` and the `playerLicenceId` / `playerLicense` request params hold the same number (all 24 players of match 105401 match). 20209407 = Edy Tavares. Older licenses start 2020..., recent ones 3000.... |
 | `player_name` | String | Display (sporting) name ('Edy Tavares') |
 | `first_name` | String | Legal first name(s) |

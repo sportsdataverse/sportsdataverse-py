@@ -157,10 +157,10 @@ columns:
   type: logical
 - description: ''
   name: pop_player_ids
-  type: character
+  type: list
 - description: ''
   name: nep_player_ids
-  type: character
+  type: list
 - description: ''
   name: assist1_player_id
   type: integer

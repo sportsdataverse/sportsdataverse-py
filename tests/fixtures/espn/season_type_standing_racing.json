@@ -1,0 +1,106 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/types/2/standings/0?lang=en&region=us",
+ "id": "0",
+ "name": "Driver",
+ "displayName": "Driver Standings",
+ "standings": [
+  {
+   "records": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/types/2/athletes/5829/records/0?lang=en&region=us",
+     "id": "0",
+     "name": "overall",
+     "abbreviation": "TOT",
+     "displayName": "Overall",
+     "shortDisplayName": "OVER",
+     "description": "Overall Record",
+     "type": "total",
+     "stats": [
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "Wins",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 10.0,
+       "displayValue": "10"
+      },
+      {
+       "name": "behind",
+       "displayName": "Points Behind",
+       "shortDisplayName": "Points Behind",
+       "description": "Points Behind",
+       "abbreviation": "PB",
+       "type": "behind",
+       "value": 0.0,
+       "displayValue": "0"
+      }
+     ],
+     "season": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/types/2?lang=en&region=us"
+     }
+    }
+   ],
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/athletes/5829?lang=en&region=us"
+   }
+  },
+  {
+   "records": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/types/2/athletes/4665/records/0?lang=en&region=us",
+     "id": "0",
+     "name": "overall",
+     "abbreviation": "TOT",
+     "displayName": "Overall",
+     "shortDisplayName": "OVER",
+     "description": "Overall Record",
+     "type": "total",
+     "stats": [
+      {
+       "name": "wins",
+       "displayName": "Wins",
+       "shortDisplayName": "Wins",
+       "description": "Wins",
+       "abbreviation": "W",
+       "type": "wins",
+       "value": 5.0,
+       "displayValue": "5"
+      },
+      {
+       "name": "behind",
+       "displayName": "Points Behind",
+       "shortDisplayName": "Points Behind",
+       "description": "Points Behind",
+       "abbreviation": "PB",
+       "type": "behind",
+       "value": 101.0,
+       "displayValue": "101"
+      }
+     ],
+     "season": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/types/2?lang=en&region=us"
+     }
+    }
+   ],
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/athletes/4665?lang=en&region=us"
+   }
+  }
+ ],
+ "links": [
+  {
+   "language": "en-US",
+   "rel": [
+    "standings",
+    "desktop"
+   ],
+   "href": "https://www.espn.com/f1/standings/_/group/drivers",
+   "text": "Table",
+   "shortText": "Standings",
+   "isExternal": false,
+   "isPremium": false
+  }
+ ]
+}

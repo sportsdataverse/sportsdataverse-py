@@ -2,35 +2,35 @@ schema: leaderboard_swing_take
 kind: dataframe
 columns:
 - name: year
-  type: character
+  type: integer
   description: "Season year."
 - name: last_name, first_name
   type: character
   description: "Last name, first name."
 - name: player_id
-  type: character
+  type: integer
   description: "MLBAM player id."
 - name: team_id
-  type: character
+  type: integer
   description: "MLBAM team id."
 - name: pa
-  type: character
+  type: integer
   description: "Plate appearances."
 - name: pitches
-  type: character
+  type: integer
   description: "Pitches."
 - name: runs_all
-  type: character
+  type: double
   description: "Runs all."
 - name: runs_heart
-  type: character
+  type: double
   description: "Runs heart."
 - name: runs_shadow
-  type: character
+  type: double
   description: "Runs shadow."
 - name: runs_chase
-  type: character
+  type: double
   description: "Runs chase."
 - name: runs_waste
-  type: character
+  type: double
   description: "Runs waste."

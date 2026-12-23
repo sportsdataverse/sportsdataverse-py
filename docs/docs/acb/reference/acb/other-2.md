@@ -45,7 +45,7 @@ Every round of a season with its games: one call lists every game id.
 | `away_team_id` | Int64 | Away season-team entry id (new every season; joins the body's team list). |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `current_quarter` | Int64 | Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows) |
@@ -152,7 +152,7 @@ A club's most recent and upcoming games.
 | `current_quarter` | Int64 | Current or last quarter (0 before the match and in some finished rows) |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `home_wins` | Int64 | Home team's wins so far |
 | `home_losses` | Int64 | Home team's losses so far |
 | `away_wins` | Int64 | Away team's wins so far |

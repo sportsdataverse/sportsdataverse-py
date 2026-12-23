@@ -40,7 +40,7 @@ columns:
   type: character
 - description: ''
   name: player_ids
-  type: character
+  type: list
 - description: ''
   name: home_team
   type: character

@@ -1,0 +1,32 @@
+[
+ {
+  "team_id": "0KPqjA456v",
+  "count_games": 474,
+  "shots_for": 6259,
+  "shots_against": 6440,
+  "goals_for": 614,
+  "goals_against": 770,
+  "goal_difference": -156,
+  "xgoals_for": 655.0338,
+  "xgoals_against": 719.0446,
+  "xgoal_difference": -64.0107,
+  "goal_difference_minus_xgoal_difference": -91.9893,
+  "points": 552,
+  "xpoints": 605.224
+ },
+ {
+  "team_id": "19vQ2095K6",
+  "count_games": 488,
+  "shots_for": 6294,
+  "shots_against": 6672,
+  "goals_for": 688,
+  "goals_against": 706,
+  "goal_difference": -18,
+  "xgoals_for": 664.4293,
+  "xgoals_against": 738.0767,
+  "xgoal_difference": -73.6473,
+  "goal_difference_minus_xgoal_difference": 55.6473,
+  "points": 691,
+  "xpoints": 606.748
+ }
+]

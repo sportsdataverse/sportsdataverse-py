@@ -1,0 +1,118 @@
+{
+ "count": 511,
+ "page": 1,
+ "page_size": 1000,
+ "total_pages": 1,
+ "results": [
+  {
+   "rank": 1,
+   "player": "Scott Pooley",
+   "team": "AIK",
+   "GP": 51,
+   "TP": 59,
+   "G": 27,
+   "A": 32,
+   "PIM": 8,
+   "GWG": 4,
+   "PPG": 10,
+   "SOG": 172,
+   "Hits": 7,
+   "BKS": 5,
+   "Plus": 41,
+   "Minus": 40,
+   "PlusMinus": 1,
+   "TOI_GP": "18:10",
+   "TPPG": "1.16"
+  },
+  {
+   "rank": 2,
+   "player": "Liam Dower Nilsson",
+   "team": "IFB",
+   "GP": 51,
+   "TP": 57,
+   "G": 21,
+   "A": 36,
+   "PIM": 22,
+   "GWG": 4,
+   "PPG": 2,
+   "SOG": 113,
+   "Hits": 7,
+   "BKS": 17,
+   "Plus": 40,
+   "Minus": 23,
+   "PlusMinus": 17,
+   "TOI_GP": "16:30",
+   "TPPG": "1.12"
+  },
+  {
+   "rank": 378,
+   "player": "Helmer Styf",
+   "team": "SSK",
+   "GP": 1,
+   "TP": 0,
+   "G": 0,
+   "A": 0,
+   "PIM": 0,
+   "GWG": 0,
+   "PPG": 0,
+   "SOG": 0,
+   "Hits": 0,
+   "BKS": 0,
+   "Plus": 1,
+   "Minus": 0,
+   "PlusMinus": 1,
+   "TOI_GP": "5:26",
+   "TPPG": 0
+  }
+ ],
+ "sorted_by": "TP",
+ "sort_direction": "desc",
+ "sort_by_options": [
+  "A",
+  "BKS",
+  "G",
+  "GP",
+  "GWG",
+  "Hits",
+  "Minus",
+  "PIM",
+  "PPG",
+  "Plus",
+  "PlusMinus",
+  "SOG",
+  "TOI_GP",
+  "TP"
+ ],
+ "teams": [
+  {
+   "statNetId": "AIK",
+   "teamCode": "AIK",
+   "name": "AIK",
+   "fullName": "AIK",
+   "logos": {
+    "icon": "https://ha-media.hadigital.se/ha-league/statnet-logos/aik_icon.webp?ver=202609230706",
+    "large": "https://ha-media.hadigital.se/ha-league/statnet-logos/aik_large.webp?ver=202609230706",
+    "small": "https://ha-media.hadigital.se/ha-league/statnet-logos/aik_small.webp?ver=202609230706",
+    "medium": "https://ha-media.hadigital.se/ha-league/statnet-logos/aik_medium.webp?ver=202609230706",
+    "xlarge": "https://ha-media.hadigital.se/ha-league/statnet-logos/aik_xlarge.webp?ver=202609230706"
+   }
+  },
+  {
+   "statNetId": "AIS",
+   "teamCode": "AIS",
+   "name": "Almtuna",
+   "fullName": "Almtuna IS",
+   "logos": {
+    "icon": "https://ha-media.hadigital.se/ha-league/statnet-logos/ais_icon.webp?ver=202609230706",
+    "large": "https://ha-media.hadigital.se/ha-league/statnet-logos/ais_large.webp?ver=202609230706",
+    "small": "https://ha-media.hadigital.se/ha-league/statnet-logos/ais_small.webp?ver=202609230706",
+    "medium": "https://ha-media.hadigital.se/ha-league/statnet-logos/ais_medium.webp?ver=202609230706",
+    "xlarge": "https://ha-media.hadigital.se/ha-league/statnet-logos/ais_xlarge.webp?ver=202609230706"
+   }
+  }
+ ],
+ "playersByDisplayName": {},
+ "_request": {
+  "season": 2026
+ }
+}

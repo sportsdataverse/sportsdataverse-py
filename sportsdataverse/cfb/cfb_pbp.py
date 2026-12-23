@@ -959,6 +959,7 @@ def _pipeline_payload(game_id: str | int, pbp_txt: dict, plays: list, adv_box_sc
             "overUnderAvailable": pbp_txt["overUnderAvailable"],
             "overUnder": pbp_txt["overUnder"],
             "odds_source": pbp_txt.get("odds_source"),
+            **{key: pbp_txt[key] for key in ("odds_provider", "odds_line_type") if key in pbp_txt},
             "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
             "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
             "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
@@ -999,6 +1000,102 @@ def _qbr_weighted_mean(value: str, weight: str) -> pl.Expr:
 _DEFAULT_TOTAL = 55.5
 
 _FLAG_TEXT = {"true": True, "1": True, "false": False, "0": False}
+
+
+def _quote_number(raw: object) -> float | None:
+    """ESPN can omit value while retaining a signed display line."""
+    if isinstance(raw, dict):
+        for key in ("value", "alternateDisplayValue", "american"):
+            line = _quote_number(raw.get(key))
+            if line is not None:
+                return line
+        return None
+    if not isinstance(raw, (int, float, str)) or isinstance(raw, bool):
+        return None
+    try:
+        number = float(raw)
+    except (ValueError, OverflowError):
+        return None
+    return number if math.isfinite(number) else None
+
+
+def _book_name(item: dict) -> str:
+    provider = item.get("provider")
+    return str(provider.get("name") or "").strip() if isinstance(provider, dict) else ""
+
+
+# Named books in archived core feeds. Forecasts (AccuScore, TeamRankings,
+# numberFire), consensus rows and in-game variants are not pregame books.
+_PREGAME_BOOKS = (
+    "espn bet",
+    "draftkings",
+    "draft kings",
+    "caesars sportsbook",
+    "caesars",
+    "caesar's",
+    "caesars sportsbook (colorado)",
+    "caesars sportsbook (new jersey)",
+    "caesars sportsbook (pennsylvania)",
+    "caesars sportsbook (tennessee)",
+    "westgate",
+    "fanduel",
+    "mgm",
+    "pointsbet",
+    "unibet",
+    "sugarhouse",
+    "wynn",
+    "cg technology",
+    "titanbets",
+    "5dimes.eu",
+    "betonline.ag",
+    "bovada.lv",
+    "betus.com",
+)
+
+
+def _book_order(item: dict) -> tuple[int, str]:
+    """Use the same book even when the API returns the items in another order."""
+    return _PREGAME_BOOKS.index(_book_name(item).casefold()), str(item["provider"].get("id", ""))
+
+
+def _market_points(raw: object) -> float | None:
+    """Reject American prices filed as points in the 2022 and 2023 core archives."""
+    value = _quote_number(raw)
+    return value if value is not None and abs(value) < 100 else None
+
+
+def _book_line(item: dict) -> tuple[float, float | None, bool, str] | None:
+    """Read the home handicap, never the odds paid on that handicap."""
+    home = item.get("homeTeamOdds")
+    home = home if isinstance(home, dict) else {}
+    for kind in ("close", "current", "open"):
+        quote = home.get(kind)
+        spread = _market_points(quote.get("pointSpread")) if isinstance(quote, dict) else None
+        if spread is None and kind == "current":
+            spread = _market_points(item.get("spread"))
+        if spread is None:
+            continue
+        market = item.get(kind)
+        total = _market_points(market.get("total")) if isinstance(market, dict) else None
+        if total is None and kind == "current":
+            total = _market_points(item.get("overUnder"))
+        # A negative sentinel or an impossible implied team score is no market total.
+        if total is not None and total <= abs(spread):
+            total = None
+        return spread, total, spread <= 0, kind
+    return None
+
+
+def _pregame_line(items: object) -> tuple[float, float | None, bool, str, str] | None:
+    """Select a single named pregame book and matching quote for historical replay."""
+    if not isinstance(items, list):
+        return None
+    books = [i for i in items if isinstance(i, dict) and _book_name(i).casefold() in _PREGAME_BOOKS]
+    for book in sorted(books, key=_book_order):
+        line = _book_line(book)
+        if line is not None:
+            return (*line, _book_name(book))
+    return None
 
 
 def _optional_flag(value: object, key: str) -> bool | None:
@@ -7129,6 +7226,8 @@ class CFBPlayProcess(object):
         self.raw = raw
         self.path_to_json = path_to_json
         self.return_keys = return_keys
+        self.odds_line_type: str | None = None
+        self.odds_provider: str | None = None
         self.odds_source: str | None = None
         self.odds_override = odds_override
         self.game_roster = game_roster
@@ -7380,34 +7479,19 @@ class CFBPlayProcess(object):
         if not items:
             return (2.5, _DEFAULT_TOTAL, True, False, False)
 
-        # Prefer ESPN BET (their canonical book) when present; the upstream
-        # 0.36-live helper assumed items[0] was ESPN BET, but the items array
-        # is sorted by provider.id, so this is provider-dependent. Falling
-        # back to items[0] preserves that legacy ordering when no explicit
-        # match is found.
-        espn_bet = next(
-            (
-                it
-                for it in items
-                if isinstance(it, dict) and (it.get("provider") or {}).get("name", "").lower() == "espn bet"
-            ),
-            items[0],
-        )
-
-        spread_raw = espn_bet.get("spread") if isinstance(espn_bet, dict) else None
-        ou_raw = espn_bet.get("overUnder") if isinstance(espn_bet, dict) else None
-        home_odds = (espn_bet.get("homeTeamOdds") or {}) if isinstance(espn_bet, dict) else {}
-        home_fav_raw = home_odds.get("favorite")
-
-        gameSpreadAvailable = spread_raw is not None
-        gameSpread = float(spread_raw) if spread_raw is not None else 2.5
-        overUnder = float(ou_raw) if ou_raw is not None else _DEFAULT_TOTAL
+        line = _pregame_line(items)
+        if line is None:
+            return (2.5, _DEFAULT_TOTAL, True, False, False)
+        gameSpread, ou_raw, homeFavorite, self.odds_line_type, self.odds_provider = line
+        gameSpreadAvailable = True
+        overUnder = ou_raw if ou_raw is not None else _DEFAULT_TOTAL
         if gameSpreadAvailable and ou_raw is None:
             _warn_default_total(self.gameId, "core_odds_api", overUnder)
-        homeFavorite = bool(home_fav_raw) if home_fav_raw is not None else True
         return (gameSpread, overUnder, homeFavorite, gameSpreadAvailable, ou_raw is not None)
 
     def __helper_cfb_pickcenter(self, pbp_txt: dict) -> dict:
+        self.odds_line_type = None
+        self.odds_provider = None
         # Spread definition
         if self.odds_override is not None:
             o = self.odds_override
@@ -7443,6 +7527,10 @@ class CFBPlayProcess(object):
             core = self.__helper__espn_cfb_odds_information__()
         if n_pick > 1 or (n_pick == 1 and (core is None or not core[3])):
             pickcenter = pd.json_normalize(data=pbp_txt, record_path="pickcenter")
+            if "provider.name" in pickcenter.columns:
+                pickcenter = pickcenter[
+                    ~pickcenter["provider.name"].astype("string").str.contains("live odds", case=False, na=False)
+                ]
             pickcenter = pickcenter.sort_values(by=["provider.id"])
 
         @_overload
@@ -7529,6 +7617,12 @@ class CFBPlayProcess(object):
         pbp_txt["overUnder"] = init["overUnder"]
         pbp_txt["overUnderAvailable"] = init["overUnderAvailable"]
         pbp_txt["odds_source"] = self.odds_source
+        # Avoid carrying a previous quote into a reused summary or an explicit override.
+        for key in ("odds_provider", "odds_line_type"):
+            pbp_txt.pop(key, None)
+        if self.odds_source == "core_odds_api" and self.odds_provider:
+            pbp_txt["odds_provider"] = self.odds_provider
+            pbp_txt["odds_line_type"] = self.odds_line_type
         # Home and Away identification variables
         # A missing or null name part is "", never str(None) == "None" (adapter-built headers).
         if pbp_txt["header"]["competitions"][0]["competitors"][0]["homeAway"] == "home":

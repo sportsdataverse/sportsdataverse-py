@@ -13,7 +13,7 @@ columns:
   type: integer
 - description: ''
   name: game_date
-  type: character
+  type: date
 - description: ''
   name: start_time
   type: character

@@ -7,6 +7,9 @@ columns:
 - name: season_type
   type: character
   description: Season type code (PRE, REG, or POST).
+- name: persons
+  type: character
+  description: JSON-stringified array of roster player objects for the team.
 - name: team_id
   type: character
   description: NFL.com Shield GUID for the team.
@@ -40,6 +43,3 @@ columns:
 - name: team_venues
   type: character
   description: JSON-stringified array of the team's venue objects (id, name, etc.).
-- name: persons
-  type: character
-  description: JSON-stringified array of roster player objects for the team.

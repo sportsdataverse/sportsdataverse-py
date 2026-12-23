@@ -11,7 +11,7 @@ columns:
   type: character
   description: "Pitcher handedness (R/L)."
 - name: active_spin_fourseam
-  type: character
+  type: numeric
   description: "Active spin fourseam."
 - name: active_spin_sinker
   type: numeric
@@ -23,10 +23,10 @@ columns:
   type: numeric
   description: "Active spin changeup."
 - name: active_spin_splitter
-  type: character
+  type: numeric
   description: "Active spin splitter."
 - name: active_spin_curve
-  type: character
+  type: numeric
   description: "Active spin curve."
 - name: active_spin_slider
   type: numeric
@@ -35,5 +35,5 @@ columns:
   type: numeric
   description: "Active spin sweeper."
 - name: active_spin_slurve
-  type: character
+  type: numeric
   description: "Active spin slurve."

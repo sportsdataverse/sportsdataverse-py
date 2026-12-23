@@ -16,7 +16,7 @@ columns:
   type: character
 - description: ''
   name: tipoff
-  type: character
+  type: datetime
 - description: ''
   name: week
   type: character
