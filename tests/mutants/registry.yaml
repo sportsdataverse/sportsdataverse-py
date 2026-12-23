@@ -16990,8 +16990,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                # goal-to-go"
-  mutant: '                # goal-to-go'
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            # goal-to-go"
+  mutant: '            # goal-to-go'
   test: tests/football/test_first_down_created.py
   expected: kill
   note: ESPN stored a distance of 0 for goal to go from the 10 or farther in 2005-2013.
@@ -17000,8 +17000,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                .and_(\n"
-  mutant: "                .and_(\n"
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            .and_(\n"
+  mutant: "            .and_(\n"
   test: tests/football/test_first_down_created.py
   expected: kill
   note: a declined foul on a play with no gain is no first down because its stored distance is 0.
