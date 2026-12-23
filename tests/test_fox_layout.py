@@ -332,6 +332,28 @@ def test_period_pbp_zero_zero_score_is_null_and_stays_whole_number():
     assert str(frame(rows, True)["left_score"].dtype) == "Int64"
 
 
+def test_period_pbp_leaves_out_the_shootout_count():
+    # Fox NHL event 34529, a 5-5 game: a missed attempt carries the shootout's 1-0, a goal the game's 5-5
+    plays = [
+        {
+            "playDescription": "Shootout attempt missed by Anthony DeAngelo",
+            "leftTeamScore": "1",
+            "rightTeamScore": "0",
+            "leftTeamScoreChange": False,
+            "rightTeamScoreChange": False,
+        },
+        {
+            "playDescription": "Shootout Goal scored by Frank Vatrano on Henrik Lundqvist",
+            "leftTeamScore": "5",
+            "rightTeamScore": "5",
+            "leftTeamScoreChange": True,
+            "rightTeamScoreChange": False,
+        },
+    ]
+    rows = parse_period_pbp({"pbp": {"sections": [{"groups": [{"title": "SHOOTOUT", "plays": plays}]}]}}, 34529)
+    assert [(r["left_score"], r["right_score"]) for r in rows] == [(None, None), (5, 5)]
+
+
 def test_fox_get_builds_the_same_request(monkeypatch):
     seen: Dict[str, Any] = {}
 

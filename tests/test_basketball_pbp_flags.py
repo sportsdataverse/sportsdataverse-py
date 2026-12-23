@@ -277,10 +277,12 @@ def test_wnba_2005_to_2010_jump_ball_rows_are_kicked_balls() -> None:
             (250918013, "Jumpball Violation", "Margo Dydek Jump Ball"),
             (300912014, "Jumpball Violation", "Sancho Lyttle Jump Ball"),
             (220804001, "Jumpball Violation", "Vickie Johnson Jump Ball"),
+            (240724011, "Jumpball Violation", "Jump Ball"),
+            (310918020, "Jumpball Violation", "Angel McCoughtry Jump Ball"),
             (320907008, "Jumpball Violation", "Tiffany Hayes Jump Ball"),
         ]
     )
-    assert out["violation_type"].to_list() == ["kicked_ball", "kicked_ball", "jump_ball", "jump_ball"]
+    assert out["violation_type"].to_list() == ["kicked_ball"] * 2 + ["jump_ball"] * 4
     for dtype in (pl.String, pl.Categorical, pl.Float64):
         ids = pl.col("game_id") if dtype == pl.Float64 else pl.col("game_id").cast(pl.String)
         again = espn_descriptor_flags(out.select("type_text", "text", ids.cast(dtype)))
@@ -288,6 +290,9 @@ def test_wnba_2005_to_2010_jump_ball_rows_are_kicked_balls() -> None:
     # a row that says "Violation" is what it says, in those years too
     said = _flags([(280928017, "Jumpball Violation Turnover", "Becky Hammon Jump Ball Violation")])
     assert said["turnover_type_std"].to_list() == ["jump_ball_violation"]
+    # no published row reads so; the rule must still leave it alone
+    named = _flags([(280928017, "Jumpball Violation", "Becky Hammon Jump Ball Violation")])
+    assert named["violation_type"].to_list() == ["jump_ball"]
 
 
 def test_nba_three_written_as_a_digit_and_out_of_bounds_after_the_turnover() -> None:

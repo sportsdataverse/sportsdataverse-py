@@ -444,8 +444,9 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
 
     Structure: ``pbp.sections[0].groups[]`` are periods (1ST QUARTER / 1ST HALF /
     1ST PERIOD) each with ``plays[]``. ``left_score`` / ``right_score`` are the running
-    score, which Fox sends with scoring plays (null on most others). A 0-0 score is null: many
-    2017-18 to 2019-20 college games say 0-0 after every basket. The left team is the away team in
+    score, which Fox sends with scoring plays (in 2017-18 with missed and blocked shots too) and are
+    null on the rest. A 0-0 score is null: many 2017-18 to 2019-20 college games say 0-0 after every
+    basket. So is the score on a missed shootout attempt, which is the shootout's own count. The left team is the away team in
     the NBA, WNBA and NHL; in college it can be either team at a neutral site.
     """
     rows: List[Dict] = []
@@ -454,7 +455,8 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
             period = grp.get("title")
             left, right = grp.get("leftTeamAbbr"), grp.get("rightTeamAbbr")
             for p in grp.get("plays", []) or []:
-                score = (_whole(p.get("leftTeamScore")), _whole(p.get("rightTeamScore")))
+                changed = p.get("leftTeamScoreChange") or p.get("rightTeamScoreChange")
+                score = (_whole(p.get("leftTeamScore")), _whole(p.get("rightTeamScore"))) if changed else (None, None)
                 rows.append(
                     {
                         "game_id": str(game_id),

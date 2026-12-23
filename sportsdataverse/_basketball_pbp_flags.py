@@ -325,7 +325,7 @@ def _mislabeled_kick(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     WNBA game ids of those years start with the year plus 20 (``250830004`` is 2005).
     """
     # through text, so a Categorical or a "250830004.0" id is read too
-    digits = pl.col("game_id").cast(pl.String).str.extract(r"^(\d+)(?:\.0)?$", 1)
+    digits = pl.col("game_id").cast(pl.String).str.extract(r"^(\d+)(?:\.0+)?$", 1)
     year = digits.cast(pl.Int64, strict=False) // 10_000_000
     return (tt == "jumpball violation") & tx.str.contains(r"jump ball\s*$") & year.is_between(25, 30)
 

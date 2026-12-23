@@ -448,8 +448,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team-side label or team identifier. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
-| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
-| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
+| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
+| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
 | `play_text` | String | Play description text. |
 
 **Example**
