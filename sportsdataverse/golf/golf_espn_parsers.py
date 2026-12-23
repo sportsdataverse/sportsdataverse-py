@@ -13,7 +13,7 @@ player per event from either golf payload that carries the field:
 ESPN files a withdrawal and a disqualification under ``STATUS_CUT``, the missed-cut status:
 only ``player_status_abbr`` (``"WD"``, ``"DQ"``, ``"CUT"``, ``"F"``) tells them apart.
 
-Columns the payload does not carry are null. ``event_id`` and ``player_id`` are ``Int64``, as in the other ESPN
+Columns the payload does not carry are null. ``event_id`` and ``player_id`` are ``Int64``, the rule for ESPN
 parsers. A column holding an id that is not an integer stays text and warns ``SchemaDriftWarning``.
 """
 
