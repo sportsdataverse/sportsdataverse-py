@@ -292,9 +292,9 @@ The subset of `df` with `df[date_col] < cutoff_date`.
 | `away_score` | Int64 | Away team final score. |
 | `game_state` | String | Game state (e.g., FINAL, LIVE). |
 | `venue` | String | Venue where the game was played. |
-| `series_letter` | String |  |
+| `series_letter` | String | Letter identifying the playoff series the game belongs to, such as G. |
 | `playoff_round` | Int64 | Playoff round identifier. |
-| `series_game_number` | Int64 |  |
+| `series_game_number` | Int64 | Number of the game within its playoff series, starting at 1. |
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_json` | Boolean | Whether processed game JSON is available. |
 | `game_json_url` | String | URL to the processed game JSON. |
@@ -305,10 +305,10 @@ The subset of `df` with `df[date_col] < cutoff_date`.
 | `goalie_box` | Boolean | Whether goalie box data is available. |
 | `game_info` | Boolean | Whether game info data is available. |
 | `game_rosters` | Boolean | Whether game rosters data is available. |
-| `scoring` | Boolean |  |
+| `scoring` | Boolean | Whether scoring data is available. |
 | `penalties` | Boolean | Penalty count. |
-| `scratches` | Boolean |  |
-| `linescore` | Boolean |  |
+| `scratches` | Boolean | Whether scratches data is available. |
+| `linescore` | Boolean | Whether linescore data is available. |
 | `three_stars` | Boolean | Whether three stars data is available. |
 | `shifts` | Boolean | Number of shifts. |
 | `officials` | Boolean | Whether officials data is available. |

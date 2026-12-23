@@ -698,12 +698,12 @@ A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_re
 
 | col_name | type | description |
 |---|---|---|
-| `go_index` | Int64 |  |
-| `two_pt_wp` | Float64 |  |
-| `xp_wp` | Float64 |  |
-| `prob_2pt` | Float64 |  |
-| `two_pt_wp_diff` | Float64 |  |
-| `two_pt_recommendation` | String |  |
+| `go_index` | Int64 | Row identifier for the post-touchdown state, taken from the input when it has `go_index` and otherwise numbered from 0 in row order. |
+| `two_pt_wp` | Float64 | Scoring team's win probability (0 to 1) if it goes for two, averaging the success and failure outcomes weighted by `prob_2pt`. |
+| `xp_wp` | Float64 | Scoring team's win probability (0 to 1) if it kicks the extra point, averaging the made and missed outcomes weighted by the modeled chance of making the kick. |
+| `prob_2pt` | Float64 | Modeled probability (0 to 1) that a two-point attempt succeeds, from the nfl4th two-point model. |
+| `two_pt_wp_diff` | Float64 | Win probability gained by going for two instead of kicking, as `two_pt_wp` minus `xp_wp`; positive values favor going for two. |
+| `two_pt_recommendation` | String | Recommended try: `go_for_2` when `two_pt_wp` exceeds `xp_wp`, otherwise `kick_xp`; null when an option can't be valued or the touchdown ended the game. |
 
 **Raises**
 
@@ -719,48 +719,4 @@ A pandas frame with `go_index` plus `two_pt_wp`, `xp_wp`, `prob_2pt`, `two_pt_re
 from sportsdataverse.nfl.nfl_fourth_down import get_2pt_probs
 out = get_2pt_probs(touchdown_states)
 print(out[["two_pt_wp", "xp_wp", "two_pt_recommendation"]].head())
-```
-
-### get_2pt_wp {#get_2pt_wp}
-
-`get_2pt_wp(pbp_df: "Union[pl.DataFrame, 'pd.DataFrame']") -> 'pd.DataFrame'`
-
-Win probability of the PAT-vs-2pt choice after a touchdown (nfl4th `get_2pt_wp`).
-
-For each row, scores the post-touchdown state under three scoring outcomes
-(0 / 1 / 2 added points) from the kicking-off team's ensuing-drive WP, and
-combines them with the 2-pt conversion probability (`two_pt_model`) and the
-PAT make probability (the FG model at `yardline_100 = 15`) into `wp_td` —
-the better of go-for-2 and kick-the-PAT.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of post-touchdown states in nflverse column space (`score_differential` is the scoring team's lead after the six points); a prepared frame is accepted as-is. `go_index` defaults to the row number. |
-
-**Returns**
-
-A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` is NaN when the WP / 2-pt models are unavailable. In overtime (`qtr > 4`) the three outcome WPs are the scoring team's from nflfastR's overtime model under the game's overtime rule, not the kicking-off team's ensuing-drive WP (see `get_2pt_probs`).
-
-| col_name | type | description |
-|---|---|---|
-| `go_index` | Int64 | Row key carried over from the input, or the 0-based row number when the input has none. |
-| `yardline_100` | Int64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
-| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable, or for an overtime try without a usable possession number. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `FileNotFoundError` | `SDV_PY_MODELS_STRICT=1` and an nfl4th model cannot be obtained. |
-| `XGBoostError` | A cached nfl4th booster is corrupt. |
-| `ValueError` | A model card beside a booster disagrees with the applier's fitted constants. |
-
-**Example**
-
-```python
-from sportsdataverse.nfl.nfl_fourth_down import get_2pt_wp
-out = get_2pt_wp(touchdown_states)
-print(out[["go_index", "wp_td"]].head())
 ```

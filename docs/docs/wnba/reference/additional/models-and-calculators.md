@@ -54,8 +54,8 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
 | `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
-| `points_attempted` | Int64 |  |
-| `short_description` | String |  |
+| `points_attempted` | Int64 | Point value of the shot attempted on the play, whether or not it was made. |
+| `short_description` | String | Brief label for the play's type or outcome, shorter than the full play description in `text`. |
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
@@ -77,8 +77,8 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `time` | String | Time left within the period |
 | `clock_minutes` | Int64 | Clock minutes split from seconds for developer convenience |
 | `clock_seconds` | Float64 | Clock seconds split from minutes for developer convenience |
-| `home_timeout_called` | Boolean |  |
-| `away_timeout_called` | Boolean |  |
+| `home_timeout_called` | Boolean | True when the play is a timeout called by the home team. |
+| `away_timeout_called` | Boolean | True when the play is a timeout called by the away team. |
 | `half` | Int64 | Half of the game |
 | `game_half` | Int64 | Half of the game |
 | `lag_qtr` | Int64 | A lag column on the quarter |
@@ -96,8 +96,8 @@ The season's `load_wnba_pbp` frame (every column preserved) with the two WP colu
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `game_date` | Date | Game date (YYYY-MM-DD). |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
-| `athlete_name_1` | String |  |
-| `athlete_name_2` | String |  |
+| `athlete_name_1` | String | Full name of the primary athlete on the play (e.g. shooter), matching `athlete_id_1`. |
+| `athlete_name_2` | String | Full name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
 | `athlete_name_3` | String |  |
 | `type_abbreviation` | String | Play type abbreviation |
 | `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings built only on games before the game's week, so it repeats on every play of the game. Games without an as-of rating for both teams get the home-court-advantage-only probability. |
@@ -464,7 +464,7 @@ One row per (season, team_id): `season, team_id, adj_off_rtg, adj_def_rtg, adj_n
 | `team_id` | String | Unique team identifier. |
 | `adj_off_rtg` | Float64 | Opponent-adjusted offensive rating: points scored per 100 possessions after adjusting for the strength of opposing defenses faced, solved by fixed-point iteration over the season's games. |
 | `adj_def_rtg` | Float64 | Opponent-adjusted defensive rating: points allowed per 100 possessions after adjusting for the strength of opposing offenses faced; lower is better. |
-| `adj_net_rtg` | Float64 |  |
+| `adj_net_rtg` | Float64 | Opponent-adjusted net rating: `adj_off_rtg` minus `adj_def_rtg`, in points per 100 possessions; higher is better. |
 | `adj_pace` | Float64 | Opponent-adjusted pace: the team's possessions per regulation game (40 minutes, overtime scaled out) after adjusting for the tempo of its opponents. |
 | `raw_off_rtg` | Float64 | Unadjusted offensive rating: points scored per 100 possessions from the team box scores, with no opponent-strength adjustment. |
 | `raw_def_rtg` | Float64 | Unadjusted defensive rating: points allowed per 100 possessions from the team box scores, with no opponent-strength adjustment; lower is better. |

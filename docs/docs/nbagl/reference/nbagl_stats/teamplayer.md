@@ -542,15 +542,15 @@ Team player on off summary.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court or off-court status splits the team's numbers. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status splits the team's numbers, written last name first. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played over the span the row covers. |
 | `min` | String | Minutes played, in the unit `per_mode_detailed` selects. |
 | `plus_minus` | String | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `off_rating` | String | Offensive rating (points produced per 100 possessions). |
 | `def_rating` | String | Defensive rating (points allowed per 100 possessions). |
-| `net_rating` | String |  |
+| `net_rating` | String | Net rating (offensive rating minus defensive rating, in points per 100 possessions), where higher is better. |
 
 **PlayersOffCourtTeamPlayerOnOffSummary**
 
@@ -560,15 +560,15 @@ Team player on off summary.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose time off the court the row's team figures cover. |
+| `vs_player_name` | String | Name of the player whose time off the court the row's team figures cover, written last name first with a comma. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played over the span the row covers. |
 | `min` | String | Minutes played, in the unit `per_mode_detailed` selects. |
 | `plus_minus` | String | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `off_rating` | String | Offensive rating (points produced per 100 possessions). |
 | `def_rating` | String | Defensive rating (points allowed per 100 possessions). |
-| `net_rating` | String |  |
+| `net_rating` | String | Net rating (offensive rating minus defensive rating, in points per 100 possessions); positive means the team outscored opponents. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -70,9 +70,9 @@ Shot chart detail.
 | `event_type` | String |  |
 | `action_type` | String |  |
 | `shot_type` | String |  |
-| `shot_zone_basic` | String |  |
-| `shot_zone_area` | String |  |
-| `shot_zone_range` | String |  |
+| `shot_zone_basic` | String | Basic court zone the shots were taken from, such as Above the Break 3. |
+| `shot_zone_area` | String | Area of the court the shots were taken from, with its abbreviation in parentheses, such as Center(C) or Back Court(BC). |
+| `shot_zone_range` | String | Distance band the shots were taken from, in feet, such as 24+ ft., or Back Court Shot for shots from the back court. |
 | `shot_distance` | String |  |
 | `loc_x` | String |  |
 | `loc_y` | String |  |
@@ -87,9 +87,9 @@ Shot chart detail.
 | col_name | type | description |
 |---|---|---|
 | `grid_type` | String | Shot chart grid type label returned by the stats API (e.g. "Shot Chart Detail"). |
-| `shot_zone_basic` | String |  |
-| `shot_zone_area` | String |  |
-| `shot_zone_range` | String |  |
+| `shot_zone_basic` | String | Basic court zone the league averages cover, such as `Above the Break 3`. |
+| `shot_zone_area` | String | Area of the court the shot zone falls in, with its abbreviation in parentheses, such as `Center(C)`. |
+| `shot_zone_range` | String | Shot distance band for the shot zone, in feet or as a back court label, such as `24+ ft.`. |
 | `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
 | `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
 | `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |
@@ -131,9 +131,9 @@ Shot chart league wide.
 | col_name | type | description |
 |---|---|---|
 | `grid_type` | String | NBA or WNBA Stats value for grid type in the shotchartleaguewide result set. |
-| `shot_zone_basic` | String |  |
-| `shot_zone_area` | String |  |
-| `shot_zone_range` | String |  |
+| `shot_zone_basic` | String | Basic court zone the shots were taken from, such as Above the Break 3. |
+| `shot_zone_area` | String | Side or area of the court the shots were taken from, with its abbreviation in parentheses, such as Center(C). |
+| `shot_zone_range` | String | Distance band of the shot zone, in feet, such as 24+ ft., or Back Court Shot for shots from the back court. |
 | `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
 | `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
 | `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |
@@ -207,9 +207,9 @@ Shot chart lineup detail.
 | `event_type` | String |  |
 | `action_type` | String |  |
 | `shot_type` | String |  |
-| `shot_zone_basic` | String |  |
-| `shot_zone_area` | String |  |
-| `shot_zone_range` | String |  |
+| `shot_zone_basic` | String | Basic court zone of the shots, such as Above the Break 3. |
+| `shot_zone_area` | String | Side or area of the court the shots came from, with its abbreviation in parentheses, such as Center(C). |
+| `shot_zone_range` | String | Distance band of the shots in feet, such as 24+ ft., or Back Court Shot for shots from the back court. |
 | `shot_distance` | String |  |
 | `loc_x` | String |  |
 | `loc_y` | String |  |
@@ -224,9 +224,9 @@ Shot chart lineup detail.
 | col_name | type | description |
 |---|---|---|
 | `grid_type` | String | Shot chart grid type label returned by the stats API (e.g. "Shot Chart Detail"). |
-| `shot_zone_basic` | String |  |
-| `shot_zone_area` | String |  |
-| `shot_zone_range` | String |  |
+| `shot_zone_basic` | String | Basic court zone the league-average shooting figures cover, such as Above the Break 3. |
+| `shot_zone_area` | String | Side or area of the court the shots were taken from, with its abbreviation in parentheses, such as Center(C). |
+| `shot_zone_range` | String | Shot distance band for the zone, in feet, such as 24+ ft., or Back Court Shot for back court attempts. |
 | `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
 | `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
 | `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |

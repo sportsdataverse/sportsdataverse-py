@@ -31,13 +31,13 @@ All seasons of one 'extra' league (BRA, ARG, USA, ...).
 
 | col_name | type | description |
 |---|---|---|
-| `country` | String |  |
-| `league` | String |  |
-| `season` | Int64 |  |
+| `country` | String | Name of the country whose league the match belongs to, such as Brazil. |
+| `league` | String | Name of the league the match was played in, such as Serie A. |
+| `season` | Int64 | Season the match belongs to, given as a year such as 2012. |
 | `date` | String | Match Date (dd/mm/yy) |
 | `time` | String | Time of match kick off (from 2019-20) |
-| `home` | String |  |
-| `away` | String |  |
+| `home` | String | Name of the home team, such as Palmeiras. |
+| `away` | String | Name of the away team, such as Portuguesa. |
 | `hg` | Int64 | Full Time Home Team Goals |
 | `ag` | Int64 | Full Time Away Team Goals |
 | `res` | String | Full Time Result (H=Home Win, D=Draw, A=Away Win) |
@@ -129,8 +129,8 @@ Upcoming fixtures with odds.
 | `max<2.5` | Float64 | Market maximum under 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg>2.5` | Float64 | Market average over 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg<2.5` | Float64 | Market average under 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
-| `bfe>2.5` | Float64 |  |
-| `bfe<2.5` | Float64 |  |
+| `bfe>2.5` | Float64 | Betfair Exchange decimal odds for over 2.5 goals in the match. |
+| `bfe<2.5` | Float64 | Betfair Exchange decimal odds for under 2.5 goals in the match. |
 | `a_hh` | Float64 | Market size of handicap (home team) (since 2019/2020) |
 | `b365_ahh` | Float64 | Bet365 Asian handicap home team odds (from 2002-03) |
 | `b365_aha` | Float64 | Bet365 Asian handicap away team odds (from 2002-03) |
@@ -138,8 +138,8 @@ Upcoming fixtures with odds.
 | `max_aha` | Float64 | Market maximum Asian handicap away team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg_ahh` | Float64 | Market average Asian handicap home team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg_aha` | Float64 | Market average Asian handicap away team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
-| `bfeahh` | Float64 |  |
-| `bfeaha` | Float64 |  |
+| `bfeahh` | Float64 | Betfair Exchange Asian handicap home team odds, in decimal format. |
+| `bfeaha` | Float64 | Betfair Exchange Asian handicap away team odds, in decimal format. |
 | `b365_ch` | String | Closing Bet365 home win odds (closing odds, from 2019-20) |
 | `b365_cd` | String | Closing Bet365 draw odds (closing odds, from 2019-20) |
 | `b365_ca` | String | Closing Bet365 away win odds (closing odds, from 2019-20) |
@@ -285,8 +285,8 @@ One league-season of results + closing odds (main leagues).
 | `max<2.5` | Float64 | Market maximum under 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg>2.5` | Float64 | Market average over 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg<2.5` | Float64 | Market average under 2.5 goals (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
-| `bfe>2.5` | Float64 |  |
-| `bfe<2.5` | Float64 |  |
+| `bfe>2.5` | Float64 | Betfair Exchange decimal odds for over 2.5 total goals in the match. |
+| `bfe<2.5` | Float64 | Betfair Exchange decimal odds for under 2.5 total goals in the match. |
 | `a_hh` | Float64 | Market size of handicap (home team) (since 2019/2020) |
 | `b365_ahh` | Float64 | Bet365 Asian handicap home team odds (from 2002-03) |
 | `b365_aha` | Float64 | Bet365 Asian handicap away team odds (from 2002-03) |
@@ -296,8 +296,8 @@ One league-season of results + closing odds (main leagues).
 | `max_aha` | Float64 | Market maximum Asian handicap away team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg_ahh` | Float64 | Market average Asian handicap home team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
 | `avg_aha` | Float64 | Market average Asian handicap away team odds (from 2005-06, as Betbrain Bb* averages until 2018-19 and under the Max/Avg names from 2019-20) |
-| `bfeahh` | Float64 |  |
-| `bfeaha` | Float64 |  |
+| `bfeahh` | Float64 | Betfair Exchange decimal odds for the home team on the Asian handicap. |
+| `bfeaha` | Float64 | Betfair Exchange decimal odds for the away team on the Asian handicap. |
 | `b365_ch` | Float64 | Closing Bet365 home win odds (closing odds, from 2019-20) |
 | `b365_cd` | Float64 | Closing Bet365 draw odds (closing odds, from 2019-20) |
 | `b365_ca` | Float64 | Closing Bet365 away win odds (closing odds, from 2019-20) |
@@ -339,8 +339,8 @@ One league-season of results + closing odds (main leagues).
 | `max_c<2.5` | Float64 | Closing Market maximum under 2.5 goals (closing odds, from 2019-20) |
 | `avg_c>2.5` | Float64 | Closing Market average over 2.5 goals (closing odds, from 2019-20) |
 | `avg_c<2.5` | Float64 | Closing Market average under 2.5 goals (closing odds, from 2019-20) |
-| `bfec>2.5` | Float64 |  |
-| `bfec<2.5` | Float64 |  |
+| `bfec>2.5` | Float64 | Betfair Exchange closing decimal odds for over 2.5 total goals in the match. |
+| `bfec<2.5` | Float64 | Betfair Exchange closing decimal odds for under 2.5 total goals in the match. |
 | `ah_ch` | Float64 | Closing Market size of handicap (home team) (since 2019/2020) |
 | `b365_cahh` | Float64 | Closing Bet365 Asian handicap home team odds (closing odds, from 2019-20) |
 | `b365_caha` | Float64 | Closing Bet365 Asian handicap away team odds (closing odds, from 2019-20) |
@@ -350,8 +350,8 @@ One league-season of results + closing odds (main leagues).
 | `max_caha` | Float64 | Closing Market maximum Asian handicap away team odds (closing odds, from 2019-20) |
 | `avg_cahh` | Float64 | Closing Market average Asian handicap home team odds (closing odds, from 2019-20) |
 | `avg_caha` | Float64 | Closing Market average Asian handicap away team odds (closing odds, from 2019-20) |
-| `bfecahh` | Float64 |  |
-| `bfecaha` | Float64 |  |
+| `bfecahh` | Float64 | Betfair Exchange closing decimal odds for the home team on the Asian handicap. |
+| `bfecaha` | Float64 | Betfair Exchange closing decimal odds for the away team on the Asian handicap. |
 
 **`return_parsed=False`** — the raw CSV response body (`str`).
 

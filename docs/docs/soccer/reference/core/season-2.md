@@ -150,13 +150,13 @@ Season power index.
 
 | col_name | type | description |
 |---|---|---|
-| `last_updated` | String |  |
+| `last_updated` | String | Timestamp when ESPN last updated this power-index row, as an ISO-8601 UTC string (e.g., 2024-06-22T02:31Z). |
 | `max_game_date` | String | Timestamp of the latest game included in this power-index run, as an ISO-8601 UTC string (e.g., "2024-06-18T05:51Z"). |
 | `run_cutoff_date` | String | Cutoff timestamp for the data feeding this power-index model run, as an ISO-8601 UTC string (e.g., "2024-06-21T10:00Z"). |
 | `run_date_time_key` | Int64 | Numeric key identifying the model run, formatted as YYYYMMDDHHMMSS digits (e.g., 20240621222237). |
-| `season` | Int64 |  |
-| `season_type` | Int64 |  |
-| `stats` | String |  |
+| `season` | Int64 | Season the power-index row belongs to, as a four-digit year such as 2024. |
+| `season_type` | Int64 | ESPN numeric code for the part of the season the power-index row covers: 2 is regular season, 3 is postseason and 5 is the play-in. |
+| `stats` | String | Stringified list of the team's power-index statistics, each entry a dictionary with fields such as `abbreviation` and `description`. |
 | `league_$ref` | String | URL of the ESPN Core API league resource for the league this power-index row belongs to. |
 | `team_$ref` | String | URL of the ESPN Core API team resource for the team this power-index row describes. |
 | `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |

@@ -168,7 +168,7 @@ Team dash lineups.
 | `pfd_rank` | Int64 | Rank for personal fouls drawn within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `pts_rank` | Int64 | Rank for points within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `plus_minus_rank` | Int64 | Rank for plus-minus within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
-| `sum_time_played` | Int64 |  |
+| `sum_time_played` | Int64 | Total time the lineup played, on a finer scale than `min`: for a five-player lineup, 3,000 units equal one minute, consistent with tenths of a second summed across the five players. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -385,7 +385,7 @@ Team dash PT reb.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `shot_dist_range` | String |  |
+| `shot_dist_range` | String | Distance range, in feet, of the missed shots that were rebounded in this split, such as 0-6 Feet. |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -407,7 +407,7 @@ Team dash PT reb.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `reb_dist_range` | String |  |
+| `reb_dist_range` | String | Rebound distance range, in feet, that the row's rebounding split covers, such as 0-3 Feet. |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -547,7 +547,7 @@ Team dash PT shots.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `close_def_dist_range` | String |  |
+| `close_def_dist_range` | String | Range of distance in feet between the shooter and the closest defender that the row's shots fall in, with a tightness label, such as 0-2 Feet - Very Tight. |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |
@@ -570,7 +570,7 @@ Team dash PT shots.
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `close_def_dist_range` | String |  |
+| `close_def_dist_range` | String | Distance range in feet between the shooter and the closest defender for the shots in the row, with a tightness label, such as 0-2 Feet - Very Tight. |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |

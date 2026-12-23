@@ -87,10 +87,10 @@ A polars/pandas DataFrame by default; the raw JSON `Dict` when `return_parsed=Fa
 | `home_team_common_name_fr` | String | Home team common name (French). |
 | `away_team_sog` | Float64 | Away team shots on goal. |
 | `home_team_sog` | Float64 | Home team shots on goal. |
-| `clock_time_remaining` | String |  |
-| `clock_seconds_remaining` | Float64 |  |
-| `clock_running` | Boolean |  |
-| `clock_in_intermission` | Boolean |  |
+| `clock_time_remaining` | String | Time left on the game clock in the current period, as MM:SS text. |
+| `clock_seconds_remaining` | Float64 | Time left on the game clock in the current period, in seconds. |
+| `clock_running` | Boolean | True when the game clock is running. |
+| `clock_in_intermission` | Boolean | True when the game is in an intermission between periods. |
 
 **Raises**
 

@@ -571,7 +571,7 @@ Box score matchups v3.
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `comment` | String | Player status / inactive reason (e.g. 'DNP - Coach's Decision', 'Inactive'). |
 | `jersey_num` | String | Player jersey number shown in the NBA or WNBA Stats matchup boxscore row. |
-| `matchups` | String |  |
+| `matchups` | String | JSON-style text list of the opposing players this player was matched up with, each entry carrying fields such as `personId`, `firstName`, `familyName` and `nameI`. |
 
 **TeamStats**
 

@@ -309,9 +309,9 @@ Score each shot with `xmake` / `xpoints` from the cell table.
 | `season` | Int64 | Season year. |
 | `team_id` | String | Unique team identifier. |
 | `shooter_id` | String | Unique identifier for shooter. |
-| `shot_x` | Float64 |  |
-| `shot_y` | Float64 |  |
-| `dist_ft` | Float64 |  |
+| `shot_x` | Float64 | X coordinate of the shot's location on the court. |
+| `shot_y` | Float64 | Y coordinate of the shot's location on the court. |
+| `dist_ft` | Float64 | Distance of the shot, in feet. |
 | `shot_zone` | String | Court zone the shot falls in. It is one of the two join keys, with shot_type, used to look up the shot-quality model cell. |
 | `shot_type` | String | Shot type label (e.g. 'Jump Shot', 'Layup'). |
 | `made` | Boolean | Whether the shot went in (true) or was missed (false). |

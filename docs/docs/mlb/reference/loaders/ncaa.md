@@ -19,12 +19,12 @@ The published files were classified by an earlier parser: most 2026 sacrifices h
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
-| `inning` | Int64 | Inning number. |
-| `inning_top_bot` | String | Half-inning ("top" or "bot"). |
-| `batting` | String | Whether the situation applies to batting stats. |
-| `fielding` | String | Whether the situation applies to fielding stats. |
-| `play_number` | Int64 |  |
+| `contest_id` | String | NCAA contest identifier for the game the play belongs to, holding the same value as `game_key`. |
+| `inning` | Int64 | Inning in which the play occurred, starting at 1 and going above 9 in extra innings. |
+| `inning_top_bot` | String | Half of the inning in which the play occurred: `top` or `bot` (bottom). |
+| `batting` | String | Name of the team at bat on the play. |
+| `fielding` | String | Name of the team in the field on the play. |
+| `play_number` | Int64 | Sequence number of the play within the game. |
 | `score_away` | Int64 |  |
 | `score_home` | Int64 |  |
 | `batter` | String | MLBAM player id of the batter. |
@@ -37,7 +37,7 @@ The published files were classified by an earlier parser: most 2026 sacrifices h
 | `is_sacrifice` | Boolean | Whether the play was scored as a sacrifice. |
 | `sac_type` | String | Kind of sacrifice when one was scored: 'fly' or 'bunt'. |
 | `is_double_play` | Boolean | Whether the play resulted in a double play. |
-| `rbi` | Int64 | Runs batted in. |
+| `rbi` | Int64 | Runs batted in credited to the batter on the play. |
 | `count_balls` | Int64 | Ball count when the plate appearance resolved. |
 | `count_strikes` | Int64 | Strike count when the plate appearance resolved. |
 | `pitch_sequence` | String | Per-pitch result string for the plate appearance (e.g. 'BBKKS'), one character per pitch. |
@@ -78,7 +78,7 @@ Release: [ncaa_baseball_schedules](https://github.com/sportsdataverse/sportsdata
 | `outcome` | String | Result for the team the row is keyed to: 'W', 'L' or 'T'. |
 | `team_score` | Int64 | Team's score / final score. |
 | `opponent_score` | Int64 | Opponent score. |
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | Unique identifier for the game, issued by the NCAA. |
 | `attendance` | Int64 | Reported attendance (NA on the redesigned page). |
 | `division` | Int64 | NCAA division (1, 2, 3). |
 | `season` | Int64 | Season year. |
@@ -123,7 +123,7 @@ Release: [ncaa_baseball_rosters](https://github.com/sportsdataverse/sportsdatave
 | `hometown` | String |  |
 | `high_school` | String | High school the player attended, as listed on the roster (e.g., "East Ridge"); sometimes includes the city and state, and null when not reported. |
 | `games_played` | Int64 | Games played. |
-| `games_started` | Int64 | Games started. |
+| `games_started` | Int64 | Games the player started in the season. |
 | `season` | Int64 | Season year. |
 
 ```python
@@ -137,14 +137,14 @@ Release: [ncaa_baseball_linescore](https://github.com/sportsdataverse/sportsdata
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | NCAA contest identifier for the game, the same value as `game_key`. |
 | `team` | String | Team. |
 | `home_away` | String | Venue label for the team ('home' or 'away'). |
-| `inning` | String | Inning number. |
-| `runs` | Int64 | Runs scored. |
+| `inning` | String | Inning that the row's `runs` value covers, stored as text. |
+| `runs` | Int64 | Runs the team scored in the inning given by `inning`. |
 | `runs_total` | Int64 | Total runs scored by the team across the whole game. |
-| `hits` | Int64 | Hits. |
-| `errors` | Int64 | Fielding errors. |
+| `hits` | Int64 | Total hits by the team across the whole game, not just the row's inning. |
+| `errors` | Int64 | Total errors charged to the team across the whole game, not just the row's inning. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `venue` | String |  |
 | `attendance` | Int64 | Reported attendance (NA on the redesigned page). |
@@ -165,7 +165,7 @@ Release: [ncaa_baseball_team_stats](https://github.com/sportsdataverse/sportsdat
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | NCAA contest identifier for the game the row belongs to, matching `game_key`. |
 | `category` | String | Category label. |
 | `stat` | String |  |
 | `period` | String | Inning number. |
@@ -192,24 +192,24 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | NCAA contest identifier for the game the row belongs to, the same id as `game_key`. |
 | `team_id` | String | Unique ESPN team identifier. |
 | `number` | String | Jersey number. |
 | `name` | String | Display name. |
 | `position` | String | Position the NCAA baseball feed reports for the player. |
-| `r` | String | Runs scored. |
-| `ab` | String | At-bats. |
-| `h` | String | Hits. |
+| `r` | String | Runs scored by the batter on batting rows, or runs allowed by the pitcher on pitching rows. |
+| `ab` | String | At-bats by the batter. |
+| `h` | String | Hits by the batter on batting rows, or hits allowed by the pitcher on pitching rows. |
 | `2b` | String | Doubles hit by the batter. |
 | `3b` | String | Triples hit by the batter. |
 | `tb` | String | Total bases accumulated by the batter. |
 | `hr` | String | Home runs hit by the batter over the covered sample. |
-| `rbi` | String | Runs batted in. |
-| `bb` | String | Bases on balls (walks). |
+| `rbi` | String | Runs batted in by the batter. |
+| `bb` | String | Bases on balls (walks) drawn by the batter on batting rows, or allowed by the pitcher on pitching rows. |
 | `hbp` | String | Times the batter was hit by a pitch. |
 | `sf` | String | Sacrifice flies hit by the batter. |
 | `sh` | String | Sacrifice hits (bunts) laid down by the batter. |
-| `k` | String | Strikeouts. |
+| `k` | String | Strikeouts by the batter. |
 | `opp_dp` | String | Double plays turned by the opposing defense against this side. |
 | `cs` | String | Times the baserunner was caught stealing. |
 | `picked` | String | Times the baserunner was picked off. |
@@ -223,8 +223,8 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 | `game_date` | String | Game date (YYYY-MM-DD). |
 | `location` | String | Team city/region (e.g. "Los Angeles"). |
 | `attendance` | Int64 | Reported attendance (NA on the redesigned page). |
-| `ip` | String | Innings pitched. |
-| `er` | String | Earned runs. |
+| `ip` | String | Innings pitched by the pitcher, where the digit after the decimal point counts outs, such as 1.1 for one and a third innings. |
+| `er` | String | Earned runs allowed by the pitcher. |
 | `so` | String | Strikeouts: the batter's strikeouts on the batting line, the pitcher's strikeouts recorded on the pitching line. |
 | `bf` | String | Batters faced by the pitcher. |
 | `2b_a` | String | Doubles allowed by the pitcher. |
@@ -238,7 +238,7 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 | `sha` | String | Sacrifice hits allowed by the pitcher. |
 | `sfa` | String | Sacrifice flies allowed by the pitcher. |
 | `tuer` | String | Team unearned runs scored while this pitcher was in the game. |
-| `pickoffs` | String | Pickoffs. |
+| `pickoffs` | String | Baserunners picked off by the pitcher. |
 | `po` | String | Putouts recorded by the fielder. |
 | `a` | String | Fielding assists credited to the player. |
 | `tc` | String | Total chances for the fielder (putouts + assists + errors). |
@@ -303,7 +303,7 @@ Release: [ncaa_baseball_situational_stats](https://github.com/sportsdataverse/sp
 
 | col_name | type | description |
 |---|---|---|
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | NCAA contest identifier for the game the row belongs to, stored as a string such as `6317419`. |
 | `team_seq` | Int64 | Side indicator for the row: 0 and 1 distinguish the two teams in the contest. |
 | `player` | String |  |
 | `position` | String | Position the NCAA baseball feed reports for the player. |
@@ -349,7 +349,7 @@ Release: [ncaa_baseball_games](https://github.com/sportsdataverse/sportsdatavers
 | col_name | type | description |
 |---|---|---|
 | `game_key` | String | NCAA contest identifier for the game the row belongs to; the join key to the other ncaa_baseball_* tables. |
-| `contest_id` | String | stats.ncaa.org contest (game) identifier. |
+| `contest_id` | String | NCAA contest identifier for the game, issued by the NCAA and holding the same kind of id as `game_key`. |
 | `game_pbp_id` | Int64 | stats.ncaa.org play-by-play (contest) identifier. |
 | `season` | Int64 | Season year. |
 | `source` | String | Source. |

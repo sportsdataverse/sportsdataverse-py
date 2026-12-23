@@ -408,7 +408,7 @@ Player dash PT reb.
 | `player_name_last_first` | String | Player display name formatted as Last, First for sorting in NBA or WNBA Stats tables. |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `shot_dist_range` | String |  |
+| `shot_dist_range` | String | Distance range in feet of the missed shots that the row's rebounds came from, such as `0-6 Feet`. |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -430,7 +430,7 @@ Player dash PT reb.
 | `player_name_last_first` | String | Player display name formatted as Last, First for sorting in NBA or WNBA Stats tables. |
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `g` | Int64 | Games played. |
-| `reb_dist_range` | String |  |
+| `reb_dist_range` | String | Rebound distance bucket in feet that the row's rebounding split covers, such as 0-3 Feet. |
 | `reb_frequency` | Float64 | Rebounding metric for rebounds frequency in the requested NBA or WNBA Stats split. |
 | `oreb` | Float64 | Offensive rebounds. |
 | `dreb` | Float64 | Defensive rebounds. |
@@ -638,7 +638,7 @@ Player dash PT shots.
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `gp` | Int64 | Games played. |
 | `g` | Int64 | Games played. |
-| `dribble_range` | String |  |
+| `dribble_range` | String | Number of dribbles the player took before the shot, as a text label that defines the split row, such as `0 Dribbles`. |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |
@@ -662,7 +662,7 @@ Player dash PT shots.
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `gp` | Int64 | Games played. |
 | `g` | Int64 | Games played. |
-| `close_def_dist_range` | String |  |
+| `close_def_dist_range` | String | Distance range in feet between the shooter and the closest defender that the row's shots fall in, with a tightness label, such as `2-4 Feet - Tight`. |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |
@@ -686,7 +686,7 @@ Player dash PT shots.
 | `sort_order` | Int64 | Display order of the split rows within the result set (1 = first), as a string. |
 | `gp` | Int64 | Games played. |
 | `g` | Int64 | Games played. |
-| `close_def_dist_range` | String |  |
+| `close_def_dist_range` | String | Distance range in feet between the shooter and the closest defender for the shots in the row, with a tightness label, such as `2-4 Feet - Tight`. |
 | `fga_frequency` | Float64 | Shooting metric for fga frequency in the requested NBA or WNBA Stats split. |
 | `fgm` | Float64 | Field goals made. |
 | `fga` | Float64 | Field goal attempts. |

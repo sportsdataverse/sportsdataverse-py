@@ -99,17 +99,17 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `jersey` | String | Jersey number. |
 | `linked` | Boolean |  |
 | `active` | Boolean | `TRUE` if the player was active for the game. |
-| `alternate_ids_sdr` | String |  |
+| `alternate_ids_sdr` | String | Athlete's alternate ESPN id, taken from the `sdr` entry of the athlete's alternate ids; it can match `athlete_id`. |
 | `birth_place_city` | String | City where the athlete was born, as listed on ESPN's athlete resource. |
 | `birth_place_state` | String | State or province where the athlete was born, as listed on ESPN's athlete resource. |
 | `birth_place_country` | String | Country where the athlete was born, as listed on ESPN's athlete resource. |
-| `birth_country_alternate_id` | Int64 |  |
-| `birth_country_abbreviation` | String |  |
+| `birth_country_alternate_id` | Int64 | ESPN's alternate numeric id for the athlete's country of birth, such as 1 for the USA. |
+| `birth_country_abbreviation` | String | Three-letter abbreviation of the athlete's country of birth, such as USA. |
 | `headshot_href` | String | URL of the athlete headshot image. |
 | `headshot_alt` | String | Alt text for the athlete's headshot image. |
-| `flag_href` | String |  |
-| `flag_alt` | String |  |
-| `flag_rel` | List |  |
+| `flag_href` | String | URL of the flag image for the country shown on the athlete's ESPN record. |
+| `flag_alt` | String | Alt text for the country flag image in `flag_href`, giving the country's name or abbreviation, such as USA. |
+| `flag_rel` | List | List of ESPN relation tags for the flag image in `flag_href`, such as ['country-flag']. |
 | `experience_years` | Int64 | Years of experience. |
 | `experience_display_value` | String | Display label for the athlete's experience level, as ESPN renders it (for college players, typically the class year). |
 | `experience_abbreviation` | String | Abbreviated form of the athlete's experience level or class year. |
@@ -129,7 +129,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `age` | Int64 | Athlete's age in years, as reported on ESPN's athlete resource. |
 | `date_of_birth` | String | Player date of birth (if published). |
 | `starter` | Boolean | `TRUE` if the athlete started the game. |
-| `jersey_right` | String |  |
+| `jersey_right` | String | Jersey number from the game roster entry, kept alongside the athlete record's `jersey` after the two are joined. |
 | `valid` | Boolean | `TRUE` if the roster entry is flagged valid by ESPN. |
 | `did_not_play` | Boolean | `TRUE` if the athlete did not play. |
 | `display_name` | String | Human-readable metric name. |
@@ -153,7 +153,7 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `team_alternate_color` | String | Alternate team color. |
 | `is_active` | Boolean | Whether the team is currently active. |
 | `is_all_star` | Boolean | Whether the team is an all-star team. |
-| `team_alternate_ids_sdr` | String |  |
+| `team_alternate_ids_sdr` | String | Team's alternate ESPN id, taken from the `sdr` entry of the team's alternate ids. |
 | `logo_href` | String | URL of the default team logo. |
 | `logo_dark_href` | String | URL of the dark-variant team logo. |
 | `game_id` | Int64 | ESPN game identifier. |

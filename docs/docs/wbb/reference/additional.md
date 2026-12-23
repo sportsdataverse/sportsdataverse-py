@@ -133,9 +133,9 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [select_contains](additional/stats-ncaa-org-3.md#select_contains) | JSoup `root.select(sel + ":contains(text)")`: candidates whose full |
 | [select_matching](additional/stats-ncaa-org-3.md#select_matching) | JSoup `root.select(sel + ":matches(regex)")`: candidates whose full |
 | [select_matching_own](additional/stats-ncaa-org-3.md#select_matching_own) | JSoup `root.select(sel + ":matchesOwn(regex)")`: candidates whose |
-| [shot_js_to_html](additional/stats-ncaa-org-3.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
-| [shot_value](additional/stats-ncaa-org-3.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
-| [start_time_from_period](additional/stats-ncaa-org-3.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
+| [shot_js_to_html](additional/stats-ncaa-org-4.md#shot_js_to_html) | Converts client-side `addShot(...)` JS calls into parseable |
+| [shot_value](additional/stats-ncaa-org-4.md#shot_value) | Classify a play-by-play event string as a 3, a 2, or an assist |
+| [start_time_from_period](additional/stats-ncaa-org-4.md#start_time_from_period) | The game-clock time (minutes elapsed) a period starts at. |
 | [sum_event_stats](additional/stats-ncaa-org-4.md#sum_event_stats) | Field-wise add two :class:`~sportsdataverse.mbb.mbb_ncaa_models |
 | [sum_shot_infos](additional/stats-ncaa-org-4.md#sum_shot_infos) | Field-wise sum a list of :class:`~sportsdataverse.mbb.mbb_ncaa_models |
 | [td_at](additional/stats-ncaa-org-4.md#td_at) | JSoup `row >?> element("td:eq(n)")`: the `n`-th `<td>` child. |
@@ -256,7 +256,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [build_o_rtg](additional/models-and-calculators.md#build_o_rtg) | Individual offensive rating (Dean-Oliver ORtg) + diagnostics. |
 | [build_player_context](additional/models-and-calculators.md#build_player_context) | Build the context object the RAPM matrix-solve layer consumes. |
 | [build_priors](additional/models-and-calculators.md#build_priors) | Build strong/weak per-player RAPM priors for every column. |
-| [build_productivity](additional/models-and-calculators.md#build_productivity) | Public port of `RatingUtils.buildProductivity` (`RatingUtils.ts:963-990`). |
+| [build_productivity](additional/models-and-calculators-2.md#build_productivity) | Public port of `RatingUtils.buildProductivity` (`RatingUtils.ts:963-990`). |
 | [build_wbb_season_wp](additional/models-and-calculators-2.md#build_wbb_season_wp) | A WBB season's play-by-play with win-probability columns joined in. |
 | [build_weak_prior_from_rapm](additional/models-and-calculators-2.md#build_weak_prior_from_rapm) | Wrap a flat RAPM-estimate vector into `playersWeak`-shaped dicts. |
 | [calc_collinearity_diag](additional/models-and-calculators-2.md#calc_collinearity_diag) | Multi-collinearity diagnostic between the players in an off/def design matrix. |
@@ -296,7 +296,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [three_point_radius](additional/models-and-calculators-2.md#three_point_radius) | Three-point arc radius (feet) for a league x season. |
 | [transfer_cohort](additional/models-and-calculators-2.md#transfer_cohort) | One row per transfer: same `player_id`, different `team_id` in |
 | [wbb_adjustment_ledger](additional/models-and-calculators-2.md#wbb_adjustment_ledger) | Women's per-(game, team) adjustment ledger: each game's term in the season AdjEM. |
-| [wbb_bracket_sim](additional/models-and-calculators-2.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
+| [wbb_bracket_sim](additional/models-and-calculators-3.md#wbb_bracket_sim) | Women's single-elimination bracket Monte Carlo. |
 | [wbb_in_game_win_prob](additional/models-and-calculators-3.md#wbb_in_game_win_prob) | Women's per-play in-game win probability (bundled `wbb_in_game_wp.ubj`). |
 | [wbb_predict_games](additional/models-and-calculators-3.md#wbb_predict_games) | Women's vectorized pregame predictions over a schedule. |
 | [wbb_season_projections](additional/models-and-calculators-3.md#wbb_season_projections) | Women's daily `season_sim` table: projected W-L, conference standings, title and bid odds. |

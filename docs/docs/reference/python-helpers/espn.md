@@ -358,7 +358,7 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `kickoff_attempt` | Int64 | 1 when ESPN labels the play "Kickoff", otherwise 0. |
 | `play_type` | String | Play type in nflverse vocabulary (run, pass, punt, field_goal, kickoff, no_play), mapped from ESPN's play label. Null for unmapped markers such as timeouts. |
 | `qtr` | Int64 | Period number of the play; 5 and above are overtime. |
-| `ep` | Float64 |  |
+| `ep` | Float64 | Expected points for the possession team at the start of the play, from the ported NFL model. |
 | `td_prob` | Float64 |  |
 | `opp_td_prob` | Float64 |  |
 | `fg_prob` | Float64 |  |
@@ -366,7 +366,7 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `safety_prob` | Float64 |  |
 | `opp_safety_prob` | Float64 |  |
 | `no_score_prob` | Float64 |  |
-| `epa` | Float64 |  |
+| `epa` | Float64 | Expected points added by the play, from the possession team's perspective. |
 | `qb_epa` | Float64 |  |
 | `air_epa` | Float64 |  |
 | `yac_epa` | Float64 |  |
@@ -384,14 +384,14 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `elapsed_share` | Float64 |  |
 | `spread_time` | Float64 |  |
 | `Diff_Time_Ratio` | Float64 |  |
-| `wp` | Float64 |  |
-| `vegas_wp` | Float64 |  |
+| `wp` | Float64 | Possession team's modeled win probability at the start of the play, null in overtime. |
+| `vegas_wp` | Float64 | Possession team's win probability at the start of the play from the model version that takes the pregame point spread as an input, null in overtime. |
 | `home_wp` | Float64 |  |
 | `away_wp` | Float64 |  |
 | `def_wp` | Float64 |  |
 | `vegas_home_wpa` | Float64 |  |
 | `vegas_wpa` | Float64 |  |
-| `wpa` | Float64 |  |
+| `wpa` | Float64 | Win probability added by the play, from the possession team's perspective. |
 | `air_wpa` | Float64 |  |
 | `yac_wpa` | Float64 |  |
 | `comp_air_wpa` | Float64 |  |
@@ -414,20 +414,20 @@ One row per play with `ep`/`epa`/`wp`/`wpa`/`cp`/`cpoe` and the other `enrich_nf
 | `xyac_success` | Float64 |  |
 | `xyac_fd` | Float64 |  |
 | `home_opening_kickoff` | Float64 |  |
-| `go_wp` | Float64 |  |
-| `first_down_prob` | Float64 |  |
+| `go_wp` | Float64 | Possession team's estimated win probability if it goes for it on fourth down. |
+| `first_down_prob` | Float64 | Estimated probability of converting when going for it on fourth down, always null here. |
 | `wp_succeed` | Float64 |  |
 | `wp_fail` | Float64 |  |
 | `fg_make_prob` | Float64 |  |
 | `make_fg_wp` | Float64 |  |
 | `miss_fg_wp` | Float64 |  |
-| `fg_wp` | Float64 |  |
-| `punt_wp` | Float64 |  |
-| `go_boost` | Float64 |  |
+| `fg_wp` | Float64 | Possession team's estimated win probability if it attempts a field goal on fourth down. |
+| `punt_wp` | Float64 | Possession team's estimated win probability if it punts on fourth down. |
+| `go_boost` | Float64 | Win probability advantage of going for it on fourth down over the better kicking option, always null here. |
 | `go_wp_diff` | Float64 |  |
 | `punt_wp_diff` | Float64 |  |
 | `fg_wp_diff` | Float64 |  |
-| `fourth_down_recommendation` | String |  |
+| `fourth_down_recommendation` | String | Recommended fourth-down decision from the fourth-down model, always null here. |
 
 **Example**
 

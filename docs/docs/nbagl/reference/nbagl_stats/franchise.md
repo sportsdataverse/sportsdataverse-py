@@ -33,11 +33,11 @@ Franchise history.
 | `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `start_year` | String | First season (start year) of the franchise span, as a string (e.g. '1949'). |
 | `end_year` | String | Last season (start year) of the franchise span, as a string; the current season for an active franchise. |
-| `years` | Int64 |  |
-| `games` | Int64 |  |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
-| `win_pct` | Float64 |  |
+| `years` | Int64 | Number of seasons in the franchise span, counting both `start_year` and `end_year`. |
+| `games` | Int64 | Total games the team played over the franchise span, equal to `wins` plus `losses`. |
+| `wins` | Int64 | Games the team won over the franchise span. |
+| `losses` | Int64 | Games the team lost over the franchise span. |
+| `win_pct` | Float64 | Share of games the team won over the franchise span, `wins` divided by `games`, on a 0 to 1 scale. |
 | `po_appearances` | Int64 | NBA or WNBA Stats value for playoff appearances in the franchisehistory result set. |
 | `div_titles` | Int64 | NBA or WNBA Stats value for div titles in the franchisehistory result set. |
 | `conf_titles` | Int64 | NBA or WNBA Stats value for conf titles in the franchisehistory result set. |
@@ -53,11 +53,11 @@ Franchise history.
 | `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `start_year` | String | First season (start year) of the franchise span, as a string (e.g. '1949'). |
 | `end_year` | String | Last season (start year) of the franchise span, as a string; the current season for an active franchise. |
-| `years` | Int64 |  |
-| `games` | Int64 |  |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
-| `win_pct` | Float64 |  |
+| `years` | Int64 | Number of seasons in the franchise span, counting both `start_year` and `end_year`. |
+| `games` | Int64 | Total games the team played across the franchise span, equal to `wins` plus `losses`. |
+| `wins` | Int64 | Total games the team won across the franchise span. |
+| `losses` | Int64 | Total games the team lost across the franchise span. |
+| `win_pct` | Float64 | Share of games the team won across the franchise span, from 0 to 1, rounded to three decimals. |
 | `po_appearances` | Int64 | NBA or WNBA Stats value for playoff appearances in the franchisehistory result set. |
 | `div_titles` | Int64 | NBA or WNBA Stats value for div titles in the franchisehistory result set. |
 | `conf_titles` | Int64 | NBA or WNBA Stats value for conf titles in the franchisehistory result set. |
@@ -156,10 +156,10 @@ Franchise leaders w rank.
 |---|---|---|
 | `league_id` | String | League id; 20 is the G League. |
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `team` | String |  |
+| `team` | String | Full name of the team whose franchise leaders are listed, such as Stockton Kings. |
 | `person_id` | Int64 | NBA Stats id of the player. |
 | `player` | String | Player's full name. |
-| `season_type` | String |  |
+| `season_type` | String | Part of the season the player's statistics cover, such as Regular Season. |
 | `active_with_team` | Int64 | Flag indicating whether the franchise leader is still active with the team. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `minutes` | Float64 | Minutes played, in the unit `per_mode` selects. |
@@ -242,10 +242,10 @@ Franchise players.
 |---|---|---|
 | `league_id` | String | League id; 20 is the G League. |
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `team` | String |  |
+| `team` | String | Full name of the franchise's team, city and nickname together, such as Stockton Kings. |
 | `person_id` | Int64 | NBA Stats id of the player. |
 | `player` | String | Player's full name. |
-| `season_type` | String |  |
+| `season_type` | String | Part of the season the player's statistics cover, such as Regular Season. |
 | `active_with_team` | Int64 | Flag indicating whether the player is still active with the franchise. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |

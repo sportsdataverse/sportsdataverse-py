@@ -206,7 +206,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`ba
 | [`espn_mlb_season_groups`](reference/core/season#espn_mlb_season_groups) | [`espn_mlb_season_groups`](https://billpetti.github.io/baseballr/reference/espn_mlb_season_groups.html) |
 | [`espn_mlb_season_info`](reference/core/season#espn_mlb_season_info) | [`espn_mlb_season_info`](https://billpetti.github.io/baseballr/reference/espn_mlb_season_info.html) |
 | [`espn_mlb_season_players`](reference/core/season#espn_mlb_season_players) | [`espn_mlb_athletes_index`](https://billpetti.github.io/baseballr/reference/espn_mlb_athletes_index.html) |
-| [`espn_mlb_season_powerindex`](reference/core/season#espn_mlb_season_powerindex) | [`espn_mlb_powerindex`](https://billpetti.github.io/baseballr/reference/espn_mlb_powerindex.html) |
+| [`espn_mlb_season_powerindex`](reference/core/season-2#espn_mlb_season_powerindex) | [`espn_mlb_powerindex`](https://billpetti.github.io/baseballr/reference/espn_mlb_powerindex.html) |
 | [`espn_mlb_season_type`](reference/core/season#espn_mlb_season_type) | [`espn_mlb_season_type`](https://billpetti.github.io/baseballr/reference/espn_mlb_season_type.html) |
 | [`espn_mlb_season_type_leaders`](reference/core/season#espn_mlb_season_type_leaders) | [`espn_mlb_season_leaders`](https://billpetti.github.io/baseballr/reference/espn_mlb_season_leaders.html) |
 | [`espn_mlb_season_types`](reference/core/season#espn_mlb_season_types) | [`espn_mlb_season_types`](https://billpetti.github.io/baseballr/reference/espn_mlb_season_types.html) |

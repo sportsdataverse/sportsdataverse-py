@@ -544,25 +544,25 @@ Player career stats.
 | `player_age` | String | NBA or WNBA Stats value for player age in the playercareerstats result set. |
 | `gp` | String | Games played. |
 | `gs` | String | Games started. |
-| `rank_pg_min` | Int64 |  |
-| `rank_pg_fgm` | Int64 |  |
-| `rank_pg_fga` | Int64 |  |
-| `rank_fg_pct` | Int64 |  |
-| `rank_pg_fg3_m` | Int64 |  |
-| `rank_pg_fg3_a` | Int64 |  |
-| `rank_fg3_pct` | Int64 |  |
-| `rank_pg_ftm` | Int64 |  |
-| `rank_pg_fta` | Int64 |  |
-| `rank_ft_pct` | Int64 |  |
-| `rank_pg_oreb` | Int64 |  |
-| `rank_pg_dreb` | Int64 |  |
-| `rank_pg_reb` | Int64 |  |
-| `rank_pg_ast` | Int64 |  |
-| `rank_pg_stl` | Int64 |  |
-| `rank_pg_blk` | Int64 |  |
-| `rank_pg_tov` | Int64 |  |
-| `rank_pg_pts` | Int64 |  |
-| `rank_pg_eff` | Int64 |  |
+| `rank_pg_min` | Int64 | Player's league rank in minutes per game for that regular season, where 1 is the highest average. |
+| `rank_pg_fgm` | Int64 | Player's league rank in field goals made per game for that regular season, where 1 is the highest average. |
+| `rank_pg_fga` | Int64 | Player's league rank in field goals attempted per game for that regular season, where 1 is the highest average. |
+| `rank_fg_pct` | Int64 | Player's league rank in field goal percentage for that regular season, where 1 is the highest percentage. |
+| `rank_pg_fg3_m` | Int64 | Player's league rank in three-point field goals made per game for that regular season, where 1 is the highest average. |
+| `rank_pg_fg3_a` | Int64 | Player's league rank in three-point field goals attempted per game for that regular season, where 1 is the highest average. |
+| `rank_fg3_pct` | Int64 | Player's league rank in three-point field goal percentage for that regular season, where 1 is the highest percentage. |
+| `rank_pg_ftm` | Int64 | Player's league rank in free throws made per game for that regular season, where 1 is the highest average. |
+| `rank_pg_fta` | Int64 | Player's league rank in free throws attempted per game for that regular season, where 1 is the highest average. |
+| `rank_ft_pct` | Int64 | Player's league rank in free throw percentage for that regular season, where 1 is the highest percentage. |
+| `rank_pg_oreb` | Int64 | Player's league rank in offensive rebounds per game for that regular season, where 1 is the highest average. |
+| `rank_pg_dreb` | Int64 | Player's league rank in defensive rebounds per game for that regular season, where 1 is the highest average. |
+| `rank_pg_reb` | Int64 | Player's league rank in total rebounds per game for that regular season, where 1 is the highest average. |
+| `rank_pg_ast` | Int64 | Player's league rank in assists per game for that regular season, where 1 is the highest average. |
+| `rank_pg_stl` | Int64 | Player's league rank in steals per game for that regular season, where 1 is the highest average. |
+| `rank_pg_blk` | Int64 | Player's league rank in blocks per game for that regular season, where 1 is the highest average. |
+| `rank_pg_tov` | Int64 | Player's league rank in turnovers per game for that regular season. |
+| `rank_pg_pts` | Int64 | Player's league rank in points per game for that regular season, where 1 is the highest average. |
+| `rank_pg_eff` | Int64 | Player's league rank in efficiency rating per game for that regular season, where 1 is the highest average. |
 
 **SeasonRankingsPostSeason**
 
@@ -576,25 +576,25 @@ Player career stats.
 | `player_age` | String | NBA or WNBA Stats value for player age in the playercareerstats result set. |
 | `gp` | String | Games played. |
 | `gs` | String | Games started. |
-| `rank_pg_min` | Int64 |  |
-| `rank_pg_fgm` | Int64 |  |
-| `rank_pg_fga` | Int64 |  |
-| `rank_fg_pct` | Int64 |  |
-| `rank_pg_fg3_m` | Int64 |  |
-| `rank_pg_fg3_a` | Int64 |  |
-| `rank_fg3_pct` | String |  |
-| `rank_pg_ftm` | Int64 |  |
-| `rank_pg_fta` | Int64 |  |
-| `rank_ft_pct` | Int64 |  |
-| `rank_pg_oreb` | Int64 |  |
-| `rank_pg_dreb` | Int64 |  |
-| `rank_pg_reb` | Int64 |  |
-| `rank_pg_ast` | Int64 |  |
-| `rank_pg_stl` | Int64 |  |
-| `rank_pg_blk` | Int64 |  |
-| `rank_pg_tov` | Int64 |  |
-| `rank_pg_pts` | Int64 |  |
-| `rank_pg_eff` | Int64 |  |
+| `rank_pg_min` | Int64 | Player's rank in minutes per game for that postseason. |
+| `rank_pg_fgm` | Int64 | Player's rank in field goals made per game for that postseason. |
+| `rank_pg_fga` | Int64 | Player's rank in field goals attempted per game for that postseason. |
+| `rank_fg_pct` | Int64 | Player's rank in field goal percentage for that postseason. |
+| `rank_pg_fg3_m` | Int64 | Player's rank in three-point field goals made per game for that postseason. |
+| `rank_pg_fg3_a` | Int64 | Player's rank in three-point field goals attempted per game for that postseason. |
+| `rank_fg3_pct` | String | Player's rank in three-point field goal percentage for that postseason. |
+| `rank_pg_ftm` | Int64 | Player's rank in free throws made per game for that postseason. |
+| `rank_pg_fta` | Int64 | Player's rank in free throws attempted per game for that postseason. |
+| `rank_ft_pct` | Int64 | Player's rank in free throw percentage for that postseason. |
+| `rank_pg_oreb` | Int64 | Player's rank in offensive rebounds per game for that postseason. |
+| `rank_pg_dreb` | Int64 | Player's rank in defensive rebounds per game for that postseason. |
+| `rank_pg_reb` | Int64 | Player's rank in total rebounds per game for that postseason. |
+| `rank_pg_ast` | Int64 | Player's rank in assists per game for that postseason. |
+| `rank_pg_stl` | Int64 | Player's rank in steals per game for that postseason. |
+| `rank_pg_blk` | Int64 | Player's rank in blocks per game for that postseason. |
+| `rank_pg_tov` | Int64 | Player's rank in turnovers per game for that postseason. |
+| `rank_pg_pts` | Int64 | Player's rank in points per game for that postseason. |
+| `rank_pg_eff` | Int64 | Player's rank in efficiency per game for that postseason. |
 
 **SeasonHighs**
 
@@ -602,7 +602,7 @@ Player career stats.
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
-| `vs_team_id` | Int64 |  |
+| `vs_team_id` | Int64 | NBA Stats id of the opposing team in the game where the season high was set. |
 | `vs_team_city` | String |  |
 | `vs_team_name` | String |  |
 | `vs_team_abbreviation` | String |  |
@@ -617,7 +617,7 @@ Player career stats.
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `game_date` | String | Game date (YYYY-MM-DD). |
-| `vs_team_id` | Int64 |  |
+| `vs_team_id` | Int64 | NBA Stats team id of the opponent in the career-high game, 0 where the response names none. |
 | `vs_team_city` | String |  |
 | `vs_team_name` | String |  |
 | `vs_team_abbreviation` | String |  |
