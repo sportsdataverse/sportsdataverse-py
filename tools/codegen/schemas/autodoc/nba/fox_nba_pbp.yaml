@@ -28,6 +28,12 @@ columns:
 - name: right_score_change
   type: logical
   description: ''
+- name: left_score
+  type: integer
+  description: ''
+- name: right_score
+  type: integer
+  description: ''
 - name: play_text
   type: character
   description: ''
