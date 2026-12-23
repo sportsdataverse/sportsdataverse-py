@@ -14,10 +14,11 @@ import pytest
 import yaml
 
 from sportsdataverse.nba.nba_game_page import game_page_tables, shot_coordinates
-from sportsdataverse.nba.nba_game_splits import player_game_splits, team_game_splits
+from sportsdataverse.nba.nba_game_splits import _split_events, player_game_splits, team_game_splits
 from sportsdataverse.nba.nba_game_story import nba_game_story
 from sportsdataverse.nba.nba_second_chance import (
     SC_COUNTS,
+    _with_coordinates,
     player_second_chance_box,
     player_second_chance_season,
     second_chance_plays,
@@ -423,3 +424,25 @@ def test_game_page_tables_warn_once_for_both_splits() -> None:
     want = game_page_tables(kept, tb, pb, league="nba")
     for k in ("team_game_splits", "player_game_splits"):
         assert got[k].equals(want[k]), k
+
+
+def test_a_release_frame_reads_threes_from_its_raw_coordinates() -> None:
+    """NBA 401616465 (2023-24): ``points_attempted`` is there and empty on every play.
+
+    Rozier's miss (play 385, "misses running pullup jump shot") is a three by its spot alone. With no distance and no
+    "three point" in any text, the spots still give every second-chance three the text gave.
+    """
+    pbp = pl.read_parquet(SC / "nba_401616465_pbp.parquet")
+    assert pbp["points_attempted"].null_count() == pbp.height
+    threes = _split_events(_with_coordinates(pbp)).filter(pl.col("_three") == True)["game_play_number"].to_list()
+    assert 385 in threes
+    text = pl.col("text").str.replace(r"(?i)three point ", "").str.replace(r"\d+-foot ", "")
+    bare = pbp.with_columns(text.alias("text"))
+    want = team_second_chance_box(pbp, league="nba").select("team_id", "sc_fg3a", "sc_fg3m", "sc_pts")
+    assert want["sc_fg3a"].sum() > 0
+    got = team_second_chance_box(bare, league="nba").select("team_id", "sc_fg3a", "sc_fg3m", "sc_pts")
+    assert got.equals(want)
+    ref = _reference_walk(bare, 4)
+    assert {t: c["sc_fg3a"] for t, c in ref.items()} == dict(got.select("team_id", "sc_fg3a").iter_rows())
+    no_spot = bare.drop("coordinate_x_raw", "coordinate_y_raw")
+    assert team_second_chance_box(no_spot, league="nba")["sc_fg3a"].sum() == 0

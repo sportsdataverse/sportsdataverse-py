@@ -51,7 +51,7 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse._common.game_story import drop_rows_without_game_id
-from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS, _ratio, _resolve_league
+from sportsdataverse.nba.nba_game_page import _CLOCK_COLUMNS, _ratio, _resolve_league, shot_coordinates
 from sportsdataverse.nba.nba_game_splits import _SC_COUNTS, _SC_PLAYER_SCHEMA, _SC_TEAM_SCHEMA, _split_events
 
 __all__ = [
@@ -141,7 +141,12 @@ def _require(pbp: pl.DataFrame, extra: tuple[str, ...] = ()) -> None:
 
 
 def _with_coordinates(pbp: pl.DataFrame) -> pl.DataFrame:
-    """``x_legacy`` / ``y_legacy`` added null when absent (read only by a frame without ``points_attempted``)."""
+    """``x_legacy`` / ``y_legacy`` from ESPN's raw coordinates when absent, null without those.
+
+    They tell a three from a two on a play without ``points_attempted``.
+    """
+    if not {"x_legacy", "y_legacy"} & set(pbp.columns) and {"coordinate_x_raw", "coordinate_y_raw"} <= set(pbp.columns):
+        return shot_coordinates(pbp)
     return pbp.with_columns(
         pl.lit(None, dtype=pl.Float64).alias(c) for c in ("x_legacy", "y_legacy") if c not in pbp.columns
     )
@@ -206,7 +211,8 @@ def _games(pbp: pl.DataFrame) -> pl.DataFrame:
     from sportsdataverse._basketball_pbp_flags import _row_order
 
     keep = [c for c in pbp.columns if c in _SC_COLUMNS or c in _CLOCK_COLUMNS or c in _OPTIONAL or c == "order_index"]
-    pbp = _with_coordinates(pbp.with_row_index(_ROW).select(_ROW, *keep))
+    keep += [c for c in ("x_legacy", "y_legacy") if c not in keep]
+    pbp = _with_coordinates(pbp.with_row_index(_ROW)).select(_ROW, *keep)
     parts = []
     # the descriptors' play order: order_index (order_repairs / v3_placement) where usable, then the play
     # number by value (a string one would sort "10" before "2")
@@ -375,7 +381,8 @@ def second_chance_plays(pbp: pl.DataFrame, *, league: str | None = None) -> pl.D
             ``game_id``, ``game_play_number``, ``period_number``, a period clock
             (``start_quarter_seconds_remaining`` or ``start_period_seconds_remaining``), ``team_id``,
             ``type_text``, ``text``, ``shooting_play``, ``scoring_play``, ``home_score``, ``away_score``,
-            ``home_team_id``, ``away_team_id``; ``points_attempted`` if present (else the text marks a three).
+            ``home_team_id``, ``away_team_id``; ``points_attempted`` if present (a play without it is a three by its
+            text and its ``coordinate_x_raw`` / ``coordinate_y_raw``).
         league: ``"nba"``, ``"wnba"``, ``"mbb"`` or ``"wbb"`` (default NBA); every league counts alike.
 
     Returns:
