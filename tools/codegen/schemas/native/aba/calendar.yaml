@@ -43,10 +43,10 @@ columns:
   type: character
 - description: ''
   name: date
-  type: character
+  type: date
 - description: ''
   name: date_to
-  type: character
+  type: date
 - description: ''
   name: time
   type: character

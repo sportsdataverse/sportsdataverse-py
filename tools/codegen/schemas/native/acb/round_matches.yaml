@@ -40,7 +40,7 @@ columns:
   type: integer
 - description: ''
   name: start
-  type: character
+  type: datetime
 - description: ''
   name: status
   type: character

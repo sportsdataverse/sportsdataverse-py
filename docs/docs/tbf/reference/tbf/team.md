@@ -228,7 +228,7 @@ Deprecated, removed in 0.4.0. Games and results of one team-season, scheduled ga
 | `team_process_id` | Int64 | Team-season id of the request (key space: TBF team registrations). |
 | `match_id` | Int64 | TBF game id (key space: TBF games, one global sequence). |
 | `match_code` | String | TBF short game code. |
-| `tipoff` | String | Tip-off as a naive timestamp in Turkey local time (tarih). |
+| `tipoff` | Datetime | Tip-off as a naive timestamp in Turkey local time (tarih). |
 | `week` | String | Week label (formattedWeek), e.g. '1. Hafta'. |
 | `city` | String | City of the venue (sehir), uppercase Turkish. |
 | `venue` | String | Venue name (salon). |

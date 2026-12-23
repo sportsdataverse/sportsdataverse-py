@@ -33,6 +33,7 @@ bleague:
   leaders: bleague/captures/v1_contexts__ScheduleKey__latestId@2988.json
   period_scores: bleague/captures/v1_contexts__ScheduleKey__latestId@2988.json
   player_box: bleague/captures/v2_genius_contexts__ScheduleKey__latestId@500017.json
+  schedule: bleague/captures/schedule.json
   schedule_clubs: bleague/captures/schedule@b3_2025_0419.json
   schedule_events: bleague/captures/schedule.json
   score_track: bleague/captures/v1_contexts__ScheduleKey__latestId@2988.json
@@ -46,9 +47,12 @@ cbs_napi:
   season_teams: cbs/season_teams_nfl.json
   team_players: cbs/team_players_nfl.json
 cebl:
+  games: cebl/full/games__season__2025.json
+  player: cebl/captures/players__player_id__570965.json
   player_leaders: cebl/captures/players__statistics__leaders__PER_GAME_2026_team20.json
   player_seasons: cebl/captures/players__player_id__statistics__570965_PER_GAME.json
   player_stats: cebl/full/players__statistics__aggregated__PER_GAME_2025.json
+  roster: cebl/captures/teams__team_id__roster__season__14_2025.json
   seasons: cebl/captures/seasons.json
   standings: cebl/full/teams__season__2025.json
   team_stats: cebl/full/teams__statistics__aggregated__TOTALS_2025_REGULAR.json
@@ -81,6 +85,7 @@ elh:
   pbp_goals: elh/full/match__season__full__match_id.json
   pbp_latest: elh/2026/match__season__short__match_id.json
   pbp_mobile: elh/2026/match__season__mobile__match_id.json
+  scoreboard: elh/full/scoreboard__date.json
   shots: elh/full/visualization__shots__match_id.json
 espn_fantasy:
   default_scoring: espn_fantasy/fhl/default_settings.json
@@ -128,6 +133,7 @@ f1:
   sprint: f1/2024__5__sprint.json
 feb:
   leaders: feb/full/Ranking.json
+  overview: feb/captures/overview.json
   pbp: feb/captures/KeyFacts__gameId@2171130.json
   period_scores: feb/full/TeamStats.json
   player_box: feb/full/BoxScore.json
@@ -175,18 +181,27 @@ genius:
   widget_games: genius/captures/widget_ESAKE.json
 ha:
   game: ha/api__game.json
+  goalie_stats: ha/live/goalie_stats.json
   leaders: ha/api__player-leaderboard.json
+  pbp: ha/live/pbp.json
   players: ha/api__all-players.json
   schedule: ha/pages__matcher.json
+  skater_stats: ha/live/skater_stats.json
+  team_stats: ha/live/team_stats.json
+  teams: ha/live/teams.json
 ibba:
   boards: ibba/captures/asmx/Boards@2005.json
   boards_ex: ibba/captures/asmx/BoardsEx@10_2026.json
   box_score: ibba/full/Boxscore.json
   coaches: ibba/captures/asmx/Coaches@1109_10_2026.json
   configuration: ibba/captures/asmx/Configuration@2005.json
+  games: ibba/full/Games.json
+  games_by_team: ibba/captures/asmx/GamesByTeam@10_2026.json
+  games_ex: ibba/captures/asmx/GamesEx@0_10_2026.json
   leaders: ibba/captures/asmx/LeaderByType@pts_2026_0.json
   player: ibba/captures/asmx/PlayerById@21912_2026.json
   player_stats: ibba/captures/asmx/PlayerStatsById@21912_2026_true_false.json
+  players: ibba/full/Players.json
   stats_types: ibba/captures/asmx/StatsTypes.json
   team: ibba/captures/asmx/TeamById@1109_10_2026.json
   team_stats: ibba/captures/asmx/TeamStatsById@1109_2026_true_false.json
@@ -288,6 +303,7 @@ lkl:
   pbp: lkl/full/play-by-play.json
   period_scores: lkl/full/boxscore.json
   player_box: lkl/full/boxscore.json
+  results: lkl/captures/loadResults.json
   shots: lkl/full/shot-chart.json
   standings: lkl/captures/loadStandings__seasonId.json
   summary: lkl/full/summary.json
@@ -312,6 +328,39 @@ metal_esports:
   schedule: metal_esports/league-matches__season__league_id.json
   standings: metal_esports/table__season__league_id.json
   top_scorers: metal_esports/league-top-scorers__season__league_id.json
+mlb_statcast:
+  leaderboard_active_spin: mlb_statcast/leaderboard_active_spin.csv
+  leaderboard_arm_angles: mlb_statcast/leaderboard_arm_angles.csv
+  leaderboard_arm_strength: mlb_statcast/leaderboard_arm_strength.csv
+  leaderboard_baserunning: mlb_statcast/leaderboard_baserunning.csv
+  leaderboard_baserunning_run_value: mlb_statcast/leaderboard_baserunning_run_value.csv
+  leaderboard_basestealing_run_value: mlb_statcast/leaderboard_basestealing_run_value.csv
+  leaderboard_bat_tracking: mlb_statcast/leaderboard_bat_tracking.csv
+  leaderboard_batted_ball: mlb_statcast/leaderboard_batted_ball.csv
+  leaderboard_catch_probability: mlb_statcast/leaderboard_catch_probability.csv
+  leaderboard_catcher_blocking: mlb_statcast/leaderboard_catcher_blocking.csv
+  leaderboard_catcher_framing: mlb_statcast/leaderboard_catcher_framing.csv
+  leaderboard_catcher_stance: mlb_statcast/leaderboard_catcher_stance.csv
+  leaderboard_catcher_throwing: mlb_statcast/leaderboard_catcher_throwing.csv
+  leaderboard_exit_velocity_barrels: mlb_statcast/leaderboard_exit_velocity_barrels.csv
+  leaderboard_expected_stats: mlb_statcast/leaderboard_expected_stats.csv
+  leaderboard_home_runs: mlb_statcast/leaderboard_home_runs.csv
+  leaderboard_outfield_directional_oaa: mlb_statcast/leaderboard_outfield_directional_oaa.csv
+  leaderboard_outfield_jump: mlb_statcast/leaderboard_outfield_jump.csv
+  leaderboard_outs_above_average: mlb_statcast/leaderboard_outs_above_average.csv
+  leaderboard_percentile_rankings: mlb_statcast/leaderboard_percentile_rankings.csv
+  leaderboard_pitch_arsenal_stats: mlb_statcast/leaderboard_pitch_arsenal_stats.csv
+  leaderboard_pitch_movement: mlb_statcast/leaderboard_pitch_movement.csv
+  leaderboard_pitcher_running_game: mlb_statcast/leaderboard_pitcher_running_game.csv
+  leaderboard_poptime: mlb_statcast/leaderboard_poptime.csv
+  leaderboard_running_splits: mlb_statcast/leaderboard_running_splits.csv
+  leaderboard_spin_direction: mlb_statcast/leaderboard_spin_direction.csv
+  leaderboard_sprint_speed: mlb_statcast/leaderboard_sprint_speed.csv
+  leaderboard_swing_path: mlb_statcast/leaderboard_swing_path.csv
+  leaderboard_swing_take: mlb_statcast/leaderboard_swing_take.csv
+  leaderboard_swing_timing: mlb_statcast/leaderboard_swing_timing.csv
+  leaderboard_timer_infractions: mlb_statcast/leaderboard_timer_infractions.csv
+  leaderboard_year_to_year: mlb_statcast/leaderboard_year_to_year.csv
 mls_api:
   club: mls_api/statsapi_club_single.json
   competition_seasons: mls_api/statsapi_competitions_seasons.json
@@ -350,6 +399,7 @@ nbl_rosetta:
   seasons: nbl_rosetta/org__seasons--wnbl.json
   standings: nbl_rosetta/org__standings__year__regular--wnbl_2014.json
   stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id--nbl_2025.json
+  team_players: nbl_rosetta/live/team_players.json
   team_stats: nbl_rosetta/org__team__stats__for__season__year__regular--nbl1_2025.json
   team_stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id__team__team_code--wnbl_2025.json
 nwsl_api:
@@ -375,11 +425,13 @@ pgatour:
 pleague:
   box_players: pleague/captures/api__boxscore.preciser.php@662.json
   box_teams: pleague/captures/api__boxscore.preciser.php@13.json
+  game: pleague/captures/game__gid@206.json
   officials: pleague/captures/game__gid.json
   pbp: pleague/captures/api__playbyplay.php@319.json
   periods: pleague/captures/game__gid@206.json
   player: pleague/captures/player__player_page_id@1JbPozLB.json
   player_seasons: pleague/captures/player__player_page_id@1JbPozLB.json
+  schedule: pleague/captures/schedule-regular-season__season@2020-21.json
   standings: pleague/captures/standings__season@2022-23.json
   stat_player: pleague/captures/stat-player__season__stage_sn@2022-23_2.json
 polymarket:
@@ -483,6 +535,9 @@ tpbl:
   box_team_periods: tpbl/full/game_stats_6.json
   box_teams: tpbl/full/game_stats_6.json
   divisions: tpbl/captures/events__event_id__divisions.json
+  game: tpbl/captures/games__game_id.json
+  games: tpbl/captures/seasons__season_id__games@2.json
+  player_games: tpbl/full/player_games_75_div2.json
   player_shots: tpbl/captures/divisions__division_id__players__player_id__shooting-spots.json
   referees: tpbl/captures/games__game_id@6.json
   roster: tpbl/captures/divisions__division_id__teams__team_id__players.json

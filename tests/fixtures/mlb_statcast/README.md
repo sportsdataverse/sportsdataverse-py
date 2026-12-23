@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [MLB Statcast (Baseball Savant) fixtures](#mlb-statcast-baseball-savant-fixtures)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -19,3 +20,43 @@
 Regenerate by re-running each request and keeping the first 47 (search) / 6 (minors, WBC) lines; do not hand-edit.
 `search_game_types_2025.parquet` is rebuilt by selecting those `game_pk`s from the three monthly files and keeping the 57 columns the fixture holds (zstd level 19).
 The other files in this directory predate this README and are not documented here.
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Each file is the header and the first rows of the real CSV, unchanged (the shortest cut that still parses to the same columns and types).
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `leaderboard_active_spin.csv` | `mlb_statcast_leaderboard_active_spin()` |
+| `leaderboard_arm_angles.csv` | `mlb_statcast_leaderboard_arm_angles()` |
+| `leaderboard_arm_strength.csv` | `mlb_statcast_leaderboard_arm_strength()` |
+| `leaderboard_baserunning.csv` | `mlb_statcast_leaderboard_baserunning()` |
+| `leaderboard_baserunning_run_value.csv` | `mlb_statcast_leaderboard_baserunning_run_value()` |
+| `leaderboard_basestealing_run_value.csv` | `mlb_statcast_leaderboard_basestealing_run_value()` |
+| `leaderboard_bat_tracking.csv` | `mlb_statcast_leaderboard_bat_tracking()` |
+| `leaderboard_batted_ball.csv` | `mlb_statcast_leaderboard_batted_ball()` |
+| `leaderboard_catch_probability.csv` | `mlb_statcast_leaderboard_catch_probability()` |
+| `leaderboard_catcher_blocking.csv` | `mlb_statcast_leaderboard_catcher_blocking()` |
+| `leaderboard_catcher_framing.csv` | `mlb_statcast_leaderboard_catcher_framing()` |
+| `leaderboard_catcher_throwing.csv` | `mlb_statcast_leaderboard_catcher_throwing()` |
+| `leaderboard_exit_velocity_barrels.csv` | `mlb_statcast_leaderboard_exit_velocity_barrels()` |
+| `leaderboard_expected_stats.csv` | `mlb_statcast_leaderboard_expected_stats()` |
+| `leaderboard_home_runs.csv` | `mlb_statcast_leaderboard_home_runs()` |
+| `leaderboard_outfield_directional_oaa.csv` | `mlb_statcast_leaderboard_outfield_directional_oaa()` |
+| `leaderboard_outfield_jump.csv` | `mlb_statcast_leaderboard_outfield_jump()` |
+| `leaderboard_outs_above_average.csv` | `mlb_statcast_leaderboard_outs_above_average()` |
+| `leaderboard_percentile_rankings.csv` | `mlb_statcast_leaderboard_percentile_rankings()` |
+| `leaderboard_pitch_arsenal_stats.csv` | `mlb_statcast_leaderboard_pitch_arsenal_stats()` |
+| `leaderboard_pitch_movement.csv` | `mlb_statcast_leaderboard_pitch_movement()` |
+| `leaderboard_pitcher_running_game.csv` | `mlb_statcast_leaderboard_pitcher_running_game()` |
+| `leaderboard_poptime.csv` | `mlb_statcast_leaderboard_poptime()` |
+| `leaderboard_running_splits.csv` | `mlb_statcast_leaderboard_running_splits()` |
+| `leaderboard_spin_direction.csv` | `mlb_statcast_leaderboard_spin_direction()` |
+| `leaderboard_sprint_speed.csv` | `mlb_statcast_leaderboard_sprint_speed()` |
+| `leaderboard_swing_path.csv` | `mlb_statcast_leaderboard_swing_path()` |
+| `leaderboard_swing_take.csv` | `mlb_statcast_leaderboard_swing_take()` |
+| `leaderboard_swing_timing.csv` | `mlb_statcast_leaderboard_swing_timing()` |
+| `leaderboard_timer_infractions.csv` | `mlb_statcast_leaderboard_timer_infractions()` |
+| `leaderboard_year_to_year.csv` | `mlb_statcast_leaderboard_year_to_year()` |

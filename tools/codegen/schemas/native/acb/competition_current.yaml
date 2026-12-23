@@ -25,7 +25,7 @@ columns:
   type: character
 - description: ''
   name: start
-  type: character
+  type: datetime
 - description: ''
   name: home_team_id
   type: integer

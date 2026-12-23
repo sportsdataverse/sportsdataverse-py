@@ -32,7 +32,7 @@ columns:
   type: integer
   description: "Rv 13."
 - name: pct_13
-  type: integer
+  type: numeric
   description: "Pct 13."
 - name: rv_14
   type: integer

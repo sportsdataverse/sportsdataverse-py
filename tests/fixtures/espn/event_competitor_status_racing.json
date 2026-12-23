@@ -1,0 +1,14 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/4665/status?lang=en&region=us",
+ "period": 58,
+ "type": {
+  "id": "12",
+  "name": "STATUS_CLASSIFIED",
+  "state": "post",
+  "completed": true,
+  "description": "Classified",
+  "detail": "Classified",
+  "shortDetail": "Classified"
+ },
+ "displayValue": "Classified"
+}

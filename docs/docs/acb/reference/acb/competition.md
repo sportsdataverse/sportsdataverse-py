@@ -120,7 +120,7 @@ The weeks of every competition edition: the week ids to crawl.
 | `season` | Int64 | Season END year (2027 = 2026-27) = edition_id + 1936: the key the wrappers take. |
 | `week_id` | Int64 | Week id: global across seasons (2989 = the week of 2026-10-10) |
 | `description` | String | Spanish week label ('Semana 1'). |
-| `start_date` | String | Monday the week starts (UTC midnight). |
+| `start_date` | Datetime | Monday the week starts (UTC midnight). |
 
 **`return_parsed=False`** — the raw body (`dict`): the route's JSON plus `_request` (the ids asked for, in snake_case, with `season` the END year).
 
@@ -164,7 +164,7 @@ The API's current pointers: competition, edition, week, round and match.
 | `match_grouping` | String | round or week (current pointers) |
 | `match_id` | Int64 | The current match (the featured game). |
 | `status` | String | State of the current match. |
-| `start` | String | Tip-off instant (UTC) of the current match. |
+| `start` | Datetime | Tip-off instant (UTC) of the current match. |
 | `home_team_id` | Int64 | Home season-team entry id of the current match. |
 | `home_club_id` | Int64 | Home stable club id of the current match. |
 | `home_team` | String | Home team name of the current match. |

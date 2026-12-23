@@ -1,0 +1,14 @@
+{
+ "count": 40,
+ "pageIndex": 1,
+ "pageSize": 1000,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/circuits/601?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/circuits/602?lang=en&region=us"
+  }
+ ]
+}
