@@ -289,7 +289,8 @@ def test_college_overtime_is_off_the_chain(steps):
 def test_hockey_rows_logged_to_the_other_team():
     rows = [
         ("FACEOFF", "home", None),
-        ("BLOCKED_SHOT", "away", None),  # logged to the blocker
+        ("BLOCKED_SHOT", "away", "blocked"),  # logged to the blocker
+        ("BLOCKED_SHOT", "home", "teammate-blocked"),  # the blocker is a teammate, so ours either way
         ("GIVEAWAY", "home", None),  # logged to the team that lost the puck
         ("HIT", "home", None),  # logged to the hitter
         ("SHOT", "away", None),
@@ -299,6 +300,7 @@ def test_hockey_rows_logged_to_the_other_team():
         game_id=1, period_type=pl.lit("REGULAR"), x_fixed=69.0, home_skaters=5, away_skaters=5
     )
     assert cm.nhl_chain_steps(game)["next_node"].to_list() == [
+        "Our shot missed or blocked",
         "Our shot missed or blocked",
         "They win the puck",
         "They take a hit",

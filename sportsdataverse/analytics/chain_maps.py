@@ -814,7 +814,8 @@ _NHL_KIND = {
     "HIT": "take a hit",
     "PERIOD_END": "period",
 }
-#: logged to the blocker, to the team that loses the puck, and to the hitter: the row belongs to the other team
+#: logged to the blocker, to the team that loses the puck, and to the hitter: the row belongs to the other team.
+#: A shot blocked by the shooter's own teammate (``reason`` "teammate-blocked") is already logged to the shooter's team.
 _NHL_FLIP = {"BLOCKED_SHOT", "GIVEAWAY", "HIT"}
 
 
@@ -883,7 +884,8 @@ def nhl_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
             kind = _NHL_KIND.get(r["event_type"])
             if kind is None:
                 continue
-            home = (r["event_team_type"] == "home") != (r["event_type"] in _NHL_FLIP)
+            flip = r["event_type"] in _NHL_FLIP and r.get("reason") != "teammate-blocked"
+            home = (r["event_team_type"] == "home") != flip
             if kind in ("faceoff", "period"):
                 if seg:
                     _stretch(out, game, seg, kind == "period")
