@@ -1,0 +1,940 @@
+{
+  "401520361": [
+    {
+      "provider": {
+        "name": "Caesars Sportsbook (Colorado)",
+        "id": "52"
+      },
+      "spread": -18.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "Caesars Sportsbook (New Jersey)",
+        "id": "45"
+      },
+      "spread": -18.0,
+      "overUnder": 33.0,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "Caesars Sportsbook (Tennessee)",
+        "id": "57"
+      },
+      "spread": -18.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "DraftKings",
+        "id": "40"
+      },
+      "spread": -18.5,
+      "overUnder": 33.0,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "ESPN BET",
+        "id": "58"
+      },
+      "spread": -17.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "alternateDisplayValue": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-17.5",
+            "american": "-17.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "alternateDisplayValue": "-15.5",
+            "american": "-15.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "alternateDisplayValue": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "alternateDisplayValue": "36.5",
+          "american": "36.5"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "MGM",
+        "id": "47"
+      },
+      "spread": -18.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 35.5,
+          "displayValue": "35.5",
+          "alternateDisplayValue": "35.5",
+          "decimal": 35.5,
+          "fraction": "35.5",
+          "american": "35.5"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "PointsBet",
+        "id": "48"
+      },
+      "spread": -19.0,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -19.0,
+            "displayValue": "-19",
+            "alternateDisplayValue": "-19",
+            "decimal": -19.0,
+            "fraction": "-19",
+            "american": "-19"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -19.0,
+            "displayValue": "-19",
+            "alternateDisplayValue": "-19",
+            "decimal": -19.0,
+            "fraction": "-19",
+            "american": "-19"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 35.5,
+          "displayValue": "35.5",
+          "alternateDisplayValue": "35.5",
+          "decimal": 35.5,
+          "fraction": "35.5",
+          "american": "35.5"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "SugarHouse",
+        "id": "41"
+      },
+      "spread": -18.0,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.0,
+            "displayValue": "-18",
+            "alternateDisplayValue": "-18",
+            "decimal": -18.0,
+            "fraction": "-18",
+            "american": "-18"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -19.0,
+            "displayValue": "-19",
+            "alternateDisplayValue": "-19",
+            "decimal": -19.0,
+            "fraction": "-19",
+            "american": "-19"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "Titanbets",
+        "id": "53"
+      },
+      "spread": -18.5,
+      "overUnder": 33.0,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -19.0,
+            "displayValue": "-19",
+            "alternateDisplayValue": "-19",
+            "decimal": -19.0,
+            "fraction": "-19",
+            "american": "-19"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 33.0,
+          "displayValue": "33",
+          "alternateDisplayValue": "33",
+          "decimal": 33.0,
+          "fraction": "33",
+          "american": "33"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "Unibet",
+        "id": "36"
+      },
+      "spread": -17.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -17.5,
+            "displayValue": "-17.5",
+            "alternateDisplayValue": "-17.5",
+            "decimal": -17.5,
+            "fraction": "-17.5",
+            "american": "-17.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -17.5,
+            "displayValue": "-17.5",
+            "alternateDisplayValue": "-17.5",
+            "decimal": -17.5,
+            "fraction": "-17.5",
+            "american": "-17.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -19.0,
+            "displayValue": "-19",
+            "alternateDisplayValue": "-19",
+            "decimal": -19.0,
+            "fraction": "-19",
+            "american": "-19"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "accuscore",
+        "id": "1001"
+      },
+      "spread": -18.5,
+      "overUnder": 32.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": -18.5,
+            "displayValue": "-18.5",
+            "alternateDisplayValue": "-18.5",
+            "decimal": -18.5,
+            "fraction": "-18.5",
+            "american": "-18.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "current": {
+        "total": {
+          "value": 32.5,
+          "displayValue": "32.5",
+          "alternateDisplayValue": "32.5",
+          "decimal": 32.5,
+          "fraction": "32.5",
+          "american": "32.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 36.0,
+          "displayValue": "36",
+          "alternateDisplayValue": "36",
+          "decimal": 36.0,
+          "fraction": "36",
+          "american": "36"
+        }
+      }
+    }
+  ],
+  "401628351": [
+    {
+      "provider": {
+        "name": "ESPN Bet - Live Odds",
+        "id": "59"
+      },
+      "spread": -12.5,
+      "overUnder": 63.5,
+      "homeTeamOdds": {
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-12.5",
+            "american": "-12.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": 1.909,
+            "displayValue": "10/11",
+            "alternateDisplayValue": "-22",
+            "decimal": 1.909,
+            "fraction": "10/11",
+            "american": "-22"
+          }
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "63.5",
+          "american": "63.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 1.909,
+          "displayValue": "10/11",
+          "alternateDisplayValue": "58.5",
+          "decimal": 1.909,
+          "fraction": "10/11",
+          "american": "58.5"
+        }
+      }
+    }
+  ],
+  "401752665": [
+    {
+      "provider": {
+        "name": "ESPN BET",
+        "id": "58"
+      },
+      "spread": 13.5,
+      "overUnder": 46.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "alternateDisplayValue": "+13.5",
+            "american": "+13.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "+13.5",
+            "american": "+13.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": 1.952,
+            "displayValue": "20/21",
+            "alternateDisplayValue": "+13.5",
+            "decimal": 1.952,
+            "fraction": "20/21",
+            "american": "+13.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "alternateDisplayValue": "46.5",
+          "american": "46.5"
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "46.5",
+          "american": "46.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 1.952,
+          "displayValue": "20/21",
+          "alternateDisplayValue": "50.5",
+          "decimal": 1.952,
+          "fraction": "20/21",
+          "american": "50.5"
+        }
+      }
+    },
+    {
+      "provider": {
+        "name": "ESPN Bet - Live Odds",
+        "id": "59"
+      },
+      "spread": -17.5,
+      "overUnder": 50.5,
+      "homeTeamOdds": {
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-17.5",
+            "american": "-17.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "value": 1.952,
+            "displayValue": "20/21",
+            "alternateDisplayValue": "+13.5",
+            "decimal": 1.952,
+            "fraction": "20/21",
+            "american": "+13.5"
+          }
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "50.5",
+          "american": "50.5"
+        }
+      },
+      "open": {
+        "total": {
+          "value": 1.952,
+          "displayValue": "20/21",
+          "alternateDisplayValue": "50.5",
+          "decimal": 1.952,
+          "fraction": "20/21",
+          "american": "50.5"
+        }
+      }
+    }
+  ],
+  "401856634": [
+    {
+      "provider": {
+        "name": "DraftKings",
+        "id": "100"
+      },
+      "spread": -28.5,
+      "overUnder": 52.5,
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "alternateDisplayValue": "-28.5",
+            "american": "-28.5"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-28.5",
+            "american": "-28.5"
+          }
+        },
+        "open": {
+          "pointSpread": {
+            "alternateDisplayValue": "-25.5",
+            "american": "-25.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "alternateDisplayValue": "52.5",
+          "american": "52.5"
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "52.5",
+          "american": "52.5"
+        }
+      },
+      "open": {
+        "total": {
+          "alternateDisplayValue": "54.5",
+          "american": "54.5"
+        }
+      }
+    }
+  ]
+}
