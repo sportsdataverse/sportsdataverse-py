@@ -5186,7 +5186,7 @@
   mutant: 'source = pl.col(col)'
   test: tests/test_sports247_site_pages_parsers.py -k "json_number and float_with_null"
   expected: kill
-  note: a Float64 jersey (a null beside it) became "3.0"
+  note: a Float64 jersey (a JSON 3.0) became "3.0"
 
 - id: cfb-yahoo-adapter-missing-id-normalised
   group: provider-casts
@@ -5476,7 +5476,7 @@
   mutant: 'elif False:'
   test: tests/wbb/test_wbb_schedule_teams_offline.py -k integer_with_a_missing_value
   expected: kill
-  note: 'attendance arrives Float64 when one event lacks it (the pandas hop); documented integer. Re-pointed in task 5.2 (R981-1): ids are cast before this branch, so tournament_id no longer reaches it'
+  note: 'attendance sent as a JSON decimal (17845.0) stays Float64; documented integer. Re-pointed in task 5.2 (R981-1): ids are cast before this branch, so tournament_id no longer reaches it'
 
 - id: nfl-schedule-rank-default-99
   group: espn-schedule
@@ -7918,7 +7918,7 @@
   mutant: '        out = pl.from_pandas(df)'
   test: tests/test_nhl_aux_parsers.py -k "edge_id_with_a_missing_value"
   expected: kill
-  note: An EDGE id with a missing value is Float64 again (R986-4).
+  note: An EDGE id the feed sends as text stays a String (R986-4; a missing one is kept whole by _json_normalize).
 
 - id: parser-id-cast-covers-the-bare-id
   group: dtype-contract-5-2
@@ -7928,7 +7928,7 @@
   mutant: '    cols = [c for c in df.columns if c.endswith("_id") and c not in text_ids]'
   test: tests/test_nhl_aux_parsers.py -k "bare_id_with_a_missing_value"
   expected: kill
-  note: A bare id column (records id) with a missing value is Float64 again (R986-4).
+  note: A bare id column (records id) the feed sends as text stays a String (R986-4).
 
 - id: parser-id-cast-skips-text-by-design-ids
   group: dtype-contract-5-2
@@ -8147,9 +8147,9 @@
   file: sportsdataverse/nhl/nhl_api_web_parsers.py
   snippet: '        out = _cast_id_columns(pl.from_pandas(df), "NHL api-web parser")'
   mutant: '        out = pl.from_pandas(df)'
-  test: tests/test_nhl_aux_parsers.py -k "ids_int64 and pbp_2024_scf_g7"
+  test: tests/test_nhl_aux_parsers.py -k "api_web_id_sent_as_text"
   expected: kill
-  note: parse_nhl_web_pbp emits details_player_id and the other event ids as Float64 again.
+  note: An api-web id the feed sends as text stays a String (a missing one is kept whole by _json_normalize).
 
 - id: nhl-records-parser-ids-int64
   group: dtype-contract-5-2

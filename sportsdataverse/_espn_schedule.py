@@ -287,7 +287,7 @@ def _schedule_frame(
         if name not in df.columns or df[name].null_count() == df.height:  # all-null: documented dtype
             fixed.append(pl.lit(None, dtype=dtype).alias(name))
         elif dtype == pl.Int64 and df.schema[name].is_float():
-            # a documented integer that a missing value turned Float64 on the pandas hop
+            # a documented integer the feed sent as a JSON decimal (17845.0)
             fixed.append(pl.col(name).cast(pl.Int64))
         else:
             fixed.append(pl.col(name))
