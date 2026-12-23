@@ -496,6 +496,8 @@ def _classify(
             return "37" if "blocked" in low else "34", other
         return ("17", None) if "blocked" in low else ("52", None)
     # 2017-20 codes some made kicks a bare "FG": "R.Patterson 36 yards Field Goal is Good."
+    if "FG" in codes and "field goal is" in low and "no play" in low:
+        return "8", None
     if "FG - GOOD" in codes or ("FG" in codes and "field goal is good" in low):
         return "59", offence
     if any(c.startswith("FG") for c in codes):

@@ -139,6 +139,18 @@ PLAYS = [
         "Rushing Touchdown",
         {"rush": True, "xp_made": True, "xp_kicker_player_name": "T.Pelino"},
     ),
+    (
+        "A.Armenta pass INTERCEPTED at ULM 32. Intercepted by B.Greil at ULM 32. TOUCHDOWN. C.Van Andel extra point is "
+        "GOOD.",
+        "Interception Return Touchdown",
+        {"int": True, "xp_kicker_player_name": "C.Van Andel"},
+    ),
+    # the run after the recovery is not the play
+    (
+        "W.Rogers FUMBLES (aborted). Fumble RECOVERED by WAS-W.Rogers at WST 22. W.Rogers rushed for -5 yards.",
+        "Fumble Recovery (Own)",
+        {"rush": False, "rusher_player_name": None},
+    ),
     # a catch, then laterals worded as runs: the throw comes first
     (
         "T.DeVito pass complete to ILL 29. Catch made by C.Washington at ILL 29. Gain of 17 yards. Lateral to "
@@ -235,6 +247,12 @@ def test_a_cbs_play_restated_after_a_review_drops_the_reversed_call():
             "FSU End Zone for 1 yard. Conversion is good.",
             "TD",
             "36",
+        ),
+        (
+            "R.Guay 35 yards Field Goal is Good. Penalty on VAN D.Odeyingbo, Holding, 10 yards, enforced at BAY 17. "
+            "No Play.",
+            "FG",
+            "8",
         ),
         # a pick coded an incompletion, 2017-20, and a run coded a pass, 2021
         ("N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1. T.Pickens to MEM 2 for 1 yard.", "INC", "26"),

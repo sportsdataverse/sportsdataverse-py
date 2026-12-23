@@ -759,6 +759,11 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
             "the NIU19, 1ST DOWN NEB, NO PLAY.",
             {"receiver": "JD Spielman"},
         ),
+        # and a player whose first name is QB keeps it
+        (
+            "Shotgun Baxter,CJ rush right for 2 yards gain to the UK38 (Reese,QB; Woodson,Caleb).",
+            {"rusher": "Baxter,CJ", "tackler_1": "Reese,QB", "tackler_2": "Woodson,Caleb"},
+        ),
         # an enforced foul: the box credits the run to the foul's spot, the number in parentheses, unless it is longer
         (
             "No Huddle-Shotgun Taylor,Will rush left for 19 yards gain (12) to the SCS00, End Of Play P"

@@ -45,8 +45,9 @@ __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "
 _SUFFIX = r"(?:,?\s(?:Jr|JR|Sr|SR|II|III|IV|V)\.?)?"
 _TOKEN = r"[A-Z][A-Za-z.'\u2019\-]*"
 _LAST = rf"(?:\b(?:de|la|del|da|di|du|le|van|von|der|den|st\.?)\s){{0,2}}(?:{_TOKEN}\s){{0,2}}[A-Z][A-Za-z.'\u2019\-]+"
-# The word after "Kalija Lipscomb," in "incomplete to Kalija Lipscomb, QB hurry by" starts the next clause, no first name.
-_FIRST = rf"(?!(?:QB|PENALTY|TEAM|TOUCHDOWN|TIMEOUT|SAFETY|END)\b){_TOKEN}"
+# The word after "Kalija Lipscomb," in "incomplete to Kalija Lipscomb, QB hurry by" starts the next clause, no first name;
+# "Reese,QB" is a player.
+_FIRST = rf"(?!(?:QB hurr(?:y|ied)|PENALTY|TEAM|TOUCHDOWN|TIMEOUT|SAFETY|END)\b){_TOKEN}"
 # The bare-token form ends on a non-word char: without that guard it reads the side code
 # out of a yard-line token ("thrown to NCSU50" -> receiver "NCSU").
 _NAME = (

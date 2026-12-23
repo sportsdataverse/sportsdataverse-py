@@ -425,9 +425,9 @@ _VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
 _VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to (?:[A-Z]|ncaaf\.p\.)|\bCatch made by\b"
 # Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
 _VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
-# Fox and CBS names, "N.Weishar" or "E.St.Brown", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
+# Fox and CBS names, "N.Weishar", "E.St.Brown" or "C.Van Andel", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
 # runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
-_VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
+_VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.(?:(?:Van|Von|Vander|De|Del|Der|Den|La|Le|Di|Da|Dos|St|El) )*[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
 _VENDOR_PASSER_RE = (
     r"^("
     + _VENDOR_NAME
@@ -8657,9 +8657,11 @@ class CFBPlayProcess(object):
                         # "(X Run for Two-Point Conversion)" is a try, not this play.
                         .and_(
                             pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
-                            | pl.col("text").str.contains(_RUN_WITH_HOLE_RE)
-                            | pl.col("text").str.contains(_VENDOR_RUN_RE)
-                            | pl.col("text").str.contains(_VENDOR_RUN_NO_GAIN_RE)
+                            # only up to the fumble: "FUMBLES (aborted). Fumble RECOVERED by WAS-W.Rogers at WST 22.
+                            # W.Rogers rushed for -5 yards" tells what came after it
+                            | pl.col("text")
+                            .str.replace(r"(?is)\bfumble.*$", "")
+                            .str.contains("|".join((_RUN_WITH_HOLE_RE, _VENDOR_RUN_RE, _VENDOR_RUN_NO_GAIN_RE)))
                         ),
                     )
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
