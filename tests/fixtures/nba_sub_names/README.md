@@ -18,3 +18,7 @@ the player who went off kept his place. Agreement counts the feed rows whose ten
 | `0022300598` | 603 | 510 | 584 | `Je. Green`, `Ja. Green` |
 | `1021900126` | 423 | 361 | 420 | `Parker`, `Ndour` (box: Parker-Tyus, Ndour-Fall) |
 | `1041400203` | no rotation published | | | Faulkner starts the second quarter and appears only when she is substituted. |
+| `1029800113` | no rotation published | | | `McCray, Nikki (` is Penny Moore: the plays say 100069, the box score 100374. |
+
+`1029800113` (copied 2026-12-23, `wnba_stats/json/<endpoint>/1998/`) has only the plays and the box score. Against
+the box score's minutes its lineups were 32.8 player-minutes off with two ids for one player and 4.8 with one.
