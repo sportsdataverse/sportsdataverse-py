@@ -109,7 +109,7 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `2` | Int64 |  |
 | `3` | String |  |
 | `4` | String |  |
-| `5` | Float64 |  |
+| `5` | Int64 |  |
 | `6` | String |  |
 | `7` | String |  |
 | `8` | String |  |
@@ -123,10 +123,10 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String |  |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
-| `s` | Float64 | S. |
+| `g` | Int64 | Games played. |
+| `s` | Int64 | S. |
 | `pct_min` | Float64 |  |
 | `o_rtg` | Float64 | O rtg. |
 | `pct_poss` | Float64 |  |
@@ -210,9 +210,9 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String |  |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
+| `g` | Int64 | Games played. |
 | `pct_min` | Float64 |  |
 | `o_rtg` | String | O rtg. |
 | `pct_poss` | String |  |
@@ -242,9 +242,9 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String |  |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
+| `g` | Int64 | Games played. |
 | `pct_min` | String |  |
 | `o_rtg` | String | O rtg. |
 | `pct_poss` | String |  |
@@ -276,8 +276,8 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `column_0_rk_rk` | String |  |
 | `column_0_rk_rk_rk` | String |  |
 | `caleb_foster` | Int64 |  |
-| `darren_harris` | Float64 |  |
-| `isaiah_evans` | Float64 |  |
+| `darren_harris` | Int64 |  |
+| `isaiah_evans` | Int64 |  |
 | `mason_gillis` | Int64 |  |
 | `sion_james` | Int64 |  |
 | `tyrese_proctor` | Int64 |  |

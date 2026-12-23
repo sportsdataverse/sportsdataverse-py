@@ -195,7 +195,7 @@ def _espn_basketball_team_roster(
         empty_schema["team_id"] = pl.Int64
         empty_schema["season"] = pl.Int32
         empty = pl.DataFrame(schema=empty_schema)
-        return empty.to_pandas() if return_as_pandas else empty
+        return _as_pandas(empty) if return_as_pandas else empty
 
     flat = _json_normalize(athletes, sep="_")
     df = pl.from_pandas(flat)

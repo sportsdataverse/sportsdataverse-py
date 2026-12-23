@@ -437,7 +437,7 @@ GET /kpoy.php - KenPom Player of the Year standings and the game-MVP table. Port
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | Float64 |  |
+| `column_0` | Int64 |  |
 | `player` | String | Player name. |
 | `game_mvp_s` | Int64 |  |
 
@@ -645,7 +645,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `column_0` | String |  |
 | `column_0_rk` | String |  |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
 | `g` | Int64 | Games played. |
 | `pct_min` | Float64 |  |
@@ -676,7 +676,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Float64 |  |
+| `column_0_rk_rk` | Int64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 |  |
@@ -684,20 +684,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | Float64 |  |
 | `st` | Float64 |  |
-| `mp` | Float64 | Minutes played. |
+| `mp` | Int64 | Minutes played. |
 | `o_rtg` | Int64 | O rtg. |
 | `pct_ps` | Int64 |  |
-| `pts` | Float64 | Points scored. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -707,7 +707,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Float64 |  |
+| `column_0_rk_rk` | Int64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 |  |
@@ -715,20 +715,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | String |  |
 | `st` | String |  |
-| `mp` | Float64 | Minutes played. |
+| `mp` | Int64 | Minutes played. |
 | `o_rtg` | Int64 | O rtg. |
 | `pct_ps` | Int64 |  |
-| `pts` | Float64 | Points scored. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -738,7 +738,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Float64 |  |
+| `column_0_rk_rk` | Int64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 |  |
@@ -746,20 +746,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | String |  |
 | `st` | String |  |
-| `mp` | Float64 | Minutes played. |
-| `o_rtg` | Float64 | O rtg. |
-| `pct_ps` | Float64 |  |
-| `pts` | Float64 | Points scored. |
+| `mp` | Int64 | Minutes played. |
+| `o_rtg` | Int64 | O rtg. |
+| `pct_ps` | Int64 |  |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -769,7 +769,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String |  |
-| `column_0_rk_rk` | Float64 |  |
+| `column_0_rk_rk` | Int64 |  |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | String |  |
@@ -777,20 +777,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String |  |
 | `site_rk_rk` | Float64 |  |
 | `st` | String |  |
-| `mp` | Float64 | Minutes played. |
-| `o_rtg` | Float64 | O rtg. |
-| `pct_ps` | Float64 |  |
-| `pts` | Float64 | Points scored. |
+| `mp` | Int64 | Minutes played. |
+| `o_rtg` | Int64 | O rtg. |
+| `pct_ps` | Int64 |  |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String |  |
 | `3_pt` | String |  |
 | `ft` | String |  |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -1346,7 +1346,7 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 | `conference` | Int64 | Conference name. |
 | `conference_1` | String |  |
 | `rating` | Float64 | Simple Rating System (SRS) value. |
-| `conference_2` | Float64 |  |
+| `conference_2` | Int64 |  |
 | `conference_3` | String |  |
 | `rating_1` | Float64 |  |
 
@@ -1459,7 +1459,7 @@ GET /confhistory.php - one conference's season-by-season history. Port of hoopR 
 
 | col_name | type | description |
 |---|---|---|
-| `year` | Float64 | 4-digit year. |
+| `year` | Int64 | 4-digit year. |
 | `rank` | Int64 | Rank. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `o_rtg` | Float64 | O rtg. |

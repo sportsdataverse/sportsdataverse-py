@@ -36,8 +36,35 @@ DIRECT_PANDAS = {
     "cfb/cfb_pbp.py": "pickcenter: read for the spread and total, never returned",
 }
 
-# Hand-written fetchers that flatten the response themselves and convert at the end, like the parsers.
-NATIVE_FLATTENERS = ("nba/nba_live.py", "nfl/nfl_ngs.py", "nfl/nfl_games.py", "cfb/cfb_yahoo_ext.py")
+# Hand-written readers of a source, which convert at the end like the parsers. The release loaders and the
+# models and analytics are not here: they read published files, or compute their columns.
+SOURCE_READERS = (
+    "_common_espn_player_stats.py",
+    "cfb/cfb_yahoo_ext.py",
+    "football/play_participants.py",
+    "mbb/mbb_ncaa_schedule.py",
+    "mbb/mbb_schedule.py",
+    "mbb/torvik_timemachine.py",
+    "mlb/mlb_statcast_extra.py",
+    "nba/bref.py",
+    "nba/nba_enhanced_pbp.py",
+    "nba/nba_live.py",
+    "nba/nba_official_injury.py",
+    "nba/nba_salary_draft.py",
+    "nba/nba_schedule.py",
+    "nba/realgm.py",
+    "nfl/nfl_games.py",
+    "nfl/nfl_ngs.py",
+    "nhl/nhl_schedule.py",
+    "wbb/herhoopstats.py",
+    "wbb/wbb_game_officials.py",
+    "wbb/wbb_ncaa_schedule.py",
+    "wbb/wbb_schedule.py",
+    "wbb/wbb_standings.py",
+    "wbb/wbb_team_roster.py",
+    "wbb/wbb_team_stats.py",
+    "wnba/wnba_schedule.py",
+)
 
 
 def _load(path: str) -> Any:
@@ -59,15 +86,15 @@ def test_only_the_shared_helpers_flatten_json_with_pandas():
 
 
 def test_parsers_hand_out_pandas_frames_through_the_shared_helper():
-    """A bare ``.to_pandas()`` in a parser module is only for a frame with no rows (``empty`` / ``pl.DataFrame()``)."""
+    """A bare ``.to_pandas()`` there is only for a frame with no rows (``empty`` / ``pl.DataFrame()``) or one column."""
     bare = [
         f"{path.relative_to(PACKAGE).as_posix()}:{call.lineno}"
-        for path in [*PACKAGE.rglob("*_parsers.py"), *(PACKAGE / name for name in NATIVE_FLATTENERS)]
+        for path in [*PACKAGE.rglob("*_parsers.py"), *(PACKAGE / name for name in SOURCE_READERS)]
         for call in _calls(path)
         if isinstance(call.func, ast.Attribute)
         and call.func.attr == "to_pandas"
         and not call.keywords  # Arrow-backed dtypes hold a null in an integer column
-        and ast.unparse(call.func.value) not in {"empty", "pl.DataFrame()"}
+        and ast.unparse(call.func.value) not in {"empty", "pl.DataFrame()", "df.get_column(col)"}
     ]
     assert bare == []
 
@@ -173,3 +200,30 @@ def test_no_parser_turns_an_integer_column_into_decimals_for_pandas(cases):
             ]
     assert seen > 1500
     assert broken == []
+
+
+def test_an_html_table_keeps_whole_numbers_beside_an_empty_cell():
+    """A KenPom team page: its total rows have no weight or games. The cell text decides, so a decimal column stays."""
+    from sportsdataverse._html_tables import html_tables
+
+    page = _load("kenpom/team.json")
+    players = html_tables(page, min_rows=2)["player_table"]
+    for col in ("wt", "g"):
+        assert players[col].null_count() and players[col].dtype == pl.Int64
+    gapped_decimals = [c for c, t in players.schema.items() if t == pl.Float64 and players[c].null_count()]
+    assert gapped_decimals
+    pandas = html_tables(page, min_rows=2, return_as_pandas=True)["player_table"]
+    assert str(pandas["wt"].dtype) == "Int64" and pandas["wt"].dropna().tolist() == players["wt"].drop_nulls().to_list()
+
+
+def test_play_by_play_keeps_whole_numbers_for_pandas(monkeypatch):
+    """The public NBA play-by-play: a foul count is empty on every row that is not a foul."""
+    from sportsdataverse.nba import nba_enhanced_pbp as module
+
+    payload = _load("nba_v3_padded/0020000376.json")
+    monkeypatch.setattr(module, "_fetch_pbp", lambda game_id, league_id="00": payload)
+    frame = module.nba_enhanced_pbp("0020000376")
+    pandas = module.nba_enhanced_pbp("0020000376", return_as_pandas=True)
+    gapped = [c for c, t in frame.schema.items() if t.is_integer() and 0 < frame[c].null_count() < frame.height]
+    assert {"player_fouls", "ft_attempts"} <= set(gapped)
+    assert {c: str(pandas[c].dtype).lower() for c in gapped} == {c: str(frame.schema[c]).lower() for c in gapped}

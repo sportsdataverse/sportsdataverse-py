@@ -167,10 +167,8 @@ def _table_key(node: Any, index: int, used: set[str]) -> str:
     return key
 
 
-def _restore_text(frame: Any, node: Any, positions: Any) -> Any:
-    """``frame`` with the columns at ``positions`` put back as their cell text (A-M18, R48b-7).
-
-    Every other column keeps ``read_html``'s typing.
+def _cell_text(node: Any, frame: Any) -> Any:
+    """The table of ``frame`` read again as text.
 
     ``read_html`` takes no ``dtype=``, so this is a SECOND parse of the same table with a
     ``str`` converter per column position: the same rows and columns, only the typing differs.
@@ -181,6 +179,37 @@ def _restore_text(frame: Any, node: Any, positions: Any) -> Any:
     text = pd.read_html(io.StringIO(str(node)), flavor="lxml", converters=converters)[0]
     if text.shape != frame.shape:  # cannot happen for one table read twice; never swap misaligned columns
         raise ValueError(f"the text read of a table is {text.shape}, its typed read {frame.shape}")
+    return text
+
+
+def _keep_whole_numbers(frame: Any, node: Any) -> Any:
+    """``frame`` with a whole-number column that has an empty cell as nullable ``Int64``, not ``float64``.
+
+    The cell text decides: every number in the column is written without a decimal point (``183``). A
+    column with one ``183.0`` stays float64.
+    """
+    gapped = []
+    for j in range(frame.shape[1]):
+        col = frame.iloc[:, j]
+        if col.dtype == "float64" and col.isna().any() and col.notna().any() and (col.dropna() % 1 == 0).all():
+            gapped.append(j)
+    if not gapped:
+        return frame
+    text = _cell_text(node, frame)
+    frame = frame.copy()
+    for j in gapped:
+        col = frame.iloc[:, j]
+        if text.iloc[:, j][col.notna()].str.fullmatch(r"\s*[+-]?\d[\d,]*\s*").all():
+            frame.isetitem(j, col.astype("Int64"))
+    return frame
+
+
+def _restore_text(frame: Any, node: Any, positions: Any) -> Any:
+    """``frame`` with the columns at ``positions`` put back as their cell text (A-M18, R48b-7).
+
+    Every other column keeps ``read_html``'s typing.
+    """
+    text = _cell_text(node, frame)
     frame = frame.copy()
     for j in positions:
         col = text.iloc[:, j]
@@ -252,6 +281,7 @@ def html_tables(
         frame = frames[0]
         if len(frame) < min_rows:
             continue
+        frame = _keep_whole_numbers(frame, node)
         labels = text_columns(node) if text_columns else {}
         if labels:
             frame = _restore_text(frame, node, labels)

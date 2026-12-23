@@ -61,7 +61,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _text_body, _transport_errors, _zero_padded
+from sportsdataverse._codegen_runtime import _as_pandas, _text_body, _transport_errors, _zero_padded
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import NoDataError
 
@@ -320,7 +320,7 @@ def _with_literals(df: pl.DataFrame, **values: Any) -> pl.DataFrame:
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     """Convert to pandas on request."""
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _check_league(league: str) -> str:

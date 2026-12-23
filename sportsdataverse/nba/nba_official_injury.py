@@ -43,7 +43,7 @@ from typing import TYPE_CHECKING, Any
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _transport_errors
+from sportsdataverse._codegen_runtime import _as_pandas, _transport_errors
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -314,7 +314,7 @@ def _finish(rows: list[dict[str, Any]], report_time: dt.datetime | None) -> pl.D
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_nba_injury_report(pdf: bytes | str | Path, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:

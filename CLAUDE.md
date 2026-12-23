@@ -331,9 +331,15 @@ basketball and European hockey families under `basketball/` and `hockey/`.
   raising — callers can chain without null-checks.
 - Output columns are snake-cased via
   `sportsdataverse.dl_utils.underscore`.
-- Use `pandas.json_normalize` for nested flattening, then convert
+- Flatten nested JSON with `_parser_common._json_normalize` (rows that are already
+  flat: `_rows_frame`), never `pd.json_normalize` / `pd.DataFrame(rows)`, then convert
   to polars at the end. List-valued cells are stringified so polars
   accepts the frame.
+- **A missing value never changes a column's dtype.** pandas stores an integer column
+  with a gap as float64; those helpers keep it Int64 when every value present is a JSON
+  integer. Hand a polars frame to pandas with `_codegen_runtime._as_pandas(df)` (nullable
+  `Int64` where there is a gap), never a bare `df.to_pandas()`.
+  `tests/test_whole_number_columns.py` holds both.
 
 ### `return_parsed` parameter
 
@@ -1017,7 +1023,7 @@ polars 2.0 behavior rules:
 - Never `.cast(pl.Date/pl.Datetime)` a String column (2.0 raises). Use `str.to_date()` / `str.to_datetime()`,
   or `sportsdataverse._temporal.as_date()` when the column's dtype depends on the loader.
 - `is_in` needs compatible dtypes: an Int column against a float list (or the reverse) raises in 2.0. Fix the
-  dtype at the boundary. pandas `json_normalize` -> `from_pandas` turns an int column with a gap into Float64.
+  dtype at the boundary. pandas `json_normalize` -> `from_pandas` turns an int column with a gap into Float64 (use `_json_normalize`).
 - `pl.concat(how="horizontal")` requires equal heights (`how="horizontal_extend"` pads).
 - `pl.DataFrame()` has height 0 in 2.0, so `pl.DataFrame().with_columns(x=pl.lit(1))` is empty. Build the frame
   from its data instead.
