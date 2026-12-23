@@ -584,13 +584,104 @@ FUMBLE_END_CASES = [
         8,
     ),  # 401128040, 2019
     (
-        "C.Skattebo left end to DAL 31 for 7 yards (C.Durant). FUMBLES (C.Durant), and recovers at DAL 29. C.Skattebo to DAL 28 for 1 yard.",
+        "C.Skattebo left end to DAL 31 for 7 yards (C.Durant). FUMBLES (C.Durant), and recovers at DAL 29. C.Skattebo to DAL 28 for 1 yard (D.Ezeiruaku). DAL-D.Overshown was injured during the play.",
         38,
         "NYG",
         "DAL",
+        7,
         10,
+    ),  # 401872930, 2026
+    # a second tackler in brackets, a foul marked off after the play, a declined one, a challenge that changed nothing
+    (
+        "D.Brees pass deep right to D.Henderson to SD 45 for 20 yards (T.Dobbins) [A.Applewhite]. FUMBLES (T.Dobbins) [A.Applewhite], and recovers at SD 45. D.Henderson to SD 45 for no gain (Q.Jammer) [A.Applewhite]. PENALTY on SD-A.Applewhite, Roughing the Passer, 15 yards, enforced at SD 45.",
+        65,
+        "NO",
+        "SD",
+        0,
+        20,
+    ),  # 281026018, 2008
+    (
+        "(Shotgun) V.Young pass deep middle to B.Scaife to OAK 21 for 26 yards (T.Howard). FUMBLES (T.Howard), and recovers at OAK 19. B.Scaife to OAK 19 for no gain (H.Eugene). Penalty on OAK-T.Scott, Defensive Offside, declined.",
+        47,
+        "TEN",
+        "OAK",
+        0,
+        28,
+    ),  # 300912010, 2010
+    (
+        "(Shotgun) T.Lawrence pass short middle to E.Engram to JAX 23 for 4 yards (J.Bates). FUMBLES (J.Bates), and recovers at JAX 24. Atlanta challenged the pass completion ruling, and the play was Upheld. The ruling on the field stands. (Timeout #1.)",
+        81,
+        "JAX",
+        "ATL",
+        4,
+        5,
+    ),  # 401547227, 2023
+    # he picked up his own fumbled snap: the net gain, whatever ESPN's own yardage says
+    (
+        "(11:01) (Shotgun) L.Jackson FUMBLES (Aborted) at CLV 47, and recovers at CLV 47. L.Jackson to CLV 29 for 18 yards (J.Schobert; S.Redwine).",
+        42,
+        "BAL",
+        "CLE",
+        0,
+        13,
+    ),  # 401127904, 2019
+    (
+        "(Shotgun) T.Thigpen Aborted. R.Incognito FUMBLES at MIA 30, recovered by MIA-T.Thigpen at MIA 30. T.Thigpen to MIA 40 for 10 yards (C.Tillman).",
+        63,
+        "MIA",
+        "CHI",
+        0,
+        3,
+    ),  # 301118015, 2010
+    (
+        "(Shotgun) T.Tagovailoa FUMBLES (Aborted) at MIA 14, and recovers at MIA 14. T.Tagovailoa to MIA 22 for 8 yards (C.Lewis).",
+        80,
+        "MIA",
+        "WSH",
+        0,
+        2,
+    ),  # 401772937, 2025
+    # someone else recovered it farther on: a loss is made good up to the line, a gain is not added to
+    (
+        "(13:55) R.Wilson to SEA 41 for -6 yards (R.Nkemdiche). FUMBLES (R.Nkemdiche), recovered by SEA-M.Davis at SEA 43. M.Davis to SEA 43 for no gain (C.Jones).",
+        53,
+        "SEA",
+        "ARI",
+        -6,
+        -4,
+    ),  # 400951793, 2017
+    (
+        "(7:09) A.Foster left end to JAX 25 for -1 yards (C.Clemons). FUMBLES (C.Clemons), recovered by HST-K.Lamm at JAX 24. K.Lamm to JAX 24 for no gain (J.Cyprien).",
+        24,
+        "HOU",
+        "JAX",
+        -1,
+        0,
+    ),  # 400791637, 2015
+    (
+        "J.Dwyer up the middle to PIT 30 for -4 yards (D.Bryant). FUMBLES (D.Bryant), touched at PIT 30, RECOVERED by OAK-J.Hanson at PIT 31. J.Hanson to PIT 30 for 1 yard (M.Gilbert).",
+        66,
+        "PIT",
+        "OAK",
+        -4,
+        -4,
+    ),  # 320923013, 2012, touched where he was stopped
+    (
+        "(:09) (Shotgun) M.Trubisky pass short left to D.Johnson to PIT 12 for 8 yards. Lateral to C.Claypool to PIT 6 for -6 yards. Lateral to N.Harris to PIT 2 for -4 yards. FUMBLES, touched at PIT 2, RECOVERED by CLV-D.Ward at PIT -1. TOUCHDOWN.",
+        96,
+        "PIT",
+        "CLE",
+        8,
+        8,
+    ),  # 401437735, 2022, the fumble was not the catcher's
+    (
+        "(Shotgun) T.Romo pass short left to C.Beasley to DAL 43 for 10 yards. FUMBLES, recovered by DAL-J.Randle at DAL 41. J.Randle to DAL 34 for -7 yards. Lateral to D.Free to DAL 39 for 5 yards (W.Young).",
+        67,
+        "DAL",
+        "DET",
         10,
-    ),
+        8,
+    ),  # 331027008, 2013, the lateral came after it
     # it rolled out behind the end of the gain: the gain ends where it went out
     (
         "M.Moore pass short right to J.King to MIN 35 for 9 yards (J.Brinkley). FUMBLES (J.Brinkley), ball out of bounds at MIN 37.",
@@ -626,13 +717,22 @@ FUMBLE_END_CASES = [
     ),  # 401772831, 2025
     # the replay took the fumble away: its spot moves nothing
     (
-        "W.McGahee right end to IND 34 for 14 yards (J.Lacey). FUMBLES (J.Lacey), ball out of bounds at BLT 44. Baltimore challenged the runner was down by contact ruling, and the play was REVERSED. W.McGahee right end to IND 32 for 16 yards (A.Bethea).",
-        48,
-        "BAL",
-        "IND",
-        16,
-        16,
-    ),  # 291122033, 2009
+        "R.Fitzpatrick pass short right to L.Evans to KC 13 for 1 yard (B.Flowers). FUMBLES (B.Flowers), RECOVERED by KC-M.Vrabel at KC 15. M.Vrabel to KC 13 for no gain (L.Evans). Buffalo challenged the loose ball recovery ruling, and the play was REVERSED. R.Fitzpatrick pass short right to L.Evans to KC 13 for 1 yard (B.Flowers). FUMBLES (B.Flowers), ball out of bounds at KC 13.",
+        14,
+        "BUF",
+        "KC",
+        1,
+        1,
+    ),  # 301031012, 2010, the overturned recovery moved from the 13 to the 15 so that reading it would show
+    # touched on its way out: the gain ends where it was touched
+    (
+        "(1:16) (Shotgun) J.Allen scrambles right end to 50 for 20 yards (M.Adams, C.Omenihu). FUMBLES (M.Adams), touched at BUF 48, ball out of bounds at BUF 47.",
+        70,
+        "BUF",
+        "HOU",
+        20,
+        18,
+    ),  # 401131037, 2019
     # it rolled out ahead: the gain stands
     (
         "(Shotgun) J.Cutler pass deep middle to E.Bennett to SL 20 for 71 yards (O.Atogwe). FUMBLES (O.Atogwe), ball out of bounds at SL 6.",
@@ -661,7 +761,7 @@ FUMBLE_END_CASES = [
 def test_a_gain_ends_where_the_carrier_recovered_or_the_ball_rolled_out(
     processed, text, to_go, offense, defense, written, box
 ):
-    """ESPN's box credit on real plays from 2008 to 2025, read off the box less the player's other plays that game."""
+    """ESPN's box credit on real plays from 2008 to 2026, read off the box less the player's other plays that game."""
     proc, _ = processed
     thrown = " pass " in text
     df = pl.DataFrame(
@@ -675,12 +775,12 @@ def test_a_gain_ends_where_the_carrier_recovered_or_the_ball_rolled_out(
             "start.yardsToEndzone": [to_go],
             "statYardage": [0],
             "type.text": ["Fumble Recovery (Own)"],
-            "penalty_flag": [False],
-            "penalty_side": [None],
-            "penalty_declined": [False],
+            "penalty_flag": ["PENALTY ON" in text.upper()],
+            "penalty_side": ["def" if "PENALTY ON" in text.upper() else None],
+            "penalty_declined": ["declined" in text],
             "penalty_offset": [False],
             "penalty_no_play": [False],
-            "fumble_vec": ["REVERSED" not in text],
+            "fumble_vec": [True],
             "pos_team": [1],
             "homeTeamId": [1],
             "homeTeamAbbrev": [offense],

@@ -332,9 +332,7 @@ _NFL_FUMBLE_ROW_RUN_RE = (
     + _NFL_RUSH_DIRECTION[3:-1]
     + r")"
 )
-_NFL_NOT_A_RUN_RE = (
-    r"(?i)\bpass (?:complete|incomplete|short|deep|to)\b|sacked|spiked|\bpunts\b|\bkicks\b|extra point|two-point"
-)
+_NFL_NOT_A_RUN_RE = r"(?i)\bpass (?:complete|incomplete|short|deep|to|intended|intercepted)\b|sacked|spiked|\bpunts\b|\bkicks\b|extra point|two-point"
 # The try ESPN writes on after a touchdown ("D.Fowler for 26 yards, TOUCHDOWN.G.Zuerlein extra point is GOOD").
 _NFL_AFTER_TD_RE = r"(?s)\bTOUCHDOWN\b.*$"
 # ESPN typed every 2009-13 pass "Pass", completed or not: a completion is a pass to a receiver for a gain
@@ -345,21 +343,34 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 # yards are receiving yards in official scoring, credited to him, not the catcher.
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
-_NFL_RECOVERY_SPOT_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*? at ([A-Z]{2,3}) (\d{1,2})"
+# Where someone else ended up with it, or first touched it: "touched at KC 42, RECOVERED by KC-D.Sorensen at KC 41".
+_NFL_RECOVERY_SPOT_RE = r"(?:touched|(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*?) at ([A-Z]{2,3}) (\d{1,2})"
+# "FUMBLES", who forced it "(K.Neal)" and who else had a hand in it "[T.Dobbins]".
+_NFL_FUMBLES = r"FUMBLES(?: \([^)]*\)| \[[^\]]*\])*"
+_NFL_SPOT = r"(?:([A-Z]{2,3}) )?(\d{1,2})"
 # Where a carrier's own fumble ended the play: he fell on it and went nowhere (only a note may follow, such as
-# "TEN-D.Moore was injured"), or it rolled out of bounds.
+# "TEN-D.Moore was injured" or a challenge), or it rolled out of bounds.
 _NFL_OWN_RECOVERY_END_RE = (
-    r"FUMBLES(?: \([^)]*\))?,(?: touched at [^,]+,)? and recovers at (?:([A-Z]{2,3}) )?(\d{1,2})\."
-    r"(?:\s*$|\s+(?:\*\*|[A-Z]{2,3}-|Officially|Caught))"
+    _NFL_FUMBLES
+    + r",(?: touched at [^,]+,)? and recovers at "
+    + _NFL_SPOT
+    + r"\.(?:\s*$|\s+(?:\*\*|[A-Z]{2,3}-|Officially|Caught)|\s*(?:P(?:enalty|ENALTY) on |The Replay |[A-Z][A-Za-z. ]+ challenged ))"
 )
 # ... or he got up with it: the gain ends where he was stopped ("and recovers at DET 46. C.Johnson to DET 46 for no
 # gain").
+_NFL_STOPPED_AT = r"\. " + _NFL_NAME + r" (?:to|pushed ob at|ran ob at) " + _NFL_SPOT + r" for (?:no gain|-?\d+ yards?)"
 _NFL_OWN_ADVANCE_END_RE = (
-    r"FUMBLES(?: \([^)]*\))?,(?: touched at [^,]+,)? and recovers at (?:[A-Z]{2,3} )?\d{1,2}\. "
-    + _NFL_NAME
-    + r" (?:to|pushed ob at|ran ob at) (?:([A-Z]{2,3}) )?(\d{1,2}) for (?:no gain|-?\d+ yards?)"
+    _NFL_FUMBLES + r",(?: touched at [^,]+,)? and recovers at (?:[A-Z]{2,3} )?\d{1,2}" + _NFL_STOPPED_AT
 )
-_NFL_FUMBLE_OUT_RE = r"FUMBLES(?: \([^)]*\))?, ball out of bounds at (?:([A-Z]{2,3}) )?(\d{1,2})\."
+# The man who waited for a fumbled snap, once he has it: "and recovers at CLV 47. L.Jackson to CLV 29 for 18 yards".
+_NFL_SNAP_END_RE = (
+    r"(?:and recovers|recovered by [A-Z]{2,3}-" + _NFL_NAME + r") at (?:[A-Z]{2,3} )?-?\d{1,2}" + _NFL_STOPPED_AT
+)
+# A ball touched on its way out counts to where it was touched: "touched at BUF 48, ball out of bounds at BUF 47".
+_NFL_FUMBLE_OUT_RE = _NFL_FUMBLES + r", (?:touched|ball out of bounds) at " + _NFL_SPOT + r"(?:\.|, ball out of bounds)"
+# The passer's own fumble before the throw: "R.Wilson to MIN 44 for -5 yards. FUMBLES, and recovers at SEA 45. R.Wilson
+# pass deep right to T.Lockett".
+_NFL_FUMBLE_BEFORE_PASS_RE = r"(?s)^.*\bFUMBLES\b.*?\. (?:\([^)]*\) )*" + _NFL_NAME + r" pass "
 _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
 _NFL_SPIKE_RE = r" spiked| spikes the ball"
@@ -1700,10 +1711,22 @@ logger.addHandler(logging.NullHandler())
 def _standing_ruling(text: pl.Expr) -> pl.Expr:
     """The play text of the ruling that stands: after "... and the play was REVERSED." the text restates the play.
 
+    2012 also has "Play Challenged by Replay Assistant and REVERSED."
+
     A fumble the replay took away (2025-26: 14 of 100 fumble texts) is no fumble: ESPN types the play by the final
     ruling ("Pass Incompletion"), lists no fumbler, and nflverse has neither the fumble nor the fumbler.
     """
-    return text.fill_null("").str.replace(r"(?s)^.*\bthe play was REVERSED\.", "")
+    return text.fill_null("").str.replace(r"(?s)^.*\b(?:was|and) REVERSED\b\.?", "")
+
+
+def _play_text(text: pl.Expr) -> pl.Expr:
+    """The words that say what the play was and gained: the ruling that stands, or all of them where it is not restated.
+
+    ESPN cuts some long texts off ("... and the play was REVERSED. L.Bl"), so a restatement counts only when it ends as
+    a sentence does.
+    """
+    ruling = _standing_ruling(text).str.strip_chars()
+    return pl.when(ruling.str.contains(r"[.)]$")).then(ruling).otherwise(text.fill_null(""))
 
 
 def _muffed_punt() -> pl.Expr:
@@ -4417,7 +4440,9 @@ class NFLPlayProcess(object):
         Creates the following columns in play_df:
             * Rush, Pass, Sacks
         """
-
+        # The ruling that stands says what the play was ("C.Wentz pass incomplete ... REVERSED. C.Wentz FUMBLES (Aborted)"
+        # is a run).
+        play_text = _play_text(pl.col("text"))
         play_df = (
             play_df.with_columns(
                 # --- Pass/Rush----
@@ -4436,7 +4461,7 @@ class NFLPlayProcess(object):
                                     "Fumble Return Touchdown",
                                 ],
                             )
-                        ).and_(pl.col("text").str.contains("run for")),
+                        ).and_(play_text.str.contains("run for")),
                     )
                     .or_(
                         (
@@ -4450,8 +4475,8 @@ class NFLPlayProcess(object):
                                 ],
                             )
                         )
-                        .and_(pl.col("text").str.contains(_NFL_FUMBLE_ROW_RUSH_RE))
-                        .and_(pl.col("text").str.contains(r" pass ") == False),
+                        .and_(play_text.str.contains(_NFL_FUMBLE_ROW_RUSH_RE))
+                        .and_(play_text.str.contains(r" pass ") == False),
                     )
                     .or_(
                         (
@@ -4467,13 +4492,8 @@ class NFLPlayProcess(object):
                                 ],
                             )
                         )
-                        .and_(pl.col("text").str.contains(_NFL_FUMBLE_ROW_RUN_RE))
-                        .and_(
-                            _standing_ruling(pl.col("text"))
-                            .str.replace(_NFL_AFTER_TD_RE, "")
-                            .str.contains(_NFL_NOT_A_RUN_RE)
-                            == False
-                        ),
+                        .and_(play_text.str.contains(_NFL_FUMBLE_ROW_RUN_RE))
+                        .and_(play_text.str.replace(_NFL_AFTER_TD_RE, "").str.contains(_NFL_NOT_A_RUN_RE) == False),
                     ),
                 )
                 .then(True)
@@ -4498,34 +4518,32 @@ class NFLPlayProcess(object):
                             ],
                         )
                     )
-                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("(?i)sacked")))
-                    .or_((pl.col("type.text") == "Safety").and_(pl.col("text").str.contains("pass complete")))
+                    .or_((pl.col("type.text") == "Safety").and_(play_text.str.contains("(?i)sacked")))
+                    .or_((pl.col("type.text") == "Safety").and_(play_text.str.contains("pass complete")))
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own)").and_(
-                            pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
+                            play_text.str.contains(r"pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
-                    .or_(
-                        (pl.col("type.text") == "Fumble Recovery (Own)").and_(pl.col("text").str.contains("(?i)sacked"))
-                    )
+                    .or_((pl.col("type.text") == "Fumble Recovery (Own)").and_(play_text.str.contains("(?i)sacked")))
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own) Touchdown").and_(
-                            pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
+                            play_text.str.contains(r"pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Own) Touchdown").and_(
-                            pl.col("text").str.contains("(?i)sacked"),
+                            play_text.str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent)").and_(
-                            pl.col("text").str.contains(r"pass complete|pass incomplete|pass intercepted"),
+                            play_text.str.contains(r"pass complete|pass incomplete|pass intercepted"),
                         ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent)").and_(
-                            pl.col("text").str.contains("(?i)sacked"),
+                            play_text.str.contains("(?i)sacked"),
                         ),
                     )
                     .or_(
@@ -4541,25 +4559,23 @@ class NFLPlayProcess(object):
                             )
                         ).and_(
                             # the try after the score can be a pass too, and is not this play
-                            pl.col("text")
-                            .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*", "")
-                            .str.contains(_NFL_FUMBLE_ROW_PASS_RE)
+                            play_text.str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*", "").str.contains(
+                                _NFL_FUMBLE_ROW_PASS_RE
+                            )
                         ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
-                            pl.col("text").str.contains(r"pass complete|pass incomplete"),
+                            play_text.str.contains(r"pass complete|pass incomplete"),
                         ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Return Touchdown").and_(
-                            pl.col("text").str.contains(r"pass complete|pass incomplete"),
+                            play_text.str.contains(r"pass complete|pass incomplete"),
                         ),
                     )
                     .or_(
-                        (pl.col("type.text") == "Fumble Return Touchdown").and_(
-                            pl.col("text").str.contains("(?i)sacked")
-                        ),
+                        (pl.col("type.text") == "Fumble Return Touchdown").and_(play_text.str.contains("(?i)sacked")),
                     ),
                 )
                 .then(True)
@@ -4580,7 +4596,7 @@ class NFLPlayProcess(object):
                                     "Fumble Return Touchdown",
                                 ],
                             )
-                        ).and_(pl.col("text").str.contains("(?i)sacked"), pl.col("pass") == True),
+                        ).and_(play_text.str.contains("(?i)sacked"), pl.col("pass") == True),
                     ),
                 )
                 .then(True)
@@ -5401,7 +5417,7 @@ class NFLPlayProcess(object):
             & (pl.col("pass") == True)  # noqa: E712
             & (pl.col("text").str.contains("(?i)sacked") == False)  # noqa: E712
         ).fill_null(False)
-        ruling = pl.col("text").fill_null("").str.replace(r"(?s)^.*\bthe play was REVERSED\.", "")
+        ruling = _play_text(pl.col("text"))
         play_df = (
             play_df.with_columns(
                 # --- Sacks -----
@@ -5864,11 +5880,24 @@ class NFLPlayProcess(object):
         # The offense's gain ends at the turnover: every "for N yards" after an
         # interception or a lost fumble is the defender's return, and reading past
         # the clause booked it as receiving / rushing yards (O3).
-        _gain_text = _before_turnover("text")
+        # Read in the ruling that stands, where a passer's own fumble before the throw is not the receiver's.
+        # A restatement ESPN cut short leaves the gain to its own yardage, which is 0 on a fumble row.
         play_df = play_df.with_columns(
-            yds_rushed=pl.when((pl.col("rush") == True).and_(pl.col("text").str.contains("(?i)run for no gain")))
+            _ruling=pl.when(pl.col("type.text").str.contains("Fumble"))
+            .then(_play_text(pl.col("text")))
+            .otherwise(_standing_ruling(pl.col("text")))
+        ).with_columns(
+            # (an overturned fumble told before the throw is not one)
+            _catch=pl.when(pl.col("_ruling").str.contains("REVERSED"))
+            .then(pl.col("_ruling"))
+            .otherwise(pl.col("_ruling").str.replace(_NFL_FUMBLE_BEFORE_PASS_RE, "pass "))
+        )
+        _gain_text = _before_turnover("_ruling")
+        _catch_text = _before_turnover("_catch")
+        play_df = play_df.with_columns(
+            yds_rushed=pl.when((pl.col("rush") == True).and_(_gain_text.str.contains("(?i)run for no gain")))
             .then(0)
-            .when((pl.col("rush") == True).and_(pl.col("text").str.contains("(?i)for no gain")))
+            .when((pl.col("rush") == True).and_(_gain_text.str.contains("(?i)for no gain")))
             .then(0)
             .when((pl.col("rush") == True).and_(pl.col("text").str.contains("(?i)run for a loss of")))
             .then(-1 * _gain_text.str.extract(r"(?i)run for a loss of (\d+)").cast(pl.Int32))
@@ -5900,7 +5929,7 @@ class NFLPlayProcess(object):
             yds_receiving=pl.when(
                 (pl.col("pass") == True)
                 .and_(pl.col("text").str.contains(r"(?i)complete to"))
-                .and_(pl.col("text").str.contains(r"(?i)for no gain")),
+                .and_(_catch_text.str.contains(r"(?i)for no gain")),
             )
             .then(0)
             .when(
@@ -5908,9 +5937,9 @@ class NFLPlayProcess(object):
                 .and_(pl.col("text").str.contains(r"(?i)complete to"))
                 .and_(pl.col("text").str.contains(r"(?i)for a loss of")),
             )
-            .then(-1 * _gain_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
+            .then(-1 * _catch_text.str.extract(r"(?i)for a loss of (\d+)").cast(pl.Int32))
             .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)complete to")))
-            .then(_gain_text.str.extract(r"(?i)for (\d+)").cast(pl.Int32))
+            .then(_catch_text.str.extract(r"(?i)for (\d+)").cast(pl.Int32))
             .when(
                 (pl.col("pass") == True).and_(
                     pl.col("text").str.contains(r"(?i)incomplete|(?i) sacked|(?i)intercepted|(?i)pass defensed"),
@@ -5920,7 +5949,7 @@ class NFLPlayProcess(object):
             .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)incompletion")))
             .then(0)
             .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)Yd pass")))
-            .then(_gain_text.str.extract(r"(?i)(\d+) Yd pass").cast(pl.Int32))
+            .then(_catch_text.str.extract(r"(?i)(\d+) Yd pass").cast(pl.Int32))
             .otherwise(None),
             yds_int_return=pl.when(
                 (pl.col("pass") == True)
@@ -6035,16 +6064,16 @@ class NFLPlayProcess(object):
                 (pl.col("pass") == True)
                 .and_(pl.col("yds_receiving").is_null())
                 .and_(
-                    (pl.col("int") == True).or_(
-                        pl.col("text").str.contains(r"(?i)incomplete|sacked|intercepted|for no gain"),
-                    ),
+                    (pl.col("int") == True)
+                    .or_(pl.col("_ruling").str.contains(r"(?i)incomplete|sacked|intercepted"))
+                    .or_(_catch_text.str.contains(r"(?i)for no gain")),
                 ),
             )
             .then(0)
             .when((pl.col("pass") == True).and_(pl.col("yds_receiving").is_null()))
             .then(
                 pl.coalesce(
-                    _gain_text.str.extract(r"for (-?\d+) [Yy](?:ar)?ds?", 1).cast(pl.Int32, strict=False),
+                    _catch_text.str.extract(r"for (-?\d+) [Yy](?:ar)?ds?", 1).cast(pl.Int32, strict=False),
                     pl.col("statYardage").cast(pl.Int32, strict=False),
                 ),
             )
@@ -6195,7 +6224,7 @@ class NFLPlayProcess(object):
             .then(pl.col("statYardage"))
             .otherwise(None),
         )
-        return play_df
+        return play_df.drop("_ruling", "_catch")
 
     def __add_player_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         return (
@@ -6645,9 +6674,10 @@ class NFLPlayProcess(object):
         # A fumble recovered by anyone but the carrier: the carrier is credited
         # up to the recovery spot when the ball went backwards ("to CLV 36 for 17
         # yards ... recovered by JAX-B.Tuten at CLV 41" -> 12), and never with a
-        # teammate's advance. His own recovery is read below. Only the ruling that stands counts: an overturned fumble
+        # teammate's advance. A loss is made good up to the line when the ball is recovered farther on ("to MIN 49 for
+        # -3 yards ... RECOVERED by DET-E.Sims at DET 48" -> 0), as in ESPN's box. His own recovery is read below. Only the ruling that stands counts: an overturned fumble
         # ("... ball out of bounds at BLT 44. ... REVERSED. W.McGahee right end to IND 32 for 16 yards") moves nothing.
-        ruling = _standing_ruling(pl.col("text"))
+        ruling = _play_text(pl.col("text"))
         rec_abbr_raw = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 1)
         rec_abbr = rec_abbr_raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=rec_abbr_raw)
         rec_yl = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 2).cast(pl.Int32, strict=False)
@@ -6655,7 +6685,7 @@ class NFLPlayProcess(object):
         rec_credit = (pl.col("start.yardsToEndzone") - rec_y100).cast(pl.Int32)
         lost_or_teammate = (
             (pl.col("fumble_vec") == True)  # noqa: E712
-            .and_(ruling.str.contains("and recovers") == False)  # noqa: E712
+            .and_(ruling.str.contains(r"(?s)and recovers|(?:Lateral|Pass back) to .*FUMBLES") == False)  # noqa: E712
             .and_(rec_y100.is_not_null())
         )
 
@@ -6674,10 +6704,16 @@ class NFLPlayProcess(object):
             )
             return (pl.col("start.yardsToEndzone") - y100).cast(pl.Int32)
 
+        # a declined foul, or the defense's marked off after the play, leaves the gain as it was
+        flag_moves_nothing = (pl.col("penalty_flag") == False).or_(  # noqa: E712
+            ((pl.col("penalty_declined") == True) | (pl.col("penalty_side") == "def"))  # noqa: E712
+            .and_(ruling.str.contains(r"(?i)\bno play\b") == False)
+            .fill_null(False)
+        )
         one_fumble = (
             (pl.col("fumble_vec") == True)  # noqa: E712
             .and_(ruling.str.count_matches("FUMBLES") == 1)
-            .and_(pl.col("penalty_flag") == False)  # noqa: E712
+            .and_(flag_moves_nothing)
             .and_(ruling.str.contains(r"Lateral to|Pass back to|Handoff to|Aborted") == False)  # noqa: E712
         )
         picked_up_his_snap = ruling.str.contains("and recovers") | (
@@ -6687,6 +6723,7 @@ class NFLPlayProcess(object):
         own_credit = pl.when(one_fumble).then(
             pl.coalesce(_end_credit(_NFL_OWN_ADVANCE_END_RE), _end_credit(_NFL_OWN_RECOVERY_END_RE))
         )
+        snap_gain = pl.coalesce(_end_credit(_NFL_SNAP_END_RE), pl.col("yds_rushed"))
         out_credit = pl.when(one_fumble).then(_end_credit(_NFL_FUMBLE_OUT_RE))
         return play_df.with_columns(
             # A fumbled snap is a carry for no yards: the loss is the fumble's. On 63 of the 75 in 2025 ESPN's box
@@ -6696,21 +6733,21 @@ class NFLPlayProcess(object):
             # many of the rest differ on another of his runs).
             yds_rushed=pl.when((pl.col("rush") == True) & ruling.str.contains(_NFL_ABORTED_SNAP_RE))  # noqa: E712
             .then(
-                pl.when(picked_up_his_snap & (pl.col("yds_rushed") > 0) & (ruling.str.contains("SAFETY") == False))  # noqa: E712
-                .then(pl.col("yds_rushed"))
+                pl.when(picked_up_his_snap & (snap_gain > 0) & (ruling.str.contains("SAFETY") == False))  # noqa: E712
+                .then(snap_gain)
                 .otherwise(pl.lit(0, pl.Int32))
             )
-            .when(lost_or_teammate.and_(pl.col("rush") == True).and_(rec_credit < pl.col("yds_rushed")))  # noqa: E712
-            .then(rec_credit)
+            .when(lost_or_teammate.and_(pl.col("rush") == True).and_(pl.col("yds_rushed").is_not_null()))  # noqa: E712
+            .then(pl.min_horizontal(rec_credit, pl.col("yds_rushed").clip(lower_bound=0)))
             .when((pl.col("rush") == True).and_(own_credit.is_not_null()))  # noqa: E712
             .then(own_credit)
             .when((pl.col("rush") == True).and_(out_credit < pl.col("yds_rushed")))  # noqa: E712
             .then(out_credit)
             .otherwise(pl.col("yds_rushed")),
             yds_receiving=pl.when(
-                lost_or_teammate.and_(pl.col("completion") == True).and_(rec_credit < pl.col("yds_receiving")),  # noqa: E712
+                lost_or_teammate.and_(pl.col("completion") == True).and_(pl.col("yds_receiving").is_not_null()),  # noqa: E712
             )
-            .then(rec_credit)
+            .then(pl.min_horizontal(rec_credit, pl.col("yds_receiving").clip(lower_bound=0)))
             .when((pl.col("completion") == True).and_(own_credit.is_not_null()))  # noqa: E712
             .then(own_credit)
             .when((pl.col("completion") == True).and_(out_credit < pl.col("yds_receiving")))  # noqa: E712

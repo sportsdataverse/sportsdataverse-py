@@ -1,6 +1,6 @@
 """Plays ESPN types by the fumble that followed: the throw, the pick or the fumbled snap has to come from the words.
 
-Each row is a real play's text and ESPN's own type for it, from 2008 to 2025, written over plain runs of one stored
+Each row is a real play's text and ESPN's own type for it, from 2008 to 2026, written over plain runs of one stored
 game (401772921, GB @ DAL, 2025 week 4), so the wording and the type are the only things under test.
 """
 
@@ -72,12 +72,12 @@ PLAYS = [
         LOST,
         SNAP,
     ),
-    # 401772937, 2025: he picks up the bad snap and runs past the line; ESPN's box keeps the net gain (3 on this row)
+    # 401772937, 2025: he picks up the bad snap and runs past the line (the net gain is in the ESPN grammar tests)
     (
         "(Shotgun) T.Tagovailoa FUMBLES (Aborted) at MIA 14, and recovers at MIA 14. T.Tagovailoa to MIA 22 for 8 yards "
         "(C.Lewis).",
         OWN,
-        {"pass": False, "rush": True, "yds_rushed": 3},
+        {"pass": False, "rush": True},
     ),
     # The center is charged with the fumble; the carry is still the man's who waited for the snap.
     # 290104016, 2008: the defense recovered
@@ -114,12 +114,12 @@ PLAYS = [
         OWN,
         {**SNAP, "rusher_player_name": "J.Fields"},
     ),
-    # 301118015, 2010: he picks it up and runs past the line, so ESPN's box keeps the net gain (1 on this row)
+    # 301118015, 2010: he picks it up and runs past the line (the net gain is in the ESPN grammar tests)
     (
         "(Shotgun) T.Thigpen Aborted. R.Incognito FUMBLES at MIA 30, recovered by MIA-T.Thigpen at MIA 30. T.Thigpen to "
         "MIA 40 for 10 yards (C.Tillman).",
         FUMBLE,
-        {"pass": False, "rush": True, "yds_rushed": 1, "rusher_player_name": "T.Thigpen"},
+        {"pass": False, "rush": True, "rusher_player_name": "T.Thigpen"},
     ),
     # 401671750, 2024: a second fumble went out of the end zone for a safety, so nobody gained the row's 8 yards
     (
@@ -136,6 +136,59 @@ PLAYS = [
         "12, and recovers at CLV 8. J.Manziel pass incomplete short left (K.Williams).",
         OWN,
         {**THROWN_AWAY, "rush": False},
+    ),
+    # 281026015, 2008: the "no gain" is the return's, not the carrier's
+    (
+        "R.Williams up the middle to BUF 29 for 3 yards (P.Posluszny). FUMBLES (P.Posluszny), RECOVERED by BUF-K.Ellison "
+        "at BUF 29. K.Ellison to BUF 29 for no gain (R.Williams).",
+        LOST,
+        {"pass": False, "rush": True, "yds_rushed": 3},
+    ),
+    # 401873051, 2026: the overturned ruling was the pass
+    (
+        "C.Wentz pass incomplete short right to J.Jefferson.Buffalo challenged the forward pass ruling, and the play was "
+        "REVERSED.C.Wentz FUMBLES (Aborted) at MIN 43, RECOVERED by BUF-G.Rousseau at MIN 44.",
+        LOST,
+        {**SNAP, "completion": False},
+    ),
+    # 400820431, 2015: the loss before the throw is the passer's
+    (
+        "(13:02) (Shotgun) R.Wilson to MIN 44 for -5 yards. FUMBLES, and recovers at SEA 45. R.Wilson pass short middle to "
+        "T.Lockett to MIN 4 for 35 yards (J.Robinson).",
+        OWN,
+        {**CAUGHT, "yds_receiving": 35},
+    ),
+    # 401671856, 2024: the ruling that stands starts after a space
+    (
+        "C.Stroud to IND 15 for -7 yards (D.Odeyingbo). FUMBLES (D.Odeyingbo), RECOVERED by IND-D.Odeyingbo at IND 18. "
+        "D.Odeyingbo for 82 yards, TOUCHDOWN. The Replay Official reviewed the runner was not down by contact ruling, and "
+        "the play was REVERSED. C.Stroud to IND 15 for -7 yards (D.Odeyingbo). FUMBLES (D.Odeyingbo), RECOVERED by "
+        "IND-D.Odeyingbo at IND 18. D.Odeyingbo to IND 18 for no gain (J.Mixon).",
+        LOST,
+        {"pass": False, "rush": True, "rusher_player_name": "C.Stroud"},
+    ),
+    # 331124017, 2013: ESPN cut the text off inside the ruling that stands
+    (
+        "L.Blount left tackle to NE 44 for 9 yards (D.Ihenacho). FUMBLES (D.Ihenacho), RECOVERED by DEN-D.Trevathan at NE "
+        "44. D.Trevathan pushed ob at NE 11 for 33 yards (L.Mankins). The Replay Assistant challenged the fumble ruling, "
+        "and the play was REVERSED. L.Bl",
+        LOST,
+        {"pass": False, "rush": True, "rusher_player_name": "L.Blount", "yds_rushed": 9},
+    ),
+    # 401326582, 2021: he picked his fumble up and was intercepted
+    (
+        "(15:00) (Shotgun) T.Boyle to DET 20 for -5 yards. FUMBLES, and recovers at DET 19. T.Boyle pass intended for"
+        " K.Hodge INTERCEPTED by D.Reed at DET 28. D.Reed pushed ob at DET 21 for 7 yards (K.Hodge).",
+        OWN,
+        {**PICKED, "rush": False},
+    ),
+    # 321209030, 2012: cut off too, and "Play Challenged by ... and REVERSED"
+    (
+        "M.Sanchez pass short left to J.Kerley to JAX 42 for 7 yards (D.Cox). FUMBLES (D.Cox), RECOVERED by JAX-D.Lowery "
+        "at JAX 38. D.Lowery for 62 yards, TOUCHDOWN. Play Challenged by Replay Assistant and REVERSED. M.Sanchez pass "
+        "short left to J.Kerley to JAX 42 f",
+        LOST,
+        {**CAUGHT, "yds_receiving": 7},
     ),
 ]
 

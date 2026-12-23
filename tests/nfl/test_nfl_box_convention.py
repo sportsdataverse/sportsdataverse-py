@@ -29,9 +29,6 @@ from sportsdataverse.nfl.nfl_pbp import NFLPlayProcess
 
 FIX = Path(__file__).parent / "fixtures" / "box_convention"
 GAMES = (401873053, 401873059, 401873060)
-#: Team-games whose ESPN rushing attempts include an aborted snap the parser does not book as a
-#: rush (J.Love, D.Jones) or that the parser credits one rush ESPN does not (NE: K.Williams).
-ATTEMPT_RESIDUALS = {(401873053, 17), (401873059, 11), (401873060, 9)}
 
 
 @functools.cache
@@ -56,16 +53,15 @@ def test_team_rushing_totals_count_kneels(gid):
         assert row["rushing_yards"] == int(espn[tid]["rushingYards"]), tid
         kneels = plays.filter((pl.col("kneel_down") == True) & (pl.col("pos_team") == tid)).height  # noqa: E712
         assert row["rushing_attempts"] == row["rushes"] + kneels
-        if (gid, tid) not in ATTEMPT_RESIDUALS:
-            assert row["rushing_attempts"] == int(espn[tid]["rushingAttempts"]), tid
+        assert row["rushing_attempts"] == int(espn[tid]["rushingAttempts"]), tid
 
 
 def test_kneels_are_the_kneelers_carries():
     _plays, box, _espn = _process(401873059)
     jones = next(r for r in box["rush"] if r["rusher_player_name"] == "D.Jones")
-    # two designed carries (2 and 10 yards) and two kneels (-2, -1)
-    assert (jones["Car"], jones["Yds"]) == (4, 9.0)
-    assert jones["YPC"] == pytest.approx(9 / 4)
+    # two designed carries (2 and 10 yards), a snap his center fumbled (0) and two kneels (-2, -1)
+    assert (jones["Car"], jones["Yds"]) == (5, 9.0)
+    assert jones["YPC"] == pytest.approx(9 / 5)
 
 
 @pytest.mark.parametrize("gid", GAMES)
