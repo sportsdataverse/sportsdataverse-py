@@ -327,12 +327,16 @@ def parse_euroleague_pbp(
         head = {k: raw.get(k) for k in ("TeamA", "TeamB", "CodeTeamA", "CodeTeamB")}
         for key, quarter in _QUARTERS:
             plays = raw.get(key)
+            closed = False
             for play in plays if isinstance(plays, list) else []:
                 if isinstance(play, dict):
-                    rows.append({"Quarter": quarter, **head, **play})
-                    # ``ExtraTime`` holds every overtime; each one closes with its own "End Period" row.
-                    if key == "ExtraTime" and str(play.get("PLAYTYPE") or "").strip() == "EP":
+                    code = str(play.get("PLAYTYPE") or "").strip()
+                    # ``ExtraTime`` holds every overtime, each closed by its own "End Period" row; the "End Game"
+                    # row that follows the last one belongs to it.
+                    if closed and code != "EG":
                         quarter += 1
+                    closed = key == "ExtraTime" and code == "EP"
+                    rows.append({"Quarter": quarter, **head, **play})
     df = _live_frame("game_pbp", rows)
     # The running score is an integer on the wire but null on the admin plays that
     # open a period; a truncated or partial body must not drift it to Utf8.

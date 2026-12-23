@@ -143,8 +143,9 @@ scb_game_actions:
   action_id: Action id, an integer unique across games of a league.
   action_identifier: Provider action key `<n>:<seq>` (opaque; the first part is not
     the period).
-  assisting_season_player_id: Season-player id of the assisting player; only on assisted
-    made shots. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`.
+  assisting_season_player_id: Season-player id of the assisting player on an assisted
+    made shot. On a SUBSTITUTION row (2023-24 on) it is the player coming in, and `season_player_id`
+    the player going out. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`.
   game_id: Game id, a string; unique within a league only (BBL and DBBL overlap),
     and not chronological.
   game_time: 'Game clock as HH:MM:SS: in an action, the time LEFT in the period (00:10:00

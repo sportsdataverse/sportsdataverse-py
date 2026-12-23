@@ -713,3 +713,34 @@ def test_an_unusable_body_without_columns_still_has_the_documented_schema(short)
         for path in gen_nbl_rosetta._variants(name):
             full = parser(_stamped(str(path.relative_to(FIXTURES))), columns=cols)
             assert pl.concat([none, full], how="diagonal").height == full.height
+
+
+def test_plays_sent_twice_are_kept_once():
+    """NBL 2016-17 and WNBL 2016-17 backfills list whole periods twice with every field alike."""
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    distinct = {json.dumps(e, sort_keys=True) for e in sent}
+    assert len(sent) == 11 and len(distinct) == 7
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    assert df.height == 7 and df["action_id"].is_unique().all()
+
+
+def test_a_bare_player_id_is_kept_and_a_placeholder_is_not_a_player():
+    raw = _load("full/match__pbp_bare_player--nbl1_2021.json")  # NBL1 2021-22: the id alone, no name
+    sent = P._match_of(raw)[0]["play_by_play"]
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    want = sorted(e["player"] for e in sent if isinstance(e.get("player"), str) and e["player"] != e.get("personId"))
+    assert want and sorted(df["player_id"].drop_nulls().to_list()) == want
+    raw = _load("full/match__pbp_placeholder_player--nbl_2020s.json")  # one id stamped on every event nobody owns
+    sent = P._match_of(raw)[0]["play_by_play"]
+    fake = {e["player"] for e in sent if isinstance(e.get("player"), str) and e["player"] == e.get("personId")}
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    assert fake and not fake & set(df["player_id"].drop_nulls()) and df["player_id"].drop_nulls().len() == 3
+
+
+def test_a_team_sent_as_a_bare_id_keeps_its_id():
+    raw = _load("full/match__box_bare_team--wnbl_2026.json")
+    sent = P._match_of(raw)[0]["team_match_statistics"]
+    assert all(isinstance(r["team"], str) for r in sent)
+    df = P.parse_nbl_rosetta_match_team_box(raw)
+    assert df["team_id"].null_count() == 0 and df.height == len(sent)

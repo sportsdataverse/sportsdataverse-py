@@ -135,6 +135,9 @@ easl_leaders:
   value: 'The leader''s value in the category: a per-game average, a count (pointsThreeMade)
     or a percentage (0-100). Float64.'
 easl_pbp:
+  clock: 'Time left in the period as sent, an ISO 8601 duration (`PT8M58S`). Null on a body the server built before it
+    sent the clock (seen without it on 2026-10-12, with it on every event of 11 games from 2023-24 to 2026-27 on 2026-12-23).'
+  clock_seconds: Whole seconds left in the period, from `clock` (538 for `PT8M58S`); null when `clock` is null.
   description: 'Event text. Shots read ''<2pt|3pt> <shot type> missed[ (modifier)]''
     for EVERY field-goal attempt, made or not: the word ''missed'' is always there
     and the result is the change of `scores` (see the divergence notes). Shot types:

@@ -308,8 +308,10 @@ class Site(HTTPAdapter):
         return [urlsplit(c.url).path.removeprefix("/api/") for c in self.calls]
 
 
-def _body(req) -> Dict[str, Any]:
-    return json.loads(req.body) if req.body else {}
+def _query(req) -> Dict[str, str]:
+    """The fields of a request. The host has been GET only since late 2026: a body would be an HTTP 500."""
+    assert req.method == "GET" and not req.body
+    return {k: v[0] for k, v in parse_qs(urlsplit(req.url).query).items()}
 
 
 def _answers(over: Dict[str, Any] | None = None) -> Callable:
@@ -343,12 +345,12 @@ def _answers(over: Dict[str, Any] | None = None) -> Callable:
                 return out
             return 200, ENC, _wire(out)
         if route == "schedule-eventses/filterPage":
-            return 200, ENC, _wire(events[str(_body(req)["quarterNum"])])
+            return 200, ENC, _wire(events[str(_query(req)["quarterNum"])])
         for k, v in static.items():
             if route == k or route.startswith(k + "/"):
                 return 200, ENC, _wire(v)
         if route.startswith("player-") and route.endswith("-list"):
-            rec = {"season": _body(req)["season"], "teamId": 29128, "playerId": 1}
+            rec = {"season": int(_query(req)["season"]), "teamId": 29128, "playerId": 1}
             return 200, ENC, _wire({"records": [rec], "total": 1})
         return 404, {}, b""
 
@@ -393,7 +395,7 @@ def test_wrappers_end_to_end_decrypt_parse_and_stamp(site):
     assert box.height == 26 and set(box["side"]) == {"home", "away"} and box["schedule_id"][0] == GAME
     raw = _call("player_box", schedule_id=GAME, return_parsed=False)
     assert raw["_request"] == {"schedule_id": GAME}
-    body = [_body(c) for c in adapter.calls if c.url.endswith("data-count")][0]
+    body = [_query(c) for c in adapter.calls if "data-count" in c.url][0]
     assert (
         body == {"scheduleId": str(GAME)} and adapter.calls[0].headers["Referer"] == "https://www.cbaleague.com/data/"
     )
@@ -424,8 +426,8 @@ def test_pbp_fetches_every_period_and_checks_the_set(site):
     adapter = site()
     df = _call("pbp", schedule_id=GAME)
     assert df.height == 319 and df["schedule_id"][0] == GAME
-    assert [_body(c)["quarterNum"] for c in adapter.calls if "filterPage" in c.url] == [1, 2, 3, 4]
-    assert adapter.calls[-1].url.endswith("startNum=0")
+    assert [_query(c)["quarterNum"] for c in adapter.calls if "filterPage" in c.url] == ["1", "2", "3", "4"]
+    assert _query(adapter.calls[-1])["startNum"] == "0"
     one = _call("pbp", schedule_id=GAME, quarter_num=2)
     assert one["quarter_num"].unique().to_list() == [2]
 
@@ -439,10 +441,11 @@ def test_season_is_the_end_year_and_the_api_gets_the_start_year(site):
     assert parse_qs(urlsplit(adapter.calls[0].url).query) == {"type": ["2"], "season": ["2025"]}
     df = _call("player_base", season=2026, team_id=29128)
     call = adapter.calls[-1]
-    assert call.method == "POST" and _body(call) == {
-        "season": 2025, "matchTypeId": 1, "countRanger": 1, "playerRanger": 1, "teamId": 29128,
+    assert _query(call) == {
+        "season": "2025", "matchTypeId": "1", "countRanger": "1", "playerRanger": "1", "teamId": "29128",
+        "pageNumber": "1", "pageSize": "100",
     }  # fmt: skip
-    assert parse_qs(urlsplit(call.url).query) == {"pageNumber": ["1"], "pageSize": ["100"]} and df["season"][0] == 2025
+    assert df["season"][0] == 2025
 
 
 def test_a_player_list_row_for_another_season_or_team_is_refused(site):
@@ -538,7 +541,7 @@ def test_pbp_refusals(site):
     def pages(mutate):
         ev = copy.deepcopy(events)
         mutate(ev)
-        return lambda req: ev[str(_body(req)["quarterNum"])]
+        return lambda req: ev[str(_query(req)["quarterNum"])]
 
     site(_answers({"schedule-eventses/filterPage": pages(lambda ev: ev["3"].update(records=[], total=0))}))
     with pytest.raises(AssetFetchError, match="partial"):
