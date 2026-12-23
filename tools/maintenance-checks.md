@@ -60,7 +60,7 @@ Use `tools/compare_exports.py` with two unpacked wheels and the checked-in
 WNBA rosters and the PWHL player, goalie and skater captures. The probe checks
 root aliases, frame backends, Arrow schema, IDs, warnings and absent releases.
 The separate mypy command follows imports across the Torvik decoder and NFL
-field-position curve loader without expanding the repository-wide import policy.
+field-position curve loader and the NFL frame backends without expanding the repository-wide import policy.
 
 ```sh
 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
