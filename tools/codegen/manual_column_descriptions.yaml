@@ -103793,14 +103793,15 @@ decompose_college_baseball_plays:
     (1-2 KBFX).").
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
-  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present
-    (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field").
+  fielded_position: Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after
+    "putout by"), or the field location the ball was hit to when the text names no fielder; on a hit, where the ball went,
+    not who made a later throw; never a base a runner reached.
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
   inning: Inning the play occurred in, counting from 1.
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
-  is_double_play: True when the description mentions a double play.
+  is_double_play: True when the batter's own clause says double play, including a strikeout or a hit that ends in one.
   is_hit: True when the batter got a hit (single, double, triple or home run).
   is_out: True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row
     of their own.
@@ -103816,7 +103817,8 @@ decompose_college_baseball_plays:
     inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true.
   rbi: Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0
     when absent).
-  runners_advanced: List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second").
+  runners_advanced: List of bases gained on the play without scoring, each formatted "<runner>-><base>" (e.g., "Smith->second"),
+    including the batter's own extra bases, steals of second and third, and every base of a runner who moves twice.
   runs_scored: 'Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring
     or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score.'
   sac_type: Kind of sacrifice, "bunt" or "fly"; null when the play is not one.
