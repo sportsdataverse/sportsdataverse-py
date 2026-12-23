@@ -183,3 +183,10 @@ fixtures below come from `tools/models/nba_draft/capture_pick_corpus.py`
   - Also: `draft_raw.parquet` (the 2019 class as the release publishes it)
     and `expected.parquet` (the live output the replay test must
     reproduce).
+
+## `espn_draft_2025_with_prospects.json`
+
+Real ESPN capture, 2026-12-22, used by `tests/wnba/test_wnba_draft.py` (the parser is shared). The payload of
+<https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2025> with each pick's athlete filled
+from <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/athletes>, as
+`hoopR-nba-raw` stores it. Trimmed to picks 1, 2 and 58 and their teams. The college is only a `$ref` there.

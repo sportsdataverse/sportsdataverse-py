@@ -26,6 +26,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse._common.game_impact import game_lineups_used, lineup_totals_check
 from sportsdataverse.errors import LineupTotalsWarning
@@ -258,31 +259,16 @@ def test_finals_without_a_game_id_raise_the_documented_error() -> None:
         lineup_totals_check(rows, pl.DataFrame())  # an empty frame is checked too
 
 
-#: Recreating the CHI / MIL miss (an ASCII ``SUB:`` name that matches no one): game -> (side, actions).
-NAME_MISS_SHORT = {"0022500314": ("away", 7), "0022600138": ("home", 20)}
+@pytest.mark.parametrize("game_id", ["0022500314", "0022600138"])
+def test_a_folded_name_miss_is_recovered(game_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The CHI / MIL miss (an ASCII ``SUB:`` name for an accented player) no longer depends on the folding.
 
-
-@pytest.mark.parametrize("game_id", list(NAME_MISS_SHORT))
-def test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate(
-    game_id: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    # Undo the name folding: the box and pbp keep the accents, the SUB line does not, as before the fix.
+    Without it the player who went off kept the slot, and once back he left 7 and 20 short rows. The incoming
+    player's own later substitution and plays now name him, so the lineups are the same either way.
+    """
+    folded = _build(game_id)["lineups"]
     monkeypatch.setattr("sportsdataverse.nba.nba_lineups._fold_name", lambda name: str(name).lower())
-    with caplog.at_level(logging.WARNING, logger="sportsdataverse.nba.nba_lineups"):
-        game = _build(game_id)
-    lineups = game["lineups"]
-    side, n_short = NAME_MISS_SHORT[game_id]
-    for s, slots in _SIDES.items():
-        known = pl.concat_list(slots).list.drop_nulls()
-        assert lineups.filter(known.list.n_unique() != known.list.len()).height == 0, s  # never one player twice
-        assert lineups.filter(known.list.len() < 5).height == (n_short if s == side else 0), s
-    assert any("no player named" in r.getMessage() for r in caplog.records)
-    assert any(
-        f"fewer than five known players on {n_short} actions of game {game_id}" in r.getMessage()
-        for r in caplog.records
-    )
-    with pytest.warns(LineupTotalsWarning, match=game_id):
-        _rows(game)
+    assert_frame_equal(_build(game_id)["lineups"], folded)
 
 
 def test_the_pbp_producer_seats_no_bench_technical() -> None:
