@@ -39,7 +39,7 @@ Deprecated, removed in 0.4.0. Game header of a finished game: teams, coaches, fi
 | `season_id` | Int64 | Internal TBF season id (key space: TBF seasons, global across leagues: 174 = 2026-2027, 172 = 2025-2026; the odd ids are international UA- seasons). Never an sdv key: use season (END year). |
 | `season_label` | String | Season label 'YYYY-YYYY' (seasonName). |
 | `season` | Int64 | Season END year, read from the season label (seasonName). |
-| `tipoff` | String | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3). |
+| `tipoff` | Datetime | Tip-off as a naive timestamp in Turkey local time (Europe/Istanbul, UTC+3). |
 | `status_id` | Int64 | Game status code: 1 = played (Oynandi), 4 = not played (Oynanmadi), 19 = fixture without a date and time. Cast to an integer from the 1 / 1.0 the API sends. |
 | `status` | String | Game status text in Turkish: Oynandi = played. Only finished games are served. |
 | `venue` | String | Venue name (location) as TBF prints it. |

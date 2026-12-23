@@ -57,6 +57,19 @@ def test_eastern_washington_gets_its_32_division_one_games():
     ]
 
 
+def test_a_division_one_team_espn_gives_no_conference_is_kept():
+    # Texas A&M-Corpus Christi (357): no conference id on any 2009-10 row, 35 games against teams that have one
+    schedule = _read("wbb_schedule_2010_no_conference")
+    home = pl.col("home_id").cast(pl.Int64) == 357
+    own = pl.when(home).then(pl.col("home_conference_id")).otherwise(pl.col("away_conference_id"))
+    assert schedule.select(own.null_count()).item() == schedule.height == 35
+    assert src.division_one_games(schedule).height == 35
+    # with too few such games it is an opponent from outside Division I
+    assert src.division_one_games(schedule.head(19)).height == 0
+    # a game repeated in the frame counts once
+    assert src.division_one_games(pl.concat([schedule.head(19)] * 2)).height == 0
+
+
 @pytest.mark.parametrize("season", [2012, 2014])
 def test_a_team_without_an_id_and_a_renumbered_team_both_match(season):
     # Albany has no ESPN id in the NCAA files; LIU has today's (112358), ESPN's schedule the old one (2341)

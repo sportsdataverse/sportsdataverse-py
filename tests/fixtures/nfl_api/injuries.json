@@ -1,0 +1,133 @@
+{
+ "injuries": [
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 1,
+   "team": {
+    "id": "10400200-f401-4e53-5175-0974e4f16cf7",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/ATL",
+    "fullName": "Atlanta Falcons"
+   },
+   "person": {
+    "id": "32004752-4124-3423-e1fe-b9074b8c2c6c",
+    "firstName": "Ta'Quon",
+    "commonFirstName": "Ta'Quon",
+    "lastName": "Graham",
+    "displayName": "Ta'Quon Graham",
+    "gsisId": "00-0036948",
+    "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/guxpxgrm0ulryqybspna"
+   },
+   "injuries": [],
+   "injuryStatus": null,
+   "practices": [
+    "Not injury related - resting player"
+   ],
+   "practiceDays": [
+    {
+     "date": "2024-09-06",
+     "status": "LIMITED"
+    }
+   ],
+   "practiceStatus": "LIMITED",
+   "position": "DE"
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 1,
+   "team": {
+    "id": "10400200-f401-4e53-5175-0974e4f16cf7",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/ATL",
+    "fullName": "Atlanta Falcons"
+   },
+   "person": {
+    "id": "32004841-4d18-4824-5017-25555a65166e",
+    "firstName": "Antonio",
+    "commonFirstName": "Antonio",
+    "lastName": "Hamilton",
+    "displayName": "Antonio Hamilton",
+    "gsisId": "00-0032933",
+    "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/jucipnhasypnasymoqxf"
+   },
+   "injuries": [
+    "Groin"
+   ],
+   "injuryStatus": "OUT",
+   "practices": [
+    "Groin"
+   ],
+   "practiceDays": [
+    {
+     "date": "2024-09-05",
+     "status": "LIMITED"
+    },
+    {
+     "date": "2024-09-06",
+     "status": "DIDNOT"
+    }
+   ],
+   "practiceStatus": "DIDNOT",
+   "position": "CB"
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 1,
+   "team": {
+    "id": "10400200-f401-4e53-5175-0974e4f16cf7",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/ATL",
+    "fullName": "Atlanta Falcons"
+   },
+   "person": {
+    "id": "32004c49-4e45-1080-da0b-72312551b1b2",
+    "firstName": "Christopher",
+    "commonFirstName": "Chris",
+    "lastName": "Lindstrom",
+    "displayName": "Chris Lindstrom",
+    "gsisId": "00-0035630",
+    "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/astznme04kczpjjb02of"
+   },
+   "injuries": [
+    "Evaluated for a possible head injury and cleared to return. "
+   ],
+   "injuryStatus": null,
+   "practices": [],
+   "practiceDays": [],
+   "practiceStatus": null,
+   "position": "G"
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 1,
+   "team": {
+    "id": "10400325-48de-3d6a-be29-8f829437f4c8",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/BAL",
+    "fullName": "Baltimore Ravens"
+   },
+   "person": {
+    "id": "32005641-4e65-6604-35eb-7909415e4155",
+    "firstName": "Kyle",
+    "commonFirstName": "Kyle",
+    "lastName": "Van Noy",
+    "displayName": "Kyle Van Noy",
+    "gsisId": "00-0031360",
+    "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/kxj2hipcguahh4l60vaa"
+   },
+   "injuries": [
+    "gameday concussion protocol evaluation",
+    "Eye"
+   ],
+   "injuryStatus": "OUT",
+   "practices": [],
+   "practiceDays": [],
+   "practiceStatus": null,
+   "position": "LB"
+  }
+ ],
+ "pagination": {
+  "limit": 20,
+  "token": "9dfSmQAAABQ="
+ }
+}

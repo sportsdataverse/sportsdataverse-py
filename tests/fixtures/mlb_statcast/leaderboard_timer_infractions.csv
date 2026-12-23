@@ -1,0 +1,6 @@
+"entity_id","entity_name","year","pitches","all_violations","pitcher_timer","batter_timer","batter_timeout","catcher_timer","defensive_shift"
+110,"Orioles",2026,47876,20,15,3,1,0,1
+137,"Giants",2026,47545,19,12,6,1,0,0
+117,"Astros",2026,49096,18,15,3,0,0,0
+135,"Padres",2026,49369,18,12,5,1,0,0
+119,"Dodgers",2026,50217,17,14,3,0,0,0

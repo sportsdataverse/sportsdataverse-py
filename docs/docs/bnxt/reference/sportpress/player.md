@@ -42,7 +42,7 @@ Qualified-player per-game leaders in nine categories (one row per player and cat
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
 | `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
-| `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
+| `birth_date` | Date | Date of birth as shown on the public player page; null when unknown. |
 | `competition_team_id` | Int64 | Competition-team id (key space: sportpress competition teams): a team in ONE competition, so a club has a new id every season (Antwerp = 3 in 2021-22, 506 in 2025-26, 541 in 2026-27). uu_team_id is the stable club key. |
 | `team` | String | Team display name including the sponsor; varies with language and playoff suffixes: never join on it. |
 | `team_short_name` | String | Three-letter club code (ANT, MON, ...), stable across seasons in the samples. |
@@ -162,7 +162,7 @@ Game-by-game box lines of a roster entry (including games with 0 minutes).
 |---|---|---|
 | `roster_id` | Int64 | Roster id the lines were asked for. |
 | `game_id` | Int64 | Game id (key space: sportpress games), unique across seasons: the key of every game route. |
-| `game_time` | String | Tip-off as a naive datetime. The source carries no offset; the league's local time is assumed and unverified. |
+| `game_time` | Datetime | Tip-off as a naive datetime. The source carries no offset; the league's local time is assumed and unverified. |
 | `status` | String | Game status: finished, or ready for an upcoming game. |
 | `competition_id` | Int64 | Competition id (key space: sportpress competitions): ONE season of the league (24 = 2025-26, 25 = 2026-27). Not the season number. The key of the standings, ranking, slider and box routes. |
 | `season` | Int64 | Season END year of the game's competition. |

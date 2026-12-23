@@ -1,0 +1,71 @@
+{
+ "data": {
+  "olympics": [
+   {
+    "displayName": "Paris 2024 Summer Olympics",
+    "shortDisplayName": "Paris",
+    "startDate": "2024-07-25T19:00:00-05:00",
+    "endDate": "2024-08-10T19:00:00-05:00",
+    "season": 2024,
+    "alias": null,
+    "olympicTeam": [
+     {
+      "countryDetails": {
+       "name": "United States",
+       "isoCode": "USA",
+       "iocCode": "USA",
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/fchIK6cT15udeqxwzj_z4Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png"
+        }
+       ]
+      },
+      "gold": 40,
+      "silver": 44,
+      "bronze": 42,
+      "total": 126,
+      "rank": 1,
+      "isRankTie": null
+     },
+     {
+      "countryDetails": {
+       "name": "China",
+       "isoCode": "CHN",
+       "iocCode": "CHN",
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/vrF2Mkn.z4Jb26qe2w63wQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/china_300x300.png"
+        }
+       ]
+      },
+      "gold": 40,
+      "silver": 27,
+      "bronze": 24,
+      "total": 91,
+      "rank": 2,
+      "isRankTie": null
+     },
+     {
+      "countryDetails": {
+       "name": "Great Britain",
+       "isoCode": null,
+       "iocCode": "GBR",
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/CdfZn_JxTU2Cqf3MuPdq8A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/xe/i/top/flag/greatbritain_300.png"
+        }
+       ]
+      },
+      "gold": 14,
+      "silver": 22,
+      "bronze": 29,
+      "total": 65,
+      "rank": 3,
+      "isRankTie": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

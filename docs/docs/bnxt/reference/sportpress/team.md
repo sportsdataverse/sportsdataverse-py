@@ -87,7 +87,7 @@ Roster of one competition team (current entries only).
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
 | `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
-| `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
+| `birth_date` | Date | Date of birth as shown on the public player page; null when unknown. |
 
 **`return_parsed=False`** — the raw body (`dict`): `{'data': ...}` (the settings object for the site config, the nine-category object for the rankings) with contact fields dropped, plus `_request` (the season, competition, team, roster or game ids asked for).
 
@@ -176,7 +176,7 @@ Per-game averages of each player of a competition team.
 | `first_name` | String | Given name of the player as entered in the CMS. |
 | `last_name` | String | Family name of the player as entered in the CMS. |
 | `nationality_code` | String | Nationality code in FIBA style (USA, BEL, NED): DIRTY, with lower-case variants, '/'-joined pairs (USA/BEL), the empty string and 'HOL'; normalize before joining. |
-| `birth_date` | String | Date of birth as shown on the public player page; null when unknown. |
+| `birth_date` | Date | Date of birth as shown on the public player page; null when unknown. |
 | `played_games` | Int64 | Games the player played in the season. |
 | `games_started` | Int64 | Games started (a count, not a mean). |
 | `minute` | Float64 | Minutes played; for a team total, the sum over its players (200 + 25 per overtime). Per-game mean over the games played (fractional). |
@@ -244,7 +244,7 @@ Every finished game of a competition team with that team's totals.
 |---|---|---|
 | `competition_team_id` | Int64 | Competition-team id the games were asked for (the team the totals belong to). |
 | `game_id` | Int64 | Game id (key space: sportpress games), unique across seasons: the key of every game route. |
-| `game_time` | String | Tip-off as a naive datetime. The source carries no offset; the league's local time is assumed and unverified. |
+| `game_time` | Datetime | Tip-off as a naive datetime. The source carries no offset; the league's local time is assumed and unverified. |
 | `status` | String | Game status: finished, or ready for an upcoming game. |
 | `competition_id` | Int64 | Competition id (key space: sportpress competitions): ONE season of the league (24 = 2025-26, 25 = 2026-27). Not the season number. The key of the standings, ranking, slider and box routes. |
 | `season` | Int64 | Season END year of the game's competition. |

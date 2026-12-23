@@ -319,3 +319,28 @@ def test_more_throws_than_the_box_leave_the_play_to_the_team(washington):
     assert twice.filter(nameless & (pl.col("pos_team") == 264))["passer_player_id"].unique().to_list() == [None]
     # the other team's count still fits, so its throws are named either way
     assert twice.filter(nameless & (pl.col("pos_team") == 149))["passer_player_id"].unique().to_list() == [4048241]
+
+
+def test_zero_in_passer_name_needs_offensive_passing_box():
+    with gzip.open(FIX / "participants_400795589.json.gz", "rt", encoding="utf-8") as fh:
+        participants = json.load(fh)
+    plays, box = _game(400795589, participants)
+    throws = plays.filter(pl.col("text").str.starts_with("Esayah Obad0 ") & pl.col("pass"))
+    assert _throws(_line(box, 538378, "passing")) == (16, 27)
+    assert throws.filter(ATTEMPT).height == 27
+    assert throws.filter(pl.col("sack")).height == 5
+    assert throws["passer_player_name"].to_list() == ["Esayah Obado"] * 32
+    # The play feed's 31 participant IDs differ from the box ID. The other play has no participant.
+    assert throws.filter(pl.col("passer_player_id") == 3935088).height == 31
+    blank = throws.with_columns(passer_player_name=pl.lit(None, dtype=pl.String))
+    partial = blank.filter(pl.col("text").str.contains("pass incomplete"))
+    assert _fill_sole_passer(partial, box).equals(partial)
+    assert _fill_sole_passer(blank, {}).equals(blank)
+    _, wrong_box = _game(313350058)
+    assert _fill_sole_passer(blank, wrong_box).equals(blank)
+
+
+def test_second_clause_must_name_a_box_passer():
+    plays, _ = _game(313350058)
+    snap = plays.filter(pl.col("id") == 313350058237)
+    assert snap["passer_player_name"].item() == "Geno Smith"

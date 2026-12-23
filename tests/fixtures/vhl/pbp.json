@@ -1,0 +1,216 @@
+{
+ "game": {
+  "title": "Хоккей. ВХЛ. Регулярный чемпионат. Игра номер 984 18 мар 2026: Торос-Магнитка (онлайн трансляция)",
+  "stage_ru": "Регулярный чемпионат",
+  "game_number": 984,
+  "date_text": "18 мар 2026",
+  "home_team": "Торос",
+  "away_team": "Магнитка",
+  "home_city": "Нефтекамск",
+  "away_city": "Магнитогорск"
+ },
+ "events": [
+  {
+   "kind": "game_state",
+   "kind_code": "ga",
+   "time": "21:20",
+   "clock": "wall",
+   "score": null,
+   "strength_code": null,
+   "strength": null,
+   "text": "Окончание игры",
+   "player_ids": []
+  },
+  {
+   "kind": "goal",
+   "kind_code": "go",
+   "time": "65:00",
+   "clock": "game",
+   "score": "2-3",
+   "strength_code": "БУЛ",
+   "strength": "penalty_shot_or_shootout",
+   "text": "Изменение счета: Магнитка. 31. Мирзабалаев Александр Буллит.",
+   "player_ids": [
+    34526
+   ]
+  },
+  {
+   "kind": "shootout_attempt",
+   "kind_code": "bu",
+   "time": null,
+   "clock": null,
+   "score": "0-1",
+   "strength_code": null,
+   "strength": null,
+   "text": "Послематчевый буллит: Выполнил 56. Суворов Александр (Торос). В воротах 23. Амирбеков Джелал-Ад-Дин (Магнитка). Мимо.",
+   "player_ids": []
+  },
+  {
+   "kind": "goal",
+   "kind_code": "go",
+   "time": "57:33",
+   "clock": "game",
+   "score": "2-2",
+   "strength_code": "РАВ",
+   "strength": "even",
+   "text": "Изменение счета: Торос. 17. Сычёв Владимир, ассистенты: 93. Гимбатов Руслан В равенстве.",
+   "player_ids": [
+    35396,
+    40340
+   ]
+  },
+  {
+   "kind": "goal",
+   "kind_code": "go",
+   "time": "03:21",
+   "clock": "game",
+   "score": "0-1",
+   "strength_code": "РАВ",
+   "strength": "even",
+   "text": "Изменение счета: Магнитка. 98. Фурса Алексей, ассистенты: 9. Болтанов Артур, 99. Ковгореня Арсений В равенстве.",
+   "player_ids": [
+    41489,
+    20225,
+    42291
+   ]
+  }
+ ],
+ "team_stats": [
+  {
+   "period": "match",
+   "team": "Торос",
+   "goals": 2,
+   "shots_on_goal": 32,
+   "penalty_minutes": 2,
+   "faceoffs_won": 26,
+   "faceoff_pct": 54.17,
+   "blocked_shots": 7,
+   "hits": 1
+  },
+  {
+   "period": "match",
+   "team": "Магнитка",
+   "goals": 2,
+   "shots_on_goal": 15,
+   "penalty_minutes": 4,
+   "faceoffs_won": 22,
+   "faceoff_pct": 45.83,
+   "blocked_shots": 12,
+   "hits": 5
+  },
+  {
+   "period": 1,
+   "team": "Торос",
+   "goals": 0,
+   "shots_on_goal": 3,
+   "penalty_minutes": 0,
+   "faceoffs_won": 8,
+   "faceoff_pct": 57.14,
+   "blocked_shots": 3,
+   "hits": 1
+  }
+ ],
+ "player_stats": [
+  {
+   "team_side": "home",
+   "period": "match",
+   "jersey": 3,
+   "player": "Шатило Иван",
+   "position_code": "з",
+   "goals": 0,
+   "assists": 0,
+   "points": 0,
+   "shots_on_goal": 0,
+   "penalty_minutes": 0,
+   "faceoffs": 0,
+   "faceoffs_won": 0,
+   "faceoff_pct": null,
+   "blocked_shots": 0,
+   "hits": 0,
+   "toi": "16:30",
+   "shifts": 19
+  },
+  {
+   "team_side": "home",
+   "period": "match",
+   "jersey": 4,
+   "player": "Чеботарёв Вадим",
+   "position_code": "з",
+   "goals": 0,
+   "assists": 0,
+   "points": 0,
+   "shots_on_goal": 0,
+   "penalty_minutes": 0,
+   "faceoffs": 0,
+   "faceoffs_won": 0,
+   "faceoff_pct": null,
+   "blocked_shots": 0,
+   "hits": 1,
+   "toi": "17:13",
+   "shifts": 23
+  },
+  {
+   "team_side": "home",
+   "period": "match",
+   "jersey": 17,
+   "player": "Сычёв Владимир",
+   "position_code": "н",
+   "goals": 1,
+   "assists": 0,
+   "points": 1,
+   "shots_on_goal": 2,
+   "penalty_minutes": 0,
+   "faceoffs": 9,
+   "faceoffs_won": 3,
+   "faceoff_pct": 33.33,
+   "blocked_shots": 1,
+   "hits": 0,
+   "toi": "19:31",
+   "shifts": 22
+  },
+  {
+   "team_side": "home",
+   "period": 1,
+   "jersey": 3,
+   "player": "Шатило Иван",
+   "position_code": "з",
+   "goals": 0,
+   "assists": 0,
+   "points": 0,
+   "shots_on_goal": 0,
+   "penalty_minutes": 0,
+   "faceoffs": 0,
+   "faceoffs_won": 0,
+   "faceoff_pct": null,
+   "blocked_shots": 0,
+   "hits": 0,
+   "toi": "5:34",
+   "shifts": 7
+  },
+  {
+   "team_side": "home",
+   "period": 4,
+   "jersey": 4,
+   "player": "Чеботарёв Вадим",
+   "position_code": "з",
+   "goals": 0,
+   "assists": 0,
+   "points": 0,
+   "shots_on_goal": 0,
+   "penalty_minutes": 0,
+   "faceoffs": 0,
+   "faceoffs_won": 0,
+   "faceoff_pct": null,
+   "blocked_shots": 0,
+   "hits": 0,
+   "toi": null,
+   "shifts": null
+  }
+ ],
+ "_request": {
+  "season": 2026,
+  "stage": "regular",
+  "tn": 1374,
+  "game_id": 899223
+ }
+}

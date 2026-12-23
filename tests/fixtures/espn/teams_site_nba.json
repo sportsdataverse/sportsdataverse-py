@@ -1,0 +1,187 @@
+{
+ "sports": [
+  {
+   "id": "40",
+   "leagues": [
+    {
+     "abbreviation": "NBA",
+     "id": "46",
+     "name": "National Basketball Association",
+     "season": {
+      "displayName": "2026-27",
+      "year": 2027
+     },
+     "shortName": "NBA",
+     "slug": "nba",
+     "teams": [
+      {
+       "team": {
+        "abbreviation": "ATL",
+        "alternateColor": "fdb927",
+        "color": "c8102e",
+        "displayName": "Atlanta Hawks",
+        "id": "1",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/nba/team/_/name/atl/atlanta-hawks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/nba/team/roster/_/name/atl/atlanta-hawks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Atlanta",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/atl.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/atl.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Hawks",
+        "nickname": "Atlanta",
+        "shortDisplayName": "Hawks",
+        "slug": "atlanta-hawks",
+        "uid": "s:40~l:46~t:1"
+       }
+      },
+      {
+       "team": {
+        "abbreviation": "BOS",
+        "alternateColor": "ffffff",
+        "color": "008348",
+        "displayName": "Boston Celtics",
+        "id": "2",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/nba/team/_/name/bos/boston-celtics",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/nba/team/roster/_/name/bos/boston-celtics",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Boston",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/bos.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bos.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Celtics",
+        "nickname": "Boston",
+        "shortDisplayName": "Celtics",
+        "slug": "boston-celtics",
+        "uid": "s:40~l:46~t:2"
+       }
+      }
+     ],
+     "uid": "s:40~l:46",
+     "year": 2027
+    }
+   ],
+   "name": "Basketball",
+   "slug": "basketball",
+   "uid": "s:40"
+  }
+ ]
+}

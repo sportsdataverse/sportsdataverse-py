@@ -44,10 +44,10 @@ columns:
   type: numeric
   description: "Batter run value."
 - name: whiffs
-  type: character
+  type: integer
   description: "Whiffs."
 - name: whiff_per_swing
-  type: character
+  type: numeric
   description: "Whiff per swing."
 - name: batted_ball_events
   type: integer

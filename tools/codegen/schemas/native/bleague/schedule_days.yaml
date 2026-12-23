@@ -10,6 +10,6 @@ columns:
   type: integer
 - description: ''
   name: date
-  type: character
+  type: date
 kind: dataframe
 schema: bleague_schedule_days

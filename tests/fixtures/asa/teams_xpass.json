@@ -1,0 +1,38 @@
+[
+ {
+  "team_id": "0KPqjA456v",
+  "count_games": 474,
+  "attempted_passes_for": 223117,
+  "pass_completion_percentage_for": 0.7862,
+  "xpass_completion_percentage_for": 0.7855,
+  "passes_completed_over_expected_for": 161.7821,
+  "passes_completed_over_expected_p100_for": 0.0725,
+  "avg_vertical_distance_for": 7.066,
+  "attempted_passes_against": 222093,
+  "pass_completion_percentage_against": 0.7872,
+  "xpass_completion_percentage_against": 0.7816,
+  "passes_completed_over_expected_against": 1235.0274,
+  "passes_completed_over_expected_p100_against": 0.5561,
+  "avg_vertical_distance_against": 7.2006,
+  "passes_completed_over_expected_difference": -1073.2453,
+  "avg_vertical_distance_difference": -0.1345
+ },
+ {
+  "team_id": "19vQ2095K6",
+  "count_games": 488,
+  "attempted_passes_for": 228952,
+  "pass_completion_percentage_for": 0.7823,
+  "xpass_completion_percentage_for": 0.7797,
+  "passes_completed_over_expected_for": 599.2367,
+  "passes_completed_over_expected_p100_for": 0.2617,
+  "avg_vertical_distance_for": 7.4105,
+  "attempted_passes_against": 237046,
+  "pass_completion_percentage_against": 0.7878,
+  "xpass_completion_percentage_against": 0.7829,
+  "passes_completed_over_expected_against": 1167.8432,
+  "passes_completed_over_expected_p100_against": 0.4927,
+  "avg_vertical_distance_against": 7.1318,
+  "passes_completed_over_expected_difference": -568.6065,
+  "avg_vertical_distance_difference": 0.2787
+ }
+]

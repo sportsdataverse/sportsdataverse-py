@@ -13,7 +13,7 @@ columns:
   type: logical
 - description: ''
   name: date
-  type: character
+  type: date
 - description: ''
   name: time
   type: character

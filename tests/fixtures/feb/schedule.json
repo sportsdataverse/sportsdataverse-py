@@ -1,0 +1,82 @@
+{
+ "group": 1,
+ "season_start": 2026,
+ "season_label": "2026/2027",
+ "competition": "PRIMERA FEB",
+ "seasons": [
+  {
+   "season_start": 2026,
+   "label": "2026/2027"
+  },
+  {
+   "season_start": 2025,
+   "label": "2025/2026"
+  }
+ ],
+ "phases": [
+  {
+   "phase_id": 89991,
+   "label": "Liga Regular Único",
+   "selected": true
+  }
+ ],
+ "playoff_series_ids": [],
+ "games": [
+  {
+   "round": 1,
+   "round_label": "Jornada 1 25/09/2026",
+   "round_date": "2026-09-25",
+   "game_id": 2535725,
+   "home_team_id": 1009716,
+   "home_team": "BUENO ARENAS ALBACETE BASKET",
+   "away_team_id": 1010207,
+   "away_team": "IBEROLEA PALENCIA",
+   "result_text": "69-95",
+   "home_score": 69,
+   "away_score": 95,
+   "status": "played",
+   "weekday": null,
+   "date": null,
+   "time": null
+  },
+  {
+   "round": 1,
+   "round_label": "Jornada 1 25/09/2026",
+   "round_date": "2026-09-25",
+   "game_id": 2535726,
+   "home_team_id": 1008687,
+   "home_team": "HLA ALICANTE",
+   "away_team_id": 1010494,
+   "away_team": "PARTIZÁN DE FUENLABRADA",
+   "result_text": "96-82",
+   "home_score": 96,
+   "away_score": 82,
+   "status": "played",
+   "weekday": null,
+   "date": null,
+   "time": null
+  },
+  {
+   "round": 13,
+   "round_label": "Jornada 13 27/12/2026",
+   "round_date": "2026-12-27",
+   "game_id": 2535833,
+   "home_team_id": 1009716,
+   "home_team": "BUENO ARENAS ALBACETE BASKET",
+   "away_team_id": 1008687,
+   "away_team": "HLA ALICANTE",
+   "result_text": "DOMINGO 27/12/2026 12:30",
+   "home_score": null,
+   "away_score": null,
+   "status": "scheduled",
+   "weekday": "Sunday",
+   "date": "2026-12-27",
+   "time": "12:30"
+  }
+ ],
+ "_request": {
+  "group": 1,
+  "season": 2027,
+  "season_start": 2026
+ }
+}

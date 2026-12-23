@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [FEB fixtures (`intrafeb.feb.es` LiveStats API + `baloncestoenvivo.feb.es`)](#feb-fixtures-intrafebfebes-livestats-api--baloncestoenvivofebes)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -16,3 +17,15 @@
 | `spec_paths.json` | The spec's routes, written by `tools/codegen/gen_feb.py` so the tests check the YAML without the maintainers' private reference checkout (CI has none). |
 
 `t` in the page names is the site's season START year (`t=2026` is 2026-27, the wrappers' `season=2027`).
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `game_info.json` | `feb_game_info(game_id=2535725)` |
+| `results.json` | `feb_results(group=1, season=2027)` |
+| `schedule.json` | `feb_schedule(group=1, season=2027)` |

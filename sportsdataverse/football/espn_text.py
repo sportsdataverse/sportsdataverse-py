@@ -235,11 +235,9 @@ def add_pass_names(plays: pl.DataFrame) -> pl.DataFrame:
             receiver_player=pl.when(
                 (pl.col("pass") == True).and_(pl.col("text").str.contains(r"(?i)sacked") == False),
             )
-            .then(pl.col("text").str.extract(r"(?i)to (.+)"))
-            .when(pl.col("text").str.contains(r"(?i)Yd pass"))
-            .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd pass"))
-            .when(pl.col("text").str.contains(r"(?i)Yd TD pass"))
-            .then(pl.col("text").str.extract(r"(?i)(.{0,25} )\d{0,2} Yd TD pass"))
+            # whole words: "Vito Priore pass ... to Arceto Clark" has three "to "s and one of them is the word.
+            # A scoring summary has no "to" and stays null here: each league reads that form its own way.
+            .then(pl.col("text").str.extract(r"(?i)\bto (.+)"))
             .otherwise(None),
         )
         .with_columns(
@@ -258,9 +256,9 @@ def add_pass_names(plays: pl.DataFrame) -> pl.DataFrame:
             .then(None)
             .otherwise(
                 pl.col("receiver_player")
-                .str.replace(r"to ", "")
+                .str.replace(r"\bto ", "")
                 .str.replace(r"(?i)\\,.+", "")
-                .str.replace(r"(?i)for (.+)", "")
+                .str.replace(r"(?i)\bfor (.+)", "")
                 .str.replace(r"(?i) (\d{1,2})", "")
                 .str.replace(r"(?i) Yd pass", "")
                 .str.replace(r"(?i) Yd TD pass", "")
@@ -268,11 +266,6 @@ def add_pass_names(plays: pl.DataFrame) -> pl.DataFrame:
                 .str.replace(r"(?i)penalty", "")
                 .str.replace(r'(?i) "', ""),
             ),
-        )
-        .with_columns(
-            receiver_player=pl.when(pl.col("receiver_player").str.contains(r"(?i)III") == True)
-            .then(pl.col("receiver_player").str.replace(r"(?i)[A-Z]{3,}", ""))
-            .otherwise(pl.col("receiver_player")),
         )
     )
 

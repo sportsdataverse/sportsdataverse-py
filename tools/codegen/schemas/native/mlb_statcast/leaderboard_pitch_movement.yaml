@@ -20,7 +20,7 @@ columns:
   type: character
   description: "Pitcher handedness (R/L)."
 - name: avg_speed
-  type: integer
+  type: numeric
   description: "Average pitch velocity (mph)."
 - name: pitches_thrown
   type: integer

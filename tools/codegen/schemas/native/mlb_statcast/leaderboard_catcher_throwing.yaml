@@ -68,5 +68,5 @@ columns:
   type: numeric
   description: "Number of xcs with onfly other over xcs."
 - name: n_xcs_with_untracked_other_over_xcs
-  type: integer
+  type: numeric
   description: "Number of xcs with untracked other over xcs."

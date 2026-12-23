@@ -1,0 +1,37 @@
+league,season,metric,current,candidate,holdout_r,decision,ranked,added,removed
+nba,2025,o_rapm,1700,,,unsupported,297,,
+nba,2026,o_rapm,1700,,,unsupported,323,,
+nba,2025,d_rapm,1600,,,unsupported,307,,
+nba,2026,d_rapm,1600,,,unsupported,329,,
+nba,2025,rapm,3100,,,unsupported,315,,
+nba,2026,rapm,3100,,,unsupported,332,,
+nba,2025,o_adj_rapm,1700,1500,0.5504,review,297,26,0
+nba,2026,o_adj_rapm,1700,1500,0.5504,review,323,14,0
+nba,2025,d_adj_rapm,1600,,,unsupported,307,,
+nba,2026,d_adj_rapm,1600,,,unsupported,329,,
+nba,2025,adj_rapm,3100,3300,0.5734,review,315,0,11
+nba,2026,adj_rapm,3100,3300,0.5734,review,332,0,6
+nba,2025,ospm,1700,480,0.5937,review,297,151,0
+nba,2026,ospm,1700,480,0.5937,review,323,131,0
+nba,2025,dspm,1600,500,0.7075,review,307,137,0
+nba,2026,dspm,1600,500,0.7075,review,329,123,0
+nba,2025,spm,3100,1100,0.5823,review,315,118,0
+nba,2026,spm,3100,1100,0.5823,review,332,112,0
+wnba,2025,o_rapm,610,,,unsupported,131,,
+wnba,2026,o_rapm,610,,,unsupported,152,,
+wnba,2025,d_rapm,1200,,,unsupported,92,,
+wnba,2026,d_rapm,1200,,,unsupported,100,,
+wnba,2025,rapm,1600,,,unsupported,121,,
+wnba,2026,rapm,1600,,,unsupported,135,,
+wnba,2025,o_adj_rapm,610,610,0.3717,below half signal,131,0,0
+wnba,2026,o_adj_rapm,610,610,0.3717,below half signal,152,0,0
+wnba,2025,d_adj_rapm,1200,,,unsupported,92,,
+wnba,2026,d_adj_rapm,1200,,,unsupported,100,,
+wnba,2025,adj_rapm,1600,1300,0.4419,below half signal,121,8,0
+wnba,2026,adj_rapm,1600,1300,0.4419,below half signal,135,12,0
+wnba,2025,ospm,610,490,0.5768,review,131,2,0
+wnba,2026,ospm,610,490,0.5768,review,152,7,0
+wnba,2025,dspm,1200,700,0.6563,review,92,35,0
+wnba,2026,dspm,1200,700,0.6563,review,100,41,0
+wnba,2025,spm,1600,990,0.523,review,121,12,0
+wnba,2026,spm,1600,990,0.523,review,135,24,0
