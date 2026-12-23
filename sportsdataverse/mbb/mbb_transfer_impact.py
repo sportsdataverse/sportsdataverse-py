@@ -305,7 +305,7 @@ def _score_season(labeled: pl.DataFrame, season: int, features: list[str], alpha
     if train.height == 0:
         return score.with_columns(pl.lit(None, dtype=pl.Float64).alias("pred_em_delta"))
     beta = ridge_fit(train.select(features).to_numpy(), train["em_delta"].to_numpy(), alpha)
-    pred = sum((float(b) * pl.col(c) for b, c in zip(beta[1:], features)), pl.lit(float(beta[0])))
+    pred = sum((float(b) * pl.col(c) for b, c in zip(beta[1:], features, strict=True)), pl.lit(float(beta[0])))
     return score.with_columns(pred.alias("pred_em_delta"))
 
 

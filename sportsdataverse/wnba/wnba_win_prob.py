@@ -148,7 +148,9 @@ def _compile_season_wp(pbp: pl.DataFrame, schedule: pl.DataFrame, team_box: pl.D
         return pbp
 
     pregame = _pregame_probs(schedule, team_box)
-    pmap = dict(zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list()))
+    pmap = dict(
+        zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list(), strict=True)
+    )
     # No-prior-information anchor for games without an as-of rating (opening days,
     # unrated opponent): the HFA-only home prob. home_pace/away_pace are
     # irrelevant here -- the margin's pace-scaled term is multiplied by a zero

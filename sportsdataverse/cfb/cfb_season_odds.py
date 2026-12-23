@@ -119,7 +119,7 @@ def make_ratings_compute_results(ratings: pl.DataFrame, *, era: str = "modern") 
         * `nflseedR <https://nflseedr.com>`_ -- the season-simulation engine reused here.
     """
     c = get_constants(era)
-    net = dict(zip(ratings["team_id"].to_list(), ratings["adj_net"].to_list()))
+    net = dict(zip(ratings["team_id"].to_list(), ratings["adj_net"].to_list(), strict=True))
     # A season simulation runs on FULL-SEASON ratings, which sit in the
     # best-observed games-played bucket -- so it takes the top of the
     # attenuation curve, not the flat average across all buckets.

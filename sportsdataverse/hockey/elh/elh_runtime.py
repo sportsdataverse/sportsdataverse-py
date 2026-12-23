@@ -33,6 +33,8 @@ connection -> :class:`~sportsdataverse.errors.AssetFetchError`), :func:`_get` ra
 
 from __future__ import annotations
 
+from xml.etree.ElementTree import ParseError
+
 import re
 from typing import Any, List, Optional, Tuple, Union
 from urllib.parse import urlsplit
@@ -144,7 +146,7 @@ def _listing_root(url: str, text: str) -> Any:
         from xml.etree.ElementTree import fromstring  # noqa: S405
     try:
         root = fromstring(text)
-    except Exception:  # ParseError, defusedxml's DefusedXmlException
+    except (ParseError, ValueError, LookupError):  # ParseError, defusedxml's DefusedXmlException
         raise AssetFetchError(f"{_rt._where(url)}: the listing is not XML: {_rt._excerpt(text)}") from None
     if root.tag.rsplit("}", 1)[-1] != "ListBucketResult":
         raise AssetFetchError(f"{_rt._where(url)}: the listing root is not ListBucketResult")

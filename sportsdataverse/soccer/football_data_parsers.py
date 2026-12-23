@@ -101,7 +101,7 @@ def parse_football_data(
         # Inside the try: two source headers can snake_case to one name (a future season adding
         # a ``fthg`` beside ``FTHG``), and ``rename`` raises DuplicateError on that.
         df = df.select(keep).rename({c: underscore(c) for c in keep})
-    except Exception:
+    except (pl.exceptions.PolarsError, UnicodeError):
         # Not CSV at all (an error page, a glossary), or headers that collapse onto each other:
         # a zero-row frame, never a raise.
         return pl.DataFrame().to_pandas() if return_as_pandas else pl.DataFrame()

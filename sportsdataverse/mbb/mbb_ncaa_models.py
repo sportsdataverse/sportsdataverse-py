@@ -672,7 +672,7 @@ def poss_calc_fragment_sum(a: PossCalcFragment, b: PossCalcFragment) -> PossCalc
             poss_calc_fragment_sum(frag1, frag2)
             # PossCalcFragment(2, 5, 8, 11, 14, 17, 20, 23)
     """
-    return PossCalcFragment(*(x + y for x, y in zip(astuple(a), astuple(b))))
+    return PossCalcFragment(*(x + y for x, y in zip(astuple(a), astuple(b), strict=True)))
 
 
 _SCORE_PATTERN = re.compile(r"([0-9]+)-([0-9]+)")
