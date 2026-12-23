@@ -373,7 +373,7 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
                 bl = _player(d.get("blocker"))
                 base.update(
                     {
-                        "player_two_id": bl["id"],
+                        "player_two_id": bl["id"] or None,  # the feed writes id 0 for a block it names nobody for
                         "player_two_name_first": bl["first"],
                         "player_two_name_last": bl["last"],
                         "player_two_position": bl["pos"],
@@ -533,7 +533,9 @@ def parse_pbp(
     dropped; instead the twin shot row carries ``is_goal_twin = True``. For a
     deduplicated event stream (e.g. an xG training corpus), drop rows with
     ``is_goal_twin == True`` and keep the ``goal`` rows; for boxscore-consistent
-    SOG counts, count the ``shot`` rows as-is.
+    SOG counts, count the ``shot`` rows as-is. A scored penalty shot is a twin
+    too. A scored shootout attempt has ``goal`` True and no ``goal`` row, so it is
+    not a twin: filter on ``event`` to leave shootouts out of a goal count.
 
     Args:
         payload: A list of event dicts as returned by the HockeyTech API

@@ -9,7 +9,7 @@ import polars as pl
 from sportsdataverse.hockeytech._parsers import _parse_pbp_a
 
 
-def _who(pid: int, first: str, last: str, pos: str) -> dict[str, Any]:
+def _who(pid: int, first: str | None, last: str | None, pos: str | None) -> dict[str, Any]:
     return {"id": pid, "firstName": first, "lastName": last, "position": pos}
 
 
@@ -62,6 +62,11 @@ def test_each_attempt_names_its_shooter_team_and_blocker() -> None:
     )
     assert "player_two_id" not in shootout and "player_two_id" not in penalty
     assert [r["goal"] for r in (blocked, shootout, penalty)] == [False, False, False]
+
+
+def test_a_block_the_feed_names_nobody_for_has_no_blocker() -> None:
+    nobody = {**SHOTS[0], "details": {**SHOTS[0]["details"], "blocker": _who(0, None, None, None)}}
+    assert _parse_pbp_a([nobody], game_id=1)[0]["player_two_id"] is None
 
 
 def test_a_scored_penalty_shot_is_a_twin_and_a_shootout_goal_is_not() -> None:
