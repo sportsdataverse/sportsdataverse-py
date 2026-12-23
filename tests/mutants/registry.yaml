@@ -17924,3 +17924,43 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: bb-sacrifice-tag-needs-comma
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'r",\s*(SAC|SF)\b|'
+  mutant: 'r"\s*(SAC|SF)\b|'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A name or pitch sequence holding SAC or SF would be flagged a sacrifice.
+- id: bb-batter-out-after-reaching
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if out["is_out"] or (not lead_runner and re.search(r",.*\bout (?:at|on)\b", rest.lower())):'
+  mutant: 'if out["is_out"]:'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k "wording or three_outs"'
+  expected: kill
+  note: >-
+    "singled, out at second" would leave the half-inning one out short.
+- id: bb-bare-pickoff-comment-counted
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if how in ("caught_stealing", "pickoff") and (present or _OUT_RE.search(low)):'
+  mutant: 'if how in ("caught_stealing", "pickoff"):'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A comment such as "Hartong picked off." would count the out of the row before again.
+- id: bb-later-runner-out-counted-twice
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if not more.get("is_out"):'
+  mutant: 'if True:'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A later runner's out would count for the row's lead player as well.
