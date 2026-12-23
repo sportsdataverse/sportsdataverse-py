@@ -2930,612 +2930,608 @@ def _normalize_nfl_outcomes(plays: pl.DataFrame) -> pl.DataFrame:
     )
 
 
-class _NFLPlayerCredits:
-    """Ordered name extraction stages. Intermediate columns stay local to this pipeline."""
-
-    @staticmethod
-    def pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
-        return (
-            play_df.with_columns(
-                rush_player=_legacy_rush_name(),
-                # --- QB Names -----
-                pass_player=pl.when(
-                    (pl.col("pass") == True)
-                    .and_(pl.col("sack_vec") == False)
-                    .and_(pl.col("type.text") != "Passing Touchdown"),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(
-                        r"(?i)(.{0,30} )pass |(?i)(.{0,30} )sacked by|(?i)(.{0,30} )sacked for|(?i)(.{0,30} )incomplete|(?i)pass from (.{0,30} ) \( ",
-                    )
-                    .str.replace(r"(?i)pass |(?i) sacked by|(?i) sacked for|(?i) incomplete", ""),
-                )
-                .when(
-                    (pl.col("pass") == True)
-                    .and_(pl.col("sack_vec") == True)
-                    .and_(pl.col("type.text") != "Passing Touchdown"),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)(.{0,30} )sacked by|(?i)(.{0,30} )sacked for")
-                    .str.replace(r"(?i)pass |(?i) sacked by|(?i) sacked for|(?i) incomplete", ""),
-                )
-                .when((pl.col("pass") == True).and_(pl.col("type.text") == "Passing Touchdown"))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)pass from(.+)")
-                    .str.replace(r"pass from", "")
-                    .str.replace(r" \((.+)\)", "")
-                    .str.replace(r" \,", ""),
-                )
-                .otherwise(None),
+def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
+    return (
+        play_df.with_columns(
+            rush_player=_legacy_rush_name(),
+            # --- QB Names -----
+            pass_player=pl.when(
+                (pl.col("pass") == True)
+                .and_(pl.col("sack_vec") == False)
+                .and_(pl.col("type.text") != "Passing Touchdown"),
             )
-            .pipe(_add_pass_names)
-            .with_columns(
-                receiver_player=pl.col("receiver_player")
-                .str.replace(r"(?i) &", "")
-                .str.replace(r"(?i)A&M", "")
-                .str.replace(r"(?i) ST", "")
-                .str.replace(r"(?i) GA", "")
-                .str.replace(r"(?i) UL", "")
-                .str.replace(r"(?i) FL", "")
-                .str.replace(r"(?i) OH", "")
-                .str.replace(r"(?i) NC", "")
-                .str.replace(r'(?i) "', "")
-                .str.replace(r"(?i) \\u00c9", "")
-                .str.replace(r"(?i) fumbled,", "")
-                .str.replace(r"(?i)the (.+)", "")
-                .str.replace(r"(?i)pass incomplete to", "")
-                .str.replace(r"(?i)(.+)pass incomplete", "")
-                .str.replace(r"(?i)pass incomplete", "")
-                .str.replace(r"(?i) \((.+)\)", ""),
-                # --- Sack Names -----
-                sack_players=pl.when(
-                    (pl.col("sack") == True).or_((pl.col("fumble_vec") == True).and_(pl.col("pass") == True)),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)sacked by(.+)")
-                    .str.replace(r"for (.+)", "")
-                    .str.replace(r"(.+) by ", "")
-                    .str.replace(r" at the (.+)", ""),
-                )
-                .otherwise(None),
-            )
-        )
-
-    @staticmethod
-    def defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
-        return play_df.with_columns(
-            sack_player1=pl.col("sack_players").str.replace(r"and (.+)", ""),
-            sack_player2=pl.when(pl.col("sack_players").str.contains(r"and (.+)"))
-            .then(pl.col("sack_players").str.replace(r"(.+) and", ""))
-            .otherwise(None),
-            # --- Interception Names -----
-            interception_player=pl.when(pl.col("text").str.contains(r"Yd Interception Return"))
             .then(
                 pl.col("text")
                 .str.extract(
-                    r"(?i)(.{0,25} )\d{0,2} Yd Interception Return|(?i)(.{0,25} )\d{0,2} yd interception return",
+                    r"(?i)(.{0,30} )pass |(?i)(.{0,30} )sacked by|(?i)(.{0,30} )sacked for|(?i)(.{0,30} )incomplete|(?i)pass from (.{0,30} ) \( ",
                 )
-                .str.replace(r"return (.+)", "")
-                .str.replace(r"(.+) intercepted", "")
-                .str.replace(r"intercepted", "")
-                .str.replace(r"Yd Interception Return", "")
-                .str.replace(r"for a 1st down", "")
-                .str.replace(r"(\d{1,2})", "")
-                .str.replace(r"for a TD", "")
-                .str.replace(r"at the (.+)", "")
-                .str.replace(r" by ", ""),
-            )
-            .when(
-                (
-                    (pl.col("type.text") == "Interception Return").or_(
-                        pl.col("type.text") == "Interception Return Touchdown",
-                    )
-                ).and_(pl.col("pass") == True),
-            )
-            .then(pl.col("text").str.extract(r"(?i)intercepted (.+)"))
-            .otherwise(None),
-            # --- Pass Breakup Players ----
-            pass_breakup_player=pl.when(pl.col("pass") == True)
-            .then(
-                pl.col("text")
-                .str.extract(r"(?i)broken up by (.+)")
-                .str.replace(r"(.+) broken up by", "")
-                .str.replace(r"broken up by", "")
-                .str.replace(r"Penalty(.+)", "")
-                .str.replace(r"SOUTH FLORIDA", "")
-                .str.replace(r"WEST VIRGINIA", "")
-                .str.replace(r"MISSISSIPPI ST", "")
-                .str.replace(r"CAMPBELL", "")
-                .str.replace(r"COASTL CAROLINA", ""),
-            )
-            .otherwise(None),
-            # --- Punter Names ----
-            punter_player=pl.when(pl.col("type.text").str.contains("Punt"))
-            .then(
-                pl.col("text")
-                .str.extract(r"(?i)(.{0,30}) punt|(?i)Punt by (.{0,30})")
-                .str.replace(r"(?i) punt", "")
-                .str.replace(r"(?i) for(.+)", "")
-                .str.replace(r"(?i)Punt by ", "")
-                .str.replace(r"(?i)\((.+)\)", "")
-                .str.replace(r"(?i) returned \d+", "")
-                .str.replace(r"(?i) returned", "")
-                .str.replace(r"(?i) no return", ""),
-            )
-            .otherwise(None),
-            # --- Punt Returner Names ----
-            punt_return_player=pl.when(pl.col("type.text").str.contains("Punt"))
-            .then(
-                pl.col("text")
-                .str.extract(
-                    r"(?i), (.{0,25}) returns|(?i)fair catch by (.{0,25})|(?i), returned by (.{0,25})|(?i)yards by (.{0,30})|(?i) return by (.{0,25})",
-                )
-                .str.replace(r"(?i), ", "")
-                .str.replace(r"(?i) returns", "")
-                .str.replace(r"(?i) returned", "")
-                .str.replace(r"(?i) return", "")
-                .str.replace(r"(?i)fair catch by", "")
-                .str.replace(r"(?i) at (.+)", "")
-                .str.replace(r"(?i) for (.+)", "")
-                .str.replace(r"(?i)(.+) by ", "")
-                .str.replace(r"(?i) to (.+)", "")
-                .str.replace(r"(?i)\((.+)\)", ""),
-            )
-            .otherwise(None),
-            # --- Punt Blocker Names ----
-            punt_block_player=pl.when(pl.col("type.text").str.contains("Punt"))
-            .then(
-                pl.col("text")
-                .str.extract(r"(?i)punt blocked by (.{0,25})|(?i)blocked by(.+)")
-                .str.replace(r"punt blocked by |for a(.+)", "")
-                .str.replace(r"blocked by(.+)", "")
-                .str.replace(r"blocked(.+)", "")
-                .str.replace(r" for(.+)", "")
-                .str.replace(r",(.+)", "")
-                .str.replace(r"punt blocked by |for a(.+)", ""),
-            )
-            .otherwise(None),
-        )
-
-    @staticmethod
-    def kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
-        return (
-            play_df.with_columns(
-                punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)(.+) yd return of blocked")
-                    .str.replace(r"(?i)blocked|(?i)Blocked", "")
-                    .str.replace(r"(?i)\d+", "")
-                    .str.replace(r"(?i)yd return of", ""),
-                )
-                .otherwise(pl.col("punt_block_player")),
-                # --- Punt Block Returner Names ----
-                punt_block_return_player=pl.when(
-                    (pl.col("type.text").str.contains(r"Punt"))
-                    .and_(pl.col("text").str.contains(r"(?i)blocked"))
-                    .and_(pl.col("text").str.contains(r"(?i)return")),
-                )
-                .then(pl.col("text").str.extract(r"(?i)(.+) return"))
-                .otherwise(None),
-            )
-            .with_columns(
-                punt_block_return_player=pl.struct("punt_block_player", "punt_block_return_player").map_elements(
-                    lambda cols: (
-                        cols["punt_block_return_player"]
-                        .replace(r"(?i)(.+)blocked by", "")
-                        .replace(str(pl.format(r"(?i)blocked by {}", cols["punt_block_player"])), "")
-                        if cols["punt_block_return_player"] is not None
-                        else None
-                    ),
-                    return_dtype=pl.Utf8,
-                ),
-            )
-            .with_columns(
-                punt_block_return_player=pl.col("punt_block_return_player")
-                .str.replace(r"(?i)return(.+)", "")
-                .str.replace(r"(?i)return", "")
-                .str.replace(r"for a TD(.+)|for a SAFETY(.+)", "")
-                .str.replace(r"(?i)blocked by ", "")
-                .str.replace(r", ", ""),
-                # --- Kickoff Names ----
-                kickoff_player=pl.when(pl.col("type.text").str.contains(r"(?i)kickoff"))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side")
-                    .str.replace(r"(?i) on-side| kickoff", ""),
-                )
-                .otherwise(None),
-                # --- Kickoff Returner Names ----
-                kickoff_return_player=pl.when(pl.col("type.text").str.contains(r"(?i)ickoff"))
-                .then(
-                    pl.col("text")
-                    .str.extract(
-                        r"(?i), (.{0,25}) return|(?i), (.{0,25}) fumble|(?i)returned by (.{0,25})|(?i)touchback by (.{0,25})",
-                    )
-                    .str.replace(r", ", "")
-                    .str.replace(r"(?i) return|(?i) fumble|(?i) returned by|(?i) for |(?i)touchback by ", "")
-                    .str.replace(r"\((.+)\)(.+)", ""),
-                )
-                .otherwise(None),
-                # --- Field Goal Kicker Names ----
-                fg_kicker_player=pl.when(pl.col("type.text").str.contains(r"(?i)Field Goal"))
-                .then(
-                    pl.col("text")
-                    .str.extract(
-                        r"(?i)(.{0,25} )\d{0,2} yd field goal|(?i)(.{0,25} )\d{0,2} yd fg|(?i)(.{0,25} )\d{0,2} yard field goal",
-                    )
-                    .str.replace(r"(?i) Yd Field Goal|(?i)Yd FG |(?i)yd FG|(?i) yd FG", "")
-                    .str.replace(r"(\d{1,2})", ""),
-                )
-                .otherwise(None),
-                # --- Field Goal Blocker Names ----
-                fg_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)Field Goal"))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)blocked by (.{0,25})")
-                    .str.replace(r",(.+)", "")
-                    .str.replace(r"blocked by ", "")
-                    .str.replace(r"  (.)+", ""),
-                )
-                .otherwise(None),
-                # --- Field Goal Returner Names ----
-                fg_return_player=pl.when(
-                    (pl.col("type.text").str.contains(r"(?i)Field Goal"))
-                    .and_(pl.col("text").str.contains(r"(?i)blocked by|missed"))
-                    .and_(pl.col("text").str.contains(r"(?i)return")),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)  (.+)")
-                    .str.replace(r"(?i),(.+)", "")
-                    .str.replace(r"(?i)return ", "")
-                    .str.replace(r"(?i)returned ", "")
-                    .str.replace(r"(?i) for (.+)", "")
-                    .str.replace(r"(?i) for (.+)", ""),
-                )
-                .otherwise(None),
-            )
-        )
-
-    @staticmethod
-    def fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
-        return (
-            play_df.with_columns(
-                fg_return_player=pl.when(
-                    (pl.col("type.text").is_in(["Missed Field Goal Return", "Missed Field Goal Return Touchdown"])),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)(.+)return")
-                    .str.replace(r"(?i) return", "")
-                    .str.replace(r"(?i)(.+),", ""),
-                )
-                .otherwise(pl.col("fg_return_player")),
-                # --- Fumble Recovery Names ----
-                fumble_player=pl.when(pl.col("text").str.contains(r"(?i)fumble"))
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)(.{0,25} )fumble|(?i)(.{0,25} )fumble")
-                    .str.replace(r"(?i) fumble(.+)", "")
-                    .str.replace(r"(?i)fumble", "")
-                    .str.replace(r"(?i) yds", "")
-                    .str.replace(r"(?i) yd", "")
-                    .str.replace(r"(?i)yardline", "")
-                    .str.replace(r"(?i) yards|(?i) yard|(?i)for a TD|(?i)or a safety", "")
-                    .str.replace(r"(?i) for ", "")
-                    .str.replace(r"(?i) a safety", "")
-                    .str.replace(r"(?i)r no gain", "")
-                    .str.replace(r"(?i)(.+)(\d{1,2})", "")
-                    .str.replace(r"(?i)(\d{1,2})", "")
-                    .str.replace(r", ", ""),
-                )
-                .otherwise(None),
-            )
-            .with_columns(
-                fumble_player=pl.when(pl.col("type.text") == "Penalty").then(None).otherwise(pl.col("fumble_player")),
-                # --- Forced Fumble Names ----
-                fumble_forced_player=pl.when(
-                    (pl.col("text").str.contains(r"(?i)fumble")).and_(pl.col("text").str.contains(r"(?i)forced by")),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)forced by(.{0,25})")
-                    .str.replace(r"(?i)(.+)forced by", "")
-                    .str.replace(r"(?i)forced by", "")
-                    .str.replace(r"(?i), recove(.+)", "")
-                    .str.replace(r"(?i), re(.+)", "")
-                    .str.replace(r"(?i), fo(.+)", "")
-                    .str.replace(r"(?i), r", "")
-                    .str.replace(r"(?i), ", ""),
-                )
-                .otherwise(None),
-            )
-            .with_columns(
-                fumble_forced_player=pl.when(pl.col("type.text") == "Penalty")
-                .then(None)
-                .otherwise(pl.col("fumble_forced_player")),
-                # --- Fumble Recovered Names ----
-                fumble_recovered_player=pl.when(
-                    (pl.col("text").str.contains(r"(?i)fumble")).and_(pl.col("text").str.contains(r"(?i)recovered by")),
-                )
-                .then(
-                    pl.col("text")
-                    .str.extract(r"(?i)recovered by(.{0,30})")
-                    .str.replace(r"(?i)for a 1ST down", "")
-                    .str.replace(r"(?i)for a 1st down", "")
-                    .str.replace(r"(?i)(.+)recovered", "")
-                    .str.replace(r"(?i)(.+) by", "")
-                    .str.replace(r"(?i), recove(.+)", "")
-                    .str.replace(r"(?i), re(.+)", "")
-                    .str.replace(r"(?i)a 1st down", "")
-                    .str.replace(r"(?i) a 1st down", "")
-                    .str.replace(r"(?i), for(.+)", "")
-                    .str.replace(r"(?i) for a", "")
-                    .str.replace(r"(?i) fo", "")
-                    .str.replace(r"(?i) , r", "")
-                    .str.replace(r"(?i), r", "")
-                    .str.replace(r"(?i)  (.+)", "")
-                    .str.replace(r"(?i) ,", "")
-                    .str.replace(r"(?i)penalty(.+)", "")
-                    .str.replace(r"(?i)for a 1ST down", ""),
-                )
-                .otherwise(None),
-            )
-            .with_columns(
-                fumble_recovered_player=pl.when(pl.col("type.text") == "Penalty")
-                .then(None)
-                .otherwise(pl.col("fumble_recovered_player")),
-            )
-        )
-
-    @staticmethod
-    def offensive_credits(play_df: pl.DataFrame) -> pl.DataFrame:
-        return play_df.with_columns(
-            # ESPN's NFL play text is nflfastR-style -- "(Shotgun) J.Goff pass
-            # short left to A.St. Brown to DET 27 for 5 yards", "J.Gibbs up the
-            # middle to DET 22 for 4 yards", "J.Hurts sacked at PHI 28 for -9
-            # yards" -- so the CFB extractors above ("run for", ".{0,30} pass ")
-            # return null for every rusher, and a formation-prefixed or
-            # sentence-tail string for passers and receivers. Where the NFL
-            # grammar matches it wins; the CFB/legacy value is the fallback.
-            rush_player=_nfl_rush_name(),
-            pass_player=pl.when(pl.col("pass") == True)
-            .then(
-                pl.coalesce(
-                    # the scoring-summary "X Pass From Y for N Yrds" names the
-                    # touchdown's passer; a two-point clause after it may name
-                    # another "Q pass to", so the anchored shape is read first
-                    _abbreviated_name(_NFL_LEGACY_PASSER_RE3),
-                    pl.col("text").str.extract(_NFL_PASSER_RE, 1),
-                    _abbreviated_name(_NFL_LEGACY_PASSER_RE),
-                    _abbreviated_name(_NFL_LEGACY_PASSER_RE2),
-                    _abbreviated_name(_NFL_TAGGED_PASSER_RE),
-                    pl.col("pass_player"),
-                ),
-            )
-            .otherwise(pl.col("pass_player")),
-            # The legacy receiver chain leaves the "X Yd pass from Y" touchdown
-            # form null (its first branch matches and extracts nothing), so a
-            # null receiver on a non-sack, non-interception pass is retried;
-            # the deliberate nulls on sacks stay null. An interception's intended
-            # receiver ("intended for X INTERCEPTED") is the play's receiver, as in
-            # nflverse: he is charged the target.
-            receiver_player=pl.when(
-                (pl.col("pass") == True).and_(pl.col("text").str.contains(_NFL_INTENDED_RE)),
-            )
-            .then(pl.col("text").str.extract(_NFL_INTENDED_RE, 1))
-            .when(
-                (pl.col("pass") == True).and_(pl.col("receiver_player").is_not_null()),
-            )
-            .then(
-                pl.coalesce(
-                    _abbreviated_name(_NFL_LEGACY_RECEIVER_RE3),
-                    pl.col("text").str.replace(_NFL_DIRECT_SNAP_RE, "").str.extract(_NFL_RECEIVER_RE, 1),
-                    _abbreviated_name(_NFL_LEGACY_RECEIVER_RE2),
-                    _abbreviated_name(_NFL_TAGGED_RECEIVER_RE),
-                    # the chain's value still carries its trailing space here
-                    pl.when(pl.col("receiver_player").str.strip_chars().str.contains(_NFL_NAME_SHAPED)).then(
-                        pl.col("receiver_player")
-                    ),
-                ),
+                .str.replace(r"(?i)pass |(?i) sacked by|(?i) sacked for|(?i) incomplete", ""),
             )
             .when(
                 (pl.col("pass") == True)
-                .and_(pl.col("sack_vec") == False)
-                .and_(pl.col("int") == False)
-                .and_(pl.col("text").str.contains(r"Yd (?:TD )?pass")),
+                .and_(pl.col("sack_vec") == True)
+                .and_(pl.col("type.text") != "Passing Touchdown"),
             )
-            .then(_abbreviated_name(_NFL_LEGACY_RECEIVER_RE))
-            .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r" Pass From ")))
-            .then(_abbreviated_name(_NFL_LEGACY_RECEIVER_RE3))
-            .otherwise(pl.col("receiver_player")),
-        )
-
-    @staticmethod
-    def defensive_credits(play_df: pl.DataFrame) -> pl.DataFrame:
-        return _NFLPlayerCredits.pass_breakups(
-            play_df.with_columns(
-                # Defense / special teams, NFL grammar first, CFB extractor as fallback.
-                sack_player1=pl.when(pl.col("sack") == True)
-                .then(
-                    pl.coalesce(
-                        pl.col("text").str.extract(_NFL_SACK_SPLIT_1_RE, 1),
-                        pl.col("text").str.extract(_NFL_SACK_SOLO_RE, 1),
-                        pl.col("sack_player1"),
-                    ),
-                )
-                .otherwise(pl.col("sack_player1")),
-                sack_player2=pl.when(pl.col("sack") == True)
-                .then(pl.coalesce(pl.col("text").str.extract(_NFL_SACK_SPLIT_2_RE, 1), pl.col("sack_player2")))
-                .otherwise(pl.col("sack_player2")),
-                interception_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1),
-                    _abbreviated_name(_NFL_LEGACY_INTERCEPTOR_RE),
-                    _abbreviated_name(_NFL_TAGGED_INTERCEPTOR_RE),
-                    pl.col("interception_player"),
-                ),
-                pass_breakup_player=pl.when(pl.col("type.text") == "Pass Incompletion")
-                .then(pl.coalesce(pl.col("text").str.extract(_NFL_PAREN_NAME_RE, 1), pl.col("pass_breakup_player")))
-                .otherwise(pl.col("pass_breakup_player")),
-                fumble_forced_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_FUMBLE_FORCED_RE, 1),
-                    pl.col("fumble_forced_player"),
-                ),
-                fumble_recovered_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_RECOVERED_BY_RE, 1),
-                    # "FUMBLES (X), and recovers at DAL 29": the carrier kept it
-                    pl.when(pl.col("text").str.contains(r"(?:FUMBLES|MUFFS catch)[^.]*, and recovers"))
-                    .then(pl.col("text").str.extract(_NFL_FUMBLER_RE, 1))
-                    .otherwise(None),
-                    _abbreviated_name(_NFL_TAGGED_RECOVERER_RE),
-                    pl.col("fumble_recovered_player"),
-                ),
-                # a muffed punt is nflverse's fumble (its fumbled_1 is the muffer); a muffed kickoff is not, and
-                # fumble_vec counts neither (on a punt, a muff the receivers keep would read as a lost fumble)
-                fumble_player=pl.when((pl.col("fumble_vec") == True) | _muffed_punt())
-                .then(
-                    pl.coalesce(
-                        pl.col("text").str.extract(_NFL_FUMBLER_RE, 1),
-                        _abbreviated_name(_NFL_TAGGED_FUMBLER_RE),
-                        pl.when(pl.col("sack") == True).then(pl.col("pass_player")).otherwise(None),
-                        # an interception's "T.Lewis to TEN 44 for 8 yards. FUMBLES" is the
-                        # returner's fumble, not the intended receiver's
-                        pl.when(pl.col("int").fill_null(False) == True)
-                        .then(pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1))
-                        .when(pl.col("pass") == True)
-                        .then(pl.col("receiver_player"))
-                        .otherwise(None),
-                        pl.when(pl.col("rush") == True).then(pl.col("rush_player")).otherwise(None),
-                        pl.when(pl.col("fumble_vec") == True).then(_pre_fumble_carrier()),
-                        # the first pass's 25-character window, only when it reads as a name (a return's
-                        # "... (C.Griffin). FUMBLES (C.Griffin)" leaves "(C.Griffin).", the forcer)
-                        pl.when(pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME))
-                        .then(pl.col("fumble_player"))
-                        .otherwise(None),
-                    ),
-                )
-                # no fumble in the ruling that stands (a reversed one): no fumbler either
-                .otherwise(None),
-                # the short return-touchdown text names the returner only: the first pass's "(.+) punt" window reads
-                # him as the punter or kicker, so the name is left to the participants
-                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
-                .then(None)
-                .otherwise(
-                    pl.coalesce(
-                        pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
-                        _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
-                        pl.col("punter_player"),
-                    )
-                ),
-                punt_block_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_PUNT_BLOCK_RE, 1),
-                    pl.col("punt_block_player"),
-                ),
-                punt_return_player=pl.when(pl.col("punt") == True)
-                .then(
-                    pl.coalesce(
-                        pl.col("text").str.extract(_NFL_PUNT_RETURNER_RE, 1),
-                        pl.col("text").str.extract(_NFL_FAIR_CATCH_RE, 1),
-                        _abbreviated_name(_NFL_TAGGED_PUNT_RETURNER_RE),
-                        _abbreviated_name(_NFL_LEGACY_PUNT_RETURNER_RE),
-                        pl.col("punt_return_player"),
-                    ),
-                )
-                .otherwise(pl.col("punt_return_player")),
-                kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
-                .then(None)
-                .otherwise(pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player"))),
-                kickoff_return_player=pl.when(pl.col("kickoff_play") == True)
-                .then(
-                    pl.coalesce(
-                        pl.col("text").str.extract(_NFL_KICK_RETURNER_RE, 1),
-                        _abbreviated_name(_NFL_TAGGED_KICK_RETURNER_RE),
-                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),
-                        pl.col("kickoff_return_player"),
-                    ),
-                )
-                .otherwise(pl.col("kickoff_return_player")),
-                fg_kicker_player=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_FG_KICKER_RE, 1),
-                    _abbreviated_name(_NFL_LEGACY_FG_KICKER_RE),
-                    _abbreviated_name(_NFL_TAGGED_FG_KICKER_RE),
-                    pl.col("fg_kicker_player"),
-                ),
-                fg_block_player=pl.coalesce(pl.col("text").str.extract(_NFL_FG_BLOCK_RE, 1), pl.col("fg_block_player")),
-                xp_kicker_player_name=pl.coalesce(
-                    pl.col("text").str.extract(_NFL_XP_KICKER_RE, 1),
-                    _abbreviated_name(_NFL_LEGACY_XP_KICKER_RE),
-                    _abbreviated_name(_NFL_TAGGED_XP_KICKER_RE),
-                ),
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)(.{0,30} )sacked by|(?i)(.{0,30} )sacked for")
+                .str.replace(r"(?i)pass |(?i) sacked by|(?i) sacked for|(?i) incomplete", ""),
             )
+            .when((pl.col("pass") == True).and_(pl.col("type.text") == "Passing Touchdown"))
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)pass from(.+)")
+                .str.replace(r"pass from", "")
+                .str.replace(r" \((.+)\)", "")
+                .str.replace(r" \,", ""),
+            )
+            .otherwise(None),
         )
+        .pipe(_add_pass_names)
+        .with_columns(
+            receiver_player=pl.col("receiver_player")
+            .str.replace(r"(?i) &", "")
+            .str.replace(r"(?i)A&M", "")
+            .str.replace(r"(?i) ST", "")
+            .str.replace(r"(?i) GA", "")
+            .str.replace(r"(?i) UL", "")
+            .str.replace(r"(?i) FL", "")
+            .str.replace(r"(?i) OH", "")
+            .str.replace(r"(?i) NC", "")
+            .str.replace(r'(?i) "', "")
+            .str.replace(r"(?i) \\u00c9", "")
+            .str.replace(r"(?i) fumbled,", "")
+            .str.replace(r"(?i)the (.+)", "")
+            .str.replace(r"(?i)pass incomplete to", "")
+            .str.replace(r"(?i)(.+)pass incomplete", "")
+            .str.replace(r"(?i)pass incomplete", "")
+            .str.replace(r"(?i) \((.+)\)", ""),
+            # --- Sack Names -----
+            sack_players=pl.when(
+                (pl.col("sack") == True).or_((pl.col("fumble_vec") == True).and_(pl.col("pass") == True)),
+            )
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)sacked by(.+)")
+                .str.replace(r"for (.+)", "")
+                .str.replace(r"(.+) by ", "")
+                .str.replace(r" at the (.+)", ""),
+            )
+            .otherwise(None),
+        )
+    )
 
-    @staticmethod
-    def pass_breakups(play_df: pl.DataFrame) -> pl.DataFrame:
-        return play_df.with_columns(
-            # An incompletion with a named defender is a pass defensed (nflfastR's
-            # pass_defense_1); the CFB feed spells it "broken up by", the NFL feed
-            # does not.
-            pass_breakup=(pl.col("pass_breakup") == True).or_(
-                (pl.col("type.text") == "Pass Incompletion").and_(pl.col("pass_breakup_player").is_not_null()),
+
+def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
+    return play_df.with_columns(
+        sack_player1=pl.col("sack_players").str.replace(r"and (.+)", ""),
+        sack_player2=pl.when(pl.col("sack_players").str.contains(r"and (.+)"))
+        .then(pl.col("sack_players").str.replace(r"(.+) and", ""))
+        .otherwise(None),
+        # --- Interception Names -----
+        interception_player=pl.when(pl.col("text").str.contains(r"Yd Interception Return"))
+        .then(
+            pl.col("text")
+            .str.extract(
+                r"(?i)(.{0,25} )\d{0,2} Yd Interception Return|(?i)(.{0,25} )\d{0,2} yd interception return",
+            )
+            .str.replace(r"return (.+)", "")
+            .str.replace(r"(.+) intercepted", "")
+            .str.replace(r"intercepted", "")
+            .str.replace(r"Yd Interception Return", "")
+            .str.replace(r"for a 1st down", "")
+            .str.replace(r"(\d{1,2})", "")
+            .str.replace(r"for a TD", "")
+            .str.replace(r"at the (.+)", "")
+            .str.replace(r" by ", ""),
+        )
+        .when(
+            (
+                (pl.col("type.text") == "Interception Return").or_(
+                    pl.col("type.text") == "Interception Return Touchdown",
+                )
+            ).and_(pl.col("pass") == True),
+        )
+        .then(pl.col("text").str.extract(r"(?i)intercepted (.+)"))
+        .otherwise(None),
+        # --- Pass Breakup Players ----
+        pass_breakup_player=pl.when(pl.col("pass") == True)
+        .then(
+            pl.col("text")
+            .str.extract(r"(?i)broken up by (.+)")
+            .str.replace(r"(.+) broken up by", "")
+            .str.replace(r"broken up by", "")
+            .str.replace(r"Penalty(.+)", "")
+            .str.replace(r"SOUTH FLORIDA", "")
+            .str.replace(r"WEST VIRGINIA", "")
+            .str.replace(r"MISSISSIPPI ST", "")
+            .str.replace(r"CAMPBELL", "")
+            .str.replace(r"COASTL CAROLINA", ""),
+        )
+        .otherwise(None),
+        # --- Punter Names ----
+        punter_player=pl.when(pl.col("type.text").str.contains("Punt"))
+        .then(
+            pl.col("text")
+            .str.extract(r"(?i)(.{0,30}) punt|(?i)Punt by (.{0,30})")
+            .str.replace(r"(?i) punt", "")
+            .str.replace(r"(?i) for(.+)", "")
+            .str.replace(r"(?i)Punt by ", "")
+            .str.replace(r"(?i)\((.+)\)", "")
+            .str.replace(r"(?i) returned \d+", "")
+            .str.replace(r"(?i) returned", "")
+            .str.replace(r"(?i) no return", ""),
+        )
+        .otherwise(None),
+        # --- Punt Returner Names ----
+        punt_return_player=pl.when(pl.col("type.text").str.contains("Punt"))
+        .then(
+            pl.col("text")
+            .str.extract(
+                r"(?i), (.{0,25}) returns|(?i)fair catch by (.{0,25})|(?i), returned by (.{0,25})|(?i)yards by (.{0,30})|(?i) return by (.{0,25})",
+            )
+            .str.replace(r"(?i), ", "")
+            .str.replace(r"(?i) returns", "")
+            .str.replace(r"(?i) returned", "")
+            .str.replace(r"(?i) return", "")
+            .str.replace(r"(?i)fair catch by", "")
+            .str.replace(r"(?i) at (.+)", "")
+            .str.replace(r"(?i) for (.+)", "")
+            .str.replace(r"(?i)(.+) by ", "")
+            .str.replace(r"(?i) to (.+)", "")
+            .str.replace(r"(?i)\((.+)\)", ""),
+        )
+        .otherwise(None),
+        # --- Punt Blocker Names ----
+        punt_block_player=pl.when(pl.col("type.text").str.contains("Punt"))
+        .then(
+            pl.col("text")
+            .str.extract(r"(?i)punt blocked by (.{0,25})|(?i)blocked by(.+)")
+            .str.replace(r"punt blocked by |for a(.+)", "")
+            .str.replace(r"blocked by(.+)", "")
+            .str.replace(r"blocked(.+)", "")
+            .str.replace(r" for(.+)", "")
+            .str.replace(r",(.+)", "")
+            .str.replace(r"punt blocked by |for a(.+)", ""),
+        )
+        .otherwise(None),
+    )
+
+
+def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
+    return (
+        play_df.with_columns(
+            punt_block_player=pl.when((pl.col("type.text").str.contains(r"(?i)yd return of blocked punt")))
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)(.+) yd return of blocked")
+                .str.replace(r"(?i)blocked|(?i)Blocked", "")
+                .str.replace(r"(?i)\d+", "")
+                .str.replace(r"(?i)yd return of", ""),
+            )
+            .otherwise(pl.col("punt_block_player")),
+            # --- Punt Block Returner Names ----
+            punt_block_return_player=pl.when(
+                (pl.col("type.text").str.contains(r"Punt"))
+                .and_(pl.col("text").str.contains(r"(?i)blocked"))
+                .and_(pl.col("text").str.contains(r"(?i)return")),
+            )
+            .then(pl.col("text").str.extract(r"(?i)(.+) return"))
+            .otherwise(None),
+        )
+        .with_columns(
+            punt_block_return_player=pl.struct("punt_block_player", "punt_block_return_player").map_elements(
+                lambda cols: (
+                    cols["punt_block_return_player"]
+                    .replace(r"(?i)(.+)blocked by", "")
+                    .replace(str(pl.format(r"(?i)blocked by {}", cols["punt_block_player"])), "")
+                    if cols["punt_block_return_player"] is not None
+                    else None
+                ),
+                return_dtype=pl.Utf8,
             ),
         )
-
-    @staticmethod
-    def publish_names(play_df: pl.DataFrame) -> pl.DataFrame:
-        return play_df.with_columns(
-            ## Extract player names
-            passer_player_name=pl.col("pass_player").str.strip_chars(),
-            rusher_player_name=_aborted_snap_carrier().str.strip_chars(),
-            receiver_player_name=pl.col("receiver_player").str.strip_chars(),
-            sack_player_name=pl.col("sack_player1").str.strip_chars(),
-            sack_player_name2=pl.col("sack_player2").str.strip_chars(),
-            pass_breakup_player_name=pl.col("pass_breakup_player").str.strip_chars(),
-            interception_player_name=pl.col("interception_player").str.strip_chars(),
-            fg_kicker_player_name=pl.col("fg_kicker_player").str.strip_chars(),
-            fg_block_player_name=pl.col("fg_block_player").str.strip_chars(),
-            fg_return_player_name=pl.col("fg_return_player").str.strip_chars(),
-            kickoff_player_name=pl.col("kickoff_player").str.strip_chars(),
-            kickoff_return_player_name=pl.col("kickoff_return_player").str.strip_chars(),
-            punter_player_name=pl.col("punter_player").str.strip_chars(),
-            punt_block_player_name=pl.col("punt_block_player").str.strip_chars(),
-            punt_return_player_name=pl.col("punt_return_player").str.strip_chars(),
-            punt_block_return_player_name=pl.col("punt_block_return_player").str.strip_chars(),
-            # a return's fumbler is its returner: "B.Witherspoon to JAX 28 for 20 yards (C.Griffin). FUMBLES"
-            fumble_player_name=pl.coalesce(
-                pl.col("fumble_player"),
-                pl.when(pl.col("fumble_vec") == True).then(pl.coalesce("kickoff_return_player", "punt_return_player")),
-            ).str.strip_chars(),
-            fumble_forced_player_name=pl.col("fumble_forced_player").str.strip_chars(),
-            fumble_recovered_player_name=pl.col("fumble_recovered_player").str.strip_chars(),
-        ).drop(
-            [
-                "rush_player",
-                "receiver_player",
-                "pass_player",
-                "sack_player1",
-                "sack_player2",
-                "pass_breakup_player",
-                "interception_player",
-                "punter_player",
-                "fg_kicker_player",
-                "fg_block_player",
-                "fg_return_player",
-                "kickoff_player",
-                "kickoff_return_player",
-                "punt_return_player",
-                "punt_block_player",
-                "punt_block_return_player",
-                "fumble_player",
-                "fumble_forced_player",
-                "fumble_recovered_player",
-            ],
+        .with_columns(
+            punt_block_return_player=pl.col("punt_block_return_player")
+            .str.replace(r"(?i)return(.+)", "")
+            .str.replace(r"(?i)return", "")
+            .str.replace(r"for a TD(.+)|for a SAFETY(.+)", "")
+            .str.replace(r"(?i)blocked by ", "")
+            .str.replace(r", ", ""),
+            # --- Kickoff Names ----
+            kickoff_player=pl.when(pl.col("type.text").str.contains(r"(?i)kickoff"))
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side")
+                .str.replace(r"(?i) on-side| kickoff", ""),
+            )
+            .otherwise(None),
+            # --- Kickoff Returner Names ----
+            kickoff_return_player=pl.when(pl.col("type.text").str.contains(r"(?i)ickoff"))
+            .then(
+                pl.col("text")
+                .str.extract(
+                    r"(?i), (.{0,25}) return|(?i), (.{0,25}) fumble|(?i)returned by (.{0,25})|(?i)touchback by (.{0,25})",
+                )
+                .str.replace(r", ", "")
+                .str.replace(r"(?i) return|(?i) fumble|(?i) returned by|(?i) for |(?i)touchback by ", "")
+                .str.replace(r"\((.+)\)(.+)", ""),
+            )
+            .otherwise(None),
+            # --- Field Goal Kicker Names ----
+            fg_kicker_player=pl.when(pl.col("type.text").str.contains(r"(?i)Field Goal"))
+            .then(
+                pl.col("text")
+                .str.extract(
+                    r"(?i)(.{0,25} )\d{0,2} yd field goal|(?i)(.{0,25} )\d{0,2} yd fg|(?i)(.{0,25} )\d{0,2} yard field goal",
+                )
+                .str.replace(r"(?i) Yd Field Goal|(?i)Yd FG |(?i)yd FG|(?i) yd FG", "")
+                .str.replace(r"(\d{1,2})", ""),
+            )
+            .otherwise(None),
+            # --- Field Goal Blocker Names ----
+            fg_block_player=pl.when(pl.col("type.text").str.contains(r"(?i)Field Goal"))
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)blocked by (.{0,25})")
+                .str.replace(r",(.+)", "")
+                .str.replace(r"blocked by ", "")
+                .str.replace(r"  (.)+", ""),
+            )
+            .otherwise(None),
+            # --- Field Goal Returner Names ----
+            fg_return_player=pl.when(
+                (pl.col("type.text").str.contains(r"(?i)Field Goal"))
+                .and_(pl.col("text").str.contains(r"(?i)blocked by|missed"))
+                .and_(pl.col("text").str.contains(r"(?i)return")),
+            )
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)  (.+)")
+                .str.replace(r"(?i),(.+)", "")
+                .str.replace(r"(?i)return ", "")
+                .str.replace(r"(?i)returned ", "")
+                .str.replace(r"(?i) for (.+)", "")
+                .str.replace(r"(?i) for (.+)", ""),
+            )
+            .otherwise(None),
         )
+    )
+
+
+def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
+    return (
+        play_df.with_columns(
+            fg_return_player=pl.when(
+                (pl.col("type.text").is_in(["Missed Field Goal Return", "Missed Field Goal Return Touchdown"])),
+            )
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)(.+)return")
+                .str.replace(r"(?i) return", "")
+                .str.replace(r"(?i)(.+),", ""),
+            )
+            .otherwise(pl.col("fg_return_player")),
+            # --- Fumble Recovery Names ----
+            fumble_player=pl.when(pl.col("text").str.contains(r"(?i)fumble"))
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)(.{0,25} )fumble|(?i)(.{0,25} )fumble")
+                .str.replace(r"(?i) fumble(.+)", "")
+                .str.replace(r"(?i)fumble", "")
+                .str.replace(r"(?i) yds", "")
+                .str.replace(r"(?i) yd", "")
+                .str.replace(r"(?i)yardline", "")
+                .str.replace(r"(?i) yards|(?i) yard|(?i)for a TD|(?i)or a safety", "")
+                .str.replace(r"(?i) for ", "")
+                .str.replace(r"(?i) a safety", "")
+                .str.replace(r"(?i)r no gain", "")
+                .str.replace(r"(?i)(.+)(\d{1,2})", "")
+                .str.replace(r"(?i)(\d{1,2})", "")
+                .str.replace(r", ", ""),
+            )
+            .otherwise(None),
+        )
+        .with_columns(
+            fumble_player=pl.when(pl.col("type.text") == "Penalty").then(None).otherwise(pl.col("fumble_player")),
+            # --- Forced Fumble Names ----
+            fumble_forced_player=pl.when(
+                (pl.col("text").str.contains(r"(?i)fumble")).and_(pl.col("text").str.contains(r"(?i)forced by")),
+            )
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)forced by(.{0,25})")
+                .str.replace(r"(?i)(.+)forced by", "")
+                .str.replace(r"(?i)forced by", "")
+                .str.replace(r"(?i), recove(.+)", "")
+                .str.replace(r"(?i), re(.+)", "")
+                .str.replace(r"(?i), fo(.+)", "")
+                .str.replace(r"(?i), r", "")
+                .str.replace(r"(?i), ", ""),
+            )
+            .otherwise(None),
+        )
+        .with_columns(
+            fumble_forced_player=pl.when(pl.col("type.text") == "Penalty")
+            .then(None)
+            .otherwise(pl.col("fumble_forced_player")),
+            # --- Fumble Recovered Names ----
+            fumble_recovered_player=pl.when(
+                (pl.col("text").str.contains(r"(?i)fumble")).and_(pl.col("text").str.contains(r"(?i)recovered by")),
+            )
+            .then(
+                pl.col("text")
+                .str.extract(r"(?i)recovered by(.{0,30})")
+                .str.replace(r"(?i)for a 1ST down", "")
+                .str.replace(r"(?i)for a 1st down", "")
+                .str.replace(r"(?i)(.+)recovered", "")
+                .str.replace(r"(?i)(.+) by", "")
+                .str.replace(r"(?i), recove(.+)", "")
+                .str.replace(r"(?i), re(.+)", "")
+                .str.replace(r"(?i)a 1st down", "")
+                .str.replace(r"(?i) a 1st down", "")
+                .str.replace(r"(?i), for(.+)", "")
+                .str.replace(r"(?i) for a", "")
+                .str.replace(r"(?i) fo", "")
+                .str.replace(r"(?i) , r", "")
+                .str.replace(r"(?i), r", "")
+                .str.replace(r"(?i)  (.+)", "")
+                .str.replace(r"(?i) ,", "")
+                .str.replace(r"(?i)penalty(.+)", "")
+                .str.replace(r"(?i)for a 1ST down", ""),
+            )
+            .otherwise(None),
+        )
+        .with_columns(
+            fumble_recovered_player=pl.when(pl.col("type.text") == "Penalty")
+            .then(None)
+            .otherwise(pl.col("fumble_recovered_player")),
+        )
+    )
+
+
+def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
+    return play_df.with_columns(
+        # ESPN's NFL play text is nflfastR-style -- "(Shotgun) J.Goff pass
+        # short left to A.St. Brown to DET 27 for 5 yards", "J.Gibbs up the
+        # middle to DET 22 for 4 yards", "J.Hurts sacked at PHI 28 for -9
+        # yards" -- so the CFB extractors above ("run for", ".{0,30} pass ")
+        # return null for every rusher, and a formation-prefixed or
+        # sentence-tail string for passers and receivers. Where the NFL
+        # grammar matches it wins; the CFB/legacy value is the fallback.
+        rush_player=_nfl_rush_name(),
+        pass_player=pl.when(pl.col("pass") == True)
+        .then(
+            pl.coalesce(
+                # the scoring-summary "X Pass From Y for N Yrds" names the
+                # touchdown's passer; a two-point clause after it may name
+                # another "Q pass to", so the anchored shape is read first
+                _abbreviated_name(_NFL_LEGACY_PASSER_RE3),
+                pl.col("text").str.extract(_NFL_PASSER_RE, 1),
+                _abbreviated_name(_NFL_LEGACY_PASSER_RE),
+                _abbreviated_name(_NFL_LEGACY_PASSER_RE2),
+                _abbreviated_name(_NFL_TAGGED_PASSER_RE),
+                pl.col("pass_player"),
+            ),
+        )
+        .otherwise(pl.col("pass_player")),
+        # The legacy receiver chain leaves the "X Yd pass from Y" touchdown
+        # form null (its first branch matches and extracts nothing), so a
+        # null receiver on a non-sack, non-interception pass is retried;
+        # the deliberate nulls on sacks stay null. An interception's intended
+        # receiver ("intended for X INTERCEPTED") is the play's receiver, as in
+        # nflverse: he is charged the target.
+        receiver_player=pl.when(
+            (pl.col("pass") == True).and_(pl.col("text").str.contains(_NFL_INTENDED_RE)),
+        )
+        .then(pl.col("text").str.extract(_NFL_INTENDED_RE, 1))
+        .when(
+            (pl.col("pass") == True).and_(pl.col("receiver_player").is_not_null()),
+        )
+        .then(
+            pl.coalesce(
+                _abbreviated_name(_NFL_LEGACY_RECEIVER_RE3),
+                pl.col("text").str.replace(_NFL_DIRECT_SNAP_RE, "").str.extract(_NFL_RECEIVER_RE, 1),
+                _abbreviated_name(_NFL_LEGACY_RECEIVER_RE2),
+                _abbreviated_name(_NFL_TAGGED_RECEIVER_RE),
+                # the chain's value still carries its trailing space here
+                pl.when(pl.col("receiver_player").str.strip_chars().str.contains(_NFL_NAME_SHAPED)).then(
+                    pl.col("receiver_player")
+                ),
+            ),
+        )
+        .when(
+            (pl.col("pass") == True)
+            .and_(pl.col("sack_vec") == False)
+            .and_(pl.col("int") == False)
+            .and_(pl.col("text").str.contains(r"Yd (?:TD )?pass")),
+        )
+        .then(_abbreviated_name(_NFL_LEGACY_RECEIVER_RE))
+        .when((pl.col("pass") == True).and_(pl.col("text").str.contains(r" Pass From ")))
+        .then(_abbreviated_name(_NFL_LEGACY_RECEIVER_RE3))
+        .otherwise(pl.col("receiver_player")),
+    )
+
+
+def _credit_defense(play_df: pl.DataFrame) -> pl.DataFrame:
+    return _credit_pass_breakups(
+        play_df.with_columns(
+            # Defense / special teams, NFL grammar first, CFB extractor as fallback.
+            sack_player1=pl.when(pl.col("sack") == True)
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_NFL_SACK_SPLIT_1_RE, 1),
+                    pl.col("text").str.extract(_NFL_SACK_SOLO_RE, 1),
+                    pl.col("sack_player1"),
+                ),
+            )
+            .otherwise(pl.col("sack_player1")),
+            sack_player2=pl.when(pl.col("sack") == True)
+            .then(pl.coalesce(pl.col("text").str.extract(_NFL_SACK_SPLIT_2_RE, 1), pl.col("sack_player2")))
+            .otherwise(pl.col("sack_player2")),
+            interception_player=pl.coalesce(
+                pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1),
+                _abbreviated_name(_NFL_LEGACY_INTERCEPTOR_RE),
+                _abbreviated_name(_NFL_TAGGED_INTERCEPTOR_RE),
+                pl.col("interception_player"),
+            ),
+            pass_breakup_player=pl.when(pl.col("type.text") == "Pass Incompletion")
+            .then(pl.coalesce(pl.col("text").str.extract(_NFL_PAREN_NAME_RE, 1), pl.col("pass_breakup_player")))
+            .otherwise(pl.col("pass_breakup_player")),
+            fumble_forced_player=pl.coalesce(
+                pl.col("text").str.extract(_NFL_FUMBLE_FORCED_RE, 1),
+                pl.col("fumble_forced_player"),
+            ),
+            fumble_recovered_player=pl.coalesce(
+                pl.col("text").str.extract(_NFL_RECOVERED_BY_RE, 1),
+                # "FUMBLES (X), and recovers at DAL 29": the carrier kept it
+                pl.when(pl.col("text").str.contains(r"(?:FUMBLES|MUFFS catch)[^.]*, and recovers"))
+                .then(pl.col("text").str.extract(_NFL_FUMBLER_RE, 1))
+                .otherwise(None),
+                _abbreviated_name(_NFL_TAGGED_RECOVERER_RE),
+                pl.col("fumble_recovered_player"),
+            ),
+            # a muffed punt is nflverse's fumble (its fumbled_1 is the muffer); a muffed kickoff is not, and
+            # fumble_vec counts neither (on a punt, a muff the receivers keep would read as a lost fumble)
+            fumble_player=pl.when((pl.col("fumble_vec") == True) | _muffed_punt())
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_NFL_FUMBLER_RE, 1),
+                    _abbreviated_name(_NFL_TAGGED_FUMBLER_RE),
+                    pl.when(pl.col("sack") == True).then(pl.col("pass_player")).otherwise(None),
+                    # an interception's "T.Lewis to TEN 44 for 8 yards. FUMBLES" is the
+                    # returner's fumble, not the intended receiver's
+                    pl.when(pl.col("int").fill_null(False) == True)
+                    .then(pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1))
+                    .when(pl.col("pass") == True)
+                    .then(pl.col("receiver_player"))
+                    .otherwise(None),
+                    pl.when(pl.col("rush") == True).then(pl.col("rush_player")).otherwise(None),
+                    pl.when(pl.col("fumble_vec") == True).then(_pre_fumble_carrier()),
+                    # the first pass's 25-character window, only when it reads as a name (a return's
+                    # "... (C.Griffin). FUMBLES (C.Griffin)" leaves "(C.Griffin).", the forcer)
+                    pl.when(pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME))
+                    .then(pl.col("fumble_player"))
+                    .otherwise(None),
+                ),
+            )
+            # no fumble in the ruling that stands (a reversed one): no fumbler either
+            .otherwise(None),
+            # the short return-touchdown text names the returner only: the first pass's "(.+) punt" window reads
+            # him as the punter or kicker, so the name is left to the participants
+            punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
+            .then(None)
+            .otherwise(
+                pl.coalesce(
+                    pl.col("text").str.extract(_NFL_PUNTER_RE, 1),
+                    _abbreviated_name(_NFL_TAGGED_PUNTER_RE),
+                    pl.col("punter_player"),
+                )
+            ),
+            punt_block_player=pl.coalesce(
+                pl.col("text").str.extract(_NFL_PUNT_BLOCK_RE, 1),
+                pl.col("punt_block_player"),
+            ),
+            punt_return_player=pl.when(pl.col("punt") == True)
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_NFL_PUNT_RETURNER_RE, 1),
+                    pl.col("text").str.extract(_NFL_FAIR_CATCH_RE, 1),
+                    _abbreviated_name(_NFL_TAGGED_PUNT_RETURNER_RE),
+                    _abbreviated_name(_NFL_LEGACY_PUNT_RETURNER_RE),
+                    pl.col("punt_return_player"),
+                ),
+            )
+            .otherwise(pl.col("punt_return_player")),
+            kickoff_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_KICK_RETURN_YDS_RE))
+            .then(None)
+            .otherwise(pl.coalesce(pl.col("text").str.extract(_NFL_KICKER_RE, 1), pl.col("kickoff_player"))),
+            kickoff_return_player=pl.when(pl.col("kickoff_play") == True)
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_NFL_KICK_RETURNER_RE, 1),
+                    _abbreviated_name(_NFL_TAGGED_KICK_RETURNER_RE),
+                    _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),
+                    pl.col("kickoff_return_player"),
+                ),
+            )
+            .otherwise(pl.col("kickoff_return_player")),
+            fg_kicker_player=pl.coalesce(
+                pl.col("text").str.extract(_NFL_FG_KICKER_RE, 1),
+                _abbreviated_name(_NFL_LEGACY_FG_KICKER_RE),
+                _abbreviated_name(_NFL_TAGGED_FG_KICKER_RE),
+                pl.col("fg_kicker_player"),
+            ),
+            fg_block_player=pl.coalesce(pl.col("text").str.extract(_NFL_FG_BLOCK_RE, 1), pl.col("fg_block_player")),
+            xp_kicker_player_name=pl.coalesce(
+                pl.col("text").str.extract(_NFL_XP_KICKER_RE, 1),
+                _abbreviated_name(_NFL_LEGACY_XP_KICKER_RE),
+                _abbreviated_name(_NFL_TAGGED_XP_KICKER_RE),
+            ),
+        )
+    )
+
+
+def _credit_pass_breakups(play_df: pl.DataFrame) -> pl.DataFrame:
+    return play_df.with_columns(
+        # An incompletion with a named defender is a pass defensed (nflfastR's
+        # pass_defense_1); the CFB feed spells it "broken up by", the NFL feed
+        # does not.
+        pass_breakup=(pl.col("pass_breakup") == True).or_(
+            (pl.col("type.text") == "Pass Incompletion").and_(pl.col("pass_breakup_player").is_not_null()),
+        ),
+    )
+
+
+def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
+    return play_df.with_columns(
+        ## Extract player names
+        passer_player_name=pl.col("pass_player").str.strip_chars(),
+        rusher_player_name=_aborted_snap_carrier().str.strip_chars(),
+        receiver_player_name=pl.col("receiver_player").str.strip_chars(),
+        sack_player_name=pl.col("sack_player1").str.strip_chars(),
+        sack_player_name2=pl.col("sack_player2").str.strip_chars(),
+        pass_breakup_player_name=pl.col("pass_breakup_player").str.strip_chars(),
+        interception_player_name=pl.col("interception_player").str.strip_chars(),
+        fg_kicker_player_name=pl.col("fg_kicker_player").str.strip_chars(),
+        fg_block_player_name=pl.col("fg_block_player").str.strip_chars(),
+        fg_return_player_name=pl.col("fg_return_player").str.strip_chars(),
+        kickoff_player_name=pl.col("kickoff_player").str.strip_chars(),
+        kickoff_return_player_name=pl.col("kickoff_return_player").str.strip_chars(),
+        punter_player_name=pl.col("punter_player").str.strip_chars(),
+        punt_block_player_name=pl.col("punt_block_player").str.strip_chars(),
+        punt_return_player_name=pl.col("punt_return_player").str.strip_chars(),
+        punt_block_return_player_name=pl.col("punt_block_return_player").str.strip_chars(),
+        # a return's fumbler is its returner: "B.Witherspoon to JAX 28 for 20 yards (C.Griffin). FUMBLES"
+        fumble_player_name=pl.coalesce(
+            pl.col("fumble_player"),
+            pl.when(pl.col("fumble_vec") == True).then(pl.coalesce("kickoff_return_player", "punt_return_player")),
+        ).str.strip_chars(),
+        fumble_forced_player_name=pl.col("fumble_forced_player").str.strip_chars(),
+        fumble_recovered_player_name=pl.col("fumble_recovered_player").str.strip_chars(),
+    ).drop(
+        [
+            "rush_player",
+            "receiver_player",
+            "pass_player",
+            "sack_player1",
+            "sack_player2",
+            "pass_breakup_player",
+            "interception_player",
+            "punter_player",
+            "fg_kicker_player",
+            "fg_block_player",
+            "fg_return_player",
+            "kickoff_player",
+            "kickoff_return_player",
+            "punt_return_player",
+            "punt_block_player",
+            "punt_block_return_player",
+            "fumble_player",
+            "fumble_forced_player",
+            "fumble_recovered_player",
+        ],
+    )
 
 
 class NFLPlayProcess(object):
@@ -6130,13 +6126,13 @@ class NFLPlayProcess(object):
 
     def __add_player_cols(self, play_df: pl.DataFrame) -> pl.DataFrame:
         return (
-            play_df.pipe(_NFLPlayerCredits.pass_and_rush)
-            .pipe(_NFLPlayerCredits.defenders_and_punts)
-            .pipe(_NFLPlayerCredits.kick_returns)
-            .pipe(_NFLPlayerCredits.fumbles)
-            .pipe(_NFLPlayerCredits.offensive_credits)
-            .pipe(_NFLPlayerCredits.defensive_credits)
-            .pipe(_NFLPlayerCredits.publish_names)
+            play_df.pipe(_credit_pass_and_rush)
+            .pipe(_credit_defenders_and_punts)
+            .pipe(_credit_kick_returns)
+            .pipe(_credit_fumbles)
+            .pipe(_credit_offense)
+            .pipe(_credit_defense)
+            .pipe(_publish_player_names)
         )
 
     def __add_two_pt_probs(self, play_df: pl.DataFrame) -> pl.DataFrame:

@@ -15643,8 +15643,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
-  mutant: '                        pl.lit(None, dtype=pl.Utf8),'
+  snippet: '                    _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
+  mutant: '                    pl.lit(None, dtype=pl.Utf8),'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
@@ -15683,8 +15683,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
-  mutant: '                punter_player=pl.when(pl.lit(False))'
+  snippet: '            punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
+  mutant: '            punter_player=pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
