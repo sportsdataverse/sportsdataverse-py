@@ -559,7 +559,9 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     # "Cyr out at first p to 2b to 1b": the batter's own out carries no verb of its own. A runner's says how he was out,
     # and names no throw from the infield to the bag otherwise.
     at_first = (
-        (kind == "out") & text.str.contains(r"^\D*?\bout at first\b") & ~text.str.contains(r"picked off|caught|pickoff")
+        (kind == "out")
+        & text.str.contains(r"^\D*?\bout (?:at first|on batter's interference)\b")
+        & ~text.str.contains(r"picked off|caught|pickoff")
     )
     pa = kind.is_in(list(_NCAA_PA)) | at_first
     count = {
@@ -583,7 +585,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     own = {
         **count,
         "sb": _n(kind == "stolen_base"),
-        "cs": _n((kind == "out") & text.str.contains("caught stealing")),
+        "cs": _n((kind.is_in(["out", "caught_stealing"])) & text.str.contains("caught stealing")),
     }
     named = p.with_columns(player_id=_surname(c("batter"))).filter(c("player_id").is_not_null())
     runs = (

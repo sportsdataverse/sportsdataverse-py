@@ -192,6 +192,10 @@ def pwhl_pbp(game_id: int, return_as_pandas: bool = False) -> Any:
     boxscore shots-on-goal totals, while dropping flagged rows yields a
     deduplicated event stream. See :func:`sportsdataverse.hockeytech._parsers.parse_pbp`.
 
+    Shooters and blockers: ``player_*`` is the shooter on a ``shot``, ``blocked_shot``, ``penaltyshot`` and
+    ``shootout`` row, and ``player_two_*`` the blocker on a ``blocked_shot`` row (its team is the other side; ``team_id``
+    stays the shooter's). A scored penalty shot has its own ``goal`` row, so it is a goal twin; a shootout goal has none.
+
     The three network fetches (PBP payload, game summary meta, and shift data)
     all go through the module-level ``hockeytech_api`` reference so tests can
     monkeypatch ``sportsdataverse.pwhl.pwhl_api.hockeytech_api`` to intercept

@@ -1,10 +1,10 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–streaks"
-sidebar_label: "HockeyTech / LeagueStat: game_corsi–streaks"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats"
+sidebar_label: "HockeyTech / LeagueStat: game_corsi–stats"
 sidebar_position: 2
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–streaks — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–streaks
+# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats
 
 ### pwhl_game_corsi {#pwhl_game_corsi}
 
@@ -309,6 +309,10 @@ twin `shot` row for (nearly) every goal. The twin shot row is flagged
 `is_goal_twin = True` — shot rows (twins included) match the official
 boxscore shots-on-goal totals, while dropping flagged rows yields a
 deduplicated event stream. See `sportsdataverse.hockeytech._parsers.parse_pbp`.
+
+Shooters and blockers: `player_*` is the shooter on a `shot`, `blocked_shot`, `penaltyshot` and
+`shootout` row, and `player_two_*` the blocker on a `blocked_shot` row (its team is the other side; `team_id`
+stays the shooter's). A scored penalty shot has its own `goal` row, so it is a goal twin; a shootout goal has none.
 
 The three network fetches (PBP payload, game summary meta, and shift data)
 all go through the module-level `hockeytech_api` reference so tests can
@@ -1302,33 +1306,6 @@ One row per player for that season and position, as the feed ships it (~90 colum
 ```python
 from sportsdataverse.pwhl import pwhl_stats
 df = pwhl_stats(season=2025)
-
-# Next step
-
-print(df.shape)
-```
-
-### pwhl_streaks {#pwhl_streaks}
-
-`pwhl_streaks(return_as_pandas: 'bool' = False) -> 'Any'`
-
-Current PWHL player/team streaks — **non-functional: no such upstream view**.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `return_as_pandas` | `bool` | `False` | If `True` return a `pandas.DataFrame` instead of a `polars.DataFrame`. |
-
-**Returns**
-
-An empty frame (the upstream view does not exist).
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import pwhl_streaks
-df = pwhl_streaks()
 
 # Next step
 
