@@ -181,9 +181,14 @@ genius:
   widget_games: genius/captures/widget_ESAKE.json
 ha:
   game: ha/api__game.json
+  goalie_stats: ha/live/goalie_stats.json
   leaders: ha/api__player-leaderboard.json
+  pbp: ha/live/pbp.json
   players: ha/api__all-players.json
   schedule: ha/pages__matcher.json
+  skater_stats: ha/live/skater_stats.json
+  team_stats: ha/live/team_stats.json
+  teams: ha/live/teams.json
 ibba:
   boards: ibba/captures/asmx/Boards@2005.json
   boards_ex: ibba/captures/asmx/BoardsEx@10_2026.json
@@ -394,6 +399,7 @@ nbl_rosetta:
   seasons: nbl_rosetta/org__seasons--wnbl.json
   standings: nbl_rosetta/org__standings__year__regular--wnbl_2014.json
   stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id--nbl_2025.json
+  team_players: nbl_rosetta/live/team_players.json
   team_stats: nbl_rosetta/org__team__stats__for__season__year__regular--nbl1_2025.json
   team_stats_leaders: nbl_rosetta/org__stats__leaders__for__season__id__season_id__team__team_code--wnbl_2025.json
 nwsl_api:

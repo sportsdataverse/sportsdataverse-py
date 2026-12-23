@@ -33,8 +33,8 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 
 | File | Call |
 |---|---|
-| `goalie_stats.json` | `ha_goalie_stats(category='summary', season=2026)` |
-| `pbp.json` | `ha_pbp(away_statnet_id='MODO', home_statnet_id='AIK', scheduled_date_time='2026-09-18T17:00:00.000Z', statnet_game_number=23401)` |
-| `skater_stats.json` | `ha_skater_stats(category='summary', season=2026)` |
-| `team_stats.json` | `ha_team_stats(category='results', season=2026)` |
-| `teams.json` | `ha_teams(season=2026)` |
+| `live/goalie_stats.json` | `ha_goalie_stats(category='summary', season=2026)` |
+| `live/pbp.json` | `ha_pbp(away_statnet_id='MODO', home_statnet_id='AIK', scheduled_date_time='2026-09-18T17:00:00.000Z', statnet_game_number=23401)` |
+| `live/skater_stats.json` | `ha_skater_stats(category='summary', season=2026)` |
+| `live/team_stats.json` | `ha_team_stats(category='results', season=2026)` |
+| `live/teams.json` | `ha_teams(season=2026)` |
