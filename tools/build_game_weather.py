@@ -10,7 +10,8 @@ is read from free sources that allow commercial use (:data:`sportsdataverse.venu
   three ways that :func:`play_times` undoes. Plays after midnight UTC often carry the day before, plays with no clock
   carry midnight, and 2014 to 2016 are off by New York's UTC offset (:data:`CLOCK_SHIFT`). A moment without a usable
   clock takes the league's typical time after the last one that has it, or after the scheduled kickoff
-  (:data:`TYPICAL`), and ``time_source`` says so.
+  (:data:`TYPICAL`), and ``time_source`` says so. Most overtimes have none, so those games end no earlier than the
+  last play that has one.
 * **What:** the nearest US airport's report within :data:`NEAR` of that moment, else the next nearest of
   :data:`STATIONS` airports within 50 km, else (and always abroad) ERA5 reanalysis at the venue. An airport whose
   readings its neighbours contradict is passed over (:data:`TEMP_APART`).
@@ -163,7 +164,8 @@ def play_times(plays: pl.DataFrame, games: pl.DataFrame, shift: int = 0) -> pl.D
 
     Only the time of day of a clock is trusted: each play is put on the day that follows three hours before the
     scheduled kickoff. A slice is the first or last play of its period, among the plays within :data:`STRAY` of that
-    period's median clock, so one play logged hours off cannot move it.
+    period's median clock, so one play logged hours off cannot move it. The last period is the last one played, clock or
+    no clock: overtime without a usable clock leaves ``final`` null, never the end of regulation.
 
     Args:
         plays: ``game_id``, ``period``, ``wallclock`` (ISO text, UTC as ESPN labels it), one row per play.
@@ -171,34 +173,35 @@ def play_times(plays: pl.DataFrame, games: pl.DataFrame, shift: int = 0) -> pl.D
         shift: how many times New York's UTC offset was wrongly added to the clocks (:data:`CLOCK_SHIFT`).
 
     Returns:
-        pl.DataFrame: ``game_id``, ``kickoff``, ``q3``, ``final``. A slice outside :data:`PLAUSIBLE` is null.
+        pl.DataFrame: ``game_id``, ``kickoff``, ``q3``, ``final`` and ``last``, the latest play with a usable clock in
+        any period. One outside :data:`PLAUSIBLE` is null.
     """
     day, lead = 1440.0, 180.0
     clock = pl.col("wallclock").str.to_datetime("%Y-%m-%dT%H:%M:%SZ", time_unit="us", time_zone="UTC", strict=False)
     ny = pl.col("start_utc").dt.convert_time_zone("America/New_York")
     offset = (ny.dt.base_utc_offset() + ny.dt.dst_offset()).dt.total_minutes()
     timed = (
-        plays.with_columns(clock.alias("_w"))
+        plays.with_columns(clock.alias("_w"), _last=pl.col("period") == pl.col("period").max().over("game_id"))
         .filter(~pl.col("_w").dt.time().is_in(NO_CLOCK))
         .join(games.select("game_id", "start_utc"), on="game_id", how="inner")
         .with_columns(((_minutes("_w", "start_utc") + shift * offset + lead) % day - lead).alias("_m"))
         .filter((pl.col("_m") - pl.col("_m").median().over("game_id", "period")).abs() <= STRAY)
-        .with_columns(_last=pl.col("period") == pl.col("period").max().over("game_id"))
     )
     out = timed.group_by("game_id").agg(
         pl.col("start_utc").first(),
         pl.col("_m").filter(pl.col("period") == 1).min().alias("kickoff"),
         pl.col("_m").filter(pl.col("period") == 3).min().alias("q3"),
         pl.col("_m").filter(pl.col("_last"), pl.col("period") >= 4).max().alias("final"),
+        pl.col("_m").max().alias("last"),
     )
-    since = {"kickoff": pl.lit(0.0), "q3": pl.col("kickoff"), "final": pl.col("kickoff")}
+    since = {"kickoff": pl.lit(0.0), "q3": pl.col("kickoff"), "final": pl.col("kickoff"), "last": pl.col("kickoff")}
     return out.select(
         "game_id",
         *(
-            pl.when((pl.col(s) - since[s]).is_between(*PLAUSIBLE[s]))
+            pl.when((pl.col(s) - since[s]).is_between(*PLAUSIBLE["final" if s == "last" else s]))
             .then(pl.col("start_utc") + pl.duration(seconds=(pl.col(s) * 60).round().cast(pl.Int64)))
             .alias(s)
-            for s in SLICES
+            for s in since
         ),
     )
 
@@ -207,12 +210,13 @@ def slices(league: str, games: pl.DataFrame, times: pl.DataFrame | None) -> pl.D
     """Three rows per game: ``slice``, ``time_utc`` and ``time_source`` (``play_clock`` or ``typical``).
 
     A slice without a clock is :data:`TYPICAL` minutes after the last earlier one that has it, so a delayed kickoff
-    moves the rest of the game too. Midnight in New York is how ESPN writes a kickoff nobody announced, and also
-    6 pm in Hawaii: a game scheduled then counts only when its plays say when it began.
+    moves the rest of the game too. The end is never put before a play whose clock is known: ESPN logs most overtimes
+    without one, and they start after a regulation that has it. Midnight in New York is how ESPN writes a kickoff
+    nobody announced, and also 6 pm in Hawaii: a game scheduled then counts only when its plays say when it began.
     """
     typical = TYPICAL[league]
     if times is None:
-        clocked = games.with_columns(pl.lit(None, _UTC).alias(s) for s in SLICES)
+        clocked = games.with_columns(pl.lit(None, _UTC).alias(s) for s in (*SLICES, "last"))
     else:
         clocked = games.join(times, on="game_id", how="left", validate="1:1")
     unannounced = pl.col("start_utc").dt.convert_time_zone("America/New_York").dt.time() == dt.time(0)
@@ -221,12 +225,15 @@ def slices(league: str, games: pl.DataFrame, times: pl.DataFrame | None) -> pl.D
     for i, name in enumerate(SLICES):
         earlier = [pl.col(e) + pl.duration(minutes=typical[name] - typical[e]) for e in reversed(SLICES[:i])]
         scheduled = pl.col("start_utc") + pl.duration(minutes=typical[name])
+        typically = pl.coalesce(*earlier, scheduled)
+        if name == "final":
+            typically = pl.max_horizontal(typically, "last")
         source = pl.when(pl.col(name).is_not_null()).then(pl.lit("play_clock")).otherwise(pl.lit("typical"))
         long.append(
             clocked.select(
                 *games.columns,
                 pl.lit(name).alias("slice"),
-                pl.coalesce(name, *earlier, scheduled).alias("time_utc"),
+                pl.coalesce(name, typically).alias("time_utc"),
                 source.alias("time_source"),
             )
         )
@@ -476,6 +483,12 @@ def disagrees(checked: int, close: float) -> bool:
     return luck < CHANCE
 
 
+def dropped(df: pl.DataFrame, name: str) -> list[int]:
+    """The games the published file has and this build of it does not."""
+    published = _read_release_parquet(f"{RELEASES}/{TAG}/{name}")
+    return [] if published is None else sorted(set(published["game_id"]) - set(df["game_id"]))
+
+
 def build(
     league: str,
     season: int,
@@ -515,6 +528,8 @@ def build(
     modelled, missing = reanalysis(rest, now)
     parts = [f.select(*keys, *wx.VENUE_OBSERVED_SCHEMA) for f in (seen, modelled) if f is not None and f.height]
     out = shape(wanted, pl.concat(parts)) if parts else pl.DataFrame(schema=SCHEMA)
+    # a game waits for ERA5 whole: one with an airport at kickoff and nothing yet at the end is not in the file
+    out = out.filter(pl.len().over("game_id") == len(SLICES))
     clocks = wanted.filter(pl.col("time_source") == "play_clock").height
     print(
         f"{league} {season}: {games.height:,} outdoor games, {out.height:,} of {wanted.height:,} rows"
@@ -546,6 +561,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--cache", type=Path, help="keep IEM's answers here, so a stopped run resumes")
     ap.add_argument("--limit", type=int, help="only the season's first N games")
     ap.add_argument("--upload", action="store_true", help=f"upload the files that changed to the {TAG} release")
+    ap.add_argument("--allow-drops", action="store_true", help="upload a season even when it loses published games")
     args = ap.parse_args(argv)
     if args.upload and args.limit:
         ap.error("--limit builds part of a season, which must not be uploaded")
@@ -556,13 +572,17 @@ def main(argv: list[str] | None = None) -> int:
         for season in args.season or ([now] if args.current else range(FIRST_SEASONS[league], now + 1)):
             try:
                 df = build(league, season, limit=args.limit, cache=args.cache)
+                name = f"{league}_game_weather_{season}.parquet"
+                gone = dropped(df, name) if args.upload and not args.allow_drops else []
+                if gone:
+                    raise ValueError(f"{len(gone)} published games are missing, such as {gone[:5]}; see --allow-drops")
             except (AssetFetchError, ValueError) as exc:  # the other files are still written; the run ends red
                 print(f"::error::{league} {season}: {exc}", flush=True)
                 failed += 1
                 continue
             if df.is_empty():  # a season whose first games are still ahead, or newer than ERA5
                 continue
-            files.append(args.out / f"{league}_game_weather_{season}.parquet")
+            files.append(args.out / name)
             df.write_parquet(files[-1])
     if args.upload and files:
         upload(files, TAG, NOTES, pkg_function=None)

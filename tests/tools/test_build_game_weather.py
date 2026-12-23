@@ -93,6 +93,19 @@ def test_midnight_placeholders_and_stray_plays_do_not_move_a_slice(monkeypatch):
     assert _minutes("cfb", 2016)[400869512] == (1, 115, 270)
 
 
+def test_overtime_without_a_clock_does_not_end_before_regulation():
+    # Missouri at Auburn, 2025: ESPN gives its only overtime play no clock
+    games, plays = _games("cfb", 2025), _plays("cfb", 2025)
+    rows = build.slices("cfb", games, build.play_times(plays, games))
+    regulation = plays.filter(pl.col("period") == 4)["wallclock"].max()
+    end = rows.filter(pl.col("slice") == "final")
+    assert end["time_source"].to_list() == ["typical"]
+    assert end["time_utc"].dt.strftime("%Y-%m-%dT%H:%M:%SZ").to_list() == [regulation]
+    # and one play more, in the same quarter, is no overtime
+    regular = build.play_times(plays.filter(pl.col("period") < 5), games)
+    assert set(build.slices("cfb", games, regular)["time_source"]) == {"play_clock"}
+
+
 def test_a_game_without_clocks_takes_the_leagues_typical_times():
     games = _games("cfb", 2015)
     rows = build.slices("cfb", games, build.play_times(_plays("cfb", 2015), games, -1))
@@ -281,6 +294,18 @@ def test_a_game_no_airport_covers_takes_era5_and_one_era5_lacks_is_left_out(denv
     assert not list(tmp_path.iterdir())
 
 
+def test_a_game_era5_has_only_in_part_waits_whole(denver, monkeypatch, capsys):
+    nearest = build.nearest_reports
+    monkeypatch.setattr(build, "nearest_reports", lambda *a: nearest(*a).filter(pl.col("slice") != "final"))
+
+    def era5(*_) -> pl.DataFrame:
+        raise AssetFetchError("answered HTTP 404: no ERA5 chunk for that hour")
+
+    monkeypatch.setattr(wx, "_era5_frame", era5)
+    assert build.build("nfl", 2023, now=dt.datetime(2023, 11, 3, tzinfo=dt.timezone.utc)).is_empty()
+    assert "0 of 3 rows" in capsys.readouterr().out
+
+
 def test_a_season_without_a_row_yet_leaves_no_file(denver, monkeypatch, tmp_path):
     monkeypatch.setattr(build, "build", lambda *_, **__: pl.DataFrame(schema=build.SCHEMA))
     assert build.main(["--out", str(tmp_path), "--league", "nfl", "--season", "2023"]) == 0
@@ -304,8 +329,33 @@ def test_a_partial_season_cannot_be_uploaded(tmp_path):
 def test_upload_names_the_game_weather_release(denver, monkeypatch, tmp_path):
     sent: list[tuple] = []
     monkeypatch.setattr(build, "upload", lambda *a, **k: sent.append((a, k)))
+    monkeypatch.setattr(build, "dropped", lambda *_: [])
     assert build.main(["--out", str(tmp_path), "--league", "nfl", "--season", "2023", "--upload"]) == 0
     ((files, tag, notes), kwargs) = sent[0]
     assert [f.name for f in files] == ["nfl_game_weather_2023.parquet"] and files[0].exists()
     assert tag == "game_weather" and kwargs == {"pkg_function": None}
     assert "Iowa" in notes and "Copernicus" in notes
+
+
+def test_a_build_that_loses_published_games_is_not_uploaded(denver, monkeypatch, tmp_path, capsys):
+    sent: list[list[Path]] = []
+    asked: list[str] = []
+    read = build._read_release_parquet
+    published: pl.DataFrame | None = pl.DataFrame({"game_id": [DENVER, DENVER, 1]})
+
+    def release(url: str) -> pl.DataFrame | None:
+        if "/game_weather/" not in url:
+            return read(url)
+        asked.append(url)
+        return published
+
+    monkeypatch.setattr(build, "_read_release_parquet", release)
+    monkeypatch.setattr(build, "upload", lambda files, *_, **__: sent.append(files))
+    run = ["--out", str(tmp_path), "--league", "nfl", "--season", "2023", "--upload"]
+    assert build.main(run) == 1 and not sent and not list(tmp_path.iterdir())
+    assert "1 published games are missing, such as [1]" in capsys.readouterr().out
+    assert asked == [f"{build.RELEASES}/game_weather/nfl_game_weather_2023.parquet"]
+    assert build.main([*run, "--allow-drops"]) == 0 and len(sent) == 1
+    # the first upload of a season has nothing to lose
+    published = None
+    assert build.main(run) == 0 and len(sent) == 2

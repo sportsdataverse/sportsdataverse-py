@@ -4,8 +4,8 @@ Real rows captured 2026-12-23 for `tests/tools/test_build_game_weather.py`.
 
 | File | What it is |
 |---|---|
-| `plays.parquet` | `period` and `wallclock` of every play of fourteen games, from the `espn_cfb_pbp` and `espn_nfl_pbp` releases, with `league` and `season` added |
-| `games.parquet` | the same fourteen games as `outdoor_games` returned them (`game_locations` and `venues` releases, nflverse's roofs), with `league` added |
+| `plays.parquet` | `period` and `wallclock` of every play of fifteen games, from the `espn_cfb_pbp` and `espn_nfl_pbp` releases, with `league` and `season` added |
+| `games.parquet` | the same fifteen games as `outdoor_games` returned them (`game_locations` and `venues` releases, nflverse's roofs), with `league` added |
 | `nfl_schedule_2023.parquet` | nflverse's schedule row for `2023_08_KC_DEN`: `espn`, `temp`, `wind`, `roof` |
 | `asos_denver_20231029.csv` | IEM `asos.py`, exactly the request `build` makes for that day: `KAPA`, `KBJC`, `KBKF`, `KLRY`, 2023-10-29 19:15Z to 2023-10-30 00:36Z |
 | `slices.parquet` | what `slices` returned for CFB 2023 games 401520216, 401531409 and 401532447 |
@@ -30,6 +30,7 @@ What each game is here for:
 | 400869090 | CFB 2016 | 188 of 202 plays are midnight, the others empty |
 | 401532623 | CFB 2023 | 68 of 136 plays carry the day before, two midnights |
 | 401520417 | CFB 2023 | one midnight, one empty |
+| 401752740 | CFB 2025 | regulation ended 3 hours and 34 minutes in, and the one overtime play has no clock; Missouri at Auburn |
 | 401547502 | NFL 2023 | right; Chiefs at Broncos, the game that read Missouri's weather (`LRY`) |
 
 And the four CFB 2023 games without plays here:
