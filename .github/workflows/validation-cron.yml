@@ -45,6 +45,9 @@
 #                   scraping domain), sparse-cloned from its GitHub repo; see the
 #                   "Validate -raw captures" step.
 #
+#   box report    : the newest season of the releases listed in tools/validation/box_report.py
+#                   (NBA.com, WNBA.com, NHL.com, PWHL, NCAA baseball, ESPN NFL players). Report only.
+#
 # Triggers:
 #   * schedule        — every Monday at 12:00 UTC
 #   * workflow_dispatch — manual trigger for ad-hoc validation outside the
@@ -775,3 +778,24 @@ jobs:
           path: findings_*.json
           if-no-files-found: warn
           retention-days: 30
+
+      # -----------------------------------------------------------------------
+      # Box scores rebuilt from the plays, for the sources with no floor yet.
+      # Report only: a table in the run summary and a JSON kept 90 days, to set
+      # floors from. It never fails the job and never touches the drift issue.
+      # -----------------------------------------------------------------------
+      - name: Report box scores rebuilt from the plays
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 20
+        run: uv run --frozen python -m tools.validation.box_report --out box_report.json >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the box-score report
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: box-report-${{ github.run_id }}
+          path: box_report.json
+          if-no-files-found: warn
+          retention-days: 90

@@ -3,7 +3,7 @@
 ``boxscore_parity`` (CFB), ``boxscore_parity_nfl`` and ``boxscore_parity_bball`` grade the ESPN feeds. This
 module holds the same question for the other sources: sum the plays per team and per player, join the official
 box, and report how often each stat is equal and how far off the rest are. It is a measurement library, not a
-registered check: it has no floors and nothing in the weekly cron reads it.
+registered check: it has no floors. ``tools/validation/box_report.py`` prints its rates in the weekly cron, report only.
 
 Every builder but :func:`mlb_box` takes a published play frame and returns ``(team, player)``: one row per
 ``(game_id, team_id)`` and per ``(game_id, team_id, player_id)`` with one Int64 column per stat. :func:`compare`
