@@ -36,7 +36,5 @@
   },
   "source": "cfb_final_json",
   "trained_date": "2026-12-01",
-  "xgb_device": "cuda",
-  "num_boost_round": 560,
-  "sha256": "63c3fd23f5ad58f17dc16034c170f3cb8fdbf96cb45ed1eed6af8375b16955ea"
+  "xgb_device": "cuda"
 }

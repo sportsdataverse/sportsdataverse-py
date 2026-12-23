@@ -51,6 +51,5 @@
     ]
   },
   "num_boost_round": 150,
-  "training_frame": "pbp_full.parquet",
-  "sha256": "d61d096591edb63cb7f77a0c893ff224149367e4e0c1aa39d7e9f5114591e8fb"
+  "training_frame": "pbp_full.parquet"
 }

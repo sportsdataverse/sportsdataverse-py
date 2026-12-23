@@ -64,6 +64,5 @@
   "num_boost_round": 45,
   "arm": "no_spread",
   "gate_record": "qbr_model.gate.json",
-  "xgb_device": "cpu",
-  "sha256": "1b91924bb5457a0d49aaca1ca84c4085c8d078e2b6a44043e1d3cbfee0ae76ad"
+  "xgb_device": "cpu"
 }

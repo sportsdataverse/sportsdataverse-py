@@ -43,6 +43,5 @@
   "training_frame": "pbp_full.parquet",
   "feature_semantics": {
     "pos_team_receives_2H_kickoff": "Trained on the corrected published flag (true only on the opening kicker's first-half possessions, false for both teams after halftime): the 2004-2026 frame was rebuilt from finals reprocessed after task 2.6 (C-NF-2). sdv-py feeds the booster the published start./end. flag; the C-NF-2 shim (1 - is_home, cfb_pbp._as_trained_2h_flag) that the previous artifact needed is retired with this retrain."
-  },
-  "sha256": "2a9473474ea168ba8a91e853f8a16ab28c823aa9b0ead8729087661ed284287e"
+  }
 }

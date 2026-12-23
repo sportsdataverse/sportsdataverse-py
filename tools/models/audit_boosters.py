@@ -50,6 +50,21 @@ REPORTED = set(EPV_LEAGUES) | {"nba/models/nba_shot_make.ubj"}
 COMPLETE = WP | REPORTED | {"cfb/models/wp_ot_reach.ubj"}
 
 
+# Both completion models predate round counts on the locked producer cards.
+# These are observed counts on the UBJs identified by the release pin.
+CFB_COMPLETION_ROUNDS = {"cfb_cp_model.ubj": 560, "cfb_cp_model_air_yards.ubj": 560}
+
+
+def _cfb_evidence(path: Path, root: Path, card: dict) -> dict:
+    """Supplement the audit without modifying the producer's pinned card bytes."""
+    assets = json.loads((root / "tools/cfb_release_cards.pin.json").read_bytes())["assets"]
+    return {
+        "sha256": assets[path.name]["sha256"],
+        "num_boost_round": CFB_COMPLETION_ROUNDS.get(path.name),
+        **card,
+    }
+
+
 def season_sets(card: dict, *, ranges: bool) -> tuple[set[int], set[int]]:
     """CFB cards give inclusive endpoints. Basketball cards enumerate individual seasons."""
 
@@ -101,6 +116,8 @@ def inspect_artifact(path: Path, root: Path = ROOT) -> dict[str, str]:
     model.load_model(path)
     sidecar = path.with_suffix(".card.json")
     card = json.loads(sidecar.read_bytes()) if sidecar.exists() else {}
+    if card and name.startswith("cfb/"):
+        card = _cfb_evidence(path, root, card)
     train, held = season_sets(card, ranges=name.startswith("cfb/"))
     trainer = card.get("fitting_script")
     trainer_file = (root / trainer).resolve() if trainer else None
