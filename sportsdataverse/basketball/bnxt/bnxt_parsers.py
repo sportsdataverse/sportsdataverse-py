@@ -45,6 +45,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tupl
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
 #: column name -> (dtype, dotted path into the item the extractor built)
@@ -117,7 +118,7 @@ def _frame(items: Iterable[Dict[str, Any]], cols: Cols, columns: Optional[Sequen
             schema[extra] = S
             data[extra] = [None] * len(rows)
     df = pl.DataFrame(data, schema=schema)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 # ----------------------------------------------------------------------------------------- body access

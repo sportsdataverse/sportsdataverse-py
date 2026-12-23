@@ -5,6 +5,7 @@ import polars as pl
 
 from sportsdataverse import _espn_game_rosters
 from sportsdataverse._codegen_runtime import _download_json, _pandas_ids
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import (  # noqa: F401 -- normalize_team_roster_columns leaks via `import *` (coverage_allowlist.yaml)
     download,
     normalize_team_roster_columns,
@@ -122,7 +123,7 @@ def helper_nhl_roster_items(items: pl.DataFrame, summary_url: str, **kwargs: obj
             continue
         if not entries:
             continue
-        team_roster = pl.from_pandas(pd.json_normalize(entries, sep="_"))
+        team_roster = pl.from_pandas(_json_normalize(entries, sep="_"))
         team_roster.columns = [col.replace("$ref", "href") for col in team_roster.columns]
         team_roster.columns = [underscore(c) for c in team_roster.columns]
         team_roster = team_roster.with_columns(team_id=pl.lit(tm).cast(pl.Int32))

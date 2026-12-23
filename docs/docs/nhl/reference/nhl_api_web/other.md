@@ -30,32 +30,32 @@ Pull the boxscore for one NHL game.
 | `player_id` | Int64 | Unique player identifier. |
 | `sweater_number` | Int64 | Jersey number. |
 | `position` | String | Player position. |
-| `goals` | Float64 | Goals scored. |
-| `assists` | Float64 | Assists. |
-| `points` | Float64 | Total points (goals + assists). |
-| `plus_minus` | Float64 | Plus/minus rating. |
+| `goals` | Int64 | Goals scored. |
+| `assists` | Int64 | Assists. |
+| `points` | Int64 | Total points (goals + assists). |
+| `plus_minus` | Int64 | Plus/minus rating. |
 | `pim` | Int64 | Penalty minutes. |
-| `hits` | Float64 | Hits. |
-| `power_play_goals` | Float64 | Power-play goals. |
-| `sog` | Float64 | Shots on goal from the area. |
+| `hits` | Int64 | Hits. |
+| `power_play_goals` | Int64 | Power-play goals. |
+| `sog` | Int64 | Shots on goal from the area. |
 | `faceoff_winning_pctg` | Float64 | Faceoff win percentage. |
 | `toi` | String | Time on ice. |
-| `blocked_shots` | Float64 | Blocked shots. |
-| `shifts` | Float64 | Number of shifts. |
-| `giveaways` | Float64 | Giveaways. |
-| `takeaways` | Float64 | Takeaways. |
+| `blocked_shots` | Int64 | Blocked shots. |
+| `shifts` | Int64 | Number of shifts. |
+| `giveaways` | Int64 | Giveaways. |
+| `takeaways` | Int64 | Takeaways. |
 | `name_default` | String | Player name (default localization). |
 | `even_strength_shots_against` | String | Even-strength shots against (saves/total). |
 | `power_play_shots_against` | String | Power-play shots against (saves/total). |
 | `shorthanded_shots_against` | String | Shorthanded shots against (saves/total). |
 | `save_shots_against` | String | Total shots against (saves/total). |
-| `even_strength_goals_against` | Float64 | Even-strength goals against. |
-| `power_play_goals_against` | Float64 | Power-play goals against. |
-| `shorthanded_goals_against` | Float64 | Shorthanded goals against. |
-| `goals_against` | Float64 | Goals against. |
+| `even_strength_goals_against` | Int64 | Even-strength goals against. |
+| `power_play_goals_against` | Int64 | Power-play goals against. |
+| `shorthanded_goals_against` | Int64 | Shorthanded goals against. |
+| `goals_against` | Int64 | Goals against. |
 | `starter` | Boolean | Whether the goalie started the game. |
-| `shots_against` | Float64 | Shots faced. |
-| `saves` | Float64 | Saves made. |
+| `shots_against` | Int64 | Shots faced. |
+| `saves` | Int64 | Saves made. |
 | `save_pctg` | Float64 | Save percentage. |
 | `decision` | String | Goalie decision (W/L/O). |
 | `name_cs` | String | Player name (Czech localization). |
@@ -830,7 +830,7 @@ Pull a team's prospect pool.
 | `birth_city_default` | String | Birth city (default localization). |
 | `first_name_default` | String | Player first name (default language). |
 | `last_name_default` | String | Player last name (default language). |
-| `sweater_number` | Float64 | Jersey number. |
+| `sweater_number` | Int64 | Jersey number. |
 | `birth_state_province_default` | String | Birth state/province (default localization). |
 | `birth_city_cs` | String | Birth city (Czech localization). |
 | `birth_city_fi` | String | Birth city (Finnish localization). |

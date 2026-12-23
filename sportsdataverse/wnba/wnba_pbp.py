@@ -15,6 +15,7 @@ from sportsdataverse._espn_basketball_pbp import period_end_seconds as _period_e
 from sportsdataverse._espn_basketball_pbp import pickcenter_odds as _pickcenter_odds
 from sportsdataverse._espn_basketball_pbp import team_timeout_called as _team_timeout_called
 from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative
 from sportsdataverse.wnba.wnba_play_by_play import helper_wnba_play_by_play
 
@@ -300,7 +301,7 @@ def helper_wnba_pbp_features(game_id: int | str, pbp_txt: dict[str, _Any], init:
     for play in pbp_txt["plays"]:
         p = flatten_json_iterative(play)
         pbp_txt["plays_mod"].append(p)
-    pbp_txt["plays"] = pl.from_pandas(pd.json_normalize(pbp_txt, "plays_mod"))
+    pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     # hoopR / wehoop shot coordinates; ESPN's values kept as coordinate.{x,y}.raw (C-M20)
     pbp_txt["plays"] = _hoopr_coordinates(pbp_txt["plays"], init["homeTeamId"])
     # WNBA played 2x20-minute halves through 2005 and switched to 10-minute

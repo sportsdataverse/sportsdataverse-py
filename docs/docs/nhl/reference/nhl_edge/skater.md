@@ -486,7 +486,7 @@ Pull the EDGE top-10 skaters by shot speed.
 | `hardest_shot_overlay_away_team_score` | Int64 |  |
 | `hardest_shot_overlay_game_date` | String |  |
 | `hardest_shot_overlay_game_outcome_last_period_type` | String |  |
-| `hardest_shot_overlay_game_outcome_ot_periods` | Float64 |  |
+| `hardest_shot_overlay_game_outcome_ot_periods` | Int64 |  |
 | `hardest_shot_overlay_game_type` | Int64 |  |
 | `hardest_shot_overlay_home_team_abbrev` | String |  |
 | `hardest_shot_overlay_home_team_score` | Int64 |  |
@@ -683,7 +683,7 @@ Pull the EDGE top-10 skaters by skating speed.
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `max_speed_overlay_game_outcome_ot_periods` | Float64 |  |
+| `max_speed_overlay_game_outcome_ot_periods` | Int64 |  |
 | `player_team_common_name_fr` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

@@ -97,14 +97,14 @@ Pull a team's full-season schedule.
 | `away_team_common_name_fr` | String | Away team common name (French). |
 | `home_team_common_name_fr` | String | Home team common name (French). |
 | `series_url` | String | NHL api-web URL path to the dedicated page for the current playoff series associated with this scheduled game. |
-| `series_status_round` | Float64 | Playoff round number to which the current series belongs (1 = first round, 4 = Stanley Cup Final). |
+| `series_status_round` | Int64 | Playoff round number to which the current series belongs (1 = first round, 4 = Stanley Cup Final). |
 | `series_status_series_abbrev` | String | Short abbreviation identifying the specific playoff series slot (e.g., 'A', 'B') within the bracket for this game. |
 | `series_status_series_title` | String | Human-readable display title for the playoff series (e.g., 'Eastern Conference First Round'). |
 | `series_status_series_letter` | String | Single-letter label assigned to the playoff series in the bracket structure, used to pair teams across rounds. |
-| `series_status_needed_to_win` | Float64 | Wins still required by the leading team to clinch and advance in the current playoff series. |
-| `series_status_top_seed_wins` | Float64 | Number of wins accumulated by the higher-seeded team in the current playoff series as of this scheduled game. |
-| `series_status_bottom_seed_wins` | Float64 | Number of wins accumulated by the lower-seeded team in the current playoff series as of this scheduled game. |
-| `series_status_game_number_of_series` | Float64 | Sequential game number within the playoff series (e.g., 1 through 7 for a best-of-seven). |
+| `series_status_needed_to_win` | Int64 | Wins still required by the leading team to clinch and advance in the current playoff series. |
+| `series_status_top_seed_wins` | Int64 | Number of wins accumulated by the higher-seeded team in the current playoff series as of this scheduled game. |
+| `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in the current playoff series as of this scheduled game. |
+| `series_status_game_number_of_series` | Int64 | Sequential game number within the playoff series (e.g., 1 through 7 for a best-of-seven). |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 

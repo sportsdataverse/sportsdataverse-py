@@ -55,7 +55,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids, _str_or_null
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _as_dict, _empty_frame, _snake_columns
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _as_dict, _empty_frame, _json_normalize, _snake_columns
 from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 # ---------------------------------------------------------------------------
@@ -63,14 +63,7 @@ from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_dri
 # ---------------------------------------------------------------------------
 
 
-#: A game's final score. The feed leaves it out until the puck drops, and ``json_normalize`` turns an integer
-#: column with a gap into floats, so one unplayed game would flip the dtype of the whole column.
-_SCORE_COLUMNS = ("away_team_score", "home_team_score")
-
-
 def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
-    scores = [c for c in _SCORE_COLUMNS if c in df.columns and pd.api.types.is_numeric_dtype(df[c])]
-    df = df.astype(dict.fromkeys(scores, "Int64"))
     try:
         out = _cast_id_columns(pl.from_pandas(df), "NHL api-web parser")
     except _FROM_PANDAS_ERRORS:
@@ -97,7 +90,7 @@ def _flatten_rows(items: object, return_as_pandas: bool, where: str) -> pl.DataF
     if not items:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(items), sep="_")
+        df = _json_normalize(_object_rows(items), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift(where, exc)
         return _empty_frame(return_as_pandas)
@@ -113,7 +106,7 @@ def _single_row(payload_dict: object, return_as_pandas: bool) -> pl.DataFrame | 
     payload_dict = _as_dict(payload_dict)
     if not payload_dict:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(payload_dict, sep="_")
+    df = _json_normalize(payload_dict, sep="_")
     for col in df.columns:
         if df[col].apply(lambda v: isinstance(v, list)).any():
             df[col] = df[col].apply(lambda v: str(v) if isinstance(v, list) else v)

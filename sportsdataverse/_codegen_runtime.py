@@ -202,18 +202,33 @@ def _cast_id_columns(df: pl.DataFrame, where: str, text_ids: Any = (), stackleve
     return out
 
 
+def _as_pandas(df: pl.DataFrame) -> Any:
+    """``df.to_pandas()`` with every integer column that has a null as pandas' nullable integer (ACC-2026-0415).
+
+    A plain ``to_pandas()`` makes such a column ``float64``, so one missing count turned the whole column into
+    decimals. An integer column with no null keeps numpy's dtype. The values cross as Python ints, so none is rounded.
+    """
+    import pandas as pd
+
+    out = df.to_pandas()
+    for col, dtype in df.schema.items():
+        if dtype.is_integer() and df[col].null_count():
+            out[col] = pd.array(df[col].to_list(), dtype=str(dtype))
+    return out
+
+
 def _pandas_ids(df: pl.DataFrame, out: Any = None) -> Any:
     """``df`` as pandas with every ``Int64`` / ``Int32`` ``id`` / ``*_id`` column as pandas' nullable integer (R981-2).
 
     A plain ``to_pandas()`` turns an integer column holding a null into ``float64`` (``5.0``), the float id
     the polars side was cast to stop. The values cross as Python ints, so an 18-digit play id stays exact
     (a float64 hop would round it). ``out`` is a pandas frame of the same rows to write the ids into
-    instead of ``df.to_pandas()``.
+    instead of :func:`_as_pandas`'s, which keeps the other integer columns whole too.
     """
     import pandas as pd
 
     if out is None:
-        out = df.to_pandas()
+        out = _as_pandas(df)
     for col, dtype in df.schema.items():
         if dtype in (pl.Int64, pl.Int32) and (col == "id" or col.endswith("_id")):
             out[col] = pd.array(df[col].to_list(), dtype=str(dtype))

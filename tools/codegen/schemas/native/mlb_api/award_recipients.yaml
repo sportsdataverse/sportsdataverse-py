@@ -41,5 +41,5 @@ columns:
   type: character
   description: ''
 - name: votes
-  type: double
+  type: integer
   description: ''

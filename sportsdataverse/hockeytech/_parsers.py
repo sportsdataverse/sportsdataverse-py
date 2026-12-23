@@ -16,6 +16,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _documented_empty, _is_missing, _pandas_ids
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only, _dict_only
 
@@ -48,7 +49,7 @@ def _to_frame(
     ``_data_only``, ``_dict_only``) (R989).
     """
     parser = parser or sys._getframe(1).f_code.co_name
-    pdf = pd.json_normalize(records or [], sep="_")
+    pdf = _json_normalize(records or [], sep="_")
     pdf = _snake_columns(pdf)
     for col in [c for c in pdf.columns if pd.api.types.is_object_dtype(pdf[c].dtype)]:
         # The feed sometimes ships one field as 0 in one row and "1" in the next (gamebygame

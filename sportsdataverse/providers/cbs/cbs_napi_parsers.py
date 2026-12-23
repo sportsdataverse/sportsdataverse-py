@@ -49,6 +49,8 @@ from typing import Any, Dict, Iterable, List, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -138,7 +140,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
         # a bare scalar array (e.g. a list of ids) has no keys to flatten
         return pl.DataFrame({"value": [str(r) for r in rows]})
     dict_rows = [r if isinstance(r, dict) else {"value": r} for r in rows]
-    frame = pd.json_normalize(dict_rows, sep="_")
+    frame = _json_normalize(dict_rows, sep="_")
     frame.columns = _dedupe(frame.columns)
     for col in frame.columns:
         if frame[col].dtype == object:
@@ -224,7 +226,7 @@ def parse_cbs_napi(
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
     frame = _rows_to_frame(_envelope_rows(raw))
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 def parse_cbs_napi_standings(
@@ -275,7 +277,7 @@ def parse_cbs_napi_standings(
     """
     if not isinstance(raw, dict) or not raw or any(k in raw for k in _ERROR_KEYS):
         frame = pl.DataFrame()
-        return frame.to_pandas() if return_as_pandas else frame
+        return _as_pandas(frame) if return_as_pandas else frame
     numeric_years = all(str(year).isdigit() for year in raw)
     rows: List[Dict[str, Any]] = []
     for year, by_type in raw.items():
@@ -292,7 +294,7 @@ def parse_cbs_napi_standings(
                 },
             )
     frame = _rows_to_frame(rows)
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 # Column order is pinned (CBS key order is not stable across games) so frames
@@ -434,7 +436,7 @@ def _scoring_frame(
         *[pl.lit(None, dtype=dtype).alias(c) for c, dtype in schema.items() if c not in frame.columns],
     )
     frame = frame.select([*schema, *[c for c in frame.columns if c not in schema]])
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 def parse_cbs_napi_scoring_plays(

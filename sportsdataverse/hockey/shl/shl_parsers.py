@@ -66,6 +66,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 from sportsdataverse.hockey.shl.shl_schemas import SCHEMAS
@@ -239,7 +240,7 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
             )
     elif df.height == 0:
         df = pl.DataFrame()
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _body(raw: Any) -> Any:

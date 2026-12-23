@@ -427,7 +427,7 @@ columns:
   type: character
 - description: ''
   name: pick_organization_asset_url_key
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_asset_url_url
   type: character
@@ -442,7 +442,7 @@ columns:
   type: character
 - description: ''
   name: pick_organization_key
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_name
   type: character
@@ -454,7 +454,7 @@ columns:
   type: character
 - description: ''
   name: pick_organization_asset_key
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_asset_domain_override
   type: character
@@ -484,10 +484,10 @@ columns:
   type: character
 - description: ''
   name: pick_organization_asset_height
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_asset_width
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_asset_asset_type
   type: character
@@ -505,7 +505,7 @@ columns:
   type: character
 - description: ''
   name: pick_organization_asset_duration
-  type: numeric
+  type: integer
 - description: ''
   name: pick_organization_asset_mime_type
   type: character
@@ -517,7 +517,7 @@ columns:
   type: character
 - description: ''
   name: pick_expert_key
-  type: numeric
+  type: integer
 - description: ''
   name: pick_expert_name
   type: character
@@ -547,7 +547,7 @@ columns:
   type: character
 - description: ''
   name: pick_expert_profile_picture_response_key
-  type: numeric
+  type: integer
 - description: ''
   name: pick_expert_profile_picture_response_domain_override
   type: character
@@ -598,13 +598,13 @@ columns:
   type: character
 - description: ''
   name: pick_expert_profile_picture_response_duration
-  type: numeric
+  type: integer
 - description: ''
   name: pick_expert_profile_picture_response_mime_type
   type: character
 - description: ''
   name: player_high_school_key
-  type: numeric
+  type: integer
 - description: ''
   name: player_high_school_full_name
   type: character
@@ -625,7 +625,7 @@ columns:
   type: character
 - description: ''
   name: player_high_school_default_asset_key
-  type: numeric
+  type: integer
 - description: ''
   name: player_high_school_default_asset_domain_override
   type: character
@@ -655,10 +655,10 @@ columns:
   type: character
 - description: ''
   name: player_high_school_default_asset_height
-  type: numeric
+  type: integer
 - description: ''
   name: player_high_school_default_asset_width
-  type: numeric
+  type: integer
 - description: ''
   name: player_high_school_default_asset_asset_type
   type: character
@@ -676,7 +676,7 @@ columns:
   type: character
 - description: ''
   name: player_high_school_default_asset_duration
-  type: numeric
+  type: integer
 - description: ''
   name: player_high_school_default_asset_mime_type
   type: character
@@ -703,22 +703,22 @@ columns:
   type: character
 - description: ''
   name: player_rating_key
-  type: numeric
+  type: integer
 - description: ''
   name: player_rating_rating
   type: numeric
 - description: ''
   name: player_rating_stars
-  type: numeric
+  type: integer
 - description: ''
   name: player_rating_national_rank
-  type: numeric
+  type: integer
 - description: ''
   name: player_rating_position_rank
-  type: numeric
+  type: integer
 - description: ''
   name: player_rating_state_rank
-  type: numeric
+  type: integer
 - description: ''
   name: player_rating_position_abbr
   type: character

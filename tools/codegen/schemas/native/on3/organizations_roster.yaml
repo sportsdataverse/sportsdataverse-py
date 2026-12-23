@@ -19,7 +19,7 @@ columns:
   type: integer
 - description: ''
   name: player_recruitment_key
-  type: numeric
+  type: integer
 - description: ''
   name: player_first_name
   type: character
@@ -418,19 +418,19 @@ columns:
   type: character
 - description: ''
   name: roster_rating_key
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_rating
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_stars
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_national_rank
   type: character
 - description: ''
   name: roster_rating_position_rank
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_state_rank
   type: character
@@ -451,7 +451,7 @@ columns:
   type: character
 - description: ''
   name: roster_rating_consensus_stars
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_consensus_national_rank
   type: character
@@ -463,10 +463,10 @@ columns:
   type: character
 - description: ''
   name: roster_rating_year
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_sport_key
-  type: numeric
+  type: integer
 - description: ''
   name: roster_rating_sport_name
   type: character
@@ -478,19 +478,19 @@ columns:
   type: character
 - description: ''
   name: nil_value_key
-  type: numeric
+  type: integer
 - description: ''
   name: nil_value_nil_status
   type: character
 - description: ''
   name: nil_value_total_value
-  type: numeric
+  type: integer
 - description: ''
   name: nil_value_rank
-  type: numeric
+  type: integer
 - description: ''
   name: nil_value_group_rank
-  type: numeric
+  type: integer
 - description: ''
   name: nil_value_whisper
   type: character
@@ -517,7 +517,7 @@ columns:
   type: character
 - description: ''
   name: status_recruitment_year
-  type: numeric
+  type: integer
 - description: ''
   name: status_short_term_signee
   type: character

@@ -200,8 +200,8 @@ Summary.
 | `strength_id` | Int64 | Strength situation id (e.g. even strength, PP, SH). |
 | `strength_text` | String | Strength situation (e.g. "Even Strength", "Power Play"). |
 | `strength_abbreviation` | String | Abbreviated label for the strength-of-play situation at the time of the scoring event (e.g., even strength, power play). |
-| `coordinate_x` | Float64 | Coordinate x. |
-| `coordinate_y` | Float64 | Coordinate y. |
+| `coordinate_x` | Int64 | Coordinate x. |
+| `coordinate_y` | Int64 | Coordinate y. |
 | `shot_info_id` | Int64 | Shot type identifier. |
 | `shot_info_text` | String | Shot type text (e.g. "Wrist Shot"). |
 | `shot_info_abbreviation` | String | Abbreviated description of the shot type associated with a scoring event in the box score. |

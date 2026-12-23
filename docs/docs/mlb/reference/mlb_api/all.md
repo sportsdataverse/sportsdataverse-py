@@ -71,7 +71,7 @@ View All-Star Ballots per league.
 | `pitch_hand_code` | String | Throwing hand code (L/R). |
 | `pitch_hand_description` | String | Throwing hand description. |
 | `birth_state_province` | String | State or province of birth. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `name_title` | String | Name title. |
 | `name_suffix` | String | Name suffix (e.g. Jr., Sr., III). |
 
@@ -147,7 +147,7 @@ View All-Star Write-ins per league.
 | `pitch_hand_code` | String | Throwing hand code (L/R). |
 | `pitch_hand_description` | String | Throwing hand description. |
 | `primary_number` | String | Player uniform number. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `middle_name` | String | Player middle name. |
 | `name_matrilineal` | String | Maternal family name. |
 | `last_played_date` | String | Date of last MLB game played. |
@@ -236,7 +236,7 @@ View All-Star Final Vote per league.
 | `name_title` | String | Name title. |
 | `name_suffix` | String | Name suffix (e.g. Jr., Sr., III). |
 | `middle_name` | String | Player middle name. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `last_played_date` | String | Date of last MLB game played. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

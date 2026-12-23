@@ -7,7 +7,7 @@ columns:
   type: integer
 - description: ''
   name: valuation_change
-  type: numeric
+  type: integer
 - description: ''
   name: date
   type: character

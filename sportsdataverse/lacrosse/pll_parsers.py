@@ -20,6 +20,7 @@ from collections.abc import Iterable
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = [
@@ -271,7 +272,7 @@ def _cell(value: Any, dtype: Any) -> Any:
 def _frame(rows: list[dict[str, Any]], schema: dict[str, Any], return_as_pandas: bool) -> pl.DataFrame | pd.DataFrame:
     clean = [{k: _cell(r.get(k), t) for k, t in schema.items()} for r in rows]
     df = pl.DataFrame(clean, schema=schema) if clean else pl.DataFrame(schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _items(raw: Any) -> list[dict[str, Any]]:

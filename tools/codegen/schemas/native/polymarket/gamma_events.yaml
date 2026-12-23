@@ -127,7 +127,7 @@ columns:
   type: logical
 - description: ''
   name: featured_order
-  type: numeric
+  type: integer
 - description: ''
   name: estimate_value
   type: logical

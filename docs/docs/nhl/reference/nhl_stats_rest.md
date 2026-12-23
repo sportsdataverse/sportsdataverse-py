@@ -321,7 +321,7 @@ Retrieve the NHL Stats glossary of stat definitions.
 | `id` | Int64 | Unique player identifier. |
 | `abbreviation` | String | Team abbreviation. |
 | `definition` | String | Definition of the stat or term. |
-| `first_season_for_stat` | Float64 | First season the stat was tracked (YYYYYYYY). |
+| `first_season_for_stat` | Int64 | First season the stat was tracked (YYYYYYYY). |
 | `full_name` | String | Player full name. |
 | `language_code` | String | Language code of the entry. |
 | `last_updated` | String | Timestamp the entry was last updated. |
@@ -427,7 +427,7 @@ Retrieve league leaders for a goalie statistical attribute.
 | `player_full_name` | String | Player full name. |
 | `player_last_name` | String | Player last name. |
 | `player_position_code` | String | Player position code. |
-| `player_sweater_number` | Float64 | Player jersey number. |
+| `player_sweater_number` | Int64 | Player jersey number. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_franchise_id` | Int64 | Team franchise identifier. |
 | `team_full_name` | String | Full team name. |

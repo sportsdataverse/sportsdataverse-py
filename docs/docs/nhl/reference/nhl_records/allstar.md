@@ -36,8 +36,8 @@ All-Star Game career statistics for skaters.
 | `last_name` | String | Player last name. |
 | `losses` | Int64 | Losses. |
 | `nhl_team_id` | Int64 | NHL identifier for the skater's regular-season team at the time of All-Star selection. |
-| `penalties` | Float64 | Penalty count. |
-| `penalty_minutes` | Float64 | Penalty minutes. |
+| `penalties` | Int64 | Penalty count. |
+| `penalty_minutes` | Int64 | Penalty minutes. |
 | `player_id` | Int64 | Unique player identifier. |
 | `points` | Int64 | Total points (goals + assists). |
 | `position` | String | Player position. |
@@ -202,8 +202,8 @@ All-Star Game single-game scoring records for skaters.
 | `nhl_team_id` | Int64 | NHL identifier for the skater's regular-season team at the time this All-Star game was played. |
 | `opponent_score` | Int64 |  |
 | `opponent_team_id` | Int64 | Opponent team identifier. |
-| `penalties` | Float64 | Penalty count. |
-| `penalty_minutes` | Float64 | Penalty minutes. |
+| `penalties` | Int64 | Penalty count. |
+| `penalty_minutes` | Int64 | Penalty minutes. |
 | `player_id` | Int64 | Unique player identifier. |
 | `points` | Int64 | Total points (goals + assists). |
 | `position` | String | Player position. |

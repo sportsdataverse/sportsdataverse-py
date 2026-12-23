@@ -361,7 +361,7 @@ One game's espn.com play-by-play page data. The gamepackageJSON block is a Site 
 | `point_after_attempt_id` | Int64 |  |
 | `point_after_attempt_text` | String |  |
 | `point_after_attempt_abbreviation` | String |  |
-| `point_after_attempt_value` | Float64 |  |
+| `point_after_attempt_value` | Int64 |  |
 
 **scoring_plays**
 
@@ -756,7 +756,7 @@ One game's espn.com box-score page data, parsed like a Site v2 summary. For foot
 | `point_after_attempt_id` | Int64 |  |
 | `point_after_attempt_text` | String |  |
 | `point_after_attempt_abbreviation` | String |  |
-| `point_after_attempt_value` | Float64 |  |
+| `point_after_attempt_value` | Int64 |  |
 
 **scoring_plays**
 

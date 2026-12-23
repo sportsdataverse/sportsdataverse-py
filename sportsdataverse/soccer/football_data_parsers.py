@@ -34,6 +34,7 @@ from typing import Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = ["parse_football_data"]
@@ -105,4 +106,4 @@ def parse_football_data(
         # Not CSV at all (an error page, a glossary), or headers that collapse onto each other:
         # a zero-row frame, never a raise.
         return pl.DataFrame().to_pandas() if return_as_pandas else pl.DataFrame()
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

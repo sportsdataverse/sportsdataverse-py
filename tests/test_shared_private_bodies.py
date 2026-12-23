@@ -176,7 +176,7 @@ SHARED_BODY_ONLY = [
         _ROSTERS,
         "game_items",
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_game_items") for lg in _SEVEN],
-        "945fc471dc919246",
+        "e71821b86f8e9f27",
     ),
     (
         _ROSTERS,
@@ -184,7 +184,7 @@ SHARED_BODY_ONLY = [
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_team_items") for lg in _SEVEN],
         # current body, not the deleted copies': those were one-line wrappers around it (shared since #878, key
         # 8f78866dd5a3dcbd); #1001 bound the names to it directly
-        "dbec5a384652bebd",
+        "727d9d61ffe89fd0",
     ),
     (
         _ROSTERS,
@@ -192,13 +192,13 @@ SHARED_BODY_ONLY = [
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_athlete_items") for lg in _SEVEN],
         # current body, deliberately changed in #1002 and #1006 (the duplicate snake-case key guard, shallowest key
         # wins: MLB debutYear vs debut.year); the deleted one-line wrappers keyed e01649b3176f5591
-        "1ff15e20a9a0bed8",
+        "c731ba94dbef95cc",
     ),
     (
         _ROSTERS,
         "roster_items",
         [(f"{_LG}.{lg}.{lg}_game_rosters", f"helper_{lg}_roster_items") for lg in _SEVEN if lg != "nhl"],
-        "db9e425267f9d4d5",
+        "cda7c997de20c708",
     ),
     (
         _SCHEDULE,

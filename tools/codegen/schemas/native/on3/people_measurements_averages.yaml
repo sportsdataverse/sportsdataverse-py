@@ -7,7 +7,7 @@ columns:
   type: character
 - description: ''
   name: current_person_measurement
-  type: numeric
+  type: integer
 - description: ''
   name: current_measurement_verified
   type: character

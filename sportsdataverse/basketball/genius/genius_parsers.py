@@ -51,6 +51,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import _data_only
 
 __all__ = [
@@ -418,7 +419,7 @@ def _frame(rows: List[Dict[str, Any]], name: str, return_as_pandas: bool) -> Fra
         df = pl.DataFrame({c: [_cast(r.get(c), t) for r in rows] for c, t in schema.items()}, schema=schema)
     else:
         df = pl.DataFrame(schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _req(raw: Any) -> Dict[str, Any]:

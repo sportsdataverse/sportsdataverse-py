@@ -53,6 +53,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = [
@@ -280,7 +281,7 @@ def _frame(rows: List[Dict[str, Any]], spec: Spec, columns: Optional[Sequence[st
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 def _derive(short: str, row: Dict[str, Any]) -> None:

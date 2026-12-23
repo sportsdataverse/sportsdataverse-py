@@ -82,7 +82,9 @@ def frame(
     if return_as_pandas:
         import pandas as pd
 
-        pdf = pd.DataFrame(rows, columns=list(columns) if columns and not rows else None)
+        from sportsdataverse._parser_common import _rows_frame
+
+        pdf = _rows_frame(rows) if rows else pd.DataFrame(columns=list(columns) if columns else None)
         return pdf.astype({"rank_change": "Int64"}) if "rank_change" in pdf.columns else pdf
     if columns and not rows:
         return pl.DataFrame(schema=dict.fromkeys(columns, pl.Utf8))

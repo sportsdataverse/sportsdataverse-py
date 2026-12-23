@@ -47,7 +47,7 @@ columns:
   type: logical
   description: ''
 - name: spring_league_id
-  type: double
+  type: integer
   description: ''
 - name: spring_league_name
   type: character
@@ -68,13 +68,13 @@ columns:
   type: character
   description: ''
 - name: spring_venue_id
-  type: double
+  type: integer
   description: ''
 - name: spring_venue_link
   type: character
   description: ''
 - name: league_id
-  type: double
+  type: integer
   description: ''
 - name: league_name
   type: character
@@ -83,7 +83,7 @@ columns:
   type: character
   description: ''
 - name: division_id
-  type: double
+  type: integer
   description: ''
 - name: division_name
   type: character
@@ -104,5 +104,5 @@ columns:
   type: character
   description: ''
 - name: parent_org_id
-  type: double
+  type: integer
   description: ''

@@ -448,7 +448,7 @@ Summary.
 | `point_after_attempt_id` | Int64 |  |
 | `point_after_attempt_text` | String |  |
 | `point_after_attempt_abbreviation` | String |  |
-| `point_after_attempt_value` | Float64 |  |
+| `point_after_attempt_value` | Int64 |  |
 
 **scoring_plays**
 

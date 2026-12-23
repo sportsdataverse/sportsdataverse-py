@@ -65,7 +65,7 @@ columns:
   type: logical
   description: ''
 - name: draft_year
-  type: double
+  type: integer
   description: ''
 - name: mlb_debut_date
   type: character

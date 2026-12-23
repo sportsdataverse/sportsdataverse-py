@@ -62,10 +62,10 @@ columns:
   type: integer
   description: ''
 - name: penalties
-  type: double
+  type: integer
   description: ''
 - name: penalty_minutes
-  type: double
+  type: integer
   description: ''
 - name: player_id
   type: integer

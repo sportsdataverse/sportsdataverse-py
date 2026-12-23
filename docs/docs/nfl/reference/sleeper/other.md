@@ -500,7 +500,7 @@ Transactions for a week.
 | `waiver_budget` | String |  |
 | `metadata_notes` | String | Explanatory note attached to the transaction, such as the reason a waiver claim failed (e.g., "Unfortunately, your roster will have too many players after this transaction."). |
 | `settings_waiver_bid` | Int64 | Waiver budget (FAAB) amount bid on the claim (e.g., 0). |
-| `settings_priority` | Float64 | Waiver priority attached to the claim (e.g., 1). |
+| `settings_priority` | Int64 | Waiver priority attached to the claim (e.g., 1). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -750,7 +750,7 @@ Leagues a user is in for a season.
 | `metadata_trophy_loser` | String | Trophy artwork key given to the league's last-place finisher (e.g., "loser4"). |
 | `metadata_trophy_loser_background` | String | Background artwork key for the last-place trophy display (e.g., "flag"). |
 | `metadata_trophy_loser_banner_text` | String | Banner text shown on the last-place trophy, set by the league. |
-| `settings_playoff_type` | Float64 |  |
+| `settings_playoff_type` | Int64 |  |
 | `scoring_settings_qb_hit` | Float64 | Fantasy points awarded per quarterback hit. |
 | `scoring_settings_bonus_rec_yd_100` | Float64 | Bonus fantasy points for a game with 100+ receiving yards. |
 | `scoring_settings_bonus_rush_yd_100` | Float64 | Bonus fantasy points for a game with 100+ rushing yards. |
@@ -884,7 +884,7 @@ Playoff bracket.
 | `w` | Int64 | Roster id of the matchup winner; null until played. |
 | `t1` | Int64 |  |
 | `t2` | Int64 |  |
-| `t2_from_w` | Float64 |  |
+| `t2_from_w` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

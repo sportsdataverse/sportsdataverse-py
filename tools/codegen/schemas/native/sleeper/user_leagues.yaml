@@ -358,7 +358,7 @@ columns:
   type: character
 - description: ''
   name: settings_playoff_type
-  type: numeric
+  type: integer
 - description: ''
   name: scoring_settings_qb_hit
   type: numeric

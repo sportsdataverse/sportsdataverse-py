@@ -7,6 +7,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json, _pandas_ids
 from sportsdataverse._espn_schedule import _empty_schedule, _schedule_ids
+from sportsdataverse._parser_common import _rows_frame
 from sportsdataverse.dl_utils import download
 
 
@@ -61,7 +62,7 @@ def espn_mlb_schedule(
         return _empty_schedule("mlb", return_as_pandas)
 
     rows = [_scoreboard_event_parsing(ev) for ev in events]
-    df = _schedule_ids(pl.from_pandas(pd.DataFrame(rows)))
+    df = _schedule_ids(pl.from_pandas(_rows_frame(rows)))
     return _pandas_ids(df) if return_as_pandas else df
 
 
@@ -162,7 +163,7 @@ def espn_mlb_calendar(
                 "season": season,
             },
         )
-    df = pd.DataFrame(rows)
+    df = _rows_frame(rows)
     return df if return_as_pandas else pl.from_pandas(df)
 
 

@@ -34,7 +34,7 @@ from typing import Any, Callable, Optional
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _check_status
+from sportsdataverse._codegen_runtime import _as_pandas, _check_status
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.nba.nba_officiating import _as_dict, _gid, _l2m_gid, _records
@@ -447,7 +447,7 @@ def parse_nba_live_pbp(payload: dict[str, Any], *, return_as_pandas: bool = Fals
     if df.height and gid:
         df = df.with_columns(pl.lit(gid).alias("game_id"))
     df = _ensure_core_schema(df, NBA_LIVE_PBP_CORE_SCHEMA)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_nba_live_boxscore(payload: dict[str, Any], *, return_as_pandas: bool = False) -> dict[str, Any]:
@@ -548,7 +548,7 @@ def parse_nba_live_boxscore(payload: dict[str, Any], *, return_as_pandas: bool =
         "home_team": _team_frame(home_team),
         "away_team": _team_frame(away_team),
     }
-    return {k: (v.to_pandas() if return_as_pandas else v) for k, v in out.items()}
+    return {k: (_as_pandas(v) if return_as_pandas else v) for k, v in out.items()}
 
 
 def nba_live_pbp(

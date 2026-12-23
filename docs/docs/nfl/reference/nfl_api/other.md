@@ -395,7 +395,7 @@ GET /football/v2/combine/profiles — one row per combine prospect.
 | `pro_forty_yard_dash_designation` | String | Designation for the pro-day 40-yard dash (OFFICIAL or UNOFFICIAL). |
 | `pro_forty_yard_dash_seconds` | Float64 | Pro-day 40-yard-dash time, in seconds. |
 | `bench_press_designation` | String | Designation for the bench-press result (OFFICIAL or UNOFFICIAL). |
-| `bench_press_repetitions` | Float64 | Number of 225 lb bench-press repetitions. |
+| `bench_press_repetitions` | Int64 | Number of 225 lb bench-press repetitions. |
 | `broad_jump_designation` | String | Designation for the broad-jump result (OFFICIAL or UNOFFICIAL). |
 | `broad_jump_inches` | Float64 | Broad-jump distance, in inches. |
 | `forty_yard_dash_designation` | String | Designation for the 40-yard-dash result (OFFICIAL or UNOFFICIAL). |

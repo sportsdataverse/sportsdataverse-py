@@ -194,7 +194,7 @@ frames:
     type: character
     description: Participants.
   - name: bat_order
-    type: double
+    type: integer
     description: ''
   - name: type_alternative_text
     type: character
@@ -209,10 +209,10 @@ frames:
     type: character
     description: ''
   - name: at_bat_pitch_number
-    type: double
+    type: integer
     description: ''
   - name: pitch_velocity
-    type: double
+    type: integer
     description: ''
   - name: trajectory
     type: character
@@ -221,10 +221,10 @@ frames:
     type: character
     description: ''
   - name: pitch_coordinate_x
-    type: double
+    type: integer
     description: ''
   - name: pitch_coordinate_y
-    type: double
+    type: integer
     description: ''
   - name: pitch_type_id
     type: integer
@@ -236,10 +236,10 @@ frames:
     type: character
     description: ''
   - name: hit_coordinate_x
-    type: double
+    type: integer
     description: ''
   - name: hit_coordinate_y
-    type: double
+    type: integer
     description: ''
   - name: alternative_play
     type: character

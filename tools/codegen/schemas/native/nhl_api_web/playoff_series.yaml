@@ -128,7 +128,7 @@ columns:
   type: character
   description: ''
 - name: game_outcome_ot_periods
-  type: double
+  type: integer
   description: ''
 - name: away_team_place_name_fr
   type: character

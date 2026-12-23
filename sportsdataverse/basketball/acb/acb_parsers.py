@@ -48,6 +48,7 @@ from typing import Any, Callable, Dict, Iterable, Iterator, List, Optional, Sequ
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.acb.acb_codes import COUNTRIES, PLAY_TAGS, PLAY_TYPES
 from sportsdataverse.dl_utils import underscore
 
@@ -924,7 +925,7 @@ def _frame(
     for c in columns or ():
         full.setdefault(c, S)
     df = pl.DataFrame({c: [r.get(c) for r in rows] for c in full}, schema=full)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 def _emit(short: str, pairs: Pairs, columns: Optional[Sequence[str]], as_pandas: bool) -> Frame:
