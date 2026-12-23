@@ -177,6 +177,20 @@ def test_stealer_in_slot_one(monkeypatch: pytest.MonkeyPatch) -> None:
     assert st["steal_player_id"].eq_missing(st["athlete_id_1"]).all() and st["turnover_player_id"].is_null().all()
 
 
+@pytest.mark.parametrize("name", ["mbb_320140036.json.gz", "wbb_293170052.json.gz", "wbb_310630130.json.gz"])
+def test_a_foul_typed_as_a_turnover_starts_no_possession(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """Through 2013 a college foul ("Foul on X") is typed "Foul Turnover": it is not the fouler's possession."""
+    df, _ = _game(monkeypatch, name)
+    df = df.sort("game_play_number").with_columns(pl.col("possession_number").shift(1).alias("before"))
+    fouls = df.filter((pl.col("type_text") == "Foul Turnover") & pl.col("text").str.starts_with("Foul on"))
+    inside = fouls.filter(pl.col("possession_number").is_not_null() & pl.col("before").is_not_null())
+    assert inside.height >= 20
+    assert (inside["possession_number"] == inside["before"]).all()
+    # a turnover still names the offense
+    real = df.filter(pl.col("type_text").str.contains("Turnover") & pl.col("text").str.ends_with(" Turnover."))
+    assert real.height >= 5 and (real["offense_team_id"] == real["team_id"]).all()
+
+
 def test_assister_alone_in_slot_one(monkeypatch: pytest.MonkeyPatch) -> None:
     df, _ = _game(monkeypatch, "mbb_401829435.json.gz")
     row = df.filter(pl.col("text").str.starts_with("team  makes")).row(0, named=True)
@@ -239,7 +253,8 @@ READ_FROM_TEXT = [
     ("wnba_320913006", "TipShot", "Alana Beard  travelling", {"turnover_player_name": "Alana Beard", "turnover_type_std": "traveling"}),
     # NBA 2013: shots typed as rebounds, and free throws with another trip's numbers
     ("nba_400277783", "Offensive Rebound", "DeMarcus Cousins makes slam dunk", {"is_rebound": False, "is_made_shot": True, "shot_value": 2, "shooter_player_name": "DeMarcus Cousins", "rebound_player_name": None}),
-    ("nba_400277783", "Free Throw - Flagrant 1 of 2", "DeMarcus Cousins makes free throw 1 of 1", {"ft_number": 1, "ft_attempts": 1}),
+    # free-throw numbers are the type's: where the two disagree, the text's do not make a whole trip
+    ("nba_400277783", "Free Throw - Flagrant 1 of 2", "DeMarcus Cousins makes free throw 1 of 1", {"ft_number": 1, "ft_attempts": 2}),
     # MBB 2018: 244 games type every play "Not Available"
     ("mbb_400991199", "Not Available", "Foul on Thomas Huerter Jr", {"is_foul": True, "foul_player_name": "Thomas Huerter Jr."}),
     ("mbb_400991199", "Not Available", "Austin Tilghman Turnover", {"is_turnover": True, "turnover_player_name": "Austin Tilghman"}),

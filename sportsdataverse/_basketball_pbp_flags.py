@@ -331,8 +331,9 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     team = ((reb | tov) & no_athlete) | ((reb | tov | pl.col("is_field_goal") | ftr) & says_team)
     return [
         # the text's count wins: NBA 2013 types a "1 of 1" as "Free Throw - Flagrant 2 of 2"
-        pl.when(ftr).then(_text_first(r"(\d) of \d", tx, tt).cast(pl.Int32)).alias("ft_number"),
-        pl.when(ftr).then(_text_first(r"\d of (\d)", tx, tt).cast(pl.Int32)).alias("ft_attempts"),
+        # the type first: where the two disagree (NBA and WNBA 2013-17) the text's numbers are the wrong ones
+        pl.when(ftr).then(_text_first(r"(\d) of \d", tt, tx).cast(pl.Int32)).alias("ft_number"),
+        pl.when(ftr).then(_text_first(r"\d of (\d)", tt, tx).cast(pl.Int32)).alias("ft_attempts"),
         pl.when(ftr)
         .then(
             pl.when(s.str.contains("technical"))
