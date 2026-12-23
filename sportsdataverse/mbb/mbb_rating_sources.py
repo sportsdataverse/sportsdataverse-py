@@ -13,6 +13,8 @@ Only games between two Division I teams are added, so a season keeps its Divisio
 
 from __future__ import annotations
 
+from collections import Counter
+
 import polars as pl
 
 from sportsdataverse._common.ratings import id_text
@@ -44,6 +46,11 @@ PACE_PRIOR_POSS = 71.8212
 # LIU merged its two athletic programs in 2019. ESPN's older schedules carry the Brooklyn id, the NCAA crosswalk today's.
 _TEAM_ID_ALIASES = {"2341": "112358"}
 
+# A team ESPN's schedule gives no conference is Division I with this many games against teams it does give one.
+# ESPN has none for Texas A&M-Corpus Christi's women through 2012: 29, 35 and 29 such games in 2009, 2010 and
+# 2012. No other team without a conference has more than 7 in women's 2009-2016 or men's 2017.
+_MIN_D1_GAMES = 20
+
 _STATS = {
     "fga": "field_goals_attempted",
     "orb": "offensive_rebounds",
@@ -58,14 +65,18 @@ def division_one_games(raw_schedule: pl.DataFrame) -> pl.DataFrame:
 
     if raw_schedule.is_empty():
         return raw_schedule
-    teams = college_teams(normalize_college_schedule(raw_schedule)).select(
-        pl.col("season").cast(pl.Int64), pl.col("team_id").cast(pl.Utf8)
-    )
-    known = set(teams.iter_rows())
+    known = set(college_teams(normalize_college_schedule(raw_schedule)).select("season", "team_id").iter_rows())
     keys = raw_schedule.select(
         pl.col("season").cast(pl.Int64), id_text(raw_schedule, "home_id"), id_text(raw_schedule, "away_id")
+    ).rows()
+    against = Counter(
+        team
+        for s, h, a in keys
+        for team, opponent in (((s, h), (s, a)), ((s, a), (s, h)))
+        if team not in known and opponent in known
     )
-    both = [(s, h) in known and (s, a) in known for s, h, a in keys.iter_rows()]
+    known |= {team for team, games in against.items() if games >= _MIN_D1_GAMES}
+    both = [(s, h) in known and (s, a) in known for s, h, a in keys]
     return raw_schedule.filter(pl.Series(both, dtype=pl.Boolean))
 
 
