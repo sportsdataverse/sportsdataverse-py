@@ -17,6 +17,7 @@ descriptive: ``net_diff`` is went minus held in matched clock bins, not the valu
 
 from __future__ import annotations
 
+import argparse
 from collections.abc import Callable
 from pathlib import Path
 
@@ -65,6 +66,8 @@ def league(possessions: Loader, plays: Loader, years: range) -> pl.DataFrame:
 
 
 if __name__ == "__main__":
+    # No options: this refuses the old folder argument, which would otherwise be ignored and the tables rewritten.
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     for name, (possessions, plays, years) in LEAGUES.items():
         out = league(possessions, plays, years)
         out.write_csv(Path(__file__).with_name(f"nba_two_for_one_league_{name}.csv"), float_precision=3)

@@ -9,6 +9,7 @@ mutants that must turn these red are in ``tests/mutants/registry.yaml`` (group `
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from collections.abc import Callable
 from bisect import bisect_right
@@ -165,6 +166,31 @@ def test_a_season_the_release_lacks_stops_the_tool(scripts: tuple[ModuleType, Mo
     """The loaders only warn about a missing season; pooling the rest would write a partial table under the usual name."""
     with pytest.raises(ValueError, match="returned no rows"):
         _season_frame(scripts[0], "wnba", 2025, _flagged("wnba", 2025).clear())
+
+
+@pytest.mark.parametrize(
+    ("tool", "folders"),
+    [
+        ("nba_two_for_one_early_ends", 1),
+        ("nba_two_for_one_league", 1),
+        ("nba_two_for_one_window", 1),
+        ("nba_two_for_one_parity", 2),
+    ],
+)
+def test_the_retired_folder_arguments_are_refused(tool: str, folders: int, tmp_path: Path) -> None:
+    """They used to pick the files read; ignoring them would rewrite the tables from other inputs than the ones named."""
+    script = Path(__file__).parents[2] / "tools" / "models" / f"{tool}.py"
+    run = subprocess.run([sys.executable, str(script), *[str(tmp_path)] * folders], capture_output=True, text=True)
+    assert run.returncode == 2
+    assert "unrecognized arguments" in run.stderr
+
+
+def test_the_parity_tool_does_not_read_a_folder_as_its_table(tmp_path: Path) -> None:
+    """The old command could name the producer folder alone."""
+    script = Path(__file__).parents[2] / "tools" / "models" / "nba_two_for_one_parity.py"
+    run = subprocess.run([sys.executable, str(script), str(tmp_path)], capture_output=True, text=True)
+    assert run.returncode == 1
+    assert "reference table not found" in run.stderr
 
 
 def test_relabel_moves_only_its_rows(scripts: tuple[ModuleType, ModuleType], season: pl.DataFrame) -> None:

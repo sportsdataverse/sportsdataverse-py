@@ -169,9 +169,11 @@ def add_shot_make_prob(
 
     Returns:
         The input plus ``xfg:Float64``: the make chance of every row with ``shot_value`` 2 or 3
-        and a location; null on every other row (free throws, non-shots, an unlocated attempt). The
-        ``(0, 0)`` attempts are null even at the rim: read as shots from the center of the hoop, they
-        were given 78% to 79% a season and went in 55% to 63% of the time.
+        and a location; null on every other row (free throws, non-shots, an unlocated attempt).
+        Through 2009-10, in a frame with ``game_id``, the ``(0, 0)`` attempts are null even at the rim:
+        read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55%
+        to 63% of the time. A ``(0, 0)`` attempt from 2010-11 on, or in a frame without ``game_id``, is
+        scored as a shot from there.
         Empty input returns the input with the null column.
 
     Raises:

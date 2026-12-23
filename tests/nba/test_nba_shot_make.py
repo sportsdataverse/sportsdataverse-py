@@ -215,3 +215,5 @@ def test_a_shot_with_no_recorded_location_gets_no_probability():
     origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
     assert scored.filter(origin)["xfg"].null_count() == 1543
     assert scored.filter(origin.not_())["xfg"].null_count() == 0
+    # without the game id the season is unknown, so (0, 0) is taken as a spot (as the docstring says)
+    assert add_shot_make_prob(pbp.drop("game_id")).filter(origin)["xfg"].null_count() == 0

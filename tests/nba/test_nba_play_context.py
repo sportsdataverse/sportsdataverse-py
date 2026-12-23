@@ -82,6 +82,9 @@ def test_ctg_shot_zone_of_a_shot_with_no_recorded_location():
     rim_type = pl.col("sub_type").str.contains("(?i)dunk|layup|tip")
     assert origin.filter(rim_type)["ctg_shot_zone"].unique().to_list() == ["at_rim"]
     assert origin.filter(rim_type.not_())["ctg_shot_zone"].to_list() == ["long_mid"]
+    # without the game id the season is unknown, so (0, 0) is taken as a spot (as the docstring says)
+    unknown = add_ctg_shot_zones(shots.drop("game_id")).filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    assert unknown.filter(rim_type.not_())["ctg_shot_zone"].to_list() == ["at_rim"]
 
 
 def test_ctg_zones_differ_from_official_nba_zones(frames):

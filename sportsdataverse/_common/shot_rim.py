@@ -119,7 +119,8 @@ def is_unlocated(columns: Collection[str]) -> pl.Expr:
     """Whether an attempt is a (0, 0) placeholder that its shot type does not put at the rim.
 
     Args:
-        columns: The frame's columns. ``sub_type`` says what the shot was and ``shot_value`` that a three is no rim
+        columns: The frame's columns. Without ``game_id`` the season is unknown and nothing is marked
+            (:func:`is_placeholder`). ``sub_type`` says what the shot was and ``shot_value`` that a three is no rim
             shot. Without ``sub_type`` only the threes can be told apart: the rest stay at the rim, as at least 95%
             of them are.
 

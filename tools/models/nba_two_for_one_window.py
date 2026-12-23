@@ -28,6 +28,7 @@ null):
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -131,6 +132,8 @@ def pick_window(go: pl.DataFrame) -> tuple[float, float]:
 
 
 if __name__ == "__main__":
+    # No options: this refuses the old folder argument, which would otherwise be ignored and the tables rewritten.
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     frames = [season_frame(s) for s in SEASONS]
     w = pl.concat(f[0] for f in frames)
     mid = pl.concat(f[1] for f in frames)

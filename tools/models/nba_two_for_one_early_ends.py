@@ -54,6 +54,7 @@ trips held, to 0.90 (0.95), the reverse. The rates above don't settle which one 
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
 import numpy as np
@@ -400,6 +401,8 @@ def league_rows(league: str) -> list[tuple]:
 
 
 if __name__ == "__main__":
+    # No options: this refuses the old folder argument, which would otherwise be ignored and the tables rewritten.
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
     rows = [r for lg in ("nba", "wnba") for r in league_rows(lg)]
     schema = {"league": pl.Utf8, "season": pl.Int64, "measure": pl.Utf8, "n": pl.Int64} | dict.fromkeys(
         ("value", "lo", "hi"), pl.Float64

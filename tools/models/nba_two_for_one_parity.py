@@ -44,6 +44,7 @@ table) and ``nba_two_for_one_parity_summary.json`` (the agreement counts).
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -206,10 +207,13 @@ def committed_outputs(res: pl.DataFrame, o: pl.DataFrame) -> tuple[pl.DataFrame,
 
 
 if __name__ == "__main__":
-    csv = Path(sys.argv[1]) if len(sys.argv) > 1 else REFERENCE
-    if not csv.exists():
-        if len(sys.argv) > 1:
-            sys.exit(f"reference table not found: {csv}")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("table", type=Path, nargs="?", metavar="table.csv", help="the reference table (default: local/)")
+    table = ap.parse_args().table  # the old "<folder> <table>" form is refused, not read as a table
+    csv = table or REFERENCE
+    if not csv.is_file():
+        if table:
+            sys.exit(f"reference table not found: {csv} (pass the table's CSV alone; the plays come from the releases)")
         print(f"skipped: no reference table at {csv} (kept local, not committed)")
         sys.exit(0)
     o = ours()

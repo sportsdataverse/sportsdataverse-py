@@ -202,8 +202,10 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 
       ``y_legacy <= 87.5``).
     * ``arc_3`` — any other three (CTG's "non-corner three").
 
-    A shot with no location is ``long_mid``, or ``arc_3`` for a three. That includes a jumper, hook or three the
-    feed filed at ``(0, 0)`` through 2009-10 (:func:`~sportsdataverse._common.shot_rim.is_unlocated`).
+    A shot with no location is ``long_mid``, or ``arc_3`` for a three. With ``game_id`` in the
+    frame, that includes a jumper, hook or three the feed filed at ``(0, 0)`` through 2009-10 (the WNBA: 2010;
+    :func:`~sportsdataverse._common.shot_rim.is_unlocated`). Without it the season is unknown, and such a two
+    is ``at_rim``.
 
     Args:
         enhanced_pbp: Frame from

@@ -24,8 +24,10 @@ midrange at the free-throw-line distance rather than at the paint boundary.
   `y_legacy <= 87.5`).
 * `arc_3` — any other three (CTG's "non-corner three").
 
-A shot with no location is `long_mid`, or `arc_3` for a three. That includes a jumper, hook or three the
-feed filed at `(0, 0)` through 2009-10 (`~sportsdataverse._common.shot_rim.is_unlocated`).
+A shot with no location is `long_mid`, or `arc_3` for a three. With `game_id` in the
+frame, that includes a jumper, hook or three the feed filed at `(0, 0)` through 2009-10 (the WNBA: 2010;
+`~sportsdataverse._common.shot_rim.is_unlocated`). Without it the season is unknown, and such a two
+is `at_rim`.
 
 **Parameters**
 
@@ -341,7 +343,7 @@ goes in about 95% of the time).
 
 **Returns**
 
-The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). The `(0, 0)` attempts are null even at the rim: read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55% to 63% of the time. Empty input returns the input with the null column.
+The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Through 2009-10, in a frame with `game_id`, the `(0, 0)` attempts are null even at the rim: read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55% to 63% of the time. A `(0, 0)` attempt from 2010-11 on, or in a frame without `game_id`, is scored as a shot from there. Empty input returns the input with the null column.
 
 | col_name | type | description |
 |---|---|---|
