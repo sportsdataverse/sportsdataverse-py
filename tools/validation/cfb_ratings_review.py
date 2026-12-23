@@ -1,0 +1,132 @@
+"""Read-only release review for the frozen CFB ratings rehearsal.
+
+Pass the combined pregame_fit.json, its snapshot-only joined games parquet,
+the identified weekly ratings parquet, then the independent gop_pregame_fit.json
+and its own snapshot-only joined games parquet. See tests/fixtures/cfb_ratings_review/README.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import warnings
+from pathlib import Path
+
+import numpy as np
+import polars as pl
+from scipy.special import ndtr
+
+from sportsdataverse.cfb.cfb_game_predict import assert_rating_scale
+
+_COLUMNS = ("game_id", "season", "net_adj_epa_home", "net_adj_epa_away", "neutral_site", "margin", "home_won")
+
+
+def _digest(frame: pl.DataFrame) -> str:
+    """Same ordered game keys, GOP inputs and outcomes used by the producer."""
+    return hashlib.sha256(frame.select(*_COLUMNS).sort("season", "game_id").write_json().encode()).hexdigest()
+
+
+def _verify(candidate: dict, frame: pl.DataFrame, *, independent: bool) -> pl.DataFrame:
+    first = 2014 if independent else 2022
+    last = 2023 if independent else 2024
+    train = list(range(first, last + 1))
+    holdout = list(range(last + 1, 2026))
+    expected = 5674 if independent else 1763
+    projection = frame.select(*_COLUMNS)
+    if projection.null_count().row(0) != (0,) * len(_COLUMNS) or frame["game_id"].n_unique() != frame.height:
+        raise ValueError("Missing inputs or duplicate game IDs")
+    if _digest(frame) != candidate["gop_frame_sha256"]:
+        raise ValueError("The cached games differ from the fit")
+    if sorted(frame["season"].unique()) != train + holdout or candidate["holdout_seasons"] != holdout:
+        raise ValueError("Unexpected seasons or holdout")
+    if frame.filter(pl.col("season").is_in(train)).height != expected:
+        raise ValueError("Unexpected training sample")
+    fits = [candidate["gop_net_adj_epa"]]
+    if not independent:
+        fits.append(candidate)
+    if any(f["n_train"] != expected or f["seasons"] != train for f in fits):
+        raise ValueError("Training cohort differs from the manifest")
+    held = projection.filter(pl.col("season").is_in(holdout)).sort("season", "game_id")
+    if held.height != (1202 if independent else 607):
+        raise ValueError("Incomplete evaluation sample")
+    return held
+
+
+def _score(frame: pl.DataFrame, scale: float, hfa: float, sd: float) -> dict:
+    if not np.isfinite([scale, hfa, sd]).all() or sd <= 0:
+        raise ValueError("Invalid GOP coefficients")
+    difference = (frame["net_adj_epa_home"] - frame["net_adj_epa_away"]).to_numpy()
+    predicted = scale * difference + np.where(frame["neutral_site"].to_numpy(), 0.0, hfa)
+    observed = frame["margin"].to_numpy()
+    return {
+        "mae": float(np.abs(predicted - observed).mean()),
+        "brier": float(((ndtr(predicted / sd) - frame["home_won"].to_numpy()) ** 2).mean()),
+        "slope": float(np.polyfit(predicted, observed, 1)[0]),
+    }
+
+
+def review(candidate: dict, frame: pl.DataFrame, ratings: pl.DataFrame, gop: dict, independent: pl.DataFrame) -> dict:
+    """Check provenance, sample separation and GOP calibration. Never authorize publication."""
+    held = _verify(candidate, frame, independent=False)
+    other = _verify(gop, independent, independent=True)
+    if not held.equals(other.filter(pl.col("season") == 2025)):
+        raise ValueError("GOP and combined 2025 holdouts differ")
+    engine = candidate["ratings_engine"]
+    if not engine or ratings["ratings_engine"].unique().to_list() != [engine]:
+        raise ValueError("Weekly ratings must have one known engine")
+    lookup = ratings.select(
+        "season",
+        (pl.col("through_week").cast(pl.Int64) + 1).alias("week"),
+        pl.col("team_id").cast(pl.Int64),
+        "adj_net",
+    )
+    for side in ("home", "away"):
+        if frame[f"_ratings_engine_{side}_metadata"].unique().to_list() != [engine]:
+            raise ValueError("Joined rating engine differs")
+        games = frame.select("season", "week", team_id=f"{side}_id", observed=f"rt_adj_net_{side}")
+        matched = games.join(lookup, on=["season", "week", "team_id"], how="left", validate="m:1")
+        if matched["adj_net"].null_count() or not matched["adj_net"].equals(matched["observed"]):
+            raise ValueError("Weekly ratings differ from the pregame as-of join")
+    if set(ratings["season"].unique()) != {2022, 2023, 2024, 2025} or ratings.height < 30:
+        raise ValueError("Insufficient ratings coverage")
+    if not ratings["adj_net"].is_finite().all() or ratings["adj_net"].null_count() or not ratings["adj_net"].std():
+        raise ValueError("Missing or degenerate ratings")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", UserWarning)
+        ratio = assert_rating_scale(ratings, strict=True)
+    fit = gop["gop_net_adj_epa"]
+    return {
+        "decision": "hold",
+        "requires": ["independent publication approval", "verified producer and consumer source revisions"],
+        "engine": engine,
+        "sportsdataverse_sha": candidate.get("sportsdataverse_sha"),
+        "consumer_scale_ratio": ratio,
+        "training_games": candidate["n_train"],
+        "holdout_2025": held.height,
+        "gop_training_games": fit["n_train"],
+        "gop_holdout_2024_2025": other.height,
+        "gop_frozen_baseline": _score(other, 48.4590, 2.7110, 17.1697),
+        "gop_candidate": _score(other, fit["net_points_scale"], fit["hfa_points"], fit["margin_sd"]),
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    for arg in ("candidate", "games", "ratings", "gop", "gop_games"):
+        parser.add_argument(arg, type=Path)
+    args = parser.parse_args()
+    paths = vars(args)
+    result = review(
+        json.loads(args.candidate.read_bytes()),
+        pl.read_parquet(args.games),
+        pl.read_parquet(args.ratings),
+        json.loads(args.gop.read_bytes()),
+        pl.read_parquet(args.gop_games),
+    )
+    result["sha256"] = {name: hashlib.sha256(path.read_bytes()).hexdigest() for name, path in paths.items()}
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()
