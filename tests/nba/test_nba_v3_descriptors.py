@@ -312,6 +312,10 @@ def test_a_rebound_listed_before_its_miss_takes_its_side_from_the_counter() -> N
             ("PT06M36.00S", "Missed Shot", lal, 1628436, "Kornet", "MISS Kornet Tip Dunk Shot"),
             ("PT06M35.00S", "Rebound", lal, 1628436, "Kornet", "Kornet REBOUND (Off:2 Def:0)"),
             ("PT06M20.00S", "Rebound", lal, 0, "", "Lakers Rebound"),
+            # his offensive count is up from the board before, not from this one, which is listed before its miss
+            ("PT05M50.00S", "Missed Shot", lac, 1627739, "Dunn", "MISS Dunn 2' Layup"),
+            ("PT05M49.00S", "Rebound", lac, 1627739, "Dunn", "Dunn REBOUND (Off:1 Def:2)"),
+            ("PT05M20.00S", "Rebound", lac, 1627739, "Dunn", "Dunn REBOUND (Off:1 Def:3)"),
         ]
     )
     boards = df.filter(pl.col("is_rebound") == True).select("description", "is_offensive_rebound").rows()
@@ -321,6 +325,8 @@ def test_a_rebound_listed_before_its_miss_takes_its_side_from_the_counter() -> N
         ("Kornet REBOUND (Off:2 Def:0)", True),
         ("Kornet REBOUND (Off:2 Def:0)", True),
         ("Lakers Rebound", True),
+        ("Dunn REBOUND (Off:1 Def:2)", True),
+        ("Dunn REBOUND (Off:1 Def:3)", False),
     ]
 
 

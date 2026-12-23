@@ -353,4 +353,6 @@ def test_a_shot_placed_at_the_far_basket_is_not_a_three() -> None:
             "y_legacy": [840.0, 250.0],
         }
     )
-    assert pbp.select(gs._three(pbp)).to_series().to_list() == [False, True]
+    for dtype in (pl.Int32, pl.Float64, pl.String):
+        frame = pbp.with_columns(pl.col("points_attempted").cast(dtype))
+        assert frame.select(gs._three(frame)).to_series().to_list() == [False, True]
