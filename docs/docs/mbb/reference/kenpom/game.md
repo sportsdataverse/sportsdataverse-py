@@ -66,34 +66,49 @@ GET /gameplan.php - a team's game-plan page (per-game four factors and personnel
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | String | Label for whose figures the row holds, such as `D-I Avg`, the Division I average. |
+| `column_0` | String | Whose figures the row holds, the team's name or `D-I Avg` for the Division I average. |
 | `pct_points_c` | Float64 | Percentage of points scored by centers, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_points_c_rk` | Int64 | National rank of the team's share of points scored by centers, with 1 the largest share; null for `D-I Avg`. |
 | `pct_points_pf` | Float64 | Percentage of points scored by power forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_points_pf_rk` | Int64 | National rank of the team's share of points scored by power forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_points_sf` | Float64 | Percentage of points scored by small forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_points_sf_rk` | Int64 | National rank of the team's share of points scored by small forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_points_sg` | Float64 | Percentage of points scored by shooting guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_points_sg_rk` | Int64 | National rank of the team's share of points scored by shooting guards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_points_pg` | Float64 | Percentage of points scored by point guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_points_pg_rk` | Int64 | National rank of the team's share of points scored by point guards, with 1 the largest share; null for `D-I Avg`. |
 
 **table_2**
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | String | Label for whose figures the row holds, such as `D-I Avg`, the Division I average. |
+| `column_0` | String | Whose figures the row holds, the team's name or `D-I Avg` for the Division I average. |
 | `pct_off_rebs_c` | Float64 | Percentage of offensive rebounds grabbed by centers, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_off_rebs_c_rk` | Int64 | National rank of the team's share of offensive rebounds by centers, with 1 the largest share; null for `D-I Avg`. |
 | `pct_off_rebs_pf` | Float64 | Percentage of offensive rebounds grabbed by power forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_off_rebs_pf_rk` | Int64 | National rank of the team's share of offensive rebounds by power forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_off_rebs_sf` | Float64 | Percentage of offensive rebounds grabbed by small forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_off_rebs_sf_rk` | Int64 | National rank of the team's share of offensive rebounds by small forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_off_rebs_sg` | Float64 | Percentage of offensive rebounds grabbed by shooting guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_off_rebs_sg_rk` | Int64 | National rank of the team's share of offensive rebounds by shooting guards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_off_rebs_pg` | Float64 | Percentage of offensive rebounds grabbed by point guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_off_rebs_pg_rk` | Int64 | National rank of the team's share of offensive rebounds by point guards, with 1 the largest share; null for `D-I Avg`. |
 
 **table_3**
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | String | Label for whose figures the row holds, such as `D-I Avg`, the Division I average. |
+| `column_0` | String | Whose figures the row holds, the team's name or `D-I Avg` for the Division I average. |
 | `pct_def_rebs_c` | Float64 | Percentage of defensive rebounds grabbed by centers, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_def_rebs_c_rk` | Int64 | National rank of the team's share of defensive rebounds by centers, with 1 the largest share; null for `D-I Avg`. |
 | `pct_def_rebs_pf` | Float64 | Percentage of defensive rebounds grabbed by power forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_def_rebs_pf_rk` | Int64 | National rank of the team's share of defensive rebounds by power forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_def_rebs_sf` | Float64 | Percentage of defensive rebounds grabbed by small forwards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_def_rebs_sf_rk` | Int64 | National rank of the team's share of defensive rebounds by small forwards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_def_rebs_sg` | Float64 | Percentage of defensive rebounds grabbed by shooting guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_def_rebs_sg_rk` | Int64 | National rank of the team's share of defensive rebounds by shooting guards, with 1 the largest share; null for `D-I Avg`. |
 | `pct_def_rebs_pg` | Float64 | Percentage of defensive rebounds grabbed by point guards, on a 0 to 100 scale, for the group named in `column_0`. |
+| `pct_def_rebs_pg_rk` | Int64 | National rank of the team's share of defensive rebounds by point guards, with 1 the largest share; null for `D-I Avg`. |
 
 **`return_parsed=False`** — the raw page HTML (`str`).
 

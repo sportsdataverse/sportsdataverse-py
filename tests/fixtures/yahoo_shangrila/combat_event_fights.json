@@ -1,0 +1,696 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "shortName": "UFC",
+    "fullName": "combat.l.ufc",
+    "events": [
+     {
+      "eventGroupId": "combat.e.2144",
+      "displayName": "UFC 324: Gaethje vs. Pimblett",
+      "broadcastChannels": [],
+      "status": "FINAL",
+      "startTime": "2026-01-24T17:12:00-06:00",
+      "startDate": "2026-01-24-06:00",
+      "fights": [
+       {
+        "bets": [],
+        "broadcastChannels": [
+         {
+          "name": "Paramount+",
+          "abbr": "Param"
+         }
+        ],
+        "cardDetails": {
+         "fightTypeDisplayName": "Main",
+         "fightType": "MAIN_CARD"
+        },
+        "currentRound": {
+         "displayName": "Round 3",
+         "shortDisplayName": "R3",
+         "period": 3
+        },
+        "displayName": null,
+        "eventGroupId": "combat.e.2144",
+        "fightId": "combat.g.13587134",
+        "fighterOne": {
+         "playerId": "combat.p.2093227",
+         "fighterRanks": [
+          {
+           "rank": 7,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "21-4-0"
+          }
+         ],
+         "displayName": "Arnold Allen",
+         "firstName": "Arnold",
+         "lastName": "Allen",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-06-04T16:03:34-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/1xixhPieqrcF5kDKutAfpg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/06042024/2093227.png",
+          "height": 120,
+          "playerId": "combat.p.2093227"
+         },
+         "birthCountryDetails": {
+          "name": "Great Britain",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Great Britain",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "fighterTwo": {
+         "playerId": "combat.p.4031479",
+         "fighterRanks": [
+          {
+           "rank": 4,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "18-3-0"
+          }
+         ],
+         "displayName": "Jean Silva",
+         "firstName": "Jean",
+         "lastName": "Silva",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-05-21T15:01:25-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/Zw50diu5UJ5VHAaN_hwj9g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/05212024/4031479.png",
+          "height": 120,
+          "playerId": "combat.p.4031479"
+         },
+         "birthCountryDetails": {
+          "name": "Brazil",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Brazil",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "league": {
+         "displayShort": "MMA",
+         "leagueId": 37,
+         "currentSeason": 2026,
+         "shortName": "UFC"
+        },
+        "event": {
+         "displayName": "UFC 324: Gaethje vs. Pimblett"
+        },
+        "season": 2026,
+        "status": "FINAL",
+        "startDate": "2026-01-24-06:00",
+        "startTime": "2026-01-24T20:31:00-06:00",
+        "weightClassDetails": {
+         "weightClass": "MMA_FEATHERWEIGHT",
+         "weightClassDisplayName": "Featherweight"
+        },
+        "winnerInfo": {
+         "winnerId": "combat.p.4031479",
+         "winTime": "5:00",
+         "winMethodDetails": {
+          "winMethod": "JUDGES_DECISION",
+          "winMethodDisplayName": "Judge's Decision",
+          "winMethodShortDisplayName": "DEC"
+         },
+         "winRound": {
+          "shortDisplayName": "R3",
+          "period": 3
+         }
+        }
+       },
+       {
+        "bets": [],
+        "broadcastChannels": [
+         {
+          "name": "Paramount+",
+          "abbr": "Param"
+         }
+        ],
+        "cardDetails": {
+         "fightTypeDisplayName": "Main",
+         "fightType": "MAIN_CARD"
+        },
+        "currentRound": {
+         "displayName": "Round 5",
+         "shortDisplayName": "R5",
+         "period": 5
+        },
+        "displayName": null,
+        "eventGroupId": "combat.e.2144",
+        "fightId": "combat.g.13587135",
+        "fighterOne": {
+         "playerId": "combat.p.2087257",
+         "fighterRanks": [
+          {
+           "rank": 0,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "28-5-0"
+          }
+         ],
+         "displayName": "Justin Gaethje",
+         "firstName": "Justin",
+         "lastName": "Gaethje",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-05-14T18:01:24-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/SOfARoJp8XTaPYQis9R8zA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/05142024/2087257.png",
+          "height": 120,
+          "playerId": "combat.p.2087257"
+         },
+         "birthCountryDetails": {
+          "name": "United States",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/F4cNwBZRK2pZ0rKiGcUCDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/F4cNwBZRK2pZ0rKiGcUCDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "United States",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/F4cNwBZRK2pZ0rKiGcUCDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/F4cNwBZRK2pZ0rKiGcUCDw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "fighterTwo": {
+         "playerId": "combat.p.2705278",
+         "fighterRanks": [
+          {
+           "rank": 5,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "24-4-0"
+          }
+         ],
+         "displayName": "Paddy Pimblett",
+         "firstName": "Paddy",
+         "lastName": "Pimblett",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-06-04T16:02:31-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/pgcjHOKlxrD1YAlfAKmCyg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/06042024/2705278.png",
+          "height": 120,
+          "playerId": "combat.p.2705278"
+         },
+         "birthCountryDetails": {
+          "name": "Great Britain",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Great Britain",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/d1nM6uCGU8GCvsk6K9x5LA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/eng_300x300wbgs.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "league": {
+         "displayShort": "MMA",
+         "leagueId": 37,
+         "currentSeason": 2026,
+         "shortName": "UFC"
+        },
+        "event": {
+         "displayName": "UFC 324: Gaethje vs. Pimblett"
+        },
+        "season": 2026,
+        "status": "FINAL",
+        "startDate": "2026-01-24-06:00",
+        "startTime": "2026-01-24T22:58:00-06:00",
+        "weightClassDetails": {
+         "weightClass": "MMA_LIGHTWEIGHT",
+         "weightClassDisplayName": "Lightweight"
+        },
+        "winnerInfo": {
+         "winnerId": "combat.p.2087257",
+         "winTime": "5:00",
+         "winMethodDetails": {
+          "winMethod": "JUDGES_DECISION",
+          "winMethodDisplayName": "Judge's Decision",
+          "winMethodShortDisplayName": "DEC"
+         },
+         "winRound": {
+          "shortDisplayName": "R5",
+          "period": 5
+         }
+        }
+       }
+      ]
+     },
+     {
+      "eventGroupId": "combat.e.2145",
+      "displayName": "UFC 325: Volkanovski vs. Lopes 2 2026",
+      "broadcastChannels": [],
+      "status": "FINAL",
+      "startTime": "2026-01-31T16:15:00-06:00",
+      "startDate": "2026-01-31-06:00",
+      "fights": [
+       {
+        "bets": [],
+        "broadcastChannels": [
+         {
+          "name": "Paramount+",
+          "abbr": "Param"
+         }
+        ],
+        "cardDetails": {
+         "fightTypeDisplayName": "Main",
+         "fightType": "MAIN_CARD"
+        },
+        "currentRound": {
+         "displayName": "Round 5",
+         "shortDisplayName": "R5",
+         "period": 5
+        },
+        "displayName": null,
+        "eventGroupId": "combat.e.2145",
+        "fightId": "combat.g.13587263",
+        "fighterOne": {
+         "playerId": "combat.p.2087243",
+         "fighterRanks": [
+          {
+           "rank": 0,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "29-4-0"
+          }
+         ],
+         "displayName": "Alex Volkanovski",
+         "firstName": "Alex",
+         "lastName": "Volkanovski",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-05-16T05:01:01-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/kC8hVJcRqZpbaRXagzMeCg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/05162024/2087243.png",
+          "height": 120,
+          "playerId": "combat.p.2087243"
+         },
+         "birthCountryDetails": {
+          "name": "Australia",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Australia",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "fighterTwo": {
+         "playerId": "combat.p.4022222",
+         "fighterRanks": [
+          {
+           "rank": 2,
+           "rankDate": "2026-12-16-08:00"
+          },
+          {
+           "rank": 4,
+           "rankDate": "2026-12-16-08:00"
+          }
+         ],
+         "record": [
+          {
+           "displayName": "29-8-0"
+          }
+         ],
+         "displayName": "Diego Lopes",
+         "firstName": "Diego",
+         "lastName": "Lopes",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2024-05-14T18:03:39-05:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/9xKgiAakyJkNelsMrU6_VA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/05142024/4022222.png",
+          "height": 120,
+          "playerId": "combat.p.4022222"
+         },
+         "birthCountryDetails": {
+          "name": "Brazil",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/S.IwgrJjEYcK5lGGjW6QFg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/brazil_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Mexico",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/99jZKY99qyZ58ac8rurdOg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20191203/300x300/mexico.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/99jZKY99qyZ58ac8rurdOg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20191203/300x300/mexico.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "league": {
+         "displayShort": "MMA",
+         "leagueId": 37,
+         "currentSeason": 2026,
+         "shortName": "UFC"
+        },
+        "event": {
+         "displayName": "UFC 325: Volkanovski vs. Lopes 2 2026"
+        },
+        "season": 2026,
+        "status": "FINAL",
+        "startDate": "2026-01-31-06:00",
+        "startTime": "2026-01-31T22:25:00-06:00",
+        "weightClassDetails": {
+         "weightClass": "MMA_FEATHERWEIGHT",
+         "weightClassDisplayName": "Featherweight"
+        },
+        "winnerInfo": {
+         "winnerId": "combat.p.2087243",
+         "winTime": "5:00",
+         "winMethodDetails": {
+          "winMethod": "JUDGES_DECISION",
+          "winMethodDisplayName": "Judge's Decision",
+          "winMethodShortDisplayName": "DEC"
+         },
+         "winRound": {
+          "shortDisplayName": "R5",
+          "period": 5
+         }
+        }
+       },
+       {
+        "bets": [],
+        "broadcastChannels": [
+         {
+          "name": "Paramount+",
+          "abbr": "Param"
+         }
+        ],
+        "cardDetails": {
+         "fightTypeDisplayName": "Early Prelim",
+         "fightType": "EARLY_PRELIMS"
+        },
+        "currentRound": {
+         "displayName": "Round 3",
+         "shortDisplayName": "R3",
+         "period": 3
+        },
+        "displayName": null,
+        "eventGroupId": "combat.e.2145",
+        "fightId": "combat.g.13587311",
+        "fighterOne": {
+         "playerId": "combat.p.4070688",
+         "fighterRanks": [],
+         "record": [
+          {
+           "displayName": "15-4-1"
+          }
+         ],
+         "displayName": "Kaan Ofli",
+         "firstName": "Kaan",
+         "lastName": "Ofli",
+         "playerCutout": {
+          "width": 180,
+          "lastUpdated": "2025-01-14T16:01:28-06:00",
+          "imageType": "LARGE_CUTOUT_HD",
+          "url": "https://s.yimg.com/iu/api/res/1.2/NO2NBJhMxLez6AmGZlONeQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/combat_cutout/players_l/01142025/4070688.4.png",
+          "height": 120,
+          "playerId": "combat.p.4070688"
+         },
+         "birthCountryDetails": {
+          "name": "Australia",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "Australia",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/KS2qMbpQZuV5JkETc1iYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/australia_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "fighterTwo": {
+         "playerId": "combat.p.3904128",
+         "fighterRanks": [],
+         "record": [
+          {
+           "displayName": "26-6-0"
+          }
+         ],
+         "displayName": "Yi Zha",
+         "firstName": "Yi",
+         "lastName": "Zha",
+         "playerCutout": null,
+         "birthCountryDetails": {
+          "name": "China",
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/5argexwiJxg45Mv.ceIdmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/china_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/5argexwiJxg45Mv.ceIdmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/china_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         },
+         "fightingOutOfCountry": {
+          "name": "China",
+          "flagImages": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/5argexwiJxg45Mv.ceIdmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/china_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ],
+          "flagImage": [
+           {
+            "url": "https://s.yimg.com/iu/api/res/1.2/5argexwiJxg45Mv.ceIdmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE4MDt3PTE4MA--/https://s.yimg.com/cv/apiv2/default/soccer/flags/20190607/china_300x300.png",
+            "width": 180,
+            "height": 180
+           }
+          ]
+         }
+        },
+        "league": {
+         "displayShort": "MMA",
+         "leagueId": 37,
+         "currentSeason": 2026,
+         "shortName": "UFC"
+        },
+        "event": {
+         "displayName": "UFC 325: Volkanovski vs. Lopes 2 2026"
+        },
+        "season": 2026,
+        "status": "FINAL",
+        "startDate": "2026-01-31-06:00",
+        "startTime": "2026-01-31T17:43:00-06:00",
+        "weightClassDetails": {
+         "weightClass": "MMA_FEATHERWEIGHT",
+         "weightClassDisplayName": "Featherweight"
+        },
+        "winnerInfo": {
+         "winnerId": "combat.p.4070688",
+         "winTime": "5:00",
+         "winMethodDetails": {
+          "winMethod": "JUDGES_DECISION",
+          "winMethodDisplayName": "Judge's Decision",
+          "winMethodShortDisplayName": "DEC"
+         },
+         "winRound": {
+          "shortDisplayName": "R3",
+          "period": 3
+         }
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

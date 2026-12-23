@@ -1,6 +1,4 @@
 frames:
-- columns: []
-  section: leagues
 - columns:
   - description: ''
     name: display_name

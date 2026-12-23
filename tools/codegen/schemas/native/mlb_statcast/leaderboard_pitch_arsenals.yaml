@@ -7,33 +7,33 @@ columns:
 - name: pitcher
   type: integer
   description: "MLBAM id of the pitcher."
-- name: ff_batter
-  type: character
-  description: "Ff batter."
-- name: si_batter
-  type: character
-  description: "Si batter."
-- name: fc_batter
-  type: character
-  description: "Fc batter."
-- name: sl_batter
-  type: character
-  description: "Sl batter."
-- name: ch_batter
-  type: character
-  description: "Ch batter."
-- name: cu_batter
-  type: character
-  description: "Cu batter."
-- name: fs_batter
-  type: character
-  description: "Fs batter."
-- name: kn_batter
-  type: character
-  description: "Kn batter."
-- name: st_batter
-  type: character
-  description: "St batter."
-- name: sv_batter
-  type: character
-  description: "Sv batter."
+- name: ff_avg_speed
+  type: numeric
+  description: "Average speed of the four-seam fastball, in mph."
+- name: si_avg_speed
+  type: numeric
+  description: "Average speed of the sinker, in mph."
+- name: fc_avg_speed
+  type: numeric
+  description: "Average speed of the cutter, in mph."
+- name: sl_avg_speed
+  type: numeric
+  description: "Average speed of the slider, in mph."
+- name: ch_avg_speed
+  type: numeric
+  description: "Average speed of the changeup, in mph."
+- name: cu_avg_speed
+  type: numeric
+  description: "Average speed of the curveball, in mph."
+- name: fs_avg_speed
+  type: numeric
+  description: "Average speed of the splitter, in mph."
+- name: kn_avg_speed
+  type: numeric
+  description: "Average speed of the knuckleball, in mph."
+- name: st_avg_speed
+  type: numeric
+  description: "Average speed of the sweeper, in mph."
+- name: sv_avg_speed
+  type: numeric
+  description: "Average speed of the slurve, in mph."

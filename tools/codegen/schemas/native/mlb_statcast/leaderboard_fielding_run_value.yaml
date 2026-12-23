@@ -5,17 +5,20 @@ columns:
   type: numeric
   description: "Total runs."
 - name: inf_of_runs
-  type: character
+  type: numeric
   description: "Inf of runs."
 - name: range_runs
-  type: character
+  type: numeric
   description: "Range runs."
 - name: arm_runs
-  type: character
+  type: numeric
   description: "Arm runs."
 - name: dp_runs
-  type: character
+  type: numeric
   description: "Dp runs."
+- name: fielding_runs_prevented_on_rec1b
+  type: numeric
+  description: "Runs prevented receiving throws at first base."
 - name: catching_runs
   type: numeric
   description: "Catching runs."
@@ -28,12 +31,18 @@ columns:
 - name: blocking_runs
   type: numeric
   description: "Blocking runs."
+- name: abs_runs
+  type: numeric
+  description: "Runs from ball-strike (ABS) challenges, for catchers."
 - name: outs_total
   type: integer
   description: "Outs total."
 - name: tot_pa
-  type: integer
+  type: numeric
   description: "Tot pa."
+- name: max_pos
+  type: integer
+  description: "Highest-numbered position the player recorded an out at (2 = catcher to 9 = right field), not the main position."
 - name: outs_2
   type: integer
   description: "Outs 2."

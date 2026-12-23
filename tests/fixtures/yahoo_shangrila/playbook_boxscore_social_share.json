@@ -1,0 +1,39 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "mlb.g.450630113",
+    "awayTeam": {
+     "active": true,
+     "primaryColor": "df4601",
+     "secondaryColor": "000000",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/.iIPgTInNO0OscfRN1MsVg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwMDt3PTgwMA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles_wbg.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/8PGJFH97FZ9QZz6OS.TzDA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwMDt3PTgwMA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles.png"
+     }
+    },
+    "homeTeam": {
+     "active": true,
+     "primaryColor": "003278",
+     "secondaryColor": "c0111f",
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/tVvf6uyOdgEypeQXZOxMfw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwMDt3PTgwMA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/rangers_wbgs.png"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/p.i1TIfdNckOjyh_gFJmuw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwMDt3PTgwMA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/rangers_s.png"
+     }
+    },
+    "league": {
+     "leagueLogo": {
+      "url": "https://s.yimg.com/xe/mlb/league_logo.png"
+     }
+    },
+    "startTime": "2025-06-30T19:05:00-05:00",
+    "startDate": "2025-06-30-05:00"
+   }
+  ]
+ },
+ "extensions": {}
+}

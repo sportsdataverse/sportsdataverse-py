@@ -221,7 +221,12 @@ endpoints:
   returns_schema: native/yahoo_shangrila/game_prop_bets
   short: game_prop_bets
   summary: Yahoo shangrila persisted query `gamePropBets` -> one row per `games` entry
-- extra_params:
+- docstring:
+    notes:
+    - The columns depend on the sport. The table below is from a baseball response
+      (2026-12-23); a football one has other columns, among them ``league_football_team_season_stats0``
+      to ``league_football_team_season_stats11``.
+  extra_params:
   - name: game_id
     query_key: gameId
     type: str
@@ -731,8 +736,8 @@ endpoints:
   path: /golfTournamentSeasons
   returns_schema: native/yahoo_shangrila/golf_tournament_seasons
   short: golf_tournament_seasons
-  summary: Yahoo shangrila persisted query `golfTournamentSeasons` (response body
-    not captured; shape unknown)
+  summary: Yahoo shangrila persisted query `golfTournamentSeasons` -> one row per
+    `golfTournaments` entry
 - extra_params:
   - name: association
     query_key: association
@@ -1091,8 +1096,8 @@ endpoints:
   path: /leagueStatsOverview
   returns_schema: native/yahoo_shangrila/league_stats_overview
   short: league_stats_overview
-  summary: Yahoo shangrila persisted query `leagueStatsOverview` (response body not
-    captured; shape unknown)
+  summary: Yahoo shangrila persisted query `leagueStatsOverview` -> one row per `leagues`
+    entry
 - extra_params:
   - name: leagues
     query_key: leagues
@@ -1160,7 +1165,12 @@ endpoints:
   short: leagues_season_states
   summary: Yahoo shangrila persisted query `leaguesSeasonStates` -> one row per `leagues`
     entry
-- extra_params:
+- docstring:
+    notes:
+    - The columns depend on the sport. The table below is from a baseball response
+      (2026-12-23); a football one has other columns, among them ``field_position``,
+      ``home_timeouts_remaining`` and ``team_possessing_ball``.
+  extra_params:
   - name: game_id
     query_key: gameId
     type: str
@@ -1277,6 +1287,10 @@ endpoints:
   summary: 'Yahoo shangrila persisted query `playbookBoxscore` -> tables: football_positions,
     football_stat_types, games'
 - docstring:
+    notes:
+    - The columns depend on the sport. The table below is from a baseball response
+      (2026-12-23); a football one has other columns, among them ``down``, ``distance``
+      and ``drives``. It also has two more tables, ``football_positions`` and ``football_stat_types``.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:
@@ -1311,8 +1325,8 @@ endpoints:
   path: /playbookBoxscorePoll
   returns_schema: native/yahoo_shangrila/playbook_boxscore_poll
   short: playbook_boxscore_poll
-  summary: 'Yahoo shangrila persisted query `playbookBoxscorePoll` -> tables: football_positions,
-    football_stat_types, games'
+  summary: 'Yahoo shangrila persisted query `playbookBoxscorePoll` -> tables: games,
+    football_positions, football_stat_types'
 - extra_params:
   - name: game_id
     query_key: gameId
@@ -1345,7 +1359,12 @@ endpoints:
   short: playbook_combat_match
   summary: Yahoo shangrila persisted query `playbookCombatMatch` -> one row per `games`
     entry
-- extra_params:
+- docstring:
+    notes:
+    - The columns depend on the sport. The table below is from a baseball response
+      (2026-12-23); a football one has other columns, among them ``field_position``,
+      ``home_timeouts_remaining`` and ``team_possessing_ball``.
+  extra_params:
   - name: game_id
     query_key: gameId
     type: str
@@ -1373,7 +1392,10 @@ endpoints:
   short: playbook_game_odds_poll
   summary: Yahoo shangrila persisted query `playbookGameOddsPoll` -> one row per `games`
     entry
-- extra_params:
+- docstring:
+    parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
+      collections
+  extra_params:
   - name: game_id
     query_key: gameId
     type: str
@@ -1389,12 +1411,12 @@ endpoints:
   - name: show_hole_results
     query_key: showHoleResults
     type: str
-  parser: parse_yahoo_shangrila
+  parser: parse_yahoo_shangrila_tables
   path: /playbookGolfTournament
   returns_schema: native/yahoo_shangrila/playbook_golf_tournament
   short: playbook_golf_tournament
-  summary: Yahoo shangrila persisted query `playbookGolfTournament` (response body
-    not captured; shape unknown)
+  summary: 'Yahoo shangrila persisted query `playbookGolfTournament` -> tables: stat_types,
+    events'
 - extra_params:
   - name: league
     query_key: league
@@ -1420,7 +1442,13 @@ endpoints:
   short: playbook_league_odds
   summary: Yahoo shangrila persisted query `playbookLeagueOdds` -> one row per `leagues`
     entry
-- extra_params:
+- docstring:
+    notes:
+    - The columns depend on the sport. The table below is from a baseball response
+      (2026-12-23); a football one has other columns, among them ``header_stats_passing``,
+      ``season_stats_passing`` and the same pair for rushing, receiving, defense,
+      kicking and punting.
+  extra_params:
   - name: player_id
     query_key: playerId
     type: str
@@ -1459,6 +1487,9 @@ endpoints:
   short: playbook_race
   summary: Yahoo shangrila persisted query `playbookRace` -> one row per `games` entry
 - docstring:
+    notes:
+    - Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no
+      ``leagues`` table.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:
@@ -2081,6 +2112,10 @@ endpoints:
   short: season_team_stats_football_passing_defense
   summary: Legacy team Passing defense allowed (NCAAF)
 - docstring:
+    notes:
+    - Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), so
+      the ``leagues`` columns below are those of the kicking, kickoff and return queries,
+      which have the same form.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:
@@ -2290,6 +2325,9 @@ endpoints:
   short: team_search
   summary: Yahoo shangrila persisted query `teamSearch` -> one row per `teams` entry
 - docstring:
+    notes:
+    - Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no
+      ``leagues`` table.
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
   extra_params:
@@ -2324,8 +2362,8 @@ endpoints:
   path: /teamStatsLeadersV2
   returns_schema: native/yahoo_shangrila/team_stats_leaders_v2
   short: team_stats_leaders_v2
-  summary: 'Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: leagues,
-    teams'
+  summary: 'Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: teams,
+    leagues'
 - extra_params:
   - name: team_id
     query_key: teamId

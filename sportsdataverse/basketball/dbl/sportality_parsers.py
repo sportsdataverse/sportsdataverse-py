@@ -473,7 +473,8 @@ def parse_sportality_schedule(
             else:
                 row.update(_flatten({k: v}))
         for key in [k for k in row if k.endswith("_score")]:
-            row[key] = _blank(row[key])  # '' before the game is played
+            if row[key] in ("", "N/A"):  # before the game is played
+                row[key] = None
         rows.append(row)
     return _finish(_frame(rows), columns, return_as_pandas)
 

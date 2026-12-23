@@ -1,0 +1,187 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_RUSHING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RUSHING_ATTEMPTS",
+    "displayName": "Rushing Attempts",
+    "abbreviation": "Att",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RUSHING_YARDS",
+    "displayName": "Rushing Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Cam Cook",
+       "playerId": "ncaaf.p.404522",
+       "team": {
+        "displayName": "West Virginia",
+        "abbreviation": "WVU",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Zk7aNLtOSMXxwNgjNp5Rmw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260928/500px/Westvirginia.png",
+         "height": 128,
+         "width": 128
+        }
+       },
+       "positions": [
+        {
+         "name": "Running Back",
+         "abbreviation": "RB",
+         "positionId": "RUNNING_BACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/404522/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/OUfNgXsJ55fwdcQhwkzNHg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08062026/404522.1.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "13"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "295"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Ahmad Hardy",
+       "playerId": "ncaaf.p.463244",
+       "team": {
+        "displayName": "Missouri",
+        "abbreviation": "MIZZ",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/OFsiLWexhxdnxTJLeVDmWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181126/500x500/missouri.png",
+         "height": 128,
+         "width": 128
+        }
+       },
+       "positions": [
+        {
+         "name": "Running Back",
+         "abbreviation": "RB",
+         "positionId": "RUNNING_BACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/463244/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bC1JMBjCkOBrsUAFYFSQ_w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08052026/463244.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "13"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "256"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Kewan Lacy",
+       "playerId": "ncaaf.p.457240",
+       "team": {
+        "displayName": "Mississippi",
+        "abbreviation": "MISS",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/d0sdhsEVsOdrGx3Oge6VDg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260702/Ole_Miss_Rebels_500.png",
+         "height": 128,
+         "width": 128
+        }
+       },
+       "positions": [
+        {
+         "name": "Running Back",
+         "abbreviation": "RB",
+         "positionId": "RUNNING_BACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/457240/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/HBr_ByvUhHEWv.9cLBM94A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08052026/457240.1.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "15"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "306"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Emmett Johnson",
+       "playerId": "ncaaf.p.333433",
+       "team": {
+        "displayName": "Nebraska",
+        "abbreviation": "NEB",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/2ajb1SnhfjzHht9tHay7OQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181204/500x500/nebraska.png",
+         "height": 128,
+         "width": 128
+        }
+       },
+       "positions": [
+        {
+         "name": "Running Back",
+         "abbreviation": "RB",
+         "positionId": "RUNNING_BACK"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/333433/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_RUSHING",
+        "value": "12"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS",
+        "value": "251"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

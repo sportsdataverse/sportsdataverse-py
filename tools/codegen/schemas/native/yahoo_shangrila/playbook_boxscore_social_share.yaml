@@ -3,8 +3,14 @@ columns:
   name: game_id
   type: character
 - description: ''
-  name: away_team_active
+  name: start_time
   type: character
+- description: ''
+  name: start_date
+  type: character
+- description: ''
+  name: away_team_active
+  type: logical
 - description: ''
   name: away_team_primary_color
   type: character
@@ -12,14 +18,14 @@ columns:
   name: away_team_secondary_color
   type: character
 - description: ''
-  name: away_team_team_logo_white
+  name: away_team_team_logo_white_url
   type: character
 - description: ''
-  name: away_team_team_logo
+  name: away_team_team_logo_url
   type: character
 - description: ''
   name: home_team_active
-  type: character
+  type: logical
 - description: ''
   name: home_team_primary_color
   type: character
@@ -27,19 +33,13 @@ columns:
   name: home_team_secondary_color
   type: character
 - description: ''
-  name: home_team_team_logo_white
+  name: home_team_team_logo_white_url
   type: character
 - description: ''
-  name: home_team_team_logo
+  name: home_team_team_logo_url
   type: character
 - description: ''
-  name: league_league_logo
-  type: character
-- description: ''
-  name: start_time
-  type: character
-- description: ''
-  name: start_date
+  name: league_league_logo_url
   type: character
 kind: dataframe
 schema: playbook_boxscore_social_share

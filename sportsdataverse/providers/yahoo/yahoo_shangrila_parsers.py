@@ -228,7 +228,7 @@ def parse_yahoo_shangrila_tables(
 ) -> Dict[str, Frame]:
     """Parse a multi-collection shangrila payload into one frame per collection.
 
-    Used by the 25 queries whose ``data`` object carries more than one collection
+    Used by the 26 queries whose ``data`` object carries more than one collection
     -- e.g. the legacy ``seasonStats*`` leaders queries return ``statTypes``
     (the stat dictionary) alongside ``leagues`` (the leaders themselves).
 

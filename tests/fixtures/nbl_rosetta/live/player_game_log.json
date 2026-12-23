@@ -1,0 +1,718 @@
+{
+ "type": "player_match_statistics",
+ "fetched": 1797995522,
+ "ttlRemaining": 30,
+ "count": 37,
+ "source": "cb",
+ "data": [
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 12,
+   "rebounds": 9,
+   "assists": 0,
+   "blocks": 1,
+   "steals": 1,
+   "turnovers": 3,
+   "offensive_rebounds": 4,
+   "defensive_rebounds": 5,
+   "personal_fouls": 2,
+   "three_points_attempted": 9,
+   "three_points_made": 2,
+   "three_points_percentage": 0.222222,
+   "two_points_attempted": 5,
+   "two_points_made": 3,
+   "two_points_percentage": 0.6,
+   "field_goals_attempted": 14,
+   "field_goals_made": "5",
+   "field_goals_percentage": 0.357143,
+   "free_throws_attempted": 0,
+   "free_throws_made": 0,
+   "free_throws_percentage": 0,
+   "minutes": 38.433334,
+   "participated": true,
+   "match": {
+    "id": "1d79dfd3-7c03-44e9-9d7a-4e5b8020ff38",
+    "external_id": "2f781bb9-18fe-11f1-be21-03773903b9b5",
+    "start_time_datetime": "2026-03-14T09:00:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    },
+    "away_team": {
+     "id": "39fc4268-0cdf-455f-9ca1-12e344064000",
+     "name": "Sydney Kings",
+     "team_code": "SYD",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/SYD.png",
+     "team_logo_blurhash": "LUI:9xoN9+xZoOj@obWX0ufR$wR:"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 21,
+    "totalScoreWithoutDDandTD": 21,
+    "breakdown": {
+     "points": {
+      "value": 12,
+      "points": 12
+     },
+     "rebounds": {
+      "value": 9,
+      "points": 9
+     },
+     "assists": {
+      "value": 0,
+      "points": 0
+     },
+     "blocks": {
+      "value": 1,
+      "points": 3
+     },
+     "steals": {
+      "value": 1,
+      "points": 3
+     },
+     "turnovers": {
+      "value": 3,
+      "points": -6
+     }
+    },
+    "doubleFigureCount": 1,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 8,
+   "rebounds": 3,
+   "assists": 2,
+   "blocks": 0,
+   "steals": 0,
+   "turnovers": 2,
+   "offensive_rebounds": 0,
+   "defensive_rebounds": 3,
+   "personal_fouls": 1,
+   "three_points_attempted": 4,
+   "three_points_made": 2,
+   "three_points_percentage": 0.5,
+   "two_points_attempted": 2,
+   "two_points_made": 1,
+   "two_points_percentage": 0.5,
+   "field_goals_attempted": 6,
+   "field_goals_made": "3",
+   "field_goals_percentage": 0.5,
+   "free_throws_attempted": 0,
+   "free_throws_made": 0,
+   "free_throws_percentage": 0,
+   "minutes": 21.583332,
+   "participated": true,
+   "match": {
+    "id": "caf73318-26ae-4a72-92e6-77533e870564",
+    "external_id": "b2208500-4bef-11f0-b419-1738d9104f5f",
+    "start_time_datetime": "2025-12-07T05:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    },
+    "away_team": {
+     "id": "3164912c-7e74-463b-8fc3-5f7d45edfcc6",
+     "name": "Adelaide 36ers",
+     "team_code": "ADL",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/ADL.png",
+     "team_logo_blurhash": "L268Q{xv00NI%OfRoIt600Rj~qoe"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 11,
+    "totalScoreWithoutDDandTD": 11,
+    "breakdown": {
+     "points": {
+      "value": 8,
+      "points": 8
+     },
+     "rebounds": {
+      "value": 3,
+      "points": 3
+     },
+     "assists": {
+      "value": 2,
+      "points": 4
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 0,
+      "points": 0
+     },
+     "turnovers": {
+      "value": 2,
+      "points": -4
+     }
+    },
+    "doubleFigureCount": 0,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 3,
+   "rebounds": 1,
+   "assists": 1,
+   "blocks": 0,
+   "steals": 0,
+   "turnovers": 1,
+   "offensive_rebounds": 0,
+   "defensive_rebounds": 1,
+   "personal_fouls": 1,
+   "three_points_attempted": 7,
+   "three_points_made": 1,
+   "three_points_percentage": 0.142857,
+   "two_points_attempted": 0,
+   "two_points_made": 0,
+   "two_points_percentage": 0,
+   "field_goals_attempted": 7,
+   "field_goals_made": "1",
+   "field_goals_percentage": 0.142857,
+   "free_throws_attempted": 0,
+   "free_throws_made": 0,
+   "free_throws_percentage": 0,
+   "minutes": 11.783333,
+   "participated": true,
+   "match": {
+    "id": "a0aac042-7f92-4e11-98fc-3d78b11cb5cc",
+    "external_id": "b1af85d1-4bef-11f0-8087-abf05c51dbb7",
+    "start_time_datetime": "2025-09-27T07:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "bbae77db-317d-4c17-aa04-75d53d20ad15",
+     "name": "NZ Breakers",
+     "team_code": "NZL",
+     "team_logo": "https://images.dc.connect.sportradar.com/b1sjj/9c43694837504a4d8ec00f739bcfff0d?size=200&format=webp",
+     "team_logo_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+    },
+    "away_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 4,
+    "totalScoreWithoutDDandTD": 4,
+    "breakdown": {
+     "points": {
+      "value": 3,
+      "points": 3
+     },
+     "rebounds": {
+      "value": 1,
+      "points": 1
+     },
+     "assists": {
+      "value": 1,
+      "points": 2
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 0,
+      "points": 0
+     },
+     "turnovers": {
+      "value": 1,
+      "points": -2
+     }
+    },
+    "doubleFigureCount": 0,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 12,
+   "rebounds": 2,
+   "assists": 0,
+   "blocks": 0,
+   "steals": 3,
+   "turnovers": 1,
+   "offensive_rebounds": 0,
+   "defensive_rebounds": 2,
+   "personal_fouls": 4,
+   "three_points_attempted": 5,
+   "three_points_made": 0,
+   "three_points_percentage": 0,
+   "two_points_attempted": 4,
+   "two_points_made": 4,
+   "two_points_percentage": 1,
+   "field_goals_attempted": 9,
+   "field_goals_made": "4",
+   "field_goals_percentage": 0.444444,
+   "free_throws_attempted": 4,
+   "free_throws_made": 4,
+   "free_throws_percentage": 1,
+   "minutes": 22.983334,
+   "participated": true,
+   "match": {
+    "id": "d7c4b267-3f05-49c1-80cd-fbf6f091c178",
+    "external_id": "b226d577-4bef-11f0-b286-79c2d724b26f",
+    "start_time_datetime": "2025-12-28T03:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "3164912c-7e74-463b-8fc3-5f7d45edfcc6",
+     "name": "Adelaide 36ers",
+     "team_code": "ADL",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/ADL.png",
+     "team_logo_blurhash": "L268Q{xv00NI%OfRoIt600Rj~qoe"
+    },
+    "away_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 21,
+    "totalScoreWithoutDDandTD": 21,
+    "breakdown": {
+     "points": {
+      "value": 12,
+      "points": 12
+     },
+     "rebounds": {
+      "value": 2,
+      "points": 2
+     },
+     "assists": {
+      "value": 0,
+      "points": 0
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 3,
+      "points": 9
+     },
+     "turnovers": {
+      "value": 1,
+      "points": -2
+     }
+    },
+    "doubleFigureCount": 1,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 18,
+   "rebounds": 2,
+   "assists": 4,
+   "blocks": 0,
+   "steals": 1,
+   "turnovers": 0,
+   "offensive_rebounds": 1,
+   "defensive_rebounds": 1,
+   "personal_fouls": 0,
+   "three_points_attempted": 4,
+   "three_points_made": 3,
+   "three_points_percentage": 0.75,
+   "two_points_attempted": 6,
+   "two_points_made": 4,
+   "two_points_percentage": 0.666667,
+   "field_goals_attempted": 10,
+   "field_goals_made": "7",
+   "field_goals_percentage": 0.7,
+   "free_throws_attempted": 2,
+   "free_throws_made": 1,
+   "free_throws_percentage": 0.5,
+   "minutes": 19.433332,
+   "participated": true,
+   "match": {
+    "id": "7c2e8842-b759-453f-b217-7c38ee143b66",
+    "external_id": "b1d2e544-4bef-11f0-9ec3-c198ba85350c",
+    "start_time_datetime": "2025-10-22T08:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "6bf2a6e3-2626-491d-962b-48805205c06e",
+     "name": "Cairns Taipans",
+     "team_code": "CNS",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/CNS.png",
+     "team_logo_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+    },
+    "away_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 31,
+    "totalScoreWithoutDDandTD": 31,
+    "breakdown": {
+     "points": {
+      "value": 18,
+      "points": 18
+     },
+     "rebounds": {
+      "value": 2,
+      "points": 2
+     },
+     "assists": {
+      "value": 4,
+      "points": 8
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 1,
+      "points": 3
+     },
+     "turnovers": {
+      "value": 0,
+      "points": 0
+     }
+    },
+    "doubleFigureCount": 1,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 14,
+   "rebounds": 10,
+   "assists": 1,
+   "blocks": 0,
+   "steals": 0,
+   "turnovers": 1,
+   "offensive_rebounds": 2,
+   "defensive_rebounds": 8,
+   "personal_fouls": 2,
+   "three_points_attempted": 9,
+   "three_points_made": 3,
+   "three_points_percentage": 0.333333,
+   "two_points_attempted": 3,
+   "two_points_made": 1,
+   "two_points_percentage": 0.333333,
+   "field_goals_attempted": 12,
+   "field_goals_made": "4",
+   "field_goals_percentage": 0.333333,
+   "free_throws_attempted": 3,
+   "free_throws_made": 3,
+   "free_throws_percentage": 1,
+   "minutes": 31.033333,
+   "participated": true,
+   "match": {
+    "id": "efc43267-d293-49ff-bd3b-ab58da9d976b",
+    "external_id": "b2757773-4bef-11f0-b4cf-438852f8f17e",
+    "start_time_datetime": "2026-02-15T05:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "39fc4268-0cdf-455f-9ca1-12e344064000",
+     "name": "Sydney Kings",
+     "team_code": "SYD",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/SYD.png",
+     "team_logo_blurhash": "LUI:9xoN9+xZoOj@obWX0ufR$wR:"
+    },
+    "away_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 29,
+    "totalScoreWithoutDDandTD": 24,
+    "breakdown": {
+     "points": {
+      "value": 14,
+      "points": 14
+     },
+     "rebounds": {
+      "value": 10,
+      "points": 10
+     },
+     "assists": {
+      "value": 1,
+      "points": 2
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 0,
+      "points": 0
+     },
+     "turnovers": {
+      "value": 1,
+      "points": -2
+     },
+     "double_double": {
+      "value": 2,
+      "points": 5
+     }
+    },
+    "doubleFigureCount": 2,
+    "seasonTotal": 710
+   }
+  },
+  {
+   "period": "0",
+   "playing_position": "G",
+   "points": 2,
+   "rebounds": 4,
+   "assists": 1,
+   "blocks": 0,
+   "steals": 2,
+   "turnovers": 2,
+   "offensive_rebounds": 1,
+   "defensive_rebounds": 3,
+   "personal_fouls": 0,
+   "three_points_attempted": 3,
+   "three_points_made": 0,
+   "three_points_percentage": 0,
+   "two_points_attempted": 1,
+   "two_points_made": 0,
+   "two_points_percentage": 0,
+   "field_goals_attempted": 4,
+   "field_goals_made": "0",
+   "field_goals_percentage": 0,
+   "free_throws_attempted": 2,
+   "free_throws_made": 2,
+   "free_throws_percentage": 1,
+   "minutes": 19.533333,
+   "participated": true,
+   "match": {
+    "id": "cd21cc57-1eef-45d5-9ff3-bda259ad4961",
+    "external_id": "b2045be6-4bef-11f0-8af5-373c052dc412",
+    "start_time_datetime": "2025-11-21T10:30:00",
+    "status": "CONFIRMED",
+    "season": {
+     "id": "1f8e4a79-e98b-457b-85a5-e4b898c6c0bd",
+     "external_id": "9a761374-41a9-11f0-a689-c94a032ca4e8",
+     "year": "2025",
+     "season_type": "regular"
+    },
+    "home_team": {
+     "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+     "name": "Perth Wildcats",
+     "team_code": "PER",
+     "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+     "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+    },
+    "away_team": {
+     "id": "0602b1bc-8dfb-488c-ac11-7895de1a7556",
+     "name": "Tasmania JackJumpers",
+     "team_code": "TAS",
+     "team_logo": "https://cdn.nbl.com.au/app_assets/TAS.png",
+     "team_logo_blurhash": "L25$batj01ah1hWW^Moe00V[.kSz"
+    }
+   },
+   "player": {
+    "id": "318cc011-ca3e-4a82-b1cf-fd805b05d6d4",
+    "external_id": "7619d3ea-410d-11f0-9235-2902fc2f936f",
+    "jersey_number": "40",
+    "first_name": "Elijah",
+    "last_name": "Pepper"
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456"
+   },
+   "sc": {
+    "totalScore": 10,
+    "totalScoreWithoutDDandTD": 10,
+    "breakdown": {
+     "points": {
+      "value": 2,
+      "points": 2
+     },
+     "rebounds": {
+      "value": 4,
+      "points": 4
+     },
+     "assists": {
+      "value": 1,
+      "points": 2
+     },
+     "blocks": {
+      "value": 0,
+      "points": 0
+     },
+     "steals": {
+      "value": 2,
+      "points": 6
+     },
+     "turnovers": {
+      "value": 2,
+      "points": -4
+     }
+    },
+    "doubleFigureCount": 0,
+    "seasonTotal": 710
+   }
+  }
+ ],
+ "_request": {
+  "org": "nbl",
+  "season": 2026,
+  "year": 2025
+ }
+}

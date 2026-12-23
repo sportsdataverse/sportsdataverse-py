@@ -47,7 +47,7 @@ SHARED = [
     (_BOX, "_rows", [(m, "_rows") for m in _BOX_COPIES], "a6d594b191798793"),
     (_BOX, "_cid", [(m, "_cid") for m in _BOX_COPIES], "de399ce1c6eba3a5"),
     (_BOX, "_int", [(m, "_int") for m in _BOX_COPIES], "247ec235f22cc09e"),
-    (_BOX, "_finish", [(m, "_finish") for m in _BOX_COPIES], "7d63b13f69c09b5b"),
+    (_BOX, "_finish", [(m, "_finish") for m in _BOX_COPIES], "0fd69172fb9edea1"),
     (
         _ROSTER,
         "_java_string_hash",

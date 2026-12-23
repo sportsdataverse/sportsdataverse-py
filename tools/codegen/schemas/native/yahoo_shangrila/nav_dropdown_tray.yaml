@@ -45,12 +45,27 @@ frames:
     type: character
   - description: ''
     name: rank
-    type: character
+    type: integer
   - description: ''
     name: team_id
     type: character
   - description: ''
-    name: team
+    name: team_team_id
+    type: character
+  - description: ''
+    name: team_display_name
+    type: character
+  - description: ''
+    name: team_alias_url
+    type: character
+  - description: ''
+    name: team_team_logo_url
+    type: character
+  - description: ''
+    name: team_team_logo_white_url
+    type: character
+  - description: ''
+    name: team_team_standings_team_record_display_name
     type: character
   section: ncaab
 - columns:
@@ -59,12 +74,39 @@ frames:
     type: character
   - description: ''
     name: rank
-    type: character
+    type: integer
   - description: ''
     name: team_id
     type: character
   - description: ''
-    name: team
+    name: team_team_id
+    type: character
+  - description: ''
+    name: team_display_name
+    type: character
+  - description: ''
+    name: team_alias_url
+    type: character
+  - description: ''
+    name: team_team_logo_url
+    type: character
+  - description: ''
+    name: team_team_logo_white_url
+    type: character
+  - description: ''
+    name: team_division_division_id
+    type: character
+  - description: ''
+    name: team_division_name
+    type: character
+  - description: ''
+    name: team_conference_conference_id
+    type: character
+  - description: ''
+    name: team_conference_name
+    type: character
+  - description: ''
+    name: team_team_standings_team_record_display_name
     type: character
   section: ncaaf
 - columns:
@@ -73,15 +115,33 @@ frames:
     type: character
   - description: ''
     name: rank
-    type: character
+    type: integer
   - description: ''
     name: team_id
     type: character
   - description: ''
-    name: team
+    name: team_team_id
+    type: character
+  - description: ''
+    name: team_display_name
+    type: character
+  - description: ''
+    name: team_alias_url
+    type: character
+  - description: ''
+    name: team_team_logo_url
+    type: character
+  - description: ''
+    name: team_team_logo_white_url
+    type: character
+  - description: ''
+    name: team_team_standings_team_record_display_name
     type: character
   section: ncaaw
-- columns: []
+- columns:
+  - description: ''
+    name: value
+    type: character
   section: sportsbook_legal_states
 kind: frames
 schema: nav_dropdown_tray

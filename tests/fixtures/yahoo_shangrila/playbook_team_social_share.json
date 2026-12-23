@@ -1,0 +1,21 @@
+{
+ "data": {
+  "teams": [
+   {
+    "sport": {
+     "sportId": 4,
+     "name": "Hockey"
+    },
+    "teamId": "nhl.t.1",
+    "primaryColor": "ffb81c",
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/eQr0M.4q0I7_mmUoY15Rvg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwMDt3PTQwMA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/boston-bruins.png"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/p45lArcZ7kkrosSgvmLl7Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwMDt3PTQwMA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/boston-bruins_wbg.png"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

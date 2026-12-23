@@ -16,6 +16,9 @@ columns:
 - name: total_pitches
   type: integer
   description: "Total pitches."
+- name: total_pitches_1
+  type: integer
+  description: "Repeat of total_pitches (Savant names two columns the same)."
 - name: total_pitches_empty
   type: integer
   description: "Total pitches empty."
@@ -25,6 +28,9 @@ columns:
 - name: total_pitches_onbase
   type: integer
   description: "Total pitches onbase."
+- name: median_seconds_empty_1
+  type: numeric
+  description: "Repeat of median_seconds_empty (Savant names two columns the same)."
 - name: freq_hot
   type: numeric
   description: "Freq hot."

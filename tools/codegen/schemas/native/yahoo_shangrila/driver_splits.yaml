@@ -1,3 +1,15 @@
-columns: []
+columns:
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: stats
+  type: character
+- description: ''
+  name: league_season_season
+  type: integer
+- description: ''
+  name: league_short_name
+  type: character
 kind: dataframe
 schema: driver_splits

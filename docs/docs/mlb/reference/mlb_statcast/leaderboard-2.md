@@ -423,7 +423,7 @@ mlb_statcast_leaderboard_timer_infractions()
 
 ## mlb_statcast_leaderboard_custom
 
-GET /leaderboard/custom — build-your-own metric leaderboard (comma-separated selections).
+GET /leaderboard/custom — build-your-own metric leaderboard. Each metric named in `selections` (comma-separated) adds its own column; without it only the player columns come back.
 
 **Endpoint URL:** `GET https://baseballsavant.mlb.com/leaderboard/custom`
 
@@ -449,9 +449,6 @@ GET /leaderboard/custom — build-your-own metric leaderboard (comma-separated s
 | `last_name, first_name` | String | Last name, first name. |
 | `player_id` | Int64 | MLBAM player id. |
 | `year` | Int64 | Season year. |
-| `xba` | Float64 | Expected batting average. |
-| `xslg` | Float64 | Expected slugging. |
-| `xwoba` | Float64 | Expected wOBA. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -490,16 +487,19 @@ GET /leaderboard/fielding-run-value — fielding run-value leaderboard (HTML-emb
 | col_name | type | description |
 |---|---|---|
 | `total_runs` | Float64 | Total runs. |
-| `inf_of_runs` | String | Inf of runs. |
-| `range_runs` | String | Range runs. |
-| `arm_runs` | String | Arm runs. |
-| `dp_runs` | String | Dp runs. |
+| `inf_of_runs` | Float64 | Inf of runs. |
+| `range_runs` | Float64 | Range runs. |
+| `arm_runs` | Float64 | Arm runs. |
+| `dp_runs` | Float64 | Dp runs. |
+| `fielding_runs_prevented_on_rec1b` | Float64 | Runs prevented receiving throws at first base. |
 | `catching_runs` | Float64 | Catching runs. |
 | `framing_runs` | Float64 | Framing runs. |
 | `throwing_runs` | Float64 | Throwing runs. |
 | `blocking_runs` | Float64 | Blocking runs. |
+| `abs_runs` | Float64 | Runs from ball-strike (ABS) challenges, for catchers. |
 | `outs_total` | Int64 | Outs total. |
-| `tot_pa` | Int64 | Tot pa. |
+| `tot_pa` | Float64 | Tot pa. |
+| `max_pos` | Int64 | Highest-numbered position the player recorded an out at (2 = catcher to 9 = right field), not the main position. |
 | `outs_2` | Int64 | Outs 2. |
 | `outs_3` | Int64 | Outs 3. |
 | `outs_4` | Int64 | Outs 4. |
@@ -554,6 +554,9 @@ GET /leaderboard/statcast-park-factors — Statcast park-factors leaderboard (HT
 | `key_is_year_rolling` | Int64 | Key is year rolling. |
 | `key_num_years_rolling` | Int64 | Key num years rolling. |
 | `key_year` | Int64 | Key year. |
+| `is_sport_mlb` | Int64 | 1 for a major-league park, 0 otherwise. |
+| `is_sport_milb` | Int64 | 1 for a minor-league park, 0 otherwise. |
+| `sport_id` | Int64 | MLB Stats API sport id (1 = MLB). |
 | `key_bat_side` | String | Key bat side. |
 | `venue_id` | Int64 | Venue id. |
 | `venue_name` | String | Ballpark name. |

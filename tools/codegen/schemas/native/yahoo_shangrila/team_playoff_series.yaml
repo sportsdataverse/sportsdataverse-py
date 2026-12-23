@@ -1,3 +1,15 @@
-columns: []
+columns:
+- description: ''
+  name: games
+  type: character
+- description: ''
+  name: series_scores
+  type: character
+- description: ''
+  name: low_seed_team_id
+  type: character
+- description: ''
+  name: high_seed_team_id
+  type: character
 kind: dataframe
 schema: team_playoff_series

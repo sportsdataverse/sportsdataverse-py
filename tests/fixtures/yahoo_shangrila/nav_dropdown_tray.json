@@ -1,0 +1,498 @@
+{
+ "data": {
+  "nfl": [
+   {
+    "shortName": "NFL",
+    "teams": [
+     {
+      "teamId": "nfl.t.1",
+      "displayName": "Atlanta",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/DPme_HAGYnC1uCBkDCNabA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/ijAG21P_3O9ZaUhB7iSOJQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 11,
+       "name": "NFC South"
+      },
+      "conference": {
+       "conferenceId": 2,
+       "name": "NFC"
+      }
+     },
+     {
+      "teamId": "nfl.t.2",
+      "displayName": "Buffalo",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/DM0z.U2FwycjyyI6oC6H.A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/LD1n00y0CSuq0ATXO7qs3A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 4,
+       "name": "AFC East"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "AFC"
+      }
+     }
+    ]
+   }
+  ],
+  "nhl": [
+   {
+    "shortName": "NHL",
+    "teams": [
+     {
+      "teamId": "nhl.t.1",
+      "displayName": "Boston",
+      "alias": {
+       "url": "https://sports.yahoo.com/nhl/teams/boston/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/DKf3a7tgAXAKfnPaPsSlAg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/boston-bruins.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/O8qzPPzgSVn2AQdvfJx6RQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/boston-bruins_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 2,
+       "name": "Atlantic"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "Eastern"
+      }
+     },
+     {
+      "teamId": "nhl.t.2",
+      "displayName": "Buffalo",
+      "alias": {
+       "url": "https://sports.yahoo.com/nhl/teams/buffalo/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/PXiRfBODztRBRG4BgrNwuw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/buffalo-sabres.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/lxbhA1fGX4mOG4rkQ6jHCw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nhl/20210311/500x500/buffalo-sabres_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 2,
+       "name": "Atlantic"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "Eastern"
+      }
+     }
+    ]
+   }
+  ],
+  "nba": [
+   {
+    "shortName": "NBA",
+    "teams": [
+     {
+      "teamId": "nba.t.1",
+      "displayName": "Atlanta",
+      "alias": {
+       "url": "https://sports.yahoo.com/nba/teams/atlanta/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/ESJbgNszT.NzSzqdssGpVQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nba/20181211/500x500/hawks.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/lfAhKZ1ml3C3kDLtMhM0fg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nba/20181211/500x500/hawks_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 5,
+       "name": "Southeast"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "Eastern"
+      }
+     },
+     {
+      "teamId": "nba.t.2",
+      "displayName": "Boston",
+      "alias": {
+       "url": "https://sports.yahoo.com/nba/teams/boston/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/1zCY80ieaobLv5FVG7cp7Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20181030/500x500/celtics.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/ldA98aOuWihYEGlPm_fHTA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20181030/500x500/celtics_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 1,
+       "name": "Atlantic"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "Eastern"
+      }
+     }
+    ]
+   }
+  ],
+  "mlb": [
+   {
+    "shortName": "MLB",
+    "teams": [
+     {
+      "teamId": "mlb.t.1",
+      "displayName": "Baltimore",
+      "alias": {
+       "url": "https://sports.yahoo.com/mlb/teams/baltimore/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/MaRKMgWJXifX13gPJAVBVQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/6WfOTCoBYMztYvuwZgwnrg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 1,
+       "name": "East"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "American League"
+      }
+     },
+     {
+      "teamId": "mlb.t.2",
+      "displayName": "Boston",
+      "alias": {
+       "url": "https://sports.yahoo.com/mlb/teams/boston/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/4Fxwc8JT0v.InRVm_1c.VA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/mlb/20211123/500x500/Boston-Red-Sox.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/AL7ku4Yg3.atlam3xEix5g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/mlb/20211123/500x500/Boston-Red-Sox_wbg.png.cf.webp"
+      },
+      "division": {
+       "divisionId": 1,
+       "name": "East"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "American League"
+      }
+     }
+    ]
+   }
+  ],
+  "wnba": [
+   {
+    "shortName": "WNBA",
+    "teams": [
+     {
+      "teamId": "wnba.t.3",
+      "displayName": "Houston",
+      "alias": {
+       "url": "https://sports.yahoo.com/wnba/teams/houston/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/oYjy4hEtBvSKvlmTRLH5Hw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20261214/500/comets.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/.BjfmzA9EYqtNcKH84vhZg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20261214/500/comets_WBG.png.cf.webp"
+      },
+      "division": null,
+      "conference": {
+       "conferenceId": 1,
+       "name": "Eastern"
+      }
+     },
+     {
+      "teamId": "wnba.t.4",
+      "displayName": "Los Angeles",
+      "alias": {
+       "url": "https://sports.yahoo.com/wnba/teams/los-angeles/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/UgwhjfOyWxzGyHEZ1EzqVg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sparks.png.cf.webp"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/eSL_7ozbdSUZnmcFAjiVrg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/wnba/20210511/500x500/sparks_wbg.png.cf.webp"
+      },
+      "division": null,
+      "conference": {
+       "conferenceId": 2,
+       "name": "Western"
+      }
+     }
+    ]
+   }
+  ],
+  "ncaab": [
+   {
+    "rankPolls": [
+     {
+      "pollName": "AP Top 25",
+      "rank": 1,
+      "teamId": "ncaab.t.267",
+      "team": {
+       "teamId": "ncaab.t.267",
+       "displayName": "Illinois",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaab/teams/illinois/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/HUPTiiZnJbvVRSDBmtWGRg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181213/500x500/illinois.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/8uG2tlQ_Kq5_izBTVVNRjQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181213/500x500/illinois_wbg.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "11-1"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 2,
+      "teamId": "ncaab.t.585",
+      "team": {
+       "teamId": "ncaab.t.585",
+       "displayName": "Texas",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaab/teams/texas/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/qbacYBMJHXl6wRO3ImH9Kw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181212/500x500/texas_austin_s.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/r7hWQSMsWFtqNdX42wxyNw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181212/500x500/texas_austin_wbgs.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "13-0"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 3,
+      "teamId": "ncaab.t.254",
+      "team": {
+       "teamId": "ncaab.t.254",
+       "displayName": "Houston",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaab/teams/houston/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/_x3S_wadSYOMQB7lV6VnQg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/houston.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/L9a5rxwcA1yiCqvlmNi7Ag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181211/500x500/houston.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "12-1"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "ncaaf": [
+   {
+    "rankPolls": [
+     {
+      "pollName": "AP Top 25",
+      "rank": 1,
+      "teamId": "ncaaf.t.68",
+      "team": {
+       "teamId": "ncaaf.t.68",
+       "displayName": "Georgia",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/teams/georgia/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/H0CIOZ6wWbRNRvgBIMO1RQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Georgia.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/1gzfCM23fTOq4qu78srCHQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Georgia_wbg.png.cf.webp"
+       },
+       "division": {
+        "divisionId": 1,
+        "name": "FBS"
+       },
+       "conference": {
+        "conferenceId": 8,
+        "name": "SEC"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "12-1"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 2,
+      "teamId": "ncaaf.t.94",
+      "team": {
+       "teamId": "ncaaf.t.94",
+       "displayName": "Utah",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/teams/utah/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/xH.Zqe0K7mIs9JqrTXxukQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260701/Utah_Utes_500.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/1zKhUSF60O1gkdXAhnBLZg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260701/Utah_Utes_500_wbg.png.cf.webp"
+       },
+       "division": {
+        "divisionId": 1,
+        "name": "FBS"
+       },
+       "conference": {
+        "conferenceId": 71,
+        "name": "Big 12"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "13-0"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 3,
+      "teamId": "ncaaf.t.104",
+      "team": {
+       "teamId": "ncaaf.t.104",
+       "displayName": "Notre Dame",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/teams/notre-dame/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/IzgBiz3VYxZ3l0.nyN36UA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Notre_dame.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/chB1AWklPm.6wGnMNUhRLg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Notre_dame_wbg.png.cf.webp"
+       },
+       "division": {
+        "divisionId": 1,
+        "name": "FBS"
+       },
+       "conference": {
+        "conferenceId": 11,
+        "name": "Independents (FBS)"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "11-1"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "ncaaw": [
+   {
+    "rankPolls": [
+     {
+      "pollName": "AP Top 25",
+      "rank": 1,
+      "teamId": "ncaaw.t.525",
+      "team": {
+       "teamId": "ncaaw.t.525",
+       "displayName": "South Carolina",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaw/teams/south-carolina/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/C.U4hT3nI0ucxexRhMDe5A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181226/500x500/south_carolina.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/Z3duYJBIF5cAOtQq637RrA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181226/500x500/south_carolina_wbg.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "15-0"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 2,
+      "teamId": "ncaaw.t.357",
+      "team": {
+       "teamId": "ncaaw.t.357",
+       "displayName": "Michigan",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaw/teams/michigan/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/nqEHH9OuAW87PV7qVav0mA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181211/500x500/michigan.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/GggMCxbr9AGGRFnELHbhXQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181211/500x500/michigan_wbg.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "12-0"
+        }
+       }
+      }
+     },
+     {
+      "pollName": "AP Top 25",
+      "rank": 3,
+      "teamId": "ncaaw.t.585",
+      "team": {
+       "teamId": "ncaaw.t.585",
+       "displayName": "Texas",
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaw/teams/texas/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/qbacYBMJHXl6wRO3ImH9Kw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181212/500x500/texas_austin_s.png.cf.webp"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/r7hWQSMsWFtqNdX42wxyNw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/ncaab/20181212/500x500/texas_austin_wbgs.png.cf.webp"
+       },
+       "teamStandings": {
+        "teamRecord": {
+         "displayName": "15-0"
+        }
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "sportsbookLegalStates": [
+   "AZ",
+   "CO",
+   "CT"
+  ]
+ },
+ "extensions": {}
+}

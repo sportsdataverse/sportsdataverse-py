@@ -246,7 +246,7 @@ ENDPOINTS: Dict[str, Entry] = {
         "/{org}/player_boxscores/for/{player_id}/in/season/{year}/regular",
         "/{org}/player_boxscores/for/{player_id}/in/season/{season}/regular",
         P.parse_nbl_rosetta_player_game_log,
-        ["org__player_boxscores__for__player_id__in__season__year__regular"],
+        ["live/player_game_log", "org__player_boxscores__for__player_id__in__season__year__regular"],
         "A player's game log for a season: the box-score line of each game (period 0 = whole game) and the game.",
         {
             "path_params": [_p("player_id", PLAYER_ID), _SEASON, _ORG],
@@ -465,6 +465,10 @@ LOCAL.update(
 )
 #: Route-specific descriptions (keyed by wrapper short) for what the md does not say or restates.
 ROUTE: Dict[str, Dict[str, str]] = {
+    "player_game_log": {
+        "sc_breakdown_double_double_value": "Stats in double figures when the game was a double-double (e.g. 2); null otherwise.",
+        "sc_breakdown_double_double_points": "SuperCoach bonus points for the double-double (e.g. 5); null when there was none.",
+    },
     "seasons": {
         "name": "Season name as Rosetta spells it (NBL26, WNBL 2024/25, 2025 South Men); names drift, key on season_year.",
     },
@@ -604,14 +608,19 @@ def _describe(short: str, name: str, md: Dict[str, str]) -> str:
 
 
 def _variants(prefix: str) -> List[Path]:
-    """Committed fixtures of a route: ``<prefix>--*.json`` (a ``full/...`` prefix names one file, stem only)."""
-    if prefix.startswith("full/"):
+    """Committed fixtures of a route: ``<prefix>--*.json`` (a ``full/...`` or ``live/...`` prefix names one file)."""
+    if prefix.startswith(("full/", "live/")):
         return [FIXTURES / (prefix + ".json")]
     return sorted(FIXTURES.glob(f"{prefix}--*.json"))
 
 
 def _stamp(path: Path, body: Dict[str, Any]) -> Dict[str, Any]:
-    """The request stamp the runtime would add, read off the fixture name (``<route>--<org>[_<year>].json``)."""
+    """The request stamp the runtime would add, read off the fixture name (``<route>--<org>[_<year>].json``).
+
+    A ``live/`` capture was taken through the runtime, so it carries its own.
+    """
+    if REQUEST_KEY in body:
+        return body
     variant = path.stem.split("--", 1)[1]
     org, _, year = variant.partition("_")
     stamp: Dict[str, Any] = {"org": org}

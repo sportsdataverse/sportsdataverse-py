@@ -1,0 +1,674 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "bracketSlots": [
+     {
+      "conference": {
+       "name": "AFC"
+      },
+      "id": 1,
+      "location": "LEFT",
+      "playoffRound": {
+       "roundNumber": 1,
+       "displayName": "Wildcard"
+      },
+      "displayOrder": 1,
+      "season": 2025,
+      "maxGames": 1,
+      "winnerBracketSlotId": null,
+      "playoffSeries": [
+       {
+        "seriesScores": null,
+        "highSeedTeam": {
+         "teamId": "nfl.t.23",
+         "abbreviation": "PIT",
+         "displayName": "Pittsburgh",
+         "primaryColor": "ffb612",
+         "secondaryColor": "000000",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VYIyGIKdbWNb0ePlAaXx8A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/_ZCgFlfWbPBpw4odUHj9WA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/pittsburgh/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "4"
+          }
+         ]
+        },
+        "lowSeedTeam": {
+         "teamId": "nfl.t.34",
+         "abbreviation": "HOU",
+         "displayName": "Houston",
+         "primaryColor": "03202F",
+         "secondaryColor": "A71930",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/hWPxEed5VV4yeSPowGQAZg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/DYZi1bA4S5Dqp65G8gvJWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/houston/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "5"
+          }
+         ]
+        },
+        "highSeedTeamId": "nfl.t.23",
+        "lowSeedTeamId": "nfl.t.34",
+        "highSeed": 4,
+        "lowSeed": 5,
+        "winningTeamId": null,
+        "highSeedWins": null,
+        "lowSeedWins": null,
+        "games": [
+         {
+          "gameId": "nfl.g.20260112023",
+          "broadcastChannels": [
+           {
+            "name": "ABC",
+            "abbr": "ABC"
+           }
+          ],
+          "alias": {
+           "url": "https://sports.yahoo.com/nfl/houston-texans-pittsburgh-steelers-20260112023/"
+          },
+          "status": "FINAL",
+          "statusDisplayName": "Final",
+          "startDate": "2026-01-12-06:00",
+          "startTime": "2026-01-12T19:15:00-06:00",
+          "awayTeam": {
+           "teamId": "nfl.t.34"
+          },
+          "homeTeam": {
+           "teamId": "nfl.t.23"
+          },
+          "awayScore": 30,
+          "homeScore": 6,
+          "winningTeamId": "nfl.t.34"
+         }
+        ]
+       }
+      ],
+      "predictivePlayoffMatchup": [
+       {
+        "highSeed": 4,
+        "highSeedTeamId": "nfl.t.23",
+        "highSeedTeam": {
+         "teamId": "nfl.t.23",
+         "abbreviation": "PIT",
+         "displayName": "Pittsburgh",
+         "primaryColor": "ffb612",
+         "secondaryColor": "000000",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VYIyGIKdbWNb0ePlAaXx8A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/_ZCgFlfWbPBpw4odUHj9WA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/pittsburgh/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "4"
+          }
+         ]
+        },
+        "lowSeed": 5,
+        "lowSeedTeamId": "nfl.t.34",
+        "lowSeedTeam": {
+         "teamId": "nfl.t.34",
+         "abbreviation": "HOU",
+         "displayName": "Houston",
+         "primaryColor": "03202F",
+         "secondaryColor": "A71930",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/hWPxEed5VV4yeSPowGQAZg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/DYZi1bA4S5Dqp65G8gvJWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/houston/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "5"
+          }
+         ]
+        },
+        "conferenceId": 1
+       }
+      ]
+     },
+     {
+      "conference": {
+       "name": "AFC"
+      },
+      "id": 3,
+      "location": "LEFT",
+      "playoffRound": {
+       "roundNumber": 1,
+       "displayName": "Wildcard"
+      },
+      "displayOrder": 2,
+      "season": 2025,
+      "maxGames": 1,
+      "winnerBracketSlotId": null,
+      "playoffSeries": [
+       {
+        "seriesScores": null,
+        "highSeedTeam": {
+         "teamId": "nfl.t.30",
+         "abbreviation": "JAX",
+         "displayName": "Jacksonville",
+         "primaryColor": "006778",
+         "secondaryColor": "000000",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/N8ZekwOQP.ro2opxgv.p5Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/ZBBTTE_i8MQkdECcUtKpuA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/jacksonville/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "3"
+          }
+         ]
+        },
+        "lowSeedTeam": {
+         "teamId": "nfl.t.2",
+         "abbreviation": "BUF",
+         "displayName": "Buffalo",
+         "primaryColor": "00338D",
+         "secondaryColor": "C60C30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/RHOKCTiYXWF70.BOSDgXOw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/7FJfHS_HcMDmqFizyMH.ow--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "6"
+          }
+         ]
+        },
+        "highSeedTeamId": "nfl.t.30",
+        "lowSeedTeamId": "nfl.t.2",
+        "highSeed": 3,
+        "lowSeed": 6,
+        "winningTeamId": null,
+        "highSeedWins": null,
+        "lowSeedWins": null,
+        "games": [
+         {
+          "gameId": "nfl.g.20260111030",
+          "broadcastChannels": [
+           {
+            "name": "CBS",
+            "abbr": "CBS"
+           }
+          ],
+          "alias": {
+           "url": "https://sports.yahoo.com/nfl/buffalo-bills-jacksonville-jaguars-20260111030/"
+          },
+          "status": "FINAL",
+          "statusDisplayName": "Final",
+          "startDate": "2026-01-11-06:00",
+          "startTime": "2026-01-11T12:00:00-06:00",
+          "awayTeam": {
+           "teamId": "nfl.t.2"
+          },
+          "homeTeam": {
+           "teamId": "nfl.t.30"
+          },
+          "awayScore": 27,
+          "homeScore": 24,
+          "winningTeamId": "nfl.t.2"
+         }
+        ]
+       }
+      ],
+      "predictivePlayoffMatchup": [
+       {
+        "highSeed": 3,
+        "highSeedTeamId": "nfl.t.30",
+        "highSeedTeam": {
+         "teamId": "nfl.t.30",
+         "abbreviation": "JAX",
+         "displayName": "Jacksonville",
+         "primaryColor": "006778",
+         "secondaryColor": "000000",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/N8ZekwOQP.ro2opxgv.p5Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/ZBBTTE_i8MQkdECcUtKpuA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_JAX.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/jacksonville/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "3"
+          }
+         ]
+        },
+        "lowSeed": 6,
+        "lowSeedTeamId": "nfl.t.2",
+        "lowSeedTeam": {
+         "teamId": "nfl.t.2",
+         "abbreviation": "BUF",
+         "displayName": "Buffalo",
+         "primaryColor": "00338D",
+         "secondaryColor": "C60C30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/RHOKCTiYXWF70.BOSDgXOw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/7FJfHS_HcMDmqFizyMH.ow--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "6"
+          }
+         ]
+        },
+        "conferenceId": 1
+       }
+      ]
+     },
+     {
+      "conference": {
+       "name": "AFC"
+      },
+      "id": 5,
+      "location": "LEFT",
+      "playoffRound": {
+       "roundNumber": 1,
+       "displayName": "Wildcard"
+      },
+      "displayOrder": 3,
+      "season": 2025,
+      "maxGames": 1,
+      "winnerBracketSlotId": null,
+      "playoffSeries": [
+       {
+        "seriesScores": null,
+        "highSeedTeam": {
+         "teamId": "nfl.t.17",
+         "abbreviation": "NE",
+         "displayName": "New England",
+         "primaryColor": "002244",
+         "secondaryColor": "c60c30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/WGLJL8I6kLPmURJucwcdAw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VPapN6Z31WzWuAzg.Rb5hw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/new-england/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "2"
+          }
+         ]
+        },
+        "lowSeedTeam": {
+         "teamId": "nfl.t.24",
+         "abbreviation": "LAC",
+         "displayName": "LA Chargers",
+         "primaryColor": "0080c6",
+         "secondaryColor": "ffc20e",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/9ryohRAIUMr37Cmsgy26mg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/rqDTC3HTOujqwLqWlurudw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/la-chargers/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "7"
+          }
+         ]
+        },
+        "highSeedTeamId": "nfl.t.17",
+        "lowSeedTeamId": "nfl.t.24",
+        "highSeed": 2,
+        "lowSeed": 7,
+        "winningTeamId": null,
+        "highSeedWins": null,
+        "lowSeedWins": null,
+        "games": [
+         {
+          "gameId": "nfl.g.20260111017",
+          "broadcastChannels": [
+           {
+            "name": "NBC",
+            "abbr": "NBC"
+           }
+          ],
+          "alias": {
+           "url": "https://sports.yahoo.com/nfl/los-angeles-chargers-new-england-patriots-20260111017/"
+          },
+          "status": "FINAL",
+          "statusDisplayName": "Final",
+          "startDate": "2026-01-11-06:00",
+          "startTime": "2026-01-11T19:15:00-06:00",
+          "awayTeam": {
+           "teamId": "nfl.t.24"
+          },
+          "homeTeam": {
+           "teamId": "nfl.t.17"
+          },
+          "awayScore": 3,
+          "homeScore": 16,
+          "winningTeamId": "nfl.t.17"
+         }
+        ]
+       }
+      ],
+      "predictivePlayoffMatchup": [
+       {
+        "highSeed": 2,
+        "highSeedTeamId": "nfl.t.17",
+        "highSeedTeam": {
+         "teamId": "nfl.t.17",
+         "abbreviation": "NE",
+         "displayName": "New England",
+         "primaryColor": "002244",
+         "secondaryColor": "c60c30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/WGLJL8I6kLPmURJucwcdAw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VPapN6Z31WzWuAzg.Rb5hw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/new-england/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "2"
+          }
+         ]
+        },
+        "lowSeed": 7,
+        "lowSeedTeamId": "nfl.t.24",
+        "lowSeedTeam": {
+         "teamId": "nfl.t.24",
+         "abbreviation": "LAC",
+         "displayName": "LA Chargers",
+         "primaryColor": "0080c6",
+         "secondaryColor": "ffc20e",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/9ryohRAIUMr37Cmsgy26mg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/rqDTC3HTOujqwLqWlurudw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20200508/500x500/chargers.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/la-chargers/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "7"
+          }
+         ]
+        },
+        "conferenceId": 1
+       }
+      ]
+     },
+     {
+      "conference": {
+       "name": "AFC"
+      },
+      "id": 7,
+      "location": "LEFT",
+      "playoffRound": {
+       "roundNumber": 2,
+       "displayName": "Divisional"
+      },
+      "displayOrder": 1,
+      "season": 2025,
+      "maxGames": 1,
+      "winnerBracketSlotId": 11,
+      "playoffSeries": [
+       {
+        "seriesScores": null,
+        "highSeedTeam": {
+         "teamId": "nfl.t.7",
+         "abbreviation": "DEN",
+         "displayName": "Denver",
+         "primaryColor": "fc4c02",
+         "secondaryColor": "0a2343",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/6uOfdZYfftSt3SzmJNxUHg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DEN_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/X_SNqhH5EUXQNS7UraDcRg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DEN.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/denver/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "1"
+          }
+         ]
+        },
+        "lowSeedTeam": {
+         "teamId": "nfl.t.2",
+         "abbreviation": "BUF",
+         "displayName": "Buffalo",
+         "primaryColor": "00338D",
+         "secondaryColor": "C60C30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/RHOKCTiYXWF70.BOSDgXOw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/7FJfHS_HcMDmqFizyMH.ow--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "6"
+          }
+         ]
+        },
+        "highSeedTeamId": "nfl.t.7",
+        "lowSeedTeamId": "nfl.t.2",
+        "highSeed": 1,
+        "lowSeed": 6,
+        "winningTeamId": null,
+        "highSeedWins": null,
+        "lowSeedWins": null,
+        "games": [
+         {
+          "gameId": "nfl.g.20260117007",
+          "broadcastChannels": [
+           {
+            "name": "CBS",
+            "abbr": "CBS"
+           }
+          ],
+          "alias": {
+           "url": "https://sports.yahoo.com/nfl/buffalo-bills-denver-broncos-20260117007/"
+          },
+          "status": "FINAL",
+          "statusDisplayName": "Final / OT",
+          "startDate": "2026-01-17-06:00",
+          "startTime": "2026-01-17T15:30:00-06:00",
+          "awayTeam": {
+           "teamId": "nfl.t.2"
+          },
+          "homeTeam": {
+           "teamId": "nfl.t.7"
+          },
+          "awayScore": 30,
+          "homeScore": 33,
+          "winningTeamId": "nfl.t.7"
+         }
+        ]
+       }
+      ],
+      "predictivePlayoffMatchup": [
+       {
+        "highSeed": 1,
+        "highSeedTeamId": "nfl.t.7",
+        "highSeedTeam": {
+         "teamId": "nfl.t.7",
+         "abbreviation": "DEN",
+         "displayName": "Denver",
+         "primaryColor": "fc4c02",
+         "secondaryColor": "0a2343",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/6uOfdZYfftSt3SzmJNxUHg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DEN_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/X_SNqhH5EUXQNS7UraDcRg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DEN.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/denver/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "1"
+          }
+         ]
+        },
+        "lowSeed": null,
+        "lowSeedTeamId": null,
+        "lowSeedTeam": null,
+        "conferenceId": 1
+       }
+      ]
+     },
+     {
+      "conference": null,
+      "id": 13,
+      "location": "CENTER",
+      "playoffRound": {
+       "roundNumber": 4,
+       "displayName": "Super Bowl"
+      },
+      "displayOrder": 1,
+      "season": 2025,
+      "maxGames": 1,
+      "winnerBracketSlotId": null,
+      "playoffSeries": [
+       {
+        "seriesScores": null,
+        "highSeedTeam": {
+         "teamId": "nfl.t.26",
+         "abbreviation": "SEA",
+         "displayName": "Seattle",
+         "primaryColor": "002244",
+         "secondaryColor": "69be28",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/oALZF6NM.9S_9bfvQlYaVw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/OGFsC2a20HhYb8yph3Vnog--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/seattle/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "1"
+          }
+         ]
+        },
+        "lowSeedTeam": {
+         "teamId": "nfl.t.17",
+         "abbreviation": "NE",
+         "displayName": "New England",
+         "primaryColor": "002244",
+         "secondaryColor": "c60c30",
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/WGLJL8I6kLPmURJucwcdAw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE_wbg.png.cf.webp"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/iu/api/res/1.2/VPapN6Z31WzWuAzg.Rb5hw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTY0O3c9NjQ-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_NE.png.cf.webp"
+         },
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/new-england/"
+         },
+         "playoffSeeds": [
+          {
+           "shortDisplayName": "2"
+          }
+         ]
+        },
+        "highSeedTeamId": "nfl.t.26",
+        "lowSeedTeamId": "nfl.t.17",
+        "highSeed": 1,
+        "lowSeed": 2,
+        "winningTeamId": null,
+        "highSeedWins": null,
+        "lowSeedWins": null,
+        "games": [
+         {
+          "gameId": "nfl.g.20260208017",
+          "broadcastChannels": [
+           {
+            "name": "NBC",
+            "abbr": "NBC"
+           }
+          ],
+          "alias": {
+           "url": "https://sports.yahoo.com/nfl/seattle-seahawks-new-england-patriots-20260208017/"
+          },
+          "status": "FINAL",
+          "statusDisplayName": "Final",
+          "startDate": "2026-02-08-06:00",
+          "startTime": "2026-02-08T17:30:00-06:00",
+          "awayTeam": {
+           "teamId": "nfl.t.26"
+          },
+          "homeTeam": {
+           "teamId": "nfl.t.17"
+          },
+          "awayScore": 29,
+          "homeScore": 13,
+          "winningTeamId": "nfl.t.26"
+         }
+        ]
+       }
+      ],
+      "predictivePlayoffMatchup": []
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

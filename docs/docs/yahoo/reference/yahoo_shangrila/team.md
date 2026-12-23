@@ -30,18 +30,18 @@ Yahoo shangrila persisted query `teamInjuries` -> one row per `teams` entry
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `nickname` | String |  |
-| `full_name` | String |  |
-| `location` | String |  |
-| `display_name` | String |  |
-| `primary_color` | String |  |
-| `abbreviation` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `location` | String | City or place the team is named for, such as `Philadelphia`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `abbreviation` | String | Team abbreviation, such as `PHI`. |
+| `players` | String | JSON-encoded list of the team's injured players, each with the injury. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
-| `players` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -74,7 +74,15 @@ Yahoo shangrila persisted query `teamPlayoffSeries` -> one row per `teams.playof
 
 ### Returns {#yahoo_team_playoff_series-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `games` | String | JSON-encoded list of games, each with its Yahoo game id. |
+| `series_scores` | String | State of the series, as text, such as `Cleveland wins series 4-3`. |
+| `low_seed_team_id` | String | Yahoo team id of the lower-seeded team in the series. |
+| `high_seed_team_id` | String | Yahoo team id of the better-seeded team in the series. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_team_playoff_series-raises}
@@ -149,20 +157,20 @@ Yahoo shangrila persisted query `teamScheduleBySeason` -> one row per `teams` en
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `display_name` | String |  |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `secondary_color` | String | Team's second color, as a hex code without the `#`. |
 | `gametime_ticket_url` | String | Gametime affiliate ticket-purchase URL for the event or team. |
 | `bye_weeks` | String | JSON-encoded list of the week numbers in which the team has no scheduled game. |
-| `games` | String |  |
+| `games` | String | JSON-encoded list of games, each with its Yahoo game id. |
 | `leagues` | String | JSON-encoded list of the league nodes the team's schedule spans. |
-| `full_name` | String |  |
-| `abbreviation` | String |  |
-| `nickname` | String |  |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `abbreviation` | String | Team abbreviation, such as `PHI`. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
-| `team_standings_team_record` | String | Formatted overall record for the team (e.g., "8-2"). |
+| `team_standings_team_record_display_name` | String | The team's record in the standings, such as `4-10`. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -201,19 +209,20 @@ Yahoo shangrila persisted query `teamSearch` -> one row per `teams` entry
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `display_name` | String |  |
-| `full_name` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `secondary_color` | String | Team's second color, as a hex code without the `#`. |
+| `abbreviation` | String | Team abbreviation, such as `PHI`. |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
-| `abbreviation` | String |  |
-| `league_short_name` | String |  |
+| `league_short_name` | String | Short name of the league, such as `NFL`. |
 | `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `league_name` | String |  |
+| `league_name` | String | Full name of the league, such as `National Football League`. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
+| `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -233,7 +242,7 @@ yahoo_team_search()
 
 ## yahoo_team_stats_leaders_v2
 
-Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: leagues, teams
+Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: teams, leagues
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamStatsLeadersV2`
 
@@ -259,11 +268,11 @@ Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: leagues, teams
 
 | col_name | type | description |
 |---|---|---|
-| `display_name` | String |  |
-| `full_name` | String |  |
-| `nickname` | String |  |
-| `team_football` | String | JSON-encoded team-level football leader board for the team. |
-| `individual_football` | String | JSON-encoded player-level football leader board for the team. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
+| `team_football` | String | JSON-encoded football leader boards of teams, for the league or for the team asked for. |
+| `individual_football` | String | JSON-encoded football leader boards of players, for the league or for the team asked for. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -299,13 +308,13 @@ Yahoo shangrila persisted query `teamTransactions` -> one row per `teams` entry
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
-| `nickname` | String |  |
-| `full_name` | String |  |
-| `location` | String |  |
-| `display_name` | String |  |
-| `primary_color` | String |  |
-| `abbreviation` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `location` | String | City or place the team is named for, such as `Philadelphia`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `abbreviation` | String | Team abbreviation, such as `PHI`. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
@@ -349,20 +358,20 @@ Yahoo shangrila persisted query `teamsBasic` -> one row per `teams` entry
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | String |  |
+| `team_id` | String | Yahoo team id, such as `nfl.t.21`. |
+| `display_name` | String | Name as Yahoo displays it: a team's short name such as `Philadelphia`, or a player's full name. |
+| `full_name` | String | Team's full name, such as `Philadelphia Eagles`. |
+| `nickname` | String | Team's nickname, such as `Eagles`. |
+| `primary_color` | String | Team's main color, as a hex code without the `#`. |
+| `secondary_color` | String | Team's second color, as a hex code without the `#`. |
+| `abbreviation` | String | Team abbreviation, such as `PHI`. |
 | `team_logo_url` | String | Absolute URL of the team's standard logo image on Yahoo's image CDN. |
 | `team_logo_white_url` | String | Absolute URL of the team's white knockout logo, the variant used on dark backgrounds. |
-| `display_name` | String |  |
-| `full_name` | String |  |
-| `nickname` | String |  |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
-| `primary_color` | String |  |
-| `secondary_color` | String |  |
-| `abbreviation` | String |  |
 | `league_display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
-| `league_name` | String |  |
-| `league_short_name` | String |  |
+| `league_name` | String | Full name of the league, such as `National Football League`. |
+| `league_short_name` | String | Short name of the league, such as `NFL`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -220,6 +220,33 @@ def _drop_repeated_headers(frame: pl.DataFrame) -> pl.DataFrame:
     return frame.filter(~pl.all_horizontal(pl.all().is_null()))
 
 
+#: A value, and its national rank when the cell has one: ``16.0<br><span class="seed">294</span>`` reads "16.0 294".
+_RANKED_VALUE_RE = r"^([+-]?\d+(?:\.\d+)?)(?:\s+(\d{1,3}))?$"
+
+
+def _split_position_ranks(frame: pl.DataFrame) -> pl.DataFrame:
+    """Split the rank off each value of a game plan position table, into a ``<column>_rk`` column.
+
+    The three position tables of ``gameplan.php`` hold the team's row, with a national rank under each value,
+    and a ``D-I Avg`` row without ranks. Left joined, the team's row does not parse as numbers, so
+    :func:`_drop_repeated_headers` took it for a repeated header and dropped it.
+
+    Args:
+        frame: A parsed KenPom table.
+
+    Returns:
+        The frame with a text ``<column>_rk`` after each value column, null in the ``D-I Avg`` row. Any other
+        table comes back unchanged.
+    """
+    label, *values = frame.columns or [""]
+    if not values or frame.schema[label] != pl.Utf8 or not (frame[label] == "D-I Avg").any():
+        return frame
+    if not all(frame.schema[c] == pl.Utf8 and frame[c].str.contains(_RANKED_VALUE_RE).all() for c in values):
+        return frame
+    parts = [frame[c].str.extract(_RANKED_VALUE_RE, i).alias(n) for c in values for i, n in ((1, c), (2, f"{c}_rk"))]
+    return pl.DataFrame([frame[label], *parts])
+
+
 def _split_ncaa_seed(frame: pl.DataFrame) -> pl.DataFrame:
     """Split the NCAA tournament seed off KenPom's team label into its own column.
 
@@ -576,7 +603,9 @@ def parse_kenpom_page(
     """
     # the jersey is text on every page ("00" is not 0, A-M18 / R48b-7)
     tables = html_tables(raw, min_rows=2, text_columns=_jersey_column)
-    tidied = {k: _cast_numerics(_split_ncaa_seed(_drop_repeated_headers(v))) for k, v in tables.items()}
+    tidied = {
+        k: _cast_numerics(_split_ncaa_seed(_drop_repeated_headers(_split_position_ranks(v)))) for k, v in tables.items()
+    }
     depth_chart = _depth_chart_table(raw)
     if depth_chart is not None:
         tidied["depth_chart"] = _cast_numerics(depth_chart)

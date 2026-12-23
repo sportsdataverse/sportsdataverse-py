@@ -197,5 +197,11 @@ columns:
 - description: ''
   name: season_end_year
   type: integer
+- description: ''
+  name: sc_breakdown_double_double_value
+  type: integer
+- description: ''
+  name: sc_breakdown_double_double_points
+  type: integer
 kind: dataframe
 schema: nbl_rosetta_player_game_log

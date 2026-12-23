@@ -1,0 +1,29 @@
+{
+ "data": {
+  "games": [
+   {
+    "alias": {
+     "path": "/nfl/houston-texans-philadelphia-eagles-20261224021/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "gameId": "nfl.g.20261224021",
+    "status": "PREGAME",
+    "awayTeam": {
+     "teamId": "nfl.t.34",
+     "primaryColor": "03202F",
+     "displayName": "Houston"
+    },
+    "homeTeam": {
+     "teamId": "nfl.t.21",
+     "primaryColor": "004851",
+     "displayName": "Philadelphia"
+    },
+    "activePropBets": [],
+    "gameProps": []
+   }
+  ]
+ },
+ "extensions": {}
+}

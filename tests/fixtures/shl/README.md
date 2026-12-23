@@ -54,3 +54,5 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | File | Call |
 |---|---|
 | `pbp.json` | `shl_pbp(game_uuid='bdhvuc5tex')` |
+| `player_box.json` | `shl_player_box(game_uuid='bdhvuc5tex')` |
+| `team_upcoming_games.json` | `shl_team_upcoming_games(team_uuid='087a-087aTQv9u')` |

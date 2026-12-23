@@ -175,7 +175,6 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "native/nhl_stats_rest": 1,
     "native/nwsl_api": 5,
     "native/sports247_site_pages": 12,
-    "native/yahoo_shangrila": 519,
     "summary": 3,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers
     # publish no property docs, so the generators have nothing to describe from. espn-content

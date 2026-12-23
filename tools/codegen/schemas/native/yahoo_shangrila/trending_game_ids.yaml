@@ -1,3 +1,9 @@
-columns: []
+columns:
+- description: ''
+  name: game_id
+  type: character
+- description: ''
+  name: game_season_phase
+  type: character
 kind: dataframe
 schema: trending_game_ids

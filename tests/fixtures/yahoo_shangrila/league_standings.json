@@ -1,0 +1,271 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "sport": {
+     "name": "Football"
+    },
+    "currentSeasonPhase": "REGULAR_SEASON",
+    "currentLeagueSeason": [
+     {
+      "name": "2026",
+      "season": 2026
+     }
+    ],
+    "leagueSeasons": [
+     {
+      "hasGames": true,
+      "name": "2000",
+      "season": 2000,
+      "playoffTeamsPerConference": 6,
+      "wildcardTeamsPerConference": 2
+     },
+     {
+      "hasGames": true,
+      "name": "2001",
+      "season": 2001,
+      "playoffTeamsPerConference": 6,
+      "wildcardTeamsPerConference": 2
+     }
+    ],
+    "teams": [
+     {
+      "teamId": "nfl.t.1",
+      "displayName": "Atlanta",
+      "abbreviation": "ATL",
+      "division": {
+       "name": "NFC South"
+      },
+      "conference": {
+       "conferenceId": 2,
+       "name": "NFC",
+       "season": 1970,
+       "active": true,
+       "divisionId": 3,
+       "shortName": "NFC"
+      },
+      "conferenceId": 2,
+      "divisionId": 11,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/mGi_wImwJ9m5HyARJd4QvA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL_wbg.png"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/Y5JgPbHYsbajwt_h5gr98w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_ATL.png"
+      },
+      "teamStandings": {
+       "teamRecord": {
+        "wins": 8,
+        "gamesPlayed": 17,
+        "ties": 0,
+        "displayName": "8-9",
+        "losses": 9,
+        "winPct": ".471"
+       },
+       "fullName": "3rd NFC South",
+       "position": 3,
+       "conferencePosition": 11,
+       "displayName": "3rd",
+       "pointsAgainst": 401,
+       "pointsFor": 353,
+       "clinchedPlayoff": false,
+       "clinchedDivision": false,
+       "streakDisplay": "W-4",
+       "streakType": "W",
+       "wildcardGamesBack": null,
+       "eliminatedFromPlayoffs": null,
+       "clinchedHome": false
+      },
+      "confRecord": null,
+      "AFCRecord": {
+       "displayName": "1-4"
+      },
+      "NFCRecord": {
+       "displayName": "7-5"
+      },
+      "homeRecord": {
+       "displayName": "4-4"
+      },
+      "awayRecord": {
+       "displayName": "4-5"
+      },
+      "divRecord": {
+       "displayName": "3-3"
+      },
+      "last5": {
+       "displayName": "4-1"
+      }
+     },
+     {
+      "teamId": "nfl.t.2",
+      "displayName": "Buffalo",
+      "abbreviation": "BUF",
+      "division": {
+       "name": "AFC East"
+      },
+      "conference": {
+       "conferenceId": 1,
+       "name": "AFC",
+       "season": 1970,
+       "active": true,
+       "divisionId": 1,
+       "shortName": "AFC"
+      },
+      "conferenceId": 1,
+      "divisionId": 4,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/dHP3qbiHDoAQxsvZ21L7xQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF_wbg.png"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/4ofU4L0Kf07ClzhNN7Agtw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_BUF.png"
+      },
+      "teamStandings": {
+       "teamRecord": {
+        "wins": 12,
+        "gamesPlayed": 17,
+        "ties": 0,
+        "displayName": "12-5",
+        "losses": 5,
+        "winPct": ".706"
+       },
+       "fullName": "2nd AFC East",
+       "position": 2,
+       "conferencePosition": 6,
+       "displayName": "2nd",
+       "pointsAgainst": 365,
+       "pointsFor": 481,
+       "clinchedPlayoff": true,
+       "clinchedDivision": false,
+       "streakDisplay": "W-1",
+       "streakType": "W",
+       "wildcardGamesBack": null,
+       "eliminatedFromPlayoffs": null,
+       "clinchedHome": false
+      },
+      "confRecord": null,
+      "AFCRecord": {
+       "displayName": "9-3"
+      },
+      "NFCRecord": {
+       "displayName": "3-2"
+      },
+      "homeRecord": {
+       "displayName": "7-2"
+      },
+      "awayRecord": {
+       "displayName": "5-3"
+      },
+      "divRecord": {
+       "displayName": "4-2"
+      },
+      "last5": {
+       "displayName": "4-1"
+      }
+     }
+    ],
+    "bets": [
+     {
+      "options": [
+       {
+        "americanOdds": 240,
+        "teamIds": [
+         "nfl.t.25"
+        ],
+        "id": 805315940
+       },
+       {
+        "americanOdds": 460,
+        "teamIds": [
+         "nfl.t.2"
+        ],
+        "id": 805315941
+       }
+      ]
+     }
+    ],
+    "divisions": [
+     {
+      "name": "NFC East",
+      "divisionId": 1,
+      "teams": [
+       {
+        "teamId": "nfl.t.6"
+       },
+       {
+        "teamId": "nfl.t.19"
+       }
+      ]
+     },
+     {
+      "name": "NFC West",
+      "divisionId": 3,
+      "teams": [
+       {
+        "teamId": "nfl.t.14"
+       },
+       {
+        "teamId": "nfl.t.22"
+       }
+      ]
+     }
+    ],
+    "conferences": [
+     {
+      "name": "NFC",
+      "shortName": "NFC",
+      "conferenceId": 2,
+      "conferenceLogo": null,
+      "teamStandings": [
+       {
+        "displayName": "1st",
+        "fullName": "1st NFC North",
+        "position": 1,
+        "teamId": "nfl.t.3",
+        "conferencePosition": 2,
+        "wildcardGamesBack": null
+       },
+       {
+        "displayName": "1st",
+        "fullName": "1st NFC South",
+        "position": 1,
+        "teamId": "nfl.t.29",
+        "conferencePosition": 4,
+        "wildcardGamesBack": null
+       }
+      ]
+     },
+     {
+      "name": "AFC",
+      "shortName": "AFC",
+      "conferenceId": 1,
+      "conferenceLogo": null,
+      "teamStandings": [
+       {
+        "displayName": "1st",
+        "fullName": "1st AFC South",
+        "position": 1,
+        "teamId": "nfl.t.30",
+        "conferencePosition": 3,
+        "wildcardGamesBack": null
+       },
+       {
+        "displayName": "1st",
+        "fullName": "1st AFC North",
+        "position": 1,
+        "teamId": "nfl.t.23",
+        "conferencePosition": 4,
+        "wildcardGamesBack": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

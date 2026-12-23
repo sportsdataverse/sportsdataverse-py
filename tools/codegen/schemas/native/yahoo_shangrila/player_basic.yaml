@@ -1,18 +1,6 @@
 frames:
 - columns:
   - description: ''
-    name: alias_path
-    type: character
-  - description: ''
-    name: alias_lang
-    type: character
-  - description: ''
-    name: alias_url
-    type: character
-  - description: ''
-    name: alias_domain
-    type: character
-  - description: ''
     name: display_name
     type: character
   - description: ''
@@ -28,16 +16,49 @@ frames:
     name: positions
     type: character
   - description: ''
+    name: uniform_number
+    type: character
+  - description: ''
+    name: alias_path
+    type: character
+  - description: ''
+    name: alias_lang
+    type: character
+  - description: ''
+    name: alias_url
+    type: character
+  - description: ''
+    name: alias_domain
+    type: character
+  - description: ''
     name: team_display_name
     type: character
   - description: ''
     name: team_team_id
     type: character
   - description: ''
-    name: uniform_number
+    name: injury_last_updated
     type: character
   - description: ''
-    name: injury
+    name: injury_report_date
+    type: character
+  - description: ''
+    name: injury_end_date
+    type: character
+  - description: ''
+    name: injury_type_name
+    type: character
+  - description: ''
+    name: injury_description
+    type: character
+  - description: ''
+    name: injury_type_id
+    type: character
+  - description: ''
+    name: injury_type_abbr
+    type: character
+  - description: ''
+    name: injury_start_date
     type: character
   section: players
 - columns:

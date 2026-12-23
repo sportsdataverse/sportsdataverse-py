@@ -26,10 +26,10 @@ columns:
 - description: Name printed on the shirt.
   name: shirt_name
   type: character
-- description: Short team name.
+- description: Player's short name, e.g. L. LaBonta.
   name: short_name
   type: character
-- description: ''
+- description: Display name; often empty, use short_name.
   name: display_name
   type: character
 - description: Nationality name.

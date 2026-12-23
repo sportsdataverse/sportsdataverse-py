@@ -5,16 +5,16 @@ columns:
 - description: Underlying StatsPerform/Opta provider id (e.g. `opta:...`).
   name: provider_id
   type: character
-- description: Stage display name.
+- description: Competition name, e.g. Baltic Cup.
   name: name
   type: character
-- description: Official team name.
+- description: Official name of the competition.
   name: official_name
   type: character
-- description: Short team name.
+- description: Short name of the competition.
   name: short_name
   type: character
-- description: 3-letter team code.
+- description: Acronym of the competition, e.g. NWSL; the full name where it has none.
   name: acronym_name
   type: character
 kind: dataframe

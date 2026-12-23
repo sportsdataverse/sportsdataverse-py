@@ -1,0 +1,192 @@
+{
+ "data": {
+  "leagues": [
+   {},
+   {
+    "draftOrder": [
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 1,
+      "teamId": "nfl.t.27",
+      "season": 2015,
+      "roundPick": 1
+     },
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 2,
+      "teamId": "nfl.t.10",
+      "season": 2015,
+      "roundPick": 2
+     }
+    ],
+    "draftResults": [
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 1,
+      "teamId": "nfl.t.10",
+      "grade": "B",
+      "draftPlayerId": "nflprospects.p.27712",
+      "season": 2025,
+      "comment": "The Titans needed a quarterback and drafted the top one in the class. Ward is a quality QB prospect with good upside to grow into a franchise player, and the Titans have put together a good enough offensive line where he’ll have a real chance to reach his ceiling. Ward might not be as highly thought of as the quarterback prospects from last year, but he’s worthy of the first pick, and the Titans had a huge hole at quarterback.",
+      "roundPick": 1,
+      "playerProspects": {
+       "playerId": "nflprospects.p.27712",
+       "firstName": "Cam",
+       "lastName": "Ward",
+       "height": 74,
+       "weight": 223,
+       "collegeName": "Miami (FL)",
+       "position": {
+        "name": "Quarterback",
+        "abbreviation": "QB"
+       },
+       "team": {
+        "displayName": "Miami (FL)",
+        "abbreviation": "MIA",
+        "primaryColor": "f47321",
+        "secondaryColor": "005030",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/jAR9m5CFZRr37YsGn7HXhg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/miami_fl.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/zS9KJ7KpLgNUjqdq2YhhCQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181127/500X500/miami_fl_wbg.png"
+        }
+       },
+       "playerImage": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/OdK8afhrTsSayfjmEOBGVQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft_landscape/players_h/02142025/27712.png.cf.webp"
+       },
+       "playerImageMobile": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/aaVCYUDuKR41IsC6ncP21g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft_landscape/players_h/02142025/27712.png.cf.webp"
+       },
+       "playerHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/.48FBgMpRXCC7DjQ6lBGWw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/03052025/27712.png.cf.webp"
+       },
+       "playerHeadshotMobile": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/9MVcKTxw92lFohUJ8pZtbA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/03052025/27712.png.cf.webp"
+       },
+       "draftRanking": []
+      }
+     },
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 1,
+      "teamId": "nfl.t.13",
+      "grade": "B+",
+      "draftPlayerId": "nflprospects.p.28322",
+      "season": 2026,
+      "comment": "The Raiders got their franchise quarterback here following the rocket ship level ascension of Mendoza. They’re in store for yet another rebuild and now have a chance to start that process with a new quarterback. This was the only sensible pick at the top of the draft, and Mendoza is good enough to be the first pick. Now they can focus on trying to get back into the AFC West race with new head coach Klint Kubiak and their new quarterback.",
+      "roundPick": 1,
+      "playerProspects": {
+       "playerId": "nflprospects.p.28322",
+       "firstName": "Fernando",
+       "lastName": "Mendoza",
+       "height": 77,
+       "weight": 225,
+       "collegeName": "Indiana",
+       "position": {
+        "name": "Quarterback",
+        "abbreviation": "QB"
+       },
+       "team": {
+        "displayName": "Indiana",
+        "abbreviation": "IND",
+        "primaryColor": "990000",
+        "secondaryColor": "eeedeb",
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/iGi5OmVsjwnq.8dV0.Isag--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20190606/500x500/indiana_s.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/yT8mOnLckJqdO7aTpYSKGw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20190606/500x500/indiana_wbgs.png"
+        }
+       },
+       "playerImage": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/qQt25Y9Rj06j30Wmi1U64A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft_landscape/players_h/03052026/28322.png.cf.webp"
+       },
+       "playerImageMobile": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bPWCWD0KpNb72xLR_PqIEA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft_landscape/players_h/03052026/28322.png.cf.webp"
+       },
+       "playerHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/APCDWYpY6wlJgU7snpf8VA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/03272026/28322.1.png.cf.webp"
+       },
+       "playerHeadshotMobile": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/ht8OCXE6Q3FDX7FLNiTFmQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/03272026/28322.1.png.cf.webp"
+       },
+       "draftRanking": []
+      }
+     }
+    ]
+   },
+   {
+    "draftOrder": [
+     {
+      "notes": "from Detroit",
+      "round": 1,
+      "overallPick": 25,
+      "teamId": "nba.t.2",
+      "season": 2003,
+      "roundPick": 1
+     }
+    ],
+    "draftResults": [
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 1,
+      "teamId": "nba.t.19",
+      "grade": null,
+      "draftPlayerId": "nbaprospects.p.20",
+      "season": 2004,
+      "comment": null,
+      "roundPick": 1,
+      "playerProspects": {
+       "playerId": "nbaprospects.p.20",
+       "firstName": "Dwight",
+       "lastName": "Howard",
+       "height": 82,
+       "weight": 240,
+       "collegeName": "Southwest Christian Acad. (GA)",
+       "position": null,
+       "team": null,
+       "playerImage": null,
+       "playerImageMobile": null,
+       "playerHeadshot": null,
+       "playerHeadshotMobile": null,
+       "draftRanking": []
+      }
+     },
+     {
+      "notes": "",
+      "round": 1,
+      "overallPick": 1,
+      "teamId": "nba.t.15",
+      "grade": null,
+      "draftPlayerId": "nbaprospects.p.72",
+      "season": 2005,
+      "comment": "The pick of Bogut and a group Bogut family hug has taken place. With the long hair, a Bucks baseball cap isn&#39;t really very becoming. Bogut is David Stern&#39;s dream come true -- half-Croatian, half-Australian who played college ball in the United States. ... And there is Larry Harris. ... Bogut made his money last summer when he played so well in the Olympics for the Australian national team. He was especially effective against Tim Duncan in a game vs. Team USA.",
+      "roundPick": 1,
+      "playerProspects": {
+       "playerId": "nbaprospects.p.72",
+       "firstName": "Andrew",
+       "lastName": "Bogut",
+       "height": 84,
+       "weight": 245,
+       "collegeName": "Utah",
+       "position": null,
+       "team": null,
+       "playerImage": null,
+       "playerImageMobile": null,
+       "playerHeadshot": null,
+       "playerHeadshotMobile": null,
+       "draftRanking": []
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

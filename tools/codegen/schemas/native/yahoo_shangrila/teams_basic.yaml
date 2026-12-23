@@ -3,12 +3,6 @@ columns:
   name: team_id
   type: character
 - description: ''
-  name: team_logo_url
-  type: character
-- description: ''
-  name: team_logo_white_url
-  type: character
-- description: ''
   name: display_name
   type: character
 - description: ''
@@ -18,12 +12,6 @@ columns:
   name: nickname
   type: character
 - description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_path
-  type: character
-- description: ''
   name: primary_color
   type: character
 - description: ''
@@ -31,6 +19,18 @@ columns:
   type: character
 - description: ''
   name: abbreviation
+  type: character
+- description: ''
+  name: team_logo_url
+  type: character
+- description: ''
+  name: team_logo_white_url
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_path
   type: character
 - description: ''
   name: league_display_short

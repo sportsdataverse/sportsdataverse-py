@@ -39,6 +39,12 @@ columns:
   name: a
   type: numeric
 - description: ''
+  name: tp
+  type: numeric
+- description: ''
+  name: shg
+  type: numeric
+- description: ''
   name: ppg
   type: numeric
 - description: ''
@@ -54,6 +60,12 @@ columns:
   name: ppsog
   type: numeric
 - description: ''
+  name: nep
+  type: numeric
+- description: ''
+  name: pop
+  type: numeric
+- description: ''
   name: plus_minus
   type: numeric
 - description: ''
@@ -63,13 +75,25 @@ columns:
   name: hits
   type: numeric
 - description: ''
+  name: fo_tot
+  type: numeric
+- description: ''
   name: fow
   type: numeric
 - description: ''
   name: fol
   type: numeric
 - description: ''
+  name: num_pen
+  type: numeric
+- description: ''
   name: fo_perc
+  type: numeric
+- description: ''
+  name: ms
+  type: numeric
+- description: ''
+  name: bk_s
   type: numeric
 - description: ''
   name: ga
@@ -85,30 +109,6 @@ columns:
   type: numeric
 - description: ''
   name: svs_perc
-  type: numeric
-- description: ''
-  name: tp
-  type: numeric
-- description: ''
-  name: shg
-  type: numeric
-- description: ''
-  name: nep
-  type: numeric
-- description: ''
-  name: pop
-  type: numeric
-- description: ''
-  name: fo_tot
-  type: numeric
-- description: ''
-  name: num_pen
-  type: numeric
-- description: ''
-  name: ms
-  type: numeric
-- description: ''
-  name: bk_s
   type: numeric
 kind: dataframe
 schema: shl_player_box
