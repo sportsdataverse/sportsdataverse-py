@@ -376,7 +376,8 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
 
     Returns:
         ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64. The league's team box has no
-        blocked shots.
+        blocked shots. A shot blocked by the shooter's own teammate (25 of 7,436) goes to the wrong team, because
+        the row names only the shooter's.
     """
     team, home, away = pl.coalesce("team_id", "player_team_id"), c("home_team_id"), c("away_team_id")
     p = pbp.with_columns(team=team.cast(pl.Int64)).with_columns(
@@ -393,7 +394,7 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
             ],
             "shots": [(kind.is_in(["shot", "penaltyshot"]), "team", "player_id")],
             "hits": [(kind == "hit", "team", "player_id")],
-            "blocked_shots": [(kind == "blocked_shot", "other", "player_two_id")],  # the row's team took the shot
+            "blocked_shots": [(kind == "blocked_shot", "other", "player_two_id")],  # the row names the shooter's team
             "penalty_minutes": [(kind == "penalty", "team", "player_two_id")],
         },
         {"penalty_minutes": c("penalty_length").cast(pl.Float64)},
