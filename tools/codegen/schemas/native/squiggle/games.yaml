@@ -65,7 +65,7 @@ columns:
   type: character
   description: ''
 - name: is_final
-  type: logical
+  type: integer
   description: ''
 - name: is_grand_final
   type: logical

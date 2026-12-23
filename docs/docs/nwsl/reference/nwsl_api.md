@@ -71,14 +71,35 @@ Team lineups (starting XI + bench + staff) for a match.
 
 ### Returns {#nwsl_match_lineups-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**teams**
 
 | col_name | type | description |
 |---|---|---|
 | `match_id` | String | Composite Match id (Utf8 join key). |
-| `side` | String | Whether the row belongs to the home or away block of the match lineup (e.g., "home"). |
+| `side` | String | home or away. |
+| `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `team_id` | String | Composite Team id (Utf8 join key). |
-| `selection` | String | Lineup group the player was listed in, from the payload's fielded (starting) or benched (substitute) list (e.g., "fielded"). |
+| `short_name` | String | Short team name. |
+| `official_name` | String | Official team name. |
+| `acronym_name` | String | 3-letter team code. |
+| `acronym_name_localized` | String | Localized 3-letter code. |
+| `media_name` | String | Media-style display name. |
+| `media_short_name` | String | Short media-style display name. |
+| `tactical_formation` | String | Formation string, e.g. `4-3-3`. |
+| `player_shirt_main_color` | String | Main shirt color; empty when the feed sends none. |
+| `player_shirt_secondary_color` | String | Second shirt color; empty when the feed sends none. |
+| `player_shirt_number_color` | String | Shirt number color; empty when the feed sends none. |
+
+**players**
+
+| col_name | type | description |
+|---|---|---|
+| `match_id` | String | Composite Match id (Utf8 join key). |
+| `side` | String | home or away. |
+| `team_id` | String | Composite Team id (Utf8 join key). |
+| `selection` | String | Lineup list the player is on, e.g. fielded. |
 | `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
 | `player_id` | String | Composite Player id (Utf8 join key). |
 | `bib_number` | String | Shirt/bib number. |
@@ -88,7 +109,7 @@ Team lineups (starting XI + bench + staff) for a match.
 | `media_last_name` | String | Media-style last name. |
 | `shirt_name` | String | Name printed on the shirt. |
 | `short_name` | String | Short team name. |
-| `display_name` | String | Display-name string for the player as supplied by the provider; frequently an empty string, so fall back to short_name or the media first and last names. |
+| `display_name` | String | Display name; often empty, use short_name. |
 | `nationality` | String | Nationality name. |
 | `nationality_iso_code` | String | ISO country code. |
 | `is_captain` | Boolean | Whether the player wears the captain's armband. |
@@ -98,6 +119,23 @@ Team lineups (starting XI + bench + staff) for a match.
 | `tactical_y_position` | String | Formation-grid Y (0-1 normalized canvas). |
 | `average_x_position` | String | Average pitch x-coordinate of the player over the match. |
 | `average_y_position` | String | Average pitch y-coordinate of the player over the match. |
+
+**staff**
+
+| col_name | type | description |
+|---|---|---|
+| `match_id` | String | Composite Match id (Utf8 join key). |
+| `side` | String | home or away. |
+| `team_id` | String | Composite Team id (Utf8 join key). |
+| `provider_id` | String | Underlying StatsPerform/Opta provider id (e.g. `opta:...`). |
+| `staff_id` | String | NWSL id of the staff member (nwsl::Football_Official::...). |
+| `short_name` | String | Short team name. |
+| `display_name` | String | Display name; often empty, use short_name. |
+| `media_first_name` | String | Media-style first name. |
+| `media_last_name` | String | Media-style last name. |
+| `role_label` | String | Human position label (e.g. `Forward`). |
+| `role` | Int64 | Numeric position/role code. |
+| `events` | String | In-match events attributed to the player (goals/cards/subs). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -199,7 +237,7 @@ Player-stats leaderboard for a season (paginated).
 | `media_last_name` | String | Media-style last name. |
 | `shirt_name` | String | Name printed on the shirt. |
 | `short_name` | String | Short team name. |
-| `display_name` | String |  |
+| `display_name` | String | Display name; often empty, use short_name. |
 | `nationality` | String | Nationality name. |
 | `nationality_iso_code` | String | ISO country code. |
 | `api_call_request_time` | String | Server timestamp the payload was assembled (ISO-8601). |

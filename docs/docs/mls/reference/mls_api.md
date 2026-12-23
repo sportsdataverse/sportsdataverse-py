@@ -211,6 +211,8 @@ Season content entity by slug (dapi / Contentful).
 | `fields_playoff_qualified_east_conference` | Int64 | Season content field: count of Eastern Conference clubs that have clinched a playoff berth. |
 | `fields_playoff_qualified_west_conference` | Int64 | Season content field: count of Western Conference clubs that have clinched a playoff berth. |
 | `fields_competition_sportec_id_overwrite` | Boolean | Season content field: competition: whether the season's Sportec id is manually overridden in the CMS. |
+| `fields_third_block_clubs` | Int64 | Number of clubs in the standings' third highlighted block. |
+| `fields_third_block_clubs_legend` | String | Legend for the standings' third highlighted block. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -304,7 +306,9 @@ Single match detail incl. lineups + referees (stats-api).
 
 ### Returns {#mls_match-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**match_information**
 
 | col_name | type | description |
 |---|---|---|
@@ -342,6 +346,108 @@ Single match detail incl. lineups + referees (stats-api).
 | `competition_name_french` | String | French competition name |
 | `match_status` | String | Status (e.g. `Live`, `FullTime`) |
 | `minute_of_play` | String | Current minute (live) |
+
+**environment**
+
+| col_name | type | description |
+|---|---|---|
+| `air_humidity` | Int64 | Relative humidity at the stadium, in percent. |
+| `air_pressure` | Int64 | Air pressure at the stadium, in hPa. |
+| `country` | String | Country |
+| `floodlight` | String | Whether the floodlights were on (on or off). |
+| `pitch_erosion` | String | Reported wear of the pitch, e.g. none. |
+| `pitch_x` | Float64 | Pitch length in meters. |
+| `pitch_y` | Float64 | Pitch width in meters. |
+| `precipitation` | String | Rain or snow during the match, e.g. none. |
+| `roof` | String | State of the stadium roof, e.g. open. |
+| `sold_out` | Boolean | Whether the match was sold out. |
+| `stadium_address` | String | Stadium: street address of the stadium. |
+| `stadium_capacity` | Int64 | Stadium: seating capacity of the stadium. |
+| `stadium_id` | String | Stadium id |
+| `stadium_name` | String | Stadium name |
+| `temperature` | Int64 | Air temperature at the stadium, in degrees Celsius. |
+| `number_of_spectators` | Int64 | Attendance. |
+| `house_number` | String | Street number of the stadium's address. |
+| `street` | String | Street of the stadium's address. |
+| `city` | String | Home city |
+
+**teams**
+
+| col_name | type | description |
+|---|---|---|
+| `side` | String | home or away. |
+| `initial_line_up` | String | Starting formation (e.g. `4-3-3`) |
+| `latest_line_up` | String | Current formation |
+| `player_shirt_main_color` | String | Kit main color |
+| `player_shirt_number_color` | String | Kit number color |
+| `player_shirt_secondary_color` | String | Kit secondary color |
+| `player_shirt_type` | String | Kit type |
+| `role` | String | `home` / `away` |
+| `team_id` | String | Sportec club id |
+| `team_name` | String | Club name |
+| `team_short_name` | String | Short club name |
+| `team_three_letter_code` | String | 3-letter club code |
+| `official_staff` | String | Officials listed with the team, stringified; null when the feed sends none. |
+
+**players**
+
+| col_name | type | description |
+|---|---|---|
+| `side` | String | home or away. |
+| `team_id` | String | Sportec club id |
+| `team_name` | String | Club name |
+| `first_name` | String | First name |
+| `last_name` | String | Last name |
+| `person_id` | String | Sportec id of the person (MLS-OBJ-...). |
+| `playing_position` | String | Position code in the lineup, e.g. CDM. |
+| `shirt_number` | Int64 | Shirt number. |
+| `short_name` | String | Short name |
+| `starting` | String | Whether the player started, as the text true or false. |
+| `team_leader` | Boolean | Whether the player is the captain. |
+| `is_on_field` | String | Whether the player is on the field, as the text true or false. |
+
+**staff**
+
+| col_name | type | description |
+|---|---|---|
+| `side` | String | home or away. |
+| `team_id` | String | Sportec club id |
+| `team_name` | String | Club name |
+| `staff_group` | String | Group the staff member belongs to, e.g. trainer_staff. |
+| `first_name` | String | First name |
+| `last_name` | String | Last name |
+| `person_id` | String | Sportec id of the person (MLS-OBJ-...). |
+| `role` | String | `home` / `away` |
+| `short_name` | String | Short name |
+
+**referees**
+
+| col_name | type | description |
+|---|---|---|
+| `first_name` | String | First name |
+| `last_name` | String | Last name |
+| `person_id` | String | Sportec id of the person (MLS-OBJ-...). |
+| `role` | String | `home` / `away` |
+| `short_name` | String | Short name |
+
+**last_matches**
+
+| col_name | type | description |
+|---|---|---|
+| `match_date` | String | Scheduled kickoff timestamp (ISO 8601). |
+| `home_team_id` | String | Home Sportec club id |
+| `home_team_name` | String | Home club name |
+| `home_team_short_name` | String | Home short name |
+| `home_team_three_letter_code` | String | Home 3-letter code |
+| `away_team_id` | String | Away Sportec club id |
+| `away_team_name` | String | Away club name |
+| `away_team_short_name` | String | Away short name |
+| `away_team_three_letter_code` | String | Away 3-letter code |
+| `home_team_goals` | Int64 | Home goals |
+| `away_team_goals` | Int64 | Away goals |
+| `match_id` | String | Sportec match id (MLS-MAT-*) |
+| `season_id` | String | Sportec season id |
+| `competition_id` | String | Sportec competition id |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -585,7 +691,7 @@ Single match detail (sportapi / .NET).
 | `competition_phase` | String | Competition: competition phase of the match (regular season, playoffs, ...). |
 | `home_club_rank` | String | Home club: club's standings rank at the time of the request. |
 | `away_club_rank` | String | Away club: club's standings rank at the time of the request. |
-| `round_number` | Int64 |  |
+| `round_number` | Int64 | Round number; 0 for a regular-season match. |
 | `round_group` | String | Group label within the round (tournaments). |
 | `match_day` | String | Matchday / round number |
 | `calendar_url` | String | Calendar (.ics) subscription URL for the match. |
@@ -597,7 +703,7 @@ Single match detail (sportapi / .NET).
 | `home_full_name` | String | Home club: full name |
 | `home_slug` | String | Home club: URL slug. |
 | `home_short_name` | String | Home club: short name |
-| `home_abbreviation` | String | Home club: short team abbreviation (e.g., "MTL"). |
+| `home_abbreviation` | String | Home club abbreviation, e.g. MTL. |
 | `home_background_color` | String | Home club: brand background color (hex). |
 | `home_logo_bw_slug` | String | Home club: asset slug for the black-and-white logo. |
 | `home_logo_color_slug` | String | Home club: asset slug for the full-color logo. |
@@ -609,7 +715,7 @@ Single match detail (sportapi / .NET).
 | `away_full_name` | String | Away club: full name |
 | `away_slug` | String | Away club: URL slug. |
 | `away_short_name` | String | Away club: short name |
-| `away_abbreviation` | String | Away club: short team abbreviation (e.g., "TOR"). |
+| `away_abbreviation` | String | Away club abbreviation, e.g. TOR. |
 | `away_background_color` | String | Away club: brand background color (hex). |
 | `away_logo_bw_slug` | String | Away club: asset slug for the black-and-white logo. |
 | `away_logo_color_slug` | String | Away club: asset slug for the full-color logo. |
@@ -698,10 +804,11 @@ Batch match detail by Sportec ids (sportapi).
 | `competition_phase` | String | Competition: competition phase of the match (regular season, playoffs, ...). |
 | `home_club_rank` | String | Home club: club's standings rank at the time of the request. |
 | `away_club_rank` | String | Away club: club's standings rank at the time of the request. |
-| `round_number` | Int64 |  |
+| `round_number` | Int64 | Round number; 0 for a regular-season match. |
 | `round_group` | String | Group label within the round (tournaments). |
 | `match_day` | String | Matchday / round number |
 | `calendar_url` | String | Calendar (.ics) subscription URL for the match. |
+| `hide_promotional_sponsor_branded_image_on_match_hub` | Boolean | Site display flag: hide the sponsor's image on the match page. |
 | `delayed_match` | Boolean | Whether the match is flagged as delayed. |
 | `priority_match_date_to` | String | Priority-match window: end of the display window (ISO 8601). |
 | `priority_match_sponsor` | String | Priority-match window: sponsor name attached to the priority match. |
@@ -710,29 +817,32 @@ Batch match detail by Sportec ids (sportapi).
 | `home_full_name` | String | Home club: full name |
 | `home_slug` | String | Home club: URL slug. |
 | `home_short_name` | String | Home club: short name |
-| `home_abbreviation` | String |  |
+| `home_abbreviation` | String | Home club abbreviation, e.g. MTL. |
 | `home_background_color` | String | Home club: brand background color (hex). |
 | `home_logo_bw_slug` | String | Home club: asset slug for the black-and-white logo. |
 | `home_logo_color_slug` | String | Home club: asset slug for the full-color logo. |
 | `home_logo_color_url` | String | Home club: URL of the full-color logo asset. |
 | `home_crest_color_slug` | String | Home club: asset slug for the full-color club crest. |
+| `home_ecal_widget_id` | String | Home club: identifier of the eCal calendar-subscription widget. |
 | `away_opta_id` | String | Away club: parallel Opta integer id for the entity. |
 | `away_sportec_id` | String | Away club: Sportec opaque id for the entity (Utf8 join key, never numeric). |
 | `away_full_name` | String | Away club: full name |
 | `away_slug` | String | Away club: URL slug. |
 | `away_short_name` | String | Away club: short name |
-| `away_abbreviation` | String |  |
+| `away_abbreviation` | String | Away club abbreviation, e.g. TOR. |
 | `away_background_color` | String | Away club: brand background color (hex). |
 | `away_logo_bw_slug` | String | Away club: asset slug for the black-and-white logo. |
 | `away_logo_color_slug` | String | Away club: asset slug for the full-color logo. |
 | `away_logo_color_url` | String | Away club: URL of the full-color logo asset. |
 | `away_crest_color_slug` | String | Away club: asset slug for the full-color club crest. |
+| `away_ecal_widget_id` | String | Away club: identifier of the eCal calendar-subscription widget. |
 | `venue_venue_sportec_id` | String | Venue: Sportec opaque id of the venue (Utf8 join key). |
 | `venue_name` | String | Venue: display name. |
 | `venue_city` | String | Venue: home city |
 | `season_slug` | String | Season: URL slug. |
 | `season_opta_id` | String | Season: parallel Opta integer id for the entity. |
 | `season_sportec_id` | String | Season: Sportec opaque id for the entity (Utf8 join key, never numeric). |
+| `season_competition_slug` | String | Season: competition: URL slug. |
 | `season_competition_opta_id` | String | Season: parallel Opta integer id of the competition. |
 | `season_name` | String | Season: display name. |
 | `competition_opta_id` | String | Parallel Opta integer id of the competition. |
@@ -749,12 +859,11 @@ Batch match detail by Sportec ids (sportapi).
 | `competition_nextgen_ecal_match_hub_display` | Boolean | Competition: whether the match hub shows the eCal subscribe control. |
 | `competition_player_headshot_thumbnail_field` | String | Competition: content field the site reads player headshots from. |
 | `league_promo_image_asset_url` | String | League promo image: URL of the image asset. |
-| `third_party_tickets_url` | String | Third-party ticketing link: link URL. |
-| `third_party_tickets_open_in_new_tab` | Boolean | Third-party ticketing link: whether the link opens in a new tab. |
-| `third_party_tickets_is_visible` | Boolean | Third-party ticketing link: whether the link is shown. |
-| `priority_match_date_from` | String | Priority-match window: start of the display window (ISO 8601). |
-| `home_ecal_widget_id` | String | Home club: identifier of the eCal calendar-subscription widget. |
-| `away_ecal_widget_id` | String | Away club: identifier of the eCal calendar-subscription widget. |
+| `first_party_tickets_display_text` | String | MLS-operated ticketing link: button label for the ticketing link. |
+| `first_party_tickets_accessible_text` | String | MLS-operated ticketing link: accessible (screen-reader) label for the ticketing link. |
+| `first_party_tickets_url` | String | MLS-operated ticketing link: link URL. |
+| `first_party_tickets_open_in_new_tab` | Boolean | MLS-operated ticketing link: whether the link opens in a new tab. |
+| `first_party_tickets_is_visible` | Boolean | MLS-operated ticketing link: whether the link is shown. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -790,14 +899,32 @@ Standings table for a competition season (stats-api).
 
 ### Returns {#mls_standings-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**tables**
+
+| col_name | type | description |
+|---|---|---|
+| `type` | String | Type discriminator for the record. |
+| `competition_id` | String | Sportec competition id |
+| `competition` | String | Name of the competition. |
+| `group` | String | Group name (tournaments) |
+| `leagues_cup_group` | String | Leagues Cup group; empty outside that competition. |
+| `category` | String | Kind of table, e.g. conference. |
+| `time_scope` | String | Whether the table is live or a past match day's, e.g. live. |
+| `season_id` | String | Sportec season id |
+| `season` | Int64 | Season year |
+| `match_day_id` | String | Sportec matchday id |
+| `match_day` | Int64 | Matchday / round number |
+
+**entries**
 
 | col_name | type | description |
 |---|---|---|
 | `competition_id` | String | Sportec competition id |
 | `season_id` | String | Sportec season id |
 | `group` | String | Group name (tournaments) |
-| `category` | String |  |
+| `category` | String | Kind of table, e.g. conference. |
 | `type` | String | Type discriminator for the record. |
 | `position` | Int64 | Table position/rank |
 | `club` | String | Club full name |

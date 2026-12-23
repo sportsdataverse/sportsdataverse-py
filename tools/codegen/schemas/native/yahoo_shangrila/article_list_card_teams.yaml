@@ -1,17 +1,5 @@
 columns:
 - description: ''
-  name: alias_path
-  type: character
-- description: ''
-  name: alias_lang
-  type: character
-- description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_domain
-  type: character
-- description: ''
   name: display_name
   type: character
 - description: ''
@@ -27,8 +15,23 @@ columns:
   name: team_id
   type: character
 - description: ''
-  name: team_logo_white_width
+  name: gametime_ticket_url
   type: character
+- description: ''
+  name: alias_path
+  type: character
+- description: ''
+  name: alias_lang
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_domain
+  type: character
+- description: ''
+  name: team_logo_white_width
+  type: integer
 - description: ''
   name: team_logo_white_last_updated
   type: character
@@ -40,13 +43,13 @@ columns:
   type: character
 - description: ''
   name: team_logo_white_height
-  type: character
+  type: integer
 - description: ''
   name: team_logo_white_team_id
   type: character
 - description: ''
   name: team_logo_width
-  type: character
+  type: integer
 - description: ''
   name: team_logo_last_updated
   type: character
@@ -58,12 +61,9 @@ columns:
   type: character
 - description: ''
   name: team_logo_height
-  type: character
+  type: integer
 - description: ''
   name: team_logo_team_id
-  type: character
-- description: ''
-  name: gametime_ticket_url
   type: character
 kind: dataframe
 schema: article_list_card_teams

@@ -1,0 +1,150 @@
+{
+ "data": {
+  "teams": [
+   {
+    "displayName": "Philadelphia",
+    "fullName": "Philadelphia Eagles",
+    "nickname": "Eagles",
+    "team_football": [
+     {
+      "team": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia"
+      },
+      "stats": [
+       {
+        "value": "7",
+        "statId": "PASSING_INTERCEPTIONS",
+        "statType": {
+         "abbreviation": "Int",
+         "genericAbbreviation": "Int",
+         "displayName": "Interceptions",
+         "shortName": "Interceptions",
+         "sortOrder": "DESCENDING"
+        }
+       },
+       {
+        "value": "0",
+        "statId": "PASSING_FUMBLES",
+        "statType": {
+         "abbreviation": "Fumb",
+         "genericAbbreviation": "Fumb",
+         "displayName": "Fumbles",
+         "shortName": "Fumbles",
+         "sortOrder": "DESCENDING"
+        }
+       }
+      ]
+     }
+    ],
+    "individual_football": [
+     {
+      "cutType": "TOTAL",
+      "player": {
+       "playerId": "nfl.p.23988",
+       "displayName": "Brandon Graham",
+       "shortDisplayName": "B. Graham",
+       "firstName": "Brandon",
+       "lastName": "Graham",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/YTJ__BBbuaQOXRXqMVdNKw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/09172024/23988.png.cf.webp"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/23988/"
+       },
+       "teamId": "nfl.t.21",
+       "positions": [
+        {
+         "positionId": "DEFENSIVE_END",
+         "name": "Defensive End",
+         "abbreviation": "DE",
+         "positionGroup": {
+          "positionGroupId": "DEFENSIVE_LINE",
+          "displayName": "Defensive Line"
+         }
+        }
+       ]
+      },
+      "stats": [
+       {
+        "value": null,
+        "statId": "FIELD_GOALS_MADE_40_49",
+        "statType": {
+         "abbreviation": "FGM49",
+         "genericAbbreviation": "FGM49",
+         "displayName": "Field Goals Made (40-49 Yards)",
+         "shortName": "Field Goals Made (40-49 Yards)",
+         "sortOrder": "DESCENDING"
+        }
+       },
+       {
+        "value": null,
+        "statId": "PASSING_INTERCEPTIONS",
+        "statType": {
+         "abbreviation": "Int",
+         "genericAbbreviation": "Int",
+         "displayName": "Interceptions",
+         "shortName": "Interceptions",
+         "sortOrder": "DESCENDING"
+        }
+       }
+      ]
+     },
+     {
+      "cutType": "TOTAL",
+      "player": {
+       "playerId": "nfl.p.26068",
+       "displayName": "Charley Hughlett",
+       "shortDisplayName": "C. Hughlett",
+       "firstName": "Charley",
+       "lastName": "Hughlett",
+       "suggestedHeadshot": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/73bqobtsAbGlvQME0hBOaw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08062025/26068.png.cf.webp"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/players/26068/"
+       },
+       "teamId": "nfl.t.21",
+       "positions": [
+        {
+         "positionId": "LONG_SNAPPER",
+         "name": "Long Snapper",
+         "abbreviation": "LS",
+         "positionGroup": {
+          "positionGroupId": "SPECIAL_TEAMS",
+          "displayName": "Special Teams"
+         }
+        }
+       ]
+      },
+      "stats": [
+       {
+        "value": null,
+        "statId": "FIELD_GOALS_MADE_40_49",
+        "statType": {
+         "abbreviation": "FGM49",
+         "genericAbbreviation": "FGM49",
+         "displayName": "Field Goals Made (40-49 Yards)",
+         "shortName": "Field Goals Made (40-49 Yards)",
+         "sortOrder": "DESCENDING"
+        }
+       },
+       {
+        "value": null,
+        "statId": "PASSING_INTERCEPTIONS",
+        "statType": {
+         "abbreviation": "Int",
+         "genericAbbreviation": "Int",
+         "displayName": "Interceptions",
+         "shortName": "Interceptions",
+         "sortOrder": "DESCENDING"
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

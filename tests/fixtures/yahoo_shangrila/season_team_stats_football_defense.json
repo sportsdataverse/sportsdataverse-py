@@ -1,0 +1,123 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_DEFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "POINTS_ALLOWED_PER_GAME",
+    "displayName": "Points Allowed per Game",
+    "abbreviation": "Pts/G",
+    "sortOrder": "ASCENDING"
+   },
+   {
+    "statId": "TOTAL_YARDS_ALLOWED_PER_GAME",
+    "displayName": "Total Yards Allowed per Game",
+    "abbreviation": "Yds/G",
+    "sortOrder": "ASCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "LV",
+       "displayName": "Las Vegas",
+       "location": "Las Vegas",
+       "nickname": "Raiders",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/las-vegas/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/elOtRsHmd8Ip0wIcC3zNWg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20200908/500x500/raiders.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_ALLOWED_PER_GAME",
+        "value": "25.4"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "IND",
+       "displayName": "Indianapolis",
+       "location": "Indianapolis",
+       "nickname": "Colts",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/indianapolis/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/fYUCI50saiWHvhXR7DHqYw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_ALLOWED_PER_GAME",
+        "value": "24.2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "PIT",
+       "displayName": "Pittsburgh",
+       "location": "Pittsburgh",
+       "nickname": "Steelers",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/pittsburgh/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/sEhEne1HiOwj5WRBRtiZWQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PIT.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_ALLOWED_PER_GAME",
+        "value": "22.8"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

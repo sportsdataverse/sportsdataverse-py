@@ -5,5 +5,26 @@ columns:
 - description: ''
   name: conferences
   type: character
+- description: ''
+  name: nfl_games
+  type: character
+- description: ''
+  name: nba_games
+  type: character
+- description: ''
+  name: ncaab_games
+  type: character
+- description: ''
+  name: mlb_games
+  type: character
+- description: ''
+  name: nhl_games
+  type: character
+- description: ''
+  name: wnba_games
+  type: character
+- description: ''
+  name: soccer_games
+  type: character
 kind: dataframe
 schema: pick_distribution

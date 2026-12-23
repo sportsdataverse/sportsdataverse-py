@@ -149,13 +149,27 @@ Per-goalkeeper Goals Added with a per-action-type data[] breakdown.
 
 ### Returns {#asa_goalkeepers_goals_added-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**summary**
 
 | col_name | type | description |
 |---|---|---|
 | `player_id` | String | ASA player id (base62 string; Utf8 join key). |
 | `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
 | `minutes_played` | Int64 | Minutes played in the filtered window. |
+
+**actions**
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | ASA player id (base62 string; Utf8 join key). |
+| `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
+| `minutes_played` | Int64 | Minutes played in the filtered window. |
+| `action_type` | String | Action category (Dribbling/Passing/Receiving/Shooting/Interrupting/Fouling, etc.). |
+| `goals_added_raw` | Float64 | Raw goals added credited for this action type. |
+| `goals_added_above_avg` | Float64 | Goals added above the positional average. |
+| `count_actions` | Int64 | Number of actions of this type. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -246,8 +260,8 @@ Managers/head coaches.
 | col_name | type | description |
 |---|---|---|
 | `manager_id` | String | ASA manager id (base62 string; Utf8 join key). |
-| `manager_name` | String | Manager display name. |
 | `nationality` | String | Player nationality (country name). |
+| `manager_name` | String | Manager display name. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -334,7 +348,9 @@ Per-player Goals Added (g+) with a per-action-type data[] breakdown.
 
 ### Returns {#asa_players_goals_added-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**summary**
 
 | col_name | type | description |
 |---|---|---|
@@ -342,6 +358,19 @@ Per-player Goals Added (g+) with a per-action-type data[] breakdown.
 | `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
 | `general_position` | String | General position code (GK/CB/FB/DM/CM/AM/W/ST). |
 | `minutes_played` | Int64 | Minutes played in the filtered window. |
+
+**actions**
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | ASA player id (base62 string; Utf8 join key). |
+| `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
+| `general_position` | String | General position code (GK/CB/FB/DM/CM/AM/W/ST). |
+| `minutes_played` | Int64 | Minutes played in the filtered window. |
+| `action_type` | String | Action category (Dribbling/Passing/Receiving/Shooting/Interrupting/Fouling, etc.). |
+| `goals_added_raw` | Float64 | Raw goals added credited for this action type. |
+| `goals_added_above_avg` | Float64 | Goals added above the positional average. |
+| `count_actions` | Int64 | Number of actions of this type. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -680,12 +709,26 @@ Per-team Goals Added for/against with a per-action-type data[] breakdown.
 
 ### Returns {#asa_teams_goals_added-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a dict of `polars.DataFrame`s (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**summary**
 
 | col_name | type | description |
 |---|---|---|
 | `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
 | `minutes` | Int64 | Team minutes in the window. |
+
+**actions**
+
+| col_name | type | description |
+|---|---|---|
+| `team_id` | String | ASA team id (base62 string; Utf8 join key, never numeric). |
+| `minutes` | Int64 | Team minutes in the window. |
+| `action_type` | String | Action category (Dribbling/Passing/Receiving/Shooting/Interrupting/Fouling, etc.). |
+| `num_actions_for` | Int64 | Team actions of this type. |
+| `goals_added_for` | Float64 | Goals added for the team on this action type. |
+| `num_actions_against` | Int64 | Opponent actions of this type. |
+| `goals_added_against` | Float64 | Goals added conceded on this action type. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

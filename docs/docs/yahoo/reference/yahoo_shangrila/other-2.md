@@ -1,16 +1,62 @@
 ---
-title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: scoreboard_game–trending_game"
-sidebar_label: "Other: scoreboard_game–trending_game"
+title: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: racing_schedule–trending_game"
+sidebar_label: "Other: racing_schedule–trending_game"
 sidebar_position: 9
-description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: scoreboard_game–trending_game — function reference in sdv-py, the SportsDataverse Python package."
+description: "Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: racing_schedule–trending_game — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: scoreboard_game–trending_game
+# Yahoo Sports — Yahoo Sports Shangrila (graphite-secure.sports.yahoo.com) — Other: racing_schedule–trending_game
 
 **See also** (this API family):
 
 - [cfbfastR](https://cfbfastR.sportsdataverse.org) — R sister package for college football
 - [Yahoo Sports](https://sports.yahoo.com) — data origin (unofficial, undocumented endpoints)
+
+## yahoo_racing_schedule
+
+Yahoo shangrila persisted query `racingSchedule` -> one row per `leagues` entry
+
+**Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule`
+
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/racingSchedule)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `league` | `league` |  |  | `Y` | league query parameter. |
+| `season` | `season` |  |  | `Y` | Season year (e.g. 2024). |
+| `today` | `today` |  |  | `Y` | today query parameter. |
+| `hasSeries` | `has_series` |  |  | `Y` | hasSeries query parameter. |
+
+### Returns {#yahoo_racing_schedule-returns}
+
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
+| `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
+| `short_name` | String |  |
+| `league_id` | String |  |
+| `races` | String |  |
+| `prev_races` | String |  |
+| `next_races` | String |  |
+| `today_race` | String |  |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#yahoo_racing_schedule-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+
+### Example {#yahoo_racing_schedule-example}
+
+```python
+yahoo_racing_schedule()
+```
 
 ## yahoo_scoreboard_game
 
@@ -250,14 +296,16 @@ Yahoo shangrila persisted query `tennisTournaments` -> one row per `tennisTourna
 | `end_time` | String |  |
 | `tournament_status` | String | State of the tournament, distinguishing scheduled, in-progress and completed events. |
 | `champions` | String | JSON-encoded list of the current champions of the tennis event, one entry per draw. |
+| `previous_champions` | String | JSON-encoded list of the champions of the previous edition of the tennis event. |
 | `alias_path` | String | Site-relative path portion of the entity's Yahoo alias (e.g., "/ncaaf/teams/tcu/"). |
 | `alias_lang` | String | Language/locale tag attached to the entity's Yahoo alias (e.g., "en-US"). |
 | `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
 | `alias_domain` | String | Host the entity's Yahoo alias resolves against (e.g., "sports.yahoo.com"). |
-| `previous_champions` | String | JSON-encoded list of the champions of the previous edition of the tennis event. |
 | `venue_country` | String | Country the venue is located in. |
 | `venue_city` | String |  |
 | `venue_state` | String |  |
+| `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
+| `venue` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -290,7 +338,19 @@ Yahoo shangrila persisted query `tennisTournamentsByDate` -> one row per `tennis
 
 ### Returns {#yahoo_tennis_tournaments_by_date-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `event_group_id` | String | Yahoo identifier that groups the rounds or legs making up a single tournament. |
+| `tournament_id` | String |  |
+| `display_name` | String |  |
+| `match_type` | String | Format of the matches in the tennis draw (e.g., "SINGLES", "DOUBLES"). |
+| `tournament_status` | String | State of the tournament, distinguishing scheduled, in-progress and completed events. |
+| `gender` | String |  |
+| `events` | String |  |
+| `league_short_name` | String |  |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_tennis_tournaments_by_date-raises}
@@ -323,7 +383,15 @@ Yahoo shangrila persisted query `trendingEventIds` -> one row per `trendingEvent
 
 ### Returns {#yahoo_trending_event_ids-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `event_type` | String |  |
+| `event_id` | String |  |
+| `event_group_id` | String | Yahoo identifier that groups the rounds or legs making up a single tournament. |
+| `season` | Int64 |  |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_trending_event_ids-raises}
@@ -357,7 +425,13 @@ Yahoo shangrila persisted query `trendingGameIds` -> one row per `trendingGames`
 
 ### Returns {#yahoo_trending_game_ids-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String |  |
+| `game_season_phase` | String |  |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_trending_game_ids-raises}

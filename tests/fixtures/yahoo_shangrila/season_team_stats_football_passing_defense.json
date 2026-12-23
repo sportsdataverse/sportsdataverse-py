@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_DEFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PASSING_ATTEMPTS_ALLOWED_PER_GAME",
+    "displayName": "Attempts Allowed per Game",
+    "abbreviation": "Att/G",
+    "sortOrder": "ASCENDING"
+   },
+   {
+    "statId": "PASSING_COMPLETIONS_ALLOWED_PER_GAME",
+    "displayName": "Completions Allowed per Game",
+    "abbreviation": "Comp/G",
+    "sortOrder": "ASCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "BUF",
+       "displayName": "Buffalo",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "PASSING_ATTEMPTS_ALLOWED_PER_GAME",
+        "value": "27.3"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "MIN",
+       "displayName": "Minnesota",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/minnesota/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "PASSING_ATTEMPTS_ALLOWED_PER_GAME",
+        "value": "26.3"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CLE",
+       "displayName": "Cleveland",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/cleveland/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "PASSING_ATTEMPTS_ALLOWED_PER_GAME",
+        "value": "28.6"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

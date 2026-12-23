@@ -1,0 +1,96 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.21",
+    "displayName": "Philadelphia",
+    "fullName": "Philadelphia Eagles",
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "path": "/nfl/teams/philadelphia/"
+    },
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "abbreviation": "PHI",
+    "league": {
+     "shortName": "NFL",
+     "displayShort": "NFL",
+     "name": "National Football League"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+    }
+   },
+   {
+    "teamId": "ncaaf.t.10",
+    "displayName": "Boston Coll.",
+    "fullName": "Boston College Eagles",
+    "alias": {
+     "url": "https://sports.yahoo.com/ncaaf/teams/boston-college/",
+     "path": "/ncaaf/teams/boston-college/"
+    },
+    "primaryColor": "98002e",
+    "secondaryColor": "bc9b6a",
+    "abbreviation": "BC",
+    "league": {
+     "shortName": "NCAAF",
+     "displayShort": "NCAAF",
+     "name": "College Football"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/boston_college.png"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/cv/apiv2/default/ncaaf/20181217/500x500/boston_college_wbg.png"
+    }
+   },
+   {
+    "teamId": "ncaaf.t.51",
+    "displayName": "East. Michigan",
+    "fullName": "Eastern Michigan Eagles",
+    "alias": {
+     "url": "https://sports.yahoo.com/ncaaf/teams/eastern-michigan/",
+     "path": "/ncaaf/teams/eastern-michigan/"
+    },
+    "primaryColor": "006633",
+    "secondaryColor": "000000",
+    "abbreviation": "EMU",
+    "league": {
+     "shortName": "NCAAF",
+     "displayShort": "NCAAF",
+     "name": "College Football"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/eastern_michigan_s.png"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/eastern_michigan_wbgs.png"
+    }
+   },
+   {
+    "teamId": "ncaaw.t.1540",
+    "displayName": "Southwestern Christian",
+    "fullName": "Southwestern Christian Eagles",
+    "alias": null,
+    "primaryColor": "C7CDD2",
+    "secondaryColor": "5B636A",
+    "abbreviation": "SWCU",
+    "league": {
+     "shortName": "NCAAW",
+     "displayShort": "NCAAW",
+     "name": "Women's College Basketball"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/xe/sp/logos/ncaab/default/s_500x500_dbg.png"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/xe/sp/logos/ncaab/default/s_500x500_wbg.png"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

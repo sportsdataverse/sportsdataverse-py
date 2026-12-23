@@ -37,4 +37,6 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 
 | File | Call |
 |---|---|
+| `content_season.json` | `mls_content_season(slug='mls-regular-season-2026')` |
 | `sportapi_clubs_by_sportec_ids.json` | `mls_sportapi_clubs_by_sportec_ids(ids='MLS-CLU-000001')` |
+| `sportapi_matches_by_sportec_ids.json` | `mls_sportapi_matches_by_sportec_ids(ids='MLS-MAT-0009H8')` |

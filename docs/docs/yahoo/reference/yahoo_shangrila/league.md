@@ -71,8 +71,6 @@ Yahoo shangrila persisted query `leagueFiltersData` -> one row per `leagues` ent
 
 | col_name | type | description |
 |---|---|---|
-| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_name` | String |  |
 | `short_name` | String |  |
 | `full_name` | String |  |
 | `name` | String |  |
@@ -80,14 +78,15 @@ Yahoo shangrila persisted query `leagueFiltersData` -> one row per `leagues` ent
 | `teams` | String |  |
 | `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
 | `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
-| `current_game_season_phase` | String | Season phase of the games the league feed is currently serving. |
 | `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
 | `current_league_season` | String | Yahoo league-season identifier for the season currently in progress. |
 | `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
 | `league_weeks` | String | JSON-encoded list of the league's week nodes for the season. |
 | `current_season_league_weeks` | String | JSON-encoded list of the week nodes making up the current league season. |
-| `divisions` | String | JSON-encoded list of the league's division nodes, each carrying its member conferences and teams. |
+| `current_game_season_phase` | String | Season phase of the games the league feed is currently serving. |
 | `conferences` | String | JSON-encoded list of the league's conference nodes, each carrying an id, a name and its member teams. |
+| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
+| `sport_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -126,6 +125,8 @@ Yahoo shangrila persisted query `leagueFutureOdds` -> one row per `leagues` entr
 |---|---|---|
 | `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
 | `league` | String |  |
+| `display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
+| `name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -262,7 +263,39 @@ Yahoo shangrila persisted query `leagueGamesByRound` -> one row per `leagues` en
 
 ### Returns {#yahoo_league_games_by_round-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `start_date` | String |  |
+| `away_score` | Float64 |  |
+| `home_score` | Float64 |  |
+| `broadcast_channels` | String | JSON-encoded list of the channels broadcasting the event. |
+| `tournament_id` | String |  |
+| `tournament_round_id` | String |  |
+| `start_time` | String |  |
+| `status` | String |  |
+| `status_display_name` | String | Short game or event status as shown on the scoreboard (e.g., "Final", "12:00 pm ET"). |
+| `winning_team_id` | String | Composite Yahoo team id of the side that won the game (e.g., "ncaaf.t.29"). |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `away_team_team_id` | String | Yahoo composite team id of the away team (e.g., "ncaaf.t.29"). |
+| `away_team_display_name` | String |  |
+| `away_team_abbreviation` | String |  |
+| `away_team_team_logo_white_url` | String |  |
+| `away_team_team_logo_url` | String |  |
+| `away_team_rank_polls` | String | JSON-encoded list of the poll rankings the away team currently holds. |
+| `away_team_team_tournament_info_seed` | Int64 |  |
+| `home_team_team_id` | String | Yahoo composite team id of the home team (e.g., "ncaaf.t.29"). |
+| `home_team_display_name` | String |  |
+| `home_team_abbreviation` | String |  |
+| `home_team_team_logo_white_url` | String |  |
+| `home_team_team_logo_url` | String |  |
+| `home_team_rank_polls` | String | JSON-encoded list of the poll rankings the home team currently holds. |
+| `home_team_team_tournament_info_seed` | Int64 |  |
+| `region_display_name` | String |  |
+| `region` | String |  |
+| `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_league_games_by_round-raises}
@@ -382,7 +415,7 @@ Yahoo shangrila persisted query `leagueNames` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | Int64 |  |
+| `league_id` | String |  |
 | `short_name` | String |  |
 | `full_name` | String |  |
 | `name` | String |  |
@@ -425,7 +458,18 @@ Yahoo shangrila persisted query `leaguePropOdds` -> one row per `leagues` entry
 
 ### Returns {#yahoo_league_prop_odds-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `nfl_games` | String |  |
+| `league` | String |  |
+| `display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
+| `nba_games` | String |  |
+| `ncaab_games` | String |  |
+| `mlb_games` | String |  |
+| `nhl_games` | String |  |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_league_prop_odds-raises}
@@ -462,12 +506,14 @@ Yahoo shangrila persisted query `leagueStandings` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `sport_name` | String |  |
 | `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
 | `current_league_season` | String | Yahoo league-season identifier for the season currently in progress. |
-| `divisions` | String | JSON-encoded list of the league's division nodes, each carrying its member conferences and teams. |
+| `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
 | `teams` | String |  |
+| `bets` | String | JSON-encoded list of the betting markets offered on the event (spread, moneyline and total). |
+| `divisions` | String | JSON-encoded list of the league's division nodes, each carrying its member conferences and teams. |
 | `conferences` | String | JSON-encoded list of the league's conference nodes, each carrying an id, a name and its member teams. |
+| `sport_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -510,12 +556,12 @@ Yahoo shangrila persisted query `leagueStatsByTeam` -> one row per `leagues` ent
 
 | col_name | type | description |
 |---|---|---|
-| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_name` | String |  |
 | `short_name` | String |  |
 | `full_name` | String |  |
 | `name` | String |  |
 | `football_stats` | String | JSON-encoded football statistics block returned by the league stats query. |
+| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
+| `sport_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -566,12 +612,12 @@ Yahoo shangrila persisted query `leagueStatsIndividual` -> one row per `leagues`
 
 | col_name | type | description |
 |---|---|---|
-| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_name` | String |  |
 | `short_name` | String |  |
 | `full_name` | String |  |
 | `name` | String |  |
 | `football_stats` | String | JSON-encoded football statistics block returned by the league stats query. |
+| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
+| `sport_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -591,7 +637,7 @@ yahoo_league_stats_individual()
 
 ## yahoo_league_stats_overview
 
-Yahoo shangrila persisted query `leagueStatsOverview` (response body not captured; shape unknown)
+Yahoo shangrila persisted query `leagueStatsOverview` -> one row per `leagues` entry
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueStatsOverview`
 
@@ -612,7 +658,19 @@ Yahoo shangrila persisted query `leagueStatsOverview` (response body not capture
 
 ### Returns {#yahoo_league_stats_overview-returns}
 
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` (parser: `parse_yahoo_shangrila`); pass `return_as_pandas=True` for a `pandas.DataFrame`.
+**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
+
+| col_name | type | description |
+|---|---|---|
+| `short_name` | String |  |
+| `full_name` | String |  |
+| `name` | String |  |
+| `weekly_football` | String |  |
+| `individual_football` | String | JSON-encoded player-level football leader board for the team. |
+| `team_football` | String | JSON-encoded team-level football leader board for the team. |
+| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
+| `sport_name` | String |  |
+
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
 ### Raises {#yahoo_league_stats_overview-raises}
@@ -651,12 +709,12 @@ Yahoo shangrila persisted query `leagueStatsWeekly` -> one row per `leagues` ent
 
 | col_name | type | description |
 |---|---|---|
-| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
-| `sport_name` | String |  |
 | `short_name` | String |  |
 | `full_name` | String |  |
 | `name` | String |  |
 | `football_stats` | String | JSON-encoded football statistics block returned by the league stats query. |
+| `sport_sport_id` | String | Yahoo identifier of the sport the league belongs to. |
+| `sport_name` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -776,16 +834,17 @@ Yahoo shangrila persisted query `leaguesSeasonStates` -> one row per `leagues` e
 | `full_name` | String |  |
 | `display_short` | String | Short league label used in navigation and compact UI (e.g., "NCAA FB"). |
 | `current_season_phase` | String | Phase of the season currently in effect (e.g., "season.phase.season", "season.phase.offseason"). |
-| `current_week` | Int64 | Week number within the league's current season phase, counting from 1. |
-| `current_season` | Int64 | Season the league is currently playing, as the four-digit starting year. |
+| `current_week` | Float64 | Week number within the league's current season phase, counting from 1. |
+| `current_season` | Float64 | Season the league is currently playing, as the four-digit starting year. |
 | `stats_season` | String | Season the returned statistics cover, as a four-digit year. |
-| `sport_name` | String |  |
 | `league_weeks` | String | JSON-encoded list of the league's week nodes for the season. |
-| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
-| `alias_navigation_links` | String | JSON-encoded map of navigation links (scores, standings, teams) hanging off the entity's Yahoo alias. |
 | `league_seasons` | String | JSON-encoded list of the seasons for which Yahoo carries data for this league. |
 | `bye_weeks` | String | JSON-encoded list of the week numbers in which the team has no scheduled game. |
 | `divisions` | String | JSON-encoded list of the league's division nodes, each carrying its member conferences and teams. |
+| `sport_name` | String |  |
+| `alias_url` | String | Absolute sports.yahoo.com URL of the entity's page (e.g., "https://sports.yahoo.com/ncaaf/players/464024/"). |
+| `alias_subpages` | String | JSON-encoded list of subpage aliases (roster, schedule, stats) available beneath the entity's Yahoo page. |
+| `alias` | String | JSON-encoded Yahoo alias object for the entity, carrying the site URL, path and subpage routing used to build links to its page. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

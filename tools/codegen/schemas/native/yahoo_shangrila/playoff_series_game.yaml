@@ -3,7 +3,10 @@ columns:
   name: game_id
   type: character
 - description: ''
-  name: playoff_series
+  name: playoff_series_series_scores
+  type: character
+- description: ''
+  name: playoff_series_series_scores_short
   type: character
 kind: dataframe
 schema: playoff_series_game

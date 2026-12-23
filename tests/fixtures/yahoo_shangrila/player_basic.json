@@ -1,0 +1,49 @@
+{
+ "data": {
+  "players": [
+   {
+    "alias": {
+     "path": "/mlb/players/10215/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/mlb/players/10215/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "displayName": "Tyler O'Neill",
+    "firstName": "Tyler",
+    "lastName": "O'Neill",
+    "playerId": "mlb.p.10215",
+    "positions": [
+     {
+      "positionId": "RIGHT_FIELD",
+      "abbreviation": "RF"
+     },
+     {
+      "positionId": "DESIGNATED_HITTER",
+      "abbreviation": "DH"
+     }
+    ],
+    "team": {
+     "displayName": "Baltimore",
+     "teamId": "mlb.t.1"
+    },
+    "uniformNumber": "9",
+    "injury": {
+     "lastUpdated": null,
+     "reportDate": "2026-10-30-05:00",
+     "endDate": null,
+     "typeName": "60-day IL",
+     "description": "Shoulder",
+     "typeId": "IL60",
+     "typeAbbr": "IL60",
+     "startDate": "2026-10-30-05:00"
+    }
+   }
+  ],
+  "leagues": [
+   {
+    "currentSeason": 2026
+   }
+  ]
+ },
+ "extensions": {}
+}

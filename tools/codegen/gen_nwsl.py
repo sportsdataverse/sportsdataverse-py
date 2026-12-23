@@ -28,14 +28,13 @@ from typing import Any, Dict, List, Optional
 
 from gen_soccer_common import (
     ROOT,
-    columns_from_frame,
     component_columns,
     get_ops,
     load_spec,
     markdown_descriptions,
-    parse_capture,
     refs_dir,
     rewrite_schema_dir,
+    schema_doc,
     snake_path,
     spec_descriptions,
     write_yaml,
@@ -58,48 +57,43 @@ BASE_PATH = "/v1/nwsl/football"
 _TOKEN = re.compile(r"\{([^}]+)\}")
 
 # Curated per-route metadata:
-#   path -> (short, parser, primary sub-frame, capture, spec component fallback)
+#   path -> (short, parser, capture, spec component fallback)
 # The fallback names a ``components.schemas`` entry whose properties supply the
 # returns columns when the committed capture parses to nothing.
 _ROUTES: Dict[str, tuple] = {
-    "/v1/nwsl/football/competitions": ("competitions", "parse_nwsl_sdp", None, "sdp_competitions.json", None),
+    "/v1/nwsl/football/competitions": ("competitions", "parse_nwsl_sdp", "sdp_competitions.json", None),
     "/v1/nwsl/football/seasons/multipleSeasonMatches": (
         "season_matches",
         "parse_nwsl_sdp",
-        None,
         "sdp_multipleSeasonMatches.json",
         None,
     ),
     "/v1/nwsl/football/seasons/{seasonId}/standings/overall": (
         "standings",
         "parse_nwsl_standings",
-        None,
         "sdp_standings_overall.json",
         None,
     ),
     "/v1/nwsl/football/seasons/{seasonId}/stats/players": (
         "player_stats",
         "parse_nwsl_stats",
-        None,
         "sdp_stats_players.json",
         None,
     ),
     "/v1/nwsl/football/seasons/{seasonId}/stats/teams": (
         "team_stats",
         "parse_nwsl_stats",
-        None,
         "sdp_stats_teams.json",
         None,
     ),
-    "/v1/nwsl/football/seasons/{seasonId}/teams": ("teams", "parse_nwsl_sdp", None, "sdp_teams.json", None),
-    "/v1/nwsl/football/seasons/{seasonId}/matchdays": ("matchdays", "parse_nwsl_sdp", None, "sdp_matchdays.json", None),
+    "/v1/nwsl/football/seasons/{seasonId}/teams": ("teams", "parse_nwsl_sdp", "sdp_teams.json", None),
+    "/v1/nwsl/football/seasons/{seasonId}/matchdays": ("matchdays", "parse_nwsl_sdp", "sdp_matchdays.json", None),
     # The committed stages capture is a real ``{"stages": null}`` body (a pure
     # league season has no stages), so its columns come from the spec component.
-    "/v1/nwsl/football/seasons/{seasonId}/stages": ("stages", "parse_nwsl_sdp", None, "sdp_stages.json", "Stage"),
+    "/v1/nwsl/football/seasons/{seasonId}/stages": ("stages", "parse_nwsl_sdp", "sdp_stages.json", "Stage"),
     "/v1/nwsl/football/seasons/{seasonId}/matches/{matchId}/lineups": (
         "match_lineups",
         "parse_nwsl_lineups",
-        "players",
         "sdp_match_lineups.json",
         None,
     ),
@@ -146,6 +140,17 @@ _EXAMPLE: Dict[str, Any] = {
     "match_id": "nwsl::Football_Match::0b6761e4701749f593690c0f338da74c",
 }
 
+# Text for lineup columns neither the spec nor ``nwsl-returns.md`` describes. Consulted last.
+_EXTRA: Dict[str, str] = {
+    "side": "home or away.",
+    "player_shirt_main_color": "Main shirt color; empty when the feed sends none.",
+    "player_shirt_secondary_color": "Second shirt color; empty when the feed sends none.",
+    "player_shirt_number_color": "Shirt number color; empty when the feed sends none.",
+    "selection": "Lineup list the player is on, e.g. fielded.",
+    "display_name": "Display name; often empty, use short_name.",
+    "staff_id": "NWSL id of the staff member (nwsl::Football_Official::...).",
+}
+
 
 def _emit_path(path: str) -> str:
     tail = path[len(BASE_PATH) :]
@@ -157,7 +162,7 @@ def _path_params(path: str) -> List[Dict[str, Any]]:
 
 
 def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
-    short, parser, _primary, _capture, _fallback = _ROUTES[path]
+    short, parser, _capture, _fallback = _ROUTES[path]
     pps = _path_params(path)
     entry: Dict[str, Any] = {
         "short": short,
@@ -226,13 +231,16 @@ def main() -> None:
     }
     write_yaml(ROOT / "tools/codegen/endpoints/nwsl_api.yaml", doc)
 
-    descriptions = [spec_descriptions(spec), markdown_descriptions(refs / "nwsl-returns.md")]
+    descriptions = [spec_descriptions(spec), markdown_descriptions(refs / "nwsl-returns.md"), _EXTRA]
     schema_dir = ROOT / "tools/codegen/schemas/native/nwsl_api"
     rewrite_schema_dir(schema_dir)
     for path, _op in ops:
-        short, parser, primary, capture, fallback = _ROUTES[path]
-        frame = parse_capture(_capture_path(refs, capture), _PARSERS[parser], primary=primary)
-        cols = columns_from_frame(frame, descriptions)
+        short, parser, capture, fallback = _ROUTES[path]
+        doc = schema_doc(short, _capture_path(refs, capture), _PARSERS[parser], descriptions)
+        if doc["kind"] == "frames":
+            write_yaml(schema_dir / f"{short}.yaml", doc)
+            continue
+        cols = doc["columns"]
         if not cols and fallback:
             cols = component_columns(spec, fallback, descriptions)
         known = {c["name"] for c in cols}

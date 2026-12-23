@@ -34446,6 +34446,8 @@ nbl_rosetta_player_game_log:
   sc_breakdown_assists_value: The stat's value for the game or season.
   sc_breakdown_blocks_points: SuperCoach points this stat earns (e.g. 3 per steal or block, -2 per turnover)
   sc_breakdown_blocks_value: The stat's value for the game or season.
+  sc_breakdown_double_double_points: SuperCoach bonus points for the double-double (e.g. 5); null when there was none.
+  sc_breakdown_double_double_value: Stats in double figures when the game was a double-double (e.g. 2); null otherwise.
   sc_breakdown_points_points: SuperCoach points this stat earns (e.g. 3 per steal or block, -2 per turnover)
   sc_breakdown_points_value: The stat's value for the game or season.
   sc_breakdown_rebounds_points: SuperCoach points this stat earns (e.g. 3 per steal or block, -2 per turnover)
@@ -106542,7 +106544,7 @@ squiggle_games:
   winner_team_id: Squiggle team id of the winner.
   percent_complete: How much of the game is played, 0 to 100.
   clock: State of the game in words, such as Full Time.
-  is_final: True for a finals game.
+  is_final: Code of the finals game (a positive number); 0 for a home-and-away game.
   is_grand_final: True for the Grand Final.
 squiggle_sources:
   source_id: Squiggle id of the model.

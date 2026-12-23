@@ -1,3 +1,15 @@
-columns: []
+columns:
+- description: ''
+  name: event_type
+  type: character
+- description: ''
+  name: event_id
+  type: character
+- description: ''
+  name: event_group_id
+  type: character
+- description: ''
+  name: season
+  type: integer
 kind: dataframe
 schema: trending_event_ids

@@ -3,15 +3,6 @@ columns:
   name: player_id
   type: character
 - description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_subpages
-  type: character
-- description: ''
-  name: sport_name
-  type: character
-- description: ''
   name: first_name
   type: character
 - description: ''
@@ -45,14 +36,17 @@ columns:
   name: weight
   type: integer
 - description: ''
-  name: status
+  name: player_award
+  type: character
+- description: ''
+  name: throwing_hand
+  type: character
+- description: ''
+  name: batting_side
   type: character
 - description: ''
   name: active
   type: logical
-- description: ''
-  name: suggested_headshot
-  type: character
 - description: ''
   name: uniform_number
   type: character
@@ -61,6 +55,48 @@ columns:
   type: character
 - description: ''
   name: team_id
+  type: character
+- description: ''
+  name: player_seasons
+  type: character
+- description: ''
+  name: header_stats_batting
+  type: character
+- description: ''
+  name: season_stats_batting
+  type: character
+- description: ''
+  name: header_stats_pitching
+  type: character
+- description: ''
+  name: season_stats_pitching
+  type: character
+- description: ''
+  name: earnings
+  type: character
+- description: ''
+  name: first_year
+  type: integer
+- description: ''
+  name: last_year
+  type: integer
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_subpages
+  type: character
+- description: ''
+  name: sport_name
+  type: character
+- description: ''
+  name: status_player_status_id
+  type: character
+- description: ''
+  name: status_display_abbreviation
+  type: character
+- description: ''
+  name: suggested_headshot_url
   type: character
 - description: ''
   name: team_team_id
@@ -72,13 +108,13 @@ columns:
   name: team_full_name
   type: character
 - description: ''
-  name: team_alias
+  name: team_alias_url
   type: character
 - description: ''
-  name: team_team_logo
+  name: team_team_logo_url
   type: character
 - description: ''
-  name: team_team_logo_white
+  name: team_team_logo_white_url
   type: character
 - description: ''
   name: team_primary_color
@@ -87,58 +123,43 @@ columns:
   name: team_secondary_color
   type: character
 - description: ''
-  name: draft_position
+  name: draft_position_draft_pick
   type: character
 - description: ''
-  name: player_seasons
-  type: character
-- description: ''
-  name: header_stats_passing
-  type: character
-- description: ''
-  name: season_stats_passing
-  type: character
-- description: ''
-  name: header_stats_rushing
-  type: character
-- description: ''
-  name: season_stats_rushing
-  type: character
-- description: ''
-  name: header_stats_receiving
-  type: character
-- description: ''
-  name: season_stats_receiving
-  type: character
-- description: ''
-  name: header_stats_defense
-  type: character
-- description: ''
-  name: season_stats_defense
-  type: character
-- description: ''
-  name: header_stats_kicking
-  type: character
-- description: ''
-  name: season_stats_kicking
-  type: character
-- description: ''
-  name: header_stats_punting
-  type: character
-- description: ''
-  name: season_stats_punting
-  type: character
-- description: ''
-  name: earnings
-  type: character
-- description: ''
-  name: first_year
-  type: character
-- description: ''
-  name: last_year
+  name: draft_position_draft_round
   type: integer
 - description: ''
-  name: injury
+  name: draft_position_year_drafted
+  type: integer
+- description: ''
+  name: draft_position_draft_team_full_name
+  type: character
+- description: ''
+  name: draft_position_draft_team_alias_url
+  type: character
+- description: ''
+  name: injury_last_updated
+  type: character
+- description: ''
+  name: injury_report_date
+  type: character
+- description: ''
+  name: injury_end_date
+  type: character
+- description: ''
+  name: injury_type_name
+  type: character
+- description: ''
+  name: injury_description
+  type: character
+- description: ''
+  name: injury_type_id
+  type: character
+- description: ''
+  name: injury_type_abbr
+  type: character
+- description: ''
+  name: injury_start_date
   type: character
 kind: dataframe
 schema: playbook_player

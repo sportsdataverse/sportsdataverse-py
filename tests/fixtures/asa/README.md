@@ -38,7 +38,9 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | File | Call |
 |---|---|
 | `games_xgoals.json` | `asa_games_xgoals(league_slug='mls')` |
+| `goalkeepers_goals_added.json` | `asa_goalkeepers_goals_added(league_slug='mls')` |
 | `goalkeepers_xgoals.json` | `asa_goalkeepers_xgoals(league_slug='mls')` |
+| `managers.json` | `asa_managers(league_slug='mls')` |
 | `referees.json` | `asa_referees(league_slug='mls')` |
 | `stadia.json` | `asa_stadia(league_slug='mls')` |
 | `teams_xgoals.json` | `asa_teams_xgoals(league_slug='mls')` |

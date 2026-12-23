@@ -107,5 +107,11 @@ columns:
     is manually overridden in the CMS.'
   name: fields_competition_sportec_id_overwrite
   type: logical
+- description: Number of clubs in the standings' third highlighted block.
+  name: fields_third_block_clubs
+  type: integer
+- description: Legend for the standings' third highlighted block.
+  name: fields_third_block_clubs_legend
+  type: character
 kind: dataframe
 schema: content_season

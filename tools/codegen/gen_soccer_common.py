@@ -518,6 +518,37 @@ def parse_capture(
     return parsed
 
 
+def schema_doc(
+    short: str,
+    path: Optional[Path],
+    parser: Callable[..., Any],
+    descriptions: List[Dict[str, str]],
+) -> Dict[str, Any]:
+    """The returns-schema of an endpoint, from its parser run over a committed capture.
+
+    A parser that returns one frame gives ``kind: dataframe``; one that returns a mapping of frames gives
+    ``kind: frames``, a section per key in the parser's order.
+
+    Args:
+        short: endpoint short name.
+        path: capture file, or ``None`` when the route has no committed sample.
+        parser: the parser the endpoint YAML declares.
+        descriptions: description maps, as :func:`columns_from_frame` takes them.
+
+    Returns:
+        The schema document (an empty column list when there is no capture).
+    """
+    import json
+
+    parsed: Any = pl.DataFrame()
+    if path is not None and path.exists():
+        parsed = parser(json.loads(path.read_text(encoding="utf-8")))
+    if isinstance(parsed, dict):
+        frames = [{"section": key, "columns": columns_from_frame(df, descriptions)} for key, df in parsed.items()]
+        return {"schema": short, "kind": "frames", "frames": frames}
+    return {"schema": short, "kind": "dataframe", "columns": columns_from_frame(parsed, descriptions)}
+
+
 _PATH_TOKEN = re.compile(r"\{([^}]+)\}")
 
 

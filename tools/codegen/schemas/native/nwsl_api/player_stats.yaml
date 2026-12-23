@@ -29,7 +29,7 @@ columns:
 - description: Short team name.
   name: short_name
   type: character
-- description: ''
+- description: Display name; often empty, use short_name.
   name: display_name
   type: character
 - description: Nationality name.

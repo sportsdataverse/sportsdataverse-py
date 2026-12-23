@@ -289,8 +289,17 @@ def test_schema_module_lists_the_returns_schema_columns():
 
 def test_unplayed_games_type_the_score_like_played_ones():
     cols = _documented("team_upcoming_games")
-    df = P.parse_shl_schedule(_load(FIXTURES / "sports-v2__upcoming-games__team_uuid.json"), columns=cols)
-    assert df.schema["home_team_score"] == pl.Int64 == df.schema["away_team_score"]
+    for name in ("sports-v2__upcoming-games__team_uuid.json", "team_upcoming_games.json"):
+        df = P.parse_shl_schedule(_load(FIXTURES / name), columns=cols)
+        assert df.schema["home_team_score"] == pl.Int64 == df.schema["away_team_score"], name
+
+
+def test_unplayed_games_have_a_null_score_not_text():
+    """The live feed sends the text ``N/A`` as the score of a game not played yet."""
+    raw = _load(FIXTURES / "team_upcoming_games.json")
+    assert "N/A" in json.dumps(raw)
+    df = P.parse_shl_schedule(raw)
+    assert df.height and df["home_team_score"].null_count() == df["away_team_score"].null_count() == df.height
 
 
 def test_missing_documented_columns_are_backfilled_with_their_dtype():

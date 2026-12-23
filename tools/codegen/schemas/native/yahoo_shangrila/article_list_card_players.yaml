@@ -1,5 +1,14 @@
 columns:
 - description: ''
+  name: player_id
+  type: character
+- description: ''
+  name: display_name
+  type: character
+- description: ''
+  name: short_display_name
+  type: character
+- description: ''
   name: alias_path
   type: character
 - description: ''
@@ -12,19 +21,31 @@ columns:
   name: alias_domain
   type: character
 - description: ''
-  name: player_id
+  name: player_cutout_width
+  type: integer
+- description: ''
+  name: player_cutout_image_type
   type: character
 - description: ''
-  name: display_name
+  name: player_cutout_url
   type: character
 - description: ''
-  name: short_display_name
+  name: player_cutout_height
+  type: integer
+- description: ''
+  name: player_cutout_player_id
   type: character
 - description: ''
-  name: player_cutout
+  name: team_alias_path
   type: character
 - description: ''
-  name: team_alias
+  name: team_alias_lang
+  type: character
+- description: ''
+  name: team_alias_url
+  type: character
+- description: ''
+  name: team_alias_domain
   type: character
 - description: ''
   name: team_display_name
@@ -39,10 +60,40 @@ columns:
   name: team_team_id
   type: character
 - description: ''
-  name: team_team_logo_white
+  name: team_team_logo_white_width
+  type: integer
+- description: ''
+  name: team_team_logo_white_last_updated
   type: character
 - description: ''
-  name: team_team_logo
+  name: team_team_logo_white_image_type
+  type: character
+- description: ''
+  name: team_team_logo_white_url
+  type: character
+- description: ''
+  name: team_team_logo_white_height
+  type: integer
+- description: ''
+  name: team_team_logo_white_team_id
+  type: character
+- description: ''
+  name: team_team_logo_width
+  type: integer
+- description: ''
+  name: team_team_logo_last_updated
+  type: character
+- description: ''
+  name: team_team_logo_image_type
+  type: character
+- description: ''
+  name: team_team_logo_url
+  type: character
+- description: ''
+  name: team_team_logo_height
+  type: integer
+- description: ''
+  name: team_team_logo_team_id
   type: character
 - description: ''
   name: team_gametime_ticket_url

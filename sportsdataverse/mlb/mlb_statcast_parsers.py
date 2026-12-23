@@ -121,6 +121,25 @@ def _csv_to_frame(
     return out
 
 
+def _numeric_text(df: pd.DataFrame) -> pd.DataFrame:
+    """Type every column of numeric strings as numbers, as :func:`_csv_to_frame` types a CSV column.
+
+    The park-factors page serializes its ids, counts and indexes as strings (``"venue_id": "2889"``). Whole
+    numbers become nullable ``Int64``, others ``Float64``; a column with any other text is left as read.
+    """
+    for col in df.columns:
+        present = df[col].dropna()
+        if present.empty or not all(isinstance(v, str) for v in present):
+            continue
+        try:
+            values = pd.to_numeric(df[col])
+        except (ValueError, TypeError):
+            continue
+        whole = (values.dropna() % 1 == 0).all() and not present.str.contains(".", regex=False).any()
+        df[col] = values.astype("Int64" if whole else "Float64")
+    return df
+
+
 def _html_decode_var(html: str, var_name: str) -> Union[Dict, List, None]:
     """Extract the JSON value assigned to ``var_name`` in an embedded ``<script>``.
 
@@ -303,8 +322,8 @@ def parse_mlb_statcast_html_leaderboard(payload: str, return_as_pandas: bool = F
     rows = _object_rows(rows, "parse_mlb_statcast_html_leaderboard: data") if isinstance(rows, list) else None
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(rows, sep="_")
-    return _to_output(_snake_columns(df), return_as_pandas)
+    df = _numeric_text(_snake_columns(pd.json_normalize(rows, sep="_")))
+    return _to_output(df, return_as_pandas)
 
 
 def parse_mlb_statcast_player(

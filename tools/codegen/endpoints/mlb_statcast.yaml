@@ -656,7 +656,7 @@ endpoints:
   parser: parse_mlb_statcast_leaderboard
   returns_schema: native/mlb_statcast/leaderboard_timer_infractions
 - short: leaderboard_custom
-  summary: "GET /leaderboard/custom — build-your-own metric leaderboard (comma-separated selections)."
+  summary: "GET /leaderboard/custom — build-your-own metric leaderboard. Each metric named in `selections` (comma-separated) adds its own column; without it only the player columns come back."
   path: /leaderboard/custom
   extra_params:
   - name: type

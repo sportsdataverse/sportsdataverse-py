@@ -1,0 +1,308 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "ncaabGames": [
+     {
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/akron-zips-texas-tech-red-raiders-202603200592/"
+      },
+      "startDate": "2026-03-20-05:00",
+      "awayTeam": {
+       "teamId": "ncaab.t.3",
+       "displayName": "Akron",
+       "abbreviation": "AKR",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/11292023/500px/akronzips_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/11292023/500px/akronzips.png"
+       },
+       "rankPolls": [],
+       "teamTournamentInfo": {
+        "seed": 12
+       }
+      },
+      "homeTeam": {
+       "teamId": "ncaab.t.592",
+       "displayName": "Texas Tech",
+       "abbreviation": "TTU",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/texas_tech_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/texas_tech.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 20
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 5
+       }
+      },
+      "awayScore": 71,
+      "homeScore": 91,
+      "broadcastChannels": [
+       {
+        "abbr": "truT"
+       }
+      ],
+      "tournamentId": 1,
+      "tournamentRoundId": "FIRST_ROUND",
+      "startTime": "2026-03-20T11:40:00-05:00",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "winningTeamId": "ncaab.t.592",
+      "region": {
+       "displayName": "Midwest"
+      }
+     },
+     {
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/alabama-crimson-tide-michigan-wolverines-202603270357/"
+      },
+      "startDate": "2026-03-27-05:00",
+      "awayTeam": {
+       "teamId": "ncaab.t.6",
+       "displayName": "Alabama",
+       "abbreviation": "ALA",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/20260312/500px/alabama_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/20260316/500px/alabama_dbg.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 18
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 4
+       }
+      },
+      "homeTeam": {
+       "teamId": "ncaab.t.357",
+       "displayName": "Michigan",
+       "abbreviation": "MICH",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/michigan_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/michigan.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 3
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 1
+       }
+      },
+      "awayScore": 77,
+      "homeScore": 90,
+      "broadcastChannels": [
+       {
+        "abbr": "TBS"
+       },
+       {
+        "abbr": "truT"
+       }
+      ],
+      "tournamentId": 1,
+      "tournamentRoundId": "SWEET_SIXTEEN",
+      "startTime": "2026-03-27T18:50:00-05:00",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "winningTeamId": "ncaab.t.357",
+      "region": {
+       "displayName": "Midwest"
+      }
+     },
+     {
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/arkansas-razorbacks-arizona-wildcats-202603260017/"
+      },
+      "startDate": "2026-03-26-05:00",
+      "awayTeam": {
+       "teamId": "ncaab.t.19",
+       "displayName": "Arkansas",
+       "abbreviation": "ARK",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20190606/500x500/arkansas_wbgs.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20190606/500x500/arkansas_s.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 14
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 4
+       }
+      },
+      "homeTeam": {
+       "teamId": "ncaab.t.17",
+       "displayName": "Arizona",
+       "abbreviation": "ARIZ",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181204/500x500/arizona_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181204/500x500/arizona.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 3
+        },
+        {
+         "rank": 2
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 1
+       }
+      },
+      "awayScore": 88,
+      "homeScore": 109,
+      "broadcastChannels": [
+       {
+        "abbr": "CBS"
+       },
+       {
+        "abbr": "Para"
+       }
+      ],
+      "tournamentId": 1,
+      "tournamentRoundId": "SWEET_SIXTEEN",
+      "startTime": "2026-03-26T21:06:00-05:00",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "winningTeamId": "ncaab.t.17",
+      "region": {
+       "displayName": "West"
+      }
+     },
+     {
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/uconn-huskies-michigan-wolverines-202604060357/"
+      },
+      "startDate": "2026-04-06-05:00",
+      "awayTeam": {
+       "teamId": "ncaab.t.129",
+       "displayName": "Connecticut",
+       "abbreviation": "CONN",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181205/500x500/connecticut_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181205/500x500/connecticut.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 7
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 2
+       }
+      },
+      "homeTeam": {
+       "teamId": "ncaab.t.357",
+       "displayName": "Michigan",
+       "abbreviation": "MICH",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/michigan_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181214/500x500/michigan.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 3
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 1
+       }
+      },
+      "awayScore": 63,
+      "homeScore": 69,
+      "broadcastChannels": [
+       {
+        "abbr": "TBS"
+       },
+       {
+        "abbr": "HBO"
+       }
+      ],
+      "tournamentId": 1,
+      "tournamentRoundId": "CHAMPIONSHIP",
+      "startTime": "2026-04-06T19:50:00-05:00",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "winningTeamId": "ncaab.t.357",
+      "region": null
+     },
+     {
+      "alias": null,
+      "startDate": null,
+      "awayTeam": {
+       "teamId": "ncaab.t.9996",
+       "displayName": "TX/NCST",
+       "abbreviation": "TX/NCST",
+       "teamLogoWhite": {
+        "url": "http://l.yimg.com/dh/ap/default/170311/Basketball_NBA___3_.png"
+       },
+       "teamLogo": {
+        "url": "http://l.yimg.com/dh/ap/default/170311/Basketball_NBA___3_.png"
+       },
+       "rankPolls": [],
+       "teamTournamentInfo": {
+        "seed": 11
+       }
+      },
+      "homeTeam": {
+       "teamId": "ncaab.t.314",
+       "displayName": "Louisville",
+       "abbreviation": "LOU",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181205/500x500/louisville_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/cv/apiv2/default/ncaab/20181205/500x500/louisville.png"
+       },
+       "rankPolls": [
+        {
+         "rank": 23
+        },
+        {
+         "rank": 23
+        }
+       ],
+       "teamTournamentInfo": {
+        "seed": 6
+       }
+      },
+      "awayScore": null,
+      "homeScore": null,
+      "broadcastChannels": [],
+      "tournamentId": 1,
+      "tournamentRoundId": null,
+      "startTime": null,
+      "status": "PREGAME",
+      "statusDisplayName": "TBD",
+      "winningTeamId": null,
+      "region": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

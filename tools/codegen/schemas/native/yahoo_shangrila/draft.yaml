@@ -1,3 +1,9 @@
-columns: []
+columns:
+- description: ''
+  name: draft_order
+  type: character
+- description: ''
+  name: draft_results
+  type: character
 kind: dataframe
 schema: draft

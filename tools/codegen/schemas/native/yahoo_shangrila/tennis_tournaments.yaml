@@ -27,6 +27,9 @@ columns:
   name: champions
   type: character
 - description: ''
+  name: previous_champions
+  type: character
+- description: ''
   name: alias_path
   type: character
 - description: ''
@@ -39,9 +42,6 @@ columns:
   name: alias_domain
   type: character
 - description: ''
-  name: previous_champions
-  type: character
-- description: ''
   name: venue_country
   type: character
 - description: ''
@@ -49,6 +49,12 @@ columns:
   type: character
 - description: ''
   name: venue_state
+  type: character
+- description: ''
+  name: alias
+  type: character
+- description: ''
+  name: venue
   type: character
 kind: dataframe
 schema: tennis_tournaments

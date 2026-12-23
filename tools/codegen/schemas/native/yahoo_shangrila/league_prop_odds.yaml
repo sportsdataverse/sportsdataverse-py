@@ -1,3 +1,24 @@
-columns: []
+columns:
+- description: ''
+  name: nfl_games
+  type: character
+- description: ''
+  name: league
+  type: character
+- description: ''
+  name: display_short
+  type: character
+- description: ''
+  name: nba_games
+  type: character
+- description: ''
+  name: ncaab_games
+  type: character
+- description: ''
+  name: mlb_games
+  type: character
+- description: ''
+  name: nhl_games
+  type: character
 kind: dataframe
 schema: league_prop_odds

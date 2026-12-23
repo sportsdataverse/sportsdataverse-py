@@ -1,0 +1,37 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "shortName": "UFC",
+    "fullName": "combat.l.ufc",
+    "leagueSeasons": [
+     {
+      "season": 2018,
+      "name": "2018"
+     },
+     {
+      "season": 2019,
+      "name": "2019"
+     }
+    ],
+    "events": [
+     {
+      "eventGroupId": "combat.e.2144",
+      "displayName": "UFC 324: Gaethje vs. Pimblett",
+      "startTime": "2026-01-24T17:12:00-06:00",
+      "startDate": "2026-01-24-06:00",
+      "status": "FINAL"
+     },
+     {
+      "eventGroupId": "combat.e.2145",
+      "displayName": "UFC 325: Volkanovski vs. Lopes 2 2026",
+      "startTime": "2026-01-31T16:15:00-06:00",
+      "startDate": "2026-01-31-06:00",
+      "status": "FINAL"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

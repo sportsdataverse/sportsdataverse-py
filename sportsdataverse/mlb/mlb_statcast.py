@@ -1912,7 +1912,7 @@ def mlb_statcast_leaderboard_custom(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """GET /leaderboard/custom — build-your-own metric leaderboard (comma-separated selections).
+    """GET /leaderboard/custom — build-your-own metric leaderboard. Each metric named in `selections` (comma-separated) adds its own column; without it only the player columns come back.
 
     Endpoint: ``GET https://baseballsavant.mlb.com/leaderboard/custom``
     Example URL: https://baseballsavant.mlb.com/leaderboard/custom?csv=true

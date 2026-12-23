@@ -1,105 +1,336 @@
-columns:
-- description: Sportec competition id
-  name: competition_id
-  type: character
-- description: Competition display name
-  name: competition_name
-  type: character
-- description: Away goals
-  name: away_team_goals
-  type: integer
-- description: Home goals
-  name: home_team_goals
-  type: integer
-- description: Actual kickoff timestamp (ISO 8601)
-  name: kickoff_time
-  type: character
-- description: Matchday / round number
-  name: match_day
-  type: integer
-- description: Sportec match id (MLS-MAT-*)
-  name: match_id
-  type: character
-- description: Home:Away title, e.g. `CF Montréal:Toronto FC`
-  name: match_title
-  type: character
-- description: Scheduled kickoff timestamp (ISO 8601)
-  name: planned_kickoff_time
-  type: character
-- description: Final score string, e.g. `0:0`
-  name: result
-  type: character
-- description: Season year
-  name: season
-  type: integer
-- description: Sportec season id
-  name: season_id
-  type: character
-- description: '`League` or `Tournament`'
-  name: competition_type
-  type: character
-- description: Season section / phase
-  name: section_name
-  type: character
-- description: Short competition label
-  name: competition_label
-  type: character
-- description: Series type (e.g. regular)
-  name: series_type
-  type: character
-- description: First-half elapsed seconds
-  name: total_time_first_half
-  type: integer
-- description: Second-half elapsed seconds
-  name: total_time_second_half
-  type: integer
-- description: First-half playing seconds
-  name: playing_time_first_half
-  type: integer
-- description: Second-half playing seconds
-  name: playing_time_second_half
-  type: integer
-- description: First-half stoppage seconds
-  name: total_time_first_half_extra
-  type: integer
-- description: Second-half stoppage seconds
-  name: total_time_second_half_extra
-  type: integer
-- description: Penalty-shootout total seconds
-  name: total_time_penalty
-  type: integer
-- description: Penalty-shootout playing seconds
-  name: playing_time_penalty
-  type: integer
-- description: Free-form notes
-  name: other_information
-  type: character
-- description: Match classification
-  name: match_type
-  type: character
-- description: Whether kickoff is scheduled
-  name: match_scheduled
-  type: logical
-- description: Confidence of the match date
-  name: date_quality
-  type: character
-- description: Match end date
-  name: end_date
-  type: character
-- description: Sub-league grouping
-  name: sub_league
-  type: character
-- description: Group name (tournaments)
-  name: group
-  type: character
-- description: French competition name
-  name: competition_name_french
-  type: character
-- description: Status (e.g. `Live`, `FullTime`)
-  name: match_status
-  type: character
-- description: Current minute (live)
-  name: minute_of_play
-  type: character
-kind: dataframe
+frames:
+- columns:
+  - description: Sportec competition id
+    name: competition_id
+    type: character
+  - description: Competition display name
+    name: competition_name
+    type: character
+  - description: Away goals
+    name: away_team_goals
+    type: integer
+  - description: Home goals
+    name: home_team_goals
+    type: integer
+  - description: Actual kickoff timestamp (ISO 8601)
+    name: kickoff_time
+    type: character
+  - description: Matchday / round number
+    name: match_day
+    type: integer
+  - description: Sportec match id (MLS-MAT-*)
+    name: match_id
+    type: character
+  - description: Home:Away title, e.g. `CF Montréal:Toronto FC`
+    name: match_title
+    type: character
+  - description: Scheduled kickoff timestamp (ISO 8601)
+    name: planned_kickoff_time
+    type: character
+  - description: Final score string, e.g. `0:0`
+    name: result
+    type: character
+  - description: Season year
+    name: season
+    type: integer
+  - description: Sportec season id
+    name: season_id
+    type: character
+  - description: '`League` or `Tournament`'
+    name: competition_type
+    type: character
+  - description: Season section / phase
+    name: section_name
+    type: character
+  - description: Short competition label
+    name: competition_label
+    type: character
+  - description: Series type (e.g. regular)
+    name: series_type
+    type: character
+  - description: First-half elapsed seconds
+    name: total_time_first_half
+    type: integer
+  - description: Second-half elapsed seconds
+    name: total_time_second_half
+    type: integer
+  - description: First-half playing seconds
+    name: playing_time_first_half
+    type: integer
+  - description: Second-half playing seconds
+    name: playing_time_second_half
+    type: integer
+  - description: First-half stoppage seconds
+    name: total_time_first_half_extra
+    type: integer
+  - description: Second-half stoppage seconds
+    name: total_time_second_half_extra
+    type: integer
+  - description: Penalty-shootout total seconds
+    name: total_time_penalty
+    type: integer
+  - description: Penalty-shootout playing seconds
+    name: playing_time_penalty
+    type: integer
+  - description: Free-form notes
+    name: other_information
+    type: character
+  - description: Match classification
+    name: match_type
+    type: character
+  - description: Whether kickoff is scheduled
+    name: match_scheduled
+    type: logical
+  - description: Confidence of the match date
+    name: date_quality
+    type: character
+  - description: Match end date
+    name: end_date
+    type: character
+  - description: Sub-league grouping
+    name: sub_league
+    type: character
+  - description: Group name (tournaments)
+    name: group
+    type: character
+  - description: French competition name
+    name: competition_name_french
+    type: character
+  - description: Status (e.g. `Live`, `FullTime`)
+    name: match_status
+    type: character
+  - description: Current minute (live)
+    name: minute_of_play
+    type: character
+  section: match_information
+- columns:
+  - description: Relative humidity at the stadium, in percent.
+    name: air_humidity
+    type: integer
+  - description: Air pressure at the stadium, in hPa.
+    name: air_pressure
+    type: integer
+  - description: Country
+    name: country
+    type: character
+  - description: Whether the floodlights were on (on or off).
+    name: floodlight
+    type: character
+  - description: Reported wear of the pitch, e.g. none.
+    name: pitch_erosion
+    type: character
+  - description: Pitch length in meters.
+    name: pitch_x
+    type: numeric
+  - description: Pitch width in meters.
+    name: pitch_y
+    type: numeric
+  - description: Rain or snow during the match, e.g. none.
+    name: precipitation
+    type: character
+  - description: State of the stadium roof, e.g. open.
+    name: roof
+    type: character
+  - description: Whether the match was sold out.
+    name: sold_out
+    type: logical
+  - description: 'Stadium: street address of the stadium.'
+    name: stadium_address
+    type: character
+  - description: 'Stadium: seating capacity of the stadium.'
+    name: stadium_capacity
+    type: integer
+  - description: Stadium id
+    name: stadium_id
+    type: character
+  - description: Stadium name
+    name: stadium_name
+    type: character
+  - description: Air temperature at the stadium, in degrees Celsius.
+    name: temperature
+    type: integer
+  - description: Attendance.
+    name: number_of_spectators
+    type: integer
+  - description: Street number of the stadium's address.
+    name: house_number
+    type: character
+  - description: Street of the stadium's address.
+    name: street
+    type: character
+  - description: Home city
+    name: city
+    type: character
+  section: environment
+- columns:
+  - description: home or away.
+    name: side
+    type: character
+  - description: Starting formation (e.g. `4-3-3`)
+    name: initial_line_up
+    type: character
+  - description: Current formation
+    name: latest_line_up
+    type: character
+  - description: Kit main color
+    name: player_shirt_main_color
+    type: character
+  - description: Kit number color
+    name: player_shirt_number_color
+    type: character
+  - description: Kit secondary color
+    name: player_shirt_secondary_color
+    type: character
+  - description: Kit type
+    name: player_shirt_type
+    type: character
+  - description: '`home` / `away`'
+    name: role
+    type: character
+  - description: Sportec club id
+    name: team_id
+    type: character
+  - description: Club name
+    name: team_name
+    type: character
+  - description: Short club name
+    name: team_short_name
+    type: character
+  - description: 3-letter club code
+    name: team_three_letter_code
+    type: character
+  - description: Officials listed with the team, stringified; null when the feed sends
+      none.
+    name: official_staff
+    type: character
+  section: teams
+- columns:
+  - description: home or away.
+    name: side
+    type: character
+  - description: Sportec club id
+    name: team_id
+    type: character
+  - description: Club name
+    name: team_name
+    type: character
+  - description: First name
+    name: first_name
+    type: character
+  - description: Last name
+    name: last_name
+    type: character
+  - description: Sportec id of the person (MLS-OBJ-...).
+    name: person_id
+    type: character
+  - description: Position code in the lineup, e.g. CDM.
+    name: playing_position
+    type: character
+  - description: Shirt number.
+    name: shirt_number
+    type: integer
+  - description: Short name
+    name: short_name
+    type: character
+  - description: Whether the player started, as the text true or false.
+    name: starting
+    type: character
+  - description: Whether the player is the captain.
+    name: team_leader
+    type: logical
+  - description: Whether the player is on the field, as the text true or false.
+    name: is_on_field
+    type: character
+  section: players
+- columns:
+  - description: home or away.
+    name: side
+    type: character
+  - description: Sportec club id
+    name: team_id
+    type: character
+  - description: Club name
+    name: team_name
+    type: character
+  - description: Group the staff member belongs to, e.g. trainer_staff.
+    name: staff_group
+    type: character
+  - description: First name
+    name: first_name
+    type: character
+  - description: Last name
+    name: last_name
+    type: character
+  - description: Sportec id of the person (MLS-OBJ-...).
+    name: person_id
+    type: character
+  - description: '`home` / `away`'
+    name: role
+    type: character
+  - description: Short name
+    name: short_name
+    type: character
+  section: staff
+- columns:
+  - description: First name
+    name: first_name
+    type: character
+  - description: Last name
+    name: last_name
+    type: character
+  - description: Sportec id of the person (MLS-OBJ-...).
+    name: person_id
+    type: character
+  - description: '`home` / `away`'
+    name: role
+    type: character
+  - description: Short name
+    name: short_name
+    type: character
+  section: referees
+- columns:
+  - description: Scheduled kickoff timestamp (ISO 8601).
+    name: match_date
+    type: character
+  - description: Home Sportec club id
+    name: home_team_id
+    type: character
+  - description: Home club name
+    name: home_team_name
+    type: character
+  - description: Home short name
+    name: home_team_short_name
+    type: character
+  - description: Home 3-letter code
+    name: home_team_three_letter_code
+    type: character
+  - description: Away Sportec club id
+    name: away_team_id
+    type: character
+  - description: Away club name
+    name: away_team_name
+    type: character
+  - description: Away short name
+    name: away_team_short_name
+    type: character
+  - description: Away 3-letter code
+    name: away_team_three_letter_code
+    type: character
+  - description: Home goals
+    name: home_team_goals
+    type: integer
+  - description: Away goals
+    name: away_team_goals
+    type: integer
+  - description: Sportec match id (MLS-MAT-*)
+    name: match_id
+    type: character
+  - description: Sportec season id
+    name: season_id
+    type: character
+  - description: Sportec competition id
+    name: competition_id
+    type: character
+  section: last_matches
+kind: frames
 schema: match

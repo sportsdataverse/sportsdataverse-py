@@ -1,3 +1,18 @@
-columns: []
+columns:
+- description: ''
+  name: event_group_id
+  type: character
+- description: ''
+  name: season
+  type: integer
+- description: ''
+  name: association
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_path
+  type: character
 kind: dataframe
 schema: golf_tournament_seasons

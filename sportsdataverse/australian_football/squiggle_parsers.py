@@ -56,7 +56,7 @@ GAMES = {
     "winner_team_id": ("winnerteamid", INT),
     "percent_complete": ("complete", INT),
     "clock": ("timestr", STR),
-    "is_final": BOOL,
+    "is_final": INT,
     "is_grand_final": BOOL,
 }
 

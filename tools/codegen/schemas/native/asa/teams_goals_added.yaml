@@ -1,9 +1,35 @@
-columns:
-- description: ASA team id (base62 string; Utf8 join key, never numeric).
-  name: team_id
-  type: character
-- description: Team minutes in the window.
-  name: minutes
-  type: integer
-kind: dataframe
+frames:
+- columns:
+  - description: ASA team id (base62 string; Utf8 join key, never numeric).
+    name: team_id
+    type: character
+  - description: Team minutes in the window.
+    name: minutes
+    type: integer
+  section: summary
+- columns:
+  - description: ASA team id (base62 string; Utf8 join key, never numeric).
+    name: team_id
+    type: character
+  - description: Team minutes in the window.
+    name: minutes
+    type: integer
+  - description: Action category (Dribbling/Passing/Receiving/Shooting/Interrupting/Fouling,
+      etc.).
+    name: action_type
+    type: character
+  - description: Team actions of this type.
+    name: num_actions_for
+    type: integer
+  - description: Goals added for the team on this action type.
+    name: goals_added_for
+    type: numeric
+  - description: Opponent actions of this type.
+    name: num_actions_against
+    type: integer
+  - description: Goals added conceded on this action type.
+    name: goals_added_against
+    type: numeric
+  section: actions
+kind: frames
 schema: teams_goals_added

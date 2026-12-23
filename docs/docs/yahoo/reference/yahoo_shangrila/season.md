@@ -45,13 +45,16 @@ Legacy player season Defense leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
+| `player_team_team_logo_url` | String |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `player_player_cutout_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -102,13 +105,16 @@ Legacy player season Kicking leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
+| `player_team_team_logo_url` | String |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `player_player_cutout_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -216,13 +222,15 @@ Legacy player season Punting leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `player_player_cutout_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -273,13 +281,16 @@ Legacy player season Receiving leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
+| `player_team_team_logo_url` | String |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `player_player_cutout_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -330,13 +341,16 @@ Legacy player season Returns leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
+| `player_team_team_logo_url` | String |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
+| `player_player_cutout_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -387,13 +401,20 @@ Legacy player season Rushing leaders (NCAAF)
 
 | col_name | type | description |
 |---|---|---|
+| `stats` | String |  |
 | `player_display_name` | String |  |
 | `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
+| `player_team_display_name` | String |  |
+| `player_team_abbreviation` | String |  |
+| `player_team_team_logo_url` | String |  |
+| `player_team_team_logo_height` | Int64 |  |
+| `player_team_team_logo_width` | Int64 |  |
 | `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
+| `player_alias_url` | String |  |
+| `player_player_cutout_url` | String |  |
+| `player_player_cutout_height` | Float64 |  |
+| `player_player_cutout_width` | Float64 |  |
 | `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
-| `stats` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -440,17 +461,26 @@ Legacy team season Defense (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_location` | String |  |
+| `team_nickname` | String |  |
+| `team_alias_url` | String |  |
+| `team_team_logo_url` | String |  |
+| `team_team_logo_height` | Int64 |  |
+| `team_team_logo_width` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -497,17 +527,21 @@ Legacy team season Kicking (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -554,17 +588,21 @@ Legacy team season Kickoffs (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -611,17 +649,26 @@ Legacy team season Offense (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_location` | String |  |
+| `team_nickname` | String |  |
+| `team_alias_url` | String |  |
+| `team_team_logo_url` | String |  |
+| `team_team_logo_height` | Int64 |  |
+| `team_team_logo_width` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -668,17 +715,26 @@ Legacy team season Passing (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_location` | String |  |
+| `team_nickname` | String |  |
+| `team_alias_url` | String |  |
+| `team_team_logo_url` | String |  |
+| `team_team_logo_height` | Int64 |  |
+| `team_team_logo_width` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -725,17 +781,21 @@ Legacy team Passing defense allowed (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -782,17 +842,21 @@ Legacy team season Punting (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -839,17 +903,21 @@ Legacy team season Receiving (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -896,17 +964,21 @@ Legacy team Receiving defense allowed (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -953,17 +1025,21 @@ Legacy team season Returns (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1010,17 +1086,26 @@ Legacy team season Rushing (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_location` | String |  |
+| `team_nickname` | String |  |
+| `team_alias_url` | String |  |
+| `team_team_logo_url` | String |  |
+| `team_team_logo_height` | Int64 |  |
+| `team_team_logo_width` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1067,17 +1152,21 @@ Legacy team Rushing defense allowed (NCAAF)
 | `abbreviation` | String |  |
 | `sort_order` | String |  |
 
+**cut_types**
+
+| col_name | type | description |
+|---|---|---|
+| `cut_type_id` | String |  |
+| `display_name` | String |  |
+
 **leagues**
 
 | col_name | type | description |
 |---|---|---|
-| `player_display_name` | String |  |
-| `player_player_id` | String | Yahoo composite player id of the leader-board entry (e.g., "ncaaf.p.464024"); always carried as Utf8. |
-| `player_team` | String |  |
-| `player_positions` | String | JSON-encoded list of the positions the leader-board entry plays, each with a name, abbreviation and position id (e.g., [{"name": "Quarterback", "abbreviation": "QB", "positionId": "QUARTERBACK"}]). |
-| `player_alias` | String | JSON-encoded alias object for the leader-board entry, carrying the Yahoo page URL for that player or team. |
-| `player_player_cutout` | String | JSON-encoded image node for the leader-board entry's transparent cut-out portrait. |
 | `stats` | String |  |
+| `team_abbreviation` | String |  |
+| `team_display_name` | String |  |
+| `team_alias_url` | String |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

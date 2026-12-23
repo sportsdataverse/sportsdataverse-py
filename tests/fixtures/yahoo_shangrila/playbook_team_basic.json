@@ -1,0 +1,1024 @@
+{
+ "data": {
+  "teams": [
+   {
+    "sport": {
+     "sportId": 1,
+     "name": "Football"
+    },
+    "league": {
+     "name": "National Football League",
+     "shortName": "NFL",
+     "currentSeasonPhase": "REGULAR_SEASON"
+    },
+    "teamId": "nfl.t.21",
+    "conferenceId": 2,
+    "fullName": "Philadelphia Eagles",
+    "displayName": "Philadelphia",
+    "location": "Philadelphia",
+    "nickname": "Eagles",
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/4c7L4sZhULItVuFgBDQVwg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/LMc69gy_HY3HmJb_Ncl8xg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+    },
+    "alias": {
+     "navigationLinks": [
+      {
+       "key": "NEWS",
+       "value": "https://sports.yahoo.com/nfl/teams/philadelphia/news"
+      },
+      {
+       "key": "TEAM_SCHEDULE",
+       "value": "https://sports.yahoo.com/nfl/teams/philadelphia/schedule"
+      }
+     ],
+     "subpages": [
+      {
+       "url": "https://sports.yahoo.com/nfl/teams/philadelphia/news/",
+       "type": "news"
+      },
+      {
+       "url": "https://sports.yahoo.com/nfl/teams/philadelphia/schedule/",
+       "type": "schedule"
+      }
+     ],
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "path": "/nfl/teams/philadelphia/"
+    },
+    "lastGames": [
+     {
+      "gameId": "nfl.g.20261219021",
+      "displayName": "Seattle @ Philadelphia",
+      "homeScore": 17,
+      "awayScore": 25,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/seattle-seahawks-philadelphia-eagles-20261219021/"
+      },
+      "teamPossessingBall": null,
+      "fieldPositionDisplayName": null,
+      "lastPlay": [
+       {
+        "isScoring": false,
+        "text": "End of Game",
+        "playTypeId": "END_OF_PERIOD",
+        "yardLine": "SEA 1",
+        "yardsToEndzone": 99,
+        "scoringPlayInfo": null,
+        "teamId": "nfl.t.26"
+       }
+      ],
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.26",
+      "winningTeamId": "nfl.t.26",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayResult": "L 25-17",
+      "startDate": "2026-12-19-06:00",
+      "startTime": "2026-12-19T16:00:00-06:00",
+      "seasonPhase": "REGULAR_SEASON",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yn_mwawtewwIopewsOQvzA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/oemJCsJw2h5LNM6dfks3fg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Philadelphia Eagles",
+         "abbreviation": "PHI",
+         "teamId": "nfl.t.21",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "4th",
+        "fullName": "4th NFC East",
+        "position": 4,
+        "sequence": 4,
+        "teamRecord": {
+         "displayName": "4-10",
+         "wins": 4,
+         "ties": 0,
+         "losses": 10,
+         "winPct": ".286"
+        },
+        "conferencePosition": 16,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-3"
+       },
+       "teamRecord": {
+        "wins": 4,
+        "ties": 0,
+        "losses": 10
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.26",
+       "displayName": "Seattle",
+       "fullName": "Seattle Seahawks",
+       "abbreviation": "SEA",
+       "nickname": "Seahawks",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/RiJ7o_y0_I6bN2aCf.AQCQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/MmhEkpbhbrHIEnIgeguijg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA.png"
+       },
+       "primaryColor": "002244",
+       "secondaryColor": "69be28",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Seattle Seahawks",
+         "abbreviation": "SEA",
+         "teamId": "nfl.t.26",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/seattle/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SEA_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "2nd",
+        "fullName": "2nd NFC West",
+        "position": 2,
+        "sequence": 2,
+        "teamRecord": {
+         "displayName": "9-5",
+         "wins": 9,
+         "ties": 0,
+         "losses": 5,
+         "winPct": ".643"
+        },
+        "conferencePosition": 7,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "W-3"
+       },
+       "teamRecord": {
+        "wins": 9,
+        "ties": 0,
+        "losses": 5
+       },
+       "rankPolls": []
+      },
+      "bets": [
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-19T22:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954339,
+          "isCorrect": true,
+          "americanOdds": -118,
+          "shortName": "O 40.5",
+          "status": "CLOSED",
+          "teamIds": [],
+          "teams": []
+         },
+         {
+          "id": 787954340,
+          "isCorrect": false,
+          "americanOdds": -108,
+          "shortName": "U 40.5",
+          "status": "CLOSED",
+          "teamIds": [],
+          "teams": []
+         }
+        ]
+       },
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-19T22:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954341,
+          "isCorrect": false,
+          "americanOdds": 500,
+          "shortName": "+500",
+          "status": "CLOSED",
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "teams": [
+           {
+            "abbreviation": "PHI"
+           }
+          ]
+         },
+         {
+          "id": 787954342,
+          "isCorrect": true,
+          "americanOdds": -730,
+          "shortName": "-730",
+          "status": "CLOSED",
+          "teamIds": [
+           "nfl.t.26"
+          ],
+          "teams": [
+           {
+            "abbreviation": "SEA"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "gameId": "nfl.g.20261213021",
+      "displayName": "Indianapolis @ Philadelphia",
+      "homeScore": 0,
+      "awayScore": 27,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/indianapolis-colts-philadelphia-eagles-20261213021/"
+      },
+      "teamPossessingBall": null,
+      "fieldPositionDisplayName": null,
+      "lastPlay": [
+       {
+        "isScoring": false,
+        "text": "End of Game",
+        "playTypeId": "END_OF_PERIOD",
+        "yardLine": "IND 8",
+        "yardsToEndzone": 92,
+        "scoringPlayInfo": null,
+        "teamId": "nfl.t.11"
+       }
+      ],
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.11",
+      "winningTeamId": "nfl.t.11",
+      "status": "FINAL",
+      "statusDisplayName": "Final",
+      "displayResult": "L 27-0",
+      "startDate": "2026-12-13-06:00",
+      "startTime": "2026-12-13T12:00:00-06:00",
+      "seasonPhase": "REGULAR_SEASON",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yn_mwawtewwIopewsOQvzA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/oemJCsJw2h5LNM6dfks3fg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Philadelphia Eagles",
+         "abbreviation": "PHI",
+         "teamId": "nfl.t.21",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "4th",
+        "fullName": "4th NFC East",
+        "position": 4,
+        "sequence": 4,
+        "teamRecord": {
+         "displayName": "4-10",
+         "wins": 4,
+         "ties": 0,
+         "losses": 10,
+         "winPct": ".286"
+        },
+        "conferencePosition": 16,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-3"
+       },
+       "teamRecord": {
+        "wins": 4,
+        "ties": 0,
+        "losses": 10
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.11",
+       "displayName": "Indianapolis",
+       "fullName": "Indianapolis Colts",
+       "abbreviation": "IND",
+       "nickname": "Colts",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yTymL4cMAbg3dN6f9nsQ4g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/BR5GnkWJQhw6cEubfdmn1w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue.png"
+       },
+       "primaryColor": "013369",
+       "secondaryColor": "a5acb0",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Indianapolis Colts",
+         "abbreviation": "IND",
+         "teamId": "nfl.t.11",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/indianapolis/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/20250916/500px/ind_blue_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 1,
+        "conference": {
+         "name": "AFC",
+         "shortName": "AFC"
+        },
+        "displayName": "3rd",
+        "fullName": "3rd AFC South",
+        "position": 3,
+        "sequence": 3,
+        "teamRecord": {
+         "displayName": "4-10",
+         "wins": 4,
+         "ties": 0,
+         "losses": 10,
+         "winPct": ".286"
+        },
+        "conferencePosition": 13,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-1"
+       },
+       "teamRecord": {
+        "wins": 4,
+        "ties": 0,
+        "losses": 10
+       },
+       "rankPolls": []
+      },
+      "bets": [
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954933,
+          "isCorrect": false,
+          "americanOdds": -109,
+          "shortName": "O 41.5",
+          "status": "CLOSED",
+          "teamIds": [],
+          "teams": []
+         },
+         {
+          "id": 787954934,
+          "isCorrect": true,
+          "americanOdds": -112,
+          "shortName": "U 41.5",
+          "status": "CLOSED",
+          "teamIds": [],
+          "teams": []
+         }
+        ]
+       },
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-13T18:00:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "CLOSED",
+        "options": [
+         {
+          "id": 787954935,
+          "isCorrect": false,
+          "americanOdds": -155,
+          "shortName": "-155",
+          "status": "CLOSED",
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "teams": [
+           {
+            "abbreviation": "PHI"
+           }
+          ]
+         },
+         {
+          "id": 787954936,
+          "isCorrect": true,
+          "americanOdds": 130,
+          "shortName": "+130",
+          "status": "CLOSED",
+          "teamIds": [
+           "nfl.t.11"
+          ],
+          "teams": [
+           {
+            "abbreviation": "IND"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "nextGames": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "displayName": "Houston @ Philadelphia",
+      "homeScore": null,
+      "awayScore": null,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+      },
+      "teamPossessingBall": null,
+      "fieldPositionDisplayName": null,
+      "lastPlay": [],
+      "homeTeamId": "nfl.t.21",
+      "awayTeamId": "nfl.t.34",
+      "winningTeamId": null,
+      "status": "PREGAME",
+      "statusDisplayName": "Dec 24, 7:15 PM CST",
+      "displayResult": "",
+      "startDate": "2026-12-24-06:00",
+      "startTime": "2026-12-24T19:15:00-06:00",
+      "seasonPhase": "REGULAR_SEASON",
+      "broadcastChannels": [
+       {
+        "name": "Amazon Prime Video",
+        "abbr": "AMZN",
+        "displayName": "Prime Video"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yn_mwawtewwIopewsOQvzA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/oemJCsJw2h5LNM6dfks3fg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Philadelphia Eagles",
+         "abbreviation": "PHI",
+         "teamId": "nfl.t.21",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "4th",
+        "fullName": "4th NFC East",
+        "position": 4,
+        "sequence": 4,
+        "teamRecord": {
+         "displayName": "4-10",
+         "wins": 4,
+         "ties": 0,
+         "losses": 10,
+         "winPct": ".286"
+        },
+        "conferencePosition": 16,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-3"
+       },
+       "teamRecord": {
+        "wins": 4,
+        "ties": 0,
+        "losses": 10
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.34",
+       "displayName": "Houston",
+       "fullName": "Houston Texans",
+       "abbreviation": "HOU",
+       "nickname": "Texans",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/iy9pZjno58KBzD8hPqjZpw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/uFyuLhUe1JhhC7aX8_qkCA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+       },
+       "primaryColor": "03202F",
+       "secondaryColor": "A71930",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Houston Texans",
+         "abbreviation": "HOU",
+         "teamId": "nfl.t.34",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/houston/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_HOU_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 1,
+        "conference": {
+         "name": "AFC",
+         "shortName": "AFC"
+        },
+        "displayName": "2nd",
+        "fullName": "2nd AFC South",
+        "position": 2,
+        "sequence": 2,
+        "teamRecord": {
+         "displayName": "5-9",
+         "wins": 5,
+         "ties": 0,
+         "losses": 9,
+         "winPct": ".357"
+        },
+        "conferencePosition": 9,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-3"
+       },
+       "teamRecord": {
+        "wins": 5,
+        "ties": 0,
+        "losses": 9
+       },
+       "rankPolls": []
+      },
+      "bets": [
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 815224577,
+          "isCorrect": null,
+          "americanOdds": 282,
+          "shortName": "+282",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "teams": [
+           {
+            "abbreviation": "PHI"
+           }
+          ]
+         },
+         {
+          "id": 815224578,
+          "isCorrect": null,
+          "americanOdds": -360,
+          "shortName": "-360",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.34"
+          ],
+          "teams": [
+           {
+            "abbreviation": "HOU"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 815224579,
+          "isCorrect": null,
+          "americanOdds": -110,
+          "shortName": "O 36.5",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "teams": []
+         },
+         {
+          "id": 815224580,
+          "isCorrect": null,
+          "americanOdds": -110,
+          "shortName": "U 36.5",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "teams": []
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "gameId": "nfl.g.20270103025",
+      "displayName": "Philadelphia @ San Francisco",
+      "homeScore": null,
+      "awayScore": null,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/philadelphia-eagles-san-francisco-49ers-20270103025/"
+      },
+      "teamPossessingBall": null,
+      "fieldPositionDisplayName": null,
+      "lastPlay": [],
+      "homeTeamId": "nfl.t.25",
+      "awayTeamId": "nfl.t.21",
+      "winningTeamId": null,
+      "status": "PREGAME",
+      "statusDisplayName": "Jan 3, 3:25 PM CST",
+      "displayResult": "",
+      "startDate": "2027-01-03-06:00",
+      "startTime": "2027-01-03T15:25:00-06:00",
+      "seasonPhase": "REGULAR_SEASON",
+      "broadcastChannels": [
+       {
+        "name": "FOX",
+        "abbr": "FOX",
+        "displayName": "FOX"
+       }
+      ],
+      "homeTeam": {
+       "teamId": "nfl.t.25",
+       "displayName": "San Francisco",
+       "fullName": "San Francisco 49ers",
+       "abbreviation": "SF",
+       "nickname": "49ers",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/z_W6FODBDRC8qV072vAdvw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/W4dwsca3Qs_Ep7ud4S8Leg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF.png"
+       },
+       "primaryColor": "aa0000",
+       "secondaryColor": "b3995d",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "San Francisco 49ers",
+         "abbreviation": "SF",
+         "teamId": "nfl.t.25",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/san-francisco/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "1st",
+        "fullName": "1st NFC West",
+        "position": 1,
+        "sequence": 1,
+        "teamRecord": {
+         "displayName": "13-1",
+         "wins": 13,
+         "ties": 0,
+         "losses": 1,
+         "winPct": ".929"
+        },
+        "conferencePosition": 1,
+        "clinchedPlayoff": true,
+        "clinchedDivision": true,
+        "clinchedHome": false,
+        "streakDisplay": "W-7"
+       },
+       "teamRecord": {
+        "wins": 13,
+        "ties": 0,
+        "losses": 1
+       },
+       "rankPolls": []
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.21",
+       "displayName": "Philadelphia",
+       "fullName": "Philadelphia Eagles",
+       "abbreviation": "PHI",
+       "nickname": "Eagles",
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/yn_mwawtewwIopewsOQvzA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/oemJCsJw2h5LNM6dfks3fg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTUwO3c9NTA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+       },
+       "primaryColor": "004851",
+       "secondaryColor": "a2aaad",
+       "league": {
+        "shortName": "NFL"
+       },
+       "teamStandings": {
+        "team": {
+         "fullName": "Philadelphia Eagles",
+         "abbreviation": "PHI",
+         "teamId": "nfl.t.21",
+         "alias": {
+          "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+         },
+         "teamLogo": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+         },
+         "teamRecord": null,
+         "rankPolls": []
+        },
+        "conferenceId": 2,
+        "conference": {
+         "name": "NFC",
+         "shortName": "NFC"
+        },
+        "displayName": "4th",
+        "fullName": "4th NFC East",
+        "position": 4,
+        "sequence": 4,
+        "teamRecord": {
+         "displayName": "4-10",
+         "wins": 4,
+         "ties": 0,
+         "losses": 10,
+         "winPct": ".286"
+        },
+        "conferencePosition": 16,
+        "clinchedPlayoff": false,
+        "clinchedDivision": false,
+        "clinchedHome": false,
+        "streakDisplay": "L-3"
+       },
+       "teamRecord": {
+        "wins": 4,
+        "ties": 0,
+        "losses": 10
+       },
+       "rankPolls": []
+      },
+      "bets": [
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Total",
+        "closeTime": "2027-01-04T01:20:00Z",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 787954519,
+          "isCorrect": null,
+          "americanOdds": -110,
+          "shortName": "O 45.5",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "teams": []
+         },
+         {
+          "id": 787954520,
+          "isCorrect": null,
+          "americanOdds": -112,
+          "shortName": "U 45.5",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "teams": []
+         }
+        ]
+       },
+       {
+        "eventState": "PREGAME",
+        "name": "Game Matchup Moneyline",
+        "closeTime": "2027-01-04T01:20:00Z",
+        "shortName": "Game Matchup Moneyline",
+        "type": "MONEY_LINE",
+        "status": "AVAILABLE",
+        "options": [
+         {
+          "id": 787954521,
+          "isCorrect": null,
+          "americanOdds": -1767,
+          "shortName": "-1767",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.25"
+          ],
+          "teams": [
+           {
+            "abbreviation": "SF"
+           }
+          ]
+         },
+         {
+          "id": 787954522,
+          "isCorrect": null,
+          "americanOdds": 924,
+          "shortName": "+924",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.21"
+          ],
+          "teams": [
+           {
+            "abbreviation": "PHI"
+           }
+          ]
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "division": {
+     "name": "NFC East"
+    },
+    "conference": {
+     "shortName": "NFC",
+     "name": "NFC",
+     "conferenceId": 2,
+     "abbreviation": null
+    },
+    "teamStandings": {
+     "team": {
+      "fullName": "Philadelphia Eagles",
+      "abbreviation": "PHI",
+      "teamId": "nfl.t.21",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+      },
+      "teamLogo": {
+       "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+      },
+      "teamRecord": null,
+      "rankPolls": []
+     },
+     "conferenceId": 2,
+     "conference": {
+      "name": "NFC",
+      "shortName": "NFC"
+     },
+     "displayName": "4th",
+     "fullName": "4th NFC East",
+     "position": 4,
+     "sequence": 4,
+     "teamRecord": {
+      "displayName": "4-10",
+      "wins": 4,
+      "ties": 0,
+      "losses": 10,
+      "winPct": ".286"
+     },
+     "conferencePosition": 16,
+     "clinchedPlayoff": false,
+     "clinchedDivision": false,
+     "clinchedHome": false,
+     "streakDisplay": "L-3"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

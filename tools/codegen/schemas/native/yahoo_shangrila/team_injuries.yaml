@@ -21,6 +21,9 @@ columns:
   name: abbreviation
   type: character
 - description: ''
+  name: players
+  type: character
+- description: ''
   name: alias_path
   type: character
 - description: ''
@@ -31,9 +34,6 @@ columns:
   type: character
 - description: ''
   name: team_logo_url
-  type: character
-- description: ''
-  name: players
   type: character
 kind: dataframe
 schema: team_injuries

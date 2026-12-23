@@ -4,10 +4,7 @@ columns:
   type: character
 - description: ''
   name: active
-  type: character
-- description: ''
-  name: alias
-  type: character
+  type: logical
 - description: ''
   name: first_name
   type: character
@@ -18,10 +15,28 @@ columns:
   name: display_name
   type: character
 - description: ''
-  name: suggested_headshot
+  name: alias_url
   type: character
 - description: ''
-  name: team
+  name: suggested_headshot_url
+  type: character
+- description: ''
+  name: team_team_id
+  type: character
+- description: ''
+  name: team_display_name
+  type: character
+- description: ''
+  name: team_full_name
+  type: character
+- description: ''
+  name: team_alias_url
+  type: character
+- description: ''
+  name: team_team_logo_url
+  type: character
+- description: ''
+  name: team_team_logo_white_url
   type: character
 kind: dataframe
 schema: player_search
