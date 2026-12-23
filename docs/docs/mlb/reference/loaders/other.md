@@ -60,7 +60,7 @@ load_mlb_we_table(seasons=2024)
 Release: [mlb_game_state](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_game_state) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_game_state/mlb_wpa_{season}.parquet`
 
 :::caution[Coverage]
-Known fault in the files published up to December 2026: each value sits on the plate appearance after the one that made it (index 0 holds the opening offset, and one extra row per game holds the last value), and it is read from a one-season win-expectancy table whose rare states are far off, so 169 to 274 plays a season show an impossible swing of more than half a win. Do not rank single plays with those files; compute the values with mlb_win_expectancy and mlb_win_probability_added instead. Files rebuilt with the corrected functions have one row per plate appearance, each value on its own play.
+One row per plate appearance, each value on its own play. Files downloaded before December 23, 2026 were wrong: each value sat one plate appearance late, with an extra closing row per game, so download them again (a cached copy too). game_id is text here and is the game_pk of the other MLB tables: cast it to Int64 before joining them.
 :::
 
 ### Returns {#load_mlb_wpa-returns}
@@ -455,7 +455,7 @@ load_mlb_batter_projection(seasons=2024)
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_{season}.parquet`
 
 :::caution[Coverage]
-Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
+Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. fielder_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables.
 :::
 
 ### Returns {#load_mlb_oaa-returns}
@@ -477,7 +477,7 @@ load_mlb_oaa(seasons=2024)
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_oaa_direction_{season}.parquet`
 
 :::caution[Coverage]
-Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
+Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. fielder_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables.
 :::
 
 ### Returns {#load_mlb_oaa_direction-returns}
@@ -500,7 +500,7 @@ load_mlb_oaa_direction(seasons=2026)
 Release: [mlb_fielding_models](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_fielding_models) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_fielding_models/mlb_catcher_framing_{season}.parquet`
 
 :::caution[Coverage]
-Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither.
+Regular-season games by default; season_type='postseason' loads the wild-card round to the World Series from its own file. Spring training, exhibition and All-Star games are in neither. catcher_id is the MLB person id as text: cast it to Int64 before joining load_mlb_pbp or the other id tables.
 :::
 
 ### Returns {#load_mlb_catcher_framing-returns}

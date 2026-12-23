@@ -401,6 +401,7 @@ warn_redundant_casts = true
 files = [
     "sportsdataverse/__init__.py",
     "sportsdataverse/_common/espn_scoreboard.py",
+    "sportsdataverse/cfb/_box.py",
     "sportsdataverse/cfb/_epa.py",
     "sportsdataverse/cfb/_ncaa_game.py",
     "sportsdataverse/_codegen_runtime.py",
@@ -659,6 +660,7 @@ files = [
     "sportsdataverse/cfb/cfb_advanced_stats.py",
     "sportsdataverse/cfb/cfb_field_position.py",
     "sportsdataverse/nfl/nfl_field_position.py",
+    "sportsdataverse/football/_nfl_usage_yards.py",
     "sportsdataverse/football/attribution.py",
     "sportsdataverse/football/box.py",
     "sportsdataverse/football/_qbr.py",
@@ -1013,6 +1015,7 @@ files = [
     "sportsdataverse/pwhl/pwhl_player_props.py",
     "sportsdataverse/mbb/mbb_lineup_stats.py",
     "sportsdataverse/mbb/mbb_ratings.py",
+    "sportsdataverse/mbb/mbb_rating_sources.py",
     "sportsdataverse/mbb/mbb_luck.py",
     "sportsdataverse/mbb/mbb_rapm.py",
     "sportsdataverse/mbb/mbb_ncaa_rapm_input.py",

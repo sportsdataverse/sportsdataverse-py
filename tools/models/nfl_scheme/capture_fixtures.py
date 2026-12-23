@@ -26,6 +26,7 @@ UTF8_COLS = (
     "punter_player_id",
     "home_team",
     "stadium",
+    "stadium_id",
     "play_type",
     "pfr_player_id",
     "team",
@@ -75,6 +76,7 @@ KEEP = [
     "home_team",
     "drive",
     "touchback",
+    "stadium_id",
 ]
 
 

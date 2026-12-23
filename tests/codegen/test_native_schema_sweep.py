@@ -9,7 +9,8 @@ column that holds a value. A parser crash on a committed capture fails the sweep
 Stems are discovered from ``tools/codegen/schemas/native/``, captures from the conventions
 the capture tooling writes (``native_fixture_map.yaml``, ``tests/fixtures/<stem>/<short>.json``,
 ``.../endpoints/<short>.json`` and the nba_stats overrides), so a new stem or a new capture
-is swept without a test edit. The enumeration lives in ``tools/codegen/native_captures.py``,
+is swept without a test edit; a capture under another name is listed in
+``native_capture_index.yaml``. The enumeration lives in ``tools/codegen/native_captures.py``,
 which the PR data diff (``tools/pr_data_diff.py``) shares. That is more than ``--schemas`` reads (only
 ``native_fixture_map.yaml``), which is why the sweep finds schemas ``--schemas`` never re-derives.
 ``_doc_type`` is one more copy of the polars-to-docs type map task 3.9 unifies (A-L44); import that
@@ -70,32 +71,14 @@ _STALE = {
 
 _CASES, _PER_STEM = _cases()
 # Stems whose schemas were built from the maintainers' private captures; none is committed here.
-_NO_COMMITTED_CAPTURE = {
-    "bart_wbb",
-    "cbs_napi",
-    "football_data",
-    "mls_api",
-    "nwsl_api",
-    "openligadb",
-    "polymarket",
-    "sleeper",
-    "sports247",
-    "sports247_site_pages",
-    "thesportsdb",
-    "torvik",
-    "uefa",
-    "yahoo_shangrila",
-}
+_NO_COMMITTED_CAPTURE = {"bart_wbb", "sports247", "sports247_site_pages"}
 
-# Main's families merged 10-17 (#826, #859, #862): their captures ARE committed, under tests/fixtures/<stem>/
-# (ibba_segev's under tests/fixtures/ibba/), but in layouts the sweep does not read and with no
-# native_fixture_map.yaml entry, so their schemas are not re-derived here (EX-SYNC-f; task 3.9 maps them).
+# Families whose captures ARE committed, under tests/fixtures/<stem>/, but whose parsers need request context
+# (EX-SYNC-f): tools/pr_data_diff.py runs them with it (all but pleague_preciser, which nothing runs yet).
+# A capture whose parser needs none goes in native_capture_index.yaml.
 _UNMAPPED_CAPTURES = {
-    "aba", "acb", "atrium", "bleague", "cba", "cebl", "del_esports", "easl", "eihl_esports", "elh", "feb",
-    "fiba_gamepage", "fiba_gdap", "genius", "ha", "ibba", "ibba_segev", "icehl_esports", "kbl", "khl_rest",
-    "khl_webcaster", "kzs", "legabasket", "lkl", "magnus", "metal_esports", "nationalleague", "nbl_rosetta",
-    "pleague", "pleague_preciser", "scb", "shl", "sportality", "sportpress", "tbf", "tpbl", "vhl",
-    "vtb_infobasket", "vtb_league", "wjbl",
+    "aba", "acb", "cba", "easl", "fiba_gdap", "kbl", "kzs", "pleague_preciser", "scb", "sportpress", "tbf",
+    "vtb_infobasket", "wjbl",
 }  # fmt: skip
 
 
@@ -135,9 +118,22 @@ def _load(cap: Path) -> Any:
 def test_every_native_stem_is_swept_or_has_no_committed_capture():
     stems = {d.name for d in NATIVE.iterdir() if d.is_dir()}
     assert {s for s, n in _PER_STEM.items() if n == 0} == _NO_COMMITTED_CAPTURE | _UNMAPPED_CAPTURES
-    assert [s for s in sorted(_UNMAPPED_CAPTURES - {"ibba_segev"}) if not (FIX / s).is_dir()] == []
-    assert any((FIX / "ibba" / "captures" / "segev").glob("*.json"))  # ibba_segev's captures live under ibba/
+    assert [s for s in sorted(_UNMAPPED_CAPTURES) if not (FIX / s).is_dir()] == []
     assert stems - _NO_COMMITTED_CAPTURE and len(_CASES) > 500
+
+
+_SWEPT = set(native_captures.cases())
+_INDEXED = [(stem, short, rel) for stem, m in native_captures.CAPTURE_INDEX.items() for short, rel in m.items()]
+
+
+@pytest.mark.parametrize(("stem", "short", "rel"), _INDEXED, ids=[f"{s}/{n}" for s, n, _ in _INDEXED])
+def test_an_indexed_capture_feeds_its_endpoint(stem: str, short: str, rel: str):
+    """A renamed file or endpoint fails here instead of dropping out of the sweep, and no entry parses to nothing."""
+    assert (FIX / rel).is_file()
+    assert native_captures.NativeCase(stem, short, FIX / rel) in _SWEPT
+    endpoint = next(e for e in _api(stem).endpoints if e.short == short)
+    parser = getattr(importlib.import_module(f"sportsdataverse.{_api(stem).parser_module}"), endpoint.parser)
+    assert any(df.height for df in _frames(parser(_load(FIX / rel))).values())
 
 
 @pytest.mark.parametrize(("stem", "short", "cap"), _CASES)

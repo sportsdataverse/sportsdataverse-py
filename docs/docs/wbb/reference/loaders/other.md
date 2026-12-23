@@ -138,6 +138,11 @@ load_wbb_percentiles(seasons=2026)
 ## load_wbb_ratings
 
 Release: [wbb_ratings](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wbb_ratings) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wbb_ratings/wbb_ratings_{season}.parquet`
+
+:::caution[Coverage]
+Opponent-adjusted team ratings for women's college basketball, one row per (season, team_id), built by wbb_team_ratings. ESPN has a team box for only 13% to 33% of the 2009-2016 games. Seasons 2011-2016 also rate the Division I games in load_ncaa_wbb_team_box. Seasons 2009 and 2010 are rated from final scores alone: adj_em, adj_em_z, rank, adj_em_blend and rank_blend are filled, and adj_o, adj_d, adj_tempo, raw_o, raw_d, adj_o_blend and adj_d_blend are null. Season is the ending year, so 2025 is 2024-25.
+:::
+
 ### Returns {#load_wbb_ratings-returns}
 
 | col_name | type | description |
