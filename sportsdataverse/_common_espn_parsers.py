@@ -1378,6 +1378,11 @@ def _ref_id(node: Any, segment: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
+def _whole_number(*values: Any) -> Optional[int]:
+    """The first of ``values`` that is an integer or the text of one, or None."""
+    return next((int(v) for v in values if v is not None and re.fullmatch(r"-?\d+", str(v))), None)
+
+
 def _ref_url(node: Any) -> Optional[str]:
     """The URL of a Core v2 ``{"$ref": url}`` link, or None."""
     ref = node.get("$ref") if isinstance(node, dict) else None
@@ -2059,7 +2064,7 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
             f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(payload.get('items') or [])} of "
             f"{payload.get('count', '?')} plays); pass the wrapper's page= to fetch the rest",
             UserWarning,
-            stacklevel=3,
+            stacklevel=4,  # past the two wrappers to the parser's caller
         )
     items = payload.get("items") or payload.get("plays") or []
     if not items:
@@ -2091,9 +2096,12 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                 row[k] = str(v)
         people = play.get("participants")
         people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
-        inline = str(row.pop("team_id", None) or "")  # a play that carries its team instead of a link to it
-        row["team_id"] = _ref_id(play.get("team"), "teams") or (int(inline) if inline.isdigit() else None)
-        row["athlete_id"] = _ref_id(people[0], "athletes") if people else None
+        # a play that carries an id itself instead of a link to it
+        team, athlete = (
+            [row.pop(k, None) for k in keys] for keys in (("team_id", "teamId"), ("athlete_id", "athleteId"))
+        )
+        row["team_id"] = _ref_id(play.get("team"), "teams") or _whole_number(*team)
+        row["athlete_id"] = (_ref_id(people[0], "athletes") if people else None) or _whole_number(*athlete)
         row["athlete2_id"] = _ref_id(people[1], "athletes") if len(people) > 1 else None
         rows.append(row)
 

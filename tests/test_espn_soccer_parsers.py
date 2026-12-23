@@ -417,3 +417,85 @@ def test_commentary_event_team_and_players_by_era(event, starts, want):
     summary = next(m["summary"] for m in matches if m["event"] == event)
     df = parse_soccer_summary(summary, section="commentary").filter(pl.col("text").str.starts_with(starts))
     assert df.select("event_slug", "team_id", "athlete_id", "athlete2_id").row(0) == want
+
+
+@pytest.mark.parametrize(
+    "event, starts, want",
+    [  # event_slug, team_id, athlete_id, athlete_name, athlete2_id
+        # the play is another event's: the player named in the text keeps the name and gets nobody else's id
+        ("336157", "Foul by Jan Gunnar Solli", ("foul", "190", None, "Jan Gunnar Solli", None)),
+        ("351996", "Second yellow card to Neto", ("red-card", "2735", None, "Neto", None)),
+        ("359663", "Hand ball by Oscar Boniek", ("handball", "6077", None, "Oscar Boniek García", None)),
+        ("760499", "Mohamed Salah (Egypt) wins", ("free-kick-won", "2620", "173896", "Mohamed Salah", None)),
+        ("369822", "Goal!  Eintracht", ("goal", "3067", "128824", "Orhan Ademi", "137134")),  # "FC Schalke 04 0."
+        ("273104", "Goal!  Borussia", ("goal", "124", "137655", "Lucas Barrios", "102200")),  # "VfL Bochum 1848 0."
+        ("383254", "Penalty saved.", ("penalty---saved", "207", "68420", "Mauricio Pinilla", None)),
+        ("383254", "Penalty missed.", ("penalty---missed", "205", "178487", "Willian", None)),
+        ("760488", "Penalty missed! Still", ("penalty---missed", "2869", "323807", "Neil El Aynaoui", None)),
+        ("761622", "Own Goal by Osaze", ("own-goal", "9727", "268731", "Osaze Urhoghide", None)),  # the side it helps
+    ],
+)
+def test_commentary_with_another_events_play_or_odd_wording(event, starts, want):
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    matches = json.loads((FIX / "commentary_other_events_play.json").read_text(encoding="utf-8"))
+    summary = next(m["summary"] for m in matches if m["event"] == event)
+    df = parse_soccer_summary(summary, section="commentary").filter(pl.col("text").str.starts_with(starts))
+    assert df.select("event_slug", "team_id", "athlete_id", "athlete_name", "athlete2_id").row(0) == want
+
+
+@pytest.mark.parametrize(
+    "text, names",
+    [
+        (
+            "Substitution, D.C. United. Danny Cruz replaces Chris Pontius.",
+            ("D.C. United", "Danny Cruz", "Chris Pontius"),
+        ),
+        ("Offside, D.C. United. Danny Cruz is caught offside.", ("D.C. United", "Danny Cruz", None)),
+        ("Corner, St. Louis CITY SC. Conceded by Danny Cruz.", ("St. Louis CITY SC", "Danny Cruz", None)),
+        (
+            "Attempt saved. A B (C) shot is saved. Assisted by Frank Lampard from a direct free kick.",
+            ("C", "A B", "Frank Lampard"),
+        ),
+        ("Attempt saved. Y. Hyon Hui (C) shot is saved. Assisted by K. Su Gyong.", ("C", "Y. Hyon Hui", "K. Su Gyong")),
+    ],
+)
+def test_commentary_wording_names_club_and_players(text, names):
+    from sportsdataverse.soccer.soccer_espn_parsers import _read_form
+
+    said = _read_form(text)[0]
+    assert (said["t"], said["p"], said.get("p2")) == names
+
+
+def test_commentary_two_players_of_one_name_and_a_shared_first_name():
+    from sportsdataverse.soccer.soccer_espn_parsers import _shares_name, parse_soccer_summary
+
+    people = [{"athlete": {"id": i, "displayName": "Danilo"}} for i in ("5", "6")]
+    row = {
+        "text": "Danilo (FC Schalke 04) wins a free kick.",
+        "play": {"type": {"type": "foul"}, "participants": people},
+    }
+    df = parse_soccer_summary({"commentary": [row]}, section="commentary")
+    assert df.select("athlete_id", "athlete2_id").row(0) == ("6", "5")  # the fouler is listed first
+    assert _shares_name("Chris Durkin", "Christopher Durkin") and _shares_name("Nosa", "Nosa Igiebor")
+    assert not _shares_name("Luis Suárez", "Luis García") and not _shares_name("Ángel Di María", "Marco Di Vaio")
+
+
+def test_one_broken_entry_does_not_empty_a_section():
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    row = {"text": "Foul by A B (C)."}
+    for broken in (
+        {"header": {"competitions": [None]}},
+        {"header": {"competitions": [{"competitors": [None]}]}},
+        {"header": "x"},
+        {"rosters": [None, {"roster": [None]}]},
+    ):
+        df = parse_soccer_summary({"commentary": [row], **broken}, section="commentary")
+        assert df["athlete_name"].to_list() == ["A B"], broken
+    player = {
+        "athlete": {"id": "1", "displayName": "A B"},
+        "stats": [{"name": "saves", "value": "-"}, {"name": "totalShots", "value": 2.0}],
+    }
+    df = parse_soccer_summary({"rosters": [{"team": {"id": "9"}, "roster": [player]}]}, section="lineups")
+    assert df.select("saves", "total_shots").row(0) == (None, 2)

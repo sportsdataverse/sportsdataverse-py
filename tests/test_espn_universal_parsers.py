@@ -2594,6 +2594,7 @@ def test_event_plays_keep_team_and_player_and_warn_on_a_partial_page():
             who = [re.search(r"/athletes/(\d+)", p["athlete"]["$ref"]) for p in raw.get("participants") or []]
             assert row["team_id"] == (int(team[1]) if team else None)
             assert row["athlete_id"] == (int(who[0][1]) if who else None)
+            assert row["athlete2_id"] == (int(who[1][1]) if len(who) > 1 else None)
         assert df["athlete_id"].null_count() < df.height
 
 
@@ -2623,3 +2624,31 @@ def test_game_plays_wrapper_asks_for_the_page_it_is_given(monkeypatch):
     ext.espn_australian_football_game_plays(league="afl", event_id="1133514")
     ext.espn_australian_football_game_plays(league="afl", event_id="1133514", page=2)
     assert [p["page"] for p in asked] == [1, 2]
+
+
+def test_event_plays_second_player_and_ids_a_play_carries_itself():
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    link = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
+    people = [{"athlete": {"$ref": f"{link}/seasons/2026/athletes/{i}?lang=en"}} for i in (11, 12)]
+    df = parse_event_plays(
+        {
+            "items": [
+                {"id": "1", "participants": people, "team": {"$ref": f"{link}/seasons/2026/teams/3"}},
+                {"id": "2", "teamId": "5", "athleteId": 7},
+                {"id": "3", "team": {"id": "-1"}},
+            ]
+        }
+    )
+    assert df.columns[-3:] == ["team_id", "athlete_id", "athlete2_id"]
+    assert df.select(df.columns[-3:]).rows() == [(3, 11, 12), (5, 7, None), (-1, None, None)]
+
+
+def test_event_plays_partial_page_warning_points_at_the_caller():
+    import pytest
+
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    with pytest.warns(UserWarning, match="page 1 of 2") as caught:
+        parse_event_plays({"count": 2, "pageIndex": 1, "pageCount": 2, "items": [{"id": "1"}]})
+    assert caught[0].filename == __file__

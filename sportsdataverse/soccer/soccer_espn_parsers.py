@@ -232,13 +232,13 @@ def _build_lineups(payload: dict) -> pl.DataFrame:
                         "formation_place": player.get("formationPlace"),
                         "subbed_in": player.get("subbedIn"),
                         "subbed_out": player.get("subbedOut"),
-                        **{col: stats.get(name) for col, name in _PLAYER_STATS.items()},
+                        **{col: _stat_count(stats.get(name)) for col, name in _PLAYER_STATS.items()},
                     }
                 )
         if not rows:
             return pl.DataFrame()
         return pl.DataFrame(_stringify_lists(rows), infer_schema_length=None).with_columns(
-            pl.col(list(_PLAYER_STATS)).cast(pl.Float64).cast(pl.Int64)
+            pl.col(list(_PLAYER_STATS)).cast(pl.Int64)
         )
     except _SECTION_ERRORS as exc:
         _warn_schema_drift("soccer.lineups", exc)
@@ -370,8 +370,12 @@ def _participant(participants: list, i: int) -> dict:
 
 
 _WHO = r"(?P<p>[^()]+?) \((?P<t>.+?)\)"  # "Player (Club)"; club names hold dots and digits ("1. FC Köln")
-_FROM = r"(?:.*?Assisted by (?P<p2>[^()]+?)(?= with an? | following | after |\.|$))?"
-_SCORE = r".*?, .*?\D \d+(?: ?\(\d+\))?\. +"  # " 1. FC Köln 0, Lyon 1. ": past the comma, up to the second club's goals
+# a club before a full stop, dots of its own included: "1. FC Köln", "St. Louis CITY SC", "D.C. United"
+_CLUB = r"(?P<t>(?:[^.]*?\b(?:1|St|(?:\w\.)+\w)\. )?.+?)"
+_FROM = r"(?:.*?Assisted by (?P<p2>[^()]+?)(?= with an? | following | after | from |(?<!\b\w)\.|$))?"  # "K. Su Gyong"
+_SCORE = (
+    r".*?, .*? \d+(?: ?\(\d+\))?\. +"  # " Lyon 1, FC Schalke 04 0. ": past the comma, up to the second club's goals
+)
 # ESPN's commentary wording (2002 on) -> (slug, which participant is the row's player, which its second player).
 # Slugs are ESPN's own play-type slugs; ``free-kick-won`` is ours, for the row that shares its play with the foul.
 # The text of a foul or free kick names one player, so the other one comes from the play.
@@ -381,11 +385,11 @@ _COMMENTARY_FORMS = [
     for rx, slug, first, second in [
         (rf"^Goal!{_SCORE}{_WHO} converts the penalty", "penalty---scored", 0, None),
         (rf"^Goal!{_SCORE}{_WHO}{_FROM}", "goal", 0, 1),
-        (r"^Own Goal by (?P<p>[^()]+?), (?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\. ", "own-goal", 0, None),
-        (rf"^Penalty saved! +{_WHO}", "penalty---saved", 0, None),
-        (rf"^Penalty missed!? +(?:Bad penalty by |Still .*?! +)?{_WHO}", "penalty---missed", 0, None),
+        (rf"^Own Goal by (?P<p>[^()]+?), {_CLUB}\. ", "own-goal", 0, None),
+        (rf"^Penalty saved[!.] +{_WHO}", "penalty---saved", 0, None),
+        (rf"^Penalty missed[!.]? +(?:Bad penalty by |Still .*?! +|Still{_SCORE})?{_WHO}", "penalty---missed", 0, None),
         (rf"^Penalty conceded by {_WHO}", "foul", 0, 1),
-        (r"^Penalty (?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\. +(?P<p>[^()]+?) draws a foul", "free-kick-won", 1, 0),
+        (rf"^Penalty {_CLUB}\. +(?P<p>[^()]+?) draws a foul", "free-kick-won", 1, 0),
         (rf"^Attempt saved\. +{_WHO}{_FROM}", "shot-on-target", 0, 1),
         (rf"^Attempt missed\. +{_WHO}{_FROM}", "shot-off-target", 0, 1),
         (rf"^Attempt blocked\. +{_WHO}{_FROM}", "shot-blocked", 0, 1),
@@ -394,20 +398,20 @@ _COMMENTARY_FORMS = [
         (rf"^Hand ?ball by {_WHO}", "handball", 0, None),
         (rf"^{_WHO} wins a free kick", "free-kick-won", 1, 0),
         (
-            r"^Corner, *(?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\.(?: +Conceded by (?P<p>[^()]+?)\.?)?$",
+            rf"^Corner, *{_CLUB}\.(?: +Conceded by (?P<p>[^()]+?)\.?)?$",
             "corner-awarded",
             None,
             None,
         ),
         (
-            r"^Offside, *(?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\. +(?P<p2>[^()]+?) tries a through ball, but (?P<p>[^()]+?) is caught",
+            rf"^Offside, *{_CLUB}\. +(?P<p2>[^()]+?) tries a through ball, but (?P<p>[^()]+?) is caught",
             "offside",
             None,
             0,
         ),
-        (r"^Offside, *(?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\. +(?P<p>[^()]+?) is caught", "offside", None, None),
+        (rf"^Offside, *{_CLUB}\. +(?P<p>[^()]+?) is caught", "offside", None, None),
         (
-            r"^Substitution, *(?P<t>(?:[^.]*?\b(?:1|St)\. )?.+?)\. +(?P<p>[^()]+?)(?: (?:goalkeeper|defender|midfielder|forward|substitute))?"
+            rf"^Substitution, *{_CLUB}\. +(?P<p>[^()]+?)(?: (?:goalkeeper|defender|midfielder|forward|substitute))?"
             r" replaces (?P<p2>[^()]+?)(?: because of an injury)?\.?$",
             "substitution",
             0,
@@ -420,6 +424,11 @@ _COMMENTARY_FORMS = [
 ]
 
 
+# Play types, besides the wording's own, that ESPN hangs a row on: a free kick won shares the foul's play.
+_SHARED_PLAYS = {"free-kick-won": ("foul",), "shot-off-target": ("free-kick",), "red-card": ("yellow-red-card",)}
+_PARTICLES = frozenset("da das de del den der di do dos du el la le van von".split())
+
+
 # letters NFKD leaves whole: ESPN writes "Bodø/Glimt" in the text and "Bodo/Glimt" in the header
 _NAME_FOLD = str.maketrans({"đ": "d", "ð": "d", "ø": "o", "ł": "l", "æ": "ae", "œ": "oe", "ı": "i"})
 
@@ -428,6 +437,28 @@ def _name_key(name: Any) -> str:
     """Letters and digits only, no case or accents: ``"Özil "`` and ``"Ozil"`` are one player."""
     folded = unicodedata.normalize("NFKD", str(name or "")).casefold().translate(_NAME_FOLD)
     return "".join(c for c in folded if c.isalnum())
+
+
+def _shares_name(a: Any, b: Any) -> bool:
+    """One player spelled two ways: "Chris Durkin" and "Christopher Durkin", but not "Luis Suárez" and "Luis García"."""
+    one, two = (
+        [w for w in map(_name_key, re.split(r"[\s-]+", str(n or ""))) if w and w not in _PARTICLES] for n in (a, b)
+    )
+    common = set(one) & set(two)
+    return bool(common) and (min(len(one), len(two)) == 1 or common != {one[0]} or common != {two[0]})
+
+
+def _dicts(value: Any) -> list[dict]:
+    """The dict entries of a list; one broken entry does not cost the section its other rows."""
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _stat_count(value: Any) -> Optional[int]:
+    """A box score count as an int; None for "-" and other text."""
+    try:
+        return int(float(value))
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def _read_form(text: Any) -> tuple:
@@ -441,8 +472,9 @@ def _read_form(text: Any) -> tuple:
 
 
 def _summary_teams(payload: dict) -> list[tuple[dict, set[str]]]:
-    comps = (payload.get("header") or {}).get("competitions") or [{}]
-    teams = [c.get("team") or {} for c in comps[0].get("competitors") or []]
+    header = payload.get("header")
+    comps = _dicts(header.get("competitions")) if isinstance(header, dict) else []
+    teams = [c.get("team") or {} for c in _dicts(comps[0].get("competitors"))] if comps else []
     names = ("displayName", "shortDisplayName", "name", "location", "nickname")
     known = [(t, {_name_key(t.get(k)) for k in names} - {""}) for t in teams]
     # The text can spell a club its own way ("Los Angeles Football Club" for LAFC, "1. FC Köln" for FC Cologne).
@@ -473,7 +505,10 @@ def _read_commentary(text: Any, play: dict, teams: list, roster: dict[str, dict]
     ESPN's ``play`` block is not enough: a foul and the free kick it gives share one play, whose
     first participant is the fouler; a corner play is as often the conceding side's; an offside play
     lists the passer, not the player caught; and rows of the older seasons have no play at all.
-    Ids come from the play's participants or, failing that, the match roster.
+    In many matches of 2012 and 2013 the play belongs to another event altogether.
+
+    Ids come from the player of that name in the play or the match roster. The play's player of another
+    spelling counts only when the play is of the row's kind; otherwise the name stands without an id.
     """
     participants = play.get("participants") or []
 
@@ -485,23 +520,35 @@ def _read_commentary(text: Any, play: dict, teams: list, roster: dict[str, dict]
     def at(i: Optional[int]) -> dict:
         return listed[i] if i is not None and i < len(listed) else {}
 
-    def player(name: Optional[str], i: Optional[int]) -> dict:
-        if not name:
-            return {}
-        key = _name_key(name)
-        same = next((a for a in listed if _name_key(a.get("displayName")) == key), None)
-        # last resort, the play's own entry: "Chris Durkin" in the text, "Christopher Durkin" in the play
-        return same or roster.get(key) or at(i) or {"displayName": name}
+    def same(a: dict, b: dict) -> bool:
+        return bool(a) and (a == b or (a.get("id") is not None and a.get("id") == b.get("id")))
 
     team = play.get("team") or {}
     team = team if team.get("id") else _match_team(team.get("displayName"), teams) or team
     first, second, slug = at(0), at(1), (play.get("type") or {}).get("type")
     said, form, i, j = _read_form(text)
     if said:
+        fits = (slug or "").startswith((form.split("---")[0], *_SHARED_PLAYS.get(form, ())))
+
+        def player(name: Optional[str], i: Optional[int]) -> dict:
+            if not name:
+                return {}
+            key = _name_key(name)
+            named = [a for a in listed if _name_key(a.get("displayName")) == key]
+            if named and all(same(a, named[0]) for a in named):
+                return named[0]
+            if named:  # two players of one name in one play: their order tells them apart
+                return at(i) if fits and at(i) in named else {"displayName": name}
+            if roster.get(key):
+                return roster[key]
+            return at(i) if fits and _shares_name(name, at(i).get("displayName")) else {"displayName": name}
+
         slug = slug if (slug or "").startswith(form) else form  # keep ESPN's finer "goal---header"
         first = player(said.get("p"), i)
-        # a foul row's text names one player; the play lists both
-        second = player(said["p2"], j) if "p2" in said else at(j)
+        if "p2" in said:
+            second = player(said["p2"], j)
+        else:  # a foul row's text names one player; the play lists both, if it is this row's play
+            second = at(j) if fits and same(first, at(i)) and not same(first, at(j)) else {}
         team = _match_team(said["t"], teams) or {"displayName": said["t"]}
         if form == "own-goal":  # the text names the scorer's club; ESPN credits the other one, as key_events does
             team = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
@@ -533,8 +580,8 @@ def _build_commentary(payload: dict) -> pl.DataFrame:
         rows = []
         teams = _summary_teams(payload)
         roster: dict[str, dict] = {}
-        for entry in payload.get("rosters") or []:
-            for p in entry.get("roster") or []:
+        for entry in _dicts(payload.get("rosters")):
+            for p in _dicts(entry.get("roster")):
                 athlete = p.get("athlete") or {}
                 key = _name_key(athlete.get("displayName"))
                 roster[key] = {} if key in roster else athlete  # two players of one name: no id

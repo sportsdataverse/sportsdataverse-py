@@ -361,9 +361,10 @@ def parse_pll_play_by_play(raw: Any, return_as_pandas: bool = False) -> pl.DataF
     take the running score from the shot and goal rows (forward-filled), not from every row.
 
     The 2021 logs write every goal twice (``markerId`` ``7`` and again ``7-G``) and one 2024 log every
-    faceoff (``100`` and ``faceoff-100``). The second line adds nothing and is left out, so counting rows
-    counts plays; ``play_index`` keeps the raw position and skips it. The 2021 logs also mark two-point
-    shots ``1_PT``; ``shot_type`` is ``2_PT`` where the description says so.
+    faceoff (``100`` and ``faceoff-100``). The second line is left out, so counting rows counts plays;
+    ``play_index`` keeps the raw position and skips it. The two faceoff lines can differ in score and clock:
+    the one kept has the final score, like the other rows above. The 2021 logs also mark two-point shots
+    ``1_PT``; ``shot_type`` is ``2_PT`` where the description says so.
 
     ``shot_on_goal`` / ``shot_saved`` / ``save_type`` are null wherever the log's ``details`` object is
     empty (every play of the 2021 game checked; the 2026 logs fill it on shots).

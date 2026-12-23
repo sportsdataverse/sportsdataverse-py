@@ -1,5 +1,363 @@
 [
  {
+  "league": "ger.1",
+  "season": 2009,
+  "event": "273103",
+  "why": "2009, text only, club '1. FC Koeln'",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "122",
+         "displayName": "FC Cologne",
+         "shortDisplayName": "Cologne",
+         "name": "FC Cologne",
+         "location": "FC Cologne",
+         "abbreviation": "KOE"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "268",
+         "displayName": "Borussia Mönchengladbach",
+         "shortDisplayName": "Gladbach",
+         "name": "Borussia Mönchengladbach",
+         "location": "Borussia Mönchengladbach",
+         "abbreviation": "BMG"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "team": {
+      "id": "122",
+      "displayName": "FC Cologne"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "43373",
+        "displayName": "Youssef Mohamad"
+       }
+      },
+      {
+       "athlete": {
+        "id": "69737",
+        "displayName": "Pedro Geromel"
+       }
+      },
+      {
+       "athlete": {
+        "id": "11801",
+        "displayName": "Pierre Wome"
+       }
+      },
+      {
+       "athlete": {
+        "id": "121222",
+        "displayName": "Kevin Pezzoni"
+       }
+      },
+      {
+       "athlete": {
+        "id": "69433",
+        "displayName": "Petit"
+       }
+      },
+      {
+       "athlete": {
+        "id": "52762",
+        "displayName": "Maniche"
+       }
+      },
+      {
+       "athlete": {
+        "id": "69597",
+        "displayName": "Milivoje Novakovic"
+       }
+      },
+      {
+       "athlete": {
+        "id": "39759",
+        "displayName": "Lukas Podolski"
+       }
+      },
+      {
+       "athlete": {
+        "id": "130179",
+        "displayName": "Zoran Tosic"
+       }
+      },
+      {
+       "athlete": {
+        "id": "72937",
+        "displayName": "Fabrice Ehret"
+       }
+      },
+      {
+       "athlete": {
+        "id": "102270",
+        "displayName": "Sebastian Freis"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "team": {
+      "id": "268",
+      "displayName": "Borussia Mönchengladbach"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "130165",
+        "displayName": "Dante"
+       }
+      },
+      {
+       "athlete": {
+        "id": "41952",
+        "displayName": "Michael Bradley"
+       }
+      },
+      {
+       "athlete": {
+        "id": "84814",
+        "displayName": "Thorben Marx"
+       }
+      },
+      {
+       "athlete": {
+        "id": "32709",
+        "displayName": "Juan Arango"
+       }
+      },
+      {
+       "athlete": {
+        "id": "127259",
+        "displayName": "Patrick Herrmann"
+       }
+      },
+      {
+       "athlete": {
+        "id": "121538",
+        "displayName": "Rob Friend"
+       }
+      },
+      {
+       "athlete": {
+        "id": "122356",
+        "displayName": "Marco Reus"
+       }
+      },
+      {
+       "athlete": {
+        "id": "34969",
+        "displayName": "Roberto Colautti"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "sequence": 0,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "Lineups are announced and players are warming up"
+    },
+    {
+     "sequence": 1,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "First Half begins."
+    },
+    {
+     "sequence": 2,
+     "time": {
+      "value": 60.0,
+      "displayValue": "1'"
+     },
+     "text": "Attempt missed. Maniche (1. FC Köln) right footed shot from outside the box is high and wide to the right. Assisted by Milivoje Novakovic."
+    },
+    {
+     "sequence": 3,
+     "time": {
+      "value": 180.0,
+      "displayValue": "3'"
+     },
+     "text": "Corner,  Borussia Mönchengladbach. Conceded by Pierre Wome."
+    },
+    {
+     "sequence": 4,
+     "time": {
+      "value": 240.0,
+      "displayValue": "4'"
+     },
+     "text": "Patrick Herrmann (Borussia Mönchengladbach) wins a free kick in the attacking half."
+    },
+    {
+     "sequence": 5,
+     "time": {
+      "value": 240.0,
+      "displayValue": "4'"
+     },
+     "text": "Foul by Petit (1. FC Köln)."
+    },
+    {
+     "sequence": 6,
+     "time": {
+      "value": 300.0,
+      "displayValue": "5'"
+     },
+     "text": "Attempt blocked. Marco Reus (Borussia Mönchengladbach) right footed shot from outside the box is blocked. Assisted by Rob Friend."
+    },
+    {
+     "sequence": 7,
+     "time": {
+      "value": 300.0,
+      "displayValue": "5'"
+     },
+     "text": "Corner,  Borussia Mönchengladbach. Conceded by Youssef Mohamad."
+    },
+    {
+     "sequence": 8,
+     "time": {
+      "value": 300.0,
+      "displayValue": "5'"
+     },
+     "text": "Attempt saved. Rob Friend (Borussia Mönchengladbach) header from the centre of the box is saved in the top centre of the goal. Assisted by Juan Arango with a cross."
+    },
+    {
+     "sequence": 10,
+     "time": {
+      "value": 600.0,
+      "displayValue": "10'"
+     },
+     "text": "Attempt blocked. Lukas Podolski (1. FC Köln) left footed shot from outside the box is blocked. Assisted by Milivoje Novakovic."
+    },
+    {
+     "sequence": 11,
+     "time": {
+      "value": 660.0,
+      "displayValue": "11'"
+     },
+     "text": "Foul by Thorben Marx (Borussia Mönchengladbach)."
+    },
+    {
+     "sequence": 12,
+     "time": {
+      "value": 660.0,
+      "displayValue": "11'"
+     },
+     "text": "Petit (1. FC Köln) wins a free kick on the left wing."
+    },
+    {
+     "sequence": 17,
+     "time": {
+      "value": 840.0,
+      "displayValue": "14'"
+     },
+     "text": "Attempt saved. Juan Arango (Borussia Mönchengladbach) right footed shot from outside the box is saved in the bottom left corner."
+    },
+    {
+     "sequence": 25,
+     "time": {
+      "value": 1500.0,
+      "displayValue": "25'"
+     },
+     "text": "Attempt missed. Marco Reus (Borussia Mönchengladbach) left footed shot from outside the box misses to the right. Assisted by Juan Arango with a headed pass."
+    },
+    {
+     "sequence": 45,
+     "time": {
+      "value": 2460.0,
+      "displayValue": "41'"
+     },
+     "text": "Offside, Borussia Mönchengladbach. Dante tries a through ball, but Juan Arango is caught offside."
+    },
+    {
+     "sequence": 48,
+     "time": {
+      "value": 2700.0,
+      "displayValue": "45'"
+     },
+     "text": "Offside, Borussia Mönchengladbach. Dante tries a through ball, but Marco Reus is caught offside."
+    },
+    {
+     "sequence": 61,
+     "time": {
+      "value": 3300.0,
+      "displayValue": "55'"
+     },
+     "text": "Goal!  1. FC Köln 0, Borussia Mönchengladbach 1. Marco Reus (Borussia Mönchengladbach) right footed shot from outside the box to the bottom left corner. Assisted by Juan Arango."
+    },
+    {
+     "sequence": 72,
+     "time": {
+      "value": 3960.0,
+      "displayValue": "66'"
+     },
+     "text": "Substitution, 1. FC Köln. Sebastian Freis forward replaces Kevin Pezzoni."
+    },
+    {
+     "sequence": 78,
+     "time": {
+      "value": 4320.0,
+      "displayValue": "72'"
+     },
+     "text": "Substitution, Borussia Mönchengladbach. Roberto Colautti forward replaces Patrick Herrmann."
+    },
+    {
+     "sequence": 85,
+     "time": {
+      "value": 4740.0,
+      "displayValue": "79'"
+     },
+     "text": "Goal!  1. FC Köln 1, Borussia Mönchengladbach 1. Maniche (1. FC Köln) right footed shot from outside the box to the top right corner. Assisted by Zoran Tosic following a corner."
+    },
+    {
+     "sequence": 86,
+     "time": {
+      "value": 4800.0,
+      "displayValue": "80'"
+     },
+     "text": "Milivoje Novakovic (1. FC Köln) hits the right post with a left footed shot from the left side of the box. Assisted by Fabrice Ehret following a fast break."
+    },
+    {
+     "sequence": 89,
+     "time": {
+      "value": 4860.0,
+      "displayValue": "81'"
+     },
+     "text": "Michael Bradley (Borussia Mönchengladbach) is shown the yellow card for a bad foul."
+    },
+    {
+     "sequence": 97,
+     "time": {
+      "value": 5100.0,
+      "displayValue": "85'"
+     },
+     "text": "Pedro Geromel (1. FC Köln) is shown the yellow card for a bad foul."
+    }
+   ]
+  }
+ },
+ {
   "league": "usa.1",
   "season": 2023,
   "event": "659926",
@@ -1320,6 +1678,1844 @@
       "displayValue": "68'"
      },
      "text": "Delay over. They are ready to continue."
+    }
+   ]
+  }
+ },
+ {
+  "league": "uefa.champions",
+  "season": 2025,
+  "event": "401862584",
+  "why": "2025, 'Bodo/Glimt' with a slashed o",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "2250",
+         "displayName": "Sporting CP",
+         "shortDisplayName": "Sporting",
+         "name": "Sporting CP",
+         "location": "Sporting CP",
+         "abbreviation": "SCP"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2980",
+         "displayName": "Bodo/Glimt",
+         "shortDisplayName": "Bodo/Glimt",
+         "name": "Bodo/Glimt",
+         "location": "Bodo/Glimt",
+         "abbreviation": "BODO"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "team": {
+      "id": "2250",
+      "displayName": "Sporting CP"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "304106",
+        "displayName": "Gonçalo Inácio"
+       }
+      },
+      {
+       "athlete": {
+        "id": "290590",
+        "displayName": "Eduardo Quaresma"
+       }
+      },
+      {
+       "athlete": {
+        "id": "287025",
+        "displayName": "Maxi Araújo"
+       }
+      },
+      {
+       "athlete": {
+        "id": "333209",
+        "displayName": "Iván Fresneda"
+       }
+      },
+      {
+       "athlete": {
+        "id": "274159",
+        "displayName": "Francisco Trincão"
+       }
+      },
+      {
+       "athlete": {
+        "id": "274911",
+        "displayName": "Morten Hjulmand"
+       }
+      },
+      {
+       "athlete": {
+        "id": "272722",
+        "displayName": "Luis Suárez"
+       }
+      },
+      {
+       "athlete": {
+        "id": "262591",
+        "displayName": "Pedro Gonçalves"
+       }
+      },
+      {
+       "athlete": {
+        "id": "296969",
+        "displayName": "Geny Catamo"
+       }
+      },
+      {
+       "athlete": {
+        "id": "124204",
+        "displayName": "Nuno Santos"
+       }
+      },
+      {
+       "athlete": {
+        "id": "314473",
+        "displayName": "Zeno Debast"
+       }
+      },
+      {
+       "athlete": {
+        "id": "414123",
+        "displayName": "Flávio Gonçalves"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "team": {
+      "id": "2980",
+      "displayName": "Bodo/Glimt"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "218466",
+        "displayName": "Jostein Gundersen"
+       }
+      },
+      {
+       "athlete": {
+        "id": "269732",
+        "displayName": "Odin Bjørtuft"
+       }
+      },
+      {
+       "athlete": {
+        "id": "238088",
+        "displayName": "Fredrik André Bjørkan"
+       }
+      },
+      {
+       "athlete": {
+        "id": "205924",
+        "displayName": "Patrick Berg"
+       }
+      },
+      {
+       "athlete": {
+        "id": "272624",
+        "displayName": "Kasper Høgh"
+       }
+      },
+      {
+       "athlete": {
+        "id": "307798",
+        "displayName": "Ole Didrik Blomberg"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "sequence": 0,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "Lineups are announced and players are warming up."
+    },
+    {
+     "sequence": 1,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "First Half begins.",
+     "play": {
+      "id": "47235932",
+      "type": {
+       "id": "80",
+       "text": "Kickoff",
+       "type": "kickoff"
+      },
+      "text": "First Half begins.",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 0.0,
+       "displayValue": ""
+      },
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:45:45Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 2,
+     "time": {
+      "value": 11.0,
+      "displayValue": "1'"
+     },
+     "text": "Foul by Ole Didrik Blomberg (Bodø/Glimt).",
+     "play": {
+      "id": "47235933",
+      "type": {
+       "id": "66",
+       "text": "Foul",
+       "type": "foul"
+      },
+      "text": "Maxi Araújo (Sporting Lisbon) wins a free kick in the defensive half.",
+      "shortText": "Ole Didrik Blomberg Foul",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 11.0,
+       "displayValue": "1'"
+      },
+      "team": {
+       "displayName": "Bodo/Glimt"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Ole Didrik Blomberg"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:45:57Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.888,
+      "fieldPositionY": 0.932,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 3,
+     "time": {
+      "value": 11.0,
+      "displayValue": "1'"
+     },
+     "text": "Maxi Araújo (Sporting Lisbon) wins a free kick in the defensive half.",
+     "play": {
+      "id": "47235933",
+      "type": {
+       "id": "66",
+       "text": "Foul",
+       "type": "foul"
+      },
+      "text": "Maxi Araújo (Sporting Lisbon) wins a free kick in the defensive half.",
+      "shortText": "Ole Didrik Blomberg Foul",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 11.0,
+       "displayValue": "1'"
+      },
+      "team": {
+       "displayName": "Bodo/Glimt"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Ole Didrik Blomberg"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:45:57Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.888,
+      "fieldPositionY": 0.932,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 4,
+     "time": {
+      "value": 142.0,
+      "displayValue": "3'"
+     },
+     "text": "Attempt missed. Trincão (Sporting Lisbon) header from the centre of the box is just a bit too high. Assisted by Maxi Araújo.",
+     "play": {
+      "id": "47235937",
+      "type": {
+       "id": "117",
+       "text": "Shot Off Target",
+       "type": "shot-off-target"
+      },
+      "text": "Attempt missed. Trincão (Sporting Lisbon) header from the centre of the box is just a bit too high. Assisted by Maxi Araújo.",
+      "shortText": "Francisco Trincão Shot Off Targe",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 142.0,
+       "displayValue": "3'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Francisco Trincão"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:48:08Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.15,
+      "fieldPositionY": 0.558,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.489
+     }
+    },
+    {
+     "sequence": 5,
+     "time": {
+      "value": 222.0,
+      "displayValue": "4'"
+     },
+     "text": "Attempt missed. Trincão (Sporting Lisbon) left footed shot from the centre of the box is close, but misses to the right. Assisted by Geny Catamo with a through ball.",
+     "play": {
+      "id": "47235940",
+      "type": {
+       "id": "117",
+       "text": "Shot Off Target",
+       "type": "shot-off-target"
+      },
+      "text": "Attempt missed. Trincão (Sporting Lisbon) left footed shot from the centre of the box is close, but misses to the right. Assisted by Geny Catamo with a through ball.",
+      "shortText": "Francisco Trincão Shot Off Targe",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 222.0,
+       "displayValue": "4'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Francisco Trincão"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Geny Catamo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:49:28Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.27,
+      "fieldPositionY": 0.593,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 6,
+     "time": {
+      "value": 253.0,
+      "displayValue": "5'"
+     },
+     "text": "Foul by Luis Suárez (Sporting Lisbon).",
+     "play": {
+      "id": "47235942",
+      "type": {
+       "id": "66",
+       "text": "Foul",
+       "type": "foul"
+      },
+      "text": "Jostein Gundersen (Bodø/Glimt) wins a free kick in the defensive half.",
+      "shortText": "Luis Suárez Foul",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 253.0,
+       "displayValue": "5'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Jostein Gundersen"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:49:59Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.774,
+      "fieldPositionY": 0.645,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 7,
+     "time": {
+      "value": 253.0,
+      "displayValue": "5'"
+     },
+     "text": "Jostein Gundersen (Bodø/Glimt) wins a free kick in the defensive half.",
+     "play": {
+      "id": "47235942",
+      "type": {
+       "id": "66",
+       "text": "Foul",
+       "type": "foul"
+      },
+      "text": "Jostein Gundersen (Bodø/Glimt) wins a free kick in the defensive half.",
+      "shortText": "Luis Suárez Foul",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 253.0,
+       "displayValue": "5'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Jostein Gundersen"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:49:59Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.774,
+      "fieldPositionY": 0.645,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 10,
+     "time": {
+      "value": 303.0,
+      "displayValue": "6'"
+     },
+     "text": "Ole Didrik Blomberg (Bodø/Glimt) is shown the yellow card for a bad foul.",
+     "play": {
+      "id": "47235945",
+      "type": {
+       "id": "94",
+       "text": "Yellow Card",
+       "type": "yellow-card"
+      },
+      "text": "Ole Didrik Blomberg (Bodø/Glimt) is shown the yellow card for a bad foul.",
+      "shortText": "Ole Didrik Blomberg Yellow Card",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 303.0,
+       "displayValue": "6'"
+      },
+      "team": {
+       "displayName": "Bodo/Glimt"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Ole Didrik Blomberg"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:50:49Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 11,
+     "time": {
+      "value": 426.0,
+      "displayValue": "8'"
+     },
+     "text": "Attempt saved. Pote (Sporting Lisbon) right footed shot from the left side of the box is saved in the bottom right corner by Nikita Haikin (Bodø/Glimt).",
+     "play": {
+      "id": "47235948",
+      "type": {
+       "id": "106",
+       "text": "Shot On Target",
+       "type": "shot-on-target"
+      },
+      "text": "Attempt saved. Pote (Sporting Lisbon) right footed shot from the left side of the box is saved in the bottom right corner by Nikita Haikin (Bodø/Glimt).",
+      "shortText": "Pedro Gonçalves Shot On Target",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 426.0,
+       "displayValue": "8'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Pedro Gonçalves"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:52:52Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.264,
+      "fieldPositionY": 0.248,
+      "fieldPosition2X": 0.03,
+      "fieldPosition2Y": 0.482
+     }
+    },
+    {
+     "sequence": 12,
+     "time": {
+      "value": 478.0,
+      "displayValue": "8'"
+     },
+     "text": "Attempt blocked. Trincão (Sporting Lisbon) left footed shot from the centre of the box is blocked. Assisted by Maxi Araújo.",
+     "play": {
+      "id": "47235953",
+      "type": {
+       "id": "135",
+       "text": "Shot Blocked",
+       "type": "shot-blocked"
+      },
+      "text": "Attempt blocked. Trincão (Sporting Lisbon) left footed shot from the centre of the box is blocked. Assisted by Maxi Araújo.",
+      "shortText": "Francisco Trincão Shot Blocked",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 478.0,
+       "displayValue": "8'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Francisco Trincão"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:53:45Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.232,
+      "fieldPositionY": 0.405,
+      "fieldPosition2X": 0.11,
+      "fieldPosition2Y": 0.469
+     }
+    },
+    {
+     "sequence": 13,
+     "time": {
+      "value": 498.0,
+      "displayValue": "9'"
+     },
+     "text": "Attempt blocked. Pote (Sporting Lisbon) right footed shot from the left side of the box is blocked. Assisted by Maxi Araújo.",
+     "play": {
+      "id": "47235955",
+      "type": {
+       "id": "135",
+       "text": "Shot Blocked",
+       "type": "shot-blocked"
+      },
+      "text": "Attempt blocked. Pote (Sporting Lisbon) right footed shot from the left side of the box is blocked. Assisted by Maxi Araújo.",
+      "shortText": "Pedro Gonçalves Shot Blocked",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 498.0,
+       "displayValue": "9'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Pedro Gonçalves"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:54:04Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.282,
+      "fieldPositionY": 0.311,
+      "fieldPosition2X": 0.24,
+      "fieldPosition2Y": 0.336
+     }
+    },
+    {
+     "sequence": 15,
+     "time": {
+      "value": 597.0,
+      "displayValue": "10'"
+     },
+     "text": "Attempt saved. Luis Suárez (Sporting Lisbon) left footed shot from the left side of the box is saved in the bottom right corner by Nikita Haikin (Bodø/Glimt). Assisted by Maxi Araújo.",
+     "play": {
+      "id": "47235958",
+      "type": {
+       "id": "106",
+       "text": "Shot On Target",
+       "type": "shot-on-target"
+      },
+      "text": "Attempt saved. Luis Suárez (Sporting Lisbon) left footed shot from the left side of the box is saved in the bottom right corner by Nikita Haikin (Bodø/Glimt). Assisted by Maxi Araújo.",
+      "shortText": "Luis Suárez Shot On Target",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 597.0,
+       "displayValue": "10'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T17:55:44Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.226,
+      "fieldPositionY": 0.362,
+      "fieldPosition2X": 0.066,
+      "fieldPosition2Y": 0.458
+     }
+    },
+    {
+     "sequence": 22,
+     "time": {
+      "value": 1250.0,
+      "displayValue": "21'"
+     },
+     "text": "Corner, Sporting Lisbon. Conceded by Jostein Gundersen.",
+     "play": {
+      "id": "47235977",
+      "type": {
+       "id": "95",
+       "text": "Corner Awarded",
+       "type": "corner-awarded"
+      },
+      "text": "Corner, Sporting Lisbon. Conceded by Jostein Gundersen.",
+      "shortText": "Francisco Trincão Corner Kick",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 1250.0,
+       "displayValue": "21'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Francisco Trincão"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:06:37Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.124,
+      "fieldPositionY": 0.622,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 23,
+     "time": {
+      "value": 1294.0,
+      "displayValue": "22'"
+     },
+     "text": "Corner, Sporting Lisbon. Conceded by Kasper Høgh.",
+     "play": {
+      "id": "47235983",
+      "type": {
+       "id": "95",
+       "text": "Corner Awarded",
+       "type": "corner-awarded"
+      },
+      "text": "Corner, Sporting Lisbon. Conceded by Kasper Høgh.",
+      "shortText": "Gonçalo Inacio Corner Kick",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 1294.0,
+       "displayValue": "22'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Gonçalo Inácio"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:07:20Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.04,
+      "fieldPositionY": 0.622,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 35,
+     "time": {
+      "value": 2022.0,
+      "displayValue": "34'"
+     },
+     "text": "Goal! Sporting Lisbon 1, Bodø/Glimt 0. Gonçalo Inácio (Sporting Lisbon) header from the centre of the box to the bottom left corner. Assisted by Trincão with a cross following a corner.",
+     "play": {
+      "id": "47236080",
+      "type": {
+       "id": "137",
+       "text": "Goal - Header",
+       "type": "goal---header"
+      },
+      "text": "Goal! Sporting Lisbon 1, Bodø/Glimt 0. Gonçalo Inácio (Sporting Lisbon) header from the centre of the box to the bottom left corner. Assisted by Trincão with a cross following a corner.",
+      "shortText": "Gonçalo Inacio Goal - Header",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 2022.0,
+       "displayValue": "34'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Gonçalo Inácio"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Francisco Trincão"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:19:29Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.128,
+      "fieldPositionY": 0.497,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.471
+     }
+    },
+    {
+     "sequence": 36,
+     "time": {
+      "value": 2157.0,
+      "displayValue": "36'"
+     },
+     "text": "Handball by Maxi Araújo (Sporting Lisbon).",
+     "play": {
+      "id": "47236086",
+      "type": {
+       "id": "122",
+       "text": "Handball",
+       "type": "handball"
+      },
+      "text": "Handball by Maxi Araújo (Sporting Lisbon).",
+      "shortText": "Maximiliano Araújo Handball",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 2157.0,
+       "displayValue": "36'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Maxi Araújo"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:21:43Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.2,
+      "fieldPositionY": 0.232,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 41,
+     "time": {
+      "value": 2461.0,
+      "displayValue": "42'"
+     },
+     "text": "Corner, Bodø/Glimt. Conceded by Trincão."
+    },
+    {
+     "sequence": 42,
+     "time": {
+      "value": 2518.0,
+      "displayValue": "42'"
+     },
+     "text": "Odin Bjørtuft (Bodø/Glimt) hits the bar with a header from the centre of the box. Assisted by Patrick Berg with a cross following a corner.",
+     "play": {
+      "id": "47236104",
+      "type": {
+       "id": "136",
+       "text": "Shot Hit Woodwork",
+       "type": "shot-hit-woodwork"
+      },
+      "text": "Odin Bjørtuft (Bodø/Glimt) hits the bar with a header from the centre of the box. Assisted by Patrick Berg with a cross following a corner.",
+      "shortText": "Odin Bjørtuft Shot Hit Woodwork",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 2518.0,
+       "displayValue": "42'"
+      },
+      "team": {
+       "displayName": "Bodo/Glimt"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Odin Bjørtuft"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Patrick Berg"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:27:44Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.216,
+      "fieldPositionY": 0.514,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.514
+     }
+    },
+    {
+     "sequence": 47,
+     "time": {
+      "value": 2700.0,
+      "displayValue": "45'"
+     },
+     "text": "Fourth official has announced 1 minutes of added time."
+    },
+    {
+     "sequence": 50,
+     "time": {
+      "value": 2700.0,
+      "displayValue": "45'+2'"
+     },
+     "text": "First Half ends, Sporting Lisbon 1, Bodø/Glimt 0.",
+     "play": {
+      "id": "47236112",
+      "type": {
+       "id": "81",
+       "text": "Halftime",
+       "type": "halftime"
+      },
+      "text": "First Half ends, Sporting Lisbon 1, Bodø/Glimt 0.",
+      "period": {
+       "number": 1
+      },
+      "clock": {
+       "value": 2700.0,
+       "displayValue": "45'+2'"
+      },
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:31:57Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 54,
+     "time": {
+      "value": 2751.0,
+      "displayValue": "46'"
+     },
+     "text": "Morten Hjulmand (Sporting Lisbon) is shown the yellow card for a bad foul.",
+     "play": {
+      "id": "47236125",
+      "type": {
+       "id": "94",
+       "text": "Yellow Card",
+       "type": "yellow-card"
+      },
+      "text": "Morten Hjulmand (Sporting Lisbon) is shown the yellow card for a bad foul.",
+      "shortText": "Morten Hjulmand Yellow Card",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 2751.0,
+       "displayValue": "46'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Morten Hjulmand"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T18:49:27Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 68,
+     "time": {
+      "value": 3635.0,
+      "displayValue": "61'"
+     },
+     "text": "Goal! Sporting Lisbon 2, Bodø/Glimt 0. Pote (Sporting Lisbon) left footed shot from the centre of the box to the top left corner. Assisted by Luis Suárez.",
+     "play": {
+      "id": "47236164",
+      "type": {
+       "id": "70",
+       "text": "Goal",
+       "type": "goal"
+      },
+      "text": "Goal! Sporting Lisbon 2, Bodø/Glimt 0. Pote (Sporting Lisbon) left footed shot from the centre of the box to the top left corner. Assisted by Luis Suárez.",
+      "shortText": "Pedro Gonçalves Goal",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 3635.0,
+       "displayValue": "61'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Pedro Gonçalves"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:04:11Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.138,
+      "fieldPositionY": 0.438,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.475
+     }
+    },
+    {
+     "sequence": 71,
+     "time": {
+      "value": 3773.0,
+      "displayValue": "63'"
+     },
+     "text": "Offside, Sporting Lisbon. Pote is caught offside.",
+     "play": {
+      "id": "47236179",
+      "type": {
+       "id": "68",
+       "text": "Offside",
+       "type": "offside"
+      },
+      "text": "Offside, Sporting Lisbon. Pote is caught offside.",
+      "shortText": "Luis Suárez Offside",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 3773.0,
+       "displayValue": "63'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:06:28Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.268,
+      "fieldPositionY": 0.679,
+      "fieldPosition2X": 0.082,
+      "fieldPosition2Y": 0.058
+     }
+    },
+    {
+     "sequence": 72,
+     "time": {
+      "value": 3811.0,
+      "displayValue": "64'"
+     },
+     "text": "Substitution, Sporting Lisbon. Zeno Debast replaces Eduardo Quaresma.",
+     "play": {
+      "id": "47236176",
+      "type": {
+       "id": "76",
+       "text": "Substitution",
+       "type": "substitution"
+      },
+      "text": "Substitution, Sporting Lisbon. Zeno Debast replaces Eduardo Quaresma.",
+      "shortText": "Zeno Debast Substitution",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 3811.0,
+       "displayValue": "64'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Zeno Debast"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Eduardo Quaresma"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:07:06Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 73,
+     "time": {
+      "value": 3876.0,
+      "displayValue": "65'"
+     },
+     "text": "Offside, Sporting Lisbon. Pote is caught offside.",
+     "play": {
+      "id": "47236183",
+      "type": {
+       "id": "68",
+       "text": "Offside",
+       "type": "offside"
+      },
+      "text": "Offside, Sporting Lisbon. Pote is caught offside.",
+      "shortText": "Zeno Debast Offside",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 3876.0,
+       "displayValue": "65'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Zeno Debast"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:08:11Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.698,
+      "fieldPositionY": 0.443,
+      "fieldPosition2X": 0.238,
+      "fieldPosition2Y": 0.236
+     }
+    },
+    {
+     "sequence": 78,
+     "time": {
+      "value": 4063.0,
+      "displayValue": "68'"
+     },
+     "text": "Substitution, Sporting Lisbon. Nuno Santos replaces Pote.",
+     "play": {
+      "id": "47236191",
+      "type": {
+       "id": "76",
+       "text": "Substitution",
+       "type": "substitution"
+      },
+      "text": "Substitution, Sporting Lisbon. Nuno Santos replaces Pote.",
+      "shortText": "Nuno Santos Substitution",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 4063.0,
+       "displayValue": "68'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Nuno Santos"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Pedro Gonçalves"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:11:18Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 88,
+     "time": {
+      "value": 4495.0,
+      "displayValue": "75'"
+     },
+     "text": "Penalty conceded by Fredrik Bjørkan (Bodø/Glimt) with a handball in the penalty area."
+    },
+    {
+     "sequence": 89,
+     "time": {
+      "value": 4593.0,
+      "displayValue": "77'"
+     },
+     "text": "VAR Decision: Penalty Sporting Lisbon.",
+     "play": {
+      "id": "47236232",
+      "type": {
+       "id": "172",
+       "text": "VAR - Referee decision cancelled",
+       "type": "var---referee-decision-cancelled"
+      },
+      "text": "VAR Decision: Penalty Sporting Lisbon.",
+      "shortText": "Iván Fresneda VAR - Referee deci",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 4593.0,
+       "displayValue": "77'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Iván Fresneda"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:20:07Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.0,
+      "fieldPositionY": 0.0,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.0
+     }
+    },
+    {
+     "sequence": 90,
+     "time": {
+      "value": 4669.0,
+      "displayValue": "78'"
+     },
+     "text": "Goal! Sporting Lisbon 3, Bodø/Glimt 0. Luis Suárez (Sporting Lisbon) converts the penalty with a right footed shot to the bottom left corner.",
+     "play": {
+      "id": "47236233",
+      "type": {
+       "id": "98",
+       "text": "Penalty - Scored",
+       "type": "penalty---scored"
+      },
+      "text": "Goal! Sporting Lisbon 3, Bodø/Glimt 0. Luis Suárez (Sporting Lisbon) converts the penalty with a right footed shot to the bottom left corner.",
+      "shortText": "Luis Suárez Penalty - Scored",
+      "period": {
+       "number": 2
+      },
+      "clock": {
+       "value": 4669.0,
+       "displayValue": "78'"
+      },
+      "team": {
+       "displayName": "Sporting CP"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Luis Suárez"
+        }
+       }
+      ],
+      "source": {
+       "id": "38",
+       "description": "SA.ENVOY"
+      },
+      "wallclock": "2026-03-17T19:21:24Z",
+      "goalPositionX": 0.0,
+      "goalPositionY": 0.0,
+      "fieldPositionX": 0.23,
+      "fieldPositionY": 0.5,
+      "fieldPosition2X": 0.0,
+      "fieldPosition2Y": 0.474
+     }
+    },
+    {
+     "sequence": 96,
+     "time": {
+      "value": 4784.0,
+      "displayValue": "80'"
+     },
+     "text": "Corner, Sporting Lisbon. Conceded by Nikita Haikin."
+    },
+    {
+     "sequence": 101,
+     "time": {
+      "value": 4973.0,
+      "displayValue": "83'"
+     },
+     "text": "Attempt blocked. Nuno Santos (Sporting Lisbon) left footed shot from outside the box is blocked."
+    },
+    {
+     "sequence": 128,
+     "time": {
+      "value": 5988.0,
+      "displayValue": "100'"
+     },
+     "text": "Delay in match because of an injury Gonçalo Inácio (Sporting Lisbon)."
+    },
+    {
+     "sequence": 129,
+     "time": {
+      "value": 6059.0,
+      "displayValue": "101'"
+     },
+     "text": "Delay over. They are ready to continue."
+    }
+   ]
+  }
+ },
+ {
+  "league": "uefa.champions",
+  "season": 2005,
+  "event": "192152",
+  "why": "2005, text only",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "167",
+         "displayName": "Lyon",
+         "shortDisplayName": "Lyon",
+         "name": "Lyon",
+         "location": "Lyon",
+         "abbreviation": "LYON"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "148",
+         "displayName": "PSV Eindhoven",
+         "shortDisplayName": "PSV",
+         "name": "PSV Eindhoven",
+         "location": "PSV Eindhoven",
+         "abbreviation": "PSV"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "team": {
+      "id": "167",
+      "displayName": "Lyon"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "2749",
+        "displayName": "Cris"
+       }
+      },
+      {
+       "athlete": {
+        "id": "42021",
+        "displayName": "François Clerc"
+       }
+      },
+      {
+       "athlete": {
+        "id": "10624",
+        "displayName": "Florent Malouda"
+       }
+      },
+      {
+       "athlete": {
+        "id": "12630",
+        "displayName": "Juninho"
+       }
+      },
+      {
+       "athlete": {
+        "id": "9498",
+        "displayName": "Tiago"
+       }
+      },
+      {
+       "athlete": {
+        "id": "11833",
+        "displayName": "John Carew"
+       }
+      },
+      {
+       "athlete": {
+        "id": "8036",
+        "displayName": "Sylvain Wiltord"
+       }
+      },
+      {
+       "athlete": {
+        "id": "10536",
+        "displayName": "Benoît Pedretti"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "team": {
+      "id": "148",
+      "displayName": "PSV Eindhoven"
+     },
+     "roster": [
+      {
+       "athlete": {
+        "id": "52662",
+        "displayName": "Alex"
+       }
+      },
+      {
+       "athlete": {
+        "id": "76731",
+        "displayName": "Jason Culina"
+       }
+      },
+      {
+       "athlete": {
+        "id": "12692",
+        "displayName": "Phillip Cocu"
+       }
+      },
+      {
+       "athlete": {
+        "id": "69148",
+        "displayName": "Timmy Simons"
+       }
+      },
+      {
+       "athlete": {
+        "id": "59459",
+        "displayName": "Ibrahim Afellay"
+       }
+      },
+      {
+       "athlete": {
+        "id": "76732",
+        "displayName": "Arouna Koné"
+       }
+      },
+      {
+       "athlete": {
+        "id": "33761",
+        "displayName": "Jefferson Farfán"
+       }
+      },
+      {
+       "athlete": {
+        "id": "21583",
+        "displayName": "DaMarcus Beasley"
+       }
+      },
+      {
+       "athlete": {
+        "id": "76733",
+        "displayName": "Mika Väyrynen"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "sequence": 0,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "Lineups are announced and players are warming up."
+    },
+    {
+     "sequence": 1,
+     "time": {
+      "value": 0.0,
+      "displayValue": ""
+     },
+     "text": "First Half begins."
+    },
+    {
+     "sequence": 2,
+     "time": {
+      "value": 60.0,
+      "displayValue": "1'"
+     },
+     "text": "Foul by Jefferson Farfán (PSV)."
+    },
+    {
+     "sequence": 3,
+     "time": {
+      "value": 60.0,
+      "displayValue": "1'"
+     },
+     "text": "Cris (Lyon) wins a free kick in the defensive half."
+    },
+    {
+     "sequence": 4,
+     "time": {
+      "value": 180.0,
+      "displayValue": "3'"
+     },
+     "text": "Hand ball by Arouna Koné (PSV)."
+    },
+    {
+     "sequence": 5,
+     "time": {
+      "value": 180.0,
+      "displayValue": "3'"
+     },
+     "text": "Foul by John Carew (Lyon)."
+    },
+    {
+     "sequence": 6,
+     "time": {
+      "value": 180.0,
+      "displayValue": "3'"
+     },
+     "text": "Alex (PSV) wins a free kick in the defensive half."
+    },
+    {
+     "sequence": 7,
+     "time": {
+      "value": 180.0,
+      "displayValue": "3'"
+     },
+     "text": "Attempt blocked. Juninho Pernambucano (Lyon) right footed shot from outside the box is blocked. Assisted by Sylvain Wiltord."
+    },
+    {
+     "sequence": 12,
+     "time": {
+      "value": 420.0,
+      "displayValue": "7'"
+     },
+     "text": "Attempt missed. Juninho Pernambucano (Lyon) right footed shot from outside the box misses to the left from a direct free kick."
+    },
+    {
+     "sequence": 23,
+     "time": {
+      "value": 720.0,
+      "displayValue": "12'"
+     },
+     "text": "Juninho Pernambucano (Lyon) is shown the yellow card for a bad foul."
+    },
+    {
+     "sequence": 25,
+     "time": {
+      "value": 840.0,
+      "displayValue": "14'"
+     },
+     "text": "Attempt missed. John Carew (Lyon) left footed shot from outside the box misses to the right."
+    },
+    {
+     "sequence": 28,
+     "time": {
+      "value": 960.0,
+      "displayValue": "16'"
+     },
+     "text": "Attempt blocked. Francois Clerc (Lyon) right footed shot from the right side of the box is blocked. Assisted by Tiago."
+    },
+    {
+     "sequence": 29,
+     "time": {
+      "value": 960.0,
+      "displayValue": "16'"
+     },
+     "text": "Corner,  Lyon. Conceded by Arouna Koné."
+    },
+    {
+     "sequence": 33,
+     "time": {
+      "value": 1140.0,
+      "displayValue": "19'"
+     },
+     "text": "Ibrahim Afellay (PSV) is shown the yellow card for a bad foul."
+    },
+    {
+     "sequence": 36,
+     "time": {
+      "value": 1320.0,
+      "displayValue": "22'"
+     },
+     "text": "Corner,  Lyon. Conceded by Phillip Cocu."
+    },
+    {
+     "sequence": 39,
+     "time": {
+      "value": 1560.0,
+      "displayValue": "26'"
+     },
+     "text": "Goal!  Lyon 1, PSV 0. Tiago (Lyon) left footed shot from very close range to the top left corner. Assisted by Florent Malouda with a cross."
+    },
+    {
+     "sequence": 46,
+     "time": {
+      "value": 1740.0,
+      "displayValue": "29'"
+     },
+     "text": "Attempt saved. John Carew (Lyon) right footed shot from outside the box is saved in the bottom left corner. Assisted by Cris."
+    },
+    {
+     "sequence": 49,
+     "time": {
+      "value": 2160.0,
+      "displayValue": "36'"
+     },
+     "text": "Attempt saved. Juninho Pernambucano (Lyon) right footed shot from outside the box is saved in the bottom left corner."
+    },
+    {
+     "sequence": 51,
+     "time": {
+      "value": 2160.0,
+      "displayValue": "36'"
+     },
+     "text": "Hand ball by Cris (Lyon)."
+    },
+    {
+     "sequence": 54,
+     "time": {
+      "value": 2340.0,
+      "displayValue": "39'"
+     },
+     "text": "Offside, PSV. Timmy Simons tries a through ball, but Arouna Koné is caught offside."
+    },
+    {
+     "sequence": 60,
+     "time": {
+      "value": 2580.0,
+      "displayValue": "43'"
+     },
+     "text": "Second yellow card to Phillip Cocu (PSV) for a bad foul."
+    },
+    {
+     "sequence": 72,
+     "time": {
+      "value": 2700.0,
+      "displayValue": "45'"
+     },
+     "text": "Goal!  Lyon 2, PSV 0. Tiago (Lyon) left footed shot from the left side of the box to the centre of the goal."
+    },
+    {
+     "sequence": 81,
+     "time": {
+      "value": 3480.0,
+      "displayValue": "58'"
+     },
+     "text": "Substitution, PSV. DaMarcus Beasley replaces Jefferson Farfán."
+    },
+    {
+     "sequence": 82,
+     "time": {
+      "value": 3480.0,
+      "displayValue": "58'"
+     },
+     "text": "Substitution, PSV. Mika Väyrynen replaces Jason Culina."
+    },
+    {
+     "sequence": 102,
+     "time": {
+      "value": 4740.0,
+      "displayValue": "79'"
+     },
+     "text": "Offside, Lyon. Benoit Pedretti tries a through ball, but Sylvain Wiltord is caught offside."
     }
    ]
   }

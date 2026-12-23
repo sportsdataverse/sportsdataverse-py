@@ -130,7 +130,7 @@ Summary.
 | `red_cards` | Int64 | Red cards shown to the player, a second yellow included. |
 | `saves` | Int64 | Saves by the goalkeeper; null for other players. |
 | `shots_faced` | Int64 | Shots faced while in goal; 0 for outfield players. |
-| `goals_conceded` | Int64 | Goals conceded while in goal; 0 for outfield players. |
+| `goals_conceded` | Int64 | Goals conceded, as ESPN lists it. Most matches give outfield players their side's total too, so read it for goalkeepers. |
 
 **key_events**
 
