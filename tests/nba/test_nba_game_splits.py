@@ -326,10 +326,31 @@ def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pyt
     box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "three_point_field_goals_attempted").iter_rows())
     # the text that names no three either ("misses 26-foot jumper", "jump shot"), as those seasons print it
     text = pl.col("text").str.replace(r"(?i)three point ", "")
-    for lost in (pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0):
+    every, half = pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0
+    for lost, empty in ((every, None), (half, None), (every, 0)):  # 2021-22 has 1,975 zeros among the nulls
         pbp = f["pbp"].with_columns(
-            pl.when(lost).then(None).otherwise("points_attempted").alias("points_attempted"),
+            pl.when(lost).then(empty).otherwise("points_attempted").alias("points_attempted"),
             pl.when(lost).then(text).otherwise("text").alias("text"),
         )
         got = dict(gs.team_game_splits(pbp, league="nba").select("team_id", "fg3_fga").iter_rows())
         assert got == box
+
+
+def test_a_frame_without_locations_still_reads_its_threes(monkeypatch: pytest.MonkeyPatch) -> None:
+    pbp = _frames(monkeypatch, "nba", "summary_nba.json")["pbp"]
+    bare = pbp.drop("x_legacy", "y_legacy")
+    assert bare.select(gs._three(bare)).to_series().sum() == pbp.select(gs._three(pbp)).to_series().sum() > 0
+
+
+def test_a_shot_placed_at_the_far_basket_is_not_a_three() -> None:
+    # WBB 2023-24, no points_attempted: Kate Martin's layup sits 84 feet from the hoop. Lowry's
+    # shot (NBA 2021-22, points_attempted 0) is a three by its spot
+    pbp = pl.DataFrame(
+        {
+            "text": ["Kate Martin made Layup. Assisted by Caitlin Clark.", "Kyle Lowry makes running pullup jump shot"],
+            "points_attempted": [None, 0],
+            "x_legacy": [-30.0, 10.0],
+            "y_legacy": [840.0, 250.0],
+        }
+    )
+    assert pbp.select(gs._three(pbp)).to_series().to_list() == [False, True]

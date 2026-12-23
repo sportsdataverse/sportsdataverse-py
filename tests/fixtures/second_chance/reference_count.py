@@ -51,7 +51,7 @@ def _three(r: dict) -> bool:
     if re.search(r"\b(2[4-9]|[3-9]\d)-foot", x):
         return True
     across, out = r.get("coordinate_x_raw"), r.get("coordinate_y_raw")  # feet, the hoop at (25, 0)
-    if across is None or out is None or min(across, out) < -1000:
+    if across is None or out is None or min(across, out) < -1000 or out >= 70:  # 70 feet out: the wrong basket
         return False
     return abs(across - 25) >= 22 or math.hypot(across - 25, out) >= 23.75
 

@@ -209,17 +209,21 @@ def _shot_kind() -> pl.Expr:
 def _three(pbp: pl.DataFrame) -> pl.Expr:
     """A three: ``points_attempted`` 3 where the play has it; otherwise the text and the location.
 
-    ESPN left ``points_attempted`` empty on most NBA shots of 2020-21 to 2023-24, so it is read play by play.
+    ESPN left ``points_attempted`` null (some 0) on most NBA shots of 2020-21 to 2023-24, so it is read play by play.
     Older NBA misses read "misses 25-foot" or nothing, so without ``points_attempted`` a shot whose
     text gives 24 feet or more, or that sits 22 feet or more to the side or 23.75 feet or more out
     (past every league's arc), is a three unless the text says "two point".
     """
     txt = pl.col("text").fill_null("")
-    x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
-    beyond = ((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)).fill_null(False)
-    told = (txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot") | beyond) & ~txt.str.contains("(?i)two point")
+    told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
+    if {"x_legacy", "y_legacy"} <= set(pbp.columns):
+        x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
+        # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
+        told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
+    told &= ~txt.str.contains("(?i)two point")
     if "points_attempted" in pbp.columns:
-        told = pl.coalesce(pl.col("points_attempted") == 3, told)
+        value = pl.col("points_attempted")
+        told = pl.when(value.is_in([2, 3])).then(value == 3).otherwise(told)
     return txt.str.contains("(?i)three point") | told
 
 
