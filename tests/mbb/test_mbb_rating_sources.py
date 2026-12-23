@@ -66,6 +66,8 @@ def test_a_division_one_team_espn_gives_no_conference_is_kept():
     assert src.division_one_games(schedule).height == 35
     # with too few such games it is an opponent from outside Division I
     assert src.division_one_games(schedule.head(19)).height == 0
+    # a game repeated in the frame counts once
+    assert src.division_one_games(pl.concat([schedule.head(19)] * 2)).height == 0
 
 
 @pytest.mark.parametrize("season", [2012, 2014])

@@ -66,16 +66,20 @@ def division_one_games(raw_schedule: pl.DataFrame) -> pl.DataFrame:
     if raw_schedule.is_empty():
         return raw_schedule
     known = set(college_teams(normalize_college_schedule(raw_schedule)).select("season", "team_id").iter_rows())
-    keys = raw_schedule.select(
-        pl.col("season").cast(pl.Int64), id_text(raw_schedule, "home_id"), id_text(raw_schedule, "away_id")
-    ).rows()
+    games = raw_schedule.select(
+        "game_id",
+        pl.col("season").cast(pl.Int64),
+        id_text(raw_schedule, "home_id"),
+        id_text(raw_schedule, "away_id"),
+    )
+    keys = games.drop("game_id").rows()
     against = Counter(
         team
-        for s, h, a in keys
+        for s, h, a in games.unique("game_id").drop("game_id").iter_rows()
         for team, opponent in (((s, h), (s, a)), ((s, a), (s, h)))
         if team not in known and opponent in known
     )
-    known |= {team for team, games in against.items() if games >= _MIN_D1_GAMES}
+    known |= {team for team, count in against.items() if count >= _MIN_D1_GAMES}
     both = [(s, h) in known and (s, a) in known for s, h, a in keys]
     return raw_schedule.filter(pl.Series(both, dtype=pl.Boolean))
 
