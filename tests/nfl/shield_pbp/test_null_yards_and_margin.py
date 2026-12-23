@@ -55,10 +55,12 @@ def test_a_good_two_point_try_gains_two(name, play):
     assert _build(name).filter(pl.col("play_id") == play)["yards_gained"].to_list() == [2]
 
 
-def test_a_delay_notice_with_no_team_does_not_set_the_wp_before_it():
-    # the notice has no margin to score; scored anyway, it put -0.10 of wpa on the extra point before it
-    game = enrich_nfl_pbp(_build("2025_01_CAR_JAX"), method="lead_diff")
-    assert abs(game.filter(pl.col("play_id") == 1267)["wpa"][0]) < 0.01
+def test_a_note_with_no_team_does_not_set_the_values_before_it():
+    # play 582 is a note with a down and no team; scored anyway, it left the failed fourth down before it with
+    # +0.56 of wpa (nflverse -0.08) and -0.28 of epa (nflverse -1.57), and took +2.55 of epa itself (nflverse 0)
+    game = enrich_nfl_pbp(_build("2003_09_NO_TB"), method="lead_diff").filter(pl.col("play_id").is_in([563, 582]))
+    (wpa, epa), note = game.select("wpa", "epa").rows()[0], game["epa"][1]
+    assert wpa < 0 and epa < -1 and note == pytest.approx(0, abs=1e-6)
 
 
 def test_espn_yardage_on_grounding_and_interceptions():
@@ -67,4 +69,4 @@ def test_espn_yardage_on_grounding_and_interceptions():
     assert _stat_yardage("PASS", {"yardsGained": -10}, grounding) == -10
     assert _stat_yardage("PASS", {"yardsGained": -10}, {**grounding, "penalty": 0}) == 0
     pick = {"interception": 1, "return_yards": 22, "yards_gained": 0}
-    assert _stat_yardage("INTERCEPTION", {"yardsGained": 0}, pick) == 22
+    assert _stat_yardage("PASS", {"yardsGained": 5}, pick) == 22

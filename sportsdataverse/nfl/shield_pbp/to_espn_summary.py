@@ -265,7 +265,7 @@ def _stat_yardage(play_type: str, play: Mapping[str, Any], row: Mapping[str, Any
     if row.get("interception"):
         return int(row.get("return_yards") or 0)
     if row.get("incomplete_pass") and row.get("penalty"):
-        # intentional grounding: the parser's yardage is nflfastR's 0, ESPN books the spot of the foul
+        # mostly intentional grounding: the parser's yardage is nflfastR's 0, the feed's is the loss ESPN books
         return int(play.get("yardsGained") or 0)
     if play_type in ("PASS", "RUSH", "SACK") and row.get("yards_gained") is not None:
         return int(row["yards_gained"])
