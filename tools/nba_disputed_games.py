@@ -1,0 +1,135 @@
+"""Compare the four historical score disputes with fresh captures without changing them.
+
+Run python -m tools.nba_disputed_games DIRECTORY against the flat files documented
+in tests/fixtures/nba_disputes/README.md. A clean diagnostic still needs a new fit
+and independent control checks before publication.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from collections import Counter
+from pathlib import Path
+
+import polars as pl
+
+GAMES = {1997: ("0029600070", "0029600332", "0029600370"), 2004: ("0020300778",)}
+OFF = [f"off_player_{i}" for i in range(1, 6)]
+DEF = [f"def_player_{i}" for i in range(1, 6)]
+
+
+def _lineup(row: dict, team: int, scorer: int, roster: dict[int, int]) -> bool:
+    players = [row[c] for c in OFF + DEF]
+    return (
+        len(set(players)) == 10
+        and scorer in players[:5]
+        and all(roster.get(p) == team for p in players[:5])
+        and all(p in roster and roster[p] != team for p in players[5:])
+    )
+
+
+def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, roster: dict[int, int]) -> tuple:
+    """Cross-check the running score and both published views of each scoring lineup."""
+    rows = {r["possession_number"]: r for r in possessions.iter_rows(named=True)}
+    if not rows or len(rows) != possessions.height or events["order_index"].n_unique() != events.height:
+        raise ValueError("Missing or duplicate possession or event key")
+    scores: Counter = Counter()
+    by_player: Counter = Counter()
+    unresolved = []
+    previous = 0
+    for event in events.sort("order_index").iter_rows(named=True):
+        total = event["points_total"]
+        if not total or total == previous:
+            continue
+        team, scorer = event["team_id"], event["person_id"]
+        delta = total - previous
+        if delta not in (1, 2, 3) or team not in teams or not scorer:
+            raise ValueError("Unattributed scoring event")
+        by_player[team, scorer] += delta
+        scores[team] += delta
+        if tuple(scores[t] for t in teams) != (int(event["score_home"]), int(event["score_away"])):
+            raise ValueError("Event attribution contradicts running score")
+        row = rows.get(event["possession_number"])
+        if (
+            row is None
+            or row["offense_team_id"] != team
+            or row["defense_team_id"] != teams[1 - teams.index(team)]
+            or not _lineup(row, team, scorer, roster)
+            or not _lineup(event, team, scorer, roster)
+            or any({event[c] for c in side} != {row[c] for c in side} for side in (OFF, DEF))
+        ):
+            unresolved.append(event["order_index"])
+        previous = total
+    return scores, by_player, unresolved
+
+
+def inspect_game(directory: Path, year: int, game_id: str) -> dict:
+    """Keep official totals, lineup exceptions and scorer deltas independent."""
+
+    def read(stem: str) -> pl.DataFrame:
+        return pl.scan_parquet(directory / f"{stem}_{year}.parquet").filter(pl.col("game_id") == game_id).collect()
+
+    schedule = read("nba_schedule")
+    player_log = read("player_game_logs")
+    team_log = read("team_game_logs")
+    events = read("nba_play_by_play")
+    possessions = read("nba_possessions")
+    if schedule.height != 1 or team_log.height != 2 or events.is_empty():
+        raise ValueError(f"{game_id}: missing or duplicate game sources")
+    game = schedule.row(0, named=True)
+    teams = (game["home_team_id"], game["away_team_id"])
+    roster = dict(player_log.select("player_id", "team_id").iter_rows())
+    if len(roster) != player_log.height or None in roster or set(roster.values()) != set(teams):
+        raise ValueError(f"{game_id}: inconsistent player roster")
+    if (
+        player_log["pts"].null_count()
+        or possessions["points"].null_count()
+        or set(possessions["offense_team_id"]) != set(teams)
+    ):
+        raise ValueError(f"{game_id}: incomplete totals or unknown team")
+    scores, by_player, unresolved = _scoring(events, possessions, teams, roster)
+    official = {(t, p): pts for t, p, pts in player_log.select("team_id", "player_id", "pts").iter_rows()}
+    result = {}
+    for side in ("home", "away"):
+        team = game[f"{side}_team_id"]
+        logged = team_log.filter(pl.col("team_id") == team)["pts"].item()
+        if logged != game[f"{side}_pts"] or logged != sum(v for (t, _), v in official.items() if t == team):
+            raise ValueError(f"{game_id}: inconsistent official scores")
+        compiled = possessions.filter(pl.col("offense_team_id") == team)["points"].sum()
+        result[side] = {
+            "team_id": team,
+            "official": logged,
+            "possessions": compiled,
+            "events": scores[team],
+            "events_minus_possessions": scores[team] - compiled,
+            "official_minus_events_by_player": {
+                str(p): official.get((t, p), 0) - by_player[t, p]
+                for t, p in sorted(official.keys() | by_player.keys())
+                if t == team and official.get((t, p), 0) != by_player[t, p]
+            },
+        }
+    return {
+        "game_id": game_id,
+        "plays": len(events),
+        "rows": len(possessions),
+        **result,
+        "review_order_indices": unresolved,
+    }
+
+
+def disputed(game: dict) -> bool:
+    """Never let equal team totals hide player or lineup discrepancies."""
+    return bool(game["review_order_indices"]) or any(
+        side["official_minus_events_by_player"] or side["events_minus_possessions"]
+        for side in (game["home"], game["away"])
+    )
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path)
+    args = parser.parse_args()
+    results = [inspect_game(args.directory, season, gid) for season, ids in GAMES.items() for gid in ids]
+    print(json.dumps(results, indent=2))
+    raise SystemExit(int(any(disputed(result) for result in results)))
