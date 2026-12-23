@@ -199,8 +199,8 @@ SportsDataverse builds on and complements two neighboring communities:
 - New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — 40 executed
   example notebooks (Quickstart, one per sport, and tours of international basketball,
   European and college hockey, tennis, motorsport, fighting, rugby, cricket and golf tours,
-  prediction markets, ESPN Fantasy, plotting with sdvplot and more) rendered as pages with real outputs. They are re-executed weekly
-  (`tutorials-refresh`) and run nightly under `nbmake`, so they stay in sync with the API; the source notebooks live under
+  prediction markets, ESPN Fantasy, plotting with sdvplot and more) rendered as pages with real outputs. All are re-executed weekly
+  (`tutorials-refresh`) and 01 to 32 also run nightly under `nbmake`, so they stay in sync with the API; the source notebooks live under
   `examples/notebooks/`.
 - After tennis, NASCAR, the UFC, rugby, cricket or a golf tour? The
   [league and tour feeds guide](guides/families/league-feeds.md) lists the sources, their limits and the credits they ask for.

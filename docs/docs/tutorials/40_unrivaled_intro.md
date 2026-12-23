@@ -101,7 +101,8 @@ games.filter(pl.col("playoffs") == True).select("game_date", "event", "away_team
 ## How a game ends
 
 The fourth quarter isn't timed. It is played to a target score, so its clock counts **up** and `clock_counts_up` is true. The closing "End of 4th
-Quarter" row carries its own clock value, so read the end of the game from the last basket. Someone always makes the last shot.
+Quarter" row carries its own clock value, so read the end of the game from the last score. Here that
+is a free throw worth two points.
 
 
 ```python

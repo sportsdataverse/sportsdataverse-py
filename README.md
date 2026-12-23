@@ -342,14 +342,14 @@ under [`examples/notebooks/`](examples/notebooks):
 | `30_recruiting_intro.ipynb` | 247Sports recruiting: class rankings, the transfer portal, expert predictions |
 | `31_ratings_and_fantasy_intro.ipynb` | Published NBA and college ratings, and Sleeper fantasy football |
 | `32_injuries_weather_intro.ipynb` | NBA and WNBA injury reports, game weather, Summer League and Olympic basketball |
-| `33_tennis_intro.ipynb` | ATP and WTA results and rankings, and the WTA's own tournament list; is losing the first set the end? |
+| `33_tennis_intro.ipynb` | ATP and WTA results, ATP rankings and the WTA's own tournament list; is losing the first set the end? |
 | `34_motorsport_intro.ipynb` | NASCAR, IndyCar and MotoGP: races, standings and grid spots; how much is pole worth? |
 | `35_mma_boxing_intro.ipynb` | UFC results, scorecards and strikes by round, boxing title fights and reigns; how long does a champion last? |
 | `36_rugby_afl_intro.ipynb` | World Rugby, the NRL, the AFL and Squiggle's tipsters; which model should you copy in a tipping pool? |
 | `37_cricket_intro.ipynb` | Cricsheet's open ball-by-ball files; who should bowl the last four overs? |
 | `38_golf_tours_intro.ipynb` | LPGA, Epson, Ladies European Tour, DP World Tour and amateur rankings; when is the draw worth strokes? |
 | `39_volleyball_netball_ncaa_intro.ipynb` | FIVB volleyball, netball, and the bracket of any NCAA championship; does momentum win the fifth set? |
-| `40_unrivaled_intro.ipynb` | Unrivaled 3-on-3 basketball: schedule, standings, player statistics and plays; who will score this season? |
+| `40_unrivaled_intro.ipynb` | Unrivaled 3-on-3 basketball: schedule, standings, player statistics and plays; do WNBA scorers score there too? |
 
 ## **Using with AI agents**
 

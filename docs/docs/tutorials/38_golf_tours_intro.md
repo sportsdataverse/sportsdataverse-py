@@ -338,7 +338,7 @@ colors = ["#d95f02" if abs(values[i]) >= 1 else "#9db4c0" for i in order]
 ax.barh([labels[i] for i in order], [values[i] for i in order], color=colors)
 ax.axvline(0, color="#444444", linewidth=1)
 ax.set_xlabel("Late half's average minus the early half's (strokes)")
-ax.set_title("A one-stroke gap is common, three strokes is rare", loc="left", fontweight="bold")
+ax.set_title("Gaps of a stroke are common, only one was near three", loc="left", fontweight="bold")
 ax.spines[["top", "right"]].set_visible(False)
 plt.show()
 ```
@@ -351,7 +351,8 @@ plt.show()
 
 **The answer:** sometimes, and you can check. In Thursday's round of the Ford Women's NSW Open the draw was worth almost three strokes, which luck
 doesn't explain. The widest gap at the other tournaments was two strokes. But gaps of a stroke were common: six rounds in fourteen at the other tournaments, where luck alone
-would give about one. So the draw does matter more often than chance, usually by a stroke, and a cut missed by two is more than it normally explains.
+would give about one. So the two halves do differ more often than chance, usually by about a stroke, and a cut missed by two is more than that normally
+explains.
 
 Two things this can't see. It doesn't know the weather, only the scores. And the halves aren't always equal in skill: a tour can put its
 stars out at the times that suit television. The two halves usually swap times on day two, so a stronger half shows up as two gaps, one each way.

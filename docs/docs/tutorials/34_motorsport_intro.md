@@ -118,7 +118,8 @@ points.join(wins, left_on="driver_id", right_on="winner_driver_id", how="left").
 
 
 
-`races_won` can be higher than the table's own `wins`: the race list also holds exhibitions such as the Clash, which pay no points.
+`races_won` can be higher than the table's own `wins`: the race list also holds the Clash and the two Daytona qualifying races, which don't count as
+wins.
 
 ## IndyCar
 
@@ -244,8 +245,8 @@ by_track(learn)
     │ str           ┆ u32   ┆ f64       ┆ f64        ┆ f64             │
     ╞═══════════════╪═══════╪═══════════╪════════════╪═════════════════╡
     │ Road Course   ┆ 33    ┆ 0.45      ┆ 0.67       ┆ 0.03            │
-    │ Street Course ┆ 21    ┆ 0.24      ┆ 0.48       ┆ 0.29            │
     │ Oval          ┆ 27    ┆ 0.07      ┆ 0.48       ┆ 0.07            │
+    │ Street Course ┆ 21    ┆ 0.24      ┆ 0.48       ┆ 0.29            │
     └───────────────┴───────┴───────────┴────────────┴─────────────────┘
 
 
@@ -324,8 +325,8 @@ plt.show()
 
 
 **The answer:** on a road course, pick from the front of the grid: about two winners in three started in the top three, in the older seasons
-and in the newer ones. On ovals and city streets it was nearer half, so look beyond the front row there. Don't read anything into which of those
-two is lower: they were level in the older seasons.
+and in the newer ones. On ovals and city streets it was nearer half. Pole itself is worth most on a road course, where it won 45% of the older races and
+33% of the newer ones. On city streets it won about one in four, and on ovals only 7% both times, so on an oval look beyond the pole-sitter.
 
 Two things this can't see. The best car usually starts at the front *because* it is the best car, so this is not what moving up two places
 would buy you. And one team winning everything for a season moves these numbers, whatever the track.

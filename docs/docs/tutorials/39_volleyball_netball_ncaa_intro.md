@@ -156,7 +156,7 @@ they?
 ### 1. Two seasons of matches
 
 One call takes a range of dates, so this is two requests. The feed covers world and continental events and some national leagues. Learn from
-one season and check on the next.
+one season and check on the next. The federation's test events can stay in: they add one five-setter a year.
 
 
 ```python
@@ -303,10 +303,9 @@ plt.show()
 
 
 
-**The answer:** not on this evidence. The team that wins the fourth set wins the fifth 51% of the time, which is a coin flip. A team that came back from two sets
-down did no better than that in 2025 and won 60% in 2026. A figure that moves so much in a year isn't one to bet on, and with both seasons together
-its range starts just above 50%. The steadier clue is the dull one: the team that has scored more points over the four sets won 55% in the first
-season and 57.5% in the second.
+**The answer:** a little at most. The team that wins the fourth set wins the fifth 51% of the time, which is a coin flip. Teams that came back from two sets down
+won 56%, so they may have a small edge, but all of it came in 2026 and none in 2025, and with 460 matches that isn't settled. It is no bigger than the
+edge of a much duller clue: the team that has scored more points over the four sets also wins 56%, and it was ahead in both seasons.
 
 Two things this can't see. A fifth set is played to 15, not 25, so it is short enough for luck to matter more. And the feed mixes the Nations
 League with small national leagues, so a five-setter between unequal teams counts the same as a final.

@@ -212,7 +212,7 @@ tips.group_by("season").agg(models=pl.col("source").n_unique(), tips=pl.len()).j
 ### 2. Two ways to tip
 
 **Copy the champion:** take the model that got the most right last year, and follow it this year. If it skips a game, take the tip of last year's
-next best. **Follow the crowd:** tip whichever team most of the models tip, and flip a coin when they are level. Both use only what you knew before each
+next best. Models level at the top go in alphabetical order. **Follow the crowd:** tip whichever team most of the models tip, and flip a coin when they are level. Both use only what you knew before each
 game.
 
 

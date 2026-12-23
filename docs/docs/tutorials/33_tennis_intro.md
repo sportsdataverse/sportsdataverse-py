@@ -1,6 +1,6 @@
 ---
 title: Tennis tutorial
-description: "Every ATP and WTA result from ESPN in one call a season, with set scores and seeds, and the WTA's own feed for rankings, tournaments and match detail. No key needed."
+description: "Every ATP and WTA result from ESPN in one call a season, with set scores and seeds, and the WTA's own feed for tournaments and match detail. No key needed."
 sidebar_label: Tennis
 sidebar_position: 33
 custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/33_tennis_intro.ipynb
@@ -10,8 +10,8 @@ custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main
 
 > This page is the executed notebook [`33_tennis_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/33_tennis_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/33_tennis_intro.ipynb) to run it yourself.
 
-Every ATP and WTA result from ESPN in one call a season, with set scores and seeds, and the WTA's own feed for rankings, tournaments and
-match detail. No key needed.
+Every ATP and WTA result from ESPN in one call a season, with set scores and seeds, and the WTA's own feed for tournaments and match
+detail. No key needed.
 
 The page ends with a [recipe](#recipe-your-player-lost-the-first-set-is-it-over): a player drops the first set. How often do they
 still win?
@@ -315,7 +315,8 @@ by_score.pivot(on="match_type", index="loser_games", values="comeback").with_col
 
 ### 4. Try it on two seasons it hasn't seen
 
-A rate is only useful if it holds next year. Predict the number of comebacks in the two later seasons from the table above, then count them.
+A rate is only useful if it holds next year. Predict the comebacks in the two later seasons from the table above, then compare with what happened,
+separately for heavy, ordinary and close first sets.
 
 
 ```python
@@ -323,23 +324,28 @@ later = mark(pl.concat([singles(year) for year in (SEASON - 1, SEASON)], how="di
 check = later.join(
     by_score.select("match_type", "loser_games", expected="comeback"), on=["match_type", "loser_games"], how="inner"
 )
-check.group_by("match_type").agg(
-    matches=pl.len(), predicted=pl.col("expected").sum().round(0), actual=pl.col("comeback").sum()
-).sort("match_type")
+kind = pl.when(pl.col("loser_games") <= 1).then(pl.lit("6-0 or 6-1")).when(pl.col("loser_games") >= 5).then(pl.lit("7-5 or 7-6"))
+check.group_by("match_type", first_set=kind.otherwise(pl.lit("6-2 to 6-4"))).agg(
+    matches=pl.len(), predicted=pl.col("expected").mean().round(3), actual=pl.col("comeback").mean().round(3)
+).sort("match_type", "first_set")
 ```
 
 
 
 
-    shape: (2, 4)
-    ┌──────────────────┬─────────┬───────────┬────────┐
-    │ match_type       ┆ matches ┆ predicted ┆ actual │
-    │ ---              ┆ ---     ┆ ---       ┆ ---    │
-    │ str              ┆ u32     ┆ f64       ┆ u32    │
-    ╞══════════════════╪═════════╪═══════════╪════════╡
-    │ Men, best of 3   ┆ 6476    ┆ 1242.0    ┆ 1253   │
-    │ Women, best of 3 ┆ 12033   ┆ 2129.0    ┆ 2123   │
-    └──────────────────┴─────────┴───────────┴────────┘
+    shape: (6, 5)
+    ┌──────────────────┬────────────┬─────────┬───────────┬────────┐
+    │ match_type       ┆ first_set  ┆ matches ┆ predicted ┆ actual │
+    │ ---              ┆ ---        ┆ ---     ┆ ---       ┆ ---    │
+    │ str              ┆ str        ┆ u32     ┆ f64       ┆ f64    │
+    ╞══════════════════╪════════════╪═════════╪═══════════╪════════╡
+    │ Men, best of 3   ┆ 6-0 or 6-1 ┆ 596     ┆ 0.14      ┆ 0.156  │
+    │ Men, best of 3   ┆ 6-2 to 6-4 ┆ 3973    ┆ 0.18      ┆ 0.19   │
+    │ Men, best of 3   ┆ 7-5 or 7-6 ┆ 1907    ┆ 0.232     ┆ 0.212  │
+    │ Women, best of 3 ┆ 6-0 or 6-1 ┆ 2173    ┆ 0.119     ┆ 0.109  │
+    │ Women, best of 3 ┆ 6-2 to 6-4 ┆ 7433    ┆ 0.184     ┆ 0.183  │
+    │ Women, best of 3 ┆ 7-5 or 7-6 ┆ 2427    ┆ 0.208     ┆ 0.215  │
+    └──────────────────┴────────────┴─────────┴───────────┴────────┘
 
 
 
