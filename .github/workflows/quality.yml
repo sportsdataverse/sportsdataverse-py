@@ -92,6 +92,7 @@ jobs:
         run: >-
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
+          tests/mbb/test_exports.py
       - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
