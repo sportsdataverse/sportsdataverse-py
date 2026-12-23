@@ -57,7 +57,7 @@ TAGS = {
     "declined": r"\bdeclined\b",
     "offsetting": r"\boff-?setting\b",
     "no_play": r"\bno play\b",
-    "kickoff": r"\bkick-?off\b|\bon-?side\b|\bkicks? off\b",
+    "kickoff": r"\bkick-?off\b|\bon-?side\b|\bkick(?:s|ed)? off\b|\bkicks \{n\} yds from\b",
     "onside": r"\bon-?side\b",
     "punt": r"\bpunt(?:s|ed)?\b",
     "field_goal": r"\bfg\b|\bfield goal\b",
@@ -106,6 +106,10 @@ TAGS = {
     "accepted": r"\baccepted\b",
 }
 TAG_RE = {k: re.compile(v) for k, v in TAGS.items()}
+# CBS and Fox, 2017-20: a run is the play with no verb, "K.Vaughn to VAN 18 for 3 yards (D.Stiner)."
+BARE_RUN_RE = re.compile(
+    r"^\{p\} to (?:the )?(?:\{spot\}|\{[pt]\} \{n\}|\{n\}) for (?:\{n\} yds|no gain|(?:a )?loss)\b"
+)
 # A clause's kind: the first of these tags it carries. Actions before outcomes.
 KINDS = (
     "penalty", "timeout", "end_period", "kickoff", "punt", "field_goal", "extra_point", "two_point", "sack",
@@ -193,6 +197,8 @@ def tag_form(segs: list[str]) -> list[tuple[str, list[str]]]:
         is_try = low.startswith("(") and ("extra_point" in tags or "two_point" in tags)
         if is_try and not {"missed", "good"} & set(tags) and i > 0 and "touchdown" in out[i - 1][1]:
             tags.append("good")  # "({P} kick)" after a TD is a made try; failures say so
+        if i == 0 and BARE_RUN_RE.match(low) and tags and not {"penalty", "fumble", "return"} & set(tags):
+            tags.append("rush")
         prev_tags = out[i - 1][1] if i else []
         if (
             ("recovered" in prev_tags or "blocked" in prev_tags or "interception" in prev_tags)
@@ -308,6 +314,10 @@ def _selftest() -> int:
             ("fumbled by {J} {P} at {SPOT}", "fumble"),
             ("recovered by {T} {J} {P} at {SPOT}", "recovered"),
         ],
+        # CBS and Fox 2017-20 runs have no verb; Fox, CBS and Yahoo kickoffs have their own
+        "{P} to {SPOT} for {N} yds ({PLAYERS})": [("{P} to {SPOT} for {N} yds", "rush"), ("({PLAYERS})", "tackle")],
+        "{P} to {P} {N} for {N} yds": [("{P} to {P} {N} for {N} yds", "rush")],
+        "{T} kicked off, touchback": [("{T} kicked off", "kickoff"), ("touchback", "touchback")],
         # review S5: the two-point outcome stays with the attempt
         "two-point conversion attempt, {P} pass to {P} good": [
             ("two-point conversion attempt, {P} pass to {P} good", "two_point")
