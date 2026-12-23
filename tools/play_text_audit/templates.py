@@ -74,6 +74,8 @@ FORCE_VOCAB = frozenset(
         "Two-Point",
         "Two-point",
         "two-point",
+        "CONVERSION",
+        "ATTEMPT",
         "onside",
         "Onside",
         "ONSIDE",
