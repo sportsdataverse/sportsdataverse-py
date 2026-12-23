@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._common.espn_college_shots import college_shot_value
 from sportsdataverse.mbb.mbb_shot_quality_constants import get_constants, three_point_radius
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -354,9 +355,12 @@ def espn_shots_to_canonical(
     """ESPN ``load_mbb_shots`` frame -> the canonical shot frame.
 
     Field-goal attempts only (free throws and sentinel-coordinate rows are
-    dropped). ``point_value`` comes from ``score_value`` -- the release
-    populates it on misses too, and its ``type_text`` carries NO three-point
-    marker, so ``arc3`` is value-derived. Coordinates are re-based to the
+    dropped). ``point_value`` comes from ``score_value``, or from the play
+    type through 2013, when a miss has no ``score_value``
+    (:func:`~sportsdataverse._common.espn_college_shots.college_shot_value`);
+    ``type_text`` stops marking threes in 2020, so ``arc3`` is
+    value-derived. Those older seasons carry no coordinates, so they return
+    zero rows. Coordinates are re-based to the
     fitted basket origin and scaled to feet.
 
     Args:
@@ -379,9 +383,8 @@ def espn_shots_to_canonical(
     """
     if espn.is_empty():
         return pl.DataFrame(schema=CANONICAL_SHOT_SCHEMA)
-    fga = espn.filter(
-        (pl.col("type_text").str.contains("(?i)free throw") == False)  # noqa: E712
-        & pl.col("score_value").is_in([2, 3])
+    fga = espn.with_columns(college_shot_value().alias("score_value")).filter(
+        pl.col("score_value").is_not_null()
         & pl.col("coordinate_x_raw").is_not_null()
         & pl.col("coordinate_y_raw").is_not_null()
         & (pl.col("coordinate_x_raw").abs() < _COORD_SENTINEL)

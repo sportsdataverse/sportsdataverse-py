@@ -18,6 +18,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse._common.shot_rim import is_unlocated
 from sportsdataverse.nba import nba_game_expected as ge
 from sportsdataverse.nba import nba_game_page as gp
 
@@ -105,6 +106,20 @@ def test_port_reproduces_d9_on_the_2025_season(history: pl.DataFrame) -> None:
     assert got["n"] == want["n"] == 38_535
     for k in ("brier", "calibration", "calibration_2", "calibration_3"):
         assert math.isclose(got[k], want[k], rel_tol=1e-9), (k, got[k], want[k])
+
+
+def test_a_jumper_with_no_recorded_location_is_not_in_the_hoop_cell() -> None:
+    """2010 files unlocated shots at (0, 0) with distance 0; only the rim types may count in the hoop's square."""
+    day = dt.date(2010, 8, 1)  # the slice has no dates; one day before the scored one is enough for the window
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / "wnba_stats_shots_2010.parquet").with_columns(
+        game_date=pl.lit(day), made=pl.col("shot_result") == "Made"
+    )
+    away = shots.filter(is_unlocated(shots.columns))
+    square = (pl.col("x_legacy") / 25 + 0.5).floor() == 0, (pl.col("y_legacy") / 25 + 0.5).floor() == 0
+    hoop = shots.filter(*square, pl.col("shot_value") == 2).height
+    cells = ge.shot_cells(shots, day + dt.timedelta(days=1))
+    got = cells.filter((pl.col("i") == 0) & (pl.col("j") == 0) & (pl.col("shot_value") == 2))["n"].sum()
+    assert away.height == 1 and got == hoop - 1
 
 
 def test_cells_never_see_the_game_day(history: pl.DataFrame) -> None:

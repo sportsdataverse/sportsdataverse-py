@@ -1020,6 +1020,7 @@ loaders:
   tag: espn_womens_college_basketball_player_boxscores
   dataset_page: wehoop-wbb-data/player_box
   min_season: 2004
+  notes: "From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost every team-game, so bench players are missing and a team's players do not add up to its team box. minutes is null or 0 on every one of those rows. Full rosters start in 2014. Leave those seasons out of a player model, or treat them as starters only."
   example_args:
     seasons: 2024
 - fn: load_wbb_schedule
@@ -1132,7 +1133,7 @@ loaders:
   tag: espn_mens_college_basketball_shots
   dataset_page: hoopR-mbb-data/shots
   min_season: 2003
-  notes: "Published seasons: 2003 and 2006 onward; the release has no 2004 or 2005 asset (the MBB pbp release has the same gap). A request for either is skipped with a warning, and a request for only those returns the documented columns with zero rows."
+  notes: "Published seasons: 2003 and 2006 onward; the release has no 2004 or 2005 asset (the MBB pbp release has the same gap). A request for either is skipped with a warning, and a request for only those returns the documented columns with zero rows. Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3, except some JumpShot rows of 2023 to 2025 that still read 0 or 1 and a few dozen Not Available rows a season from 2019."
   example_args:
     seasons: 2025
 - fn: load_mbb_standings
@@ -1396,6 +1397,7 @@ loaders:
   tag: espn_womens_college_basketball_shots
   dataset_page: wehoop-wbb-data/shots
   min_season: 2004
+  notes: "Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3, except some JumpShot rows of 2023 to 2025 that still read 0 or 1 and a few dozen Not Available rows a season from 2019."
   example_args:
     seasons: 2026
 - fn: load_wbb_standings
@@ -1502,6 +1504,7 @@ loaders:
   url: nba_stats_possessions/nba_possessions_{season + 1}.parquet
   tag: nba_stats_possessions
   min_season: 1996
+  notes: "Read possessions from here, not from the hoopR-nba-stats-data repository: the files committed there are older than this release."
   example_args:
     seasons: 2025
 - fn: load_nba_stats_game_lineups
@@ -1602,6 +1605,7 @@ loaders:
   url: nba_stats_shots/shots_{season + 1}.parquet
   tag: nba_stats_shots
   min_season: 1996
+  notes: "Through 2009-10 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (22 to 36% of a season's shots; none in the seasons just after). By sub_type 97 to 99.8% of a season's were at the rim; the others are jumpers, hooks, threes and a few untyped shots with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them."
   example_args:
     seasons: 2025
   see_also:
@@ -2472,6 +2476,7 @@ loaders:
   url: wnba_stats_possessions/wnba_possessions_{season}.parquet
   tag: wnba_stats_possessions
   min_season: 1997
+  notes: "Read possessions from here, not from the wehoop-wnba-stats-data repository: the files committed there are older than this release."
   example_args:
     seasons: 2025
 - fn: load_wnba_stats_game_lineups
@@ -2530,6 +2535,7 @@ loaders:
   url: wnba_stats_shots/shots_{season}.parquet
   tag: wnba_stats_shots
   min_season: 1997
+  notes: "Through 2010 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (19 to 30% of a season's shots; none in the seasons just after). By sub_type 95 to 99.8% of a season's were at the rim; the others are jumpers, hooks, threes and a few untyped shots with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them."
   example_args:
     seasons: 2026
   see_also:

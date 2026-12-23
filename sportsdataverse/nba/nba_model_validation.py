@@ -8,9 +8,10 @@ synthetic meta-oracle that proves the harness itself correct.
 
 from __future__ import annotations
 
+import copy
 import datetime
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Protocol, Tuple, TypeAlias, Union
+from typing import Callable, Dict, List, Optional, Protocol, Tuple, TypeAlias, Union
 
 import numpy as np
 import polars as pl
@@ -87,6 +88,9 @@ class PriorModel(Protocol):
 
 # a harness model is a design-matrix RapmModel, a box/ratings RatingsModel, or a prior-informed PriorModel
 AnyModel: TypeAlias = Union[RapmModel, RatingsModel, PriorModel]
+
+# builds a prior, {player_id: (o_prior, d_prior)} per 100 possessions, from the possessions it is given
+PriorBuilder: TypeAlias = Callable[[pl.DataFrame], Dict[int, Tuple[float, float]]]
 
 
 def _fit_on(model: object, possessions: pl.DataFrame) -> Tuple[FitResult, List[int]]:
@@ -453,7 +457,22 @@ def _fit_ratings(model: AnyModel, possessions: pl.DataFrame) -> Dict[int, float]
     return {int(p): float(total[k]) for k, p in enumerate(pids)}
 
 
-def reliability(model: AnyModel, possessions: pl.DataFrame, *, seed: int = 0) -> ReliabilityResult:
+def _with_half_prior(model: AnyModel, half: pl.DataFrame, prior_for: Optional[PriorBuilder]) -> AnyModel:
+    """``model`` itself, or with ``prior_for`` a copy of it whose prior comes from ``half`` alone."""
+    if prior_for is None:
+        return model
+    own = copy.copy(model)
+    setattr(own, "prior", dict(prior_for(half)))
+    return own
+
+
+def reliability(
+    model: AnyModel,
+    possessions: pl.DataFrame,
+    *,
+    seed: int = 0,
+    prior_for: Optional[PriorBuilder] = None,
+) -> ReliabilityResult:
     """Oracle ②: split-half reliability of the per-player rating across two game halves.
 
     Randomly halves the games, fits each half independently, and correlates the
@@ -461,18 +480,46 @@ def reliability(model: AnyModel, possessions: pl.DataFrame, *, seed: int = 0) ->
     half correlation and the Spearman-Brown-adjusted full-season reliability
     ``2r / (1 + r)``.
 
+    A :class:`PriorModel` carries one prior, and by default both halves shrink toward it. When that prior was
+    built from the season being split, each half has then seen the other's games, and the figure is too high: by
+    0.07 to 0.10 for the NBA's box-prior rating and 0.08 to 0.19 for the WNBA's, on average over the test seasons.
+    Pass ``prior_for`` to build a separate prior from each half's own games. A prior from earlier seasons only needs
+    no ``prior_for``.
+
     Args:
-        model: A ``RapmModel`` instance.
+        model: A ``RapmModel``, ``RatingsModel`` or ``PriorModel`` instance. It is never changed.
         possessions: A season (or multi-game) possession+lineup frame with
             ``game_id``, ``offense_team_id``, ``points``, and the ten lineup
             columns (``off_player_1..5``, ``def_player_1..5``).
         seed: RNG seed for the game shuffle (default 0 for determinism).
+        prior_for: Called once per half with that half's possessions; returns the half's prior, ``{player_id:
+            (o_prior, d_prior)}`` per 100 possessions. Limit any box score it reads to the ``game_id``s it is
+            given. ``None`` (the default) fits both halves with ``model.prior``.
 
     Returns:
         ``ReliabilityResult``. ``split_half_corr`` and ``spearman_brown`` are ``nan``
         and ``n_shared_players=0`` on empty input or when fewer than 3 players are
         shared between the two halves.
+
+    Raises:
+        ValueError: If ``prior_for`` is given for a model with no ``fit_with_prior``, which would ignore it.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.nba.nba_model_validation import RidgeRapmModel, reliability
+            reliability(RidgeRapmModel(), possessions).spearman_brown
+
+        A separate box prior for each half::
+
+            def half_prior(half):
+                box = logs.join(half.select("game_id").unique(), on="game_id", how="semi")
+                return AdjRapmModel.from_spm(nba_spm(features(box), coef)).prior
+
+            reliability(AdjRapmModel({}), possessions, prior_for=half_prior)
     """
+    if prior_for is not None and not hasattr(model, "fit_with_prior"):
+        raise ValueError(f"prior_for needs a model with fit_with_prior; {type(model).__name__} has none")
     if possessions.is_empty():
         return ReliabilityResult(float("nan"), float("nan"), 0)
     games = sorted(
@@ -483,7 +530,7 @@ def reliability(model: AnyModel, possessions: pl.DataFrame, *, seed: int = 0) ->
     mid = len(games) // 2
     a = possessions.filter(pl.col("game_id").is_in(games[:mid]))
     b = possessions.filter(pl.col("game_id").is_in(games[mid:]))
-    ra, rb = _fit_ratings(model, a), _fit_ratings(model, b)
+    ra, rb = (_fit_ratings(_with_half_prior(model, half, prior_for), half) for half in (a, b))
     shared = sorted(set(ra) & set(rb))
     if len(shared) < 3:
         return ReliabilityResult(float("nan"), float("nan"), len(shared))
@@ -1103,6 +1150,7 @@ def validate_model(
     external_join: str = "id",
     walk_forward_horizon_days: int = 14,
     walk_forward_min_games: int = 15,
+    reliability_prior_for: Optional[PriorBuilder] = None,
 ) -> ValidationReport:
     """Run the selected oracles and assemble a ``ValidationReport``.
 
@@ -1130,6 +1178,7 @@ def validate_model(
         walk_forward_horizon_days: Forwarded to ``walk_forward``.
         walk_forward_min_games: Forwarded to ``walk_forward`` as
             ``min_games_before_first_checkpoint``.
+        reliability_prior_for: Forwarded to ``reliability`` as ``prior_for``: a separate prior for each half.
 
     Returns:
         A ``ValidationReport`` whose fields are populated for every selected oracle
@@ -1187,7 +1236,9 @@ def validate_model(
         model_name=model_name,
         n_seasons=len(season_frames),
         retrodiction=retrodiction(model, pooled, seed=seed) if "retrodiction" in oracles else None,
-        reliability=reliability(model, pooled, seed=seed) if "reliability" in oracles else None,
+        reliability=reliability(model, pooled, seed=seed, prior_for=reliability_prior_for)
+        if "reliability" in oracles
+        else None,
         cross_season=cross_season(model, season_frames) if "cross_season" in oracles else None,
         calibration=calibration(model, pooled, seed=seed) if "calibration" in oracles else None,
         external=external_result,
