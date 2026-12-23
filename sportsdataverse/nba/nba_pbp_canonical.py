@@ -45,11 +45,12 @@ counterpart and are not added.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Collection
 
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _pandas_ids
+from sportsdataverse._common.shot_rim import is_unlocated as _is_unlocated
 from sportsdataverse.nba.nba_enhanced_pbp import _classify_events
 from sportsdataverse.nba.nba_v3_descriptors import add_v3_descriptors
 
@@ -304,17 +305,17 @@ def _running_score(at: pl.Expr) -> tuple[pl.Expr, pl.Expr]:
     return score("score_home"), score("score_away")
 
 
-def _paint() -> pl.Expr:
+def _paint(columns: Collection[str]) -> pl.Expr:
     """A two-point attempt in the lane: 16 ft wide (``|x_legacy| <= 80``), out to the free-throw line
     (``y_legacy <= 137``, tenths of a foot from the hoop). That is what the NCAA scorer's "points in the paint"
     tag marks; ``add_shot_zones``' ``in_the_paint_non_ra`` (pbpstats) stops at 8 ft and is a different zone.
     The release writes rim shots at (0, 0): 22-36% of field goals in 1997-2010, 2.6-2.9% (tips and putbacks)
-    in 2021-2027. A few twos there are hooks and jumpers with no location (509 of 70,412 in 1997), and they
-    count; the two-point test keeps the threes at (0, 0) out (457 in 1997).
+    in 2021-2027. The hooks and jumpers there have no recorded location (509 of 70,412 twos in 1997) and do not
+    count; nor do the threes at (0, 0) (457 in 1997).
     """
     shot = pl.col("action_type").str.strip_chars().is_in(["Made Shot", "Missed Shot"]) & (pl.col("shot_value") == 2)
     lane = (pl.col("x_legacy").abs() <= 80) & (pl.col("y_legacy") <= 137)
-    return (shot & lane).fill_null(False)
+    return (shot & lane & ~_is_unlocated(columns)).fill_null(False)
 
 
 def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
@@ -396,7 +397,7 @@ def nba_pbp_canonical(pbp: pl.DataFrame, *, return_as_pandas: bool = False) -> p
             pl.when(is_to & named).then(st.replace_strict(_TURNOVER_TYPE, default="other")).alias("turnover_type"),
             ast_name.alias("assist_player_name"),
             _assister_ids(pbp, ast_name).alias("assist_player_id"),
-            _paint().alias("is_paint"),
+            _paint(pbp.columns).alias("is_paint"),
         )
     )
     if lineups:

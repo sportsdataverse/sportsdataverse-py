@@ -422,6 +422,7 @@
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
       "sportsdataverse/_common/coach_seasons.py",
+      "sportsdataverse/_common/espn_college_shots.py",
       "sportsdataverse/_common/espn_scoreboard.py",
       "sportsdataverse/_common/factor_points.py",
       "sportsdataverse/_common/factor_rapm.py",

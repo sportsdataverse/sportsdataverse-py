@@ -111,9 +111,12 @@ classify_zone_type("DunkShot")
 ESPN `load_mbb_shots` frame -> the canonical shot frame.
 
 Field-goal attempts only (free throws and sentinel-coordinate rows are
-dropped). `point_value` comes from `score_value` -- the release
-populates it on misses too, and its `type_text` carries NO three-point
-marker, so `arc3` is value-derived. Coordinates are re-based to the
+dropped). `point_value` comes from `score_value`, or from the play
+type through 2013, when a miss has no `score_value`
+(`~sportsdataverse._common.espn_college_shots.college_shot_value`);
+`type_text` stops marking threes in 2020, so `arc3` is
+value-derived. Those older seasons carry no coordinates, so they return
+zero rows. Coordinates are re-based to the
 fitted basket origin and scaled to feet.
 
 **Parameters**

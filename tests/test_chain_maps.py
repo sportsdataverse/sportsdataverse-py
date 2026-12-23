@@ -487,3 +487,16 @@ def test_broken_units_and_bad_arguments_raise():
         cm.football_chain_steps(_read("nfl_pbp"), "ufl")
     with pytest.raises(ValueError, match="nodes must be"):
         cm.football_chain_steps(_read("nfl_pbp"), "nfl", nodes="yards")
+
+
+def test_a_jumper_with_no_recorded_location_is_not_a_rim_shot():
+    # 1997 files it at (0, 0) with shot_distance 0; 48 of this game's shots are jumpers, hooks or untyped there
+    p, q = _read("wnba_unlocated_pbp"), _read("wnba_unlocated_poss")
+    zones = cm.nba_chain_steps(p, q)["node"]
+    twos = p.filter(pl.col("event_type").is_in(["made_shot", "missed_shot"]) & (pl.col("shot_value") == 2))
+    rim_type = pl.col("sub_type").str.contains("(?i)dunk|layup|tip")
+    at_origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
+    assert twos.filter(at_origin & rim_type.not_()).height == 48
+    assert (zones == "Rim shot").sum() == twos.filter(
+        (pl.col("shot_distance") <= 4) & (at_origin & rim_type.not_()).not_()
+    ).height

@@ -74,9 +74,22 @@ def test_ctg_shot_zones_partition_every_field_goal(frames):
     assert pbp.filter(pl.col("is_field_goal") != 1)["ctg_shot_zone"].null_count() > 0
 
 
+def test_ctg_shot_zone_of_a_shot_with_no_recorded_location():
+    """The 2009-10 feed files these at (0, 0): a layup there is at the rim, a jumper is ``long_mid`` (no location)."""
+    fix = pathlib.Path(__file__).resolve().parents[1] / "fixtures" / "bb_shot_zones" / "nba_stats_shots_2010.parquet"
+    shots = pl.read_parquet(fix).with_columns(is_field_goal=pl.lit(1))
+    origin = add_ctg_shot_zones(shots).filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    rim_type = pl.col("sub_type").str.contains("(?i)dunk|layup|tip")
+    assert origin.filter(rim_type)["ctg_shot_zone"].unique().to_list() == ["at_rim"]
+    assert origin.filter(rim_type.not_())["ctg_shot_zone"].to_list() == ["long_mid"]
+    # without the game id the season is unknown, so (0, 0) is taken as a spot (as the docstring says)
+    unknown = add_ctg_shot_zones(shots.drop("game_id")).filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    assert unknown.filter(rim_type.not_())["ctg_shot_zone"].to_list() == ["at_rim"]
+
+
 def test_ctg_zones_differ_from_official_nba_zones(frames):
     """CTG splits the midrange at the FT-line distance, not the paint boundary."""
-    from sportsdataverse.nba.nba_play_context import _shot_distance_ft
+    from sportsdataverse._common.shot_rim import shot_distance_ft
     from sportsdataverse.nba.nba_shot_zones import add_shot_zones
 
     pbp = add_ctg_shot_zones(add_shot_zones(frames["0022200001"]))
@@ -85,7 +98,7 @@ def test_ctg_zones_differ_from_official_nba_zones(frames):
     # Select on the EXACT coordinate distance the classifier uses, not the rounded
     # v3 ``shot_distance`` column — a shot the feed rounds to 4 ft can truly be 3.6 ft
     # (correctly ``at_rim``), so the rounded column straddles the 4-foot rim boundary.
-    both = fg.filter((pl.col("shot_value") == 2) & _shot_distance_ft().is_between(4, 7))
+    both = fg.filter((pl.col("shot_value") == 2) & shot_distance_ft().is_between(4, 7))
     if both.height:
         assert set(both["ctg_shot_zone"].unique()) == {"short_mid"}
 

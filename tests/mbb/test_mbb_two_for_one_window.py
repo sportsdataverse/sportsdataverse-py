@@ -6,6 +6,7 @@ floor and window rules on them. The real rows are ``tests/fixtures/bb_ncaa_pbp_c
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -142,3 +143,11 @@ def test_the_window_rule_finds_the_nba_window(calib: ModuleType) -> None:
         pl.col("season").is_null() & (pl.col("curve") == "go_by_change")
     )
     assert calib.window_of(go, TWO_FOR_ONE_GO_FLOOR) == TWO_FOR_ONE_WINDOW
+
+
+def test_the_retired_second_folder_is_refused(tmp_path: Path) -> None:
+    """It used to name the pro releases' folder; ignoring it would rewrite the tables without the NBA and WNBA rows."""
+    script = str(MODELS / "ncaa_two_for_one_window.py")
+    run = subprocess.run([sys.executable, script, str(tmp_path), str(tmp_path)], capture_output=True, text=True)
+    assert run.returncode == 2
+    assert "unrecognized arguments" in run.stderr

@@ -7,8 +7,8 @@ league's existing classifier; this module only counts and ranks.
 
 * **Zones** (:data:`ZONES`). ``rim`` is the restricted area (within 4 ft of the hoop), ``mid`` every
   other two, ``corner_3`` a three from the baseline band below the break, ``above_break_3`` every
-  other three. A null ``zone`` is an attempt with no real location (the WNBA's 1997-2010 hoop-center
-  placeholders): it counts in ``fga`` and ``unlocated_fga``, never in a zone, so the four zone
+  other three. A null ``zone`` is an attempt with no real location (a jumper, hook or three the NBA
+  through 2009-10 and the WNBA through 2010 filed at the hoop): it counts in ``fga`` and ``unlocated_fga``, never in a zone, so the four zone
   ``_fga`` plus ``unlocated_fga`` add up to ``fga``.
 * **Rates** per zone ``z``: ``{z}_fg_pct`` (makes over attempts, ``_n`` the zone's attempts),
   ``{z}_freq`` (the zone's share of the located attempts, ``_n`` the located attempts) and

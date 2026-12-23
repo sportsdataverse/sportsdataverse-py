@@ -32,6 +32,7 @@ from typing import Final
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._common.espn_college_shots import college_shot_value
 from sportsdataverse._common.play_style import ASSIGN_SCHEMA, assign_play_style
 from sportsdataverse.mbb.mbb_player_value_constants import (
     _load_shots,
@@ -104,11 +105,7 @@ def _shot_features(shots: pl.DataFrame) -> pl.DataFrame:
                 "dunk_share": pl.Float64,
             }
         )
-    fga = shots.filter(
-        pl.col("athlete_id_1").is_not_null()
-        & (pl.col("type_text").str.contains(r"(?i)free\s*throw") == False)  # noqa: E712
-        & (pl.col("score_value") >= 2)
-    )
+    fga = shots.filter(pl.col("athlete_id_1").is_not_null() & college_shot_value().is_not_null())
     t = pl.col("type_text")
     made = pl.col("scoring_play") == True  # noqa: E712
     rim = t.str.contains(_RIM)

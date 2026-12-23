@@ -7,7 +7,7 @@ from typing import Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._common.shot_rim import is_rim, rim_distance_ft
+from sportsdataverse._common.shot_rim import is_rim, is_unlocated, rim_distance_ft
 
 SHOT_ZONES: list[str] = [
     "restricted_area",
@@ -37,10 +37,16 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
       **and** ``|x_legacy| <= 80``; else ``mid_range``.
     - All other event types: ``null``.
 
+    Through 2009-10 (the WNBA: 2010) the feed files a shot whose location was not recorded at ``(0, 0)``. With
+    ``game_id`` in the frame, such a shot is ``restricted_area`` only when its ``sub_type`` is a rim shot, and
+    otherwise takes the zone of a shot with no location: ``mid_range``, or ``above_the_break_3`` for a three
+    (:func:`~sportsdataverse._common.shot_rim.is_unlocated`).
+
     Args:
         enhanced_pbp: Enhanced PBP frame from :func:`enhanced_pbp_from_payload`,
             with columns ``is_field_goal``, ``shot_value``, ``shot_distance``,
-            ``x_legacy``, ``y_legacy`` (and ``sub_type``, read for a shot with no distance, if present).
+            ``x_legacy``, ``y_legacy`` (and, if present, ``sub_type`` for a shot with no distance and
+            ``game_id`` for the season of a ``(0, 0)`` shot).
         corner_min_abs_x: The ``|x_legacy|`` a corner three must reach (``220``, the NBA's
             22 ft corner). ``0`` keeps the band test alone (``y_legacy <= 87.5``), for a line
             whose corner sits nearer than 22 ft (the WNBA's, 19 ft 9 in to 22 ft).
@@ -67,6 +73,7 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
 
     x = pl.col("x_legacy").abs()
     dist = pl.col("shot_distance")
+    unlocated = is_unlocated(enhanced_pbp.columns)
     shot_type = pl.col("sub_type") if "sub_type" in enhanced_pbp.columns else None
     rim = is_rim(rim_distance_ft(enhanced_pbp.columns), shot_type)
     is_fg = pl.col("is_field_goal") == 1
@@ -75,13 +82,13 @@ def add_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 220)
     zone = (
         pl.when(~is_fg)
         .then(None)
-        .when(is_three & (x >= corner_min_abs_x) & (pl.col("y_legacy") <= 87.5))
+        .when(is_three & (x >= corner_min_abs_x) & (pl.col("y_legacy") <= 87.5) & unlocated.not_())
         .then(pl.lit("corner_3"))
         .when(is_three)
         .then(pl.lit("above_the_break_3"))
         .when(rim)
         .then(pl.lit("restricted_area"))
-        .when((dist < 8) & (x <= 80))
+        .when((dist < 8) & (x <= 80) & unlocated.not_())
         .then(pl.lit("in_the_paint_non_ra"))
         .otherwise(pl.lit("mid_range"))
         .alias("shot_zone")

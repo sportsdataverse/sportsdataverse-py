@@ -42,7 +42,7 @@ The full gate includes 1,233 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
-| `_common` | 33 | 33 |
+| `_common` | 34 | 34 |
 | `analytics` | 7 | 7 |
 | `australian_football` | 5 | 5 |
 | `baseball` | 13 | 13 |
