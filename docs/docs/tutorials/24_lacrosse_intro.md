@@ -353,6 +353,7 @@ a threat from deep may pull a defender away from the goal and make everyone else
 
 ## Where to next
 
+- [Rugby and Australian football](36_rugby_afl_intro.md): more team sports, from the leagues' own feeds.
 - [Golf](23_golf_intro.md): which skills last from year to year.
 - [College baseball, softball and spring football](15_other_espn_leagues_intro.md): more leagues ESPN covers.
 - [Men's college basketball](06_mbb_intro.md): where the long shot did take over.

@@ -421,6 +421,7 @@ in both seasons, so anyone who got hurt or lost their tour card is missing. Leav
 
 ## Where to next
 
+- [More golf tours](38_golf_tours_intro.md): the LPGA, the Ladies European Tour and amateur golf.
 - [Prediction markets](18_prediction_markets_intro.md): what people are paying for a golfer to win.
 - [Formula 1 and other sources](19_more_sources_intro.md): the same question about drivers.
 - [Lacrosse](24_lacrosse_intro.md): another shot that looks better than it is.

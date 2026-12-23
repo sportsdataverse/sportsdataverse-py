@@ -39,8 +39,8 @@ Once you know the prefixes, you can usually guess the function name.
 
 | Pattern | Meaning | Examples |
 |---|---|---|
-| `espn_<league>_<entity>()` | ESPN cross-league wrapper (same shape in all 40 ESPN leagues) | `espn_nba_scoreboard`, `espn_wnba_team_roster`, `espn_cfb_player_gamelog` |
-| `<league>_<entity>()` / `<api>_<entity>()` | A league's **native** (non-ESPN) API | `nhl_pbp`, `nhl_edge_skater_detail`, `mlb_api_schedule`, `mlb_statcast` |
+| `espn_<league>_<entity>()` | ESPN cross-league wrapper (same shape in all 52 ESPN league modules) | `espn_nba_scoreboard`, `espn_wnba_team_roster`, `espn_cfb_player_gamelog` |
+| `<league>_<entity>()` / `<api>_<entity>()` | A league's **native** (non-ESPN) API | `nhl_pbp`, `nhl_edge_skater_detail`, `mlb_api_schedule`, `mlb_statcast`, `nascar_lap_times`, `wta_rankings` |
 | `load_<league>_<dataset>(seasons=...)` | 404-safe loader of a pre-built parquet release | `load_nba_pbp`, `load_wnba_shots`, `load_cfb_betting_lines` |
 | `parse_<...>()` / `parser_for_<api>()` | Raw `Dict` → tidy polars/pandas frame (+ registry lookup) | `parse_mlb_api_person_stats`, `parser_for_nhl_api_web` |
 
@@ -196,12 +196,14 @@ SportsDataverse builds on and complements two neighboring communities:
 
 ## Where to go next
 
-- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — twenty-two executed
+- New here? Browse the **[Tutorials](tutorials/01_quickstart.md)** — 40 executed
   example notebooks (Quickstart, one per sport, and tours of international basketball,
-  European and college hockey, prediction markets, more sources, ESPN Fantasy, plotting with sdvplot and
-  ESPN Core v2 players) rendered as pages with real outputs. They are re-executed weekly
+  European and college hockey, tennis, motorsport, fighting, rugby, cricket and golf tours,
+  prediction markets, ESPN Fantasy, plotting with sdvplot and more) rendered as pages with real outputs. They are re-executed weekly
   (`tutorials-refresh`) and run nightly under `nbmake`, so they stay in sync with the API; the source notebooks live under
   `examples/notebooks/`.
+- After tennis, NASCAR, the UFC, rugby, cricket or a golf tour? The
+  [league and tour feeds guide](guides/families/league-feeds.md) lists the sources, their limits and the credits they ask for.
 - Want the design details? [ESPN cross-league architecture](architecture/espn-cross-league.md)
   and the [parser layer](parsers/index.md).
 - Looking for a specific function? Each league's **Reference** section lists every
