@@ -5981,9 +5981,9 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: '            .then(pl.when(home_won).then(pl.col("player_id")))'
+  snippet: '            .then(pl.when(home_won).then(pl.col("player_id")).otherwise(second))'
   mutant: '            .then(pl.col("player_id"))'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
+  test: tests/hockeytech/test_second_players.py::test_the_impact_contract_names_the_faceoff_winner_and_loser
   expected: kill
   note: HockeyTech faceoffs name the home taker; crediting every faceoff to her as a win breaks the WAR parity.
 

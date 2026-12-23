@@ -44,7 +44,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pwhl_skater_war](additional/hockeytech-leaguestat.md#pwhl_skater_war) | ③ PWHL GAR/WAR composite -- shim over `nhl_skater_war` with `league='pwhl'`. |
 | [pwhl_special_teams_value](additional/hockeytech-leaguestat.md#pwhl_special_teams_value) | ⑥ PWHL special-teams value -- shim over `nhl_special_teams_value` with `league='pwhl'`. |
 | [pwhl_standings](additional/hockeytech-leaguestat.md#pwhl_standings) | PWHL standings — one row per team. |
-| [pwhl_stats](additional/hockeytech-leaguestat.md#pwhl_stats) | PWHL aggregate stats by season and position. |
+| [pwhl_stats](additional/hockeytech-leaguestat-2.md#pwhl_stats) | PWHL aggregate stats by season and position. |
 | [pwhl_streaks](additional/hockeytech-leaguestat-2.md#pwhl_streaks) | Current PWHL player/team streaks — **non-functional: no such upstream view**. |
 | [pwhl_team_roster](additional/hockeytech-leaguestat-2.md#pwhl_team_roster) | PWHL team roster for a given team + season. |
 | [pwhl_teams](additional/hockeytech-leaguestat-2.md#pwhl_teams) | PWHL teams for a given season. |
