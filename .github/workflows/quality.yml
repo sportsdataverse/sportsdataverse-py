@@ -206,7 +206,7 @@ jobs:
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
       - name: validation harness contract tests
-        run: uv run --frozen pytest tests/contracts/ -q
+        run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         id: providers
