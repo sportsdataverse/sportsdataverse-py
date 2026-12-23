@@ -329,17 +329,20 @@ def test_ncaa_baseball_box_and_its_official_side_share_keys() -> None:
         {**base, "play_type": "groundout", "sac_type": "bunt"},
         {**base, "play_type": "out", "description": "Leonard,B caught stealing second c to ss."},
         {**base, "batter": None, "play_type": "unknown", "description": "Diaz caught stealing second c to ss."},
+        {**base, "play_type": "caught_stealing", "description": "Leonard,B out at second c to ss, caught stealing."},
+        {**base, "play_type": "out", "description": "Leonard,B out on batter's interference."},
+        {**base, "play_type": "out", "description": "Leonard,B out at first c to 1b."},  # as often a runner
     ]
     schema = {"sac_type": pl.String, "scoring_runners": pl.List(pl.String)}
     team, player = src.ncaa_baseball_box(pl.DataFrame(plays, schema_overrides=schema))
     line = _row(player, player_id="leonard")
-    assert [line[k] for k in ("ab", "h", "hr", "r", "rbi", "k", "sf", "sh", "cs")] == [2, 1, 1, 1, 1, 1, 1, 1, 1]
-    assert _row(team, team_id="Rice")["cs"] == 2
+    assert [line[k] for k in ("ab", "h", "hr", "r", "rbi", "k", "sf", "sh", "cs")] == [3, 1, 1, 1, 1, 1, 1, 1, 2]
+    assert _row(team, team_id="Rice")["cs"] == 3
 
     zero = {k: "0" for k in src.NCAA_BATTING}
     page = {"contest_id": "7", "team_id": "55", "category": "batting", "number": "3", "position": "CF"}
     stats = [
-        {**page, "name": "Brooks Leonard", **zero, "ab": "2", "h": "1"},
+        {**page, "name": "Brooks Leonard", **zero, "ab": "3", "h": "1"},
         {**page, "name": "Rice", "number": None, "position": None, **zero, "ab": "2"},
     ]
     oteam, oplayer = src.ncaa_baseball_official_box(pl.DataFrame(stats))

@@ -30,8 +30,8 @@ it applies:
     abbreviations.
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
     goal is also a ``shot`` row, so shots are the ``shot`` rows alone. ``player_id`` of a penalty is who
-    served it; the box charges ``player_two_id``, who took it. Blocks are absent: the rows name the shooter.
-    Penalty shots and shootout goals carry no team or player, so a game with one is a shot or a goal short.
+    served it; the box charges ``player_two_id``, who took it. Blocks are not summed. A
+    penalty shot counts as a shot in the official box and is a ``penaltyshot`` row here, so its shooter is one short.
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
@@ -555,8 +555,10 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     p = pbp.rename({"contest_id": "game_id", "batting": "team_id"}).filter(c("team_id").is_not_null())
     kind, sac = c("play_type"), c("sac_type").fill_null("")
-    pa = kind.is_in(list(_NCAA_PA))
     text = c("description").fill_null("")
+    # the parser leaves this one an "out"; a bare "out at first" stays out too, since it is as often a runner's
+    interference = (kind == "out") & text.str.contains(r"\bout on batter's interference\b")
+    pa = kind.is_in(list(_NCAA_PA)) | interference
     count = {
         "ab": _n(pa & ~kind.is_in(["walk", "hit_by_pitch"]) & (sac == "")),
         "h": _n(kind.is_in(["single", "double", "triple", "home_run"])),
@@ -578,7 +580,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     own = {
         **count,
         "sb": _n(kind == "stolen_base"),
-        "cs": _n((kind == "out") & text.str.contains("caught stealing")),
+        "cs": _n(kind.is_in(["out", "caught_stealing"]) & text.str.contains("caught stealing")),
     }
     named = p.with_columns(player_id=_surname(c("batter"))).filter(c("player_id").is_not_null())
     runs = (
