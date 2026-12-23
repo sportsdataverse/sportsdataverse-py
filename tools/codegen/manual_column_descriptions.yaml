@@ -26691,7 +26691,7 @@ bleague_pbp:
     codes 18 / 19 follow the feed column; null for a code no sample contains.
   action_code: 'ActionCD1, the primary action code: 1 / 2 3PT made / missed, 3 / 5 2PT outside the paint made / missed, 4
     / 6 inside the paint, 7 / 8 free throw, 9 / 10 defensive / offensive rebound, 11 block, 12 assist, 13 turnover, 14 steal,
-    15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between feeds), 22-25 fouls, 80-85 game and
+    15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between feeds), 20-25 and 91-94 fouls, 80-85 game and
     clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).'
   area: English zone slug for area_code (restricted_area, paint, baseline_mid_range, wing_mid_range, top_of_key_mid_range,
     corner_3, wing_3, top_3, deep_3); mirrored codes share a slug.
@@ -30312,7 +30312,7 @@ feb_standings:
   season: Season END year (2027 = 2026-27), the site's START-year key plus one.
   streak: 'Current streak as a signed integer: +3 = three wins in a row, -2 = two losses.'
   streak_text: The streak cell verbatim ('+3').
-  table: live = the in-season league table; final = the final classification once the season is over.
+  table: live = the in-season table with statistics; final = the final classification (position and team only). A page can show both.
   team: Team name as printed in the table (sponsor name, uppercase).
   team_id: Team-season id (new every season; joins the schedule and game wrappers).
   win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead.
@@ -35201,7 +35201,7 @@ nbl_rosetta_match_by_id:
   venue_suburb: Unobserved in samples (null in every capture); type and meaning unverified.
   venue_timezone: IANA time zone of the venue, e.g. Australia/Sydney.
 nbl_rosetta_match_pbp:
-  action_id: Event sequence number, ascending in time within a period; on backfilled seasons it does not follow the periods
+  action_id: Event number in the order the scorer entered it, within a period (a possession change can come just before the basket that caused it); some numbers repeat, NBL1 2020-21 and 2021-22 have none, and on backfilled seasons it does not follow the periods
   action_type: 'Event type: 2pt, 3pt, freeThrow, rebound, assist, steal, block, turnover, foul, substitution, timeOut, jumpBall,
     possession, possessionArrow, period, fixture, main (clock start/stop)'
   clock: Game clock at the event, MM:SS remaining in the period; null on some feed-control events.
@@ -36900,8 +36900,7 @@ scb_game:
 scb_game_actions:
   action_id: Action id, an integer unique across games of a league.
   action_identifier: Provider action key `<n>:<seq>` (opaque; the first part is not the period).
-  assisting_season_player_id: Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2023-24
-    on) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and
+  assisting_season_player_id: Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2008-09 to 2016-17 and 2023-24 on; null between) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and
     action `seasonPlayerId`.
   game_id: Game id, a string; unique within a league only (BBL and DBBL overlap), and not chronological.
   game_time: 'Game clock as HH:MM:SS: in an action, the time LEFT in the period (00:10:00 at the start of a 10-minute quarter);

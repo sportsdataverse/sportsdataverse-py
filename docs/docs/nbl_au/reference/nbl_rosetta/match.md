@@ -347,7 +347,7 @@ One match's play-by-play with shot x/y, oldest first (NBL 2025-26 included, whic
 | `match_id` | String | DataCore fixture id of the match (UUID v1): the {match_id} route key and fixtureId in play-by-play. Join on it. |
 | `rosetta_match_id` | String | Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it. Join on match_id. |
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
-| `action_id` | Int64 | Event sequence number, ascending in time within a period; on backfilled seasons it does not follow the periods |
+| `action_id` | Int64 | Event number in the order the scorer entered it, within a period (a possession change can come just before the basket that caused it); some numbers repeat, NBL1 2020-21 and 2021-22 have none, and on backfilled seasons it does not follow the periods |
 | `period` | Int64 | Period number, an INTEGER here (1-4 = quarters) |
 | `period_type` | String | Period type: regular (overtime unobserved) |
 | `clock` | String | Game clock at the event, MM:SS remaining in the period; null on some feed-control events. |

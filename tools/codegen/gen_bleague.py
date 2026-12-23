@@ -463,7 +463,7 @@ PBP: Dict[str, str] = {
     "action_code": "ActionCD1, the primary action code: 1 / 2 3PT made / missed, 3 / 5 2PT outside the paint made / "
     "missed, 4 / 6 inside the paint, 7 / 8 free throw, 9 / 10 defensive / offensive rebound, 11 block, 12 assist, "
     "13 turnover, 14 steal, 15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between "
-    "feeds), 22-25 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).",
+    "feeds), 20-25 and 91-94 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).",
     "action": "English slug for action_code (fg3_made, ft_missed, rebound_def, foul_personal, player_in, ...). The "
     "team-rebound codes 18 / 19 follow the feed column; null for a code no sample contains.",
     "qualifier_code2": "ActionCD2, a secondary qualifier (shot type, free throws awarded on a fouls, scoring context, "

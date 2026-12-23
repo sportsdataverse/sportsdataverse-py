@@ -144,7 +144,7 @@ scb_game_actions:
   action_identifier: Provider action key `<n>:<seq>` (opaque; the first part is not
     the period).
   assisting_season_player_id: Season-player id of the assisting player on an assisted
-    made shot. On a SUBSTITUTION row (2023-24 on) it is the player coming in, and `season_player_id`
+    made shot. On a SUBSTITUTION row (2008-09 to 2016-17 and 2023-24 on; null between) it is the player coming in, and `season_player_id`
     the player going out. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`.
   game_id: Game id, a string; unique within a league only (BBL and DBBL overlap),
     and not chronological.

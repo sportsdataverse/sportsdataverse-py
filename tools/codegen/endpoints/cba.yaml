@@ -19,10 +19,10 @@ docstring:
     ``season`` keep the wire value (the START year, so sdv END = season + 1). The
     season list reaches 1995-96; box data before 2009-10 is unverified.'
   - 'Coverage: game wrappers serve FINISHED games only (an unfinished game raises
-    AssetFetchError). Play-by-play is verified on 2017-18 and 2025-26 only and is
-    absent for 2009-10 (NoDataError). There are NO shot x/y coordinates in this API:
-    shot location exists only as team and player zone splits. Play-by-play has no
-    player or team ids (Chinese sentence text plus surnames). Box data has 12-minute
+    AssetFetchError). Play-by-play exists from 2017-18 on (every season since answers;
+    2009-10 to 2016-17 raise NoDataError). There are NO shot x/y coordinates in this
+    API: shot location exists only as team and player zone splits. Play-by-play has
+    no player or team ids (Chinese sentence text plus surnames). Box data has 12-minute
     quarters in 2009-10 and 2017-18 and 10-minute quarters in 2025-26; the women''s
     CBA is not covered (no official source).'
   - 'Not game data: cba_game_team_shots and cba_game_team_four answer the two teams''

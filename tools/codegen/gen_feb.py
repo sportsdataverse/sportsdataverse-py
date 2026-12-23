@@ -418,7 +418,7 @@ _PAGE_LOCAL = {
     "time": "Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page.",
     "section": "Which table the row comes from: results (the latest round) or next_round (the following fixtures).",
     "round_title": "Title of the table as printed ('Resultados Jornada 3(09/10/2026)').",
-    "table": "live = the in-season league table; final = the final classification once the season is over.",
+    "table": "live = the in-season table with statistics; final = the final classification (position and team only). A page can show both.",
     "position": "Rank in the table (Po).",
     "team_id": "Team-season id (new every season; joins the schedule and game wrappers).",
     "team": "Team name as printed in the table (sponsor name, uppercase).",

@@ -612,7 +612,7 @@ League table of a competition season (live standings, or the final classificatio
 | `season` | Int64 | Season END year (2027 = 2026-27), the site's START-year key plus one. |
 | `competition` | String | Competition name on the page header ('PRIMERA FEB'). |
 | `comp_id` | Int64 | Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210). |
-| `table` | String | live = the in-season league table; final = the final classification once the season is over. |
+| `table` | String | live = the in-season table with statistics; final = the final classification (position and team only). A page can show both. |
 | `position` | Int64 | Rank in the table (Po). |
 | `team_id` | Int64 | Team-season id (new every season; joins the schedule and game wrappers). |
 | `team` | String | Team name as printed in the table (sponsor name, uppercase). |

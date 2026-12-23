@@ -926,7 +926,8 @@ def _sub_type_key(value: Any) -> Optional[str]:
     return re.sub(r"[\s\-]+", "_", _CAMEL.sub("_", value.strip())).lower()
 
 
-#: Ids stamped on events no player owns (clock, period and team events, and unattributed shots and fouls in 2011-12):
+#: Ids stamped on events no player owns (clock, period and team events, and unattributed shots and fouls in 2011-12 to
+#: 2013-14):
 #: one for the NBL (2011-12 to 2024-25) and one for the WNBL (2014-15 to 2024-25). Neither is in any box score.
 _NO_PLAYER = frozenset({"c13c4279-57d9-11f0-b2f6-6fca221d4a9e", "5dc94621-58b5-11f0-997a-5ba51ae39533"})
 
@@ -1016,7 +1017,8 @@ def parse_nbl_rosetta_match_pbp(
         columns: documented columns (see the module docstring).
 
     Returns:
-        One row per event, sorted on ``action_id``; zero rows for an empty or malformed body.
+        One row per event, sorted on ``period`` and ``action_id`` (the scorer's entry order: a possession change can
+        come a second or two before the basket that caused it); zero rows for an empty or malformed body.
 
     Raises:
         This parser never raises: a malformed body parses to a zero-row frame.

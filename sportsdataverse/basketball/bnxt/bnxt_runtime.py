@@ -515,7 +515,13 @@ def _c_film(body: Any, ids: Dict[str, int], q: Dict[str, Any], where: str) -> No
     for r in rows:
         home, tid = r.get("is_home"), _get_in(r, "team", "id")
         # a period marker belongs to no side: some 2022-23 and 2023-24 games give it the home team and is_home false
-        sides = list(want.values()) if r.get("event_code") == _PERIOD_MARKER else [want.get(home)]
+        sides = (
+            list(want.values())
+            if r.get("event_code") == _PERIOD_MARKER
+            else [want[home]]
+            if isinstance(home, bool)
+            else []
+        )
         if not isinstance(home, bool) or not any(_same(tid, side) for side in sides):
             raise _fail(f"{where}: out of scope: event {r.get('order')} is of a team outside game {ids['gameId']}")
     top = (max(r.get("current_home_score") or 0 for r in rows), max(r.get("current_away_score") or 0 for r in rows))

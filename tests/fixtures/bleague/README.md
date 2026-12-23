@@ -20,7 +20,7 @@ the maintainers' private reference checkout.
 | `captures/*.json` | the maintainers' captures (arrays cut to 3 rows): v2 504734 / 505508 / 500017 / 5856, v1 10693 / 2988, the parsed `game_detail` (ScheduleKey 1, 2016-17) and schedule / standings records |
 | `html/game_detail_1.html` | a bare page around the captured `game_detail.json` record as `_contexts_s3id.data` (the real page is 0.9 MB) |
 | `html/schedule_2025_1004.html.gz`, `html/standings_2025_b1.html.gz` | the REAL pages `schedule/?tab=1&year=2025&event=2&mon=10&day=04` and `standings/?year=2025&tab=1`, gzipped |
-| `html/schedule_2020_0410.html.gz`, `html/schedule_2020_1010.html.gz` | the REAL pages of 2020-04-10 (a day of canceled games) and 2020-10-10 (the older short club names), saved 2026-12-23 |
+| `html/schedule_2020_0410.html.gz`, `html/schedule_2020_1010.html.gz` | the REAL pages of 2021-04-10 (a day of canceled games) and 2020-10-10 (the older short club names), saved 2026-12-23 |
 | `spec_paths.json` | the spec's routes, written by `tools/codegen/gen_bleague.py` (CI has no private reference checkout) |
 
 ## Live parser captures (2026-12-23)

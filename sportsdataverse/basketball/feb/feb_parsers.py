@@ -370,7 +370,7 @@ def _calendar_record(html: str, g: int, t: int) -> Dict[str, Any]:
 
 _RESULT_HEADER = ["Equipos", "Resultado", "Fecha", "Hora"]
 _STANDINGS_HEADER = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "DIF", "%", "R"]
-# Some past seasons (Primera FEB 2019-20, LF2 2019-20, 2020-21 and 2023-24) print league points instead.
+# Some past seasons (Primera and Segunda FEB 2019-20, LF2 2019-20, 2020-21 and 2023-24) print league points instead.
 _STANDINGS_HEADER_PT = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "PT", "R"]
 _FINAL_HEADER = ["Po", "Equipo"]
 
@@ -1424,9 +1424,10 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         columns: documented columns to guarantee (added as nulls when missing).
 
     Returns:
-        One row per team. ``table`` is ``live`` (the in-season league table, with games, points and
+        One row per team and table. ``table`` is ``live`` (the in-season league table, with games, points and
         streak) or ``final`` (the final classification once the season is over: only ``position`` and
-        the team, every other statistic is null); the page shows one of the two. ``win_pct`` is 0-100
+        the team, every other statistic is null). A page can show both (LF2 2020-21 and 2023-24: the last group's
+        short ``live`` table and the ``final`` list), so filter on ``table`` for one row per team. ``win_pct`` is 0-100
         (the page's ``100,0%``). Some past seasons print league points instead (``league_points``): there
         ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). Only the first
         phase of the group is shown. A record without a table gives a zero-row frame with the

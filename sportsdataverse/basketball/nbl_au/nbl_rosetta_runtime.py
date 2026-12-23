@@ -27,7 +27,7 @@ measured against the live API (2026-10-12):
   team, player or season id. A body for another org, season or entity is an
   :class:`AssetFetchError`, never an empty frame (:data:`SCOPES`). One exception: a season's
   ``matches`` can hold a cross-league exhibition (an NBL club against an NBL1 select side, filed
-  under the NBL preseason); those rows are dropped when the other rows are the asked org's.
+  under the NBL preseason); up to 2 such preseason rows, or 1%, are dropped and logged.
 * **Truncated pages.** Rosetta caches a body per path for ``ttlRemaining`` seconds and serves it
   whatever the query string, so a request can receive a page cut by an earlier caller's
   ``limit``. When the runtime supplied the limit (the caller sent none), a row count equal to
@@ -43,6 +43,7 @@ and the parsers turn the stamp into ``org`` / ``season`` columns. The raw body
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import urlsplit, urlunsplit
@@ -50,6 +51,8 @@ from urllib.parse import urlsplit, urlunsplit
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime
 from sportsdataverse.errors import AssetFetchError, NoDataError
+
+log = logging.getLogger(__name__)
 
 __all__: list = []
 
@@ -205,10 +208,11 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
     if not all(isinstance(r, dict) for r in rows):
         raise AssetFetchError(f"{where}: data rows are not objects")
     if route == "matches" and isinstance(data, list):
-        orgs = [_dig(r, f"season.{_SHORTCODE}") for r in rows]
         others = set(ORGS) - {groups.get("org")}
-        if sum(o in others for o in orgs) < orgs.count(groups.get("org")):
-            rows = [r for r, o in zip(rows, orgs) if o not in others]
+        stray = [r for r in rows if _dig(r, f"season.{_SHORTCODE}") in others and r.get("match_type") == "preseason"]
+        if 0 < len(stray) <= max(2, len(rows) // 100) < len(rows):
+            log.info("%s: %d exhibition(s) of another league dropped", where, len(stray))
+            rows = [r for r in rows if not any(r is x for x in stray)]
     _scope(where, route, groups, rows)
     if route in PAGING and sent_limit is not None and isinstance(data, list):
         sizes = PAGING[route][1] | {sent_limit}

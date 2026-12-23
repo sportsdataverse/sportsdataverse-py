@@ -783,14 +783,15 @@ def test_list_cells_are_compact_json_strings_never_list_columns():
         assert text == json.dumps(json.loads(text), ensure_ascii=False, separators=(",", ":"))
 
 
-@pytest.mark.parametrize("season", [2005, 2008])
-def test_split_two_point_shots_of_older_bbl_team_lines_are_added_up(season):
+@pytest.mark.parametrize(("season", "attempts"), [(2005, (39, 36)), (2008, (42, 37))])
+def test_split_two_point_shots_of_older_bbl_team_lines_are_added_up(season, attempts):
     raw = _load(f"bbl/games__gameId__stats__{season}.json")
-    for side, key in (("home", "homeTeam"), ("guest", "guestTeam")):
+    for side, key, att in (("home", "homeTeam", attempts[0]), ("guest", "guestTeam", attempts[1])):
         sent = raw[key]["gameStat"]
         row = P.parse_scb_game_teams(raw).filter(pl.col("side") == side).row(0, named=True)
         two, three = row["two_point_shots_made"], row["three_point_shots_made"]
         assert 2 * two + 3 * three + row["free_throws_made"] == row["points"] == sent["points"]
         assert row["field_goals_made"] == two + three
+        assert row["two_point_shots_attempted"] == att
         assert row["field_goals_attempted"] == row["two_point_shots_attempted"] + row["three_point_shots_attempted"]
         assert row["two_point_shot_success_percent"] == round(100 * two / row["two_point_shots_attempted"], 1)

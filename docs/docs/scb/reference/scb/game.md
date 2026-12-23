@@ -355,7 +355,7 @@ Play-by-play of a finished game with shot x/y (BBL 2008-09 on, DBBL 2024-25 on).
 | `season_team_id` | String | Season-team id; equal to the club `teamId` in every sample (BBL 2005-2026, DBBL 2024-2026). |
 | `side` | String | `home` or `guest` (the away side), for the team the row belongs to. |
 | `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. Null on team and period rows. |
-| `assisting_season_player_id` | String | Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2023-24 on) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`. |
+| `assisting_season_player_id` | String | Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2008-09 to 2016-17 and 2023-24 on; null between) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`. |
 | `shot_x` | Int64 | Shot x on the site's half-court chart (0-280 across, 140 through the rim); null without a location. Scale and orientation unverified. |
 | `shot_y` | Int64 | Shot y along the court from behind the baseline (rim near 45, arc top near 147); null without a location. Scale and orientation unverified. |
 | `home_team_points` | Int64 | Home score after this action; only on scoring actions. |

@@ -575,8 +575,19 @@ def test_a_cross_league_exhibition_is_dropped_from_a_season(transport):
     url = f"{HOST}/nbl/matches/in/season/2026/regular"
     stray = copy.deepcopy(good["data"][0])
     stray["season"]["competition"]["league"]["organisation"]["shortcode"] = "nbl1"
+    stray["match_type"] = "preseason"
     _answer(transport, {**good, "data": [*good["data"], stray]})
     assert R._get(url)["data"] == good["data"]
+    _answer(transport, {**good, "data": [*good["data"], stray, stray, stray]})  # more than a stray game or two
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+    _answer(transport, {**good, "data": [*good["data"], {**stray, "match_type": "regular"}]})
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+    own = [copy.deepcopy(good["data"][0]) for _ in range(99)]
+    _answer(transport, {**good, "data": [*own, stray]})  # 100 rows sent is a cut page, whatever is dropped
+    with pytest.raises(AssetFetchError, match="page size"):
+        R._get(url)
     stray["season"]["competition"]["league"]["organisation"]["shortcode"] = None  # unproven, not another league
     _answer(transport, {**good, "data": [*good["data"], stray]})
     with pytest.raises(AssetFetchError, match="out of scope"):

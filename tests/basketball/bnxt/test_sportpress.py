@@ -795,6 +795,12 @@ def test_a_period_marker_of_the_other_side_does_not_refuse_the_game(site):
             r.update(team=home, is_home=False)
     site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
     assert bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME).height == len(film["data"])
+    marker = next(r for r in film["data"] if r["event_code"] == 1101)
+    marker["team"] = {**home, "id": 1}  # a team that is not playing
+    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+    with pytest.raises(AssetFetchError, match="of a team outside"):
+        bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+    marker["team"] = home
     next(r for r in film["data"] if r["event_code"] == 1000)["is_home"] ^= True  # a shot must be of its own side
     site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
     with pytest.raises(AssetFetchError, match="of a team outside"):

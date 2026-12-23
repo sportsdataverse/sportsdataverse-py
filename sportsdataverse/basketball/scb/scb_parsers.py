@@ -315,9 +315,9 @@ def _fix_field_goals(row: Dict[str, Any]) -> Dict[str, Any]:
         for k in ("two_point_shots_made", "three_point_shots_made", "field_goals_made", "free_throws_made", "points")
     )
     two_a, fg_a = _i(row.get("two_point_shots_attempted")), _i(row.get("field_goals_attempted"))
-    if None not in (two, three, fg, ft, pts, two_a, fg_a) and fg:
+    if None not in (two, three, fg, ft, pts, two_a, fg_a):
         rest = pts - 3 * three - ft
-        if rest != 2 * two and rest == 2 * (two + fg):
+        if (two or fg) and rest == 2 * (two + fg):  # a true total holds the twos, so it never adds up this way
             att = two_a + fg_a
             row.update(
                 two_point_shots_made=two + fg,
