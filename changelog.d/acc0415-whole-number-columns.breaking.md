@@ -1,5 +1,3 @@
-- **All sports:** a column of whole numbers stays an integer when some rows have no value: Int64 in polars, nullable
-  `Int64` in pandas (`pd.NA`, not `NaN`). One missing value used to turn the whole column into decimals. It covers the
-  JSON parsers, the HTML tables (KenPom, Her Hoop Stats, RealGM) and the schedule, roster and play-by-play readers.
-  Columns the source sends as decimals are still floats. The release loaders, the Statcast types and the pandas output
-  of the model and analytics functions are unchanged. (#PRNUM)
+- **All sports:** a whole-number column with a missing value stays Int64 (nullable `Int64`, `pd.NA`, in pandas); it became decimals.
+  Covers the JSON and HTML parsers, the schedule, roster and play-by-play readers, and the NFL and college football extra-point,
+  penalty and catch yardage columns. Release loaders, Statcast and the analytics functions are unchanged. (#1880)
