@@ -1123,6 +1123,11 @@ which put them in the 0-1 ft bucket and emptied 22-24 ft, and its whole-foot
 rounding shifts every other bucket by half a foot. `shot_distance` is used only
 when a coordinate is null.
 
+Through 2009-10 (the WNBA: 2010) a fifth to a third of the attempts carry no location and sit at
+`(0, 0)`. The jumpers, hooks and threes among them are left out. The dunks, layups and tip-ins stay
+at 0 ft, so in those seasons the 0-1 ft bucket means "at the rim, distance not recorded" and the
+1-4 ft buckets are short of the same shots: compare them with later seasons only as one 0-4 ft group.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |

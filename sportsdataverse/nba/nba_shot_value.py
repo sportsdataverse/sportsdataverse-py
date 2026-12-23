@@ -30,6 +30,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._common.shot_rim import is_placeholder as _is_placeholder
 from sportsdataverse.nba.nba_shot_value_constants import ZONE_COLLAPSE, get_shrinkage_k
 
 if TYPE_CHECKING:
@@ -161,13 +162,16 @@ def add_shot_make_prob(
 
     Args:
         shots: Play-by-play rows (``nba_stats_pbp`` release shape) with ``x_legacy``,
-            ``y_legacy``, ``shot_value`` and ``sub_type``. Other rows may be present.
+            ``y_legacy``, ``shot_value`` and ``sub_type``. Other rows may be present. With ``game_id``, an
+            attempt filed at the feed's ``(0, 0)`` "location not recorded" spot (through 2009-10) is unlocated.
         league_id: ``"00"`` NBA (the only league with a booster).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         The input plus ``xfg:Float64``: the make chance of every row with ``shot_value`` 2 or 3
-        and a location; null on every other row (free throws, non-shots, an unlocated attempt).
+        and a location; null on every other row (free throws, non-shots, an unlocated attempt). The
+        ``(0, 0)`` attempts are null even at the rim: read as shots from the center of the hoop, they
+        were given 78% to 79% a season and went in 55% to 63% of the time.
         Empty input returns the input with the null column.
 
     Raises:
@@ -197,6 +201,7 @@ def add_shot_make_prob(
         pl.col("shot_value").cast(pl.Float64).is_in([2.0, 3.0]).fill_null(False)
         & _located("x_legacy").is_not_null()
         & _located("y_legacy").is_not_null()
+        & _is_placeholder(shots.columns).not_()
     )
     row = "__shot_make_row"
     idx = shots.with_row_index(row).filter(scorable)
@@ -323,6 +328,7 @@ def score_shot_xpoints(
                 pl.col("loc_y").alias("y_legacy"),
                 "shot_value",
                 pl.col("action_type").alias("sub_type"),
+                *[c for c in ("game_id",) if c in scored.columns],  # the season of a (0, 0) shot
             ),
             league_id=league_id,
         )

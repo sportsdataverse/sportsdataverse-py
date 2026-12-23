@@ -2187,6 +2187,9 @@ def load_nba_stats_possessions(seasons, return_as_pandas: bool = False):
         |lineup_source           |String  |
         |season                  |Int64   |
 
+    Note:
+        Read possessions from here, not from the hoopR-nba-stats-data repository: the files committed there are older than this release.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.
 
@@ -3446,6 +3449,9 @@ def load_nba_stats_shots(seasons, return_as_pandas: bool = False):
         |description    |String |
         |score_home     |String |
         |score_away     |String |
+
+    Note:
+        Through 2009-10 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (22 to 36% of a season's shots; none in the seasons just after). By sub_type 98 to 99% of them were at the rim; the others are jumpers, hooks and threes with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.

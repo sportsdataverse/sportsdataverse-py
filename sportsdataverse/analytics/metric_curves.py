@@ -30,8 +30,8 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse._common.shot_rim import shot_distance_ft
 from sportsdataverse.football.usage_box import _standing_scrimmage
-from sportsdataverse.nba.nba_play_context import _shot_distance_ft
 from sportsdataverse.analytics.rolling_windows import _STATS_SEASON_TYPES, _as_id
 
 __all__ = [
@@ -159,12 +159,15 @@ NFLFASTR_ATTEMPT_COLUMNS: tuple[str, ...] = (
 
 #: the ``{nba,wnba}_stats_shots`` columns :func:`shot_attempts` reads (project to these)
 SHOT_ATTEMPT_COLUMNS: tuple[str, ...] = (
+    "game_id",
     "season",
     "season_type_id",
     "team_id",
     "team_tricode",
     "person_id",
     "player_name",
+    "sub_type",
+    "shot_value",
     "shot_result",
     "shot_distance",
     "x_legacy",
@@ -476,6 +479,11 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     rounding shifts every other bucket by half a foot. ``shot_distance`` is used only
     when a coordinate is null.
 
+    Through 2009-10 (the WNBA: 2010) a fifth to a third of the attempts carry no location and sit at
+    ``(0, 0)``. The jumpers, hooks and threes among them are left out. The dunks, layups and tip-ins stay
+    at 0 ft, so in those seasons the 0-1 ft bucket means "at the rim, distance not recorded" and the
+    1-4 ft buckets are short of the same shots: compare them with later seasons only as one 0-4 ft group.
+
     Args:
         shots: ``load_{nba,wnba}_stats_shots`` rows, any number of seasons (project to ``SHOT_ATTEMPT_COLUMNS``).
         league: ``"nba"`` (default) or ``"wnba"`` -- which stats site the ids come from; stamps
@@ -508,9 +516,10 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
         raise ValueError(f"league must be 'nba' or 'wnba', got {league!r}")
     if shots.height == 0:
         return pl.DataFrame(schema=ATTEMPT_SCHEMA)
+    distance = shot_distance_ft(shots.columns)
     made = shots.filter(
         pl.col("season_type_id").cast(pl.Utf8).is_in(_STATS_SEASON_TYPES)
-        & _shot_distance_ft().is_not_null()
+        & distance.is_not_null()
         & pl.col("shot_result").is_in(["Made", "Missed"])
     )
     return _finish(
@@ -518,7 +527,7 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
             _attempts(
                 made,
                 "fg_pct_by_shot_distance",
-                x=_shot_distance_ft(),
+                x=distance,
                 success=pl.col("shot_result") == "Made",
                 player_id=_as_id(made, "person_id"),
                 player_name=pl.col("player_name"),

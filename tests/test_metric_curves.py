@@ -378,3 +378,16 @@ def test_package_level_export_and_reference_docs():
     doc = "\n".join(page.read_text(encoding="utf-8") for page in pages)
     for name in ("metric_curves", "football_attempts", "nflfastr_attempts", "shot_attempts"):
         assert f"{{#{name}}}" in doc, name
+
+
+@pytest.mark.parametrize(("name", "league"), [("nba_stats_shots_2010", "nba"), ("wnba_stats_shots_2010", "wnba")])
+def test_a_shot_with_no_recorded_location_is_in_no_distance_bucket(name, league):
+    # old seasons file it at (0, 0): the dunks, layups and tip-ins stay at 0 ft, anything else is left out
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / f"{name}.parquet")
+    shots = shots.with_columns(season_type_id=pl.col("game_id").str.slice(2, 1))  # the WNBA files have no such column
+    att = shot_attempts(shots.select(SHOT_ATTEMPT_COLUMNS), league=league)
+    origin = shots.filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    lost = origin.filter(pl.col("sub_type").str.contains("(?i)dunk|layup|tip").not_())
+    assert lost.height == 1
+    assert att.height == shots.height - 1
+    assert (att["x"] == 0).sum() == origin.height - 1

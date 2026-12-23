@@ -2,9 +2,20 @@
 
 from __future__ import annotations
 
-import polars as pl
+from pathlib import Path
 
-from sportsdataverse._common.shot_rim import RIM_FT, is_rim, legacy_distance_ft, rim_distance_ft, shot_distance_ft
+import polars as pl
+import pytest
+
+from sportsdataverse._common.shot_rim import (
+    RIM_FT,
+    is_placeholder,
+    is_rim,
+    is_unlocated,
+    legacy_distance_ft,
+    rim_distance_ft,
+    shot_distance_ft,
+)
 
 
 def test_a_located_shot_is_at_the_rim_under_4_ft_whatever_its_type() -> None:
@@ -73,3 +84,75 @@ def test_the_rim_reads_the_whole_foot_distance_where_it_settles_the_cut() -> Non
 def test_a_nan_coordinate_is_no_location() -> None:
     shots = pl.DataFrame({"x_legacy": [float("nan")], "y_legacy": [10.0], "shot_distance": [2]})
     assert shots.select(shot_distance_ft(shots.columns))["x_legacy"].to_list() == [2.0]
+
+
+FIX = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+@pytest.mark.parametrize(("name", "placeholders"), [("nba_stats_shots_2010", 1543), ("wnba_stats_shots_2010", 944)])
+def test_the_old_seasons_zero_zero_is_no_location(name: str, placeholders: int) -> None:
+    """2009-10 NBA and 2010 WNBA games (the README of ``bb_shot_zones``): (0, 0) is a placeholder there."""
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / f"{name}.parquet")
+    origin = shots.filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    marked = shots.filter(is_placeholder(shots.columns))
+    assert marked.height == origin.height == placeholders
+    # the whole-foot column reads 0 on every one, so it cannot tell them from a shot at the basket
+    assert marked["shot_distance"].unique().to_list() == [0]
+    # a rim type keeps 0 ft and stays a rim shot; the others have no distance and are not at the rim
+    got = marked.select(
+        "sub_type",
+        unlocated=is_unlocated(marked.columns),
+        ft=shot_distance_ft(marked.columns),
+        rim_ft=rim_distance_ft(marked.columns),
+        rim=is_rim(rim_distance_ft(marked.columns), pl.col("sub_type")),
+    )
+    other = got.filter(pl.col("sub_type").str.contains("(?i)dunk|layup|tip").not_())
+    assert other.height == got["unlocated"].sum() == 1  # observed on each fixture
+    assert other.select("ft", "rim_ft").null_count().row(0) == (1, 1)
+    assert other["rim"].to_list() == [False]
+    located = got.filter(pl.col("unlocated").not_())
+    assert located["rim"].all() and located["ft"].unique().to_list() == [0.0]
+    # every other attempt keeps the distance it had
+    rest = shots.filter(is_placeholder(shots.columns).not_())
+    assert rest.select(shot_distance_ft(rest.columns)).to_series().equals(rest.select(legacy_distance_ft()).to_series())
+
+
+def test_without_the_shot_type_every_placeholder_is_unlocated() -> None:
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / "wnba_stats_shots_2010.parquet").drop("sub_type")
+    assert shots.select(is_unlocated(shots.columns).sum()).item() == 944
+    assert shots.select(shot_distance_ft(shots.columns).null_count()).item() == 944
+
+
+def test_the_placeholder_seasons_are_read_from_the_stats_game_id() -> None:
+    ids = {
+        "0029600001": True,  # NBA 1996-97, the first
+        "0020900001": True,  # NBA 2009-10, the last
+        "0040900401": True,  # its playoffs
+        "0021000001": False,  # NBA 2010-11: (0, 0) is a real spot
+        "0022400001": False,
+        "1029700001": True,  # WNBA 1997
+        "1021000001": True,  # WNBA 2010, the last
+        "1021100001": False,
+        "2020900001": False,  # the G League was not measured
+        "400585684": False,  # an ESPN game id
+    }
+    shots = pl.DataFrame({"game_id": list(ids), "x_legacy": [0] * len(ids), "y_legacy": [0] * len(ids)})
+    want = list(ids.values())
+    assert shots.select(is_placeholder(shots.columns)).to_series().to_list() == want
+    number = shots.with_columns(pl.col("game_id").cast(pl.Int64))  # leading zeros lost
+    assert number.select(is_placeholder(number.columns)).to_series().to_list() == want
+    moved = shots.with_columns(x_legacy=pl.lit(1))
+    assert not moved.select(is_placeholder(moved.columns)).to_series().any()
+    assert shots.drop("game_id").select(is_placeholder(["x_legacy", "y_legacy"])).item() is False
+
+
+def test_a_three_at_the_placeholder_is_not_at_the_rim() -> None:
+    row = {"game_id": ["0020500001"], "x_legacy": [0], "y_legacy": [0], "shot_distance": [0], "sub_type": ["Tip Shot"]}
+    two, three = (pl.DataFrame({**row, "shot_value": [v]}) for v in (2, 3))
+    assert two.select(shot_distance_ft(two.columns)).item() == 0.0
+    assert three.select(shot_distance_ft(three.columns)).item() is None
+
+
+def test_the_distance_expressions_keep_one_output_name() -> None:
+    shots = pl.DataFrame({"x_legacy": [30], "y_legacy": [40], "shot_distance": [5]})
+    assert shots.select(shot_distance_ft(shots.columns)).columns == ["x_legacy"]

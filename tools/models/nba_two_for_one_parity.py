@@ -1,6 +1,7 @@
 """``rules="strict_window"`` against a published 2025-26 2-for-1 table, row by row.
 
-Run (a hoopR-nba-stats-data checkout; the table is read from ``tools/models/local/two_for_one_reference.csv``,
+Run (possessions come from the ``nba_stats_possessions`` release, the play-by-play from a hoopR-nba-stats-data
+checkout; the table is read from ``tools/models/local/two_for_one_reference.csv``,
 which is gitignored and never committed, or from an optional second argument)::
 
     uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats [table.csv]
@@ -49,6 +50,7 @@ from pathlib import Path
 
 import polars as pl
 
+from sportsdataverse.nba import load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
 
 SEASON = 2026
@@ -88,7 +90,7 @@ def theirs(csv: Path) -> pl.DataFrame:
 
 
 def ours(data: Path) -> pl.DataFrame:
-    poss = pl.read_parquet(data / "possessions" / "parquet" / f"nba_possessions_{SEASON}.parquet")
+    poss = load_nba_stats_possessions([SEASON - 1])  # the loader takes the START year
     pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{SEASON}.parquet")
     assert (poss["game_id"] == "0022500001").any(), "the 2026 release is not 2025-26"
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="strict_window")

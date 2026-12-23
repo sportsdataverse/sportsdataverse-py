@@ -929,12 +929,19 @@ Sums the per-game player boxscores into one row per (player_id, season,
 team_id) with the counting columns `player_per100_features` expects.
 Only rows with minutes are counted, and a row with minutes but no athlete
 (one per league in 2014) is dropped rather than kept as a null player_id.
-Shot-location splits come from the shots release (2025+): free throws
-(`MadeFreeThrow`) are excluded, layup/dunk/tip = rim, and jump shots
-split three vs mid by `score_value` (the release's `type_text` carries
-no three-point marker; `score_value` is populated on misses too). For
-seasons without shots data, three-point attempts come from the box and
-all remaining attempts fold into `fga_mid`.
+Shot-location splits come from the shots release: free throws are
+excluded, layup/dunk/tip = rim, and jump shots split three vs mid by the
+value of the shot. A miss has no `score_value` through 2013, so there
+the play type says what it was worth
+(`~sportsdataverse._common.espn_college_shots.college_shot_value`).
+For seasons without shots data (men's 2004 and 2005), three-point attempts
+come from the box and all remaining attempts fold into `fga_mid`.
+
+The women's box lists the five starters only from 2004 to 2013 (ESPN's own
+feed), so those seasons have no bench players and every `starter_share`
+describes the starters' games alone. Most of those rows also have no
+`minutes` (67 to 100% by season), and a row without minutes counts as a
+game not played: few player-seasons are left before 2014.
 
 **Parameters**
 

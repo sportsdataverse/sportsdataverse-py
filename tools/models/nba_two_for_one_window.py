@@ -1,6 +1,7 @@
 """BB-D44's 2-for-1 floor and window, from the published NBA possessions, 2015-16 to 2025-26.
 
-Run (a hoopR-nba-stats-data checkout: its committed ``nba_stats/{possessions,pbp}/parquet``)::
+Run (possessions come from the ``nba_stats_possessions`` release: the copy committed in the producer repo is
+older. The rest is a hoopR-nba-stats-data checkout's ``nba_stats/pbp/parquet``)::
 
     uv run python tools/models/nba_two_for_one_window.py <hoopR-nba-stats-data>/nba_stats
 
@@ -33,6 +34,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
+from sportsdataverse.nba import load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
 
 SEASONS = range(2016, 2027)
@@ -45,7 +47,7 @@ MID = (120.0, 600.0)
 
 def season_frame(data: Path, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     """The season's window possessions (wide) and its mid-period seconds-to-first-shot sample."""
-    poss = pl.read_parquet(data / "possessions" / "parquet" / f"nba_possessions_{season}.parquet")
+    poss = load_nba_stats_possessions([season - 1])  # the loader takes the START year
     pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{season}.parquet")
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, window=WIDE).filter(
         (pl.col("game_id").str.slice(2, 1) == "2") & (pl.col("is_garbage_time") == False)  # noqa: E712

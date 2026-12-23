@@ -1,8 +1,9 @@
 """BB-D35: NBA / WNBA season shot profile by zone on committed real captures.
 
 Fixtures (``tests/fixtures/bb_shot_zones``, README there; none synthetic): the first 120
-regular-season games of the 2024-25 NBA ``nba_stats_shots`` release, and the first 40 of the 2010
-and 2025 WNBA ``wnba_stats_shots`` releases (2010 is a hoop-center placeholder season).
+regular-season games of the 2024-25 NBA ``nba_stats_shots`` release, the first 40 of the 2009-10
+one, and the first 40 of the 2010 and 2025 WNBA ``wnba_stats_shots`` releases (2009-10 and the WNBA's 2010 are
+hoop-center placeholder seasons).
 
 The gates here: every attempt lands in exactly one zone or is unlocated, so the four zone counts
 plus ``unlocated_fga`` add up to ``fga``, for players, teams and opponents alike; and the corner
@@ -30,6 +31,7 @@ from sportsdataverse.nba import nba_shot_zone_profiles as nsz
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "bb_shot_zones"
 CASES = [
     ("nba_stats_shots_2025", "00", "nba"),
+    ("nba_stats_shots_2010", "00", "nba"),
     ("wnba_stats_shots_2010", "10", "wnba"),
     ("wnba_stats_shots_2025", "10", "wnba"),
 ]
@@ -107,17 +109,30 @@ def test_corner_three_geometry_wnba(name: str, line: int) -> None:
         assert corner.filter(pl.col("x_legacy").abs() < 220).height > corner.height / 2
 
 
-def test_wnba_placeholders_are_unlocated() -> None:
-    """WNBA 2010: the hoop-center placeholder attempts count in fga and in no zone; 2025 has none."""
-    s = _shots("wnba_stats_shots_2010")
-    placeholders = s.filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)).height
-    assert placeholders == 944  # observed on the fixture
-    r = _rows("wnba_stats_shots_2010", "10")
-    assert r["zone"].null_count() == placeholders
-    teams = team_shot_zones(r, level="wnba")
-    assert teams["unlocated_fga"].sum() == placeholders
+@pytest.mark.parametrize(
+    ("name", "league_id", "level", "placeholders"),
+    [("nba_stats_shots_2010", "00", "nba", 1543), ("wnba_stats_shots_2010", "10", "wnba", 944)],
+)
+def test_placeholders_are_unlocated_unless_the_type_is_a_rim_shot(
+    name: str, league_id: str, level: str, placeholders: int
+) -> None:
+    """The (0, 0) attempts of an old season: a dunk, layup or tip-in is a rim shot, the rest are in no zone."""
+    s = _shots(name)
+    origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
+    assert s.filter(origin).height == placeholders  # observed on the fixture
+    rows = _rows(name, league_id)
+    assert rows["zone"].null_count() == 1
+    assert team_shot_zones(rows, level=level)["unlocated_fga"].sum() == 1
+    # with no shot type to go by, none of them is located
+    blind = nsz.nba_shot_zone_rows(s.drop("sub_type"), league_id=league_id)
+    assert blind["zone"].null_count() == placeholders
+    # dropping them all is the bias this guards against: more than half of the rim shots go with them
+    rim = (rows["zone"] == "rim").sum()
+    assert (blind["zone"] == "rim").sum() == rim - (placeholders - 1) < rim / 2
+
+
+def test_zero_zero_is_a_real_spot_in_a_modern_season() -> None:
     assert _rows("wnba_stats_shots_2025", "10")["zone"].null_count() == 0
-    # the same (0, 0) attempt is a real dunk in the NBA: located
     assert _rows("nba_stats_shots_2025", "00")["zone"].null_count() == 0
 
 

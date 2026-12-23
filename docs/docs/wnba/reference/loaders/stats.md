@@ -185,6 +185,11 @@ load_wnba_stats_pbp(seasons=2025)
 ## load_wnba_stats_possessions
 
 Release: [wnba_stats_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_possessions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_possessions/wnba_possessions_{season}.parquet`
+
+:::caution[Coverage]
+Read possessions from here, not from the wehoop-wnba-stats-data repository: the files committed there are older than this release.
+:::
+
 ### Returns {#load_wnba_stats_possessions-returns}
 
 | col_name | type | description |
@@ -446,6 +451,11 @@ load_wnba_stats_schedules(seasons=2025)
 ## load_wnba_stats_shots
 
 Release: [wnba_stats_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/wnba_stats_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/wnba_stats_shots/shots_{season}.parquet`
+
+:::caution[Coverage]
+Through 2010 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (19 to 30% of a season's shots; none in the seasons just after). By sub_type 98 to 99% of them were at the rim; the others are jumpers, hooks and threes with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them.
+:::
+
 ### Returns {#load_wnba_stats_shots-returns}
 
 | col_name | type | description |

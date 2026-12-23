@@ -24,6 +24,9 @@ midrange at the free-throw-line distance rather than at the paint boundary.
   `y_legacy <= 87.5`).
 * `arc_3` — any other three (CTG's "non-corner three").
 
+A shot with no location is `long_mid`, or `arc_3` for a three. That includes a jumper, hook or three the
+feed filed at `(0, 0)` through 2009-10 (`~sportsdataverse._common.shot_rim.is_unlocated`).
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -332,13 +335,13 @@ goes in about 95% of the time).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. |
+| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. With `game_id`, an attempt filed at the feed's `(0, 0)` "location not recorded" spot (through 2009-10) is unlocated. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (the only league with a booster). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Empty input returns the input with the null column.
+The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). The `(0, 0)` attempts are null even at the rim: read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55% to 63% of the time. Empty input returns the input with the null column.
 
 | col_name | type | description |
 |---|---|---|

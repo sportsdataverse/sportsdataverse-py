@@ -314,6 +314,11 @@ load_wbb_rosters(seasons=2026)
 ## load_wbb_shots
 
 Release: [espn_womens_college_basketball_shots](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_shots) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_shots/shots_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wbb-data/blob/main/docs/datasets/shots.md)
+
+:::caution[Coverage]
+Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3.
+:::
+
 ### Returns {#load_wbb_shots-returns}
 
 | col_name | type | description |

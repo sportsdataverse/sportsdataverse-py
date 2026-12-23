@@ -782,3 +782,62 @@ def test_render_report_includes_external_and_walk_forward_sections():
     md = render_report(rep)
     assert "External concurrent validity" in md
     assert "Walk-forward retrodiction" in md
+
+
+# ---------------------------------------------------------------------------
+# reliability: a separate prior for each half
+# ---------------------------------------------------------------------------
+
+
+def test_reliability_builds_each_halfs_prior_from_its_own_games():
+    o100, d100, poss = _planted_ratings_setup()
+    planted = {p: (o100[p], d100[p]) for p in o100}
+    flipped = {p: (-o, -d) for p, (o, d) in planted.items()}
+    seen = []
+
+    def prior_for(half):
+        seen.append(half)
+        return planted if len(seen) == 1 else flipped
+
+    model = _StubPriorModel({1: (9.0, 9.0)})
+    res = reliability(model, poss, seed=0, prior_for=prior_for)
+    first, second = (set(h["game_id"].to_list()) for h in seen)
+    assert not first & second and first | second == set(poss["game_id"].to_list())
+    assert sum(h.height for h in seen) == poss.height
+    # the stub returns its prior as the fit, so opposite priors must come back as opposite halves
+    assert res.n_shared_players == len(planted)
+    assert abs(res.split_half_corr + 1.0) < 1e-9
+    assert model.prior == {1: (9.0, 9.0)}  # the caller's model is untouched
+
+
+def test_a_prior_shared_by_both_halves_reads_as_reliability():
+    # the leak prior_for removes: with one prior the two halves agree whatever their games say
+    o100, d100, poss = _planted_ratings_setup()
+    rng = np.random.default_rng(3)
+    noise = lambda half: {p: tuple(rng.normal(0, 20, 2)) for p in o100}  # noqa: E731
+    shared = reliability(_StubPriorModel(noise(poss)), poss, seed=0)
+    own = reliability(_StubPriorModel({}), poss, seed=0, prior_for=noise)
+    assert shared.split_half_corr > 0.999999
+    assert abs(own.split_half_corr) < 0.6
+
+
+def test_reliability_without_prior_for_is_unchanged_and_the_report_passes_it_on():
+    o100, d100, poss = _planted_ratings_setup()
+    prior = {p: (o100[p], d100[p]) for p in o100}
+    model = _StubPriorModel(prior)
+    assert reliability(model, poss, seed=0) == reliability(model, poss, seed=0, prior_for=lambda half: prior)
+    calls = []
+
+    def prior_for(half):
+        calls.append(half.height)
+        return prior
+
+    rep = validate_model(model, [poss], oracles=("reliability",), reliability_prior_for=prior_for)
+    assert len(calls) == 2 and sum(calls) == poss.height
+    assert rep.reliability is not None
+
+
+def test_reliability_refuses_prior_for_on_a_model_that_would_ignore_it():
+    _, _, poss = _planted_ratings_setup()
+    with pytest.raises(ValueError, match="fit_with_prior; RidgeRapmModel has none"):
+        reliability(RidgeRapmModel(), poss, prior_for=lambda half: {})

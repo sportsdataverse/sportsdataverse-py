@@ -446,6 +446,11 @@ load_nba_stats_pbp(seasons=2025)
 ## load_nba_stats_possessions
 
 Release: [nba_stats_possessions](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_possessions) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_possessions/nba_possessions_{season + 1}.parquet`
+
+:::caution[Coverage]
+Read possessions from here, not from the hoopR-nba-stats-data repository: the files committed there are older than this release.
+:::
+
 ### Returns {#load_nba_stats_possessions-returns}
 
 | col_name | type | description |
