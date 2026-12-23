@@ -47,6 +47,7 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 # ---------------------------------------------------------------------------
@@ -688,7 +689,7 @@ def _empty_v2_frame() -> pl.DataFrame:
 def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
     """Return ``df`` as-is, or converted to pandas when requested."""
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df
 
 

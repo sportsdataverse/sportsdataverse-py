@@ -11,6 +11,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _download_json, _with_play_id
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, flatten_json_iterative, key_check
 
 
@@ -286,7 +287,7 @@ def helper_nhl_pbp_features(game_id: int, pbp_txt: dict, init: _GameData) -> dic
     for play in pbp_txt["plays"]:
         p = flatten_json_iterative(play)
         pbp_txt["plays_mod"].append(p)
-    pbp_txt["plays"] = pl.from_pandas(pd.json_normalize(pbp_txt, "plays_mod"))
+    pbp_txt["plays"] = pl.from_pandas(_json_normalize(pbp_txt, "plays_mod"))
     pbp_txt["plays"] = (
         pbp_txt["plays"]
         .with_columns(

@@ -148,7 +148,7 @@ People measurements averages.
 |---|---|---|
 | `measurement_key` | Int64 | On3 key for the measurement category being averaged. |
 | `measurement_name` | String | Name of the measurement category (e.g. height, 40-yard dash). |
-| `current_person_measurement` | Float64 | Athlete's current value for the measurement. |
+| `current_person_measurement` | Int64 | Athlete's current value for the measurement. |
 | `current_measurement_verified` | String | Whether the athlete's current measurement is verified by On3. |
 | `top300_difference` | Float64 | Difference between the athlete's value and the On3 Top300 average. |
 | `top300_average` | Float64 | Average value of the measurement among On3 Top300-ranked players. |
@@ -339,7 +339,7 @@ People valuation growth.
 |---|---|---|
 | `nil_status` | String | Status of the athlete's On3 NIL valuation at the snapshot (e.g. active, inactive). |
 | `valuation` | Int64 | Athlete's On3 NIL valuation in dollars at the snapshot. |
-| `valuation_change` | Float64 | Change in the NIL valuation versus the previous snapshot, in dollars. |
+| `valuation_change` | Int64 | Change in the NIL valuation versus the previous snapshot, in dollars. |
 | `date` | String | Date of the On3 NIL valuation snapshot. |
 | `date_unix` | Int64 | Unix timestamp of the valuation snapshot. |
 

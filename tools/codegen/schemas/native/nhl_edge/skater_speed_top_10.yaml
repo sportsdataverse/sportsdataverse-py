@@ -95,7 +95,7 @@ columns:
   type: character
   description: ''
 - name: max_speed_overlay_game_outcome_ot_periods
-  type: double
+  type: integer
   description: ''
 - name: player_team_common_name_fr
   type: character

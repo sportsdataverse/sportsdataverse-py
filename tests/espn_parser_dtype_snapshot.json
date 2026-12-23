@@ -1373,7 +1373,7 @@
    "point_after_attempt_id": "Int64",
    "point_after_attempt_text": "String",
    "point_after_attempt_abbreviation": "String",
-   "point_after_attempt_value": "Float64"
+   "point_after_attempt_value": "Int64"
   },
   "scoring_plays": {
    "home_score": "Int64",
@@ -4025,8 +4025,8 @@
    "date": "String",
    "name": "String",
    "short_name": "String",
-   "season_year": "Float64",
-   "season_type": "Float64",
+   "season_year": "Int64",
+   "season_type": "Int64",
    "season_slug": "String",
    "status_type_id": "Int64",
    "status_type_name": "String",
@@ -4037,10 +4037,10 @@
    "status_type_short_detail": "String",
    "status_clock": "Float64",
    "status_display_clock": "String",
-   "status_period": "Float64",
+   "status_period": "Int64",
    "neutral_site": "Boolean",
    "conference_competition": "Boolean",
-   "attendance": "Float64",
+   "attendance": "Int64",
    "venue_id": "Int64",
    "venue_full_name": "String",
    "venue_city": "String",
@@ -4058,7 +4058,7 @@
    "home_logo": "String",
    "home_score": "String",
    "home_winner": "Boolean",
-   "home_rank": "Float64",
+   "home_rank": "Int64",
    "away_id": "Int64",
    "away_name": "String",
    "away_abbreviation": "String",
@@ -4069,7 +4069,7 @@
    "away_logo": "String",
    "away_score": "String",
    "away_winner": "Boolean",
-   "away_rank": "Float64"
+   "away_rank": "Int64"
   }
  },
  "scoreboard_mbb": {
@@ -6352,7 +6352,7 @@
    "point_after_attempt_id": "Int64",
    "point_after_attempt_text": "String",
    "point_after_attempt_abbreviation": "String",
-   "point_after_attempt_value": "Float64",
+   "point_after_attempt_value": "Int64",
    "media_id": "Int64"
   },
   "scoring_plays": {
@@ -6651,22 +6651,22 @@
    "result_count_balls": "Int64",
    "result_count_strikes": "Int64",
    "participants": "String",
-   "bat_order": "Float64",
+   "bat_order": "Int64",
    "type_alternative_text": "String",
    "bats_type": "String",
    "bats_abbreviation": "String",
    "bats_display_value": "String",
-   "at_bat_pitch_number": "Float64",
-   "pitch_velocity": "Float64",
+   "at_bat_pitch_number": "Int64",
+   "pitch_velocity": "Int64",
    "trajectory": "String",
    "type_abbreviation": "String",
-   "pitch_coordinate_x": "Float64",
-   "pitch_coordinate_y": "Float64",
+   "pitch_coordinate_x": "Int64",
+   "pitch_coordinate_y": "Int64",
    "pitch_type_id": "Int64",
    "pitch_type_text": "String",
    "pitch_type_abbreviation": "String",
-   "hit_coordinate_x": "Float64",
-   "hit_coordinate_y": "Float64",
+   "hit_coordinate_x": "Int64",
+   "hit_coordinate_y": "Int64",
    "alternative_play": "String",
    "alternative_type_id": "Int64",
    "alternative_type_text": "String",
@@ -7437,7 +7437,7 @@
    "point_after_attempt_id": "Int64",
    "point_after_attempt_text": "String",
    "point_after_attempt_abbreviation": "String",
-   "point_after_attempt_value": "Float64"
+   "point_after_attempt_value": "Int64"
   },
   "scoring_plays": {
    "id": "Int64",
@@ -7542,8 +7542,8 @@
    "strength_id": "Int64",
    "strength_text": "String",
    "strength_abbreviation": "String",
-   "coordinate_x": "Float64",
-   "coordinate_y": "Float64",
+   "coordinate_x": "Int64",
+   "coordinate_y": "Int64",
    "shot_info_id": "Int64",
    "shot_info_text": "String",
    "shot_info_abbreviation": "String"
@@ -8543,7 +8543,7 @@
    "display_height": "String",
    "age": "Int64",
    "date_of_birth": "String",
-   "debut_year": "Float64",
+   "debut_year": "Int64",
    "links": "String",
    "slug": "String",
    "jersey": "String",
@@ -8647,9 +8647,9 @@
    "status_name": "String",
    "status_type": "String",
    "status_abbreviation": "String",
-   "age": "Float64",
+   "age": "Int64",
    "date_of_birth": "String",
-   "debut_year": "Float64",
+   "debut_year": "Int64",
    "hand_type": "String",
    "hand_abbreviation": "String",
    "hand_display_value": "String"
@@ -8704,7 +8704,7 @@
    "status_name": "String",
    "status_type": "String",
    "status_abbreviation": "String",
-   "debut_year": "Float64",
+   "debut_year": "Int64",
    "college_id": "Int64",
    "college_guid": "String",
    "college_mascot": "String",
@@ -8849,7 +8849,7 @@
    "season_type_type": "Int64",
    "season_type_name": "String",
    "season_type_abbreviation": "String",
-   "week_number": "Float64",
+   "week_number": "Int64",
    "week_text": "String"
   }
  },
@@ -8907,7 +8907,7 @@
    "season_type_type": "Int64",
    "season_type_name": "String",
    "season_type_abbreviation": "String",
-   "week_number": "Float64",
+   "week_number": "Int64",
    "week_text": "String"
   }
  },

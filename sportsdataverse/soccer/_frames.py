@@ -30,6 +30,7 @@ from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 __all__ = ["is_id_name", "rows_to_frame", "to_utf8_ids"]
@@ -226,7 +227,7 @@ def as_output(
             type(as_output(pl.DataFrame({"a": [1]}), return_as_pandas=True)).__name__
             # 'DataFrame'
     """
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def as_tables(
@@ -254,4 +255,4 @@ def as_tables(
     """
     if not return_as_pandas:
         return dict(tables)
-    return {k: v.to_pandas() for k, v in tables.items()}
+    return {k: _as_pandas(v) for k, v in tables.items()}

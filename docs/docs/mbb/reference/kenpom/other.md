@@ -388,7 +388,7 @@ GET /kpoy.php - KenPom Player of the Year standings and the game-MVP table. Port
 
 | col_name | type | description |
 |---|---|---|
-| `column_0` | Float64 | Player's rank in the KenPom game-MVP table, where 1 is the player with the most game MVPs. |
+| `column_0` | Int64 | Player's rank in the KenPom game-MVP table, where 1 is the player with the most game MVPs. |
 | `player` | String | Player name. |
 | `game_mvp_s` | Int64 | Number of KenPom game MVP awards the player has earned. |
 
@@ -1008,7 +1008,7 @@ GET /conf.php - one conference's season page (standings, efficiency, per-team sp
 | `conference` | Int64 | Conference name. |
 | `conference_1` | String | Name of the conference in the left half of the two-part ranking table, ranked 1 to 16, such as Southeastern Conference. |
 | `rating` | Float64 | Simple Rating System (SRS) value. |
-| `conference_2` | Float64 | Rank of the conference named in `conference_3`, from 17 to 31, continuing the ranking from the left half of the table; lower is better. |
+| `conference_2` | Int64 | Rank of the conference named in `conference_3`, from 17 to 31, continuing the ranking from the left half of the table; lower is better. |
 | `conference_3` | String | Name of the conference in the right half of the two-part ranking table, ranked 17 to 31, such as Summit League. |
 | `rating_1` | Float64 | Rating of the conference named in `conference_3`, on the same scale as `rating`; higher is better and values can be negative. |
 

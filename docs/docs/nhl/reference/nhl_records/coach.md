@@ -34,8 +34,8 @@ Coach career-records (regular season).
 | `games` | Int64 | Games played. |
 | `home_games` | Int64 | Total home games coached across the coach's career for the game type in `game_type_id`. |
 | `home_losses` | Int64 | Losses at home. |
-| `home_ot_losses` | Float64 | Home overtime losses. |
-| `home_ties` | Float64 | Ties at home. |
+| `home_ot_losses` | Int64 | Home overtime losses. |
+| `home_ties` | Int64 | Ties at home. |
 | `home_win_pctg` | Float64 | Win percentage for all regular-season home games coached. |
 | `home_wins` | Int64 | Wins at home. |
 | `jack_adams` | Int64 | Number of Jack Adams Award trophies won by the coach as NHL coach of the year. |
@@ -44,12 +44,12 @@ Coach career-records (regular season).
 | `losses` | Int64 | Losses. |
 | `losses_in_ot` | Int64 | Total regular-season games the coach's team lost in overtime. |
 | `losses_in_ot_plus_shootout` | Int64 | Total regular-season games the coach's team lost in overtime or a shootout combined. |
-| `losses_in_shootout` | Float64 | Total regular-season games the coach's team lost via shootout. |
-| `ot_losses` | Float64 | Overtime losses. |
+| `losses_in_shootout` | Int64 | Total regular-season games the coach's team lost via shootout. |
+| `ot_losses` | Int64 | Overtime losses. |
 | `road_games` | Int64 | Total regular-season road games coached. |
 | `road_losses` | Int64 | Losses on the road. |
-| `road_ot_losses` | Float64 | Road overtime losses. |
-| `road_ties` | Float64 | Ties on the road. |
+| `road_ot_losses` | Int64 | Road overtime losses. |
+| `road_ties` | Int64 | Ties on the road. |
 | `road_win_pctg` | Float64 | Win percentage for all regular-season road games coached. |
 | `road_wins` | Int64 | Wins on the road. |
 | `seasons` | Int64 | Number of NHL seasons the coach has served as a head coach. |
@@ -57,13 +57,13 @@ Coach career-records (regular season).
 | `stanley_cups` | Int64 | Number of Stanley Cup championships won as head coach. |
 | `start_season` | Int64 | The first season the coach served as an NHL head coach, encoded as an eight-digit season ID. |
 | `team_abbrevs` | String | Team abbreviation(s). |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `ties_in_ot` | Int64 | Total regular-season overtime-period ties recorded under pre-shootout rules. |
 | `win_pctg` | Float64 | Overall regular-season win percentage across the coach's entire career. |
 | `wins` | Int64 | Wins. |
 | `wins_in_ot` | Int64 | Total regular-season games the coach's team won in overtime. |
 | `wins_in_ot_plus_shootout` | Int64 | Total regular-season games the coach's team won in overtime or a shootout combined. |
-| `wins_in_shootout` | Float64 | Wins in shootout. |
+| `wins_in_shootout` | Int64 | Wins in shootout. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -105,11 +105,11 @@ Coach career records inclusive of regular season + playoffs.
 | `end_season` | Int64 | The most recent season the coach held a head-coaching position, encoded as an eight-digit season ID. |
 | `games` | Int64 | Games played. |
 | `losses` | Int64 | Losses. |
-| `ot_losses` | Float64 | Overtime losses. |
+| `ot_losses` | Int64 | Overtime losses. |
 | `seasons` | Int64 | Number of NHL seasons the coach has served as a head coach, including playoff appearances. |
 | `start_season` | Int64 | The first season the coach served as an NHL head coach, encoded as an eight-digit season ID. |
 | `team_abbrevs` | String | Team abbreviation(s). |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `wins` | Int64 | Wins. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -158,8 +158,8 @@ Coach records scoped to individual franchise stints.
 | `games` | Int64 | Games played. |
 | `home_games` | Int64 | Number of home games coached with this franchise in the given game type (`game_type_id`). |
 | `home_losses` | Int64 | Losses at home. |
-| `home_ot_losses` | Float64 | Home overtime losses. |
-| `home_ties` | Float64 | Ties at home. |
+| `home_ot_losses` | Int64 | Home overtime losses. |
+| `home_ties` | Int64 | Ties at home. |
 | `home_win_pctg` | Float64 | Fraction of home games the coach's franchise won during their tenure. |
 | `home_wins` | Int64 | Wins at home. |
 | `jack_adams` | Int64 | Number of Jack Adams Awards (NHL coach of the year) won by the coach during this franchise tenure. |
@@ -168,14 +168,14 @@ Coach records scoped to individual franchise stints.
 | `losses` | Int64 | Losses. |
 | `losses_in_ot` | Int64 | Number of games the coach's franchise lost in overtime during the tenure. |
 | `losses_in_ot_plus_shootout` | Int64 | Combined losses in overtime and shootout during the coach's franchise tenure. |
-| `losses_in_shootout` | Float64 | Number of games the coach's franchise lost in a shootout during the tenure. |
-| `ot_losses` | Float64 | Overtime losses. |
+| `losses_in_shootout` | Int64 | Number of games the coach's franchise lost in a shootout during the tenure. |
+| `ot_losses` | Int64 | Overtime losses. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `road_games` | Int64 | Total regular-season road games coached with this franchise. |
 | `road_losses` | Int64 | Losses on the road. |
-| `road_ot_losses` | Float64 | Road overtime losses. |
-| `road_ties` | Float64 | Ties on the road. |
+| `road_ot_losses` | Int64 | Road overtime losses. |
+| `road_ties` | Int64 | Ties on the road. |
 | `road_win_pctg` | Float64 | Fraction of away games the coach's franchise won during their tenure. |
 | `road_wins` | Int64 | Wins on the road. |
 | `seasons` | Int64 | Number of NHL seasons the coach spent with this franchise. |
@@ -184,13 +184,13 @@ Coach records scoped to individual franchise stints.
 | `start_season` | Int64 | First season (in YYYYYYYY format) the coach served with this franchise. |
 | `team_abbrev` | String | Team abbreviation. |
 | `team_name` | String | Team name. |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `ties_in_ot` | Int64 | Number of overtime ties recorded under this coach for this franchise (pre-shootout era). |
 | `win_pctg` | Float64 | Overall win percentage across all regular-season games coached with this franchise. |
 | `wins` | Int64 | Wins. |
 | `wins_in_ot` | Int64 | Number of games the coach's franchise won in overtime during the tenure. |
 | `wins_in_ot_plus_shootout` | Int64 | Combined wins in overtime and shootout during the coach's franchise tenure. |
-| `wins_in_shootout` | Float64 | Wins in shootout. |
+| `wins_in_shootout` | Int64 | Wins in shootout. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

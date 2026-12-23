@@ -121,36 +121,36 @@ All-time team totals per franchise (regular season).
 | `franchise_id` | Int64 | Unique franchise identifier. |
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `game_win_pctg` | Float64 | Game-winning percentage. |
-| `games_played` | Float64 | Games played. |
-| `goals_against` | Float64 | Goals against. |
-| `goals_for` | Float64 | Goals for. |
-| `home_losses` | Float64 | Losses at home. |
-| `home_overtime_losses` | Float64 | Overtime losses at home. |
-| `home_ties` | Float64 | Ties at home. |
-| `home_wins` | Float64 | Wins at home. |
+| `games_played` | Int64 | Games played. |
+| `goals_against` | Int64 | Goals against. |
+| `goals_for` | Int64 | Goals for. |
+| `home_losses` | Int64 | Losses at home. |
+| `home_overtime_losses` | Int64 | Overtime losses at home. |
+| `home_ties` | Int64 | Ties at home. |
+| `home_wins` | Int64 | Wins at home. |
 | `last_season_id` | Int64 | Season ID of the franchise's last season. |
-| `losses` | Float64 | Losses. |
-| `overtime_losses` | Float64 | Total overtime losses. |
-| `penalty_minutes` | Float64 | Penalty minutes. |
-| `playoff_seasons` | Float64 | Number of playoff seasons. |
+| `losses` | Int64 | Losses. |
+| `overtime_losses` | Int64 | Total overtime losses. |
+| `penalty_minutes` | Int64 | Penalty minutes. |
+| `playoff_seasons` | Int64 | Number of playoff seasons. |
 | `point_pctg` | Float64 | Points percentage. |
-| `points` | Float64 | Total points (goals + assists). |
-| `road_losses` | Float64 | Losses on the road. |
-| `road_overtime_losses` | Float64 | Overtime losses on the road. |
-| `road_ties` | Float64 | Ties on the road. |
-| `road_wins` | Float64 | Wins on the road. |
+| `points` | Int64 | Total points (goals + assists). |
+| `road_losses` | Int64 | Losses on the road. |
+| `road_overtime_losses` | Int64 | Overtime losses on the road. |
+| `road_ties` | Int64 | Ties on the road. |
+| `road_wins` | Int64 | Wins on the road. |
 | `series_losses` | Int64 | Playoff series losses. |
-| `series_played` | Float64 | Playoff series played. |
+| `series_played` | Int64 | Playoff series played. |
 | `series_win_pctg` | Float64 | Playoff series win percentage. |
 | `series_wins` | Int64 | Playoff series wins. |
-| `shootout_losses` | Float64 | Shootout losses. |
-| `shootout_wins` | Float64 | Shootout wins. |
-| `shutouts` | Float64 | Shutouts recorded. |
+| `shootout_losses` | Int64 | Shootout losses. |
+| `shootout_wins` | Int64 | Shootout wins. |
+| `shutouts` | Int64 | Shutouts recorded. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Team name. |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `tri_code` | String | Team three-letter code. |
-| `wins` | Float64 | Wins. |
+| `wins` | Int64 | Wins. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -208,7 +208,7 @@ Season-by-season results for each franchise.
 | `losses` | Int64 | Losses. |
 | `overtime_losses` | String | Total overtime losses. |
 | `penalty_minutes` | Int64 | Penalty minutes. |
-| `playoff_round` | Float64 | Playoff round identifier. |
+| `playoff_round` | Int64 | Playoff round identifier. |
 | `points` | Int64 | Total points (goals + assists). |
 | `road_losses` | Int64 | Losses on the road. |
 | `road_overtime_losses` | String | Overtime losses on the road. |
@@ -310,31 +310,31 @@ League-wide franchise totals (all-time aggregate per franchise).
 | `goals_against` | Int64 | Goals against. |
 | `goals_for` | Int64 | Goals for. |
 | `home_losses` | Int64 | Losses at home. |
-| `home_overtime_losses` | Float64 | Overtime losses at home. |
-| `home_ties` | Float64 | Ties at home. |
+| `home_overtime_losses` | Int64 | Overtime losses at home. |
+| `home_ties` | Int64 | Ties at home. |
 | `home_wins` | Int64 | Wins at home. |
 | `last_season_id` | Int64 | Season ID of the franchise's last season. |
 | `losses` | Int64 | Losses. |
-| `overtime_losses` | Float64 | Total overtime losses. |
+| `overtime_losses` | Int64 | Total overtime losses. |
 | `penalty_minutes` | Int64 | Penalty minutes. |
-| `playoff_seasons` | Float64 | Number of playoff seasons. |
+| `playoff_seasons` | Int64 | Number of playoff seasons. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `road_losses` | Int64 | Losses on the road. |
-| `road_overtime_losses` | Float64 | Overtime losses on the road. |
-| `road_ties` | Float64 | Ties on the road. |
+| `road_overtime_losses` | Int64 | Overtime losses on the road. |
+| `road_ties` | Int64 | Ties on the road. |
 | `road_wins` | Int64 | Wins on the road. |
-| `series_losses` | Float64 | Playoff series losses. |
-| `series_played` | Float64 | Playoff series played. |
+| `series_losses` | Int64 | Playoff series losses. |
+| `series_played` | Int64 | Playoff series played. |
 | `series_win_pctg` | Float64 | Playoff series win percentage. |
-| `series_wins` | Float64 | Playoff series wins. |
+| `series_wins` | Int64 | Playoff series wins. |
 | `shootout_losses` | Int64 | Shootout losses. |
 | `shootout_wins` | Int64 | Shootout wins. |
 | `shutouts` | Int64 | Shutouts recorded. |
 | `team_abbrev` | String | Team abbreviation. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Team name. |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `wins` | Int64 | Wins. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

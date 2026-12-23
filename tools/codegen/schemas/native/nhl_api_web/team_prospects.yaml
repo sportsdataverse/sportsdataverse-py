@@ -44,7 +44,7 @@ columns:
   type: character
   description: ''
 - name: sweater_number
-  type: double
+  type: integer
   description: ''
 - name: birth_state_province_default
   type: character

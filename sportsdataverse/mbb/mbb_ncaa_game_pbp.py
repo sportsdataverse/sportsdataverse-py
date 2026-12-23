@@ -54,6 +54,7 @@ from typing import Any, Callable, Literal, NamedTuple, Optional, overload, Proto
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.mbb.mbb_ncaa_event_lineups import _event_walk
 from sportsdataverse.mbb.mbb_ncaa_descriptors import NCAA_PBP_ADDED_SCHEMA, add_ncaa_pbp_columns
 from sportsdataverse.mbb.mbb_ncaa_qualifiers import _QUALIFIER_SCHEMA, _add_qualifiers
@@ -1270,7 +1271,7 @@ def _ncaa_bb_game_pbp(
     else:
         html = fetcher.fetch_game_pbp(game_id)
     df = parse_ncaa_bb_game_pbp(html, game_id, period_model=_resolve_period_model(period_model, html), mens=mens)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _ncaa_bb_play_by_play(
@@ -1314,7 +1315,7 @@ def _ncaa_bb_play_by_play(
     out = pl.concat(frames, how="diagonal_relaxed") if frames else _empty_pbp()
     if errors == "skip":
         out = _with_status(out, removed)
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 @overload

@@ -140,13 +140,13 @@ columns:
   type: character
   description: Status abbreviation.
 - name: age
-  type: double
+  type: integer
   description: Age.
 - name: date_of_birth
   type: character
   description: Date of birth.
 - name: debut_year
-  type: double
+  type: integer
   description: Debut year.
 - name: hand_type
   type: character

@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Callable, NamedTuple, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import SeasonNotFoundError
 
 if TYPE_CHECKING:
@@ -363,7 +364,7 @@ def ncaa_season_divisions(
     if sport is not None:
         df = df.filter(pl.col("sport_code") == ncaa_sport_code(sport))
     df = df.sort("sport_code", "academic_year", "division", descending=[False, True, False])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _pick(rows: pl.DataFrame, division: "Union[int, str, None]") -> "Optional[int]":

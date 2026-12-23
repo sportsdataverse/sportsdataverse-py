@@ -36,7 +36,8 @@ from typing import Any, Dict, List, Optional, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _zero_padded
+from sportsdataverse._codegen_runtime import _as_pandas, _zero_padded
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -150,12 +151,12 @@ def parse_sports247_site_page(
     rows = _extract_rows(raw)
     if not rows:
         df = pl.DataFrame()
-        return df.to_pandas() if return_as_pandas else df
-    flat = pd.json_normalize(rows, sep="_")
+        return _as_pandas(df) if return_as_pandas else df
+    flat = _json_normalize(rows, sep="_")
     flat.columns = [underscore(str(c)) for c in flat.columns]
     for c in flat.columns:
         if flat[c].dtype == object:
             # a gap is NaN on pandas 2, None on pandas 3: keep it null, never the string "nan" (R945-4)
             flat[c] = flat[c].map(lambda v: v if v is None or isinstance(v, str) else None if v != v else str(v))
     df = _cast_numeric_strings(pl.from_pandas(flat))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

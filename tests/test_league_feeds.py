@@ -361,15 +361,33 @@ def test_australian_football_scores_are_six_a_goal(stem, short):
 
 
 def test_squiggle_is_final_keeps_the_finals_code():
-    """Squiggle codes a final as a small number (7, for example), so ``is_final`` is an integer, not a Boolean.
+    """``is_final`` says which kind of final a game was, so it is an integer: a Boolean would lose the kind."""
+    assert _frame("squiggle", "games")["is_final"].to_list() == [0] * 9
+    df = parse_squiggle_games(_load("squiggle", "games_finals"))
+    assert df.schema["is_final"] == pl.Int64
+    assert df.select("round_name", "is_final", "is_grand_final").unique(maintain_order=True).rows() == [
+        ("Round 8", 0, False),
+        ("Wildcard Finals", 7, False),
+        ("Finals Week 1", 3, False),
+        ("Finals Week 1", 2, False),
+        ("Semi-Finals", 4, False),
+        ("Preliminary Finals", 5, False),
+        ("Grand Final", 6, True),
+    ]
+    # The losers of a 3 (qualifying final) play on in the semi-finals; the losers of a 2 (elimination final) are out.
+    loser = pl.when(pl.col("winner") == pl.col("home_team")).then("away_team").otherwise("home_team")
+    lost = {code: set(df.filter(pl.col("is_final") == code).select(loser).to_series()) for code in (2, 3)}
+    semis = df.filter(pl.col("is_final") == 4)
+    semi_teams = {*semis["home_team"], *semis["away_team"]}
+    assert len(lost[3]) == len(lost[2]) == 2
+    assert lost[3] <= semi_teams and not lost[2] & semi_teams
 
-    The saved round holds home-and-away games only (all 0), so one game's code is set here to what a final sends.
-    """
-    raw = _load("squiggle", "games")
-    assert _frame("squiggle", "games")["is_final"].to_list() == [0] * len(raw["games"])
-    raw["games"][0]["is_final"] = 7
-    df = parse_squiggle_games(raw)
-    assert df.schema["is_final"] == pl.Int64 and df["is_final"][0] == 7
+
+def test_squiggle_draw_has_no_winner():
+    df = parse_squiggle_games(_load("squiggle", "games_finals"))
+    drawn = df.filter(pl.col("home_score") == pl.col("away_score"))
+    assert drawn.select("winner", "winner_team_id", "percent_complete").rows() == [(None, None, 100)]
+    assert df["winner"].null_count() == 1
 
 
 def test_afl_and_squiggle_agree_on_the_round():

@@ -19,6 +19,6 @@ columns:
   type: integer
 - description: ''
   name: t2_from_w
-  type: numeric
+  type: integer
 kind: dataframe
 schema: winners_bracket

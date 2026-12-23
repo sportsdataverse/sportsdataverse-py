@@ -80,47 +80,47 @@ GET /api/v1/game/{gamePk}/boxscore — team + player boxscore for one game.
 | `status_code` | String | Status code identifier (e.g. 'S', 'P', 'I', 'F'). |
 | `status_description` | String | Roster status description (e.g. 'Active'). |
 | `stats_batting_summary` | String | Condensed text summary of the batter's performance line (e.g., '2-4, HR, 2 RBI') for display purposes. |
-| `stats_batting_games_played` | Float64 | Number of games played indicator for this batter's boxscore row (typically 1 for a standard game appearance). |
-| `stats_batting_fly_outs` | Float64 | Number of outs recorded by the batter on fly balls in this game. |
-| `stats_batting_ground_outs` | Float64 | Number of outs recorded by the batter on ground balls in this game. |
-| `stats_batting_air_outs` | Float64 | Number of outs recorded by the batter on balls hit in the air during this game. |
-| `stats_batting_runs` | Float64 | Number of runs scored by the batter in this game. |
-| `stats_batting_doubles` | Float64 | Number of doubles hit by the batter in this game. |
-| `stats_batting_triples` | Float64 | Number of triples hit by the batter in this game. |
-| `stats_batting_home_runs` | Float64 | Number of home runs hit by the batter in this game. |
-| `stats_batting_strike_outs` | Float64 | Number of times the batter struck out in this game. |
-| `stats_batting_base_on_balls` | Float64 | Number of walks (bases on balls) drawn by the batter in this game, including intentional walks. |
-| `stats_batting_intentional_walks` | Float64 | Number of intentional walks issued to the batter in this game. |
-| `stats_batting_hits` | Float64 | Total number of hits recorded by the batter in this game. |
-| `stats_batting_hit_by_pitch` | Float64 | Number of times the batter was hit by a pitch in this game. |
-| `stats_batting_at_bats` | Float64 | Number of official at-bats for the batter in this game. |
-| `stats_batting_caught_stealing` | Float64 | Number of times the batter was caught stealing in this game. |
-| `stats_batting_stolen_bases` | Float64 | Number of stolen bases recorded by the batter in this game. |
+| `stats_batting_games_played` | Int64 | Number of games played indicator for this batter's boxscore row (typically 1 for a standard game appearance). |
+| `stats_batting_fly_outs` | Int64 | Number of outs recorded by the batter on fly balls in this game. |
+| `stats_batting_ground_outs` | Int64 | Number of outs recorded by the batter on ground balls in this game. |
+| `stats_batting_air_outs` | Int64 | Number of outs recorded by the batter on balls hit in the air during this game. |
+| `stats_batting_runs` | Int64 | Number of runs scored by the batter in this game. |
+| `stats_batting_doubles` | Int64 | Number of doubles hit by the batter in this game. |
+| `stats_batting_triples` | Int64 | Number of triples hit by the batter in this game. |
+| `stats_batting_home_runs` | Int64 | Number of home runs hit by the batter in this game. |
+| `stats_batting_strike_outs` | Int64 | Number of times the batter struck out in this game. |
+| `stats_batting_base_on_balls` | Int64 | Number of walks (bases on balls) drawn by the batter in this game, including intentional walks. |
+| `stats_batting_intentional_walks` | Int64 | Number of intentional walks issued to the batter in this game. |
+| `stats_batting_hits` | Int64 | Total number of hits recorded by the batter in this game. |
+| `stats_batting_hit_by_pitch` | Int64 | Number of times the batter was hit by a pitch in this game. |
+| `stats_batting_at_bats` | Int64 | Number of official at-bats for the batter in this game. |
+| `stats_batting_caught_stealing` | Int64 | Number of times the batter was caught stealing in this game. |
+| `stats_batting_stolen_bases` | Int64 | Number of stolen bases recorded by the batter in this game. |
 | `stats_batting_stolen_base_percentage` | String | Percentage of stolen base attempts that were successful for the batter in this game. |
-| `stats_batting_ground_into_double_play` | Float64 | Number of times the batter grounded into a double play in this game. |
-| `stats_batting_ground_into_triple_play` | Float64 | Number of times the batter grounded into a triple play in this game. |
-| `stats_batting_plate_appearances` | Float64 | Total number of plate appearances for the batter in this game. |
-| `stats_batting_total_bases` | Float64 | Total number of bases accumulated by the batter on hits in this game. |
-| `stats_batting_rbi` | Float64 | Number of runs batted in (RBI) credited to the batter in this game. |
-| `stats_batting_left_on_base` | Float64 | Number of runners left on base when the batter made an out or the inning ended in this game. |
-| `stats_batting_sac_bunts` | Float64 | Number of sacrifice bunts executed by the batter in this game. |
-| `stats_batting_sac_flies` | Float64 | Number of sacrifice flies hit by the batter that scored a run in this game. |
-| `stats_batting_catchers_interference` | Float64 | Number of times the batter reached base due to catcher's interference in this game. |
-| `stats_batting_pickoffs` | Float64 | Number of times the batter was picked off base in this game. |
+| `stats_batting_ground_into_double_play` | Int64 | Number of times the batter grounded into a double play in this game. |
+| `stats_batting_ground_into_triple_play` | Int64 | Number of times the batter grounded into a triple play in this game. |
+| `stats_batting_plate_appearances` | Int64 | Total number of plate appearances for the batter in this game. |
+| `stats_batting_total_bases` | Int64 | Total number of bases accumulated by the batter on hits in this game. |
+| `stats_batting_rbi` | Int64 | Number of runs batted in (RBI) credited to the batter in this game. |
+| `stats_batting_left_on_base` | Int64 | Number of runners left on base when the batter made an out or the inning ended in this game. |
+| `stats_batting_sac_bunts` | Int64 | Number of sacrifice bunts executed by the batter in this game. |
+| `stats_batting_sac_flies` | Int64 | Number of sacrifice flies hit by the batter that scored a run in this game. |
+| `stats_batting_catchers_interference` | Int64 | Number of times the batter reached base due to catcher's interference in this game. |
+| `stats_batting_pickoffs` | Int64 | Number of times the batter was picked off base in this game. |
 | `stats_batting_at_bats_per_home_run` | String | At-bats per home run ratio for the batter in this game. |
-| `stats_batting_pop_outs` | Float64 | Number of outs recorded by the batter on infield pop-ups in this game. |
-| `stats_batting_line_outs` | Float64 | Number of outs recorded by the batter on line drives caught in this game. |
-| `stats_fielding_caught_stealing` | Float64 | Number of baserunners caught stealing by the player (typically a catcher) in this game. |
-| `stats_fielding_stolen_bases` | Float64 | Number of stolen bases allowed by the player while fielding in this game. |
+| `stats_batting_pop_outs` | Int64 | Number of outs recorded by the batter on infield pop-ups in this game. |
+| `stats_batting_line_outs` | Int64 | Number of outs recorded by the batter on line drives caught in this game. |
+| `stats_fielding_caught_stealing` | Int64 | Number of baserunners caught stealing by the player (typically a catcher) in this game. |
+| `stats_fielding_stolen_bases` | Int64 | Number of stolen bases allowed by the player while fielding in this game. |
 | `stats_fielding_stolen_base_percentage` | String | Percentage of stolen base attempts against the player (catcher perspective) that were successful in this game. |
 | `stats_fielding_caught_stealing_percentage` | String | Percentage of stolen base attempts that the player threw out in this game. |
-| `stats_fielding_assists` | Float64 | Number of fielding assists recorded by the player in this game. |
-| `stats_fielding_put_outs` | Float64 | Number of putouts recorded by the player in this game. |
-| `stats_fielding_errors` | Float64 | Number of fielding errors committed by the player in this game. |
-| `stats_fielding_chances` | Float64 | Total fielding chances for the player in this game (putouts + assists + errors). |
+| `stats_fielding_assists` | Int64 | Number of fielding assists recorded by the player in this game. |
+| `stats_fielding_put_outs` | Int64 | Number of putouts recorded by the player in this game. |
+| `stats_fielding_errors` | Int64 | Number of fielding errors committed by the player in this game. |
+| `stats_fielding_chances` | Int64 | Total fielding chances for the player in this game (putouts + assists + errors). |
 | `stats_fielding_fielding` | String | Fielding percentage for the player in this game, calculated as (putouts + assists) / total chances. |
-| `stats_fielding_passed_ball` | Float64 | Number of passed balls charged to the player (catcher-specific) in this game. |
-| `stats_fielding_pickoffs` | Float64 | Number of pickoffs credited to the player as a fielder in this game. |
+| `stats_fielding_passed_ball` | Int64 | Number of passed balls charged to the player (catcher-specific) in this game. |
+| `stats_fielding_pickoffs` | Int64 | Number of pickoffs credited to the player as a fielder in this game. |
 | `season_stats_batting_games_played` | Int64 | Season-to-date number of games in which the batter appeared. |
 | `season_stats_batting_fly_outs` | Int64 | Season-to-date number of outs recorded by the batter on fly balls caught in the outfield. |
 | `season_stats_batting_ground_outs` | Int64 | Season-to-date number of outs recorded by the batter on ground balls. |
@@ -235,62 +235,62 @@ GET /api/v1/game/{gamePk}/boxscore — team + player boxscore for one game.
 | `game_status_is_current_pitcher` | Boolean | Indicates whether the player is currently pitching at the moment the boxscore was captured. |
 | `game_status_is_on_bench` | Boolean | Indicates whether the player is currently on the bench (not in the active lineup) at time of capture. |
 | `game_status_is_substitute` | Boolean | Indicates whether the player entered the game as a substitute for another player. |
-| `stats_fielding_games_started` | Float64 | Indicator of whether the player started at a fielding position in this game. |
-| `season_stats_fielding_games_started` | Float64 | Season-to-date number of games in which the player started at a fielding position. |
-| `season_stats_pitching_pitches_thrown` | Float64 | Season-to-date total pitches thrown by the pitcher (may differ from number_of_pitches if strikes/balls are tracked separately). |
+| `stats_fielding_games_started` | Int64 | Indicator of whether the player started at a fielding position in this game. |
+| `season_stats_fielding_games_started` | Int64 | Season-to-date number of games in which the player started at a fielding position. |
+| `season_stats_pitching_pitches_thrown` | Int64 | Season-to-date total pitches thrown by the pitcher (may differ from number_of_pitches if strikes/balls are tracked separately). |
 | `stats_pitching_summary` | String | Condensed text summary of the pitcher's performance line (e.g., '6.0 IP, 2 ER, 8 K') for display purposes. |
-| `stats_pitching_games_played` | Float64 | Number of games the pitcher appeared in for this boxscore row (typically 1). |
-| `stats_pitching_games_started` | Float64 | Indicator of whether the pitcher was the starting pitcher in this game. |
-| `stats_pitching_fly_outs` | Float64 | Number of outs recorded by the pitcher on fly balls in this game. |
-| `stats_pitching_ground_outs` | Float64 | Number of outs recorded by the pitcher on ground balls in this game. |
-| `stats_pitching_air_outs` | Float64 | Number of outs recorded by the pitcher on balls hit in the air in this game. |
-| `stats_pitching_runs` | Float64 | Total runs (earned and unearned) allowed by the pitcher in this game. |
-| `stats_pitching_doubles` | Float64 | Number of doubles allowed by the pitcher in this game. |
-| `stats_pitching_triples` | Float64 | Number of triples allowed by the pitcher in this game. |
-| `stats_pitching_home_runs` | Float64 | Number of home runs allowed by the pitcher in this game. |
-| `stats_pitching_strike_outs` | Float64 | Number of batters struck out by the pitcher in this game. |
-| `stats_pitching_base_on_balls` | Float64 | Number of walks (bases on balls) issued by the pitcher in this game, including intentional walks. |
-| `stats_pitching_intentional_walks` | Float64 | Number of intentional walks (IBB) issued by the pitcher in this game. |
-| `stats_pitching_hits` | Float64 | Number of hits allowed by the pitcher in this game. |
-| `stats_pitching_hit_by_pitch` | Float64 | Number of hit-by-pitch events while the pitcher was pitching in this game (alternate field for hit_batsmen). |
-| `stats_pitching_at_bats` | Float64 | Number of at-bats faced by the pitcher (excluding walks, HBP, and sacrifices) in this game. |
-| `stats_pitching_caught_stealing` | Float64 | Number of baserunners caught stealing while the pitcher was on the mound in this game. |
-| `stats_pitching_stolen_bases` | Float64 | Number of stolen bases allowed while the pitcher was pitching in this game. |
+| `stats_pitching_games_played` | Int64 | Number of games the pitcher appeared in for this boxscore row (typically 1). |
+| `stats_pitching_games_started` | Int64 | Indicator of whether the pitcher was the starting pitcher in this game. |
+| `stats_pitching_fly_outs` | Int64 | Number of outs recorded by the pitcher on fly balls in this game. |
+| `stats_pitching_ground_outs` | Int64 | Number of outs recorded by the pitcher on ground balls in this game. |
+| `stats_pitching_air_outs` | Int64 | Number of outs recorded by the pitcher on balls hit in the air in this game. |
+| `stats_pitching_runs` | Int64 | Total runs (earned and unearned) allowed by the pitcher in this game. |
+| `stats_pitching_doubles` | Int64 | Number of doubles allowed by the pitcher in this game. |
+| `stats_pitching_triples` | Int64 | Number of triples allowed by the pitcher in this game. |
+| `stats_pitching_home_runs` | Int64 | Number of home runs allowed by the pitcher in this game. |
+| `stats_pitching_strike_outs` | Int64 | Number of batters struck out by the pitcher in this game. |
+| `stats_pitching_base_on_balls` | Int64 | Number of walks (bases on balls) issued by the pitcher in this game, including intentional walks. |
+| `stats_pitching_intentional_walks` | Int64 | Number of intentional walks (IBB) issued by the pitcher in this game. |
+| `stats_pitching_hits` | Int64 | Number of hits allowed by the pitcher in this game. |
+| `stats_pitching_hit_by_pitch` | Int64 | Number of hit-by-pitch events while the pitcher was pitching in this game (alternate field for hit_batsmen). |
+| `stats_pitching_at_bats` | Int64 | Number of at-bats faced by the pitcher (excluding walks, HBP, and sacrifices) in this game. |
+| `stats_pitching_caught_stealing` | Int64 | Number of baserunners caught stealing while the pitcher was on the mound in this game. |
+| `stats_pitching_stolen_bases` | Int64 | Number of stolen bases allowed while the pitcher was pitching in this game. |
 | `stats_pitching_stolen_base_percentage` | String | Percentage of stolen base attempts that were successful while the pitcher was on the mound in this game. |
-| `stats_pitching_number_of_pitches` | Float64 | Total number of pitches thrown by the pitcher in this game. |
+| `stats_pitching_number_of_pitches` | Int64 | Total number of pitches thrown by the pitcher in this game. |
 | `stats_pitching_innings_pitched` | String | Total innings pitched by the pitcher in this game, expressed as a decimal (each out counts as one-third of an inning). |
-| `stats_pitching_wins` | Float64 | Indicator of whether the pitcher was credited with the win in this game. |
-| `stats_pitching_losses` | Float64 | Indicator of whether the pitcher was charged with the loss in this game. |
-| `stats_pitching_saves` | Float64 | Indicator of whether the pitcher recorded a save in this game. |
-| `stats_pitching_save_opportunities` | Float64 | Number of save opportunities the pitcher entered in this game. |
-| `stats_pitching_holds` | Float64 | Number of holds recorded by the pitcher in this game. |
-| `stats_pitching_blown_saves` | Float64 | Number of blown save opportunities for the pitcher in this game. |
-| `stats_pitching_earned_runs` | Float64 | Number of earned runs allowed by the pitcher in this game. |
-| `stats_pitching_batters_faced` | Float64 | Total number of batters faced by the pitcher in this game. |
-| `stats_pitching_outs` | Float64 | Total number of outs recorded by the pitcher in this game. |
-| `stats_pitching_games_pitched` | Float64 | Number of pitching appearances for the pitcher in this game (typically 1). |
-| `stats_pitching_complete_games` | Float64 | Indicator of whether the pitcher threw a complete game in this appearance. |
-| `stats_pitching_shutouts` | Float64 | Indicator of whether the pitcher recorded a complete-game shutout in this game. |
-| `stats_pitching_pitches_thrown` | Float64 | Total pitches thrown by the pitcher in this game (may differ from number_of_pitches depending on tracking method). |
-| `stats_pitching_balls` | Float64 | Number of ball calls recorded against the pitcher in this game. |
-| `stats_pitching_strikes` | Float64 | Total number of strikes thrown by the pitcher in this game. |
+| `stats_pitching_wins` | Int64 | Indicator of whether the pitcher was credited with the win in this game. |
+| `stats_pitching_losses` | Int64 | Indicator of whether the pitcher was charged with the loss in this game. |
+| `stats_pitching_saves` | Int64 | Indicator of whether the pitcher recorded a save in this game. |
+| `stats_pitching_save_opportunities` | Int64 | Number of save opportunities the pitcher entered in this game. |
+| `stats_pitching_holds` | Int64 | Number of holds recorded by the pitcher in this game. |
+| `stats_pitching_blown_saves` | Int64 | Number of blown save opportunities for the pitcher in this game. |
+| `stats_pitching_earned_runs` | Int64 | Number of earned runs allowed by the pitcher in this game. |
+| `stats_pitching_batters_faced` | Int64 | Total number of batters faced by the pitcher in this game. |
+| `stats_pitching_outs` | Int64 | Total number of outs recorded by the pitcher in this game. |
+| `stats_pitching_games_pitched` | Int64 | Number of pitching appearances for the pitcher in this game (typically 1). |
+| `stats_pitching_complete_games` | Int64 | Indicator of whether the pitcher threw a complete game in this appearance. |
+| `stats_pitching_shutouts` | Int64 | Indicator of whether the pitcher recorded a complete-game shutout in this game. |
+| `stats_pitching_pitches_thrown` | Int64 | Total pitches thrown by the pitcher in this game (may differ from number_of_pitches depending on tracking method). |
+| `stats_pitching_balls` | Int64 | Number of ball calls recorded against the pitcher in this game. |
+| `stats_pitching_strikes` | Int64 | Total number of strikes thrown by the pitcher in this game. |
 | `stats_pitching_strike_percentage` | String | Percentage of all pitches thrown that were strikes in this game. |
-| `stats_pitching_hit_batsmen` | Float64 | Number of batters hit by a pitch thrown by the pitcher in this game. |
-| `stats_pitching_balks` | Float64 | Number of balks called against the pitcher in this game. |
-| `stats_pitching_wild_pitches` | Float64 | Number of wild pitches thrown by the pitcher in this game. |
-| `stats_pitching_pickoffs` | Float64 | Number of pickoffs executed by the pitcher in this game. |
-| `stats_pitching_rbi` | Float64 | Number of RBI allowed (runs batted in by opposing batters off this pitcher) in this game. |
-| `stats_pitching_games_finished` | Float64 | Indicator of whether the pitcher was the last pitcher used by their team in this game. |
+| `stats_pitching_hit_batsmen` | Int64 | Number of batters hit by a pitch thrown by the pitcher in this game. |
+| `stats_pitching_balks` | Int64 | Number of balks called against the pitcher in this game. |
+| `stats_pitching_wild_pitches` | Int64 | Number of wild pitches thrown by the pitcher in this game. |
+| `stats_pitching_pickoffs` | Int64 | Number of pickoffs executed by the pitcher in this game. |
+| `stats_pitching_rbi` | Int64 | Number of RBI allowed (runs batted in by opposing batters off this pitcher) in this game. |
+| `stats_pitching_games_finished` | Int64 | Indicator of whether the pitcher was the last pitcher used by their team in this game. |
 | `stats_pitching_runs_scored_per9` | String | Total runs (including unearned) allowed per nine innings rate for the pitcher in this game. |
 | `stats_pitching_home_runs_per9` | String | Home runs allowed per nine innings rate for the pitcher in this game. |
-| `stats_pitching_inherited_runners` | Float64 | Number of baserunners already on base when the pitcher entered the game. |
-| `stats_pitching_inherited_runners_scored` | Float64 | Number of inherited runners who scored while or after the pitcher was pitching in this game. |
-| `stats_pitching_catchers_interference` | Float64 | Number of catcher's interference calls that occurred while the pitcher was pitching in this game. |
-| `stats_pitching_sac_bunts` | Float64 | Number of sacrifice bunts allowed by the pitcher in this game. |
-| `stats_pitching_sac_flies` | Float64 | Number of sacrifice flies allowed by the pitcher in this game. |
-| `stats_pitching_passed_ball` | Float64 | Number of passed balls that occurred while the pitcher was pitching in this game. |
-| `stats_pitching_pop_outs` | Float64 | Number of outs recorded by the pitcher on infield pop-ups in this game. |
-| `stats_pitching_line_outs` | Float64 | Number of outs recorded by the pitcher on line drives caught in this game. |
+| `stats_pitching_inherited_runners` | Int64 | Number of baserunners already on base when the pitcher entered the game. |
+| `stats_pitching_inherited_runners_scored` | Int64 | Number of inherited runners who scored while or after the pitcher was pitching in this game. |
+| `stats_pitching_catchers_interference` | Int64 | Number of catcher's interference calls that occurred while the pitcher was pitching in this game. |
+| `stats_pitching_sac_bunts` | Int64 | Number of sacrifice bunts allowed by the pitcher in this game. |
+| `stats_pitching_sac_flies` | Int64 | Number of sacrifice flies allowed by the pitcher in this game. |
+| `stats_pitching_passed_ball` | Int64 | Number of passed balls that occurred while the pitcher was pitching in this game. |
+| `stats_pitching_pop_outs` | Int64 | Number of outs recorded by the pitcher on infield pop-ups in this game. |
+| `stats_pitching_line_outs` | Int64 | Number of outs recorded by the pitcher on line drives caught in this game. |
 | `stats_pitching_note` | String | Supplementary note or annotation attached to the pitcher's boxscore line (e.g., indicating a special circumstance). |
 | `stats_batting_note` | String | Supplementary note or annotation attached to the batter's boxscore line (e.g., indicating a special circumstance). |
 
@@ -420,7 +420,7 @@ GET /api/v1/game/{gamePk}/winProbability — per-play WP timeline.
 | `matchup_pitcher_link` | String | The MLB Stats API relative URL linking to the pitcher's player resource for this win-probability row. |
 | `matchup_pitch_hand_code` | String | A single-character code indicating the pitcher's throwing hand for this win-probability matchup (e.g., 'L' or 'R'). |
 | `matchup_pitch_hand_description` | String | The human-readable description of the pitcher's throwing arm for this win-probability matchup row. |
-| `matchup_post_on_first_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on first base after the play in this win-probability row. |
+| `matchup_post_on_first_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on first base after the play in this win-probability row. |
 | `matchup_post_on_first_full_name` | String | The full name of the runner occupying first base at the conclusion of the play in this win-probability row. |
 | `matchup_post_on_first_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on first base after the play. |
 | `matchup_batter_hot_cold_zones` | String | A serialized representation of the batter's hot and cold zone data applicable to this win-probability matchup. |
@@ -430,16 +430,16 @@ GET /api/v1/game/{gamePk}/winProbability — per-play WP timeline.
 | `matchup_splits_men_on_base` | String | A string describing the baserunner configuration applicable to the batter's situational split in this win-probability row. |
 | `leverage_index` | Float64 | Leverage index quantifying the importance of the at-bat situation. |
 | `drama_index` | Float64 | A numeric score quantifying the dramatic significance of this play within the game, based on win-probability swing and game leverage. |
-| `matchup_post_on_second_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on second base after the play in this win-probability row. |
+| `matchup_post_on_second_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on second base after the play in this win-probability row. |
 | `matchup_post_on_second_full_name` | String | The full name of the runner occupying second base at the conclusion of the play in this win-probability row. |
 | `matchup_post_on_second_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on second base after the play. |
-| `matchup_post_on_third_id` | Float64 | The MLB Stats API (MLBAM) numeric identifier for the runner on third base after the play in this win-probability row. |
+| `matchup_post_on_third_id` | Int64 | The MLB Stats API (MLBAM) numeric identifier for the runner on third base after the play in this win-probability row. |
 | `matchup_post_on_third_full_name` | String | The full name of the runner occupying third base at the conclusion of the play in this win-probability row. |
 | `matchup_post_on_third_link` | String | The MLB Stats API relative URL linking to the player resource of the runner on third base after the play. |
 | `review_details_is_overturned` | Boolean | Boolean flag indicating whether the original on-field ruling was reversed following the replay review for this play. |
 | `review_details_in_progress` | Boolean | Boolean flag indicating whether a replay review of this play was still underway at the time of data capture. |
 | `review_details_review_type` | String | The type of review mechanism applied to this play in the win-probability feed (e.g., 'managerChallenge', 'umpireReview'). |
-| `review_details_challenge_team_id` | Float64 | The MLB Stats API numeric identifier for the team that initiated a replay challenge on this win-probability play. |
+| `review_details_challenge_team_id` | Int64 | The MLB Stats API numeric identifier for the team that initiated a replay challenge on this win-probability play. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -519,7 +519,7 @@ GET /api/v1/people?personIds=... — bulk person lookup by MLBAM id.
 | `pitch_hand_description` | String | Throwing hand description. |
 | `birth_state_province` | String | State or province of birth. |
 | `middle_name` | String | Player middle name. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -635,7 +635,7 @@ GET /api/v1/people/{personId}/stats/game/{gamePk} — one player, one game.
 
 | col_name | type | description |
 |---|---|---|
-| `total_splits` | Float64 | Total number of splits in the leaderboard. |
+| `total_splits` | Int64 | Total number of splits in the leaderboard. |
 | `exemptions` | String | Serialized list of statistical exemptions or special-case flags applied to this player's game-log splits. |
 | `splits` | String | Splits. |
 | `type_display_name` | String | Stat type display name. |
@@ -699,7 +699,7 @@ GET /api/v1/sports/{sportId}/players — every player in a sport for a season.
 | `gender` | String | Player gender. |
 | `is_player` | Boolean | Whether the person is a player. |
 | `is_verified` | Boolean | Whether the player profile is verified. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -815,10 +815,10 @@ GET /api/v1/leagues — list leagues.
 | `season_state` | String | A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason'). |
 | `has_wild_card` | Boolean | Boolean flag indicating whether this league includes a wild card playoff format for postseason eligibility. |
 | `has_split_season` | Boolean | Boolean flag indicating whether this league divides its season into two halves with separate standings (as used historically in some minor leagues). |
-| `num_games` | Float64 | The total number of regular-season games scheduled per team in this league for the given season. |
+| `num_games` | Int64 | The total number of regular-season games scheduled per team in this league for the given season. |
 | `has_playoff_points` | Boolean | Boolean flag indicating whether this league uses a playoff points system to determine postseason seeding. |
-| `num_teams` | Float64 | Number of teams the player appeared for. |
-| `num_wildcard_teams` | Float64 | The number of wild card berths available for postseason entry in this league for the given season. |
+| `num_teams` | Int64 | Number of teams the player appeared for. |
+| `num_wildcard_teams` | Int64 | The number of wild card berths available for postseason entry in this league for the given season. |
 | `season` | String | Season year. |
 | `org_code` | String | The organizational code identifying the parent body (e.g., 'MLB') governing this league within the MLB Stats API hierarchy. |
 | `conferences_in_use` | Boolean | True when the league uses conferences to group its teams. |
@@ -845,7 +845,7 @@ GET /api/v1/leagues — list leagues.
 | `season_date_info_game_level_gameday_type` | String | Game-level Gameday data type code. |
 | `season_date_info_qualifier_plate_appearances` | Float64 | Plate appearances per game needed to qualify. |
 | `season_date_info_qualifier_outs_pitched` | Float64 | Outs pitched per game needed to qualify. |
-| `sport_id` | Float64 | Sport MLBAM ID. |
+| `sport_id` | Int64 | Sport MLBAM ID. |
 | `sport_link` | String | API link to the sport. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

@@ -42,6 +42,8 @@ from typing import Any, Dict, List, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -91,7 +93,7 @@ def _encode(value: Any) -> Any:
 def _to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     if not rows:
         return pl.DataFrame()
-    pdf = pd.json_normalize([_freeze(r) for r in rows], sep="_")
+    pdf = _json_normalize([_freeze(r) for r in rows], sep="_")
     pdf.columns = [underscore(str(c)) for c in pdf.columns]
     for name in pdf.columns:
         if pdf[name].dtype == object:
@@ -146,4 +148,4 @@ def parse_sleeper(
     .. _Sleeper API docs: https://docs.sleeper.com/
     """
     df = _to_frame(_as_rows(raw))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

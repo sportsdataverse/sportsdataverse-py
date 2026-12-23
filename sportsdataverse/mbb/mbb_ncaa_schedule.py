@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Dict, List, Optional, Tuple, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import UnsupportedPageFormatWarning
 from sportsdataverse.mbb.mbb_ncaa_pbp_names import _normalize_v2_name
@@ -495,7 +496,7 @@ def ncaa_mbb_team_schedule(
     resolved = _resolve_id(team_id, team, season, "mbb")
     html = _fetch_html(fetcher, f"teams/{resolved}")
     df = parse_ncaa_bb_team_schedule(html, resolved, league="mbb")
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def ncaa_mbb_team_roster(
@@ -543,7 +544,7 @@ def ncaa_mbb_team_roster(
     resolved = _resolve_id(team_id, team, season, "mbb")
     html = _fetch_html(fetcher, f"teams/{resolved}/roster")
     df = parse_ncaa_bb_team_roster(html, resolved)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 __all__ = [

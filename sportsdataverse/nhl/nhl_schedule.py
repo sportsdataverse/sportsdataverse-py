@@ -5,7 +5,7 @@ import datetime
 import pandas as _pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse._espn_schedule import _schedule_frame, _scoreboard_event
 from sportsdataverse.dl_utils import download
 
@@ -160,7 +160,7 @@ def espn_nhl_calendar(
         full_schedule = full_schedule.with_columns(
             url="http://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=" + pl.col("dateURL"),
         )
-    return full_schedule.to_pandas() if return_as_pandas else full_schedule
+    return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def __ondays_nhl_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:

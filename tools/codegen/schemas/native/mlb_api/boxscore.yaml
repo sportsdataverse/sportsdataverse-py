@@ -56,100 +56,100 @@ columns:
   type: character
   description: ''
 - name: stats_batting_games_played
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_fly_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_ground_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_air_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_runs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_doubles
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_triples
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_home_runs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_strike_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_base_on_balls
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_intentional_walks
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_hits
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_hit_by_pitch
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_at_bats
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_caught_stealing
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_stolen_bases
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_stolen_base_percentage
   type: character
   description: ''
 - name: stats_batting_ground_into_double_play
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_ground_into_triple_play
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_plate_appearances
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_total_bases
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_rbi
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_left_on_base
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_sac_bunts
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_sac_flies
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_catchers_interference
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_pickoffs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_at_bats_per_home_run
   type: character
   description: ''
 - name: stats_batting_pop_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_batting_line_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_caught_stealing
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_stolen_bases
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_stolen_base_percentage
   type: character
@@ -158,25 +158,25 @@ columns:
   type: character
   description: ''
 - name: stats_fielding_assists
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_put_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_errors
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_chances
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_fielding
   type: character
   description: ''
 - name: stats_fielding_passed_ball
-  type: double
+  type: integer
   description: ''
 - name: stats_fielding_pickoffs
-  type: double
+  type: integer
   description: ''
 - name: season_stats_batting_games_played
   type: integer
@@ -521,142 +521,142 @@ columns:
   type: logical
   description: ''
 - name: stats_fielding_games_started
-  type: double
+  type: integer
   description: ''
 - name: season_stats_fielding_games_started
-  type: double
+  type: integer
   description: ''
 - name: season_stats_pitching_pitches_thrown
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_summary
   type: character
   description: ''
 - name: stats_pitching_games_played
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_games_started
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_fly_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_ground_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_air_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_runs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_doubles
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_triples
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_home_runs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_strike_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_base_on_balls
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_intentional_walks
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_hits
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_hit_by_pitch
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_at_bats
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_caught_stealing
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_stolen_bases
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_stolen_base_percentage
   type: character
   description: ''
 - name: stats_pitching_number_of_pitches
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_innings_pitched
   type: character
   description: ''
 - name: stats_pitching_wins
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_losses
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_saves
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_save_opportunities
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_holds
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_blown_saves
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_earned_runs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_batters_faced
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_games_pitched
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_complete_games
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_shutouts
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_pitches_thrown
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_balls
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_strikes
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_strike_percentage
   type: character
   description: ''
 - name: stats_pitching_hit_batsmen
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_balks
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_wild_pitches
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_pickoffs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_rbi
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_games_finished
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_runs_scored_per9
   type: character
@@ -665,28 +665,28 @@ columns:
   type: character
   description: ''
 - name: stats_pitching_inherited_runners
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_inherited_runners_scored
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_catchers_interference
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_sac_bunts
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_sac_flies
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_passed_ball
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_pop_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_line_outs
-  type: double
+  type: integer
   description: ''
 - name: stats_pitching_note
   type: character

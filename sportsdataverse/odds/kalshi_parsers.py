@@ -40,6 +40,7 @@ from typing import Any, Dict, List, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _normalize_rows
 from sportsdataverse.errors import _data_only
 
@@ -129,4 +130,4 @@ def parse_kalshi(
     .. _Kalshi API docs: https://docs.kalshi.com/
     """
     df = _to_frame(_as_rows(raw))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

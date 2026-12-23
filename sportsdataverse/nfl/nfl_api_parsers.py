@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Dict, List, Union
 
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.errors import _data_only, _dict_only, _object_rows
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only imports (PEP 563 defers eval)
@@ -75,7 +76,7 @@ def _to_frame(records: List | Dict, return_as_pandas: bool, where: str) -> DataF
     if not rows:
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     try:
-        df = pd.json_normalize(rows, sep="_")
+        df = _json_normalize(rows, sep="_")
     except Exception:  # noqa: BLE001 -- malformed payload -> zero-row frame, never raise
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     # Stringify list-valued cells so polars can ingest the frame.

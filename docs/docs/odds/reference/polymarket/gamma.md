@@ -74,7 +74,7 @@ Events -- groups of related markets -- on the Gamma metadata host.
 | `automatically_active` | Boolean | Whether the event becomes active automatically. |
 | `gmp_chart_mode` | String | Chart display mode setting for the event (e.g., "default"). |
 | `neg_risk_augmented` | Boolean | Whether the event is flagged as an augmented negative-risk event. |
-| `featured_order` | Float64 | Ordering position of the event among featured events. |
+| `featured_order` | Int64 | Ordering position of the event among featured events. |
 | `estimate_value` | Boolean |  |
 | `cumulative_markets` | Boolean |  |
 | `pending_deployment` | Boolean | Whether the event is still pending deployment. |

@@ -25,6 +25,7 @@ from typing import Sequence, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_play_context import add_play_context
@@ -186,7 +187,7 @@ def wnba_enhanced_pbp(
         .. _nba_enhanced_pbp: sportsdataverse.nba.nba_enhanced_pbp.nba_enhanced_pbp
     """
     df = _enhanced(game_id)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def wnba_on_court(
@@ -256,7 +257,7 @@ def wnba_on_court(
         away_team_id=away,
         league_id=_WNBA_LEAGUE_ID,
     )
-    return oc.to_pandas() if return_as_pandas else oc
+    return _as_pandas(oc) if return_as_pandas else oc
 
 
 def wnba_possessions(
@@ -325,7 +326,7 @@ def wnba_possessions(
         league_id=_WNBA_LEAGUE_ID,
     )
     poss = attach_possession_lineups(build_possessions(enh), oc, enh, home_team_id=home)
-    return poss.to_pandas() if return_as_pandas else poss
+    return _as_pandas(poss) if return_as_pandas else poss
 
 
 def wnba_play_context(
@@ -406,7 +407,7 @@ def wnba_play_context(
         transition_variant=transition_variant,
         corner_min_abs_x=0.0,  # the WNBA's corner line is nearer than the NBA's 22 ft
     )
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out
 
 
 def _fetch_possessions(game_id: str) -> pl.DataFrame:
@@ -471,6 +472,6 @@ def wnba_rapm_from_games(
             frames.append(p)
     if not frames:
         out = nba_rapm(pl.DataFrame())
-        return out.to_pandas() if return_as_pandas else out
+        return _as_pandas(out) if return_as_pandas else out
     out = nba_rapm(pl.concat(frames, how="diagonal_relaxed"), league_id="10")
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out

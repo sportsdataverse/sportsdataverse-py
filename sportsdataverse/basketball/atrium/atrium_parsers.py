@@ -58,6 +58,7 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
@@ -396,7 +397,7 @@ def _frame(rows: List[Dict[str, Any]], schema: Dict[str, Any], return_as_pandas:
     cols = [_series(c, [r.get(c) for r in rows], t) for c, t in schema.items()]
     cols += [_series(c, [r.get(c) for r in rows], None) for c in extra]
     df = pl.DataFrame(cols) if cols else pl.DataFrame()
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _statcols(stats: Any, prefix: str = "") -> Dict[str, Any]:

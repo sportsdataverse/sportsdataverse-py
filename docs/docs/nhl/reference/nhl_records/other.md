@@ -43,7 +43,7 @@ List all NHL award / trophy records.
 | `trophy_category_id` | Int64 | Trophy category identifier. |
 | `trophy_id` | Int64 | Trophy identifier. |
 | `value` | String | Leader stat numeric value. |
-| `vote_count` | Float64 | Number of votes received. |
+| `vote_count` | Int64 | Number of votes received. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -188,7 +188,7 @@ List NHL head coaches.
 | `last_name` | String | Player last name. |
 | `nationality_code` | String | Nationality code of the official. |
 | `player_id` | Int64 | Unique player identifier. |
-| `stanley_cup` | Float64 | Number of Stanley Cup championships won by the coach as a head coach or assistant coach. |
+| `stanley_cup` | Int64 | Number of Stanley Cup championships won by the coach as a head coach or assistant coach. |
 | `team_id` | Int64 | Unique team identifier. |
 | `top100_player_link` | String | URL to the coach's NHL Top 100 players recognition page, if applicable. |
 | `twitter` | String | Twitter/X handle or profile URL for the coach's official social media presence. |
@@ -294,8 +294,8 @@ All-time head-to-head records between every franchise pairing.
 | `franchise_name` | String | Franchise name. |
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `home_games_played` | Int64 | Total number of home games the franchise has played all-time against this opponent franchise. |
-| `home_goals_against` | Float64 | Total goals allowed by the franchise in all-time home games against this opponent. |
-| `home_goals_for` | Float64 | Total goals scored by the franchise in all-time home games against this opponent. |
+| `home_goals_against` | Int64 | Total goals allowed by the franchise in all-time home games against this opponent. |
+| `home_goals_for` | Int64 | Total goals scored by the franchise in all-time home games against this opponent. |
 | `home_last_meeting_season_id` | Int64 | NHL season identifier for the most recent home game played against this opponent franchise. |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
@@ -541,10 +541,10 @@ NHL arena attendance records.
 | col_name | type | description |
 |---|---|---|
 | `id` | Int64 | Unique player identifier. |
-| `playoff_attendance` | Float64 | Total playoff attendance. |
-| `regular_attendance` | Float64 | Total regular-season attendance. |
+| `playoff_attendance` | Int64 | Total playoff attendance. |
+| `regular_attendance` | Int64 | Total regular-season attendance. |
 | `season_id` | Int64 | Season identifier. |
-| `total_attendance` | Float64 | Total attendance for the season. |
+| `total_attendance` | Int64 | Total attendance for the season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -674,21 +674,21 @@ General Manager career records.
 | `gm_of_the_year` | Int64 | Number of times the general manager won the NHL GM of the Year Award during their career. |
 | `home_games` | Int64 | Total number of home games played by the GM's team across their tenure. |
 | `home_losses` | Int64 | Losses at home. |
-| `home_ot_losses` | Float64 | Home overtime losses. |
-| `home_ties` | Float64 | Ties at home. |
+| `home_ot_losses` | Int64 | Home overtime losses. |
+| `home_ties` | Int64 | Ties at home. |
 | `home_wins` | Int64 | Wins at home. |
 | `last_name` | String | Player last name. |
 | `losses` | Int64 | Losses. |
 | `losses_in_ot` | Int64 | Number of games the GM's team lost in overtime during their tenure. |
 | `losses_in_ot_plus_shootout` | Int64 | Combined total of overtime and shootout losses recorded during the GM's tenure. |
-| `losses_in_shootout` | Float64 | Number of games the GM's team lost in the shootout portion of a tied game. |
+| `losses_in_shootout` | Int64 | Number of games the GM's team lost in the shootout portion of a tied game. |
 | `overtime_losses` | Int64 | Total overtime losses. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `road_games` | Int64 | Total number of away games played by the GM's team across their tenure. |
 | `road_losses` | Int64 | Losses on the road. |
-| `road_ot_losses` | Float64 | Road overtime losses. |
-| `road_ties` | Float64 | Ties on the road. |
+| `road_ot_losses` | Int64 | Road overtime losses. |
+| `road_ties` | Int64 | Ties on the road. |
 | `road_wins` | Int64 | Wins on the road. |
 | `seasons` | Int64 | Total number of NHL seasons the general manager has served in the role. |
 | `stanley_cup_final_appearances` | Int64 | Number of times the GM's team reached the Stanley Cup Final during their tenure. |
@@ -702,7 +702,7 @@ General Manager career records.
 | `wins` | Int64 | Wins. |
 | `wins_in_ot` | Int64 | Number of games the GM's team won in overtime during their tenure. |
 | `wins_in_ot_plus_shootout` | Int64 | Combined total of overtime and shootout wins recorded during the GM's tenure. |
-| `wins_in_shootout` | Float64 | Wins in shootout. |
+| `wins_in_shootout` | Int64 | Wins in shootout. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -750,21 +750,21 @@ General Manager records scoped to franchise stints.
 | `gm_of_the_year` | Int64 | Number of NHL General Manager of the Year awards won during this franchise tenure. |
 | `home_games` | Int64 | Total home games played by the franchise during this GM's tenure. |
 | `home_losses` | Int64 | Losses at home. |
-| `home_ot_losses` | Float64 | Home overtime losses. |
-| `home_ties` | Float64 | Ties at home. |
+| `home_ot_losses` | Int64 | Home overtime losses. |
+| `home_ties` | Int64 | Ties at home. |
 | `home_wins` | Int64 | Wins at home. |
 | `last_name` | String | Player last name. |
 | `losses` | Int64 | Losses. |
 | `losses_in_ot` | Int64 | Number of regular-season overtime losses recorded by the franchise under this GM. |
 | `losses_in_ot_plus_shootout` | Int64 | Combined overtime and shootout losses for the franchise during this GM's tenure. |
-| `losses_in_shootout` | Float64 | Number of regular-season shootout losses recorded by the franchise under this GM. |
+| `losses_in_shootout` | Int64 | Number of regular-season shootout losses recorded by the franchise under this GM. |
 | `overtime_losses` | Int64 | Total overtime losses. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `road_games` | Int64 | Total regular-season away games played by the franchise during this GM's tenure. |
 | `road_losses` | Int64 | Losses on the road. |
-| `road_ot_losses` | Float64 | Road overtime losses. |
-| `road_ties` | Float64 | Ties on the road. |
+| `road_ot_losses` | Int64 | Road overtime losses. |
+| `road_ties` | Int64 | Ties on the road. |
 | `road_wins` | Int64 | Wins on the road. |
 | `seasons` | Int64 | Number of NHL seasons the GM held the role with this franchise. |
 | `stanley_cup_final_appearances` | Int64 | Number of Stanley Cup Final appearances by the franchise during this GM's tenure. |
@@ -779,7 +779,7 @@ General Manager records scoped to franchise stints.
 | `wins` | Int64 | Wins. |
 | `wins_in_ot` | Int64 | Number of regular-season overtime wins recorded by the franchise under this GM. |
 | `wins_in_ot_plus_shootout` | Int64 | Combined overtime and shootout wins for the franchise during this GM's tenure. |
-| `wins_in_shootout` | Float64 | Wins in shootout. |
+| `wins_in_shootout` | Int64 | Wins in shootout. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -823,13 +823,13 @@ League-wide home-team win/loss record by season.
 | `goals_against_per_game` | Float64 | Goals against per game. |
 | `goals_per_game` | Float64 | Average number of goals the team scored per home game over the recorded period. |
 | `losses` | Int64 | Losses. |
-| `overtime_losses` | Float64 | Total overtime losses. |
+| `overtime_losses` | Int64 | Total overtime losses. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `season_id` | Int64 | Season identifier. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Team name. |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `wins` | Int64 | Wins. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -874,13 +874,13 @@ League-wide away-team win/loss record by season.
 | `goals_against_per_game` | Float64 | Goals against per game. |
 | `goals_per_game` | Float64 | Average number of goals the team scored per road game over the recorded period. |
 | `losses` | Int64 | Losses. |
-| `overtime_losses` | Float64 | Total overtime losses. |
+| `overtime_losses` | Int64 | Total overtime losses. |
 | `point_pctg` | Float64 | Points percentage. |
 | `points` | Int64 | Total points (goals + assists). |
 | `season_id` | Int64 | Season identifier. |
 | `team_id` | Int64 | Unique team identifier. |
 | `team_name` | String | Team name. |
-| `ties` | Float64 | Total ties. |
+| `ties` | Int64 | Total ties. |
 | `wins` | Int64 | Wins. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

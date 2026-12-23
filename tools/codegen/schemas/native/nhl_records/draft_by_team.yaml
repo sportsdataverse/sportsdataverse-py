@@ -47,7 +47,7 @@ columns:
   type: character
   description: ''
 - name: height
-  type: double
+  type: integer
   description: ''
 - name: last_name
   type: character
@@ -92,5 +92,5 @@ columns:
   type: character
   description: ''
 - name: weight
-  type: double
+  type: integer
   description: ''

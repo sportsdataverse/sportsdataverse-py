@@ -84,7 +84,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `column_0` | String | Season year run together with the player's listed position or positions, such as 2025SF·PF; null on split rows such as conference-only. |
 | `column_0_rk` | String | Row label text, holding either the team name with surrounding rank and tournament text for a season row or the split name, such as vs. Tier A+B*. |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
 | `g` | Int64 | Games played. |
 | `pct_min` | Float64 | Percentage of available team minutes the player was on the court (0-100). |
@@ -115,7 +115,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String | Date of the game as abbreviated month and day without the year, such as Mar 13. |
-| `column_0_rk_rk` | Float64 | KenPom ranking of the opponent, where a lower number is a better team. |
+| `column_0_rk_rk` | Int64 | KenPom ranking of the opponent, where a lower number is a better team. |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 | Overtime marker for the game, with `OT` for one overtime and `2OT` for two; null when the game ended in regulation. |
@@ -123,20 +123,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String | Conference label for the game, with a `-T` suffix for conference tournament games, such as SEC-T. |
 | `site_rk_rk` | Float64 | Reads `MVP` when the player was the MVP of the game, and is null otherwise. |
 | `st` | Float64 | Bullet mark (•) when the player started the game, null when he did not. |
-| `mp` | Float64 | Minutes played. |
+| `mp` | Int64 | Minutes played. |
 | `o_rtg` | Int64 | O rtg. |
 | `pct_ps` | Int64 | Percentage of the team's possessions the player used while on the floor, on a 0 to 100 scale. |
-| `pts` | Float64 | Points scored. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String | Two-point field goals made and attempted in the game, as made-attempted, such as 1-2. |
 | `3_pt` | String | Three-point field goals made and attempted in the game, as made-attempted, such as 2-3. |
 | `ft` | String | Free throws made and attempted in the game, as made-attempted, such as 3-4. |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -146,7 +146,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String | Date of the game as abbreviated month and day, without the year, such as Mar 15. |
-| `column_0_rk_rk` | Float64 | Opponent's KenPom ranking, where 1 is the best team. |
+| `column_0_rk_rk` | Int64 | Opponent's KenPom ranking, where 1 is the best team. |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 | Overtime marker for the game, showing whether it went to one or more overtime periods. |
@@ -154,20 +154,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String | Conference label for the game, with a `-T` suffix for conference tournament games, such as BE-T. |
 | `site_rk_rk` | String | Shows `MVP` when the player was named the game's most valuable player, and null otherwise. |
 | `st` | String | Bullet mark (•) when the player started the game, and null when he did not. |
-| `mp` | Float64 | Minutes played. |
+| `mp` | Int64 | Minutes played. |
 | `o_rtg` | Int64 | O rtg. |
 | `pct_ps` | Int64 | Percentage of the team's possessions the player used while on the court, on a 0 to 100 scale. |
-| `pts` | Float64 | Points scored. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String | Two-point field goals made and attempted in the game, as made-attempted, such as 2-4. |
 | `3_pt` | String | Three-point field goals made and attempted in the game, as made-attempted, such as 5-7. |
 | `ft` | String | Free throws made and attempted in the game, as made-attempted, such as 1-2. |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -177,7 +177,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String | Date the game was played, as abbreviated month and day without the year, such as Mar 8. |
-| `column_0_rk_rk` | Float64 | Opponent's KenPom national ranking, where 1 is the best team. |
+| `column_0_rk_rk` | Int64 | Opponent's KenPom national ranking, where 1 is the best team. |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | Float64 | Overtime label for the game, showing that it went to overtime and how many overtimes were played if more than one. |
@@ -185,20 +185,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String | Conference label for the game, with a `-T` suffix when it was a conference tournament game, such as P12-T. |
 | `site_rk_rk` | String | Reads MVP when the player was KenPom's most valuable player of the game, and is null otherwise. |
 | `st` | String | Bullet mark (•) when the player started the game, null when he did not. |
-| `mp` | Float64 | Minutes played. |
-| `o_rtg` | Float64 | O rtg. |
-| `pct_ps` | Float64 | Percentage of the team's possessions the player used while on the court, on a 0 to 100 scale. |
-| `pts` | Float64 | Points scored. |
+| `mp` | Int64 | Minutes played. |
+| `o_rtg` | Int64 | O rtg. |
+| `pct_ps` | Int64 | Percentage of the team's possessions the player used while on the court, on a 0 to 100 scale. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String | Two-point field goals made and attempted in the game, as made-attempted, such as 5-10. |
 | `3_pt` | String | Three-point field goals made and attempted in the game, as made-attempted, such as 1-3. |
 | `ft` | String | Free throws made and attempted in the game, as made-attempted, such as 7-8. |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 
@@ -208,7 +208,7 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 |---|---|---|
 | `column_0` | Float64 |  |
 | `column_0_rk` | String | Date of the game as abbreviated month and day without the year, such as Mar 9. |
-| `column_0_rk_rk` | Float64 | Opponent's KenPom ranking, where 1 is the best team. |
+| `column_0_rk_rk` | Int64 | Opponent's KenPom ranking, where 1 is the best team. |
 | `opponent` | String | Opponent. |
 | `result` | String | Result. |
 | `result_rk` | String | Overtime marker for the game, such as OT for one overtime or 2OT for two. |
@@ -216,20 +216,20 @@ GET /player.php - one player's career page (season-by-season stats and game log)
 | `site_rk` | String | Conference label for the game, such as P12, with a -T suffix for a conference tournament game. |
 | `site_rk_rk` | Float64 | Reads MVP when the player was named the most valuable player of the game, otherwise null. |
 | `st` | String | Bullet mark (•) when the player started the game, null when he did not. |
-| `mp` | Float64 | Minutes played. |
-| `o_rtg` | Float64 | O rtg. |
-| `pct_ps` | Float64 | Percentage of the team's possessions the player used while on the court, on a 0 to 100 scale. |
-| `pts` | Float64 | Points scored. |
+| `mp` | Int64 | Minutes played. |
+| `o_rtg` | Int64 | O rtg. |
+| `pct_ps` | Int64 | Percentage of the team's possessions the player used while on the court, on a 0 to 100 scale. |
+| `pts` | Int64 | Points scored. |
 | `2_pt` | String | Two-point field goals made and attempted in the game, written made-attempted, such as 5-7. |
 | `3_pt` | String | Three-point field goals made and attempted in the game, written made-attempted, such as 1-3. |
 | `ft` | String | Free throws made and attempted in the game, written made-attempted, such as 4-5. |
-| `or` | Float64 | Or. |
-| `dr` | Float64 | Dr. |
-| `a` | Float64 | A. |
-| `to` | Float64 | To. |
-| `blk` | Float64 | Blocks. |
-| `stl` | Float64 | Steals. |
-| `pf` | Float64 | Personal fouls. |
+| `or` | Int64 | Or. |
+| `dr` | Int64 | Dr. |
+| `a` | Int64 | A. |
+| `to` | Int64 | To. |
+| `blk` | Int64 | Blocks. |
+| `stl` | Int64 | Steals. |
+| `pf` | Int64 | Personal fouls. |
 | `fd_s` | String | Fouls the player drew in the game and, after the hyphen, how many of them were shooting fouls (KenPom's FD-S, e.g. 4-2). |
 | `fd_s_rk` | Float64 | Unlabeled cell KenPom leaves blank after FD-S in the game log; always null. |
 

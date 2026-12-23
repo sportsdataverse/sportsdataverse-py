@@ -16,6 +16,8 @@ from typing import Any, Dict, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -89,7 +91,7 @@ def parse_nfl_pro_stats(
         return empty.to_pandas() if return_as_pandas else empty
     # sep="_" so a nested object yields `a_b`, not the `a.b` json_normalize
     # defaults to -- underscore() rewrites camel boundaries, not dots.
-    frame = pd.json_normalize(records, sep="_")
+    frame = _json_normalize(records, sep="_")
     frame.columns = [underscore(str(col)) for col in frame.columns]
     if frame.columns.duplicated().any():
         # Two spellings of one field (nflId + nfl_id) collide after snake-casing,
@@ -100,4 +102,4 @@ def parse_nfl_pro_stats(
         if frame[col].apply(lambda cell: isinstance(cell, (list, dict))).any():
             frame[col] = frame[col].astype(str)
     out = pl.from_pandas(frame)
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out

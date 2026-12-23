@@ -205,9 +205,9 @@ Team roster.
 | `status_name` | String | Status name. |
 | `status_type` | String | Status type. |
 | `status_abbreviation` | String | Status abbreviation. |
-| `age` | Float64 | Age. |
+| `age` | Int64 | Age. |
 | `date_of_birth` | String | Date of birth. |
-| `debut_year` | Float64 | Debut year. |
+| `debut_year` | Int64 | Debut year. |
 | `hand_type` | String | Hand type. |
 | `hand_abbreviation` | String | Hand abbreviation. |
 | `hand_display_value` | String | Hand display value. |

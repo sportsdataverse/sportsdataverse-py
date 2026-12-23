@@ -180,10 +180,10 @@ The frame with the canonical column(s) appended. Returned unchanged when `source
 | `scoringType.name` | String | ESPN's name for the scoring type (e.g. touchdown, field goal). |
 | `scoringType.displayName` | String | ESPN's display label for the scoring type. |
 | `scoringType.abbreviation` | String | ESPN's abbreviation for the scoring type. |
-| `pointAfterAttempt.id` | Float64 | ESPN identifier for the point-after attempt type on the scoring play. |
+| `pointAfterAttempt.id` | Int64 | ESPN identifier for the point-after attempt type on the scoring play. |
 | `pointAfterAttempt.text` | String | ESPN description of the point-after attempt and its result. |
 | `pointAfterAttempt.abbreviation` | String | ESPN abbreviation of the point-after attempt type; drives the extra-point / two-point result derivation. |
-| `pointAfterAttempt.value` | Float64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
+| `pointAfterAttempt.value` | Int64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
 | `drive.id` | String | ESPN's `id` field for the drive containing this play. |
 | `drive.displayResult` | String | ESPN's `displayResult` field for the drive containing this play. |
 | `drive.isScore` | Boolean | ESPN's `isScore` field for the drive containing this play. |

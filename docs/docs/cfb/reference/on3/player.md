@@ -610,7 +610,7 @@ Player verified.
 | `bio_pro_prospect` | String | Bio text framing the player as a pro prospect (On3 RDB). |
 | `bio_college_recruit` | String | Bio text framing the player as a college recruit (On3 RDB). |
 | `organization_level` | String | Level of the player's current organization (e.g. high school, college, professional). |
-| `high_school_org_key` | Float64 | On3 organization key of the player's high school. |
+| `high_school_org_key` | Int64 | On3 organization key of the player's high school. |
 | `prep_school_org_key` | String | On3 organization key of the player's prep school, when attended. |
 | `junior_college_org_key` | String | On3 organization key of the player's junior college, when attended. |
 | `college_org_key` | String | On3 organization key of the player's college. |
@@ -681,19 +681,19 @@ Player verified.
 | `default_asset_mime_type` | String | MIME type of the default asset. |
 | `default_sport_key` | Int64 | On3 numeric key of the primary sport. |
 | `default_sport_name` | String | Name of the primary sport (e.g. Football). |
-| `hometown_state_key` | Float64 | On3 numeric key of the home-town state. |
+| `hometown_state_key` | Int64 | On3 numeric key of the home-town state. |
 | `hometown_state_name` | String | Name of the home-town state. |
 | `hometown_state_abbreviation` | String | Two-letter abbreviation of the home-town state. |
-| `hometown_state_country_key` | Float64 | On3 numeric key of the home-town state's country. |
-| `current_state_key` | Float64 | On3 numeric key of the current state. |
+| `hometown_state_country_key` | Int64 | On3 numeric key of the home-town state's country. |
+| `current_state_key` | Int64 | On3 numeric key of the current state. |
 | `current_state_name` | String | Name of the current state. |
 | `current_state_abbreviation` | String | Two-letter abbreviation of the current state. |
-| `current_state_country_key` | Float64 | On3 numeric key of the current state's country. |
-| `primary_position_key` | Float64 | On3 numeric key of the primary position. |
+| `current_state_country_key` | Int64 | On3 numeric key of the current state's country. |
+| `primary_position_key` | Int64 | On3 numeric key of the primary position. |
 | `primary_position_name` | String | Name of the primary position (e.g. Quarterback). |
 | `primary_position_abbreviation` | String | Abbreviation of the primary position (e.g. QB). |
-| `primary_position_sport_key` | Float64 | On3 numeric key of the primary position's sport. |
-| `primary_position_sport_key_2` | Float64 | On3 numeric key of the primary position's sport (json_normalize de-duplication suffix). |
+| `primary_position_sport_key` | Int64 | On3 numeric key of the primary position's sport. |
+| `primary_position_sport_key_2` | Int64 | On3 numeric key of the primary position's sport (json_normalize de-duplication suffix). |
 | `primary_position_sport_name` | String | Name of the primary position's sport (e.g. Football). |
 | `primary_position_sport_slug` | String | URL slug of the primary position's sport. |
 | `primary_position_sport_abbreviation` | String | Abbreviation of the primary position's sport. |

@@ -39,14 +39,14 @@ Pull the play-by-play feed for one NHL game.
 | `details_event_owner_team_id` | Int64 | NHL api-web team identifier for the team credited with or responsible for the play event in the play-by-play feed. |
 | `details_losing_player_id` | Int64 | NHL api-web player identifier for the skater who lost the faceoff on a faceoff event in the play-by-play feed. |
 | `details_winning_player_id` | Int64 | NHL api-web player identifier for the skater who won the faceoff on a faceoff event in the play-by-play feed. |
-| `details_x_coord` | Float64 | Horizontal rink coordinate (feet from center ice, positive toward right side) of the play event location in the NHL api-web play-by-play feed. |
-| `details_y_coord` | Float64 | Vertical rink coordinate (feet from center ice, positive toward one end) of the play event location in the NHL api-web play-by-play feed. |
+| `details_x_coord` | Int64 | Horizontal rink coordinate (feet from center ice, positive toward right side) of the play event location in the NHL api-web play-by-play feed. |
+| `details_y_coord` | Int64 | Vertical rink coordinate (feet from center ice, positive toward one end) of the play event location in the NHL api-web play-by-play feed. |
 | `details_zone_code` | String | Ice zone where the play event occurred, coded as 'O' (offensive), 'D' (defensive), or 'N' (neutral) relative to the event owner team in the play-by-play feed. |
 | `details_shot_type` | String | Classification of the shot attempt (e.g., wrist shot, slap shot, backhand, deflection) as provided in the NHL api-web play-by-play details. |
 | `details_shooting_player_id` | Int64 | NHL api-web player identifier for the skater who took the shot on a shot-on-goal, missed-shot, or blocked-shot event in the play-by-play feed. |
 | `details_goalie_in_net_id` | Int64 | NHL api-web player identifier for the goaltender who was in the net at the time of the shot, goal, or missed-shot event in the play-by-play feed. |
-| `details_away_sog` | Float64 | Cumulative shots on goal by the away team at the moment of the play event in the NHL api-web play-by-play feed. |
-| `details_home_sog` | Float64 | Cumulative shots on goal by the home team at the moment of the play event in the NHL api-web play-by-play feed. |
+| `details_away_sog` | Int64 | Cumulative shots on goal by the away team at the moment of the play event in the NHL api-web play-by-play feed. |
+| `details_home_sog` | Int64 | Cumulative shots on goal by the home team at the moment of the play event in the NHL api-web play-by-play feed. |
 | `details_reason` | String | Primary reason or description for the play event (e.g., specific penalty infraction name) as provided in the NHL api-web play-by-play details. |
 | `details_blocking_player_id` | Int64 | NHL api-web player identifier for the skater who blocked a shot on the blocked-shot event in the play-by-play feed. |
 | `details_hitting_player_id` | Int64 | NHL api-web player identifier for the skater who delivered the body check on a hit event in the play-by-play feed. |
@@ -54,24 +54,24 @@ Pull the play-by-play feed for one NHL game.
 | `details_player_id` | Int64 | NHL api-web player identifier for the primary player involved in the play event (used on giveaway, takeaway, and similar single-player events). |
 | `details_type_code` | String | Structured sub-type code providing additional classification within the play event category in the NHL api-web play-by-play feed. |
 | `details_desc_key` | String | Short descriptor key providing additional classification of the play event (e.g., penalty type or shot outcome) in the NHL api-web play-by-play feed. |
-| `details_duration` | Float64 | Duration of the penalty in minutes as specified in the play event details of the NHL api-web play-by-play feed. |
+| `details_duration` | Int64 | Duration of the penalty in minutes as specified in the play event details of the NHL api-web play-by-play feed. |
 | `details_committed_by_player_id` | Int64 | NHL api-web player identifier for the player who committed the infraction on a penalty event in the play-by-play feed. |
 | `details_drawn_by_player_id` | Int64 | NHL api-web player identifier for the player who drew (was the victim of) the penalty on a penalty event in the play-by-play feed. |
 | `ppt_replay_url` | String | URL to the power-play tracking replay video associated with this play event in the NHL api-web play-by-play feed. |
 | `details_scoring_player_id` | Int64 | NHL api-web player identifier for the skater who scored the goal on a goal event in the play-by-play feed. |
-| `details_scoring_player_total` | Float64 | Running season goal total for the scoring player at the time of the goal event in the NHL api-web play-by-play feed. |
+| `details_scoring_player_total` | Int64 | Running season goal total for the scoring player at the time of the goal event in the NHL api-web play-by-play feed. |
 | `details_assist1_player_id` | Int64 | NHL api-web player identifier for the primary (first) assist credited on a goal event in the play-by-play feed. |
-| `details_assist1_player_total` | Float64 | Running season assist total for the primary assist player at the time of the goal event in the play-by-play feed. |
+| `details_assist1_player_total` | Int64 | Running season assist total for the primary assist player at the time of the goal event in the play-by-play feed. |
 | `details_assist2_player_id` | Int64 | NHL api-web player identifier for the secondary (second) assist credited on a goal event in the play-by-play feed. |
-| `details_assist2_player_total` | Float64 | Running season assist total for the secondary assist player at the time of the goal event in the play-by-play feed. |
-| `details_away_score` | Float64 | Cumulative away-team score at the moment of the play event in the NHL api-web play-by-play feed. |
-| `details_home_score` | Float64 | Cumulative home-team score at the moment of the play event in the NHL api-web play-by-play feed. |
+| `details_assist2_player_total` | Int64 | Running season assist total for the secondary assist player at the time of the goal event in the play-by-play feed. |
+| `details_away_score` | Int64 | Cumulative away-team score at the moment of the play event in the NHL api-web play-by-play feed. |
+| `details_home_score` | Int64 | Cumulative home-team score at the moment of the play event in the NHL api-web play-by-play feed. |
 | `details_highlight_clip_sharing_url` | String | Public sharing URL for the English-language broadcast highlight clip of this play event from the NHL api-web play-by-play feed. |
-| `details_highlight_clip` | Float64 | NHL api-web identifier for the broadcast highlight clip associated with this play event in the play-by-play feed (English feed). |
-| `details_discrete_clip` | Float64 | NHL api-web clip identifier for the discrete video clip of this play event in the play-by-play feed (English feed). |
-| `details_discrete_clip_fr` | Float64 | NHL api-web clip identifier for the discrete video clip of this play event in the play-by-play feed (French feed). |
+| `details_highlight_clip` | Int64 | NHL api-web identifier for the broadcast highlight clip associated with this play event in the play-by-play feed (English feed). |
+| `details_discrete_clip` | Int64 | NHL api-web clip identifier for the discrete video clip of this play event in the play-by-play feed (English feed). |
+| `details_discrete_clip_fr` | Int64 | NHL api-web clip identifier for the discrete video clip of this play event in the play-by-play feed (French feed). |
 | `details_highlight_clip_sharing_url_fr` | String | Public sharing URL for the French-language broadcast highlight clip of this play event from the NHL api-web play-by-play feed. |
-| `details_highlight_clip_fr` | Float64 | NHL api-web identifier for the broadcast highlight clip associated with this play event in the play-by-play feed (French feed). |
+| `details_highlight_clip_fr` | Int64 | NHL api-web identifier for the broadcast highlight clip associated with this play event in the play-by-play feed (French feed). |
 | `details_secondary_reason` | String | Secondary descriptive reason or sub-classification for the play event as provided in the NHL api-web play-by-play details (e.g., penalty sub-type). |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).

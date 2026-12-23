@@ -464,7 +464,7 @@ columns:
   type: character
   description: ''
 - name: pointAfterAttempt.id
-  type: double
+  type: integer
   description: ''
 - name: pointAfterAttempt.text
   type: character
@@ -473,7 +473,7 @@ columns:
   type: character
   description: ''
 - name: pointAfterAttempt.value
-  type: double
+  type: integer
   description: ''
 - name: drive.id
   type: character

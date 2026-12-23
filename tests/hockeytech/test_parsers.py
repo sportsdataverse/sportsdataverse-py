@@ -504,6 +504,12 @@ def test_shift_still_on_the_ice_keeps_end_s_int64():
     shift["end_time"] = None
     df = parse_shifts(raw, game_id=42)
     assert df.schema["end_s"] == pl.Int64 and df["end_s"].null_count() == 1
+    # Before any shift has ended the whole column is null, and has no integer to take its type from.
+    for side in ("home", "visitor"):
+        for sh in (sh for player in raw["SiteKit"]["Gameshifts"][side] for sh in player.get("shifts") or []):
+            sh["end_time"] = None
+    df = parse_shifts(raw, game_id=42)
+    assert df.schema["end_s"] == pl.Int64 and df["end_s"].null_count() == df.height > 0
 
 
 def test_a_hockeytech_id_that_is_not_an_integer_stays_as_it_came_and_warns():

@@ -21,7 +21,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids, _str_or_null
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _snake_columns
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _json_normalize, _snake_columns
 from sportsdataverse.errors import _SHAPE_ERRORS, _object_rows, _warn_schema_drift
 
 
@@ -60,7 +60,7 @@ def parse_nhl_records(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     if not rows:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(rows), sep="_")
+        df = _json_normalize(_object_rows(rows), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_nhl_records: data", exc)
         return _empty_frame(return_as_pandas)

@@ -41,7 +41,7 @@ columns:
   type: character
   description: ''
 - name: week_number
-  type: numeric
+  type: integer
   description: ''
 - name: week_text
   type: character

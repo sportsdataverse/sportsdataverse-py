@@ -43,6 +43,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.hockey import euro_hockey_runtime as _ehr
 from sportsdataverse.hockey.elh.elh_parsers import ELH_LEAGUE_ID, parse_elh_game_ids
@@ -259,4 +260,4 @@ def elh_game_ids(season: int, *, return_as_pandas: bool = False, **kwargs: Any) 
         "hokejcz_game_id", "season", "key", "last_modified", "size"
     )
     df = df.unique("hokejcz_game_id", keep="first").sort("hokejcz_game_id")
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

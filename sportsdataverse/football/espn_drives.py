@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from typing import cast
 
 import pandas as pd
 import polars as pl
+
+from sportsdataverse._parser_common import _whole_numbers
 
 _Drive = dict[str, object]
 
@@ -45,9 +48,14 @@ def flatten_drives(drives: Mapping[str, _Drive | list[_Drive]], *, current_last:
     """
     keys = sorted(drives, key=lambda key: key == "current") if current_last else drives.keys()
     plays = pd.DataFrame()
+    records: list[object] = []
     for key in keys:
         group = pd.json_normalize(
             data=drives[key], record_path="plays", meta=_DRIVE_META, meta_prefix="drive.", errors="ignore"
         )
         plays = pd.concat([plays, group], ignore_index=True)
-    return pl.from_pandas(plays)
+        value = drives[key]
+        for drive in value if isinstance(value, list) else [value]:
+            records.extend(cast("list[object]", drive["plays"] or []))
+    # after the concat: a column one group lacks is a gap too, however whole the other group is
+    return pl.from_pandas(_whole_numbers(plays, records))

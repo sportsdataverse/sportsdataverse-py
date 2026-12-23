@@ -51,7 +51,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _cast_ids_int64
+from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.hockey.khl.khl_schemas import SCHEMAS as _SPECS
 
@@ -90,7 +90,7 @@ _TEXT_STATS = frozenset({"toi"})
 
 
 def _out(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _data(raw: Any) -> Dict[str, Any]:

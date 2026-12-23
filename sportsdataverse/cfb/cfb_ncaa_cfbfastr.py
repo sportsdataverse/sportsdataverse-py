@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING, Any, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.cfb._ncaa_game import (
     _TRY_ON_ROW_RE as _TRY_ON_ROW_RE,
 )
@@ -1196,4 +1197,4 @@ def to_cfbfastr(
     _repair_end_spots(rows, game)
     _append_overtime(rows, game, numbers, board.score, ot_drives, scoring_summary)
     df = _project_frame(rows, clock.completed(rows, board.score))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

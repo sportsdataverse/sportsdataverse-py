@@ -50,7 +50,8 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _zero_padded
+from sportsdataverse._codegen_runtime import _as_pandas, _zero_padded
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse._subscription_http import (
     SubscriptionSite,
     get_html,
@@ -529,7 +530,7 @@ def parse_kenpom_win_probability(
     """
     tidied = _wp_frames(raw)
     if return_as_pandas:
-        return {k: v.to_pandas() for k, v in tidied.items()}
+        return {k: _as_pandas(v) for k, v in tidied.items()}
     return tidied
 
 
@@ -551,7 +552,6 @@ def _depth_chart_table(raw: str) -> Optional[pl.DataFrame]:
         page carries no matching script -- an unauthenticated page, a
         page/parser this doesn't apply to, or a further site change.
     """
-    import pandas as pd
 
     match = _DEPTH_CHART_RE.search(raw or "")
     if match is None:
@@ -565,7 +565,7 @@ def _depth_chart_table(raw: str) -> Optional[pl.DataFrame]:
     for record in records:  # the jersey is text ("00" is not 0), also if KenPom ever serves it unquoted
         if record.get("Number") is not None:
             record["Number"] = str(record["Number"])
-    frame = pd.json_normalize(records)
+    frame = _json_normalize(records)
     frame.columns = [underscore(c) for c in frame.columns]
     out = pl.from_pandas(frame)
     return out.with_columns(pl.col("number").cast(pl.Utf8)) if "number" in out.columns else out
@@ -610,5 +610,5 @@ def parse_kenpom_page(
     if depth_chart is not None:
         tidied["depth_chart"] = _cast_numerics(depth_chart)
     if return_as_pandas:
-        return {k: v.to_pandas() for k, v in tidied.items()}
+        return {k: _as_pandas(v) for k, v in tidied.items()}
     return tidied
