@@ -192,7 +192,9 @@ jobs:
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
       - name: Follow provider and loader imports without skipping their return types
-        run: uv run --frozen mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
+        run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
+      - name: Verify both frame backends on captured releases
+        run: uv run --frozen pytest tests/release/test_tag_release_loaders.py -q -k test_return_as_pandas
       - name: Enable root binding diagnostics on public API changes
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         env:
