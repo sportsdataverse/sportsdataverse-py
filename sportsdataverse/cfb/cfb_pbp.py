@@ -411,6 +411,14 @@ _STATED_YARDS_RE = r"(?i)(no gain)|(loss of )?(-)?(\d+)[\s-]*(?:yds?|yards?)\b(\
 #: A loss stated after the number -- ESPN's 2021+ vendor text, "rush middle for 3 yards loss", "caught
 #: at ARK23, for 1 yard loss", "for a 2 yard loss" -- which the "for N" readers take as a gain.
 _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
+# How Yahoo, Fox and CBS word a run: "rushed up the middle for 7 yard gain", "rushed to ARKS End Zone for 75 yards",
+# "scrambles to CC 14 for 3 yards". ESPN writes "run for" / "rush for". Group 1 is the distance (signed on Fox).
+_VENDOR_RUN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for (-?\d+) yards?\b"
+# Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
+_VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
+# Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
+_VENDOR_XP_RE = r"([A-Z][\w'\.\-]*(?: [A-Z][\w'\.\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
+_VENDOR_PAT_RE = r"\(([^()]+?) (made|missed) PAT\)"
 # A completion's text up to a lateral that follows the catch (group 1); the lateral's own
 # yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
 # (2014+: "for 7 yds to the ND 40 lat. to Jordan Faison for a loss of 1 yard"); the word forms
@@ -4267,7 +4275,10 @@ def _punt_for_yards() -> pl.Expr:
     """
     text = pl.col("text")
     return (
-        pl.when(text.str.contains(r"(?i)punt for no gain"))
+        # Yahoo "punted for 53 yards. Isaiah Spencer returned punt for 4 yards", Fox and CBS "punts 49 yards to WIS 25"
+        pl.when(text.str.contains(r"(?i)\b(?:punted for|punts) -?\d+ yards?\b"))
+        .then(text.str.extract(r"(?i)\b(?:punted for|punts) (-?\d+) yards?\b", 1).cast(pl.Int32))
+        .when(text.str.contains(r"(?i)punt for no gain"))
         .then(pl.lit(0, pl.Int32))
         .when(text.str.contains(r"(?i)punt for a loss of \d+"))
         .then(-1 * text.str.extract(r"(?i)punt for a loss of (\d+)", 1).cast(pl.Int32))
@@ -7846,7 +7857,10 @@ class CFBPlayProcess(object):
                         # "rush middle , fumble by"); "run for" alone left 435 FBS scrimmage
                         # fumbles in 2025 neither rush nor pass. Case-sensitive on purpose:
                         # "(X Run for Two-Point Conversion)" is a try, not this play.
-                        .and_(pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")),
+                        .and_(
+                            pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                            | pl.col("text").str.contains(_VENDOR_RUN_RE)
+                        ),
                     )
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
                     # run's credited yards in parentheses ("A.Gray rush left for 59 yards gain (10) ... PENALTY"),
@@ -9741,7 +9755,13 @@ class CFBPlayProcess(object):
                 .and_(pl.col("cleaned_text").str.contains("(?i)rushed"))
                 .and_(pl.col("cleaned_text").str.contains("(?i)touchdown") == True),
             )
-            .then(_gain_text.str.extract(r"(?i)for a (\d+) yard").cast(pl.Int32))
+            .then(
+                pl.coalesce(
+                    _gain_text.str.extract(r"(?i)for a (\d+) yard"), _gain_text.str.extract(_VENDOR_RUN_RE)
+                ).cast(pl.Int32)
+            )
+            .when((pl.col("rush") == True).and_(_gain_text.str.contains(_VENDOR_RUN_RE)))
+            .then(_gain_text.str.extract(_VENDOR_RUN_RE).cast(pl.Int32))
             # Kneels: "Kneel down by TEAM at WVU48 (team loss of 2)", "... for loss of 2 yards",
             # or "D. Brown takes a knee" with no number. The text wins -- 2024 vendor kneels
             # often carry statYardage 0 beside "(team loss of 2)" -- then ESPN's statYardage.
@@ -9808,6 +9828,13 @@ class CFBPlayProcess(object):
             .then(-1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32))
             .when((pl.col("pass") == True).and_(pl.col("cleaned_text").str.contains(r"(?i)complete to")))
             .then(_catch_text.str.extract(r"(?i)for (-?\d+)").cast(pl.Int32))
+            .when((pl.col("pass") == True).and_(_catch_text.str.contains(_VENDOR_CATCH_RE)))
+            .then(
+                pl.coalesce(
+                    -1 * _catch_text.str.extract(_FOR_N_YARDS_LOSS_RE).cast(pl.Int32),
+                    _catch_text.str.extract(_VENDOR_CATCH_RE).cast(pl.Int32),
+                )
+            )
             .when(
                 (pl.col("pass") == True).and_(
                     pl.col("cleaned_text").str.contains(
@@ -10849,6 +10876,12 @@ class CFBPlayProcess(object):
         ncaa_name = pl.col("text").str.extract(xp_ncaa_re, 1)
         # lower-cased: 2007-13 writes "kick attempt GOOD" (2014+ always "good")
         ncaa_result = pl.col("text").str.extract(xp_ncaa_re, 2).str.to_lowercase()
+        vendor_name = pl.coalesce(
+            pl.col("text").str.extract(_VENDOR_XP_RE, 1), pl.col("text").str.extract(_VENDOR_PAT_RE, 1)
+        )
+        vendor_result = pl.coalesce(
+            pl.col("text").str.extract(_VENDOR_XP_RE, 2), pl.col("text").str.extract(_VENDOR_PAT_RE, 2)
+        ).str.to_lowercase()
 
         def _guard(e: pl.Expr) -> pl.Expr:
             # a captured "name" that is really a 2pt phrase is nulled
@@ -10859,16 +10892,22 @@ class CFBPlayProcess(object):
         old_name = pl.when(folded_kick_row).then(pl.col("text").str.extract(xp_old_re, 1))
         old_result = pl.when(folded_kick_row).then(pl.col("text").str.extract(xp_old_re, 2).str.to_lowercase())
 
-        made = (made_name.is_not_null() | (ncaa_result == pl.lit("good")) | (old_result == pl.lit("good"))).fill_null(
-            False
-        )
+        made = (
+            made_name.is_not_null()
+            | (ncaa_result == pl.lit("good"))
+            | (old_result == pl.lit("good"))
+            | vendor_result.is_in(["good", "made"])
+        ).fill_null(False)
         missed = (
             miss_kw_name.is_not_null()
             | _guard(miss_bare_name).is_not_null()
             | (ncaa_result == pl.lit("failed"))
             | old_result.is_in(["missed", "blocked", "no good"])
+            | vendor_result.is_in(["missed", "blocked", "no good"])
         ).fill_null(False)
-        kicker = pl.coalesce(made_name, miss_kw_name, _guard(miss_bare_name), ncaa_name, old_name).str.strip_chars()
+        kicker = pl.coalesce(
+            made_name, miss_kw_name, _guard(miss_bare_name), ncaa_name, old_name, vendor_name
+        ).str.strip_chars()
 
         # Through 2013 the try is its own row: "Extra point by Dave Rayner (MSU) is good."
         # (2004-06), "Felipe Macias extra point GOOD." (2007-13). The row is the attempt; its

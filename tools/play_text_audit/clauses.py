@@ -68,7 +68,8 @@ TAGS = {
     "interception": r"\bintercept(?:ed|ion|s)?\b",
     "pass_incomplete": r"\bincomplete\b",
     "pass_complete": r"\bcomplete\b|\bcaught\b",
-    "pass": r"\bpass(?:ed|es)?\b(?! interference)",
+    # "steps back to pass" (Fox, CBS) opens sacks and scrambles too: it is no attempt on its own
+    "pass": r"(?<!steps back to )\bpass(?:ed|es)?\b(?! interference)",
     "rush": r"\b(?:run|runs|rush|rushed|rushes|rushing|scrambles?|scrambled|keeper)\b",
     "kneel": r"\bkneel|\btakes a knee\b",
     "spike": r"\bspike",
@@ -332,6 +333,7 @@ def _selftest() -> int:
     assert "missed" in tags("{P} {N} yds field goal attempt short", 0)
     assert "good" not in tags("{P} field goal attempt from {N} yds no good", 0)
     assert "pass" not in tags("{T} penalty {N} yds pass interference on {P} accepted", 0)
+    assert "pass" not in tags("{P} steps back to pass", 0)
     assert "blocked" not in tags("{T} penalty, illegal block ({PLAYERS}) to the {SPOT}", 0)
     assert "onside" in tags("{P} on-side kick recovered by {T} at the {SPOT}", 0)
     # implied facts in 2014+ scoring summaries
