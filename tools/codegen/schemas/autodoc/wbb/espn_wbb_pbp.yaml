@@ -432,6 +432,9 @@ columns:
 - name: is_team_play
   type: Boolean
   description: ''
+- name: shot_value
+  type: Int32
+  description: ''
 - name: possession_number
   type: Int64
   description: ''
