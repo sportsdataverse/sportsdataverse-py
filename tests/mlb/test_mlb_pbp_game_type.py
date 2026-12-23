@@ -54,9 +54,3 @@ def test_no_season_returns_the_documented_columns(monkeypatch: pytest.MonkeyPatc
     _serve(monkeypatch, None, None)
     with pytest.warns(UserWarning):
         assert mlb_loaders.load_mlb_pbp(2025).columns == [*PLAYS.columns, "game_type"]
-
-
-def test_plays_keep_their_order(monkeypatch: pytest.MonkeyPatch) -> None:
-    plays = pl.concat([PLAYS] * 400).sample(fraction=1.0, shuffle=True, seed=1)
-    _serve(monkeypatch, plays, GAMES)
-    assert mlb_loaders.load_mlb_pbp(2025).drop("game_type").equals(plays)

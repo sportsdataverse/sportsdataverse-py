@@ -114,6 +114,7 @@ def test_a_dropped_foul_is_an_error_and_a_shared_error_counts_once() -> None:
     ("play", "caught", "errors"),
     [
         ("safe_on_error", 1, 1),  # the fielder dropped the throw: still a caught stealing, and an error
+        ("ordinary_caught_stealing", 1, 0),
         ("trailing_runner", 1, 0),  # a second runner moved up on the same event: one caught stealing, not two
         ("catcher_interference", 0, 1),  # charged to the catcher as an error
     ],
