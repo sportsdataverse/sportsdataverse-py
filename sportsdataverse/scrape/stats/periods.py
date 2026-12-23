@@ -20,6 +20,15 @@ takes an explicit ``league_id`` (and refuses to default the season):
 
 Overtime is 5 minutes in both leagues and both eras.
 
+**The range itself is always on the NBA's clock.** The endpoint reads
+``StartRange`` as a quarter of 12 minutes plus the time left in it, for the
+WNBA too: 6000 means "first quarter, 2:00 left", which a WNBA game reaches
+after 8 minutes, not the second quarter's opening tip. Asking for the elapsed
+WNBA time returned the lineup from the wrong moment for every period after the
+first, and nothing for the first (12:00 left never happens there). So
+:func:`period_elapsed_seconds` is real game time, and :func:`period_start_range`
+converts it to the request's clock.
+
 Game-id season decoding also differs: an NBA season spans two calendar years,
 so the store's directory is the id's start year **plus one**; the WNBA plays
 inside one calendar year.
@@ -41,6 +50,10 @@ MAX_PERIODS = 12
 
 #: Overtime is 5 minutes in both leagues and both eras.
 OT_PERIOD_SECONDS = 300
+
+#: The clock ``StartRange`` / ``EndRange`` run on, in every league: the NBA's.
+RANGE_REGULATION_PERIODS = 4
+RANGE_PERIOD_SECONDS = 720
 
 #: ``league_id -> ((from_season, periods, seconds_per_period), ...)`` newest era
 #: first. The first entry whose ``from_season`` the season reaches wins.
@@ -80,8 +93,40 @@ def period_elapsed_seconds(period: int, season: int, league_id: str) -> int:
 
 
 def period_start_range(period: int, season: int, league_id: str) -> tuple[str, str]:
-    """``(StartRange, EndRange)`` in tenths of a second at ``period``'s opening tick."""
-    start = period_elapsed_seconds(period, season, league_id) * 10
+    """``(StartRange, EndRange)`` in tenths of a second at ``period``'s opening tick.
+
+    The endpoint counts every regulation period as 12 minutes and matches the
+    time LEFT on the clock (see the module docstring), so a 10-minute WNBA
+    quarter opens 2 minutes into its slot: 1200, 8400, 15600, 22800, then
+    overtime from 28800 as in the NBA.
+
+    Two WNBA halves (through 2005) don't fit that clock. Period 1 is asked for
+    at 0, which returns the starters. The second half has no window for its
+    opening tick: the earliest is 12:00 left, eight minutes in, so don't seed a
+    lineup from it. Overtime of that era is unverified.
+
+    Args:
+        period: 1-indexed period number.
+        season: Season, as :func:`regulation_shape` takes it.
+        league_id: ``"00"`` (NBA) or ``"10"`` (WNBA).
+
+    Returns:
+        ``(start_range, end_range)`` as decimal strings.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.scrape.stats.periods import period_start_range
+            print(period_start_range(2, 2026, "10"))  # ("8400", "8410")
+    """
+    periods, per_period = regulation_shape(season, league_id)
+    length = per_period if period <= periods else OT_PERIOD_SECONDS
+    if period <= RANGE_REGULATION_PERIODS:
+        opening = (period - 1) * RANGE_PERIOD_SECONDS + max(0, RANGE_PERIOD_SECONDS - length)
+    else:
+        extra = period - RANGE_REGULATION_PERIODS - 1
+        opening = RANGE_REGULATION_PERIODS * RANGE_PERIOD_SECONDS + extra * OT_PERIOD_SECONDS
+    start = opening * 10
     return str(start), str(start + WINDOW_WIDTH_TENTHS)
 
 
