@@ -43,12 +43,24 @@ replacement (as many as it played), so a player's possessions in a game, his tea
 and its margin move together. Each team-season draws from its own generator, seeded on (seed,
 season, team id), and seasons run one at a time, so an interval does not depend on what else is
 in the call; Monte Carlo error at 1000 replicates is about 3% of the width (measured 2026-11-05
-on the 2024-25 NBA test fixture, seed 0 against seed 1: median 0.017 wins, at most 0.25). Coverage is not checked. Each replicate recomputes his possessions, the team's net rating
+on the 2024-25 NBA test fixture, seed 0 against seed 1: median 0.017 wins, at most 0.25). Each replicate recomputes his possessions, the team's net rating
 (in college: the adjusted rating plus the replicate's change in the raw one), the team anchoring
-and the league centering, holding the source ratings and ``R`` fixed. It is the sampling
-uncertainty of the team side and the playing time, not of the source ratings themselves: the pro
-rows carry ``war_bpm`` / ``war_rapm`` / ``war_boban`` beside the mean, and their spread is that
-model uncertainty. College has one source, so box BPM's own sampling error is in no column.
+and the league centering, holding the source ratings and ``R`` fixed. **The interval leaves out the
+uncertainty in the rating itself**: it is the sampling uncertainty of the team side and the playing
+time only. The pro rows carry ``war_bpm`` / ``war_rapm`` / ``war_boban`` beside the mean; their spread
+is how far the sources disagree, not any one source's sampling error. College has one source, and box
+BPM's own sampling error is in no column.
+
+How much that leaves out was tested for WAR from adjusted RAPM alone, one of the three ratings the pro
+``war`` averages (``tools/check_refit_reliability.py``; NBA and WNBA, 2025 and 2026, players with at least
+1,550 / 800 possessions, offense plus defense, in each half of the season: 775 / 400 as ``poss`` counts them).
+The rating was refitted on each half, its prior on half
+of the season before, and the gap between the two halves' WAR was set against the 90% range for that gap,
+from the two halves' interval widths. An interval that covered everything would hold about 90% of the gaps.
+It held 52% and 50% (NBA) and 69% and 69% (WNBA). With the rating held fixed, as here, it held 91% and 86%
+(NBA) and 99% and 91% (WNBA). The coverage of the published three-rating ``war`` and of college WAR is not
+known.
+
 ``vorp`` has the same interval scaled by ``vorp / war`` (the two differ by a season constant).
 ``R`` is a mean over 5-8 train seasons, standard error
 0.09 (NBA), 0.18 (WNBA), 0.06 (MBB), 0.11 (WBB) per 100; a shift of ``dR`` moves a player's WAR
@@ -429,7 +441,8 @@ def war_interval(
 
     Each replicate draws, for every team-season, as many of its games as it played, with
     replacement, and recomputes :func:`player_war`'s WAR from them (possessions, team net rating,
-    anchoring, centering; the source ratings and ``R`` held fixed). Seasons run one at a time.
+    anchoring, centering; the source ratings and ``R`` held fixed, so the interval leaves out the
+    uncertainty in the rating itself). Seasons run one at a time.
 
     Returns:
         ``season``, ``player_id``, ``war_lo`` and ``war_hi`` (the 5th and 95th percentiles).
@@ -499,7 +512,8 @@ def player_war(
         ``vorp`` carry ``_rank`` (1 = most), ``_pct`` and ``_n`` (possessions) among every
         player of the season, null under :data:`MIN_COHORT_PLAYERS`; ``war_tier`` is his
         :data:`WAR_TIERS` step in the tier cohort (:func:`war_tiers`; null under its floor); ``war_lo`` / ``war_hi`` are
-        the 90% interval of :func:`war_interval`. ``pts_pg`` / ``reb_pg`` / ``ast_pg`` (module
+        the nominal 90% interval of :func:`war_interval`, which leaves out the uncertainty in the rating
+        itself. ``pts_pg`` / ``reb_pg`` / ``ast_pg`` (module
         docstring) carry ``_rank`` (1 = most), ``_pct`` and ``_n`` (games) among the players over the
         games gate. Stints on a team without ``net`` are dropped.
         Empty input returns that schema with zero rows.
