@@ -338,7 +338,7 @@ def test_every_cell_of_the_grid_has_a_number_or_a_reason():
 
     assert why("nba", "NBA Stats", 1997, "war").startswith("no data")
     assert why("nba", "ESPN", 2019, "rapm") == "no data: ESPN files carry no lineups"
-    assert why("mbb", "NCAA", 2010, "rapm").startswith("no data: possessions")
+    assert why("mbb", "NCAA", 2010, "rapm").startswith("no data: no possessions before 2010")
     assert why("wbb", "NCAA", 2018, "shooter") == "no data: NCAA shots start in 2019"
     assert why("mbb", "ESPN", 2004, "shooter") == "no data: no ESPN shot file for this season"
     assert why("nba", "NBA Stats", 2018, "rapm") == "not tested: not fitted"
@@ -435,3 +435,23 @@ def test_scoring_needs_the_earlier_results_committed(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="commit the tool and the results"):
         crr.start_scoring("mbb", tmp_path)
     assert not list(tmp_path.glob("scored_*"))
+
+
+@pytest.mark.skipif(not (crr.RESULTS / "summary.csv").exists(), reason="no committed results")
+def test_the_committed_results_are_complete_and_their_verdicts_follow():
+    s = pl.read_csv(crr.RESULTS / "summary.csv", infer_schema_length=None)
+    key = [k for k in crr.KEYS if k != "split"]
+    grid = crr.fill_grid(crr.summarize(_players(), n_boot=2)).select(key)
+    assert s.height == grid.height and s.join(grid, on=key, how="anti").is_empty()
+    assert s["status"].null_count() == 0
+    tested = s.filter(pl.col("status") == "tested")
+    assert tested.select("r_once", "r_refit", "change", "moved", "players").null_count().sum_horizontal().item() == 0
+    assert not tested["r_refit"].is_nan().any()
+
+    v = pl.read_csv(crr.RESULTS / "verdicts.csv", infer_schema_length=None)
+    assert v["verdict"].null_count() == 0
+    for row in v.iter_rows(named=True):
+        a, b = ({c: row[f"{c}_{y}"] for c in ("change", "change_lo", "change_hi")} for y in crr.TEST_SEASONS)
+        if row["verdict"].startswith(("no data", "not tested")):  # these say why there is no verdict
+            continue
+        assert row["verdict"] == crr.verdict(a, b), row

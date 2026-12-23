@@ -86,7 +86,7 @@ ERAS: dict[str, list[tuple[int, str]]] = {
     "wbb": [(2004, "2004-2010"), (2011, "2011-2015"), (2016, "2016-2019"), (2020, "2020-2026")],
 }
 #: stats.nba.com and stats.wnba.com give no location for 19-36% of shots before 2011.
-SHOT_ERAS = [(1997, "1997-2010 a fifth or more of shots unlocated"), (2011, "2011-2026 all shots located")]
+SHOT_ERAS = [(1997, "1997-2010 a fifth or more of shots unlocated"), (2011, "2011-2026 shots located")]
 #: Everything the report must answer for, so that a cell nobody fitted still gets a row and a reason.
 SIDES = ("off", "def", "total")
 FACTOR_PARTS = tuple(f"{s}_{f}" for s in "od" for f in ("efg", "tov", "orb", "ftr", "other"))
@@ -832,7 +832,7 @@ def missing_reason(league: str, provider: str, season: int, metric: str) -> str:
         if provider == "ESPN" and (league, season) in ESPN_NO_FILE:
             return "no data: no ESPN shot file for this season"
     elif league not in LEAGUE_ID and season <= 2010:
-        return "no data: possessions start in 2010, with player ids matched on under 5% of them"
+        return "no data: no possessions before 2010, and 2010 has under 200 games, 4% or less with all ten players"
     elif metric in ("adj_rapm", "war") and season == 1997:
         return "no data: no earlier season to build the prior from"
     return "not tested: not scored yet" if season >= TEST_SEASONS[0] else "not tested: not fitted"

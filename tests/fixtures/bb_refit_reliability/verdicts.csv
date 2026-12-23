@@ -1,0 +1,153 @@
+league,provider,metric,part,verdict,players_2025,r_once_2025,r_refit_2025,change_2025,change_lo_2025,change_hi_2025,random_splits_lo_2025,random_splits_hi_2025,players_2026,r_once_2026,r_refit_2026,change_2026,change_lo_2026,change_hi_2026,random_splits_lo_2026,random_splits_hi_2026,early_seasons,early_median_once,early_median_refit,early_median_change,early_moved_up,early_moved_down
+mbb,ESPN,net_on,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,placebo_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,placebo_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,placebo_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,19,0.0007,0.0007,-0.0001,0,0
+mbb,ESPN,rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+mbb,ESPN,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,19,0.3325,0.3323,0.0001,0,0
+mbb,NCAA,net_on,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.5708,0.5708,0.0,0,0
+mbb,NCAA,placebo_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1263,-0.0022,0.1184,14,0
+mbb,NCAA,placebo_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1206,-0.0152,0.109,14,0
+mbb,NCAA,placebo_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1269,-0.0172,0.1189,14,0
+mbb,NCAA,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,6,0.0132,0.0133,0.0001,0,0
+mbb,NCAA,rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.1132,0.2881,0.191,14,0
+mbb,NCAA,rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.1671,0.3593,0.1996,14,0
+mbb,NCAA,rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.2318,0.4202,0.1829,14,0
+mbb,NCAA,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,6,0.3193,0.3191,0.0,0,0
+nba,ESPN,adj_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,adj_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,adj_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,d_efg,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,d_ftr,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,d_orb,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,d_other,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,d_tov,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,o_efg,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,o_ftr,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,o_orb,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,o_other,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,factor,o_tov,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,net_on,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,placebo_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,placebo_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,placebo_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,23,-0.0125,-0.0115,0.0,0,0
+nba,ESPN,rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,reml_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,reml_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,reml_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,23,0.4882,0.4888,0.0007,0,0
+nba,ESPN,spm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,spm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,spm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,ESPN,war,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+nba,NBA Stats,adj_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.5872,0.4781,-0.101,0,26
+nba,NBA Stats,adj_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.7753,0.6322,-0.1235,0,27
+nba,NBA Stats,adj_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.6835,0.56,-0.1157,0,26
+nba,NBA Stats,factor,d_efg,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2939,0.2938,-0.0,0,0
+nba,NBA Stats,factor,d_ftr,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.364,0.364,0.0,0,0
+nba,NBA Stats,factor,d_orb,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1975,0.1975,0.0,0,0
+nba,NBA Stats,factor,d_other,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1325,0.1325,-0.0,0,0
+nba,NBA Stats,factor,d_tov,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.4499,0.4499,0.0,0,0
+nba,NBA Stats,factor,o_efg,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.3754,0.3754,-0.0,0,0
+nba,NBA Stats,factor,o_ftr,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.4677,0.4677,0.0,0,0
+nba,NBA Stats,factor,o_orb,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.453,0.453,0.0,0,0
+nba,NBA Stats,factor,o_other,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.138,0.1378,0.0,0,0
+nba,NBA Stats,factor,o_tov,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.4456,0.4456,-0.0,0,0
+nba,NBA Stats,net_on,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.633,0.633,0.0,0,0
+nba,NBA Stats,placebo_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.0657,-0.0212,0.0625,13,1
+nba,NBA Stats,placebo_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.0548,0.0012,0.0655,14,0
+nba,NBA Stats,placebo_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.0772,-0.0053,0.0562,12,0
+nba,NBA Stats,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.0053,0.0068,0.0009,0,0
+nba,NBA Stats,rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2501,0.37,0.1075,25,0
+nba,NBA Stats,rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2997,0.4419,0.1334,27,0
+nba,NBA Stats,rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2913,0.4216,0.1211,25,0
+nba,NBA Stats,reml_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7213,0.6408,-0.0792,0,28
+nba,NBA Stats,reml_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.8251,0.6976,-0.1211,0,28
+nba,NBA Stats,reml_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7766,0.6807,-0.106,0,28
+nba,NBA Stats,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.5011,0.501,0.0002,0,0
+nba,NBA Stats,spm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.9064,0.8003,-0.1119,0,25
+nba,NBA Stats,spm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.8846,0.8224,-0.0416,0,12
+nba,NBA Stats,spm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.8669,0.7941,-0.0596,0,19
+nba,NBA Stats,war,total,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.9612,0.7129,-0.2452,0,27
+wbb,ESPN,net_on,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,placebo_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,placebo_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,placebo_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,19,-0.0049,-0.0048,0.0001,0,0
+wbb,ESPN,rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wbb,ESPN,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,19,0.4774,0.4777,0.0,0,0
+wbb,NCAA,net_on,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.6233,0.6233,0.0,0,0
+wbb,NCAA,placebo_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1087,-0.0008,0.1002,14,0
+wbb,NCAA,placebo_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1073,-0.0013,0.1027,14,0
+wbb,NCAA,placebo_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,-0.1079,0.0092,0.1062,14,0
+wbb,NCAA,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,6,0.0048,0.0048,0.0,0,0
+wbb,NCAA,rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.1267,0.3516,0.2162,14,0
+wbb,NCAA,rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.2633,0.5024,0.2377,14,0
+wbb,NCAA,rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,14,0.338,0.552,0.2194,14,0
+wbb,NCAA,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,6,0.4393,0.4395,0.0001,0,0
+wnba,ESPN,adj_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,adj_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,adj_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,d_efg,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,d_ftr,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,d_orb,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,d_other,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,d_tov,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,o_efg,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,o_ftr,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,o_orb,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,o_other,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,factor,o_tov,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,net_on,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,placebo_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,placebo_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,placebo_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,23,-0.0381,-0.0431,0.0011,0,0
+wnba,ESPN,rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,reml_rapm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,reml_rapm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,reml_rapm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,23,0.4232,0.4235,0.0023,0,0
+wnba,ESPN,spm,def,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,spm,off,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,spm,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,ESPN,war,total,no data: ESPN files carry no lineups,,,,,,,,,,,,,,,,,0,,,,0,0
+wnba,NBA Stats,adj_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.4531,0.3214,-0.1253,0,26
+wnba,NBA Stats,adj_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.7157,0.5461,-0.1709,0,27
+wnba,NBA Stats,adj_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.677,0.5565,-0.1274,0,26
+wnba,NBA Stats,factor,d_efg,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1759,0.1759,-0.0,0,0
+wnba,NBA Stats,factor,d_ftr,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2378,0.2377,-0.0,0,0
+wnba,NBA Stats,factor,d_orb,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1532,0.1532,0.0,0,0
+wnba,NBA Stats,factor,d_other,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.0257,0.0257,-0.0,0,0
+wnba,NBA Stats,factor,d_tov,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.3915,0.3915,-0.0,0,0
+wnba,NBA Stats,factor,o_efg,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.3185,0.3186,0.0,0,0
+wnba,NBA Stats,factor,o_ftr,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.2839,0.2845,-0.0,0,0
+wnba,NBA Stats,factor,o_orb,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.3809,0.3809,-0.0,0,0
+wnba,NBA Stats,factor,o_other,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1388,0.1388,-0.0,0,0
+wnba,NBA Stats,factor,o_tov,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.4218,0.4218,-0.0,0,0
+wnba,NBA Stats,net_on,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.5777,0.5777,0.0,0,0
+wnba,NBA Stats,placebo_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.1021,0.0241,0.1458,19,0
+wnba,NBA Stats,placebo_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.178,-0.0125,0.15,22,0
+wnba,NBA Stats,placebo_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,-0.1427,0.0287,0.1833,22,0
+wnba,NBA Stats,placebo_shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.036,0.0386,0.0017,0,0
+wnba,NBA Stats,rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.0704,0.2101,0.1797,24,0
+wnba,NBA Stats,rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1893,0.4015,0.2041,26,0
+wnba,NBA Stats,rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.1823,0.4184,0.2081,23,0
+wnba,NBA Stats,reml_rapm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.6238,0.5016,-0.1131,0,28
+wnba,NBA Stats,reml_rapm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.8207,0.6639,-0.1545,0,28
+wnba,NBA Stats,reml_rapm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7924,0.6748,-0.129,0,28
+wnba,NBA Stats,shooter,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.4493,0.4468,-0.0005,0,0
+wnba,NBA Stats,spm,def,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7825,0.5025,-0.2842,0,27
+wnba,NBA Stats,spm,off,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7344,0.602,-0.1068,0,21
+wnba,NBA Stats,spm,total,not tested: not scored yet,,,,,,,,,,,,,,,,,28,0.7474,0.5993,-0.127,0,23
+wnba,NBA Stats,war,total,not tested: not scored yet,,,,,,,,,,,,,,,,,27,0.9162,0.707,-0.2079,0,27
