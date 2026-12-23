@@ -484,3 +484,13 @@ def test_espn_fetch_preserves_the_terminal_provider_error(monkeypatch, failure):
     assert caught.value.__cause__ is failure
     assert len(caught.value.attempts) == 1
     assert caught.value.attempts[0].error == f"{type(failure).__name__}: {failure}"
+
+
+@pytest.mark.parametrize("failure", [TypeError, AttributeError, AssertionError, NameError])
+def test_dispatch_does_not_hide_adapter_defects(monkeypatch, failure):
+    def broken(*args, **kwargs):
+        raise failure("broken adapter")
+
+    monkeypatch.setattr(dispatch, "_adapter_for", lambda league, source: broken)
+    with pytest.raises(failure, match="broken adapter"):
+        _process_game("nfl", NFL_GAME_ID, fallthrough=False)
