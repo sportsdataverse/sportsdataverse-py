@@ -278,7 +278,7 @@ _KIND_MARKERS = (
     ("sack", ("sacked",)),
     ("pass", ("pass complete", "pass incomplete", "pass intercepted")),
     ("kneel", ("kneel",)),
-    ("rush", (r"(?<=\s)rush(?:es)?\s",)),
+    ("rush", (r"(?:^|(?<=\s))rush(?:es)?\s",)),
 )
 
 

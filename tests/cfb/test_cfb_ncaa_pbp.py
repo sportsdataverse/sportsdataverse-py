@@ -749,6 +749,15 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
         ("(01:57) Kneel down by Castellanos,Tommy at ALA31 for loss of 2 yards.", {"rusher": "Castellanos,Tommy"}),
         # the team takes the knee: the box gives it to no player
         ("Kneel down by Western Ky. at WKU25 for loss of 3 yards.", {"rusher": None, "yards_gained": -3}),
+        # a run that names no runner (2025) is still a run
+        (
+            "No Huddle-Shotgun rush right for 0 yards to the SCSU07 (Barker,Joshua).",
+            {"play_type": "rush", "rusher": None, "yards_gained": 0, "formation": "No Huddle-Shotgun"},
+        ),
+        (
+            "rush for 4 yards loss to the UCA17 fumbled by at recovered by MSU Shelley,Jason at UCA17, End Of Play.",
+            {"play_type": "rush", "rusher": None, "yards_gained": -4},
+        ),
     ],
 )
 def test_names_of_several_words_and_kneels_name_the_player(text, actors):

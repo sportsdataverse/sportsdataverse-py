@@ -5411,7 +5411,7 @@ class NFLPlayProcess(object):
                 .then(True)
                 # The passer can fumble, pick the ball up and throw it away: "J.Love to CHI 33 for -5 yards. FUMBLES,
                 # and recovers at CHI 33. J.Love pass incomplete deep left." (4017729814853)
-                .when(fumble_typed_pass & ~ruling.str.contains(r"\bINTERCEPTED\b|\bpass incomplete\b"))
+                .when(fumble_typed_pass & (ruling.str.contains(r"\bINTERCEPTED\b|\bpass incomplete\b") == False))  # noqa: E712
                 .then(True)
                 .when(
                     (pl.col("type.text") == "Pass")
