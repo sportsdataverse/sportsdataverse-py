@@ -21,25 +21,6 @@
     "defteam_timeouts_remaining"
   ],
   "num_boost_round": 525,
-  "sha256": "94ff43d0aceee0d39d5bb4535fc9f862dee35a8cda4609b827f80e3dc2ec07c6",
-  "source": "nfl-data nfl_model_01_ep --source sdv, on the rebuilt nfl_model_pbp (sportsdataverse-py #1837 parser)",
-  "training_seasons": [
-    1999,
-    2019
-  ],
-  "n_training_rows": 790619,
-  "trained_date": "2026-12-23",
-  "gate": {
-    "verdict": "PASS",
-    "gate_seasons": [
-      2022,
-      2023,
-      2024,
-      2025
-    ],
-    "plays": 165790,
-    "r": 0.9994,
-    "mae": 0.045,
-    "bias": -0.0157
-  }
+  "sha256": "5fa5abcbc4cde77adb8bafdf6679e0172f10e6762629d59a7d290e40fc7f7521",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
 }
