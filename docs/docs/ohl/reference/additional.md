@@ -173,6 +173,9 @@ One row per event (shot, goal, penalty, faceoff, hit, goalie change ...): `game_
 | `goalie_id` | Int64 | Goalie identifier on the play. |
 | `goalie_first` | String | Goalie first name. |
 | `goalie_last` | String | Goalie last name. |
+| `goalie_out_id` | Int64 | Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`. |
+| `goalie_out_first` | String | First name of the goalie leaving the ice on a goalie change. |
+| `goalie_out_last` | String | Last name of the goalie leaving the ice on a goalie change. |
 | `home_win` | String | Whether the home player won the faceoff. |
 | `player_team_id` | Int64 | Unique team identifier of the primary player. |
 | `event_type` | String | Standardized event type code. |

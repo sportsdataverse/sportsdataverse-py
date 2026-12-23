@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [NHL boxscore source-agreement fixtures](#nhl-boxscore-source-agreement-fixtures)
+  - [Plays against ESPN's box](#plays-against-espns-box)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -33,3 +34,15 @@ Both are trimmed to what the test reads; values are unchanged:
   / `defenses` blocks of `boxscore.players`, each team's `id` / `abbreviation` / `displayName` /
   `location`, the `goals`, `assists`, `shotsTotal`, `plusMinus` keys and each athlete's id, names,
   jersey and position abbreviation, with its `stats` cut to those four keys in the same order.
+
+## Plays against ESPN's box
+
+`plays_and_espn_box_<NHL game id>.json.gz` pairs the NHL.com `play-by-play` payload of one game (from
+`nhl/json/raw/` in `sportsdataverse/fastRhockey-nhl-raw`) with ESPN's Site v2 summary of the same game (captured
+2026-12-23), both trimmed to the keys `tools/validation/checks/boxscore_parity_hockey.py` reads. Used by
+`tests/contracts/test_boxscore_parity_hockey.py`.
+
+| NHL game id | ESPN event id | Why |
+|---|---|---|
+| 2010020334 | 301127011 | an older season, before the feed gave a reason for a block |
+| 2023020325 | 401559554 | the first season with blocks by a teammate, which ESPN's box leaves out |

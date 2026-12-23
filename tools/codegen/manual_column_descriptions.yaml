@@ -325,6 +325,9 @@ _global:
   gameid: Date-encoded Yahoo composite game id for this row (e.g., "ncaaf.g.202509200023").
   gametime_ticket_url: Gametime affiliate ticket-purchase URL for the event or team.
   golf_tournament: Alias template Yahoo serves the golf-tournament page under for this league.
+  goalie_out_first: First name of the goalie leaving the ice on a goalie change.
+  goalie_out_id: Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`.
+  goalie_out_last: Last name of the goalie leaving the ice on a goalie change.
   has_points: True when the race pays championship points.
   header_stats_batting: JSON-encoded headline batting statistics shown at the top of the player's page.
   header_stats_pitching: JSON-encoded headline pitching statistics shown at the top of the player's page.
