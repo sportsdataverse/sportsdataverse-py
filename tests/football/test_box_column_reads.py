@@ -19,7 +19,7 @@ from polars.testing import assert_frame_equal
 from sportsdataverse.cfb import _box as cfb_box, cfb_pbp
 from sportsdataverse.football import drive_points, usage_box
 from sportsdataverse.football.box import _team_rush_tables, fill_missing, fill_numbers, group_totals
-from sportsdataverse.nfl import nfl_pbp
+from sportsdataverse.nfl import _box_tables as nfl_box, nfl_pbp
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
@@ -91,7 +91,7 @@ def test_group_totals_names_a_missing_column(games):
 @pytest.mark.parametrize("league", ["cfb", "nfl"])
 def test_no_table_fills_the_whole_frame(games, league, monkeypatch):
     """Every fill a box asks for gets the columns its table reads, never the whole frame."""
-    modules = {"cfb": (cfb_pbp, cfb_box), "nfl": (nfl_pbp,)}[league]
+    modules = {"cfb": (cfb_pbp, cfb_box), "nfl": (nfl_pbp, nfl_box)}[league]
     name = {"cfb": "_fill_missing", "nfl": "_fill_numbers"}[league]
     widths = []
 
@@ -106,7 +106,7 @@ def test_no_table_fills_the_whole_frame(games, league, monkeypatch):
         monkeypatch.setattr(module, name, spy)
         return calls
 
-    # Patch each import site, including the extracted CFB team and rushing tables.
+    # Patch each import site, including the extracted tables in both leagues.
     by_module = {module: track(module) for module in modules}
     proc = games[league]
     proc.create_box_score(proc.plays_frame)

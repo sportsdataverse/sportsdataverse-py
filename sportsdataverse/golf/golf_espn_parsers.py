@@ -13,7 +13,8 @@ player per event from either golf payload that carries the field:
 ESPN files a withdrawal and a disqualification under ``STATUS_CUT``, the missed-cut status:
 only ``player_status_abbr`` (``"WD"``, ``"DQ"``, ``"CUT"``, ``"F"``) tells them apart.
 
-Columns the payload does not carry are null. Event and player ids are strings.
+Columns the payload does not carry are null. ``event_id`` and ``player_id`` are ``Int64``, the rule for ESPN
+parsers. A column holding an id that is not an integer stays text and warns ``SchemaDriftWarning``.
 """
 
 from __future__ import annotations
@@ -23,16 +24,18 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids
+
 #: Rounds kept as columns. A 54-hole event (LIV) leaves ``round_4`` null. A playoff is not a
 #: round: a line ESPN flags ``isPlayoff`` is dropped, whatever its period.
 GOLF_ROUNDS = 4
 
 GOLF_LEADERBOARD_SCHEMA: dict[str, Any] = {
-    "event_id": pl.String,
+    "event_id": pl.Int64,
     "event_name": pl.String,
     "event_date": pl.String,
     "event_status": pl.String,
-    "player_id": pl.String,
+    "player_id": pl.Int64,
     "player_name": pl.String,
     "player_short_name": pl.String,
     "country": pl.String,
@@ -52,6 +55,9 @@ GOLF_LEADERBOARD_SCHEMA: dict[str, Any] = {
     "earnings": pl.Float64,
     "cup_points": pl.Float64,
 }
+
+#: The rows carry ESPN's ids as text; ``_cast_id_columns`` turns them into the schema's ``Int64``.
+_ROW_SCHEMA: dict[str, Any] = {**GOLF_LEADERBOARD_SCHEMA, "event_id": pl.String, "player_id": pl.String}
 
 
 def _to_par(display: Any) -> int | None:
@@ -190,13 +196,10 @@ def parse_golf_leaderboard(
             competitors = _dict(competition).get("competitors")
             players = competitors if isinstance(competitors, list) else []
             rows.extend(_player_row(event, comp) for comp in players if isinstance(comp, dict))
-    df = (
-        pl.DataFrame(rows, schema=GOLF_LEADERBOARD_SCHEMA, strict=False)
-        if rows
-        else pl.DataFrame(schema=GOLF_LEADERBOARD_SCHEMA)
-    )
+    df = pl.DataFrame(rows, schema=_ROW_SCHEMA, strict=False)
+    df = _cast_id_columns(df, "ESPN golf leaderboard")
     df = df.sort(["event_id", "sort_order"], nulls_last=True, maintain_order=True)
-    return df.to_pandas() if return_as_pandas else df
+    return _pandas_ids(df) if return_as_pandas else df
 
 
 def parse_golf_scoreboard(

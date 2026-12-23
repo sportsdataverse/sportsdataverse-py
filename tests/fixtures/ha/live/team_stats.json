@@ -1,0 +1,67 @@
+{
+ "data": [
+  {
+   "rank": 1,
+   "team_code": "IFB",
+   "GP": 52,
+   "W": 41,
+   "L": 11,
+   "Leading": 60,
+   "Trailing": 29,
+   "G": 192,
+   "GA": 97,
+   "GFG": 34,
+   "OTW": 3,
+   "OTL": 1,
+   "SOW": 4,
+   "SOL": 2,
+   "P_GP": "2.29",
+   "GPG": 3.69,
+   "GAPG": 1.87,
+   "Points": 119
+  },
+  {
+   "rank": 2,
+   "team_code": "KHC",
+   "GP": 52,
+   "W": 37,
+   "L": 15,
+   "Leading": 54,
+   "Trailing": 32,
+   "G": 189,
+   "GA": 110,
+   "GFG": 30,
+   "OTW": 2,
+   "OTL": 4,
+   "SOW": 1,
+   "SOL": 1,
+   "P_GP": "2.17",
+   "GPG": 3.63,
+   "GAPG": 2.12,
+   "Points": 113
+  }
+ ],
+ "sorted_by": "W",
+ "sort_direction": "desc",
+ "sort_by_options": [
+  "G",
+  "GA",
+  "GAPG",
+  "GFG",
+  "GP",
+  "GPG",
+  "L",
+  "Leading",
+  "OTL",
+  "OTW",
+  "P_GP",
+  "Points",
+  "SOL",
+  "SOW",
+  "Trailing",
+  "W"
+ ],
+ "_request": {
+  "season": 2026
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/mma/athletes/4049391/eventlog?lang=en&region=us",
+ "events": {
+  "count": 4,
+  "pageIndex": 1,
+  "pageSize": 25,
+  "pageCount": 1,
+  "items": [
+   {
+    "event": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057024?lang=en&region=us"
+    },
+    "competition": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057024/competitions/401838587?lang=en&region=us"
+    },
+    "competitor": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600057024/competitions/401838587/competitors/4049391?lang=en&region=us"
+    },
+    "played": true
+   },
+   {
+    "event": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600058745?lang=en&region=us"
+    },
+    "competition": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600058745/competitions/401862589?lang=en&region=us"
+    },
+    "competitor": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600058745/competitions/401862589/competitors/4049391?lang=en&region=us"
+    },
+    "played": true
+   }
+  ]
+ }
+}

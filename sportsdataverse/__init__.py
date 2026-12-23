@@ -298,6 +298,19 @@ from sportsdataverse.analytics.basketball_percentiles import basketball_percenti
 # is the FUNCTION; import PBP_COLUMNS etc. from sportsdataverse.analytics.defense_vs_position.
 from sportsdataverse.analytics.defense_vs_position import defense_vs_position
 
+# Chain maps: how a possession, drive, stretch, half-inning or at-bat moves from state to state.
+from sportsdataverse.analytics.chain_maps import (
+    chain_game_check,
+    chain_starts,
+    chain_transitions,
+    football_chain_steps,
+    mlb_count_chain_steps,
+    mlb_inning_chain_steps,
+    nba_chain_steps,
+    ncaa_basketball_chain_steps,
+    nhl_chain_steps,
+)
+
 # Paper Index deserved-win shares + season luck (CFBE-5d): ported from Game on Paper.
 from sportsdataverse.analytics.paper_index import deserved_wins, paper_index_game, paper_index_games
 

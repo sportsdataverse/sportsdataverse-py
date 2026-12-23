@@ -1,0 +1,1359 @@
+{
+ "athlete": {
+  "id": "4049391",
+  "uid": "s:3301~a:4049391",
+  "guid": "46360795-e619-ebf7-0bda-c5d20a45cea9",
+  "firstName": "Josh",
+  "lastName": "Hokit",
+  "displayName": "Josh Hokit",
+  "fullName": "Josh Hokit",
+  "links": [
+   {
+    "language": "en",
+    "rel": [
+     "playercard",
+     "desktop",
+     "athlete"
+    ],
+    "href": "https://www.espn.com/mma/fighter/_/id/4049391/josh-hokit",
+    "text": "Player Card",
+    "shortText": "Player Card",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "language": "en",
+    "rel": [
+     "stats",
+     "desktop",
+     "athlete"
+    ],
+    "href": "https://www.espn.com/mma/fighter/stats/_/id/4049391/josh-hokit",
+    "text": "Stats",
+    "shortText": "Stats",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "headshot": {
+   "href": "https://a.espncdn.com/i/headshots/mma/players/full/4049391.png",
+   "alt": "Josh Hokit"
+  },
+  "active": true,
+  "status": {
+   "id": "1",
+   "name": "Active",
+   "type": "active",
+   "abbreviation": "Active"
+  },
+  "statsSummary": {
+   "displayName": "Stats",
+   "statistics": [
+    {
+     "name": "wins-losses-draws",
+     "type": "wins-losses-draws",
+     "displayName": "Wins-Losses-Draws",
+     "shortDisplayName": "W-L-Draws",
+     "description": "Wins-Losses-Draws",
+     "abbreviation": "W-L-D",
+     "value": 10.0,
+     "displayValue": "10-1-0"
+    },
+    {
+     "name": "tkos-tkoLosses",
+     "type": "tkos-tkolosses",
+     "displayName": "Technical Knockout-Technical Knockout Losses",
+     "shortDisplayName": "TKO-TKOL",
+     "description": "Technical Knockout-Technical Knockout Losses",
+     "abbreviation": "(T)KO",
+     "value": 6.0,
+     "displayValue": "6-0"
+    }
+   ]
+  },
+  "displayHeight": "6' 1\"",
+  "displayWeight": "231 lbs",
+  "displayDOB": "12/11/1997",
+  "age": 29,
+  "gender": "MALE",
+  "association": {
+   "id": "81",
+   "name": "Jackson-Wink MMA"
+  },
+  "citizenship": "USA",
+  "citizenshipCountry": {
+   "alternateId": "1",
+   "abbreviation": "USA",
+   "color": "#3C3B6E",
+   "alternateColor": "#B22234"
+  },
+  "flag": {
+   "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+   "alt": "USA",
+   "rel": [
+    "country-flag"
+   ]
+  },
+  "weightClass": {
+   "id": "982",
+   "text": "Heavyweight",
+   "shortName": "Heavyweight",
+   "slug": "heavyweight"
+  },
+  "displayReach": "73.5\"",
+  "stance": {
+   "id": "75",
+   "text": "Orthodox"
+  }
+ },
+ "season": {
+  "year": 2026,
+  "startDate": "2026-01-01T08:00:00.000+00:00",
+  "endDate": "2026-12-31T08:00:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "abbreviation": "reg",
+   "slug": "regular-season",
+   "startDate": "2026-01-01T08:00:00.000+00:00",
+   "endDate": "2026-12-31T08:00:00.000+00:00",
+   "hasGroups": false,
+   "hasStandings": false,
+   "hasLegs": false,
+   "year": 2026
+  },
+  "types": {
+   "count": 1,
+   "pageIndex": 1,
+   "pageSize": 1,
+   "pageCount": 1,
+   "items": [
+    {
+     "id": "2",
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg",
+     "slug": "regular-season",
+     "startDate": "2026-01-01T08:00:00.000+00:00",
+     "endDate": "2026-12-31T08:00:00.000+00:00",
+     "hasGroups": false,
+     "hasStandings": false,
+     "hasLegs": false,
+     "year": 2026
+    }
+   ]
+  },
+  "displayName": "2026"
+ },
+ "playerSwitcher": {
+  "athletes": [
+   {
+    "id": "3933168",
+    "uid": "s:3301~a:3933168",
+    "lastName": "Ngannou",
+    "displayName": "Francis Ngannou",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/3933168/francis-ngannou",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/3933168/francis-ngannou",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ],
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mma/players/full/3933168.png",
+     "alt": "Francis Ngannou"
+    },
+    "weightClass": {
+     "id": "982",
+     "text": "Heavyweight",
+     "shortName": "Heavyweight",
+     "slug": "heavyweight"
+    }
+   },
+   {
+    "id": "2504951",
+    "uid": "s:3301~a:2504951",
+    "lastName": "Miocic",
+    "displayName": "Stipe Miocic",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/2504951/stipe-miocic",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/2504951/stipe-miocic",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ],
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mma/players/full/2504951.png",
+     "alt": "Stipe Miocic"
+    },
+    "weightClass": {
+     "id": "982",
+     "text": "Heavyweight",
+     "shortName": "Heavyweight",
+     "slug": "heavyweight"
+    }
+   }
+  ],
+  "filters": [
+   {
+    "displayName": "Weight Class",
+    "name": "weightclass",
+    "value": "982",
+    "options": [
+     {
+      "value": "pound-for-pound",
+      "displayValue": "Men's Pound for Pound Rankings",
+      "shortDisplayName": "Men's Pound for Pound Rankings"
+     },
+     {
+      "value": "womens-pound-for-pound",
+      "displayValue": "Women's Pound for Pound Rankings",
+      "shortDisplayName": "Women's Pound for Pound Rankings"
+     }
+    ]
+   }
+  ]
+ },
+ "quicklinks": [
+  {
+   "text": "[leagueAbbrev] Quick Links",
+   "title": "Player Quick Links - League - MMA - EN",
+   "items": [
+    {
+     "title": "Player Quick Link - Scores - MMA - EN",
+     "links": [
+      {
+       "href": "https://www.espn.com/mma/fightcenter",
+       "text": "Scores",
+       "shortText": "Scores",
+       "isExternal": false,
+       "isPremium": false,
+       "attributes": {
+        "icon": "scores__outline"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Player Quick Link - Schedule - MMA - EN",
+     "links": [
+      {
+       "href": "https://www.espn.com/mma/schedule",
+       "text": "Schedule",
+       "shortText": "Schedule",
+       "isExternal": false,
+       "isPremium": false,
+       "attributes": {
+        "icon": "calendar"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "language": "en",
+   "rel": [
+    "overview",
+    "desktop",
+    "athlete"
+   ],
+   "href": "https://www.espn.com/mma/fighter/_/id/4049391/josh-hokit",
+   "text": "Overview",
+   "shortText": "Overview",
+   "isExternal": false,
+   "isPremium": false
+  },
+  {
+   "language": "en",
+   "rel": [
+    "news",
+    "desktop",
+    "athlete"
+   ],
+   "href": "https://www.espn.com/mma/fighter/news/_/id/4049391/josh-hokit",
+   "text": "News",
+   "shortText": "News",
+   "isExternal": false,
+   "isPremium": false
+  }
+ ],
+ "videos": [
+  {
+   "source": "espn",
+   "id": 46896873,
+   "headline": "Josh Hokit wobbles opponent with a flurry of punches in TKO win",
+   "title": "Josh Hokit wobbles opponent with a flurry of punches in TKO win",
+   "caption": "Josh Hokit lands a series of vicious punches on Max Gimenis to earn a TKO win in the first round.",
+   "description": "Josh Hokit lands a series of vicious punches on Max Gimenis to earn a TKO win in the first round.",
+   "premium": false,
+   "ad": {
+    "sport": "UFC",
+    "bundle": "sportscenter"
+   },
+   "tracking": {
+    "sportName": "mma",
+    "leagueName": "UFC",
+    "coverageType": "Final Game Highlight",
+    "trackingName": "MMA_One-Play (Josh Hokit wobbles opponent with a flurry of punches in TKO win) 2025/11/08 ESHEET",
+    "trackingId": "dm_20251108_ULTIMATE_FIGHTING_CHAMPIONSHIP_josh_hokit_wobbles_opponent_with_a_flurry_of_punches_in_tko_win"
+   },
+   "cerebroId": "690fc68e8793e132a6f773ea",
+   "lastModified": "2025-11-08T22:41:49.000+00:00",
+   "originalPublishDate": "2025-11-08T22:39:11.000+00:00",
+   "timeRestrictions": {
+    "embargoDate": "2025-11-08T22:39:09.000+00:00",
+    "expirationDate": "2038-01-01T04:59:59.000+00:00"
+   },
+   "deviceRestrictions": {
+    "type": "whitelist",
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ]
+   },
+   "geoRestrictions": {
+    "type": "whitelist",
+    "countries": [
+     "PR",
+     "MP",
+     "FJ",
+     "PW",
+     "FM",
+     "NZ",
+     "GU",
+     "AS",
+     "VI",
+     "AU",
+     "UM",
+     "MH",
+     "US"
+    ]
+   },
+   "syndicatable": true,
+   "duration": 56,
+   "categories": [
+    {
+     "id": 30932,
+     "uid": "s:3301~l:3321",
+     "description": "UFC",
+     "type": "league",
+     "sportId": 3321,
+     "leagueId": 3321,
+     "league": {
+      "id": 3321,
+      "abbreviation": "UFC",
+      "links": {
+       "web": {},
+       "mobile": {}
+      }
+     }
+    },
+    {
+     "id": 630789,
+     "uid": "s:20~l:28~a:4049391",
+     "description": "Josh Hokit",
+     "type": "athlete",
+     "sportId": 28,
+     "athleteId": 4049391,
+     "athlete": {
+      "id": 4049391,
+      "links": {
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nfl/player/_/id/4049391/josh-hokit"
+        }
+       },
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nfl/player/_/id/4049391/josh-hokit"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "posterImages": {
+    "square": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf_1x1.jpg"
+    },
+    "default": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf_default.jpg",
+     "width": 576,
+     "height": 324
+    },
+    "firstFrame": {
+     "href": "https://cmp-espn.media.dssott.com/opp/img/espn/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf/thumb-1-w720-h406-f4.jpg"
+    },
+    "wide": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf_5x2.jpg"
+    },
+    "vertical": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf_9x16.jpg"
+    },
+    "full": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.jpg"
+    },
+    "verticalFirstFrame": {
+     "href": "https://cmp-espn.media.dssott.com/opp/img/espn/9x16/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf/thumb-1-w406-h720-f4.jpg"
+    }
+   },
+   "images": [
+    {
+     "width": 576,
+     "height": 324,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.jpg",
+     "name": "Poster Image"
+    }
+   ],
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.jpg",
+   "links": {
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=46896873&videoDSI=517dae46897c0"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip?id=46896873",
+     "self": {
+      "href": "https://www.espn.com/video/clip?id=46896873"
+     }
+    },
+    "mobile": {
+     "href": "https://watch.auth.api.espn.com/video/auth/brightcove/5cdb74eb-ffcf-414f-8488-d8f6230d9352/asset?UMADPARAMreferer=https://www.espn.com/video/clip?id=46896873",
+     "alert": {
+      "href": "https://m.espn.com/general/video/videoAlert?vid=46896873"
+     },
+     "progressiveDownload": {
+      "href": "https://watch.auth.api.espn.com/video/auth/brightcove/5cdb74eb-ffcf-414f-8488-d8f6230d9352/asset?UMADPARAMreferer=https://www.espn.com/video/clip?id=46896873"
+     },
+     "source": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "streaming": {
+      "href": "https://watch.auth.api.espn.com/video/auth/brightcove/5cdb74eb-ffcf-414f-8488-d8f6230d9352/asset?UMADPARAMreferer=https://www.espn.com/video/clip?id=46896873"
+     }
+    },
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/5cdb74eb-ffcf-414f-8488-d8f6230d9352"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/46896873"
+     }
+    },
+    "source": {
+     "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4",
+     "flash": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "full": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "hds": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "mezzanine": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "HD": {
+      "href": "https://espnmedia-cdn.akamaized.net/espn/media/16x9/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf.mp4"
+     },
+     "HLS": {
+      "href": "https://cmp-espn.media.dssott.com/opp/hls/espn/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf/playlist.m3u8",
+      "HD": {
+       "href": "https://cmp-espn.media.dssott.com/opp/hls/espn/wsc/2025/1108/49ad91c1-6be5-4307-8c90-58ae634b71cf/49ad91c1-6be5-4307-8c90-58ae634b71cf/playlist.m3u8"
+      }
+     }
+    }
+   }
+  }
+ ],
+ "events": [
+  "s:3301~l:3321~e:600061400~c:401913646",
+  "s:3301~l:3321~e:600058854~c:401868926",
+  "s:3301~l:3321~e:600058745~c:401862589",
+  "s:3301~l:3321~e:600057024~c:401838587",
+  "s:3301~l:3321~e:600056160~c:401831359",
+  "s:3301~l:3321~e:600055021~c:401801206",
+  "s:3301~l:3355~e:600054154~c:401774631",
+  "s:3301~l:3355~e:600053725~c:401774630",
+  "s:3301~l:3355~e:600054153~c:401774629",
+  "s:3301~l:3323~e:600044094~c:401702127",
+  "s:3301~l:3323~e:600037332~c:401599636"
+ ],
+ "eventsMap": {
+  "s:3301~l:3321~e:600061400~c:401913646": {
+   "id": "600061400",
+   "uid": "s:3301~l:3321~e:600061400~c:401913646",
+   "name": "UFC 334: Gane vs. Hokit",
+   "shortName": "UFC 334",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600061400/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600061400%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2026-11-14T22:00:00.000+00:00",
+   "gameResult": "L",
+   "opponent": {
+    "id": "4426000",
+    "uid": "s:3301~a:4426000",
+    "displayName": "Ciryl Gane",
+    "fullName": "Ciryl Gane",
+    "lastName": "Gane",
+    "shortName": "C. Gane",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/4426000/ciryl-gane",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/4426000/ciryl-gane",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "5:00",
+    "period": 5,
+    "result": {
+     "name": "decision---unanimous",
+     "displayName": "Decision - Unanimous",
+     "shortDisplayName": "U Dec"
+    }
+   },
+   "titleFight": true
+  },
+  "s:3301~l:3321~e:600058854~c:401868926": {
+   "id": "600058854",
+   "uid": "s:3301~l:3321~e:600058854~c:401868926",
+   "name": "UFC Freedom 250: Topuria vs. Gaethje",
+   "shortName": "UFC Freedom 250",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600058854/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600058854%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2026-06-15T00:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "2560713",
+    "uid": "s:3301~a:2560713",
+    "displayName": "Derrick Lewis",
+    "fullName": "Derrick Lewis",
+    "lastName": "Lewis",
+    "shortName": "D. Lewis",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/2560713/derrick-lewis",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/2560713/derrick-lewis",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "4:09",
+    "period": 2,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3321~e:600058745~c:401862589": {
+   "id": "600058745",
+   "uid": "s:3301~l:3321~e:600058745~c:401862589",
+   "name": "UFC 327: Procházka vs. Ulberg",
+   "shortName": "UFC 327",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600058745/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600058745%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2026-04-11T21:30:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "3922557",
+    "uid": "s:3301~a:3922557",
+    "displayName": "Curtis Blaydes",
+    "fullName": "Curtis Blaydes",
+    "lastName": "Blaydes",
+    "shortName": "C. Blaydes",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/3922557/curtis-blaydes",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/3922557/curtis-blaydes",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "5:00",
+    "period": 3,
+    "result": {
+     "name": "decision---unanimous",
+     "displayName": "Decision - Unanimous",
+     "shortDisplayName": "U Dec"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3321~e:600057024~c:401838587": {
+   "id": "600057024",
+   "uid": "s:3301~l:3321~e:600057024~c:401838587",
+   "name": "UFC 324: Gaethje vs. Pimblett",
+   "shortName": "UFC 324",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600057024/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600057024%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2026-01-24T22:30:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "4848646",
+    "uid": "s:3301~a:4848646",
+    "displayName": "Denzel Freeman",
+    "fullName": "Denzel Freeman",
+    "lastName": "Freeman",
+    "shortName": "D. Freeman",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/4848646/denzel-freeman",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/4848646/denzel-freeman",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "4:59",
+    "period": 1,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3321~e:600056160~c:401831359": {
+   "id": "600056160",
+   "uid": "s:3301~l:3321~e:600056160~c:401831359",
+   "name": "UFC Fight Night: Bonfim vs. Brown",
+   "shortName": "UFC Fight Night",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600056160/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600056160%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2025-11-08T21:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5316622",
+    "uid": "s:3301~a:5316622",
+    "displayName": "Max Gimenis",
+    "fullName": "Max Gimenis",
+    "lastName": "Gimenis",
+    "shortName": "M. Gimenis",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5316622/max-gimenis",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5316622/max-gimenis",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "0:56",
+    "period": 1,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3321~e:600055021~c:401801206": {
+   "id": "600055021",
+   "uid": "s:3301~l:3321~e:600055021~c:401801206",
+   "name": "Dana White's Contender Series: Season 9, Week 2",
+   "shortName": "Dana White's Contender Series",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600055021/league/ufc",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600055021%2Fleague%2Fufc%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2025-08-20T00:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5220468",
+    "uid": "s:3301~a:5220468",
+    "displayName": "Guilherme Uriel",
+    "fullName": "Guilherme Uriel",
+    "lastName": "Uriel",
+    "shortName": "G. Uriel",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5220468/guilherme-uriel",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5220468/guilherme-uriel",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "1:06",
+    "period": 2,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3355~e:600054154~c:401774631": {
+   "id": "600054154",
+   "uid": "s:3301~l:3355~e:600054154~c:401774631",
+   "name": "LFA 208: Mecate vs Reyes",
+   "shortName": "LFA 208",
+   "gameDate": "2025-05-09T04:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "3153979",
+    "uid": "s:3301~a:3153979",
+    "displayName": "Eric Lunsford",
+    "fullName": "Eric Lunsford",
+    "lastName": "Lunsford",
+    "shortName": "E. Lunsford",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/3153979/eric-lunsford",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/3153979/eric-lunsford",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "2:00",
+    "period": 1,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3355~e:600053725~c:401774630": {
+   "id": "600053725",
+   "uid": "s:3301~l:3355~e:600053725~c:401774630",
+   "name": "LFA 203: Satybaldiev vs. Soares",
+   "shortName": "LFA 203",
+   "gameDate": "2025-03-06T05:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5282654",
+    "uid": "s:3301~a:5282654",
+    "displayName": "Ezekiel Latu",
+    "fullName": "Ezekiel Latu",
+    "lastName": "Latu",
+    "shortName": "E. Latu",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5282654/ezekiel-latu",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5282654/ezekiel-latu",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "0:42",
+    "period": 1,
+    "result": {
+     "name": "submission-rear-naked-choke",
+     "displayName": "Submission (Rear Naked Choke)",
+     "shortDisplayName": "Submission (RNC)"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3355~e:600054153~c:401774629": {
+   "id": "600054153",
+   "uid": "s:3301~l:3355~e:600054153~c:401774629",
+   "name": "LFA 199: Farias vs. Visconde",
+   "shortName": "LFA 199",
+   "gameDate": "2025-01-10T05:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5282653",
+    "uid": "s:3301~a:5282653",
+    "displayName": "John Lopez",
+    "fullName": "John Lopez",
+    "lastName": "Lopez",
+    "shortName": "J. Lopez",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5282653/john-lopez",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5282653/john-lopez",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "2:53",
+    "period": 1,
+    "result": {
+     "name": "kotko",
+     "displayName": "KO/TKO",
+     "shortDisplayName": "KO/TKO"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3323~e:600044094~c:401702127": {
+   "id": "600044094",
+   "uid": "s:3301~l:3323~e:600044094~c:401702127",
+   "name": "Bellator Champions Series San Diego: Nurmagomedov vs. Shabliy",
+   "shortName": "Bellator Champions Series San Diego",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600044094/league/bellator",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600044094%2Fleague%2Fbellator%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2024-09-08T00:00:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5223100",
+    "uid": "s:3301~a:5223100",
+    "displayName": "Sean Rose",
+    "fullName": "Sean Rose",
+    "lastName": "Rose",
+    "shortName": "S. Rose",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5223100/sean-rose",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5223100/sean-rose",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "4:58",
+    "period": 1,
+    "result": {
+     "name": "submission",
+     "displayName": "Submission",
+     "shortDisplayName": "Sub"
+    }
+   },
+   "titleFight": false
+  },
+  "s:3301~l:3323~e:600037332~c:401599636": {
+   "id": "600037332",
+   "uid": "s:3301~l:3323~e:600037332~c:401599636",
+   "name": "Bellator 300: Nurmagomedov vs. Primus",
+   "shortName": "Bellator 300",
+   "links": [
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/mma/fightcenter/_/id/600037332/league/bellator",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    },
+    {
+     "language": "en",
+     "rel": [
+      "summary",
+      "sportscenter",
+      "app",
+      "event"
+     ],
+     "href": "sportscenter://x-callback-url/showGame?url=https%3A%2F%2Fwww.espn.com%2Fmma%2Ffightcenter%2F_%2Fid%2F600037332%2Fleague%2Fbellator%3Fmodifier%3Dwebview",
+     "text": "FightCenter",
+     "shortText": "FightCenter",
+     "isExternal": false,
+     "isPremium": false
+    }
+   ],
+   "gameDate": "2023-10-07T22:30:00.000+00:00",
+   "gameResult": "W",
+   "opponent": {
+    "id": "5170279",
+    "uid": "s:3301~a:5170279",
+    "displayName": "Spencer Smith",
+    "fullName": "Spencer Smith",
+    "lastName": "Smith",
+    "shortName": "S. Smith",
+    "links": [
+     {
+      "language": "en",
+      "rel": [
+       "playercard",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/_/id/5170279/spencer-smith",
+      "text": "Player Card",
+      "shortText": "Player Card",
+      "isExternal": false,
+      "isPremium": false
+     },
+     {
+      "language": "en",
+      "rel": [
+       "stats",
+       "desktop",
+       "athlete"
+      ],
+      "href": "https://www.espn.com/mma/fighter/stats/_/id/5170279/spencer-smith",
+      "text": "Stats",
+      "shortText": "Stats",
+      "isExternal": false,
+      "isPremium": false
+     }
+    ]
+   },
+   "status": {
+    "displayClock": "3:48",
+    "period": 3,
+    "result": {
+     "name": "submission",
+     "displayName": "Submission",
+     "shortDisplayName": "Sub"
+    }
+   },
+   "titleFight": false
+  }
+ }
+}

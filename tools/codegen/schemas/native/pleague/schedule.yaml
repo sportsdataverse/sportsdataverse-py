@@ -13,7 +13,7 @@ columns:
   type: integer
 - description: ''
   name: date
-  type: character
+  type: date
 - description: ''
   name: weekday_zh
   type: character

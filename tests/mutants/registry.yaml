@@ -13633,9 +13633,19 @@
   file: sportsdataverse/golf/golf_espn_parsers.py
   snippet: '    df = df.sort(["event_id", "sort_order"], nulls_last=True, maintain_order=True)'
   mutant: '    df = df'
-  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_string_ids
+  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_int64_ids
   expected: kill
   note: The leaderboard payload is not in leaderboard order; unsorted, row 0 is not the leader.
+
+- id: golf-text-id-kept-not-nulled
+  group: golf-espn-parsers
+  finding: espn-golf-parser
+  file: sportsdataverse/golf/golf_espn_parsers.py
+  snippet: '    df = _cast_id_columns(df, "ESPN golf leaderboard")'
+  mutant: '    df = df.cast({"event_id": pl.Int64, "player_id": pl.Int64}, strict=False)'
+  test: tests/test_espn_golf_parsers.py::test_text_player_id_is_kept_and_warned
+  expected: kill
+  note: A forced cast would null an id that is not an integer without a word.
 
 - id: golf-thru-is-holes-completed
   group: golf-espn-parsers
@@ -15653,8 +15663,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
-  mutant: '                        pl.lit(None, dtype=pl.Utf8),'
+  snippet: '                _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
+  mutant: '                pl.lit(None, dtype=pl.Utf8),'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
@@ -15693,8 +15703,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
-  mutant: '                punter_player=pl.when(pl.lit(False))'
+  snippet: '        punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
+  mutant: '        punter_player=pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
@@ -15784,9 +15794,9 @@
 - id: nfl-box-cpoe-completions-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
-  mutant: '            pl.when(pl.col("_cp_scored").all())'
+  file: sportsdataverse/nfl/_box_tables.py
+  snippet: '        pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
+  mutant: '        pl.when(pl.col("_cp_scored").all())'
   test: tests/nfl/test_nfl_adv_box_fixes.py
   expected: kill
   note: >-
@@ -15795,7 +15805,7 @@
 - id: nfl-box-cpoe-sack-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),'
   mutant: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")).otherwise(0),'
   test: tests/nfl/test_nfl_adv_box_fixes.py
@@ -15806,7 +15816,7 @@
 - id: nfl-box-cpoe-no-miss
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)'
   mutant: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(True)'
   test: tests/nfl/test_nfl_adv_box_fixes.py

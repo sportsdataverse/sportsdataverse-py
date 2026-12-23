@@ -1,0 +1,109 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "nfl.g.20261224021",
+    "bets": [
+     {
+      "type": "MONEY_LINE",
+      "status": "AVAILABLE",
+      "eventState": "PREGAME",
+      "options": [
+       {
+        "optionDetails": [],
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614790&context=playbook-yahoo-quickslip",
+        "id": 815224577,
+        "americanOdds": 282,
+        "shortName": "+282",
+        "isCorrect": null,
+        "teams": [
+         {
+          "teamId": "nfl.t.21",
+          "displayName": "Philadelphia",
+          "abbreviation": "PHI"
+         }
+        ],
+        "teamIds": [
+         "nfl.t.21"
+        ],
+        "name": "Philadelphia",
+        "status": "AVAILABLE",
+        "stakePercentage": "30.12",
+        "wagerPercentage": "32.58"
+       },
+       {
+        "optionDetails": [],
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614791&context=playbook-yahoo-quickslip",
+        "id": 815224578,
+        "americanOdds": -360,
+        "shortName": "-360",
+        "isCorrect": null,
+        "teams": [
+         {
+          "teamId": "nfl.t.34",
+          "displayName": "Houston",
+          "abbreviation": "HOU"
+         }
+        ],
+        "teamIds": [
+         "nfl.t.34"
+        ],
+        "name": "Houston",
+        "status": "AVAILABLE",
+        "stakePercentage": "69.88",
+        "wagerPercentage": "67.42"
+       }
+      ]
+     },
+     {
+      "type": "OVER_UNDER",
+      "status": "AVAILABLE",
+      "eventState": "PREGAME",
+      "options": [
+       {
+        "optionDetails": [
+         {
+          "value": "36.5",
+          "key": "over"
+         }
+        ],
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614794&context=playbook-yahoo-quickslip",
+        "id": 815224579,
+        "americanOdds": -110,
+        "shortName": "O 36.5",
+        "isCorrect": null,
+        "teams": [],
+        "teamIds": [],
+        "name": "Over 36.5",
+        "status": "AVAILABLE",
+        "stakePercentage": "73.8",
+        "wagerPercentage": "78.68"
+       },
+       {
+        "optionDetails": [
+         {
+          "value": "36.5",
+          "key": "under"
+         }
+        ],
+        "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670614792&context=playbook-yahoo-quickslip",
+        "id": 815224580,
+        "americanOdds": -110,
+        "shortName": "U 36.5",
+        "isCorrect": null,
+        "teams": [],
+        "teamIds": [],
+        "name": "Under 36.5",
+        "status": "AVAILABLE",
+        "stakePercentage": "26.2",
+        "wagerPercentage": "21.32"
+       }
+      ]
+     }
+    ],
+    "partialGameBets": []
+   }
+  ]
+ },
+ "extensions": {}
+}

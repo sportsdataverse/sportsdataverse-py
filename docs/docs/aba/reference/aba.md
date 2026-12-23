@@ -52,8 +52,8 @@ Header of one finished game: round, date, venue, attendance, both clubs with the
 | `competition` | String | Competition name as printed, sponsor included and applied to every season: 'AdmiralBet ABA League' (2017-18 and 2025-26), 'Regional League' (2008-09), '2. ABA liga' (ABA League 2). |
 | `group` | String | Group letter of a two-group regular season ('A', 'B'). ABSENT when the season has no groups (2008-09, 2017-18 and ABA League 2 samples). |
 | `when` | String | Date-and-time line verbatim (English weekday, dd.mm.yyyy, hh:mm, time-zone label). |
-| `date` | String | Game date, from the date-and-time line (the first date of a window); null for 'TBA'. |
-| `date_to` | String | Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single date. |
+| `date` | Date | Game date, from the date-and-time line (the first date of a window); null for 'TBA'. |
+| `date_to` | Date | Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single date. |
 | `time` | String | Tip-off time 'hh:mm' in time_zone. |
 | `time_zone` | String | 'CET' = Central European wall-clock time INCLUDING summer time (the label never changes; the Dubai local times prove CEST in October/June, CET in winter); 'local' = the arena's local time (ABA League 2 prints 'Local time'). |
 | `local_time` | String | Arena-local tip-off 'hh:mm' when the arena is outside Central Europe ('(19:00 Dubai local time)'); null otherwise. |
@@ -502,8 +502,8 @@ Full schedule and results of one season of one league: every round and game.
 | `home_score` | Int64 | Home final score. Null for a game not played yet (empty Result cell): seen on the live 2026-27 page (282 of 302 games), which is NOT banked. |
 | `away_score` | Int64 | Away final score; null like home_score for a game not played yet (live 2026-27 page, not banked). |
 | `when` | String | Date and Time cell verbatim: 'Monday, 06.10.2025 18:00 CET', with '(19:00 Dubai local time)' for arenas outside Central Europe, 'Local time' on ABA League 2, a date window or 'TBA' before scheduling. |
-| `date` | String | Game date, from the date-and-time line (the first date of a window); null for 'TBA', for a cancelled game and for a forfeit printed without a date. |
-| `date_to` | String | Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single date. |
+| `date` | Date | Game date, from the date-and-time line (the first date of a window); null for 'TBA', for a cancelled game and for a forfeit printed without a date. |
+| `date_to` | Date | Last date of a 'dd.mm.yyyy - dd.mm.yyyy' window printed before a game is scheduled; null on a game with a single date. |
 | `time` | String | Tip-off 'hh:mm' in time_zone. Null when only a date window or 'TBA' is printed (live 2026-27 page, NOT banked). |
 | `time_zone` | String | 'CET' = Central European wall-clock time INCLUDING summer time (CET in winter, CEST in summer; the label never changes); 'local' = arena local time ('Local time', ABA League 2). Null with a date window or 'TBA' (live 2026-27 page, NOT banked). |
 | `local_time` | String | Arena-local tip-off 'hh:mm' when the arena is outside Central Europe ('(19:00 Dubai local time)'); null otherwise. |
@@ -606,7 +606,7 @@ One player's bio for one season and league: club, position, height, birth date a
 | `club` | String | Club name of the 'Club:' row. |
 | `position` | String | Position in English as printed ('Guard' on the sample). |
 | `height_cm` | Int64 | Height in centimeters ('185 cm'). |
-| `birth_date` | String | Date of birth, ISO 'YYYY-MM-DD' (public player bio). |
+| `birth_date` | Date | Date of birth, ISO 'YYYY-MM-DD' (public player bio). |
 | `birth_place` | String | Place of birth as printed, 'City, COUNTRY' ('Cincinnati, USA'). |
 | `nationality` | String | Sporting nationality, a three-letter code as printed ('SSD' = South Sudan; IOC/FIBA-style codes). |
 | `career` | String | The Clubs box, one free-text line per stint, oldest first, joined with '; ' ('2021/22 - Texas Legends; 2024-27 - Partizan Mozzart Bet'). |

@@ -1,0 +1,104 @@
+{
+ "data": [
+  {
+   "gameId": "7d3e8f84-1312-11ef-afd1-646009f18b2e",
+   "offset": 497,
+   "attendance": 73611,
+   "clock": "00:00",
+   "distance": 10,
+   "down": 4,
+   "gameBookUrl": "https://static.www.nfl.com/image/upload/v1725620489/gamecenter/7d3e8f84-1312-11ef-afd1-646009f18b2e.pdf",
+   "isGoalToGo": false,
+   "isRedZone": false,
+   "phase": "FINAL",
+   "quarter": "END_OF_GAME",
+   "startTime": "2024-09-06T00:44:42Z",
+   "weather": "Temp: 67° F, Humidity: 53%, Wind: NE 8 mph",
+   "yardLine": "KC 10",
+   "awayTeam": {
+    "teamId": "10400325-48de-3d6a-be29-8f829437f4c8",
+    "hasPossession": true,
+    "score": {
+     "q1": 7,
+     "q2": 3,
+     "q3": 0,
+     "q4": 10,
+     "ot": 0,
+     "total": 20
+    },
+    "timeouts": {
+     "remaining": 0,
+     "used": 4
+    }
+   },
+   "homeTeam": {
+    "teamId": "10402310-a47e-10ea-7442-16b633633637",
+    "hasPossession": false,
+    "score": {
+     "q1": 7,
+     "q2": 6,
+     "q3": 7,
+     "q4": 7,
+     "ot": 0,
+     "total": 27
+    },
+    "timeouts": {
+     "remaining": 2,
+     "used": 1
+    }
+   }
+  },
+  {
+   "gameId": "7d4019ca-1312-11ef-afd1-646009f18b2e",
+   "offset": 608,
+   "attendance": 47236,
+   "clock": "00:00",
+   "distance": 10,
+   "down": 4,
+   "gameBookUrl": "https://static.www.nfl.com/image/upload/v1725710517/gamecenter/7d4019ca-1312-11ef-afd1-646009f18b2e.pdf",
+   "isGoalToGo": false,
+   "isRedZone": false,
+   "phase": "FINAL",
+   "quarter": "END_OF_GAME",
+   "startTime": "2024-09-07T00:17:15Z",
+   "weather": "Temp: 63° F, Humidity: 87%, Wind: SE 4 mph",
+   "yardLine": "GB 49",
+   "awayTeam": {
+    "teamId": "10401800-ab22-323d-721a-cee4713c4c2d",
+    "hasPossession": true,
+    "score": {
+     "q1": 6,
+     "q2": 13,
+     "q3": 7,
+     "q4": 3,
+     "ot": 0,
+     "total": 29
+    },
+    "timeouts": {
+     "remaining": 0,
+     "used": 4
+    }
+   },
+   "homeTeam": {
+    "teamId": "10403700-b939-3cbd-3d16-24d4d6742fa2",
+    "hasPossession": false,
+    "score": {
+     "q1": 0,
+     "q2": 17,
+     "q3": 14,
+     "q4": 3,
+     "ot": 0,
+     "total": 34
+    },
+    "timeouts": {
+     "remaining": 0,
+     "used": 3
+    }
+   }
+  }
+ ],
+ "pagination": {
+  "limit": 20,
+  "token": null
+ }
+}

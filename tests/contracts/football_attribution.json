@@ -1,0 +1,50 @@
+{
+  "passer_iff_pass_attempt": [
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 266,
+      "desc": "(10:26) [8] sacked at DAL 13 for -7 yards ([99]).",
+      "pass_attempt": 1,
+      "passer_player_name": null
+    },
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 285,
+      "desc": "(10:26) [8] pass to M.Irvin to DAL 47 for 34 yards ([24], L.Evans).",
+      "pass_attempt": 1,
+      "passer_player_name": null
+    }
+  ],
+  "rusher_iff_rush_attempt": [
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 309,
+      "desc": "(10:26) [22] left end pushed ob at WAS 39 for 14 yards ([50]).",
+      "rush_attempt": 1,
+      "rusher_player_name": null
+    },
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 330,
+      "desc": "(10:26) [22] left tackle to WAS 35 for 4 yards ([50]).",
+      "rush_attempt": 1,
+      "rusher_player_name": null
+    }
+  ],
+  "receiver_populated_on_completion": [
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 78,
+      "desc": "(15:00) B.Johnson pass to [83] to WAS 42 for 6 yards (K.Pittman).",
+      "complete_pass": 1,
+      "receiver_player_name": null
+    },
+    {
+      "game_id": "1999_01_DAL_WAS",
+      "play_id": 123,
+      "desc": "(15:00) B.Johnson pass to [82] to DAL 44 for 1 yard (R.Godfrey).",
+      "complete_pass": 1,
+      "receiver_player_name": null
+    }
+  ]
+}

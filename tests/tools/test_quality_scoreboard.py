@@ -290,7 +290,8 @@ def test_mypy_replacement_cannot_reuse_a_target_or_lower_a_metric():
     assert qs.compare(base, now) == ["lint_likely_bugs: 1 -> 2"]
 
 
-def test_protect_mypy_additions_updates_only_inventory_and_floors(tmp_path):
+@pytest.mark.parametrize("merged_paths", [False, True], ids=["new-path", "merged-paths-stale-counts"])
+def test_protect_mypy_additions_updates_only_inventory_and_floors(tmp_path, merged_paths):
     package = tmp_path / "sportsdataverse"
     package.mkdir()
     old, new = "sportsdataverse/old.py", "sportsdataverse/new.py"
@@ -300,7 +301,7 @@ def test_protect_mypy_additions_updates_only_inventory_and_floors(tmp_path):
     board.parent.mkdir()
     data = {
         "metrics": {"mypy_checked_files": {"value": 1}, "mypy_handwritten_files": {"value": 1}, "other": {"value": 4}},
-        "details": {"mypy_targets": [old], "other": "keep"},
+        "details": {"mypy_targets": [old, new] if merged_paths else [old], "other": "keep"},
     }
     board.write_text(json.dumps(data), encoding="utf-8")
 

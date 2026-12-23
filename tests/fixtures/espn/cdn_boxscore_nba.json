@@ -1,0 +1,2297 @@
+{
+ "gameId": 401705127,
+ "gamepackageJSON": {
+  "news": {
+   "link": {
+    "isExternal": false,
+    "shortText": "All News",
+    "rel": [
+     "index",
+     "desktop",
+     "league"
+    ],
+    "language": "en-US",
+    "href": "https://www.espn.com/nba/",
+    "text": "All NBA News",
+    "isPremium": false
+   },
+   "header": "NBA News",
+   "articles": [
+    {
+     "contentKey": "50864032-1-293-1",
+     "images": [
+      {
+       "name": "Toronto Raptors vs. Washington Wizards: Game Highlights",
+       "alt": "",
+       "width": 576,
+       "caption": "Toronto Raptors vs. Washington Wizards: Game Highlights",
+       "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1223/487116e3-a187-42d5-a2e2-bd7c8af17f86/487116e3-a187-42d5-a2e2-bd7c8af17f86.jpg",
+       "height": 324
+      }
+     ],
+     "dataSourceIdentifier": "4f70cd429a91e",
+     "description": "Toronto Raptors vs. Washington Wizards: Game Highlights",
+     "published": "2026-12-23T03:06:11Z",
+     "type": "Media",
+     "nowId": "1-50864032",
+     "premium": false,
+     "links": {
+      "sportscenter": {
+       "href": "sportscenter://x-callback-url/showVideo?videoID=50864032&videoDSI=4f70cd429a91e"
+      },
+      "web": {
+       "self": {
+        "href": "https://www.espn.com/video/clip/_/id/50864032/game-highlights",
+        "dsi": {
+         "href": "https://www.espn.com/video/clip?id=4f70cd429a91e"
+        }
+       },
+       "href": "https://www.espn.com/video/clip/_/id/50864032/game-highlights"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/video/clips/50864032"
+       },
+       "artwork": {
+        "href": "https://artwork.api.espn.com/artwork/collections/media/d6946a1a-fcdb-42c6-a6ac-7e6f43d8233a"
+       }
+      }
+     },
+     "id": 50864032,
+     "lastModified": "2026-12-23T03:06:11Z",
+     "categories": [
+      {
+       "uid": "s:40~l:46~t:27",
+       "sportId": 46,
+       "teamId": 27,
+       "guid": "64d73af6-b8ec-e213-87e8-a4eab3a692e7",
+       "description": "Washington Wizards",
+       "id": 4339,
+       "team": {
+        "shortDisplayName": "Wizards",
+        "description": "Washington Wizards",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/wsh/washington-wizards"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/wsh/washington-wizards"
+          }
+         }
+        },
+        "id": 27,
+        "abbreviation": "WSH"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:40~l:46~t:28",
+       "sportId": 46,
+       "teamId": 28,
+       "guid": "5a9c33b8-63fd-ff34-a833-925fe89320a6",
+       "description": "Toronto Raptors",
+       "id": 4469,
+       "team": {
+        "shortDisplayName": "Raptors",
+        "description": "Toronto Raptors",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/tor/toronto-raptors"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/tor/toronto-raptors"
+          }
+         }
+        },
+        "id": 28,
+        "abbreviation": "TOR"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:40~l:46~a:4395724",
+       "sportId": 46,
+       "athleteId": 4395724,
+       "athlete": {
+        "description": "Immanuel Quickley",
+        "links": {
+         "web": {
+          "athletes": {
+           "href": "https://www.espn.com/nba/player/_/id/4395724/immanuel-quickley"
+          }
+         },
+         "mobile": {
+          "athletes": {
+           "href": "https://www.espn.com/nba/player/_/id/4395724/immanuel-quickley"
+          }
+         }
+        },
+        "id": 4395724
+       },
+       "guid": "4b4c31ed-e9b7-ab20-0462-1919716aaa63",
+       "description": "Immanuel Quickley",
+       "id": 457712,
+       "type": "athlete"
+      },
+      {
+       "uid": "s:40~l:46",
+       "sportId": 46,
+       "leagueId": 46,
+       "league": {
+        "description": "NBA",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         }
+        },
+        "id": 46,
+        "abbreviation": "NBA"
+       },
+       "guid": "7b3729c9-7f69-308a-bf8a-ee15a6aba154",
+       "description": "NBA",
+       "id": 9577,
+       "type": "league"
+      },
+      {
+       "sportId": 0,
+       "topicId": 785,
+       "guid": "3d170ccb-7b75-54f1-78c4-cfbf3ee3322d",
+       "description": "fantasy",
+       "id": 409228,
+       "type": "topic"
+      },
+      {
+       "uid": "s:40~l:46~e:401910169",
+       "eventId": 401910169,
+       "guid": "28e93f57-6972-37ae-b619-de7acbd548b6",
+       "description": "Toronto Raptors @ Washington Wizards",
+       "type": "event",
+       "event": {
+        "league": "nba",
+        "description": "Toronto Raptors @ Washington Wizards",
+        "links": {
+         "web": {
+          "event": {
+           "href": "https://www.espn.com/nba/game/_/gameId/401910169"
+          }
+         },
+         "mobile": {
+          "event": {
+           "href": "https://www.espn.com/nba/game/_/gameId/401910169"
+          }
+         }
+        },
+        "id": 401910169,
+        "sport": "basketball"
+       }
+      }
+     ],
+     "headline": "Toronto Raptors vs. Washington Wizards: Game Highlights"
+    },
+    {
+     "contentKey": "50862454-1-293-1",
+     "images": [
+      {
+       "name": "Dunk the Halls with the Spurs and Knicks on Christmas Day",
+       "alt": "",
+       "width": 576,
+       "caption": "Dunk the Halls with the Spurs and Knicks on Christmas Day",
+       "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1222/dm_261222_dunk_the_halls_promo/dm_261222_dunk_the_halls_promo.jpg",
+       "height": 324
+      }
+     ],
+     "dataSourceIdentifier": "d4b6ff8a03284",
+     "description": "Dunk the Halls with the Spurs and Knicks on Christmas Day",
+     "published": "2026-12-22T23:26:27Z",
+     "type": "Media",
+     "nowId": "1-50862454",
+     "premium": false,
+     "links": {
+      "sportscenter": {
+       "href": "sportscenter://x-callback-url/showVideo?videoID=50862454&videoDSI=d4b6ff8a03284"
+      },
+      "web": {
+       "self": {
+        "href": "https://www.espn.com/video/clip/_/id/50862454/dunk-halls-spurs-knicks-christmas-day",
+        "dsi": {
+         "href": "https://www.espn.com/video/clip?id=d4b6ff8a03284"
+        }
+       },
+       "href": "https://www.espn.com/video/clip/_/id/50862454/dunk-halls-spurs-knicks-christmas-day"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/video/clips/50862454"
+       },
+       "artwork": {
+        "href": "https://artwork.api.espn.com/artwork/collections/media/0367fa7a-8e16-4f43-ad1d-4f0f64dbbfc7"
+       }
+      }
+     },
+     "id": 50862454,
+     "lastModified": "2026-12-22T23:26:27Z",
+     "categories": [
+      {
+       "uid": "s:40~l:46",
+       "sportId": 46,
+       "leagueId": 46,
+       "league": {
+        "description": "NBA",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         }
+        },
+        "id": 46,
+        "abbreviation": "NBA"
+       },
+       "guid": "7b3729c9-7f69-308a-bf8a-ee15a6aba154",
+       "description": "NBA",
+       "id": 9577,
+       "type": "league"
+      },
+      {
+       "uid": "s:40~l:46~t:18",
+       "sportId": 46,
+       "teamId": 18,
+       "guid": "61719eb2-11c3-4e3d-90c3-0a1319fd850b",
+       "description": "New York Knicks",
+       "id": 4293,
+       "team": {
+        "shortDisplayName": "Knicks",
+        "description": "New York Knicks",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks"
+          }
+         }
+        },
+        "id": 18,
+        "abbreviation": "NY"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:40~l:46~e:401909097",
+       "eventId": 401909097,
+       "guid": "f29682ed-c7e9-3ac8-a672-26c8d44f6c45",
+       "description": "San Antonio Spurs @ New York Knicks",
+       "type": "event",
+       "event": {
+        "league": "nba",
+        "description": "San Antonio Spurs @ New York Knicks",
+        "id": 401909097,
+        "sport": "basketball"
+       }
+      }
+     ],
+     "headline": "Dunk the Halls with the Spurs and Knicks on Christmas Day"
+    },
+    {
+     "contentKey": "50862295-1-5-1",
+     "images": [
+      {
+       "dataSourceIdentifier": "f6ed55d5e9d23",
+       "name": "Jon Horst [600x400]",
+       "width": 600,
+       "id": 39380925,
+       "type": "header",
+       "credit": "Photo by Stacy Revere/Getty Images",
+       "url": "https://a.espncdn.com/photo/2024/0125/r1282026_600x400_3-2.jpg",
+       "height": 400
+      },
+      {
+       "name": "Windy: Bucks facing brutal future after cap circumvention punishment",
+       "width": 576,
+       "caption": "Windy: Bucks facing brutal future after cap circumvention punishment ",
+       "type": "Media",
+       "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1222/ss_20261222_164349551_38036381011/ss_20261222_164349551_38036381011.jpg",
+       "height": 324
+      }
+     ],
+     "dataSourceIdentifier": "b7c3a544b3293",
+     "description": "The Milwaukee Bucks fired general manager Jon Horst on Tuesday in the wake of his suspension by the NBA for a deal that intended to circumvent the salary cap.",
+     "published": "2026-12-23T02:34:20Z",
+     "type": "HeadlineNews",
+     "nowId": "1-50862295",
+     "premium": false,
+     "links": {
+      "app": {
+       "sportscenter": {
+        "href": "sportscenter://x-callback-url/showStory?uid=50862295"
+       }
+      },
+      "web": {
+       "href": "https://www.espn.com/nba/story/_/id/50862295/bucks-fire-gm-horst-wake-suspension-trent-deal"
+      },
+      "mobile": {
+       "href": "http://m.espn.go.com/nba/story?storyId=50862295"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/sports/news/50862295"
+       }
+      }
+     },
+     "id": 50862295,
+     "lastModified": "2026-12-23T02:34:20Z",
+     "categories": [
+      {
+       "sportId": 0,
+       "topicId": 781,
+       "guid": "52313677-19f8-b106-ec91-d8d17e6087fe",
+       "description": "news",
+       "id": 409224,
+       "type": "topic"
+      },
+      {
+       "uid": "s:40~l:46~t:15",
+       "sportId": 46,
+       "teamId": 15,
+       "guid": "f59bbabc-eedb-9ad2-c5dd-9bcd9f450a2f",
+       "description": "Milwaukee Bucks",
+       "id": 4453,
+       "team": {
+        "shortDisplayName": "Bucks",
+        "description": "Milwaukee Bucks",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/mil/milwaukee-bucks"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nba/team/_/name/mil/milwaukee-bucks"
+          }
+         }
+        },
+        "id": 15,
+        "abbreviation": "MIL"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:40~l:46",
+       "sportId": 46,
+       "leagueId": 46,
+       "league": {
+        "description": "NBA",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nba/"
+          }
+         }
+        },
+        "id": 46,
+        "abbreviation": "NBA"
+       },
+       "guid": "7b3729c9-7f69-308a-bf8a-ee15a6aba154",
+       "description": "NBA",
+       "id": 9577,
+       "type": "league"
+      },
+      {
+       "contributor": {
+        "description": "Jamal Collier",
+        "id": 3897
+       },
+       "guid": "4a6cc67f-ee21-3b0c-a8e6-67c4b3703876",
+       "description": "Jamal Collier",
+       "id": 696270,
+       "type": "contributor",
+       "slug": "jamal-collier"
+      }
+     ],
+     "headline": "Bucks fire GM Jon Horst in wake of suspension over Gary Trent Jr. deal",
+     "byline": "Jamal Collier"
+    }
+   ]
+  },
+  "seasonseries": [
+   {
+    "summary": "NY leads series 2-0",
+    "totalCompetitions": 4,
+    "shortSummary": "NY leads season",
+    "seriesScore": "2-0",
+    "seriesLabel": "Regular Season",
+    "description": "Regular Season Series",
+    "completed": false,
+    "type": "season",
+    "title": "Regular Season Series",
+    "events": [
+     {
+      "date": "2024-11-13T00:30:00Z",
+      "uid": "s:40~l:46~e:401703373~c:401703373",
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "99",
+        "winner": false,
+        "team": {
+         "uid": "s:40~l:46~t:20",
+         "displayName": "Philadelphia 76ers",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+         "links": [
+          {
+           "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+           "text": "Clubhouse"
+          },
+          {
+           "href": "https://www.espn.com/nba/team/schedule/_/name/phi",
+           "text": "Schedule"
+          }
+         ],
+         "id": "20",
+         "abbreviation": "PHI",
+         "logos": [
+          {
+           "lastUpdated": "2024-06-25T21:17Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "default"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:13Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/phi.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:14Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "scoreboard",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+           "height": 500
+          }
+         ]
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "111",
+        "winner": true,
+        "team": {
+         "uid": "s:40~l:46~t:18",
+         "displayName": "New York Knicks",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+         "links": [
+          {
+           "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+           "text": "Clubhouse"
+          },
+          {
+           "href": "https://www.espn.com/nba/team/schedule/_/name/ny",
+           "text": "Schedule"
+          }
+         ],
+         "id": "18",
+         "abbreviation": "NY",
+         "logos": [
+          {
+           "lastUpdated": "2024-06-25T21:17Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "default"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:13Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/ny.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:14Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "scoreboard",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+           "height": 500
+          }
+         ]
+        }
+       }
+      ],
+      "statusType": {
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      },
+      "timeValid": true,
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Summary",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nba/game/_/gameId/401703373/knicks-76ers",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Summary",
+        "rel": [
+         "summary",
+         "sportscenter",
+         "app",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "sportscenter://x-callback-url/showGame?sportName=basketball&leagueAbbrev=nba&gameId=401703373",
+        "text": "Gamecast",
+        "isPremium": false
+       }
+      ],
+      "id": "401703373",
+      "neutralSite": false,
+      "status": "post"
+     },
+     {
+      "date": "2025-01-16T00:00:00Z",
+      "uid": "s:40~l:46~e:401705127~c:401705127",
+      "competitors": [
+       {
+        "homeAway": "home",
+        "score": "119",
+        "winner": false,
+        "team": {
+         "uid": "s:40~l:46~t:20",
+         "displayName": "Philadelphia 76ers",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+         "links": [
+          {
+           "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+           "text": "Clubhouse"
+          },
+          {
+           "href": "https://www.espn.com/nba/team/schedule/_/name/phi",
+           "text": "Schedule"
+          }
+         ],
+         "id": "20",
+         "abbreviation": "PHI",
+         "logos": [
+          {
+           "lastUpdated": "2024-06-25T21:17Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "default"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:13Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/phi.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:14Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "scoreboard",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+           "height": 500
+          }
+         ]
+        }
+       },
+       {
+        "homeAway": "away",
+        "score": "125",
+        "winner": true,
+        "team": {
+         "uid": "s:40~l:46~t:18",
+         "displayName": "New York Knicks",
+         "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+         "links": [
+          {
+           "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+           "text": "Clubhouse"
+          },
+          {
+           "href": "https://www.espn.com/nba/team/schedule/_/name/ny",
+           "text": "Schedule"
+          }
+         ],
+         "id": "18",
+         "abbreviation": "NY",
+         "logos": [
+          {
+           "lastUpdated": "2024-06-25T21:17Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "default"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:13Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/ny.png",
+           "height": 500
+          },
+          {
+           "lastUpdated": "2024-06-25T21:14Z",
+           "width": 500,
+           "alt": "",
+           "rel": [
+            "full",
+            "scoreboard",
+            "dark"
+           ],
+           "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+           "height": 500
+          }
+         ]
+        }
+       }
+      ],
+      "statusType": {
+       "altDetail": "OT",
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT"
+      },
+      "timeValid": true,
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Summary",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nba/game/_/gameId/401705127/knicks-76ers",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Summary",
+        "rel": [
+         "summary",
+         "sportscenter",
+         "app",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "sportscenter://x-callback-url/showGame?sportName=basketball&leagueAbbrev=nba&gameId=401705127",
+        "text": "Gamecast",
+        "isPremium": false
+       }
+      ],
+      "id": "401705127",
+      "neutralSite": false,
+      "status": "post"
+     }
+    ]
+   }
+  ],
+  "plays": [
+   {
+    "shootingPlay": false,
+    "sequenceNumber": "4",
+    "period": {
+     "displayValue": "1st Quarter",
+     "number": 1
+    },
+    "homeScore": 0,
+    "coordinate": {
+     "x": -214748340,
+     "y": -214748365
+    },
+    "scoringPlay": false,
+    "pointsAttempted": 0,
+    "clock": {
+     "displayValue": "12:00"
+    },
+    "team": {
+     "id": "18"
+    },
+    "shortDescription": "Jump Ball",
+    "type": {
+     "id": "615",
+     "text": "Jumpball"
+    },
+    "awayScore": 0,
+    "wallclock": "2025-01-16T00:13:50Z",
+    "id": "4017051274",
+    "text": "Jericho Sims vs. Guerschon Yabusele (Josh Hart gains possession)",
+    "scoreValue": 0,
+    "participants": [
+     {
+      "athlete": {
+       "id": "4277922"
+      }
+     },
+     {
+      "athlete": {
+       "id": "4017844"
+      }
+     }
+    ]
+   },
+   {
+    "shootingPlay": false,
+    "sequenceNumber": "7",
+    "period": {
+     "displayValue": "1st Quarter",
+     "number": 1
+    },
+    "homeScore": 0,
+    "coordinate": {
+     "x": 11,
+     "y": 28
+    },
+    "scoringPlay": false,
+    "pointsAttempted": 0,
+    "clock": {
+     "displayValue": "11:46"
+    },
+    "team": {
+     "id": "20"
+    },
+    "shortDescription": "Foul",
+    "type": {
+     "id": "45",
+     "text": "Personal Foul"
+    },
+    "awayScore": 0,
+    "wallclock": "2025-01-16T00:14:01Z",
+    "id": "4017051277",
+    "text": "Tyrese Maxey personal foul",
+    "scoreValue": 0,
+    "participants": [
+     {
+      "athlete": {
+       "id": "4431678"
+      }
+     }
+    ]
+   }
+  ],
+  "winprobability": [],
+  "boxscore": {
+   "teams": [
+    {
+     "homeAway": "away",
+     "displayOrder": 1,
+     "team": {
+      "shortDisplayName": "Knicks",
+      "uid": "s:40~l:46~t:18",
+      "alternateColor": "f58426",
+      "color": "1d428a",
+      "displayName": "New York Knicks",
+      "name": "Knicks",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+      "location": "New York",
+      "id": "18",
+      "abbreviation": "NY",
+      "slug": "new-york-knicks"
+     },
+     "statistics": [
+      {
+       "displayValue": "46-86",
+       "name": "fieldGoalsMade-fieldGoalsAttempted",
+       "label": "FG"
+      },
+      {
+       "displayValue": "53",
+       "name": "fieldGoalPct",
+       "label": "Field Goal %",
+       "abbreviation": "FG%"
+      }
+     ]
+    },
+    {
+     "homeAway": "home",
+     "displayOrder": 2,
+     "team": {
+      "shortDisplayName": "76ers",
+      "uid": "s:40~l:46~t:20",
+      "alternateColor": "e01234",
+      "color": "1d428a",
+      "displayName": "Philadelphia 76ers",
+      "name": "76ers",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+      "location": "Philadelphia",
+      "id": "20",
+      "abbreviation": "PHI",
+      "slug": "philadelphia-76ers"
+     },
+     "statistics": [
+      {
+       "displayValue": "46-92",
+       "name": "fieldGoalsMade-fieldGoalsAttempted",
+       "label": "FG"
+      },
+      {
+       "displayValue": "50",
+       "name": "fieldGoalPct",
+       "label": "Field Goal %",
+       "abbreviation": "FG%"
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "displayOrder": 1,
+     "team": {
+      "shortDisplayName": "Knicks",
+      "uid": "s:40~l:46~t:18",
+      "alternateColor": "f58426",
+      "color": "1d428a",
+      "displayName": "New York Knicks",
+      "name": "Knicks",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+      "location": "New York",
+      "id": "18",
+      "abbreviation": "NY",
+      "slug": "new-york-knicks"
+     },
+     "statistics": [
+      {
+       "names": [
+        "MIN",
+        "PTS",
+        "FG",
+        "3PT",
+        "FT",
+        "REB",
+        "AST",
+        "TO",
+        "STL",
+        "BLK",
+        "OREB",
+        "DREB",
+        "PF",
+        "+/-"
+       ],
+       "keys": [
+        "minutes",
+        "points",
+        "fieldGoalsMade-fieldGoalsAttempted",
+        "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+        "freeThrowsMade-freeThrowsAttempted",
+        "rebounds",
+        "assists",
+        "turnovers",
+        "steals",
+        "blocks",
+        "offensiveRebounds",
+        "defensiveRebounds",
+        "fouls",
+        "plusMinus"
+       ],
+       "athletes": [
+        {
+         "reason": "COACH'S DECISION",
+         "starter": true,
+         "athlete": {
+          "uid": "s:40~l:46~a:3934719",
+          "displayName": "OG Anunoby",
+          "headshot": {
+           "alt": "OG Anunoby",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/3934719.png"
+          },
+          "jersey": "8",
+          "guid": "31ec117d-6e14-d4f0-9414-9d2467197179",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/3934719/og-anunoby",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3934719",
+          "position": {
+           "displayName": "Forward",
+           "name": "Forward",
+           "abbreviation": "F"
+          },
+          "shortName": "O. Anunoby"
+         },
+         "ejected": false,
+         "stats": [
+          "45",
+          "17",
+          "6-16",
+          "3-10",
+          "2-2",
+          "4",
+          "4",
+          "2",
+          "1",
+          "0",
+          "0",
+          "4",
+          "1",
+          "-2"
+         ],
+         "didNotPlay": false,
+         "active": true
+        },
+        {
+         "reason": "COACH'S DECISION",
+         "starter": true,
+         "athlete": {
+          "uid": "s:40~l:46~a:4277922",
+          "displayName": "Jericho Sims",
+          "headshot": {
+           "alt": "Jericho Sims",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/4277922.png"
+          },
+          "jersey": "20",
+          "guid": "a1f01b18-9446-26a2-5f12-cff33c2784f1",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/4277922/jericho-sims",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4277922",
+          "position": {
+           "displayName": "Center",
+           "name": "Center",
+           "abbreviation": "C"
+          },
+          "shortName": "J. Sims"
+         },
+         "ejected": false,
+         "stats": [
+          "23",
+          "8",
+          "3-5",
+          "0-0",
+          "2-4",
+          "7",
+          "0",
+          "1",
+          "0",
+          "0",
+          "6",
+          "1",
+          "4",
+          "-3"
+         ],
+         "didNotPlay": false,
+         "active": false
+        },
+        {
+         "reason": "COACH'S DECISION",
+         "starter": false,
+         "athlete": {
+          "uid": "s:40~l:46~a:3908336",
+          "displayName": "Matt Ryan",
+          "headshot": {
+           "alt": "Matt Ryan",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/3908336.png"
+          },
+          "jersey": "37",
+          "guid": "1cc474c0-0ca6-6e36-82c5-b281abcb013d",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/3908336/matt-ryan",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3908336",
+          "position": {
+           "displayName": "Forward",
+           "name": "Forward",
+           "abbreviation": "F"
+          },
+          "shortName": "M. Ryan"
+         },
+         "ejected": false,
+         "stats": [],
+         "didNotPlay": true,
+         "active": false
+        }
+       ],
+       "totals": [
+        "",
+        "125",
+        "46-86",
+        "16-37",
+        "17-24",
+        "45",
+        "28",
+        "13",
+        "10",
+        "3",
+        "15",
+        "30",
+        "14",
+        ""
+       ],
+       "descriptions": [
+        "Minutes",
+        "Points",
+        "Field Goals Made/Attempted",
+        "3-Point Field Goals Made/Attempted",
+        "Free Throws Made/Attempted",
+        "Rebounds",
+        "Assists",
+        "Turnovers",
+        "Steals",
+        "Blocks",
+        "Offensive Rebounds",
+        "Defensive Rebounds",
+        "Personal Fouls",
+        "Teams net points while player is on the court."
+       ],
+       "labels": [
+        "MIN",
+        "PTS",
+        "FG",
+        "3PT",
+        "FT",
+        "REB",
+        "AST",
+        "TO",
+        "STL",
+        "BLK",
+        "OREB",
+        "DREB",
+        "PF",
+        "+/-"
+       ]
+      }
+     ]
+    },
+    {
+     "displayOrder": 2,
+     "team": {
+      "shortDisplayName": "76ers",
+      "uid": "s:40~l:46~t:20",
+      "alternateColor": "e01234",
+      "color": "1d428a",
+      "displayName": "Philadelphia 76ers",
+      "name": "76ers",
+      "logo": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+      "location": "Philadelphia",
+      "id": "20",
+      "abbreviation": "PHI",
+      "slug": "philadelphia-76ers"
+     },
+     "statistics": [
+      {
+       "names": [
+        "MIN",
+        "PTS",
+        "FG",
+        "3PT",
+        "FT",
+        "REB",
+        "AST",
+        "TO",
+        "STL",
+        "BLK",
+        "OREB",
+        "DREB",
+        "PF",
+        "+/-"
+       ],
+       "keys": [
+        "minutes",
+        "points",
+        "fieldGoalsMade-fieldGoalsAttempted",
+        "threePointFieldGoalsMade-threePointFieldGoalsAttempted",
+        "freeThrowsMade-freeThrowsAttempted",
+        "rebounds",
+        "assists",
+        "turnovers",
+        "steals",
+        "blocks",
+        "offensiveRebounds",
+        "defensiveRebounds",
+        "fouls",
+        "plusMinus"
+       ],
+       "athletes": [
+        {
+         "reason": "COACH'S DECISION",
+         "starter": true,
+         "athlete": {
+          "uid": "s:40~l:46~a:4251",
+          "displayName": "Paul George",
+          "headshot": {
+           "alt": "Paul George",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/4251.png"
+          },
+          "jersey": "8",
+          "guid": "d7e5e918-d53f-018e-9d15-f9005b2390ad",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/4251/paul-george",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4251",
+          "position": {
+           "displayName": "Forward",
+           "name": "Forward",
+           "abbreviation": "F"
+          },
+          "shortName": "P. George"
+         },
+         "ejected": false,
+         "stats": [
+          "43",
+          "26",
+          "9-20",
+          "3-8",
+          "5-5",
+          "3",
+          "6",
+          "3",
+          "3",
+          "0",
+          "0",
+          "3",
+          "2",
+          "+4"
+         ],
+         "didNotPlay": false,
+         "active": true
+        },
+        {
+         "reason": "COACH'S DECISION",
+         "starter": true,
+         "athlete": {
+          "uid": "s:40~l:46~a:4017844",
+          "displayName": "Guerschon Yabusele",
+          "headshot": {
+           "alt": "Guerschon Yabusele",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/4017844.png"
+          },
+          "jersey": "28",
+          "guid": "7c8ab472-985f-cf0c-8b1c-d1d051907cff",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/4017844/guerschon-yabusele",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4017844",
+          "position": {
+           "displayName": "Forward",
+           "name": "Forward",
+           "abbreviation": "F"
+          },
+          "shortName": "G. Yabusele"
+         },
+         "ejected": false,
+         "stats": [
+          "38",
+          "9",
+          "4-8",
+          "1-4",
+          "0-0",
+          "5",
+          "6",
+          "2",
+          "0",
+          "0",
+          "4",
+          "1",
+          "4",
+          "-10"
+         ],
+         "didNotPlay": false,
+         "active": true
+        },
+        {
+         "reason": "COACH'S DECISION",
+         "starter": false,
+         "athlete": {
+          "uid": "s:40~l:46~a:4397233",
+          "displayName": "Pete Nance",
+          "headshot": {
+           "alt": "Pete Nance",
+           "href": "https://a.espncdn.com/i/headshots/nba/players/full/4397233.png"
+          },
+          "guid": "0a952210-30b5-f461-6503-f9b2d027524b",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nba/player/_/id/4397233/pete-nance",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4397233",
+          "position": {
+           "displayName": "Forward",
+           "name": "Forward",
+           "abbreviation": "F"
+          },
+          "shortName": "P. Nance"
+         },
+         "ejected": false,
+         "stats": [],
+         "didNotPlay": true,
+         "active": false
+        }
+       ],
+       "totals": [
+        "",
+        "119",
+        "46-92",
+        "13-35",
+        "14-14",
+        "35",
+        "27",
+        "12",
+        "8",
+        "2",
+        "11",
+        "24",
+        "19",
+        ""
+       ],
+       "descriptions": [
+        "Minutes",
+        "Points",
+        "Field Goals Made/Attempted",
+        "3-Point Field Goals Made/Attempted",
+        "Free Throws Made/Attempted",
+        "Rebounds",
+        "Assists",
+        "Turnovers",
+        "Steals",
+        "Blocks",
+        "Offensive Rebounds",
+        "Defensive Rebounds",
+        "Personal Fouls",
+        "Teams net points while player is on the court."
+       ],
+       "labels": [
+        "MIN",
+        "PTS",
+        "FG",
+        "3PT",
+        "FT",
+        "REB",
+        "AST",
+        "TO",
+        "STL",
+        "BLK",
+        "OREB",
+        "DREB",
+        "PF",
+        "+/-"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "header": {
+   "uid": "s:40~l:46~e:401705127",
+   "timeValid": true,
+   "league": {
+    "uid": "s:40~l:46",
+    "name": "National Basketball Association",
+    "links": [
+     {
+      "rel": [
+       "index",
+       "desktop",
+       "league"
+      ],
+      "href": "https://www.espn.com/nba/",
+      "text": "Index"
+     },
+     {
+      "rel": [
+       "index",
+       "sportscenter",
+       "app",
+       "league"
+      ],
+      "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46",
+      "text": "Index"
+     }
+    ],
+    "id": "46",
+    "abbreviation": "NBA",
+    "shortName": "NBA",
+    "logos": [
+     {
+      "rel": [
+       "full",
+       "default"
+      ],
+      "href": "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png"
+     },
+     {
+      "rel": [
+       "full",
+       "dark"
+      ],
+      "href": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true"
+     }
+    ],
+    "slug": "nba",
+    "isTournament": false
+   },
+   "competitions": [
+    {
+     "date": "2025-01-16T00:00Z",
+     "commentaryAvailable": false,
+     "conferenceCompetition": false,
+     "liveAvailable": false,
+     "broadcasts": [
+      {
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN"
+       },
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "lang": "en",
+       "region": "us",
+       "isNational": true
+      },
+      {
+       "market": {
+        "id": "2",
+        "type": "Home"
+       },
+       "media": {
+        "shortName": "NBC Sports Phil"
+       },
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "lang": "en",
+       "region": "us",
+       "isNational": false
+      }
+     ],
+     "playByPlaySource": "full",
+     "uid": "s:40~l:46~e:401705127~c:401705127",
+     "competitors": [
+      {
+       "uid": "s:40~l:46~t:20",
+       "homeAway": "home",
+       "score": "119",
+       "winner": false,
+       "record": [
+        {
+         "summary": "15-24",
+         "displayValue": "15-24",
+         "type": "total"
+        },
+        {
+         "summary": "6-13",
+         "displayValue": "6-13",
+         "type": "home"
+        }
+       ],
+       "possession": false,
+       "id": "20",
+       "team": {
+        "uid": "s:40~l:46~t:20",
+        "alternateColor": "e01234",
+        "color": "1d428a",
+        "displayName": "Philadelphia 76ers",
+        "name": "76ers",
+        "guid": "ca1685ed-b799-53e4-7924-e58ea6eb8f3a",
+        "location": "Philadelphia",
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+          "text": "Clubhouse"
+         }
+        ],
+        "id": "20",
+        "abbreviation": "PHI",
+        "logos": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:13Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/phi.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:14Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+          "height": 500
+         }
+        ]
+       },
+       "linescores": [
+        {
+         "displayValue": "21"
+        },
+        {
+         "displayValue": "26"
+        }
+       ],
+       "order": 0
+      },
+      {
+       "uid": "s:40~l:46~t:18",
+       "homeAway": "away",
+       "score": "125",
+       "winner": true,
+       "record": [
+        {
+         "summary": "27-15",
+         "displayValue": "27-15",
+         "type": "total"
+        },
+        {
+         "summary": "14-8",
+         "displayValue": "14-8",
+         "type": "road"
+        }
+       ],
+       "possession": false,
+       "id": "18",
+       "team": {
+        "uid": "s:40~l:46~t:18",
+        "alternateColor": "f58426",
+        "color": "1d428a",
+        "displayName": "New York Knicks",
+        "name": "Knicks",
+        "guid": "61719eb2-11c3-4e3d-90c3-0a1319fd850b",
+        "location": "New York",
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+          "text": "Clubhouse"
+         }
+        ],
+        "id": "18",
+        "abbreviation": "NY",
+        "logos": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:13Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/ny.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:14Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+          "height": 500
+         }
+        ]
+       },
+       "linescores": [
+        {
+         "displayValue": "30"
+        },
+        {
+         "displayValue": "30"
+        }
+       ],
+       "order": 1
+      }
+     ],
+     "onWatchESPN": true,
+     "wallclockAvailable": true,
+     "boxscoreMinutes": true,
+     "series": [
+      {
+       "summary": "NY leads series 2-0",
+       "competitors": [
+        {
+         "wins": 0,
+         "uid": "s:40~l:46~t:20",
+         "ties": 0,
+         "id": "20",
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2025/teams/20?lang=en&region=us"
+         }
+        },
+        {
+         "wins": 2,
+         "uid": "s:40~l:46~t:18",
+         "ties": 0,
+         "id": "18",
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2025/teams/18?lang=en&region=us"
+         }
+        }
+       ],
+       "totalCompetitions": 4,
+       "description": "Regular Season Series",
+       "completed": false,
+       "type": "season",
+       "title": "Regular Season Series",
+       "events": [
+        {
+         "id": "401703373",
+         "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/401703373?lang=en&region=us"
+        },
+        {
+         "id": "401705127",
+         "$ref": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/events/401705127?lang=en&region=us"
+        }
+       ],
+       "startDate": "2024-11-13T00:30Z"
+      }
+     ],
+     "boxscoreAvailable": true,
+     "id": "401705127",
+     "shotChartAvailable": true,
+     "timeoutsAvailable": true,
+     "neutralSite": false,
+     "recent": false,
+     "boxscoreSource": "full",
+     "possessionArrowAvailable": false,
+     "status": {
+      "type": {
+       "altDetail": "OT",
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT"
+      }
+     }
+    }
+   ],
+   "season": {
+    "current": false,
+    "year": 2025,
+    "type": 2
+   },
+   "links": [
+    {
+     "isExternal": false,
+     "shortText": "Summary",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nba/game/_/gameId/401705127/knicks-76ers",
+     "text": "Gamecast",
+     "isPremium": false
+    },
+    {
+     "isExternal": false,
+     "shortText": "Recap",
+     "rel": [
+      "recap",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nba/recap?gameId=401705127",
+     "text": "Recap",
+     "isPremium": false
+    }
+   ],
+   "id": "401705127"
+  },
+  "broadcasts": [],
+  "videos": [],
+  "standings": {
+   "fullViewLink": {
+    "text": "Full Standings",
+    "href": "https://www.espn.com/nba/standings"
+   },
+   "header": "2026-27 Standings",
+   "groups": [
+    {
+     "divisionHeader": "Atlantic",
+     "conferenceHeader": "Eastern Conference",
+     "header": "2026-27 Atlantic Standings",
+     "href": "https://www.espn.com/nba/standings/_/group/1",
+     "standings": {
+      "entries": [
+       {
+        "uid": "s:40~l:46~t:2",
+        "stats": [
+         {
+          "shortDisplayName": "GB",
+          "displayValue": "-",
+          "displayName": "Games Back",
+          "name": "gamesBehind",
+          "description": "Games Back",
+          "abbreviation": "GB",
+          "type": "gamesbehind",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "L",
+          "displayValue": "8",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 8
+         },
+         {
+          "shortDisplayName": "STRK",
+          "displayValue": "W9",
+          "displayName": "Streak",
+          "name": "streak",
+          "description": "Current Streak",
+          "abbreviation": "STRK",
+          "type": "streak",
+          "value": 9
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".724",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.7241379
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "21",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 21
+         }
+        ],
+        "link": "https://www.espn.com/nba/team/_/name/bos/boston-celtics",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/bos.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:13Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bos.png",
+          "height": 500
+         }
+        ],
+        "team": "Boston",
+        "id": "2"
+       },
+       {
+        "uid": "s:40~l:46~t:20",
+        "stats": [
+         {
+          "shortDisplayName": "GB",
+          "displayValue": "2",
+          "displayName": "Games Back",
+          "name": "gamesBehind",
+          "description": "Games Back",
+          "abbreviation": "GB",
+          "type": "gamesbehind",
+          "value": 2
+         },
+         {
+          "shortDisplayName": "L",
+          "displayValue": "10",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 10
+         },
+         {
+          "shortDisplayName": "STRK",
+          "displayValue": "L1",
+          "displayName": "Streak",
+          "name": "streak",
+          "description": "Current Streak",
+          "abbreviation": "STRK",
+          "type": "streak",
+          "value": -1
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".655",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.6551724
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "19",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 19
+         }
+        ],
+        "link": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/phi.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:14Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+          "height": 500
+         }
+        ],
+        "team": "Philadelphia",
+        "id": "20"
+       },
+       {
+        "uid": "s:40~l:46~t:18",
+        "stats": [
+         {
+          "shortDisplayName": "GB",
+          "displayValue": "6",
+          "displayName": "Games Back",
+          "name": "gamesBehind",
+          "description": "Games Back",
+          "abbreviation": "GB",
+          "type": "gamesbehind",
+          "value": 6
+         },
+         {
+          "shortDisplayName": "L",
+          "displayValue": "14",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 14
+         },
+         {
+          "shortDisplayName": "STRK",
+          "displayValue": "L2",
+          "displayName": "Streak",
+          "name": "streak",
+          "description": "Current Streak",
+          "abbreviation": "STRK",
+          "type": "streak",
+          "value": -2
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".517",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.51724136
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "15",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 15
+         }
+        ],
+        "link": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/ny.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:14Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+          "height": 500
+         }
+        ],
+        "team": "New York",
+        "id": "18"
+       },
+       {
+        "uid": "s:40~l:46~t:28",
+        "stats": [
+         {
+          "shortDisplayName": "GB",
+          "displayValue": "9",
+          "displayName": "Games Back",
+          "name": "gamesBehind",
+          "description": "Games Back",
+          "abbreviation": "GB",
+          "type": "gamesbehind",
+          "value": 9
+         },
+         {
+          "shortDisplayName": "L",
+          "displayValue": "17",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 17
+         },
+         {
+          "shortDisplayName": "STRK",
+          "displayValue": "L1",
+          "displayName": "Streak",
+          "name": "streak",
+          "description": "Current Streak",
+          "abbreviation": "STRK",
+          "type": "streak",
+          "value": -1
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".414",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.41379312
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "12",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 12
+         }
+        ],
+        "link": "https://www.espn.com/nba/team/_/name/tor/toronto-raptors",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/tor.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2025-01-22T15:28Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/tor.png",
+          "height": 500
+         }
+        ],
+        "team": "Toronto",
+        "id": "28"
+       },
+       {
+        "uid": "s:40~l:46~t:17",
+        "stats": [
+         {
+          "shortDisplayName": "GB",
+          "displayValue": "10",
+          "displayName": "Games Back",
+          "name": "gamesBehind",
+          "description": "Games Back",
+          "abbreviation": "GB",
+          "type": "gamesbehind",
+          "value": 10
+         },
+         {
+          "shortDisplayName": "L",
+          "displayValue": "18",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 18
+         },
+         {
+          "shortDisplayName": "STRK",
+          "displayValue": "W2",
+          "displayName": "Streak",
+          "name": "streak",
+          "description": "Current Streak",
+          "abbreviation": "STRK",
+          "type": "streak",
+          "value": 2
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".379",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.37931034
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "11",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 11
+         }
+        ],
+        "link": "https://www.espn.com/nba/team/_/name/bkn/brooklyn-nets",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T21:17Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500/bkn.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T21:13Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bkn.png",
+          "height": 500
+         }
+        ],
+        "team": "Brooklyn",
+        "id": "17"
+       }
+      ]
+     }
+    }
+   ],
+   "isSameConference": true
+  }
+ },
+ "customStyleSheet": "game-package-basketball",
+ "type": "boxscore",
+ "content": {
+  "title": "Knicks vs. 76ers - Box Score - January 15, 2025 - ESPN",
+  "description": "Get box score updates on the New York Knicks vs. Philadelphia 76ers basketball game.",
+  "og_type": "website",
+  "sport": "basketball",
+  "league": "nba",
+  "tab": {
+   "layout": "bc",
+   "pageType": "Boxscore",
+   "metaDescription": "Get box score updates on the {aDisplayName} vs. {hDisplayName} basketball game.",
+   "columnsModuleTypes": {
+    "default": [
+     [
+      "boxscore",
+      "sponsoredcontent"
+     ],
+     [
+      "bet365",
+      "ad",
+      "cliplist",
+      "shop",
+      "news",
+      "seasonSeries",
+      "standings"
+     ]
+    ],
+    "tablet": [
+     [
+      "boxscore",
+      "shopMobile",
+      "sponsoredcontent"
+     ],
+     []
+    ],
+    "mobile": [
+     [
+      "boxscore",
+      "shopMobile",
+      "sponsoredcontent"
+     ],
+     []
+    ]
+   },
+   "metaTitle": "{aName} vs. {hName} - Box Score - {date}"
+  },
+  "statusState": "post",
+  "canonical": "http://www.espn.com/nba/boxscore/_/gameId/401705127",
+  "tabType": "boxscore"
+ },
+ "targeting": {},
+ "meta": {
+  "imageWidth": 1200,
+  "image": "https://s.espncdn.com/stitcher/sports/basketball/nba/events/401705127.png?templateId=espn.com.share.1",
+  "twitter_card": "summary",
+  "og_site_name": "ESPN.com",
+  "twitter_app_id_iphone": "317469184",
+  "description": "Get box score updates on the New York Knicks vs. Philadelphia 76ers basketball game.",
+  "og_type": "website",
+  "twitter_app_name_googleplay": "ESPN",
+  "label": "NBA",
+  "canonical": "https://www.espn.com/nba/boxscore/_/gameId/401705127",
+  "type": "gamepackage",
+  "title": "Knicks vs. 76ers - Box Score - January 15, 2025 - ESPN",
+  "imageHeight": 630,
+  "fb_app_id": "116656161708917",
+  "twitter_site": "espn",
+  "root": "nba",
+  "twitter_app_id_googleplay": "com.espn.score_center",
+  "twitter_app_name_iphone": "ESPN"
+ },
+ "nowFeedSupported": true,
+ "customNav": "<div id=\"gamepackage-header-wrap\" class=\"\"><div id=\"gamepackage-matchup-wrap\"><header class=\"game-strip game-package nba post away-winner\"><div class=\"competitors sm-score\"><div class=\"team away\"><div class=\"team__content\"><div class=\"team__banner\" style=\"background-color: #f58426;\"><div class=\"team__banner__wrapper\"><img src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&h=208&w=208\"/></div></div><div class=\"team-container\"><div class=\"team-info\"><div class=\"team-info-wrapper\"><a  name=\"&lpos=nba:game:boxscore:clubhouse:team\" class=\"team-name\" href=\"/nba/team/_/name/ny/new-york-knicks\" data-clubhouse-uid=\"s:40~l:46~t:18\"><span class=\"long-name\">New York</span><span class=\"short-name\">Knicks</span><span class=\"abbrev\" title=\"New York\">NY</span></a></div><div class=\"record\">27-15<span class=\"inner-record\">, 14-8 Away</span></div></div><div class=\"team-info-logo\"><div class=\"logo\"><a  name=\"&lpos=nba:game:boxscore:clubhouse:team\" href=\"/nba/team/_/name/ny/new-york-knicks\" data-clubhouse-uid=\"s:40~l:46~t:18\"><img class=\"team-logo\" src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/ny.png&h=100&w=100\"/></a></div></div></div><div class=\"score-container\"><div class=\"score icon-font-after\">125</div></div></div></div><div class=\"game-status\"><span class=\"game-time status-detail\">Final/OT</span><div id=\"gamepackage-linescore-wrap\"><table id=\"linescore\" class=\"miniTable\"><thead><tr><th class=\"network\"></th><th>1</th><th>2</th><th>3</th><th>4</th><th>OT</th><th class=\"final-score\">T</th></tr></thead><tbody><tr><td class=\"team-name\">NY</td><td>30</td><td>30</td><td>25</td><td>24</td><td>16</td><td class=\"final-score\">125</td></tr><tr><td class=\"team-name\">PHI</td><td>21</td><td>26</td><td>38</td><td>24</td><td>10</td><td class=\"final-score\">119</td></tr></tbody></table></div></div><div class=\"team home\"><div class=\"team__content\"><div class=\"team__banner\" style=\"background-color: #e01234;\"><div class=\"team__banner__wrapper\"><img src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&h=208&w=208\"/></div></div><div class=\"score-container\"><div class=\"score icon-font-before\">119</div></div><div class=\"team-container\"><div class=\"team-info-logo\"><div class=\"logo\"><a  name=\"&lpos=nba:game:boxscore:clubhouse:team\" href=\"/nba/team/_/name/phi/philadelphia-76ers\" data-clubhouse-uid=\"s:40~l:46~t:20\"><img class=\"team-logo\" src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nba/500/phi.png&h=100&w=100\"/></a></div></div><div class=\"team-info\"><div class=\"team-info-wrapper\"><a  name=\"&lpos=nba:game:boxscore:clubhouse:team\" class=\"team-name\" href=\"/nba/team/_/name/phi/philadelphia-76ers\" data-clubhouse-uid=\"s:40~l:46~t:20\"><span class=\"long-name\">Philadelphia</span><span class=\"short-name\">76ers</span><span class=\"abbrev\" title=\"Philadelphia\">PHI</span></a></div><div class=\"record\">15-24<span class=\"inner-record\">, 6-13 Home</span></div></div></div></div></div></div></header></div><div id=\"gamepackage-links-wrap\"><div class=\"more-overlay-primary\"></div><nav id=\"global-nav-tertiary\" class=\"game-package-nav nav-wrap\" style=\"display:block\"><div class=\"tertiary-nav-container\"><ul class=\"first-group\"><li class=\"sub summary\"><a  name=\"&lpos=nba:game:post:subnav:gamecast\" href=\"/nba/game/_/gameId/401705127/knicks-76ers\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"gamecast\" class=\"webview-internal\"><span>Gamecast</span></a></li><li class=\"sub recap\"><a  name=\"&lpos=nba:game:post:subnav:recap\" href=\"/nba/recap?gameId=401705127\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"recap\" class=\"webview-internal\"><span>Recap</span></a></li><li class=\"sub boxscore\"><a  name=\"&lpos=nba:game:post:subnav:box score\" href=\"/nba/boxscore/_/gameId/401705127\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"box score\" class=\"webview-internal\"><span>Box Score</span></a></li><li class=\"sub pbp\"><a  name=\"&lpos=nba:game:post:subnav:play-by-play\" href=\"/nba/playbyplay/_/gameId/401705127\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"play-by-play\" class=\"webview-internal\"><span>Play-by-Play</span></a></li><li class=\"sub teamstats\"><a  name=\"&lpos=nba:game:post:subnav:team stats\" href=\"/nba/matchup?gameId=401705127\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"team stats\" class=\"webview-internal\"><span>Team Stats</span></a></li></ul></div></nav></div></div>",
+ "sport": [
+  "nba"
+ ]
+}

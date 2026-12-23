@@ -1,0 +1,13 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "displayShort": "NFL",
+    "name": "National Football League",
+    "fullName": "nfl",
+    "shortName": "NFL"
+   }
+  ]
+ },
+ "extensions": {}
+}

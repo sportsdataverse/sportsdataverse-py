@@ -1,0 +1,22 @@
+schema: chain_game_check
+kind: dataframe
+hand_authored: true
+columns:
+- name: game_id
+  type: character
+  description: ''
+- name: units
+  type: integer
+  description: ''
+- name: on_chain
+  type: double
+  description: ''
+- name: off_chain
+  type: double
+  description: ''
+- name: final_points
+  type: double
+  description: ''
+- name: gap
+  type: double
+  description: ''

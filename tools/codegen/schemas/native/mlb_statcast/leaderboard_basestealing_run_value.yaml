@@ -26,7 +26,7 @@ columns:
   type: integer
   description: "Number of init."
 - name: rate_sbx
-  type: integer
+  type: numeric
   description: "Rate sbx."
 - name: n_sb
   type: integer
@@ -65,11 +65,11 @@ columns:
   type: numeric
   description: "R sec minus prim lead."
 - name: r_primary_lead_sbx
-  type: character
+  type: numeric
   description: "R primary lead sbx."
 - name: r_secondary_lead_sbx
-  type: character
+  type: numeric
   description: "R secondary lead sbx."
 - name: r_sec_minus_prim_lead_sbx
-  type: character
+  type: numeric
   description: "R sec minus prim lead sbx."

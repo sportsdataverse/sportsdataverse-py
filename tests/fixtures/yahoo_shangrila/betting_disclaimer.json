@@ -1,0 +1,15 @@
+{
+ "data": {
+  "bettingDisclaimers": [
+   {
+    "disclaimerId": "B10W200 SHORT DISCLAIMER",
+    "text": "New customers only. 21+. AZ, CO, CT, DC, FL, IA, IL, IN, KS, KY, LA, MA, MD, ME, MI, MO, NC, NJ, NY, OH, PA, TN, VA, VT, WV, or WY only. Terms apply. GAMBLING PROBLEM? CALL 1-800-GAMBLER."
+   },
+   {
+    "disclaimerId": "NBA_LEAGUE_PASS",
+    "text": "New BetMGM users only. Must be 21+. AZ, CO, CT, DC, FL, IA, IL, IN, KS, KY, LA, MA, MD, ME, MI, MO, NC, NJ, NY, OH, PA, TN, VA, VT, WV, or WY only. Additional terms apply."
+   }
+  ]
+ },
+ "extensions": {}
+}
