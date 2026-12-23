@@ -361,7 +361,7 @@ def test_australian_football_scores_are_six_a_goal(stem, short):
 
 
 def test_squiggle_is_final_keeps_the_finals_code():
-    """``is_final`` numbers the week of the finals, so it is an integer: a Boolean would lose which final a game was."""
+    """``is_final`` says which kind of final a game was, so it is an integer: a Boolean would lose the kind."""
     assert _frame("squiggle", "games")["is_final"].to_list() == [0] * 9
     df = parse_squiggle_games(_load("squiggle", "games_finals"))
     assert df.schema["is_final"] == pl.Int64
