@@ -319,3 +319,14 @@ def test_csv_reader_failure_is_not_an_empty_release(monkeypatch):
     monkeypatch.setattr(parsers.pd, "read_csv", failed_reader)
     with pytest.raises(RuntimeError, match="reader failed"):
         parsers._csv_to_frame((FIX / "search_small.csv").read_text())
+
+
+def test_statcast_integer_beyond_uint64_survives_as_text():
+    """A conversion boundary check for the Arrow overflow path."""
+    import pandas as pd
+
+    from sportsdataverse.mlb.mlb_statcast_parsers import _to_output
+
+    frame = pd.json_normalize([{"metric": 2**64}])
+    assert _to_output(frame, False)["metric"].to_list() == [str(2**64)]
+    assert frame.iloc[0, 0] == 2**64

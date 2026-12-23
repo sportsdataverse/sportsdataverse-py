@@ -13,7 +13,7 @@ if TYPE_CHECKING:
 
     import sportsdataverse as sdv
     from sportsdataverse import nfl
-    from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard
+    from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
     from sportsdataverse.nba.nba_bpm import nba_bpm
     from sportsdataverse.nfl.nfl_field_position import load_nfl_fp_curve
@@ -33,6 +33,9 @@ if TYPE_CHECKING:
     def check_parser_frames(frame: pl.DataFrame, flag: bool) -> None:
         assert_type(parse_items({}), pl.DataFrame)
         assert_type(parse_items({}, True, documented_table="items"), pd.DataFrame)
+        assert_type(parse_teams({}, documented_table="teams"), pl.DataFrame)
+        assert_type(parse_teams({}, True, documented_table="teams"), pd.DataFrame)
+        assert_type(parse_teams({}, flag, documented_table="teams"), pl.DataFrame | pd.DataFrame)
         assert_type(parse_scoreboard({}), pl.DataFrame)
         assert_type(parse_scoreboard({}, return_as_pandas=True), pd.DataFrame)
         assert_type(parse_scoreboard({}, flag), pl.DataFrame | pd.DataFrame)

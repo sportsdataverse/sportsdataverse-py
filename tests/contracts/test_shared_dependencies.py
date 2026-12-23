@@ -56,7 +56,16 @@ def _dependencies(tree: ast.Module, package: str) -> set[str]:
                 "importlib.import_module",
                 "__import__",
             }:
-                result.add(resolve_name(target, package))
+                base = package
+                if target.startswith(".") and ast.unparse(node.func) != "__import__":
+                    arg = (
+                        node.args[1]
+                        if len(node.args) > 1
+                        else next((kw.value for kw in node.keywords if kw.arg == "package"), None)
+                    )
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                        base = arg.value
+                result.add(resolve_name(target, base))
     return result
 
 
@@ -69,6 +78,19 @@ def test_relative_and_local_imports_count() -> None:
         "sportsdataverse.cfb",
         "sportsdataverse.nfl",
         "sportsdataverse.wnba",
+    }
+
+
+def test_lazy_imports_can_specify_another_package() -> None:
+    tree = ast.parse(
+        "importlib.import_module('.nba', 'sportsdataverse')\n"
+        "import_module('.cfb', package='sportsdataverse')\n"
+        "import_module('.other', package=__package__)"
+    )
+    assert _dependencies(tree, "sportsdataverse._common") == {
+        "sportsdataverse.nba",
+        "sportsdataverse.cfb",
+        "sportsdataverse._common.other",
     }
 
 

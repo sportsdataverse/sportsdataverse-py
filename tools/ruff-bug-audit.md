@@ -10,7 +10,7 @@
 # Ruff bugbear audit
 
 At `19048bf5cfb` the scoreboard counted 151 findings in handwritten files.
-Use `python tools/quality_scoreboard.py` for the aggregate and
+Use `python tools/quality_scoreboard.py --check --baseline baseline/scoreboard-devel.json` for the aggregate and
 `ruff check sportsdataverse --select B --no-fix` for call sites. The
 scoreboard excludes generated code.
 

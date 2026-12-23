@@ -32,8 +32,8 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
         return df
     try:
         return pl.from_pandas(df)
-    except _FROM_PANDAS_ERRORS:
-        # polars rejected a mixed/list-valued column — stringify object columns so the frame still converts (sdv-py parser convention).
+    except (*_FROM_PANDAS_ERRORS, OverflowError):
+        # polars rejected a mixed, nested or oversized integer column — stringify object columns so the frame still converts (sdv-py parser convention).
         df2 = df.copy()
         for col in [c for c in df2.columns if df2[c].dtype == "object"]:
             df2[col] = df2[col].astype(str)
