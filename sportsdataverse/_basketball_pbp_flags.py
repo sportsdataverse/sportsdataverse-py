@@ -431,7 +431,7 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     Raises:
         ValueError: When ``game_id``, ``type_text`` or ``text`` is missing from a non-empty frame.
     """
-    from sportsdataverse._espn_basketball_roles import _flags
+    from sportsdataverse._espn_basketball_roles import with_flags
 
     pbp = pbp.drop(list(ESPN_DESCRIPTOR_SCHEMA), strict=False)
     if pbp.is_empty():
@@ -443,13 +443,14 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
     tt, tx = pl.col("_tt"), pl.col("_tx")
     s = tt + pl.lit(" | ") + tx
     shot_s = tt + pl.lit(" | ") + tx.str.replace(_SHOT_NAME, "").str.replace(_ASSIST_CLAUSE, "")
+    work, masks = with_flags(pbp)
     out = (
-        pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in _OPTIONAL.items() if c not in pbp.columns)
+        work.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in _OPTIONAL.items() if c not in pbp.columns)
         .with_columns(
             pl.col("type_text").fill_null("").str.to_lowercase().str.replace_all(r"\s+", " ").alias("_tt"),
             pl.col("text").fill_null("").str.to_lowercase().alias("_tx"),
         )
-        .with_columns(_event_flags(tt, tx, _flags(pbp.columns)))
+        .with_columns(_event_flags(tt, tx, masks))
         .with_columns(_shot_flags(shot_s, tx) + _foul_flags(tt, s) + _other_flags(tt, tx, s) + _linked_flags(order))
     )
     return out.with_columns([pl.col(c).cast(t) for c, t in ESPN_DESCRIPTOR_SCHEMA.items()]).select(

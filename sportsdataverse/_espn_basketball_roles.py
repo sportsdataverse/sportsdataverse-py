@@ -184,11 +184,14 @@ def text_kind(columns: list[str]) -> pl.Expr:
     return pl.when(~review).then(out)
 
 
-def _flags(columns: list[str]) -> dict[str, pl.Expr]:
-    """Boolean play-kind masks: the event the text states, else ``type_text`` and the ESPN play flags."""
+def _flags(columns: list[str], kind: pl.Expr | None = None) -> dict[str, pl.Expr]:
+    """Boolean play-kind masks: the event the text states, else ``type_text`` and the ESPN play flags.
+
+    ``kind`` is :func:`text_kind` already computed, as :func:`with_flags` passes it.
+    """
     tt = pl.col("type_text").fill_null("") if "type_text" in columns else pl.lit("")
     txt = pl.col("text").fill_null("")
-    kind = text_kind(columns)
+    kind = text_kind(columns) if kind is None else kind
 
     def flag(c: str) -> pl.Expr:
         return (pl.col(c) == True).fill_null(False) if c in columns else pl.lit(False)
@@ -238,6 +241,17 @@ def _flags(columns: list[str]) -> dict[str, pl.Expr]:
         "won_text": txt.str.contains(r"(?i)won by"),
         "lost_text": txt.str.contains(r"(?i)lost by"),
     }
+
+
+def with_flags(pbp: pl.DataFrame) -> tuple[pl.DataFrame, dict[str, pl.Expr]]:
+    """``pbp`` with each :func:`_flags` mask as a column ``_is_{name}``, and the masks as references to them.
+
+    The rules read a mask many times over; as nested expressions they were run again each time (60 times slower).
+    """
+    work = pbp.with_columns(text_kind(pbp.columns).alias("_kind"))
+    masks = _flags(pbp.columns, pl.col("_kind"))
+    work = work.with_columns(e.alias(f"_is_{k}") for k, e in masks.items())
+    return work, {k: pl.col(f"_is_{k}") for k in masks}
 
 
 def _slot_roles(f: dict[str, pl.Expr], a1: pl.Expr, a2: pl.Expr, a3: pl.Expr) -> dict[str, pl.Expr]:
@@ -391,10 +405,9 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
         for i in (1, 2, 3)
     )
     # each mask, text name and key is computed once, as a column of ``work``: the expressions below use them many times
-    work = pbp.with_columns(e.alias(f"_is_{k}") for k, e in _flags(cols).items())
+    work, f = with_flags(pbp)
     work = work.with_columns(text_name(r).alias(f"_said_{r}") for r in (*TEXT_NAMES, "fouled"))
     work = work.with_columns(_key(pl.col(f"_said_{r}")).alias(f"_key_{r}") for r in (*TEXT_NAMES, "fouled"))
-    f = {k: pl.col(f"_is_{k}") for k in _flags(cols)}
     name1 = pl.col("athlete_name_1") if "athlete_name_1" in cols else pl.lit(None, dtype=pl.String)
     name2 = pl.col("athlete_name_2") if "athlete_name_2" in cols else pl.lit(None, dtype=pl.String)
     work = work.with_columns(_swapped(f, name1, name2).alias("_swap"))
