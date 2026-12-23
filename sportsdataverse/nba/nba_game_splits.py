@@ -43,8 +43,9 @@ Definitions:
 * **Shot zones** -- ``rim`` is a two under 4 feet (play coordinates), ``mid`` any other located two,
   ``corner3`` a three at or below 8.75 feet above the rim's line (``y_legacy`` 87.5) and
   ``above_break3`` any other located three; plays without a location count as ``fg2_unlocated`` /
-  ``fg3_unlocated``. A three is ``points_attempted`` 3; a frame without that column (older
-  captures) reads the text ("three point", or 24 feet or more) and the location (22 feet or more to
+  ``fg3_unlocated``. A three is ``points_attempted`` 3; a play without that value, or with 0
+  (older captures, and most NBA shots of 2020-21 to 2023-24), reads the text ("three point", or 24 feet
+  or more) and the location (22 feet or more to
   the side, or 23.75 out). ``layup_dunk`` is any shot whose play type names a layup or a dunk, and
   an assisted make is one whose text credits an assist. A missed heave (ESPN's "Heave Jump Shot")
   is left out of every shot count, as the official box leaves it out of FGA and 3PA; it still names
@@ -207,20 +208,25 @@ def _shot_kind() -> pl.Expr:
 
 
 def _three(pbp: pl.DataFrame) -> pl.Expr:
-    """A three: ``points_attempted`` 3 where the frame has it; otherwise the text and the location.
+    """A three: ``points_attempted`` 3 where the play has it; otherwise the text and the location.
 
+    ESPN left ``points_attempted`` null (some 0) on most NBA shots of 2020-21 to 2023-24, so it is read play by play.
     Older NBA misses read "misses 25-foot" or nothing, so without ``points_attempted`` a shot whose
     text gives 24 feet or more, or that sits 22 feet or more to the side or 23.75 feet or more out
-    (past every league's arc), is a three unless the text says "two point".
+    (past every league's arc) but under 70, is a three unless the text says "two point". A
+    ``points_attempted`` of 0 is no value.
     """
     txt = pl.col("text").fill_null("")
+    told = txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot")
+    if {"x_legacy", "y_legacy"} <= set(pbp.columns):
+        x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
+        # 70 feet out or more is a shot placed at the wrong basket (college layups sit 73 to 84 feet out)
+        told |= (((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)) & (y < 700.0)).fill_null(False)
+    told &= ~txt.str.contains("(?i)two point")
     if "points_attempted" in pbp.columns:
-        return (pl.col("points_attempted") == 3).fill_null(False) | txt.str.contains("(?i)three point")
-    x, y = pl.col("x_legacy").cast(pl.Float64), pl.col("y_legacy").cast(pl.Float64)
-    beyond = ((x.abs() >= 220.0) | ((x**2 + y**2).sqrt() >= 237.5)).fill_null(False)
-    return txt.str.contains("(?i)three point") | (
-        (txt.str.contains(r"\b(2[4-9]|[3-9]\d)-foot") | beyond) & ~txt.str.contains("(?i)two point")
-    )
+        value = pl.col("points_attempted").cast(pl.Float64, strict=False)
+        told = pl.when(value.is_in([2.0, 3.0])).then(value == 3).otherwise(told)
+    return txt.str.contains("(?i)three point") | told
 
 
 #: A heave, as a whole word: a shooter named "Heaven" takes real attempts.
