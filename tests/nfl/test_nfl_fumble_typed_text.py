@@ -121,6 +121,22 @@ PLAYS = [
         FUMBLE,
         {"pass": False, "rush": True, "yds_rushed": 1, "rusher_player_name": "T.Thigpen"},
     ),
+    # 401671750, 2024: a second fumble went out of the end zone for a safety, so nobody gained the row's 8 yards
+    (
+        "(Punt formation) J.Scott Aborted. J.Harris FUMBLES at LAC 7, recovered by LAC-J.Scott at LAC 0. J.Scott to LAC "
+        "-5 for -5 yards (T.Hill). FUMBLES (T.Hill), ball out of bounds in End Zone, SAFETY.",
+        ("20", "Safety"),
+        {**SNAP, "rusher_player_name": "J.Scott"},
+    ),
+    # 400554321, 2014: a touchdown in the overturned ruling does not hide the pass in the one that stands
+    (
+        "(2:58) (Shotgun) J.Manziel FUMBLES (Aborted) at CLV 12, and recovers at CLV 8. J.Manziel to CLV 4 for -4 yards "
+        "(K.Williams). FUMBLES (K.Williams), RECOVERED by BUF-N.Robey at CLV -8. TOUCHDOWN. The Replay Official "
+        "challenged the incomplete pass ruling, and the play was REVERSED. (Shotgun) J.Manziel FUMBLES (Aborted) at CLV "
+        "12, and recovers at CLV 8. J.Manziel pass incomplete short left (K.Williams).",
+        OWN,
+        {**THROWN_AWAY, "rush": False},
+    ),
 ]
 
 

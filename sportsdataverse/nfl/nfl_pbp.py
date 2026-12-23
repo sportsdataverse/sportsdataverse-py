@@ -352,6 +352,13 @@ _NFL_OWN_RECOVERY_END_RE = (
     r"FUMBLES(?: \([^)]*\))?,(?: touched at [^,]+,)? and recovers at (?:([A-Z]{2,3}) )?(\d{1,2})\."
     r"(?:\s*$|\s+(?:\*\*|[A-Z]{2,3}-|Officially|Caught))"
 )
+# ... or he got up with it: the gain ends where he was stopped ("and recovers at DET 46. C.Johnson to DET 46 for no
+# gain").
+_NFL_OWN_ADVANCE_END_RE = (
+    r"FUMBLES(?: \([^)]*\))?,(?: touched at [^,]+,)? and recovers at (?:[A-Z]{2,3} )?\d{1,2}\. "
+    + _NFL_NAME
+    + r" (?:to|pushed ob at|ran ob at) (?:([A-Z]{2,3}) )?(\d{1,2}) for (?:no gain|-?\d+ yards?)"
+)
 _NFL_FUMBLE_OUT_RE = r"FUMBLES(?: \([^)]*\))?, ball out of bounds at (?:([A-Z]{2,3}) )?(\d{1,2})\."
 _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
@@ -4462,7 +4469,10 @@ class NFLPlayProcess(object):
                         )
                         .and_(pl.col("text").str.contains(_NFL_FUMBLE_ROW_RUN_RE))
                         .and_(
-                            pl.col("text").str.replace(_NFL_AFTER_TD_RE, "").str.contains(_NFL_NOT_A_RUN_RE) == False
+                            _standing_ruling(pl.col("text"))
+                            .str.replace(_NFL_AFTER_TD_RE, "")
+                            .str.contains(_NFL_NOT_A_RUN_RE)
+                            == False
                         ),
                     ),
                 )
@@ -6635,24 +6645,27 @@ class NFLPlayProcess(object):
         # A fumble recovered by anyone but the carrier: the carrier is credited
         # up to the recovery spot when the ball went backwards ("to CLV 36 for 17
         # yards ... recovered by JAX-B.Tuten at CLV 41" -> 12), and never with a
-        # teammate's advance. His own recovery keeps the whole advance (above).
-        rec_abbr_raw = pl.col("text").str.extract(_NFL_RECOVERY_SPOT_RE, 1)
+        # teammate's advance. His own recovery is read below. Only the ruling that stands counts: an overturned fumble
+        # ("... ball out of bounds at BLT 44. ... REVERSED. W.McGahee right end to IND 32 for 16 yards") moves nothing.
+        ruling = _standing_ruling(pl.col("text"))
+        rec_abbr_raw = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 1)
         rec_abbr = rec_abbr_raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=rec_abbr_raw)
-        rec_yl = pl.col("text").str.extract(_NFL_RECOVERY_SPOT_RE, 2).cast(pl.Int32, strict=False)
+        rec_yl = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 2).cast(pl.Int32, strict=False)
         rec_y100 = pl.when(_abbr_compat(rec_abbr, off_abbr)).then(100 - rec_yl).otherwise(rec_yl)
         rec_credit = (pl.col("start.yardsToEndzone") - rec_y100).cast(pl.Int32)
         lost_or_teammate = (
             (pl.col("fumble_vec") == True)  # noqa: E712
-            .and_(pl.col("text").str.contains("and recovers") == False)  # noqa: E712
+            .and_(ruling.str.contains("and recovers") == False)  # noqa: E712
             .and_(rec_y100.is_not_null())
         )
 
-        # The fumbler's own recovery ends his gain where he fell on it, ahead of the tackle or behind it ("to SF 14 for
-        # 4 yards ... and recovers at SF 15" -> 5); a ball that rolls out of bounds only ever costs him yards.
+        # The fumbler's own recovery ends his gain where he fell on it or was then stopped, ahead of the tackle or
+        # behind it ("to SF 14 for 4 yards ... and recovers at SF 15" -> 5); a ball that rolls out of bounds only ever
+        # costs him yards.
         def _end_credit(pattern: str) -> pl.Expr:
-            raw = pl.col("text").str.extract(pattern, 1)
+            raw = ruling.str.extract(pattern, 1)
             abbr = raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=raw)
-            line = pl.col("text").str.extract(pattern, 2).cast(pl.Int32, strict=False)
+            line = ruling.str.extract(pattern, 2).cast(pl.Int32, strict=False)
             y100 = (
                 pl.when(line == 50)
                 .then(line)
@@ -6662,25 +6675,28 @@ class NFLPlayProcess(object):
             return (pl.col("start.yardsToEndzone") - y100).cast(pl.Int32)
 
         one_fumble = (
-            (pl.col("text").str.count_matches("FUMBLES") == 1)
+            (pl.col("fumble_vec") == True)  # noqa: E712
+            .and_(ruling.str.count_matches("FUMBLES") == 1)
             .and_(pl.col("penalty_flag") == False)  # noqa: E712
-            .and_(~pl.col("text").str.contains(r"Lateral to|Pass back to|Aborted"))
+            .and_(ruling.str.contains(r"Lateral to|Pass back to|Handoff to|Aborted") == False)  # noqa: E712
         )
-        picked_up_his_snap = pl.col("text").str.contains("and recovers") | (
-            pl.col("text").str.extract(_NFL_CENTER_FUMBLE_RE, 1)
-            == pl.col("text").str.extract(r"FUMBLES[^.]*?, recovered by [A-Z]{2,3}-(" + _NFL_NAME + r")", 1)
+        picked_up_his_snap = ruling.str.contains("and recovers") | (
+            ruling.str.extract(_NFL_CENTER_FUMBLE_RE, 1)
+            == ruling.str.extract(r"FUMBLES[^.]*?, recovered by [A-Z]{2,3}-(" + _NFL_NAME + r")", 1)
         ).fill_null(False)
-        own_credit = pl.when(one_fumble).then(_end_credit(_NFL_OWN_RECOVERY_END_RE))
+        own_credit = pl.when(one_fumble).then(
+            pl.coalesce(_end_credit(_NFL_OWN_ADVANCE_END_RE), _end_credit(_NFL_OWN_RECOVERY_END_RE))
+        )
         out_credit = pl.when(one_fumble).then(_end_credit(_NFL_FUMBLE_OUT_RE))
         return play_df.with_columns(
             # A fumbled snap is a carry for no yards: the loss is the fumble's. On 63 of the 75 in 2025 ESPN's box
             # leaves the loss out of the rusher's yards and on 9 it agrees either way. On the other 3 he picks the ball
             # up and runs past the line ("and recovers at MIA 14. T.Tagovailoa to MIA 22"): he keeps the net gain.
-            # The box treats a snap the center is charged with the same way (274 of the 300 it can settle, 2008-26, and most
-            # of the rest differ on another of his runs).
-            yds_rushed=pl.when((pl.col("rush") == True) & pl.col("text").str.contains(_NFL_ABORTED_SNAP_RE))  # noqa: E712
+            # The box treats a snap the center is charged with the same way (277 of the 300 it can settle, 2008-26, and
+            # many of the rest differ on another of his runs).
+            yds_rushed=pl.when((pl.col("rush") == True) & ruling.str.contains(_NFL_ABORTED_SNAP_RE))  # noqa: E712
             .then(
-                pl.when(picked_up_his_snap & (pl.col("yds_rushed") > 0))
+                pl.when(picked_up_his_snap & (pl.col("yds_rushed") > 0) & (ruling.str.contains("SAFETY") == False))  # noqa: E712
                 .then(pl.col("yds_rushed"))
                 .otherwise(pl.lit(0, pl.Int32))
             )

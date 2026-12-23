@@ -566,7 +566,23 @@ FUMBLE_END_CASES = [
         9,
         7,
     ),  # 401437852, 2022
-    # he picked it up and went on: the text's own gains stand
+    # he picked it up and was stopped: the gain ends there
+    (
+        "C.Johnson left end to DET 43 for 4 yards (L.Landry). FUMBLES (L.Landry), and recovers at DET 46. C.Johnson to DET 46 for no gain (J.Taylor).",
+        61,
+        "DET",
+        "WSH",
+        0,
+        7,
+    ),  # 281026008, 2008
+    (
+        "(6:46) (Shotgun) J.Garoppolo pass short middle to D.Samuel to SEA 5 for 10 yards (M.Blair). FUMBLES (M.Blair), and recovers at SEA 7. D.Samuel to SEA 7 for no gain (T.Flowers).",
+        15,
+        "SF",
+        "SEA",
+        0,
+        8,
+    ),  # 401128040, 2019
     (
         "C.Skattebo left end to DAL 31 for 7 yards (C.Durant). FUMBLES (C.Durant), and recovers at DAL 29. C.Skattebo to DAL 28 for 1 yard.",
         38,
@@ -608,6 +624,15 @@ FUMBLE_END_CASES = [
         3,
         2,
     ),  # 401772831, 2025
+    # the replay took the fumble away: its spot moves nothing
+    (
+        "W.McGahee right end to IND 34 for 14 yards (J.Lacey). FUMBLES (J.Lacey), ball out of bounds at BLT 44. Baltimore challenged the runner was down by contact ruling, and the play was REVERSED. W.McGahee right end to IND 32 for 16 yards (A.Bethea).",
+        48,
+        "BAL",
+        "IND",
+        16,
+        16,
+    ),  # 291122033, 2009
     # it rolled out ahead: the gain stands
     (
         "(Shotgun) J.Cutler pass deep middle to E.Bennett to SL 20 for 71 yards (O.Atogwe). FUMBLES (O.Atogwe), ball out of bounds at SL 6.",
@@ -655,7 +680,7 @@ def test_a_gain_ends_where_the_carrier_recovered_or_the_ball_rolled_out(
             "penalty_declined": [False],
             "penalty_offset": [False],
             "penalty_no_play": [False],
-            "fumble_vec": [True],
+            "fumble_vec": ["REVERSED" not in text],
             "pos_team": [1],
             "homeTeamId": [1],
             "homeTeamAbbrev": [offense],
