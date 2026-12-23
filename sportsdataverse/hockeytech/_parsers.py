@@ -293,7 +293,8 @@ def _player(d: Any) -> dict:
     """Extract a flat player dict from a raw player sub-object (or None)."""
     d = d or {}
     return {
-        "id": d.get("id") or None,  # the feed writes id 0 for nobody: a bench minor's taker, an empty net's goalie
+        # the feed writes id 0 for nobody: a bench minor's taker, an empty net's goalie
+        "id": None if d.get("id") in (0, "0", "") else d.get("id"),
         "first": d.get("firstName"),
         "last": d.get("lastName"),
         "pos": d.get("position"),
@@ -579,7 +580,12 @@ def parse_pbp(
         rows = _parse_pbp_b(events, game_id=game_id)
     else:
         rows = _parse_pbp_a(events, game_id=game_id)
-    return _to_frame(rows, return_as_pandas, stacklevel=5)
+    frame = _to_frame(rows, return_as_pandas, stacklevel=5)
+    # no goalie left the ice: the names are all missing and pandas makes them numbers, which breaks a concat of games
+    names = [c for c in ("goalie_out_first", "goalie_out_last") if c in frame.columns]
+    if return_as_pandas:
+        return frame.astype({c: object for c in names})
+    return frame.with_columns(pl.col(names).cast(pl.String))
 
 
 def mmss_to_seconds(value: Any) -> Optional[int]:

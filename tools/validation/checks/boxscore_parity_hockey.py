@@ -46,6 +46,17 @@ _CREDITS = {
     "faceoff": [("winning_player_id", "faceoffs_won"), ("losing_player_id", "faceoffs_lost")],
     "penalty": [("committed_by_player_id", "pim")],
 }
+# a payload whose plays never carry a field has no such column
+_NEEDED = pl.DataFrame(
+    schema={
+        **{
+            k: pl.String
+            for k in ("period_descriptor_period_type", "type_desc_key", "details_reason", "details_type_code")
+        },
+        **{f"details_{who}": pl.Int64 for pairs in _CREDITS.values() for who, _ in pairs},
+        "details_duration": pl.Int64,
+    }
+)
 
 
 def nhl_plays_box(payload: dict[str, Any]) -> pl.DataFrame:
@@ -72,7 +83,8 @@ def nhl_plays_box(payload: dict[str, Any]) -> pl.DataFrame:
         ],
         schema={"player": pl.Int64, "side": pl.String, "sweater": pl.Int64},
     )
-    plays = parse_nhl_web_pbp(payload).filter(
+    parsed = parse_nhl_web_pbp(payload)
+    plays = pl.concat([_NEEDED, parsed] if parsed.height else [_NEEDED], how="diagonal_relaxed").filter(
         (c("period_descriptor_period_type") != "SO")
         & ((c("type_desc_key") != "blocked-shot") | (c("details_reason").fill_null("blocked") == "blocked"))
     )
@@ -85,7 +97,6 @@ def nhl_plays_box(payload: dict[str, Any]) -> pl.DataFrame:
         )
         for kind, pairs in _CREDITS.items()
         for who, stat in pairs
-        if f"details_{who}" in plays.columns
     )
     return (
         roster.join(

@@ -59,3 +59,24 @@ def test_a_goalie_credited_with_an_assist_is_reported() -> None:
         }
     )
     assert goalie_assists(goals).height == 1
+
+
+def test_a_match_penalty_is_fifteen_minutes() -> None:
+    payload = _game(2023020325)["nhl_plays"]
+    before = nhl_plays_box(payload)["pim"].sum()
+    play = next(p for p in payload["plays"] if p["details"].get("committedByPlayerId"))
+    was = play["details"]["duration"]
+    play["details"].update(typeCode="MAT", duration=5)
+    assert nhl_plays_box(payload)["pim"].sum() == before - was + 15
+
+
+@pytest.mark.parametrize("plays", ["none", "no reason"])
+def test_a_payload_with_missing_fields_still_gives_a_box(plays: str) -> None:
+    payload = _game(2023020325)["nhl_plays"]
+    want = nhl_plays_box(payload)["goals"].sum()
+    if plays == "none":
+        payload["plays"], want = [], 0
+    for play in payload["plays"]:
+        play["details"].pop("reason", None)
+    box = nhl_plays_box(payload)
+    assert box.height >= 35 and box["goals"].sum() == want

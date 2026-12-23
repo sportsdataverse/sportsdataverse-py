@@ -192,7 +192,7 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             .when(shot)
             .then(pl.col("event_type").replace_strict(_SHOT_TYPE, default=None)),
             event_team_abbr=pl.when(pl.col("event") == "faceoff")
-            .then(pl.when(home_won).then(pl.col("home_team")).otherwise(pl.col("away_team")))
+            .then(pl.when(home_won).then(pl.col("home_team")).when(home_won.not_()).then(pl.col("away_team")))
             .when(pl.col("team_id").is_not_null())
             .then(side_abbr),
             home_abbr=pl.col("home_team"),
@@ -206,15 +206,15 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             strength_state=pl.when(valid).then(pl.col("strength_state")),
             home_skaters=pl.when(valid).then(pl.col("skaters_home").cast(pl.Int64)),
             away_skaters=pl.when(valid).then(pl.col("skaters_away").cast(pl.Int64)),
-            # FACEOFF: winner / loser; PENALTY: taker / (drawer absent).
+            # FACEOFF: winner / loser (nobody when the feed gives no result); PENALTY: taker / (drawer absent).
             event_player_1_id=pl.when(pl.col("event") == "faceoff")
-            .then(pl.when(home_won).then(pl.col("player_id")).otherwise(second))
+            .then(pl.when(home_won).then(pl.col("player_id")).when(home_won.not_()).then(second))
             .when(pl.col("event") == "penalty")
             .then(second)
             .otherwise(pl.col("player_id"))
             .cast(pl.Int64),
             event_player_2_id=pl.when(pl.col("event") == "faceoff")
-            .then(pl.when(home_won).then(second).otherwise(pl.col("player_id")))
+            .then(pl.when(home_won).then(second).when(home_won.not_()).then(pl.col("player_id")))
             .cast(pl.Int64),
         )
         .with_columns(
