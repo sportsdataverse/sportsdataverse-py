@@ -62,6 +62,7 @@ from sportsdataverse.football.cbs_common import (
     _fetch_cbs_game,
     _int,
     _napi_list,
+    _as_ruled,
     _norm_text,
     _register_cbs,
     _status,
@@ -145,6 +146,21 @@ def _score_type(play: Mapping[str, Any], types: Sequence[str], text: str) -> str
     if _SAFETY_RE.search(text):
         return "Safety"
     return "Touchdown"
+
+
+def _receives_next(following: Sequence[Mapping[str, Any]], quarter: Any, drive_teams: Mapping[str, str]) -> str | None:
+    """The club receiving the kickoff that follows a score, or ``None`` when no kickoff follows in the half."""
+    half = ((_int(quarter) or 0) + 1) // 2
+    for play in following:
+        _, types = _subplays(play)
+        if ((_int(play.get("quarter")) or 0) + 1) // 2 != half:
+            return None
+        if types and types[0] == "Kickoff":
+            return drive_teams.get(str(play.get("drive_id") or ""))  # CBS files a kickoff under the receiving club
+        is_try = (types and types[0] in _PAT_SUBPLAYS) or _TRY_TEXT_RE.search(_norm_text(play.get("description")))
+        if types and types[0] != "Penalty" and not is_try:
+            return None
+    return None
 
 
 def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bool, text: str) -> str:
@@ -653,9 +669,9 @@ def _cbs_cfb_to_espn_summary(
     last_drive: str | None = None
     no_counters = True
 
-    for play in ordered:
+    for position, play in enumerate(ordered):
         subplays, types = _subplays(play)
-        text = _norm_text(play.get("description"))
+        text = _as_ruled(_norm_text(play.get("description")))
         score_type = _score_type(play, types, text)
         drive_id = str(play.get("drive_id") or "")
         if drive_id not in drive_teams and last_drive is not None:
@@ -718,6 +734,14 @@ def _cbs_cfb_to_espn_summary(
             # the row. The drive's own outcome states it without ambiguity: a drive that ends
             # "Fumble"/"Interception" while the play scored is a score by the defense.
             own_recovery = meta.get("score_on_drive") == "Yes" and str(meta["result"]).lower() == "touchdown"
+        elif score_type == "Touchdown" and ("Interception" in types or (types and types[0] == "Sack")):
+            # A stored game has the plays without the drives' outcomes, and the subplays of 222 strip sacks scored on
+            # in 2018-26 name the offense. The defense kicks off next on 216, and five of the other six name a defender.
+            own_recovery = False
+        elif score_type == "Touchdown" and "FumbleReturn" in types and own_recovery:
+            # The club that scored kicks off next. That is right on 98% of plain touchdowns, so it only overrules the
+            # subplays when they say the offense kept its own fumble and then the offense receives the kick.
+            own_recovery = _receives_next(ordered[position + 1 :], play.get("quarter"), drive_teams) != offense_cbs
         to_endzone = _spot(subplays, types, offense_cbs, text)
         is_home = espn_offense == home_id
         yard_line = None if to_endzone is None else ((100 - to_endzone) if is_home else to_endzone)

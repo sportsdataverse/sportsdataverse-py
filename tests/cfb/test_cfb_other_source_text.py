@@ -15,6 +15,7 @@ import pytest
 
 from sportsdataverse.cfb.cbs_pbp.to_espn_summary import _espn_type_id
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+from sportsdataverse.football.cbs_common import _as_ruled
 from sportsdataverse.football.fox_common import _classify
 
 pytestmark = pytest.mark.filterwarnings(
@@ -197,6 +198,15 @@ def test_a_cbs_sack_coded_incomplete_is_a_sack():
     sack = "J.Salopek steps back to pass. J.Salopek sacked at WMC 18 for -5 yards (A.Brule)"
     assert _espn_type_id(["IncompletePass"], None, False, sack) == "7"
     assert _espn_type_id(["IncompletePass"], None, False, "K.Hansen incomplete. Intended for V.Jefferson.") == "3"
+
+
+def test_a_cbs_play_restated_after_a_review_drops_the_reversed_call():
+    stands = "E.Williams steps back to pass. Pass incomplete intended for D.Quarterman."
+    note = "The Replay Official reviewed the pass completion and the play was "
+    caught = "E.Williams pass complete. Catch made by D.Quarterman for 12 yards. Tackled by J.Mayes at ECU 44. "
+    assert _as_ruled(caught + note + "overturned. " + stands) == stands
+    assert _as_ruled(caught + note + "upheld.") == caught + note + "upheld."
+    assert _as_ruled(caught + note + "overturned.") == caught + note + "overturned."
 
 
 @pytest.mark.parametrize(

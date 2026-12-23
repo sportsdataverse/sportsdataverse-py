@@ -395,6 +395,24 @@ def test_a_strip_sack_touchdown_is_credited_to_the_defence():
     assert (score["end"]["down"], score["end"]["yardsToEndzone"]) == (-1, 0)
 
 
+def test_a_strip_sack_touchdown_is_the_defenses_when_the_drive_states_no_outcome():
+    """Stored games have no drive ``result``: there, 222 strip sacks of 2018-26 went to the side that lost the ball."""
+    bundle = _load("cbs_cfb_401752729_strip_sack_td.json.gz")
+    stated, _ = _adapt(copy.deepcopy(bundle), KENT_OU_ROW)
+
+    def forget(node):
+        for value in node.values() if isinstance(node, dict) else node if isinstance(node, list) else ():
+            forget(value)
+        if isinstance(node, dict) and "score_on_drive" in node:
+            node.pop("result", None)
+
+    forget(bundle)
+    silent, _ = _adapt(bundle, KENT_OU_ROW)
+    scores = [[(p["type"]["id"], p["homeScore"], p["awayScore"]) for p in _flat(g)] for g in (stated, silent)]
+    assert "39" in [t for t, _, _ in scores[0]]
+    assert scores[0] == scores[1]
+
+
 def test_a_folded_try_is_written_in_espns_own_grammar(osu_tex_summary):
     """``CFBPlayProcess`` reads the **text** for a try, not ``pointAfterAttempt``.
 
