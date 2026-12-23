@@ -401,6 +401,7 @@ warn_redundant_casts = true
 files = [
     "sportsdataverse/__init__.py",
     "sportsdataverse/_common/espn_scoreboard.py",
+    "sportsdataverse/cfb/_box.py",
     "sportsdataverse/cfb/_epa.py",
     "sportsdataverse/cfb/_ncaa_game.py",
     "sportsdataverse/_codegen_runtime.py",
