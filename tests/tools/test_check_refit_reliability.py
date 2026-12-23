@@ -237,6 +237,8 @@ def test_a_refit_never_sees_the_other_half(monkeypatch):
     )  # fmt: skip
     monkeypatch.setattr(crr, "_box_model", lambda *a: model)
     monkeypatch.setattr(crr, "N_WAR_BOOT", 20)
+    war, real = [], crr._war_halves
+    monkeypatch.setattr(crr, "_war_halves", lambda *a, **k: war.append(real(*a, **k)) or war[-1])
     fits = []
     for change in (False, True):
         prev = crr.prior_spm(_season(1, change), None)
@@ -249,6 +251,15 @@ def test_a_refit_never_sees_the_other_half(monkeypatch):
         assert refit_0 < 1e-9, f"{metric}: half 0's refit moved by {refit_0}"
         assert refit_1 > 1e-3, f"{metric}: half 1 did not change, so this test proves nothing"
         assert (once < 1e-9) == (metric == "net_on"), f"{metric}: the shared fit should move with half 1"
+    rows = fits[0].filter(pl.col("metric") == "war")
+    for pair, name in ((war[0], "se_once"), (war[1], "se")):  # a 90% range is 2 x 1.645 standard errors wide
+        for h in (0, 1):
+            w = pair[h].with_columns(pl.col("player_id").cast(pl.Utf8))
+            j = rows.join(w, on="player_id", validate="1:1")
+            assert j.height == rows.height
+            assert (j["war_hi"] - j["war_lo"]).to_numpy() == pytest.approx(
+                3.2897 * j[f"{name}_{h}"].to_numpy(), rel=1e-4
+            )
 
 
 def test_a_college_refit_never_sees_the_other_half():
@@ -267,6 +278,49 @@ def test_a_college_refit_never_sees_the_other_half():
     once, refit_0, refit_1 = moves["rapm"]
     assert refit_0 < 1e-9 and refit_1 > 1e-3 and once > 1e-3
     assert moves["net_on"][1] < 1e-9
+
+
+def test_a_college_defender_loses_the_points_scored_above_the_fit(monkeypatch):
+    """Residuals of +3 on offense and +5 on defense: the first helps a rating, the second hurts it."""
+    slots = {f"{s}_player_{i}": f"{h}_{i}_id" for s, h in (("off", "home"), ("def", "away")) for i in range(1, 6)}
+    base = _possessions(12, 3).select(
+        pl.col("game_id").str.slice(5).cast(pl.Int64).alias("contest_id"),
+        pl.col("offense_team_id").cast(pl.Utf8).alias("home"), pl.col("defense_team_id").cast(pl.Utf8).alias("away"),
+        pl.col("offense_team_id").cast(pl.Utf8).alias("poss_team"), pl.col("points").round().clip(0).cast(pl.Int64).alias("pts"),
+        *[pl.col(a).cast(pl.Utf8).alias(b) for a, b in slots.items()],
+    )  # fmt: skip
+    real, fits = crr._stint_resid, []
+    for e_o, e_d in ((0.0, 0.0), (3.0, 5.0)):
+        monkeypatch.setattr(
+            crr, "_stint_resid", lambda *a, o=e_o, d=e_d: real(*a).with_columns(e_o=pl.lit(o), e_d=pl.lit(d))
+        )
+        fits.append(crr.college_season(base, "mbb", 2019, placebo=False).filter(pl.col("metric") == "rapm"))
+    j = fits[1].join(fits[0], on=["player_id", "part"], suffix="_b", validate="1:1")
+    for part, want in (("off", 3), ("def", -5), ("total", -2)):
+        g = j.filter(pl.col("part") == part)
+        assert g.height and (g["once_0"] - g["once_0_b"]).to_numpy() == pytest.approx(want)
+
+
+def test_a_shooters_refit_never_sees_the_other_half():
+    rng = np.random.default_rng(4)
+    n = 4000
+    shots = pl.DataFrame(
+        {
+            "game_id": rng.integers(0, 40, n), "game_date": "2019-01-01", "player_id": rng.integers(0, 20, n),
+            "cell": rng.choice(["a", "b"], n), "made": rng.random(n) < 0.5,
+        }
+    )  # fmt: skip
+    changed = shots.with_columns(pl.when(pl.col("game_id") % 2 == 1).then(True).otherwise(pl.col("made")).alias("made"))
+    fits = [crr.shot_season(s, "nba", "NBA Stats", 2019) for s in (shots, changed)]
+    once, refit_0, refit_1 = {r[0]: r[1:] for r in _moves(*fits).iter_rows()}["shooter"]
+    assert refit_0 < 1e-12 and once > 1e-3 and refit_1 > 1e-3
+
+
+def test_a_part_is_counted_on_its_own_side_and_the_minimum_on_both():
+    df = pl.DataFrame({"player_id": ["1"] * 3, "part": ["off", "d_efg", "total"]})
+    n = pl.DataFrame({"player_id": ["1"], "o_0": [10.0], "o_1": [20.0], "d_0": [3.0], "d_1": [4.0]})
+    out = crr._tag(df, n, "nba", "NBA Stats", 2019, None)
+    assert out.select("n_0", "n_1", "poss_0", "poss_1").rows() == [(10, 20, 13, 24), (3, 4, 13, 24), (13, 24, 13, 24)]
 
 
 def test_shots_are_regular_season_and_unlocated_ones_get_their_own_cell(tmp_path):
@@ -349,6 +403,66 @@ def test_every_cell_of_the_grid_has_a_number_or_a_reason():
         crr.fill_grid(crr.summarize(_players().with_columns(metric=pl.lit("typo")), n_boot=20))
 
 
+def test_a_player_needs_the_minimum_in_both_halves():
+    p = _players().with_columns(poss_1=pl.when(pl.int_range(pl.len()) < 60).then(549.0).otherwise(550.0))
+    s = crr.summarize(p, n_boot=5)
+    assert s.select("players", "players_all").row(0) == (140, 200)
+    v = p[60:].select("refit_0", "refit_1").to_numpy()
+    assert s["r_refit"][0] == pytest.approx(np.corrcoef(v.T)[0, 1])
+
+
+def test_curves_use_the_refit_and_the_smaller_half():
+    n = 600
+    rng = np.random.default_rng(3)
+    size = np.linspace(100, 1000, n)
+    v = rng.normal(size=n)
+    p = _players(n=n).with_columns(
+        refit_0=pl.Series(v), refit_1=pl.Series(v), n_0=pl.Series(size), n_1=pl.Series(3 * size)
+    )
+    c = crr.curves(p)
+    pts = [tuple(map(float, x.split(":"))) for x in c["curve"][0].split(";")]
+    assert [r for _, r, _ in pts] == pytest.approx([1.0] * 12)  # the refit halves are equal; the once halves are noise
+    assert pts[0][0] < 200 and 900 < pts[-1][0] <= 1000  # the smaller half, not the larger (300 to 3,000)
+
+
+def test_war_coverage_by_hand():
+    """Halves 2 apart with standard errors 1 and 1: z is 1.41, inside 1.645. At 3 apart, z is 2.12, outside."""
+    n = 40
+    p = _players(n=n).with_columns(
+        metric=pl.lit("war"), league=pl.lit("nba"), poss_0=pl.lit(1600.0), poss_1=pl.lit(1600.0),
+        refit_0=pl.lit(0.0), refit_1=pl.when(pl.int_range(pl.len()) < 10).then(3.0).otherwise(2.0),
+        once_0=pl.lit(0.0), once_1=pl.lit(0.5), se_0=pl.lit(1.0), se_1=pl.lit(1.0),
+        se_once_0=pl.lit(1.0), se_once_1=pl.lit(1.0),
+    )  # fmt: skip
+    w = crr.war_coverage(p, n_boot=50).row(0, named=True)
+    assert (w["refit_coverage"], w["fixed_rating_coverage"], w["players"]) == (0.75, 1.0, n)
+    assert w["refit_z_sd"] > 0 == pytest.approx(w["fixed_rating_z_sd"])
+
+
+def test_prior_checks_find_games_shared_through_the_prior():
+    """Next season's half ``h`` carries last season's half ``h`` noise; plain RAPM carries none."""
+    rng = np.random.default_rng(8)
+    n = 4000
+    skill = rng.normal(size=n)
+    noise = rng.normal(size=(2, n))
+    frames = []
+    for season, carried in ((2018, 0.0), (2019, 1.0)):
+        for metric in ("adj_rapm", "rapm"):
+            half = [skill + noise[h] * (carried if season == 2019 else 1.0) * (metric == "adj_rapm") for h in (0, 1)]
+            v = {f"{k}_{h}": pl.Series(half[h] + rng.normal(size=n)) for k in ("once", "refit") for h in (0, 1)}
+            frames.append(
+                _players(season, n).with_columns(
+                    metric=pl.lit(metric), league=pl.lit("nba"), poss_0=pl.lit(1600.0), poss_1=pl.lit(1600.0), **v
+                )
+            )
+    out = crr.prior_checks(pl.concat(frames))
+    assert out["status"].to_list() == ["no data for year over year: no adjusted RAPM the season before", "tested"]
+    r = out.row(1, named=True)
+    assert r["adj_rapm_same_half"] > r["adj_rapm_other_half"] + 0.2
+    assert r["rapm_same_half"] == pytest.approx(r["rapm_other_half"], abs=0.05)
+    assert r["full_prior"] == pytest.approx(r["half_prior"], abs=0.05)
+
+
 def test_a_random_split_is_a_point_and_carries_no_range_or_flag():
     s = crr.summarize(_players().with_columns(split=pl.lit("random 1")), n_boot=50)
     assert s.select("moved", "change_lo", "change_hi", "refit_lo", "refit_hi").row(0) == (None,) * 5
@@ -362,16 +476,18 @@ def test_minimums_compare_like_with_like():
     row = {"league": "nba", "provider": "NBA Stats", "era": "e", "span": "test"}
     curve = pl.DataFrame(
         [
-            row | {"metric": "rapm", "part": "total", "half_signal_n": 3100.0},
-            row | {"metric": "factor", "part": "o_efg", "half_signal_n": 200.0},
-            row | {"metric": "factor", "part": "o_tov", "half_signal_n": float("inf")},
-            row | {"metric": "shooter", "part": "total", "half_signal_n": 100.0},
+            row | {"metric": "rapm", "part": "total", "half_signal_n": 3100.0, "curve": "1000:0.3:50;2000:0.4:50"},
+            row | {"metric": "factor", "part": "o_efg", "half_signal_n": 200.0, "curve": "100:0.4:50;300:0.6:50"},
+            row | {"metric": "factor", "part": "o_tov", "half_signal_n": float("inf"), "curve": ""},
+            row | {"metric": "shooter", "part": "total", "half_signal_n": 100.0, "curve": "50:0.6:50"},
         ]
     )
     m = crr.minimums(curve)
     assert m.select("minimum", "half_signal", "r_at_minimum").rows() == [
         (3100.0, 3100.0, 0.5), (400.0, 400.0, 0.5), (400.0, float("inf"), 0.0)
     ]  # fmt: skip
+    assert m.select("largest_n", "observed_n").rows() == [(2000, None), (600, 400), (None, None)]
+    assert crr.first_half([(50, 0.6), (80, 0.4)]) == 50
 
 
 def test_checks_flag_a_live_placebo_and_a_narrow_range():
@@ -455,3 +571,11 @@ def test_the_committed_results_are_complete_and_their_verdicts_follow():
         if row["verdict"].startswith(("no data", "not tested")):  # these say why there is no verdict
             continue
         assert row["verdict"] == crr.verdict(a, b), row
+        cell = s.filter(
+            (pl.col("league") == row["league"]) & (pl.col("provider") == row["provider"])
+            & (pl.col("metric") == row["metric"]) & (pl.col("part") == row["part"])
+        )  # fmt: skip
+        for y, want in zip(crr.TEST_SEASONS, (a, b), strict=True):
+            assert cell.filter(pl.col("season") == y).select(*want).row(0, named=True) == want
+        early = cell.filter((pl.col("season") < crr.TEST_SEASONS[0]) & (pl.col("status") == "tested"))["moved"]
+        assert [(early == m).sum() for m in ("up", "down")] == [row["early_moved_up"], row["early_moved_down"]]

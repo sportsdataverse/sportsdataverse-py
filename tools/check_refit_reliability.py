@@ -810,8 +810,10 @@ def summarize(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
         res = compare(kept.select(cols).to_numpy(), n_boot if main else 2)
         everyone = paired_r(g.select(cols).to_numpy()) if g.height > 2 else (float("nan"),) * 2
         res |= {"r_once_all": float(everyone[0]), "r_refit_all": float(everyone[1]), "players_all": g.height}
-        # what two halves of this reliability say about the full season (Spearman-Brown)
-        res |= {f"{c}_full": 2 * res[c] / (1 + res[c]) if res[c] > -1 else float("nan") for c in ("r_once", "r_refit")}
+        # An estimate of the full season's reliability (Spearman-Brown). It has no meaning for ``once``: the part
+        # both halves share does not average out.
+        r = res["r_refit"]
+        res["r_refit_full"] = 2 * r / (1 + r) if r > -1 else float("nan")
         res["moved"] = moved(res)
         if not main:  # a random split is a point: only the main split is resampled
             res |= dict.fromkeys(("refit_lo", "refit_hi", "change_lo", "change_hi", "moved"))
@@ -873,18 +875,35 @@ def gate_in_use(league: str, metric: str, part: str) -> tuple[float, str] | None
     return None
 
 
+def first_half(points: list[tuple[float, float]]) -> float | None:
+    """The sample where r first reaches one half along ``(sample, r)`` points, straight lines between them."""
+    for i, (n, r) in enumerate(points):
+        if r >= 0.5:
+            if i == 0:
+                return n
+            n0, r0 = points[i - 1]
+            return n0 + (0.5 - r0) / (r - r0) * (n - n0)
+    return None
+
+
 def minimums(curve: pl.DataFrame) -> pl.DataFrame:
     """The published minimum of each ranked metric beside the sample at which its refit reliability is one half.
 
-    ``r_at_minimum`` is ``n / (n + half_signal)`` at the minimum. ``half_signal`` is in the minimum's own unit: a
-    four-factor part is measured on one side's possessions and its minimum counts both, so it is doubled.
+    ``half_signal`` comes from the fitted curve ``n / (n + half_signal)`` and ``r_at_minimum`` is that curve at the
+    minimum. ``largest_n`` is the median sample of the biggest bin: a ``half_signal`` above it is extrapolated.
+    ``observed_n`` is where the binned r itself first reaches one half (null if it never does). All are in the
+    minimum's own unit: a four-factor part is measured on one side's possessions and its minimum counts both, so
+    its samples are doubled.
     """
     rows = []
     for r in curve.iter_rows(named=True):
         use = gate_in_use(r["league"], r["metric"], r["part"])
         if use is None:
             continue
-        m = r["half_signal_n"] * (2 if r["metric"] == "factor" else 1)
+        k = 2 if r["metric"] == "factor" else 1
+        m = r["half_signal_n"] * k
+        pts = [(float(a), float(b)) for a, b, _ in (x.split(":") for x in (r["curve"] or "").split(";") if x)]
+        seen = first_half(pts)
         ok = m is not None and math.isfinite(m)
         rows.append(
             {k: r[k] for k in ("league", "provider", "era", "span", "metric", "part")}
@@ -893,6 +912,8 @@ def minimums(curve: pl.DataFrame) -> pl.DataFrame:
                 "unit": use[1],
                 "half_signal": m,
                 "r_at_minimum": use[0] / (use[0] + m) if ok else 0.0,
+                "largest_n": k * pts[-1][0] if pts else None,
+                "observed_n": None if seen is None else k * seen,
             }
         )
     return pl.DataFrame(rows, infer_schema_length=None)
@@ -1000,6 +1021,49 @@ def war_coverage(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
+def prior_checks(players: pl.DataFrame) -> pl.DataFrame:
+    """Two follow-ups on the adjusted RAPM prior, added after scoring (they decide no verdict).
+
+    * ``*_same_half`` / ``*_other_half``: year-over-year r between half ratings. A season's prior is built from the
+      season before, so ``same_half`` pairs share games through it and ``other_half`` pairs do not. Plain RAPM has no
+      prior, so its two columns should match.
+    * ``full_prior`` / ``half_prior``: r of a half's adjusted RAPM with the *other* half's plain RAPM, with a prior
+      from all of last season or from half of it. If halving the prior were what lowers the refit reliability,
+      ``full_prior`` would be clearly higher.
+    """
+    d = players.filter((pl.col("split") == "alternate") & (pl.col("part") == "total"))
+    d = d.filter(pl.col("league").is_in(list(LEAGUE_ID)) & pl.col("metric").is_in(["adj_rapm", "rapm"]))
+    halves = ["once_0", "once_1", "refit_0", "refit_1"]
+    rated: dict[tuple[str, int, str], pl.DataFrame] = {}
+    for (league, season, metric), g in d.group_by("league", "season", "metric"):
+        kept = g.filter(pl.min_horizontal("poss_0", "poss_1") >= min_sample(str(league), str(metric)))
+        rated[str(league), int(season), str(metric)] = kept.select("player_id", *halves)
+
+    def mean_r(a: pl.DataFrame, b: pl.DataFrame, pairs: tuple[tuple[str, str], ...]) -> float:
+        j = a.join(b, on="player_id", suffix="_b", validate="1:1")
+        return float(np.mean([np.corrcoef(j[x].to_numpy(), j[f"{y}_b"].to_numpy())[0, 1] for x, y in pairs]))
+
+    same, other = (("refit_0", "refit_0"), ("refit_1", "refit_1")), (("refit_0", "refit_1"), ("refit_1", "refit_0"))
+    rows = []
+    for league, season in sorted({k[:2] for k in rated}):
+        row: dict[str, Any] = {"league": league, "season": season, "status": "tested"}
+        adj, plain = rated.get((league, season, "adj_rapm")), rated.get((league, season, "rapm"))
+        if adj is None or plain is None:
+            rows.append(row | {"status": "no data: no earlier season to build the prior from"})
+            continue
+        row["full_prior"] = mean_r(adj, plain, (("once_0", "refit_1"), ("once_1", "refit_0")))
+        row["half_prior"] = mean_r(adj, plain, other)
+        if (league, season - 1, "adj_rapm") not in rated:
+            row["status"] = "no data for year over year: no adjusted RAPM the season before"
+        else:
+            for metric, now in (("adj_rapm", adj), ("rapm", plain)):
+                before = rated[league, season - 1, metric]
+                row |= {f"{metric}_same_half": mean_r(before, now, same)}
+                row |= {f"{metric}_other_half": mean_r(before, now, other)}
+        rows.append(row)
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
 def verdicts(summary: pl.DataFrame) -> pl.DataFrame:
     """One verdict per league, provider, metric and part from the two test seasons, beside the earlier ones."""
     by = ["league", "provider", "metric", "part"]
@@ -1037,7 +1101,11 @@ def verdicts(summary: pl.DataFrame) -> pl.DataFrame:
 
 
 def code_id(kind: str) -> str:
-    """Hash of the functions behind a player file (``ratings`` or ``shots``), so a file never outlives its code."""
+    """Hash of this tool's functions behind a player file (``ratings`` or ``shots``).
+
+    It catches an edit to those functions. It does not cover the constants above or the package's own fitting
+    functions: refit after changing either.
+    """
     shared = [alternate, _long, _tag, _regular]
     shots = [_bins, load_shots, _shrink_k, talent, shot_season]
     ratings = [
@@ -1235,6 +1303,7 @@ def report(out: Path, write: bool) -> None:
         "curves": c,
         "minimums": minimums(c),
         "war_coverage": w,
+        "prior_checks": prior_checks(players),
     }
     tables["checks"] = checks(s, w)
     if made := sorted(out.glob("*_producers_*.parquet")):
@@ -1284,11 +1353,11 @@ def start_scoring(league: str, out: Path) -> None:
         old = json.loads(log.read_text())
         if "finished" in old:
             raise SystemExit(f"{league} was scored on {old['finished']}: the test seasons are scored once")
-        if (old["code"], old["out"]) != (code, str(out)):
+        if (old["code"], old["out"]) != (code, out.name):
             raise SystemExit(f"{league} was started with other code or another --out: finish it with those")
         return
     with log.open("x", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps({"started": _now(), "commit": head, "code": code, "out": str(out)}, indent=2) + "\n")
+        f.write(json.dumps({"started": _now(), "commit": head, "code": code, "out": out.name}, indent=2) + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
