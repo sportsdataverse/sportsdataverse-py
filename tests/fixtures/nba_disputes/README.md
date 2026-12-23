@@ -28,4 +28,3 @@ These fixtures retain only the four games and columns used by the check.
 Do not infer scoring plays from the final totals. Retain both years on hold
 until corrected events and lineups resolve the differences. A fresh fit and
 comparison with 2025–27 controls still require separate release review.
-

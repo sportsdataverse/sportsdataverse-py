@@ -28,4 +28,3 @@ The maximum absolute coefficient difference was 2.23e-15 or less.
 For new snapshots download all four files again and verify the producer
 card digest independently. Without --published the reader also accepts
 staged local rehearsals. A passing check does not authorize an upload.
-
