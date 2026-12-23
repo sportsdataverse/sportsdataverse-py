@@ -2,7 +2,7 @@
 
 Fixtures (processed offline, no network):
 
-* ``summary_401872922.json`` -- JAX (home, 30) vs IND (5): home-offense red-zone snaps, three
+* ``summary_401872922.json`` -- JAX (home, 30) vs CLE (5): home-offense red-zone snaps, three
   JAX kneels, sacks, late downs and drives from both offenses.
 * ``summary_401128075_trimmed.json.gz`` -- JAX @ IND, 2019 week 11: a returner's muffed punt
   recovered by the punting team (a special-teams fumble whose pos_team is the kicking team).
@@ -160,10 +160,10 @@ def test_team_pass_box_yards_per_dropback_counts_sack_yards(jax_ind):
         r = team[tid]
         assert r["yards_per_dropback"] == pytest.approx((r["pass_yards"] + r["sack_yards"]) / r["passes"])
         assert r["yards_per_dropback"] < r["yards_per_pass"]
-    # IND: 204 yards on 27 dropbacks, sacked for -21: 183 / 27 = 6.78, not 204 / 27 = 7.56
-    assert (team[5]["pass_yards"], team[5]["passes"]) == (204, 27)
-    assert team[5]["yards_per_dropback"] == pytest.approx(183 / 27)
-    assert team[5]["yards_per_pass"] == pytest.approx(204 / 27)
+    # CLE: 205 yards (ESPN's box too) on 27 dropbacks, sacked for -21: 184 / 27 = 6.81, not 205 / 27 = 7.59
+    assert (team[5]["pass_yards"], team[5]["passes"]) == (205, 27)
+    assert team[5]["yards_per_dropback"] == pytest.approx(184 / 27)
+    assert team[5]["yards_per_pass"] == pytest.approx(205 / 27)
     # JAX: 245 on 24, sacked for -11: 234 / 24 = 9.75
     assert team[30]["yards_per_dropback"] == pytest.approx(9.75)
 
