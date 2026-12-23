@@ -57,6 +57,7 @@ from openapi_params import _query_params
 
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_shangrila, parse_yahoo_shangrila_tables
+from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import YAHOO_TENNIS_MATCHES_SCHEMA
 
 ROOT = Path(__file__).resolve().parents[2]
 CAPTURES = ROOT / "tests/fixtures/yahoo_shangrila"
@@ -282,6 +283,95 @@ def _schema_doc(short: str, props: Optional[Dict[str, Any]]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
+# tennis
+# ---------------------------------------------------------------------------
+
+_TENNIS_SEASON = "Season year (e.g. ``2026``)."
+_TENNIS_ID = "Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_id`` column of the match rows."
+
+#: What the spec cannot say about the five tennis queries: the parser that reaches the matches, a call that answers,
+#: and what each argument does. Every statement was checked on live calls, 2026-12-23.
+_TENNIS: Dict[str, Dict[str, Any]] = {
+    "tennis_tournament": {
+        "summary": "One tennis tournament's draws, men's, women's and mixed -> one row per match",
+        "parser": "parse_yahoo_tennis_matches",
+        "example_args": {"tournament_id": "65", "season": "2026"},
+        "params": {
+            "tournament_id": _TENNIS_ID,
+            "season": "Season year (e.g. ``2026``). Pass it: without one Yahoo picks an edition itself, not always the "
+            "latest. Full Wimbledon draws were there from 2021, none for 2020 or before.",
+        },
+    },
+    "tennis_matches_by_date": {
+        "summary": "One tennis tournament's matches on one day -> one row per match",
+        "parser": "parse_yahoo_tennis_matches",
+        "example_args": {"tournament_id": "65", "season": "2026", "date": "2026-07-01"},
+        "params": {
+            "tournament_id": _TENNIS_ID + " Without it there are no matches.",
+            "season": _TENNIS_SEASON,
+            "date": "Day to read (``YYYY-MM-DD``). Without it there are no matches.",
+        },
+    },
+    "tennis_tournaments_by_date": {
+        "summary": "Every tennis match Yahoo lists on one day, all tournaments -> one row per match",
+        "parser": "parse_yahoo_tennis_matches",
+        "example_args": {"date": "2026-07-01"},
+        "params": {
+            "season": _TENNIS_SEASON + " Optional; one that is not the date's own year answers nothing.",
+            "date": "Day to read (``YYYY-MM-DD``). Without it there are no matches.",
+        },
+    },
+    "tennis_tournaments": {
+        "summary": "The season's tennis tournaments -> one row per event (a tournament's singles and doubles are two)",
+        "example_args": {"league_id": "atp", "season": "2026"},
+        "params": {
+            "league_id": "``atp`` (men's and mixed) or ``wta``, in lower case (``ATP`` answers no rows). Pass one: the "
+            "list without a league leaves out events that the two leagues' own lists hold.",
+            "match_type": "``SINGLES`` or ``DOUBLES``; both by default.",
+            "season": _TENNIS_SEASON + " The lists start after 2016.",
+        },
+    },
+    "playbook_tennis_match": {
+        "summary": "One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no "
+        "point-by-point and no match statistics",
+        "example_args": {"game_id": "ten.g.15753055"},
+        "params": {"game_id": "Yahoo match id (e.g. ``ten.g.15753055``), the ``match_id`` column of the match rows."},
+    },
+}
+
+#: The one returns-schema the three match-row queries share.
+_TENNIS_MATCHES = "tennis_matches"
+
+
+def _is_match_rows(short: str) -> bool:
+    return _TENNIS.get(short, {}).get("parser") == "parse_yahoo_tennis_matches"
+
+
+def _tennis_matches_doc() -> Dict[str, Any]:
+    """The match rows' returns-schema, read off the parser's own so the two cannot differ."""
+    types = {pl.String: "character", pl.Int64: "integer"}
+    columns = [{"name": n, "type": types[t], "description": ""} for n, t in YAHOO_TENNIS_MATCHES_SCHEMA.items()]
+    return {"schema": _TENNIS_MATCHES, "kind": "dataframe", "columns": columns}
+
+
+def _apply_tennis(entry: Dict[str, Any]) -> None:
+    """Write :data:`_TENNIS` over a generated endpoint entry; an argument it does not describe is an error."""
+    extra = _TENNIS.get(entry["short"])
+    if extra is None:
+        return
+    entry["summary"] = extra["summary"]
+    entry["example_args"] = extra["example_args"]
+    if _is_match_rows(entry["short"]):
+        entry["parser"] = extra["parser"]
+        entry["returns_schema"] = f"native/yahoo_shangrila/{_TENNIS_MATCHES}"
+    params = entry.get("extra_params") or []
+    if {p["name"] for p in params} != set(extra["params"]):
+        raise ValueError(f"{entry['short']}: _TENNIS describes {sorted(extra['params'])}, the spec has {params}")
+    for param in params:
+        param["description"] = extra["params"][param["name"]]
+
+
+# ---------------------------------------------------------------------------
 # endpoint entries
 # ---------------------------------------------------------------------------
 
@@ -349,6 +439,7 @@ def _shangrila_entries(spec: dict) -> List[Dict[str, Any]]:
         qps = _query_params(op, pytypes=_PYTYPE, skip=_LOCALE_PARAMS, description=None)
         if qps:
             entry["extra_params"] = qps
+        _apply_tennis(entry)
         entries.append(entry)
     return entries
 
@@ -402,7 +493,9 @@ def main() -> None:
     for path in sorted(shangrila["paths"]):
         short = _short(path[len(_SHANGRILA_PREFIX) :])
         props = _data_props(shangrila["paths"][path]["get"], shangrila)
-        write_yaml(schema_dir / f"{short}.yaml", _schema_doc(short, props))
+        if not _is_match_rows(short):
+            write_yaml(schema_dir / f"{short}.yaml", _schema_doc(short, props))
+    write_yaml(schema_dir / f"{_TENNIS_MATCHES}.yaml", _tennis_matches_doc())
 
     print(f"yahoo_shangrila: {len(entries)} endpoints")
 

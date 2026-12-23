@@ -13,4 +13,5 @@ from sportsdataverse.providers.yahoo.yahoo_shangrila import *  # noqa: F401,F403
 from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import (  # noqa: F401
     parse_yahoo_shangrila,
     parse_yahoo_shangrila_tables,
+    parse_yahoo_tennis_matches,
 )
