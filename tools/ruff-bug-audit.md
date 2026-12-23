@@ -35,9 +35,11 @@ tightening the contract. Do not bulk-apply a non-strict flag.
 
 ### Basketball alignment follow-up
 
-Of the 110 remaining zip findings above, four MBB RAPM comparisons now
-require one coefficient per player or per previous estimate, and calibration
-coverage must match every reported level. The NBA validation harness rejects
+Of the 110 remaining zip findings above, three MBB RAPM comparisons now
+require one coefficient per player or per previous estimate. The collinearity
+check validates the number of player columns before enumerating singular
+values, which can be fewer in short lineup windows. Calibration coverage
+must match every reported level. The NBA validation harness rejects
 a column vector that would broadcast a residual into a square matrix.
 
 The NBA rotation reader intentionally keeps only supplied, named cells.

@@ -2263,6 +2263,7 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
         A :class:`RapmPreProcDiagnostics`.
 
     Raises:
+        ValueError: If the design has no lineups or does not have one column per player.
         numpy.linalg.LinAlgError: If the SVD fails to converge (not
             reachable via either oracle fixture).
 
@@ -2282,9 +2283,14 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    if weight_matrix.ndim != 2 or weight_matrix.shape[1] != ctx["num_players"]:
+        raise ValueError("Expected a two-dimensional weight matrix with one column per player")
+    if not weight_matrix.size:
+        raise ValueError("Expected at least one lineup and one player")
     _, q, vt = np.linalg.svd(weight_matrix, full_matrices=False)
 
-    sorted_q_with_index = sorted(zip(q.tolist(), range(ctx["num_players"]), strict=True), key=lambda zi: zi[0])
+    # A short window has one singular value per lineup, not per player.
+    sorted_q_with_index = sorted((value, index) for index, value in enumerate(q.tolist()))
 
     # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
     # not reachable via either oracle fixture (finite, well-conditioned
