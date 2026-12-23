@@ -322,6 +322,16 @@ def test_parse_period_pbp_unchanged():
     assert (away, home) != (0, 0)
 
 
+def test_period_pbp_zero_zero_score_is_null_and_stays_whole_number():
+    # Fox college games of 2017-18 to 2019-20 say 0-0 after every basket
+    play = {"id": "1", "leftTeamScore": "0", "rightTeamScore": "0", "leftTeamScoreChange": True}
+    rows = parse_period_pbp({"pbp": {"sections": [{"groups": [{"title": "1ST HALF", "plays": [play]}]}]}}, 112333)
+    assert (rows[0]["left_score"], rows[0]["right_score"]) == (None, None)
+    schema = frame(rows, False).schema
+    assert (schema["left_score"], schema["right_score"]) == (pl.Int64, pl.Int64)
+    assert str(frame(rows, True)["left_score"].dtype) == "Int64"
+
+
 def test_fox_get_builds_the_same_request(monkeypatch):
     seen: Dict[str, Any] = {}
 

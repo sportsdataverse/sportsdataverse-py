@@ -281,6 +281,10 @@ def test_wnba_2005_to_2010_jump_ball_rows_are_kicked_balls() -> None:
         ]
     )
     assert out["violation_type"].to_list() == ["kicked_ball", "kicked_ball", "jump_ball", "jump_ball"]
+    for dtype in (pl.String, pl.Categorical, pl.Float64):
+        ids = pl.col("game_id") if dtype == pl.Float64 else pl.col("game_id").cast(pl.String)
+        again = espn_descriptor_flags(out.select("type_text", "text", ids.cast(dtype)))
+        assert again["violation_type"].to_list() == out["violation_type"].to_list(), dtype
     # a row that says "Violation" is what it says, in those years too
     said = _flags([(280928017, "Jumpball Violation Turnover", "Becky Hammon Jump Ball Violation")])
     assert said["turnover_type_std"].to_list() == ["jump_ball_violation"]

@@ -57,6 +57,9 @@ def fox_get(path: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str
 ODDS_COLUMNS = ("game_id", "team", "spread", "to_win", "total")
 
 
+_INT_COLUMNS = ("rank_change", "left_score", "right_score")  # whole numbers that can be null on every row
+
+
 def frame(
     rows: List[Dict[str, Any]], return_as_pandas: bool, columns: Optional[Sequence[str]] = None
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
@@ -70,8 +73,9 @@ def frame(
 
     Returns:
         A ``polars.DataFrame`` (default) or ``pandas.DataFrame``. Dtypes are
-        inferred over every row, and ``rank_change`` (league polls) is always
-        a nullable Int64, even when a pull has no movement at all.
+        inferred over every row, and ``rank_change`` (league polls),
+        ``left_score`` and ``right_score`` (play-by-play) are always a nullable
+        Int64, even when a pull has no movement or no score at all.
     """
     keys = {k for r in rows for k in r}
     mixed = sorted(k for k in keys if len({isinstance(r.get(k), str) for r in rows if r.get(k) is not None}) > 1)
@@ -85,10 +89,10 @@ def frame(
         from sportsdataverse._parser_common import _rows_frame
 
         pdf = _rows_frame(rows) if rows else pd.DataFrame(columns=list(columns) if columns else None)
-        return pdf.astype({"rank_change": "Int64"}) if "rank_change" in pdf.columns else pdf
+        return pdf.astype({c: "Int64" for c in _INT_COLUMNS if c in pdf.columns})
     if columns and not rows:
         return pl.DataFrame(schema=dict.fromkeys(columns, pl.Utf8))
-    return pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"rank_change": pl.Int64})
+    return pl.DataFrame(rows, infer_schema_length=None, schema_overrides=dict.fromkeys(_INT_COLUMNS, pl.Int64))
 
 
 def _cells(columns: Any) -> List[Optional[str]]:
@@ -104,7 +108,7 @@ def _uri_id(uri: Optional[str]) -> Optional[str]:
 
 def _whole(value: Any) -> Optional[int]:
     """``"12"`` or ``12`` as an int, else None (Fox sends a score as text)."""
-    return int(value) if str(value).isdigit() else None
+    return int(value) if str(value).isdecimal() else None
 
 
 def _clean(name: Any) -> str:

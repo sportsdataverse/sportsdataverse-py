@@ -324,7 +324,9 @@ def _mislabeled_kick(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     violation on none. The same words in 2002-04 and 2011-12 are jump-ball violations (55 of 56). ESPN's
     WNBA game ids of those years start with the year plus 20 (``250830004`` is 2005).
     """
-    year = pl.col("game_id").cast(pl.Int64, strict=False) // 10_000_000
+    # through text, so a Categorical or a "250830004.0" id is read too
+    digits = pl.col("game_id").cast(pl.String).str.extract(r"^(\d+)(?:\.0)?$", 1)
+    year = digits.cast(pl.Int64, strict=False) // 10_000_000
     return (tt == "jumpball violation") & tx.str.contains(r"jump ball\s*$") & year.is_between(25, 30)
 
 
