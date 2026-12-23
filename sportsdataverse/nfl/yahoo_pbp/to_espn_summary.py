@@ -52,6 +52,7 @@ from sportsdataverse._codegen_runtime import _id_text
 from sportsdataverse.football.yahoo_common import (
     _clock,
     _down_distance_text,
+    _provider_drives,
     _lineups,
     _odds_from_game,
     _pickcenter,
@@ -1120,7 +1121,7 @@ def _yahoo_to_espn_summary(
         notes.append(f"{unreskinned} of {len(emitted)} play texts kept Yahoo's own wording (no ESPN grammar match)")
     _fill_end_state(emitted, home_id, scoring_teams)
 
-    drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
+    drives_raw = _provider_drives(game)
     grouped: List[Tuple[Dict[str, Any], List[Dict[str, Any]]]] = []
     if drives_raw:
         owner: Dict[Any, Any] = {}

@@ -530,3 +530,14 @@ def test_a_float_home_id_computes_the_same_yahoo_id():
     """B-GB-22: the formula looked the float ``96.0`` up as a team and found none, so the game handed over."""
     computed = _resolve_game_id(401856674, {"kickoff_utc": "2026-09-12T19:30Z", "home_espn_team_id": 96.0}, ())
     assert computed == ("ncaaf.g.202609120069", "computed")
+
+
+def test_malformed_yahoo_drive_fields(osu_tex_yahoo):
+    payload = copy.deepcopy(osu_tex_yahoo)
+    game = payload["data"]["games"][0]
+    game["drives"][0]["playList"] = 1
+    with pytest.raises(ValueError, match="Yahoo drive playList"):
+        _yahoo_to_espn_summary(payload, OSU_TEX_ROW)
+    game["drives"] = {"error": "unavailable"}
+    with pytest.raises(ValueError, match="Yahoo drives"):
+        _yahoo_to_espn_summary(payload, OSU_TEX_ROW)

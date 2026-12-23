@@ -407,7 +407,7 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 
 | Exception | Description |
 |---|---|
-| `ValueError` | Neither *game_detail* nor *shield_game_id* was given. |
+| `ValueError` | Neither input was given, or the Shield payload has an invalid envelope. |
 | `NoDataError` | Shield has no game for *shield_game_id* (HTTP 404). |
 | `AssetFetchError` | The Shield fetch failed or exhausted its retries (HTTP 403 and up). |
 

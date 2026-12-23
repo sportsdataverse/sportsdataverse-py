@@ -1721,3 +1721,17 @@ def test_cache_write_is_atomic(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     with pytest.raises(KeyboardInterrupt):
         fetcher.fetch_html("contests/1/play_by_play")
     assert not cached_path("contests/1/play_by_play", cache_dir=tmp_path).exists()
+
+
+@pytest.mark.parametrize("error", [TypeError, AttributeError, AssertionError, NameError])
+def test_transport_defects_do_not_rotate(tmp_path: Path, error: type[Exception]) -> None:
+    calls = []
+
+    def broken(url: str, proxies: dict, headers: dict) -> tuple[int, str]:
+        calls.append(url)
+        raise error("broken transport")
+
+    fetcher = NcaaFetcher(NcaaFetchConfig(cache_dir=tmp_path, transport=broken, rotation_backoff=0), proxy_pool=_POOL)
+    with pytest.raises(error, match="broken transport"):
+        fetcher.fetch_html("contests/1/play_by_play")
+    assert len(calls) == 1 and not fetcher._dead
