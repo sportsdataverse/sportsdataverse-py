@@ -25,6 +25,18 @@ def test_interrupted_cleanup_and_reused_branch(tmp_path, monkeypatch):
     path = tmp_path / "former checkout"
     record = {"pr": {"headRefName": "topic"}, "worktrees": [{"path": str(path), "head": head}]}
     assert reconcile([record], bundle)[0]["state"] == "absent"
+    detached_record = dict(record, local=head, worktrees=[])
+    row = reconcile([detached_record], bundle)[0]
+    assert row["recorded_tip"] == row["current_tip"] == head
+    assert row["path"] is None and row["separate_approval_required"]
+    git("worktree", "add", str(path), "topic")
+    live = reconcile([record], bundle)[0]
+    assert live["registered"] and live["registered_tip"] == head
+    assert live["registered_ref"] == "refs/heads/topic"
+    path.rename(tmp_path / "interrupted")
+    assert reconcile([record], bundle)[0]["state"] == "registered missing"
+    path.parent.joinpath("interrupted").rename(path)
+    git("worktree", "remove", str(path))
     path.mkdir()
     (path / "source").write_text("changed\n")
     (path / "notes").touch()
@@ -36,6 +48,8 @@ def test_interrupted_cleanup_and_reused_branch(tmp_path, monkeypatch):
     before = git("status", "--porcelain")
     row = reconcile([record], bundle)[0]
     assert row["branch_reused"] and row["separate_approval_required"]
+    assert row["recorded_tip"] == head and row["current_tip"] == git("rev-parse", "topic")
+    assert row["bundle"] == str(bundle.resolve()) and not row["registered"]
     assert row["state"] == "residual"
     assert row["changed"] == ["source"]
     assert row["unknown"] == ["notes"]

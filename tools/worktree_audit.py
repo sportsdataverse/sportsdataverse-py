@@ -1,4 +1,10 @@
-"""Read-only, explicit PR audit. No branch, checkout or ignored file is removed."""
+"""Read-only PR audit. No branch, checkout or ignored file is removed.
+
+Save stdout before cleanup. After Git finishes, run
+python tools/worktree_recovery.py snapshot.json recovery.bundle
+to reconcile recorded tips, registrations and leftover files independently.
+Neither report authorizes deletion.
+"""
 
 from __future__ import annotations
 
