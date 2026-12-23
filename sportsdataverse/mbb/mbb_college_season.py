@@ -1456,12 +1456,7 @@ def load_season_inputs(
 
 
 def season_prior(
-    prev_schedule: pl.DataFrame,
-    prev_team_box: pl.DataFrame,
-    teams: pl.DataFrame,
-    *,
-    league: str = "mens",
-    pace_prior_poss: float | None = None,
+    prev_schedule: pl.DataFrame, prev_team_box: pl.DataFrame, teams: pl.DataFrame, *, league: str = "mens"
 ) -> pl.DataFrame:
     """The preseason prior for a season from the previous season's games.
 
@@ -1476,8 +1471,6 @@ def season_prior(
         prev_team_box: The ESPN team box for the previous season.
         teams: This season's Division I teams (:func:`college_teams`).
         league: ``"mens"`` or ``"womens"``.
-        pace_prior_poss: Rate the previous season from its final scores at this many possessions per
-            team-game, as in :func:`sportsdataverse.mbb.mbb_team_ratings.raw_game_efficiency`.
 
     Returns:
         One row per team in ``teams``, in
@@ -1495,7 +1488,7 @@ def season_prior(
 
     played, _ = split_season(prev_schedule)
     try:
-        prev_eff = raw_game_efficiency(played, prev_team_box, pace_prior_poss=pace_prior_poss)
+        prev_eff = raw_game_efficiency(played, prev_team_box)
     except InsufficientInputError:  # an unratable previous season (pre-2009 women's box): no prior
         return pl.DataFrame(schema=PRIOR_SCHEMA)
     return preseason_prior(prev_eff, teams, college_teams(prev_schedule), league=league)

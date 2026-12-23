@@ -726,8 +726,9 @@ def load_preseason_prior(season: int, schedule: pl.DataFrame, *, league: str = "
         return pl.DataFrame(schema=PRIOR_SCHEMA)
     teams = college_teams(normalize_college_schedule(schedule))
     if season - 1 in SCORE_ONLY_SEASONS[league]:
-        prev = normalize_college_schedule(division_one_games(prev_sched))
-        return season_prior(prev, prev_box, teams, league=league, pace_prior_poss=PACE_PRIOR_POSS)
+        prev = division_one_games(prev_sched)
+        prev_eff = _schedule_efficiency(_normalize_schedule(prev), PACE_PRIOR_POSS)
+        return preseason_prior(prev_eff, teams, college_teams(normalize_college_schedule(prev)), league=league)
     return season_prior(normalize_college_schedule(prev_sched), prev_box, teams, league=league)
 
 
