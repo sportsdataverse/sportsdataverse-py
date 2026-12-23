@@ -339,6 +339,9 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
 _NFL_RECOVERY_SPOT_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*? at ([A-Z]{2,3}) (\d{1,2})"
+# Where a carrier's own fumble ended the play: he fell on it and went nowhere, or it rolled out of bounds.
+_NFL_OWN_RECOVERY_END_RE = r"FUMBLES(?: \([^)]*\))?, and recovers at (?:([A-Z]{2,3}) )?(\d{1,2})\.\s*$"
+_NFL_FUMBLE_OUT_RE = r"FUMBLES(?: \([^)]*\))?, ball out of bounds at (?:([A-Z]{2,3}) )?(\d{1,2})\."
 _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
 _NFL_SPIKE_RE = r" spiked| spikes the ball"
@@ -6627,6 +6630,28 @@ class NFLPlayProcess(object):
             .and_(pl.col("text").str.contains("and recovers") == False)  # noqa: E712
             .and_(rec_y100.is_not_null())
         )
+
+        # The fumbler's own recovery ends his gain where he fell on it, ahead of the tackle or behind it ("to SF 14 for
+        # 4 yards ... and recovers at SF 15" -> 5); a ball that rolls out of bounds only ever costs him yards.
+        def _end_credit(pattern: str) -> pl.Expr:
+            raw = pl.col("text").str.extract(pattern, 1)
+            abbr = raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=raw)
+            line = pl.col("text").str.extract(pattern, 2).cast(pl.Int32, strict=False)
+            y100 = (
+                pl.when(line == 50)
+                .then(line)
+                .when(abbr.is_not_null())
+                .then(pl.when(_abbr_compat(abbr, off_abbr)).then(100 - line).otherwise(line))
+            )
+            return (pl.col("start.yardsToEndzone") - y100).cast(pl.Int32)
+
+        one_fumble = (
+            (pl.col("text").str.count_matches("FUMBLES") == 1)
+            .and_(pl.col("penalty_flag") == False)  # noqa: E712
+            .and_(~pl.col("text").str.contains(r"Lateral to|Pass back to|Aborted"))
+        )
+        own_credit = pl.when(one_fumble).then(_end_credit(_NFL_OWN_RECOVERY_END_RE))
+        out_credit = pl.when(one_fumble).then(_end_credit(_NFL_FUMBLE_OUT_RE))
         return play_df.with_columns(
             # A fumbled snap is a carry for no yards: the loss is the fumble's. On 63 of the 75 in 2025 ESPN's box
             # leaves the loss out of the rusher's yards and on 9 it agrees either way. On the other 3 he picks the ball
@@ -6639,11 +6664,19 @@ class NFLPlayProcess(object):
             )
             .when(lost_or_teammate.and_(pl.col("rush") == True).and_(rec_credit < pl.col("yds_rushed")))  # noqa: E712
             .then(rec_credit)
+            .when((pl.col("rush") == True).and_(own_credit.is_not_null()))  # noqa: E712
+            .then(own_credit)
+            .when((pl.col("rush") == True).and_(out_credit < pl.col("yds_rushed")))  # noqa: E712
+            .then(out_credit)
             .otherwise(pl.col("yds_rushed")),
             yds_receiving=pl.when(
                 lost_or_teammate.and_(pl.col("completion") == True).and_(rec_credit < pl.col("yds_receiving")),  # noqa: E712
             )
             .then(rec_credit)
+            .when((pl.col("completion") == True).and_(own_credit.is_not_null()))  # noqa: E712
+            .then(own_credit)
+            .when((pl.col("completion") == True).and_(out_credit < pl.col("yds_receiving")))  # noqa: E712
+            .then(out_credit)
             .otherwise(pl.col("yds_receiving")),
             # lateral after a catch: the row's yds_receiving stays the passer's
             # credit (statYardage); the receiver box moves the lateral yards to
