@@ -16,10 +16,10 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from sportsdataverse.cfb import cfb_pbp
+from sportsdataverse.cfb import _box as cfb_box, cfb_pbp
 from sportsdataverse.football import drive_points, usage_box
 from sportsdataverse.football.box import _team_rush_tables, fill_missing, fill_numbers, group_totals
-from sportsdataverse.nfl import nfl_pbp
+from sportsdataverse.nfl import _box_tables as nfl_box, nfl_pbp
 
 # Processing a default-odds capture warns DefaultOddsWarning incidentally;
 # tests/cfb/test_cfb_pbp_offline.py::test_default_odds_warn asserts it.
@@ -91,17 +91,28 @@ def test_group_totals_names_a_missing_column(games):
 @pytest.mark.parametrize("league", ["cfb", "nfl"])
 def test_no_table_fills_the_whole_frame(games, league, monkeypatch):
     """Every fill a box asks for gets the columns its table reads, never the whole frame."""
-    module = {"cfb": cfb_pbp, "nfl": nfl_pbp}[league]
+    modules = {"cfb": (cfb_pbp, cfb_box), "nfl": (nfl_pbp, nfl_box)}[league]
     name = {"cfb": "_fill_missing", "nfl": "_fill_numbers"}[league]
-    real, widths = getattr(module, name), []
+    widths = []
 
-    def spy(df):
-        widths.append(len(df.lazy().collect_schema()))
-        return real(df)
+    def track(module):
+        real = getattr(module, name)
+        calls = []
 
-    monkeypatch.setattr(module, name, spy)
+        def spy(df):
+            calls.append(len(df.lazy().collect_schema()))
+            return real(df)
+
+        monkeypatch.setattr(module, name, spy)
+        return calls
+
+    # Patch each import site, including the extracted tables in both leagues.
+    by_module = {module: track(module) for module in modules}
     proc = games[league]
     proc.create_box_score(proc.plays_frame)
+    for module, calls in by_module.items():
+        assert calls, f"no fills observed in {module.__name__}"
+        widths.extend(calls)
     assert len(widths) >= 10, "one fill for each table that asks for it"
     assert max(widths) <= _FILL_WIDTH
 
@@ -127,7 +138,8 @@ def test_special_teams_frame_is_narrow(games, league):
 @pytest.mark.parametrize(
     "league, expected",
     [
-        ("cfb", [(152, 41, 120, 37, 9, 7 / 9, 2.92, 2.44), (52, 34, 180, 34, 2, 1.0, 4.0, 2.07)]),
+        # 42 for 134 is ESPN's box: its last carry, a declined holding, was typed "Penalty" and read as no carry
+        ("cfb", [(152, 42, 134, 38, 9, 7 / 9, 3.03, 2.71), (52, 34, 180, 34, 2, 1.0, 4.0, 2.07)]),
         ("nfl", [(30, 32, 126, 29, 3, 1.0, 3.29, 2.17), (5, 22, 87, 22, None, None, 3.3, 1.12)]),
     ],
 )

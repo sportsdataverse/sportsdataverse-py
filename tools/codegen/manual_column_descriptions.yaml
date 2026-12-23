@@ -3399,6 +3399,109 @@ defense_summary:
   yards: Receiving yards allowed in the player's coverage.
   yards_after_catch: Yards after the catch allowed in the player's coverage.
   yards_per_reception: Average yards allowed per reception.
+nba_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the possession, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
+  step: "Place of the step in the possession, counted from 0."
+  node: "State of the possession before the step."
+  edge: "What happens on the step; on a row off the chain, why the points are there."
+  next_node: "State after the step, or END: and the ending."
+  points: "Points the offense gains on the step."
+  points_against: "Points the other team scores on the step; always 0 here."
+  how_started: "How the possession before it ended: after a make, a defensive rebound, a live turnover or a dead ball."
+  score_state: "Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+."
+  late_and_close: "Whether it starts in the last 5 minutes of the final period or later, within 5 points."
+ncaa_basketball_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the possession, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
+  step: "Place of the step in the possession, counted from 0."
+  node: "State of the possession before the step."
+  edge: "What happens on the step; on a row off the chain, why the points are there."
+  next_node: "State after the step, or END: and the ending."
+  points: "Points the offense gains on the step."
+  points_against: "Points the other team scores on the step; always 0 here."
+  how_started: "How the possession before it ended: after a make, a defensive rebound, a live turnover or a dead ball."
+  score_state: "Score when the possession starts, for the offense: Trailing by 10+, Within 9 or Leading by 10+."
+  late_and_close: "Whether it starts in the last 5 minutes of the final period or later, within 5 points."
+football_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the drive, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
+  step: "Place of the step in the drive, counted from 0."
+  node: "State of the drive before the step."
+  edge: "What happens on the step; on a row off the chain, why the points are there."
+  next_node: "State after the step, or END: and the ending."
+  points: "Points the offense gains on the step."
+  points_against: "Points the other team scores on the step."
+  how_started: "What gave the offense the ball: a kickoff, a punt, a takeaway or other."
+  where_started: "Field position at the first snap: Own 1 to 20, Own 21 to 40 or Past the own 40."
+  score_state: "Score at the first snap, for the offense: Trailing by 9+, One-score game or Leading by 9+."
+  distance_at_snap: "Yards to go at this snap: 1 to 3, 4 to 7, or 8 or more. It changes from step to step."
+nhl_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the stretch between whistles, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
+  step: "Place of the step in the stretch between whistles, counted from 0."
+  node: "State of the stretch between whistles before the step."
+  edge: "What happens on the step; on a row off the chain, why the points are there."
+  next_node: "State after the step, or END: and the ending."
+  points: "Goals the team that won the faceoff gains on the step."
+  points_against: "Goals the other team scores on the step."
+  skaters: "Skaters at the faceoff, for the team that won it: 5 on 5, a power play for either side, or anything else."
+  score_state: "Score at the faceoff, for the team that won it: Trailing, Tied or Leading."
+mlb_inning_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the half-inning, counted from 0 over the whole frame. Null on a row that holds points scored off the chain."
+  step: "Place of the step in the half-inning, counted from 0."
+  node: "State of the half-inning before the step."
+  edge: "What happens on the step; on a row off the chain, why the points are there."
+  next_node: "State after the step, or END: and the ending."
+  points: "Runs the batting team gains on the step."
+  points_against: "Runs the other team scores on the step; always 0 here."
+  innings: "Innings 1 to 3, Innings 4 to 6 or Inning 7 on."
+mlb_count_chain_steps:
+  game_id: "Game the row belongs to, as text."
+  unit: "Number of the plate appearance, counted from 0 over the whole frame."
+  step: "Place of the step in the plate appearance, counted from 0."
+  node: "State of the plate appearance before the step."
+  edge: "What happens on the step."
+  next_node: "State after the step, or END: and the ending."
+  points: "Run value the batting team gains on the step."
+  points_against: "Runs the other team scores on the step; always 0 here."
+  outs: "Outs when the plate appearance starts."
+  runners: "Runners when the plate appearance starts: Bases empty, Runner on 1st only or Runner in scoring position."
+chain_transitions:
+  league: "The league label passed in."
+  season: "The season label passed in."
+  provider: "The provider label passed in: whose play-by-play it is."
+  producer: "The producer label passed in: the code or release that parsed it."
+  split: "Name of the split, or All."
+  split_value: "Value of the split, or All."
+  node: "State before the step."
+  edge: "What happens on the step."
+  next_node: "State after the step, or END: and the ending."
+  n: "Times this step was taken."
+  share: "Share of the node's exits that take this step; sums to 1 over a node."
+  points_on_edge: "Mean points the acting team scores on the step."
+  points_against_on_edge: "Mean points the other team scores on the step."
+  node_visits: "Times the node was visited."
+  value_from_node: "Observed mean points from a visit to the node to the end of the unit."
+  against_from_node: "Observed mean points for the other team from the node to the end of the unit."
+  value_chain: "Expected points from the node when each step forgets the ones before it. Null for a split that changes inside a unit."
+chain_starts:
+  split: "Name of the split, or All."
+  split_value: "Value of the split, or All."
+  node: "State a unit starts in."
+  n: "Units that start here."
+  share: "Share of the split's units that start here."
+  units: "Units in the split."
+  points_per_unit: "Mean points per unit in the split."
+  against_per_unit: "Mean points per unit for the other team in the split."
+chain_game_check:
+  game_id: "Id of the game checked, as text; a game in only one of the two frames keeps its row."
+  units: "Units on the chain in the game."
+  on_chain: "Points both teams score on the chain."
+  off_chain: "Points known to be off the chain, such as technical free throws by the team without the ball."
+  final_points: "Both teams' final scores added together, as passed in."
+  gap: "final_points less on_chain and off_chain; 0 when the game rebuilds."
 defense_vs_position:
   season: Season of the plays, keyed as the source pbp keys it (CFB and NFL starting year).
   team_id: 'The DEFENSE, as text: its ESPN team id (CFB def_pos_team_id) or its nflverse abbreviation (NFL defteam).'
@@ -47991,6 +48094,30 @@ load_ncaa_baseball_pbp:
   scoring_runners: List of runner names who scored on the play.
   strikeout_type: 'How the strikeout ended: ''swinging'' or ''looking''.'
   unearned: Whether the run(s) on the play were scored as unearned.
+load_ncaa_baseball_player_batting_from_pbp:
+  contest_id: stats.ncaa.org contest id of the game.
+  game_date: Date of the game as the NCAA page writes it.
+  team: School name as the play-by-play writes it.
+  team_id: stats.ncaa.org id of the team that season.
+  number: Uniform number the box page lists for the player.
+  name: Player name the box page lists.
+  position: Position the box page lists for the player.
+  pa: Plate appearances found in the plays.
+  ab: At bats found in the plays.
+  r: Runs scored by the player in the plays.
+  h: Hits found in the plays.
+  2b: Doubles hit by the batter.
+  3b: Triples hit by the batter.
+  hr: Home runs hit by the batter.
+  rbi: Runs batted in credited in the play text.
+  bb: Walks drawn by the batter.
+  hbp: Times the batter was hit by a pitch.
+  k: Times the batter struck out.
+  sf: Sacrifice flies hit by the batter.
+  sh: Sacrifice hits (bunts) laid down by the batter.
+  sb: Stolen bases on plays of their own; steals inside another play are missed.
+  cs: Times the runner was caught stealing; undercounted, because one inside another play is missed.
+  season: Calendar year the season was played in.
 load_ncaa_baseball_player_stats:
   2b: Doubles hit by the batter.
   2b_a: Doubles allowed by the pitcher.
@@ -84513,12 +84640,16 @@ nba_player_war:
     (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement
     level; a season''s war adds up to the league''s wins minus a team of replacement players'' (.189 NBA 2024-25, .104 WNBA 2025).'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
-    are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread
-    is the source uncertainty.'
+    are held fixed, so this is the sampling uncertainty of the team side and the playing time and leaves out the uncertainty in
+    the rating itself. The war_bpm / war_rapm / war_boban spread shows how far the sources disagree. Tested for WAR from adjusted
+    RAPM alone, one of the three ratings war averages: with the rating refitted on each half of 2025 and 2026 (its prior on half
+    of the season before), the gap between a player''s two halves fell inside its 90% range for 50-52% of NBA and 69% of WNBA regulars
+    (poss of at least 775 / 400 in each half), against 86-91% and 91-99% with the rating held fixed. The coverage of the published three-rating war is not known.'
   war_bpm: war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up
     to the same league total.
   war_rapm: war from rating_rapm alone.
@@ -84569,12 +84700,16 @@ wnba_player_war:
     (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement
     level; a season''s war adds up to the league''s wins minus a team of replacement players'' (.189 NBA 2024-25, .104 WNBA 2025).'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
-    are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread
-    is the source uncertainty.'
+    are held fixed, so this is the sampling uncertainty of the team side and the playing time and leaves out the uncertainty in
+    the rating itself. The war_bpm / war_rapm / war_boban spread shows how far the sources disagree. Tested for WAR from adjusted
+    RAPM alone, one of the three ratings war averages: with the rating refitted on each half of 2025 and 2026 (its prior on half
+    of the season before), the gap between a player''s two halves fell inside its 90% range for 50-52% of NBA and 69% of WNBA regulars
+    (poss of at least 775 / 400 in each half), against 86-91% and 91-99% with the rating held fixed. The coverage of the published three-rating war is not known.'
   war_bpm: war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up
     to the same league total.
   war_rapm: war from rating_rapm alone.
@@ -84623,12 +84758,14 @@ mbb_player_war:
     (REPLACEMENT_LEVEL; MBB -1.66, WBB -1.99 per 100). A season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement against an average D1 schedule: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; MBB 38.91,
     WBB 47.10). 0 at replacement level; a replacement team wins about .35.'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
     are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate''s adjusted
-    net rating is the adjusted rating plus the change in the raw one); box BPM''s own sampling error is in no column.'
+    net rating is the adjusted rating plus the change in the raw one). It leaves out the uncertainty in box BPM itself; no
+    column gives that, and the coverage has not been tested.'
   vorp_rank: Rank of vorp within the season among every player (1 = most; ties average); null under 10 players.
   war_rank: Rank of war within the season among every player (1 = most; ties average); null under 10 players.
   vorp_pct: 'Percentile of vorp within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null.'
@@ -84729,12 +84866,14 @@ wbb_player_war:
     (REPLACEMENT_LEVEL; MBB -1.66, WBB -1.99 per 100). A season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement against an average D1 schedule: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; MBB 38.91,
     WBB 47.10). 0 at replacement level; a replacement team wins about .35.'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
     are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate''s adjusted
-    net rating is the adjusted rating plus the change in the raw one); box BPM''s own sampling error is in no column.'
+    net rating is the adjusted rating plus the change in the raw one). It leaves out the uncertainty in box BPM itself; no
+    column gives that, and the coverage has not been tested.'
   vorp_rank: Rank of vorp within the season among every player (1 = most; ties average); null under 10 players.
   war_rank: Rank of war within the season among every player (1 = most; ties average); null under 10 players.
   vorp_pct: 'Percentile of vorp within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null.'
@@ -90279,14 +90418,16 @@ team_core/rugby_league:
 team_core/volleyball:
     nickname: 'Nickname ESPN gives the team, often the same as its name.'
     alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+scoreboard/golf:
+  event_id: ESPN event (tournament) id.
 # ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
 # through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:
-  event_id: ESPN event (tournament) id, as a string.
+  event_id: ESPN event (tournament) id.
   event_name: Tournament name (e.g. "Masters Tournament").
   event_date: Tournament start date, ISO 8601 UTC as ESPN sends it.
   event_status: Tournament status name (e.g. "STATUS_FINAL", "STATUS_IN_PROGRESS", "STATUS_SCHEDULED").
-  player_id: ESPN golfer (athlete) id, as a string.
+  player_id: ESPN golfer (athlete) id.
   player_name: Golfer's display name.
   player_short_name: Golfer's short name (e.g. "R. McIlroy").
   country: Country the golfer represents, from the flag ESPN shows beside the name.
@@ -93217,30 +93358,30 @@ espn_mbb_pbp:
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
-  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  shooter_player_name: "Box-score display name of ``shooter_player_id``."
-  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  assist_player_name: "Box-score display name of ``assist_player_id``."
-  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  block_player_name: "Box-score display name of ``block_player_id``."
-  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  steal_player_name: "Box-score display name of ``steal_player_id``."
-  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  turnover_player_name: "Box-score display name of ``turnover_player_id``."
-  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  foul_player_name: "Box-score display name of ``foul_player_id``."
-  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  rebound_player_name: "Box-score display name of ``rebound_player_id``."
-  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
-  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
-  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``; for a player the box score leaves out, the name the play text gives."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``; for a player the box score leaves out, the name the play text gives."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``; for a player the box score leaves out, the name the play text gives."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``; for a player the box score leaves out, the name the play text gives."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``; for a player the box score leaves out, the name the play text gives."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``; for a player the box score leaves out, the name the play text gives."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``; for a player the box score leaves out, the name the play text gives."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
-  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
-  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
   is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
@@ -93259,9 +93400,10 @@ espn_mbb_pbp:
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93323,13 +93465,13 @@ espn_mbb_pbp:
     ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass,
     lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds,
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
-    excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
+    illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row
     in the game''s play order is a college steal row. False otherwise. The 2003-08 seasons log no turnover rows, so their steals link to none.'
   is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text
     that starts ``Team``; False otherwise.'
-  violation_type: 'Violation kind from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, lane or no_violation;
-    null on any other row.'
+  violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
+    illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
     on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first
@@ -93410,30 +93552,30 @@ espn_nba_pbp:
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
-  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  shooter_player_name: "Box-score display name of ``shooter_player_id``."
-  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  assist_player_name: "Box-score display name of ``assist_player_id``."
-  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  block_player_name: "Box-score display name of ``block_player_id``."
-  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  steal_player_name: "Box-score display name of ``steal_player_id``."
-  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  turnover_player_name: "Box-score display name of ``turnover_player_id``."
-  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  foul_player_name: "Box-score display name of ``foul_player_id``."
-  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  rebound_player_name: "Box-score display name of ``rebound_player_id``."
-  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
-  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
-  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``; for a player the box score leaves out, the name the play text gives."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``; for a player the box score leaves out, the name the play text gives."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``; for a player the box score leaves out, the name the play text gives."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``; for a player the box score leaves out, the name the play text gives."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``; for a player the box score leaves out, the name the play text gives."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``; for a player the box score leaves out, the name the play text gives."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``; for a player the box score leaves out, the name the play text gives."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
-  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
-  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
   is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
@@ -93452,9 +93594,10 @@ espn_nba_pbp:
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93516,12 +93659,12 @@ espn_nba_pbp:
     ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass,
     lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds,
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
-    excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
+    illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
   is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text
     that starts ``Team``; False otherwise.'
-  violation_type: 'Violation kind from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, lane or no_violation;
-    null on any other row.'
+  violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
+    illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
     on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first
@@ -93602,30 +93745,30 @@ espn_wbb_pbp:
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
-  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  shooter_player_name: "Box-score display name of ``shooter_player_id``."
-  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  assist_player_name: "Box-score display name of ``assist_player_id``."
-  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  block_player_name: "Box-score display name of ``block_player_id``."
-  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  steal_player_name: "Box-score display name of ``steal_player_id``."
-  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  turnover_player_name: "Box-score display name of ``turnover_player_id``."
-  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  foul_player_name: "Box-score display name of ``foul_player_id``."
-  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  rebound_player_name: "Box-score display name of ``rebound_player_id``."
-  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
-  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
-  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``; for a player the box score leaves out, the name the play text gives."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``; for a player the box score leaves out, the name the play text gives."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``; for a player the box score leaves out, the name the play text gives."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``; for a player the box score leaves out, the name the play text gives."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``; for a player the box score leaves out, the name the play text gives."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``; for a player the box score leaves out, the name the play text gives."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``; for a player the box score leaves out, the name the play text gives."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
-  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
-  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
   is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
@@ -93644,9 +93787,10 @@ espn_wbb_pbp:
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93708,13 +93852,13 @@ espn_wbb_pbp:
     ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass,
     lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds,
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
-    excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
+    illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer (NBA / WNBA), or the next row
     in the game''s play order is a college steal row. False otherwise. The 2004-08 seasons log no turnover rows, so their steals link to none.'
   is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text
     that starts ``Team``; False otherwise.'
-  violation_type: 'Violation kind from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, lane or no_violation;
-    null on any other row.'
+  violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
+    illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
     on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first
@@ -93795,30 +93939,30 @@ espn_wnba_pbp:
   game_spread: The home team's line as ESPN gives it (negative = home favored, e.g. -5.5), the negation of home_team_spread. Null when the game has no line.
   home_favorite: TRUE when the home team is favored by the line (game_spread < 0, so home_team_spread > 0; a pick'em keeps the stored flag). Null when the game has no line.
   home_team_spread: The line as the expected home margin (positive = home favored, negative = away favored). Null when the game has no line.
-  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  shooter_player_name: "Box-score display name of ``shooter_player_id``."
-  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  assist_player_name: "Box-score display name of ``assist_player_id``."
-  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  block_player_name: "Box-score display name of ``block_player_id``."
-  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  steal_player_name: "Box-score display name of ``steal_player_id``."
-  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  turnover_player_name: "Box-score display name of ``turnover_player_id``."
-  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  foul_player_name: "Box-score display name of ``foul_player_id``."
-  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  rebound_player_name: "Box-score display name of ``rebound_player_id``."
-  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_in_player_name: "Box-score display name of ``sub_in_player_id``."
-  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  sub_out_player_name: "Box-score display name of ``sub_out_player_id``."
-  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  shooter_player_id: "ESPN athlete id of the player who took the shot, field goal or free throw: ``athlete_id_1`` on a shooting play; null on a make the text credits to no shooter (``team makes ... (X assists)``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  shooter_player_name: "Box-score display name of ``shooter_player_id``; for a player the box score leaves out, the name the play text gives."
+  assist_player_id: "ESPN athlete id of the passer credited with the assist on a made field goal: ``athlete_id_2`` (the text's ``(X assists)`` / ``Assisted by X.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  assist_player_name: "Box-score display name of ``assist_player_id``; for a player the box score leaves out, the name the play text gives."
+  block_player_id: "ESPN athlete id of the player who blocked the shot: ``athlete_id_2`` on a missed NBA / WNBA field goal (``X blocks Y's ...``), ``athlete_id_1`` on a college ``Block Shot`` row (``X Block.``). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  block_player_name: "Box-score display name of ``block_player_id``; for a player the box score leaves out, the name the play text gives."
+  steal_player_id: "ESPN athlete id of the player credited with the steal: ``athlete_id_2`` on an NBA / WNBA turnover (``(X steals)``), ``athlete_id_1`` on a college ``Steal`` row (``X Steal.``) and on an older turnover that lists the stealer first. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  steal_player_name: "Box-score display name of ``steal_player_id``; for a player the box score leaves out, the name the play text gives."
+  turnover_player_id: "ESPN athlete id of the player charged with the turnover: ``athlete_id_1`` on a turnover play (``athlete_id_2`` when an older play lists the stealer first). The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  turnover_player_name: "Box-score display name of ``turnover_player_id``; for a player the box score leaves out, the name the play text gives."
+  foul_player_id: "ESPN athlete id of the player charged with the foul (personal, shooting, offensive, loose ball, blocking, take, technical, flagrant): ``athlete_id_1`` on a foul play (``X personal foul`` / ``Foul on X.``); ESPN does not name the player fouled. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  foul_player_name: "Box-score display name of ``foul_player_id``; for a player the box score leaves out, the name the play text gives."
+  rebound_player_id: "ESPN athlete id of the rebounder: ``athlete_id_1`` on an offensive or defensive rebound; null on a team rebound. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  rebound_player_name: "Box-score display name of ``rebound_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_in_player_id: "ESPN athlete id of the player entering the game: ``athlete_id_1`` on an NBA / WNBA substitution (``X enters the game for Y``); the player of a college ``X subbing in for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_in_player_name: "Box-score display name of ``sub_in_player_id``; for a player the box score leaves out, the name the play text gives."
+  sub_out_player_id: "ESPN athlete id of the player leaving the game: ``athlete_id_2`` on an NBA / WNBA substitution; the player of a college ``X subbing out for TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  sub_out_player_name: "Box-score display name of ``sub_out_player_id``; for a player the box score leaves out, the name the play text gives."
+  jump_ball_winner_player_id: "ESPN athlete id of the jumper who won the jump ball: on an NBA / WNBA jump ball (``A vs. B (C gains possession)``), the jumper (``athlete_id_1`` or ``athlete_id_2``) on the box-score team of the recoverer C, null when no player gains possession; the player of a college ``Jump Ball won by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_winner_player_name: "Box-score display name of ``jump_ball_winner_player_id``."
-  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text fills it only where the slot is empty, and only with a player in the game's box score."
+  jump_ball_loser_player_id: "ESPN athlete id of the jumper who lost the jump ball: on an NBA / WNBA jump ball, the other jumper (not on the recoverer's team), null when no player gains possession; the player of a college ``Jump Ball lost by TEAM`` row. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
   jump_ball_loser_player_name: "Box-score display name of ``jump_ball_loser_player_id``."
-  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text fills it only where the slot is empty, and only with a player in the game's box score."
-  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``."
+  jump_ball_recoverer_player_id: "ESPN athlete id of the player who gained possession off the jump ball (the winner's teammate): ``athlete_id_3`` (``(C gains possession)``); NBA / WNBA only. The play text decides it where the slot is empty or the row is typed as another event, and only with a player in the game's box score."
+  jump_ball_recoverer_player_name: "Box-score display name of ``jump_ball_recoverer_player_id``; for a player the box score leaves out, the name the play text gives."
   shot_distance: "Field-goal distance in feet: the play text's ``N-foot``, else the distance from the hoop by ESPN's shot coordinates, truncated to whole feet (within a foot of the text where both exist); null on free throws, non-shots and unlocated shots."
   is_field_goal: 'True on a field-goal attempt: a play ESPN marks ``shooting_play`` that is not a free throw. False otherwise.'
   is_made_shot: True on a made field goal (a field-goal attempt ESPN marks ``scoring_play``); False otherwise, free throws
@@ -93837,9 +93981,10 @@ espn_wnba_pbp:
   is_timeout: True on a timeout row (``type_text`` names a timeout, official and TV timeouts included) that is no turnover;
     False otherwise.
   is_steal: 'True on a steal: a college ``Steal`` row (older WBB types it ``Lost Ball Turnover``, text ``X Steal.``), or an
-    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
+    NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``, ``Y lost ball turnover X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93901,12 +94046,12 @@ espn_wnba_pbp:
     ``Lost Ball Turnover``): offensive_goaltending, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, bad_pass,
     lost_ball, offensive_foul, shot_clock, traveling, backcourt, three_seconds, five_seconds, eight_seconds, ten_seconds,
     palming, double_dribble, discontinued_dribble, kicked_ball, inbound, lane_violation, jump_ball_violation, illegal_assist,
-    excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
+    illegal_screen, basket_from_below, too_many_players, excess_timeout or out_of_bounds; unspecified when neither names one; null off turnovers.'
   is_live_ball_turnover: 'True on a turnover the other team stole: its text names the stealer. False otherwise.'
   is_team_turnover: 'True on a turnover charged to the team: no athlete_id_1 in a game whose plays name athletes, or text
     that starts ``Team``; False otherwise.'
-  violation_type: 'Violation kind from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending, lane or no_violation;
-    null on any other row.'
+  violation_type: 'Violation kind, from the text first, then from ``type_text``: kicked_ball, delay_of_game, defensive_goaltending,
+    illegal_defense, jump_ball, lane, double_lane or no_violation; null on any other row, a violation scored as a turnover included.'
   timeout_type: 'Timeout kind: official (an official or TV timeout), short, or full (full or regular); null off timeouts and
     on a timeout that names no kind.'
   challenge_outcome: 'Ruling on a challenge or review row: overturned, stands (upheld) or supported, read from the text first
@@ -95175,8 +95320,8 @@ add_ctg_shot_zones:
   turnover_type_std: Canonical turnover type from ``sub_type``, the ESPN vocabulary (bad_pass, lost_ball, traveling, shot_clock,
     offensive_foul, also for a bare ``Foul``, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, backcourt,
     three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound,
-    lane_violation, jump_ball_violation, illegal_assist, excess_timeout, offensive_goaltending or out_of_bounds); unspecified
-    when it names none; null off turnovers.
+    lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout,
+    offensive_goaltending or out_of_bounds); unspecified when it names none; null off turnovers.
   is_live_ball_turnover: True on a turnover whose next row in the event order is a steal row; False otherwise.
   is_team_turnover: 'True on a turnover charged to the team: a ``person_id`` set and either equal to ``team_id`` or with ``team_id``
     0 (the team''s id is in ``person_id``); False otherwise.'
@@ -101494,8 +101639,8 @@ decompose_college_baseball_plays:
     (1-2 KBFX).").
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
-  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present,
-    else from the "to <location>" phrase (e.g., "left field").
+  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present
+    (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field").
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
@@ -101503,20 +101648,24 @@ decompose_college_baseball_plays:
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
   is_double_play: True when the description mentions a double play.
   is_hit: True when the batter got a hit (single, double, triple or home run).
-  is_out: True when the batter was put out on the play, including strikeouts and double plays.
-  is_sacrifice: True when the description marks the play as a sacrifice ("sac" or "sacrifice").
-  outs_on_play: Number of outs recorded on the play, counting the batter's out and any runner outs in later clauses.
+  is_out: True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row
+    of their own.
+  is_sacrifice: True when the description marks the play as a sacrifice (the scorer's "SAC" or "SF" tag, or "sacrifice fly"
+    / "sacrifice bunt").
+  outs_on_play: Number of outs recorded on the play, counting the batter's out (also one made after reaching base) and any
+    runner outs in later clauses.
   pitch_sequence: Pitch-by-pitch letter code following the count in the description (e.g., "KBFX"); null when no count is given.
   play_number: Sequence number of the play within the game; defaults to the 1-based position of the row in the input when none
     is supplied.
   play_type: Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base",
-    "substitution", or "unknown" when no pattern matches.
+    "caught_stealing", "pickoff" or "substitution"; "other" for a row that is not a play (a mound visit, a replay review,
+    inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true.
   rbi: Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0
     when absent).
   runners_advanced: List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second").
   runs_scored: 'Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring
     or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score.'
-  sac_type: Kind of sacrifice, "bunt" or "fly", when detectable from the text; null otherwise.
+  sac_type: Kind of sacrifice, "bunt" or "fly"; null when the play is not one.
   score_away: Away team's score on the row, taken from score_away or parsed from the first half of a combined "away-home" score
     string (e.g., "3-2").
   score_home: Home team's score on the row, taken from score_home or parsed from the second half of a combined "away-home" score
@@ -108089,3 +108238,1440 @@ cricsheet_venues:
 cricsheet_venue_names:
   venue_id: Register id of the venue.
   name: Another name the venue has gone by.
+alltimeleadersgrids/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  blk: Blocked shots, in the unit `per_mode_simple` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple` selects.
+  fgm: Field goals made, in the unit `per_mode_simple` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple` selects.
+  ftm: Free throws made, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  oreb: Offensive rebounds, in the unit `per_mode_simple` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  stl: Steals, in the unit `per_mode_simple` selects.
+  tov: Turnovers, in the unit `per_mode_simple` selects.
+assistleaders/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+boxscoreadvancedv2/nbagl:
+  TeamStats.min: Minutes played by the team's players together, as MM:SS text.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreadvancedv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorefourfactorsv2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsFourFactors.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorefourfactorsv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorehustlev2/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together in the game.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played in the game.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+boxscorematchupsv3/nbagl:
+  away_team_id: NBA Stats id of the away team.
+  home_team_id: NBA Stats id of the home team.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+boxscoremiscv2/nbagl:
+  blk: Blocked shots in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsMisc.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoremiscv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreplayertrackv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorescoringv2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsScoring.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorescoringv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoresummaryv2/nbagl:
+  InactivePlayers.first_name: Player's first name.
+  InactivePlayers.last_name: Player's last name.
+  first_name: Official's first name.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  home_team_id: NBA Stats id of the home team.
+  last_name: Official's last name.
+  league_id: League id; 20 is the G League.
+  player_id: NBA Stats id of the player.
+  pts: Points scored in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoresummaryv3/nbagl:
+  Officials.first_name: Official's first name.
+  Officials.person_id: NBA Stats id of the official.
+  away_team_id: NBA Stats id of the away team.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  person_id: NBA Stats id of the player.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoretraditionalv2/nbagl:
+  PlayerStats.min: Minutes played, as MM:SS text.
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played by the team's players together, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoretraditionalv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreusagev2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsUsage.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreusagev3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonallplayers/nbagl:
+  person_id: NBA Stats id of the player.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonplayerinfo/nbagl:
+  ast: Assists per game.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  person_id: NBA Stats id of the player.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonplayoffseries/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  home_team_id: NBA Stats id of the home team.
+commonteamroster/nbagl:
+  first_name: Coach's first name.
+  last_name: Coach's last name.
+  nickname: First name the player goes by, such as AJ.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  team_id: NBA Stats id of the team.
+commonteamyears/nbagl:
+  league_id: League id; 20 is the G League.
+  team_id: NBA Stats id of the team.
+cumestatsteam/nbagl:
+  TotalTeamStats.gs: Games started, summed over the team's players (five a game).
+  ast: Assists over the games requested.
+  blk: Blocked shots over the games requested.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted over the games requested.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted over the games requested.
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  nickname: Team's name without the city; blank on the row whose `city` is OPPONENTS.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed over the games requested.
+  player: Player's full name.
+  pts: Points scored over the games requested.
+  stl: Steals over the games requested.
+  team_id: NBA Stats id of the team.
+  w: Games won, out of the games the row covers.
+draftcombinestats/nbagl:
+  first_name: Player's first name.
+  last_name: Player's last name.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+fantasywidget/nbagl:
+  ast: Assists per game.
+  blk: Blocked shots per game.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted per game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted per game.
+  gp: Games played over the span the row covers.
+  min: Minutes played per game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  stl: Steals per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers per game.
+franchisehistory/nbagl:
+  league_id: League id; 20 is the G League.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+franchiseleaders/nbagl:
+  ast: Assists for the franchise by its career assists leader.
+  blk: Blocked shots for the franchise by its career blocks leader.
+  pts: Points scored for the franchise by its career scoring leader.
+  reb: Rebounds for the franchise by its career rebounds leader.
+  stl: Steals for the franchise by its career steals leader.
+  team_id: NBA Stats id of the team.
+franchiseleaderswrank/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  league_id: League id; 20 is the G League.
+  minutes: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  player: Player's full name.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode` selects.
+franchiseplayers/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  league_id: League id; 20 is the G League.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player: Player's full name.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+gamerotation/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  person_id: NBA Stats id of the player.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+homepagev2/nbagl:
+  ast: Assists, the stat the players are ranked on.
+  blk: Blocked shots, the stat the players are ranked on.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  ft_pct: Share of free throws made, 0 to 1.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, the stat the players are ranked on.
+  reb: Total rebounds, the stat the players are ranked on.
+  stl: Steals, the stat the players are ranked on.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+hustlestatsboxscore/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  minutes: Minutes played in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+infographicfanduelplayer/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers in the game.
+leaderstiles/nbagl:
+  AllTimeSeasonHigh.team_name: Team's name without the city, such as Skyhawks.
+  LowSeasonHigh.team_name: Team's name without the city, such as Skyhawks.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, the stat the players are ranked on.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+leaguedashlineups/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashplayerbiostats/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leaguedashplayerclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashplayershotlocations/nbagl:
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leaguedashplayerstats/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashteamclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashteamshotlocations/nbagl:
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+leaguedashteamstats/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguegamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers in the game.
+leagueleaders/nbagl:
+  ast: Assists, in the unit `per_mode48` selects.
+  blk: Blocked shots, in the unit `per_mode48` selects.
+  dreb: Defensive rebounds, in the unit `per_mode48` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode48` selects.
+  fgm: Field goals made, in the unit `per_mode48` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode48` selects.
+  ftm: Free throws made, in the unit `per_mode48` selects.
+  gp: Games played over the span the row covers.
+  min: Minutes played, in the unit `per_mode48` selects.
+  oreb: Offensive rebounds, in the unit `per_mode48` selects.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode48` selects.
+  reb: Total rebounds, in the unit `per_mode48` selects.
+  stl: Steals, in the unit `per_mode48` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode48` selects.
+leaguelineupviz/nbagl:
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leagueplayerondetails/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguestandingsv3/nbagl:
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+playbyplayv2/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+playercareerstats/nbagl:
+  CareerTotalsAllStarSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  CareerTotalsRegularSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  CareerTotalsShowcaseSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  SeasonRankingsPostSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsPostSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  ast: Assists, in the unit `per_mode36` selects.
+  blk: Blocked shots, in the unit `per_mode36` selects.
+  dreb: Defensive rebounds, in the unit `per_mode36` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode36` selects.
+  fgm: Field goals made, in the unit `per_mode36` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode36` selects.
+  ftm: Free throws made, in the unit `per_mode36` selects.
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  league_id: League id; 20 is the G League.
+  min: Minutes played, in the unit `per_mode36` selects.
+  oreb: Offensive rebounds, in the unit `per_mode36` selects.
+  pf: Personal fouls committed, in the unit `per_mode36` selects.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode36` selects.
+  reb: Total rebounds, in the unit `per_mode36` selects.
+  season_id: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode36` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode36` selects.
+playerdashboardbyclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbygamesplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbygeneralsplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbylastngames/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyopponent/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyshootingsplits/nbagl:
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+playerdashboardbyteamperformance/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyyearoveryear/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerestimatedmetrics/nbagl:
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played per game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerfantasyprofile/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerfantasyprofilebargraph/nbagl:
+  ast: Assists per game.
+  blk: Blocked shots per game.
+  fg_pct: Share of field goals made, 0 to 1.
+  ft_pct: Share of free throws made, 0 to 1.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  stl: Steals per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers per game.
+playergamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  stl: Steals in the game.
+  tov: Turnovers in the game.
+playergamelogs/nbagl:
+  ast: Assists, in the unit `per_mode_simple_nullable` selects.
+  blk: Blocked shots, in the unit `per_mode_simple_nullable` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple_nullable` selects.
+  fgm: Field goals made, in the unit `per_mode_simple_nullable` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple_nullable` selects.
+  ftm: Free throws made, in the unit `per_mode_simple_nullable` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, in the unit `per_mode_simple_nullable` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple_nullable` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_simple_nullable` selects.
+  pts: Points scored, in the unit `per_mode_simple_nullable` selects.
+  reb: Total rebounds, in the unit `per_mode_simple_nullable` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_simple_nullable` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple_nullable` selects.
+playerindex/nbagl:
+  ast: Assists per game.
+  person_id: NBA Stats id of the player.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+playerprofilev2/nbagl:
+  SeasonRankingsPostSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsPostSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  ast: Assists, in the unit `per_mode36` selects.
+  blk: Blocked shots, in the unit `per_mode36` selects.
+  dreb: Defensive rebounds, in the unit `per_mode36` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode36` selects.
+  fgm: Field goals made, in the unit `per_mode36` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode36` selects.
+  ftm: Free throws made, in the unit `per_mode36` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  league_id: League id; 20 is the G League.
+  min: Minutes played, in the unit `per_mode36` selects.
+  oreb: Offensive rebounds, in the unit `per_mode36` selects.
+  pf: Personal fouls committed, in the unit `per_mode36` selects.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode36` selects.
+  reb: Total rebounds, in the unit `per_mode36` selects.
+  season_id: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode36` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode36` selects.
+playervsplayer/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  first_name: Player's first name.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  last_name: Player's last name.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+shotchartdetail/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+shotchartleaguewide/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+shotchartlineupdetail/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+teamdashboardbyclutch/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbygamesplits/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbygeneralsplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbylastngames/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyopponent/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyshootingsplits/nbagl:
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+teamdashboardbyteamperformance/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyyearoveryear/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashlineups/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdetails/nbagl:
+  nickname: Team's name without the city, such as Lakers.
+  player: Player's full name.
+  team_id: NBA Stats id of the team.
+teamestimatedmetrics/nbagl:
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamgamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  l: Team's losses in the season so far, this game included.
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers in the game.
+  w: Team's wins in the season so far, this game included.
+  w_pct: Team's winning share in the season so far, this game included, 0 to 1.
+teamgamelogs/nbagl:
+  ast: Assists, in the unit `per_mode_simple_nullable` selects.
+  blk: Blocked shots, in the unit `per_mode_simple_nullable` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple_nullable` selects.
+  fgm: Field goals made, in the unit `per_mode_simple_nullable` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple_nullable` selects.
+  ftm: Free throws made, in the unit `per_mode_simple_nullable` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, in the unit `per_mode_simple_nullable` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple_nullable` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_simple_nullable` selects.
+  pts: Points scored, in the unit `per_mode_simple_nullable` selects.
+  reb: Total rebounds, in the unit `per_mode_simple_nullable` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_simple_nullable` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple_nullable` selects.
+teaminfocommon/nbagl:
+  l: Games lost, out of the games the row covers.
+  league_id: League id; 20 is the G League.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+  w: Games won, out of the games the row covers.
+teamplayerdashboard/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamplayeronoffdetails/nbagl:
+  OverallTeamPlayerOnOffDetails.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamplayeronoffsummary/nbagl:
+  OverallTeamPlayerOnOffSummary.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamvsplayer/nbagl:
+  ShotAreaOverall.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ShotDistanceOverall.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamyearbyyearstats/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  blk: Blocked shots, in the unit `per_mode_simple` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple` selects.
+  fgm: Field goals made, in the unit `per_mode_simple` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple` selects.
+  ftm: Free throws made, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  oreb: Offensive rebounds, in the unit `per_mode_simple` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple` selects.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  stl: Steals, in the unit `per_mode_simple` selects.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple` selects.

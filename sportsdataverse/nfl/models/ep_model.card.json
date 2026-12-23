@@ -1,0 +1,26 @@
+{
+  "model_type": "ep_model",
+  "features": [
+    "half_seconds_remaining",
+    "yardline_100",
+    "home",
+    "retractable",
+    "dome",
+    "outdoors",
+    "ydstogo",
+    "era0",
+    "era1",
+    "era2",
+    "era3",
+    "era4",
+    "down1",
+    "down2",
+    "down3",
+    "down4",
+    "posteam_timeouts_remaining",
+    "defteam_timeouts_remaining"
+  ],
+  "num_boost_round": 525,
+  "sha256": "5fa5abcbc4cde77adb8bafdf6679e0172f10e6762629d59a7d290e40fc7f7521",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

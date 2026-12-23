@@ -1,10 +1,37 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: team_roster–unit_ratings"
-sidebar_label: "HockeyTech / LeagueStat: team_roster–unit_ratings"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: streaks–unit_ratings"
+sidebar_label: "HockeyTech / LeagueStat: streaks–unit_ratings"
 sidebar_position: 3
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: team_roster–unit_ratings — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: streaks–unit_ratings — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: team_roster–unit_ratings
+# PWHL — additional Python functions — HockeyTech / LeagueStat: streaks–unit_ratings
+
+### pwhl_streaks {#pwhl_streaks}
+
+`pwhl_streaks(return_as_pandas: 'bool' = False) -> 'Any'`
+
+Current PWHL player/team streaks — **non-functional: no such upstream view**.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `return_as_pandas` | `bool` | `False` | If `True` return a `pandas.DataFrame` instead of a `polars.DataFrame`. |
+
+**Returns**
+
+An empty frame (the upstream view does not exist).
+
+**Example**
+
+```python
+from sportsdataverse.pwhl import pwhl_streaks
+df = pwhl_streaks()
+
+# Next step
+
+print(df.shape)
+```
 
 ### pwhl_team_roster {#pwhl_team_roster}
 

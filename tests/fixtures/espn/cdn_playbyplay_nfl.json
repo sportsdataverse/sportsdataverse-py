@@ -1,0 +1,4135 @@
+{
+ "gameId": 401671881,
+ "gamepackageJSON": {
+  "news": {
+   "link": {
+    "isExternal": false,
+    "shortText": "All News",
+    "rel": [
+     "index",
+     "desktop",
+     "league"
+    ],
+    "language": "en-US",
+    "href": "https://www.espn.com/nfl/",
+    "text": "All NFL News",
+    "isPremium": false
+   },
+   "header": "NFL News",
+   "articles": [
+    {
+     "contentKey": "50860455-1-6-1",
+     "images": [
+      {
+       "dataSourceIdentifier": "6e90ae5da983a",
+       "name": "Orlando Brown [1296x729]",
+       "alt": "Orlando Brown rents out multiple movie theaters to play the holiday classics",
+       "width": 1296,
+       "caption": "With popcorn and soda in hand, Bengals OT Orlando Brown Jr. is ready to bond with teammates in front of a big screen at a theater he rented out.",
+       "id": 50863076,
+       "type": "header",
+       "credit": "Ben Baby-ESPN",
+       "url": "https://a.espncdn.com/photo/2026/1223/r1763472_1296x729_16-9.jpg",
+       "height": 729
+      },
+      {
+       "dataSourceIdentifier": "bc3333ad7defc",
+       "name": "Orlando Brown Jr. [1296x729]",
+       "width": 1296,
+       "caption": "Brown has helped the Bengals get in position to challenge for the AFC North title, and he knows how important camaraderie is to winning.",
+       "id": 50862421,
+       "type": "header",
+       "credit": "Katie Stratman-Imagn Images",
+       "url": "https://a.espncdn.com/photo/2026/1222/r1763445_1296x729_16-9.jpg",
+       "height": 729
+      }
+     ],
+     "dataSourceIdentifier": "d20913ec7d4a3",
+     "description": "Offensive tackle Orlando Brown rents a theater and plays holiday classics to bond with his teammates.",
+     "published": "2026-12-23T02:02:40Z",
+     "type": "Story",
+     "nowId": "1-50860455",
+     "premium": false,
+     "links": {
+      "app": {
+       "sportscenter": {
+        "href": "sportscenter://x-callback-url/showStory?uid=50860455"
+       }
+      },
+      "web": {
+       "href": "https://www.espn.com/nfl/story/_/id/50860455/bengals-orlando-brown-movies-holiday-spirit"
+      },
+      "mobile": {
+       "href": "http://m.espn.go.com/nfl/story?storyId=50860455"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/sports/news/50860455"
+       }
+      }
+     },
+     "id": 50860455,
+     "lastModified": "2026-12-23T02:02:40Z",
+     "categories": [
+      {
+       "uid": "s:20~l:28",
+       "sportId": 28,
+       "leagueId": 28,
+       "league": {
+        "description": "NFL",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         }
+        },
+        "id": 28,
+        "abbreviation": "NFL"
+       },
+       "guid": "ad4c3bd2-ddb6-3f8c-8abf-744855a08fa4",
+       "description": "NFL",
+       "id": 9572,
+       "type": "league"
+      },
+      {
+       "uid": "s:20~l:28~t:4",
+       "sportId": 28,
+       "teamId": 4,
+       "guid": "75b8623b-8926-b411-0476-3d3602b78523",
+       "description": "Cincinnati Bengals",
+       "id": 2664,
+       "team": {
+        "shortDisplayName": "Bengals",
+        "description": "Cincinnati Bengals",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/cin/cincinnati-bengals"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/cin/cincinnati-bengals"
+          }
+         }
+        },
+        "id": 4,
+        "abbreviation": "CIN"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:20~l:28~a:3116370",
+       "sportId": 28,
+       "athleteId": 3116370,
+       "athlete": {
+        "description": "Orlando Brown Jr",
+        "links": {
+         "web": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/3116370/orlando-brown-jr"
+          }
+         },
+         "mobile": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/3116370/orlando-brown-jr"
+          }
+         }
+        },
+        "id": 3116370
+       },
+       "guid": "7f437aca-e5ab-43fc-4386-59e808027d9d",
+       "description": "Orlando Brown Jr",
+       "id": 188110,
+       "type": "athlete"
+      },
+      {
+       "contributor": {
+        "description": "Ben Baby",
+        "id": 3821
+       },
+       "guid": "5ba7177a-701a-3abe-bdcd-f4d70f8c4cb0",
+       "description": "Ben Baby",
+       "id": 698667,
+       "type": "contributor",
+       "slug": "ben-baby"
+      }
+     ],
+     "headline": "How renting a theater has become a Bengals holiday tradition",
+     "byline": "Ben Baby"
+    },
+    {
+     "contentKey": "50859047-1-6-1",
+     "images": [
+      {
+       "dataSourceIdentifier": "69f92b7d5d888",
+       "name": "Christian Schotty [608x342]",
+       "width": 608,
+       "caption": "Coach Brian Schottenheimer, right, relieved playcalling duties from first-year DC Christian Parker, left, and gave them to Mike Pettine.",
+       "id": 50860992,
+       "type": "header",
+       "credit": "Kirby Lee-Imagn Images",
+       "url": "https://a.espncdn.com/photo/2026/1222/r1763361_608x342_16-9.jpg",
+       "height": 342
+      },
+      {
+       "dataSourceIdentifier": "898a039e3241f",
+       "name": "DeMarvion Overshown [608x342]",
+       "width": 608,
+       "caption": "Linebacker DeMarvion Overshown's future with the Cowboys is uncertain as he heads toward free agency.",
+       "id": 50861030,
+       "type": "header",
+       "credit": "Kevin Jairaj-Imagn Images",
+       "url": "https://a.espncdn.com/photo/2026/1222/r1763366_608x342_16-9.jpg",
+       "height": 342
+      }
+     ],
+     "dataSourceIdentifier": "08cc58ec8085d",
+     "description": "We break down the myriad issues that torpedoed Dallas' defense for the second straight season.",
+     "published": "2026-12-23T00:00:30Z",
+     "type": "Story",
+     "nowId": "1-50859047",
+     "premium": false,
+     "links": {
+      "app": {
+       "sportscenter": {
+        "href": "sportscenter://x-callback-url/showStory?uid=50859047"
+       }
+      },
+      "web": {
+       "href": "https://www.espn.com/nfl/story/_/id/50859047/dallas-cowboys-defense-schottenheimer-parker-pettine"
+      },
+      "mobile": {
+       "href": "http://m.espn.go.com/nfl/story?storyId=50859047"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/sports/news/50859047"
+       }
+      }
+     },
+     "id": 50859047,
+     "lastModified": "2026-12-23T00:00:30Z",
+     "categories": [
+      {
+       "uid": "s:20~l:28",
+       "sportId": 28,
+       "leagueId": 28,
+       "league": {
+        "description": "NFL",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         }
+        },
+        "id": 28,
+        "abbreviation": "NFL"
+       },
+       "guid": "ad4c3bd2-ddb6-3f8c-8abf-744855a08fa4",
+       "description": "NFL",
+       "id": 9572,
+       "type": "league"
+      },
+      {
+       "uid": "s:20~l:28~t:6",
+       "sportId": 28,
+       "teamId": 6,
+       "guid": "b0fc8fb7-9dbe-e574-9008-6f0ee7c6b234",
+       "description": "Dallas Cowboys",
+       "id": 1298,
+       "team": {
+        "shortDisplayName": "Cowboys",
+        "description": "Dallas Cowboys",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys"
+          }
+         }
+        },
+        "id": 6,
+        "abbreviation": "DAL"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:20~l:28~a:4040982",
+       "sportId": 28,
+       "athleteId": 4040982,
+       "athlete": {
+        "description": "Quinnen Williams",
+        "links": {
+         "web": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/4040982/quinnen-williams"
+          }
+         },
+         "mobile": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/4040982/quinnen-williams"
+          }
+         }
+        },
+        "id": 4040982
+       },
+       "guid": "b299da3f-168e-d279-dc79-8d7b0d926def",
+       "description": "Quinnen Williams",
+       "id": 379804,
+       "type": "athlete"
+      },
+      {
+       "contributor": {
+        "description": "Todd Archer",
+        "id": 1915
+       },
+       "guid": "a1f6ce35-0e83-3559-a7fd-ff8cb4fc8f25",
+       "description": "Todd Archer",
+       "id": 696310,
+       "type": "contributor",
+       "slug": "todd-archer"
+      }
+     ],
+     "headline": "What went wrong -- again -- for Cowboys' defense in 2026?",
+     "byline": "Todd Archer"
+    },
+    {
+     "contentKey": "50862617-1-5-1",
+     "images": [
+      {
+       "dataSourceIdentifier": "16b2d569b3f02",
+       "name": "Colston Loveland [1296x729]",
+       "width": 1296,
+       "id": 50862585,
+       "type": "header",
+       "credit": "Michael Allio/Icon Sportswire",
+       "url": "https://a.espncdn.com/photo/2026/1222/r1763457_1296x729_16-9.jpg",
+       "height": 729
+      }
+     ],
+     "dataSourceIdentifier": "6c667d3afa3a2",
+     "description": "Bears tight end Colston Loveland returned to practice Tuesday for the first time since injuring his left knee early on Thanksgiving Day.",
+     "published": "2026-12-23T00:17:01Z",
+     "type": "HeadlineNews",
+     "nowId": "1-50862617",
+     "premium": false,
+     "links": {
+      "app": {
+       "sportscenter": {
+        "href": "sportscenter://x-callback-url/showStory?uid=50862617"
+       }
+      },
+      "web": {
+       "href": "https://www.espn.com/nfl/story/_/id/50862617/bears-te-colston-loveland-returns-practice"
+      },
+      "mobile": {
+       "href": "http://m.espn.go.com/nfl/story?storyId=50862617"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/sports/news/50862617"
+       }
+      }
+     },
+     "id": 50862617,
+     "lastModified": "2026-12-23T00:17:01Z",
+     "categories": [
+      {
+       "sportId": 0,
+       "topicId": 781,
+       "guid": "52313677-19f8-b106-ec91-d8d17e6087fe",
+       "description": "news",
+       "id": 409224,
+       "type": "topic"
+      },
+      {
+       "uid": "s:20~l:28",
+       "sportId": 28,
+       "leagueId": 28,
+       "league": {
+        "description": "NFL",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         }
+        },
+        "id": 28,
+        "abbreviation": "NFL"
+       },
+       "guid": "ad4c3bd2-ddb6-3f8c-8abf-744855a08fa4",
+       "description": "NFL",
+       "id": 9572,
+       "type": "league"
+      },
+      {
+       "uid": "s:20~l:28~t:3",
+       "sportId": 28,
+       "teamId": 3,
+       "guid": "19d73366-b5a5-cca2-a176-a2c024ce0bb3",
+       "description": "Chicago Bears",
+       "id": 1750,
+       "team": {
+        "shortDisplayName": "Bears",
+        "description": "Chicago Bears",
+        "links": {
+         "web": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/chi/chicago-bears"
+          }
+         },
+         "mobile": {
+          "teams": {
+           "href": "https://www.espn.com/nfl/team/_/name/chi/chicago-bears"
+          }
+         }
+        },
+        "id": 3,
+        "abbreviation": "CHI"
+       },
+       "type": "team"
+      },
+      {
+       "uid": "s:20~l:28~a:4723086",
+       "sportId": 28,
+       "athleteId": 4723086,
+       "athlete": {
+        "description": "Colston Loveland",
+        "links": {
+         "web": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/4723086/colston-loveland"
+          }
+         },
+         "mobile": {
+          "athletes": {
+           "href": "https://www.espn.com/nfl/player/_/id/4723086/colston-loveland"
+          }
+         }
+        },
+        "id": 4723086
+       },
+       "guid": "678445c0-543b-31f1-b924-67545f33ebbb",
+       "description": "Colston Loveland",
+       "id": 543465,
+       "type": "athlete"
+      },
+      {
+       "contributor": {
+        "description": "Courtney Cronin",
+        "id": 3108
+       },
+       "guid": "62542aff-50b7-3753-881e-e1e90708e353",
+       "description": "Courtney Cronin",
+       "id": 696378,
+       "type": "contributor",
+       "slug": "courtney-cronin"
+      }
+     ],
+     "headline": "Bears' Colston Loveland practices for first time since Thanksgiving knee injury",
+     "byline": "Courtney Cronin"
+    },
+    {
+     "contentKey": "50862345-1-293-1",
+     "images": [
+      {
+       "name": "Why Saints and Chargers are top Week 16 defense streaming picks",
+       "alt": "",
+       "width": 576,
+       "caption": "Why Saints and Chargers are top Week 16 defense streaming picks",
+       "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1222/dm_261222_Why_Saints_and_Chargers_are_top_Week_16_defense_streaming_picks/dm_261222_Why_Saints_and_Chargers_are_top_Week_16_defense_streaming_picks.jpg",
+       "height": 324
+      }
+     ],
+     "dataSourceIdentifier": "33e42e9ab7ad5",
+     "description": "Why Saints and Chargers are top Week 16 defense streaming picks",
+     "published": "2026-12-22T23:09:14Z",
+     "type": "Media",
+     "nowId": "1-50862345",
+     "premium": false,
+     "links": {
+      "sportscenter": {
+       "href": "sportscenter://x-callback-url/showVideo?videoID=50862345&videoDSI=33e42e9ab7ad5"
+      },
+      "web": {
+       "self": {
+        "href": "https://www.espn.com/video/clip/_/id/50862345/why-saints-chargers-top-week-16-defense-streaming-picks",
+        "dsi": {
+         "href": "https://www.espn.com/video/clip?id=33e42e9ab7ad5"
+        }
+       },
+       "href": "https://www.espn.com/video/clip/_/id/50862345/why-saints-chargers-top-week-16-defense-streaming-picks"
+      },
+      "api": {
+       "self": {
+        "href": "https://content.core.api.espn.com/v1/video/clips/50862345"
+       },
+       "artwork": {
+        "href": "https://artwork.api.espn.com/artwork/collections/media/be961502-2aa0-4abd-ba23-516e5c4faef9"
+       }
+      }
+     },
+     "id": 50862345,
+     "lastModified": "2026-12-22T23:09:14Z",
+     "categories": [
+      {
+       "sportId": 0,
+       "topicId": 785,
+       "guid": "3d170ccb-7b75-54f1-78c4-cfbf3ee3322d",
+       "description": "fantasy",
+       "id": 409228,
+       "type": "topic"
+      },
+      {
+       "uid": "s:20~l:3080",
+       "sportId": 3080,
+       "leagueId": 3080,
+       "league": {
+        "description": "Fantasy NFL",
+        "id": 3080,
+        "abbreviation": "NFLFD"
+       },
+       "guid": "a472a0eb-d630-3568-bf2a-59572429de6c",
+       "description": "Fantasy NFL",
+       "id": 12024,
+       "type": "league"
+      },
+      {
+       "uid": "s:20~l:28",
+       "sportId": 28,
+       "leagueId": 28,
+       "league": {
+        "description": "NFL",
+        "links": {
+         "web": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         },
+         "mobile": {
+          "leagues": {
+           "href": "https://www.espn.com/nfl/"
+          }
+         }
+        },
+        "id": 28,
+        "abbreviation": "NFL"
+       },
+       "guid": "ad4c3bd2-ddb6-3f8c-8abf-744855a08fa4",
+       "description": "NFL",
+       "id": 9572,
+       "type": "league"
+      }
+     ],
+     "headline": "Why Saints and Chargers are top Week 16 defense streaming picks"
+    }
+   ]
+  },
+  "drives": {
+   "previous": [
+    {
+     "displayResult": "Touchdown",
+     "isScore": true,
+     "plays": [
+      {
+       "sequenceNumber": "3900",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 0,
+       "start": {
+        "distance": 0,
+        "yardLine": 35,
+        "team": {
+         "id": "2"
+        },
+        "down": 0,
+        "yardsToEndzone": 65
+       },
+       "scoringPlay": false,
+       "clock": {
+        "displayValue": "15:00"
+       },
+       "type": {
+        "id": "53",
+        "text": "Kickoff",
+        "abbreviation": "K"
+       },
+       "priority": false,
+       "statYardage": 0,
+       "awayScore": 0,
+       "wallclock": "2025-01-12T18:02:54Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "shortDownDistanceText": "1st & 10",
+        "possessionText": "DEN 30",
+        "downDistanceText": "1st & 10 at DEN 30",
+        "distance": 10,
+        "yardLine": 70,
+        "team": {
+         "id": "7"
+        },
+        "down": 1,
+        "yardsToEndzone": 70
+       },
+       "id": "40167188139",
+       "text": "T.Bass kicks 65 yards from BUF 35 to end zone, Touchback to the DEN 30.",
+       "isPenalty": false
+      },
+      {
+       "sequenceNumber": "5600",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 0,
+       "start": {
+        "shortDownDistanceText": "1st & 10",
+        "possessionText": "DEN 30",
+        "downDistanceText": "1st & 10 at DEN 30",
+        "distance": 10,
+        "yardLine": 70,
+        "team": {
+         "id": "7"
+        },
+        "down": 1,
+        "yardsToEndzone": 70
+       },
+       "scoringPlay": false,
+       "clock": {
+        "displayValue": "15:00"
+       },
+       "type": {
+        "id": "5",
+        "text": "Rush",
+        "abbreviation": "RUSH"
+       },
+       "priority": false,
+       "statYardage": 5,
+       "awayScore": 0,
+       "wallclock": "2025-01-12T18:03:38Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "shortDownDistanceText": "2nd & 5",
+        "possessionText": "DEN 35",
+        "downDistanceText": "2nd & 5 at DEN 35",
+        "distance": 5,
+        "yardLine": 65,
+        "team": {
+         "id": "7"
+        },
+        "down": 2,
+        "yardsToEndzone": 65
+       },
+       "id": "40167188156",
+       "text": "J.Williams up the middle to DEN 35 for 5 yards (T.Bernard).",
+       "isPenalty": false
+      },
+      {
+       "sequenceNumber": "14700",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 0,
+       "scoringType": {
+        "displayName": "Touchdown",
+        "name": "touchdown",
+        "abbreviation": "TD"
+       },
+       "start": {
+        "shortDownDistanceText": "2nd & 4",
+        "possessionText": "BUF 43",
+        "downDistanceText": "2nd & 4 at BUF 43",
+        "distance": 4,
+        "yardLine": 43,
+        "team": {
+         "id": "7"
+        },
+        "down": 2,
+        "yardsToEndzone": 43
+       },
+       "scoringPlay": true,
+       "clock": {
+        "displayValue": "12:36"
+       },
+       "type": {
+        "id": "67",
+        "text": "Passing Touchdown",
+        "abbreviation": "TD"
+       },
+       "priority": false,
+       "statYardage": 43,
+       "awayScore": 7,
+       "wallclock": "2025-01-12T18:05:54Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "distance": 10,
+        "yardLine": 0,
+        "team": {
+         "id": "7"
+        },
+        "down": -1,
+        "yardsToEndzone": 0
+       },
+       "pointAfterAttempt": {
+        "id": 61,
+        "text": "Extra Point Good",
+        "abbreviation": "Extra Point Good",
+        "value": 1
+       },
+       "id": "401671881147",
+       "text": "(No Huddle, Shotgun) B.Nix pass deep right to T.Franklin for 43 yards, TOUCHDOWN [D.Smoot]. W.Lutz extra point is GOOD, Center-M.Fraboni, Holder-R.Dixon.",
+       "isPenalty": false
+      }
+     ],
+     "start": {
+      "period": {
+       "number": 1,
+       "type": "quarter"
+      },
+      "yardLine": 70,
+      "clock": {
+       "displayValue": "15:00"
+      },
+      "text": "DEN 30"
+     },
+     "description": "5 plays, 70 yards, 2:24",
+     "team": {
+      "shortDisplayName": "Broncos",
+      "displayName": "Denver Broncos",
+      "name": "Broncos",
+      "id": "7",
+      "abbreviation": "DEN",
+      "logos": [
+       {
+        "lastUpdated": "2024-06-25T18:48Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+        "height": 500
+       },
+       {
+        "lastUpdated": "2024-06-25T18:59Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "dark"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png",
+        "height": 500
+       },
+       {
+        "lastUpdated": "2024-06-25T18:59Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "scoreboard",
+         "dark"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png",
+        "height": 500
+       }
+      ]
+     },
+     "yards": 70,
+     "timeElapsed": {
+      "displayValue": "2:24"
+     },
+     "result": "TD",
+     "offensivePlays": 5,
+     "end": {
+      "period": {
+       "number": 1,
+       "type": "quarter"
+      },
+      "yardLine": 0,
+      "clock": {
+       "displayValue": "12:36"
+      },
+      "text": "BUF 0"
+     },
+     "id": "4016718811",
+     "shortDisplayResult": "TD"
+    },
+    {
+     "displayResult": "Field Goal",
+     "isScore": true,
+     "plays": [
+      {
+       "sequenceNumber": "18800",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 0,
+       "start": {
+        "distance": 0,
+        "yardLine": 65,
+        "team": {
+         "id": "7"
+        },
+        "down": 0,
+        "yardsToEndzone": 65
+       },
+       "scoringPlay": false,
+       "clock": {
+        "displayValue": "12:36"
+       },
+       "type": {
+        "id": "53",
+        "text": "Kickoff",
+        "abbreviation": "K"
+       },
+       "priority": false,
+       "statYardage": 26,
+       "awayScore": 7,
+       "wallclock": "2025-01-12T18:09:41Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "shortDownDistanceText": "1st & 10",
+        "possessionText": "BUF 33",
+        "downDistanceText": "1st & 10 at BUF 33",
+        "distance": 10,
+        "yardLine": 33,
+        "team": {
+         "id": "2"
+        },
+        "down": 1,
+        "yardsToEndzone": 67
+       },
+       "id": "401671881188",
+       "text": "W.Lutz kicks 58 yards from DEN 35 to BUF 7. Ty.Johnson to BUF 33 for 26 yards (J.Skinner).",
+       "isPenalty": false
+      },
+      {
+       "sequenceNumber": "21800",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 0,
+       "start": {
+        "shortDownDistanceText": "1st & 10",
+        "possessionText": "BUF 33",
+        "downDistanceText": "1st & 10 at BUF 33",
+        "distance": 10,
+        "yardLine": 33,
+        "team": {
+         "id": "2"
+        },
+        "down": 1,
+        "yardsToEndzone": 67
+       },
+       "scoringPlay": false,
+       "clock": {
+        "displayValue": "12:31"
+       },
+       "type": {
+        "id": "24",
+        "text": "Pass Reception",
+        "abbreviation": "REC"
+       },
+       "priority": false,
+       "statYardage": 15,
+       "awayScore": 7,
+       "wallclock": "2025-01-12T18:10:25Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "shortDownDistanceText": "1st & 10",
+        "possessionText": "BUF 48",
+        "downDistanceText": "1st & 10 at BUF 48",
+        "distance": 10,
+        "yardLine": 48,
+        "team": {
+         "id": "2"
+        },
+        "down": 1,
+        "yardsToEndzone": 52
+       },
+       "id": "401671881218",
+       "text": "(Shotgun) J.Allen pass short middle to K.Shakir to BUF 48 for 15 yards (R.Moss).",
+       "isPenalty": false
+      },
+      {
+       "sequenceNumber": "48800",
+       "period": {
+        "number": 1
+       },
+       "homeScore": 3,
+       "scoringType": {
+        "displayName": "Field Goal",
+        "name": "field-goal",
+        "abbreviation": "FG"
+       },
+       "start": {
+        "shortDownDistanceText": "4th & 7",
+        "possessionText": "DEN 8",
+        "downDistanceText": "4th & 7 at DEN 8",
+        "distance": 7,
+        "yardLine": 92,
+        "team": {
+         "id": "2"
+        },
+        "down": 4,
+        "yardsToEndzone": 8
+       },
+       "scoringPlay": true,
+       "clock": {
+        "displayValue": "7:07"
+       },
+       "type": {
+        "id": "59",
+        "text": "Field Goal Good",
+        "abbreviation": "FG"
+       },
+       "priority": false,
+       "statYardage": 26,
+       "awayScore": 7,
+       "wallclock": "2025-01-12T18:17:03Z",
+       "isTurnover": false,
+       "modified": "2025-01-12T23:34Z",
+       "teamParticipants": [
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/2?lang=en&region=us"
+         },
+         "id": "2",
+         "type": "offense",
+         "order": 1
+        },
+        {
+         "team": {
+          "$ref": "http://sports.core.api.espn.pvt/v2/sports/football/leagues/nfl/seasons/2024/teams/7?lang=en&region=us"
+         },
+         "id": "7",
+         "type": "defense",
+         "order": 2
+        }
+       ],
+       "end": {
+        "distance": 10,
+        "yardLine": 100,
+        "team": {
+         "id": "2"
+        },
+        "down": -1,
+        "yardsToEndzone": 0
+       },
+       "id": "401671881488",
+       "text": "T.Bass 26 yard field goal is GOOD, Center-R.Ferguson, Holder-S.Martin.",
+       "isPenalty": false
+      }
+     ],
+     "start": {
+      "period": {
+       "number": 1,
+       "type": "quarter"
+      },
+      "yardLine": 33,
+      "clock": {
+       "displayValue": "12:36"
+      },
+      "text": "BUF 33"
+     },
+     "description": "12 plays, 59 yards, 5:29",
+     "team": {
+      "shortDisplayName": "Bills",
+      "displayName": "Buffalo Bills",
+      "name": "Bills",
+      "id": "2",
+      "abbreviation": "BUF",
+      "logos": [
+       {
+        "lastUpdated": "2024-06-25T18:45Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "default"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+        "height": 500
+       },
+       {
+        "lastUpdated": "2024-06-25T18:45Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "dark"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+        "height": 500
+       },
+       {
+        "lastUpdated": "2024-06-25T18:45Z",
+        "width": 500,
+        "alt": "",
+        "rel": [
+         "full",
+         "scoreboard",
+         "dark"
+        ],
+        "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+        "height": 500
+       }
+      ]
+     },
+     "yards": 59,
+     "timeElapsed": {
+      "displayValue": "5:29"
+     },
+     "result": "FG",
+     "offensivePlays": 12,
+     "end": {
+      "period": {
+       "number": 1,
+       "type": "quarter"
+      },
+      "yardLine": 92,
+      "clock": {
+       "displayValue": "7:07"
+      },
+      "text": "DEN 8"
+     },
+     "id": "4016718812",
+     "shortDisplayResult": "FG"
+    }
+   ]
+  },
+  "scoringPlays": [
+   {
+    "period": {
+     "number": 1
+    },
+    "homeScore": 0,
+    "awayScore": 7,
+    "scoringType": {
+     "displayName": "Touchdown",
+     "name": "touchdown",
+     "abbreviation": "TD"
+    },
+    "id": "401671881147",
+    "text": "Troy Franklin 43 Yd pass from Bo Nix (Wil Lutz Kick)",
+    "clock": {
+     "displayValue": "12:36",
+     "value": 756
+    },
+    "team": {
+     "uid": "s:20~l:28~t:7",
+     "displayName": "Denver Broncos",
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+     "links": [
+      {
+       "href": "https://www.espn.com/nfl/team/_/name/den/denver-broncos",
+       "text": "Clubhouse"
+      },
+      {
+       "href": "https://www.espn.com/nfl/team/schedule/_/name/den",
+       "text": "Schedule"
+      }
+     ],
+     "id": "7",
+     "abbreviation": "DEN",
+     "logos": [
+      {
+       "lastUpdated": "2024-06-25T18:48Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "default"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+       "height": 500
+      },
+      {
+       "lastUpdated": "2024-06-25T18:59Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "dark"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png",
+       "height": 500
+      },
+      {
+       "lastUpdated": "2024-06-25T18:59Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "scoreboard",
+        "dark"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png",
+       "height": 500
+      }
+     ]
+    },
+    "type": {
+     "id": "67",
+     "text": "Passing Touchdown",
+     "abbreviation": "TD"
+    }
+   },
+   {
+    "period": {
+     "number": 1
+    },
+    "homeScore": 3,
+    "awayScore": 7,
+    "scoringType": {
+     "displayName": "Field Goal",
+     "name": "field-goal",
+     "abbreviation": "FG"
+    },
+    "id": "401671881488",
+    "text": "Tyler Bass 26 Yd Field Goal",
+    "clock": {
+     "displayValue": "7:07",
+     "value": 427
+    },
+    "team": {
+     "uid": "s:20~l:28~t:2",
+     "displayName": "Buffalo Bills",
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+     "links": [
+      {
+       "href": "https://www.espn.com/nfl/team/_/name/buf/buffalo-bills",
+       "text": "Clubhouse"
+      },
+      {
+       "href": "https://www.espn.com/nfl/team/schedule/_/name/buf",
+       "text": "Schedule"
+      }
+     ],
+     "id": "2",
+     "abbreviation": "BUF",
+     "logos": [
+      {
+       "lastUpdated": "2024-06-25T18:45Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "default"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+       "height": 500
+      },
+      {
+       "lastUpdated": "2024-06-25T18:45Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "dark"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+       "height": 500
+      },
+      {
+       "lastUpdated": "2024-06-25T18:45Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "scoreboard",
+        "dark"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+       "height": 500
+      }
+     ]
+    },
+    "type": {
+     "id": "59",
+     "text": "Field Goal Good",
+     "abbreviation": "FG"
+    }
+   }
+  ],
+  "winprobability": [],
+  "boxscore": {
+   "teams": [
+    {
+     "homeAway": "away",
+     "displayOrder": 1,
+     "team": {
+      "shortDisplayName": "Broncos",
+      "uid": "s:20~l:28~t:7",
+      "alternateColor": "fc4c02",
+      "color": "0a2343",
+      "displayName": "Denver Broncos",
+      "name": "Broncos",
+      "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+      "location": "Denver",
+      "id": "7",
+      "abbreviation": "DEN",
+      "slug": "denver-broncos"
+     },
+     "statistics": [
+      {
+       "displayValue": "13",
+       "name": "firstDowns",
+       "label": "1st Downs",
+       "value": 13
+      },
+      {
+       "displayValue": "7",
+       "name": "firstDownsPassing",
+       "label": "Passing 1st downs",
+       "value": 7
+      },
+      {
+       "displayValue": "2-9",
+       "name": "thirdDownEff",
+       "label": "3rd down efficiency",
+       "value": 0.2222222222
+      },
+      {
+       "displayValue": "224",
+       "name": "totalYards",
+       "label": "Total Yards",
+       "value": "-"
+      }
+     ]
+    },
+    {
+     "homeAway": "home",
+     "displayOrder": 2,
+     "team": {
+      "shortDisplayName": "Bills",
+      "uid": "s:20~l:28~t:2",
+      "alternateColor": "d50a0a",
+      "color": "00338d",
+      "displayName": "Buffalo Bills",
+      "name": "Bills",
+      "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "location": "Buffalo",
+      "id": "2",
+      "abbreviation": "BUF",
+      "slug": "buffalo-bills"
+     },
+     "statistics": [
+      {
+       "displayValue": "26",
+       "name": "firstDowns",
+       "label": "1st Downs",
+       "value": 26
+      },
+      {
+       "displayValue": "11",
+       "name": "firstDownsPassing",
+       "label": "Passing 1st downs",
+       "value": 11
+      },
+      {
+       "displayValue": "8-15",
+       "name": "thirdDownEff",
+       "label": "3rd down efficiency",
+       "value": 0.5333333333
+      },
+      {
+       "displayValue": "471",
+       "name": "totalYards",
+       "label": "Total Yards",
+       "value": "-"
+      }
+     ]
+    }
+   ],
+   "players": [
+    {
+     "displayOrder": 1,
+     "team": {
+      "shortDisplayName": "Broncos",
+      "uid": "s:20~l:28~t:7",
+      "alternateColor": "fc4c02",
+      "color": "0a2343",
+      "displayName": "Denver Broncos",
+      "name": "Broncos",
+      "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+      "location": "Denver",
+      "id": "7",
+      "abbreviation": "DEN",
+      "slug": "denver-broncos"
+     },
+     "statistics": [
+      {
+       "keys": [
+        "completions/passingAttempts",
+        "passingYards",
+        "yardsPerPassAttempt",
+        "passingTouchdowns",
+        "interceptions",
+        "sacks-sackYardsLost",
+        "adjQBR",
+        "QBRating"
+       ],
+       "name": "passing",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4426338",
+          "firstName": "Bo",
+          "lastName": "Nix",
+          "displayName": "Bo Nix",
+          "headshot": {
+           "alt": "Bo Nix",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png"
+          },
+          "jersey": "10",
+          "guid": "f9de7512-a950-3317-816b-abe094068409",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4426338/bo-nix",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4426338"
+         },
+         "stats": [
+          "13/22",
+          "144",
+          "6.5",
+          "1",
+          "0",
+          "2-14",
+          "63.5",
+          "93.7"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:2577619",
+          "firstName": "Riley",
+          "lastName": "Dixon",
+          "displayName": "Riley Dixon",
+          "headshot": {
+           "alt": "Riley Dixon",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/2577619.png"
+          },
+          "jersey": "9",
+          "guid": "6f52f3d6-00d2-aa58-0293-591340ffbd8b",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/2577619/riley-dixon",
+            "text": "Player Card"
+           }
+          ],
+          "id": "2577619"
+         },
+         "stats": [
+          "1/1",
+          "15",
+          "15.0",
+          "0",
+          "0",
+          "0-0",
+          "--",
+          "118.8"
+         ]
+        }
+       ],
+       "text": "Denver Passing",
+       "totals": [
+        "14/23",
+        "145",
+        "6.9",
+        "1",
+        "0",
+        "2-14",
+        "--",
+        "96.1"
+       ],
+       "descriptions": [
+        "Completions/Attempts",
+        "Yards",
+        "Yards Per Pass Attempt",
+        "Touchdowns",
+        "Interceptions",
+        "Sacks",
+        "Adjusted QBR",
+        "Passer Rating"
+       ],
+       "labels": [
+        "C/ATT",
+        "YDS",
+        "AVG",
+        "TD",
+        "INT",
+        "SACKS",
+        "QBR",
+        "RTG"
+       ]
+      },
+      {
+       "keys": [
+        "rushingAttempts",
+        "rushingYards",
+        "yardsPerRushAttempt",
+        "rushingTouchdowns",
+        "longRushing"
+       ],
+       "name": "rushing",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4426338",
+          "firstName": "Bo",
+          "lastName": "Nix",
+          "displayName": "Bo Nix",
+          "headshot": {
+           "alt": "Bo Nix",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4426338.png"
+          },
+          "jersey": "10",
+          "guid": "f9de7512-a950-3317-816b-abe094068409",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4426338/bo-nix",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4426338"
+         },
+         "stats": [
+          "4",
+          "43",
+          "10.8",
+          "0",
+          "18"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4361579",
+          "firstName": "Javonte",
+          "lastName": "Williams",
+          "displayName": "Javonte Williams",
+          "headshot": {
+           "alt": "Javonte Williams",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4361579.png"
+          },
+          "jersey": "33",
+          "guid": "0e04df01-7c44-1b1e-01a3-f73ab6f4eb61",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4361579/javonte-williams",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4361579"
+         },
+         "stats": [
+          "7",
+          "29",
+          "4.1",
+          "0",
+          "6"
+         ]
+        }
+       ],
+       "text": "Denver Rushing",
+       "totals": [
+        "17",
+        "79",
+        "4.6",
+        "0",
+        "18"
+       ],
+       "descriptions": [
+        "Rushing Attempts",
+        "Yards",
+        "Yards Per Rushing Attempt",
+        "Touchdowns",
+        "Longest Run"
+       ],
+       "labels": [
+        "CAR",
+        "YDS",
+        "AVG",
+        "TD",
+        "LONG"
+       ]
+      },
+      {
+       "keys": [
+        "receptions",
+        "receivingYards",
+        "yardsPerReception",
+        "receivingTouchdowns",
+        "longReception",
+        "receivingTargets"
+       ],
+       "name": "receiving",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3128429",
+          "firstName": "Courtland",
+          "lastName": "Sutton",
+          "displayName": "Courtland Sutton",
+          "headshot": {
+           "alt": "Courtland Sutton",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3128429.png"
+          },
+          "jersey": "14",
+          "guid": "32a202cd-dda5-e1c7-1c11-569436ff5230",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3128429/courtland-sutton",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3128429"
+         },
+         "stats": [
+          "5",
+          "75",
+          "15.0",
+          "0",
+          "21",
+          "9"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4431280",
+          "firstName": "Troy",
+          "lastName": "Franklin",
+          "displayName": "Troy Franklin",
+          "headshot": {
+           "alt": "Troy Franklin",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4431280.png"
+          },
+          "jersey": "16",
+          "guid": "96745857-1db8-3cee-a314-cd5defc307f4",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4431280/troy-franklin",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4431280"
+         },
+         "stats": [
+          "2",
+          "54",
+          "27.0",
+          "1",
+          "43",
+          "3"
+         ]
+        }
+       ],
+       "text": "Denver Receiving",
+       "totals": [
+        "14",
+        "159",
+        "11.4",
+        "1",
+        "43",
+        "23"
+       ],
+       "descriptions": [
+        "Receptions",
+        "Yards",
+        "Yards Per Reception",
+        "Touchdowns",
+        "Longest Reception",
+        "Receiving Targets"
+       ],
+       "labels": [
+        "REC",
+        "YDS",
+        "AVG",
+        "TD",
+        "LONG",
+        "TGTS"
+       ]
+      },
+      {
+       "keys": [
+        "fumbles",
+        "fumblesLost",
+        "fumblesRecovered"
+       ],
+       "name": "fumbles",
+       "athletes": [],
+       "text": "Denver Fumbles",
+       "totals": [],
+       "descriptions": [
+        "Fumbles",
+        "Fumbles Lost",
+        "Fumbles Recovered"
+       ],
+       "labels": [
+        "FUM",
+        "LOST",
+        "REC"
+       ]
+      },
+      {
+       "keys": [
+        "totalTackles",
+        "soloTackles",
+        "sacks",
+        "tacklesForLoss",
+        "passesDefended",
+        "QBHits",
+        "defensiveTouchdowns"
+       ],
+       "name": "defensive",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3929850",
+          "firstName": "P.J.",
+          "lastName": "Locke",
+          "displayName": "P.J. Locke",
+          "headshot": {
+           "alt": "P.J. Locke",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3929850.png"
+          },
+          "jersey": "6",
+          "guid": "c8f348a9-3aeb-a4e2-0b22-793dd2364345",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3929850/pj-locke",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3929850"
+         },
+         "stats": [
+          "10",
+          "5",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3926229",
+          "firstName": "Cody",
+          "lastName": "Barton",
+          "displayName": "Cody Barton",
+          "headshot": {
+           "alt": "Cody Barton",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3926229.png"
+          },
+          "jersey": "55",
+          "guid": "40c4c12f-ab8e-b109-3135-0b52d6002763",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3926229/cody-barton",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3926229"
+         },
+         "stats": [
+          "8",
+          "2",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+         ]
+        }
+       ],
+       "text": "Denver Defense",
+       "totals": [
+        "80",
+        "49",
+        "2",
+        "3",
+        "1",
+        "4",
+        "0"
+       ],
+       "descriptions": [
+        "Tackles",
+        "Solo Tackles",
+        "Sacks",
+        "Tackles For Loss",
+        "Passes Defended",
+        "Quarterback Hits",
+        "Touchdowns"
+       ],
+       "labels": [
+        "TOT",
+        "SOLO",
+        "SACKS",
+        "TFL",
+        "PD",
+        "QB HTS",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "interceptions",
+        "interceptionYards",
+        "interceptionTouchdowns"
+       ],
+       "name": "interceptions",
+       "athletes": [],
+       "text": "Denver Interceptions",
+       "totals": [],
+       "descriptions": [
+        "Interceptions",
+        "Yards",
+        "Touchdowns"
+       ],
+       "labels": [
+        "INT",
+        "YDS",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "kickReturns",
+        "kickReturnYards",
+        "yardsPerKickReturn",
+        "longKickReturn",
+        "kickReturnTouchdowns"
+       ],
+       "name": "kickReturns",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3134448",
+          "firstName": "Tremon",
+          "lastName": "Smith",
+          "displayName": "Tremon Smith",
+          "headshot": {
+           "alt": "Tremon Smith",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3134448.png"
+          },
+          "jersey": "1",
+          "guid": "b1245167-b41b-9dc0-df68-5512ec91315c",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3134448/tremon-smith",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3134448"
+         },
+         "stats": [
+          "1",
+          "16",
+          "16.0",
+          "16",
+          "0"
+         ]
+        }
+       ],
+       "text": "Denver Kick Returns",
+       "totals": [
+        "1",
+        "16",
+        "16.0",
+        "16",
+        "0"
+       ],
+       "descriptions": [
+        "Kick Returns",
+        "Yards",
+        "Yards Per Kick Return",
+        "Longest Kick Return",
+        "Touchdowns"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "LONG",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "puntReturns",
+        "puntReturnYards",
+        "yardsPerPuntReturn",
+        "longPuntReturn",
+        "puntReturnTouchdowns"
+       ],
+       "name": "puntReturns",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4686472",
+          "firstName": "Marvin",
+          "lastName": "Mims Jr.",
+          "displayName": "Marvin Mims Jr.",
+          "headshot": {
+           "alt": "Marvin Mims Jr.",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4686472.png"
+          },
+          "jersey": "19",
+          "guid": "9874a811-7338-3390-bfc5-c75b65beb1b0",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4686472/marvin-mims-jr",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4686472"
+         },
+         "stats": [
+          "1",
+          "0",
+          "0.0",
+          "0",
+          "0"
+         ]
+        }
+       ],
+       "text": "Denver Punt Returns",
+       "totals": [
+        "1",
+        "0",
+        "0.0",
+        "0",
+        "0"
+       ],
+       "descriptions": [
+        "Punt Returns",
+        "Yards",
+        "Yards Per Punt Return",
+        "Longest Punt Return",
+        "Touchdowns"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "LONG",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "fieldGoalsMade/fieldGoalAttempts",
+        "fieldGoalPct",
+        "longFieldGoalMade",
+        "extraPointsMade/extraPointAttempts",
+        "totalKickingPoints"
+       ],
+       "name": "kicking",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:2985659",
+          "firstName": "Wil",
+          "lastName": "Lutz",
+          "displayName": "Wil Lutz",
+          "headshot": {
+           "alt": "Wil Lutz",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/2985659.png"
+          },
+          "jersey": "3",
+          "guid": "ea08c425-ec7d-6abb-c79b-a0acae427a5e",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/2985659/wil-lutz",
+            "text": "Player Card"
+           }
+          ],
+          "id": "2985659"
+         },
+         "stats": [
+          "0/1",
+          "0.0",
+          "0",
+          "1/1",
+          "1"
+         ]
+        }
+       ],
+       "text": "Denver Kicking",
+       "totals": [
+        "0/1",
+        "0.0",
+        "0",
+        "1/1",
+        "1"
+       ],
+       "descriptions": [
+        "Field Goals Made/Attempts",
+        "Field Goal Percentage",
+        "Longest Field Goal Made",
+        "Extra Points Made/Attempts",
+        "Kicking Points"
+       ],
+       "labels": [
+        "FG",
+        "PCT",
+        "LONG",
+        "XP",
+        "PTS"
+       ]
+      },
+      {
+       "keys": [
+        "punts",
+        "puntYards",
+        "grossAvgPuntYards",
+        "touchbacks",
+        "puntsInside20",
+        "longPunt"
+       ],
+       "name": "punting",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:2577619",
+          "firstName": "Riley",
+          "lastName": "Dixon",
+          "displayName": "Riley Dixon",
+          "headshot": {
+           "alt": "Riley Dixon",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/2577619.png"
+          },
+          "jersey": "9",
+          "guid": "6f52f3d6-00d2-aa58-0293-591340ffbd8b",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/2577619/riley-dixon",
+            "text": "Player Card"
+           }
+          ],
+          "id": "2577619"
+         },
+         "stats": [
+          "4",
+          "192",
+          "48.0",
+          "0",
+          "2",
+          "53"
+         ]
+        }
+       ],
+       "text": "Denver Punting",
+       "totals": [
+        "4",
+        "192",
+        "48.0",
+        "0",
+        "2",
+        "53"
+       ],
+       "descriptions": [
+        "Punts",
+        "Yards",
+        "Average Punt Yards",
+        "Touchbacks",
+        "Punts Inside 20",
+        "Longest Punt"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "TB",
+        "In 20",
+        "LONG"
+       ]
+      }
+     ]
+    },
+    {
+     "displayOrder": 2,
+     "team": {
+      "shortDisplayName": "Bills",
+      "uid": "s:20~l:28~t:2",
+      "alternateColor": "d50a0a",
+      "color": "00338d",
+      "displayName": "Buffalo Bills",
+      "name": "Bills",
+      "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+      "location": "Buffalo",
+      "id": "2",
+      "abbreviation": "BUF",
+      "slug": "buffalo-bills"
+     },
+     "statistics": [
+      {
+       "keys": [
+        "completions/passingAttempts",
+        "passingYards",
+        "yardsPerPassAttempt",
+        "passingTouchdowns",
+        "interceptions",
+        "sacks-sackYardsLost",
+        "adjQBR",
+        "QBRating"
+       ],
+       "name": "passing",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3918298",
+          "firstName": "Josh",
+          "lastName": "Allen",
+          "displayName": "Josh Allen",
+          "headshot": {
+           "alt": "Josh Allen",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png"
+          },
+          "jersey": "17",
+          "guid": "853f8768-54bd-6a4f-cb10-63d6df1e7742",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3918298/josh-allen",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3918298"
+         },
+         "stats": [
+          "20/26",
+          "272",
+          "10.5",
+          "2",
+          "0",
+          "2-11",
+          "86.3",
+          "135.4"
+         ]
+        }
+       ],
+       "text": "Buffalo Passing",
+       "totals": [
+        "20/26",
+        "261",
+        "10.5",
+        "2",
+        "0",
+        "2-11",
+        "--",
+        "135.4"
+       ],
+       "descriptions": [
+        "Completions/Attempts",
+        "Yards",
+        "Yards Per Pass Attempt",
+        "Touchdowns",
+        "Interceptions",
+        "Sacks",
+        "Adjusted QBR",
+        "Passer Rating"
+       ],
+       "labels": [
+        "C/ATT",
+        "YDS",
+        "AVG",
+        "TD",
+        "INT",
+        "SACKS",
+        "QBR",
+        "RTG"
+       ]
+      },
+      {
+       "keys": [
+        "rushingAttempts",
+        "rushingYards",
+        "yardsPerRushAttempt",
+        "rushingTouchdowns",
+        "longRushing"
+       ],
+       "name": "rushing",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4379399",
+          "firstName": "James",
+          "lastName": "Cook III",
+          "displayName": "James Cook III",
+          "headshot": {
+           "alt": "James Cook III",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4379399.png"
+          },
+          "jersey": "4",
+          "guid": "cdce4094-c5b8-d8ee-8849-810e285a6323",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4379399/james-cook-iii",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4379399"
+         },
+         "stats": [
+          "23",
+          "120",
+          "5.2",
+          "1",
+          "19"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3918298",
+          "firstName": "Josh",
+          "lastName": "Allen",
+          "displayName": "Josh Allen",
+          "headshot": {
+           "alt": "Josh Allen",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3918298.png"
+          },
+          "jersey": "17",
+          "guid": "853f8768-54bd-6a4f-cb10-63d6df1e7742",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3918298/josh-allen",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3918298"
+         },
+         "stats": [
+          "8",
+          "46",
+          "5.8",
+          "0",
+          "9"
+         ]
+        }
+       ],
+       "text": "Buffalo Rushing",
+       "totals": [
+        "44",
+        "210",
+        "4.8",
+        "1",
+        "19"
+       ],
+       "descriptions": [
+        "Rushing Attempts",
+        "Yards",
+        "Yards Per Rushing Attempt",
+        "Touchdowns",
+        "Longest Run"
+       ],
+       "labels": [
+        "CAR",
+        "YDS",
+        "AVG",
+        "TD",
+        "LONG"
+       ]
+      },
+      {
+       "keys": [
+        "receptions",
+        "receivingYards",
+        "yardsPerReception",
+        "receivingTouchdowns",
+        "longReception",
+        "receivingTargets"
+       ],
+       "name": "receiving",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3121427",
+          "firstName": "Curtis",
+          "lastName": "Samuel",
+          "displayName": "Curtis Samuel",
+          "headshot": {
+           "alt": "Curtis Samuel",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3121427.png"
+          },
+          "jersey": "1",
+          "guid": "9530e5bc-7253-8404-dcc6-f086968f3f93",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3121427/curtis-samuel",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3121427"
+         },
+         "stats": [
+          "3",
+          "68",
+          "22.7",
+          "1",
+          "55",
+          "3"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4373678",
+          "firstName": "Khalil",
+          "lastName": "Shakir",
+          "displayName": "Khalil Shakir",
+          "headshot": {
+           "alt": "Khalil Shakir",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4373678.png"
+          },
+          "jersey": "10",
+          "guid": "5a44a894-8c06-ad6f-6e7a-eacb100671bb",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4373678/khalil-shakir",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4373678"
+         },
+         "stats": [
+          "6",
+          "61",
+          "10.2",
+          "0",
+          "15",
+          "6"
+         ]
+        }
+       ],
+       "text": "Buffalo Receiving",
+       "totals": [
+        "40",
+        "272",
+        "13.6",
+        "2",
+        "55",
+        "50"
+       ],
+       "descriptions": [
+        "Receptions",
+        "Yards",
+        "Yards Per Reception",
+        "Touchdowns",
+        "Longest Reception",
+        "Receiving Targets"
+       ],
+       "labels": [
+        "REC",
+        "YDS",
+        "AVG",
+        "TD",
+        "LONG",
+        "TGTS"
+       ]
+      },
+      {
+       "keys": [
+        "fumbles",
+        "fumblesLost",
+        "fumblesRecovered"
+       ],
+       "name": "fumbles",
+       "athletes": [],
+       "text": "Buffalo Fumbles",
+       "totals": [],
+       "descriptions": [
+        "Fumbles",
+        "Fumbles Lost",
+        "Fumbles Recovered"
+       ],
+       "labels": [
+        "FUM",
+        "LOST",
+        "REC"
+       ]
+      },
+      {
+       "keys": [
+        "totalTackles",
+        "soloTackles",
+        "sacks",
+        "tacklesForLoss",
+        "passesDefended",
+        "QBHits",
+        "defensiveTouchdowns"
+       ],
+       "name": "defensive",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4259166",
+          "firstName": "Terrel",
+          "lastName": "Bernard",
+          "displayName": "Terrel Bernard",
+          "headshot": {
+           "alt": "Terrel Bernard",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4259166.png"
+          },
+          "jersey": "43",
+          "guid": "355780c6-ba8f-45b4-79df-e8b5fda25466",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4259166/terrel-bernard",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4259166"
+         },
+         "stats": [
+          "6",
+          "5",
+          "0",
+          "1",
+          "0",
+          "0",
+          "0"
+         ]
+        },
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3046287",
+          "firstName": "Matt",
+          "lastName": "Milano",
+          "displayName": "Matt Milano",
+          "headshot": {
+           "alt": "Matt Milano",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3046287.png"
+          },
+          "jersey": "58",
+          "guid": "eca93632-a9f4-7d3d-573a-2b4fa154c576",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3046287/matt-milano",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3046287"
+         },
+         "stats": [
+          "5",
+          "3",
+          "1",
+          "0",
+          "0",
+          "1",
+          "0"
+         ]
+        }
+       ],
+       "text": "Buffalo Defense",
+       "totals": [
+        "40",
+        "26",
+        "2",
+        "4",
+        "0",
+        "4",
+        "0"
+       ],
+       "descriptions": [
+        "Tackles",
+        "Solo Tackles",
+        "Sacks",
+        "Tackles For Loss",
+        "Passes Defended",
+        "Quarterback Hits",
+        "Touchdowns"
+       ],
+       "labels": [
+        "TOT",
+        "SOLO",
+        "SACKS",
+        "TFL",
+        "PD",
+        "QB HTS",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "interceptions",
+        "interceptionYards",
+        "interceptionTouchdowns"
+       ],
+       "name": "interceptions",
+       "athletes": [],
+       "text": "Buffalo Interceptions",
+       "totals": [],
+       "descriptions": [
+        "Interceptions",
+        "Yards",
+        "Touchdowns"
+       ],
+       "labels": [
+        "INT",
+        "YDS",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "kickReturns",
+        "kickReturnYards",
+        "yardsPerKickReturn",
+        "longKickReturn",
+        "kickReturnTouchdowns"
+       ],
+       "name": "kickReturns",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3915411",
+          "firstName": "Ty",
+          "lastName": "Johnson",
+          "displayName": "Ty Johnson",
+          "headshot": {
+           "alt": "Ty Johnson",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3915411.png"
+          },
+          "jersey": "26",
+          "guid": "53c6c81e-03ca-3d96-49a7-682f434b9a17",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3915411/ty-johnson",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3915411"
+         },
+         "stats": [
+          "2",
+          "59",
+          "29.5",
+          "33",
+          "0"
+         ]
+        }
+       ],
+       "text": "Buffalo Kick Returns",
+       "totals": [
+        "2",
+        "59",
+        "29.5",
+        "33",
+        "0"
+       ],
+       "descriptions": [
+        "Kick Returns",
+        "Yards",
+        "Yards Per Kick Return",
+        "Longest Kick Return",
+        "Touchdowns"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "LONG",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "puntReturns",
+        "puntReturnYards",
+        "yardsPerPuntReturn",
+        "longPuntReturn",
+        "puntReturnTouchdowns"
+       ],
+       "name": "puntReturns",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:4373678",
+          "firstName": "Khalil",
+          "lastName": "Shakir",
+          "displayName": "Khalil Shakir",
+          "headshot": {
+           "alt": "Khalil Shakir",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4373678.png"
+          },
+          "jersey": "10",
+          "guid": "5a44a894-8c06-ad6f-6e7a-eacb100671bb",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/4373678/khalil-shakir",
+            "text": "Player Card"
+           }
+          ],
+          "id": "4373678"
+         },
+         "stats": [
+          "2",
+          "30",
+          "15.0",
+          "23",
+          "0"
+         ]
+        }
+       ],
+       "text": "Buffalo Punt Returns",
+       "totals": [
+        "2",
+        "30",
+        "15.0",
+        "23",
+        "0"
+       ],
+       "descriptions": [
+        "Punt Returns",
+        "Yards",
+        "Yards Per Punt Return",
+        "Longest Punt Return",
+        "Touchdowns"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "LONG",
+        "TD"
+       ]
+      },
+      {
+       "keys": [
+        "fieldGoalsMade/fieldGoalAttempts",
+        "fieldGoalPct",
+        "longFieldGoalMade",
+        "extraPointsMade/extraPointAttempts",
+        "totalKickingPoints"
+       ],
+       "name": "kicking",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:3917232",
+          "firstName": "Tyler",
+          "lastName": "Bass",
+          "displayName": "Tyler Bass",
+          "headshot": {
+           "alt": "Tyler Bass",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3917232.png"
+          },
+          "jersey": "2",
+          "guid": "bd48f256-e737-ec7b-07bd-0818738b2ee8",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/3917232/tyler-bass",
+            "text": "Player Card"
+           }
+          ],
+          "id": "3917232"
+         },
+         "stats": [
+          "3/3",
+          "100.0",
+          "34",
+          "2/2",
+          "11"
+         ]
+        }
+       ],
+       "text": "Buffalo Kicking",
+       "totals": [
+        "3/3",
+        "100.0",
+        "34",
+        "2/2",
+        "11"
+       ],
+       "descriptions": [
+        "Field Goals Made/Attempts",
+        "Field Goal Percentage",
+        "Longest Field Goal Made",
+        "Extra Points Made/Attempts",
+        "Kicking Points"
+       ],
+       "labels": [
+        "FG",
+        "PCT",
+        "LONG",
+        "XP",
+        "PTS"
+       ]
+      },
+      {
+       "keys": [
+        "punts",
+        "puntYards",
+        "grossAvgPuntYards",
+        "touchbacks",
+        "puntsInside20",
+        "longPunt"
+       ],
+       "name": "punting",
+       "athletes": [
+        {
+         "athlete": {
+          "uid": "s:20~l:28~a:15928",
+          "firstName": "Sam",
+          "lastName": "Martin",
+          "displayName": "Sam Martin",
+          "headshot": {
+           "alt": "Sam Martin",
+           "href": "https://a.espncdn.com/i/headshots/nfl/players/full/15928.png"
+          },
+          "jersey": "8",
+          "guid": "881ea65e-9ad0-3325-42c0-cb3a1c2d7958",
+          "links": [
+           {
+            "rel": [
+             "playercard",
+             "desktop",
+             "athlete"
+            ],
+            "href": "https://www.espn.com/nfl/player/_/id/15928/sam-martin",
+            "text": "Player Card"
+           }
+          ],
+          "id": "15928"
+         },
+         "stats": [
+          "1",
+          "45",
+          "45.0",
+          "0",
+          "1",
+          "45"
+         ]
+        }
+       ],
+       "text": "Buffalo Punting",
+       "totals": [
+        "1",
+        "45",
+        "45.0",
+        "0",
+        "1",
+        "45"
+       ],
+       "descriptions": [
+        "Punts",
+        "Yards",
+        "Average Punt Yards",
+        "Touchbacks",
+        "Punts Inside 20",
+        "Longest Punt"
+       ],
+       "labels": [
+        "NO",
+        "YDS",
+        "AVG",
+        "TB",
+        "In 20",
+        "LONG"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "header": {
+   "uid": "s:20~l:28~e:401671881",
+   "week": 1,
+   "timeValid": true,
+   "league": {
+    "uid": "s:20~l:28",
+    "name": "National Football League",
+    "links": [
+     {
+      "rel": [
+       "index",
+       "desktop",
+       "league"
+      ],
+      "href": "https://www.espn.com/nfl/",
+      "text": "Index"
+     },
+     {
+      "rel": [
+       "index",
+       "sportscenter",
+       "app",
+       "league"
+      ],
+      "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28",
+      "text": "Index"
+     }
+    ],
+    "id": "28",
+    "abbreviation": "NFL",
+    "shortName": "NFL",
+    "logos": [
+     {
+      "rel": [
+       "full",
+       "default"
+      ],
+      "href": "https://a.espncdn.com/i/teamlogos/leagues/500/nfl.png"
+     },
+     {
+      "rel": [
+       "full",
+       "dark"
+      ],
+      "href": "https://a.espncdn.com/i/teamlogos/leagues/500-dark/nfl.png"
+     }
+    ],
+    "slug": "nfl",
+    "isTournament": false
+   },
+   "competitions": [
+    {
+     "date": "2025-01-12T18:00Z",
+     "commentaryAvailable": false,
+     "conferenceCompetition": false,
+     "liveAvailable": false,
+     "broadcasts": [
+      {
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "CBS"
+       },
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "lang": "en",
+       "region": "us",
+       "isNational": true
+      },
+      {
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Paramount+"
+       },
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "lang": "en",
+       "region": "us",
+       "isNational": true
+      }
+     ],
+     "playByPlaySource": "full",
+     "uid": "s:20~l:28~e:401671881~c:401671881",
+     "competitors": [
+      {
+       "uid": "s:20~l:28~t:2",
+       "homeAway": "home",
+       "score": "31",
+       "winner": true,
+       "record": [
+        {
+         "summary": "13-4",
+         "displayValue": "13-4",
+         "type": "total"
+        },
+        {
+         "summary": "8-0",
+         "displayValue": "8-0",
+         "type": "home"
+        }
+       ],
+       "possession": false,
+       "id": "2",
+       "team": {
+        "uid": "s:20~l:28~t:2",
+        "alternateColor": "d50a0a",
+        "color": "00338d",
+        "displayName": "Buffalo Bills",
+        "name": "Bills",
+        "nickname": "Bills",
+        "guid": "232afaf2-01ac-fcc2-8bd6-66550df1703a",
+        "location": "Buffalo",
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nfl/team/_/name/buf/buffalo-bills",
+          "text": "Clubhouse"
+         }
+        ],
+        "id": "2",
+        "abbreviation": "BUF",
+        "logos": [
+         {
+          "lastUpdated": "2024-06-25T18:45Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:45Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/buf.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:45Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+          "height": 500
+         }
+        ]
+       },
+       "linescores": [
+        {
+         "displayValue": "3"
+        },
+        {
+         "displayValue": "7"
+        }
+       ],
+       "order": 0
+      },
+      {
+       "uid": "s:20~l:28~t:7",
+       "homeAway": "away",
+       "score": "7",
+       "winner": false,
+       "record": [
+        {
+         "summary": "10-7",
+         "displayValue": "10-7",
+         "type": "total"
+        },
+        {
+         "summary": "4-5",
+         "displayValue": "4-5",
+         "type": "road"
+        }
+       ],
+       "possession": false,
+       "id": "7",
+       "team": {
+        "uid": "s:20~l:28~t:7",
+        "alternateColor": "fc4c02",
+        "color": "0a2343",
+        "displayName": "Denver Broncos",
+        "name": "Broncos",
+        "nickname": "Broncos",
+        "guid": "51042145-e3c1-0694-ae0d-f720342ff8fc",
+        "location": "Denver",
+        "links": [
+         {
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "href": "https://www.espn.com/nfl/team/_/name/den/denver-broncos",
+          "text": "Clubhouse"
+         }
+        ],
+        "id": "7",
+        "abbreviation": "DEN",
+        "logos": [
+         {
+          "lastUpdated": "2024-06-25T18:48Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:59Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/den.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:59Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png",
+          "height": 500
+         }
+        ]
+       },
+       "linescores": [
+        {
+         "displayValue": "7"
+        },
+        {
+         "displayValue": "0"
+        }
+       ],
+       "order": 1
+      }
+     ],
+     "onWatchESPN": false,
+     "wallclockAvailable": true,
+     "boxscoreMinutes": true,
+     "boxscoreAvailable": true,
+     "id": "401671881",
+     "neutralSite": false,
+     "recent": false,
+     "boxscoreSource": "full",
+     "status": {
+      "isTBDFlex": false,
+      "type": {
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     }
+    }
+   ],
+   "season": {
+    "current": false,
+    "year": 2024,
+    "type": 3
+   },
+   "links": [
+    {
+     "isExternal": false,
+     "shortText": "Summary",
+     "rel": [
+      "summary",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nfl/game/_/gameId/401671881/broncos-bills",
+     "text": "Gamecast",
+     "isPremium": false
+    },
+    {
+     "isExternal": false,
+     "shortText": "Recap",
+     "rel": [
+      "recap",
+      "desktop",
+      "event"
+     ],
+     "href": "https://www.espn.com/nfl/recap?gameId=401671881",
+     "text": "Recap",
+     "isPremium": false
+    }
+   ],
+   "id": "401671881",
+   "gameNote": "AFC Wild Card Playoffs"
+  },
+  "broadcasts": [
+   {
+    "market": {
+     "id": "1",
+     "type": "National"
+    },
+    "station": "Paramount+",
+    "media": {
+     "callLetters": "Paramount+",
+     "name": "Paramount+",
+     "shortName": "Paramount+"
+    },
+    "type": {
+     "id": "4",
+     "shortName": "Streaming",
+     "slug": "streaming",
+     "longName": "Streaming"
+    },
+    "lang": "en",
+    "region": "us",
+    "isNational": true
+   }
+  ],
+  "videos": [],
+  "standings": {
+   "fullViewLink": {
+    "text": "Full Standings",
+    "href": "https://www.espn.com/nfl/standings"
+   },
+   "header": "2026 Standings",
+   "groups": [
+    {
+     "divisionHeader": "AFC West",
+     "conferenceHeader": "American Football Conference",
+     "header": "2026 AFC West Standings",
+     "href": "https://www.espn.com/nfl/standings/_/group/6",
+     "standings": {
+      "entries": [
+       {
+        "uid": "s:20~l:28~t:7",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "3",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 3
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "299",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 299
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "337",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 337
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".786",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.78571427
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "11",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 11
+         },
+         {
+          "summary": "11-3",
+          "displayValue": "11-3",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/den/denver-broncos",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:48Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:59Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/den.png",
+          "height": 500
+         }
+        ],
+        "team": "Denver",
+        "id": "7"
+       },
+       {
+        "uid": "s:20~l:28~t:12",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "5",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 5
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "239",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 239
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "338",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 338
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".643",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.64285713
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "9",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 9
+         },
+         {
+          "summary": "9-5",
+          "displayValue": "9-5",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/kc/kansas-city-chiefs",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:51Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/kc.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:51Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/kc.png",
+          "height": 500
+         }
+        ],
+        "team": "Kansas City",
+        "id": "12"
+       },
+       {
+        "uid": "s:20~l:28~t:13",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "9",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 9
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "412",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 412
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "339",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 339
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".357",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.35714287
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "5",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 5
+         },
+         {
+          "summary": "5-9",
+          "displayValue": "5-9",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/lv/las-vegas-raiders",
+        "logo": [
+         {
+          "lastUpdated": "2024-09-22T22:51Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/lv.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:59Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/lv.png",
+          "height": 500
+         }
+        ],
+        "team": "Las Vegas",
+        "id": "13"
+       },
+       {
+        "uid": "s:20~l:28~t:24",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "12",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 12
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "370",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 370
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "252",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 252
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".143",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.14285715
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "2",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 2
+         },
+         {
+          "summary": "2-12",
+          "displayValue": "2-12",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/lac/los-angeles-chargers",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:52Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:52Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/lac.png",
+          "height": 500
+         }
+        ],
+        "team": "Los Angeles",
+        "id": "24"
+       }
+      ]
+     }
+    },
+    {
+     "divisionHeader": "AFC East",
+     "conferenceHeader": "American Football Conference",
+     "header": "2026 AFC East Standings",
+     "href": "https://www.espn.com/nfl/standings/_/group/4",
+     "standings": {
+      "entries": [
+       {
+        "uid": "s:20~l:28~t:2",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "2",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 2
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "309",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 309
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "424",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 424
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".857",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.85714287
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "12",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 12
+         },
+         {
+          "summary": "12-2",
+          "displayValue": "12-2",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/buf/buffalo-bills",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:45Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/buf.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:45Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/buf.png",
+          "height": 500
+         }
+        ],
+        "team": "Buffalo",
+        "id": "2"
+       },
+       {
+        "uid": "s:20~l:28~t:17",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "6",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 6
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "306",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 306
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "314",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 314
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".571",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.5714286
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "8",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 8
+         },
+         {
+          "summary": "8-6",
+          "displayValue": "8-6",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/ne/new-england-patriots",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:54Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:54Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/ne.png",
+          "height": 500
+         }
+        ],
+        "team": "New England",
+        "id": "17"
+       },
+       {
+        "uid": "s:20~l:28~t:20",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "9",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 9
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "328",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 328
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "301",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 301
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".357",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.35714287
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "5",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 5
+         },
+         {
+          "summary": "5-9",
+          "displayValue": "5-9",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/nyj/new-york-jets",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:55Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-07-02T15:09Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/nyj.png",
+          "height": 500
+         }
+        ],
+        "team": "New York",
+        "id": "20"
+       },
+       {
+        "uid": "s:20~l:28~t:15",
+        "stats": [
+         {
+          "shortDisplayName": "L",
+          "displayValue": "13",
+          "displayName": "Losses",
+          "name": "losses",
+          "description": "Losses",
+          "abbreviation": "L",
+          "type": "losses",
+          "value": 13
+         },
+         {
+          "shortDisplayName": "PA",
+          "displayValue": "371",
+          "displayName": "Points Against",
+          "name": "pointsAgainst",
+          "description": "Total Points Against",
+          "abbreviation": "PA",
+          "type": "pointsagainst",
+          "value": 371
+         },
+         {
+          "shortDisplayName": "PF",
+          "displayValue": "209",
+          "displayName": "Points For",
+          "name": "pointsFor",
+          "description": "Total Points For",
+          "abbreviation": "PF",
+          "type": "pointsfor",
+          "value": 209
+         },
+         {
+          "shortDisplayName": "T",
+          "displayValue": "0",
+          "displayName": "Ties",
+          "name": "ties",
+          "description": "Ties",
+          "abbreviation": "T",
+          "type": "ties",
+          "value": 0
+         },
+         {
+          "shortDisplayName": "PCT",
+          "displayValue": ".071",
+          "displayName": "Win Percentage",
+          "name": "winPercent",
+          "description": "Winning Percentage",
+          "abbreviation": "PCT",
+          "type": "winpercent",
+          "value": 0.071428575
+         },
+         {
+          "shortDisplayName": "W",
+          "displayValue": "1",
+          "displayName": "Wins",
+          "name": "wins",
+          "description": "Wins",
+          "abbreviation": "W",
+          "type": "wins",
+          "value": 1
+         },
+         {
+          "summary": "1-13",
+          "displayValue": "1-13",
+          "name": "overall",
+          "id": "0",
+          "abbreviation": "Any",
+          "type": "total"
+         }
+        ],
+        "link": "https://www.espn.com/nfl/team/_/name/mia/miami-dolphins",
+        "logo": [
+         {
+          "lastUpdated": "2024-06-25T18:53Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500/mia.png",
+          "height": 500
+         },
+         {
+          "lastUpdated": "2024-06-25T18:53Z",
+          "width": 500,
+          "alt": "",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "href": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/mia.png",
+          "height": 500
+         }
+        ],
+        "team": "Miami",
+        "id": "15"
+       }
+      ]
+     }
+    }
+   ],
+   "isSameConference": true
+  }
+ },
+ "customStyleSheet": "game-package-football",
+ "type": "playbyplay",
+ "content": {
+  "title": "Broncos vs. Bills - Play-By-Play - January 12, 2025 - ESPN",
+  "description": "Get play-by-play updates on the Denver Broncos vs. Buffalo Bills football game.",
+  "og_type": "website",
+  "sport": "football",
+  "league": "nfl",
+  "tab": {
+   "layout": "bc",
+   "pageType": "Play By Play",
+   "metaDescription": "Get play-by-play updates on the {aDisplayName} vs. {hDisplayName} football game.",
+   "columnsModuleTypes": {
+    "default": [
+     [
+      "playbyplay",
+      "sponsoredcontent"
+     ],
+     [
+      "shop",
+      "bet365",
+      "ad",
+      "cliplist",
+      "news",
+      "standings"
+     ]
+    ],
+    "tablet": [
+     [
+      "playbyplay",
+      "shopMobile",
+      "sponsoredcontent"
+     ],
+     []
+    ],
+    "mobile": [
+     [
+      "playbyplay",
+      "shopMobile",
+      "sponsoredcontent"
+     ],
+     []
+    ]
+   },
+   "metaTitle": "{aName} vs. {hName} - Play-By-Play - {date}"
+  },
+  "statusState": "post",
+  "canonical": "http://www.espn.com/nfl/playbyplay/_/gameId/401671881",
+  "tabType": "playbyplay"
+ },
+ "targeting": {},
+ "meta": {
+  "imageWidth": 1200,
+  "image": "https://s.espncdn.com/stitcher/sports/football/nfl/events/401671881.png?templateId=espn.com.share.1",
+  "twitter_card": "summary",
+  "og_site_name": "ESPN.com",
+  "twitter_app_id_iphone": "317469184",
+  "description": "Get play-by-play updates on the Denver Broncos vs. Buffalo Bills football game.",
+  "og_type": "website",
+  "twitter_app_name_googleplay": "ESPN",
+  "label": "NFL",
+  "canonical": "https://www.espn.com/nfl/playbyplay/_/gameId/401671881",
+  "type": "gamepackage",
+  "title": "Broncos vs. Bills - Play-By-Play - January 12, 2025 - ESPN",
+  "imageHeight": 630,
+  "fb_app_id": "116656161708917",
+  "twitter_site": "espn",
+  "root": "nfl",
+  "twitter_app_id_googleplay": "com.espn.score_center",
+  "twitter_app_name_iphone": "ESPN"
+ },
+ "nowFeedSupported": true,
+ "customNav": "<div id=\"gamepackage-header-wrap\" class=\" details-header\"><div id=\"gamepackage-matchup-wrap\"><header class=\"game-strip game-package nfl post home-winner\"><div class=\"game-details header\">AFC Wild Card Playoffs</div><div class=\"competitors\"><div class=\"team away\"><div class=\"team__content\"><div class=\"team__banner\" style=\"background-color: #fc4c02;\"><div class=\"team__banner__wrapper\"><img src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/den.png&h=208&w=208\"/></div></div><div class=\"team-container\"><div class=\"team-info\"><div class=\"team-info-wrapper\"><a  name=\"&lpos=nfl:game:playbyplay:clubhouse:team\" class=\"team-name\" href=\"/nfl/team/_/name/den/denver-broncos\" data-clubhouse-uid=\"s:20~l:28~t:7\"><span class=\"long-name\">Denver</span><span class=\"short-name\">Broncos</span><span class=\"abbrev\" title=\"Denver\">DEN</span></a></div><div class=\"record\">10-7<span class=\"inner-record\">, 4-5 Away</span></div></div><div class=\"team-info-logo\"><div class=\"logo\"><a  name=\"&lpos=nfl:game:playbyplay:clubhouse:team\" href=\"/nfl/team/_/name/den/denver-broncos\" data-clubhouse-uid=\"s:20~l:28~t:7\"><img class=\"team-logo\" src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/den.png&h=100&w=100\"/></a></div></div></div><div class=\"score-container\"><div class=\"score icon-font-after\">7</div></div></div></div><div class=\"game-status\"><span class=\"game-time status-detail\">Final</span><div id=\"gamepackage-linescore-wrap\"><table id=\"linescore\" class=\"miniTable\"><thead><tr><th class=\"network\"></th><th>1</th><th>2</th><th>3</th><th>4</th><th class=\"final-score\">T</th></tr></thead><tbody><tr><td class=\"team-name\">DEN</td><td>7</td><td>0</td><td>0</td><td>0</td><td class=\"final-score\">7</td></tr><tr><td class=\"team-name\">BUF</td><td>3</td><td>7</td><td>11</td><td>10</td><td class=\"final-score\">31</td></tr></tbody></table></div></div><div class=\"team home\"><div class=\"team__content\"><div class=\"team__banner\" style=\"background-color: #d50a0a;\"><div class=\"team__banner__wrapper\"><img src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/buf.png&h=208&w=208\"/></div></div><div class=\"score-container\"><div class=\"score icon-font-before\">31</div></div><div class=\"team-container\"><div class=\"team-info-logo\"><div class=\"logo\"><a  name=\"&lpos=nfl:game:playbyplay:clubhouse:team\" href=\"/nfl/team/_/name/buf/buffalo-bills\" data-clubhouse-uid=\"s:20~l:28~t:2\"><img class=\"team-logo\" src=\"https://a.espncdn.com/combiner/i?img=/i/teamlogos/nfl/500/buf.png&h=100&w=100\"/></a></div></div><div class=\"team-info\"><div class=\"team-info-wrapper\"><a  name=\"&lpos=nfl:game:playbyplay:clubhouse:team\" class=\"team-name\" href=\"/nfl/team/_/name/buf/buffalo-bills\" data-clubhouse-uid=\"s:20~l:28~t:2\"><span class=\"long-name\">Buffalo</span><span class=\"short-name\">Bills</span><span class=\"abbrev\" title=\"Buffalo\">BUF</span></a></div><div class=\"record\">13-4<span class=\"inner-record\">, 8-0 Home</span></div></div></div></div></div></div></header></div><div id=\"gamepackage-links-wrap\"><div class=\"more-overlay-primary\"></div><nav id=\"global-nav-tertiary\" class=\"game-package-nav nav-wrap\" style=\"display:block\"><div class=\"tertiary-nav-container\"><ul class=\"first-group\"><li class=\"sub summary\"><a  name=\"&lpos=nfl:game:post:subnav:gamecast\" href=\"/nfl/game/_/gameId/401671881/broncos-bills\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"gamecast\" class=\"webview-internal\"><span>Gamecast</span></a></li><li class=\"sub recap\"><a  name=\"&lpos=nfl:game:post:subnav:recap\" href=\"/nfl/recap?gameId=401671881\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"recap\" class=\"webview-internal\"><span>Recap</span></a></li><li class=\"sub boxscore\"><a  name=\"&lpos=nfl:game:post:subnav:box score\" href=\"/nfl/boxscore/_/gameId/401671881\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"box score\" class=\"webview-internal\"><span>Box Score</span></a></li><li class=\"sub pbp\"><a  name=\"&lpos=nfl:game:post:subnav:play-by-play\" href=\"/nfl/playbyplay/_/gameId/401671881\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"play-by-play\" class=\"webview-internal\"><span>Play-by-Play</span></a></li><li class=\"sub teamstats\"><a  name=\"&lpos=nfl:game:post:subnav:team stats\" href=\"/nfl/matchup?gameId=401671881\"data-track-nav_layer=\"secondary nav\" data-track-nav_item=\"team stats\" class=\"webview-internal\"><span>Team Stats</span></a></li></ul></div></nav></div></div>",
+ "sport": [
+  "nfl"
+ ]
+}

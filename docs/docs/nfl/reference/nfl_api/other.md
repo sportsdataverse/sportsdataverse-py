@@ -120,6 +120,7 @@ GET /football/v2/rosters — one row per team roster for the season.
 |---|---|---|
 | `season` | Int64 | Season (year) of the roster. |
 | `season_type` | String | Season type code (PRE, REG, or POST). |
+| `persons` | String | JSON-stringified array of roster player objects for the team. |
 | `team_id` | String | NFL.com Shield GUID for the team. |
 | `team_abbreviation` | String | Team abbreviation (e.g. "ARI"). |
 | `team_full_name` | String | Full team name (e.g. "Arizona Cardinals"). |
@@ -131,7 +132,6 @@ GET /football/v2/rosters — one row per team roster for the season.
 | `team_location` | String | Team location / city (e.g. "Arizona"). |
 | `team_nick_name` | String | Team nickname (e.g. "Cardinals"). |
 | `team_venues` | String | JSON-stringified array of the team's venue objects (id, name, etc.). |
-| `persons` | String | JSON-stringified array of roster player objects for the team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -354,13 +354,6 @@ GET /football/v2/combine/profiles — one row per combine prospect.
 |---|---|---|
 | `id` | String | NFL.com Shield GUID for the combine profile. |
 | `year` | Int64 | Combine / draft class year. |
-| `person_id` | String | NFL.com Shield GUID of the prospect. |
-| `person_display_name` | String | Prospect's full display name. |
-| `person_esb_id` | String | Prospect's Elias Sports Bureau (ESB) identifier. |
-| `person_first_name` | String | Prospect's first name. |
-| `person_last_name` | String | Prospect's last name. |
-| `person_hometown` | String | Prospect's hometown (city, state). |
-| `person_college_names` | String | JSON-stringified array of the prospect's college(s). |
 | `arm_length` | Float64 | Arm length measured at the combine, in inches. |
 | `athleticism_score` | Float64 | Composite athleticism score. |
 | `bench_press` | Float64 | Bench-press measurement object (flattened; null when no measurement). |
@@ -371,9 +364,9 @@ GET /football/v2/combine/profiles — one row per combine prospect.
 | `draft_projection` | String | Draft projection text (e.g. "Priority free agent"). |
 | `forty_yard_dash` | Float64 | 40-yard-dash measurement object (flattened; null when no measurement). |
 | `grade` | Float64 | Overall prospect grade. |
-| `hand_size` | Int64 | Hand size measured at the combine, in inches. |
+| `hand_size` | Float64 | Hand size measured at the combine, in inches. |
 | `headshot` | String | Templated URL of the prospect's headshot image. |
-| `height` | Int64 | Prospect height, in inches. |
+| `height` | Float64 | Prospect height, in inches. |
 | `nfl_comparison` | String | Player the prospect is most comparable to. |
 | `overview` | String | HTML scouting overview of the prospect. |
 | `production_score` | Float64 | Composite college-production score. |
@@ -391,19 +384,26 @@ GET /football/v2/combine/profiles — one row per combine prospect.
 | `position` | String | Prospect's position abbreviation (e.g. "CB"). |
 | `position_group` | String | Prospect's position group (e.g. "DB"). |
 | `vertical_jump` | Float64 | Vertical-jump measurement object (flattened; null when no measurement). |
-| `weight` | Int64 | Prospect weight, in pounds. |
+| `weight` | Float64 | Prospect weight, in pounds. |
+| `person_id` | String | NFL.com Shield GUID of the prospect. |
+| `person_display_name` | String | Prospect's full display name. |
+| `person_esb_id` | String | Prospect's Elias Sports Bureau (ESB) identifier. |
+| `person_first_name` | String | Prospect's first name. |
+| `person_last_name` | String | Prospect's last name. |
+| `person_hometown` | String | Prospect's hometown (city, state). |
+| `person_college_names` | String | JSON-stringified array of the prospect's college(s). |
 | `pro_forty_yard_dash_designation` | String | Designation for the pro-day 40-yard dash (OFFICIAL or UNOFFICIAL). |
 | `pro_forty_yard_dash_seconds` | Float64 | Pro-day 40-yard-dash time, in seconds. |
 | `bench_press_designation` | String | Designation for the bench-press result (OFFICIAL or UNOFFICIAL). |
-| `bench_press_repetitions` | Int64 | Number of 225 lb bench-press repetitions. |
+| `bench_press_repetitions` | Float64 | Number of 225 lb bench-press repetitions. |
 | `broad_jump_designation` | String | Designation for the broad-jump result (OFFICIAL or UNOFFICIAL). |
-| `broad_jump_inches` | Int64 | Broad-jump distance, in inches. |
+| `broad_jump_inches` | Float64 | Broad-jump distance, in inches. |
 | `forty_yard_dash_designation` | String | Designation for the 40-yard-dash result (OFFICIAL or UNOFFICIAL). |
 | `forty_yard_dash_seconds` | Float64 | 40-yard-dash time, in seconds. |
 | `ten_yard_split_designation` | String | Designation for the 10-yard-split result (OFFICIAL or UNOFFICIAL). |
 | `ten_yard_split_seconds` | Float64 | 10-yard-split time, in seconds. |
 | `vertical_jump_designation` | String | Designation for the vertical-jump result (OFFICIAL or UNOFFICIAL). |
-| `vertical_jump_inches` | Int64 | Vertical-jump height, in inches. |
+| `vertical_jump_inches` | Float64 | Vertical-jump height, in inches. |
 | `three_cone_drill_designation` | String | Designation for the three-cone-drill result (OFFICIAL or UNOFFICIAL). |
 | `three_cone_drill_seconds` | Float64 | Three-cone-drill time, in seconds. |
 | `twenty_yard_shuttle_designation` | String | Designation for the 20-yard-shuttle result (OFFICIAL or UNOFFICIAL). |
@@ -494,6 +494,12 @@ GET /football/v2/injuries — one row per injured player.
 | `season` | Int64 | Season (year) of the injury report. |
 | `season_type` | String | Season type code (PRE, REG, or POST). |
 | `week` | Int64 | Week number of the injury report. |
+| `injuries` | String | JSON-stringified array of detailed injury objects (empty when not specified). |
+| `injury_status` | String | Game-status designation (e.g. OUT, DOUBTFUL, QUESTIONABLE). |
+| `practices` | String | JSON-stringified array of practice-participation notes. |
+| `practice_days` | String | JSON-stringified array of per-day practice status objects (date, status). |
+| `practice_status` | String | Most recent practice-participation status (e.g. FULL, LIMITED, DNP). |
+| `position` | String | Player's position abbreviation (e.g. "DE"). |
 | `team_id` | String | NFL.com Shield GUID of the player's team. |
 | `team_current_logo` | String | Templated URL of the team's current logo. |
 | `team_full_name` | String | Full team name (e.g. "Atlanta Falcons"). |
@@ -504,12 +510,6 @@ GET /football/v2/injuries — one row per injured player.
 | `person_display_name` | String | Player's full display name. |
 | `person_gsis_id` | String | Player's NFL GSIS identifier (e.g. "00-0036948"). |
 | `person_headshot` | String | Templated URL of the player's headshot image. |
-| `injuries` | String | JSON-stringified array of detailed injury objects (empty when not specified). |
-| `injury_status` | String | Game-status designation (e.g. OUT, DOUBTFUL, QUESTIONABLE). |
-| `practices` | String | JSON-stringified array of practice-participation notes. |
-| `practice_days` | String | JSON-stringified array of per-day practice status objects (date, status). |
-| `practice_status` | String | Most recent practice-participation status (e.g. FULL, LIMITED, DNP). |
-| `position` | String | Player's position abbreviation (e.g. "DE"). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

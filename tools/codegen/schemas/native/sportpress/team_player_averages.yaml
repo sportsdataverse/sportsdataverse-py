@@ -19,7 +19,7 @@ columns:
   type: character
 - description: ''
   name: birth_date
-  type: character
+  type: date
 - description: ''
   name: played_games
   type: integer

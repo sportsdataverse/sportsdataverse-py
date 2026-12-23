@@ -735,7 +735,7 @@ def parse_lkl_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
         for p in _get(box, side, "players") or []:
             if not isinstance(p, dict):
                 continue
-            cell = lambda k: _get(p, k, "value")  # noqa: E731
+            cell = lambda k, player=p: _get(player, k, "value")  # noqa: E731
             row: Dict[str, Any] = {
                 "game_id": _i(req.get("game_id")),
                 "team_side": side,

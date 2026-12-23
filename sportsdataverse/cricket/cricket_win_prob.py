@@ -360,7 +360,7 @@ def cricket_win_probability(state: pl.DataFrame, *, return_as_pandas: bool = Fal
     # par / sigma per (fmt, regime): the regime's constants only where the regime is applied whole
     consts = {
         (f, r): get_format(f, r if r in usable else None)
-        for f, r in sorted(set(zip(df["fmt"].to_list(), df["regime"].to_list())))
+        for f, r in sorted(set(zip(df["fmt"].to_list(), df["regime"].to_list(), strict=True)))
     }
     par_expr = pl.lit(None, pl.Float64)
     for (f, r), fc in consts.items():

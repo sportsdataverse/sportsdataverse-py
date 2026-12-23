@@ -88,7 +88,10 @@ def test_live_bundle_2025(monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv("https_proxy", proxy)
     out = tm.torvik_ratings_daily(2025)
     assert out.height > 50_000 and out.width == 46
-    assert out.group_by("date").len()["len"].max() == 364
+    peak = out.group_by("date").len()["len"].max()
+    assert peak == 364
+    route = "Decodo" if username else "direct"
+    print(f"Torvik 2025 ({route}) parsed {out.height} rows, {out.width} columns, peak {peak} teams.")
 
 
 def test_a_corrupt_zip_is_a_fetch_error(monkeypatch: pytest.MonkeyPatch) -> None:

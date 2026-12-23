@@ -1,0 +1,198 @@
+{
+ "displayName": "2025 National Basketball Association Draft",
+ "rounds": 2,
+ "shortDisplayName": "2025 NBA Draft",
+ "uid": "s:40~l:46~e:draft~y:2025",
+ "year": 2025,
+ "picks": [
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/athletes/110358?lang=en&region=us",
+    "id": "110358",
+    "guid": "6cf6ea11-b3e4-35fd-bb91-f9f6caf6e2c8",
+    "firstName": "Cooper",
+    "lastName": "Flagg",
+    "fullName": "Cooper Flagg",
+    "displayName": "Cooper Flagg",
+    "shortName": "C. Flagg",
+    "weight": 221.0,
+    "displayWeight": "221 lbs",
+    "height": 79.75,
+    "displayHeight": "6'8\"",
+    "college": {
+     "$ref": "http://sports.core.api.espn.com/v2/colleges/150?lang=en&region=us"
+    },
+    "position": {
+     "id": "7"
+    },
+    "team": {
+     "abbreviation": "DUKE",
+     "location": "Duke",
+     "name": "Blue Devils",
+     "shortDisplayName": "Duke"
+    },
+    "pick": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/rounds/1/picks/1?lang=en&region=us"
+    },
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/5041939?lang=en&region=us"
+    },
+    "alternativeId": "5041939",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5041939.png"
+    },
+    "link": "https://www.espn.com/nba/player/_/id/5041939/cooper-flagg",
+    "proLink": "https://www.espn.com/nba/player/_/id/5041939/cooper-flagg",
+    "uid": "s:40~l:46~a:5041939"
+   },
+   "overall": 1,
+   "pick": 1,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "6",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/athletes/110359?lang=en&region=us",
+    "id": "110359",
+    "guid": "d8fd1989-052d-3e45-91f2-6fda54fa5c8e",
+    "firstName": "Dylan",
+    "lastName": "Harper",
+    "fullName": "Dylan Harper",
+    "displayName": "Dylan Harper",
+    "shortName": "D. Harper",
+    "weight": 213.0,
+    "displayWeight": "213 lbs",
+    "height": 76.5,
+    "displayHeight": "6'5\"",
+    "college": {
+     "$ref": "http://sports.core.api.espn.com/v2/colleges/164?lang=en&region=us"
+    },
+    "position": {
+     "id": "3"
+    },
+    "team": {
+     "abbreviation": "RUTG",
+     "location": "Rutgers",
+     "name": "Scarlet Knights",
+     "shortDisplayName": "Rutgers"
+    },
+    "pick": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/rounds/1/picks/2?lang=en&region=us"
+    },
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/5037871?lang=en&region=us"
+    },
+    "alternativeId": "5037871",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5037871.png"
+    },
+    "link": "https://www.espn.com/nba/player/_/id/5037871/dylan-harper",
+    "proLink": "https://www.espn.com/nba/player/_/id/5037871/dylan-harper",
+    "uid": "s:40~l:46~a:5037871"
+   },
+   "overall": 2,
+   "pick": 2,
+   "round": 1,
+   "status": "SELECTION_MADE",
+   "teamId": "24",
+   "traded": false
+  },
+  {
+   "athlete": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/athletes/110512?lang=en&region=us",
+    "id": "110512",
+    "firstName": "Saliou",
+    "lastName": "Niang",
+    "fullName": "Saliou Niang",
+    "displayName": "Saliou Niang",
+    "shortName": "S. Niang",
+    "weight": 198.0,
+    "displayWeight": "198 lbs",
+    "height": 80.0,
+    "displayHeight": "6'8\"",
+    "position": {
+     "id": "3"
+    },
+    "leagueAffiliation": "Senegal",
+    "pick": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/rounds/2/picks/28?lang=en&region=us"
+    },
+    "athlete": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/basketball/leagues/mens-college-basketball/athletes/5281137?lang=en&region=us"
+    },
+    "alternativeId": "5281137",
+    "guid": "37e5a627-62ea-375f-88a6-f2df779d22f0",
+    "headshot": {
+     "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5281137.png"
+    },
+    "link": "https://www.espn.com/nba/player/_/id/5281137/saliou-niang",
+    "proLink": "https://www.espn.com/nba/player/_/id/5281137/saliou-niang",
+    "team": {
+     "abbreviation": "Senegal",
+     "location": "Senegal",
+     "name": "Senegal",
+     "shortDisplayName": "Senegal"
+    },
+    "uid": "s:40~l:46~a:5281137"
+   },
+   "overall": 58,
+   "pick": 28,
+   "round": 2,
+   "status": "SELECTION_MADE",
+   "teamId": "5",
+   "traded": false
+  }
+ ],
+ "teams": [
+  {
+   "abbreviation": "CLE",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/cle.png",
+   "displayName": "Cleveland Cavaliers",
+   "id": "5",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/cle/cleveland-cavaliers",
+   "location": "Cleveland",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/cle.png",
+   "name": "Cavaliers",
+   "shortDisplayName": "Cavaliers",
+   "uid": "s:40~l:46~t:5"
+  },
+  {
+   "abbreviation": "DAL",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/dal.png",
+   "displayName": "Dallas Mavericks",
+   "id": "6",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/dal/dallas-mavericks",
+   "location": "Dallas",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/dal.png",
+   "name": "Mavericks",
+   "shortDisplayName": "Mavericks",
+   "uid": "s:40~l:46~t:6"
+  },
+  {
+   "abbreviation": "SA",
+   "darkLogo": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/sa.png",
+   "displayName": "San Antonio Spurs",
+   "id": "24",
+   "link": "https://www.espn.com/nba/draft/teams/_/name/sa/san-antonio-spurs",
+   "location": "San Antonio",
+   "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/sa.png",
+   "name": "Spurs",
+   "shortDisplayName": "Spurs",
+   "uid": "s:40~l:46~t:24"
+  }
+ ],
+ "positions": [
+  {
+   "abbreviation": "G",
+   "displayName": "Guard",
+   "id": "3"
+  },
+  {
+   "abbreviation": "F",
+   "displayName": "Forward",
+   "id": "7"
+  }
+ ]
+}

@@ -82,6 +82,14 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("30_recruiting_intro", "College recruiting", 30),
     ("31_ratings_and_fantasy_intro", "Public ratings and fantasy", 31),
     ("32_injuries_weather_intro", "Injuries, weather and more", 32),
+    ("33_tennis_intro", "Tennis", 33),
+    ("34_motorsport_intro", "NASCAR, IndyCar and MotoGP", 34),
+    ("35_mma_boxing_intro", "MMA and boxing", 35),
+    ("36_rugby_afl_intro", "Rugby and Australian football", 36),
+    ("37_cricket_intro", "Cricket, ball by ball", 37),
+    ("38_golf_tours_intro", "Golf tours beyond the PGA", 38),
+    ("39_volleyball_netball_ncaa_intro", "Volleyball, netball and NCAA titles", 39),
+    ("40_unrivaled_intro", "Unrivaled (3-on-3)", 40),
 ]
 
 
@@ -283,8 +291,11 @@ def _frontmatter(stem: str, label: str, position: int) -> str:
     desc = _description(stem)
     # JSON string = a valid double-quoted YAML scalar, so quotes and colons in the text are safe.
     desc_line = f"description: {json.dumps(desc, ensure_ascii=False)}\n" if desc else ""
+    # Docusaurus strips the number from both cricket_intro filenames. Keep
+    # tutorial 14's published route and give the Cricsheet page its own ID.
+    id_line = "id: cricket_ball_by_ball\n" if stem == "37_cricket_intro" else ""
     return (
-        f"---\ntitle: {label} tutorial\n{desc_line}sidebar_label: {label}\nsidebar_position: {position}\n"
+        f"---\n{id_line}title: {label} tutorial\n{desc_line}sidebar_label: {label}\nsidebar_position: {position}\n"
         f"custom_edit_url: {edit}\n---\n\n"
     )
 

@@ -306,7 +306,9 @@ def _assemble_schedule_crosswalk(
             "pair_key",
             [
                 pair_key(h, a)
-                for h, a in zip(espn_games["home_espn_team_id"].to_list(), espn_games["away_espn_team_id"].to_list())
+                for h, a in zip(
+                    espn_games["home_espn_team_id"].to_list(), espn_games["away_espn_team_id"].to_list(), strict=True
+                )
             ],
             dtype=pl.Utf8,
         )

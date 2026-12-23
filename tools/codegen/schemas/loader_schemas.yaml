@@ -19660,6 +19660,53 @@ load_ncaa_baseball_pbp:
   type: Int64
 - name: season
   type: Int64
+load_ncaa_baseball_player_batting_from_pbp:
+- name: contest_id
+  type: String
+- name: game_date
+  type: String
+- name: team
+  type: String
+- name: team_id
+  type: String
+- name: number
+  type: String
+- name: name
+  type: String
+- name: position
+  type: String
+- name: pa
+  type: Int64
+- name: ab
+  type: Int64
+- name: r
+  type: Int64
+- name: h
+  type: Int64
+- name: '2b'
+  type: Int64
+- name: '3b'
+  type: Int64
+- name: hr
+  type: Int64
+- name: rbi
+  type: Int64
+- name: bb
+  type: Int64
+- name: hbp
+  type: Int64
+- name: k
+  type: Int64
+- name: sf
+  type: Int64
+- name: sh
+  type: Int64
+- name: sb
+  type: Int64
+- name: cs
+  type: Int64
+- name: season
+  type: Int64
 load_ncaa_baseball_player_stats:
 - name: contest_id
   type: String

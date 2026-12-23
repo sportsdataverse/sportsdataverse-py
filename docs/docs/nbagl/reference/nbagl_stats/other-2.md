@@ -1,11 +1,91 @@
 ---
-title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv3–scoreboardv3"
-sidebar_label: "Other: playbyplayv3–scoreboardv3"
-sidebar_position: 24
-description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv3–scoreboardv3 — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv2–scoreboardv3"
+sidebar_label: "Other: playbyplayv2–scoreboardv3"
+sidebar_position: 26
+description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv2–scoreboardv3 — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv3–scoreboardv3
+# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: playbyplayv2–scoreboardv3
+
+## nbagl_stats_playbyplayv2
+
+Play by play v2.
+
+**Endpoint URL:** `GET https://stats.nba.com/stats/playbyplayv2`
+
+**Valid URL:** [https://stats.nba.com/stats/playbyplayv2?EndPeriod=0&GameID=2022500137&StartPeriod=0](https://stats.nba.com/stats/playbyplayv2?EndPeriod=0&GameID=2022500137&StartPeriod=0)
+
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `EndPeriod` | `end_period` |  |  | `Y` |  |
+| `GameID` | `game_id` |  |  | `Y` |  |
+| `StartPeriod` | `start_period` |  |  | `Y` |  |
+
+### Returns {#nbagl_stats_playbyplayv2-returns}
+
+**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`PlayByPlay`, `AvailableVideo`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
+
+**PlayByPlay**
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `eventnum` | Int64 | Sequential event number within the game's play-by-play feed. |
+| `eventmsgtype` | Int64 | Numeric event type code (1 = made shot, 2 = missed shot, 3 = free throw, 4 = rebound, 5 = turnover, 6 = foul, ...). |
+| `eventmsgactiontype` | Int64 | Numeric sub-type code refining eventmsgtype (e.g. the specific shot, foul, or turnover variety). |
+| `period` | Int64 |  |
+| `wctimestring` | String | Wall-clock time of day when the event occurred. |
+| `pctimestring` | String | Game clock remaining in the period when the event occurred (MM:SS). |
+| `homedescription` | String | Text description of the event from the home team's perspective; empty when not a home-team action. |
+| `neutraldescription` | String | Neutral text description of the event (e.g. period start/end); empty for team actions. |
+| `visitordescription` | String | Text description of the event from the visiting team's perspective; empty when not a visitor action. |
+| `score` | String |  |
+| `scoremargin` | String | Score margin after the event ('TIE' when tied); empty on non-scoring events. |
+| `person1_type` | Int64 | Numeric code classifying the entity in the event's first participant slot (player1); 0 when no person or team is attached, as on period-start events. |
+| `player1_id` | Int64 |  |
+| `player1_name` | String |  |
+| `player1_team_id` | Int64 |  |
+| `player1_team_city` | String |  |
+| `player1_team_nickname` | String |  |
+| `player1_team_abbreviation` | String |  |
+| `person2_type` | Int64 | Numeric code classifying the entity in the event's second participant slot (player2); 0 when the event has no second participant. |
+| `player2_id` | Int64 |  |
+| `player2_name` | String |  |
+| `player2_team_id` | Int64 |  |
+| `player2_team_city` | String |  |
+| `player2_team_nickname` | String |  |
+| `player2_team_abbreviation` | String |  |
+| `person3_type` | Int64 | Numeric code classifying the entity in the event's third participant slot (player3); 0 when the event has no third participant. |
+| `player3_id` | Int64 |  |
+| `player3_name` | String |  |
+| `player3_team_id` | Int64 |  |
+| `player3_team_city` | String |  |
+| `player3_team_nickname` | String |  |
+| `player3_team_abbreviation` | String |  |
+| `video_available_flag` | Int64 |  |
+
+**AvailableVideo**
+
+| col_name | type | description |
+|---|---|---|
+| `video_available_flag` | Int64 |  |
+
+**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
+
+### Raises {#nbagl_stats_playbyplayv2-raises}
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
+| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
+| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
+| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
+
+### Example {#nbagl_stats_playbyplayv2-example}
+
+```python
+nbagl_stats_playbyplayv2()
+```
 
 ## nbagl_stats_playbyplayv3
 

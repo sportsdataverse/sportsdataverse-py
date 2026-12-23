@@ -38,7 +38,7 @@ columns:
   type: integer
   description: "Avg distance."
 - name: avg_hr_distance
-  type: integer
+  type: numeric
   description: "Avg hr distance."
 - name: ev95plus
   type: integer

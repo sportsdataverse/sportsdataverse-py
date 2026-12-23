@@ -27,10 +27,10 @@ Franchise history.
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `league_id` | String | League id; 20 is the G League. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `start_year` | String | First season (start year) of the franchise span, as a string (e.g. '1949'). |
 | `end_year` | String | Last season (start year) of the franchise span, as a string; the current season for an active franchise. |
 | `years` | Int64 |  |
@@ -47,10 +47,10 @@ Franchise history.
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `league_id` | String | League id; 20 is the G League. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `start_year` | String | First season (start year) of the franchise span, as a string (e.g. '1949'). |
 | `end_year` | String | Last season (start year) of the franchise span, as a string; the current season for an active franchise. |
 | `years` | Int64 |  |
@@ -99,20 +99,20 @@ Franchise leaders.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | Int64 |  |
-| `pts` | Int64 |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `pts` | Int64 | Points scored for the franchise by its career scoring leader. |
 | `pts_person_id` | Int64 | Stats API identifier for points person identifier associated with this NBA or WNBA Stats row. |
 | `pts_player` | String | Scoring or score-margin metric for points player in the requested NBA or WNBA Stats split. |
-| `ast` | Int64 |  |
+| `ast` | Int64 | Assists for the franchise by its career assists leader. |
 | `ast_person_id` | Int64 | Stats API identifier for assists person identifier associated with this NBA or WNBA Stats row. |
 | `ast_player` | String | NBA or WNBA Stats value for assists player in the franchiseleaders result set. |
-| `reb` | Int64 |  |
+| `reb` | Int64 | Rebounds for the franchise by its career rebounds leader. |
 | `reb_person_id` | Int64 | Stats API identifier for rebounds person identifier associated with this NBA or WNBA Stats row. |
 | `reb_player` | String | Rebounding metric for rebounds player in the requested NBA or WNBA Stats split. |
-| `blk` | Int64 |  |
+| `blk` | Int64 | Blocked shots for the franchise by its career blocks leader. |
 | `blk_person_id` | Int64 | Stats API identifier for blocks person identifier associated with this NBA or WNBA Stats row. |
 | `blk_player` | String | NBA or WNBA Stats value for blocks player in the franchiseleaders result set. |
-| `stl` | Int64 |  |
+| `stl` | Int64 | Steals for the franchise by its career steals leader. |
 | `stl_person_id` | Int64 | Stats API identifier for steals person identifier associated with this NBA or WNBA Stats row. |
 | `stl_player` | String | NBA or WNBA Stats value for steals player in the franchiseleaders result set. |
 
@@ -154,33 +154,33 @@ Franchise leaders w rank.
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
+| `league_id` | String | League id; 20 is the G League. |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `team` | String |  |
-| `person_id` | Int64 |  |
-| `player` | String |  |
+| `person_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
 | `season_type` | String |  |
 | `active_with_team` | Int64 | Flag indicating whether the franchise leader is still active with the team. |
-| `gp` | Int64 |  |
-| `minutes` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `minutes` | Float64 | Minutes played, in the unit `per_mode` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `pf` | Float64 |  |
-| `stl` | Float64 |  |
-| `tov` | Float64 |  |
-| `blk` | Float64 |  |
-| `pts` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode` selects. |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode` selects. |
+| `pts` | Float64 | Points scored, in the unit `per_mode` selects. |
 | `f_rank_gp` | Int64 | Franchise all-time rank of the player's career games played. |
 | `f_rank_minutes` | Int64 | Franchise all-time rank of the player's career minutes played. |
 | `f_rank_fgm` | Int64 | Franchise all-time rank of the player's career field goals made. |
@@ -240,32 +240,32 @@ Franchise players.
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
+| `league_id` | String | League id; 20 is the G League. |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `team` | String |  |
-| `person_id` | Int64 |  |
-| `player` | String |  |
+| `person_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
 | `season_type` | String |  |
 | `active_with_team` | Int64 | Flag indicating whether the player is still active with the franchise. |
-| `gp` | Int64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `pf` | Float64 |  |
-| `stl` | Float64 |  |
-| `tov` | Float64 |  |
-| `blk` | Float64 |  |
-| `pts` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

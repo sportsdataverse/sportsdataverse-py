@@ -255,13 +255,22 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [basketball_percentiles](python-helpers/analytics.md#basketball_percentiles) | The percentile ladder of a season's team-games, one season after another. |
 | [basketball_team_games](python-helpers/analytics.md#basketball_team_games) | One row per team and game with the rates a percentile ladder ranks. |
+| [chain_game_check](python-helpers/analytics.md#chain_game_check) | Game by game: points on the chain, points known to be off it, and the final score. |
+| [chain_starts](python-helpers/analytics.md#chain_starts) | Where units start and what one is worth: the first draw of a simulator. |
+| [chain_transitions](python-helpers/analytics.md#chain_transitions) | From each node: what happens, where it goes, how often, and what it is worth. |
 | [college_shot_attempts](python-helpers/analytics.md#college_shot_attempts) | The source is the stats.ncaa.org shot chart (2019 on), whose `dist_ft` is never null. ESPN's |
 | [college_shot_events](python-helpers/analytics.md#college_shot_events) | Field-goal-attempt events from released ESPN men's / women's college shots. |
 | [defense_vs_position](python-helpers/analytics.md#defense_vs_position) | EPA/play, success and explosive rate each defense allowed to QBs, RBs, WRs and TEs. |
 | [football_attempts](python-helpers/analytics.md#football_attempts) | Field-goal, air-yards, fourth-down and down-x-distance attempts from released `espn_{cfb,nfl}_pbp`. |
+| [football_chain_steps](python-helpers/analytics.md#football_chain_steps) | Drive steps for the NFL or college football from the ESPN releases. |
 | [football_events](python-helpers/analytics.md#football_events) | Dropback / target / carry / team-play events from released `espn_{cfb,nfl}_pbp` plays. |
 | [metric_curves](python-helpers/analytics.md#metric_curves) | League, team and player rate curves from an `ATTEMPT_SCHEMA` frame. |
+| [mlb_count_chain_steps](python-helpers/analytics.md#mlb_count_chain_steps) | Plate-appearance steps for MLB: the count, pitch by pitch, then the ball in play. |
+| [mlb_inning_chain_steps](python-helpers/analytics.md#mlb_inning_chain_steps) | Half-inning steps for MLB: 24 base-out states, one step per plate appearance, points are runs. |
+| [nba_chain_steps](python-helpers/analytics.md#nba_chain_steps) | Possession steps for the NBA or WNBA from the stats.nba.com / stats.wnba.com releases. |
+| [ncaa_basketball_chain_steps](python-helpers/analytics.md#ncaa_basketball_chain_steps) | Possession steps for men's or women's college basketball from the stats.ncaa.org releases. |
 | [nflfastr_attempts](python-helpers/analytics.md#nflfastr_attempts) | The same attempts from `nfl_model_pbp` (the nflfastR shape), which carries air yards. |
+| [nhl_chain_steps](python-helpers/analytics.md#nhl_chain_steps) | Steps between whistles for the NHL, seen from the team that won the faceoff. |
 | [rolling_windows](python-helpers/analytics.md#rolling_windows) | Rolling-window form for every entity with an event in `season`. |
 | [shot_attempts](python-helpers/analytics.md#shot_attempts) | Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success = |
 | [shot_events](python-helpers/analytics.md#shot_events) | Field-goal-attempt events from released `{nba,wnba}_stats_shots`. |

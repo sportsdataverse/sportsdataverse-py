@@ -3,7 +3,7 @@ kind: dataframe
 description: "One row per player in the event's field, sorted by leaderboard order."
 columns:
 - name: event_id
-  type: character
+  type: integer
   description: ''
 - name: event_name
   type: character
@@ -15,7 +15,7 @@ columns:
   type: character
   description: ''
 - name: player_id
-  type: character
+  type: integer
   description: ''
 - name: player_name
   type: character

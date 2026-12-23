@@ -1,0 +1,187 @@
+{
+ "sports": [
+  {
+   "id": "1",
+   "leagues": [
+    {
+     "abbreviation": "MLB",
+     "id": "10",
+     "name": "Major League Baseball",
+     "season": {
+      "displayName": "2026",
+      "year": 2026
+     },
+     "shortName": "MLB",
+     "slug": "mlb",
+     "teams": [
+      {
+       "team": {
+        "abbreviation": "ARI",
+        "alternateColor": "000000",
+        "color": "aa182c",
+        "displayName": "Arizona Diamondbacks",
+        "id": "29",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/mlb/team/_/name/ari/arizona-diamondbacks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/mlb/team/roster/_/name/ari/arizona-diamondbacks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Arizona",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500/ari.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/ari.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/ari.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Diamondbacks",
+        "nickname": "Arizona",
+        "shortDisplayName": "Diamondbacks",
+        "slug": "arizona-diamondbacks",
+        "uid": "s:1~l:10~t:29"
+       }
+      },
+      {
+       "team": {
+        "abbreviation": "ATH",
+        "alternateColor": "efb21e",
+        "color": "003831",
+        "displayName": "Athletics",
+        "id": "11",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/mlb/team/_/name/ath/athletics",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/mlb/team/roster/_/name/ath/athletics",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Athletics",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500/ath.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/ath.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/scoreboard/ath.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Athletics",
+        "nickname": "Athletics",
+        "shortDisplayName": "Athletics",
+        "slug": "athletics",
+        "uid": "s:1~l:10~t:11"
+       }
+      }
+     ],
+     "uid": "s:1~l:10",
+     "year": 2026
+    }
+   ],
+   "name": "Baseball",
+   "slug": "baseball",
+   "uid": "s:1"
+  }
+ ]
+}

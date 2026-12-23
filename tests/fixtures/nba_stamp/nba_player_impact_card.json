@@ -1,0 +1,2461 @@
+{
+  "dataset": "nba_player_impact",
+  "description": "Consolidated per-season NBA player-impact table: RAPM, adj-RAPM, SPM, BPM 2.0, WAR, and DARKO forecasts joined on player_id. One parquet per season, one row per player-season-season_type. Base population = players with possession lineup data (RAPM-rated).",
+  "grain": [
+    "player_id",
+    "season",
+    "season_type"
+  ],
+  "season_types": [
+    "Regular Season",
+    "Playoffs"
+  ],
+  "excluded": "PlayIn -- the NBA exposes PlayIn as a third SeasonType (2020+, ~4-6 games/year). Those games appear in neither season type here.",
+  "source": "stats.nba.com (playbyplayv3 / gamerotation / boxscoretraditionalv3 / leaguegamelog / playerindex / leaguedashplayerbiostats)",
+  "producer": "hoopR-nba-stats-data/python/nba_model_publish",
+  "models": {
+    "rapm": "sportsdataverse.nba.nba_rapm (single-season ridge)",
+    "adj_rapm": "sportsdataverse.nba.nba_adj_rapm. Within a season, the Playoffs fit takes that season's Regular Season SPM as its prior -- that anchor is what makes a ~15-game playoff sample usable. Across seasons the prior is the possession-weighted blend of the season's Regular Season + Playoffs SPM, so a thin playoff sample never overrides a full regular season. A build that starts after 1997 takes the earlier seasons from the published files; 1997 has no prior.",
+    "spm": "sportsdataverse.nba.train_spm + nba_spm. Coefficients are trained ONCE per season, on the Regular Season box features + RAPM target, and reused for the Playoffs pass -- re-fitting on a ~15-game playoff sample would train noise on noise. Playoff figures are therefore on the same scale as regular-season ones but rest on far fewer possessions; treat them as directional.",
+    "bpm": "sportsdataverse.nba.nba_bpm (BPM 2.0, season granularity)",
+    "war": "sportsdataverse.nba.nba_war on the RAPM rating; pts_per_win calibrated ONCE per season from Regular Season team game logs (OLS wins ~ total margin) and reused for the Playoffs pass; replacement_level = -2.0 per 100 (basketball-reference VORP convention)",
+    "darko": "sportsdataverse.nba.nba_darko on a SEASON-GRANULAR panel: one row per player-season whose rating is the possession-weighted blend of Regular Season + Playoffs (DARKO's aging curve and process variance are per-season quantities, so playoffs enter as a blend, not a second time step). DARKO projects the NEXT season, so both season_type rows carry the same projection; boban_* (renamed from darko_*) columns are null until the panel spans >= 2 seasons",
+    "box_prior_v2": "BB-D38, Regular Season rows only (null on Playoffs rows): o_box_prior / d_box_prior / box_prior = sportsdataverse.nba.nba_box_prior.apply_box_prior with the season's walk-forward model (models/box_prior_v2.json, fitted by sportsdataverse-py tools/fit_box_prior_v2.py on earlier seasons only; leave-one-season-out through 2005); o_reml_rapm / d_reml_rapm / reml_rapm = sportsdataverse.nba.nba_reml_rapm(penalty='fixed'): RAPM shrunk toward that prior at the adjusted-RAPM penalty. Per 100, d positive = good defense."
+  },
+  "possession_pipeline_version": 8,
+  "lineup_source": "auto",
+  "seasons": [
+    {
+      "season": 1997,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 630
+    },
+    {
+      "season": 1998,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 629
+    },
+    {
+      "season": 1999,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 628
+    },
+    {
+      "season": 2000,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 619
+    },
+    {
+      "season": 2001,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 629
+    },
+    {
+      "season": 2002,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 624
+    },
+    {
+      "season": 2003,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 615
+    },
+    {
+      "season": 2004,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 630
+    },
+    {
+      "season": 2005,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 648
+    },
+    {
+      "season": 2006,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 651
+    },
+    {
+      "season": 2007,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 647
+    },
+    {
+      "season": 2008,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 651
+    },
+    {
+      "season": 2009,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 643
+    },
+    {
+      "season": 2010,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 639
+    },
+    {
+      "season": 2011,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 644
+    },
+    {
+      "season": 2012,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 681
+    },
+    {
+      "season": 2013,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 677
+    },
+    {
+      "season": 2014,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 684
+    },
+    {
+      "season": 2015,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 698
+    },
+    {
+      "season": 2016,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 691
+    },
+    {
+      "season": 2017,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 701
+    },
+    {
+      "season": 2018,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 750
+    },
+    {
+      "season": 2019,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 742
+    },
+    {
+      "season": 2020,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 744
+    },
+    {
+      "season": 2021,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 779
+    },
+    {
+      "season": 2022,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 820
+    },
+    {
+      "season": 2023,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 756
+    },
+    {
+      "season": 2024,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 786
+    },
+    {
+      "season": 2025,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 788
+    },
+    {
+      "season": 2026,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season",
+        "Playoffs"
+      ],
+      "generated_at": "2026-12-22T20:28:44+00:00",
+      "rows": 812
+    },
+    {
+      "season": 2027,
+      "lineup_source": "auto",
+      "possession_pipeline_version": 8,
+      "season_types": [
+        "Regular Season"
+      ],
+      "generated_at": "2026-12-23T09:01:06+00:00",
+      "rows": 501,
+      "alignment": {
+        "version": 1,
+        "scope": "regular-season",
+        "sha256": {
+          "nba_possessions_2027.parquet": "c4a402da92dbcbdec41873b0f6245f4290c02e43f9f01bf1fc537715d3b1724d",
+          "nba_schedule_2027.parquet": "5a540fb534f7042a9b5b9b20dfe3b38ef54d1a064605b8a870ee235076d6621e",
+          "nba_player_impact_2027.parquet": "bd8a16a15f3ebf1f07cdc8e3a5c3182b16ee754263addc26d46a027940c6f65c"
+        },
+        "cutoff": "2026-12-21",
+        "game_ids": [
+          "0022600001",
+          "0022600002",
+          "0022600003",
+          "0022600004",
+          "0022600005",
+          "0022600006",
+          "0022600007",
+          "0022600008",
+          "0022600009",
+          "0022600015",
+          "0022600016",
+          "0022600017",
+          "0022600018",
+          "0022600019",
+          "0022600020",
+          "0022600021",
+          "0022600022",
+          "0022600023",
+          "0022600024",
+          "0022600025",
+          "0022600026",
+          "0022600027",
+          "0022600028",
+          "0022600029",
+          "0022600030",
+          "0022600031",
+          "0022600032",
+          "0022600033",
+          "0022600034",
+          "0022600035",
+          "0022600036",
+          "0022600037",
+          "0022600038",
+          "0022600039",
+          "0022600040",
+          "0022600041",
+          "0022600042",
+          "0022600043",
+          "0022600044",
+          "0022600045",
+          "0022600046",
+          "0022600047",
+          "0022600048",
+          "0022600049",
+          "0022600050",
+          "0022600051",
+          "0022600052",
+          "0022600053",
+          "0022600054",
+          "0022600055",
+          "0022600056",
+          "0022600057",
+          "0022600058",
+          "0022600059",
+          "0022600060",
+          "0022600061",
+          "0022600062",
+          "0022600063",
+          "0022600064",
+          "0022600065",
+          "0022600066",
+          "0022600067",
+          "0022600068",
+          "0022600069",
+          "0022600070",
+          "0022600071",
+          "0022600072",
+          "0022600073",
+          "0022600074",
+          "0022600085",
+          "0022600086",
+          "0022600087",
+          "0022600088",
+          "0022600089",
+          "0022600090",
+          "0022600091",
+          "0022600092",
+          "0022600093",
+          "0022600094",
+          "0022600095",
+          "0022600096",
+          "0022600097",
+          "0022600098",
+          "0022600099",
+          "0022600100",
+          "0022600101",
+          "0022600102",
+          "0022600103",
+          "0022600104",
+          "0022600105",
+          "0022600106",
+          "0022600107",
+          "0022600108",
+          "0022600109",
+          "0022600110",
+          "0022600111",
+          "0022600112",
+          "0022600113",
+          "0022600114",
+          "0022600115",
+          "0022600116",
+          "0022600117",
+          "0022600118",
+          "0022600119",
+          "0022600120",
+          "0022600121",
+          "0022600122",
+          "0022600123",
+          "0022600124",
+          "0022600125",
+          "0022600126",
+          "0022600127",
+          "0022600128",
+          "0022600129",
+          "0022600130",
+          "0022600131",
+          "0022600132",
+          "0022600133",
+          "0022600134",
+          "0022600135",
+          "0022600136",
+          "0022600137",
+          "0022600138",
+          "0022600139",
+          "0022600140",
+          "0022600141",
+          "0022600142",
+          "0022600143",
+          "0022600144",
+          "0022600145",
+          "0022600146",
+          "0022600147",
+          "0022600148",
+          "0022600149",
+          "0022600150",
+          "0022600151",
+          "0022600152",
+          "0022600153",
+          "0022600154",
+          "0022600155",
+          "0022600156",
+          "0022600157",
+          "0022600158",
+          "0022600159",
+          "0022600160",
+          "0022600161",
+          "0022600162",
+          "0022600163",
+          "0022600164",
+          "0022600165",
+          "0022600166",
+          "0022600167",
+          "0022600168",
+          "0022600169",
+          "0022600170",
+          "0022600171",
+          "0022600172",
+          "0022600173",
+          "0022600174",
+          "0022600175",
+          "0022600176",
+          "0022600177",
+          "0022600178",
+          "0022600179",
+          "0022600180",
+          "0022600181",
+          "0022600182",
+          "0022600183",
+          "0022600184",
+          "0022600185",
+          "0022600186",
+          "0022600187",
+          "0022600188",
+          "0022600189",
+          "0022600190",
+          "0022600191",
+          "0022600192",
+          "0022600193",
+          "0022600194",
+          "0022600195",
+          "0022600196",
+          "0022600197",
+          "0022600198",
+          "0022600199",
+          "0022600200",
+          "0022600201",
+          "0022600202",
+          "0022600203",
+          "0022600204",
+          "0022600205",
+          "0022600206",
+          "0022600207",
+          "0022600208",
+          "0022600209",
+          "0022600210",
+          "0022600211",
+          "0022600212",
+          "0022600213",
+          "0022600214",
+          "0022600215",
+          "0022600216",
+          "0022600217",
+          "0022600218",
+          "0022600219",
+          "0022600220",
+          "0022600221",
+          "0022600222",
+          "0022600223",
+          "0022600224",
+          "0022600225",
+          "0022600226",
+          "0022600227",
+          "0022600228",
+          "0022600229",
+          "0022600230",
+          "0022600231",
+          "0022600232",
+          "0022600233",
+          "0022600234",
+          "0022600235",
+          "0022600236",
+          "0022600237",
+          "0022600238",
+          "0022600239",
+          "0022600240",
+          "0022600241",
+          "0022600242",
+          "0022600243",
+          "0022600244",
+          "0022600245",
+          "0022600246",
+          "0022600247",
+          "0022600248",
+          "0022600249",
+          "0022600250",
+          "0022600251",
+          "0022600252",
+          "0022600253",
+          "0022600254",
+          "0022600255",
+          "0022600256",
+          "0022600257",
+          "0022600258",
+          "0022600259",
+          "0022600260",
+          "0022600261",
+          "0022600262",
+          "0022600263",
+          "0022600264",
+          "0022600265",
+          "0022600266",
+          "0022600267",
+          "0022600268",
+          "0022600269",
+          "0022600270",
+          "0022600271",
+          "0022600272",
+          "0022600273",
+          "0022600274",
+          "0022600275",
+          "0022600276",
+          "0022600277",
+          "0022600278",
+          "0022600279",
+          "0022600280",
+          "0022600281",
+          "0022600282",
+          "0022600283",
+          "0022600284",
+          "0022600285",
+          "0022600286",
+          "0022600287",
+          "0022600288",
+          "0022600289",
+          "0022600290",
+          "0022600291",
+          "0022600292",
+          "0022600293",
+          "0022600294",
+          "0022600295",
+          "0022600296",
+          "0022600297",
+          "0022600298",
+          "0022600299",
+          "0022600300",
+          "0022600301",
+          "0022600302",
+          "0022600303",
+          "0022600304",
+          "0022600305",
+          "0022600306",
+          "0022600307",
+          "0022600308",
+          "0022600309",
+          "0022600310",
+          "0022600311",
+          "0022600312",
+          "0022600313",
+          "0022600314",
+          "0022600315",
+          "0022600316",
+          "0022600317",
+          "0022600318",
+          "0022600319",
+          "0022600320",
+          "0022600321",
+          "0022600322",
+          "0022600323",
+          "0022600324",
+          "0022600325",
+          "0022600326",
+          "0022600327",
+          "0022600328",
+          "0022600329",
+          "0022600330",
+          "0022600331",
+          "0022600332",
+          "0022600333",
+          "0022600334",
+          "0022600335",
+          "0022600336",
+          "0022600337",
+          "0022600338",
+          "0022600339",
+          "0022600340",
+          "0022600341",
+          "0022600342",
+          "0022600343",
+          "0022600344",
+          "0022600345",
+          "0022600346",
+          "0022600347",
+          "0022600348",
+          "0022600349",
+          "0022600350",
+          "0022600351",
+          "0022600352",
+          "0022600353",
+          "0022600354",
+          "0022600355",
+          "0022600356",
+          "0022600357",
+          "0022600358",
+          "0022600359",
+          "0022600360",
+          "0022600361",
+          "0022600362",
+          "0022600363",
+          "0022600364",
+          "0022600365",
+          "0022600366",
+          "0022600367",
+          "0022600368",
+          "0022600369",
+          "0022600370",
+          "0022600371",
+          "0022600372",
+          "0022600373",
+          "0022600374",
+          "0022600375",
+          "0022600376",
+          "0022600377",
+          "0022600378",
+          "0022600379",
+          "0022600380",
+          "0022600381",
+          "0022600382",
+          "0022600383",
+          "0022600384",
+          "0022600385",
+          "0022600386",
+          "0022600387",
+          "0022600388",
+          "0022600389",
+          "0022600390",
+          "0022600391",
+          "0022600392",
+          "0022600393",
+          "0022600394",
+          "0022600395",
+          "0022600396",
+          "0022600397",
+          "0022600398",
+          "0022600399",
+          "0022600400",
+          "0022600401",
+          "0022600402",
+          "0022600403",
+          "0022600404",
+          "0022600405",
+          "0022600406",
+          "0022600407",
+          "0022600408",
+          "0022600409",
+          "0022600410",
+          "0022600411",
+          "0022600412",
+          "0022600413",
+          "0022600414",
+          "0022600415",
+          "0022600416",
+          "0022600417",
+          "0022600418",
+          "0022600419",
+          "0022601201",
+          "0022601202",
+          "0022601203",
+          "0022601204",
+          "0022601205",
+          "0022601206",
+          "0022601207",
+          "0022601208",
+          "0022601209",
+          "0022601210",
+          "0022601211",
+          "0022601212",
+          "0022601213",
+          "0022601214",
+          "0022601215",
+          "0022601216",
+          "0022601217",
+          "0022601218",
+          "0022601219",
+          "0022601220",
+          "0022601221",
+          "0022601222",
+          "0022601223",
+          "0022601224",
+          "0022601225",
+          "0022601226",
+          "0022601227",
+          "0022601228",
+          "0022601229",
+          "0022601230"
+        ],
+        "missing_games": [],
+        "incomplete_games": [],
+        "unscheduled_games": [],
+        "later_games": [],
+        "lineup_source": "auto",
+        "producer_revision": "8b9e0010a2df2e32430e98d313612e12634c6a2c",
+        "penalty": 2682.6957952797247,
+        "parity": {
+          "passes": true,
+          "players": 501,
+          "delta": [
+            0,
+            0
+          ],
+          "only_fit": [],
+          "only_impact": [],
+          "differing_counts": 0,
+          "max_gap": [
+            0.0,
+            0.0
+          ],
+          "correlation": [
+            1.0,
+            1.0
+          ]
+        },
+        "fit_source": "release"
+      }
+    }
+  ],
+  "generated_at": "2026-12-23T09:01:06+00:00",
+  "publish_gates": {
+    "seasons_gated": [
+      1997,
+      1998,
+      1999,
+      2000,
+      2001,
+      2002,
+      2003,
+      2004,
+      2005,
+      2006,
+      2007,
+      2008,
+      2009,
+      2010,
+      2011,
+      2012,
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026,
+      2027
+    ],
+    "summary": {
+      "rs_rows_min": 428,
+      "r_rapm_adj_min": 0.7522486086081913,
+      "r_spm_rapm_min": 0.42427884782684105,
+      "r_rapm_yoy_min": 0.2621961663690496,
+      "r_darko_fwd_min": 0.229555808148828,
+      "r_darko_fwd_wmean": 0.3657224253360459,
+      "oracle_rapm_r_min": null,
+      "oracle_rapm_beat_minutes_min": null
+    },
+    "oracle": {
+      "status": "SKIPPED",
+      "reason": "SDV_PY_NBA_ORACLE_DIR unset / no rapm_ryan_davis.csv"
+    },
+    "checks": [
+      {
+        "gate": "rs_rows_min",
+        "floor": 350,
+        "observed": 428,
+        "status": "PASS"
+      },
+      {
+        "gate": "r_rapm_adj_min",
+        "floor": 0.75,
+        "observed": 0.7522486086081913,
+        "status": "PASS"
+      },
+      {
+        "gate": "r_spm_rapm_min",
+        "floor": 0.35,
+        "observed": 0.42427884782684105,
+        "status": "PASS"
+      },
+      {
+        "gate": "r_rapm_yoy_min",
+        "floor": 0.24,
+        "observed": 0.2621961663690496,
+        "status": "PASS"
+      },
+      {
+        "gate": "r_darko_fwd_min",
+        "floor": 0.2,
+        "observed": 0.229555808148828,
+        "status": "PASS"
+      },
+      {
+        "gate": "oracle_rapm_r_min",
+        "floor": 0.9,
+        "observed": null,
+        "status": "SKIPPED"
+      },
+      {
+        "gate": "oracle_rapm_beat_minutes_min",
+        "floor": 0.5,
+        "observed": null,
+        "status": "SKIPPED"
+      }
+    ],
+    "immature_seasons": [],
+    "full_history_gates_as_of": "2026-12-22T20:28:44+00:00",
+    "seasons": {
+      "1997": {
+        "rs_rows": 442,
+        "r_rapm_adj": 0.9964313692780171,
+        "r_spm_rapm": 0.5592737168143809,
+        "r_rapm_yoy": 0.43118266220340573,
+        "r_darko_fwd": null,
+        "n_fwd": 0,
+        "immature": false
+      },
+      "1998": {
+        "rs_rows": 439,
+        "r_rapm_adj": 0.8983999974186968,
+        "r_spm_rapm": 0.5601598539780974,
+        "r_rapm_yoy": 0.4404931825795333,
+        "r_darko_fwd": 0.4247069010194968,
+        "n_fwd": 354,
+        "immature": false
+      },
+      "1999": {
+        "rs_rows": 440,
+        "r_rapm_adj": 0.8513364659762427,
+        "r_spm_rapm": 0.45277601631123837,
+        "r_rapm_yoy": 0.3291882313131827,
+        "r_darko_fwd": 0.31340995862709353,
+        "n_fwd": 357,
+        "immature": false
+      },
+      "2000": {
+        "rs_rows": 438,
+        "r_rapm_adj": 0.9661823363125374,
+        "r_spm_rapm": 0.5591145474193167,
+        "r_rapm_yoy": 0.3625529770474953,
+        "r_darko_fwd": 0.36226632853054413,
+        "n_fwd": 358,
+        "immature": false
+      },
+      "2001": {
+        "rs_rows": 440,
+        "r_rapm_adj": 0.8970120188784043,
+        "r_spm_rapm": 0.5708491299886441,
+        "r_rapm_yoy": 0.41246728312400793,
+        "r_darko_fwd": 0.4118285025537042,
+        "n_fwd": 357,
+        "immature": false
+      },
+      "2002": {
+        "rs_rows": 439,
+        "r_rapm_adj": 0.9013396063218095,
+        "r_spm_rapm": 0.5580491940408757,
+        "r_rapm_yoy": 0.41185629378470195,
+        "r_darko_fwd": 0.40182439404595843,
+        "n_fwd": 355,
+        "immature": false
+      },
+      "2003": {
+        "rs_rows": 428,
+        "r_rapm_adj": 0.9005748544823095,
+        "r_spm_rapm": 0.5572313545745591,
+        "r_rapm_yoy": 0.35813020860359435,
+        "r_darko_fwd": 0.3589812808797808,
+        "n_fwd": 350,
+        "immature": false
+      },
+      "2004": {
+        "rs_rows": 442,
+        "r_rapm_adj": 0.8755646661923754,
+        "r_spm_rapm": 0.5404791504644547,
+        "r_rapm_yoy": 0.36462367269978546,
+        "r_darko_fwd": 0.3575394446233646,
+        "n_fwd": 380,
+        "immature": false
+      },
+      "2005": {
+        "rs_rows": 464,
+        "r_rapm_adj": 0.9205733161019353,
+        "r_spm_rapm": 0.5619306319324443,
+        "r_rapm_yoy": 0.3909429426300999,
+        "r_darko_fwd": 0.3887908966245478,
+        "n_fwd": 366,
+        "immature": false
+      },
+      "2006": {
+        "rs_rows": 457,
+        "r_rapm_adj": 0.8895052688601934,
+        "r_spm_rapm": 0.5657301074115677,
+        "r_rapm_yoy": 0.40555898301229343,
+        "r_darko_fwd": 0.3975615845339162,
+        "n_fwd": 369,
+        "immature": false
+      },
+      "2007": {
+        "rs_rows": 458,
+        "r_rapm_adj": 0.8673038106479389,
+        "r_spm_rapm": 0.4738337864314303,
+        "r_rapm_yoy": 0.37688929651168124,
+        "r_darko_fwd": 0.3738062080250427,
+        "n_fwd": 371,
+        "immature": false
+      },
+      "2008": {
+        "rs_rows": 451,
+        "r_rapm_adj": 0.8957397867857645,
+        "r_spm_rapm": 0.5764857312981694,
+        "r_rapm_yoy": 0.37762529263437067,
+        "r_darko_fwd": 0.3673599724711378,
+        "n_fwd": 366,
+        "immature": false
+      },
+      "2009": {
+        "rs_rows": 445,
+        "r_rapm_adj": 0.8912260526931289,
+        "r_spm_rapm": 0.5336339370027752,
+        "r_rapm_yoy": 0.3412842804466588,
+        "r_darko_fwd": 0.33878655043369427,
+        "n_fwd": 365,
+        "immature": false
+      },
+      "2010": {
+        "rs_rows": 441,
+        "r_rapm_adj": 0.8703686887759614,
+        "r_spm_rapm": 0.5427741091046604,
+        "r_rapm_yoy": 0.40425331563586625,
+        "r_darko_fwd": 0.39755580601109375,
+        "n_fwd": 371,
+        "immature": false
+      },
+      "2011": {
+        "rs_rows": 452,
+        "r_rapm_adj": 0.8821982242600788,
+        "r_spm_rapm": 0.5573362051626526,
+        "r_rapm_yoy": 0.4368979409012141,
+        "r_darko_fwd": 0.43984082204832714,
+        "n_fwd": 379,
+        "immature": false
+      },
+      "2012": {
+        "rs_rows": 478,
+        "r_rapm_adj": 0.8736962378465287,
+        "r_spm_rapm": 0.531639745833566,
+        "r_rapm_yoy": 0.37616320039100715,
+        "r_darko_fwd": 0.36417938945562334,
+        "n_fwd": 377,
+        "immature": false
+      },
+      "2013": {
+        "rs_rows": 469,
+        "r_rapm_adj": 0.8976824682738639,
+        "r_spm_rapm": 0.469851125895222,
+        "r_rapm_yoy": 0.32899704669437774,
+        "r_darko_fwd": 0.32490971255721984,
+        "n_fwd": 384,
+        "immature": false
+      },
+      "2014": {
+        "rs_rows": 481,
+        "r_rapm_adj": 0.9313024734312525,
+        "r_spm_rapm": 0.507786302545122,
+        "r_rapm_yoy": 0.4073004063978694,
+        "r_darko_fwd": 0.4060027107421043,
+        "n_fwd": 395,
+        "immature": false
+      },
+      "2015": {
+        "rs_rows": 492,
+        "r_rapm_adj": 0.9217160102167448,
+        "r_spm_rapm": 0.5978958780845951,
+        "r_rapm_yoy": 0.44550384563135415,
+        "r_darko_fwd": 0.4430255486055833,
+        "n_fwd": 396,
+        "immature": false
+      },
+      "2016": {
+        "rs_rows": 476,
+        "r_rapm_adj": 0.9011163701659703,
+        "r_spm_rapm": 0.5743459163873911,
+        "r_rapm_yoy": 0.4064819098743948,
+        "r_darko_fwd": 0.39510278684045297,
+        "n_fwd": 386,
+        "immature": false
+      },
+      "2017": {
+        "rs_rows": 486,
+        "r_rapm_adj": 0.9034503121527891,
+        "r_spm_rapm": 0.5530244580013269,
+        "r_rapm_yoy": 0.3433302183527471,
+        "r_darko_fwd": 0.34437513132311554,
+        "n_fwd": 392,
+        "immature": false
+      },
+      "2018": {
+        "rs_rows": 540,
+        "r_rapm_adj": 0.8886340357498788,
+        "r_spm_rapm": 0.42427884782684105,
+        "r_rapm_yoy": 0.4203579460448454,
+        "r_darko_fwd": 0.41680774432947926,
+        "n_fwd": 412,
+        "immature": false
+      },
+      "2019": {
+        "rs_rows": 530,
+        "r_rapm_adj": 0.9296060344162167,
+        "r_spm_rapm": 0.5019235847774294,
+        "r_rapm_yoy": 0.3270201130379364,
+        "r_darko_fwd": 0.3175742440463939,
+        "n_fwd": 400,
+        "immature": false
+      },
+      "2020": {
+        "rs_rows": 529,
+        "r_rapm_adj": 0.9017746808827806,
+        "r_spm_rapm": 0.45822180339622615,
+        "r_rapm_yoy": 0.2621961663690496,
+        "r_darko_fwd": 0.229555808148828,
+        "n_fwd": 435,
+        "immature": false
+      },
+      "2021": {
+        "rs_rows": 540,
+        "r_rapm_adj": 0.9133676572513395,
+        "r_spm_rapm": 0.4725037747864698,
+        "r_rapm_yoy": 0.3446605391900083,
+        "r_darko_fwd": 0.3426897550039433,
+        "n_fwd": 450,
+        "immature": false
+      },
+      "2022": {
+        "rs_rows": 605,
+        "r_rapm_adj": 0.9173845707192144,
+        "r_spm_rapm": 0.438908511318151,
+        "r_rapm_yoy": 0.3771162688596239,
+        "r_darko_fwd": 0.3668107692463856,
+        "n_fwd": 433,
+        "immature": false
+      },
+      "2023": {
+        "rs_rows": 539,
+        "r_rapm_adj": 0.9384500023373653,
+        "r_spm_rapm": 0.47402302741832547,
+        "r_rapm_yoy": 0.36886718720185735,
+        "r_darko_fwd": 0.3589256314024385,
+        "n_fwd": 450,
+        "immature": false
+      },
+      "2024": {
+        "rs_rows": 572,
+        "r_rapm_adj": 0.8887690205571571,
+        "r_spm_rapm": 0.5228853899833265,
+        "r_rapm_yoy": 0.3585305416925975,
+        "r_darko_fwd": 0.3530468569175264,
+        "n_fwd": 447,
+        "immature": false
+      },
+      "2025": {
+        "rs_rows": 569,
+        "r_rapm_adj": 0.9113010612217156,
+        "r_spm_rapm": 0.485680301599781,
+        "r_rapm_yoy": 0.3584549648782624,
+        "r_darko_fwd": 0.3448906255918511,
+        "n_fwd": 464,
+        "immature": false
+      },
+      "2026": {
+        "rs_rows": 582,
+        "r_rapm_adj": 0.9090294241399772,
+        "r_spm_rapm": 0.5118173923357869,
+        "r_rapm_yoy": 0.3154979915539626,
+        "r_darko_fwd": 0.30463016289589356,
+        "n_fwd": 428,
+        "immature": false
+      },
+      "2027": {
+        "rs_rows": 501,
+        "r_rapm_adj": 0.7522919097144238,
+        "r_spm_rapm": 0.4404527599201688,
+        "r_rapm_yoy": null,
+        "r_darko_fwd": null,
+        "n_fwd": 0,
+        "immature": false
+      }
+    },
+    "scale": [
+      {
+        "season": 1997,
+        "gate": "mean_rapm",
+        "observed": 0.11506758537903926,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1997,
+        "gate": "sd_rapm",
+        "observed": 1.8018137171046587,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1997,
+        "gate": "mean_adj_rapm",
+        "observed": 0.24107735556367227,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1997,
+        "gate": "sd_adj_rapm",
+        "observed": 1.689630049504192,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1998,
+        "gate": "mean_rapm",
+        "observed": 0.1143523515854786,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1998,
+        "gate": "sd_rapm",
+        "observed": 1.7691980286628632,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1998,
+        "gate": "mean_adj_rapm",
+        "observed": 0.5211018129316561,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1998,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9231204491371137,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1999,
+        "gate": "mean_rapm",
+        "observed": 0.15565770690942676,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1999,
+        "gate": "sd_rapm",
+        "observed": 1.5510092580711219,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1999,
+        "gate": "mean_adj_rapm",
+        "observed": 0.37136915283808564,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 1999,
+        "gate": "sd_adj_rapm",
+        "observed": 1.6458592926455715,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2000,
+        "gate": "mean_rapm",
+        "observed": 0.0840328320799506,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2000,
+        "gate": "sd_rapm",
+        "observed": 1.7471164222955382,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2000,
+        "gate": "mean_adj_rapm",
+        "observed": 0.2911290029405717,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2000,
+        "gate": "sd_adj_rapm",
+        "observed": 1.650264862203677,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2001,
+        "gate": "mean_rapm",
+        "observed": 0.15831017933675973,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2001,
+        "gate": "sd_rapm",
+        "observed": 1.7811065041805711,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2001,
+        "gate": "mean_adj_rapm",
+        "observed": 0.5064087399911854,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2001,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9241983849866453,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2002,
+        "gate": "mean_rapm",
+        "observed": 0.14354267353237324,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2002,
+        "gate": "sd_rapm",
+        "observed": 1.7535581312534636,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2002,
+        "gate": "mean_adj_rapm",
+        "observed": 0.48897917500873567,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2002,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9150626412225171,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2003,
+        "gate": "mean_rapm",
+        "observed": 0.12653364882285073,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2003,
+        "gate": "sd_rapm",
+        "observed": 1.784043807435965,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2003,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4961976021741627,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2003,
+        "gate": "sd_adj_rapm",
+        "observed": 2.0278273145144903,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2004,
+        "gate": "mean_rapm",
+        "observed": 0.1428625702536203,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2004,
+        "gate": "sd_rapm",
+        "observed": 1.6832175930416067,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2004,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4610291717512694,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2004,
+        "gate": "sd_adj_rapm",
+        "observed": 1.8723064108606082,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2005,
+        "gate": "mean_rapm",
+        "observed": 0.17647958370107492,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2005,
+        "gate": "sd_rapm",
+        "observed": 1.7935498863213881,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2005,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4796678187751026,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2005,
+        "gate": "sd_adj_rapm",
+        "observed": 1.867532395266521,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2006,
+        "gate": "mean_rapm",
+        "observed": 0.14345822136281605,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2006,
+        "gate": "sd_rapm",
+        "observed": 1.7278577533853692,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2006,
+        "gate": "mean_adj_rapm",
+        "observed": 0.49809210513974905,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2006,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9939957731875189,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2007,
+        "gate": "mean_rapm",
+        "observed": 0.17118600620377503,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2007,
+        "gate": "sd_rapm",
+        "observed": 1.74747860834316,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2007,
+        "gate": "mean_adj_rapm",
+        "observed": 0.48289126475288696,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2007,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9292417830641653,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2008,
+        "gate": "mean_rapm",
+        "observed": 0.12821724633559153,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2008,
+        "gate": "sd_rapm",
+        "observed": 1.7488729608313671,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2008,
+        "gate": "mean_adj_rapm",
+        "observed": 0.44704213533624976,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2008,
+        "gate": "sd_adj_rapm",
+        "observed": 1.928881104927581,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2009,
+        "gate": "mean_rapm",
+        "observed": 0.14435150429331745,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2009,
+        "gate": "sd_rapm",
+        "observed": 1.8707139016633811,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2009,
+        "gate": "mean_adj_rapm",
+        "observed": 0.43929329021565205,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2009,
+        "gate": "sd_adj_rapm",
+        "observed": 2.022383832101726,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2010,
+        "gate": "mean_rapm",
+        "observed": 0.11707249442995686,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2010,
+        "gate": "sd_rapm",
+        "observed": 1.6781207719035733,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2010,
+        "gate": "mean_adj_rapm",
+        "observed": 0.41040564677379243,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2010,
+        "gate": "sd_adj_rapm",
+        "observed": 1.924870480310238,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2011,
+        "gate": "mean_rapm",
+        "observed": 0.1067270634799082,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2011,
+        "gate": "sd_rapm",
+        "observed": 1.7876325832270707,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2011,
+        "gate": "mean_adj_rapm",
+        "observed": 0.3977796110955104,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2011,
+        "gate": "sd_adj_rapm",
+        "observed": 1.887769425396372,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2012,
+        "gate": "mean_rapm",
+        "observed": 0.1741065242407831,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2012,
+        "gate": "sd_rapm",
+        "observed": 1.7478456251327303,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2012,
+        "gate": "mean_adj_rapm",
+        "observed": 0.45354327965573993,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2012,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9338952788536454,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2013,
+        "gate": "mean_rapm",
+        "observed": 0.14391197131665362,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2013,
+        "gate": "sd_rapm",
+        "observed": 1.703533494511073,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2013,
+        "gate": "mean_adj_rapm",
+        "observed": 0.44441661846870295,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2013,
+        "gate": "sd_adj_rapm",
+        "observed": 1.7404082617262842,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2014,
+        "gate": "mean_rapm",
+        "observed": 0.10537508955281936,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2014,
+        "gate": "sd_rapm",
+        "observed": 1.8350716879148543,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2014,
+        "gate": "mean_adj_rapm",
+        "observed": 0.45123590009643105,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2014,
+        "gate": "sd_adj_rapm",
+        "observed": 1.8609223316615078,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2015,
+        "gate": "mean_rapm",
+        "observed": 0.1186539785968282,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2015,
+        "gate": "sd_rapm",
+        "observed": 1.9094991231571303,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2015,
+        "gate": "mean_adj_rapm",
+        "observed": 0.38232443952688544,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2015,
+        "gate": "sd_adj_rapm",
+        "observed": 2.009612096611771,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2016,
+        "gate": "mean_rapm",
+        "observed": 0.12908221668594178,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2016,
+        "gate": "sd_rapm",
+        "observed": 1.8283956509348909,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2016,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4394186798550282,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2016,
+        "gate": "sd_adj_rapm",
+        "observed": 2.0553640794406927,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2017,
+        "gate": "mean_rapm",
+        "observed": 0.15703378278876412,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2017,
+        "gate": "sd_rapm",
+        "observed": 1.878063286608161,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2017,
+        "gate": "mean_adj_rapm",
+        "observed": 0.482237883441183,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2017,
+        "gate": "sd_adj_rapm",
+        "observed": 2.0343404012489223,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2018,
+        "gate": "mean_rapm",
+        "observed": 0.13683584619805134,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2018,
+        "gate": "sd_rapm",
+        "observed": 1.864541977528286,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2018,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4040855904765544,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2018,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9428051424241308,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2019,
+        "gate": "mean_rapm",
+        "observed": 0.16801833728031448,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2019,
+        "gate": "sd_rapm",
+        "observed": 1.889220189128016,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2019,
+        "gate": "mean_adj_rapm",
+        "observed": 0.40208042085908063,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2019,
+        "gate": "sd_adj_rapm",
+        "observed": 1.8874586818933068,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2020,
+        "gate": "mean_rapm",
+        "observed": 0.08727244121625491,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2020,
+        "gate": "sd_rapm",
+        "observed": 1.683090897532111,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2020,
+        "gate": "mean_adj_rapm",
+        "observed": 0.31641962355618297,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2020,
+        "gate": "sd_adj_rapm",
+        "observed": 1.7638880463615856,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2021,
+        "gate": "mean_rapm",
+        "observed": 0.14472298600384748,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2021,
+        "gate": "sd_rapm",
+        "observed": 1.7713497848284783,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2021,
+        "gate": "mean_adj_rapm",
+        "observed": 0.4138494378602632,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2021,
+        "gate": "sd_adj_rapm",
+        "observed": 1.821535093802637,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2022,
+        "gate": "mean_rapm",
+        "observed": 0.1901283296366836,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2022,
+        "gate": "sd_rapm",
+        "observed": 1.8745102124159805,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2022,
+        "gate": "mean_adj_rapm",
+        "observed": 0.44523152229096924,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2022,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9143354736435219,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2023,
+        "gate": "mean_rapm",
+        "observed": 0.11437354047816235,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2023,
+        "gate": "sd_rapm",
+        "observed": 1.861642488841933,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2023,
+        "gate": "mean_adj_rapm",
+        "observed": 0.447974000612679,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2023,
+        "gate": "sd_adj_rapm",
+        "observed": 1.8621395780688792,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2024,
+        "gate": "mean_rapm",
+        "observed": 0.140773159128149,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2024,
+        "gate": "sd_rapm",
+        "observed": 1.9052273643511382,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2024,
+        "gate": "mean_adj_rapm",
+        "observed": 0.3777395443828566,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2024,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9732082540594063,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2025,
+        "gate": "mean_rapm",
+        "observed": 0.11555983802587062,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2025,
+        "gate": "sd_rapm",
+        "observed": 1.8843645089952974,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2025,
+        "gate": "mean_adj_rapm",
+        "observed": 0.39244997319396263,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2025,
+        "gate": "sd_adj_rapm",
+        "observed": 1.892972054394658,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2026,
+        "gate": "mean_rapm",
+        "observed": 0.16507458131639152,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2026,
+        "gate": "sd_rapm",
+        "observed": 1.9785895005238399,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2026,
+        "gate": "mean_adj_rapm",
+        "observed": 0.3839949282501502,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2026,
+        "gate": "sd_adj_rapm",
+        "observed": 1.9957749530588633,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2027,
+        "gate": "mean_rapm",
+        "observed": 0.10683271788489283,
+        "band": [
+          -1.0,
+          1.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2027,
+        "gate": "sd_rapm",
+        "observed": 1.5196485918668603,
+        "band": [
+          0.5,
+          3.5
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2027,
+        "gate": "mean_adj_rapm",
+        "observed": 0.509568732706491,
+        "band": [
+          -3.0,
+          3.0
+        ],
+        "status": "PASS"
+      },
+      {
+        "season": 2027,
+        "gate": "sd_adj_rapm",
+        "observed": 1.780011457525263,
+        "band": [
+          1.0,
+          3.0
+        ],
+        "status": "PASS"
+      }
+    ]
+  }
+}

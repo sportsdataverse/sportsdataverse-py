@@ -59,16 +59,33 @@ _SEP_RE = re.compile(r"(?:3a|;)\s+(?=[A-Z])")
 # Count + pitch sequence, e.g. "(3-2 FBFBBF)" or "(0-0)".
 _COUNT_RE = re.compile(r"\((\d+)-(\d+)(?:\s+([A-Z]+))?\)")
 _RBI_RE = re.compile(r",\s*(\d+)?\s*RBI\b")
-_ERROR_POS_RE = re.compile(r"error by (\w+)")
+# "error by ss"; 2026 pages: "error throwing by p by Richter,Chase (E1)" or "a throwing error by Collins,Gavin (E7)".
+_ERROR_POS_RE = re.compile(r"error (?:throwing |fielding )?by (\w+)(?:[^;(]*\(E([1-9])\))?")
+_POSITION_BY_NUMBER = dict(zip("123456789", ("p", "c", "1b", "2b", "3b", "ss", "lf", "cf", "rf"), strict=True))
 # Fielded position: short code right after "to " (rf/lf/cf/1b/2b/3b/ss/p/c/dh).
 _POS_RE = re.compile(r"\bto\s+(rf|lf|cf|1b|2b|3b|ss|p|c|dh)\b")
 # Fuller "to <phrase>" location when no short code (e.g. "right field", "second base").
 _LOC_RE = re.compile(r"\bto\s+([a-z][a-z ]+?)(?=,|\s*\(|\s*$|\s+for\b)")
-_LEADNAME_RE = re.compile(rf"^({_NAME})\s+(.*)$", re.DOTALL)
+# The fielder who starts a batted-ball chain: "double play ss to 2b to 1b" is fielded by ss, not 2b.
+_CHAIN_RE = re.compile(r"\b(rf|lf|cf|1b|2b|3b|ss|p|c) to (?:rf|lf|cf|1b|2b|3b|ss|p|c)\b")
+# The scorer's sacrifice tag ("grounded out to p, SAC, bunt", "flied out to cf, SF, RBI") or the 2026 wording
+# ("sacrifice bunt, p to 1b"). The comma matters: "(0-2 SF)" is a pitch sequence and "SAC pitching change:" a team.
+_SAC_RE = re.compile(r",\s*(SAC|SF)\b|\b(?i:sacrifice(?:s| fly| bunt| hit))\b")
+_LEADNAME_RE = re.compile(rf"^({_NAME})\s*,?\s+(.*)$", re.DOTALL)  # "ALLBRITTON, struck out" (2012)
+# _NAME stops at a lower-case name part: "Van der Wel", "De la Cruz", "J. jr". Up to the row's first play verb, those
+# parts belong to the name.
+_APOSTROPHE_RE = re.compile(r"'?#393a")  # "O'#393aCONNELL": the page's own escape of an apostrophe
+_NAME_PART = r"(?:[A-Z][A-Za-z'.\-]*|van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.?|ii|iii|iv)"
+_BY_VERB_RE = re.compile(
+    rf"^({_NAME_PART}(?:[ ,]+{_NAME_PART})*),?\s+((?:singled|doubled|tripled|homered|walked|intentionally walked|struck out"
+    r"|hit by pitch|(?:grounded|flied|lined|popped|fouled) (?:out|up|into)|reached\b|out (?:at|on)\b|advanced\b|scored\b"
+    r"|stole\b).*)$",
+    re.DOTALL,
+)
 _SCORED_RE = re.compile(rf"^({_NAME}),?\s+scored")  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*scored\b")
-_ADVANCED_RE = re.compile(rf"^({_NAME})\s+advanced to (\w+)")
+_ADVANCED_RE = re.compile(rf"^({_NAME}),?\s+advanced to (\w+)")
 # Present-tense pages (2022-2024) put each run in its own sentence: "... left field. Brown scores. Cates scores",
 # or lead with it: "Booker scores on steal of home". Counted only on a present-tense page (see below).
 _PRESENT_SCORES_RE = re.compile(rf"(?:^|\.\s+)({_NAME})\s+scores\b")  # "Escobar  scores" (two spaces, 2023)
@@ -104,7 +121,44 @@ def _is_present_tense(descs: "list[str]") -> bool:
     return present > sum(bool(_PAST_VERB_RE.search(d)) for d in descs)
 
 
-_OUT_RE = re.compile(r"\bout (?:at|on)\b")
+_OUT_RE = re.compile(r"\bout (?:at|on|caught stealing)\b")
+# A runner put out with no "out at": "Christensen picked off.", "Nick Roark caught stealing c to 2b, double play."
+_BARE_RUNNER_OUT_RE = re.compile(rf"^(?:{_NAME}\s*,?\s+)?(?:picked off|(?:is |was )?caught stealing)\b")
+# The batter thrown out at first ("out at first 1b to p" is a 3-1 groundout). A chain that starts with the catcher
+# is as often a runner, so it needs the pitch count or the sacrifice tag that only a plate appearance has.
+_BATTER_OUT_AT_FIRST_RE = re.compile(
+    r"^out at first (?:base,? )?(?:(?:p|1b|2b|3b|ss|lf|cf|rf)\b|c\b.*(?:, sac\b|\(\d-\d))", re.DOTALL
+)
+_REACHED_ON_ERROR_RE = re.compile(
+    r"reached (?:first )?on (?:an? )?(?:(?:throwing |fielding )?error|dropped fly|muffed throw)"
+    r"|sacrifice \w+\b[^;]*?, error (?:throwing |fielding )?by"
+)
+# Rows that are not a play: visits, timeouts, reviews, a bare score ("0-0") and the half-inning totals ("H: 1 LOB: 2").
+_NOT_A_PLAY_RE = re.compile(
+    r"\bvisits?\b|\btimeout\b|\bpickoff attempt\b|\bno play\b|^dropped foul ball\b"
+    r"|^\W*$|^\d+-\d+$|^(?:(?:r|h|e|lob): ?\d+\s*)+$"
+)
+
+
+# The scorer's note about a play restates it: "Video review of Josh Pearson out at home confirmed.", "Failed sacrifice
+# bunt attempt."
+_COMMENT_RE = re.compile(
+    r"^(?:after |video )?review\b|\b(?:under|is|was|being) review(?:ed)?\b"
+    r"|^call (?:of|on|is|was|stands|upheld|confirmed|overturned)\b"
+    r"|^failed sacrifice\b|^infield fly rule\b"
+)
+
+
+def _runner_out(clause: str) -> "str | None":
+    """How a runner clause ends in an out: ``caught_stealing``, ``pickoff``, plain ``out``, or None (safe)."""
+    low = clause.lower()
+    if not _OUT_RE.search(low) and (not _BARE_RUNNER_OUT_RE.match(clause) or re.search(r"\badvanced\b|\bstole\b", low)):
+        return None  # "advanced to second on an error by p, picked off" is a runner who was safe
+    if "caught stealing" in low:
+        return "caught_stealing"
+    return "pickoff" if "picked off" in low else "out"
+
+
 _POS_CODES = r"(?:p|1b|2b|3b|ss|lf|cf|rf|c|dh|ph|pr|dp|flex)"
 # A "Last", "Last, F", or legacy "First Last" name (no intervening verbs).
 _SUB_NAME = _NAME  # the same name shapes, bare initials included ("C Mcguire to p for Smith.")
@@ -112,7 +166,12 @@ _SUB_NAME = _NAME  # the same name shapes, bare initials included ("C Mcguire to
 # WHOLE clause is just that. The player name sits DIRECTLY before "to <pos>" -- no
 # action verb between -- which separates it both from a batted ball ("singled to
 # rf ...") and from a runner out ("out at second ss to 2b").
-_SUB_FULL_RE = re.compile(rf"^{_SUB_NAME}\s+to\s+{_POS_CODES}\b(?:\s+for\s+{_SUB_NAME})?\.*$")
+_SUB_FULL_RE = re.compile(rf"^{_SUB_NAME},?\s+to\s+{_POS_CODES}\b(?:\s+for\s+(?:{_SUB_NAME}|\d+))?\.*$")
+# "Drake pinch hit.", "Hague, Teddy pinch hit for Otaka, Dai Dai." and the 2026 "UCI pitching change: A replaces B."
+_SUB_TEXT_RE = re.compile(
+    r"\bpinch (?:hit|ran)(?: for\b|\.*$)|^lineup changed"
+    r"|^\S.{0,40}?\b(?:pitching change|position change|(?:defensive |offensive )?substitution|pinch hitter|pinch runner): "
+)
 
 
 # Where a runner clause starts: a name (never a scoring tag) and a runner verb. Pages before ~2022 run the
@@ -120,7 +179,7 @@ _SUB_FULL_RE = re.compile(rf"^{_SUB_NAME}\s+to\s+{_POS_CODES}\b(?:\s+for\s+{_SUB
 # after a colon (2016-2021), so the 3a/; split alone left them inside the batter's clause.
 _RUNNER_START_RE = re.compile(
     rf"(?<![A-Za-z'.\-])(?!(?:RBI|SAC|SF)\b)(?:{_NAME},?\s+"
-    r"(?:scored|advanced (?:to|from)|out (?:at|on)\b|stole|picked off|caught stealing)"
+    r"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\b|stole|picked off|caught stealing)"
     rf"|(?P<dbl>{_NAME}),?\s+(?P=dbl)(?=(?:,\s*unearned)?\s*(?:[.;]|3a|$)))"  # the name must END its clause
 )
 # stats.ncaa.org sometimes prints the runner's name where "scored" belongs, with the RBI count confirming the run:
@@ -152,15 +211,19 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
     # order: specific before general (substitution is detected upstream in _decompose)
     if "double play" in low:
         return "double_play", {"is_double_play": True, "is_out": True}
-    if low.startswith("singled"):
+    if low.startswith(("singled", "infield singled")):
         return "single", {"is_hit": True}
-    if low.startswith("doubled"):
+    if low.startswith(("doubled", "ground-rule doubled")):
         return "double", {"is_hit": True}
     if low.startswith("tripled"):
         return "triple", {"is_hit": True}
-    if low.startswith("homered"):
+    if low.startswith(("homered", "hit an inside the park home")):
         return "home_run", {"is_hit": True}
-    if low.startswith("walked") or "intentionally walked" in low:
+    if (
+        low.startswith("walked")
+        or "intentionally walked" in low
+        or re.match(r"reached on an? (?:intentional )?walk\b", low)
+    ):
         return "walk", x
     if low.startswith("hit by pitch"):
         return "hit_by_pitch", x
@@ -173,14 +236,21 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
     if low.startswith("lined out") or low.startswith("lined into"):
         return "lineout", {"is_out": True, "hit_trajectory": "line"}
-    if low.startswith("popped up"):
+    if re.match(r"popped (?:up|out)\b|infield fly\b(?! rule)", low):
         return "popup", {"is_out": True, "hit_trajectory": "pop"}
     if low.startswith("fouled out"):
         return "foulout", {"is_out": True, "hit_trajectory": "foul"}
     if re.search(r"fielder'?s choice", low):  # 2020 pages drop the apostrophe
         return "fielders_choice", x
-    if re.search(r"reached on (?:an? )?(?:throwing |fielding )?error", low):
+    if _REACHED_ON_ERROR_RE.search(low):
         return "reached_on_error", x
+    if re.match(r"(?:reached|awarded base) on catcher'?s'? interference", low):
+        return "catcher_interference", x
+    # after the fielder's choice and error tests: a 2026 "sacrifice bunt" can end in either
+    if low.startswith("sacrifice fly"):
+        return "flyout", {"is_out": True, "hit_trajectory": "fly"}
+    if low.startswith(("sacrifice bunt", "sacrifice hit", "sacrifices")):
+        return "groundout", {"is_out": True, "hit_trajectory": "ground"}
     if present and "scores on steal of home" in low:  # "Booker scores on steal of home" (2023)
         return "stolen_base", x
     if "stole " in low:
@@ -189,10 +259,24 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         return "wild_pitch", x
     if "passed ball" in low:
         return "passed_ball", x
-    if low.startswith("advanced to") or "advanced to" in low[:20]:
+    if re.search(r"\bon a balk\b", low):
+        return "balk", x
+    if low.startswith("advanced to") or "advanced to" in low[:20] or rest.startswith("scored"):
         return "runner_advance", x
+    how = _runner_out(low)
+    # On a past-tense page a bare "Hartong picked off." or "Manuel caught stealing 2nd, catcher Floyd" is a scorer's
+    # comment on the row before: counting it gave the half-inning four outs in all 30 such rows checked.
+    if how in ("caught_stealing", "pickoff") and (present or _OUT_RE.search(low)):
+        return how, {"is_out": True}
     if _OUT_RE.search(low):
+        if _BATTER_OUT_AT_FIRST_RE.match(low):
+            return "groundout", {"is_out": True, "hit_trajectory": "ground"}
         return "out", {"is_out": True}
+    # a pickoff throw that got away: the runner is safe and moves up
+    if re.match(r"(?:picked off|failed pickoff attempt), (?:advanced to|scored)\b", low):
+        return "runner_advance", x
+    if low.startswith("placed on "):  # the extra-innings runner
+        return "runner_placed", x
     if re.search(r"\bfor\s+[A-Z/]", rest):  # softball courtesy-runner / sub notation ("... for Name")
         return "substitution", x
     return "unknown", x
@@ -223,30 +307,32 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         "outs_on_play": 0,
         "is_scoring_play": False,
     }
-    clauses = _clauses(desc)
+    clauses = _clauses(_APOSTROPHE_RE.sub("'", desc))
     if not clauses:
         return out
     primary = clauses[0]
     plow = primary.lower()
+    lead_runner = bool(_ADVANCED_RE.match(primary))
     if (
         _SUB_FULL_RE.match(primary)
-        or "pinch hit for" in plow
-        or "pinch ran for" in plow
-        or plow.startswith("lineup changed")  # present-tense pages: "Lineup changed: Fluet in at pitcher"
+        or _SUB_TEXT_RE.search(plow)  # incl. present-tense pages: "Lineup changed: Fluet in at pitcher"
     ):
         # roster move (defensive change / pitching change / pinch hitter-runner);
         # no batter/count/RBI to lift -- keep the raw description.
         out["play_type"] = "substitution"
-    elif plow.rstrip(". ") == "no play":  # a row the 2020 pages print with nothing happening
-        out["play_type"] = "other"
     else:
-        m = _LEADNAME_RE.match(primary)
+        m = _BY_VERB_RE.match(primary) or _LEADNAME_RE.match(primary)
         batter, rest = (m.group(1), m.group(2)) if m else (None, primary)
         out["batter"] = batter
         ptype, extra = _classify(rest, present)
         if ptype == "runner_advance" and len(clauses) > 1:
             # run-on pages put the cause after the LAST runner ("... advanced to third on a wild pitch.")
-            ptype, extra = _classify(desc[len(batter or "") :], present)
+            cause, more = _classify(desc[len(batter or "") :].lstrip(" ,"), present)
+            if not more.get("is_out"):  # an out in there belongs to a later runner, counted in the loop below
+                ptype, extra = cause, more
+        if _COMMENT_RE.search(plow) or (ptype == "unknown" and len(clauses) == 1 and _NOT_A_PLAY_RE.search(plow)):
+            out.update(play_type="other", batter=None)
+            return out
         out["play_type"] = ptype
         out.update(extra)
 
@@ -260,12 +346,17 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         rm = _RBI_RE.search(primary)
         if rm:
             out["rbi"] = int(rm.group(1)) if rm.group(1) else 1
-        # sacrifice
-        if re.search(r"\bsac\b|sac,|sacrifice", plow):
+        # sacrifice: a ball in the air is a fly unless the page says bunt; anything else is a bunt
+        sm = _SAC_RE.search(rest)
+        if sm:
             out["is_sacrifice"] = True
-            out["sac_type"] = "bunt" if "bunt" in plow else ("fly" if ("fly" in plow or " sf" in plow) else None)
+            in_air = sm.group(1) == "SF" or re.search(
+                r"\bfl(?:y|ied)\b|\blined\b|\bpopped\b|\bfouled\b|\bby [lcr]f\b", rest
+            )
+            out["sac_type"] = "fly" if in_air and "bunt" not in plow else "bunt"
         # fielded position (short code preferred, else the "to <phrase>")
-        pm = _POS_RE.search(rest)
+        batted = out["play_type"] in ("groundout", "flyout", "lineout", "popup", "foulout", "double_play")
+        pm = (_CHAIN_RE.search(rest) if batted else None) or _POS_RE.search(rest)
         if pm:
             out["fielded_position"] = pm.group(1)
         else:
@@ -275,17 +366,19 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         # error
         em = _ERROR_POS_RE.search(desc)
         if em:
-            out["error_position"] = em.group(1)
+            out["error_position"] = _POSITION_BY_NUMBER.get(em.group(2) or "", em.group(1))
         if "unearned" in desc.lower():
             out["unearned"] = True
 
         # the batter's out counts as 1; on a double play the SECOND out arrives as
         # a separate "<runner> out on the play" clause counted in the loop below.
-        if out["is_out"]:
+        # A batter who reaches and is then thrown out ("singled to center field, out at second cf to ss") is one too;
+        # "out at first ss to 2b, reached on a fielders choice" is not, the out is the runner's clause.
+        if out["is_out"] or (not lead_runner and re.search(r",.*\bout (?:at|on)\b", rest.lower())):
             out["outs_on_play"] += 1
 
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
-    lead_runner = bool(_ADVANCED_RE.match(primary))
+    put_out = None  # the first runner caught stealing or picked off after someone else's advance
     for c in clauses if lead_runner else clauses[1:]:
         # a doubled name is a run only on a real play, never in a substitution or a commentary row
         # ("Terrific sliding catch. Dah-nuh-nuh. Dah-nuh-nuh.")
@@ -320,8 +413,14 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             out["runs_scored"] += 1
             out["scoring_runners"].append(lr.group(1))
             continue
-        if _OUT_RE.search(c.lower()):
+        if how := _runner_out(c):
             out["outs_on_play"] += 1
+            if how != "out" and lr and put_out is None:
+                put_out = (how, lr.group(1))
+    if put_out and out["play_type"] == "runner_advance":
+        # "Mach advanced to second Champagne out at third c to 3b, caught stealing.": the row is Champagne's out
+        out["play_type"], out["batter"] = put_out
+        out["is_out"] = True
     # a row that opens with its runner scoring ("Mihos, D. scored on a wild pitch.") is a run too.
     if (ps := _SCORED_RE.match(primary)) and out["play_type"] != "home_run":
         out["runs_scored"] += 1

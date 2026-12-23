@@ -11,62 +11,62 @@ columns:
   type: integer
   description: "Season year."
 - name: xwoba
-  type: character
+  type: integer
   description: "Expected wOBA."
 - name: xba
-  type: character
+  type: integer
   description: "Expected batting average."
 - name: xslg
-  type: character
+  type: integer
   description: "Expected slugging."
 - name: xiso
-  type: character
+  type: integer
   description: "Expected isolated power."
 - name: xobp
-  type: character
+  type: integer
   description: "Expected on-base percentage."
 - name: brl
-  type: character
+  type: integer
   description: "Barrels."
 - name: brl_percent
-  type: character
+  type: integer
   description: "Barrel rate (% of batted balls)."
 - name: exit_velocity
-  type: character
+  type: integer
   description: "Exit velocity (mph)."
 - name: max_ev
   type: integer
   description: "Max ev."
 - name: hard_hit_percent
-  type: character
+  type: integer
   description: "Hard-hit rate (95+ mph EV)."
 - name: k_percent
-  type: character
+  type: integer
   description: "Strikeout rate."
 - name: bb_percent
-  type: character
+  type: integer
   description: "Walk rate."
 - name: whiff_percent
-  type: character
+  type: integer
   description: "Whiff rate (swings and misses / swings)."
 - name: chase_percent
-  type: character
+  type: integer
   description: "Chase rate."
 - name: arm_strength
-  type: integer
+  type: double
   description: "Arm strength (mph, top throws)."
 - name: sprint_speed
   type: integer
   description: "Sprint speed (ft/sec, top 50% of competitive runs)."
 - name: oaa
-  type: integer
+  type: double
   description: "Outs Above Average."
 - name: bat_speed
-  type: character
+  type: double
   description: "Bat speed (mph)."
 - name: squared_up_rate
-  type: character
+  type: double
   description: "Squared up rate."
 - name: swing_length
-  type: character
+  type: double
   description: "Swing length (ft, head travel)."

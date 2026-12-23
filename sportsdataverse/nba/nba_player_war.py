@@ -163,7 +163,8 @@ def nba_player_war(
         for), ``min``, ``poss`` (on-court possessions, offensive plus defensive over 2),
         ``rating`` and ``rating_bpm`` / ``rating_rapm`` / ``rating_boban`` (anchored, per 100),
         ``vorp``, ``war`` with ``war_lo`` / ``war_hi`` (a nominal 90% interval from a bootstrap over each
-        team-season's games: the sampling uncertainty of the team side and the playing time) and
+        team-season's games: the sampling uncertainty of the team side and the playing time; it leaves
+        out the uncertainty in the rating itself) and
         ``war_bpm`` / ``war_rapm`` / ``war_boban`` (the source spread), with ``_rank``
         (1 = most), ``_pct`` and ``_n`` (possessions) for ``vorp`` and ``war`` among every player
         of the season. Sorted by season and ``war``. Empty input returns that schema with zero

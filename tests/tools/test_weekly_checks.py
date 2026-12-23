@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from tools.run_mutants import write_outcomes
 from tools.weekly_checks import queue, reconcile
@@ -11,16 +12,40 @@ def test_deferred_definition_and_later_nightly(tmp_path):
     write_outcomes(path, [a, b], [(a, {"status": "killed"}, "OK")])
     rows = json.loads(path.read_text())
     assert [row["status"] for row in rows] == ["killed", "untested"]
-    pr = {"event": "pull_request", "id": 1, "created_at": "2026-01-01"}
+    pr = {"head_sha": "pr", "event": "pull_request", "id": 1, "created_at": "2026-01-01"}
     first = {"event": "schedule", "id": 2, "created_at": "2026-01-02", "head_sha": "nightly"}
     new = dict(pr, id=3, created_at="2026-01-03")
     killed = [dict(rows[1], status="killed")]
     pending = [(pr, rows), (first, [dict(killed[0], definition="changed")])]
-    assert reconcile(pending) == [{"id": "B", "run": 1, "since": pr["created_at"]}]
+    assert reconcile(pending) == [{"id": "B", "run": 1, "since": pr["created_at"], "head": "pr"}]
     checked = [(first, killed), (pr, rows)]
-    assert reconcile(checked)[0]["revision"] == "nightly"
-    assert reconcile(checked)[0]["outcome"] == "killed"
-    assert reconcile([*checked, (new, rows)]) == [{"id": "B", "run": 3, "since": new["created_at"]}]
+    assert "outcome" not in reconcile(checked, lambda *_: False)[0]
+    result = reconcile([*checked, (new, rows)], lambda *_: True)
+    assert result[0]["revision"] == "nightly"
+    assert result[0]["outcome"] == "killed"
+    assert result[1] == {"id": "B", "run": 3, "since": new["created_at"], "head": "pr"}
+    # A newer unrelated change to the same row must stay outstanding.
+    other = dict(pr, id=4, head_sha="other")
+    result = reconcile([*checked, (other, rows)], lambda head, _: head == "pr")
+    assert len(result) == 2 and "outcome" not in result[1]
+
+
+def test_integration_times_from_github_actions():
+    # Projected GitHub API run and attempt jobs for #1841, #1838 and #1835.
+    records = json.loads(Path(__file__).with_name("main_attempts.json").read_text())
+    runs = [run for run, _ in records]
+    attempts = {run["id"]: jobs for run, jobs in records}
+    commits = [run["head_sha"] for run in runs]
+    cancelled, passed, failed = queue(runs, commits, lambda run: attempts[run["id"]])
+    assert cancelled["verified_by"] is None and len(cancelled["missing_jobs"]) == 2
+    assert passed["workflow_start_seconds"] == 0
+    assert passed["first_job_seconds"] == 63
+    assert passed["job_wait_seconds"]["pytest (offline, parallel)"] == 8
+    assert passed["verification_seconds"] == 2180
+    assert failed["status"] == "failure"
+    assert failed["verified_by"] == passed["revision"]
+    assert failed["verification_seconds"] == 5341
+    assert queue(runs, [commits[-1]], lambda run: attempts[run["id"]])[-1]["verified_by"] is None
 
 
 def test_queue_distinguishes_cancellation_from_retried_jobs():
@@ -33,6 +58,46 @@ def test_queue_distinguishes_cancellation_from_retried_jobs():
         run_started_at="2026-01-01T10:01:00Z",
     )
     newer = dict(old, id=11, run_attempt=2, head_sha="new")
-    latest, previous = queue([old, newer])
-    assert latest["queue_seconds"] is None and not latest["cancelled_with_newer_push"]
-    assert previous["queue_seconds"] == 60 and previous["cancelled_with_newer_push"]
+    latest, previous = queue([old, newer], [], lambda _: [])
+    assert latest["workflow_start_seconds"] is None and not latest["cancelled_with_newer_push"]
+    assert previous["workflow_start_seconds"] == 60 and previous["cancelled_with_newer_push"]
+
+
+def test_shard_gaps_are_independent_of_completed_job_status():
+    from tools.weekly_checks import coverage
+
+    run = dict(id=51094958459, head_sha="main", event="schedule", run_attempt=1, conclusion="failure")
+    jobs = [{"name": f"mutation registry ({i}/12)"} for i in range(1, 13)]
+    report = dict(run, artifact="mutation-nightly-0-1")
+    rows = [{"status": status} for status in ("timeout", "survived", "invalid", "untested", "killed", "skipped")]
+    (row,) = coverage({run["id"]: run}, [(report, rows)], lambda _: jobs)
+    assert len(row["missing"]) == 11 and "mutation-nightly-11-1" in row["missing"]
+    assert row["results"][report["artifact"]] == {entry["status"]: 1 for entry in rows}
+    (unknown,) = coverage({run["id"]: run}, [], lambda _: [])
+    assert unknown["missing"] is None
+
+
+def test_only_a_later_compatible_kill_resolves_the_original():
+    row = {"id": "rule", "definition": "a", "status": "untested"}
+    pr = dict(id=1, event="pull_request", head_sha="pr", created_at="2026-12-20")
+    nightly = dict(id=2, event="schedule", head_sha="descendant", created_at="2026-12-21")
+    reports = [(pr, [row]), (nightly, [dict(row, status="timeout")])]
+    assert reconcile(reports, lambda *_: True)[0]["outcome"] == "timeout"
+    reports.append((dict(nightly, id=3, created_at="2026-12-22"), [dict(row, status="killed")]))
+    assert reconcile(reports, lambda *_: True)[0]["nightly"] == 3
+    assert "outcome" not in reconcile(reports, lambda *_: False)[0]
+
+
+def test_artifact_statuses_and_empty_selection_include_checkout(tmp_path):
+    path = tmp_path / "out.json"
+    checkout = "04f8188095f7e4e4fd30a7f4dc06868fd8d5f941"
+    write_outcomes(path, [], [], checkout=checkout)
+    assert json.loads(path.read_text()) == {"checkout": checkout, "rows": []}
+    a, b = {"id": "A"}, {"id": "B"}
+    write_outcomes(
+        path,
+        [a, b],
+        [(a, {"status": "error", "rc": None}, ""), (b, {"status": "error", "rc": 1}, "")],
+        checkout=checkout,
+    )
+    assert [r["status"] for r in json.loads(path.read_text())["rows"]] == ["timeout", "invalid"]

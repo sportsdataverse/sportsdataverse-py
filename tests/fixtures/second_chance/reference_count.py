@@ -9,6 +9,7 @@ coverage list in the README) before the module was run on these games. Run from 
 
 from __future__ import annotations
 
+import math
 import re
 from pathlib import Path
 
@@ -38,19 +39,25 @@ def _kind(r: dict) -> str | None:
     return "fga" if r["shooting_play"] else None
 
 
-def _three(r: dict, has_pa: bool) -> bool:
-    """A three: points_attempted 3 (or "three point" in the text); without the column, the text alone."""
+def _three(r: dict) -> bool:
+    """A three: points_attempted 3 (or "three point" in the text); on a play without it, the text and the spot."""
     x = r["text"] or ""
     if re.search(r"(?i)three point", x):
         return True
-    if has_pa:
+    if r.get("points_attempted") is not None:
         return r["points_attempted"] == 3
-    return bool(re.search(r"\b(2[4-9]|[3-9]\d)-foot", x)) and not re.search(r"(?i)two point", x)
+    if re.search(r"(?i)two point", x):
+        return False
+    if re.search(r"\b(2[4-9]|[3-9]\d)-foot", x):
+        return True
+    across, out = r.get("coordinate_x_raw"), r.get("coordinate_y_raw")  # feet, the hoop at (25, 0)
+    if across is None or out is None or min(across, out) < -1000 or out >= 70:  # 70 feet out: the wrong basket
+        return False
+    return abs(across - 25) >= 22 or math.hypot(across - 25, out) >= 23.75
 
 
 def walk(pbp: pl.DataFrame) -> tuple[dict, dict, dict]:
     """Team counts, player counts and the coverage cases of one game."""
-    has_pa = "points_attempted" in pbp.columns
     rows = pbp.sort("game_play_number", maintain_order=True).to_dicts()
     home, away = rows[0]["home_team_id"], rows[0]["away_team_id"]
     kinds = [_kind(r) for r in rows]
@@ -122,7 +129,7 @@ def walk(pbp: pl.DataFrame) -> tuple[dict, dict, dict]:
             rebounder = None
             sc_make_by = r["athlete_id_1"] if r["scoring_play"] else None
         if k == "fga" and not heave:
-            three = _three(r, has_pa)
+            three = _three(r)
             add = {"sc_fga": 1, "sc_fgm": int(made), "sc_fg3a": int(three), "sc_fg3m": int(three and made)}
             add["sc_fg_pts"] = (3 if three else 2) if made else 0
             if made and re.search(r"(?i)tip|putback", t + " " + x):

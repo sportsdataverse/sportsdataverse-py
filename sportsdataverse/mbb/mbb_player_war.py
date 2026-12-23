@@ -162,7 +162,7 @@ def mbb_player_war(
         (minutes / 40 * the team's adjusted tempo), ``rating`` (anchored box BPM, per 100),
         ``vorp`` and ``war`` with ``war_lo`` / ``war_hi`` (a nominal 90% interval from a bootstrap
         over each team-season's games: the sampling uncertainty of the team side and the playing
-        time, not of box BPM itself), with ``_rank`` (1 = most), ``_pct`` and ``_n`` (possessions) for
+        time; it leaves out the uncertainty in box BPM itself), with ``_rank`` (1 = most), ``_pct`` and ``_n`` (possessions) for
         ``vorp`` and ``war`` among every player of the season, and ``war_tier`` (across Division I) and
         ``war_tier_conf`` (within his conference). Sorted by season and ``war``.
         Empty input returns that schema with zero rows.

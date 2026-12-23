@@ -5,40 +5,40 @@ columns:
   type: character
   description: "Last name, first name."
 - name: player_id
-  type: character
+  type: integer
   description: "MLBAM player id."
 - name: display_team_name
   type: character
   description: "Team display name."
 - name: year
-  type: character
+  type: integer
   description: "Season year."
 - name: primary_pos_formatted
   type: character
   description: "Primary position (formatted)."
 - name: fielding_runs_prevented
-  type: character
+  type: integer
   description: "Fielding Run Value (runs)."
 - name: outs_above_average
-  type: character
+  type: integer
   description: "Outs Above Average."
 - name: outs_above_average_infront
-  type: character
+  type: integer
   description: "Outs above average infront."
 - name: outs_above_average_lateral_toward3bline
-  type: character
+  type: integer
   description: "Outs above average lateral toward3bline."
 - name: outs_above_average_lateral_toward1bline
-  type: character
+  type: integer
   description: "Outs above average lateral toward1bline."
 - name: outs_above_average_behind
-  type: character
+  type: integer
   description: "Outs above average behind."
 - name: outs_above_average_rhh
-  type: character
+  type: integer
   description: "Outs above average rhh."
 - name: outs_above_average_lhh
-  type: character
+  type: integer
   description: "Outs above average lhh."
 - name: actual_success_rate_formatted
   type: character

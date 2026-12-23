@@ -741,6 +741,12 @@ def _classify_events(df: pl.DataFrame) -> pl.DataFrame:
     return df
 
 
+#: ``person_id`` the feed's plays give a player whom every box score lists under another id. The WNBA's 1997 and 1998
+#: plays call Penny Moore 100069 ("McCray, Nikki ("); the box scores of the same games list her as 100374, and
+#: Nikki McCray herself is 100198. Under both ids she would hold two of her side's five spots.
+_PLAY_ID_FIXES = {100069: 100374}
+
+
 def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00") -> pl.DataFrame:
     """Ingest, normalize, classify, and order v3 play-by-play actions.
 
@@ -821,12 +827,42 @@ def enhanced_pbp_from_payload(payload: dict[str, Any], *, league_id: str = "00")
         pl.lit(str(game_id)).alias("game_id"),
         pl.col("action_number").cast(pl.Int64),
         pl.col("period").cast(pl.Int64),
-        pl.col("person_id").cast(pl.Int64),
+        pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),
         pl.col("team_id").cast(pl.Int64),
         C.iso_clock_to_seconds(pl.col("clock")).alias("seconds_remaining"),
     )
 
-    return add_v3_descriptors(_event_order(_classify_events(df)))
+    return add_v3_descriptors(_event_order(_classify_events(_name_heave_blockers(df))))
+
+
+def _name_heave_blockers(df: pl.DataFrame) -> pl.DataFrame:
+    """Give a block its player where the feed sends none.
+
+    Since 2025-26 a missed heave belongs to the team ("ROCKETS Heave"), and a block on one comes with ``person_id``
+    0 and no name; the box score still credits it. The text names the blocker ("Castle BLOCK (1 BLK)"), so the row
+    takes the ids of the one player of the game listed under that name; with two, it stays as it is.
+    """
+    cols = ("person_id", "team_id", "player_name", "description")
+    if any(c not in df.columns for c in cols):
+        return df
+    blocker = pl.col("description").str.extract(r"^(.+) BLOCK \(")
+    nameless = (pl.col("person_id") == 0) & blocker.is_not_null()
+    people = (
+        df.filter(pl.col("person_id") > 0, pl.col("team_id") > 0, pl.col("player_name").fill_null("") != "")
+        .select(_blocker="player_name", _person="person_id", _team_of="team_id")
+        .unique()
+        .filter(pl.len().over("_blocker") == 1)
+    )
+    return (
+        df.with_columns(_blocker=pl.when(nameless).then(blocker))
+        .join(people, on="_blocker", how="left", maintain_order="left")
+        .with_columns(
+            person_id=pl.coalesce("_person", "person_id"),
+            team_id=pl.coalesce("_team_of", "team_id"),
+            player_name=pl.when(pl.col("_person").is_not_null()).then("_blocker").otherwise("player_name"),
+        )
+        .drop("_blocker", "_person", "_team_of")
+    )
 
 
 def _event_order(df: pl.DataFrame) -> pl.DataFrame:

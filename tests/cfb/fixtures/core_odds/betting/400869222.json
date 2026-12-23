@@ -1,0 +1,125 @@
+{
+  "game_spread": -10.0,
+  "over_under": 54.0,
+  "home_favorite": true,
+  "game_spread_available": true,
+  "odds_source": "core_odds_api",
+  "game_id": 400869222,
+  "season": 2016,
+  "odds_full": {
+    "count": 1,
+    "pageIndex": 1,
+    "pageSize": 25,
+    "pageCount": 1,
+    "items": [
+      {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/400869222/competitions/400869222/odds/1002?lang=en&region=us",
+        "provider": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/providers/1002?lang=en&region=us",
+          "id": "1002",
+          "name": "teamrankings",
+          "priority": 0
+        },
+        "details": "HAW -10",
+        "overUnder": 54.0,
+        "spread": -10.0,
+        "overOdds": -113.0,
+        "underOdds": -101.0,
+        "awayTeamOdds": {
+          "averageScore": 22.6,
+          "favorite": false,
+          "underdog": true,
+          "moneyLine": 321,
+          "spreadRecord": {
+            "wins": 0,
+            "losses": 0,
+            "pushes": 0,
+            "summary": "0-0-0"
+          },
+          "spreadOdds": -113.0,
+          "pastPerformances": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/2439/odds/1002/past-performances?lang=en&region=us"
+          },
+          "current": {
+            "pointSpread": {
+              "alternateDisplayValue": "+10",
+              "american": "+10"
+            },
+            "spread": {
+              "alternateDisplayValue": "-113",
+              "american": "-113"
+            },
+            "moneyLine": {
+              "alternateDisplayValue": "+321",
+              "american": "+321"
+            }
+          },
+          "team": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2016/teams/2439?lang=en&region=us"
+          }
+        },
+        "homeTeamOdds": {
+          "averageScore": 31.0,
+          "favorite": true,
+          "underdog": false,
+          "moneyLine": -380,
+          "spreadRecord": {
+            "wins": 0,
+            "losses": 0,
+            "pushes": 0,
+            "summary": "0-0-0"
+          },
+          "spreadOdds": 101.0,
+          "pastPerformances": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/62/odds/1002/past-performances?lang=en&region=us"
+          },
+          "current": {
+            "pointSpread": {
+              "alternateDisplayValue": "-10",
+              "american": "-10"
+            },
+            "spread": {
+              "alternateDisplayValue": "+101",
+              "american": "+101"
+            },
+            "moneyLine": {
+              "alternateDisplayValue": "-380",
+              "american": "-380"
+            }
+          },
+          "team": {
+            "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2016/teams/62?lang=en&region=us"
+          }
+        },
+        "moneyLineHistory": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/400869222/competitions/400869222/odds/1002/history/0?lang=en&region=us"
+        },
+        "spreadHistory": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/400869222/competitions/400869222/odds/1002/history/1?lang=en&region=us"
+        },
+        "totalHistory": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/400869222/competitions/400869222/odds/1002/history/2?lang=en&region=us"
+        },
+        "headToHeads": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/events/400869222/competitions/400869222/odds/1002/head-to-heads?lang=en&region=us"
+        },
+        "moneylineWinner": false,
+        "spreadWinner": false,
+        "current": {
+          "over": {
+            "alternateDisplayValue": "-113",
+            "american": "-113"
+          },
+          "under": {
+            "alternateDisplayValue": "-101",
+            "american": "-101"
+          },
+          "total": {
+            "alternateDisplayValue": "54",
+            "american": "54"
+          }
+        }
+      }
+    ]
+  }
+}

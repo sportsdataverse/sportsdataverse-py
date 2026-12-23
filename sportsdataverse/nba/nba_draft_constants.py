@@ -331,7 +331,7 @@ def box_value_per100(feats: pl.DataFrame, *, league: str = "nba") -> pl.Series:
     coef = get_constants(league).box_value_coef
     intercept, slopes = coef[0], coef[1:]
     expr = pl.lit(intercept)
-    for name, c in zip(BOX_VALUE_FEATURES, slopes):
+    for name, c in zip(BOX_VALUE_FEATURES, slopes, strict=True):
         expr = expr + pl.col(name).fill_null(0.0) * c
     return feats.select(expr.alias("box_value_per100"))["box_value_per100"]
 

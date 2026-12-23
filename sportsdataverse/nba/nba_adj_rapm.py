@@ -31,7 +31,12 @@ from sportsdataverse.nba.nba_rapm import DEFAULT_RAPM_ALPHAS, _possessions_leagu
 #: a line fit the pair before, NBA 0.154 -> 0.196 (paired +0.041, SE 0.012 over 28 pairs), WNBA
 #: 0.072 -> 0.110 (+0.038, SE 0.016), against plain RAPM's 0.155 / 0.073 and SPM's 0.129 / 0.062;
 #: year-over-year Spearman of adjusted RAPM itself rises 0.470 -> 0.530 (NBA, +0.060, SE 0.006) and
-#: 0.446 -> 0.519 (WNBA, +0.073, SE 0.009). The G League (``"20"``) is seeded with the NBA value.
+#: 0.446 -> 0.519 (WNBA, +0.073, SE 0.009). Read those levels as a little high: next season's prior is
+#: built from this season, so the two ratings compared share games. On half-season ratings that sharing
+#: adds about 0.02 (NBA) and 0.04 (WNBA) to the Pearson correlation (the mean of 28 season pairs a league), a
+#: direction rather than an amount to take off the Spearman above. Plain RAPM, which has no prior, shows no
+#: such gain (``tests/fixtures/bb_refit_reliability/prior_checks.csv``).
+#: The G League (``"20"``) is seeded with the NBA value.
 #: The minute-weighted SPM prior's refit (2026-11-25, :data:`ADJ_RAPM_PRIOR_SCALE_WEIGHTED`) picks the
 #: same two penalties.
 ADJ_RAPM_PENALTY: dict[str, float] = {"00": 3727.593720314938, "10": 2682.6957952797247}

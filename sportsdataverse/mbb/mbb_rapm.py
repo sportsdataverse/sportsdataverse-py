@@ -1798,14 +1798,15 @@ def pick_ridge_regression(
                 # NOTE (landmine 10): plain multiplication, no JS `zip[.]||0`
                 # NaN-as-falsy coalesce -- see module docstring, landmine 10.
                 combined_adj_eff_pre_prior = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results_pre_prior)) + add_low_volume_adj_rtg
+                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results_pre_prior, strict=True))
+                    + add_low_volume_adj_rtg
                 )
                 adj_eff_err_pre_prior = combined_adj_eff_pre_prior - actual_eff[off_or_def]
 
                 results = use_weak_priors_to_fix_errors[off_or_def](adj_eff_err_pre_prior, results_pre_prior)
 
                 combined_adj_eff = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results)) + add_low_volume_adj_rtg
+                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results, strict=True)) + add_low_volume_adj_rtg
                 )
                 adj_non_abs_eff_err = combined_adj_eff - actual_eff[off_or_def]
                 adj_eff_err = abs(adj_non_abs_eff_err)
@@ -1818,7 +1819,7 @@ def pick_ridge_regression(
 
                 if not found_lambda:
                     if not_first_step:
-                        diffs = [abs(a - b) for a, b in zip(results, last_attempt["results"])]
+                        diffs = [abs(a - b) for a, b in zip(results, last_attempt["results"], strict=True)]
                         mean_diff = sum(diffs) / len(diffs)
                         # (TS's `tempMaxDiff` companion is computed upstream only to
                         # feed a debug console.log -- deliberately not tracked here.)
@@ -2262,6 +2263,7 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
         A :class:`RapmPreProcDiagnostics`.
 
     Raises:
+        ValueError: If the design has no lineups or does not have one column per player.
         numpy.linalg.LinAlgError: If the SVD fails to converge (not
             reachable via either oracle fixture).
 
@@ -2281,9 +2283,14 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
     .. _hoopR: https://hoopR.sportsdataverse.org
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    if weight_matrix.ndim != 2 or weight_matrix.shape[1] != ctx["num_players"]:
+        raise ValueError("Expected a two-dimensional weight matrix with one column per player")
+    if not weight_matrix.size:
+        raise ValueError("Expected at least one lineup and one player")
     _, q, vt = np.linalg.svd(weight_matrix, full_matrices=False)
 
-    sorted_q_with_index = sorted(zip(q.tolist(), range(ctx["num_players"])), key=lambda zi: zi[0])
+    # A short window has one singular value per lineup, not per player.
+    sorted_q_with_index = sorted((value, index) for index, value in enumerate(q.tolist()))
 
     # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
     # not reachable via either oracle fixture (finite, well-conditioned

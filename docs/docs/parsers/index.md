@@ -123,8 +123,9 @@ The package ships one parser module per data surface
 (`find sportsdataverse -name '*_parsers.py'` lists them); `_common_espn_parsers.py`
 holds the ESPN cross-league parsers, including the 21-section `parse_summary`
 dispatcher. A sport whose payloads do not fit the generic shape routes a short to its own
-module (soccer, cricket and golf: `golf_espn_parsers.parse_golf_leaderboard` turns a
-field-of-players scoreboard or leaderboard into one row per player).
+module (soccer, cricket, golf, tennis, racing and MMA). `golf_espn_parsers.parse_golf_leaderboard`
+gives one row per player in a field, and the tennis, racing and MMA scoreboards give one row per match,
+session entry and bout, because one ESPN event there is a whole tournament, race weekend or card.
 
 **Errors.** A parser never raises on an empty or malformed payload — it
 returns a zero-row frame with the documented schema. The *fetch* is what raises:

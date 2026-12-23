@@ -92,6 +92,7 @@ jobs:
         run: >-
           uv run --frozen pytest -q tests/contracts/test_mypy_inventory.py
           tests/football/test_provider_id_missing.py tests/contracts/test_root_exports.py
+          tests/mbb/test_exports.py
       - name: Read the scoreboard from the tested base commit
         env:
           BASE_REF: ${{ github.base_ref }}
@@ -192,7 +193,9 @@ jobs:
         # that grows as modules reach clean typing.
         run: uv run --frozen mypy
       - name: Follow provider and loader imports without skipping their return types
-        run: uv run --frozen mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
+        run: uv run --frozen --with pandas-stubs==3.1.2.261202 mypy --config-file tests/typing/imports.ini tests/typing/import_boundaries.py
+      - name: Verify both frame backends on captured releases
+        run: uv run --frozen pytest tests/release/test_tag_release_loaders.py -q -k test_return_as_pandas
       - name: Enable root binding diagnostics on public API changes
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         env:
@@ -206,7 +209,7 @@ jobs:
             echo "SDV_CHECK_ROOT_TYPES=1" >> "$GITHUB_ENV"
           fi
       - name: validation harness contract tests
-        run: uv run --frozen pytest tests/contracts/ -q
+        run: uv run --frozen pytest tests/contracts/ tests/test_py39_annotations.py -q
       - name: Affected NCAA, NFL and scoreboard regressions on Linux
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'merge_group' }}
         id: providers
@@ -248,6 +251,13 @@ jobs:
     # Nightly (schedule) and on demand: `gh workflow run quality.yml --ref <branch>` runs it for a branch.
     # It was a second full offline run on every merge (tests.yml runs the suite there).
     name: coverage delta (offline suite)
+    outputs:
+      tests: ${{ steps.tests.outcome }}
+      delta: ${{ steps.delta.outcome }}
+      snapshot: ${{ steps.snapshot.outcome }}
+      upload: ${{ steps.upload.outcome }}
+      codecov: ${{ steps.codecov.outcome }}
+      nodes: ${{ steps.failures.outputs.nodes }}
     if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120  # 36-55 min before tests/codegen ran here; 74 min with it (dispatch 47201921237)
@@ -272,14 +282,20 @@ jobs:
           cp baseline/coverage-devel.json /tmp/baseline/coverage-devel.json
           echo "Coverage gate at $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run the offline suite with coverage
+        id: tests
         run: >
           uv run --frozen pytest -n auto --dist loadgroup -q
           --deselect tests/codegen/test_check.py::test_codegen_drift_clean
-          --cov=sportsdataverse --cov-report=json:coverage.json --cov-report=xml:coverage.xml
+          -o cache_dir="${{ runner.temp }}/nightly-pytest" --cov=sportsdataverse --cov-report=json:coverage.json --cov-report=xml:coverage.xml
+      - name: Identify failing tests without posting logs
+        id: failures
+        if: ${{ failure() && steps.tests.outcome == 'failure' }}
+        run: python tools/nightly_failures.py "$RUNNER_TEMP/nightly-pytest/v/cache/lastfailed" >> "$GITHUB_OUTPUT"
       # Codecov, generated code included: codecov.yml ignores nothing. The org
       # CODECOV_TOKEN, read from the step env. fail_ci_if_error stops the uploader on a failed signature
       # or checksum check; continue-on-error keeps a Codecov outage from failing the coverage job.
       - name: Upload coverage to Codecov
+        id: codecov
         if: ${{ always() && hashFiles('coverage.xml') != '' }}
         continue-on-error: true
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
@@ -290,14 +306,17 @@ jobs:
           disable_search: true
           fail_ci_if_error: true
       - name: coverage delta (no metric may get worse than the base branch's baseline)
+        id: delta
         run: |
           set -o pipefail
           uv run --frozen python tools/quality_scoreboard.py --check --baseline /tmp/baseline/coverage-devel.json --coverage-json coverage.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: snapshot the CI numbers (re-seed baseline/ from this artifact)
+        id: snapshot
         # always(): a failed test or a failed gate still publishes what it measured (the badge shows the drop).
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         run: uv run --frozen python tools/quality_scoreboard.py --write scoreboard-ci.json --coverage-json coverage.json > /dev/null
       - uses: actions/upload-artifact@v7
+        id: upload
         if: ${{ always() && hashFiles('coverage.json') != '' }}
         with:
           name: coverage-scoreboard
@@ -479,17 +498,23 @@ jobs:
       - uses: actions/github-script@v9
         env:
           COVERAGE: ${{ needs.coverage.result }}
+          STEPS: ${{ toJSON(needs.coverage.outputs) }}
           MUTANTS: ${{ needs.mutants.result }}
         with:
           script: |
             const runUrl = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const today = new Date().toISOString().slice(0, 10);
+            const {nodes, ...steps} = JSON.parse(process.env.STEPS || '{}') || {};
             const body = [
-              `The nightly quality run on **${today}** failed: coverage delta = ${process.env.COVERAGE}, mutation registry = ${process.env.MUTANTS}.`,
-              ``,
-              `Run: ${runUrl}`,
-              ``,
-              `A survived \`kill\` row or a stale snippet is a merged change the PR checks missed: fix the test or repoint the row, then close this issue.`,
+              `Nightly quality failed on **${today}** at \`${context.sha}\`.`,
+              `[Open run ${context.runId}](${runUrl})`,
+              '',
+              `- Offline coverage job: ${process.env.COVERAGE}`,
+              ...['tests', 'delta', 'snapshot', 'upload', 'codecov'].map(
+                key => `  - ${key === 'codecov' ? 'Codecov (advisory)' : key}: ${steps[key] || 'unreported'}`
+              ),
+              `- Mutation registry: ${process.env.MUTANTS}`,
+              ...(nodes ? ['', 'Failing tests (first 10, without parameters)', '```', nodes.split('|').join('\n'), '```'] : []),
             ].join('\n');
             const label = 'nightly:red';
             const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: label, per_page: 5 });

@@ -272,8 +272,56 @@ def _drop_contradicted_ids(
     )
 
 
+def _matches_passing_line(plays: pl.DataFrame, team: int | str, typo: str, line: object) -> bool:
+    """A name typo requires the complete game and the official completion/attempt split."""
+    if not {"completion", "sack"} <= set(plays.columns):
+        return False
+    throws = plays.filter(
+        (pl.col("pos_team") == team)
+        & pl.col("pass")
+        & pl.col("sack").fill_null(False).not_()
+        & pl.col("text").str.starts_with(typo + " pass ")
+    )
+    return bool(throws.height) and f"{throws['completion'].sum()}/{throws.height}" == line
+
+
+def _recover_box_passer_names(play_df: pl.DataFrame, passers: dict[str, list[dict]]) -> pl.DataFrame:
+    """Recover a missing name only when the play and that offense's passing box agree.
+
+    ESPN writes a zero for an O in some surnames and sometimes puts the pass
+    after a rush clause. Keep the raw text and participant IDs intact. A box
+    ID can differ from a roster ID even when the passing lines agree.
+    """
+    missing = pl.col("pass") & pl.col("passer_player_name").is_null()
+    candidates = play_df.filter(missing).select("text", "pos_team").unique()
+    for text, team in candidates.iter_rows():
+        if not text or team is None:
+            continue
+        clause = re.match(r"^.+? rush for .+?, and (.+?) pass\b", text)
+        typo = re.match(r"^([A-Za-z.'-]+ [A-Za-z.'-]+0) (?:pass|sacked)\b", text)
+        match = clause or typo
+        if not match:
+            continue
+        expected = match[1].casefold().replace("0", "o") if typo else match[1].casefold()
+        matches = [
+            row
+            for row in passers.get(str(team), [])
+            if isinstance(row["athlete"], str) and row["athlete"].casefold() == expected and (_athlete_id(row) or 0) > 0
+        ]
+        if len(matches) != 1:
+            continue
+        if typo and not _matches_passing_line(play_df, team, typo[1], matches[0].get("completions/passingAttempts")):
+            continue
+        play_df = play_df.with_columns(
+            passer_player_name=pl.when(missing & (pl.col("text") == text) & (pl.col("pos_team") == team))
+            .then(pl.lit(matches[0]["athlete"]))
+            .otherwise(pl.col("passer_player_name"))
+        )
+    return play_df
+
+
 def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None) -> pl.DataFrame:
-    """Name the passer of a nameless throw ("pass incomplete to X") where the team's box has exactly one passer.
+    """Use a sole box passer for nameless throws and check malformed named throws against the passing box.
 
     Args:
         play_df: The plays, after the id match.
@@ -288,7 +336,7 @@ def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None) -> pl.DataFr
     need = {"text", "pass", "sack", "pos_team", "passer_player_name", "passer_player_id"}
     if not need <= set(play_df.columns):
         return play_df
-    passers = defaultdict(list)
+    passers: dict[str, list[dict]] = defaultdict(list)
     for row in parse_espn_player_box(boxscore or {}):
         if row["category"] == "passing":
             passers[str(row["team_id"])].append(row)
@@ -309,4 +357,4 @@ def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None) -> pl.DataFr
             pl.when(nameless & team).then(pl.lit(value)).otherwise(pl.col(c)).cast(play_df.schema[c]).alias(c)
             for c, value in (("passer_player_name", name), ("passer_player_id", athlete_id))
         )
-    return play_df
+    return _recover_box_passer_names(play_df, passers) if passers else play_df

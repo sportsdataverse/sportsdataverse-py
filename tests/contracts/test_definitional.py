@@ -568,3 +568,18 @@ def test_cfb_snap_state_rules_skip_espn_notes_typed_as_plays():
     by_rule = _findings_by_rule(definitional.run("cfb_model_pbp", frame, _ctx()))
     assert by_rule["scrimmage_down_in_1_4"].metric == 1.0
     assert by_rule["scrimmage_yards_to_endzone_1_99"].metric == 1.0
+
+
+def test_numbered_nfl_roles_are_explained_but_still_fail():
+    """First two offending rows per rule in nfl_model_pbp/model_pbp_1999.parquet."""
+    import json
+    from pathlib import Path
+
+    cases = json.loads(Path(__file__).with_name("football_attribution.json").read_text())
+    ctx = _ctx(dataset="nfl_model_pbp", domain="nfl", join_keys=("game_id", "play_id"))
+    for rule, rows in cases.items():
+        finding = _findings_by_rule(definitional.run("nfl_model_pbp", pl.DataFrame(rows), ctx))[rule]
+        assert finding.metric == 2
+        assert finding.severity.value == "error"
+        assert finding.locator["numeric_role_tokens"] == 2
+        assert finding.sample == rows

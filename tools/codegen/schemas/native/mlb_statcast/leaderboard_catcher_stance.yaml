@@ -41,37 +41,37 @@ columns:
   type: numeric
   description: "One knee framing rv."
 - name: other_framing_rv
-  type: integer
+  type: numeric
   description: "Other framing rv."
 - name: one_knee_calledstr_pct
   type: numeric
   description: "One knee calledstr rate."
 - name: other_calledstr_pct
-  type: character
+  type: numeric
   description: "Other calledstr rate."
 - name: one_knee_blocking_rv
   type: numeric
   description: "One knee blocking rv."
 - name: other_blocking_rv
-  type: integer
+  type: numeric
   description: "Other blocking rv."
 - name: one_knee_pbwp100
   type: numeric
   description: "One knee pbwp100."
 - name: other_pbwp100
-  type: character
+  type: numeric
   description: "Other pbwp100."
 - name: one_knee_throwing_rv
-  type: integer
+  type: numeric
   description: "One knee throwing rv."
 - name: other_throwing_rv
-  type: integer
+  type: numeric
   description: "Other throwing rv."
 - name: one_knee_csaa100
-  type: integer
+  type: numeric
   description: "One knee csaa100."
 - name: other_csaa100
-  type: character
+  type: numeric
   description: "Other csaa100."
 - name: catching_rv
   type: numeric

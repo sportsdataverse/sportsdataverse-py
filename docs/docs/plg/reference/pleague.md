@@ -44,7 +44,7 @@ Schedule and results of one season and stage (pre-season, regular season, playof
 | `season_slug` | String | The site's season slug as printed: the START year, then the END year's last two digits ('2024-25'). |
 | `stage` | String | Stage slug: pre-season (熱身賽, exhibition games before the season), regular-season (例行賽), playoffs (季後賽) or finals (總冠軍賽, the championship series). |
 | `gid` | Int64 | P. LEAGUE+ game id on the site: ONE global integer sequence over every stage and season (1-12 = 2020-21 pre-season, 13 = the 2020-21 opener, 197 = the 2022-23 opener, 662 = the 2025-26 opener), with gaps; a row id, not a count. The {gid} of /game/{gid}. Cross-checked with the page's trackGame() call. |
-| `date` | String | Game date, Asia/Taipei (UTC+8) local time. |
+| `date` | Date | Game date, Asia/Taipei (UTC+8) local time. |
 | `weekday_zh` | String | Weekday as one Chinese character: 日 Sun, 一 Mon, 二 Tue, 三 Wed, 四 Thu, 五 Fri, 六 Sat. |
 | `time` | String | Scheduled tip-off 'HH:MM', Asia/Taipei (UTC+8) local time. |
 | `starred` | Boolean | True when the date cell carries the site's star icon (a highlighted game). |
@@ -102,7 +102,7 @@ Header of one finished game: date, venue, both clubs with their score and the Pr
 | `uuid` | String | Preciser game uuid (key space: the analytics vendor's games, a version-1 uuid), embedded in the game page as getPlayByPlay('uuid'); keys the play-by-play and every pleague_preciser wrapper. Null before 2022-23 (the page embeds an empty string: no play-by-play or vendor data). |
 | `status_zh` | String | Status badge: 已完賽 = finished. The only value the wrappers serve (anything else raises AssetFetchError). |
 | `finished` | Boolean | True when the status badge is 已完賽 (finished); always true for a served game. |
-| `date` | String | Game date from the header, Asia/Taipei (UTC+8) local time. |
+| `date` | Date | Game date from the header, Asia/Taipei (UTC+8) local time. |
 | `time` | String | Tip-off 'HH:MM' from the header, Asia/Taipei (UTC+8) local time. |
 | `venue_zh` | String | Venue (arena) name in Traditional Chinese. |
 | `game_label_zh` | String | Stage and game number as printed in the header: '例行賽G1' = regular season game 1 ('例行賽G01' on 2020-21 pages); 季後賽 = playoffs, 總冠軍賽 = finals. |

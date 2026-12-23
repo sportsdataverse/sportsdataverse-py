@@ -337,7 +337,7 @@ def test_schemas_match_the_parsers_on_the_full_bodies(short: str) -> None:
     df = parser(_load("2026", "list") if stem == "list" else _best(stem))
     schema = yaml.safe_load((SCHEMA_DIR / f"{short}.yaml").read_text(encoding="utf-8"))
     assert schema["schema"] == f"elh_{short}"
-    kinds = {pl.Int64: "integer", pl.Float64: "numeric", pl.Boolean: "logical"}
+    kinds = {pl.Int64: "integer", pl.Float64: "numeric", pl.Boolean: "logical", pl.Date: "date"}
     assert [(c["name"], c["type"]) for c in schema["columns"]] == [
         (name, kinds.get(dtype, "character")) for name, dtype in df.schema.items()
     ]

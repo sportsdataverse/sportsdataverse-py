@@ -196,6 +196,7 @@ A `RapmPreProcDiagnostics`.
 
 | Exception | Description |
 |---|---|
+| `ValueError` | If the design has no lineups or does not have one column per player. |
 | `numpy.linalg.LinAlgError` | If the SVD fails to converge (not reachable via either oracle fixture). |
 
 **Example**

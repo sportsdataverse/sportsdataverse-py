@@ -1,0 +1,26 @@
+{
+  "model_type": "cp_model",
+  "features": [
+    "air_yards",
+    "yardline_100",
+    "ydstogo",
+    "down1",
+    "down2",
+    "down3",
+    "down4",
+    "air_is_zero",
+    "pass_middle",
+    "era2",
+    "era3",
+    "era4",
+    "qb_hit",
+    "home",
+    "outdoors",
+    "retractable",
+    "dome",
+    "distance_to_sticks"
+  ],
+  "num_boost_round": 560,
+  "sha256": "35548fce1984aafef1776fdcd4dff0024a8504e52a23f19b2b7b84b5eaa98b22",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

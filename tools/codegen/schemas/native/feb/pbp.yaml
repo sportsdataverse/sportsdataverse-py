@@ -76,9 +76,9 @@ columns:
   type: character
 - description: ''
   name: log_time
-  type: character
+  type: datetime
 - description: ''
   name: log_time_utc
-  type: character
+  type: datetime
 kind: dataframe
 schema: feb_pbp

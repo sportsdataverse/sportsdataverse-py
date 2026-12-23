@@ -16,7 +16,7 @@ columns:
   type: character
 - description: ''
   name: round_date
-  type: character
+  type: date
 - description: ''
   name: game_id
   type: integer
@@ -49,7 +49,7 @@ columns:
   type: character
 - description: ''
   name: date
-  type: character
+  type: date
 - description: ''
   name: time
   type: character

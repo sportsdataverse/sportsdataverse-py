@@ -46,13 +46,13 @@ columns:
   type: integer
 - description: ''
   name: game_datetime
-  type: character
+  type: datetime
 - description: ''
   name: game_start_time
-  type: character
+  type: datetime
 - description: ''
   name: game_end_time
-  type: character
+  type: datetime
 - description: ''
   name: max_period
   type: integer

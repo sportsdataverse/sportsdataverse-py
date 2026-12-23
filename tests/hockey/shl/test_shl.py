@@ -279,7 +279,7 @@ def test_schema_module_lists_the_returns_schema_columns():
     from sportsdataverse.hockey.shl.shl_schemas import SCHEMAS as DTYPES
 
     assert set(DTYPES) == {e["short"] for e in _endpoints()}
-    r_type = {"str": "character", "int": "integer", "float": "numeric", "bool": "logical", "list[int]": "character"}
+    r_type = {"str": "character", "int": "integer", "float": "numeric", "bool": "logical", "list[int]": "list"}
     for short, types in DTYPES.items():
         doc = yaml.safe_load((SCHEMAS / f"{short}.yaml").read_text(encoding="utf-8"))["columns"]
         assert [c["name"] for c in doc] == list(types), short

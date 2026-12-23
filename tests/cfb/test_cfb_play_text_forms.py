@@ -1,0 +1,198 @@
+"""Play-text forms the CFB parser misread or left unread, one real play from every era each form occurs in.
+
+Found by grading every ESPN play of 2004-26 against its own words (``tools/play_text_audit``). ESPN's wording
+changes at 2005, 2007, 2014, 2025 and 2026, so a form that spans a change has a play on both sides of it.
+Fixtures: ``cfbfastR-cfb-raw/cfb/json/raw/{game_id}.json`` trimmed to the keys the processor reads
+(``fixtures/play_text_forms``), and games other tests already store.
+"""
+
+import gzip
+import json
+from functools import lru_cache
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
+
+pytestmark = [
+    pytest.mark.filterwarnings(
+        r"ignore:CFB game \d+. no pregame (spread|total) is available:sportsdataverse.errors.DefaultOddsWarning"
+    ),
+    # 252460127 and 401862843 file one play a period early; test_cfb_whole_game_oracle.py asserts the warning
+    pytest.mark.filterwarnings(r"ignore:CFB game \d+. the period steps back:sportsdataverse.errors.PlayOrderWarning"),
+]
+FIX = Path(__file__).parent / "fixtures"
+
+
+@lru_cache(maxsize=None)
+def _plays(game_id: int) -> pl.DataFrame:
+    path = next(FIX.rglob(f"summary_{game_id}*.json*"))
+    raw = path.read_bytes()
+    proc = CFBPlayProcess(gameId=game_id, join_participants=False)
+    proc.espn_cfb_pbp(summary=json.loads(gzip.decompress(raw) if path.suffix == ".gz" else raw))
+    proc.run_processing_pipeline()
+    return proc.plays_frame
+
+
+def _check(game_id: int, needle: str, want: dict) -> None:
+    rows = _plays(game_id).filter(pl.col("text").str.contains(needle, literal=True))
+    assert rows.height == 1, (needle, rows["text"].to_list())
+    got = rows.select(list(want)).to_dicts()[0]
+    assert got == want
+
+
+NAMES = [
+    # the word "to", not the letters: Cupito, Dapolito, Blythe, Arceto, Priore ...
+    (242620066, "Bret Meyer (ISU) pass right side complete to Todd Blythe (ISU) for a 39", "receiver", "Todd Blythe"),
+    (303030344, "Chris Relf pass complete to Arceto Clark for 21 yards for a TOUCHDOWN", "receiver", "Arceto Clark"),
+    # the word "for", not the letters
+    (293180265, "Reid Forrest punt for 54 yards", "punter", "Reid Forrest"),
+    # "rush, fumbled" and "scramble for" name a runner as much as "rush for" does
+    (282430151, "Patrick Pinkney rush, fumbled", "rusher", "Patrick Pinkney"),
+    (293180201, "Christine Michael rush, fumbled", "rusher", "Christine Michael"),
+    (322942309, "Brian Fields rush, fumbled", "rusher", "Brian Fields"),
+    (303580202, "Bryant Moniz scramble for 14 yards", "rusher", "Bryant Moniz"),
+    (313160024, "Andrew Luck scramble for 8 yards", "rusher", "Andrew Luck"),
+    # a scoring summary has no "to"
+    (400547746, "Stanton Seckinger 19 Yd pass from Cole Stoudt", "receiver", "Stanton Seckinger"),
+    (401525852, "Drake Stoops 2 Yd pass from Dillon Gabriel", "receiver", "Drake Stoops"),
+    # a III keeps its surname
+    (401112254, "Jack Coan pass complete to Danny Davis III for 8 yds", "receiver", "Danny Davis III"),
+    (401309899, "Will Plummer pass complete to Stanley Berryhill III for 18 yds", "receiver", "Stanley Berryhill III"),
+]
+
+
+@pytest.mark.parametrize("game_id, needle, role, name", NAMES)
+def test_names(game_id, needle, role, name):
+    _check(game_id, needle, {f"{role}_player_name": name})
+
+
+YARDS = [
+    # the gain is the runner's, not the "return for no gain" after the fumble
+    (252460127, "William Mcelroy rush for 6 yards, fumbled", {"yds_rushed": 6}),
+    (
+        400547866,
+        "Michael Cummings run for a loss of 2 yards to the Kans 33 Michael Cummings fumbled",
+        {"yds_rushed": -2},
+    ),
+    (401309611, "Chandler Rogers run for a loss of 3 yards to the LaMon 22 fumbled", {"yds_rushed": -3}),
+    (263150084, "Chad Henne pass complete to Carson Butler for 1 yard for no gain, fumbled", {"yds_receiving": 1}),
+    (303030344, "Mike Hartline pass intercepted by Chris White at the MisSt 23, returned for 5", {"yds_int_return": 5}),
+    # a tipped punt keeps the yards its text states
+    (400763564, "TEAM punt 11 yards to the Illin 49, blocked", {"punt_blocked": True, "yds_punted": 11}),
+    (
+        401112254,
+        "TEAM punt for 13 yds, punt out-of-bounds at the OhSt 30. Blocked",
+        {"punt_blocked": True, "yds_punted": 13},
+    ),
+    (401777352, "#28 E.Crenshaw punt 30 yards to the TROY44 blocked", {"punt_blocked": True, "yds_punted": 30}),
+    # a run ESPN typed "Penalty" is credited to the spot of the foul: the smaller figure
+    (
+        401869969,
+        "#7 L.Winfield rush right for 20 yards gain (2)",
+        {"type.text": "Penalty", "rush": True, "yds_rushed": 2},
+    ),
+    # the same with no parentheses: a carry, still out of the team's scrimmage plays (#1556)
+    (
+        401762512,
+        "(08:53) #3 C.Hellums rush left for 4 yards gain to the Tulsa37",
+        {"type.text": "Penalty", "rush": True, "yds_rushed": 4, "scrimmage_play": False},
+    ),
+]
+
+
+@pytest.mark.parametrize("game_id, needle, want", YARDS)
+def test_yards(game_id, needle, want):
+    _check(game_id, needle, want)
+
+
+KICKS = [
+    # a kick that ends in a safety happened
+    (263010084, "Tyson Beattie punt for 45 yards", {"punt": True, "yds_punted": 45, "safety": True}),
+    (293180265, "Team punt blocked by Sean Westgate", {"punt": True, "punt_blocked": True, "safety": True}),
+    (400603831, "TEAM punt blocked by D. Walker for a SAFETY", {"punt": True, "punt_blocked": True, "safety": True}),
+    (401525852, "Iowa State punt blocked, recovered in end zone", {"punt": True, "punt_blocked": True, "safety": True}),
+    # a blocked extra point is an attempt, on its own row or on the touchdown's
+    (242620066, "Extra point by Chris Nendick (NIU) is blocked", {"xp_attempt": True, "xp_made": False}),
+    (
+        272870068,
+        "for a TOUCHDOWN.   Brett Jaekle extra point BLOCKED",
+        {"xp_attempt": False, "touchdown": True},  # ESPN files the kick again on the next row
+    ),
+    (302450154, "Devon Brown rush for 85 yards for a TOUCHDOWN", {"xp_attempt": True, "xp_made": True, "rush": True}),
+]
+
+
+@pytest.mark.parametrize("game_id, needle, want", KICKS)
+def test_kicks(game_id, needle, want):
+    _check(game_id, needle, want)
+
+
+VENDOR = [
+    # 2025+: typed by the fumble or the flag that followed it
+    (401756940, "#99 L.Marjan kickoff 56 yards", {"type.text": "Kickoff", "kickoff_play": True, "yds_kickoff": 56}),
+    (401756930, "#99 S.Rusnak kickoff 64 yards", {"type.text": "Kickoff Team Fumble Recovery", "kickoff_play": True}),
+    (401856864, "#98 I.French kickoff 62 yards", {"type.text": "Kickoff", "kickoff_play": True, "yds_kickoff": 62}),
+    (401754598, "#98 C.Noonkester punt 42 yards", {"type.text": "Punt Team Fumble Recovery", "yds_punted": 42}),
+    (401864533, "#95 E.Baulch punt 39 yards", {"type.text": "Punt", "yds_punted": 39, "yds_punt_return": -1}),
+    (401862843, "#46 O.Straw punt 55 yards to the UNT00, Touchback PENALTY", {"type.text": "Punt", "punt_tb": True}),
+    (401856751, "sacked for loss of 2 yards to the UK35", {"type.text": "Sack", "sack": True, "yds_sacked": -2}),
+    (
+        401757309,
+        "#9 S.Locklear pass complete short left to #89 J.Schuchts caught at UTEP32",
+        {"type.text": "Pass Reception"},
+    ),
+    (401858221, "Ineligible Downfield on Pass declined", {"type.text": "Pass Incompletion", "pass_attempt": True}),
+    # an enforced foul leaves the attempt, but the type stays "Penalty" and out of the team's scrimmage plays
+    (
+        401866447,
+        "(12:43) Shotgun #6 K.Luster pass incomplete short right to #1",
+        {"type.text": "Penalty", "pass_attempt": True, "scrimmage_play": False},
+    ),
+    (401628424, "Conner Weigman pass intercepted by Tayden Barnes", {"type.text": "Interception Return", "int": True}),
+]
+
+
+@pytest.mark.parametrize("game_id, needle, want", VENDOR)
+def test_vendor_snaps_typed_by_what_followed(game_id, needle, want):
+    _check(game_id, needle, want)
+
+
+@pytest.mark.parametrize("game_id, tries", [(282780167, 3), (302452440, 8)])
+def test_a_kick_with_its_own_row_counts_once(game_id, tries):
+    # New Mexico's kick is filed before the pick-six it follows, Eastern Washington's after the next kickoff. The box
+    # has 3 and 10. The second stays two short: the text of two of Nevada's seven touchdowns names no kick
+    assert _plays(game_id)["xp_attempt"].sum() == tries
+
+
+def test_a_foul_on_the_kicker_leaves_him_the_ball():
+    # roughing the kicker, first down: the box counts the punt, and the kicking team runs the next play
+    row = _plays(401868188).filter(pl.col("text").str.contains("C.Heimbach punt 42 yards to the GWU10", literal=True))
+    assert row.select("type.text", "punt", "yds_punted").row(0) == ("Penalty", True, 42)
+    assert row["EP_end"][0] > 0
+    assert row["start.pos_team.id"][0] == row["end.pos_team.id"][0]
+
+
+def test_a_declined_foul_does_not_move_the_ball():
+    # ESPN ends the play where the declined foul would have put it (3rd & 5 at the 48 ends 1st & 10 at the 53)
+    plays = _plays(401858221)
+    at = plays["text"].str.contains("Ineligible Downfield on Pass declined").arg_true()[0]
+    ends = plays.select("end.down", "end.distance", "end.yardsToEndzone").row(at)
+    assert ends == plays.select("start.down", "start.distance", "start.yardsToEndzone").row(at + 1)
+
+
+def test_a_score_filed_twice_does_not_score_twice():
+    # the "Penalty" copy of Griffin's fumble return names no recovering team
+    copies = _plays(401858261).filter(pl.col("text").str.contains(r"R\.Gunn III kickoff 63 yards.*TOUCHDOWN"))
+    assert copies["orig_play_type"].to_list().count("Penalty") == 1
+    assert copies["touchdown"].sum() == 1
+
+
+def test_a_wiped_snap_stays_a_penalty():
+    plays = pl.concat([_plays(g).select("orig_play_type", "type.text", "text") for g in (401862843, 401869969)])
+    wiped = plays.filter((pl.col("orig_play_type") == "Penalty") & pl.col("text").str.contains("NO PLAY"))
+    # one of them says "punt", "pass" or "rush" like a snap that stood
+    assert wiped["text"].str.contains(r"\b(?:kickoff|punt|pass (?:in)?complete|rush)\b").any()
+    assert set(wiped["type.text"]) == {"Penalty"}

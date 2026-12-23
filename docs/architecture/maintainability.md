@@ -37,32 +37,32 @@ generated library modules using the same file selection as the quality scoreboar
 
 <!-- BEGIN generated module inventory -->
 
-**1,183 of 1,183 handwritten modules** are checked by mypy.
-The full gate includes 1,226 paths across the library and tooling.
+**1,189 of 1,189 handwritten modules** are checked by mypy.
+The full gate includes 1,232 paths across the library and tooling.
 
 | Package area | Checked | Handwritten |
 | --- | ---: | ---: |
 | `_common` | 33 | 33 |
-| `analytics` | 6 | 6 |
+| `analytics` | 7 | 7 |
 | `australian_football` | 5 | 5 |
 | `baseball` | 13 | 13 |
 | `basketball` | 126 | 126 |
 | `boxing` | 5 | 5 |
-| `cfb` | 92 | 92 |
+| `cfb` | 94 | 94 |
 | `cricket` | 7 | 7 |
 | `f1` | 3 | 3 |
 | `field_hockey` | 1 | 1 |
-| `football` | 41 | 41 |
+| `football` | 42 | 42 |
 | `golf` | 12 | 12 |
 | `hockey` | 69 | 69 |
 | `hockeytech` | 6 | 6 |
 | `lacrosse` | 5 | 5 |
-| `mbb` | 106 | 106 |
+| `mbb` | 107 | 107 |
 | `mlb` | 44 | 44 |
 | `mma` | 4 | 4 |
 | `nba` | 114 | 114 |
 | `nbagl` | 4 | 4 |
-| `nfl` | 97 | 97 |
+| `nfl` | 98 | 98 |
 | `nhl` | 34 | 34 |
 | `odds` | 8 | 8 |
 | `package root` | 44 | 44 |
@@ -165,6 +165,15 @@ League adapters own the casts and the handling of refiled plays.
 [Box-score helpers](../../sportsdataverse/football/box.py) now share the situational sections and the player-event joins.
 Keep the full joins between filtered groups so an absent group produces nulls.
 CFB supplies a filtered mean for late-down pass and rush success. NFL divides the credited successes by the play count.
+
+[CFB table builders](../../sportsdataverse/cfb/_box.py) count sacks as rushing losses and credit kneels to TEAM.
+Drive summaries select one row per drive, preferring the owning offense. A quarter or half box values each drive
+at the start of the full drive. The processor keeps the QBR model and publishes tables in consumer order.
+
+[NFL processing](../../sportsdataverse/nfl/nfl_pbp.py) corrects historical two-minute warning labels before sorting
+and deduplicating plays. It derives kickoff possession from the feed and carries the clock across quarters 1 and 3.
+Each overtime period ends its clock, while all overtime periods share one timeout pool. The rushing box credits
+kneels to the runner, excludes sacks and computes efficiency on designed rushes. Keep those rules league-specific.
 Neither formula has to be inferred from a league flag.
 
 On the original review branch, comparisons against `b6bddda7e3c` covered 133 CFB and 47 NFL captures.
@@ -209,8 +218,9 @@ modules, with 762 in the mypy list. Regenerate the inventory at your checkout be
 
 1. Put a real provider response in `tests/fixtures/<provider>/`. Record its provenance and request parameters
    in the fixture README, excluding credentials. Use full responses for dtype checks.
-2. Check the fixture path conventions in `tools/codegen/native_captures.py`. For irregular names, use
-   `native_fixture_map.yaml` or the provider's shared loader when the parser needs request context.
+2. Check the fixture path conventions in `tools/codegen/native_captures.py`. For irregular names, add a line to
+   `native_capture_index.yaml`, or use the provider's shared loader when the parser needs request context.
+   `native_fixture_map.yaml` also makes `generate.py --schemas` rewrite the endpoint's schema.
 3. In a test, inspect `tools.pr_data_diff.build_plan(root)` and assert that the intended parser and fixture
    appear together. A file on disk alone does not establish coverage.
 4. Run the parser against the captured response. Compare values, order, dtypes, nulls and warnings with

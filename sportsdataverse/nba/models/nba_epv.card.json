@@ -1,0 +1,25 @@
+{
+  "model_type": "nba_epv",
+  "features": [
+    "start_type",
+    "period",
+    "seconds_remaining",
+    "start_margin",
+    "transition",
+    "last_event",
+    "ft_pending",
+    "shot_zone"
+  ],
+  "num_boost_round": 78,
+  "sha256": "50cc1d97c1bf60ae7931c526627a88c9edff644532b9ff8e3515ac5f9906f1c4",
+  "training_seasons": [
+    2022,
+    2023,
+    2024
+  ],
+  "holdout_season": 2025,
+  "fitting_script": "tools/models/nba_epv/train_epv.py",
+  "confirmation_season": 2026,
+  "fit_report": "tools/models/nba_epv/epv_nba_holdout.json",
+  "source": "Embedded UBJ training attributes and retained fit report"
+}

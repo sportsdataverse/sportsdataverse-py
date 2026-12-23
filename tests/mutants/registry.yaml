@@ -477,8 +477,8 @@
   group: cfb-crash-guards
   finding: C-NF-10
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '        if _missing:'
-  mutant: '        if False:'
+  snippet: '    if _missing:'
+  mutant: '    if False:'
   test: tests/nfl/test_nfl_offline_inputs.py -k "absent_from_every_play"
   expected: kill
   note: an absent start / end block, clock or score raises ColumnNotFoundError
@@ -7040,8 +7040,8 @@
   group: nfl-era-play-order
   finding: R832-10
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '            .pipe(_repair_espn_period)'
-  mutant: '            .pipe(lambda df: df)'
+  snippet: '        .pipe(_repair_espn_period)'
+  mutant: '        .pipe(lambda df: df)'
   test: tests/nfl/test_nfl_era_play_order.py -k "261022011"
   expected: kill
   note: >-
@@ -10294,8 +10294,8 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_lineups.py
-  snippet: '        five[five.index(sub_out)] = _VACANT if sub_in is not None and sub_in in five else sub_in'
-  mutant: '        five[five.index(sub_out)] = sub_in'
+  snippet: '        five[five.index(sub_out)] = _UNKNOWN if sub_in is None else _VACANT if sub_in in five else sub_in'
+  mutant: '        five[five.index(sub_out)] = _UNKNOWN if sub_in is None else sub_in'
   test: tests/nba/test_nba_lineup_totals.py::test_a_bench_player_seated_twice_leaves_a_flagged_short_stretch
   expected: kill
   note: A SUB bringing in a player already on the floor leaves the slot vacant, never the player in two slots.
@@ -10304,11 +10304,31 @@
   group: bb-game-impact
   finding: nba-lineup-totals
   file: sportsdataverse/nba/nba_lineups.py
-  snippet: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)'
-  mutant: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).otherwise(fill).alias(c)'
-  test: tests/nba/test_nba_lineup_totals.py::test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate
+  snippet: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then("_guess").alias(c)'
+  mutant: 'pl.when(pl.col(c).is_not_null()).then(pl.col(c)).otherwise("_guess").alias(c)'
+  test: tests/nba/test_nba_sub_names.py::test_a_silent_starter_is_never_replaced_by_a_player_already_on
   expected: kill
-  note: An unresolved SUB's slot is not filled with its outgoing player once he is back in another slot.
+  note: A gap is not filled with a player who holds another slot at any point of that stretch.
+
+- id: bb-lt-unnamed-sub-still-takes-the-player-off
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_lineups.py
+  snippet: '        five[five.index(sub_out)] = _UNKNOWN if sub_in is None else _VACANT if sub_in in five else sub_in'
+  mutant: '        five[five.index(sub_out)] = sub_out if sub_in is None else _VACANT if sub_in in five else sub_in'
+  test: tests/nba/test_nba_sub_names.py::test_an_unnamed_player_is_found_from_the_next_play
+  expected: kill
+  note: A SUB whose incoming player cannot be named still takes the outgoing player off the floor.
+
+- id: bb-lt-one-id-per-player
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: 'pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),'
+  mutant: 'pl.col("person_id").cast(pl.Int64),'
+  test: tests/nba/test_nba_sub_names.py::test_a_player_with_two_ids_holds_one_spot
+  expected: kill
+  note: A player whose plays and box score carry different ids never fills two spots.
 
 - id: bb-lt-check-warns
   group: bb-game-impact
@@ -13623,9 +13643,19 @@
   file: sportsdataverse/golf/golf_espn_parsers.py
   snippet: '    df = df.sort(["event_id", "sort_order"], nulls_last=True, maintain_order=True)'
   mutant: '    df = df'
-  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_string_ids
+  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_int64_ids
   expected: kill
   note: The leaderboard payload is not in leaderboard order; unsorted, row 0 is not the leader.
+
+- id: golf-text-id-kept-not-nulled
+  group: golf-espn-parsers
+  finding: espn-golf-parser
+  file: sportsdataverse/golf/golf_espn_parsers.py
+  snippet: '    df = _cast_id_columns(df, "ESPN golf leaderboard")'
+  mutant: '    df = df.cast({"event_id": pl.Int64, "player_id": pl.Int64}, strict=False)'
+  test: tests/test_espn_golf_parsers.py::test_text_player_id_is_kept_and_warned
+  expected: kill
+  note: A forced cast would null an id that is not an integer without a word.
 
 - id: golf-thru-is-holes-completed
   group: golf-espn-parsers
@@ -14276,8 +14306,8 @@
   group: bb-name-for-scored
   finding: bb-name-for-scored
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "r\"(?:scored|advanced (?:to|from)|out (?:at|on)\\b|stole|picked off|caught stealing)\""
-  mutant: "r\"(?:scored|advanced to|out (?:at|on)\\b|stole|picked off|caught stealing)\""
+  snippet: "r\"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\\b|stole|picked off|caught stealing)\""
+  mutant: "r\"(?:scored|advanced to|out (?:at|on|caught)\\b|stole|picked off|caught stealing)\""
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "A run-on 'Jones advanced from second base, scored.' stays in the batter clause and credits the batter."
@@ -14397,8 +14427,8 @@
   group: bb-present-tense
   finding: bb-present-tense
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "        or plow.startswith(\"lineup changed\")  # present-tense pages: \"Lineup changed: Fluet in at pitcher\""
-  mutant: "        or False"
+  snippet: "|^lineup changed\""
+  mutant: "\""
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k present_tense_rows_classify"
   expected: kill
   note: "'Lineup changed: Fluet in at pitcher' reads 'Lineup' as a batter."
@@ -15610,9 +15640,9 @@
 - id: cfb-0245-scorer-is-snap-team
   group: cfb-0245
   finding: ACC-2026-0245
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
-  mutant: '            pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
+  file: sportsdataverse/cfb/_play_labels.py
+  snippet: '        pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
+  mutant: '        pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-
@@ -15643,8 +15673,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                        _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
-  mutant: '                        pl.lit(None, dtype=pl.Utf8),'
+  snippet: '                _abbreviated_name(_NFL_LEGACY_KICK_RETURNER_RE),'
+  mutant: '                pl.lit(None, dtype=pl.Utf8),'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
@@ -15683,8 +15713,8 @@
   group: nfl-short-text-returns
   finding: lane-B-return-tds
   file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '                punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
-  mutant: '                punter_player=pl.when(pl.lit(False))'
+  snippet: '        punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))'
+  mutant: '        punter_player=pl.when(pl.lit(False))'
   test: tests/nfl/test_nfl_adv_box_fixes.py -k short_text
   expected: kill
   note: >-
@@ -15774,9 +15804,9 @@
 - id: nfl-box-cpoe-completions-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
-  mutant: '            pl.when(pl.col("_cp_scored").all())'
+  file: sportsdataverse/nfl/_box_tables.py
+  snippet: '        pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
+  mutant: '        pl.when(pl.col("_cp_scored").all())'
   test: tests/nfl/test_nfl_adv_box_fixes.py
   expected: kill
   note: >-
@@ -15785,7 +15815,7 @@
 - id: nfl-box-cpoe-sack-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),'
   mutant: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")).otherwise(0),'
   test: tests/nfl/test_nfl_adv_box_fixes.py
@@ -15796,7 +15826,7 @@
 - id: nfl-box-cpoe-no-miss
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)'
   mutant: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(True)'
   test: tests/nfl/test_nfl_adv_box_fixes.py
@@ -16960,8 +16990,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                # goal-to-go"
-  mutant: '                # goal-to-go'
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            # goal-to-go"
+  mutant: '            # goal-to-go'
   test: tests/football/test_first_down_created.py
   expected: kill
   note: ESPN stored a distance of 0 for goal to go from the 10 or farther in 2005-2013.
@@ -16970,8 +17000,8 @@
   group: first-down-created
   finding: ACC-2026-0401
   file: sportsdataverse/football/series.py
-  snippet: "                .and_(pl.col(\"start.distance\") > 0)\n                .and_(\n"
-  mutant: "                .and_(\n"
+  snippet: "            .and_(pl.col(\"start.distance\") > 0)\n            .and_(\n"
+  mutant: "            .and_(\n"
   test: tests/football/test_first_down_created.py
   expected: kill
   note: a declined foul on a play with no gain is no first down because its stored distance is 0.
@@ -17924,3 +17954,43 @@
   expected: kill
   note: >-
     A file with each WPA on its own plate appearance would be moved back one.
+- id: bb-sacrifice-tag-needs-comma
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'r",\s*(SAC|SF)\b|'
+  mutant: 'r"\s*(SAC|SF)\b|'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A name or pitch sequence holding SAC or SF would be flagged a sacrifice.
+- id: bb-batter-out-after-reaching
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if out["is_out"] or (not lead_runner and re.search(r",.*\bout (?:at|on)\b", rest.lower())):'
+  mutant: 'if out["is_out"]:'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k "wording or three_outs"'
+  expected: kill
+  note: >-
+    "singled, out at second" would leave the half-inning one out short.
+- id: bb-bare-pickoff-comment-counted
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if how in ("caught_stealing", "pickoff") and (present or _OUT_RE.search(low)):'
+  mutant: 'if how in ("caught_stealing", "pickoff"):'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A comment such as "Hartong picked off." would count the out of the row before again.
+- id: bb-later-runner-out-counted-twice
+  group: bb-play-types
+  finding: bb-play-types
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if not more.get("is_out"):'
+  mutant: 'if True:'
+  test: 'tests/baseball/test_college_baseball_ncaa_pbp.py -k wording'
+  expected: kill
+  note: >-
+    A later runner's out would count for the row's lead player as well.

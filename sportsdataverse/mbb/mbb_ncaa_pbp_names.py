@@ -13,6 +13,9 @@ _NON_ALNUM_SPACE_RE = re.compile(r"[^\w ]|_")
 _WS_RE = re.compile(r"\s+")
 _SUFFIX_RE = re.compile(r"(\.JR\.|\.SR\.|\.J\.R\.|\.JR\.|JR\.|SR\.|\.SR|\.JR|\.SR|\.III|\.II|\.IV)$")
 
+#: A name part that is a suffix and nothing else, as in ``SMITH,JR,IVY``.
+_SUFFIX_PART_RE = re.compile(r"\s*(?:JR|SR|II|III|IV)\.?\s*", re.IGNORECASE)
+
 #: The first word of every V1 event that names a player (the timeouts name none).
 _V1_EVENT_STARTS = frozenset(
     {
@@ -41,8 +44,14 @@ def _normalize_v2_name(raw: str) -> str:
 
 
 def _normalize_v1_name(players: str) -> str:
-    """all_functions.R:262-276 — V1 ``LAST,FIRST`` → ``FIRST.LAST``."""
+    """all_functions.R:262-276 — V1 ``LAST,FIRST`` → ``FIRST.LAST``.
+
+    Departs from bigballR on ``LAST,JR,FIRST``, where R takes the suffix for the first name
+    (``SMITH,JR,IVY`` → ``JR.SMITH``) and the player no longer matches the roster's ``IVY.SMITH``.
+    """
     parts = players.split(",")
+    if len(parts) > 2 and _SUFFIX_PART_RE.fullmatch(parts[1]) and parts[2].strip():
+        parts = [parts[0], parts[2].strip()]
     last = _NON_ALNUM_SPACE_RE.sub("", parts[0]) if parts else ""
     first = _NON_ALNUM_SPACE_RE.sub("", parts[1]) if len(parts) > 1 else ""
     name = f"{first}.{last}"
@@ -77,5 +86,8 @@ def _split_v1(desc: str | None) -> tuple[str, str]:
         # not a page's literal "null" player, nor a V2 text ending in its result ("Jo Doe, freethrow 1of2 made")
         if k and toks[:k] != ["null"] and not (toks[k] in ("made", "missed") and k == len(toks) - 1):
             name = " ".join(toks[:k])
+            full, _, suffix = name.rpartition(",")
+            if " " in full and _SUFFIX_PART_RE.fullmatch(suffix):  # "Norm Nixon, Jr.": already first name first
+                name = full
             return (_normalize_v1_name(name).upper() if "," in name else _normalize_v2_name(name)), " ".join(toks[k:])
     return _normalize_v1_name(players), events

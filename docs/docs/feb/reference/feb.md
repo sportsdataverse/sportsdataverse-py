@@ -47,7 +47,7 @@ Game header: competition, tip-off, venue, officials, status, both teams and the 
 | `group_label` | String | The game's group (grupo) label, trimmed: 'Único' = the single group, '"A"' = group A. It is the page's group label, not the site's menu group number. |
 | `period` | Int64 | Current or last period number; 4 for a finished regulation game. |
 | `clock` | String | 'FINAL' once the game is over, else the game clock 'mm:ss' remaining in the period. |
-| `start_time` | String | Tip-off in Spanish local time (Europe/Madrid) as a naive datetime: the source carries no offset, so the zone is assumed. |
+| `start_time` | Datetime | Tip-off in Spanish local time (Europe/Madrid) as a naive datetime: the source carries no offset, so the zone is assumed. |
 | `venue` | String | Venue (pabellon) name. |
 | `address` | String | Venue street address, free text. |
 | `referee1` | String | Crew chief (arbitro principal), 'SURNAMES, NAME'. |
@@ -311,8 +311,8 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `log_param8` | String | Action parameter 8 (string): a small integer on shoot, foul and lose lines (by distribution a zone or sub-type code); unverified. |
 | `log_param9` | String | Action parameter 9 (string); blank or null in every sampled game. |
 | `log_param10` | String | Action parameter 10 (string): '1' on almost every foul; meaning unverified. |
-| `log_time` | String | Wall-clock time the play was logged, Spanish local time, naive datetime. Null on 2020-21 games. |
-| `log_time_utc` | String | The log time in UTC, naive datetime. Null on 2020-21 games. |
+| `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null on 2020-21 games. |
+| `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null on 2020-21 games. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
 
@@ -447,8 +447,8 @@ Today's (or the latest) games of every live FEB competition, with scores and sta
 | `round_id` | Int64 | Round id; 0 in every sample (the route does not fill it). |
 | `stage` | String | Stage code as a string; '0' in every sample (meaning unverified). |
 | `venue` | String | Name of the venue (pabellon) where the game is played. |
-| `start_time` | String | Tip-off in Spanish local time as a naive datetime (the source has no offset). |
-| `start_time_utc` | String | Tip-off in UTC as a naive datetime. |
+| `start_time` | Datetime | Tip-off in Spanish local time as a naive datetime (the source has no offset). |
+| `start_time_utc` | Datetime | Tip-off in UTC as a naive datetime. |
 | `period` | Int64 | Current or last period (4 when finished). |
 | `clock` | String | 'FINAL' once finished, else the game clock ('00:00' before tip-off). |
 | `status` | Int64 | Game state code: 3 = finished, 1 = scheduled (seen 2026-10-12); the live codes are unverified. |
@@ -506,7 +506,7 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 | `competition` | String | Competition name on the page header ('PRIMERA FEB'). |
 | `round` | Int64 | Round number (jornada) the game belongs to. |
 | `round_label` | String | Round heading as printed ('Jornada 4 16/10/2026'). |
-| `round_date` | String | Date of the round (the heading's date); played games carry no date of their own on this page. |
+| `round_date` | Date | Date of the round (the heading's date); played games carry no date of their own on this page. |
 | `game_id` | Int64 | FEB game id (one global sequence): the {gameId} of every LiveStats route and the p= of Partido.aspx. Game bodies do not print it, so it comes from the request; a frame parsed from a bare body has a null game_id. |
 | `home_team_id` | Int64 | Home team-season id (new every season; joins feb_overview and the game wrappers). |
 | `home_team` | String | Home team name, uppercase. |
@@ -517,7 +517,7 @@ Full schedule of one group (phase) of a competition season: every round, game, r
 | `away_score` | Int64 | Away points; null before the game. |
 | `status` | String | played when the result cell holds a score, scheduled otherwise. |
 | `weekday` | String | English weekday of a scheduled game (translated from the Spanish cell); null for played games. |
-| `date` | String | Game date; null for played games on the schedule page (use round_date). |
+| `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
@@ -570,7 +570,7 @@ Latest round's results and the next round's fixtures of a competition season.
 | `home_score` | Int64 | Home points; null before the game. |
 | `away_score` | Int64 | Away points; null before the game. |
 | `status` | String | played when the result cell holds a score, scheduled otherwise. |
-| `date` | String | Game date; null for played games on the schedule page (use round_date). |
+| `date` | Date | Game date; null for played games on the schedule page (use round_date). |
 | `time` | String | Tip-off 'HH:MM', Spanish local time; null for played games on the schedule page. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).

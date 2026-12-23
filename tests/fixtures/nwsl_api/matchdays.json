@@ -1,0 +1,50 @@
+{
+ "competition": {
+  "seasonId": "nwsl::Football_Season::0b6761e4701749f593690c0f338da74c",
+  "startDateUtc": "2026-03-14T00:00:00Z",
+  "endDateUtc": "2026-11-22T00:00:00Z",
+  "seasonName": "2026",
+  "imagery": {},
+  "competitionId": "nwsl::Football_Competition::3293333447504e83986ec13e794b68ea",
+  "providerId": "opta:Competition:djkvh1luqdkdixpoe653lzixg",
+  "name": "NWSL",
+  "officialName": "NWSL",
+  "shortName": "NWSL",
+  "acronymName": "NWSL"
+ },
+ "matchdays": [
+  {
+   "matchSetId": "nwsl::Football_MatchDay::9196f564192d4c8e883a0cf3a2843a0c",
+   "providerId": "opta:MatchDay:4nyitzl9pe9c9d89toqf8953o:1",
+   "name": "Matchday 1",
+   "seasonId": "nwsl::Football_Season::0b6761e4701749f593690c0f338da74c",
+   "competitionId": "nwsl::Football_Competition::3293333447504e83986ec13e794b68ea",
+   "roundId": null,
+   "stageId": "nwsl::Football_Stage::3fdbcbd606a84de5b46dbbc8fc3da10d",
+   "index": null,
+   "shortName": "MD 1",
+   "matchSetFormatId": null,
+   "type": null,
+   "startDateUtc": "2026-03-14T00:00:00Z",
+   "endDateUtc": "2026-03-15T00:00:00Z",
+   "matchdayStatus": "Played"
+  },
+  {
+   "matchSetId": "nwsl::Football_MatchDay::a028930a15f34f999d282716f793d87c",
+   "providerId": "opta:MatchDay:4nyitzl9pe9c9d89toqf8953o:2",
+   "name": "Matchday 2",
+   "seasonId": "nwsl::Football_Season::0b6761e4701749f593690c0f338da74c",
+   "competitionId": "nwsl::Football_Competition::3293333447504e83986ec13e794b68ea",
+   "roundId": null,
+   "stageId": "nwsl::Football_Stage::3fdbcbd606a84de5b46dbbc8fc3da10d",
+   "index": null,
+   "shortName": "MD 2",
+   "matchSetFormatId": null,
+   "type": null,
+   "startDateUtc": "2026-03-21T00:00:00Z",
+   "endDateUtc": "2026-03-22T00:00:00Z",
+   "matchdayStatus": "Played"
+  }
+ ],
+ "apiCallRequestTime": "2026-12-23T03:12:36.3241935+00:00"
+}

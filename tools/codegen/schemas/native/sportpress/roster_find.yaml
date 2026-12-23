@@ -37,7 +37,7 @@ columns:
   type: character
 - description: ''
   name: birth_date
-  type: character
+  type: date
 - description: ''
   name: uu_team_id
   type: integer
