@@ -109294,7 +109294,8 @@ squiggle_games:
   winner_team_id: Squiggle team id of the winner.
   percent_complete: How much of the game is played, 0 to 100.
   clock: State of the game in words, such as Full Time.
-  is_final: Code of the finals game (a positive number); 0 for a home-and-away game.
+  is_final: Code of the final, 0 for a home-and-away game. In 2026, 7 is a wildcard final, 3 a qualifying final, 2 an
+    elimination final, 4 a semi-final, 5 a preliminary final and 6 the Grand Final.
   is_grand_final: True for the Grand Final.
 squiggle_sources:
   source_id: Squiggle id of the model.
