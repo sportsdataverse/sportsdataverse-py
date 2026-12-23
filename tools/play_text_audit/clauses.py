@@ -202,7 +202,7 @@ def tag_form(segs: list[str]) -> list[tuple[str, list[str]]]:
             tags.append("good")  # "({P} kick)" after a TD is a made try; failures say so
         if i == 0 and BARE_RUN_RE.match(low) and tags and not {"penalty", "fumble", "return"} & set(tags):
             tags.append("rush")
-        if any(re.search(r"\bconversion attempt$", x.lower()) for x in segs[:i]):
+        if any(re.search(r"\btwo-point conversion attempt\b", x.lower()) for x in segs[:i]):
             # Fox: "... TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. K.Jenkins steps back to pass. Pass complete": the try
             tags[:] = [t for t in tags if t not in _TRY_IS_NOT] or ["two_point"]
         prev_tags = out[i - 1][1] if i else []
@@ -323,6 +323,12 @@ def _selftest() -> int:
         # CBS and Fox 2017-20 runs have no verb; Fox, CBS and Yahoo kickoffs have their own
         "{P} to {SPOT} for {N} yds ({PLAYERS})": [("{P} to {SPOT} for {N} yds", "rush"), ("({PLAYERS})", "tackle")],
         "{P} to {P} {N} for {N} yds": [("{P} to {P} {N} for {N} yds", "rush")],
+        "{P} rushed for {N} yds. touchdown. two-point conversion attempt. {P} steps back to pass. pass complete": [
+            ("{P} rushed for {N} yds", "rush"),
+            ("touchdown", "touchdown"),
+            ("two-point conversion attempt, {P} steps back to pass", "two_point"),
+            ("pass complete", "two_point"),
+        ],
         "{T} kicked off, touchback": [("{T} kicked off", "kickoff"), ("touchback", "touchback")],
         # review S5: the two-point outcome stays with the attempt
         "two-point conversion attempt, {P} pass to {P} good": [
