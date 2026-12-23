@@ -24,6 +24,12 @@ FX = Path(__file__).resolve().parents[1] / "fixtures" / "ncaa" / "order_repairs"
         ("Preston Blackmon Enters Game", ("PRESTON.BLACKMON", "Enters Game")),
         # an accented LAST,FIRST name bigballR leaves unsplit: V1, upper-cased
         ("BUSSEY,TRé made Layup", ("TRÉ.BUSSEY", "made Layup")),
+        # a suffix where the first name belongs: bigballR reads JR.SMITH, the roster has IVY.SMITH
+        ("SMITH,JR,IVY missed Three Point Jumper", ("IVY.SMITH", "missed Three Point Jumper")),
+        ("MILLER,JR, TERRELL made Layup", ("TERRELL.MILLER", "made Layup")),
+        ("ROBINSON, JR,GALEN made Layup", ("GALEN.ROBINSON", "made Layup")),
+        ("Norm Nixon, Jr. made Free Throw", ("NORM.NIXON", "made Free Throw")),
+        ("SMITH,JR made Layup", ("JR.SMITH", "made Layup")),  # J.R. Smith
         # bigballR's own split, unchanged
         ("BLACKMON,PRESTON made Layup", ("PRESTON.BLACKMON", "made Layup")),
         ("TEAM Turnover", ("TEAM", "Turnover")),

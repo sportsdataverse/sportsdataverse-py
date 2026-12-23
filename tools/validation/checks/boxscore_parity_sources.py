@@ -3,7 +3,7 @@
 ``boxscore_parity`` (CFB), ``boxscore_parity_nfl`` and ``boxscore_parity_bball`` grade the ESPN feeds. This
 module holds the same question for the other sources: sum the plays per team and per player, join the official
 box, and report how often each stat is equal and how far off the rest are. It is a measurement library, not a
-registered check: it has no floors and nothing in the weekly cron reads it.
+registered check: it has no floors. ``tools/validation/box_report.py`` prints its rates in the weekly cron, report only.
 
 Every builder but :func:`mlb_box` takes a published play frame and returns ``(team, player)``: one row per
 ``(game_id, team_id)`` and per ``(game_id, team_id, player_id)`` with one Int64 column per stat. :func:`compare`
@@ -30,8 +30,8 @@ it applies:
     abbreviations.
   * :func:`pwhl_box` -- ``pwhl_pbp`` (HockeyTech), one row per event with a type and up to three players. A
     goal is also a ``shot`` row, so shots are the ``shot`` rows alone. ``player_id`` of a penalty is who
-    served it; the box charges ``player_two_id``, who took it. Blocks are absent: the rows name the shooter.
-    Penalty shots and shootout goals carry no team or player, so a game with one is a shot or a goal short.
+    served it; the box charges ``player_two_id``, who took it. Blocks are not summed. A
+    penalty shot counts as a shot in the official box and is a ``penaltyshot`` row here, so its shooter is one short.
   * :func:`mlb_box` -- one Stats API ``feed/live`` payload: ``liveData.plays.allPlays`` only.
     :func:`mlb_official_box` reads the same payload's ``liveData.boxscore``.
   * :func:`ncaa_baseball_box` -- ``ncaa_baseball_pbp`` (stats.ncaa.org text). Batters are names in whatever
@@ -365,7 +365,7 @@ def nhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     )
 
 
-PWHL_SKATER = ["goals", "assists", "shots", "hits", "penalty_minutes"]
+PWHL_SKATER = ["goals", "assists", "shots", "hits", "blocked_shots", "penalty_minutes"]
 
 
 def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -375,9 +375,14 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
         pbp: Plays of one or more games.
 
     Returns:
-        ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64.
+        ``(team, player)`` with the :data:`PWHL_SKATER` stats; both ids are Int64. The league's team box has no
+        blocked shots. A shot blocked by the shooter's own teammate (25 of 7,436) goes to the wrong team, because
+        the row names only the shooter's.
     """
-    p = pbp.with_columns(team=pl.coalesce("team_id", "player_team_id").cast(pl.Int64))
+    team, home, away = pl.coalesce("team_id", "player_team_id"), c("home_team_id"), c("away_team_id")
+    p = pbp.with_columns(team=team.cast(pl.Int64)).with_columns(
+        other=pl.when(c("team") == home.cast(pl.Int64)).then(away).otherwise(home).cast(pl.Int64)
+    )
     kind = c("event")
     return _credits(
         p,
@@ -387,8 +392,9 @@ def pwhl_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
                 ((kind == "goal") & c("player_two_id").is_not_null(), "team", "player_two_id"),
                 ((kind == "goal") & c("player_three_id").is_not_null(), "team", "player_three_id"),
             ],
-            "shots": [(kind == "shot", "team", "player_id")],
+            "shots": [(kind.is_in(["shot", "penaltyshot"]), "team", "player_id")],
             "hits": [(kind == "hit", "team", "player_id")],
+            "blocked_shots": [(kind == "blocked_shot", "other", "player_two_id")],  # the row names the shooter's team
             "penalty_minutes": [(kind == "penalty", "team", "player_two_id")],
         },
         {"penalty_minutes": c("penalty_length").cast(pl.Float64)},
@@ -555,8 +561,10 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     """
     p = pbp.rename({"contest_id": "game_id", "batting": "team_id"}).filter(c("team_id").is_not_null())
     kind, sac = c("play_type"), c("sac_type").fill_null("")
-    pa = kind.is_in(list(_NCAA_PA))
     text = c("description").fill_null("")
+    # the parser leaves this one an "out"; a bare "out at first" stays out too, since it is as often a runner's
+    interference = (kind == "out") & text.str.contains(r"\bout on batter's interference\b")
+    pa = kind.is_in(list(_NCAA_PA)) | interference
     count = {
         "ab": _n(pa & ~kind.is_in(["walk", "hit_by_pitch"]) & (sac == "")),
         "h": _n(kind.is_in(["single", "double", "triple", "home_run"])),
@@ -578,7 +586,7 @@ def ncaa_baseball_box(pbp: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
     own = {
         **count,
         "sb": _n(kind == "stolen_base"),
-        "cs": _n((kind == "out") & text.str.contains("caught stealing")),
+        "cs": _n(kind.is_in(["out", "caught_stealing"]) & text.str.contains("caught stealing")),
     }
     named = p.with_columns(player_id=_surname(c("batter"))).filter(c("player_id").is_not_null())
     runs = (

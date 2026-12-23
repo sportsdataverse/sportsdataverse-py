@@ -13,7 +13,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
-from sportsdataverse._basketball_pbp_flags import DESCRIPTOR_SCHEMA, espn_descriptor_flags
+from sportsdataverse._basketball_pbp_flags import ESPN_DESCRIPTOR_SCHEMA, espn_descriptor_flags
 
 FIX = Path(__file__).parent / "fixtures" / "bb_pbp_descriptor_flags"
 
@@ -39,14 +39,14 @@ def _n(df: pl.DataFrame, expr: pl.Expr) -> int:
 
 def test_columns_and_dtypes(mbb: pl.DataFrame) -> None:
     src = pl.read_parquet(FIX / "espn_mbb_pbp_2027.parquet")
-    assert mbb.columns == src.columns + list(DESCRIPTOR_SCHEMA)
-    assert {c: mbb.schema[c] for c in DESCRIPTOR_SCHEMA} == DESCRIPTOR_SCHEMA
+    assert mbb.columns == src.columns + list(ESPN_DESCRIPTOR_SCHEMA)
+    assert {c: mbb.schema[c] for c in ESPN_DESCRIPTOR_SCHEMA} == ESPN_DESCRIPTOR_SCHEMA
     assert mbb.height == src.height
 
 
 def test_empty_frame_gets_typed_columns() -> None:
     out = espn_descriptor_flags(pl.DataFrame(schema={"game_id": pl.Int32}))
-    assert out.height == 0 and {c: out.schema[c] for c in DESCRIPTOR_SCHEMA} == DESCRIPTOR_SCHEMA
+    assert out.height == 0 and {c: out.schema[c] for c in ESPN_DESCRIPTOR_SCHEMA} == ESPN_DESCRIPTOR_SCHEMA
 
 
 def test_missing_column_raises() -> None:
@@ -60,8 +60,9 @@ def test_optional_columns_may_be_missing_or_null() -> None:
         {"game_id": [1, 1], "type_text": ["JumpShot", "Defensive Rebound"], "text": ["A misses jumper", "B rebound"]}
     )
     out = espn_descriptor_flags(frame)
-    assert out.columns == frame.columns + list(DESCRIPTOR_SCHEMA)
-    assert out["is_field_goal"].to_list() == [False, False] and out["is_rebound"].to_list() == [False, True]
+    assert out.columns == frame.columns + list(ESPN_DESCRIPTOR_SCHEMA)
+    # no shooting_play column, but the text says "misses jumper"
+    assert out["is_field_goal"].to_list() == [True, False] and out["is_rebound"].to_list() == [False, True]
     assert out["is_team_play"].to_list() == [False, False]  # no athlete anywhere in the game: no team rebound
     nulls = frame.with_columns(pl.lit(None, dtype=pl.Boolean).alias("shooting_play"))
     assert espn_descriptor_flags(nulls)["is_made_shot"].null_count() == 0
@@ -218,7 +219,10 @@ def test_a_block_links_to_a_miss_a_second_earlier_but_never_a_make() -> None:
     pair = src.slice(i - 1, 2).with_columns(pl.Series("clock_display_value", ["17:45", "17:44"]))
     assert pair["shooting_play"][0] and not pair["scoring_play"][0]
     assert espn_descriptor_flags(pair)["is_blocked"].to_list() == [True, False]
-    made = pair.with_columns(pl.Series("scoring_play", [True, False]))
+    made = pair.with_columns(
+        pl.Series("scoring_play", [True, False]), pl.col("text").str.replace("missed", "made").alias("text")
+    )
+    assert made["text"][0] != pair["text"][0]
     assert espn_descriptor_flags(made)["is_blocked"].to_list() == [False, False]
 
 
@@ -247,3 +251,16 @@ def test_an_incomplete_order_index_falls_back_to_espns_order(mbb: pl.DataFrame) 
     out = espn_descriptor_flags(holed)
     for c in ("is_blocked", "is_live_ball_turnover"):
         assert out[c].equals(mbb[c]), c
+
+
+@pytest.mark.parametrize("dtype", [pl.Float64, pl.String, pl.Int64])
+def test_shot_value_takes_any_dtype_of_points(dtype: pl.DataType) -> None:
+    """A frame that went through pandas carries the points as floats."""
+    df = pl.DataFrame(
+        {"game_id": [1], "type_text": ["Jump Shot"], "text": ["A Bee makes 24-foot jumper"]}
+    ).with_columns(
+        pl.lit(True).alias("shooting_play"),
+        pl.lit(True).alias("scoring_play"),
+        pl.lit(3).cast(dtype).alias("score_value"),
+    )
+    assert espn_descriptor_flags(df)["shot_value"].to_list() == [3]

@@ -72,6 +72,16 @@ _CHAIN_RE = re.compile(r"\b(rf|lf|cf|1b|2b|3b|ss|p|c) to (?:rf|lf|cf|1b|2b|3b|ss
 # ("sacrifice bunt, p to 1b"). The comma matters: "(0-2 SF)" is a pitch sequence and "SAC pitching change:" a team.
 _SAC_RE = re.compile(r",\s*(SAC|SF)\b|\b(?i:sacrifice(?:s| fly| bunt| hit))\b")
 _LEADNAME_RE = re.compile(rf"^({_NAME})\s*,?\s+(.*)$", re.DOTALL)  # "ALLBRITTON, struck out" (2012)
+# _NAME stops at a lower-case name part: "Van der Wel", "De la Cruz", "J. jr". Up to the row's first play verb, those
+# parts belong to the name.
+_APOSTROPHE_RE = re.compile(r"'?#393a")  # "O'#393aCONNELL": the page's own escape of an apostrophe
+_NAME_PART = r"(?:[A-Z][A-Za-z'.\-]*|van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.?|ii|iii|iv)"
+_BY_VERB_RE = re.compile(
+    rf"^({_NAME_PART}(?:[ ,]+{_NAME_PART})*),?\s+((?:singled|doubled|tripled|homered|walked|intentionally walked|struck out"
+    r"|hit by pitch|(?:grounded|flied|lined|popped|fouled) (?:out|up|into)|reached\b|out (?:at|on)\b|advanced\b|scored\b"
+    r"|stole\b).*)$",
+    re.DOTALL,
+)
 _SCORED_RE = re.compile(rf"^({_NAME}),?\s+scored")  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*scored\b")
@@ -297,7 +307,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         "outs_on_play": 0,
         "is_scoring_play": False,
     }
-    clauses = _clauses(desc)
+    clauses = _clauses(_APOSTROPHE_RE.sub("'", desc))
     if not clauses:
         return out
     primary = clauses[0]
@@ -311,7 +321,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         # no batter/count/RBI to lift -- keep the raw description.
         out["play_type"] = "substitution"
     else:
-        m = _LEADNAME_RE.match(primary)
+        m = _BY_VERB_RE.match(primary) or _LEADNAME_RE.match(primary)
         batter, rest = (m.group(1), m.group(2)) if m else (None, primary)
         out["batter"] = batter
         ptype, extra = _classify(rest, present)

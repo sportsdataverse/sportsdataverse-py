@@ -4,12 +4,27 @@ that moved to a family page goes to that page."""
 from __future__ import annotations
 
 import nbformat
+import yaml
 
 from tools.codegen import render_notebooks as rn
 
 BODY = "# 🏈 College football\n\nIntro text with [pbp](../cfb/reference/loaders.md#load_cfb_pbp).\n"
 NB = "https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/02_cfb_intro.ipynb"
 RAW = "https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/02_cfb_intro.ipynb"
+
+
+def test_tutorial_ids_are_unique_after_docusaurus_strips_number_prefixes():
+    sources = {}
+    for stem, label, position in rn.TUTORIALS:
+        prefix, _, name = stem.partition("_")
+        assert prefix.isdigit() and name, stem
+        metadata = yaml.safe_load(rn._frontmatter(stem, label, position).split("\n---\n", 1)[0])
+        doc_id = metadata.get("id", name)
+        assert doc_id not in sources, f"{stem} and {sources[doc_id]} share tutorials/{doc_id}"
+        sources[doc_id] = stem
+
+    assert sources["cricket_intro"] == "14_cricket_intro"
+    assert sources["cricket_ball_by_ball"] == "37_cricket_intro"
 
 
 def test_page_head_links_the_notebook_under_the_title():

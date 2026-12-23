@@ -9,7 +9,7 @@ Game on Paper processor) returns both.
 
 Definitions:
 
-* **Possession** -- counted, not estimated. A field-goal attempt, a free throw (by its play type), a
+* **Possession** -- counted, not estimated. A field-goal attempt, a free throw, a
   turnover or a rebound names the offense (a defensive rebound is the new offense's first play; a play before
   its period's first such play belongs to no possession), and a possession
   runs until the next such play is the other team's or the period ends. On the test fixtures the
@@ -237,14 +237,21 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
     """Every play with its event flags (``_fga``, ``_ft``, ``_tov``, ...) and its points per side (``_dh`` / ``_da``).
 
     The points are :func:`_score_rise` of the forward-filled running score (``_hs`` / ``_as``) of one game, after
-    :func:`_unswapped` puts a stretch the feed wrote with the sides swapped back on its own side.
+    :func:`_unswapped` puts a stretch the feed wrote with the sides swapped back on its own side. The event is
+    the descriptors' (``with_flags``): the text's, else the type's, so a foul typed "Foul Turnover" ("Foul on X",
+    college through 2013) is no turnover and names no offense.
     """
+    from sportsdataverse._basketball_pbp_flags import _names_stealer
+    from sportsdataverse._espn_basketball_roles import with_flags
+
+    pbp.get_column("shooting_play")  # required (with_flags reads a missing one as False)
     tt, txt = pl.col("type_text").fill_null(""), pl.col("text").fill_null("")
-    shoot = pl.col("shooting_play").fill_null(False)
-    # a free throw by its play type: some college feeds leave shooting_play false on every free throw
-    is_ft = tt.str.contains("(?i)free ?throw")
+    columns = pbp.columns
+    pbp, event = with_flags(pbp)
+    fga, is_ft = event["fga"], event["ft"]
+    made = event["made"] | (is_ft & pl.col("scoring_play").fill_null(False))
     clk, per, team = pl.col("_clk"), pl.col("period_number"), pl.col("team_id")
-    steal = tt == "Steal"  # college logs the steal as its own play beside the turnover
+    steal = event["steal_row"]  # college logs the steal as its own play beside the turnover
 
     def beside(n: int) -> pl.Expr:
         near = (clk.shift(n) - clk).abs() <= STEAL_GAP_SECONDS
@@ -258,25 +265,24 @@ def _flags(pbp: pl.DataFrame) -> pl.DataFrame:
             for c, a in (("home_score", "_hs"), ("away_score", "_as"))
         ],
     )
-    return rows.with_columns(*_unswapped()).with_columns(
-        (shoot & ~is_ft).alias("_fga"),
-        # the official box (NBA's heave rule) charges no attempt for a missed end-of-period heave
-        (
-            shoot
-            & ~is_ft
-            & (tt.str.contains(_HEAVE) | txt.str.contains(_HEAVE))
-            & (pl.col("scoring_play").fill_null(False) == False)
-        ).alias("_heave_miss"),
-        (shoot & ~is_ft & _three(pbp)).alias("_three"),
-        is_ft.alias("_ft"),
-        (is_ft & (tt.str.contains("(?i)technical") | txt.str.contains("(?i)technical"))).alias("_tech"),
-        pl.col("scoring_play").fill_null(False).alias("_made"),
-        (tt.str.contains("(?i)turnover") | (tt == "Traveling")).alias("_tov"),
-        tt.str.contains("(?i)rebound").alias("_reb"),
-        (txt.str.contains("(?i)steal") | (beside(1) | beside(-1)).fill_null(False)).alias("_stolen"),
-        tt.str.contains("(?i)time ?out").cast(pl.Int64).cum_sum().alias("_timeouts"),
-        _score_rise("_hs").alias("_dh"),
-        _score_rise("_as").alias("_da"),
+    return (
+        rows.with_columns(*_unswapped())
+        .with_columns(
+            fga.alias("_fga"),
+            # the official box (NBA's heave rule) charges no attempt for a missed end-of-period heave
+            (fga & (tt.str.contains(_HEAVE) | txt.str.contains(_HEAVE)) & ~made).alias("_heave_miss"),
+            (fga & _three(pbp)).alias("_three"),
+            is_ft.alias("_ft"),
+            (is_ft & (tt.str.contains("(?i)technical") | txt.str.contains("(?i)technical"))).alias("_tech"),
+            made.alias("_made"),
+            event["tov"].alias("_tov"),
+            event["rebound"].alias("_reb"),
+            (_names_stealer() | (beside(1) | beside(-1)).fill_null(False)).alias("_stolen"),
+            tt.str.contains("(?i)time ?out").cast(pl.Int64).cum_sum().alias("_timeouts"),
+            _score_rise("_hs").alias("_dh"),
+            _score_rise("_as").alias("_da"),
+        )
+        .drop([c for c in pbp.columns if c not in columns])
     )
 
 
@@ -797,7 +803,7 @@ def player_game_splits(
         )
         counted = players.join(counted, on=key, how="left", maintain_order="left")  # the box's players only
     else:
-        counted = counted.with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
+        counted = counted.sort(key).with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
     out = counted.join(
         team.with_columns(pl.col("team_id").cast(pl.Int32)), on="team_id", how="left", maintain_order="left"
     )
