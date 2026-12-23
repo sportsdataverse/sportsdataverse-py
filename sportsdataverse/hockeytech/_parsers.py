@@ -630,7 +630,7 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
                         "penalty_on_shift": int(sh.get("penalty_on_shift", 0) or 0),
                     }
                 )
-    # A shift still on the ice has no end time: pandas then reads end_s as float. Both are whole seconds.
+    # Both are whole seconds, but before any shift has ended end_s is all null and has no type of its own.
     df = _to_frame(rows, False, stacklevel=5)
     df = df.with_columns(pl.col(c).cast(pl.Int64) for c in ("start_s", "end_s") if c in df.columns)
     return _pandas_ids(df) if return_as_pandas else df

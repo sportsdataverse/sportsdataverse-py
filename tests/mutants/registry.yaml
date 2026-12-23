@@ -7658,7 +7658,7 @@
   mutant: '    df = df'
   test: tests/hockeytech/test_parsers.py -k "on_the_ice"
   expected: kill
-  note: R978-4, a shift still on the ice makes end_s Float64.
+  note: R978-4, end_s has no integer type before any shift of the game has ended.
 
 - id: pin-documented-float-back-to-int64
   group: dtype-contract-5-1
