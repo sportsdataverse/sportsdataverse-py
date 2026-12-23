@@ -193,3 +193,21 @@ def test_duplicate_route_even_with_distinct_ids(tmp_path):
         )
     with pytest.raises(AssertionError, match="Duplicate route /tutorials/cricket_intro"):
         _tutorial_routes(tmp_path)
+
+
+@pytest.mark.parametrize("version", ["0.0.74", "0.0.75"])
+@pytest.mark.parametrize(
+    "league, tutorial, function",
+    [("cfb", "02_cfb_intro", "espn_cfb_play_participants"), ("pwhl", "10_pwhl_intro", "pwhl_pbp")],
+)
+def test_archived_live_recipes_link_to_single_game_functions(version, league, tutorial, function):
+    root = Path(__file__).resolve().parents[2] / "docs/versioned_docs" / f"version-{version}"
+    body = (root / "tutorials" / f"{tutorial}.md").read_text(encoding="utf-8")
+    target = f"{league}/reference/additional.md"
+    links = re.findall(rf"\[`{function}`\]\(([^)]+)\)", body)
+    assert links and set(links) == {f"../{target}#{function}"}
+    reference = (root / target).read_text(encoding="utf-8")
+    assert any(
+        line.startswith(f"### `{function}(game_id") and line.endswith(f"{{#{function}}}")
+        for line in reference.splitlines()
+    )

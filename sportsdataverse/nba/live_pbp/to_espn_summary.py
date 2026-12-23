@@ -503,6 +503,84 @@ def _box_players(team: Mapping[str, Any], team_obj: dict, ids: _Ids) -> dict:
     return {"team": team_obj, "statistics": [{"keys": list(_PLAYER_KEYS), "athletes": athletes}]}
 
 
+def _objects(record: Mapping, key: str) -> list[Mapping]:
+    """Optional arrays of CDN objects may be absent or null, but never scalars."""
+    values = record.get(key)
+    if values is None:
+        return []
+    if not isinstance(values, list) or any(not isinstance(value, Mapping) for value in values):
+        raise ValueError(f"liveData {key} must be an array of objects")
+    return values
+
+
+def _statistics(record: Mapping) -> Mapping:
+    values = record.get("statistics")
+    if values is None:
+        return {}
+    if not isinstance(values, Mapping):
+        raise ValueError("liveData statistics must be an object")
+    return values
+
+
+def _validate_projection_inputs(game: Mapping, box: Mapping, home: Mapping, away: Mapping) -> None:
+    """Validate the JSON values we index, order or do arithmetic on before projecting them."""
+    for action in _objects(game, "actions"):
+        qualifiers = action.get("qualifiers")
+        if qualifiers is not None and (
+            not isinstance(qualifiers, list) or not all(isinstance(q, str) for q in qualifiers)
+        ):
+            raise ValueError("liveData qualifiers must be an array of strings")
+        for key in ("orderNumber", "xLegacy", "yLegacy"):
+            if action.get(key) is not None and not isinstance(action[key], (int, float)):
+                raise ValueError(f"liveData {key} must be numeric")
+        for key in ("actionType", "clock", "timeActual"):
+            if action.get(key) is not None and not isinstance(action[key], str):
+                raise ValueError(f"liveData {key} must be a string")
+        for key in (
+            "teamId",
+            "period",
+            "scoreHome",
+            "scoreAway",
+            "possession",
+            "personId",
+            "assistPersonId",
+            "blockPersonId",
+            "stealPersonId",
+            "foulDrawnPersonId",
+            "jumpBallWonPersonId",
+            "jumpBallLostPersonId",
+            "jumpBallRecoverdPersonId",
+        ):
+            if isinstance(action.get(key), (list, Mapping)):
+                raise ValueError(f"liveData {key} must be scalar")
+    if isinstance(box.get("regulationPeriods"), (list, Mapping)):
+        raise ValueError("liveData regulationPeriods must be scalar")
+    for team in (home, away):
+        _objects(team, "periods")
+        if isinstance(team.get("score"), (list, Mapping)):
+            raise ValueError("liveData score must be scalar")
+        if isinstance(team.get("teamId"), (list, Mapping)):
+            raise ValueError("liveData teamId must be scalar")
+        stats = _statistics(team)
+        for key in (
+            "fieldGoalsMade",
+            "fieldGoalsAttempted",
+            "threePointersMade",
+            "threePointersAttempted",
+            "freeThrowsMade",
+            "freeThrowsAttempted",
+            "foulsTechnical",
+            "foulsTeamTechnical",
+        ):
+            if stats.get(key) is not None and not isinstance(stats[key], (int, float)):
+                raise ValueError(f"liveData {key} must be numeric")
+        for player in _objects(team, "players"):
+            if isinstance(player.get("personId"), (list, Mapping)) or isinstance(
+                _statistics(player).get("plusMinusPoints"), (list, Mapping)
+            ):
+                raise ValueError("liveData personId and plusMinusPoints must be scalar")
+
+
 def _live_to_espn_summary(
     pbp: Mapping[str, Any],
     box: Mapping[str, Any],
@@ -534,6 +612,7 @@ def _live_to_espn_summary(
     home, away = bgame.get("homeTeam"), bgame.get("awayTeam")
     if not isinstance(home, Mapping) or not isinstance(away, Mapping):
         raise ValueError("liveData boxscore carries no home / away team")
+    _validate_projection_inputs(game, bgame, home, away)
     ids, notes, eid = _Ids(lookup), [], str(espn_id)
     regulation = int(bgame.get("regulationPeriods") or 4)
     final = bgame.get("gameStatus") == 3
@@ -634,7 +713,7 @@ def _header(
             "linescores": [{"displayValue": str(p.get("score"))} for p in t.get("periods") or []],
         }
         if final:
-            comp["winner"] = (t.get("score") or 0) > (other.get("score") or 0)
+            comp["winner"] = int(t.get("score") or 0) > int(other.get("score") or 0)
         competitors.append(comp)
     status: Any = bgame.get("gameStatus")
     return {

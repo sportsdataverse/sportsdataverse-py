@@ -10,6 +10,22 @@ not covered by the generated API-endpoint reference above.
 
 ## Play-by-play, schedule & rosters
 
+### `espn_cfb_play_participants(game_id, *, raw=False, return_as_pandas=False, resolve_missing=True, resolve_missing_max=50, **kwargs)` {#espn_cfb_play_participants}
+
+Fetch the athletes involved in each play for one ESPN game. The default
+Polars table has one row per play. Set `return_as_pandas=True` for pandas
+or `raw=True` for the unflattened play data.
+
+By default, missing names trigger up to `resolve_missing_max` extra athlete
+requests. Pass `resolve_missing=False` to skip those lookups. A player ID
+can then have a missing name.
+
+```python
+from sportsdataverse.cfb import espn_cfb_play_participants
+
+participants = espn_cfb_play_participants(game_id=401628334, resolve_missing=False)
+```
+
 ### `espn_cfb_player_stats(athlete_id: 'int', season: 'int', *, season_type: 'str' = 'regular', total: 'bool' = False, raw: 'bool' = False, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame | dict[str, Any]'` {#espn_cfb_player_stats}
 
 Pull a college-football athlete's ESPN **season** stat line.

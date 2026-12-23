@@ -78,6 +78,20 @@ def _game_block(payload: Any) -> Optional[Dict[str, Any]]:
     return games[0]
 
 
+def _provider_drives(game: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Distinguish an absent historical chart from a malformed Yahoo response."""
+    drives = game.get("drives")
+    if drives is None:
+        return []
+    if not isinstance(drives, list) or not all(isinstance(drive, dict) for drive in drives):
+        raise ValueError("Yahoo drives must be an array of objects")
+    for drive in drives:
+        plays = drive.get("playList")
+        if plays is not None and (not isinstance(plays, list) or not all(type(pid) in (int, str) for pid in plays)):
+            raise ValueError("Yahoo drive playList must be an array of play IDs")
+    return drives
+
+
 def _has_plays(game: Mapping[str, Any]) -> bool:
     """True when the payload carries play-by-play.
 
