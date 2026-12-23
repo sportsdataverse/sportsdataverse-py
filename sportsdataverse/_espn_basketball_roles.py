@@ -347,6 +347,10 @@ def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
     return ~settled & ((is_(n1, t2, t1) & ~is_(n1, t1, t2)) | (is_(n2, t1, t2) & ~is_(n2, t2, t1)))
 
 
+#: the last season whose college box score leaves players out (WBB lists only the five starters)
+_PARTIAL_BOX_THROUGH = 2013
+
+
 def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
     """Keys of the names the game's text gives to a shooter, assister, blocker, stealer or substitute.
 
@@ -358,7 +362,7 @@ def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
     doers = ("shooter", "assist", "block", "steal", "sub_in", "sub_out")
     said = pbp.select(pl.when(masks[r]).then(pl.col(f"_key_{r}")).alias(r) for r in doers)
     if "season" in pbp.columns:
-        partial_box = pl.col("season").cast(pl.Int64, strict=False) <= 2013
+        partial_box = pl.col("season").cast(pl.Int64, strict=False) <= _PARTIAL_BOX_THROUGH
         foul_on = pl.col("text").str.contains(r"(?i)^foul on ")
         fouled = pbp.select(pl.when(partial_box & foul_on).then(pl.col("_key_foul")).alias("foul"))
         said = said.with_columns(fouled.get_columns())
