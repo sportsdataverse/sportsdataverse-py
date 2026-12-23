@@ -5,14 +5,15 @@ One enumeration shared by ``tests/codegen/test_native_schema_sweep.py`` (which r
 every parser on the same captures at a PR's base and head), so the two can never drift apart.
 
 Captures are found by the conventions the capture tooling writes: ``native_fixture_map.yaml``,
-``tests/fixtures/<stem>/<short>.json``, ``.../endpoints/<short>.json`` and the nba_stats overrides.
+``tests/fixtures/<stem>/<short>.json``, ``.../endpoints/<short>.json`` and the nba_stats overrides. A
+capture saved under any other name is listed in ``native_capture_index.yaml``.
 """
 
 from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple, Tuple, Union
 
 import yaml
 
@@ -21,8 +22,13 @@ from tools.codegen import gen_nba_stats, generate, spec
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = ROOT / "tools/codegen/schemas/native"
 FIX = ROOT / "tests/fixtures"
-NATIVE_FIXTURE_MAP: Dict[str, Dict[str, str]] = (
+# {stem: {file: short}}; a file that feeds several endpoints names a list of shorts.
+NATIVE_FIXTURE_MAP: Dict[str, Dict[str, Union[str, List[str]]]] = (
     yaml.safe_load((ROOT / "tools/codegen/native_fixture_map.yaml").read_text(encoding="utf-8")) or {}
+)
+# {stem: {short: path under tests/fixtures/}}
+CAPTURE_INDEX: Dict[str, Dict[str, str]] = yaml.safe_load(
+    (ROOT / "tools/codegen/native_capture_index.yaml").read_text(encoding="utf-8")
 )
 _PARAMS = spec.load_parameters(generate.ENDPOINTS / "parameters.yaml")
 
@@ -54,10 +60,13 @@ def parsed_endpoints() -> List[Tuple[str, str, str]]:
 
 def captures(stem: str, short: str) -> List[Path]:
     """Every committed capture of ``stem``/``short``, by the conventions the capture tooling writes."""
-    found = [FIX / stem / f for f, s in (NATIVE_FIXTURE_MAP.get(stem) or {}).items() if s == short]
+    mapped = (NATIVE_FIXTURE_MAP.get(stem) or {}).items()
+    found = [FIX / stem / f for f, s in mapped if short in ([s] if isinstance(s, str) else s)]
     found += [FIX / stem / f"{short}.json", FIX / stem / "endpoints" / f"{short}.json"]
     if stem in gen_nba_stats.STEMS:
         found.append(gen_nba_stats.capture_path(stem, short))
+    if short in CAPTURE_INDEX.get(stem, {}):
+        found.append(FIX / CAPTURE_INDEX[stem][short])
     return sorted({p for p in found if p.exists()})
 
 
