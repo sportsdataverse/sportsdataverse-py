@@ -558,7 +558,20 @@ def test_us_venue_uses_the_nearest_us_airport(served) -> None:
     assert calls[1][1]["station"] == "KBUF"
     assert df.schema == pl.Schema(w.VENUE_OBSERVED_SCHEMA)
     assert df.select("source", "source_kind").unique().rows() == [("metar_station", "observed_station")]
-    assert df["distance_km"].round(1).unique().to_list() == [19.9]
+    # from where IEM places KBUF; GHCNh's position for it is 19.9 km away
+    assert df["distance_km"].round(1).unique().to_list() == [19.0]
+
+
+def test_a_reused_airport_id_is_skipped_for_the_next_airport(served) -> None:
+    serve, calls, _ = served
+    serve("ghcnh_station_list_trimmed.csv", "asos_KLRY_20231029T20_21Z.csv", "asos_KBJC_20231029T20_21Z.csv")
+    # Chiefs at Broncos. GHCNh still has LRY in Denver (Lowry AFB); IEM's LRY is in Missouri and was 5 °C warmer
+    start = dt.datetime(2023, 10, 29, 20, tzinfo=UTC)
+    df = weather_observed_at_venue(39.74389, -105.02, start, start + dt.timedelta(hours=1), country_iso="US")
+    assert [params["station"] for _, params in calls[1:]] == ["KLRY", "KBJC"]
+    assert df["station"].unique().to_list() == ["BJC"]
+    assert df["temp_c"].to_list() == [-3.0, -3.0]
+    assert df["distance_km"].round(1).unique().to_list() == [20.1]
 
 
 def test_us_venue_without_a_close_airport_gets_era5(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -687,14 +687,26 @@ def _nearest_us_stations(lat: float, lon: float, max_station_km: float, n: int =
     return list(zip(near["icao"].to_list(), near["distance_km"].to_list(), strict=True))
 
 
+def _reported_near(reports: pl.DataFrame, lat: pl.Expr, lon: pl.Expr, max_station_km: float) -> pl.DataFrame:
+    """``reports`` with ``distance_km`` from (``lat``, ``lon``) to where IEM places the station, the far ones dropped.
+
+    IEM and GHCNh can disagree about an id. ``LRY`` was Lowry AFB in Denver and is now Harrisonville, Missouri, so the
+    airport nearest Denver's stadium on GHCNh's list answers with weather from 900 km away. Only the position that comes
+    with the report says where it was taken; a report without one is dropped.
+    """
+    return reports.with_columns(_haversine_km(lat, lon, pl.col("lat"), pl.col("lon")).alias("distance_km")).filter(
+        pl.col("distance_km") <= max_station_km
+    )
+
+
 def _venue_frame(
     lat: float, lon: float, start_utc: dt.datetime, end_utc: dt.datetime, us: bool, km: float
 ) -> pl.DataFrame:
     """METARs from the nearest US airport that reported in the window, else ERA5 at the venue."""
-    for icao, distance in _nearest_us_stations(lat, lon, km) if us else []:
-        frame = _observed_frame(_us_icao(icao), start_utc, end_utc)
+    for icao, _ in _nearest_us_stations(lat, lon, km) if us else []:
+        frame = _reported_near(_observed_frame(_us_icao(icao), start_utc, end_utc), pl.lit(lat), pl.lit(lon), km)
         if frame.height:
-            return frame.with_columns(pl.lit(distance).alias("distance_km")).cast(VENUE_OBSERVED_SCHEMA)
+            return frame.select(list(VENUE_OBSERVED_SCHEMA)).cast(VENUE_OBSERVED_SCHEMA)
     return _era5_frame(lat, lon, start_utc, end_utc)
 
 
@@ -710,13 +722,13 @@ def weather_observed_at_venue(
 ) -> pl.DataFrame | pd.DataFrame:
     """The observed weather for a venue: US airport METARs at home, ERA5 at the venue abroad.
 
-    For a US venue (``country_iso`` ``US``, or the territories ``PR``, ``GU``, ``MP``, ``VI``), the
-    METARs (:func:`weather_observed`) of the nearest US airport within ``max_station_km`` that reported
-    in the window, trying up to three. Every other venue, and a US venue with no such airport, gets
-    hourly ERA5 at the venue (:func:`weather_reanalysis`). Non-US stations are never fetched: their
-    reports fall under WMO Resolution 40. Every row says which path made it: ``source``
-    (``metar_station`` / ``era5_reanalysis``) and ``source_kind`` (``observed_station`` / ``reanalysis``),
-    with ``distance_km`` from the venue to the station or grid cell.
+    For a US venue (``country_iso`` ``US``, or the territories ``PR``, ``GU``, ``MP``, ``VI``), the METARs
+    (:func:`weather_observed`) of the nearest US airport within ``max_station_km`` that reported in the window,
+    trying up to three; a station that reports from farther away than that is skipped. Every other venue, and a
+    US venue with no such airport, gets hourly ERA5 at the venue (:func:`weather_reanalysis`). Non-US stations
+    are never fetched: their reports fall under WMO Resolution 40. Every row says which path made it: ``source``
+    (``metar_station`` / ``era5_reanalysis``) and ``source_kind`` (``observed_station`` / ``reanalysis``), with
+    ``distance_km`` from the venue to the station or grid cell.
 
     Args:
         lat: Venue latitude in degrees (-90 to 90).
