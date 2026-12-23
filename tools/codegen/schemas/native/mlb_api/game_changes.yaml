@@ -62,10 +62,10 @@ columns:
   type: integer
   description: ''
 - name: games_in_series
-  type: double
+  type: integer
   description: ''
 - name: series_game_number
-  type: double
+  type: integer
   description: ''
 - name: series_description
   type: character
@@ -128,7 +128,7 @@ columns:
   type: logical
   description: ''
 - name: teams_away_series_number
-  type: double
+  type: integer
   description: ''
 - name: teams_home_team_id
   type: integer
@@ -161,7 +161,7 @@ columns:
   type: logical
   description: ''
 - name: teams_home_series_number
-  type: double
+  type: integer
   description: ''
 - name: venue_id
   type: integer

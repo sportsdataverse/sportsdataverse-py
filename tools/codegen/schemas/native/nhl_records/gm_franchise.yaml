@@ -41,10 +41,10 @@ columns:
   type: integer
   description: ''
 - name: home_ot_losses
-  type: double
+  type: integer
   description: ''
 - name: home_ties
-  type: double
+  type: integer
   description: ''
 - name: home_wins
   type: integer
@@ -62,7 +62,7 @@ columns:
   type: integer
   description: ''
 - name: losses_in_shootout
-  type: double
+  type: integer
   description: ''
 - name: overtime_losses
   type: integer
@@ -80,10 +80,10 @@ columns:
   type: integer
   description: ''
 - name: road_ot_losses
-  type: double
+  type: integer
   description: ''
 - name: road_ties
-  type: double
+  type: integer
   description: ''
 - name: road_wins
   type: integer
@@ -128,5 +128,5 @@ columns:
   type: integer
   description: ''
 - name: wins_in_shootout
-  type: double
+  type: integer
   description: ''

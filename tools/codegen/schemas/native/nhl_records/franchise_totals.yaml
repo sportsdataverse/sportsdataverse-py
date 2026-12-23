@@ -35,10 +35,10 @@ columns:
   type: integer
   description: ''
 - name: home_overtime_losses
-  type: double
+  type: integer
   description: ''
 - name: home_ties
-  type: double
+  type: integer
   description: ''
 - name: home_wins
   type: integer
@@ -50,13 +50,13 @@ columns:
   type: integer
   description: ''
 - name: overtime_losses
-  type: double
+  type: integer
   description: ''
 - name: penalty_minutes
   type: integer
   description: ''
 - name: playoff_seasons
-  type: double
+  type: integer
   description: ''
 - name: point_pctg
   type: double
@@ -68,25 +68,25 @@ columns:
   type: integer
   description: ''
 - name: road_overtime_losses
-  type: double
+  type: integer
   description: ''
 - name: road_ties
-  type: double
+  type: integer
   description: ''
 - name: road_wins
   type: integer
   description: ''
 - name: series_losses
-  type: double
+  type: integer
   description: ''
 - name: series_played
-  type: double
+  type: integer
   description: ''
 - name: series_win_pctg
   type: double
   description: ''
 - name: series_wins
-  type: double
+  type: integer
   description: ''
 - name: shootout_losses
   type: integer
@@ -107,7 +107,7 @@ columns:
   type: character
   description: ''
 - name: ties
-  type: double
+  type: integer
   description: ''
 - name: wins
   type: integer

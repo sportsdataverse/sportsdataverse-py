@@ -82,7 +82,7 @@ columns:
   type: character
 - description: ''
   name: high_school_org_key
-  type: numeric
+  type: integer
 - description: ''
   name: prep_school_org_key
   type: character
@@ -295,7 +295,7 @@ columns:
   type: character
 - description: ''
   name: hometown_state_key
-  type: numeric
+  type: integer
 - description: ''
   name: hometown_state_name
   type: character
@@ -304,10 +304,10 @@ columns:
   type: character
 - description: ''
   name: hometown_state_country_key
-  type: numeric
+  type: integer
 - description: ''
   name: current_state_key
-  type: numeric
+  type: integer
 - description: ''
   name: current_state_name
   type: character
@@ -316,10 +316,10 @@ columns:
   type: character
 - description: ''
   name: current_state_country_key
-  type: numeric
+  type: integer
 - description: ''
   name: primary_position_key
-  type: numeric
+  type: integer
 - description: ''
   name: primary_position_name
   type: character
@@ -328,10 +328,10 @@ columns:
   type: character
 - description: ''
   name: primary_position_sport_key
-  type: numeric
+  type: integer
 - description: ''
   name: primary_position_sport_key_2
-  type: numeric
+  type: integer
 - description: ''
   name: primary_position_sport_name
   type: character

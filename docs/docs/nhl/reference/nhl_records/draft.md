@@ -106,7 +106,7 @@ All draft picks made by a single team.
 | `draft_year` | Int64 | Draft year the lottery applies to. |
 | `drafted_by_team_id` | Int64 | Identifier of the drafting team. |
 | `first_name` | String | Player first name. |
-| `height` | Float64 | Player height in inches. |
+| `height` | Int64 | Player height in inches. |
 | `last_name` | String | Player last name. |
 | `notes` | String | Notes flag for the pick. |
 | `overall_pick_number` | Int64 | Overall pick number in the draft. |
@@ -121,7 +121,7 @@ All draft picks made by a single team.
 | `supplemental_draft` | String | Supplemental draft indicator. |
 | `team_pick_history` | String | History of the team's picks at this slot. |
 | `tri_code` | String | Team three-letter code. |
-| `weight` | Float64 | Player weight in pounds. |
+| `weight` | Int64 | Player weight in pounds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

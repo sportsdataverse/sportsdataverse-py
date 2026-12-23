@@ -215,7 +215,7 @@ columns:
   type: character
   description: ''
 - name: series_status_round
-  type: double
+  type: integer
   description: ''
 - name: series_status_series_abbrev
   type: character
@@ -227,14 +227,14 @@ columns:
   type: character
   description: ''
 - name: series_status_needed_to_win
-  type: double
+  type: integer
   description: ''
 - name: series_status_top_seed_wins
-  type: double
+  type: integer
   description: ''
 - name: series_status_bottom_seed_wins
-  type: double
+  type: integer
   description: ''
 - name: series_status_game_number_of_series
-  type: double
+  type: integer
   description: ''

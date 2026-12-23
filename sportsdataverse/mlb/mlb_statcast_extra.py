@@ -9,7 +9,14 @@ from typing import TYPE_CHECKING, Any, List, Optional, Set, Tuple, Union
 
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _check_status, _excerpt, _pin_documented, _text_body, _transport_errors
+from sportsdataverse._codegen_runtime import (
+    _as_pandas,
+    _check_status,
+    _excerpt,
+    _pin_documented,
+    _text_body,
+    _transport_errors,
+)
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError
 from sportsdataverse.mlb.mlb_statcast_parsers import (
@@ -218,9 +225,9 @@ def _search_core(
     if _uncast_ids is None:  # outermost call only
         _warn_uncast_ids(uncast_ids, stacklevel=3)  # _search_core <- mlb_statcast_search* <- caller
     if return_as_pandas:
-        # polars -> pandas widens a nullable Int64 to float64; keep the pinned id columns nullable Int64.
+        # The pinned id columns are nullable Int64 with or without a gap; other integer columns only with one.
         ids = {c: "Int64" for c in _MLBAM_ID_COLUMNS if out.schema.get(c) == pl.Int64}
-        return out.to_pandas().astype(ids)
+        return _as_pandas(out).astype(ids)
     return out
 
 

@@ -468,8 +468,8 @@ Pull the EDGE top-10 teams by skating distance.
 | `team_slug` | String | Team URL slug. |
 | `team_team_logo_dark` | String | URL to the team dark logo. |
 | `team_team_logo_light` | String | URL to the team light logo. |
-| `distance_max_per_game_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the max-per-game game. |
-| `distance_max_per_period_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the max-per-period game. |
+| `distance_max_per_game_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the max-per-game game. |
+| `distance_max_per_period_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the max-per-period game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -566,7 +566,7 @@ Pull the EDGE top-10 teams by skating speed.
 | `team_slug` | String | Team URL slug. |
 | `team_team_logo_dark` | String | URL to the team dark logo. |
 | `team_team_logo_light` | String | URL to the team light logo. |
-| `max_skating_speed_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the game where the team's fastest skating speed was recorded. |
 | `team_common_name_fr` | String | Team common name (French localization). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

@@ -45,7 +45,7 @@ columns:
   type: character
   description: Date of birth.
 - name: debut_year
-  type: double
+  type: integer
   description: Debut year.
 - name: links
   type: character

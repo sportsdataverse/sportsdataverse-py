@@ -60,7 +60,7 @@ from typing import Any, Dict, List, Optional, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _check_response
+from sportsdataverse._codegen_runtime import _as_pandas, _check_response
 from sportsdataverse._html_tables import html_tables
 from sportsdataverse.dl_utils import download
 
@@ -183,7 +183,7 @@ _TAG = re.compile(r"<[^>]*>")
 
 def _out(frame: pl.DataFrame, return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:
     """Return ``frame`` as pandas when asked, else unchanged."""
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 def _empty(schema: Dict[str, Any], return_as_pandas: bool) -> Union[pl.DataFrame, pd.DataFrame]:

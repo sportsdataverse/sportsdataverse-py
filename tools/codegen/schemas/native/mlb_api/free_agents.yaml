@@ -17,7 +17,7 @@ columns:
   type: character
   description: ''
 - name: original_team_id
-  type: double
+  type: integer
   description: ''
 - name: original_team_name
   type: character
@@ -44,11 +44,11 @@ columns:
   type: character
   description: ''
 - name: new_team_id
-  type: double
+  type: integer
   description: ''
 - name: new_team_name
   type: character
   description: ''
 - name: sort_order
-  type: double
+  type: integer
   description: ''

@@ -79,7 +79,7 @@ columns:
   type: character
 - description: ''
   name: person_status_committed_organization_key
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_committed_organization_slug
   type: character
@@ -88,7 +88,7 @@ columns:
   type: character
 - description: ''
   name: person_status_committed_organization_asset_key
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_committed_organization_asset_domain_override
   type: character
@@ -118,10 +118,10 @@ columns:
   type: character
 - description: ''
   name: person_status_committed_organization_asset_height
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_committed_organization_asset_width
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_committed_organization_asset_asset_type
   type: character
@@ -139,7 +139,7 @@ columns:
   type: character
 - description: ''
   name: person_status_committed_organization_asset_duration
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_committed_organization_asset_mime_type
   type: character
@@ -154,7 +154,7 @@ columns:
   type: character
 - description: ''
   name: person_status_highest_interest_level
-  type: numeric
+  type: integer
 - description: ''
   name: person_status_interest_count
   type: integer

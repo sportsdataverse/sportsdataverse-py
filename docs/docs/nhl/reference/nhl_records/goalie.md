@@ -46,7 +46,7 @@ Goaltender career statistics (regular season).
 | `overtime_save_pctg` | Float64 | Overtime save percentage. |
 | `overtime_shots_against` | Int64 | Overtime shots against. |
 | `overtime_ties` | Int64 | Overtime ties. |
-| `overtime_time_on_ice` | Float64 | Overtime time on ice (seconds). |
+| `overtime_time_on_ice` | Int64 | Overtime time on ice (seconds). |
 | `overtime_wins` | Int64 | Overtime wins. |
 | `player_id` | Int64 | Unique player identifier. |
 | `position_code` | String | Player position code. |

@@ -23,7 +23,7 @@ columns:
   type: integer
   description: ''
 - name: ot_losses
-  type: double
+  type: integer
   description: ''
 - name: seasons
   type: integer
@@ -35,7 +35,7 @@ columns:
   type: character
   description: ''
 - name: ties
-  type: double
+  type: integer
   description: ''
 - name: wins
   type: integer

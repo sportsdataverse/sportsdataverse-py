@@ -71,7 +71,7 @@ columns:
   type: integer
   description: ''
 - name: stanley_cup
-  type: double
+  type: integer
   description: ''
 - name: team_id
   type: integer

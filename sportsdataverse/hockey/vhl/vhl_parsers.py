@@ -65,6 +65,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tupl
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
     "parse_vhl_game_info",
@@ -1283,7 +1284,7 @@ def _frame(
     schema = {c: _dtype_for(c) for c in names}
     data = {c: [_cell(r.get(c), schema[c]) for r in rows] for c in names}
     df = pl.DataFrame(data, schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _record(raw: Any, kind: str, key: str) -> Optional[Dict[str, Any]]:

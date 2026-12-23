@@ -80,7 +80,7 @@ columns:
   type: character
   description: ''
 - name: max_skating_speed_overlay_game_outcome_ot_periods
-  type: double
+  type: integer
   description: ''
 - name: team_common_name_fr
   type: character

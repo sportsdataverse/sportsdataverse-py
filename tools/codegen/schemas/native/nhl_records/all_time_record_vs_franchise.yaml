@@ -20,10 +20,10 @@ columns:
   type: integer
   description: ''
 - name: home_goals_against
-  type: double
+  type: integer
   description: ''
 - name: home_goals_for
-  type: double
+  type: integer
   description: ''
 - name: home_last_meeting_season_id
   type: integer

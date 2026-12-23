@@ -109,7 +109,7 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `2` | Int64 | KenPom national rank of the opponent, where 1 is best. |
 | `3` | String | Name of the opposing school. |
 | `4` | String | Game result for the team, W or L followed by the final score with the winner's points first, such as `L, 77-72`. |
-| `5` | Float64 | Pace of the game, in possessions. |
+| `5` | Int64 | Pace of the game, in possessions. |
 | `6` | String |  |
 | `7` | String | Where the game was played from the team's perspective: `Home`, `Away` or `Neutral`. |
 | `8` | String | Team's overall win-loss record after the game, wins first, such as `2-1`. |
@@ -123,10 +123,10 @@ GET /team.php - a team's full season page. Returns EVERY table on it, so one cal
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String | Player name, sometimes followed by `National Rank` label text, or a usage-group heading such as Go-to guys (>28% of possessions used). |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
-| `s` | Float64 | S. |
+| `g` | Int64 | Games played. |
+| `s` | Int64 | S. |
 | `pct_min` | Float64 | Percentage of the team's minutes played by the player (0-100); null on usage-group heading rows. The national rank, when shown, is run on after the first decimal digit. |
 | `o_rtg` | Float64 | O rtg. |
 | `pct_poss` | Float64 | Percentage of team possessions the player used while on the court (0-100), the basis for the usage-group headings; null on heading rows. The national rank, when shown, is run on after the first decimal digit. |
@@ -210,9 +210,9 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String | Player name followed by national rank label text, or a usage-tier heading on divider rows, such as Go-to guys (>28% of possessions used). |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
+| `g` | Int64 | Games played. |
 | `pct_min` | Float64 | Percentage of the team's available minutes the player was on the court (0-100). |
 | `o_rtg` | String | O rtg. |
 | `pct_poss` | String | Percentage of team possessions the player used while on the court (0-100), followed by national rank when shown. |
@@ -242,9 +242,9 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `jersey` | String | Jersey number worn by the player. |
 | `column_0_rk` | String | Row label holding either a usage-tier heading, such as Go-to guys (>28% of possessions used), or a player's name with trailing rank text. |
 | `ht` | String | Listed height. |
-| `wt` | Float64 | Listed weight (lbs). |
+| `wt` | Int64 | Listed weight (lbs). |
 | `yr` | String | Yr. |
-| `g` | Float64 | Games played. |
+| `g` | Int64 | Games played. |
 | `pct_min` | String | Percentage of the team's minutes the player was on the floor (0-100), stored as text with a rank after the value when one is listed. |
 | `o_rtg` | String | O rtg. |
 | `pct_poss` | String | Percentage of the team's possessions the player used while on the court (0-100), stored as text with a rank after the value when one is listed. |
@@ -276,8 +276,8 @@ GET /player-expanded.php - a team's expanded per-player table plus the minutes m
 | `column_0_rk_rk` | String | Name of the opposing team in the game, such as `Kentucky`. |
 | `column_0_rk_rk_rk` | String | Game result for the team as W or L followed by the final score with the winning score first, such as `L, 77-72`. |
 | `caleb_foster` | Int64 | Minutes Caleb Foster played in the game. |
-| `darren_harris` | Float64 | Minutes Darren Harris played in the game. |
-| `isaiah_evans` | Float64 | Minutes Isaiah Evans played in the game. |
+| `darren_harris` | Int64 | Minutes Darren Harris played in the game. |
+| `isaiah_evans` | Int64 | Minutes Isaiah Evans played in the game. |
 | `mason_gillis` | Int64 | Minutes Mason Gillis played in the game. |
 | `sion_james` | Int64 | Minutes Sion James played in the game. |
 | `tyrese_proctor` | Int64 | Minutes Tyrese Proctor played in the game. |

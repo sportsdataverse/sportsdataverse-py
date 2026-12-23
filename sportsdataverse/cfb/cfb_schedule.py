@@ -5,8 +5,9 @@ import datetime
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse._espn_schedule import _extract_home_away_college, _schedule_frame, _scoreboard_event
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download
 
 
@@ -177,7 +178,7 @@ def espn_cfb_calendar(
 
         for i in range(len(txt)):
             if txt[i].get("entries", None) is not None:
-                reg = pd.json_normalize(
+                reg = _json_normalize(
                     data=txt[i],
                     record_path="entries",
                     meta=["label", "value", "startDate", "endDate"],
@@ -200,7 +201,7 @@ def espn_cfb_calendar(
 
         full_schedule = full_schedule.rename({"week_value": "week", "season_type_value": "season_type"})
 
-    return full_schedule.to_pandas() if return_as_pandas else full_schedule
+    return _as_pandas(full_schedule) if return_as_pandas else full_schedule
 
 
 def __ondays_cfb_calendar(season: int | None, **kwargs: object) -> pl.DataFrame:

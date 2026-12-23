@@ -79,7 +79,7 @@ columns:
   type: character
 - description: ''
   name: high_school_default_asset_key
-  type: numeric
+  type: integer
 - description: ''
   name: high_school_default_asset_domain_override
   type: character
@@ -109,10 +109,10 @@ columns:
   type: character
 - description: ''
   name: high_school_default_asset_height
-  type: numeric
+  type: integer
 - description: ''
   name: high_school_default_asset_width
-  type: numeric
+  type: integer
 - description: ''
   name: high_school_default_asset_asset_type
   type: character
@@ -130,7 +130,7 @@ columns:
   type: character
 - description: ''
   name: high_school_default_asset_duration
-  type: numeric
+  type: integer
 - description: ''
   name: high_school_default_asset_mime_type
   type: character
@@ -214,22 +214,22 @@ columns:
   type: character
 - description: ''
   name: rating_key
-  type: numeric
+  type: integer
 - description: ''
   name: rating_rating
-  type: numeric
+  type: integer
 - description: ''
   name: rating_stars
-  type: numeric
+  type: integer
 - description: ''
   name: rating_national_rank
-  type: numeric
+  type: integer
 - description: ''
   name: rating_position_rank
-  type: numeric
+  type: integer
 - description: ''
   name: rating_state_rank
-  type: numeric
+  type: integer
 - description: ''
   name: rating_position_abbr
   type: character

@@ -60,6 +60,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Seque
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -190,7 +191,7 @@ def _frame(
             cells = [_coerce(v, dtype) for v in values]
         series.append(pl.Series(name, cells, dtype=dtype))
     df = pl.DataFrame(series)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _rows(raw: Any) -> List[Dict[str, Any]]:

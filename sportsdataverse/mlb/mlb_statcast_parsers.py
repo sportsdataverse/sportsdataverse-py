@@ -13,7 +13,7 @@ from typing import Dict, Iterable, List, Optional, Set, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _object_rows
 
@@ -257,7 +257,7 @@ def parse_mlb_statcast_gamefeed(payload: Dict, return_as_pandas: bool = False) -
     records = _object_rows(rows, "parse_mlb_statcast_gamefeed: team_home/team_away/exit_velocity")
     if not records:
         return _empty_frame(return_as_pandas)
-    df = _snake_columns(pd.json_normalize(records, sep="_"))
+    df = _snake_columns(_json_normalize(records, sep="_"))
     _warn_uncast_ids(_pin_id_columns(df), stacklevel=2)  # parse_mlb_statcast_gamefeed <- caller
     return _to_output(df, return_as_pandas)
 
@@ -293,7 +293,7 @@ def parse_mlb_statcast_schedule(payload: Dict, return_as_pandas: bool = False) -
     records = _object_rows(games, "parse_mlb_statcast_schedule: schedule.dates[].games")
     if not records:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(records, sep="_")
+    df = _json_normalize(records, sep="_")
     return _to_output(_snake_columns(df), return_as_pandas)
 
 
@@ -322,7 +322,7 @@ def parse_mlb_statcast_html_leaderboard(payload: str, return_as_pandas: bool = F
     rows = _object_rows(rows, "parse_mlb_statcast_html_leaderboard: data") if isinstance(rows, list) else None
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = _numeric_text(_snake_columns(pd.json_normalize(rows, sep="_")))
+    df = _numeric_text(_snake_columns(_json_normalize(rows, sep="_")))
     return _to_output(df, return_as_pandas)
 
 
@@ -359,5 +359,5 @@ def parse_mlb_statcast_player(
     rows = _object_rows(rows, f"parse_mlb_statcast_player: serverVals.{section}") if isinstance(rows, list) else None
     if not rows:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(rows, sep="_")
+    df = _json_normalize(rows, sep="_")
     return _to_output(_snake_columns(df), return_as_pandas)

@@ -788,6 +788,7 @@ def test_shared_fixture_uses_head_request_and_each_checkouts_parser(tmp_path, mo
 
 def test_basketball_plan_matches_schema_captures(tmp_path):
     """Exercise both return modes on the exact provider bodies used to derive schemas."""
+    from sportsdataverse._codegen_runtime import _as_pandas
     from tools.codegen import (
         gen_aba,
         gen_cba,
@@ -860,7 +861,7 @@ def test_basketball_plan_matches_schema_captures(tmp_path):
                 assert result["error"] is None, (name, result["error"])
                 assert result["native"][0].split(".")[0] == mode
                 assert not result["warnings"]
-                want = frame if mode == "polars" else pl.from_pandas(frame.to_pandas())
+                want = frame if mode == "polars" else pl.from_pandas(_as_pandas(frame))
                 assert_frame_equal(result["frames"][""], want, check_exact=True)
 
 

@@ -56,7 +56,7 @@ columns:
   type: character
   description: ''
 - name: spring_venue_id
-  type: double
+  type: integer
   description: ''
 - name: spring_venue_link
   type: character

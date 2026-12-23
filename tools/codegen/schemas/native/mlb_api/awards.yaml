@@ -11,19 +11,19 @@ columns:
   type: character
   description: ''
 - name: sort_order
-  type: double
+  type: integer
   description: ''
 - name: active
   type: logical
   description: ''
 - name: sport_id
-  type: double
+  type: integer
   description: ''
 - name: sport_link
   type: character
   description: ''
 - name: league_id
-  type: double
+  type: integer
   description: ''
 - name: league_link
   type: character

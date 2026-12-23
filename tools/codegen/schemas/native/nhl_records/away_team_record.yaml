@@ -29,7 +29,7 @@ columns:
   type: integer
   description: ''
 - name: overtime_losses
-  type: double
+  type: integer
   description: ''
 - name: point_pctg
   type: double
@@ -47,7 +47,7 @@ columns:
   type: character
   description: ''
 - name: ties
-  type: double
+  type: integer
   description: ''
 - name: wins
   type: integer

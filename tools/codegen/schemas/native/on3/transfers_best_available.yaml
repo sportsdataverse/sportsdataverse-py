@@ -511,10 +511,10 @@ columns:
   type: integer
 - description: ''
   name: valuation_rank
-  type: numeric
+  type: integer
 - description: ''
   name: valuation_group_rank
-  type: numeric
+  type: integer
 - description: ''
   name: valuation_whisper
   type: numeric
@@ -610,7 +610,7 @@ columns:
   type: character
 - description: ''
   name: committed_article_key
-  type: numeric
+  type: integer
 - description: ''
   name: committed_article_slug
   type: character

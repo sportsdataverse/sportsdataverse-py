@@ -143,7 +143,7 @@ columns:
   type: character
   description: Status abbreviation.
 - name: debut_year
-  type: double
+  type: integer
   description: Debut year.
 - name: college_id
   type: integer

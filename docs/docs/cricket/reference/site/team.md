@@ -168,7 +168,7 @@ Team roster.
 | `display_height` | String | Display height. |
 | `age` | Int64 | Age. |
 | `date_of_birth` | String | Date of birth. |
-| `debut_year` | Float64 | Debut year. |
+| `debut_year` | Int64 | Debut year. |
 | `links` | String | Links. |
 | `slug` | String | Slug. |
 | `jersey` | String | Jersey. |

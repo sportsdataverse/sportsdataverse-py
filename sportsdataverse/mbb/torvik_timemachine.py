@@ -33,7 +33,7 @@ from urllib.parse import urlsplit
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _check_response, _transport_errors
+from sportsdataverse._codegen_runtime import _as_pandas, _check_response, _transport_errors
 from sportsdataverse.dl_utils import _RETRYABLE_STATUS, download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mbb.torvik_runtime import _UA
@@ -148,4 +148,4 @@ def torvik_ratings_daily(
             .last()
             .sort("rank", "team", nulls_last=True)
         )
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out

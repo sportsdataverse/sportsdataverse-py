@@ -22,6 +22,8 @@ from typing import TYPE_CHECKING, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -96,7 +98,7 @@ def _finish(
     rows: "list[dict]", schema: "dict[str, pl.DataType]", return_as_pandas: bool
 ) -> "Union[pl.DataFrame, pd.DataFrame]":
     df = pl.DataFrame(rows, schema=schema) if rows else pl.DataFrame(schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_ncaa_team_list(html: str, *, return_as_pandas: bool = False) -> "Union[pl.DataFrame, pd.DataFrame]":

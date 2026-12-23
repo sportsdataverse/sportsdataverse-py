@@ -68,7 +68,7 @@ Pull a single playoff series payload.
 | `series_status_top_seed_wins` | Int64 | Number of wins accumulated by the higher-seeded team in this NHL playoff series to date. |
 | `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in this NHL playoff series to date. |
 | `game_outcome_last_period_type` | String | Period type in which the game ended. |
-| `game_outcome_ot_periods` | Float64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
+| `game_outcome_ot_periods` | Int64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
 | `away_team_place_name_fr` | String | Away team place name (French). |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).

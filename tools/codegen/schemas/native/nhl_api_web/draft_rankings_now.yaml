@@ -47,8 +47,8 @@ columns:
   type: character
   description: ''
 - name: midterm_rank
-  type: double
+  type: integer
   description: ''
 - name: final_rank
-  type: double
+  type: integer
   description: ''

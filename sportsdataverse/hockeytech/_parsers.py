@@ -16,6 +16,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _documented_empty, _is_missing, _pandas_ids
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only, _dict_only
 
@@ -48,7 +49,7 @@ def _to_frame(
     ``_data_only``, ``_dict_only``) (R989).
     """
     parser = parser or sys._getframe(1).f_code.co_name
-    pdf = pd.json_normalize(records or [], sep="_")
+    pdf = _json_normalize(records or [], sep="_")
     pdf = _snake_columns(pdf)
     for col in [c for c in pdf.columns if pd.api.types.is_object_dtype(pdf[c].dtype)]:
         # The feed sometimes ships one field as 0 in one row and "1" in the next (gamebygame
@@ -629,7 +630,7 @@ def parse_shifts(payload: Any, game_id: Any = None, return_as_pandas: bool = Fal
                         "penalty_on_shift": int(sh.get("penalty_on_shift", 0) or 0),
                     }
                 )
-    # A shift still on the ice has no end time: pandas then reads end_s as float. Both are whole seconds.
+    # Both are whole seconds, but before any shift has ended end_s is all null and has no type of its own.
     df = _to_frame(rows, False, stacklevel=5)
     df = df.with_columns(pl.col(c).cast(pl.Int64) for c in ("start_s", "end_s") if c in df.columns)
     return _pandas_ids(df) if return_as_pandas else df

@@ -188,22 +188,22 @@ Summary.
 | `result_count_balls` | Int64 | Balls in the count after the pitch. |
 | `result_count_strikes` | Int64 | Strikes in the count after the pitch. |
 | `participants` | String | Participants. |
-| `bat_order` | Float64 | Spot in the batting order (1-9; NA if not applicable). |
+| `bat_order` | Int64 | Spot in the batting order (1-9; NA if not applicable). |
 | `type_alternative_text` | String | Alternative play type text. |
 | `bats_type` | String | Bats type. |
 | `bats_abbreviation` | String | Bats abbreviation. |
 | `bats_display_value` | String | Bats display value. |
-| `at_bat_pitch_number` | Float64 | Pitch number within the at-bat. |
-| `pitch_velocity` | Float64 | Pitch velocity (mph). |
+| `at_bat_pitch_number` | Int64 | Pitch number within the at-bat. |
+| `pitch_velocity` | Int64 | Pitch velocity (mph). |
 | `trajectory` | String | Batted-ball trajectory. |
 | `type_abbreviation` | String | Play type abbreviation. |
-| `pitch_coordinate_x` | Float64 | Pitch location x-coordinate. |
-| `pitch_coordinate_y` | Float64 | Pitch location y-coordinate. |
+| `pitch_coordinate_x` | Int64 | Pitch location x-coordinate. |
+| `pitch_coordinate_y` | Int64 | Pitch location y-coordinate. |
 | `pitch_type_id` | Int64 | Pitch type identifier. |
 | `pitch_type_text` | String | Pitch type description (e.g. 'Four-seam FB'). |
 | `pitch_type_abbreviation` | String | Pitch type abbreviation. |
-| `hit_coordinate_x` | Float64 | Batted-ball location x-coordinate. |
-| `hit_coordinate_y` | Float64 | Batted-ball location y-coordinate. |
+| `hit_coordinate_x` | Int64 | Batted-ball location x-coordinate. |
+| `hit_coordinate_y` | Int64 | Batted-ball location y-coordinate. |
 | `alternative_play` | String | Alternative play flag. |
 | `alternative_type_id` | Int64 | Alternative play type id. |
 | `alternative_type_text` | String | Alternative play type text. |

@@ -5,14 +5,14 @@ columns:
   type: integer
   description: ''
 - name: playoff_attendance
-  type: double
+  type: integer
   description: ''
 - name: regular_attendance
-  type: double
+  type: integer
   description: ''
 - name: season_id
   type: integer
   description: ''
 - name: total_attendance
-  type: double
+  type: integer
   description: ''

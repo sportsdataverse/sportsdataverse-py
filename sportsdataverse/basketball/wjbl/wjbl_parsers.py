@@ -47,6 +47,7 @@ from typing import Any, Callable, Dict, Iterable, List, Mapping, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.wjbl.wjbl_runtime import season_of_title
 from sportsdataverse.errors import _data_only
 
@@ -275,7 +276,7 @@ def _finish(rows: Iterable[Mapping[str, Any]], parser: str, return_as_pandas: bo
         for name, dtype in schema.items()
     }
     df = pl.DataFrame(data, schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _flat(obj: Mapping[str, Any], prefix: str = "") -> Dict[str, Any]:

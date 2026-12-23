@@ -32,6 +32,8 @@ from typing import TYPE_CHECKING, Union
 import polars as pl
 from bs4 import BeautifulSoup
 
+from sportsdataverse._codegen_runtime import _as_pandas
+
 if TYPE_CHECKING:
     import pandas as pd
 
@@ -559,7 +561,7 @@ def decompose_college_baseball_plays(
     if return_as_pandas:
         # B-L36: an integer column with a missing value (the count on a play with no pitch count) stays a
         # nullable integer; plain to_pandas() would widen it to float64.
-        return df.to_pandas().astype({c: "Int64" for c, t in PBP_SCHEMA.items() if t == pl.Int64})
+        return _as_pandas(df).astype({c: "Int64" for c, t in PBP_SCHEMA.items() if t == pl.Int64})
     return df
 
 

@@ -37,7 +37,14 @@ if _TYPE_CHECKING:
 
 import requests
 
-from sportsdataverse._codegen_runtime import _CHROME_UA, _download_json, _json_body, _transport_errors, _where
+from sportsdataverse._codegen_runtime import (
+    _CHROME_UA,
+    _as_pandas,
+    _download_json,
+    _json_body,
+    _transport_errors,
+    _where,
+)
 from sportsdataverse.dl_utils import _DEFAULT_TIMEOUT, _ENV_TIMEOUT, _env_int, download
 from sportsdataverse.errors import AssetFetchError as _AssetFetchError  # private: this module has no __all__
 
@@ -331,7 +338,7 @@ def _to_frame(records: list, return_as_pandas: bool) -> pl.DataFrame | pd.DataFr
     import polars as pl
 
     df = pl.json_normalize(records or [], separator="_", max_level=2, infer_schema_length=None)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def nfl_week_games(
@@ -404,4 +411,4 @@ def nfl_game_pbp(
             pl.lit((detail.get("homeTeam") or {}).get("abbreviation")).alias("home_team"),
             pl.lit((detail.get("visitorTeam") or {}).get("abbreviation")).alias("visitor_team"),
         ).select(["game_id", "home_team", "visitor_team", *[c for c in df.columns]])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

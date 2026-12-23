@@ -32,7 +32,7 @@ GET /confhistory.php - one conference's season-by-season history. Port of hoopR 
 
 | col_name | type | description |
 |---|---|---|
-| `year` | Float64 | 4-digit year. |
+| `year` | Int64 | 4-digit year. |
 | `rank` | Int64 | Rank. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `o_rtg` | Float64 | O rtg. |

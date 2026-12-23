@@ -198,6 +198,14 @@ def test_athlete_stats_ids_are_int64_on_both_branches():
     pdf = parse_athlete_stats(payload, return_as_pandas=True)
     assert (str(pdf["season"].dtype), str(pdf["team_id"].dtype)) == ("Int64", "Int64")
 
+    # A year sent as text is a year too; season is not an id, so only the parser's own cast covers it.
+    seasons = parse_athlete_stats(payload)["season"].to_list()
+    for cat in payload["categories"]:
+        for split in cat["statistics"]:
+            split["season"]["year"] = str(split["season"]["year"])
+    assert parse_athlete_stats(payload)["season"].to_list() == seasons
+    assert str(parse_athlete_stats(payload, return_as_pandas=True)["season"].dtype) == "Int64"
+
 
 def test_athlete_stats_named_splits_carry_no_season_columns():
     """R889-6: the labels + splits shape (athlete_overview's ``statistics`` block) has no season, team or position."""

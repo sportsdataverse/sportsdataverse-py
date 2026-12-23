@@ -448,7 +448,7 @@ Summary.
 | `point_after_attempt_id` | Int64 | ESPN id for the type of point-after attempt that followed a touchdown, matching the wording in `point_after_attempt_text`. |
 | `point_after_attempt_text` | String | Type of point-after attempt that followed a touchdown, such as Extra Point Good or Two Point Pass. |
 | `point_after_attempt_abbreviation` | String | Short label for the type of point-after attempt, which can be the full wording, such as Extra Point Good. |
-| `point_after_attempt_value` | Float64 | Point value ESPN lists for the try after the touchdown: 1 for an extra point, 2 for a two-point conversion and 0 for no points. |
+| `point_after_attempt_value` | Int64 | Point value ESPN lists for the try after the touchdown: 1 for an extra point, 2 for a two-point conversion and 0 for no points. |
 
 **scoring_plays**
 

@@ -10,6 +10,7 @@ from typing import Any, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.nba import nba_pbp_constants as C
 from sportsdataverse.nba.nba_lineups import _fold_name, _parse_sub_in_name
@@ -713,7 +714,7 @@ def nba_enhanced_pbp(
     payload = _fetch_pbp(game_id, league_id)
     df = enhanced_pbp_from_payload(payload, league_id=league_id)
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df
 
 

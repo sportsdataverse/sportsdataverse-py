@@ -19,7 +19,7 @@ import pandas as pd
 import polars as pl
 import requests
 
-from sportsdataverse._codegen_runtime import _check_status, _json_body, _where
+from sportsdataverse._codegen_runtime import _as_pandas, _check_status, _json_body, _where
 from sportsdataverse.dl_utils import download
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
@@ -418,7 +418,7 @@ def parse_nba_l2m(payload: dict | None, *, return_as_pandas: bool = False) -> di
         L2M_STATS_SCHEMA,
     )
     out = {"calls": calls, "game": game, "stats": stats}
-    return {k: v.to_pandas() for k, v in out.items()} if return_as_pandas else out
+    return {k: _as_pandas(v) for k, v in out.items()} if return_as_pandas else out
 
 
 def nba_l2m(
@@ -564,7 +564,7 @@ def parse_nba_l2m_games(
         },
         schema={"game_id": pl.Utf8, "season": pl.Int32, "season_type": pl.Utf8, "label": pl.Utf8},
     )
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 @overload
@@ -782,7 +782,7 @@ def parse_nba_referee_assignments(
         "officials": _frame(rows, NBA_REFEREE_ASSIGN_SCHEMA),
         "replay_center": _frame(replay, NBA_REFEREE_REPLAY_SCHEMA),
     }
-    return {k: v.to_pandas() for k, v in out.items()} if return_as_pandas else out
+    return {k: _as_pandas(v) for k, v in out.items()} if return_as_pandas else out
 
 
 def nba_referee_assignments(

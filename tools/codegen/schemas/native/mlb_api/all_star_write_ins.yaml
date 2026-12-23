@@ -110,7 +110,7 @@ columns:
   type: character
   description: ''
 - name: draft_year
-  type: double
+  type: integer
   description: ''
 - name: middle_name
   type: character

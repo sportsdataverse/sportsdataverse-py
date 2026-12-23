@@ -486,7 +486,7 @@ Pull the EDGE top-10 skaters by shot speed.
 | `hardest_shot_overlay_away_team_score` | Int64 | Away team score in the game where the player's hardest shot was recorded. |
 | `hardest_shot_overlay_game_date` | String | Date of the game where the player's hardest shot was recorded, in YYYY-MM-DD format. |
 | `hardest_shot_overlay_game_outcome_last_period_type` | String | Type of the last period in the game where the player's hardest shot was recorded: `REG` for regulation, `OT` for overtime or `SO` for shootout. |
-| `hardest_shot_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the player's hardest shot was recorded, null when the game ended in regulation. |
+| `hardest_shot_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the game where the player's hardest shot was recorded, null when the game ended in regulation. |
 | `hardest_shot_overlay_game_type` | Int64 | NHL game type code of the game where the player's hardest shot was recorded, where 2 is the regular season. |
 | `hardest_shot_overlay_home_team_abbrev` | String | Abbreviation of the home team in the game where the player's hardest shot was recorded. |
 | `hardest_shot_overlay_home_team_score` | Int64 | Home team score in the game where the player's hardest shot was recorded. |
@@ -683,7 +683,7 @@ Pull the EDGE top-10 skaters by skating speed.
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `max_speed_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the player reached top speed. |
+| `max_speed_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the game where the player reached top speed. |
 | `player_team_common_name_fr` | String | Player team common name (French locale). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

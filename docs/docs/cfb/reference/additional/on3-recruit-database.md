@@ -186,7 +186,7 @@ One row per recruit (consensus On3/Rivals/247/ESPN). Zero-row frame on empty.
 | `person_prospect_verified` | Boolean |  |
 | `person_class_rank` | String |  |
 | `person_recruitment_key` | Int64 |  |
-| `person_age` | Float64 |  |
+| `person_age` | Int64 |  |
 | `college_team_key` | Int64 |  |
 | `college_team_full_name` | String | Full display name of the college team attached to the recruit. |
 | `college_team_name` | String | Short name of the college team attached to the recruit. |
@@ -508,7 +508,7 @@ One row per ranked recruit (On3 ratings). Zero-row frame on empty payload.
 | `person_prospect_verified` | Boolean | Whether the prospect measurables are verified by On3. |
 | `person_class_rank` | String | Rank within the recruit's class on the person record. |
 | `person_recruitment_key` | Int64 | On3 key of the recruitment record on the person object. |
-| `person_age` | Float64 | Recruit's age, when known. |
+| `person_age` | Int64 | Recruit's age, when known. |
 | `college_team_key` | Int64 | On3 key of the recruit's college program (commits/transfers). |
 | `college_team_full_name` | String | Full name of the college program. |
 | `college_team_name` | String | Short name of the college program. |
