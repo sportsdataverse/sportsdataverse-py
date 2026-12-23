@@ -71,7 +71,11 @@ def _nhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[
 def _pwhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[str, Pair]:
     ours_team, ours_player = src.pwhl_box(plays)
     return {
-        "team": (ours_team, team.rename({"assist_count": "assists"}), src.PWHL_SKATER),
+        "team": (
+            ours_team,
+            team.rename({"assist_count": "assists"}),
+            [s for s in src.PWHL_SKATER if s != "blocked_shots"],
+        ),
         "player": (ours_player, player.with_columns(c("player_id").cast(pl.Int64)), src.PWHL_SKATER),
     }
 
