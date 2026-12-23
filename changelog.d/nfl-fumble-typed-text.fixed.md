@@ -3,4 +3,4 @@
   it up. (#0)
 - **NFL (ESPN):** a gain on a fumble ends where the carrier recovered the ball or was then stopped, where it was
   touched, or where it rolled out behind him. A defender stopped "for no gain" no longer zeroes the carrier's yards.
-  In 4,994 games, 2002 to 2026, about 2,100 player lines now match ESPN's box score that did not. (#0)
+  In 4,994 games, 2002 to 2026, about 2,200 player lines now match ESPN's box score that did not. (#0)
