@@ -29,8 +29,10 @@ WP = {
 def season_sets(card: dict, *, ranges: bool) -> tuple[set[int], set[int]]:
     """CFB cards give inclusive endpoints. Basketball cards enumerate individual seasons."""
 
-    def read(values):
+    def read(values: list[int]) -> set[int]:
         if ranges and len(values) == 2:
+            if values[0] > values[1]:
+                raise ValueError(f"Invalid season range {values}")
             return set(range(values[0], values[1] + 1))
         return set(values)
 
