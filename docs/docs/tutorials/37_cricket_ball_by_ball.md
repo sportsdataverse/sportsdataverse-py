@@ -3,12 +3,12 @@ title: Cricket, ball by ball tutorial
 description: "Every ball of more than 20,000 matches, from Cricsheet, an open data set. Tests, one-day matches, T20s and the big leagues, men and women. No key needed."
 sidebar_label: Cricket, ball by ball
 sidebar_position: 37
-custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/37_cricket_intro.ipynb
+custom_edit_url: https://github.com/sportsdataverse/sportsdataverse-py/edit/main/examples/notebooks/37_cricket_ball_by_ball.ipynb
 ---
 
 # 🏏 Cricket, ball by ball
 
-> This page is the executed notebook [`37_cricket_intro.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/37_cricket_intro.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/37_cricket_intro.ipynb) to run it yourself.
+> This page is the executed notebook [`37_cricket_ball_by_ball.ipynb`](https://github.com/sportsdataverse/sportsdataverse-py/blob/main/examples/notebooks/37_cricket_ball_by_ball.ipynb): [download it](https://raw.githubusercontent.com/sportsdataverse/sportsdataverse-py/main/examples/notebooks/37_cricket_ball_by_ball.ipynb) to run it yourself.
 
 Every ball of more than 20,000 matches, from [Cricsheet](https://cricsheet.org), an open data set. Tests, one-day matches, T20s and the big
 leagues, men and women. No key needed. For live scores and scorecards, ESPN's cricket functions are in
@@ -309,7 +309,7 @@ plt.show()
 
 
 
-![png](37_cricket_intro_files/37_cricket_intro_18_0.png)
+![png](37_cricket_ball_by_ball_files/37_cricket_ball_by_ball_18_0.png)
 
 
 

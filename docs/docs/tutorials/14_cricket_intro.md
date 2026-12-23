@@ -498,7 +498,7 @@ To run it on another T20, change `FINAL`. For a one-day match, also pass `fmt="o
 
 ## Where to next
 
-- [Cricket, ball by ball](37_cricket_intro.md): open files with every delivery, and who should bowl the last overs.
+- [Cricket, ball by ball](37_cricket_ball_by_ball.md): open files with every delivery, and who should bowl the last overs.
 - Every function is documented under **Cricket → Reference** in the sidebar.
 - For player logs, stack `matchcards_batting` and `matchcards_bowling` over many `event_id`s.
 - In R, [cricketdata](https://pkg.robjhyndman.com/cricketdata/) covers ball-by-ball records.

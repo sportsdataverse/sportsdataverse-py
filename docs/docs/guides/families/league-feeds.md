@@ -26,7 +26,7 @@ the most time.
 | Rugby union | `sportsdataverse.rugby` | `espn_rugby_*` | `world_rugby_*`: rankings, matches, lineups, timelines | [Rugby and the AFL](../../tutorials/36_rugby_afl_intro.md) |
 | Rugby league | `sportsdataverse.rugby_league` | `espn_rugby_league_*` | `nrl_*`: draw, ladder, player and team statistics | [Rugby and the AFL](../../tutorials/36_rugby_afl_intro.md) |
 | Australian football | `sportsdataverse.australian_football` | `espn_australian_football_*` | `afl_*` (the league), `squiggle_*` (tips and ladders) | [Rugby and the AFL](../../tutorials/36_rugby_afl_intro.md) |
-| Cricket | `sportsdataverse.cricket` | `espn_cricket_*` | `cricsheet_*`: open ball-by-ball files | [Cricket ball by ball](../../tutorials/37_cricket_intro.md) |
+| Cricket | `sportsdataverse.cricket` | `espn_cricket_*` | `cricsheet_*`: open ball-by-ball files | [Cricket ball by ball](../../tutorials/37_cricket_ball_by_ball.md) |
 | Golf | `sportsdataverse.golf` | `espn_golf_*` | `pgatour_*`, `lpga_*` (and Epson), `let_*`, `dpworld_*`, `wagr_*` | [Golf](../../tutorials/23_golf_intro.md), [more tours](../../tutorials/38_golf_tours_intro.md) |
 | Lacrosse | `sportsdataverse.lacrosse` | `espn_lacrosse_*` | `pll_*`, `nll_*`: standings, box scores, goals | [Lacrosse](../../tutorials/24_lacrosse_intro.md) |
 | Volleyball | `sportsdataverse.volleyball` | `espn_volleyball_*` | `fivb_*`: national teams and beach volleyball | [Volleyball, netball and NCAA](../../tutorials/39_volleyball_netball_ncaa_intro.md) |

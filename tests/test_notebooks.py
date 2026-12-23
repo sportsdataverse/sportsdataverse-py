@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -54,6 +55,12 @@ def _code(path: Path) -> str:
     """The code cells only: prose may name these patterns."""
     doc = json.loads(path.read_text(encoding="utf-8"))
     return "\n".join("".join(c["source"]) for c in doc["cells"] if c["cell_type"] == "code")
+
+
+def test_no_two_tutorials_share_a_page_address():
+    """The site drops the leading number from a page's address, and two pages at one address stop the whole site build."""
+    addresses = Counter(re.sub(r"^\d+_", "", path.stem) for path in NOTEBOOKS)
+    assert [address for address, pages in addresses.items() if pages > 1] == []
 
 
 @pytest.mark.parametrize("nb", NOTEBOOKS, ids=lambda p: p.stem)
