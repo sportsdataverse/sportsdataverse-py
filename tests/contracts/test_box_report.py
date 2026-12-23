@@ -206,6 +206,8 @@ def test_real_weekly_difference_and_comparability_controls(tmp_path: Path) -> No
         "official": 65,
         "rebuilt": 66,
     }
+    as_text = official.with_columns(pl.col("rush_yards").cast(pl.String))
+    assert box_report.grade({"player": (rebuilt, as_text, ["rush_yards"])}) == levels
     name = "ESPN NFL players"
     source = {"season": 2026, "newest": 2026, "levels": levels}
     paths = []

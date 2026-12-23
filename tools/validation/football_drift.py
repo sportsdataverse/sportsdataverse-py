@@ -83,9 +83,11 @@ def _cfb_evidence(folder: Path, game: int) -> tuple[dict, dict, dict]:
     if str(raw["header"]["id"]) != str(game):
         raise ValueError(f"Wrong game summary for {game}")
     plays: dict[str, list[str | None]] = {}
-    for drive in raw["drives"].get("previous", []):
-        for play in drive.get("plays", []):
-            plays.setdefault(str(play["id"]), []).append(play.get("text"))
+    drives = raw["drives"]
+    # Mirror the processor: current can repeat a corrected snapshot.
+    for drive in [*(drives.get("previous") or []), drives.get("current") or {}]:
+        for play in drive.get("plays") or []:
+            plays[str(play["id"])] = [play.get("text")]
     passing: dict[str, set[str]] = {}
     for team in raw.get("boxscore", {}).get("players", []):
         for group in team.get("statistics", []):

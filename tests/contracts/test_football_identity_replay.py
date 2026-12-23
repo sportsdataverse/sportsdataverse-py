@@ -60,6 +60,12 @@ def test_raw_token_is_retained_even_if_play_was_excluded_by_processor(tmp_path: 
     }
     assert _reconcile({**row, "participant_id": 4572387}, evidence)["status"] == "id conflict"
     assert _reconcile({**row, "id": 401249031103849924}, evidence)["status"] == "unmatched source"
+    summary["drives"]["current"] = summary["drives"]["previous"][0]
+    (tmp_path / "json/raw" / f"{game}.json").write_text(json.dumps(summary))
+    assert _cfb_evidence(tmp_path, game) == evidence
+    summary["drives"]["previous"] = []
+    (tmp_path / "json/raw" / f"{game}.json").write_text(json.dumps(summary))
+    assert _cfb_evidence(tmp_path, game) == evidence
     parts["game_id"] = 400869336
     (tmp_path / "play_participants/json" / f"{game}.json").write_text(json.dumps(parts))
     with pytest.raises(ValueError, match="Wrong participant capture"):

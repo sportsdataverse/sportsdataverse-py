@@ -146,10 +146,7 @@ def _misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], rates: p
     if not counts:
         return {"misses": {}, "example": None}
     stat = min(counts, key=lambda s: (-counts[s], s))
-    paired = official.select(*key, c(stat).alias("official")).join(
-        ours.select(*key, c(stat).alias("rebuilt")), on=key, how="left"
-    )
-    examples = paired.filter(c("official") != c("rebuilt").fill_null(0))
+    examples = src.misses(ours, official, key, [stat]).select(*key, "official", rebuilt=c("ours"))
     example = examples.sort(key).row(0, named=True)
     return {"misses": counts, "example": {"stat": stat, **example}}
 
