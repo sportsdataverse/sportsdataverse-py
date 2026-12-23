@@ -537,3 +537,191 @@ def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str,
     # real rows of the 2016 and 2026 pages
     play = _decompose(description)
     assert (play["batter"], play["play_type"]) == (batter, play_type)
+
+
+# Real rows, one or more per era the wording appears in; the first item is "season contest". A "g" contest is the
+# legacy R scrape. Expected values are read off the play text by hand.
+@pytest.mark.parametrize(
+    ("where", "description", "expected"),
+    [
+        # a dropped third strike is a strikeout and no out; a runner's out on the same row still counts
+        (
+            "2012 6355199",
+            "HERNANDEZ,R struck out swinging, reached first on a wild pitch.",
+            {"play_type": "strikeout", "strikeout_type": "swinging", "is_out": False, "outs_on_play": 0},
+        ),
+        (
+            "2019 1647612",
+            "EMERSON struck out swinging, reached first on a wild pitch (0-2 KSS).",
+            {"play_type": "strikeout", "is_out": False, "outs_on_play": 0},
+        ),
+        (
+            "2026 6482806",
+            "Sanders,Troy struck out on a dropped third strike and reached on a wild pitch (0-3 KFS).",
+            {"batter": "Sanders,Troy", "play_type": "strikeout", "is_out": False, "outs_on_play": 0},
+        ),
+        (
+            "2012 767507",
+            "White struck out swinging, reached first on a throwing error by c (1-2 BKSK) Ridings out at home 2b to c.",
+            {"play_type": "strikeout", "is_out": False, "outs_on_play": 1, "error_position": "c"},
+        ),
+        (
+            "2026 6558891",
+            "Jason Green struck out swinging, reached first on a throwing error by c (0-2 KKS)3a Nick Cote out at second "
+            "1b unassisted.",
+            {"play_type": "strikeout", "is_out": False, "outs_on_play": 1},
+        ),
+        # a strikeout or a hit that ends in a double play stays the batter's strikeout or hit
+        (
+            "2012 756329",
+            "Hein struck out swinging, hit into double play c to 1b (2-2 BBKFS) Shryock out on the play.",
+            {"play_type": "strikeout", "is_double_play": True, "outs_on_play": 2, "fielded_position": "c"},
+        ),
+        (
+            "2026 6482831",
+            "Scaldeferri struck out swinging, hit into double play c unassisted (3-2 BFBBSFS); Cameron, G. out on the "
+            "play, interference.",
+            {"play_type": "strikeout", "is_double_play": True, "outs_on_play": 2, "fielded_position": "c"},
+        ),
+        (
+            "2024 4541719",
+            "Ragsdale singled up the middle, hit into double play cf to 2b to c (0-2 KK)3a Frias advanced to third, out "
+            "on the play, assist by 2b, assist by 1b.",
+            {"play_type": "single", "is_hit": True, "is_double_play": True, "outs_on_play": 2},
+        ),
+        # a triple play whose text does not say how the ball was hit
+        (
+            "2012 756367",
+            "Vogelsang hit into triple play 3b to 2b, interference (0-1 K) Mercado out on the play Pak out on the play.",
+            {"batter": "Vogelsang", "play_type": "groundout", "hit_trajectory": None, "outs_on_play": 3},
+        ),
+        (
+            "2026 6498346",
+            "N. Grajales hit into triple play 3b to 2b to 1b3a P. Agosto out on the play3a E. Feliciano out on the play.",
+            {"play_type": "groundout", "is_double_play": False, "outs_on_play": 3, "fielded_position": "3b"},
+        ),
+        # "3a" glued to the position
+        (
+            "2018 100003",
+            "Reynolds reached on a fielding error by ss3a Hamilton advanced to second3a Zubia advanced to third.",
+            {"error_position": "ss", "runners_advanced": ["Hamilton->second", "Zubia->third"]},
+        ),
+        (
+            "2022 2167817",
+            "Jack Renwick reached on an error by ss3a Nolen Hester advanced to third.",
+            {"play_type": "reached_on_error", "error_position": "ss", "runners_advanced": ["Nolen Hester->third"]},
+        ),
+        # who fielded it: the runner's clause on a fielder's choice, one man alone, the 2026 "putout by"
+        (
+            "2012 755539",
+            "Hoelscher reached on a fielders choice Rathjen out at second ss to 2b.",
+            {"play_type": "fielders_choice", "fielded_position": "ss", "outs_on_play": 1},
+        ),
+        (
+            "2022 2168064",
+            "Duffey reached on a fielder's choice (0-1)3a Haskin out at second p to ss3a Coolahan advanced to third.",
+            {"fielded_position": "p", "outs_on_play": 1, "runners_advanced": ["Coolahan->third"]},
+        ),
+        (
+            "2012 6355422",
+            "STEWART lined into double play 1b unassisted (0-2); PERRET out on the play.",
+            {"play_type": "double_play", "fielded_position": "1b", "outs_on_play": 2},
+        ),
+        (
+            "2026 6437860",
+            "Alvarez,Noah flied out to left center putout by cf (1-2 KBK).",
+            {"play_type": "flyout", "fielded_position": "cf"},
+        ),
+        (
+            "2012 758090",
+            "Warren singled up the middle, out at second cf to c to 2b, 2 RBI Rockett scored Good scored.",
+            {"play_type": "single", "fielded_position": "cf", "outs_on_play": 1, "runs_scored": 2},
+        ),
+        # every base gained, the batter's or stealer's own included; a base is never the fielder
+        (
+            "2026 6437845",
+            "Goldenetz,Trevor singled to shallow right field (3-2 KBKBBF)3a Borgogno,Ty advanced from first base to third "
+            "base.",
+            {"fielded_position": "shallow right field", "runners_advanced": ["Borgogno,Ty->third"]},
+        ),
+        (
+            "2012 6355182",
+            "Pope stole second, advanced to third on a throwing error by c.",
+            {"play_type": "stolen_base", "fielded_position": None, "runners_advanced": ["Pope->second", "Pope->third"]},
+        ),
+        (
+            "2019 1647633",
+            "SCHULEFAND singled to left field, advanced to second on the throw, RBI LITTLE scored.",
+            {"runners_advanced": ["SCHULEFAND->second"], "scoring_runners": ["LITTLE"], "rbi": 1},
+        ),
+        (
+            "2018 103362",
+            "MONTENEGR0 reached on an error by ss, advanced to second on the throw (1-2 BKS) SILVESTRONE advanced to third "
+            "SABIDO, F. scored, unearned.",
+            {
+                "batter": "MONTENEGR0",
+                "fielded_position": None,
+                "runners_advanced": ["MONTENEGR0->second", "SILVESTRONE->third"],
+            },
+        ),
+        (
+            "2013 660000",
+            "HEALY stole second NOTT stole third, advanced to home on an error by 3b, unearned.",
+            {"runs_scored": 1, "scoring_runners": ["NOTT"]},
+        ),
+        # names
+        ("2012 756761", "delaFERAUDE grounded out to 3b.", {"batter": "delaFERAUDE", "play_type": "groundout"}),
+        (
+            "2023 2391561",
+            "S. deMayo struck out swinging (0-2 FFFS).",
+            {"batter": "S. deMayo", "play_type": "strikeout"},
+        ),
+        ("2022 g5197154", ". Minnis walked.", {"batter": ". Minnis", "play_type": "walk"}),
+        ("2023 2391566", "Peña struck out swinging (3-2 KBBFBS).", {"batter": "Peña", "outs_on_play": 1}),
+        ("2017 g4319564", "31 flied out to lf.", {"batter": "31", "play_type": "flyout"}),
+        ("2017 g4326995", "J. Challenge struck out swinging.", {"batter": "J. Challenge", "play_type": "strikeout"}),
+        (
+            "2022 g5230936",
+            "A. Williams Failed pickoff attempt, advanced to second.",
+            {"batter": "A. Williams", "play_type": "runner_advance", "runners_advanced": ["A. Williams->second"]},
+        ),
+        (
+            "2021 g5019555",
+            "Trey GOSSETT Scored, on the batted ball",
+            {"batter": "Trey GOSSETT", "runs_scored": 1, "scoring_runners": ["Trey GOSSETT"]},
+        ),
+        # a note about a review repeats an out; a real out that only says "the play" does not
+        ("2022 2174831", "The call of out at first is confirmed.", {"play_type": "other", "outs_on_play": 0}),
+        (
+            "2026 6499571",
+            "The previous call was confirmed, runner is out at 1b.",
+            {"play_type": "other", "outs_on_play": 0},
+        ),
+        ("2024 4526466", "GS is challenging the call of out at 1st.", {"play_type": "other", "outs_on_play": 0}),
+        (
+            "2012 762816",
+            "Opel out on the play, caught stealing, out at second p to 2b to 3b to ss.",
+            {"batter": "Opel", "play_type": "caught_stealing", "outs_on_play": 1},
+        ),
+        (
+            "2026 6486531",
+            "Urban,Joey out at home, c unassisted after advancing on wild pitch.",
+            {"batter": "Urban,Joey", "play_type": "out", "is_out": True, "outs_on_play": 1},
+        ),
+    ],
+)
+def test_real_rows_of_every_era(where: str, description: str, expected: dict) -> None:
+    play = _decompose(description)
+    assert {k: play[k] for k in expected} == expected, where
+
+
+def test_present_tense_rows_name_the_base_and_the_out() -> None:
+    # 2023 contest 2389633, 2022 legacy contest g5212400
+    moved, choice = decompose_college_baseball_plays(
+        [
+            {"description": "Eavenson advances to 2nd on wild pitch"},
+            {"description": "Stallings grounds into fielder's choice to shortstop Avent"},
+        ]
+    ).to_dicts()
+    assert (moved["play_type"], moved["runners_advanced"]) == ("wild_pitch", ["Eavenson->second"])
+    assert (choice["play_type"], choice["outs_on_play"]) == ("fielders_choice", 1)

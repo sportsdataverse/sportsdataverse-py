@@ -14310,8 +14310,8 @@
   group: bb-name-for-scored
   finding: bb-name-for-scored
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "r\"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\\b|stole|picked off|caught stealing)\""
-  mutant: "r\"(?:scored|advanced to|out (?:at|on|caught)\\b|stole|picked off|caught stealing)\""
+  snippet: "r\"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\\b|stole|picked off|caught stealing|failed pickoff)\""
+  mutant: "r\"(?:scored|advanced to|out (?:at|on|caught)\\b|stole|picked off|caught stealing|failed pickoff)\""
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k runner_clauses"
   expected: kill
   note: "A run-on 'Jones advanced from second base, scored.' stays in the batter clause and credits the batter."
@@ -14401,7 +14401,7 @@
   group: bb-present-tense
   finding: bb-present-tense
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "        low = _PRESENT_VERB_RE.sub(lambda m: _PRESENT_TO_PAST.get(m.group(1), m.group(1)), low)"
+  snippet: "        low = _to_past(low)"
   mutant: "        low = low"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"runner_clauses or present_tense_rows_classify\""
   expected: kill
@@ -18044,3 +18044,43 @@
   expected: kill
   note: >-
     NFL penalty yards would be decimals while college football has whole numbers.
+
+- id: bb-dropped-third-strike-counted-out
+  group: bb-play-census
+  finding: bb-play-census
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '{"is_out": not re.search(r"\breached\b", low), "strikeout_type": t}'
+  mutant: '{"is_out": True, "strikeout_type": t}'
+  test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
+  expected: kill
+  note: 'A batter who reaches on a dropped third strike counts as an out, and the half-inning ends with four.'
+
+- id: bb-strikeout-double-play-loses-the-strikeout
+  group: bb-play-census
+  finding: bb-play-census
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'and not low.startswith(("struck out", "singled", "doubled", "tripled")):'
+  mutant: 'and True:'
+  test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
+  expected: kill
+  note: 'A strikeout or hit that ends in a double play is typed double_play, so the strikeout or hit disappears.'
+
+- id: bb-error-position-keeps-separator
+  group: bb-play-census
+  finding: bb-play-census
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'em = _ERROR_POS_RE.search(joined)'
+  mutant: 'em = _ERROR_POS_RE.search(desc)'
+  test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
+  expected: kill
+  note: 'error_position reads ''ss3a'' from ''error by ss3a Rives advanced''.'
+
+- id: bb-own-advance-dropped
+  group: bb-play-census
+  finding: bb-play-census
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'name = batter if c is primary else who and who.group(1)'
+  mutant: 'name = None if c is primary else who and who.group(1)'
+  test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
+  expected: kill
+  note: 'The batter''s or base stealer''s own extra bases are missing from runners_advanced.'
