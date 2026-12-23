@@ -318,6 +318,13 @@ def prioritize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return paired + scoring[len(storage) :] + storage[len(scoring) :] + others
 
 
+def _outcome(result: dict[str, Any]) -> str:
+    label = str(result["status"])
+    if label == "error":
+        return "timeout" if "rc" in result and result["rc"] is None else "invalid"
+    return label
+
+
 def report_selection(
     selected: list[dict[str, Any]],
     results: list[tuple[dict[str, Any], dict[str, Any], str]],
@@ -327,10 +334,7 @@ def report_selection(
     seen = set()
     for row, result, _ in results:
         seen.add(row["id"])
-        label = result["status"]
-        if label == "error":
-            label = "timeout" if "rc" in result and result["rc"] is None else "invalid"
-        counts[label] += 1
+        counts[_outcome(result)] += 1
     pending = [r["id"] for r in selected if r["id"] not in seen]
     counts["untested"] = len(pending)
     print(f"SELECTION: {len(selected)} selected, " + ", ".join(f"{v} {k}" for k, v in counts.items()))
@@ -339,11 +343,19 @@ def report_selection(
     return counts
 
 
+def _checkout(root: Path) -> str:
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+
 def write_outcomes(
-    path: Path, selected: list[dict[str, Any]], results: list[tuple[dict[str, Any], dict[str, Any], str]]
+    path: Path,
+    selected: list[dict[str, Any]],
+    results: list[tuple[dict[str, Any], dict[str, Any], str]],
+    *,
+    checkout: str | None = None,
 ) -> None:
     """Match a deferred ID only to the same registry definition in a later run."""
-    statuses = {r["id"]: result["status"] for r, result, _ in results}
+    statuses = {r["id"]: _outcome(result) for r, result, _ in results}
     entries = [
         {
             "id": r["id"],
@@ -352,7 +364,9 @@ def write_outcomes(
         }
         for r in selected
     ]
-    path.write_text(json.dumps(entries) + "\n", encoding="utf-8")
+    path.write_text(
+        json.dumps({"checkout": checkout, "rows": entries} if checkout else entries) + "\n", encoding="utf-8"
+    )
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -409,6 +423,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         if not rows:  # nothing this change can break; an empty selection is not an error here
             if not (args.list or args.dry_run):
                 report_selection([], [])
+                if args.outcomes:
+                    write_outcomes(args.outcomes, [], [], checkout=_checkout(args.root))
             print(f"REGISTRY: no row touches the {len(paths)} changed path(s)")
             return 0
     selected = shard(rows, args.shard)
@@ -468,7 +484,7 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     report_selection(selected, results)
     if args.outcomes:
-        write_outcomes(args.outcomes, selected, results)
+        write_outcomes(args.outcomes, selected, results, checkout=_checkout(args.root))
     fatal = [r["id"] for r, res, v in results if v == "FAIL"]
     killed = sum(res["status"] == "killed" for _, res, _ in results)
     early = sum(v == "killed early" for _, _, v in results)

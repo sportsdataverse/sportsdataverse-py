@@ -656,3 +656,17 @@ def test_score_state_is_the_margin_at_the_snap():
         assert ng == mine.height - garbage(snap).sum()
         moved += ng != mine.height - garbage(post).sum()
     assert moved
+
+
+def test_drive_rates_count_distinct_trips_within_the_window():
+    """In Q3, 238 scored seven over two drives. Team 328 had no qualifying trips."""
+    from pathlib import Path
+
+    frame = pl.read_parquet(Path(__file__).parent / "fixtures" / "situational_snap" / "game_2025.parquet")
+    scrimmage = frame.filter(pl.col("scrimmage_play") & (pl.col("period") == 3))
+    for flag, snaps in (("rz_play", 5), ("scoring_opp", 10)):
+        qualifying = scrimmage.filter(pl.col(flag))
+        for team, expected in ((238, (snaps, 2, 7, 3.5)), (328, (0, 0, 0, None))):
+            plays = qualifying.filter(pl.col("pos_team") == team)
+            summary = situational_stats._drive_summary(plays, red_zone=flag == "rz_play")
+            assert tuple(summary[key] for key in ("plays", "trips", "points", "points_per_trip")) == expected
