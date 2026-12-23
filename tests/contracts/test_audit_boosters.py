@@ -41,8 +41,18 @@ def test_real_epv_card_cannot_move_a_training_window(tmp_path):
         dest = tmp_path / card[key]
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / card[key], dest)
+    sidecar = path.with_suffix(".card.json")
+    sidecar.write_text(json.dumps(card), encoding="utf8")
+    assert not inspect_artifact(path, tmp_path)["conflicts"]
+    # Isolate the league check from unrelated feature and round differences.
+    saved = (tmp_path / card["fit_report"]).read_bytes()
+    report = json.loads(saved)
+    report["league_id"] = "wbb"
+    (tmp_path / card["fit_report"]).write_text(json.dumps(report), encoding="utf8")
+    assert inspect_artifact(path, tmp_path)["conflicts"] == "fit report"
+    (tmp_path / card["fit_report"]).write_bytes(saved)
     card["training_seasons"].pop(0)
-    path.with_suffix(".card.json").write_text(json.dumps(card), encoding="utf8")
+    sidecar.write_text(json.dumps(card), encoding="utf8")
     assert inspect_artifact(path, tmp_path)["conflicts"] == "embedded training seasons, fit report"
 
 

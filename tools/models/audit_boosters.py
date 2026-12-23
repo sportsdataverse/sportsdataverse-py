@@ -40,13 +40,13 @@ WP = {
 }
 
 
-REPORTED = {
-    "nba/models/nba_shot_make.ubj",
-    "nba/models/nba_epv.ubj",
-    "nba/models/wnba_epv.ubj",
-    "mbb/models/mbb_epv.ubj",
-    "mbb/models/wbb_epv.ubj",
+EPV_LEAGUES = {
+    "nba/models/nba_epv.ubj": "00",
+    "nba/models/wnba_epv.ubj": "10",
+    "mbb/models/mbb_epv.ubj": "mbb",
+    "mbb/models/wbb_epv.ubj": "wbb",
 }
+REPORTED = set(EPV_LEAGUES) | {"nba/models/nba_shot_make.ubj"}
 COMPLETE = WP | REPORTED | {"cfb/models/wp_ot_reach.ubj"}
 
 
@@ -85,7 +85,8 @@ def _report_matches(card: dict, root: Path, name: str) -> bool:
         )
     splits = report["splits"]
     return (
-        report["features"] == card.get("features")
+        report.get("league_id") == EPV_LEAGUES[name]
+        and report["features"] == card.get("features")
         and report["rounds"] == card.get("num_boost_round")
         and sorted(int(s) for s, split in splits.items() if split == "train") == card.get("training_seasons")
         and splits.get(str(card.get("holdout_season"))) == "holdout"
