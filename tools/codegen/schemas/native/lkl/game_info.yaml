@@ -7,7 +7,7 @@ columns:
   type: character
 - description: ''
   name: start_date
-  type: character
+  type: date
 - description: ''
   name: start_time
   type: character

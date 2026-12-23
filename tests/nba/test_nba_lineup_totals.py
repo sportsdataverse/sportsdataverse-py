@@ -26,6 +26,7 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from polars.testing import assert_frame_equal
 
 from sportsdataverse._common.game_impact import game_lineups_used, lineup_totals_check
 from sportsdataverse.errors import LineupTotalsWarning
@@ -258,31 +259,16 @@ def test_finals_without_a_game_id_raise_the_documented_error() -> None:
         lineup_totals_check(rows, pl.DataFrame())  # an empty frame is checked too
 
 
-#: Recreating the CHI / MIL miss (an ASCII ``SUB:`` name that matches no one): game -> (side, actions).
-NAME_MISS_SHORT = {"0022500314": ("away", 7), "0022600138": ("home", 20)}
+@pytest.mark.parametrize("game_id", ["0022500314", "0022600138"])
+def test_a_folded_name_miss_is_recovered(game_id: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The CHI / MIL miss (an ASCII ``SUB:`` name for an accented player) no longer depends on the folding.
 
-
-@pytest.mark.parametrize("game_id", list(NAME_MISS_SHORT))
-def test_a_name_miss_leaves_a_flagged_short_stretch_not_a_duplicate(
-    game_id: str, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
-) -> None:
-    # Undo the name folding: the box and pbp keep the accents, the SUB line does not, as before the fix.
+    Without it the player who went off kept the slot, and once back he left 7 and 20 short rows. The incoming
+    player's own later substitution and plays now name him, so the lineups are the same either way.
+    """
+    folded = _build(game_id)["lineups"]
     monkeypatch.setattr("sportsdataverse.nba.nba_lineups._fold_name", lambda name: str(name).lower())
-    with caplog.at_level(logging.WARNING, logger="sportsdataverse.nba.nba_lineups"):
-        game = _build(game_id)
-    lineups = game["lineups"]
-    side, n_short = NAME_MISS_SHORT[game_id]
-    for s, slots in _SIDES.items():
-        known = pl.concat_list(slots).list.drop_nulls()
-        assert lineups.filter(known.list.n_unique() != known.list.len()).height == 0, s  # never one player twice
-        assert lineups.filter(known.list.len() < 5).height == (n_short if s == side else 0), s
-    assert any("no player named" in r.getMessage() for r in caplog.records)
-    assert any(
-        f"fewer than five known players on {n_short} actions of game {game_id}" in r.getMessage()
-        for r in caplog.records
-    )
-    with pytest.warns(LineupTotalsWarning, match=game_id):
-        _rows(game)
+    assert_frame_equal(_build(game_id)["lineups"], folded)
 
 
 def test_the_pbp_producer_seats_no_bench_technical() -> None:
@@ -343,3 +329,30 @@ def test_a_bench_player_seated_twice_leaves_a_flagged_short_stretch(
     )
     with pytest.warns(LineupTotalsWarning, match="0022500595"):
         _rows(game)
+
+
+def test_rotation_missing_trailing_cell_preserves_the_supplied_fields():
+    raw = _raw("0022500232", "gamerotation")
+    team = raw["resultSets"][0]
+    original = parse_rotation_resultsets(raw)[team["name"]][0]
+    team["rowSet"][0].pop()
+    partial = parse_rotation_resultsets(raw)[team["name"]][0]
+    assert partial == {key: original[key] for key in team["headers"][:-1]}
+
+
+def test_prediction_requires_one_coefficient_per_design_column():
+    from dataclasses import replace
+
+    import numpy as np
+
+    from sportsdataverse.nba.nba_model_validation import RidgeRapmModel, predict_points
+    from sportsdataverse.nba.nba_rapm import build_rapm_design
+
+    design, target, _ = build_rapm_design(_build("0022500232")["possessions"])
+    fit = RidgeRapmModel().fit(design, target)
+    expected = np.asarray(design @ fit.coef) + fit.intercept
+    assert expected.shape == target.shape and len(target) > 0
+    np.testing.assert_array_equal(predict_points(design, fit), expected)
+    for bad in (fit.coef[:-1], fit.coef[:, None]):
+        with pytest.raises(ValueError, match="one coefficient"):
+            predict_points(design, replace(fit, coef=bad))

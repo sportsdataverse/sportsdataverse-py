@@ -1,0 +1,172 @@
+{
+ "data": {
+  "players": [
+   {
+    "games": [
+     {
+      "gameId": "nfl.g.20261227012",
+      "status": "PREGAME",
+      "startDate": "2026-12-27-06:00",
+      "startTime": "2026-12-27T15:25:00-06:00",
+      "gameOddsSummary": {
+       "pregameOddsDisplay": "-3.0, O/U 47",
+       "favoriteId": "nfl.t.25",
+       "underdogTeamPredictedScore": 22.0,
+       "favoriteTeamPredictedScore": 25.0
+      },
+      "activePropBets": [],
+      "closedPropBets": [],
+      "league": {
+       "shortName": "NFL",
+       "fullName": "nfl"
+      },
+      "homeTeam": {
+       "teamId": "nfl.t.12",
+       "abbreviation": "KC",
+       "displayName": "Kansas City",
+       "nickname": "Chiefs",
+       "fullName": "Kansas City Chiefs",
+       "location": "Kansas City",
+       "primaryColor": "e31837",
+       "secondaryColor": "ffb612",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/STbykf70ZDmq0Zl7_z5.iA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_KC.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/JHDggHppM_rIP5uAK0a4bQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_KC_wbg.png"
+       }
+      },
+      "awayTeam": {
+       "teamId": "nfl.t.25",
+       "abbreviation": "SF",
+       "displayName": "San Francisco",
+       "nickname": "49ers",
+       "fullName": "San Francisco 49ers",
+       "location": "San Francisco",
+       "primaryColor": "aa0000",
+       "secondaryColor": "b3995d",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/qUYsXXSgVvtJdQT5QYs6oQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/GA6m2DmgzGjzBlkesaCXjw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwO3c9NjA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_SF_wbg.png"
+       }
+      },
+      "gameLineSixPack": [
+       {
+        "id": 257463535,
+        "name": "Game Matchup Total",
+        "status": "AVAILABLE",
+        "type": "OVER_UNDER",
+        "period": "FULL_GAME",
+        "eventState": "PREGAME",
+        "baseCategory": "TOTALS",
+        "options": [
+         {
+          "id": 787954465,
+          "name": "Over 47",
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "shortName": "O 47",
+          "displayName": "O 47",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "key": "over",
+            "value": "47"
+           }
+          ],
+          "stakePercentage": "75.08",
+          "wagerPercentage": "77.66",
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670754577&context=playbook-yahoo-quickslip"
+         },
+         {
+          "id": 787954466,
+          "name": "Under 47",
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "shortName": "U 47",
+          "displayName": "U 47",
+          "status": "AVAILABLE",
+          "teamIds": [],
+          "isCorrect": null,
+          "optionDetails": [
+           {
+            "key": "under",
+            "value": "47"
+           }
+          ],
+          "stakePercentage": "24.92",
+          "wagerPercentage": "22.34",
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670754575&context=playbook-yahoo-quickslip"
+         }
+        ]
+       },
+       {
+        "id": 257463536,
+        "name": "Game Matchup Moneyline",
+        "status": "AVAILABLE",
+        "type": "MONEY_LINE",
+        "period": "FULL_GAME",
+        "eventState": "PREGAME",
+        "baseCategory": "MONEY_LINE",
+        "options": [
+         {
+          "id": 787954467,
+          "name": "Kansas City",
+          "americanOdds": 150,
+          "decimalOdds": "2.500",
+          "shortName": "+150",
+          "displayName": "+150",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.12"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "stakePercentage": "22.93",
+          "wagerPercentage": "9.99",
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670754572&context=playbook-yahoo-quickslip"
+         },
+         {
+          "id": 787954468,
+          "name": "San Francisco",
+          "americanOdds": -181,
+          "decimalOdds": "1.552",
+          "shortName": "-181",
+          "displayName": "-181",
+          "status": "AVAILABLE",
+          "teamIds": [
+           "nfl.t.25"
+          ],
+          "isCorrect": null,
+          "optionDetails": [],
+          "stakePercentage": "77.07",
+          "wagerPercentage": "90.01",
+          "betSlipUrl": "https://playbookbot.com/books/consensus/passthrough?deeplinkId%5B0%5D=ML2670754571&context=playbook-yahoo-quickslip"
+         }
+        ]
+       }
+      ],
+      "firstQuarterSixPack": [],
+      "secondQuarterSixPack": [],
+      "thirdQuarterSixPack": [],
+      "fourthQuarterSixPack": [],
+      "firstHalfSixPack": [],
+      "secondHalfSixPack": [],
+      "firstPeriodSixPack": [],
+      "secondPeriodSixPack": [],
+      "thirdPeriodSixPack": [],
+      "fiveInningsSixPack": [],
+      "gameNotes": []
+     }
+    ],
+    "playerId": "nfl.p.26686",
+    "displayName": "Travis Kelce"
+   }
+  ]
+ },
+ "extensions": {}
+}

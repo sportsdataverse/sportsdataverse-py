@@ -801,6 +801,7 @@ from sportsdataverse.mbb import (
     mbb_prediction_constants,
     mbb_pregame_projection,
     mbb_rapm,
+    mbb_rating_sources,
     mbb_ratings,
     mbb_schedule,
     mbb_season_producers,

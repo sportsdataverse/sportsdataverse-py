@@ -30,6 +30,27 @@ release assets they are named after, for the v3-placement finals; the tests serv
 | `mbb_401830342.json.gz` | hoopR-mbb-raw, 2025-11-15 UTU @ MVSU, double overtime | 2OT end-of-period seconds; RegularTimeOut |
 | `nba_401910002.json.gz` | live `espn_nba_pbp(raw=True)`-shape capture of the Site v2 summary, 2026-11-19 (one request), 2026-11-17 NY @ TOR, gzipped, untrimmed | Mikal Bridges' missed "Heave Jump Shot" (Q2, 0.1 left): the official box leaves it out of FGA / 3PA, so the splits must too |
 | `nba_260312029.json.gz` | hoopR-nba-raw, 2006-03-12 PHI @ MEM | "Memphis ... timeout" contains "phi" (team-name substring match) |
+| `wnba_230830006.json.gz` | wehoop-wnba-raw, 2003-08-31 MIN @ LOS (copied 2026-12-22) | "Kicked Ball" and "Lane Violation" rows |
+| `wnba_320913006.json.gz` | wehoop-wnba-raw, 2012-09-14 CHI @ LA (copied 2026-12-22) | one of 41 games (2012-09-12 to 10-02) whose fouls and turnovers are typed as shots |
+| `nba_260110030.json.gz` | hoopR-nba-raw, 2006-01-11 HOU @ CHA (copied 2026-12-22) | ESPN leaves out Bernard Robinson Jr, so the other player on his plays sits in slot 1 |
+| `nba_271118019.json.gz` | hoopR-nba-raw, 2007-11-18 BOS @ ORL (copied 2026-12-22) | "illegal defense" typed Defensive Goaltending; missed threes with no value field |
+| `nba_400974443.json.gz` | hoopR-nba-raw, 2017-10-20 CLE @ MIL (copied 2026-12-22) | "enters the game for X" with the player coming in left out: the one slot is X, who goes out |
+| `wnba_401104923.json.gz` | wehoop-wnba-raw, 2019-05-31 CON @ LA (copied 2026-12-22) | the same in the WNBA |
+| `nba_220416024.json.gz` | hoopR-nba-raw, 2002-04-16 PHX @ SA (copied 2026-12-22) | the text's "Iakovos Tsakalidis" is the box score's Jake, who comes in for Jake Voskuhl |
+| `nba_260424014.json.gz` | hoopR-nba-raw, 2006-04-25 CHI @ MIA (copied 2026-12-22) | "Michael Doleac ... (Mike Sweetney ...)": the box score's Sweetney is a Michael too |
+| `nba_400278282.json.gz` | hoopR-nba-raw, 2013-01-15 OKC @ PHX (copied 2026-12-22) | "makes two point shot" typed "Offensive Rebound", and its rebound typed as the shot |
+| `nba_400278496.json.gz` | hoopR-nba-raw, 2013-02-14 SA @ CLE (copied 2026-12-22) | a missed shot typed "Substitution", with the substitution's players in the slots |
+| `nba_400578573.json.gz` | hoopR-nba-raw, 2014-12-06 CLE @ TOR (copied 2026-12-22) | "possession lost ball turnoverLeBron James": the stealer's name glued on |
+| `wnba_240904001.json.gz` | wehoop-wnba-raw, 2004-09-04 TUL @ CHA (copied 2026-12-22) | Charlotte Smith-Taylor plays for Charlotte |
+| `mbb_401174992.json.gz` | hoopR-mbb-raw, 2020-02-02 SDST @ WIU (copied 2026-12-22) | "Matthew Mims made ... Assisted by Matt Dentlinger": the box score has Matt Mims |
+| `mbb_401373733.json.gz` | hoopR-mbb-raw, 2022-02-20 CSUF @ CSUN (copied 2026-12-22) | "Foul on CSU Northridge": a team its own columns call Cal State Northridge |
+| `wbb_283212509.json.gz` | wehoop-wbb-raw, 2008-11-16 IUPU @ PUR (copied 2026-12-22) | "Foul on Nicole James" typed "Offensive Rebound" |
+| `nba_400277783.json.gz` | hoopR-nba-raw, 2012-11-08 DET @ SAC (copied 2026-12-22) | made shots typed Offensive Rebound; "1 of 1" free throws typed "1 of 2" |
+| `mbb_320140036.json.gz` | hoopR-mbb-raw, 2012-01-15 TCU @ CSU (copied 2026-12-22) | free throws and turnovers typed End Game or as shots |
+| `mbb_400991199.json.gz` | hoopR-mbb-raw, 2018-02-18 MONM @ SIE (copied 2026-12-22) | one of 244 games whose plays are all typed "Not Available" |
+| `wbb_310630130.json.gz` | wehoop-wbb-raw, 2011-03-04 ILL @ MICH (copied 2026-12-22) | a box score that lists part of each team: players named only in the text |
+| `wbb_320320251.json.gz` | wehoop-wbb-raw, 2012-02-02 KSU @ TEX (copied 2026-12-22) | rebounds, turnovers and free throws under another play's type |
+| `wbb_401720128.json.gz` | wehoop-wbb-raw, 2025-02-15 SUU @ UVU (copied 2026-12-22) | "MadeFreeThrow" rows with `shooting_play` false |
 | `published_coordinates.parquet` | the released pbp parquet of each captured game, from the local data-repo checkouts on 2026-10-12: hoopR-nba-data `nba/pbp/parquet/play_by_play_{2006,2024}.parquet` (545f0e9a, d15bb9ce), wehoop-wnba-data `wnba/pbp/parquet/play_by_play_{2017,2024}.parquet` (8fea183e), hoopR-mbb-data `mbb/pbp/parquet/play_by_play_{2026,2024}.parquet` (f24a256d, 013176f8), wehoop-wbb-data `wbb/pbp/parquet/play_by_play_2024.parquet` (6cb2cb4a); columns `league`, `game_id`, `id` (Int64) and `coordinate_{x,y}{,_raw}` (Float64), 3,304 rows, games 260312029 401585607 400927398 401726992 401830342 401856600 401638645 401637613 | the CI oracle for the hoopR / wehoop coordinate transform (R844-8); equal row for row except the MBB / WBB free throws R844-3 moves onto the line |
 | `wbb_400509734.json.gz` | wehoop-wbb-raw `wbb/json/raw/400509734.json` at f6e7d5dc34 (captured 2023-04-09), 2013-11-08 ARIZ @ IONA, gzipped, plays untrimmed | 2013-14 halves era (two 20:00 halves) plus an overtime; ESPN ships no coordinates that season (R841-2) |
 | `wnba_400927398.json.gz` | wehoop-wnba-raw, 2017-05-14 CHI @ MIN | two team timeouts whose text names no team (" Full timeout") |

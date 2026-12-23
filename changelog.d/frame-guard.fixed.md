@@ -1,0 +1,2 @@
+- **Parsers:** Preserve pandas and Polars return types and distinguish bad provider data from reader failures. (#1855)
+- **MBB:** Include the season rating sources module in the declared exports. (#1855)

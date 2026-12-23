@@ -33,34 +33,34 @@ League game log.
 
 | col_name | type | description |
 |---|---|---|
-| `season_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
-| `game_id` | String |  |
+| `season_id` | String | Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `game_date` | String |  |
 | `matchup` | String |  |
 | `wl` | String |  |
-| `min` | Int64 |  |
-| `fgm` | Int64 |  |
-| `fga` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `min` | Int64 | Minutes played in the game. |
+| `fgm` | Int64 | Field goals made in the game. |
+| `fga` | Int64 | Field goals attempted in the game. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Int64 | Three-point field goals made. |
 | `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Int64 |  |
-| `fta` | Int64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Int64 |  |
-| `dreb` | Int64 |  |
-| `reb` | Int64 |  |
-| `ast` | Int64 |  |
-| `stl` | Int64 |  |
-| `blk` | Int64 |  |
-| `tov` | Int64 |  |
-| `pf` | Int64 |  |
-| `pts` | Int64 |  |
-| `plus_minus` | Int64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Int64 | Free throws made in the game. |
+| `fta` | Int64 | Free throws attempted in the game. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Int64 | Offensive rebounds in the game. |
+| `dreb` | Int64 | Defensive rebounds in the game. |
+| `reb` | Int64 | Total rebounds in the game. |
+| `ast` | Int64 | Assists in the game. |
+| `stl` | Int64 | Steals in the game. |
+| `blk` | Int64 | Blocked shots in the game. |
+| `tov` | Int64 | Turnovers in the game. |
+| `pf` | Int64 | Personal fouls committed in the game. |
+| `pts` | Int64 | Points scored in the game. |
+| `plus_minus` | Int64 | Points scored minus points allowed over the minutes the row covers. |
 | `video_available` | Int64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -104,30 +104,30 @@ League leaders.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player` | String |  |
-| `team_id` | Int64 |  |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `team` | String |  |
-| `gp` | Int64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `min` | Float64 | Minutes played, in the unit `per_mode48` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode48` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode48` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
-| `tov` | Float64 |  |
-| `pts` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode48` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode48` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode48` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode48` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode48` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode48` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode48` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode48` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode48` selects. |
+| `pts` | Float64 | Points scored, in the unit `per_mode48` selects. |
 | `eff` | Float64 |  |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -193,9 +193,9 @@ League lineup viz.
 |---|---|---|
 | `group_id` | String |  |
 | `group_name` | String | The lineup's five players as a ' - ' separated string of abbreviated names. |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `min` | Float64 |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
 | `off_rating` | Float64 | Points scored per 100 possessions with the lineup on the floor (offensive rating). |
 | `def_rating` | Float64 | Points allowed per 100 possessions with the lineup on the floor (defensive rating). |
 | `net_rating` | Float64 |  |
@@ -273,38 +273,38 @@ League player on details.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `vs_player_id` | Int64 | Stats API identifier for vs player identifier associated with this NBA or WNBA Stats row. |
 | `vs_player_name` | String | Display name for vs player name associated with this NBA or WNBA Stats row. |
 | `court_status` | String | Indicates whether the compared player was on court or off court for the split row. |
-| `gp` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
-| `w_pct` | Float64 |  |
-| `min` | Float64 |  |
-| `fgm` | Float64 |  |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
+| `w_pct` | Float64 | Share of the row's games won, 0 to 1. |
+| `min` | Float64 | Minutes played, in the unit `per_mode_detailed` selects. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_detailed` selects. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_detailed` selects. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Float64 |  |
-| `dreb` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `tov` | Float64 |  |
-| `stl` | Float64 |  |
-| `blk` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_detailed` selects. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_detailed` selects. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_detailed` selects. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_detailed` selects. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_detailed` selects. |
+| `ast` | Float64 | Assists, in the unit `per_mode_detailed` selects. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_detailed` selects. |
+| `stl` | Float64 | Steals, in the unit `per_mode_detailed` selects. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_detailed` selects. |
 | `blka` | Float64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Float64 |  |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_detailed` selects. |
 | `pfd` | Float64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Float64 |  |
-| `plus_minus` | Float64 |  |
+| `pts` | Float64 | Points scored, in the unit `per_mode_detailed` selects. |
+| `plus_minus` | Float64 | Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects. |
 | `gp_rank` | Int64 | Rank for games played within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `w_rank` | Int64 | Rank for wins within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `l_rank` | Int64 | Rank for losses within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
@@ -372,9 +372,9 @@ League standings v3.
 |---|---|---|
 | `league_id` | String | League identifier used in compact NBA Stats schedule and scoreboard result sets. |
 | `season_id` | String | Stats API identifier for seasonid associated with this NBA or WNBA Stats row. |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_slug` | String | URL slug for teamslug used by NBA or WNBA Stats pages. |
 | `conference` | String |  |
 | `conference_record` | String | NBA or WNBA Stats value for conferencerecord in the leaguestandingsv3 result set. |

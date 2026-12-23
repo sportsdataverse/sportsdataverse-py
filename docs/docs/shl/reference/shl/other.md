@@ -341,8 +341,8 @@ Play-by-play events with shot coordinates (2023/24 on).
 | `home_goals` | Int64 | Home goals after this event (running score). |
 | `away_goals` | Int64 | Away goals after this event (running score). |
 | `is_empty_net_goal` | Boolean | Whether the goal went into an empty net. |
-| `pop_player_ids` | String | isa ids of the scoring side's players on the ice for the goal (List[Int64]). |
-| `nep_player_ids` | String | isa ids of the conceding side's players on the ice for the goal (List[Int64]). |
+| `pop_player_ids` | List | isa ids of the scoring side's players on the ice for the goal (List[Int64]). |
+| `nep_player_ids` | List | isa ids of the conceding side's players on the ice for the goal (List[Int64]). |
 | `assist1_player_id` | Int64 | isa id of the first assist. |
 | `assist1_first_name` | String | First assist: given name. |
 | `assist1_family_name` | String | First assist: surname. |

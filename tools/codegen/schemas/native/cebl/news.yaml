@@ -10,7 +10,7 @@ columns:
   type: character
 - description: ''
   name: published_at_utc
-  type: character
+  type: datetime
 - description: ''
   name: image_url
   type: character

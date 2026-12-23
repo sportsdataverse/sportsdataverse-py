@@ -1,0 +1,19 @@
+{
+  "model_type": "mlb_stuff_plus",
+  "features": [
+    "velo_z",
+    "spin_z",
+    "pfx_x_z",
+    "pfx_z_z",
+    "release_pos_x_z",
+    "release_pos_z_z",
+    "extension_z"
+  ],
+  "num_boost_round": 400,
+  "sha256": "24d75a830838824a44391952bec10f4754f7baa2e833cda0a07bf172e24bc4e1",
+  "training_seasons": [
+    2023
+  ],
+  "fitting_script": "tools/models/mlb_pitching/fit_stuff_plus.py",
+  "source": "Thirty-pitcher corpus in retained trainer. No independent holdout declared."
+}

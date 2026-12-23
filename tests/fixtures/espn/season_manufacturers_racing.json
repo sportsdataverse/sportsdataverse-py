@@ -1,0 +1,14 @@
+{
+ "count": 347,
+ "pageIndex": 1,
+ "pageSize": 1000,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/manufacturers/0?lang=en&region=us"
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/manufacturers/5?lang=en&region=us"
+  }
+ ]
+}

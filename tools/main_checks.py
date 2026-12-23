@@ -59,7 +59,7 @@ def main():
     runs = api("actions/workflows/tests.yml/runs?branch=main&event=push&per_page=100")["workflow_runs"]
     print("### Main integration history")
     print("Offline and whole-game jobs on the same push attempt. Live data is separate.\n")
-    print("| Revision | Status | Queue delay | Run |\n|---|---|---|---|")
+    print("| Revision | Status | Workflow startup | Run |\n|---|---|---|---|")
     for distance, sha, state, run in history(commits, runs, jobs):
         delay = link = "—"
         if run:

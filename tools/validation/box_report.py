@@ -1,0 +1,321 @@
+"""Weekly report: how often the newest season's plays add up to the official box score. Report only.
+
+Covers the sources with no floor in the weekly cron: NBA.com, WNBA.com, NHL.com, PWHL, NCAA baseball and
+ESPN's NFL players. The arithmetic is ``checks/boxscore_parity_sources.py``. Nothing here can fail a run: a
+source that cannot be read is a row that says so. Pass marks can be set once a month of reports exists.
+
+Run it by hand (needs ``gh``)::
+
+    python -m tools.validation.box_report --out box_report.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import subprocess
+import tempfile
+from datetime import date
+from pathlib import Path
+from typing import Any, Callable
+
+import polars as pl
+
+from tools.validation.checks import boxscore_parity_sources as src
+
+c = pl.col
+REPO = "sportsdataverse/sportsdataverse-data"
+_TEAM = ["game_id", "team_id"]
+_PLAYER = ["game_id", "team_id", "player_id"]
+#: One graded level: our box, the official box, the stats to grade.
+Pair = tuple[pl.DataFrame, pl.DataFrame, list[str]]
+
+_V3 = {
+    "points": "points",
+    "fgm": "field_goals_made",
+    "fga": "field_goals_attempted",
+    "fg3m": "three_pointers_made",
+    "fg3a": "three_pointers_attempted",
+    "ftm": "free_throws_made",
+    "fta": "free_throws_attempted",
+    "oreb": "rebounds_offensive",
+    "dreb": "rebounds_defensive",
+    "ast": "assists",
+    "stl": "steals",
+    "blk": "blocks",
+    "tov": "turnovers",
+    "pf": "fouls_personal",
+}
+
+
+def _v3(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[str, Pair]:
+    ours_team, ours_player = src.stats_v3_box(plays)
+    stats = [c(v).alias(k) for k, v in _V3.items()]
+    played = ~c("minutes").fill_null("").is_in(["", "0:00", "00:00"])
+    official_team = team.select(*_TEAM, *stats)
+    official_player = player.filter(played).select(*_TEAM, player_id="person_id", *stats)
+    return {"team": (ours_team, official_team, list(_V3)), "player": (ours_player, official_player, list(_V3))}
+
+
+def _nhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[str, Pair]:
+    ours_team, ours_player = src.nhl_box(plays)
+    team, player = (f.drop("team_id").rename({"team_abbrev": "team_id"}) for f in (team, player))
+    return {
+        "team": (ours_team, team, [s for s in src.NHL_SKATER if s != "assists"]),
+        "player": (ours_player, player, src.NHL_SKATER),
+    }
+
+
+def _pwhl(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[str, Pair]:
+    ours_team, ours_player = src.pwhl_box(plays)
+    return {
+        "team": (
+            ours_team,
+            team.rename({"assist_count": "assists"}),
+            [s for s in src.PWHL_SKATER if s != "blocked_shots"],
+        ),
+        "player": (ours_player, player.with_columns(c("player_id").cast(pl.Int64)), src.PWHL_SKATER),
+    }
+
+
+def _college_baseball(plays: pl.DataFrame, stats: pl.DataFrame) -> dict[str, Pair]:
+    ours_team, ours_player = src.ncaa_baseball_box(plays)
+    team, player = src.ncaa_baseball_official_box(stats)
+    names = list(src.NCAA_BATTING)
+    return {"team": (ours_team, team, names), "player": (ours_player, player, names)}
+
+
+def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
+    _, ours = src.espn_nfl_box(plays)
+
+    def part(i: int) -> pl.Expr:
+        return c("completions/passingAttempts").str.split("/").list.get(i, null_on_oob=True)
+
+    groups: dict[str, dict[str, pl.Expr]] = {
+        "passing": {
+            "completions": part(0),
+            "pass_attempts": part(1),
+            "pass_yards": c("passingYards"),
+            "pass_tds": c("passingTouchdowns"),
+            "interceptions": c("interceptions"),
+        },
+        "rushing": {
+            "carries": c("rushingAttempts"),
+            "rush_yards": c("rushingYards"),
+            "rush_tds": c("rushingTouchdowns"),
+        },
+        "receiving": {
+            "receptions": c("receptions"),
+            "rec_yards": c("receivingYards"),
+            "targets": c("receivingTargets"),
+        },
+    }
+    official: pl.DataFrame | None = None
+    for group, cols in groups.items():
+        rows = box.filter((c("category") == group) & c("athlete_id").is_not_null()).select(
+            *_TEAM, player_id="athlete_id", **{k: v.cast(pl.Int64) for k, v in cols.items()}
+        )
+        official = rows if official is None else official.join(rows, on=_PLAYER, how="full", coalesce=True)
+    assert official is not None
+    return {"player": (ours, official, src.ESPN_NFL)}
+
+
+#: Name -> (release tags, plays first; the function that lines our box up with the official one).
+SOURCES: dict[str, tuple[list[str], Callable[..., dict[str, Pair]]]] = {
+    "NBA.com": (["nba_stats_pbp", "nba_stats_team_boxscores", "nba_stats_player_boxscores"], _v3),
+    "WNBA.com": (["wnba_stats_pbp", "wnba_stats_team_boxscores", "wnba_stats_player_boxscores"], _v3),
+    "NHL.com": (["nhl_pbp_full", "nhl_team_boxscores", "nhl_skater_boxscores"], _nhl),
+    "PWHL": (["pwhl_pbp", "pwhl_team_boxscores", "pwhl_skater_boxscores"], _pwhl),
+    "NCAA baseball": (["ncaa_baseball_pbp", "ncaa_baseball_player_stats"], _college_baseball),
+    "ESPN NFL players": (["espn_nfl_pbp", "espn_nfl_player_box"], _nfl),
+}
+
+
+def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
+    """Rate each level over the games both sides have: a game not published yet on one side is not a miss.
+
+    Args:
+        pairs: Level name ("team", "player") to our box, the official box and the stats.
+
+    Returns:
+        Per level: ``games`` graded; ``games_without_plays`` and ``games_without_box``, the games only one side
+        has; ``repeated_rows``, official rows for a key already seen (the last one is graded); ``ours_only``, numbers
+        other than 0 for which the official box has no row or no value; ``stats_without_numbers``, stats it never
+        fills; ``exact_pct`` over every number and ``nonzero_exact_pct`` without those that are 0 on both sides, the
+        honest rate for a stat most players have 0 of; and ``stats``, the same per stat. A level that cannot be
+        rated has ``error`` and the counts only.
+    """
+    out: dict[str, Any] = {}
+    for level, (ours, official, stats) in pairs.items():
+        key = _TEAM if level == "team" else _PLAYER
+        held, wanted = set(ours["game_id"].unique()), set(official["game_id"].unique())
+        shared = c("game_id").is_in(list(held & wanted))
+        ours, both = ours.filter(shared), official.filter(shared)
+        graded = both.unique(key, keep="last", maintain_order=True)
+        gaps: dict[str, Any] = {
+            "games": len(held & wanted),
+            "games_without_plays": len(wanted - held),
+            "games_without_box": len(held - wanted),
+            "repeated_rows": both.height - graded.height,
+            "ours_only": 0,
+        }
+        if graded.is_empty():
+            out[level] = {"error": "no game is on both sides", **gaps}
+            continue
+        rates = src.compare(ours, graded, key, stats)
+        # no official row, or a row without the value: neither is in the rates
+        beside = ours.join(graded.select(*key, *(c(s).alias(f"{s}_box") for s in stats)), on=key, how="left")
+        gaps["ours_only"] = sum(beside.filter((c(s).fill_null(0) != 0) & c(f"{s}_box").is_null()).height for s in stats)
+        if rates.is_empty():
+            out[level] = {"error": "the official box has no numbers", **gaps}
+            continue
+        nonzero = rates.filter(c("nonzero_n") > 0)
+        out[level] = {
+            **gaps,
+            "stats_without_numbers": [s for s in stats if s not in set(rates["stat"])],
+            "exact_pct": 100.0 * rates["exact"].sum() / rates["n"].sum(),
+            "nonzero_exact_pct": (nonzero["nonzero_exact_pct"] * nonzero["nonzero_n"]).sum()
+            / nonzero["nonzero_n"].sum()
+            if nonzero.height
+            else None,
+            "stats": {
+                r["stat"]: {k: r[k] for k in ("n", "exact_pct", "nonzero_n", "nonzero_exact_pct")}
+                for r in rates.iter_rows(named=True)
+            },
+        }
+    return out
+
+
+def _gh(*args: str) -> str:
+    return subprocess.run(["gh", *args], check=True, capture_output=True, encoding="utf-8", timeout=300).stdout
+
+
+def newest_season(assets: list[list[str]]) -> tuple[int, list[str], int]:
+    """The newest season every release has, its file in each, and the newest season any release has.
+
+    Args:
+        assets: Asset names of each release.
+
+    Returns:
+        The season, one file name per release, and the newest season of any: later than the first when a
+        release has stopped.
+
+    Raises:
+        FileNotFoundError: If no season is in all of them.
+    """
+    found = [{int(m[1]): n for n in names if (m := re.search(r"_(\d{4})\.parquet$", n))} for names in assets]
+    shared = set.intersection(*(set(f) for f in found))
+    if not shared:
+        raise FileNotFoundError("no season is in every release")
+    return max(shared), [f[max(shared)] for f in found], max(max(f) for f in found)
+
+
+def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
+    names = [
+        _gh("release", "view", t, "-R", REPO, "--json", "assets", "--jq", ".assets[].name").splitlines() for t in tags
+    ]
+    season, files, newest = newest_season(names)
+    frames = []
+    for tag, name in zip(tags, files):
+        _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(folder / tag), "--clobber")
+        frames.append(pl.read_parquet(folder / tag / name))
+    return season, frames, newest
+
+
+_GAPS = {
+    "games_without_plays": "games without plays",
+    "games_without_box": "games without a box",
+    "repeated_rows": "repeated official rows",
+    "ours_only": "numbers only in our box",
+}
+
+
+def _pct(value: float, digits: int) -> str:
+    """Rounded down, so only a rate with no miss reads 100."""
+    return f"{math.floor(value * 10**digits + 1e-6) / 10**digits:.{digits}f}%"
+
+
+def markdown(report: dict[str, Any]) -> str:
+    """The report as one table: a row per source and level, with its weakest stat and what could not be graded.
+
+    The rates leave out numbers that are 0 on both sides: those match by themselves and hide a stat that is
+    never right.
+
+    Args:
+        report: What :func:`main` writes.
+
+    Returns:
+        GitHub markdown.
+    """
+    lines = [
+        f"### Box scores rebuilt from the plays, {report['date']} (report only)",
+        "",
+        "Share of the numbers that are equal in both boxes, leaving out those that are 0 in both.",
+        "",
+        "| Source | Season | Level | Games | Exact | Weakest stat | Not graded |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, r in report["sources"].items():
+        if "error" in r:
+            lines.append(f"| {name} | | | | | | {r['error']} |")
+            continue
+        for level, g in r["levels"].items():
+            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
+            if "error" in g:
+                said = ", ".join([g["error"], *gaps])
+                lines.append(f"| {name} | {r['season']} | {level} | {g['games']:,} | | | {said} |")
+                continue
+            rated = {s: v["nonzero_exact_pct"] for s, v in g["stats"].items() if v["nonzero_n"]}
+            low = min(rated, key=rated.__getitem__) if rated else None
+            if g["stats_without_numbers"]:
+                gaps.append(f"no official numbers: {', '.join(g['stats_without_numbers'])}")
+            if r.get("newest", r["season"]) > r["season"]:
+                gaps.append(f"{r['newest']} is not in every release")
+            exact = _pct(g["nonzero_exact_pct"], 2) if rated else "all 0"
+            weakest = f"{low} {_pct(rated[low], 1)}" if low else ""
+            lines.append(
+                f"| {name} | {r['season']} | {level} | {g['games']:,} | {exact} | {weakest} | {', '.join(gaps)} |"
+            )
+    return "\n".join(lines) + "\n"
+
+
+def _write(report: dict[str, Any], out: Path) -> None:
+    """Write the JSON and, beside it, the table. Each file is swapped in whole: a stopped run leaves no half file."""
+    for path, text in ((out, json.dumps(report, indent=1)), (out.with_suffix(".md"), markdown(report))):
+        part = path.with_name(path.name + ".part")
+        part.write_text(text, encoding="utf-8")
+        part.replace(path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Grade every source and print the table. Always returns 0.
+
+    The JSON and the table (same name, ``.md``) are rewritten after each source. A source the run was stopped
+    before says so, and ``complete`` stays false until the last one is done.
+    """
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, required=True, help="where to write the JSON report")
+    args = parser.parse_args(argv)
+    waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
+    report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
+    _write(report, args.out)
+    for name, (tags, build) in SOURCES.items():
+        try:
+            with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+                season, frames, newest = _load(tags, Path(folder))
+                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(build(*frames))}
+        except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
+            said = str(getattr(e, "stderr", None) or e).strip().splitlines()
+            report["sources"][name] = {
+                "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
+            }
+        report["complete"] = name == list(SOURCES)[-1]
+        _write(report, args.out)
+    print(markdown(report))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

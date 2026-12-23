@@ -371,6 +371,14 @@ def _column_type(dtype: pl.DataType) -> str:
         return _NUMERIC_KINDS[0]
     if dtype.is_float():
         return _NUMERIC_KINDS[1]
+    if dtype == pl.Date:
+        return "date"
+    if dtype == pl.Datetime:
+        return "datetime"
+    if dtype == pl.List:
+        return "list"
+    if dtype == pl.Struct:
+        return "struct"
     return "character"
 
 

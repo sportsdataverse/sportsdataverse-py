@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1226,
+      "value": 1230,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1183,
+      "value": 1187,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -480,6 +480,7 @@
       "sportsdataverse/_xgb.py",
       "sportsdataverse/analytics/__init__.py",
       "sportsdataverse/analytics/basketball_percentiles.py",
+      "sportsdataverse/analytics/chain_maps.py",
       "sportsdataverse/analytics/defense_vs_position.py",
       "sportsdataverse/analytics/metric_curves.py",
       "sportsdataverse/analytics/paper_index.py",
@@ -635,6 +636,7 @@
       "sportsdataverse/boxing/open_boxing_runtime.py",
       "sportsdataverse/cache.py",
       "sportsdataverse/cfb/__init__.py",
+      "sportsdataverse/cfb/_box.py",
       "sportsdataverse/cfb/_end_state.py",
       "sportsdataverse/cfb/_epa.py",
       "sportsdataverse/cfb/_ncaa_game.py",
@@ -955,6 +957,7 @@
       "sportsdataverse/mbb/mbb_prediction_constants.py",
       "sportsdataverse/mbb/mbb_pregame_projection.py",
       "sportsdataverse/mbb/mbb_rapm.py",
+      "sportsdataverse/mbb/mbb_rating_sources.py",
       "sportsdataverse/mbb/mbb_ratings.py",
       "sportsdataverse/mbb/mbb_recruiting_projection.py",
       "sportsdataverse/mbb/mbb_schedule.py",
@@ -1152,6 +1155,7 @@
       "sportsdataverse/nbagl/nbagl_stats_parsers.py",
       "sportsdataverse/nbagl/nbagl_stats_runtime.py",
       "sportsdataverse/nfl/__init__.py",
+      "sportsdataverse/nfl/_box_tables.py",
       "sportsdataverse/nfl/_nfl_fourth_down_ot.py",
       "sportsdataverse/nfl/_ot_wp.py",
       "sportsdataverse/nfl/cache.py",
@@ -1631,7 +1635,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,226 explicit mypy targets, including 1,183 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,230 explicit mypy targets, including 1,187 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

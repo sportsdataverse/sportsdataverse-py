@@ -390,11 +390,15 @@ def protect_mypy_additions(root: Path) -> None:
         raise ValueError(f"missing mypy targets: {missing}")
     total = len(targets)
     handwritten = len(targets.intersection(handwritten_files(root)))
+    # Two branches can each add one path and make the same count edit.
+    # Git retains both paths but only one increment when merging them.
+    changed = total != len(old)
     for key, value in (("mypy_checked_files", total), ("mypy_handwritten_files", handwritten)):
         if value < metrics[key]["value"]:
             raise ValueError(f"refusing to lower {key}")
+        changed |= value != metrics[key]["value"]
         metrics[key]["value"] = value
-    if total == len(old):
+    if not changed:
         return
     details["mypy_targets"] = sorted(targets)
     details["mypy_provenance"] = (

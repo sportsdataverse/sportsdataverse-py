@@ -1,0 +1,55 @@
+schema: chain_transitions
+kind: dataframe
+hand_authored: true
+columns:
+- name: league
+  type: character
+  description: ''
+- name: season
+  type: character
+  description: ''
+- name: provider
+  type: character
+  description: ''
+- name: producer
+  type: character
+  description: ''
+- name: split
+  type: character
+  description: ''
+- name: split_value
+  type: character
+  description: ''
+- name: node
+  type: character
+  description: ''
+- name: edge
+  type: character
+  description: ''
+- name: next_node
+  type: character
+  description: ''
+- name: n
+  type: integer
+  description: ''
+- name: share
+  type: double
+  description: ''
+- name: points_on_edge
+  type: double
+  description: ''
+- name: points_against_on_edge
+  type: double
+  description: ''
+- name: node_visits
+  type: integer
+  description: ''
+- name: value_from_node
+  type: double
+  description: ''
+- name: against_from_node
+  type: double
+  description: ''
+- name: value_chain
+  type: double
+  description: ''

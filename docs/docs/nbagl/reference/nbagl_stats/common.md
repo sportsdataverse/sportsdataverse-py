@@ -27,7 +27,7 @@ Common all players.
 
 | col_name | type | description |
 |---|---|---|
-| `person_id` | Int64 |  |
+| `person_id` | Int64 | NBA Stats id of the player. |
 | `display_last_comma_first` | String | Player name formatted as "Last, First". |
 | `display_first_last` | String | Player name formatted as "First Last". |
 | `rosterstatus` | Int64 | Roster status flag (1 = currently on a roster, 0 = not). |
@@ -35,10 +35,10 @@ Common all players.
 | `to_year` | String |  |
 | `playercode` | String | URL-style player code slug used by the league's legacy stats pages. |
 | `player_slug` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_code` | String | Lowercase slug of the player's team used in stats.nba.com URLs (e.g. 'lakers'). |
 | `team_slug` | String |  |
 | `is_nba_assigned` | Int64 | Flag indicating whether the player is currently on an NBA roster assignment (two-way and G League assignment tracking). |
@@ -84,9 +84,9 @@ Common player info.
 
 | col_name | type | description |
 |---|---|---|
-| `person_id` | Int64 |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
+| `person_id` | Int64 | NBA Stats id of the player. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
 | `display_first_last` | String | NBA or WNBA Stats value for display first last in the commonplayerinfo result set. |
 | `display_last_comma_first` | String | NBA or WNBA Stats value for display last comma first in the commonplayerinfo result set. |
 | `display_fi_last` | String | NBA or WNBA Stats value for display fi last in the commonplayerinfo result set. |
@@ -102,11 +102,11 @@ Common player info.
 | `position` | String |  |
 | `rosterstatus` | String | NBA or WNBA Stats value for rosterstatus in the commonplayerinfo result set. |
 | `games_played_current_season_flag` | String | Flag indicating games played current season flag for the requested NBA or WNBA Stats context. |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_code` | String | Lowercase slug of the player's current team used in stats.nba.com URLs (e.g. 'lakers'). |
-| `team_city` | String |  |
+| `team_city` | String | City or region in the team's name, such as College Park. |
 | `playercode` | String | NBA or WNBA Stats value for playercode in the commonplayerinfo result set. |
 | `from_year` | Int64 |  |
 | `to_year` | Int64 |  |
@@ -122,19 +122,19 @@ Common player info.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
 | `time_frame` | String | Season label the headline averages cover: YYYY-YY for the NBA and G League (e.g., "2025-26"), a single year for the WNBA (e.g., "2026"). |
-| `pts` | Float64 |  |
-| `ast` | Float64 |  |
-| `reb` | Float64 |  |
+| `pts` | Float64 | Points scored per game. |
+| `ast` | Float64 | Assists per game. |
+| `reb` | Float64 | Total rebounds per game. |
 | `pie` | Int64 |  |
 
 **AvailableSeasons**
 
 | col_name | type | description |
 |---|---|---|
-| `season_id` | String |  |
+| `season_id` | String | Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -173,8 +173,8 @@ Common playoff series.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `home_team_id` | Int64 |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
 | `visitor_team_id` | Int64 |  |
 | `series_id` | String | Playoff series id, the game id stem without the game sequence digit (e.g. '004230010' for the 2023-24 playoffs' first series). |
 | `game_num` | Int64 | NBA or WNBA Stats value for game number in the commonplayoffseries result set. |
@@ -218,11 +218,11 @@ Common team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `team_id` | Int64 |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `season` | String |  |
 | `league_id` | String | League identifier from the stats API ("00" = NBA, "10" = WNBA, "20" = G League). |
-| `player` | String |  |
-| `nickname` | String |  |
+| `player` | String | Player's full name. |
+| `nickname` | String | First name the player goes by, such as AJ. |
 | `player_slug` | String |  |
 | `num` | String | Jersey number as printed on the roster (string; may be blank or carry a suffix). |
 | `position` | String |  |
@@ -232,7 +232,7 @@ Common team roster.
 | `age` | Float64 |  |
 | `exp` | String |  |
 | `school` | String |  |
-| `player_id` | Int64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
 | `how_acquired` | String | How the team acquired the player (e.g. draft, trade, free agency). |
 
 **Coaches**
@@ -240,10 +240,10 @@ Common team roster.
 | col_name | type | description |
 |---|---|---|
 | `coach_id` | Int64 |  |
-| `team_id` | Int64 |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `season` | String |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
 | `coach_name` | String | Full name of a coach or staff member listed for the team, for example a head coach, assistant coach, or trainer. |
 | `is_assistant` | Int64 | Integer staff-role code that accompanies coach_type. It is not a simple yes/no flag; for example, 3 appears alongside a "Trainer" entry. |
 | `coach_type` | String | Text label for the staff member's role on the team's staff (e.g., "Head Coach" or "Trainer"). |
@@ -284,8 +284,8 @@ Common team years.
 
 | col_name | type | description |
 |---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
+| `league_id` | String | League id; 20 is the G League. |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `min_year` | String |  |
 | `max_year` | String |  |
 | `abbreviation` | String |  |

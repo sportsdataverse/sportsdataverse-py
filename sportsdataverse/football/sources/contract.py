@@ -389,7 +389,7 @@ def _check_values(report: ContractReport, summary: dict, plays: list[dict], team
     if ids:
         # ESPN's own feeds carry late-inserted plays (larger id, earlier slot); the processor
         # sorts by id and reorders them (CFB season >= 2014). Report, don't fail.
-        violations = sum(b <= a for a, b in zip(ids, ids[1:]))
+        violations = sum(b <= a for a, b in zip(ids, ids[1:], strict=False))
         if violations:
             report.warnings.append(f"play ids not increasing in feed order on {violations} rows (late inserts?)")
         dupes = len(ids) - len(set(ids))

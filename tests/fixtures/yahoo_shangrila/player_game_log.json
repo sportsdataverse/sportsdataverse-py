@@ -1,0 +1,204 @@
+{
+ "data": {
+  "players": [
+   {
+    "playerId": "mlb.p.10215",
+    "active": true,
+    "positions": [
+     {
+      "positionId": "RIGHT_FIELD",
+      "name": "Right Field",
+      "abbreviation": "RF"
+     },
+     {
+      "positionId": "DESIGNATED_HITTER",
+      "name": "Designated Hitter",
+      "abbreviation": "DH"
+     }
+    ],
+    "teamId": "mlb.t.1",
+    "playerGameStats": [
+     {
+      "teamId": "mlb.t.1",
+      "team": {
+       "fullName": "Baltimore Orioles",
+       "abbreviation": "BAL"
+      },
+      "date": "2025-09-28-05:00",
+      "week": null,
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "stats": [
+       {
+        "statId": "ERA",
+        "statType": {
+         "statId": "ERA",
+         "displayName": "Earned Runs Avg",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "ERA",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "WALKS",
+        "statType": {
+         "statId": "WALKS",
+         "displayName": "Bases on Balls",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "BB",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "0"
+       }
+      ],
+      "game": {
+       "isFinal": true,
+       "status": "FINAL",
+       "league": {
+        "name": "Major League Baseball",
+        "fullName": "mlb",
+        "shortName": "MLB",
+        "displayShort": "MLB"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/baltimore-orioles-new-york-yankees-450928110/"
+       },
+       "displayResult": "L 2-3",
+       "homeTeamId": "mlb.t.10",
+       "awayTeamId": "mlb.t.1",
+       "opposingTeam": {
+        "displayName": "NY Yankees",
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/teams/ny-yankees/"
+        },
+        "teamId": "mlb.t.10",
+        "abbreviation": "NYY",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/HDl5qvw23OU3o.l63uG_Eg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/mlb/20190319/500x500/yankees_wbgs.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/rfR8aYLSDyMHJ.Jy.zDH6g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/assets/logos/acttools/default/yankees_500x500.png"
+        }
+       }
+      }
+     },
+     {
+      "teamId": "mlb.t.1",
+      "team": {
+       "fullName": "Baltimore Orioles",
+       "abbreviation": "BAL"
+      },
+      "date": "2025-09-27-05:00",
+      "week": null,
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "stats": [
+       {
+        "statId": "ERA",
+        "statType": {
+         "statId": "ERA",
+         "displayName": "Earned Runs Avg",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "ERA",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "WALKS",
+        "statType": {
+         "statId": "WALKS",
+         "displayName": "Bases on Balls",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "BB",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "0"
+       }
+      ],
+      "game": {
+       "isFinal": true,
+       "status": "FINAL",
+       "league": {
+        "name": "Major League Baseball",
+        "fullName": "mlb",
+        "shortName": "MLB",
+        "displayShort": "MLB"
+       },
+       "alias": {
+        "url": "https://sports.yahoo.com/mlb/baltimore-orioles-new-york-yankees-450927110/"
+       },
+       "displayResult": "L 1-6",
+       "homeTeamId": "mlb.t.10",
+       "awayTeamId": "mlb.t.1",
+       "opposingTeam": {
+        "displayName": "NY Yankees",
+        "alias": {
+         "url": "https://sports.yahoo.com/mlb/teams/ny-yankees/"
+        },
+        "teamId": "mlb.t.10",
+        "abbreviation": "NYY",
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/HDl5qvw23OU3o.l63uG_Eg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/cv/apiv2/default/mlb/20190319/500x500/yankees_wbgs.png"
+        },
+        "teamLogo": {
+         "url": "https://s.yimg.com/iu/api/res/1.2/rfR8aYLSDyMHJ.Jy.zDH6g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTgwO3c9ODA-/https://s.yimg.com/xe/assets/logos/acttools/default/yankees_500x500.png"
+        }
+       }
+      }
+     }
+    ],
+    "playerSeasonStats": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "stats": [
+       {
+        "statId": "ERA",
+        "statType": {
+         "statId": "ERA",
+         "displayName": "Earned Runs Avg",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "ERA",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "WALKS",
+        "statType": {
+         "statId": "WALKS",
+         "displayName": "Bases on Balls",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "BB",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "22"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

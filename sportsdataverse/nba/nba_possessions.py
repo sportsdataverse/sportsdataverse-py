@@ -1642,7 +1642,8 @@ def _fetch_box_periods(
 
     Each period's payload is captured at that period's opening-tick window
     (:func:`~sportsdataverse.nba.nba_lineups._period_start_range`, the Task 1
-    quarter-box grounding window) via
+    quarter-box grounding window; WNBA games take theirs from
+    :func:`~sportsdataverse.scrape.stats.periods.period_start_range`) via
     :data:`~sportsdataverse.nba.nba_lineups._QUARTER_BOX_RANGE_TYPE`. Feeds
     :func:`~sportsdataverse.nba.nba_lineups.players_on_court_from_quarter_boxscores`
     for ``lineup_source="quarter_box"``.
@@ -1654,9 +1655,9 @@ def _fetch_box_periods(
         game_id: Ten-character NBA game identifier.
         n_periods: Number of periods to fetch, 1-indexed (e.g. ``4`` for a
             regulation game with no overtime).
-        league_id: League identifier (accepted for API symmetry; not
-            forwarded to ``nba_stats_boxscoretraditionalv3``, which has no
-            ``league_id`` parameter).
+        league_id: League identifier. Picks the period windows; not forwarded
+            to ``nba_stats_boxscoretraditionalv3``, which has no ``league_id``
+            parameter.
         proxy_url: Optional proxy URL forwarded to the underlying transport.
         raw_store_dir: Explicit raw-store root, or a per-endpoint mapping
             (``None`` -> env vars; see :func:`_resolve_store_root`).
@@ -1668,6 +1669,7 @@ def _fetch_box_periods(
     """
     from sportsdataverse.nba.nba_lineups import _QUARTER_BOX_RANGE_TYPE, _period_start_range
     from sportsdataverse.nba.nba_stats import nba_stats_boxscoretraditionalv3
+    from sportsdataverse.scrape.stats.periods import period_start_range, season_of
 
     def _fetch_all_periods_live() -> dict:
         """Live-fill every period into ONE period-keyed dict ``{"1": payload, ...}``.
@@ -1685,7 +1687,10 @@ def _fetch_box_periods(
         """
         built: Dict[str, dict] = {}
         for period in range(1, n_periods + 1):
-            sr, er = _period_start_range(period)
+            if league_id == "10":
+                sr, er = period_start_range(period, season_of(game_id, league_id), league_id)
+            else:
+                sr, er = _period_start_range(period)
             payload = nba_stats_boxscoretraditionalv3(
                 game_id=game_id,
                 start_range=sr,

@@ -324,7 +324,9 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
             period = period_raw
 
         # Normalize team_id to string to avoid mixed int/str column dtype; the frame exit casts it to Int64
-        raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId")
+        # A penalty shot names its team in "shooter_team" and a shootout attempt in "shooterTeam", both as objects.
+        shooter_team = d.get("shooter_team") or d.get("shooterTeam") or {}
+        raw_team = d.get("team_id") or d.get("shooterTeamId") or d.get("teamId") or shooter_team.get("id")
         base: Dict[str, Any] = {
             "game_id": game_id,
             "event": ev,
@@ -345,27 +347,38 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
             "goalie_last": None,
         }
 
-        if ev in ("shot", "blocked_shot"):
+        if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
             sh = _player(d.get("shooter"))
             gl = _player(d.get("goalie"))
+            scored = bool(d.get("isGoal")) and ev != "blocked_shot"
             base.update(
                 {
                     "player_id": sh["id"],
                     "player_name_first": sh["first"],
                     "player_name_last": sh["last"],
                     "player_position": sh["pos"],
-                    "player_team_id": d.get("shooterTeamId"),
+                    "player_team_id": d.get("shooterTeamId") or _str_or_none(shooter_team.get("id")),
                     "event_type": d.get("shotType"),
                     "shot_quality": d.get("shotQuality"),
-                    "goal": bool(d.get("isGoal")) if ev == "shot" else False,
-                    # The feed emits BOTH a shot row (isGoal=true) and a goal row
-                    # for every goal; flag the shot twin so callers can dedupe.
-                    "is_goal_twin": bool(d.get("isGoal")) if ev == "shot" else False,
+                    "goal": scored,
+                    # The feed emits BOTH a shot (or penalty shot) row with isGoal=true and a goal row
+                    # for every goal; flag the twin so callers can dedupe. A shootout goal has no goal row.
+                    "is_goal_twin": scored and ev != "shootout",
                     "goalie_id": gl["id"],
                     "goalie_first": gl["first"],
                     "goalie_last": gl["last"],
                 }
             )
+            if ev == "blocked_shot":
+                bl = _player(d.get("blocker"))
+                base.update(
+                    {
+                        "player_two_id": bl["id"] or None,  # the feed writes id 0 for a block it names nobody for
+                        "player_two_name_first": bl["first"],
+                        "player_two_name_last": bl["last"],
+                        "player_two_position": bl["pos"],
+                    }
+                )
         elif ev == "goal":
             sc = _player(d.get("scoredBy"))
             assists = d.get("assists") or []
@@ -520,7 +533,9 @@ def parse_pbp(
     dropped; instead the twin shot row carries ``is_goal_twin = True``. For a
     deduplicated event stream (e.g. an xG training corpus), drop rows with
     ``is_goal_twin == True`` and keep the ``goal`` rows; for boxscore-consistent
-    SOG counts, count the ``shot`` rows as-is.
+    SOG counts, count the ``shot`` rows as-is. A scored penalty shot is a twin
+    too. A scored shootout attempt has ``goal`` True and no ``goal`` row, so it is
+    not a twin: filter on ``event`` to leave shootouts out of a goal count.
 
     Args:
         payload: A list of event dicts as returned by the HockeyTech API
@@ -680,7 +695,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
         pos_data = top.get(pos_key)
         if not isinstance(pos_data, dict):
             continue
-        for cat_key, cat_val in pos_data.items():
+        for cat_val in pos_data.values():
             if not isinstance(cat_val, dict):
                 continue
             results = cat_val.get("results") or []

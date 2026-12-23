@@ -23,7 +23,7 @@ columns:
   type: numeric
   description: "Runner runs advances."
 - name: runner_runs_thrown_out
-  type: integer
+  type: numeric
   description: "Runner runs thrown out."
 - name: runner_runs_hold
   type: numeric
@@ -32,7 +32,7 @@ columns:
   type: numeric
   description: "Fielder runs advances."
 - name: fielder_runs_thrown_out
-  type: integer
+  type: numeric
   description: "Fielder runs thrown out."
 - name: fielder_runs_hold
   type: numeric
@@ -62,5 +62,5 @@ columns:
   type: numeric
   description: "Rate safe."
 - name: rate_safe_per_attempt
-  type: integer
+  type: numeric
   description: "Rate safe per attempt."

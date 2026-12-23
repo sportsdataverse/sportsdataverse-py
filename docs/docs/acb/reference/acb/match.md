@@ -33,7 +33,7 @@ Match header: teams, status, score, bonus, current period and the content the si
 |---|---|---|
 | `match_id` | Int64 | Match id. Legacy ids (seasons up to 2019-20) sit below about 20000 (12559 = 2005-06 final, 17718 = 2016-17 final); from 2020-21 they start at about 100000 (102920 in 2021-22, 105401 in 2026-27). One key space across competitions: the matchId param of every matchdata route. |
 | `competition_id` | Int64 | Competition id: 1 Liga Endesa, 2 Copa del Rey, 3 Supercopa Endesa, 10 Minicopa Endesa (x-competitions) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Game state: FINALIZED once over; the live and scheduled values are unverified. |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `time_left` | String | Period clock remaining as 'mm:ss' ('00:00' once the game is over). |

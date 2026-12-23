@@ -352,6 +352,7 @@ from sportsdataverse.mlb import load_ncaa_baseball_group_seasons as load_ncaa_ba
 from sportsdataverse.mlb import load_ncaa_baseball_groups as load_ncaa_baseball_groups  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_linescore as load_ncaa_baseball_linescore  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_pbp as load_ncaa_baseball_pbp  # noqa: F401
+from sportsdataverse.mlb import load_ncaa_baseball_player_batting_from_pbp as load_ncaa_baseball_player_batting_from_pbp  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_player_stats as load_ncaa_baseball_player_stats  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_rosters as load_ncaa_baseball_rosters  # noqa: F401
 from sportsdataverse.mlb import load_ncaa_baseball_schedule as load_ncaa_baseball_schedule  # noqa: F401
@@ -644,6 +645,7 @@ __all__ = [
     "load_ncaa_baseball_groups",
     "load_ncaa_baseball_linescore",
     "load_ncaa_baseball_pbp",
+    "load_ncaa_baseball_player_batting_from_pbp",
     "load_ncaa_baseball_player_stats",
     "load_ncaa_baseball_rosters",
     "load_ncaa_baseball_schedule",

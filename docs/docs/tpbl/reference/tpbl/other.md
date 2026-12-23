@@ -170,10 +170,10 @@ Every game of one season, all divisions, played and scheduled, with teams, venue
 | `status` | String | Game status. Observed: COMPLETED (finished) and NOT_STARTED (scheduled). A game in progress has is_live true. |
 | `is_live` | Boolean | True while the game is being played; false for finished and scheduled games. |
 | `periods` | Int64 | Number of quarters played: 4 for a regulation game, 5 for one overtime, 6 for two; 0 before tip-off. |
-| `game_date` | String | Game date (Taiwan local date). |
+| `game_date` | Date | Game date (Taiwan local date). |
 | `game_day_of_week` | String | Traditional Chinese weekday in parentheses: (一) Mon, (二) Tue, (三) Wed, (四) Thu, (五) Fri, (六) Sat, (日) Sun. |
 | `game_time` | String | Scheduled tip-off 'HH:MM:SS'. Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
-| `tipoff` | String | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
+| `tipoff` | Datetime | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
 | `venue` | String | Venue name in Traditional Chinese (新莊體育館 = Xinzhuang Gymnasium, 和平籃球館 = Heping Basketball Gymnasium, 臺中洲際迷你蛋 = Taichung Intercontinental Mini Dome, 新竹縣體育館 = Hsinchu County Gymnasium, 高雄巨蛋 = Kaohsiung Arena, 桃園巨蛋 = Taoyuan Arena). |
 | `attendance` | Int64 | Attendance as an integer, parsed from the API's visitors string; null before the game, when the API sends none or on a postponed game. |
 | `home_team_id` | Int64 | Home TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division team routes. Not the GoHoops franchise id and not the squad id. |
@@ -329,10 +329,10 @@ Header of one finished game: teams with scores, venue, status, quarters, tip-off
 | `status` | String | Game status. Observed: COMPLETED (finished) and NOT_STARTED (scheduled). A game in progress has is_live true. |
 | `is_live` | Boolean | True while the game is being played; false for finished and scheduled games. |
 | `periods` | Int64 | Number of quarters played: 4 for a regulation game, 5 for one overtime, 6 for two; 0 before tip-off. |
-| `game_date` | String | Game date (Taiwan local date). |
+| `game_date` | Date | Game date (Taiwan local date). |
 | `game_day_of_week` | String | Traditional Chinese weekday in parentheses: (一) Mon, (二) Tue, (三) Wed, (四) Thu, (五) Fri, (六) Sat, (日) Sun. |
 | `game_time` | String | Scheduled tip-off 'HH:MM:SS'. Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
-| `tipoff` | String | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
+| `tipoff` | Datetime | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
 | `venue` | String | Venue name in Traditional Chinese (新莊體育館 = Xinzhuang Gymnasium, 和平籃球館 = Heping Basketball Gymnasium, 臺中洲際迷你蛋 = Taichung Intercontinental Mini Dome, 新竹縣體育館 = Hsinchu County Gymnasium, 高雄巨蛋 = Kaohsiung Arena, 桃園巨蛋 = Taoyuan Arena). |
 | `attendance` | Int64 | Attendance as an integer, parsed from the API's visitors string; null before the game, when the API sends none or on a postponed game. |
 | `home_team_id` | Int64 | Home TPBL team id (key space: TPBL teams = franchises, 2-8 so far; stable across seasons): the {team_id} of the division team routes. Not the GoHoops franchise id and not the squad id. |

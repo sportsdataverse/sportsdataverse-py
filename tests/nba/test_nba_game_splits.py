@@ -132,6 +132,56 @@ def test_splits_add_up_and_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: st
         assert r["ppp"] == pytest.approx(r["points"] / r["possessions"])
 
 
+#: Older feeds that name the stealer another way ("Stolen by X", "X lost ball turnover Y") or type a play as
+#: another event (NBA 400278282: "makes two point shot" typed "Offensive Rebound"; WNBA 320913006, most of the game)
+OLDER = [
+    ("nba", "nba_260424014.json.gz"),
+    ("nba", "nba_400278282.json.gz"),
+    ("nba", "nba_400578573.json.gz"),
+    ("wnba", "wnba_320913006.json.gz"),
+]
+
+
+@pytest.mark.parametrize(("lg", "name"), OLDER)
+def test_older_feeds_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> None:
+    f = _frames(monkeypatch, lg, name)
+    box = f["team_box"].select(
+        pl.col("team_id").cast(pl.Int32),
+        pl.col("opponent_team_id").cast(pl.Int32).alias("opp"),
+        *("field_goals_made", "field_goals_attempted", "steals"),
+    )
+    j = f["team_game_splits"].join(box, on="team_id").join(box.select(team_id="opp", opp_steals="steals"), on="team_id")
+    assert j.height == 2
+    assert j["live_tov"].to_list() == j["opp_steals"].to_list()
+    assert j["fgm"].to_list() == j["field_goals_made"].to_list()
+    assert j["fga"].to_list() == j["field_goals_attempted"].to_list()
+    players = f["player_game_splits"].join(
+        f["player_box"].select(pl.col("athlete_id").cast(pl.Int32), pl.col("rebounds").fill_null(0).alias("box")),
+        on="athlete_id",
+    )
+    off = players.filter(pl.col("rebounds") != pl.col("box")).select("athlete_id", "rebounds", "box").rows()
+    assert off == ([(4016, 5, 6)] if name == "nba_400278282.json.gz" else [])  # ESPN sent five of Thabeet's six
+
+
+def test_a_rebound_typed_as_a_shot_is_the_players_rebound(monkeypatch: pytest.MonkeyPatch) -> None:
+    """MBB 320140036 types five rebounds as shots ("Hank Thorns Defensive Rebound." as "Three Point Jump Shot")."""
+    f = _frames(monkeypatch, "mbb", "mbb_320140036.json.gz")
+    box = f["player_box"].select(pl.col("athlete_id").cast(pl.Int32), "athlete_display_name", box="rebounds")
+    j = f["player_game_splits"].join(box, on="athlete_id")
+    players = ["Amric Fields", "Hank Thorns", "Wes Eikmeier", "Will Bell"]
+    j = j.filter(pl.col("athlete_display_name").is_in(players)).sort("athlete_display_name")
+    assert j.select("rebounds", "box").rows() == [(4, 4), (2, 2), (5, 5), (8, 8)]
+
+
+def test_a_college_steal_row_typed_as_a_turnover_makes_the_turnover_live(monkeypatch: pytest.MonkeyPatch) -> None:
+    """WBB through 2013 types "X Steal." as "Lost Ball Turnover": no turnover itself, and the one beside it is live."""
+    raw = _raw("wbb_310630130.json.gz")
+    steals = sum(str(p.get("text")).endswith(" Steal.") for p in raw["plays"])
+    f = _frames(monkeypatch, "wbb", "wbb_310630130.json.gz")
+    live = f["team_game_splits"]["live_tov"].sum()
+    assert steals >= 5 and 0.9 * steals <= live <= steals, (live, steals)
+
+
 @pytest.mark.parametrize(("lg", "name"), GAMES)
 def test_player_splits_match_the_box(monkeypatch: pytest.MonkeyPatch, lg: str, name: str) -> None:
     f = _frames(monkeypatch, lg, name)
@@ -313,3 +363,46 @@ def test_a_game_with_no_plays_yet_builds_empty_frames(monkeypatch: pytest.Monkey
         assert f[key].height == 0
         assert full[key].height > 0
     assert f["team_game_splits"].schema == full["team_game_splits"].schema
+
+
+@pytest.mark.parametrize("name", ["summary_nba.json", "nba_401766458.json.gz"])
+def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """ESPN left ``points_attempted`` empty on most NBA shots of 2020-21 to 2023-24: the column was there, the value not.
+
+    Read as "not a three" unless the text said so, those seasons lost 36,126 threes. An empty value now falls back to
+    the text and the location, one play at a time.
+    """
+    f = _frames(monkeypatch, "nba", name)
+    box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "three_point_field_goals_attempted").iter_rows())
+    # the text that names no three either ("misses 26-foot jumper", "jump shot"), as those seasons print it
+    text = pl.col("text").str.replace(r"(?i)three point ", "")
+    every, half = pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0
+    for lost, empty in ((every, None), (half, None), (every, 0)):  # 2021-22 has 1,975 zeros among the nulls
+        pbp = f["pbp"].with_columns(
+            pl.when(lost).then(empty).otherwise("points_attempted").alias("points_attempted"),
+            pl.when(lost).then(text).otherwise("text").alias("text"),
+        )
+        got = dict(gs.team_game_splits(pbp, league="nba").select("team_id", "fg3_fga").iter_rows())
+        assert got == box
+
+
+def test_a_frame_without_locations_still_reads_its_threes(monkeypatch: pytest.MonkeyPatch) -> None:
+    pbp = _frames(monkeypatch, "nba", "summary_nba.json")["pbp"]
+    bare = pbp.drop("x_legacy", "y_legacy")
+    assert bare.select(gs._three(bare)).to_series().sum() == pbp.select(gs._three(pbp)).to_series().sum() > 0
+
+
+def test_a_shot_placed_at_the_far_basket_is_not_a_three() -> None:
+    # WBB 2023-24, no points_attempted: Kate Martin's layup sits 84 feet from the hoop. Lowry's
+    # shot (NBA 2021-22, points_attempted 0) is a three by its spot
+    pbp = pl.DataFrame(
+        {
+            "text": ["Kate Martin made Layup. Assisted by Caitlin Clark.", "Kyle Lowry makes running pullup jump shot"],
+            "points_attempted": [None, 0],
+            "x_legacy": [-30.0, 10.0],
+            "y_legacy": [840.0, 250.0],
+        }
+    )
+    for dtype in (pl.Int32, pl.Float64, pl.String):
+        frame = pbp.with_columns(pl.col("points_attempted").cast(dtype))
+        assert frame.select(gs._three(frame)).to_series().to_list() == [False, True]

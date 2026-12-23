@@ -129,7 +129,7 @@ def _assemble_team_crosswalk(
     else:
         keys = [
             normalize_team(f"{'' if c is None else c} {'' if n is None else n}")
-            for c, n in zip(stats["wnba_team_city"].to_list(), stats["wnba_team_name"].to_list())
+            for c, n in zip(stats["wnba_team_city"].to_list(), stats["wnba_team_name"].to_list(), strict=True)
         ]
         stats2 = stats.select(
             str_id(stats, "wnba_team_id"),

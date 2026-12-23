@@ -105,7 +105,7 @@ def capture_rosters(
         rows = crosswalk.filter(pl.col("season") == season_str)
         if rows.height == 0:
             raise ValueError(f"no crosswalk teams for season={season} ({season_str})")
-        pairs = list(zip(rows.get_column("id").to_list(), rows.get_column("team").to_list()))
+        pairs = list(zip(rows.get_column("id").to_list(), rows.get_column("team").to_list(), strict=True))
     else:
         pairs = [(t, None) for t in team_ids]
     if limit_teams is not None:

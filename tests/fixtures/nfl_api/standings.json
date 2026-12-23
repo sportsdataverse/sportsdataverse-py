@@ -1,0 +1,189 @@
+{
+ "season": 2024,
+ "seasonType": "REG",
+ "weeks": [
+  {
+   "week": 18,
+   "standings": [
+    {
+     "team": {
+      "id": "10403800-517c-7b8c-65a3-c61b95d86123",
+      "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/AZ",
+      "fullName": "Arizona Cardinals"
+     },
+     "clinched": {
+      "bye": false,
+      "division": false,
+      "eliminated": true,
+      "homeField": false,
+      "playoff": false,
+      "wildCard": false
+     },
+     "closeGames": {
+      "wins": 3,
+      "losses": 5,
+      "ties": 0
+     },
+     "conference": {
+      "wins": 4,
+      "winPct": 0.333,
+      "losses": 8,
+      "ties": 0,
+      "rank": 10,
+      "points": {
+       "for": 266,
+       "against": 280
+      }
+     },
+     "division": {
+      "wins": 3,
+      "winPct": 0.5,
+      "losses": 3,
+      "ties": 0,
+      "rank": 3,
+      "points": {
+       "for": 145,
+       "against": 116
+      }
+     },
+     "home": {
+      "wins": 6,
+      "winPct": 0.667,
+      "losses": 3,
+      "ties": 0,
+      "points": {
+       "for": 240,
+       "against": 173
+      }
+     },
+     "last5": {
+      "wins": 2,
+      "winPct": 0.4,
+      "losses": 3,
+      "ties": 0,
+      "points": {
+       "for": 134,
+       "against": 120
+      }
+     },
+     "overall": {
+      "games": 17,
+      "wins": 8,
+      "winPct": 0.471,
+      "losses": 9,
+      "ties": 0,
+      "points": {
+       "for": 400,
+       "against": 379
+      },
+      "streak": {
+       "type": "W",
+       "length": 1
+      }
+     },
+     "road": {
+      "wins": 2,
+      "winPct": 0.25,
+      "losses": 6,
+      "ties": 0,
+      "points": {
+       "for": 160,
+       "against": 206
+      }
+     }
+    },
+    {
+     "team": {
+      "id": "10400200-f401-4e53-5175-0974e4f16cf7",
+      "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/ATL",
+      "fullName": "Atlanta Falcons"
+     },
+     "clinched": {
+      "bye": false,
+      "division": false,
+      "eliminated": true,
+      "homeField": false,
+      "playoff": false,
+      "wildCard": false
+     },
+     "closeGames": {
+      "wins": 6,
+      "losses": 6,
+      "ties": 0
+     },
+     "conference": {
+      "wins": 7,
+      "winPct": 0.583,
+      "losses": 5,
+      "ties": 0,
+      "rank": 9,
+      "points": {
+       "for": 328,
+       "against": 319
+      }
+     },
+     "division": {
+      "wins": 4,
+      "winPct": 0.667,
+      "losses": 2,
+      "ties": 0,
+      "rank": 2,
+      "points": {
+       "for": 186,
+       "against": 164
+      }
+     },
+     "home": {
+      "wins": 4,
+      "winPct": 0.444,
+      "losses": 5,
+      "ties": 0,
+      "points": {
+       "for": 215,
+       "against": 217
+      }
+     },
+     "last5": {
+      "wins": 2,
+      "winPct": 0.4,
+      "losses": 3,
+      "ties": 0,
+      "points": {
+       "for": 132,
+       "against": 132
+      }
+     },
+     "overall": {
+      "games": 17,
+      "wins": 8,
+      "winPct": 0.471,
+      "losses": 9,
+      "ties": 0,
+      "points": {
+       "for": 389,
+       "against": 423
+      },
+      "streak": {
+       "type": "L",
+       "length": 2
+      }
+     },
+     "road": {
+      "wins": 4,
+      "winPct": 0.5,
+      "losses": 4,
+      "ties": 0,
+      "points": {
+       "for": 174,
+       "against": 206
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "pagination": {
+  "limit": 40,
+  "token": null
+ }
+}

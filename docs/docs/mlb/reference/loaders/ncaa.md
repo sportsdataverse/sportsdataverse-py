@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_ncaa_baseball_pbp
 
 Release: [ncaa_baseball_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet`
+
+:::caution[Coverage]
+The published files were classified by an earlier parser: most 2026 sacrifices have play_type unknown, sacrifice flies before 2026 have is_sacrifice false, and a runner caught stealing or picked off is a plain out. decompose_college_baseball_plays on one game's rows re-classifies them from the description.
+:::
+
 ### Returns {#load_ncaa_baseball_pbp-returns}
 
 | col_name | type | description |
@@ -249,6 +254,46 @@ Release: [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsd
 
 ```python
 load_ncaa_baseball_player_stats(seasons=2025)
+```
+
+## load_ncaa_baseball_player_batting_from_pbp
+
+Release: [ncaa_baseball_player_batting_from_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_batting_from_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_player_batting_from_pbp/ncaa_baseball_player_batting_from_pbp_{season}.parquet`
+
+:::caution[Coverage]
+Not official statistics: batting lines added up from the plays, for the seasons whose stats.ncaa.org box pages list the players but no numbers (2013 and 2015-2023; 2014 has official lines in load_ncaa_baseball_player_stats). One row per listed player with a batting play in the game. A batter whose name in the plays fits no listed player, or fits two teammates, has no row (1.4-3.1% of plate appearances a season), and games without plays are absent: the file covers 25-42% of the games in 2013, 2015 and 2016, so do not read season totals there, 91% in 2017, 98% in 2019 and all of them in the other seasons. Stolen bases and caught stealing are undercounted (when a player had one, 84-86% and 91-93% match); pitching and fielding are not included.
+:::
+
+### Returns {#load_ncaa_baseball_player_batting_from_pbp-returns}
+
+| col_name | type | description |
+|---|---|---|
+| `contest_id` | String | stats.ncaa.org contest id of the game. |
+| `game_date` | String | Date of the game as the NCAA page writes it. |
+| `team` | String | School name as the play-by-play writes it. |
+| `team_id` | String | stats.ncaa.org id of the team that season. |
+| `number` | String | Uniform number the box page lists for the player. |
+| `name` | String | Player name the box page lists. |
+| `position` | String | Position the box page lists for the player. |
+| `pa` | Int64 | Plate appearances found in the plays. |
+| `ab` | Int64 | At bats found in the plays. |
+| `r` | Int64 | Runs scored by the player in the plays. |
+| `h` | Int64 | Hits found in the plays. |
+| `2b` | Int64 | Doubles hit by the batter. |
+| `3b` | Int64 | Triples hit by the batter. |
+| `hr` | Int64 | Home runs hit by the batter. |
+| `rbi` | Int64 | Runs batted in credited in the play text. |
+| `bb` | Int64 | Walks drawn by the batter. |
+| `hbp` | Int64 | Times the batter was hit by a pitch. |
+| `k` | Int64 | Times the batter struck out. |
+| `sf` | Int64 | Sacrifice flies hit by the batter. |
+| `sh` | Int64 | Sacrifice hits (bunts) laid down by the batter. |
+| `sb` | Int64 | Stolen bases on plays of their own; steals inside another play are missed. |
+| `cs` | Int64 | Times the runner was caught stealing; undercounted, because one inside another play is missed. |
+| `season` | Int64 | Calendar year the season was played in. |
+
+```python
+load_ncaa_baseball_player_batting_from_pbp(seasons=2023)
 ```
 
 ## load_ncaa_baseball_situational_stats

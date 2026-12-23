@@ -19,6 +19,7 @@ import importlib
 import sys
 from pathlib import Path
 
+import pandas as pd
 import polars as pl
 import pytest
 import yaml
@@ -322,8 +323,14 @@ def test_return_as_pandas(fn: str, monkeypatch: pytest.MonkeyPatch) -> None:
 
     out = loader(_FIXTURE_SEASON, return_as_pandas=True) if fn in _SEASONAL else loader(return_as_pandas=True)
 
+    assert isinstance(out, pd.DataFrame)
     assert list(out.columns) == list(_declared(fn))
     assert len(out) == 3
+    if fn in _NFL:
+        default = loader(_FIXTURE_SEASON)
+        assert isinstance(default, pl.DataFrame)
+        pd.testing.assert_frame_equal(out, default.to_pandas(use_pyarrow_extension_array=True))
+        assert getattr(importlib.import_module("sportsdataverse"), fn) is loader
 
 
 @pytest.mark.parametrize("fn", _FNS)

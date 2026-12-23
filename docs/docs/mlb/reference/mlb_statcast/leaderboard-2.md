@@ -50,7 +50,7 @@ GET /leaderboard/catcher-throwing — catcher throwing leaderboard.
 | `n_xcs_with_accuracy_over_xcs` | Float64 | Number of xcs with accuracy over xcs. |
 | `n_xcs_with_ground_other_over_xcs` | Float64 | Number of xcs with ground other over xcs. |
 | `n_xcs_with_onfly_other_over_xcs` | Float64 | Number of xcs with onfly other over xcs. |
-| `n_xcs_with_untracked_other_over_xcs` | Int64 | Number of xcs with untracked other over xcs. |
+| `n_xcs_with_untracked_other_over_xcs` | Float64 | Number of xcs with untracked other over xcs. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -102,17 +102,17 @@ GET /leaderboard/catcher-stance — catcher stance leaderboard.
 | `inside_down_pct` | Float64 | Inside down rate. |
 | `outside_down_pct` | Float64 | Outside down rate. |
 | `one_knee_framing_rv` | Float64 | One knee framing rv. |
-| `other_framing_rv` | Int64 | Other framing rv. |
+| `other_framing_rv` | Float64 | Other framing rv. |
 | `one_knee_calledstr_pct` | Float64 | One knee calledstr rate. |
-| `other_calledstr_pct` | String | Other calledstr rate. |
+| `other_calledstr_pct` | Float64 | Other calledstr rate. |
 | `one_knee_blocking_rv` | Float64 | One knee blocking rv. |
-| `other_blocking_rv` | Int64 | Other blocking rv. |
+| `other_blocking_rv` | Float64 | Other blocking rv. |
 | `one_knee_pbwp100` | Float64 | One knee pbwp100. |
-| `other_pbwp100` | String | Other pbwp100. |
-| `one_knee_throwing_rv` | Int64 | One knee throwing rv. |
-| `other_throwing_rv` | Int64 | Other throwing rv. |
-| `one_knee_csaa100` | Int64 | One knee csaa100. |
-| `other_csaa100` | String | Other csaa100. |
+| `other_pbwp100` | Float64 | Other pbwp100. |
+| `one_knee_throwing_rv` | Float64 | One knee throwing rv. |
+| `other_throwing_rv` | Float64 | Other throwing rv. |
+| `one_knee_csaa100` | Float64 | One knee csaa100. |
+| `other_csaa100` | Float64 | Other csaa100. |
 | `catching_rv` | Float64 | Catching rv. |
 | `one_knee_pitching_rv` | Float64 | One knee pitching rv. |
 | `other_pitching_rv` | Float64 | Other pitching rv. |
@@ -162,7 +162,7 @@ GET /leaderboard/basestealing-run-value — basestealing run-value leaderboard.
 | `key_target_base` | String | Key target base. |
 | `runs_stolen_on_running_act` | Float64 | Runs stolen on running act. |
 | `n_init` | Int64 | Number of init. |
-| `rate_sbx` | Int64 | Rate sbx. |
+| `rate_sbx` | Float64 | Rate sbx. |
 | `n_sb` | Int64 | Stolen bases allowed (count). |
 | `n_cs` | Int64 | Caught stealing (count). |
 | `n_pk` | Int64 | Number of pk. |
@@ -175,9 +175,9 @@ GET /leaderboard/basestealing-run-value — basestealing run-value leaderboard.
 | `r_primary_lead` | Float64 | Average primary lead distance (ft). |
 | `r_secondary_lead` | Float64 | Average secondary lead (ft). |
 | `r_sec_minus_prim_lead` | Float64 | R sec minus prim lead. |
-| `r_primary_lead_sbx` | String | R primary lead sbx. |
-| `r_secondary_lead_sbx` | String | R secondary lead sbx. |
-| `r_sec_minus_prim_lead_sbx` | String | R sec minus prim lead sbx. |
+| `r_primary_lead_sbx` | Float64 | R primary lead sbx. |
+| `r_secondary_lead_sbx` | Float64 | R secondary lead sbx. |
+| `r_sec_minus_prim_lead_sbx` | Float64 | R sec minus prim lead sbx. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -226,7 +226,7 @@ GET /leaderboard/baserunning-run-value — baserunning run-value leaderboard.
 | `runner_runs_sbx` | Float64 | Runner runs sbx. |
 | `n_runner_moved` | Int64 | Number of runner moved. |
 | `runner_runs_xb_swipe` | Float64 | Runner runs xb swipe. |
-| `runner_runs_xb_snipe` | Int64 | Runner runs xb snipe. |
+| `runner_runs_xb_snipe` | Float64 | Runner runs xb snipe. |
 | `runner_runs_xb_freeze` | Float64 | Runner runs xb freeze. |
 | `n_runner_moved_xb` | Int64 | Number of runner moved xb. |
 | `runner_runs_sb2` | Float64 | Runner runs sb2. |
@@ -279,10 +279,10 @@ GET /leaderboard/baserunning — extra-bases-taken run-value leaderboard.
 | `runner_runs` | Float64 | Baserunning run value as a runner. |
 | `fielder_runs` | Float64 | Run value from the defense's perspective. |
 | `runner_runs_advances` | Float64 | Runner runs advances. |
-| `runner_runs_thrown_out` | Int64 | Runner runs thrown out. |
+| `runner_runs_thrown_out` | Float64 | Runner runs thrown out. |
 | `runner_runs_hold` | Float64 | Runner runs hold. |
 | `fielder_runs_advances` | Float64 | Fielder runs advances. |
-| `fielder_runs_thrown_out` | Int64 | Fielder runs thrown out. |
+| `fielder_runs_thrown_out` | Float64 | Fielder runs thrown out. |
 | `fielder_runs_hold` | Float64 | Fielder runs hold. |
 | `n_opp_xb` | Int64 | Number of opp xb. |
 | `n_att_xb` | Int64 | Number of att xb. |
@@ -292,7 +292,7 @@ GET /leaderboard/baserunning — extra-bases-taken run-value leaderboard.
 | `n_out` | Int64 | Number of out. |
 | `n_safe` | Int64 | Number of safe. |
 | `rate_safe` | Float64 | Rate safe. |
-| `rate_safe_per_attempt` | Int64 | Rate safe per attempt. |
+| `rate_safe_per_attempt` | Float64 | Rate safe per attempt. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -333,29 +333,29 @@ GET /leaderboard/statcast-year-to-year — year-to-year metric change leaderboar
 |---|---|---|
 | `name` | String | Player (or entity) name. |
 | `entity_id` | Int64 | MLBAM id of the player/team entity. |
-| `2015` | String | 2015. |
-| `2016` | String | 2016. |
-| `delta_2015_2016` | String | Delta 2015 2016. |
-| `2017` | String | 2017. |
-| `delta_2016_2017` | String | Delta 2016 2017. |
-| `2018` | String | 2018. |
-| `delta_2017_2018` | String | Delta 2017 2018. |
-| `2019` | String | 2019. |
-| `delta_2018_2019` | String | Delta 2018 2019. |
-| `2020` | String | 2020. |
-| `delta_2019_2020` | String | Delta 2019 2020. |
-| `2021` | String | 2021. |
-| `delta_2020_2021` | String | Delta 2020 2021. |
-| `2022` | String | 2022. |
-| `delta_2021_2022` | String | Delta 2021 2022. |
-| `2023` | String | 2023. |
-| `delta_2022_2023` | String | Delta 2022 2023. |
-| `2024` | String | 2024. |
-| `delta_2023_2024` | String | Delta 2023 2024. |
-| `2025` | String | 2025. |
-| `delta_2024_2025` | String | Delta 2024 2025. |
-| `2026` | String | 2026. |
-| `delta_2025_2026` | String | Delta 2025 2026. |
+| `2015` | Float64 | 2015. |
+| `2016` | Float64 | 2016. |
+| `delta_2015_2016` | Float64 | Delta 2015 2016. |
+| `2017` | Float64 | 2017. |
+| `delta_2016_2017` | Float64 | Delta 2016 2017. |
+| `2018` | Float64 | 2018. |
+| `delta_2017_2018` | Float64 | Delta 2017 2018. |
+| `2019` | Float64 | 2019. |
+| `delta_2018_2019` | Float64 | Delta 2018 2019. |
+| `2020` | Float64 | 2020. |
+| `delta_2019_2020` | Float64 | Delta 2019 2020. |
+| `2021` | Float64 | 2021. |
+| `delta_2020_2021` | Float64 | Delta 2020 2021. |
+| `2022` | Float64 | 2022. |
+| `delta_2021_2022` | Float64 | Delta 2021 2022. |
+| `2023` | Float64 | 2023. |
+| `delta_2022_2023` | Float64 | Delta 2022 2023. |
+| `2024` | Float64 | 2024. |
+| `delta_2023_2024` | Float64 | Delta 2023 2024. |
+| `2025` | Float64 | 2025. |
+| `delta_2024_2025` | Float64 | Delta 2024 2025. |
+| `2026` | Float64 | 2026. |
+| `delta_2025_2026` | Float64 | Delta 2025 2026. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -394,16 +394,16 @@ GET /leaderboard/pitch-timer-infractions — pitch-timer infractions leaderboard
 
 | col_name | type | description |
 |---|---|---|
-| `entity_id` | String | MLBAM id of the player/team entity. |
+| `entity_id` | Int64 | MLBAM id of the player/team entity. |
 | `entity_name` | String | Player (or team) entity name. |
-| `year` | String | Season year. |
-| `pitches` | String | Pitches. |
-| `all_violations` | String | Pitch-timer violations (total). |
-| `pitcher_timer` | String | Pitcher timer. |
-| `batter_timer` | String | Batter timer. |
-| `batter_timeout` | String | Batter timeout. |
-| `catcher_timer` | String | Catcher timer. |
-| `defensive_shift` | String | Defensive shift. |
+| `year` | Int64 | Season year. |
+| `pitches` | Int64 | Pitches. |
+| `all_violations` | Int64 | Pitch-timer violations (total). |
+| `pitcher_timer` | Int64 | Pitcher timer. |
+| `batter_timer` | Int64 | Batter timer. |
+| `batter_timeout` | Int64 | Batter timeout. |
+| `catcher_timer` | Int64 | Catcher timer. |
+| `defensive_shift` | Int64 | Defensive shift. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

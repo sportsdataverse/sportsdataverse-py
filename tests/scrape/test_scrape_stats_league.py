@@ -8,6 +8,7 @@ and the refill census. All offline.
 
 import importlib
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -19,6 +20,8 @@ from sportsdataverse.scrape.stats.endpoints import (
     season_string,
     season_variants,
 )
+
+_WNBA_PERIOD_BOXES = Path(__file__).parents[1] / "fixtures" / "wnba_period_boxes"
 
 # -- league_config -------------------------------------------------------------
 
@@ -136,7 +139,66 @@ def test_wnba_regulation_total_is_constant_across_the_format_change() -> None:
 
 def test_period_start_range_is_a_one_second_window() -> None:
     start, end = periods.period_start_range(2, 2006, "10")
-    assert (start, end) == ("6000", "6010")
+    assert (start, end) == ("8400", "8410")
+
+
+def _wnba_moment(start_range: int) -> int:
+    """Real WNBA game time (tenths) at which the endpoint reads ``start_range``:
+    the same quarter of a 12-minute-quarter game, with the same time left."""
+    if start_range >= 28800:
+        return start_range - 4800
+    quarter, into = divmod(start_range, 7200)
+    return quarter * 6000 + 6000 - (7200 - into)
+
+
+def test_wnba_answers_come_from_the_twelve_minute_clock() -> None:
+    """Real answers to the old windows, against the same games' rotations. They
+    list the five on court at the 12-minute-clock moment, not at the tick asked."""
+    games = json.loads((_WNBA_PERIOD_BOXES / "games.json").read_text(encoding="utf-8"))
+    sides = {}
+    for gid, game in games.items():
+        for period, box in game["periods"].items():
+            asked = periods.period_elapsed_seconds(int(period), periods.season_of(gid, "10"), "10") * 10
+            for team in box.values():
+                listed = {p["personId"] for p in team["players"]}
+                if period == "1":
+                    assert not listed  # 12:00 left never happens in a WNBA quarter
+                    continue
+                if len(listed) != 5:
+                    continue
+                stints = [s for s in game["stints"] if s[0] == team["teamId"]]
+                at = [{pid for _, pid, i, o in stints if i <= t < o} for t in (_wnba_moment(asked), asked)]
+                assert at[0] == listed
+                assert at[1] != listed
+                sides[period] = sides.get(period, 0) + 1
+    assert set(sides) == {"2", "3", "4", "5"}
+
+
+def test_wnba_windows_open_at_the_real_tick() -> None:
+    """Read back on that clock, each quarter's window is its own opening tick."""
+    for period in range(1, 9):
+        start = int(periods.period_start_range(period, 2026, "10")[0])
+        assert _wnba_moment(start) == periods.period_elapsed_seconds(period, 2026, "10") * 10, period
+
+
+def test_wnba_first_half_window_is_unchanged() -> None:
+    # 3,205 of 3,206 stored first-half boxes with exactly five zero-minute players list the starters.
+    assert periods.period_start_range(1, 2005, "10") == ("0", "10")
+
+
+def test_live_wnba_period_boxes_ask_for_wnba_windows(monkeypatch) -> None:
+    from sportsdataverse.nba import nba_possessions, nba_stats
+
+    asked = []
+
+    def _record(**kwargs):
+        asked.append(kwargs["start_range"])
+        return {"boxScoreTraditional": {}}
+
+    monkeypatch.setattr(nba_stats, "nba_stats_boxscoretraditionalv3", _record)
+    nba_possessions._fetch_box_periods("1022600071", 5, league_id="10", raw_store_dir="", raw_store_readonly=False)
+    nba_possessions._fetch_box_periods("0022300001", 5, raw_store_dir="", raw_store_readonly=False)
+    assert asked == ["1200", "8400", "15600", "22800", "28800", "0", "7200", "14400", "21600", "28800"]
 
 
 def test_season_of_league_offsets() -> None:

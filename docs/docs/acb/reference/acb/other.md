@@ -411,7 +411,7 @@ The playoff series a game belongs to, one row per game of the series (zero rows 
 | `away_team_id` | Int64 | Away season-team entry of THIS game. |
 | `home_score` | Int64 | Home points of this game. |
 | `away_score` | Int64 | Away points of this game. |
-| `start` | String | Tip-off instant (UTC). |
+| `start` | Datetime | Tip-off instant (UTC). |
 | `status` | String | Game state: FINALIZED once over. |
 | `is_on_half_time` | Boolean | True during the half-time break of a live game. |
 | `current_quarter` | Int64 | Current or last period of the game (4 for a finished regulation game). |
@@ -564,7 +564,7 @@ The games of the round (or week) around a game.
 | `current_quarter` | Int64 | Current or last quarter (0 before the match and in some finished rows) |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `home_wins` | Int64 | Home team's series wins before the game (playoff series only). |
 | `home_losses` | Int64 | Home team's series losses before the game (playoff series only). |
 | `away_wins` | Int64 | Away team's series wins before the game (playoff series only). |
@@ -634,7 +634,7 @@ Games of one round (or week) with scores, status and broadcasters.
 | `away_team_id` | Int64 | Away season-team entry id (new every season; joins the body's team list). |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `current_quarter` | Int64 | Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows) |
@@ -863,7 +863,7 @@ The games of every playoff series of a bracket, one row per game.
 | `away_team_id` | Int64 | Away team. Season-team id: one team's entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId` / `teamEditionId`. Not the club id. |
 | `home_score` | Int64 | Home points (null before the match) |
 | `away_score` | Int64 | Away points (null before the match) |
-| `start` | String | Tip-off, ISO 8601 UTC |
+| `start` | Datetime | Tip-off, ISO 8601 UTC |
 | `status` | String | Match state (x-match-statuses) |
 | `is_on_half_time` | Boolean | At half time (live) |
 | `current_quarter` | Int64 | Current or last quarter (5+ = overtime); not reliable after the match (1 in the 2017 series rows) |

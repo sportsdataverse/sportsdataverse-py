@@ -8,6 +8,7 @@ that case. No counts, EPA, participant identities or underlying plays change.
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import polars as pl
@@ -18,13 +19,17 @@ _Names = dict[tuple[str, str], set[str]]
 _Event = list[tuple[_Key, int, float]]
 
 
+def _field(record: object, key: str) -> object:
+    return record.get(key) if isinstance(record, Mapping) else None
+
+
 def is_final(summary: object) -> bool:
     """Only an explicit ESPN completion flag makes full-game lines authoritative."""
-    match summary:
-        case {"header": {"competitions": [{"status": {"type": {"completed": True}}}]}}:
-            return True
-        case _:
-            return False
+    competitions = _field(_field(summary, "header"), "competitions")
+    if not isinstance(competitions, Sequence) or len(competitions) != 1:
+        return False
+    status = _field(competitions[0], "status")
+    return _field(_field(status, "type"), "completed") is True
 
 
 def is_full_game(plays: pl.DataFrame, reference: object) -> bool:

@@ -1,0 +1,6 @@
+﻿"last_name, first_name","player_id","display_team_name","year","primary_pos_formatted","fielding_runs_prevented","outs_above_average","outs_above_average_infront","outs_above_average_lateral_toward3bline","outs_above_average_lateral_toward1bline","outs_above_average_behind","outs_above_average_rhh","outs_above_average_lhh","actual_success_rate_formatted","adj_estimated_success_rate_formatted","diff_success_rate_formatted"
+"Abrams, CJ","682928","Nationals","2026","SS","-13",-17,-16,0,-2,1,-15,-3,"72%","75%","-3%"
+"Abreu, Wilyer","677800","Red Sox","2026","RF","2",2,1,0,1,0,2,0,"91%","90%","1%"
+"Acuña Jr., Ronald","660670","Braves","2026","RF","-9",-10,-1,-4,-3,-1,-4,-6,"85%","89%","-4%"
+"Acuña, Luisangel","682668","White Sox","2026","SS","-1",0,-1,-1,2,-1,-1,0,"79%","79%","0%"
+"Adames, Willy","642715","Giants","2026","SS","-13",-17,-8,0,-8,-1,-4,-13,"75%","79%","-4%"

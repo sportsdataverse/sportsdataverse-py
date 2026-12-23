@@ -1,7 +1,7 @@
 ---
 title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Shot charts"
 sidebar_label: "Shot charts"
-sidebar_position: 16
+sidebar_position: 17
 description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Shot charts — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
@@ -58,12 +58,12 @@ Shot chart detail.
 | col_name | type | description |
 |---|---|---|
 | `grid_type` | String | Shot chart grid type label returned by the stats API (e.g. "Shot Chart Detail"). |
-| `game_id` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `game_event_id` | String |  |
-| `player_id` | String |  |
-| `player_name` | String |  |
-| `team_id` | String |  |
-| `team_name` | String |  |
+| `player_id` | String | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `team_id` | String | NBA Stats id of the team. |
+| `team_name` | String | Name of the team the row belongs to. |
 | `period` | String |  |
 | `minutes_remaining` | String |  |
 | `seconds_remaining` | String |  |
@@ -90,9 +90,9 @@ Shot chart detail.
 | `shot_zone_basic` | String |  |
 | `shot_zone_area` | String |  |
 | `shot_zone_range` | String |  |
-| `fga` | Int64 |  |
-| `fgm` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
+| `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
+| `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -134,9 +134,9 @@ Shot chart league wide.
 | `shot_zone_basic` | String |  |
 | `shot_zone_area` | String |  |
 | `shot_zone_range` | String |  |
-| `fga` | Int64 |  |
-| `fgm` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
+| `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
+| `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -193,14 +193,14 @@ Shot chart lineup detail.
 | col_name | type | description |
 |---|---|---|
 | `grid_type` | String | Shot chart grid type label returned by the stats API (e.g. "Shot Chart Detail"). |
-| `game_id` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `game_event_id` | String |  |
 | `group_id` | String |  |
 | `group_name` | String | The lineup's five players as a ' - ' separated string of abbreviated names. |
-| `player_id` | String |  |
-| `player_name` | String |  |
-| `team_id` | String |  |
-| `team_name` | String |  |
+| `player_id` | String | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `team_id` | String | NBA Stats id of the team. |
+| `team_name` | String | Name of the team the row belongs to. |
 | `period` | String |  |
 | `minutes_remaining` | String |  |
 | `seconds_remaining` | String |  |
@@ -227,9 +227,9 @@ Shot chart lineup detail.
 | `shot_zone_basic` | String |  |
 | `shot_zone_area` | String |  |
 | `shot_zone_range` | String |  |
-| `fga` | Int64 |  |
-| `fgm` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `fga` | Int64 | Field goals attempted from the shot zone, league-wide. |
+| `fgm` | Int64 | Field goals made from the shot zone, league-wide. |
+| `fg_pct` | Float64 | Share of field goals from the shot zone made league-wide, 0 to 1. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

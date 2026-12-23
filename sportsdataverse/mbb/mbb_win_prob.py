@@ -43,6 +43,7 @@ from sportsdataverse.mbb.mbb_game_predict import (
     predict_margin,
     win_prob_from_margin,
 )
+from sportsdataverse.mbb.mbb_rating_sources import PACE_PRIOR_POSS as _PACE_PRIOR_POSS
 from sportsdataverse.mbb.mbb_team_ratings import (
     _league_loaders,
     _normalize_schedule,
@@ -88,11 +89,6 @@ _PACE_PRIOR_COL = "wp_pace_prior"
 _PACE_PRIOR_LAST_SEASON = 2008
 
 _PREGAME_SCHEMA: dict[str, pl.DataType] = {"game_id": pl.Utf8, "pregame_home_prob": pl.Float64}
-
-
-# Possessions per team-game of the pace prior. The published 2004-2008 probabilities were built on it, so it stays
-# put when LeagueConstants.avg_tempo moves; it only scales those seasons' ratings.
-_PACE_PRIOR_POSS = 71.8212
 
 
 def _pace_prior_poss(schedule: pl.DataFrame, team_box: pl.DataFrame, *, league: str) -> float | None:
@@ -240,7 +236,9 @@ def _compile_season_wp(
 
     pace = _pace_prior_poss(schedule, team_box, league=league)
     pregame = _pregame_probs(schedule, team_box, league=league, pace_prior_poss=pace)
-    pmap = dict(zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list()))
+    pmap = dict(
+        zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list(), strict=True)
+    )
     # No-prior-information anchor for games without an as-of rating (opening days,
     # unrated opponent): the HFA-only home prob. It washes out within minutes of
     # tip-off, so a single scalar suffices.
