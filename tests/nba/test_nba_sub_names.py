@@ -1,7 +1,7 @@
 """A substitution never leaves the player who went off in the lineup, however the feed spells the one coming on.
 
 Fixtures (``tests/fixtures/nba_sub_names``, README there; none synthetic): the raw ``playbyplayv3``,
-``boxscoretraditionalv3``, ``boxscoretraditionalv3_period`` and ``gamerotation`` payloads of six games whose
+``boxscoretraditionalv3``, ``boxscoretraditionalv3_period`` and ``gamerotation`` payloads of seven games whose
 ``SUB: X FOR Y`` rows name a player the box score spells another way. The rotation, which lists
 every stint by player id, is the oracle where the league published one.
 """
@@ -38,6 +38,8 @@ ROTATION = {
 }
 #: A 2014 WNBA game: Faulkner starts the second quarter, never touches the ball and is known only from her substitution.
 SILENT_STARTER = "1041400203"
+#: A 1998 WNBA game whose plays give Penny Moore (box score 100374) the id 100069 and the name "McCray, Nikki (".
+TWO_IDS = "1029800113"
 SIDES = {side: [f"{side}_player_{i}" for i in range(1, 6)] for side in ("home", "away")}
 
 
@@ -127,3 +129,28 @@ def test_an_unnamed_player_is_found_from_the_next_play(
     assert any("no player named" in r.getMessage() for r in caplog.records)
     assert _duplicated(lineups) == 0
     assert _still_on(game_id, pbp, lineups) == []
+
+
+def test_a_player_with_two_ids_holds_one_spot() -> None:
+    """Penny Moore's plays carry the box score's id, so she never fills two of Washington's five spots.
+
+    Observed: 49.15 minutes on the floor in a 40-minute game under both ids (103 of 504 rows held both), and 35.02
+    under one, against 35:00 in the box score.
+    """
+    pbp = _pbp(TWO_IDS)
+    box = _raw(TWO_IDS, "boxscoretraditionalv3")["boxScoreTraditional"]
+    raw_ids = {a["personId"] for a in _raw(TWO_IDS, "playbyplayv3")["game"]["actions"]}
+    listed = {p["personId"]: p for side in ("homeTeam", "awayTeam") for p in box[side]["players"]}
+    assert 100069 in raw_ids and 100374 not in raw_ids and 100069 not in listed
+    assert 100069 not in pbp["person_id"].to_list()
+
+    lineups = _lineups(TWO_IDS, pbp, "pbp").sort("order_index").to_dicts()
+    on = [{row[c] for cols in SIDES.values() for c in cols} for row in lineups]
+    assert all(len(ids) == 10 and ids <= set(listed) for ids in on)
+    seconds = 0.0
+    rows = pbp.sort("order_index").to_dicts()
+    for row, following, ids in zip(rows, rows[1:], on[1:], strict=False):
+        if row["period"] == following["period"] and 100374 in ids:
+            seconds += row["seconds_remaining"] - following["seconds_remaining"]
+    assert listed[100374]["statistics"]["minutes"] == "35:00"
+    assert abs(seconds - 35 * 60) <= 5, seconds

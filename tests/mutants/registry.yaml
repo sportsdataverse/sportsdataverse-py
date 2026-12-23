@@ -10320,6 +10320,16 @@
   expected: kill
   note: A SUB whose incoming player cannot be named still takes the outgoing player off the floor.
 
+- id: bb-lt-one-id-per-player
+  group: bb-game-impact
+  finding: nba-lineup-totals
+  file: sportsdataverse/nba/nba_enhanced_pbp.py
+  snippet: 'pl.col("person_id").cast(pl.Int64).replace(_PLAY_ID_FIXES),'
+  mutant: 'pl.col("person_id").cast(pl.Int64),'
+  test: tests/nba/test_nba_sub_names.py::test_a_player_with_two_ids_holds_one_spot
+  expected: kill
+  note: A player whose plays and box score carry different ids never fills two spots.
+
 - id: bb-lt-check-warns
   group: bb-game-impact
   finding: nba-lineup-totals
