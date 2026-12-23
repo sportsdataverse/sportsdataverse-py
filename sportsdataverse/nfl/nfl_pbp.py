@@ -2136,25 +2136,26 @@ _NFL_SUMMARY_DICT_KEYS = ("boxscore", "format", "gameInfo", "drives", "predictor
 #: the others: ``wallclock`` (2015+), ``pointAfterAttempt`` (2014+, and ``extra_point_result`` derived
 #: from it), and the structured ``penalty`` / ``review`` / ``yardsAfterCatch`` objects (2025+; a
 #: ``review.team.$ref`` marks a coach's challenge, ``review.type`` an official's review). Every processed
-#: frame carries them with these dtypes (``__documented_dtypes``): the ones already published, the same dtypes
-#: the CFB frame has where it carries them (``pandas`` floats a gapped int, so the numbers are Float64 in both
-#: leagues). CFB does not pin them yet: its absent columns stay absent (``tests/cfb/schema_allowlist.yaml``).
+#: frame carries them with these dtypes (``__documented_dtypes``), the same dtypes the CFB frame has where it
+#: carries them. ESPN sends the numbers as JSON integers, so they are Int64. Files published before 0.2.0 have
+#: them as Float64: pandas floats an integer column with a gap. CFB does not pin them yet: its absent columns
+#: stay absent (``tests/cfb/schema_allowlist.yaml``).
 _OPTIONAL_PLAY_COLS: dict[str, pl.DataType] = {
     "wallclock": pl.String(),
     "extra_point_result": pl.String(),
     "pointAfterAttempt.abbreviation": pl.String(),
-    "pointAfterAttempt.id": pl.Float64(),
+    "pointAfterAttempt.id": pl.Int64(),
     "pointAfterAttempt.text": pl.String(),
-    "pointAfterAttempt.value": pl.Float64(),
+    "pointAfterAttempt.value": pl.Int64(),
     "penalty.status.slug": pl.String(),
     "penalty.status.text": pl.String(),
     "penalty.type.slug": pl.String(),
     "penalty.type.text": pl.String(),
-    "penalty.yards": pl.Float64(),
+    "penalty.yards": pl.Int64(),
     "review.team.$ref": pl.String(),
     "review.type": pl.String(),
     "review.upheld": pl.Boolean(),
-    "yardsAfterCatch": pl.Float64(),
+    "yardsAfterCatch": pl.Int64(),
 }
 
 
