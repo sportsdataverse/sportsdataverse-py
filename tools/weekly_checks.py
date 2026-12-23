@@ -6,7 +6,12 @@ GitHub supplies the branch, event, attempt and revision. Never execute PR files.
 
 from __future__ import annotations
 
+import argparse
+import re
 import io
+import time
+import tempfile
+from pathlib import Path
 import json
 import subprocess
 import zipfile
@@ -20,17 +25,104 @@ else:
 
 
 def fetch(path):
-    return subprocess.check_output(["gh", "api", "repos/{owner}/{repo}/actions/" + path])
+    return subprocess.check_output(
+        ["gh", "api", "repos/{owner}/{repo}/actions/" + path], stderr=subprocess.PIPE, timeout=45
+    )
 
 
-def pages(path, key):
+class Audit:
+    """Keep only completed attempt pages. Always refresh run and artifact listings."""
+
+    def __init__(self, cache=None, request=fetch):
+        self.cache = cache
+        self.request = request
+        self.errors = []
+
+    def read(self, path):
+        for attempt in range(3):
+            try:
+                return self.request(path)
+            except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as exc:
+                if isinstance(exc, subprocess.CalledProcessError) and any(
+                    code in (exc.stderr or b"") for code in (b"HTTP 400", b"HTTP 401", b"HTTP 403", b"HTTP 404")
+                ):
+                    break
+                if attempt < 2:
+                    time.sleep(2**attempt)
+        self.errors.append(path)
+        return None
+
+    @staticmethod
+    def _parse_page(raw, sha):
+        rows = json.loads(raw)["jobs"]
+        if not isinstance(rows, list) or any(
+            not isinstance(job, dict)
+            or job.get("head_sha") != sha
+            or not isinstance(job.get("name"), str)
+            or "conclusion" not in job
+            for job in rows
+        ):
+            raise ValueError("invalid job page")
+        return rows
+
+    def _page(self, path, target, sha):
+        if target and target.is_file():
+            try:
+                return self._parse_page(target.read_bytes(), sha)
+            except (ValueError, KeyError, TypeError):
+                pass
+        raw = self.read(path)
+        if raw is None:
+            return None
+        try:
+            rows = self._parse_page(raw, sha)
+        except (ValueError, KeyError, TypeError):
+            self.errors.append(path)
+            return None
+        if target:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+                stream.write(raw)
+            Path(stream.name).replace(target)
+        return rows
+
+    def jobs(self, run):
+        prefix = f"runs/{int(run['id'])}/attempts/{int(run['run_attempt'])}/jobs"
+        rows = []
+        for page in range(1, 11):
+            path = f"{prefix}?per_page=100&page={page}"
+            sha = run["head_sha"]
+            target = None
+            if self.cache and run["status"] == "completed" and re.fullmatch("[a-f0-9]{40}", sha):
+                target = self.cache / prefix / f"{sha}-{page}.json"
+            jobs_page = self._page(path, target, sha)
+            if jobs_page is None:
+                return []
+            rows.extend(jobs_page)
+            if len(jobs_page) < 100:
+                return rows
+        self.errors.append(prefix)
+        return []
+
+
+def pages(path, key, audit):
     separator = "&" if "?" in path else "?"
     for page in range(1, 11):
-        rows = json.loads(fetch(f"{path}{separator}per_page=100&page={page}"))[key]
+        endpoint = f"{path}{separator}per_page=100&page={page}"
+        raw = audit.read(endpoint)
+        if raw is None:
+            return
+        try:
+            rows = json.loads(raw)[key]
+            if not isinstance(rows, list):
+                raise ValueError("expected list")
+        except (KeyError, TypeError, ValueError):
+            audit.errors.append(endpoint)
+            return
         yield from rows
         if len(rows) < 100:
             return
-    raise RuntimeError("Actions query exceeded 1,000 rows. Split the time window.")
+    audit.errors.append(f"{path} exceeded 1000 rows")
 
 
 def read_results(blob):
@@ -41,21 +133,21 @@ def read_results(blob):
         return json.loads(archive.read(info))
 
 
-def reports_for(runs, start):
+def reports_for(runs, start, audit):
     # GitHub limits the general artifact listing. Exact names avoid scanning
     # unrelated wheels, coverage reports and logs in high-volume repositories.
     attempts = {r["run_attempt"] for r in runs.values() if r["event"] in {"pull_request", "merge_group"}}
     for attempt in attempts:
-        for artifact in pages(f"artifacts?name=mutation-pr-{attempt}", "artifacts"):
+        for artifact in pages(f"artifacts?name=mutation-pr-{attempt}", "artifacts", audit):
             if artifact["created_at"] < start:
                 break
             yield artifact
     for run in runs.values():
         if run["event"] == "schedule" and run["head_branch"] == "main":
-            yield from pages(f"runs/{run['id']}/artifacts", "artifacts")
+            yield from pages(f"runs/{run['id']}/artifacts", "artifacts", audit)
 
 
-def evidence(runs, artifacts):
+def evidence(runs, artifacts, audit):
     for item in artifacts:
         run = runs.get((item.get("workflow_run") or {}).get("id"))
         if not run or item["expired"]:
@@ -65,7 +157,20 @@ def evidence(runs, artifacts):
             continue
         prefix = "mutation-nightly-" if nightly else "mutation-pr-"
         if item["name"].startswith(prefix) and item["name"].endswith(f"-{run['run_attempt']}"):
-            rows = read_results(fetch(f"artifacts/{item['id']}/zip"))
+            path = f"artifacts/{item['id']}/zip"
+            blob = audit.read(path)
+            if blob is None:
+                continue
+            try:
+                rows = read_results(blob)
+                if not isinstance(rows, list) or not all(
+                    isinstance(row, dict) and all(isinstance(row.get(k), str) for k in ("id", "definition", "status"))
+                    for row in rows
+                ):
+                    raise ValueError("invalid mutation report")
+            except (KeyError, ValueError, zipfile.BadZipFile, RuntimeError):
+                audit.errors.append(path)
+                continue
             yield run, rows
 
 
@@ -148,16 +253,22 @@ def queue(runs, commits, fetch_jobs=jobs):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--cache", type=Path, help="Reuse completed push job pages by run, attempt and revision")
+    args = parser.parse_args()
+    audit = Audit(args.cache)
     start = (datetime.now(timezone.utc) - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    pushes = list(pages(f"workflows/tests.yml/runs?branch=main&event=push&created=%3E%3D{start}", "workflow_runs"))
-    runs = {r["id"]: r for r in pages(f"workflows/quality.yml/runs?created=%3E%3D{start}", "workflow_runs")}
-    reports = list(evidence(runs, reports_for(runs, start)))
+    pushes = list(
+        pages(f"workflows/tests.yml/runs?branch=main&event=push&created=%3E%3D{start}", "workflow_runs", audit)
+    )
+    runs = {r["id"]: r for r in pages(f"workflows/quality.yml/runs?created=%3E%3D{start}", "workflow_runs", audit)}
+    reports = list(evidence(runs, reports_for(runs, start, audit), audit))
     cases = reconcile(reports)
     pending = [case for case in cases if case.get("outcome") != "killed"]
     commits = subprocess.check_output(
         ["git", "rev-list", "--first-parent", "-1000", "origin/main"], text=True
     ).splitlines()
-    timings = queue(pushes, commits)
+    timings = queue(pushes, commits, audit.jobs)
     green = {row["verified_by"] for row in timings}
     lag = next((n for n, sha in enumerate(commits) if sha in green), None)
     reported = {run["id"] for run, _ in reports}
@@ -165,8 +276,10 @@ def main():
         json.dumps(
             {
                 "since": start,
+                "collection": "partial" if audit.errors else "complete",
+                "unavailable": audit.errors,
                 "mutation_artifacts": len(reports),
-                "verified_main_lag": lag,
+                "verified_main_lag": None if audit.errors else lag,
                 "pushes": timings,
                 "no_mutation_artifact": sorted(
                     run["id"]
@@ -181,6 +294,8 @@ def main():
         )
     )
 
+    return 2 if audit.errors else 0
+
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

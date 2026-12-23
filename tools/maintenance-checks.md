@@ -36,8 +36,13 @@ and get separate approval before any deletion.
 Refresh origin/main, authenticate the GitHub CLI with Actions read access and run
 
 ```sh
-python tools/weekly_checks.py > weekly.json
+python tools/weekly_checks.py --cache ../ci-job-pages > weekly.json
 ```
+
+A partial collection exits 2 and lists unavailable requests. Re-run with the same
+private cache to resume. Only completed job pages for the same run, attempt and
+commit are reused. The seven-day window, artifact lists and runs refresh on each
+invocation. Never use a partial report as a passing check.
 
 The summary reports the latest verified main lag in commits, each main push,
 and the oldest deferred mutation without a subsequent matching kill. Workflow startup and the first required job start are measured
