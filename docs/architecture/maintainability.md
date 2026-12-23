@@ -52,7 +52,7 @@ The full gate includes 1,231 paths across the library and tooling.
 | `cricket` | 7 | 7 |
 | `f1` | 3 | 3 |
 | `field_hockey` | 1 | 1 |
-| `football` | 41 | 41 |
+| `football` | 42 | 42 |
 | `golf` | 12 | 12 |
 | `hockey` | 69 | 69 |
 | `hockeytech` | 6 | 6 |

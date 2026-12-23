@@ -4336,6 +4336,7 @@ from sportsdataverse.football.usage_box import create_usage_box as _create_usage
 from sportsdataverse.football.series import add_series_data as _add_series_data  # noqa: E402
 from sportsdataverse.football.stat_yardage import repair_drive_payload as _repair_drive_payload  # noqa: E402
 from sportsdataverse.football.stat_yardage import repair_stat_yardage as _repair_stat_yardage  # noqa: E402
+from sportsdataverse.football import _play_categories as _categories
 from sportsdataverse.football.fixed_drives import add_fixed_drives_series as _add_fixed_drives_series
 
 
@@ -9527,48 +9528,9 @@ class CFBPlayProcess(object):
                 .otherwise(pl.col("start.yardsToEndzone"))
                 .alias("start.yardsToEndzone"),
             )
+            .with_columns(_categories.fill_start_distance(kickoff_vec))
             .with_columns(
-                pl.when(
-                    (pl.col("start.yardsToEndzone").is_null())
-                    .and_(pl.col("type.text").is_in(kickoff_vec) == False)
-                    .and_(pl.col("start.pos_team.id") == pl.col("homeTeamId")),
-                )
-                .then(100 - pl.col("start.yardLine").cast(pl.Int32))
-                .when(
-                    (pl.col("start.yardsToEndzone").is_null())
-                    .and_(pl.col("type.text").is_in(kickoff_vec) == False)
-                    .and_(pl.col("start.pos_team.id") == pl.col("awayTeamId")),
-                )
-                .then(pl.col("start.yardLine").cast(pl.Int32))
-                .otherwise(pl.col("start.yardsToEndzone"))
-                .alias("start.yardsToEndzone"),
-            )
-            .with_columns(
-                pos_unit=pl.when(pl.col("punt") == True)
-                .then(pl.lit("Punt Offense"))
-                .when(pl.col("kickoff_play") == True)
-                .then(pl.lit("Kickoff Return"))
-                .when(pl.col("fg_attempt") == True)
-                .then(pl.lit("Field Goal Offense"))
-                .when(pl.col("type.text") == "Defensive 2pt Conversion")
-                .then(pl.lit("Offense"))
-                .otherwise(pl.lit("Offense")),
-                def_pos_unit=pl.when(pl.col("punt") == True)
-                .then(pl.lit("Punt Return"))
-                .when(pl.col("kickoff_play") == True)
-                .then(pl.lit("Kickoff Defense"))
-                .when(pl.col("fg_attempt") == True)
-                .then(pl.lit("Field Goal Defense"))
-                .when(pl.col("type.text") == "Defensive 2pt Conversion")
-                .then(pl.lit("Defense"))
-                .otherwise(pl.lit("Defense")),
-                # --- Lags/Leads play type ----
-                lead_play_type=pl.col("type.text").shift(-1),
-                sp=pl.when(
-                    (pl.col("fg_attempt") == True).or_(pl.col("punt") == True).or_(pl.col("kickoff_play") == True),
-                )
-                .then(True)
-                .otherwise(False),
+                **_categories.units_and_special_teams(),
                 play=pl.when(pl.col("type.text").is_in(["Timeout", "End Period", "End of Half", "Penalty"]) == False)
                 .then(True)
                 .otherwise(False),
@@ -9684,20 +9646,7 @@ class CFBPlayProcess(object):
                 .then(False)
                 .otherwise(True),
             )
-            .with_columns(
-                change_of_pos_team=pl.when(pl.col("change_of_poss").is_null())
-                .then(False)
-                .otherwise(pl.col("change_of_pos_team")),
-                pos_score_diff_end=pl.when(
-                    (
-                        (pl.col("type.text").is_in(end_change_vec)).and_(
-                            pl.col("start.pos_team.id") != pl.col("end.pos_team.id"),
-                        )
-                    ).or_(pl.col("downs_turnover") == True),
-                )
-                .then(-1 * pl.col("pos_score_diff"))
-                .otherwise(pl.col("pos_score_diff")),
-            )
+            .with_columns(**_categories.possession_margin(end_change_vec))
             .with_columns(
                 pos_score_diff_end=pl.when(
                     (_RUNNING_MARGIN_MOVE.abs() >= 8)
@@ -9712,16 +9661,15 @@ class CFBPlayProcess(object):
                 )
                 .then(-1 * pl.col("pos_score_diff_start"))
                 .otherwise(pl.col("pos_score_diff_end")),
-                fumble_lost=pl.when((pl.col("fumble_vec") == True).and_(pl.col("change_of_pos_team") == True))
-                .then(True)
-                .otherwise(False),
-                fumble_recovered=pl.when((pl.col("fumble_vec") == True).and_(pl.col("change_of_pos_team") == False))
-                .then(True)
-                .otherwise(False),
+                **_categories.fumble_outcomes(),
             )
         )
 
-        # --- nflfastR-compatible scoring event result columns ---
+        return self.__scoring_results(play_df)
+
+    @staticmethod
+    def __scoring_results(play_df: pl.DataFrame) -> pl.DataFrame:
+        """Resolve kicks and tries using this league's ruling and scoring conventions."""
         # field_goal_result is always derivable; extra_point_result and
         # two_point_conv_result require pointAfterAttempt.* from the ESPN API
         # (present on TD plays in modern data; absent for very old seasons).

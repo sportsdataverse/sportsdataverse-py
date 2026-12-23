@@ -751,6 +751,7 @@
       "sportsdataverse/find.py",
       "sportsdataverse/football/__init__.py",
       "sportsdataverse/football/_nfl_usage_yards.py",
+      "sportsdataverse/football/_play_categories.py",
       "sportsdataverse/football/_qbr.py",
       "sportsdataverse/football/_usage_split.py",
       "sportsdataverse/football/aaf/__init__.py",
