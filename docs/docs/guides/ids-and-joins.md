@@ -26,9 +26,11 @@ The ESPN, NHL and HockeyTech parsers emit every `id` / `*_id` column as `Int64`.
 - Whitespace around a String id is stripped, and an empty string is null.
 - An empty frame is cast too, so a result with no rows joins like one with rows.
 
-A few ids are text by design and stay String: ESPN's `now_id` (`"1-44686270"`), NHL
+A few ids are text by design and stay String: ESPN's `now_id` (`"1-44686270"`), the tennis
+`event_id` (`"970-2026"`, a tournament and its year; `tournament_id` is the number), NHL
 stats-rest `formatted_season_id` and the country `id`, and NFL.com gsis player ids
-(`"00-0034796"`). With `return_as_pandas=True` the Int64 ids are pandas' nullable
+(`"00-0034796"`). MotoGP and World Rugby ids are long text ids. Compare text with text:
+`pl.col("event_id") == "970-2026"`. With `return_as_pandas=True` the Int64 ids are pandas' nullable
 `Int64`, or `int64[pyarrow]` for the Arrow-backed frames.
 
 ```python
