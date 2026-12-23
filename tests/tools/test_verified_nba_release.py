@@ -1,0 +1,60 @@
+"""Exercise the published 2027 snapshot and corrupt copies only for negative controls."""
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import polars as pl
+import pytest
+
+from tools.verified_nba_release import load
+
+CAPTURE = Path(__file__).parents[1] / "fixtures" / "nba_stamp"
+CARD = "nba_player_impact_card.json"
+
+
+def test_december_release():
+    rows, games, players = load(CAPTURE, 2027, published=True)
+    assert (rows.height, games.height, players.height) == (85433, 434, 501)
+    assert games["game_date"].max() == "2026-12-21"
+
+
+@pytest.mark.parametrize(
+    "change,reason",
+    [
+        ("local", "released possessions"),
+        ("cutoff", "cutoff"),
+        ("hash", "Unverified"),
+        ("partial", "Missing or duplicate possessions"),
+        ("score", "score"),
+        ("missing", "player set"),
+        ("counts", "off_poss"),
+    ],
+)
+def test_stale_and_inconsistent_snapshots(tmp_path, change, reason):
+    shutil.copytree(CAPTURE, tmp_path, dirs_exist_ok=True)
+    card = json.loads((tmp_path / CARD).read_bytes())
+    info = next(s["alignment"] for s in card["seasons"] if s["season"] == 2027)
+    if change == "local":
+        info["fit_source"] = "local-replay"
+    elif change == "cutoff":
+        info["cutoff"] = "2026-12-20"
+    elif change == "hash":
+        (tmp_path / "nba_schedule_2027.parquet").write_bytes(b"")
+    else:
+        stem = "possessions" if change in ("partial", "score") else "player_impact"
+        path = tmp_path / f"nba_{stem}_2027.parquet"
+        df = pl.read_parquet(path.read_bytes())
+        if change in ("partial", "missing"):
+            df = df.slice(1)
+        elif change == "score":
+            df = df.with_columns(pl.col("points").shift(1, fill_value=0))
+        else:
+            df = df.with_columns(pl.col("off_poss").reverse())
+        df.write_parquet(path)
+        # A consistent hash alone cannot establish game or player coverage.
+        info["sha256"][path.name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    (tmp_path / CARD).write_text(json.dumps(card), encoding="utf8")
+    with pytest.raises(ValueError, match=reason):
+        load(tmp_path, 2027, published=True)
