@@ -542,9 +542,9 @@ Team player on off summary.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique WNBA Stats identifier of the player whose on-court or off-court status defines the row's team statistics. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status the row's team statistics are split by, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `min` | String | Minutes played. |
 | `plus_minus` | String | Plus/minus point differential while on court. |
@@ -560,9 +560,9 @@ Team player on off summary.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | WNBA Stats identifier of the player whose time off the court the row's team figures cover. |
+| `vs_player_name` | String | Name of the player whose time off the court the row's team figures cover, written as last name, comma, first name. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `min` | String | Minutes played. |
 | `plus_minus` | String | Plus/minus point differential while on court. |

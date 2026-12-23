@@ -60,8 +60,8 @@ Team details.
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
-| `oppositeteam` | String |  |
+| `yearawarded` | Int64 | Year in which the team won the championship, as a four-digit year such as 2022. |
+| `oppositeteam` | String | Full name of the opponent the team beat in the championship series, such as Connecticut Sun. |
 
 **TeamAwardsConf**
 
@@ -85,7 +85,7 @@ Team details.
 | `player` | String | Player name. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `jersey` | String | Jersey number worn by the player. |
-| `seasonswithteam` | String |  |
+| `seasonswithteam` | String | Span of seasons the Hall of Fame player spent with the team, written as first and last year, such as 2007-2014. |
 | `year` | Int64 | 4-digit year. |
 
 **TeamRetired**
@@ -96,15 +96,15 @@ Team details.
 | `player` | String | Player name. |
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `jersey` | String | Jersey number worn by the player. |
-| `seasonswithteam` | String |  |
+| `seasonswithteam` | String | Span of years the retired player spent with the team, written as first and last year, such as 2007-2014. |
 | `year` | Int64 | 4-digit year. |
 
 **TeamAwardsCommCup**
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
-| `oppositeteam` | String |  |
+| `yearawarded` | Int64 | Year the team was awarded the Commissioner's Cup, as a four-digit year. |
+| `oppositeteam` | String | Full name of the opposing team listed with the team's Commissioner's Cup award, such as Chicago Sky. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -627,9 +627,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | WNBA Stats identifier of the player whose on-court or off-court time the row's team stats are split by. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court time the row's team stats are split by, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `w` | String | Wins. |
 | `l` | String | Losses. |
@@ -704,9 +704,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique WNBA Stats identifier of the player named in `vs_player_name`, whose on-court status the team's shooting splits are based on. |
+| `vs_player_name` | String | Name of the player whose on-court status the team's shooting splits are based on, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -720,9 +720,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | WNBA Stats identifier of the player whose on-court or off-court status defines the team's split. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status defines the team's split, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -749,9 +749,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique WNBA Stats identifier of the player whose on-court status the team's shooting splits are based on. |
+| `vs_player_name` | String | Name of the player identified by `vs_player_id`, in last name, first name format. |
+| `court_status` | String | Court status of the player in `vs_player_name` for the row's stats, showing whether they were on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |
@@ -765,9 +765,9 @@ Team vs player.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | Unique WNBA Stats identifier of the player whose on-court or off-court status the row's team shooting is split by. |
+| `vs_player_name` | String | Name of the player identified by `vs_player_id`, in 'Last, First' format. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made. |
 | `fga` | String | Field goal attempts. |

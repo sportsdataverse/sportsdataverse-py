@@ -252,74 +252,74 @@ Row-subset of `lineups`; schema unchanged.
 | `p5` | String | Name of the fifth of the lineup's five on-court players in byte-wise alphabetical order (so a lineup always fills p1-p5 the same way), in the provider's uppercase "FIRST.LAST" form. |
 | `team` | String | Team-side label or team identifier. |
 | `mins` | Float64 | Minutes the five-player lineup spent on the court. |
-| `o_mins` | Float64 |  |
-| `d_mins` | Float64 |  |
-| `o_poss` | Float64 |  |
-| `d_poss` | Float64 |  |
-| `ortg` | Float64 |  |
-| `drtg` | Float64 |  |
-| `netrtg` | Float64 |  |
+| `o_mins` | Float64 | Minutes the five-player lineup spent on offense. |
+| `d_mins` | Float64 | Minutes the five-player lineup spent on defense. |
+| `o_poss` | Float64 | Offensive possessions the team had with the lineup on the court. |
+| `d_poss` | Float64 | Defensive possessions for the lineup, meaning opponent possessions while it was on the court. |
+| `ortg` | Float64 | Offensive rating, the points the team scored per 100 possessions with the lineup on the court; higher is better. |
+| `drtg` | Float64 | Defensive rating, the points allowed per 100 possessions with the lineup on the court; lower is better. |
+| `netrtg` | Float64 | Net rating, `ortg` minus `drtg`, for the lineup's time on the court; higher is better. |
 | `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 |  |
+| `d_pts` | Float64 | Points scored by the opponent while the lineup was on the court. |
 | `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 |  |
+| `d_fga` | Float64 | Field goal attempts by the opponent while the lineup was on the court. |
 | `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 |  |
+| `d_fgm` | Float64 | Field goals made by the opponent while the lineup was on the court. |
 | `tpa` | Float64 |  |
-| `d_tpa` | Float64 |  |
+| `d_tpa` | Float64 | Three-point field goal attempts by the opponent while the lineup was on the court. |
 | `tpm` | Float64 |  |
-| `d_tpm` | Float64 |  |
+| `d_tpm` | Float64 | Three-point field goals made by the opponent while the lineup was on the court. |
 | `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 |  |
+| `d_fta` | Float64 | Free throw attempts by the opponent while the lineup was on the court. |
 | `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 |  |
-| `rima` | Float64 |  |
-| `d_rima` | Float64 |  |
-| `rimm` | Float64 |  |
-| `d_rimm` | Float64 |  |
+| `d_ftm` | Float64 | Free throws made by the opponent while the lineup was on the court. |
+| `rima` | Float64 | Field goal attempts at the rim by the team while the lineup was on the court. |
+| `d_rima` | Float64 | Field goal attempts at the rim by the opponent while the lineup was on the court. |
+| `rimm` | Float64 | Field goals made at the rim by the team while the lineup was on the court. |
+| `d_rimm` | Float64 | Field goals made at the rim by the opponent while the lineup was on the court. |
 | `orb` | Float64 |  |
-| `d_orb` | Float64 |  |
+| `d_orb` | Float64 | Offensive rebounds by the opponent while the lineup was on the court. |
 | `drb` | Float64 |  |
-| `d_drb` | Float64 |  |
+| `d_drb` | Float64 | Defensive rebounds by the opponent while the lineup was on the court. |
 | `blk` | Float64 | Blocks. |
 | `d_blk` | Float64 |  |
 | `to` | Float64 | To. |
-| `d_to` | Float64 |  |
+| `d_to` | Float64 | Turnovers committed by the opponent while the lineup was on the court. |
 | `ast` | Float64 | Assists. |
-| `d_ast` | Float64 |  |
+| `d_ast` | Float64 | Assists by the opponent while the lineup was on the court. |
 | `e_poss` | Float64 |  |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 |  |
+| `d_fg_pct` | Float64 | Opponent field goal percentage while the lineup was on the court (0-1). |
 | `tpp` | Float64 |  |
-| `d_tpp` | Float64 |  |
+| `d_tpp` | Float64 | Opponent three-point percentage while the lineup was on the court. |
 | `ftp` | Float64 |  |
-| `d_ftp` | Float64 |  |
-| `efg_pct` | Float64 |  |
-| `d_efg_pct` | Float64 |  |
+| `d_ftp` | Float64 | Opponent free throw percentage while the lineup was on the court. |
+| `efg_pct` | Float64 | Effective field goal percentage, which gives made three-pointers 1.5 times the weight of made two-pointers. |
+| `d_efg_pct` | Float64 | Opponent effective field goal percentage while the lineup was on the court, with made three-pointers weighted 1.5 times. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 |  |
-| `rim_pct` | Float64 |  |
-| `d_rim_pct` | Float64 |  |
-| `mid_pct` | Float64 |  |
-| `d_mid_pct` | Float64 |  |
-| `tp_rate` | Float64 |  |
-| `d_tp_rate` | Float64 |  |
-| `rim_rate` | Float64 |  |
-| `d_rim_rate` | Float64 |  |
-| `mid_rate` | Float64 |  |
-| `d_mid_rate` | Float64 |  |
+| `d_ts_pct` | Float64 | Opponent true shooting percentage while the lineup was on the court, as a decimal where 0.5 is 50 percent. |
+| `rim_pct` | Float64 | Field goal percentage on shots at the rim. |
+| `d_rim_pct` | Float64 | Opponent field goal percentage on shots at the rim while the lineup was on the court. |
+| `mid_pct` | Float64 | Field goal percentage on mid-range shots. |
+| `d_mid_pct` | Float64 | Opponent field goal percentage on mid-range shots while the lineup was on the court. |
+| `tp_rate` | Float64 | Share of field goal attempts that were three-pointers. |
+| `d_tp_rate` | Float64 | Share of opponent field goal attempts that were three-pointers while the lineup was on the court. |
+| `rim_rate` | Float64 | Share of field goal attempts taken at the rim. |
+| `d_rim_rate` | Float64 | Share of opponent field goal attempts taken at the rim while the lineup was on the court. |
+| `mid_rate` | Float64 | Share of field goal attempts taken from mid-range. |
+| `d_mid_rate` | Float64 | Share of opponent field goal attempts taken from mid-range while the lineup was on the court. |
 | `ft_rate` | Float64 | Ft rate. |
 | `d_ft_rate` | Float64 |  |
 | `ast_rate` | Float64 |  |
 | `d_ast_rate` | Float64 |  |
 | `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 |  |
+| `d_to_rate` | Float64 | Opponent turnovers per opponent possession while the lineup was on the court. |
 | `blk_rate` | Float64 |  |
 | `o_blk_rate` | Float64 |  |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 |  |
-| `d_time_per_poss` | Float64 |  |
+| `time_per_poss` | Float64 | Average length of the lineup's offensive possessions, in seconds. |
+| `d_time_per_poss` | Float64 | Average length of opponents' possessions while the lineup was on defense, in seconds. |
 
 **Example**
 

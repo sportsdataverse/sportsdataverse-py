@@ -411,9 +411,9 @@ DataFrame with the original columns plus: `wp` (naive WP) and `vegas_wp` (spread
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
 | `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
-| `era0` | Int64 |  |
-| `era1` | Int64 |  |
-| `era2` | Int64 |  |
+| `era0` | Int64 | Binary indicator for whether or not the season falls in the earliest model era, at or before the first era cutoff season (1 if so, otherwise 0). |
+| `era1` | Int64 | Binary indicator for whether or not the season falls in the second model era, after the first era cutoff season and up to and including the second (1 if so, otherwise 0). |
+| `era2` | Int64 | Binary indicator for whether or not the season falls in the third model era, after the second era cutoff season and up to and including the third (1 if so, otherwise 0). |
 | `era3` | Int64 | Era indicator for the win-probability and expected-points models: 1 when the play's season is 2014 through 2017 (after the 2013 cut, up to the 2017 cut), else 0. |
 | `era4` | Int64 | Era indicator for the win-probability and expected-points models: 1 when the play's season is after 2017, else 0. The bin is open-ended, so later seasons are scored under it. |
 | `down1` | Int64 | Model dummy for down: 1 when the play is a first down, else 0. |

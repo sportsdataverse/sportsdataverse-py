@@ -104,33 +104,34 @@ def _bucket_of(path: str) -> str:
 #
 # {bucket: max uncovered cells, or None for no cap}
 _DEFERRED_BUCKETS: dict[str, int | None] = {
+    # 2026-12-23: 3,790 of the 5,643 blank cells across these buckets were authored, each from its column's real
+    # values or the code that computes it (caps lowered to match; a bucket that reached 0 left the list). What is
+    # still blank is a column with no captured value and no code that names it, or one neither settles.
     # The ESPN generic tables captured 2026-10-07 by tools/codegen/capture_fixtures.py (one live
     # payload per schema-less Site v2 / Core v2 / Web v3 endpoint, parsed by the wrapper's own
     # parser). Their names and types are real; ESPN publishes no field dictionary to describe
     # them from. Each is CAPPED at its measured count: lower a cap as columns are authored.
     "athlete_overview.yaml": 1,
-    "conferences.yaml": 6,
-    "recruiting_athletes.yaml": 1,
-    "season_powerindex.yaml": 4,
+    "conferences.yaml": 3,
     "venue.yaml": 1,
     # Same 2026-10-07 sweep, second pass: the two power-index tables whose links had pointed at no
     # schema since 0.0.67 (the rest of that pass was authored 2026-12-12). fpi.yaml was captured
     # from the NBA payload, so its bpi* columns are basketball's even on the football pages.
-    "fpi.yaml": 9,
+    "fpi.yaml": 2,
     "season_week_powerindex.yaml": 1,
     # Fox Sports and KenPom tables from the same capture sweep. KenPom's column names are
     # hoopR's kp_* @return vocabulary in snake case, so it is the source to author them from.
-    "native/fox_api": 495,
-    "native/kenpom": 435,
-    "native/nflpro": 30,  # the un-authorable NGS fields only (2026-10-07); was None
-    "native/nba_stats": 207,
-    "native/wnba_stats": 191,
+    "native/fox_api": 42,
+    "native/kenpom": 30,
+    "native/nflpro": 24,  # the un-authorable NGS fields only (2026-10-07); was None
+    "native/nba_stats": 23,
+    "native/wnba_stats": 16,
     # Measured 2026-10-26 when the G League stem was built from the same parser-on-capture tables
     # (hoopR's column docs fill the rest, as for native/nba_stats).
-    "native/nbagl_stats": 576,  # no R package documents the G League; gen_nbagl_stats_descriptions.py wrote the shared columns, the rest are blank
-    "native/fotmob": 160,
-    "native/uefa": 392,
-    "native/sleeper": 78,
+    "native/nbagl_stats": 108,  # no R package documents the G League; gen_nbagl_stats_descriptions.py wrote the shared columns
+    "native/fotmob": 24,
+    "native/uefa": 10,
+    "native/sleeper": 60,
     # The autodoc buckets were re-based 2026-10-08 at their measured counts when Task 26 captured
     # returns tables for every hand-written DataFrame function (295 new tables, ~4,900 undescribed
     # cells after pass-through transformers inherit their input loader's descriptions via
@@ -142,43 +143,40 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/ahl": 2,
     "autodoc/ajhl": 1,
     "autodoc/cchl": 1,
-    "autodoc/cfb": 496,
+    "autodoc/cfb": 345,
     "autodoc/chl": 2,
-    "autodoc/global": 104,
+    "autodoc/global": 65,
     "autodoc/gojhl": 1,
-    "autodoc/mbb": 185,
-    "autodoc/mlb": 22,
-    "autodoc/nba": 174,
+    "autodoc/mbb": 18,
+    "autodoc/mlb": 14,
+    "autodoc/nba": 92,
     # -494 (2026-11-24): the 123 ESPN-processor columns build_nfl_season, calculate_epa, calculate_wpa and
     # split_pat_rows shared undescribed (123 x 4) are described once under build_nfl_season, which the other
     # three inherit (generate._DESC_INHERITS), plus calculate_epa's ep_start / ep_end. Was 1220.
-    "autodoc/nfl": 414,
-    "autodoc/nhl": 56,
+    "autodoc/nfl": 134,
+    "autodoc/nhl": 13,
     "autodoc/nojhl": 1,
-    "autodoc/odds": 13,
     "autodoc/ohl": 2,
-    "autodoc/pwhl": 6,
+    "autodoc/pwhl": 5,
     "autodoc/qmjhl": 4,
     "autodoc/sjhl": 1,
     "autodoc/ushl": 2,
-    "autodoc/wbb": 191,
+    "autodoc/wbb": 37,
     "autodoc/whl": 1,
-    "autodoc/wnba": 199,
-    "autodoc/college_baseball": 10,
-    "autodoc/mch": 6,
+    "autodoc/wnba": 33,
+    "autodoc/college_baseball": 3,
+    "autodoc/mch": 5,
     "autodoc/soccer": 32,
-    "loader_schemas": 195,
-    "native/cbs_napi": 23,
-    "native/mlb_api": 10,
-    "native/mls_api": 6,
-    "native/nhl_api_web": 17,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
-    "native/nhl_edge": 74,  # was 12: eight *_top_10 boards captured 2026-10-07 (fastRhockey describes them)
-    "native/nhl_records": 19,
+    "loader_schemas": 29,
+    "native/cbs_napi": 12,
+    "native/mls_api": 4,
+    "native/nhl_api_web": 1,  # was 6: right_rail / club_stats(_season) built 2026-10-07 (dict -> frames)
+    "native/nhl_records": 1,
     "native/nhl_stats_rest": 1,
-    "native/nwsl_api": 6,
+    "native/nwsl_api": 5,
     "native/sports247_site_pages": 12,
-    "native/yahoo_shangrila": 521,
-    "summary": 39,
+    "native/yahoo_shangrila": 519,
+    "summary": 3,
     # wave-2 intake families, same situation: the specs are capture-derived and these providers
     # publish no property docs, so the generators have nothing to describe from. espn-content
     # additionally keys its returns-doc rows by dotted JSON path, which never matches a
@@ -186,12 +184,12 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     # 251 columns, and only the exchange-odds codes are blank upstream too. Measured 2026-10-06;
     # re-measured 2026-10-07 once this check applied the same no-R-dict gate the renderer does
     # (the first measurement counted cross-sport R text the page never showed as coverage).
-    "native/espn_content": 3,
-    "native/thesportsdb": 48,
-    "native/football_data": 27,
-    "native/openligadb": 33,
-    "native/polymarket": 54,
-    "native/kalshi": 29,
+    "native/espn_content": 2,
+    "native/thesportsdb": 27,
+    "native/football_data": 10,
+    "native/openligadb": 9,
+    "native/polymarket": 28,
+    "native/kalshi": 18,
     # European hockey intake families, pinned to their measured counts at integration (2026-10-12).
     # Only KHL has blanks (re-pinned after review): columns no source documents and the data does not settle.
     "native/del_esports": 0,

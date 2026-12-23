@@ -50,7 +50,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `birth_place_state` | String | Birth place state. |
 | `birth_place_country` | String | Birth place country. |
 | `birth_country_alternate_id` | Int64 | Alternate identifier for the player's birth country as provided by ESPN. |
-| `birth_country_abbreviation` | String |  |
+| `birth_country_abbreviation` | String | Three-letter abbreviation of the player's birth country. |
 | `headshot_href` | String | Headshot image URL. |
 | `headshot_alt` | String | Alternative-text label for the headshot. |
 | `flag_href` | String | URL to the player's country flag image as supplied by ESPN. |
@@ -544,7 +544,7 @@ Polars dataframe containing schedule dates for the requested season. A day or se
 | `tournament_id` | Int64 | ESPN tournament identifier. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `broadcast` | String | Broadcast information string. |
-| `highlights` | List |  |
+| `highlights` | List | List of ESPN highlight items for the game, each a record with fields such as `id`, `cerebroId` and `source`, or an empty list when none are attached. |
 | `notes_type` | String | Notes type. |
 | `notes_headline` | String | Notes headline. |
 | `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |
@@ -661,7 +661,7 @@ pl.DataFrame | pd.DataFrame: One row per team for the men's college basketball t
 | `team_is_active` | Boolean | TRUE if the team is currently active. |
 | `team_is_all_star` | Boolean | TRUE if the row represents an All-Star team. |
 | `team_location` | String | Team city or location string. |
-| `team_logos` | List |  |
+| `team_logos` | List | List of the team's ESPN logo images, each entry giving details such as the image URL (`href`), alt text (`alt`) and `height`. |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_nickname` | String | Team nickname. |
 | `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |

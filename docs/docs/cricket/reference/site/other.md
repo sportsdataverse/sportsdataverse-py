@@ -87,7 +87,7 @@ Summary.
 | `time_valid` | Boolean | Whether ESPN considers the game's scheduled time valid (true) or still tentative (false). |
 | `season_year` | Int64 | Calendar year in which the season starts (e.g., 2024). |
 | `season_type` | Int64 | ESPN season-phase numeric code (1=pre-season, 2=regular season, 3=postseason, 4=off-season). |
-| `season_slug` | String |  |
+| `season_slug` | String | Lowercase, hyphenated ESPN text slug for the season entry, which holds the competition's name rather than a year or season phase, such as `indian-premier-league`. |
 | `league_id` | String | ESPN numeric identifier for the league or competition. |
 | `league_name` | String | Full name of the league or competition the game belongs to. |
 | `league_abbreviation` | String | Abbreviation for the league or competition the game belongs to. |
@@ -105,13 +105,13 @@ Summary.
 |---|---|---|
 | `innings_number` | String | Innings number within the match to which this batting or bowling entry belongs. |
 | `team_name` | String | Full display name of the team. |
-| `total` | String |  |
+| `total` | String | Text summary of the batting side's innings, giving wickets lost and overs faced in parentheses, such as `(5 wkts; 18 ovs)`. |
 | `runs_total` | String | Total runs scored by the team or batting side in this innings. |
 | `extras` | String | Additional runs awarded to the batting side from wides, no-balls, byes, or leg byes in this innings. |
 | `player_id` | String | ESPN identifier of the player. |
 | `player_name` | String | Display name of the player. |
 | `dismissal` | String | Method by which the batter was dismissed in this innings (e.g., caught, bowled, run out). |
-| `runs` | String |  |
+| `runs` | String | Runs scored by the batter in this innings. |
 | `balls_faced` | String | Total number of balls faced by the batter during their innings. |
 | `fours` | String | Number of boundaries hit for four runs by the batter in this innings. |
 | `sixes` | String | Number of boundaries hit for six runs by the batter in this innings. |
@@ -156,7 +156,7 @@ Summary.
 | `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
 | `jersey` | String | Athlete's jersey number, stored as text. |
-| `starter` | Boolean |  |
+| `starter` | Boolean | True when the athlete is listed as a starter for the game. |
 | `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `captain` | Boolean | Indicates whether the player was designated as a team captain for this game. |
 
@@ -170,7 +170,7 @@ Summary.
 | `venue_city` | String | City where the venue is located (e.g., "Atlanta"). |
 | `venue_country` | String | Country name for the venue where the game was played. |
 | `attendance` | Int64 | Reported attendance at the game, as a head count. |
-| `officials` | String |  |
+| `officials` | String | List of the officials for the match, stored as text, with each entry giving the official's full name, display name and position. |
 
 **standings**
 
@@ -179,7 +179,7 @@ Summary.
 | `group` | String |  |
 | `team` | String | Display name of the team in the standings entry (e.g., "Indiana"). |
 | `team_id` | String | ESPN team identifier for the standings entry (e.g., "84"). |
-| `rank` | Int64 |  |
+| `rank` | Int64 | Position of the team in the standings of its group or stage, where 1 is the top place. |
 | `matches_played` | Int64 | Total number of matches played by the team in the current stage or competition group. |
 | `matches_won` | Int64 | Total number of matches won by the team in the current stage or competition group. |
 | `matches_lost` | Int64 | Total number of matches lost by the team in the current stage or competition group. |
@@ -402,10 +402,10 @@ Conferences.
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String |  |
-| `is_conference` | Boolean |  |
+| `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 |  |
-| `depth` | Int64 |  |
-| `children_count` | Int64 |  |
+| `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |
+| `children_count` | Int64 | Number of groups directly beneath this one in the hierarchy, with 0 when there are none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

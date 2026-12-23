@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–strength_of"
-sidebar_label: "Analytics: ncaa_mbb–strength_of"
+title: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot"
+sidebar_label: "Analytics: ncaa_mbb–regress_shot"
 sidebar_position: 22
-description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–strength_of — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Analytics: ncaa_mbb–strength_of
+# Men's college basketball — additional Python functions — Analytics: ncaa_mbb–regress_shot
 
 ### ncaa_mbb_lineups {#ncaa_mbb_lineups}
 
@@ -416,80 +416,80 @@ Row-subset of `lineups`; schema unchanged.
 | col_name | type | description |
 |---|---|---|
 | `p1` | String | Name of the first of the five players on the court for this lineup, in the play-by-play's uppercase FIRST.LAST form (e.g., "KEATON.WAGLER"); the player filter matches names across all of p1 through p5. |
-| `p2` | String |  |
-| `p3` | String |  |
-| `p4` | String |  |
-| `p5` | String |  |
+| `p2` | String | Name of the second of the five players on the court for this lineup, in the play-by-play's uppercase FIRST.LAST form. |
+| `p3` | String | Name of the third of the five players on the court for this lineup, in the play-by-play's uppercase FIRST.LAST form. |
+| `p4` | String | Name of the fourth of the five players on the court for this lineup, in the play-by-play's uppercase FIRST.LAST form. |
+| `p5` | String | Name of the fifth of the five players on the court for this lineup, in the play-by-play's uppercase FIRST.LAST form. |
 | `team` | String | Team-side label or team identifier. |
 | `mins` | Float64 | Total minutes this five-man lineup was on the court together. |
-| `o_mins` | Float64 |  |
-| `d_mins` | Float64 |  |
-| `o_poss` | Float64 |  |
-| `d_poss` | Float64 |  |
-| `ortg` | Float64 |  |
-| `drtg` | Float64 |  |
-| `netrtg` | Float64 |  |
+| `o_mins` | Float64 | Minutes this lineup spent on offense, used with `o_poss` to compute `time_per_poss`. |
+| `d_mins` | Float64 | Minutes this lineup spent on defense, used with `d_poss` to compute `d_time_per_poss`. |
+| `o_poss` | Float64 | Offensive possessions played by this lineup. |
+| `d_poss` | Float64 | Defensive possessions played by this lineup. |
+| `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions with this lineup on the court. |
+| `drtg` | Float64 | Defensive rating: points allowed per 100 defensive possessions with this lineup on the court; lower is better. |
+| `netrtg` | Float64 | Net rating: `ortg` minus `drtg`, in points per 100 possessions, computed before rounding; higher is better. |
 | `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 |  |
+| `d_pts` | Float64 | Points allowed to the opponent while this lineup was on the court. |
 | `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 |  |
+| `d_fga` | Float64 | Opponent field goal attempts while this lineup was on the court. |
 | `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 |  |
-| `tpa` | Float64 |  |
-| `d_tpa` | Float64 |  |
-| `tpm` | Float64 |  |
-| `d_tpm` | Float64 |  |
+| `d_fgm` | Float64 | Opponent field goals made while this lineup was on the court. |
+| `tpa` | Float64 | Three-point field goal attempts. |
+| `d_tpa` | Float64 | Opponent three-point field goal attempts while this lineup was on the court. |
+| `tpm` | Float64 | Three-point field goals made. |
+| `d_tpm` | Float64 | Opponent three-point field goals made while this lineup was on the court. |
 | `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 |  |
+| `d_fta` | Float64 | Opponent free throw attempts while this lineup was on the court. |
 | `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 |  |
-| `rima` | Float64 |  |
-| `d_rima` | Float64 |  |
-| `rimm` | Float64 |  |
-| `d_rimm` | Float64 |  |
-| `orb` | Float64 |  |
-| `d_orb` | Float64 |  |
-| `drb` | Float64 |  |
-| `d_drb` | Float64 |  |
+| `d_ftm` | Float64 | Opponent free throws made while this lineup was on the court. |
+| `rima` | Float64 | Field goal attempts at the rim by the lineup's team while the lineup was on the court. |
+| `d_rima` | Float64 | Field goal attempts at the rim by the opponent while the lineup was on the court. |
+| `rimm` | Float64 | Field goals made at the rim by the lineup's team while the lineup was on the court. |
+| `d_rimm` | Float64 | Field goals made at the rim by the opponent while the lineup was on the court. |
+| `orb` | Float64 | Offensive rebounds by the lineup's team while the lineup was on the court. |
+| `d_orb` | Float64 | Offensive rebounds by the opponent while the lineup was on the court. |
+| `drb` | Float64 | Defensive rebounds by the lineup's team while the lineup was on the court. |
+| `d_drb` | Float64 | Defensive rebounds by the opponent while the lineup was on the court. |
 | `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 |  |
+| `d_blk` | Float64 | Blocks by the opponent on the lineup's team's shots while the lineup was on the court. |
 | `to` | Float64 | To. |
-| `d_to` | Float64 |  |
+| `d_to` | Float64 | Turnovers committed by the opponent while the lineup was on the court. |
 | `ast` | Float64 | Assists. |
-| `d_ast` | Float64 |  |
-| `e_poss` | Float64 |  |
+| `d_ast` | Float64 | Assists by the opponent while the lineup was on the court. |
+| `e_poss` | Float64 | Estimated possessions per side, averaging the team's and opponent's estimates from field goal attempts, free throw attempts, offensive rebounds and turnovers. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `d_fg_pct` | Float64 |  |
-| `tpp` | Float64 |  |
-| `d_tpp` | Float64 |  |
-| `ftp` | Float64 |  |
-| `d_ftp` | Float64 |  |
-| `efg_pct` | Float64 |  |
-| `d_efg_pct` | Float64 |  |
+| `d_fg_pct` | Float64 | Opponent field goal percentage while the lineup was on the court (0-1). |
+| `tpp` | Float64 | Three-point field goal percentage of the lineup's team while the lineup was on the court (0-1). |
+| `d_tpp` | Float64 | Opponent three-point field goal percentage while the lineup was on the court (0-1). |
+| `ftp` | Float64 | Free throw percentage of the lineup's team while the lineup was on the court (0-1). |
+| `d_ftp` | Float64 | Opponent free throw percentage while the lineup was on the court (0-1). |
+| `efg_pct` | Float64 | Effective field goal percentage of the lineup's team, which gives extra weight to made three-pointers, as a decimal where 0.5 is 50 percent. |
+| `d_efg_pct` | Float64 | Opponent effective field goal percentage while the lineup was on the court, which gives extra weight to made three-pointers, as a decimal where 0.5 is 50 percent. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `d_ts_pct` | Float64 |  |
-| `rim_pct` | Float64 |  |
-| `d_rim_pct` | Float64 |  |
-| `mid_pct` | Float64 |  |
-| `d_mid_pct` | Float64 |  |
-| `tp_rate` | Float64 |  |
-| `d_tp_rate` | Float64 |  |
-| `rim_rate` | Float64 |  |
-| `d_rim_rate` | Float64 |  |
-| `mid_rate` | Float64 |  |
-| `d_mid_rate` | Float64 |  |
+| `d_ts_pct` | Float64 | Opponent true shooting percentage while the lineup was on the court, combining field goals and free throws, as a decimal where 0.5 is 50 percent. |
+| `rim_pct` | Float64 | Field goal percentage on the lineup's shots at the rim. |
+| `d_rim_pct` | Float64 | Field goal percentage allowed to opponents on shots at the rim while this lineup was on the court. |
+| `mid_pct` | Float64 | Field goal percentage on the lineup's mid-range shots. |
+| `d_mid_pct` | Float64 | Field goal percentage allowed to opponents on mid-range shots while this lineup was on the court. |
+| `tp_rate` | Float64 | Share of the lineup's field goal attempts that were three-pointers. |
+| `d_tp_rate` | Float64 | Share of opponents' field goal attempts that were three-pointers while this lineup was on the court. |
+| `rim_rate` | Float64 | Share of the lineup's field goal attempts that were taken at the rim. |
+| `d_rim_rate` | Float64 | Share of opponents' field goal attempts that were taken at the rim while this lineup was on the court. |
+| `mid_rate` | Float64 | Share of the lineup's field goal attempts that were mid-range shots. |
+| `d_mid_rate` | Float64 | Share of opponents' field goal attempts that were mid-range shots while this lineup was on the court. |
 | `ft_rate` | Float64 | Ft rate. |
-| `d_ft_rate` | Float64 |  |
+| `d_ft_rate` | Float64 | Opponents' free throw rate, their free throws relative to field goal attempts, while this lineup was on the court. |
 | `ast_rate` | Float64 |  |
 | `d_ast_rate` | Float64 |  |
 | `to_rate` | Float64 | To rate. |
-| `d_to_rate` | Float64 |  |
+| `d_to_rate` | Float64 | Opponent turnovers per opponent possession while the lineup was on the court. |
 | `blk_rate` | Float64 |  |
 | `o_blk_rate` | Float64 |  |
 | `orb_pct` | Float64 | Offensive rebound percentage. |
 | `drb_pct` | Float64 | Defensive rebound percentage. |
-| `time_per_poss` | Float64 |  |
-| `d_time_per_poss` | Float64 |  |
+| `time_per_poss` | Float64 | Average length of the lineup's offensive possessions, in seconds. |
+| `d_time_per_poss` | Float64 | Average length of opponents' possessions while the lineup was on defense, in seconds. |
 
 **Example**
 
@@ -1031,52 +1031,4 @@ regress_shot_quality(-15.5, 2, "misc_feature", player)
 regress_shot_quality(100, 3, "calc_rim_relative",
     {"total_off_fga": {"value": 25},
      "total_off_2prim_attempts": {"value": 8}})
-```
-
-### strength_of_schedule {#strength_of_schedule}
-
-`strength_of_schedule(results: 'pl.DataFrame', ratings: 'pl.DataFrame', *, league: 'str' = 'mens') -> 'pl.DataFrame'`
-
-Per-team SoS + Quad 1-4 record + WAB from completed games and ratings.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `results` | `DataFrame` |  | Games with `game_id, season, home_team_id, away_team_id, home_score, away_score, neutral_site`. Games without a result (null or equal scores, which is how ESPN ships one not played) are ignored, and so are games `status_type_completed` marks unfinished, when that column is there. |
-| `ratings` | `DataFrame` |  | One row per team with `season, team_id, adj_em, rank` (the `mbb_team_ratings` output). `results`' team ids (or ESPN's `home_id` / `away_id`) are cast to the dtype of `ratings['team_id']`. |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (quad thresholds, HFA, bubble EM). |
-
-**Returns**
-
-One row per (season, team_id): `season, team_id, sos, sos_rank, wab, quad1_w .. quad4_l, quality_wins`. `sos` is the mean opponent `adj_em` (rank 1 = hardest schedule); quads follow the NET venue-adjusted opponent-rank thresholds; `quality_wins` is Quad-1 + Quad-2 wins; `wab` is actual wins minus a bubble-quality team's expected wins against the same schedule. Empty input returns the schema with zero rows.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season year. |
-| `team_id` | String | Unique team identifier. |
-| `sos` | Float64 | Strength of schedule. |
-| `sos_rank` | Int64 | Rank of sos within the season, 1 = the hardest schedule (ties share the better rank). |
-| `wab` | Float64 | Wins above bubble. |
-| `quad1_w` | Int64 | Wins against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
-| `quad1_l` | Int64 | Losses against Quad 1 opponents: ranked 1-30 at home, 1-50 neutral or 1-75 away (women: 1-25, 1-35 and 1-45), by the ratings frame's rank. |
-| `quad2_w` | Int64 | Wins against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
-| `quad2_l` | Int64 | Losses against Quad 2 opponents: ranked 31-75 at home, 51-100 neutral or 76-135 away (women: 26-55, 36-65 and 46-80), by the ratings frame's rank. |
-| `quad3_w` | Int64 | Wins against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
-| `quad3_l` | Int64 | Losses against Quad 3 opponents: ranked 76-160 at home, 101-200 neutral or 136-240 away (women: 56-90, 66-105 and 81-130), by the ratings frame's rank. |
-| `quad4_w` | Int64 | Wins against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
-| `quad4_l` | Int64 | Losses against Quad 4 opponents: ranked below 160 at home, 200 neutral or 240 away (women: 90, 105 and 130), by the ratings frame's rank. |
-| `quality_wins` | Int64 | Quad 1 plus Quad 2 wins (quad1_w + quad2_w). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a team id in `results` has no safe cast to `ratings['team_id']`'s dtype. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_strength_of_schedule import strength_of_schedule
-resume = strength_of_schedule(results, ratings)
 ```

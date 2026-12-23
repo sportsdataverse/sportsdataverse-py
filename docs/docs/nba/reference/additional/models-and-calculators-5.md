@@ -1,10 +1,65 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants"
-sidebar_label: "Models and calculators: shot_coordinates–wp_variants"
+title: "NBA — additional Python functions — Models and calculators: second_chance–wp_variants"
+sidebar_label: "Models and calculators: second_chance–wp_variants"
 sidebar_position: 17
-description: "NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: second_chance–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: shot_coordinates–wp_variants
+# NBA — additional Python functions — Models and calculators: second_chance–wp_variants
+
+### second_chance_plays {#second_chance_plays}
+
+`second_chance_plays(pbp: 'pl.DataFrame', *, league: 'str | None' = None) -> 'pl.DataFrame'`
+
+The plays with their possession, chance number and second-chance flags (works mid-game).
+
+As the module docstring defines them. One or many games; each game's plays are read in
+`order_index` order where the game's is complete and distinct (`order_repairs`), else
+`game_play_number` order, and the rows come back in their input order. Rows without a `game_id` are
+dropped with a UserWarning.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `points_attempted` if present (a play without it is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
+| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); every league counts alike. |
+
+**Returns**
+
+`pbp` (less its rows without a `game_id`) plus these columns (null on a play before its period's first play that names an offense, as a possession ends with its period; `sc_play_pts` is 0 there): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+
+| col_name | type | description |
+|---|---|---|
+| `possession_number` | Int64 | The play's possession, 1-based within the game (a field-goal attempt, a non-technical free throw, a turnover or a rebound names the offense; the possession runs until such a play is the other team's or the period ends). Null before the game's first play that names an offense. |
+| `offense_team_id` | Int64 | ESPN team id of the possession's offense. Null where possession_number is null. |
+| `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |
+| `is_second_chance_possession` | Boolean | The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null. |
+| `is_second_chance_play` | Boolean | The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null. |
+| `sc_play_pts` | Int64 | Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If the league is unknown. |
+| `polars.exceptions.ColumnNotFoundError` | If a column the count reads is missing. |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_loaders import load_nba_pbp
+from sportsdataverse.nba.nba_second_chance import second_chance_plays
+pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401705034)
+second_chance_plays(pbp).filter(pl.col("is_second_chance_play") == True).select("text")
+
+# A live game
+
+from sportsdataverse.nba.nba_game_page import game_page_frames
+from sportsdataverse.wnba.wnba_pbp import espn_wnba_pbp
+fr = game_page_frames(espn_wnba_pbp(401726992, return_parsed=False), league="wnba")
+second_chance_plays(fr["pbp"], league="wnba")
+```
 
 ### shot_coordinates {#shot_coordinates}
 

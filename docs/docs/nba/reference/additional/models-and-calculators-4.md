@@ -1,10 +1,86 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_rookie–second_chance"
-sidebar_label: "Models and calculators: nba_rookie–second_chance"
+title: "NBA — additional Python functions — Models and calculators: nba_reml–season_gram"
+sidebar_label: "Models and calculators: nba_reml–season_gram"
 sidebar_position: 16
-description: "NBA — additional Python functions — Models and calculators: nba_rookie–second_chance — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_reml–season_gram — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_rookie–second_chance
+# NBA — additional Python functions — Models and calculators: nba_reml–season_gram
+
+### nba_reml_rapm {#nba_reml_rapm}
+
+`nba_reml_rapm(possessions: 'pl.DataFrame', prior: 'dict[int, tuple[float, float]]', *, penalty: 'str' = 'fixed', lambdas: 'tuple[float, float] | None' = None, league_id: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Season impact rating: RAPM shrunk toward a box prior, at a fixed league penalty or one chosen by REML.
+
+The posterior mean of a prior-informed RAPM (the same design and sign convention as
+`~sportsdataverse.nba.nba_rapm.nba_rapm` and `~sportsdataverse.nba.nba_adj_rapm.nba_adj_rapm`).
+The prior is used as given (no scale multiplier). Two penalty rules:
+
+* `penalty="fixed"` (the default): the league's adjusted-RAPM penalty,
+  `~sportsdataverse.nba.nba_adj_rapm.ADJ_RAPM_PENALTY` (NBA 3,728), on offense and defense.
+* `penalty="reml"`: one offense and one defense penalty chosen per call by restricted maximum
+  likelihood (`fit_reml_prior_ridge`). REML's penalty is the ratio of the per-possession noise to
+  how far players sit from their prior; with the v2 box prior it puts 90% of the weight on the prior on
+  offense and 81% on defense (possession-weighted), and offense reaches the upper bound in 2018, 2019
+  and 2023.
+
+Why fixed is the default: measured by `tools/fit_box_prior_v2.py` on NBA regular seasons 1998-2026
+with the v2 box prior, against today's `~sportsdataverse.nba.nba_adj_rapm.nba_adj_rapm` on the
+same held-out possessions, the fixed rule lowers the error by 1.64 bp of MSE (SE 0.10, better in all 29
+seasons) and by 1.43 bp after a mid-season cut date (2006-2026, SE 0.29, 17 of 21); REML by 0.73
+(SE 0.17, 22 of 29) and 1.03 (SE 0.49, 14 of 21). Head to head the fixed rule beats the REML pick by
+0.91 bp on held-out games (SE 0.14, 27 of 29 seasons). The 3,728 was cross-validated on these seasons for
+the previous-season SPM prior, so refitting it for the v2 prior is open. The cut-date test counts 2006+
+only (1998-2005 priors learn from later seasons); height and position come from one later index.
+
+Built for the box prior of `sportsdataverse.nba.nba_box_prior` (`o_prior` / `d_prior` of
+`~sportsdataverse.nba.nba_box_prior.apply_box_prior`), but any per-100 `(o, d)` prior works.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | A possession+lineup frame (`points`, `off_player_1..5`, `def_player_1..5`). |
+| `prior` | `dict[int, tuple[float, float]]` |  | `{player_id: (o_prior, d_prior)}` per 100 possessions (`d` positive = good defense). A player absent from it gets `(0, 0)`: a league-average prior. |
+| `penalty` | `str` | `'fixed'` | `"fixed"` (the league's adjusted-RAPM penalty) or `"reml"` (chosen per call). |
+| `lambdas` | `tuple[float, float] \| None` | `None` | `(lambda_o, lambda_d)` to fit at; overrides `penalty`. |
+| `league_id` | `str \| None` | `None` | `"00"`, `"10"` or `"20"`: the league whose fixed penalty is used. `None` reads it from the `game_id` prefix (NBA without one). |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+One row per player, columns `REML_RAPM_SCHEMA`: `o_reml_rapm` / `d_reml_rapm` / `reml_rapm` (per 100, `d` positive = good defense, `reml_rapm = o + d`), the prior used (`o_box_prior` / `d_box_prior`: whatever `prior` held, the box prior or another), the weight of a player's own prior in his posterior mean (`o_prior_weight` / `d_prior_weight`, 0 to 1; see `RemlFit`), possession counts, and the chosen penalties (`lambda_o` / `lambda_d`, the same on every row). Zero rows with that schema when no possession has a full lineup.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | NBA stats person id. |
+| `o_reml_rapm` | Float64 | Offensive season impact per 100: the posterior mean of RAPM shrunk toward the prior at lambda_o (the league fixed penalty by default, REML with penalty="reml", or the lambdas= given). |
+| `d_reml_rapm` | Float64 | Defensive season impact per 100 (positive = good defense) at lambda_d (the league fixed penalty by default, REML with penalty="reml", or the lambdas= given). |
+| `reml_rapm` | Float64 | o_reml_rapm + d_reml_rapm. |
+| `o_box_prior` | Float64 | The offensive prior the rating shrank toward (per 100; the box prior v2 when built by tools/fit_box_prior_v2.py). |
+| `d_box_prior` | Float64 | The defensive prior the rating shrank toward (per 100, positive = good defense). |
+| `o_prior_weight` | Float64 | Weight of the player's own offensive prior in their posterior mean, 0 to 1 (diagonal of M^-1 diag(lambda)). |
+| `d_prior_weight` | Float64 | Weight of the player's own defensive prior in their posterior mean, 0 to 1. |
+| `off_poss` | Int64 | Offensive possessions in the fit. |
+| `def_poss` | Int64 | Defensive possessions in the fit. |
+| `lambda_o` | Float64 | Offense penalty the fit used (points-per-possession scale; ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row). |
+| `lambda_d` | Float64 | Defense penalty the fit used (ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row). |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | If `penalty` is not `"fixed"` or `"reml"`. |
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_reml_rapm
+prior = {r["player_id"]: (r["o_prior"], r["d_prior"]) for r in priors.iter_rows(named=True)}
+rating = nba_reml_rapm(possessions, prior)  # fixed penalty
+by_reml = nba_reml_rapm(possessions, prior, penalty="reml")
+print(rating.sort("reml_rapm", descending=True).head())
+```
 
 ### nba_rookie_projection {#nba_rookie_projection}
 
@@ -957,58 +1033,3 @@ The `SeasonGram` of a possession frame (rows with a full lineup).
 **Returns**
 
 The season's `SeasonGram`.
-
-### second_chance_plays {#second_chance_plays}
-
-`second_chance_plays(pbp: 'pl.DataFrame', *, league: 'str | None' = None) -> 'pl.DataFrame'`
-
-The plays with their possession, chance number and second-chance flags (works mid-game).
-
-As the module docstring defines them. One or many games; each game's plays are read in
-`order_index` order where the game's is complete and distinct (`order_repairs`), else
-`game_play_number` order, and the rows come back in their input order. Rows without a `game_id` are
-dropped with a UserWarning.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | Plays in the hoopR / wehoop pbp schema (`load_<league>_pbp` or `game_page_frames(...)["pbp"]`): `game_id`, `game_play_number`, `period_number`, a period clock (`start_quarter_seconds_remaining` or `start_period_seconds_remaining`), `team_id`, `type_text`, `text`, `shooting_play`, `scoring_play`, `home_score`, `away_score`, `home_team_id`, `away_team_id`; `points_attempted` if present (a play without it is a three by its text and its `coordinate_x_raw` / `coordinate_y_raw`). |
-| `league` | `str \| None` | `None` | `"nba"`, `"wnba"`, `"mbb"` or `"wbb"` (default NBA); every league counts alike. |
-
-**Returns**
-
-`pbp` (less its rows without a `game_id`) plus these columns (null on a play before its period's first play that names an offense, as a possession ends with its period; `sc_play_pts` is 0 there): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
-
-| col_name | type | description |
-|---|---|---|
-| `possession_number` | Int64 | The play's possession, 1-based within the game (a field-goal attempt, a non-technical free throw, a turnover or a rebound names the offense; the possession runs until such a play is the other team's or the period ends). Null before the game's first play that names an offense. |
-| `offense_team_id` | Int64 | ESPN team id of the possession's offense. Null where possession_number is null. |
-| `chance_number` | Int64 | 1 + the possession's offensive rebounds before this play (team rebounds included; not the dead-ball one between two free throws, one after a technical free throw or one with no time left). Null where possession_number is null. |
-| `is_second_chance_possession` | Boolean | The play's possession has an offensive rebound (true on every play of it, before the rebound too). Null where possession_number is null. |
-| `is_second_chance_play` | Boolean | The play is after the possession's first offensive rebound, to the end of the possession (chance_number >= 2); the rebound itself is not. Defensive plays in the window are flagged but count nothing. Null where possession_number is null. |
-| `sc_play_pts` | Int64 | Points the offense scored on this play as a counted second-chance make: 2, 3 or 1 (a free throw), else 0. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If the league is unknown. |
-| `polars.exceptions.ColumnNotFoundError` | If a column the count reads is missing. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nba.nba_loaders import load_nba_pbp
-from sportsdataverse.nba.nba_second_chance import second_chance_plays
-pbp = load_nba_pbp([2025]).filter(pl.col("game_id") == 401705034)
-second_chance_plays(pbp).filter(pl.col("is_second_chance_play") == True).select("text")
-
-# A live game
-
-from sportsdataverse.nba.nba_game_page import game_page_frames
-from sportsdataverse.wnba.wnba_pbp import espn_wnba_pbp
-fr = game_page_frames(espn_wnba_pbp(401726992, return_parsed=False), league="wnba")
-second_chance_plays(fr["pbp"], league="wnba")
-```

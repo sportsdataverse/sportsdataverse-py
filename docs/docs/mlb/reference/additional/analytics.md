@@ -284,7 +284,7 @@ one row per observed `(stand, px_bin, pz_bin)`. | Column | Type | Description | 
 | `px_bin` | Int64 | Horizontal plate-location bin index, computed as floor(plate_x / x_bin), where plate_x is the pitch's horizontal location in feet relative to the center of the plate and x_bin defaults to 0.1 ft. |
 | `pz_bin` | Int64 | Vertical bin index on zone-normalized height, computed as floor(pz_norm / z_bin), where pz_norm = (plate_z - sz_bot) / (sz_top - sz_bot) and z_bin defaults to 0.1. Values 0–9 fall within the batter's strike zone at the default width. |
 | `p_strike` | Float64 | Laplace-smoothed empirical called-strike probability for the bin, computed as (called strikes + alpha) / (n + 2 * alpha) with alpha defaulting to 1.0. |
-| `n` | Int64 |  |
+| `n` | Int64 | Number of taken pitches observed in the `stand`, `px_bin` and `pz_bin` bin, used as the unsmoothed sample size behind `p_strike`. |
 
 **Example**
 

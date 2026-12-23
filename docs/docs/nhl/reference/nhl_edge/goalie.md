@@ -33,7 +33,7 @@ Pull EDGE detail stats for a single goalie.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Player date of birth in YYYY-MM-DD format. |
 | `player_shoots_catches` | String | Hand on which the goalie catches (glove side), typically 'L' for left or 'R' for right. |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_slug` | String | URL slug for the player. |
@@ -153,9 +153,9 @@ Pull the EDGE top-10 goalies by 5-on-5 metrics.
 | col_name | type | description |
 |---|---|---|
 | `save_pctg` | Float64 | Save percentage. |
-| `save_pctg_close` | Float64 |  |
+| `save_pctg_close` | Float64 | Goalie's save percentage at 5-on-5 while the score is close, as a fraction from 0 to 1. |
 | `shots` | Int64 | Shots on goal. |
-| `shots_per60` | Float64 |  |
+| `shots_per60` | Float64 | Shots on goal the goalie faced per 60 minutes of 5-on-5 play. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_last_name_default` | String | Player last name (default language). |
@@ -219,7 +219,7 @@ Pull EDGE comparison data for a single goalie.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Goalie's date of birth in YYYY-MM-DD format, such as 1997-02-25. |
 | `player_shoots_catches` | String | Handedness indicator showing which side the goalie catches (L = left-catch, R = right-catch). |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_slug` | String | URL slug for the player. |

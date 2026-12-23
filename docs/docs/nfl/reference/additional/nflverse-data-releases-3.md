@@ -1,10 +1,137 @@
 ---
-title: "NFL — additional Python functions — nflverse data releases: nfl_players–participation"
-sidebar_label: "nflverse data releases: nfl_players–participation"
+title: "NFL — additional Python functions — nflverse data releases: nfl_player–participation"
+sidebar_label: "nflverse data releases: nfl_player–participation"
 sidebar_position: 7
-description: "NFL — additional Python functions — nflverse data releases: nfl_players–participation — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — nflverse data releases: nfl_player–participation — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — nflverse data releases: nfl_players–participation
+# NFL — additional Python functions — nflverse data releases: nfl_player–participation
+
+### load_nfl_player_stats {#load_nfl_player_stats}
+
+`load_nfl_player_stats(seasons: 'List[int] | None' = None, kicking: 'bool' = False, return_as_pandas: 'bool' = False, *, source: 'str' = 'nflverse') -> 'pl.DataFrame | _pd.DataFrame'`
+
+Load NFL player stats data
+
+Week-level player stats. For the default `source="nflverse"` this reads the
+live `stats_player` release (`stats_player_week_{season}.parquet`, one
+asset per season, 1999-2026) -- **not** the combined `player_stats.parquet`,
+which nflverse froze in 2025-05 and which therefore ends at season 2024.
+
+The weekly release is a 150-column superset of the old combined file. To keep
+every downstream consumer working, the output is reconciled to ONE stable
+schema -- the legacy column set, in the legacy order, at the legacy dtypes:
+
+* **Renamed back:** `team` -> `recent_team`, `passing_interceptions` ->
+  `interceptions`, `sacks_suffered` -> `sacks`.
+* **Sign-flipped:** `sack_yards_lost` (negative upstream) is negated into
+  `sack_yards` (positive yards lost), matching the legacy frame.
+* **Kept null:** `dakota` is no longer published upstream; the column
+  remains, all-null, so the column set does not move.
+* **Dropped:** the ~100 added columns (`def_*`, `pt_*`, punt/kickoff
+  returns, yardage buckets, `game_id`, `passing_cpoe`, ...) are not
+  emitted. `kicking=True` returns the legacy kicking contract, which the
+  weekly release still carries in full (44/44 columns).
+* **Rows:** a row is kept when at least one contracted stat is non-zero, so
+  the weekly release's defensive / offensive-line rows -- which have no
+  column to land in under this contract -- do not arrive as all-null noise.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seasons` | `list` | `None` | Seasons to load. 1999 is the earliest available season. `None` (the default) loads the current season, `True` every published season from 1999, and `[]` an empty frame (no request); nflreadpy's contract (`None` used to load every season from 1999). |
+| `kicking` | `bool` | `False` | If True, load kicking stats. If False, load all other stats. |
+| `return_as_pandas` | `bool` | `False` | If True, returns a pandas dataframe. If False, returns a polars dataframe. |
+| `source` | `str` | `'nflverse'` | Which player-stats release to read. `"nflverse"` (the default, also accepts `None`) returns the nflverse published `stats_player` weekly release, reconciled to the legacy schema described above. `"sportsdataverse"` / `"sdv"` returns the SDV-native `nfl_player_stats` release built by `sportsdataverse.nfl.build_nfl_player_stats` from SDV-native play-by-play (1999-present, week-level, REG+POST) with its own columns, season-filtered but otherwise untouched. Any other value raises `ValueError`. |
+
+**Returns**
+
+Polars dataframe containing player stats. `seasons=[]` gives the contracted columns with no rows (nflverse source) or an empty frame with no columns (SDV source).
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | String | Player ID (aka GSIS ID) as defined by nflreadr::load_rosters |
+| `player_name` | String | Full name of player |
+| `player_display_name` | String | Full name of the player |
+| `position` | String | Primary position as reported by NFL.com |
+| `position_group` | String | Postion group of player as listed by NFL |
+| `headshot_url` | String | A URL string that points to player photos used by NFL.com (or sometimes ESPN) |
+| `recent_team` | String | Most recent team player appears in `pbp` with. |
+| `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
+| `week` | Int64 | Season week. |
+| `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
+| `opponent_team` | String | Abbreviation or name of the opposing team faced by the player in a given game or week. |
+| `completions` | Int64 | The number of completed passes. |
+| `attempts` | Int64 | The number of pass attempts as defined by the NFL. |
+| `passing_yards` | Float64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
+| `passing_tds` | Int64 | The number of passing touchdowns. |
+| `interceptions` | Float64 | The number of interceptions thrown. |
+| `sacks` | Float64 | The Number of times sacked. |
+| `sack_yards` | Float64 | Yards lost on sack plays. |
+| `sack_fumbles` | Int64 | The number of sacks with a fumble. |
+| `sack_fumbles_lost` | Int64 | The number of sacks with a lost fumble. |
+| `passing_air_yards` | Float64 | Passing air yards (includes incomplete passes). |
+| `passing_yards_after_catch` | Float64 | Yards after the catch gained on plays in which player was the passer (this is an unofficial stat and may differ slightly between different sources). |
+| `passing_first_downs` | Float64 | First downs on pass attempts. |
+| `passing_epa` | Float64 | Total expected points added on pass attempts and sacks. NOTE: this uses the variable `qb_epa`, which gives QB credit for EPA for up to the point where a receiver lost a fumble after a completed catch and makes EPA work more like passing yards on plays with fumbles. |
+| `passing_2pt_conversions` | Int64 | Two-point conversion passes. |
+| `pacr` | Float64 | Passing (yards) Air (yards) Conversion Ratio - the number of passing yards per air yards thrown per game |
+| `dakota` | Float64 | Adjusted EPA + CPOE composite based on coefficients which best predict adjusted EPA/play in the following year. |
+| `carries` | Int64 | The number of official rush attempts (incl. scrambles and kneel downs). Rushes after a lateral reception don't count as carry. |
+| `rushing_yards` | Float64 | Numeric yards by the rusher_player_name, excluding yards gained in rush plays with laterals. This should equal official rushing statistics but could miss yards gained in rush plays with laterals. Please see the description of `lateral_rusher_player_name` for further information. |
+| `rushing_tds` | Int64 | The number of rushing touchdowns (incl. scrambles). Also includes touchdowns after obtaining a lateral on a play that started with a rushing attempt. |
+| `rushing_fumbles` | Float64 | The number of rushes with a fumble. |
+| `rushing_fumbles_lost` | Float64 | The number of rushes with a lost fumble. |
+| `rushing_first_downs` | Float64 | First downs on rush attempts (incl. scrambles). |
+| `rushing_epa` | Float64 | Expected points added on rush attempts (incl. scrambles and kneel downs). |
+| `rushing_2pt_conversions` | Int64 | Two-point conversion rushes |
+| `receptions` | Int64 | The number of pass receptions. Lateral receptions officially don't count as reception. |
+| `targets` | Int64 | The number of pass plays where the player was the targeted receiver. |
+| `receiving_yards` | Float64 | Numeric yards by the receiver_player_name, excluding yards gained in pass plays with laterals. This should equal official receiving statistics but could miss yards gained in pass plays with laterals. Please see the description of `lateral_receiver_player_name` for further information. |
+| `receiving_tds` | Int64 | The number of touchdowns following a pass reception. Also includes touchdowns after receiving a lateral on a play that started as a pass play. |
+| `receiving_fumbles` | Float64 | The number of fumbles after a pass reception. |
+| `receiving_fumbles_lost` | Float64 | The number of fumbles lost after a pass reception. |
+| `receiving_air_yards` | Float64 | Receiving air yards (incl. incomplete passes). |
+| `receiving_yards_after_catch` | Float64 | Yards after the catch gained on plays in which player was receiver (this is an unofficial stat and may differ slightly between different sources). |
+| `receiving_first_downs` | Float64 | Total number of first downs gained on receptions |
+| `receiving_epa` | Float64 | Total EPA on plays where this receiver was targeted |
+| `receiving_2pt_conversions` | Int64 | Two-point conversion receptions |
+| `racr` | Float64 | Receiving (yards) Air (yards) Conversion Ratio - the number of receiving yards per air yards targeted per game |
+| `target_share` | Float64 | "Player's share of team receiving targets in this game" |
+| `air_yards_share` | Float64 | Player's share of the team's air yards in this game |
+| `wopr` | Float64 | Weighted OPportunity Rating - 1.5 x target_share + 0.7 x air_yards_share - a weighted average that contextualizes total fantasy usage. |
+| `special_teams_tds` | Float64 | Total number of kick/punt return touchdowns |
+| `fantasy_points` | Float64 | Standard fantasy points. |
+| `fantasy_points_ppr` | Float64 | PPR fantasy points. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `SeasonNotFoundError` | If any requested season is less than 1999. |
+| `TypeError` | If `seasons` is `False` -- the first positional argument used to be `kicking`, so `load_nfl_player_stats(False)` is rejected loudly. `True` is nflreadpy's "every season". |
+| `ValueError` | If `source` is not one of `"nflverse"`, `None`, `"sportsdataverse"`, or `"sdv"`; or if `kicking=True` is combined with the SDV source (the SDV play-by-play surface lacks a `kicker_player_id`, so kicking stats are nflverse-only). |
+
+**Example**
+
+```python
+from sportsdataverse.nfl import load_nfl_player_stats
+stats = load_nfl_player_stats()
+stats.shape
+
+# SDV-native player stats (week-level, built from SDV play-by-play)
+
+stats_sdv = load_nfl_player_stats(source="sdv")
+stats_sdv.select(["season", "week", "player_id", "attempts"]).head()
+
+# Kicking-only stats (nflverse source only)
+
+kicking = load_nfl_player_stats(seasons=[2025], kicking=True)
+
+# A single season (2025 and 2026 live only in the weekly release)
+
+stats_2025 = load_nfl_player_stats(seasons=[2025])
+```
 
 ### load_nfl_players {#load_nfl_players}
 
@@ -303,7 +430,7 @@ Polars dataframe containing team stats available for the requested seasons. `sea
 | `fumble_recovery_opp` | Int64 | Number of fumbles recovered by the team that were originally lost by the opposing team. |
 | `fumble_recovery_yards_opp` | Int64 | Total yards gained on returns of fumbles recovered from the opposing team during the period. |
 | `fumble_recovery_tds` | Int64 | Number of touchdowns scored by the team on fumble recoveries during the game or season period. |
-| `penalties` | Int64 |  |
+| `penalties` | Int64 | Number of penalties called against the team during the game or season period. |
 | `penalty_yards` | Int64 | Yards gained (or lost) by the posteam from the penalty. |
 | `timeouts` | Int64 | Number of timeouts remaining or used by the team during the game or period. |
 | `fumbles_forced_by_opp` | Int64 | Fumbles by the team's players that were forced by the opponent, counted across all units (offense, defense and special teams). |
@@ -311,16 +438,16 @@ Polars dataframe containing team stats available for the requested seasons. `sea
 | `fumbles_out_of_bounds` | Int64 | Fumbles by the team's players where the ball went out of bounds, forced or not; each is also counted in fumbles_forced_by_opp or fumbles_not_forced. |
 | `fumbles_total` | Int64 | Total fumbles by the team's players across all units; equals fumbles_forced_by_opp + fumbles_not_forced. |
 | `fumbles_lost_total` | Int64 | Total fumbles lost by the team's players, counted across all units. |
-| `punt_returns` | Int64 |  |
-| `punt_return_yards` | Int64 |  |
+| `punt_returns` | Int64 | Number of punts the team returned during the game or season period. |
+| `punt_return_yards` | Int64 | Total yards the team gained on punt returns, which can be negative when returns lost yardage. |
 | `kickoff_returns` | Int64 | Total number of kickoff returns recorded by the team during the game or season period. |
 | `kickoff_return_yards` | Int64 | Total yards gained by the team on kickoff returns during the game or season period. |
-| `fg_made` | Int64 |  |
+| `fg_made` | Int64 | Number of field goals the team made during the game or season period. |
 | `fg_att` | Int64 | Total number of field goal attempts by the team's kicker during the game or season period. |
 | `fg_missed` | Int64 | Total number of field goal attempts missed (not blocked) by the team's kicker during the period. |
 | `fg_blocked` | Int64 | Total number of field goal attempts that were blocked by the opposing defense during the period. |
 | `fg_long` | Int64 | Distance in yards of the longest successful field goal made by the team's kicker during the period. |
-| `fg_pct` | Float64 |  |
+| `fg_pct` | Float64 | Share of the team's field goal attempts that were made, on a 0 to 1 scale. |
 | `fg_made_0_19` | Int64 | Number of successful field goals made from 0–19 yards during the game or season period. |
 | `fg_made_20_29` | Int64 | Number of successful field goals made from 20–29 yards during the game or season period. |
 | `fg_made_30_39` | Int64 | Number of successful field goals made from 30–39 yards during the game or season period. |
@@ -403,12 +530,12 @@ Polars dataframe containing teams available.
 | col_name | type | description |
 |---|---|---|
 | `team_abbr` | String | Official team abbreveation |
-| `team_name` | String |  |
-| `team_id` | Int64 |  |
+| `team_name` | String | Full team name, including the city or state prefix and the nickname, such as Arizona Cardinals. |
+| `team_id` | Int64 | Numeric identifier for the NFL team franchise, which can be shared by more than one row of the table. |
 | `team_nick` | String | Team nickname (e.g., 'Chiefs', 'Eagles', 'Patriots') without the city or state prefix. |
 | `team_conf` | String | Conference affiliation of the team (e.g., 'AFC' or 'NFC'). |
 | `team_division` | String | Division affiliation of the team (e.g., 'AFC North', 'NFC West'). |
-| `team_color` | String |  |
+| `team_color` | String | Primary brand color for the team in hexadecimal format, such as #97233F. |
 | `team_color2` | String | Secondary brand color for the team in hexadecimal format (e.g., '#FFB612'). |
 | `team_color3` | String | Tertiary brand color for the team in hexadecimal format, used in alternate uniforms or accents. |
 | `team_color4` | String | Quaternary brand color for the team in hexadecimal format, part of the team's full brand palette. |
@@ -495,10 +622,10 @@ Polars dataframe containing officials available.
 |---|---|---|
 | `game_id` | String | Ten digit identifier for NFL game. |
 | `game_key` | String | Unique numeric key assigned by the NFL to identify the specific game in official records. |
-| `official_name` | String |  |
+| `official_name` | String | Full name of the official assigned to the game, such as Terry McAulay. |
 | `position` | String | Primary position as reported by NFL.com |
 | `jersey_number` | Int64 | Jersey number. Often useful for joins by name/team/jersey. |
-| `official_id` | String |  |
+| `official_id` | String | Identifier for the official, written as OFF followed by four digits, such as OFF0121. |
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `season_type` | String | REG or POST indicating if the timeframe belongs to regular or post season. |
 | `week` | Int64 | Season week. |

@@ -96,8 +96,8 @@ All-Star Game career statistics for goaltenders.
 | `save_percentage` | Float64 | Save percentage (goalies). |
 | `season_id` | Int64 | Season identifier. |
 | `shots_against` | Int64 | Shots faced. |
-| `team_losses` | Int64 |  |
-| `team_wins` | Int64 |  |
+| `team_losses` | Int64 | All-Star Game losses by the goalie's team, counted separately from the goalie's own `losses`. |
+| `team_wins` | Int64 | All-Star Game wins by the goalie's team, counted separately from the goalie's own `wins`. |
 | `ties` | Int64 | Total ties. |
 | `time_on_ice` | Int64 | Time on ice in seconds. |
 | `wins` | Int64 | Wins. |
@@ -185,22 +185,22 @@ All-Star Game single-game scoring records for skaters.
 | `id` | Int64 | Unique player identifier. |
 | `all_star_team_id` | Int64 | Identifier for the All-Star team roster to which the skater was assigned for this game. |
 | `all_star_team_score` | Int64 | Goals scored by the skater's All-Star team in this specific All-Star game. |
-| `arena_name` | String |  |
+| `arena_name` | String | Name of the arena where the All-Star game was played, such as `Enterprise Center`. |
 | `assists` | Int64 | Assists. |
 | `city` | String | City where the venue is located. |
 | `first_name` | String | Player first name. |
 | `full_name` | String | Player full name. |
 | `game_date` | String | Game date. |
 | `game_id` | Int64 | Unique game identifier. |
-| `game_name` | String |  |
+| `game_name` | String | Code for the All-Star game's round, `SF` for a semifinal or `F` for the final. |
 | `goals` | Int64 | Goals scored. |
 | `home_road` | String | Designation indicating whether the skater's All-Star team was the home or road side for this game. |
 | `is_active` | Boolean | Whether the team is active. |
 | `is_rookie` | Boolean | Whether the player is a rookie. |
 | `last_name` | String | Player last name. |
-| `mvp` | String |  |
+| `mvp` | String | Flag for whether the skater was named most valuable player of the All-Star Game, with `N` meaning no. |
 | `nhl_team_id` | Int64 | NHL identifier for the skater's regular-season team at the time this All-Star game was played. |
-| `opponent_score` | Int64 |  |
+| `opponent_score` | Int64 | Goals scored by the opposing All-Star team in this specific All-Star game. |
 | `opponent_team_id` | Int64 | Opponent team identifier. |
 | `penalties` | Float64 | Penalty count. |
 | `penalty_minutes` | Float64 | Penalty minutes. |
@@ -248,7 +248,7 @@ All-Star Game single-game stats for goaltenders.
 | `id` | Int64 | Unique player identifier. |
 | `all_star_team_id` | Int64 | NHL identifier for the All-Star team the goalie was assigned to in the game. |
 | `all_star_team_score` | Int64 | Goals scored by the goalie's All-Star team in that game. |
-| `arena_name` | String |  |
+| `arena_name` | String | Name of the arena where the All-Star game was played, such as Pacific Coliseum. |
 | `city` | String | City where the venue is located. |
 | `first_name` | String | Player first name. |
 | `full_name` | String | Player full name. |
@@ -260,9 +260,9 @@ All-Star Game single-game stats for goaltenders.
 | `is_active` | Boolean | Whether the team is active. |
 | `is_rookie` | Boolean | Whether the player is a rookie. |
 | `last_name` | String | Player last name. |
-| `mvp` | String |  |
+| `mvp` | String | Whether the goalie was named most valuable player of the All-Star game, with `N` for no. |
 | `nhl_team_id` | Int64 | NHL identifier for the goalie's regular-season franchise at the time of the All-Star game. |
-| `opponent_score` | Int64 |  |
+| `opponent_score` | Int64 | Goals scored by the opposing All-Star team in that game. |
 | `opponent_team_id` | Int64 | Opponent team identifier. |
 | `player_id` | Int64 | Unique player identifier. |
 | `save_percentage` | Float64 | Save percentage (goalies). |

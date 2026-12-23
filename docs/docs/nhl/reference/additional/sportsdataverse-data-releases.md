@@ -45,7 +45,7 @@ A polars (or pandas) DataFrame of all games in the data repository.
 | `venue` | String | Venue where the game was played. |
 | `series_letter` | String | Single-letter identifier for the playoff series to which this game belongs, used to group games within the same bracket matchup in the NHL games dataset. |
 | `playoff_round` | Int64 | Playoff round identifier. |
-| `series_game_number` | Int64 |  |
+| `series_game_number` | Int64 | Number of the game within its playoff series, counting from 1. |
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_json` | Boolean | Whether processed game JSON is available. |
 | `game_json_url` | String | URL to the processed game JSON. |
@@ -56,7 +56,7 @@ A polars (or pandas) DataFrame of all games in the data repository.
 | `goalie_box` | Boolean | Whether goalie box data is available. |
 | `game_info` | Boolean | Whether game info data is available. |
 | `game_rosters` | Boolean | Whether game rosters data is available. |
-| `scoring` | Boolean |  |
+| `scoring` | Boolean | Whether scoring data is available. |
 | `penalties` | Boolean | Penalty count. |
 | `scratches` | Boolean | Logical flag indicating whether a scratches list (players healthy-scratched and not dressing) is available for this game in the NHL games loader output. |
 | `linescore` | Boolean | Logical flag indicating whether linescore data (period-by-period scoring breakdown) is available for this game in the NHL games loader output. |
