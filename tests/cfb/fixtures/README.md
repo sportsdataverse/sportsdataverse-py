@@ -246,6 +246,11 @@ against four; 323360277 (Kansas @ West Virginia, 2012), whose kicker Corey Smith
 `cfb/play_participants/json/400548051.json` that name a rusher, nulls dropped); 401524039 (Oregon State @ Arizona,
 2023), "recovered by OSU BOLDEN, Silas"; and 293180201 (Texas A&M @ Oklahoma, 2009), whose text calls EZ Nwachukwu
 "Uzoma". Kept out of the top level so the whole-game oracle does not pick them up.
+Two additional `player_ids/` captures from `cfbfastR-cfb-raw` `8635008a8cc` (2026-12-22) cover a pass after a rush
+clause (313350058) and a passer whose surname ends in a zero in the play text (400795589). The latter includes
+`participants_400795589.json.gz` with the named passers and their IDs from `cfb/play_participants/json/400795589.json`.
+The passing box credits Esayah Obado (538378) with 16 completions on 27 attempts. The participant feed labels
+31 plays Esayah Obad0 (3935088). Keep those source IDs independent.
 `punt_yards/` holds 1 trimmed capture (the `trimmed` form above, from `cfbfastR-cfb-raw` `6dd0d70f67`, 2026-12-13,
 ACC-2026-0222) for `tests/cfb/test_cfb_punt_for_yards.py`: 282992633 (Alabama @ Tennessee, 2008), whose "Team punt
 for no gain to the Alab 32" published 32. Kept out of the top level so the whole-game oracle does not pick it up.
