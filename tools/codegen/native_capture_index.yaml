@@ -212,7 +212,7 @@ icehl_esports:
 kalshi:
   event: kalshi/events__event_ticker.json
   exchange_status: kalshi/exchange__status.json
-  market: kalshi/markets.json
+  market: kalshi/markets__ticker.json
   orderbook: kalshi/markets__ticker__orderbook.json
   series_list: kalshi/series.json
   trades: kalshi/markets__trades.json
@@ -326,7 +326,7 @@ nationalleague:
   lineups: nationalleague/games__gameId.json
   pbp: nationalleague/games__gameId.json
   player_box: nationalleague/games__gameId.json
-  player_season: nationalleague/full/player_2026_4940.json
+  player_season: nationalleague/player__playerId.json
   player_stats: nationalleague/full/player_2026_4940.json
   playoffs: nationalleague/games__playoffs.json
   playouts: nationalleague/games__playouts.json
