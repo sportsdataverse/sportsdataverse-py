@@ -142,6 +142,11 @@ load_mlb_pbp(seasons=2024)
 ## load_mlb_pitches
 
 Release: [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitches/mlb_pitches_{season}.parquet`
+
+:::caution[Coverage]
+1,090 games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. Leave a game out of pitch counts when most of its plate appearances look like that; no game from 2000 on does.
+:::
+
 ### Returns {#load_mlb_pitches-returns}
 
 | col_name | type | description |

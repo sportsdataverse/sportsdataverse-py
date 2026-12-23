@@ -24,7 +24,7 @@ from tools.validation.checks.boxscore_parity_sources import MLB_BATTING, mlb_box
 
 Lines = dict[str, dict[str, int]]
 _SIDES = ("away", "home")
-_ERRORS = {"f_fielding_error", "f_throwing_error", "f_error_dropped_ball"}
+_ERRORS = {"f_fielding_error", "f_throwing_error", "f_error_dropped_ball", "c_catcher_interf", "f_interference"}
 #: Team stats of an ESPN summary's ``boxscore.teams[].statistics[batting]``.
 ESPN_BATTING = {
     "ab": "atBats",
@@ -128,8 +128,17 @@ def feed_lines(payload: dict[str, Any]) -> Lines:
     """
     lines = _team_sum(mlb_box(payload)[0], payload, MLB_BATTING)
     errors: Counter[str] = Counter()
+    caught: Counter[str] = Counter()
     for play in payload["liveData"]["plays"]["allPlays"]:
-        fielding = "home" if play["about"]["halfInning"] == "top" else "away"
+        batting, fielding = ("away", "home") if play["about"]["halfInning"] == "top" else ("home", "away")
+        # charged even when an error on the throw leaves the runner safe, which mlb_box does not count
+        caught[batting] += len(
+            {
+                (move["details"].get("playIndex"), move["details"]["runner"]["id"])
+                for move in play["runners"]
+                if "caught_stealing" in (move["details"].get("movementReason") or "")
+            }
+        )
         # one error is repeated on the row of every runner it moved
         errors[fielding] += len(
             {
@@ -141,7 +150,7 @@ def feed_lines(payload: dict[str, Any]) -> Lines:
         )
         # a dropped foul moves nobody, so it is only a line of the at-bat
         errors[fielding] += sum(e["details"].get("eventType") == "error" for e in play["playEvents"])
-    return {side: {**lines[side], "e": errors[side]} for side in _SIDES}
+    return {side: {**lines[side], "cs": caught[side], "e": errors[side]} for side in _SIDES}
 
 
 def feed_box_lines(payload: dict[str, Any]) -> Lines:
@@ -200,6 +209,9 @@ def yahoo_box_lines(game: dict[str, Any]) -> Lines:
 
 def company_play_lines(plays: Iterable[tuple[bool, str]], score: tuple[int, int]) -> Lines:
     """Team batting lines from ESPN's or Yahoo's play texts.
+
+    ``r`` is the ``score`` passed in, so it tests the last play's score, not each play. ESPN words "safe at second on
+    throwing error" the same for a batter and a runner; it is read as the batter, which is right more often.
 
     Args:
         plays: ``(top half, text)`` of every result, in any order, each result once.

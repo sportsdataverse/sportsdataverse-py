@@ -400,6 +400,9 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
         |trajectory       |String  |
         |hardness         |String  |
 
+    Note:
+        1,090 games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. Leave a game out of pitch counts when most of its plate appearances look like that; no game from 2000 on does.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
 

@@ -14,6 +14,9 @@ def _attach_game_type(plays: pl.DataFrame, season: int) -> pl.DataFrame:
 
     Returns:
         The same rows in the same order; untouched when the release already ships the column.
+
+    Raises:
+        AssetFetchError: the schedule download failed for a reason other than a missing file.
     """
     if "game_type" in plays.columns:
         return plays

@@ -108,3 +108,20 @@ def test_a_dropped_foul_is_an_error_and_a_shared_error_counts_once() -> None:
     }
     lines = box.feed_lines(payload)
     assert (lines["home"]["e"], lines["away"]["e"]) == (2, 0)
+
+
+@pytest.mark.parametrize(
+    ("play", "caught", "errors"),
+    [
+        ("safe_on_error", 1, 1),  # the fielder dropped the throw: still a caught stealing, and an error
+        ("trailing_runner", 1, 0),  # a second runner moved up on the same event: one caught stealing, not two
+        ("catcher_interference", 0, 1),  # charged to the catcher as an error
+    ],
+)
+def test_charges_the_box_makes_when_nobody_is_out(play: str, caught: int, errors: int) -> None:
+    payload = json.loads(gzip.decompress(FIXTURE.with_name("mlb_feed_plays_charged.json.gz").read_bytes()))[play]
+    top = payload["liveData"]["plays"]["allPlays"][0]["about"]["isTopInning"]
+    batting, fielding = ("away", "home") if top else ("home", "away")
+    lines = box.feed_lines(payload)
+    assert (lines[batting]["cs"], lines[fielding]["e"]) == (caught, errors)
+    assert (lines[fielding]["cs"], lines[batting]["e"]) == (0, 0)
