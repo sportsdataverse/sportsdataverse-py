@@ -86,3 +86,18 @@ def test_only_a_later_compatible_kill_resolves_the_original():
     reports.append((dict(nightly, id=3, created_at="2026-12-22"), [dict(row, status="killed")]))
     assert reconcile(reports, lambda *_: True)[0]["nightly"] == 3
     assert "outcome" not in reconcile(reports, lambda *_: False)[0]
+
+
+def test_artifact_statuses_and_empty_selection_include_checkout(tmp_path):
+    path = tmp_path / "out.json"
+    checkout = "04f8188095f7e4e4fd30a7f4dc06868fd8d5f941"
+    write_outcomes(path, [], [], checkout=checkout)
+    assert json.loads(path.read_text()) == {"checkout": checkout, "rows": []}
+    a, b = {"id": "A"}, {"id": "B"}
+    write_outcomes(
+        path,
+        [a, b],
+        [(a, {"status": "error", "rc": None}, ""), (b, {"status": "error", "rc": 1}, "")],
+        checkout=checkout,
+    )
+    assert [r["status"] for r in json.loads(path.read_text())["rows"]] == ["timeout", "invalid"]

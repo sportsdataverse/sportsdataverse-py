@@ -38,6 +38,7 @@ class Audit:
         self.cache = cache
         self.request = request
         self.errors = []
+        self.cache_warnings = []
 
     def read(self, path):
         for attempt in range(3):
@@ -58,7 +59,7 @@ class Audit:
         response = json.loads(raw)
         rows = response["jobs"]
         total = response.get("total_count")
-        if total is not None and len(rows) != max(0, min(100, total - (page - 1) * 100)):
+        if type(total) is not int or total < 0 or len(rows) != max(0, min(100, total - (page - 1) * 100)):
             raise ValueError("incomplete job page")
         if not isinstance(rows, list) or any(
             not isinstance(job, dict)
@@ -78,10 +79,10 @@ class Audit:
         return rows
 
     def _page(self, path, target, run, page):
-        if target and target.is_file():
+        if target:
             try:
                 return self._parse_page(target.read_bytes(), run, page)
-            except (ValueError, KeyError, TypeError):
+            except (OSError, ValueError, KeyError, TypeError):
                 pass
         raw = self.read(path)
         if raw is None:
@@ -92,10 +93,14 @@ class Audit:
             self.errors.append(path)
             return None
         if target:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
-                stream.write(raw)
-            Path(stream.name).replace(target)
+            try:
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with tempfile.TemporaryDirectory(dir=target.parent) as scratch:
+                    temporary = Path(scratch) / "page"
+                    temporary.write_bytes(raw)
+                    temporary.replace(target)
+            except OSError:
+                self.cache_warnings.append(path)
         return rows
 
     def jobs(self, run):
@@ -175,7 +180,16 @@ def evidence(runs, artifacts, audit):
             if blob is None:
                 continue
             try:
-                rows = read_results(blob)
+                report = read_results(blob)
+                # Older artifacts are bare lists. Their checkout is not known.
+                checkout = report.get("checkout") if isinstance(report, dict) else None
+                rows = report["rows"] if isinstance(report, dict) else report
+                if isinstance(report, dict) and (
+                    not isinstance(checkout, str)
+                    or not re.fullmatch("[0-9a-f]{40}", checkout)
+                    or (nightly and checkout != run["head_sha"])
+                ):
+                    raise ValueError("invalid checkout revision")
                 if not isinstance(rows, list) or not all(
                     isinstance(row, dict) and all(isinstance(row.get(k), str) for k in ("id", "definition", "status"))
                     for row in rows
@@ -184,13 +198,15 @@ def evidence(runs, artifacts, audit):
             except (KeyError, ValueError, zipfile.BadZipFile, RuntimeError):
                 audit.errors.append(path)
                 continue
-            yield dict(run, artifact=item["name"]), rows
+            yield dict(run, artifact=item["name"], checkout=checkout), rows
 
 
 def coverage(runs, reports, fetch_jobs):
     """Infer the expected matrix from each scheduled attempt, never today's workflow."""
     observed = {}
+    checkouts = {}
     for run, rows in reports:
+        checkouts.setdefault(run["id"], {})[run["artifact"]] = run.get("checkout")
         observed.setdefault(run["id"], {})[run["artifact"]] = dict(Counter(row["status"] for row in rows))
     for run in runs.values():
         event = run["event"]
@@ -210,7 +226,8 @@ def coverage(runs, reports, fetch_jobs):
         received = observed.get(run["id"], {})
         yield {
             "run": run["id"],
-            "revision": run["head_sha"],
+            "head": run["head_sha"],
+            "reported_checkouts": checkouts.get(run["id"], {}),
             "attempt": attempt,
             "event": event,
             "workflow": run["conclusion"] or run["status"],
@@ -322,6 +339,7 @@ def main():
         json.dumps(
             {
                 "since": start,
+                "cache_warnings": audit.cache_warnings,
                 "collection": "partial" if audit.errors else "complete",
                 "unavailable": audit.errors,
                 "mutation_artifacts": len(reports),
