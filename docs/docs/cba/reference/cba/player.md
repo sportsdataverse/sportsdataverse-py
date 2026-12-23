@@ -16,13 +16,13 @@ toc_max_heading_level: 2
 
 Player box score of a finished game, both sides, plus a team rebounds/turnovers row per side (null player_id).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-match-datas/data-count`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-match-datas/data-count`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-match-datas/data-count' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-match-datas/data-count?scheduleId=100105799](https://data-server.cbaleague.com/api/player-match-datas/data-count?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_player_box-returns}
 
@@ -77,13 +77,13 @@ cba_player_box(schedule_id=100105799)
 
 Advanced player box of a finished game (usage, true shooting, rebound/steal/block rates, zone splits), one row per player.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-match-datas/advance-count`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-match-datas/advance-count`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-match-datas/advance-count' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-match-datas/advance-count?scheduleId=100105799](https://data-server.cbaleague.com/api/player-match-datas/advance-count?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_player_advanced-returns}
 
@@ -154,13 +154,13 @@ cba_player_advanced(schedule_id=100105799)
 
 Fast-break points, dunk points and paint points per player of a finished game, one row per player.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-match-datas/schedule-other-data`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-match-datas/schedule-other-data`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-match-datas/schedule-other-data' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-match-datas/schedule-other-data?scheduleId=100105799](https://data-server.cbaleague.com/api/player-match-datas/schedule-other-data?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_player_extras-returns}
 
@@ -199,19 +199,19 @@ cba_player_extras(schedule_id=100105799)
 
 Season player box (one page of the season player table).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-base-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-base-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-base-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"season": 2025, "matchTypeId": 1, "countRanger": 1, "playerRanger": 1, "teamId": 29128}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-base-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-base-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `season` | `season` | body |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `countRanger` | `count_ranger` | body |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
-| `playerRanger` | `player_ranger` | body |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
-| `teamId` | `team_id` | body |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `countRanger` | `count_ranger` |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
+| `playerRanger` | `player_ranger` |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
+| `teamId` | `team_id` |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_player_base-returns}
 
@@ -284,21 +284,21 @@ cba_player_base(season=2026, team_id=29128)
 
 Season player offensive rates (one page).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/player-offensive-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/player-offensive-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/player-offensive-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"season": 2025, "matchTypeId": 1, "countRanger": 1, "playerRanger": 1, "teamId": 29128, "sort": 3, "rank": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/player-offensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/player-offensive-list?season=2026&matchTypeId=1&countRanger=1&playerRanger=1&teamId=29128&sort=3&rank=1&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `season` | `season` | body |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `countRanger` | `count_ranger` | body |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
-| `playerRanger` | `player_ranger` | body |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
-| `teamId` | `team_id` | body |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
-| `sort` | `sort` | body |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
-| `rank` | `rank` | body |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `season` | `season` |  | `Y` |  | Required. Season END year (2026 = the 2025-26 season). The API takes the START year (2025), so cba_runtime sends season - 1. |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `countRanger` | `count_ranger` |  |  | `Y` | How counting statistics scale: 1 per game (default), 2 season total, 3 per 36 minutes, 4 per 100 possessions. |
+| `playerRanger` | `player_ranger` |  |  | `Y` | Which players: 1 all (default), 2 domestic (Chinese) only, 4 foreign only. |
+| `teamId` | `team_id` |  |  | `Y` | Optional CBA team id (clubs, stable across seasons and renames) to list one team's players. |
+| `sort` | `sort` |  |  | `Y` | Sort column code the site sends (3 is the default order); the API answers an empty body without it. |
+| `rank` | `rank` |  |  | `Y` | Sort direction code the site sends (1 default); the API answers an empty body without it. |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_player_offensive-returns}
 

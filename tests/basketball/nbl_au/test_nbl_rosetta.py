@@ -725,17 +725,40 @@ def test_plays_sent_twice_are_kept_once():
     assert df.height == 7 and df["action_id"].is_unique().all()
 
 
-def test_a_bare_player_id_is_kept_and_a_placeholder_is_not_a_player():
-    raw = _load("full/match__pbp_bare_player--nbl1_2021.json")  # NBL1 2021-22: the id alone, no name
+def test_repeated_plays_that_differ_only_in_the_placeholder_id_are_kept_once():
+    """WNBL 2016-17: one copy of a play carries the placeholder player id, the other null."""
+    raw = _load("full/match__pbp_repeated--wnbl_2016.json")
     sent = P._match_of(raw)[0]["play_by_play"]
+    assert len({json.dumps(e, sort_keys=True) for e in sent}) == len(sent) == 6
     df = P.parse_nbl_rosetta_match_pbp(raw)
-    want = sorted(e["player"] for e in sent if isinstance(e.get("player"), str) and e["player"] != e.get("personId"))
-    assert want and sorted(df["player_id"].drop_nulls().to_list()) == want
-    raw = _load("full/match__pbp_placeholder_player--nbl_2020s.json")  # one id stamped on every event nobody owns
+    assert df.height == 3 and df["action_id"].is_unique().all()
+
+
+def test_plays_are_in_period_order_when_action_id_is_not():
+    raw = _load("full/match__pbp_period_order--nbl_2011.json")
     sent = P._match_of(raw)[0]["play_by_play"]
-    fake = {e["player"] for e in sent if isinstance(e.get("player"), str) and e["player"] == e.get("personId")}
+    by_action = [e["period"] for e in sorted(sent, key=lambda e: e["action_id"])]
+    assert by_action != sorted(by_action)
+    assert P.parse_nbl_rosetta_match_pbp(raw)["period"].to_list() == sorted(by_action)
+
+
+def test_a_rosetta_player_id_alone_goes_in_its_own_column():
+    raw = _load("full/match__pbp_bare_player--nbl1_2021.json")  # NBL1 2021: an id the box lacks, no name
+    want = sorted(e["player"] for e in P._match_of(raw)[0]["play_by_play"] if isinstance(e.get("player"), str))
     df = P.parse_nbl_rosetta_match_pbp(raw)
-    assert fake and not fake & set(df["player_id"].drop_nulls()) and df["player_id"].drop_nulls().len() == 3
+    assert want and sorted(df["rosetta_player_id"].drop_nulls().to_list()) == want
+    assert df["player_id"].null_count() == df.height
+
+
+def test_a_placeholder_is_not_a_player_but_an_unexpanded_player_is():
+    raw = _load("full/match__pbp_placeholder_player--nbl_2019.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    bare = [e["player"] for e in sent if isinstance(e.get("player"), str)]
+    real = "6a91e4c9-410d-11f0-93e3-9dbbf7342624"
+    assert bare.count(real) == 4 and len(bare) == 7  # the other three carry the id of no player
+    ids = P.parse_nbl_rosetta_match_pbp(raw)["player_id"].drop_nulls().to_list()
+    assert ids.count(real) == 4 and len(ids) == 6 and not set(ids) & P._NO_PLAYER
+    assert P.parse_nbl_rosetta_match_pbp(raw)["rosetta_player_id"].null_count() == len(sent)
 
 
 def test_a_team_sent_as_a_bare_id_keeps_its_id():

@@ -245,11 +245,11 @@ def test_pbp_has_text_and_no_ids():
 
 
 # ----------------------------------------------------------------------------------------- YAML / docs
-def test_yaml_lists_every_route_and_posts_are_marked():
+def test_yaml_lists_every_route_and_all_are_gets():
     doc = yaml.safe_load(YAML_PATH.read_text(encoding="utf-8"))
     spec_paths = json.loads((FIXTURES / "spec_paths.json").read_text(encoding="utf-8"))
     assert len(doc["endpoints"]) == len(spec_paths) == 27 == len(P.ROUTES)
-    assert sum(1 for e in doc["endpoints"] if e.get("method") == "post") == 15
+    assert not [e["short"] for e in doc["endpoints"] if e.get("method", "get") != "get" or "body" in e]
     assert doc["getter_module"].endswith("cba.cba_runtime")
     for e in doc["endpoints"]:
         assert not {"league", "sport"} & {p["name"] for p in e.get("path_params", [])}
@@ -699,11 +699,6 @@ def test_direct_override_keeps_the_retries_and_the_full_timeout(site, monkeypatc
     ok = site(_answers({"com-code-tables/getSeason": _full("season_list")}))
     _call("seasons")
     assert ok.timeouts == [R.TIMEOUT]
-
-
-def test_a_post_route_without_a_json_body_is_refused():
-    with pytest.raises(TypeError, match="json="):
-        R._get("https://data-server.cbaleague.com/api/player-base-list", params={"season": 2026})
 
 
 def test_dl_utils_and_the_shared_session_are_the_transport():

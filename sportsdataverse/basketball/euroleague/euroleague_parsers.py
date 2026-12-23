@@ -290,8 +290,8 @@ def parse_euroleague_pbp(
     ``ThirdQuarter``, ``ForthQuarter`` (sic), ``ExtraTime``) beside the two team
     names and codes. The arrays are unrolled in game order with a leading
     ``quarter`` column (1-4; 5 for the first overtime, 6 for the second and so on: the
-    body holds them all in ``ExtraTime``, each closed by an ``EP`` row) and the ``team_a`` / ``team_b`` / ``code_team_a`` / ``code_team_b``
-    header fields repeated on every row. Team A is the home side as measured on one
+    body holds them all in ``ExtraTime``, each closed by an ``EP`` row) and the ``team_a`` /
+    ``team_b`` / ``code_team_a`` / ``code_team_b`` header fields repeated on every row. Team A is the home side as measured on one
     game.
 
     Args:

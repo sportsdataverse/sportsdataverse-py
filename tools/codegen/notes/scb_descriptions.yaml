@@ -187,7 +187,7 @@ scb_game_players:
   field_goals_attempted: The player's field goals attempted in the game.
   field_goals_made: The player's field goals made in the game.
   field_goals_recomputed: True when the API's field-goal totals disagreed with its
-    2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts.
+    2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The player's field-goal percentage in the game, 0-100
     (one decimal); 0 when no attempts.
   first_name: Player's given name.
@@ -253,7 +253,7 @@ scb_game_teams:
   field_goals_made: The team's field goals made in the game (players plus the team
     line).
   field_goals_recomputed: True when the API's field-goal totals disagreed with its
-    2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts.
+    2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The team's field-goal percentage in the game (players
     plus the team line), 0-100 (one decimal); 0 when no attempts.
   fouls_committed: The team's fouls committed in the game (players plus the team line).

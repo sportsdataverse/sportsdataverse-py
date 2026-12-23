@@ -63,6 +63,9 @@ columns:
   name: player_id
   type: character
 - description: ''
+  name: rosetta_player_id
+  type: character
+- description: ''
   name: player_name
   type: character
 - description: ''

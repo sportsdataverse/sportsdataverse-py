@@ -575,7 +575,7 @@ SCHED: Dict[str, str] = {
     "prefecture": "Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.",
     "venue": "Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).",
     "tip_time": "Tip-off time 'HH:MM' in JST (no offset on the page); null when absent.",
-    "state": "Score-state label on the page (FINAL for a finished game); null when absent.",
+    "state": "Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled one); null when absent.",
     "team_id": TEAM_ID,
     "name": "Club short name in Japanese as the schedule page prints it (北海道 = Hokkaido).",
     "event_id": "Competition type code (see event); the page's event filter value.",

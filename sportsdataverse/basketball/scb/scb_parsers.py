@@ -46,8 +46,9 @@ START-year ``seasonId`` (2025 for 2025-26). Bodies that do not name their season
 stat tables, the box score) take it from the request the runtime stamps under ``_request``.
 
 **Numbers.** Percentages are 0-100 and ``Float64`` even when whole (the API sends ``50`` for 50.0); box-score
-team-line counts that arrive as strings (``"12000"``) are integers here. The 2005-06 box-score totals
-disagree with their own 2-point plus 3-point parts, so the box-score frames recompute
+team-line counts that arrive as strings (``"12000"``) are integers here. The 2005-06 box-score totals,
+and the team totals up to 2016-17 (which split a team's 2-point shots over two fields), disagree with
+their own 2-point plus 3-point parts, so the box-score frames recompute
 ``field_goals_made`` / ``field_goals_attempted`` (and the percentage) from the parts and flag it in
 ``field_goals_recomputed``. Shot ``x`` / ``y`` of ``(0, 0)`` (no location) become null.
 """

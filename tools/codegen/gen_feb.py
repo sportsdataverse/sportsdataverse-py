@@ -427,8 +427,12 @@ _PAGE_LOCAL = {
     "lost": "Games lost (PP); null in the final classification.",
     "points_for": "Points scored (PF); null in the final classification.",
     "points_against": "Points conceded (PC); null in the final classification.",
-    "point_diff": "Point difference (DIF), signed; null in the final classification.",
-    "win_pct": "Win percentage, 0-100 (the page's '100,0%', decimal comma converted).",
+    "point_diff": "Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; "
+    "null in the final classification.",
+    "win_pct": "Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT "
+    "instead.",
+    "league_points": "Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null "
+    "elsewhere.",
     "streak": "Current streak as a signed integer: +3 = three wins in a row, -2 = two losses.",
     "streak_text": "The streak cell verbatim ('+3').",
     "comp_id": "Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, "

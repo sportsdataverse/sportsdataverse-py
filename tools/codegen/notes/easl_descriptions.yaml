@@ -165,7 +165,7 @@ easl_pbp:
   event_number: 1-based position of the event in the delivered array, which is the
     only usable order (sequence is not monotonic).
   event_time: When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC
-    with no zone marker. There is NO game clock (time remaining) in this feed.
+    with no zone marker. The game clock is in clock and clock_seconds.
   fixture_id: DataCore fixture (game) UUID v1 from the request.
   jersey_number: Jersey number as a string; null on one event. Absent on some rows.
   opponent_score: The other team's running score as of this event; null on events

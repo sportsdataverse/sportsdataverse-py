@@ -204,7 +204,7 @@ Box score of a finished game: one row per player line of both teams (2002-03 on)
 | `triple_double` | Int64 | The player's triple-doubles in the game. |
 | `fouls_received` | Int64 | The player's fouls drawn in the game. |
 | `opponent_team_name` | String | Opponent's name. |
-| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts. |
+| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -303,7 +303,7 @@ Box score of a finished game: one row per team, with the head coach and the team
 | `team_line_fouls_committed` | Int64 | Team-line fouls committed (not credited to a player). |
 | `team_line_efficiency` | Int64 | Team-line efficiency (EFF = PTS + REB + AST + STL + BLK - missed FG - missed FT - TO; checked on a 2026 box score) (not credited to a player). |
 | `team_line_plus_minus` | Int64 | Team-line plus-minus: the team line has no court time, so this is not a margin. |
-| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts. |
+| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -926,6 +926,16 @@ def _sub_type_key(value: Any) -> Optional[str]:
     return re.sub(r"[\s\-]+", "_", _CAMEL.sub("_", value.strip())).lower()
 
 
+#: Ids stamped on events no player owns (clock, period and team events, and unattributed shots and fouls in 2011-12):
+#: one for the NBL (2011-12 to 2024-25) and one for the WNBL (2014-15 to 2024-25). Neither is in any box score.
+_NO_PLAYER = frozenset({"c13c4279-57d9-11f0-b2f6-6fca221d4a9e", "5dc94621-58b5-11f0-997a-5ba51ae39533"})
+
+
+def _is_datacore(uid: str) -> bool:
+    """DataCore ids are UUID v1; Rosetta's own are v4 or v5."""
+    return uid[14:15] == "1"
+
+
 def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     player = _dict(e.get("player"))
     team = _dict(e.get("team"))
@@ -933,11 +943,15 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     home = (match.get("home_team") or {}).get("external_id") or (match.get("home_team") or {}).get("id")
     team_id = team.get("external_id") or team.get("id") or None
     person = e.get("personId") or player.get("external_id") or None
+    rosetta = None
     bare = e.get("player")
-    if isinstance(bare, str) and bare:
-        # NBL1 2021-22 sends the player as an id alone. NBL 2020-23 stamps one placeholder id (as ``player`` AND
-        # ``personId``) on the clock, period and team events no player owns.
-        person = None if person == bare else bare
+    if isinstance(bare, str) and bare:  # not expanded: the id alone, no name
+        if bare == person or _is_datacore(bare):
+            person = bare
+        else:
+            rosetta = bare  # NBL1 2021 to 2024: not a DataCore id, and in no other block of the match
+    if person in _NO_PLAYER:
+        person = None
     return {
         "match_id": e.get("fixtureId") or _match_id(match),
         "rosetta_match_id": e.get("match") if isinstance(e.get("match"), str) else None,
@@ -960,6 +974,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
         "team_name": team.get("name"),
         "is_home": (team_id == home) if team_id and home else None,
         "player_id": person,
+        "rosetta_player_id": rosetta,
         "player_name": player.get("full_name") or None,
         "jersey_number": None if player.get("jersey_number") is None else str(player["jersey_number"]),
         "x": coords.get("x"),
@@ -984,7 +999,7 @@ def parse_nbl_rosetta_match_pbp(
     ``fixtureId``, arrive newest first, Title Case ``sub_type`` such as "Driving Layup", a real shot clock)
     and ``backfill`` (older seasons and NBL1 2025: no ``fixtureId``, oldest first, camelCase, and a shot clock
     that repeats the game clock; ``success`` is true on every non-shot event). ``sub_type_key`` folds both
-    spellings to snake_case; rows are sorted on ``action_id``. Some 2016-17 backfills send whole periods twice: an
+    spellings to snake_case; rows are sorted on ``period`` and ``action_id``. Some 2016-17 backfills send whole periods twice: an
     event repeated with every field alike is kept once.
 
     ``x`` / ``y`` are percent of the court, 0-100, x along the length and y across the width, in game
@@ -1016,13 +1031,14 @@ def parse_nbl_rosetta_match_pbp(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         match, _ = _match_of(body)
-        sent: List[Dict[str, Any]] = []
-        seen: Dict[str, None] = {}
-        for e in match.get("play_by_play") or []:
-            if isinstance(e, dict) and (key := json.dumps(e, sort_keys=True, default=str)) not in seen:
-                seen[key] = None  # some 2016-17 backfills list whole periods twice, every field alike
-                sent.append(e)
-        events = [_event(e, match) for e in sent]
-        return sorted(events, key=lambda r: (r["action_id"] is None, r["action_id"] or 0))
+        events: Dict[Any, Dict[str, Any]] = {}
+        for n, e in enumerate(match.get("play_by_play") or []):
+            if isinstance(e, dict):
+                row = _event(e, match)
+                # some 2016-17 backfills list whole periods twice, every field alike: keep one copy
+                events.setdefault(n if row["action_id"] is None else tuple(map(str, row.values())), row)
+        # a backfill's action_id does not follow the periods, so the period sorts first
+        nulls_last = [("period", 0), ("action_id", 0)]
+        return sorted(events.values(), key=lambda r: [(r[k] is None, r[k] or z) for k, z in nulls_last])
 
     return _parse(raw, "parse_nbl_rosetta_match_pbp", columns, return_as_pandas, shape)

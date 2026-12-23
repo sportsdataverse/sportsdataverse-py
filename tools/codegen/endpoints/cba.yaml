@@ -143,8 +143,7 @@ endpoints:
   returns_schema: native/cba/game_info
   short: game_info
   summary: 'Game report header: both teams, score, tip-off time and colors.'
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -153,16 +152,13 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_box
   path: /player-match-datas/data-count
   returns_schema: native/cba/player_box
   short: player_box
   summary: Player box score of a finished game, both sides, plus a team rebounds/turnovers
     row per side (null player_id).
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -171,16 +167,13 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_period_scores
   path: /schedule-quarters/getQuarterInfo
   returns_schema: native/cba/period_scores
   short: period_scores
   summary: Points each side scored in each period of a finished game (up to seven
     periods).
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -189,16 +182,13 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_game_team_shots
   path: /team-match-datas/schedule-shoot-list
   returns_schema: native/cba/game_team_shots
   short: game_team_shots
   summary: 'Shot-zone profile of the two teams of a game. NOT game data: the teams''
     current season table.'
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -207,16 +197,13 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_advanced
   path: /player-match-datas/advance-count
   returns_schema: native/cba/player_advanced
   short: player_advanced
   summary: Advanced player box of a finished game (usage, true shooting, rebound/steal/block
     rates, zone splits), one row per player.
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -225,16 +212,13 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_extras
   path: /player-match-datas/schedule-other-data
   returns_schema: native/cba/player_extras
   short: player_extras
   summary: Fast-break points, dunk points and paint points per player of a finished
     game, one row per player.
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -243,8 +227,6 @@ endpoints:
     query_key: scheduleId
     required: true
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_game_team_four
   path: /teams/schedule-four-elements
   returns_schema: native/cba/game_team_four
@@ -304,8 +286,7 @@ endpoints:
   returns_schema: native/cba/report_status
   short: report_status
   summary: Whether the game report page exists for the game.
-- body: json
-  example_args:
+- example_args:
     schedule_id: 100105799
   extra_params:
   - description: Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx
@@ -319,11 +300,8 @@ endpoints:
     name: quarter_num
     query_key: quarterNum
     type: int
-  fixed_in_query:
-  - startNum
   fixed_params:
     startNum: 0
-  method: post
   parser: parse_cba_pbp
   path: /schedule-eventses/filterPage
   returns_schema: native/cba/pbp
@@ -345,8 +323,7 @@ endpoints:
   returns_schema: native/cba/team_counts
   short: team_counts
   summary: Team counts of one season, keyed by match type.
-- body: json
-  example_args:
+- example_args:
     team_id: 29128
   extra_params:
   - description: Required. CBA team id (clubs, stable across seasons and renames).
@@ -371,15 +348,12 @@ endpoints:
     name: self_or_other
     query_key: selfOrOther
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_team_basic
   path: /teams/basic-data
   returns_schema: native/cba/team_basic
   short: team_basic
   summary: A team's per-game averages or totals, one row per season of the team.
-- body: json
-  example_args:
+- example_args:
     team_id: 29128
   extra_params:
   - description: Required. CBA team id (clubs, stable across seasons and renames).
@@ -393,15 +367,12 @@ endpoints:
     name: match_type_id
     query_key: matchTypeId
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_team_four
   path: /teams/four-elements
   returns_schema: native/cba/team_four
   short: team_four
   summary: A team's four-factors table, one row per season of the team.
-- body: json
-  example_args:
+- example_args:
     team_id: 29128
   extra_params:
   - description: Required. CBA team id (clubs, stable across seasons and renames).
@@ -417,26 +388,21 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_team_overview
   path: /team-match-datas/team-entirety-list
   returns_schema: native/cba/team_overview
   short: team_overview
   summary: A team's overview table (record, pace, per-100 ratings), one row per season
     of the team.
-- body: json
-  example_args:
+- example_args:
     team_id: 29128
   extra_params:
   - description: Required. CBA team id (clubs, stable across seasons and renames).
@@ -452,26 +418,21 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_team_shots
   path: /team-match-datas/team-shoot-list
   returns_schema: native/cba/team_shots
   short: team_shots
   summary: A team's shot-zone profile, one row per season of the team (zone splits
     from 2017-18).
-- body: json
-  example_args:
+- example_args:
     season: 2026
     team_id: 29128
   extra_params:
@@ -507,25 +468,20 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_base
   path: /player-base-list
   returns_schema: native/cba/player_base
   short: player_base
   summary: Season player box (one page of the season player table).
-- body: json
-  example_args:
+- example_args:
     season: 2026
     team_id: 29128
   extra_params:
@@ -573,25 +529,20 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_offensive
   path: /player-offensive-list
   returns_schema: native/cba/player_offensive
   short: player_offensive
   summary: Season player offensive rates (one page).
-- body: json
-  example_args:
+- example_args:
     season: 2026
     team_id: 29128
   extra_params:
@@ -639,25 +590,20 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_defensive
   path: /player-defensive-list
   returns_schema: native/cba/player_defensive
   short: player_defensive
   summary: Season player defensive rates (one page).
-- body: json
-  example_args:
+- example_args:
     season: 2026
     team_id: 29128
   extra_params:
@@ -705,18 +651,14 @@ endpoints:
     type: int
   - default: 1
     description: Page number of the paged list, from 1.
-    in: query
     name: page_number
     query_key: pageNumber
     type: int
   - default: 100
     description: Rows per page (the site uses 100).
-    in: query
     name: page_size
     query_key: pageSize
     type: int
-  fixed_in_query: []
-  method: post
   parser: parse_cba_player_shots
   path: /player-shoot-list
   returns_schema: native/cba/player_shots

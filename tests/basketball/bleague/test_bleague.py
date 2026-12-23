@@ -513,7 +513,13 @@ def test_a_club_name_matches_only_when_one_club_fits():
     assert P._club("A東京ZZ", clubs) is None  # two clubs fit
 
 
-def test_the_2026_27_foul_codes_have_names():
-    names = [C.action_name(c) for c in (21, 91, 93, 94)]
-    assert names == ["foul_bench_technical", "foul_technical_category_1", "foul_flagrant", "foul_disruptive"]
+def test_the_rarer_foul_codes_have_names():
+    names = [C.action_name(c) for c in (20, 21, 91, 93, 94)]
+    assert names == [
+        "foul_coach_technical",
+        "foul_bench_technical",
+        "foul_technical_category_1",
+        "foul_flagrant",
+        "foul_disruptive",
+    ]
     assert C.action_name(92) is None  # never seen in a game

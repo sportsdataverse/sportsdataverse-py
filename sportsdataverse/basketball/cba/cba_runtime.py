@@ -71,25 +71,6 @@ TIMEOUT = 60
 FAST_CONNECT_TIMEOUT = 5
 RETRY_STATUSES = frozenset({429, 502, 503, 504})
 MAX_RETRY_AFTER = 30.0
-_POST = frozenset(
-    {
-        "player-match-datas/data-count",
-        "player-match-datas/advance-count",
-        "player-match-datas/schedule-other-data",
-        "schedule-quarters/getQuarterInfo",
-        "team-match-datas/schedule-shoot-list",
-        "teams/schedule-four-elements",
-        "schedule-eventses/filterPage",
-        "teams/basic-data",
-        "teams/four-elements",
-        "team-match-datas/team-entirety-list",
-        "team-match-datas/team-shoot-list",
-        "player-base-list",
-        "player-offensive-list",
-        "player-defensive-list",
-        "player-shoot-list",
-    }
-)
 #: Game routes whose scheduleId is a path segment.
 _PATH_ID = (
     "schedules/getPlayersByScheduleId",
@@ -98,11 +79,18 @@ _PATH_ID = (
     "team-match-datas/getMatchDataReport/bestDataQuota",
     "team-match-datas/getMatchDataReportStatues",
 )
-#: Game routes whose scheduleId is a body field.
-_BODY_ID = frozenset(r for r in _POST if r.split("/")[-1] in {
-    "data-count", "advance-count", "schedule-other-data", "getQuarterInfo", "schedule-shoot-list",
-    "schedule-four-elements", "filterPage",
-})  # fmt: skip
+#: Game routes whose scheduleId is a query field.
+_QUERY_ID = frozenset(
+    {
+        "player-match-datas/data-count",
+        "player-match-datas/advance-count",
+        "player-match-datas/schedule-other-data",
+        "schedule-quarters/getQuarterInfo",
+        "team-match-datas/schedule-shoot-list",
+        "teams/schedule-four-elements",
+        "schedule-eventses/filterPage",
+    }
+)
 _SEASON_ROUTES = frozenset(
     {
         "com-code-tables/getTeam",
@@ -184,13 +172,12 @@ def _dropped_at_connect(exc: BaseException) -> bool:
 
 
 # ----------------------------------------------------------------------------- transport
-def _fetch(route: str, query: Dict[str, Any], body: Optional[Dict[str, Any]]) -> Any:
+def _fetch(route: str, query: Dict[str, Any]) -> Any:
     """One request through the throttled session (every attempt waits its turn); returns the decrypted JSON."""
     url = f"{API}/api/{route}"
     where = _rt._where(url)
-    # The host answered POST on the body routes until autumn 2026; since then every route is GET only (a POST is an
-    # HTTP 500 "Request method 'POST' not supported", live-verified 2026-12-23), so body fields travel in the query.
-    params = {**query, **(body or {})}
+    # Fifteen of these routes took a POST with a JSON body until autumn 2026. The host now answers a POST with HTTP 500
+    # "Request method 'POST' not supported" (live-verified 2026-12-23), so every route is a GET.
     proxies = proxy_from_env(PROXY_ENV)
     fast = proxies is None and os.environ.get(DIRECT_ENV, "").strip() != "1"
     timeout: Any = (FAST_CONNECT_TIMEOUT, TIMEOUT) if fast else TIMEOUT
@@ -198,7 +185,7 @@ def _fetch(route: str, query: Dict[str, Any], body: Optional[Dict[str, Any]]) ->
     for attempt in range(ATTEMPTS):
         try:
             resp = SESSION.request(
-                "GET", url, params=params or None, headers=HEADERS, timeout=timeout, proxies=proxies,
+                "GET", url, params=query or None, headers=HEADERS, timeout=timeout, proxies=proxies,
             )  # fmt: skip
         except requests.RequestException as exc:  # the message can carry the proxy URL: class name only
             dropped = fast and _dropped_at_connect(exc)  # turned away at connect: never retried without a proxy
@@ -222,7 +209,7 @@ def _fetch(route: str, query: Dict[str, Any], body: Optional[Dict[str, Any]]) ->
     if status in (400, 422):
         raise ValueError(f"{where} rejected the request: HTTP {status}")
     if status == 500:
-        raise AssetFetchError(f"{where} answered HTTP 500 (the API refuses a body it dislikes; not retried)")
+        raise AssetFetchError(f"{where} answered HTTP 500 (the API refuses a request it dislikes; not retried)")
     if status != 200:
         raise AssetFetchError(f"{where} answered HTTP {status}, not 200")
     text = getattr(resp, "text", "") or ""
@@ -243,7 +230,7 @@ def _info(sid: int) -> Dict[str, Any]:
     if sid in _INFO:
         return _INFO[sid]
     route = f"team-match-datas/getMatchDataReport/baseInfo/{sid}"
-    body = _fetch(route, {}, None)
+    body = _fetch(route, {})
     where = _rt._where(f"{API}/api/{route}")
     if not isinstance(body, dict):
         raise AssetFetchError(f"{where}: the body is not an object")
@@ -337,15 +324,11 @@ def _scope_error(route: str, body: Any, sid: int, info: Dict[str, Any]) -> Optio
     return None
 
 
-def _checked(
-    route: str, sid: int, fields: Dict[str, Any], path_id: Optional[str] = None, qkeys: frozenset = frozenset()
-) -> Any:
+def _checked(route: str, sid: int, query: Dict[str, Any], path_id: Optional[str] = None) -> Any:
     """Fetch a game route (after the finished-game check) and refuse a body that is not this game's."""
     info = _info(sid)
-    query = {k: v for k, v in fields.items() if k in qkeys}
-    body = fields if route not in _POST else {k: v for k, v in fields.items() if k not in qkeys}
     full = f"{route}/{path_id}" if path_id is not None else route
-    got = _fetch(full, query if route in _POST else fields, body if route in _POST else None)
+    got = _fetch(full, query)
     why = _scope_error(route, got, sid, info)
     if why:
         raise AssetFetchError(f"{_rt._where(f'{API}/api/{full}')}: {why}")
@@ -367,7 +350,7 @@ def _pbp(sid: int, quarter: Optional[int]) -> Dict[str, Any]:
     for q in quarters:
         # one page per period of a whole game: a 204 on one leaves it partial; one asked-for period is the route's {}
         with _rt._no_content_unknown(f"{where} (period {q} of a whole game)") if quarter is None else nullcontext():
-            page = _fetch(route, {"startNum": 0}, {"scheduleId": str(sid), "quarterNum": q})
+            page = _fetch(route, {"startNum": 0, "scheduleId": str(sid), "quarterNum": q})
         recs = page.get("records") if isinstance(page, dict) else None
         if not isinstance(recs, list):
             raise AssetFetchError(f"{where}: period {q} has no records list")
@@ -410,17 +393,14 @@ def _split(url: str) -> Tuple[str, Optional[str]]:
 
 
 @_rt._no_content_is_empty
-def _get(url: str, params: Optional[dict] = None, json: Optional[dict] = None, **kwargs: Any) -> Any:
-    """GET or POST a CBA route, decrypt it, refuse every wrong answer, return the JSON with the request stamped.
+def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
+    """GET a CBA route, decrypt it, refuse every wrong answer, return the JSON with the request stamped.
 
     Args:
         url: the URL a generated wrapper built (``data-server.cbaleague.com/api/<route>``; a game id in the path for
             the GET game routes).
-        params: wire keys for the query string (``pageNumber`` / ``pageSize`` / ``startNum`` on a POST route; every key
-            on a GET route). ``season`` is the END year and is sent as the START year on the routes that take one.
+        params: wire keys for the query string. ``season`` is the END year and is sent as the START year on the routes that take one.
             ``None`` values are dropped.
-        json: the JSON body fields of a POST route (``scheduleId`` as a string); required on a POST route, as the
-            generated wrappers send it.
         **kwargs: accepted from the generated wrappers; none is supported, so any raises.
 
     Returns:
@@ -431,21 +411,18 @@ def _get(url: str, params: Optional[dict] = None, json: Optional[dict] = None, *
         NoDataError: see the module docstring (HTTP 404, no play-by-play).
         ValueError: a non-integer id or season, or HTTP 400 / 422.
         AssetFetchError: any other failed or wrong answer, including an unfinished game.
-        TypeError: an unsupported keyword argument, or a POST route without ``json``.
+        TypeError: an unsupported keyword argument.
     """
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a CBA request: {sorted(kwargs)}")
     route, path_id = _split(url)
-    if route in _POST and json is None:
-        raise TypeError(f"a CBA POST route takes its body as json=: {_rt._where(url)}")
-    q = {k: v for k, v in {**(params or {}), **(json or {})}.items() if v is not None}
-    qkeys = frozenset(k for k, v in (params or {}).items() if v is not None)
+    q = {k: v for k, v in (params or {}).items() if v is not None}
     if route in _SEASON_ROUTES and "season" in q:
         q["season"] = wire_season(q["season"])
     sid: Optional[int] = None
     if path_id is not None:
         sid = _int_arg(path_id, "schedule_id")
-    elif route in _BODY_ID:
+    elif route in _QUERY_ID:
         if "scheduleId" not in q:
             raise ValueError("a CBA game route needs a schedule id")
         sid = _int_arg(q["scheduleId"], "schedule_id")
@@ -454,13 +431,9 @@ def _get(url: str, params: Optional[dict] = None, json: Optional[dict] = None, *
         quarter = _int_arg(q["quarterNum"], "quarter_num") if q.get("quarterNum") is not None else None
         out = _pbp(sid, quarter)  # type: ignore[arg-type]
     elif sid is not None:
-        out = _checked(route, sid, q, path_id, qkeys)
+        out = _checked(route, sid, q, path_id)
     else:
-        if route in _POST:
-            query = {k: v for k, v in q.items() if k in qkeys}
-            out = _fetch(route, query, {k: v for k, v in q.items() if k not in query})
-        else:
-            out = _fetch(route, q, None)
+        out = _fetch(route, q)
         _scope_list(route, out, q)
     if sid is not None and isinstance(out, dict):
         out[REQUEST_KEY] = {"schedule_id": sid}

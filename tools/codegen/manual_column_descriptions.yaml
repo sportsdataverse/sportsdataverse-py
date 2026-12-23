@@ -26844,7 +26844,7 @@ bleague_schedule:
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every
     season). The {schedule_key} every game wrapper takes and the schedule page''s list-item id.'
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus one.
-  state: Score-state label on the page (FINAL for a finished game); null when absent.
+  state: Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled one); null when absent.
   tab: 'Division tab: 1 = B1, 2 = B2, 3 = B3.'
   tip_time: Tip-off time 'HH:MM' in JST (no offset on the page); null when absent.
   venue: Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).
@@ -28882,8 +28882,8 @@ easl_pbp:
     Double dribble; Carrying; Offensive goaltending; 3 second violation; 5 second violation; 5 second violation (team); 8
     second violation (team); Shot clock violation (team); Other; Other (team). N FT = free throws awarded.'
   event_number: 1-based position of the event in the delivered array, which is the only usable order (sequence is not monotonic).
-  event_time: When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC with no zone marker. There is NO game
-    clock (time remaining) in this feed.
+  event_time: When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC with no zone marker. The game
+    clock is in clock and clock_seconds.
   fixture_id: DataCore fixture (game) UUID v1 from the request.
   jersey_number: Jersey number as a string; null on one event. Absent on some rows.
   opponent_score: The other team's running score as of this event; null on events with no team.
@@ -35201,7 +35201,7 @@ nbl_rosetta_match_by_id:
   venue_suburb: Unobserved in samples (null in every capture); type and meaning unverified.
   venue_timezone: IANA time zone of the venue, e.g. Australia/Sydney.
 nbl_rosetta_match_pbp:
-  action_id: Event sequence number within the match (ascending in feed time)
+  action_id: Event sequence number, ascending in time within a period; on backfilled seasons it does not follow the periods
   action_type: 'Event type: 2pt, 3pt, freeThrow, rebound, assist, steal, block, turnover, foul, substitution, timeOut, jumpBall,
     possession, possessionArrow, period, fixture, main (clock start/stop)'
   clock: Game clock at the event, MM:SS remaining in the period; null on some feed-control events.
@@ -35216,11 +35216,14 @@ nbl_rosetta_match_pbp:
     other status are partial.'
   period: Period number, an INTEGER here (1-4 = quarters)
   period_type: 'Period type: regular (overtime unobserved)'
-  player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
+  player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. Null
+    on events no player owns, and on NBL1 2021 to 2024 plays, which carry only rosetta_player_id.
   player_name: Full name of the player the event belongs to; null for events no player owns (team rebounds, period starts).
   readable_action_type: Human-readable event label, e.g. "Game - Game completed".
   rosetta_match_id: Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it.
     Join on match_id.
+  rosetta_player_id: The only player id on NBL1 2021 to 2024 plays (UUID v4 or v5). It separates the players of one game but is
+    not in that game's box score; null on every other play.
   score_away: Away team's running score after the event (score_2 in the body).
   score_home: Home team's running score after the event (score_1 in the body).
   shot_clock: Shot clock at the event, MM:SS; in Genius-era matches it repeats the game clock (no shot-clock data)
@@ -36934,7 +36937,7 @@ scb_game_players:
   field_goals_attempted: The player's field goals attempted in the game.
   field_goals_made: The player's field goals made in the game.
   field_goals_recomputed: True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box
-    scores) and were recomputed from the parts.
+    scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The player's field-goal percentage in the game, 0-100 (one decimal); 0 when no attempts.
   first_name: Player's given name.
   fouls_committed: The player's fouls committed in the game.
@@ -36985,7 +36988,7 @@ scb_game_teams:
   field_goals_attempted: The team's field goals attempted in the game (players plus the team line).
   field_goals_made: The team's field goals made in the game (players plus the team line).
   field_goals_recomputed: True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box
-    scores) and were recomputed from the parts.
+    scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The team's field-goal percentage in the game (players plus the team line), 0-100 (one decimal);
     0 when no attempts.
   fouls_committed: The team's fouls committed in the game (players plus the team line).
