@@ -1,4 +1,3 @@
-- **Yahoo tennis:** `yahoo_tennis_tournament`, `yahoo_tennis_matches_by_date` and `yahoo_tennis_tournaments_by_date`
-  return one row per match (both sides, seeds, set and tiebreak scores, winner, round, status) instead of one row per
-  tournament with every match inside a JSON text column, `events`. `return_parsed=False` still gives Yahoo's payload,
-  and `parse_yahoo_shangrila(raw)` still builds the old table. (#1881)
+- **Yahoo tennis:** the tournament and by-date functions return one row per match (sides, seeds, set scores, winner,
+  round, status), not one per tournament with matches as JSON text in `events`. `return_parsed=False` still gives
+  Yahoo's payload, and `parse_yahoo_shangrila(raw)` the old table. (#1881)
