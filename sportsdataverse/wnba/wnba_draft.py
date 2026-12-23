@@ -464,7 +464,7 @@ def _college_of(athlete: dict[str, Any], pk: dict[str, Any]) -> dict[str, Any]:
     if ref_id:
         college = {"id": ref_id.group(1), **college}
     if _first_non_blank(_safe_chr(college.get("name")), _safe_chr(college.get("displayName"))) is None:
-        college = {**_college_from_team(athlete), **college}
+        college = {**college, **_college_from_team(athlete)}
     return college
 
 
