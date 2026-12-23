@@ -320,8 +320,13 @@ _NFL_FUMBLE_ROW_PASS_RE = _NFL_NAME + r" (?:pass|sacked)|[A-Z][a-z]+ [A-Z][A-Za-
 # nflfastR scores all of these as runs. Kicks, punts and passes are excluded by _NFL_NOT_A_RUN_RE, which names
 # the throw ("pass short", "pass incomplete") so a run's "Defensive Pass Interference" flag keeps it a run. An
 # aborted snap from punt or field-goal formation is a run too (nflfastR: rush 1), so formations are not excluded.
+# "J.Fields Aborted. J.Myers FUMBLES": the center is charged with the fumble, and the carry is still the man's who
+# waited for the snap.
+_NFL_CENTER_FUMBLE_RE = r"(" + _NFL_NAME + r") Aborted\. "
+_NFL_ABORTED_SNAP_RE = r"FUMBLES \(Aborted\)|" + _NFL_NAME + r" Aborted\. "
 _NFL_FUMBLE_ROW_RUN_RE = (
-    r"FUMBLES \(Aborted\)|^(?:\([^)]*\)\s*)*"
+    _NFL_ABORTED_SNAP_RE
+    + r"|^(?:\([^)]*\)\s*)*"
     + _NFL_NAME
     + r" (?:to [A-Z]{2,3} -?\d+ for|"
     + _NFL_RUSH_DIRECTION[3:-1]
@@ -330,6 +335,8 @@ _NFL_FUMBLE_ROW_RUN_RE = (
 _NFL_NOT_A_RUN_RE = (
     r"(?i)\bpass (?:complete|incomplete|short|deep|to)\b|sacked|spiked|\bpunts\b|\bkicks\b|extra point|two-point"
 )
+# The try ESPN writes on after a touchdown ("D.Fowler for 26 yards, TOUCHDOWN.G.Zuerlein extra point is GOOD").
+_NFL_AFTER_TD_RE = r"(?s)\bTOUCHDOWN\b.*$"
 # ESPN typed every 2009-13 pass "Pass", completed or not: a completion is a pass to a receiver for a gain
 # (or no gain), and the text names an incompletion, interception, spike or sack when it is not one.
 _NFL_PASS_TYPE_COMPLETE_RE = r"(?i)\bpass\b.* to .*\bfor (?:-?\d+ yards?|no gain)"
@@ -339,8 +346,12 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
 _NFL_RECOVERY_SPOT_RE = r"(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*? at ([A-Z]{2,3}) (\d{1,2})"
-# Where a carrier's own fumble ended the play: he fell on it and went nowhere, or it rolled out of bounds.
-_NFL_OWN_RECOVERY_END_RE = r"FUMBLES(?: \([^)]*\))?, and recovers at (?:([A-Z]{2,3}) )?(\d{1,2})\.\s*$"
+# Where a carrier's own fumble ended the play: he fell on it and went nowhere (only a note may follow, such as
+# "TEN-D.Moore was injured"), or it rolled out of bounds.
+_NFL_OWN_RECOVERY_END_RE = (
+    r"FUMBLES(?: \([^)]*\))?,(?: touched at [^,]+,)? and recovers at (?:([A-Z]{2,3}) )?(\d{1,2})\."
+    r"(?:\s*$|\s+(?:\*\*|[A-Z]{2,3}-|Officially|Caught))"
+)
 _NFL_FUMBLE_OUT_RE = r"FUMBLES(?: \([^)]*\))?, ball out of bounds at (?:([A-Z]{2,3}) )?(\d{1,2})\."
 _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
@@ -1751,10 +1762,13 @@ def _aborted_snap_carrier() -> pl.Expr:
 
     nflfastR's rusher on 98 of 110 2009 aborted-snap runs, and on 85 of the 86 a teammate finished. A
     nameless snap ("(Punt formation) FUMBLES (Aborted)") leaves the formation in ``fumble_player``,
-    so the fumbler is used only when it reads as a player's name.
+    so the fumbler is used only when it reads as a player's name. When the center is charged ("J.Fields Aborted.
+    J.Myers FUMBLES") the carry is Fields's.
     """
     return (
-        pl.when(
+        pl.when((pl.col("rush") == True) & pl.col("text").str.contains(_NFL_CENTER_FUMBLE_RE))  # noqa: E712
+        .then(pl.col("text").str.extract(_NFL_CENTER_FUMBLE_RE, 1))
+        .when(
             (pl.col("rush") == True)  # noqa: E712
             & pl.col("text").str.contains(r"FUMBLES \(Aborted\)")
             & pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME)
@@ -4447,7 +4461,9 @@ class NFLPlayProcess(object):
                             )
                         )
                         .and_(pl.col("text").str.contains(_NFL_FUMBLE_ROW_RUN_RE))
-                        .and_(pl.col("text").str.contains(_NFL_NOT_A_RUN_RE) == False),
+                        .and_(
+                            pl.col("text").str.replace(_NFL_AFTER_TD_RE, "").str.contains(_NFL_NOT_A_RUN_RE) == False
+                        ),
                     ),
                 )
                 .then(True)
@@ -6650,15 +6666,21 @@ class NFLPlayProcess(object):
             .and_(pl.col("penalty_flag") == False)  # noqa: E712
             .and_(~pl.col("text").str.contains(r"Lateral to|Pass back to|Aborted"))
         )
+        picked_up_his_snap = pl.col("text").str.contains("and recovers") | (
+            pl.col("text").str.extract(_NFL_CENTER_FUMBLE_RE, 1)
+            == pl.col("text").str.extract(r"FUMBLES[^.]*?, recovered by [A-Z]{2,3}-(" + _NFL_NAME + r")", 1)
+        ).fill_null(False)
         own_credit = pl.when(one_fumble).then(_end_credit(_NFL_OWN_RECOVERY_END_RE))
         out_credit = pl.when(one_fumble).then(_end_credit(_NFL_FUMBLE_OUT_RE))
         return play_df.with_columns(
             # A fumbled snap is a carry for no yards: the loss is the fumble's. On 63 of the 75 in 2025 ESPN's box
             # leaves the loss out of the rusher's yards and on 9 it agrees either way. On the other 3 he picks the ball
             # up and runs past the line ("and recovers at MIA 14. T.Tagovailoa to MIA 22"): he keeps the net gain.
-            yds_rushed=pl.when((pl.col("rush") == True) & pl.col("text").str.contains(r"FUMBLES \(Aborted\)"))  # noqa: E712
+            # The box treats a snap the center is charged with the same way (274 of the 300 it can settle, 2008-26, and most
+            # of the rest differ on another of his runs).
+            yds_rushed=pl.when((pl.col("rush") == True) & pl.col("text").str.contains(_NFL_ABORTED_SNAP_RE))  # noqa: E712
             .then(
-                pl.when(pl.col("text").str.contains("and recovers") & (pl.col("yds_rushed") > 0))
+                pl.when(picked_up_his_snap & (pl.col("yds_rushed") > 0))
                 .then(pl.col("yds_rushed"))
                 .otherwise(pl.lit(0, pl.Int32))
             )

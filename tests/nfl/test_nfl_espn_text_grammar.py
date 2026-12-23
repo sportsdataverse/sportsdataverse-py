@@ -499,6 +499,174 @@ def test_offensive_foul_credits_the_run_to_the_spot_of_the_foul(processed):
     assert out["lateral_player_name"].to_list()[-1] == "K.Shakir" and out["yds_lateral"].to_list()[-1] == 10
 
 
+# (play text, yards to the end zone, offense, defense, yards written, yards ESPN's box credits)
+FUMBLE_END_CASES = [
+    # the carrier recovered his own fumble: the gain ends where he recovered it
+    (
+        "F.Gore up the middle to SF 14 for 4 yards (K.Williams). FUMBLES (K.Williams), and recovers at SF 15.",
+        90,
+        "SF",
+        "BUF",
+        4,
+        5,
+    ),  # 281130002, 2008
+    (
+        "(Shotgun) A.Rodgers pass short middle to G.Jennings to MIN 13 for 14 yards (C.Gordon). FUMBLES (C.Gordon), and recovers at MIN 12.",
+        27,
+        "GB",
+        "MIN",
+        14,
+        15,
+    ),  # 281109016, 2008
+    (
+        "K.Moreno up the middle to DEN 48 for 4 yards (B.Church). FUMBLES (B.Church), and recovers at DEN 48.",
+        56,
+        "DEN",
+        "DAL",
+        4,
+        4,
+    ),  # 331006006, 2013
+    (
+        "(13:13) (Shotgun) D.Johnson right tackle to CLV 4 for -1 yards (S.Tuitt). FUMBLES (S.Tuitt), and recovers at CLV 2.",
+        95,
+        "CLE",
+        "PIT",
+        -1,
+        -3,
+    ),  # 401220172, 2020
+    (
+        "(5:58) (Shotgun) M.Ryan pass short left to M.Pittman to LV 27 for 9 yards (S.Webb). FUMBLES (S.Webb), touched at LV 35, and recovers at LV 35.",
+        36,
+        "IND",
+        "LV",
+        9,
+        1,
+    ),  # 401437840, 2022
+    (
+        "(Shotgun) D.Prescott pass short left to J.Ferguson to SF 9 for 1 yard (R.Green; M.Mustapha). FUMBLES (R.Green), and recovers at SF 11.",
+        10,
+        "DAL",
+        "SF",
+        1,
+        -1,
+    ),  # 401671795, 2024
+    (
+        "(13:35) T.McLaurin right end to WAS 40 for 4 yards (E.Jackson). FUMBLES (E.Jackson), touched at WAS 41, and recovers at WAS 42.",
+        64,
+        "WSH",
+        "PHI",
+        4,
+        6,
+    ),  # 401437777, 2022
+    (
+        "(8:26) (Shotgun) J.Goff pass short left to D.Swift to DET 19 for 9 yards (C.Flott). FUMBLES (C.Flott), touched at DET 18, and recovers at DET 17. Officially, a pass for 7 yards.",
+        90,
+        "DET",
+        "NYG",
+        9,
+        7,
+    ),  # 401437852, 2022
+    # he picked it up and went on: the text's own gains stand
+    (
+        "C.Skattebo left end to DAL 31 for 7 yards (C.Durant). FUMBLES (C.Durant), and recovers at DAL 29. C.Skattebo to DAL 28 for 1 yard.",
+        38,
+        "NYG",
+        "DAL",
+        10,
+        10,
+    ),
+    # it rolled out behind the end of the gain: the gain ends where it went out
+    (
+        "M.Moore pass short right to J.King to MIN 35 for 9 yards (J.Brinkley). FUMBLES (J.Brinkley), ball out of bounds at MIN 37.",
+        44,
+        "CAR",
+        "MIN",
+        9,
+        7,
+    ),  # 291220029, 2009
+    (
+        "(11:21) C.Ivory right end to CHI 13 for 2 yards (I.Frey). FUMBLES (I.Frey), ball out of bounds at CHI 14.",
+        15,
+        "NYJ",
+        "CHI",
+        2,
+        1,
+    ),  # 400554288, 2014
+    (
+        "(10:32) J.McCown pass short left to J.Kearse to NYJ 20 for 6 yards (J.McCourty). FUMBLES (J.McCourty), ball out of bounds at NYJ 18.",
+        86,
+        "NYJ",
+        "NE",
+        6,
+        4,
+    ),  # 400951556, 2017
+    (
+        "(Shotgun) S.Darnold pass short right to J.Smith-Njigba to SEA 32 for 3 yards. FUMBLES, ball out of bounds at SEA 31.",
+        71,
+        "SEA",
+        "SF",
+        3,
+        2,
+    ),  # 401772831, 2025
+    # it rolled out ahead: the gain stands
+    (
+        "(Shotgun) J.Cutler pass deep middle to E.Bennett to SL 20 for 71 yards (O.Atogwe). FUMBLES (O.Atogwe), ball out of bounds at SL 6.",
+        91,
+        "CHI",
+        "SL",
+        71,
+        71,
+    ),  # 291206003, 2009
+    (
+        "(4:23) D.Henry right end to ATL 48 for 7 yards (D.Campbell, D.Jones). FUMBLES (D.Campbell), ball out of bounds at ATL 46.",
+        55,
+        "TEN",
+        "ATL",
+        7,
+        7,
+    ),  # 401128016, 2019
+]
+
+
+@pytest.mark.parametrize(
+    ("text", "to_go", "offense", "defense", "written", "box"),
+    FUMBLE_END_CASES,
+    ids=[c[0][:45] for c in FUMBLE_END_CASES],
+)
+def test_a_gain_ends_where_the_carrier_recovered_or_the_ball_rolled_out(
+    processed, text, to_go, offense, defense, written, box
+):
+    """ESPN's box credit on real plays from 2008 to 2025, read off the box less the player's other plays that game."""
+    proc, _ = processed
+    thrown = " pass " in text
+    df = pl.DataFrame(
+        {
+            "text": [text],
+            "rush": [not thrown],
+            "pass": [thrown],
+            "completion": [thrown],
+            "yds_rushed": [None if thrown else written],
+            "yds_receiving": [written if thrown else None],
+            "start.yardsToEndzone": [to_go],
+            "statYardage": [0],
+            "type.text": ["Fumble Recovery (Own)"],
+            "penalty_flag": [False],
+            "penalty_side": [None],
+            "penalty_declined": [False],
+            "penalty_offset": [False],
+            "penalty_no_play": [False],
+            "fumble_vec": [True],
+            "pos_team": [1],
+            "homeTeamId": [1],
+            "homeTeamAbbrev": [offense],
+            "awayTeamAbbrev": [defense],
+        },
+        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32, "penalty_side": pl.String},
+    )
+    out = proc._NFLPlayProcess__credit_to_spot_of_foul(df)
+    assert out["yds_receiving" if thrown else "yds_rushed"].to_list() == [box]
+
+
 def test_scoring_opp_is_yards_to_endzone_not_the_raw_yardline(processed):
     """scoring_opp = the offense is within 40 yards of the END ZONE (the CFB
     rule). It used to read ESPN's home-oriented ``start.yardLine``, which flagged

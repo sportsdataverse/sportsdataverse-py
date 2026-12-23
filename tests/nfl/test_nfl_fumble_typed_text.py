@@ -79,6 +79,48 @@ PLAYS = [
         OWN,
         {"pass": False, "rush": True, "yds_rushed": 3},
     ),
+    # The center is charged with the fumble; the carry is still the man's who waited for the snap.
+    # 290104016, 2008: the defense recovered
+    (
+        "(Shotgun) T.Jackson Aborted. M.Birk FUMBLES at 50, RECOVERED by PHI-J.Parker at MIN 47. J.Parker to MIN 47 for "
+        "no gain (T.Jackson).",
+        LOST,
+        {**SNAP, "rusher_player_name": "T.Jackson"},
+    ),
+    # 401127989, 2019: the try written after the return touchdown is not this play's kick
+    (
+        "(14:53) (Shotgun) M.Rudolph Aborted. M.Pouncey FUMBLES at PIT 35, RECOVERED by LA-D.Fowler at PIT 26. D.Fowler "
+        "for 26 yards, TOUCHDOWN.G.Zuerlein extra point is GOOD, Center-J.McQuaide, Holder-J.Hekker.",
+        RETURNED,
+        {**SNAP, "rusher_player_name": "M.Rudolph"},
+    ),
+    # 400791654, 2015: a punt followed, so nobody ran
+    (
+        "(9:22) B.Wing Aborted. T.Ott FUMBLES at NYG 45, recovered by NYG-B.Wing at NYG 45. B.Wing punts 42 yards to PHI "
+        "2, downed by NYG-J.Hosley.",
+        OWN,
+        {"rush": False},
+    ),
+    # 401772929, 2025
+    (
+        "(Shotgun) B.Mayfield Aborted. G.Barton FUMBLES at TB 45, recovered by TB-B.Mayfield at TB 40.",
+        OWN,
+        {**SNAP, "rusher_player_name": "B.Mayfield"},
+    ),
+    # 401772634, 2025: a teammate ran on with it; the yards are not the passer's
+    (
+        "(Shotgun) J.Fields Aborted. J.Myers FUMBLES at NYJ 38, recovered by NYJ-B.Hall at NYJ 38. B.Hall to 50 for 12 "
+        "yards (A.Singleton). ** Injury Update: NYJ-G.Wilson has returned to the game.",
+        OWN,
+        {**SNAP, "rusher_player_name": "J.Fields"},
+    ),
+    # 301118015, 2010: he picks it up and runs past the line, so ESPN's box keeps the net gain (1 on this row)
+    (
+        "(Shotgun) T.Thigpen Aborted. R.Incognito FUMBLES at MIA 30, recovered by MIA-T.Thigpen at MIA 30. T.Thigpen to "
+        "MIA 40 for 10 yards (C.Tillman).",
+        FUMBLE,
+        {"pass": False, "rush": True, "yds_rushed": 1, "rusher_player_name": "T.Thigpen"},
+    ),
 ]
 
 
