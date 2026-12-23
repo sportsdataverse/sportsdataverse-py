@@ -476,14 +476,19 @@ def changed(files: list[Path], published: list[dict[str, Any]]) -> list[Path]:
     return [f for f in files if digests.get(f.name) != f"sha256:{hashlib.sha256(f.read_bytes()).hexdigest()}"]
 
 
-def upload(files: list[Path]) -> None:
+def upload(
+    files: list[Path],
+    tag: str = TAG,
+    notes: str = NOTES,
+    pkg_function: str | None = "sportsdataverse.venues.load_game_locations()",
+) -> None:
     """Publish the files that changed; the release is created when it does not exist."""
     try:
-        release = json.loads(_invoke_gh(["api", f"repos/{REPO}/releases/tags/{TAG}"]))
+        release = json.loads(_invoke_gh(["api", f"repos/{REPO}/releases/tags/{tag}"]))
     except _GhCliError as exc:
         if "HTTP 404" not in str(exc):
             raise
-        _invoke_gh(["release", "create", TAG, "-R", REPO, "--title", TAG, "--notes", NOTES])
+        _invoke_gh(["release", "create", tag, "-R", REPO, "--title", tag, "--notes", notes])
         new = files
     else:
         pages = json.loads(
@@ -492,7 +497,7 @@ def upload(files: list[Path]) -> None:
         new = changed(files, [asset for page in pages for asset in page])
     print(f"{len(new)} of {len(files)} files changed")
     if new:
-        sportsdataverse_upload(new, TAG, pkg_function="sportsdataverse.venues.load_game_locations()")
+        sportsdataverse_upload(new, tag, pkg_function=pkg_function)
 
 
 def main(argv: list[str] | None = None) -> int:
