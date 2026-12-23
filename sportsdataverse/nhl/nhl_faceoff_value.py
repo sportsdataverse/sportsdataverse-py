@@ -106,7 +106,7 @@ def extract_faceoffs(pbp: pl.DataFrame) -> pl.DataFrame:
     )
     strength = [
         _strength_state(sc, home_win)
-        for sc, home_win in zip(fo["situation_code"].to_list(), fo["is_home_win"].to_list())
+        for sc, home_win in zip(fo["situation_code"].to_list(), fo["is_home_win"].to_list(), strict=True)
     ]
     fo = fo.with_columns(pl.Series("strength_state", strength, dtype=pl.Utf8))
     out = fo.select(

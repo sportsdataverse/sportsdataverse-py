@@ -450,7 +450,7 @@ def dropped_level_ridge(clean: pl.DataFrame, ridge_lambda: float) -> tuple[pl.Da
     coef_std = model.coef_ / sd
     intercept = float(model.intercept_ - (coef_std * mu).sum())
     names = ["hfa"] + [f"pos_team_id{t}" for t in off_dummy] + [f"def_pos_team_id{t}" for t in def_dummy]
-    coef = dict(zip(names, coef_std))
+    coef = dict(zip(names, coef_std, strict=True))
     # The reference level belongs in the OUTPUT even though it has no column in
     # the design matrix: under model.matrix encoding its effect is 0 and lives in
     # the intercept, so its strength is `intercept + 0`. Emitting only the dummy

@@ -374,6 +374,7 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `event_competitions_tennis.json` | `espn_tennis_game_competitions(league='atp', event_id='189-2026')` |
 | `event_competitor_status_racing.json` | `espn_racing_game_team_status(league='f1', event_id='600057451', cid='401839147', team_id='4665')` |
 | `event_statistics_racing.json` | `espn_racing_game_statistics(league='f1', event_id='600057451', cid='401839147')` |
+| `leaderboard_golf.json` | `espn_golf_leaderboard(league='pga', event_id='401811941')` |
 | `season_athlete_eventlog_mma.json` | `espn_mma_season_player_eventlog(league='ufc', season=2026, athlete_id='4049391')` |
 | `season_athlete_eventlog_racing.json` | `espn_racing_season_player_eventlog(league='f1', season=2026, athlete_id='4665')` |
 | `season_athlete_eventlog_tennis.json` | `espn_tennis_season_player_eventlog(league='atp', season=2026, athlete_id='9250')` |

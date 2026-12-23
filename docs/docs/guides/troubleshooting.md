@@ -191,6 +191,25 @@ pbp = ncaa_mbb_play_by_play([5254137, 5254138], errors="skip")   # scrape_status
 With the default `errors="raise"`, a failed game raises `AssetFetchError` rather than
 being dropped, so a ban never reads as a smaller season.
 
+## A scoreboard refuses my date range
+
+ESPN answers a range of days with HTTP 400 for rugby, rugby league, Australian football, volleyball,
+water polo and field hockey, which raises `ValueError`. Ask for one day, a month or a year:
+
+```python
+from sportsdataverse.rugby import espn_rugby_scoreboard
+
+games = espn_rugby_scoreboard(league="180659", dates="202602")   # Six Nations, February 2026
+```
+
+Golf and cricket refuse a range too: ask for one day or a year. Racing and MMA scoreboards accept a range
+such as `dates="20260901-20261031"`. Tennis accepts one, but returns only the tournaments that start or end inside it.
+
+## Why is there no `load_*` for tennis, NASCAR or the UFC?
+
+Their data comes from the leagues' own feeds, which the package reads only when you call a function. The
+[league and tour feeds guide](families/league-feeds.md) says which rules apply to each.
+
 ## My NFL data looks stale
 
 The NFL loaders (`load_nfl_*`) cache their frames: in memory by default, or on disk

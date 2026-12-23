@@ -44,6 +44,8 @@ neither, and no other strength value has been observed. Shot result code ``4`` i
 
 from __future__ import annotations
 
+from xml.etree.ElementTree import ParseError
+
 import re
 from typing import Any, Dict, Iterable, List, Optional, Union
 
@@ -749,7 +751,7 @@ def _listing_contents(text: str) -> List[Dict[str, Any]]:
         from xml.etree.ElementTree import fromstring  # noqa: S405
     try:
         root = fromstring(text)
-    except Exception:  # ParseError, defusedxml's DefusedXmlException: malformed -> no rows
+    except (ParseError, ValueError, LookupError):  # ParseError, defusedxml's DefusedXmlException: malformed -> no rows
         return []
     out = []
     for el in root:

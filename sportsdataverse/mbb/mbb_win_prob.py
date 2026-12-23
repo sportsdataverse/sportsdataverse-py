@@ -236,7 +236,9 @@ def _compile_season_wp(
 
     pace = _pace_prior_poss(schedule, team_box, league=league)
     pregame = _pregame_probs(schedule, team_box, league=league, pace_prior_poss=pace)
-    pmap = dict(zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list()))
+    pmap = dict(
+        zip(pregame.get_column("game_id").to_list(), pregame.get_column("pregame_home_prob").to_list(), strict=True)
+    )
     # No-prior-information anchor for games without an as-of rating (opening days,
     # unrated opponent): the HFA-only home prob. It washes out within minutes of
     # tip-off, so a single scalar suffices.

@@ -1140,8 +1140,8 @@ def test_espn_golf_leaderboard_field(league, event_id, min_players):
 
     df = espn_golf_leaderboard(league=league, event_id=event_id)
     assert df.height >= min_players
-    assert df.schema["player_id"] == pl.String
-    assert df["event_id"].unique().to_list() == [event_id]
+    assert df.schema["player_id"] == pl.Int64
+    assert df["event_id"].unique().to_list() == [int(event_id)]
     assert df["position"].null_count() < df.height
 
 

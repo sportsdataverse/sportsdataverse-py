@@ -82,6 +82,14 @@ TUTORIALS: list[tuple[str, str, int]] = [
     ("30_recruiting_intro", "College recruiting", 30),
     ("31_ratings_and_fantasy_intro", "Public ratings and fantasy", 31),
     ("32_injuries_weather_intro", "Injuries, weather and more", 32),
+    ("33_tennis_intro", "Tennis", 33),
+    ("34_motorsport_intro", "NASCAR, IndyCar and MotoGP", 34),
+    ("35_mma_boxing_intro", "MMA and boxing", 35),
+    ("36_rugby_afl_intro", "Rugby and Australian football", 36),
+    ("37_cricket_intro", "Cricket, ball by ball", 37),
+    ("38_golf_tours_intro", "Golf tours beyond the PGA", 38),
+    ("39_volleyball_netball_ncaa_intro", "Volleyball, netball and NCAA titles", 39),
+    ("40_unrivaled_intro", "Unrivaled (3-on-3)", 40),
 ]
 
 

@@ -2634,6 +2634,39 @@
    "injuries": "String"
   }
  },
+ "leaderboard_golf": {
+  "": {
+   "event_id": "Int64",
+   "event_name": "String",
+   "event_date": "String",
+   "event_status": "String",
+   "player_id": "Int64",
+   "player_name": "String",
+   "player_short_name": "String",
+   "country": "String",
+   "amateur": "Boolean",
+   "sort_order": "Int64",
+   "position": "String",
+   "position_is_tie": "Boolean",
+   "player_status": "String",
+   "player_status_abbr": "String",
+   "playoff": "Boolean",
+   "thru": "Int64",
+   "to_par": "Int64",
+   "to_par_display": "String",
+   "total_strokes": "Int64",
+   "round_1": "Int64",
+   "round_2": "Int64",
+   "round_3": "Int64",
+   "round_4": "Int64",
+   "round_1_to_par": "String",
+   "round_2_to_par": "String",
+   "round_3_to_par": "String",
+   "round_4_to_par": "String",
+   "earnings": "Float64",
+   "cup_points": "Float64"
+  }
+ },
  "leaders_cfb": {
   "": {
    "sort_order": "Int64",

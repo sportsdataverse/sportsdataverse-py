@@ -123,7 +123,7 @@ def nhl_unit_ratings(
     if stints.height == 0 or rapm.height == 0:
         return pl.DataFrame(schema=_UNIT_SCHEMA)
 
-    rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list()))
+    rapm_map = dict(zip(rapm["player_id"].to_list(), rapm["xg_rapm"].to_list(), strict=True))
 
     agg: dict[tuple[str, tuple[int, ...]], dict[str, float]] = {}
     for rec in stints.to_dicts():

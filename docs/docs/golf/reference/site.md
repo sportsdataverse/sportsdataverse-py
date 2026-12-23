@@ -32,11 +32,11 @@ Scoreboard.
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String | ESPN event id for the match. |
+| `event_id` | Int64 | ESPN event (tournament) id. |
 | `event_name` | String | Tournament name (e.g. "Masters Tournament"). |
 | `event_date` | String | Tournament start date, ISO 8601 UTC as ESPN sends it. |
 | `event_status` | String | Tournament status name (e.g. "STATUS_FINAL", "STATUS_IN_PROGRESS", "STATUS_SCHEDULED"). |
-| `player_id` | String | ESPN golfer (athlete) id, as a string. |
+| `player_id` | Int64 | ESPN golfer (athlete) id. |
 | `player_name` | String | Golfer's display name. |
 | `player_short_name` | String | Golfer's short name (e.g. "R. McIlroy"). |
 | `country` | String | Country the golfer represents, from the flag ESPN shows beside the name. |
@@ -97,11 +97,11 @@ Tournament leaderboard: the full field of one golf event (the current one when `
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String | ESPN event (tournament) id, as a string. |
+| `event_id` | Int64 | ESPN event (tournament) id. |
 | `event_name` | String | Tournament name (e.g. "Masters Tournament"). |
 | `event_date` | String | Tournament start date, ISO 8601 UTC as ESPN sends it. |
 | `event_status` | String | Tournament status name (e.g. "STATUS_FINAL", "STATUS_IN_PROGRESS", "STATUS_SCHEDULED"). |
-| `player_id` | String | ESPN golfer (athlete) id, as a string. |
+| `player_id` | Int64 | ESPN golfer (athlete) id. |
 | `player_name` | String | Golfer's display name. |
 | `player_short_name` | String | Golfer's short name (e.g. "R. McIlroy"). |
 | `country` | String | Country the golfer represents, from the flag ESPN shows beside the name. |

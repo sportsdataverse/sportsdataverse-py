@@ -258,6 +258,6 @@ class NbaSpmModel:
         if bf.is_empty():
             return RatingsFit(o_ratings={}, d_ratings={})
         scored = nba_spm(bf, self._coef)
-        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["ospm"])}
-        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dspm"])}
+        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["ospm"], strict=True)}
+        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dspm"], strict=True)}
         return RatingsFit(o_ratings=o, d_ratings=d)
