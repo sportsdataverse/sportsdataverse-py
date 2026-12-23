@@ -248,6 +248,10 @@ def predict_points(X: csr_matrix, fit: FitResult) -> np.ndarray:
     Returns:
         Float64 array of shape ``(n_possessions,)`` with predicted points.
     """
+    # A column vector also multiplies successfully but broadcasts against
+    # the observed 1-D points into an n-by-n residual matrix.
+    if fit.coef.shape != (X.shape[1],):
+        raise ValueError(f"Expected one coefficient per design column ({X.shape[1]},), got {fit.coef.shape}")
     return np.asarray(X @ fit.coef, dtype=np.float64) + fit.intercept
 
 
@@ -1251,7 +1255,7 @@ def render_report(report: ValidationReport) -> str:
     L.append(
         "- n/a (point-estimate model — no posterior)"
         if cal is None
-        else "- " + ", ".join(f"{int(lvl * 100)}%→{c:.2f}" for lvl, c in zip(cal.levels, cal.coverage))
+        else "- " + ", ".join(f"{int(lvl * 100)}%→{c:.2f}" for lvl, c in zip(cal.levels, cal.coverage, strict=True))
     )
     ext = report.external
     L.append("## External concurrent validity (Oracle 5)")
