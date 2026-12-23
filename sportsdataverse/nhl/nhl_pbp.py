@@ -170,7 +170,7 @@ def helper_nhl_pbp(game_id: int, pbp_txt: dict) -> dict:
     pbp_txt, init = helper_nhl_game_data(pbp_txt, init)
 
     # 2002-03 and 2003-04 say playByPlaySource "none" and still carry their goals and penalties
-    if len(pbp_txt["plays"]) > 1:
+    if len(pbp_txt["plays"]) > 0:
         pbp_txt = helper_nhl_pbp_features(game_id, pbp_txt, init)
     else:
         pbp_txt["plays"] = pl.DataFrame()

@@ -55,6 +55,7 @@ _NEEDED = pl.DataFrame(
         },
         **{f"details_{who}": pl.Int64 for pairs in _CREDITS.values() for who, _ in pairs},
         "details_duration": pl.Int64,
+        "details_goalie_in_net_id": pl.Int64,
     }
 )
 
@@ -69,6 +70,10 @@ def nhl_plays_box(payload: dict[str, Any]) -> pl.DataFrame:
 
     Returns:
         One row per dressed skater, ``side`` (``home`` / ``away``) and ``sweater`` with the :data:`STATS`.
+
+    Raises:
+        ValueError: A play credits someone who did not dress, or gives the beaten goalie an assist. Neither can
+            show in a skater box.
     """
     home = payload["homeTeam"]["id"]
     roster = pl.DataFrame(
@@ -97,7 +102,14 @@ def nhl_plays_box(payload: dict[str, Any]) -> pl.DataFrame:
         )
         for kind, pairs in _CREDITS.items()
         for who, stat in pairs
-    )
+    ).drop_nulls("player")
+    strangers = set(credits["player"]) - {p["playerId"] for p in payload["rosterSpots"]}
+    if strangers:
+        raise ValueError(f"plays credit players who did not dress: {sorted(strangers)}")
+    beaten = c("details_goalie_in_net_id")
+    helped = (c("details_assist1_player_id") == beaten) | (c("details_assist2_player_id") == beaten)
+    if plays.filter((c("type_desc_key") == "goal") & helped).height:
+        raise ValueError("a goal credits the beaten goalie with an assist")
     return (
         roster.join(
             credits.pivot(on="stat", on_columns=STATS, index="player", values="value", aggregate_function="sum"),
@@ -117,6 +129,9 @@ def espn_skater_box(summary: dict[str, Any]) -> pl.DataFrame:
 
     Returns:
         One row per skater, ``side`` and ``sweater`` with the :data:`STATS`; a stat ESPN does not list is null.
+
+    Raises:
+        KeyError: A skater with statistics has no jersey number to match on.
     """
     sides = {t["team"]["id"]: t["homeAway"] for t in summary["header"]["competitions"][0]["competitors"]}
     rows = [
@@ -126,7 +141,7 @@ def espn_skater_box(summary: dict[str, Any]) -> pl.DataFrame:
         for group in team["statistics"]
         if group["name"] in ("forwards", "defenses")
         for a in group["athletes"]
-        if a["athlete"].get("jersey") and a["stats"]
+        if a["stats"]
     ]
     return pl.DataFrame(rows, schema={"side": pl.String, "sweater": pl.Int64, **dict.fromkeys(STATS, pl.Int64)})
 

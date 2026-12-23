@@ -161,3 +161,11 @@ def test_every_play_of_the_older_seasons_is_read(game_id: int, saved: bool, monk
     assert [(p["type.text"], p["period.number"], p["clock.displayValue"]) for p in plays] == [
         (p["type"]["text"], p["period"]["number"], p["clock"]["displayValue"]) for p in raw
     ]
+
+
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_a_game_with_a_play_or_two_is_read(count: int) -> None:
+    path = FIXTURES / "nhl_espn_pbp" / "summary_221121014.json"  # 2002-03 lists goals and penalties only
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    summary["plays"] = summary["plays"][:count]
+    assert len(nhl_pbp.helper_nhl_pbp(221121014, summary)["plays"]) == count

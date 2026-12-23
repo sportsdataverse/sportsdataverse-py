@@ -15,12 +15,12 @@ from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
 EVENTS = json.loads(
     (Path(__file__).parent.parent / "fixtures" / "hockeytech" / "pwhl_second_players.json").read_text(encoding="utf-8")
 )
-# kind -> (feed member, output columns)
+# kind -> (feed member, column prefix of the id, column prefix of the names)
 SECOND = {
-    "faceoff": ("visitingPlayer", "player_two_id", "player_two_name_last"),
-    "hit": ("onPlayer", "player_two_id", "player_two_name_last"),
-    "goalie_out": ("goalieGoingOut", "goalie_out_id", "goalie_out_last"),
-    "served": ("takenBy", "player_two_id", "player_two_name_last"),
+    "faceoff": ("visitingPlayer", "player_two_", "player_two_name_"),
+    "hit": ("onPlayer", "player_two_", "player_two_name_"),
+    "goalie_out": ("goalieGoingOut", "goalie_out_", "goalie_out_"),
+    "served": ("takenBy", "player_two_", "player_two_name_"),
 }
 
 
@@ -35,10 +35,20 @@ def test_the_fixture_covers_every_kind_in_more_than_one_season() -> None:
 
 @pytest.mark.parametrize("kind", sorted(SECOND))
 def test_the_second_player_is_named(kind: str) -> None:
-    member, pid, last = SECOND[kind]
+    member, prefix, name = SECOND[kind]
     for event in _of(kind):
         row, want = _parse_pbp_a([event], game_id=event["game_id"])[0], event["details"][member]
-        assert (row[pid], row[last]) == (want["id"], want["lastName"]), event["game_id"]
+        got = (row[f"{prefix}id"], row[f"{name}first"], row[f"{name}last"])
+        assert got == (want["id"], want["firstName"], want["lastName"]), event["game_id"]
+        if kind != "goalie_out":
+            assert row["player_two_position"] == want["position"], event["game_id"]
+
+
+@pytest.mark.parametrize("nobody", [0, "0", "", None])
+def test_an_empty_id_is_nobody(nobody: Any) -> None:
+    event = json.loads(json.dumps(_of("hit")[0]))
+    event["details"]["onPlayer"]["id"] = nobody
+    assert _parse_pbp_a([event])[0]["player_two_id"] is None
 
 
 def test_a_goalie_going_out_leaves_the_goalie_coming_in_empty() -> None:
@@ -57,15 +67,14 @@ def test_the_ids_are_integers_in_the_frame() -> None:
 
 
 @pytest.mark.parametrize("as_pandas", [False, True])
-def test_the_goalie_names_stay_text_when_no_goalie_left(as_pandas: bool) -> None:
-    coming_in = json.loads(json.dumps(_of("goalie_out")[0]))
-    coming_in["details"]["goalieGoingOut"] = None
-    without = parse_pbp([*_of("hit"), coming_in], game_id=1, return_as_pandas=as_pandas)
+def test_a_game_without_a_goalie_change_keeps_the_goalie_out_columns(as_pandas: bool) -> None:
+    without = parse_pbp(_of("hit"), game_id=1, return_as_pandas=as_pandas)
     if as_pandas:
         assert without["goalie_out_first"].dtype == without["goalie_out_last"].dtype == object
         return
     assert without.schema["goalie_out_first"] == without.schema["goalie_out_last"] == pl.String
-    assert pl.concat([without, parse_pbp(EVENTS, game_id=2)], how="diagonal").height == len(EVENTS) + without.height
+    both = pl.concat([without, parse_pbp(EVENTS, game_id=2)], how="diagonal")
+    assert both.height == len(EVENTS) + without.height and both.schema["goalie_out_id"] == pl.Int64
 
 
 def _adapted(event: str, taker: pl.Expr) -> tuple[pl.DataFrame, pl.DataFrame]:
@@ -90,12 +99,22 @@ def test_the_impact_contract_charges_the_player_who_took_the_penalty(nobody: int
     raw, out = _adapted("penalty", pl.when(pl.int_range(pl.len()) % 2 == 0).then(777).otherwise(nobody))
     assert raw.height == out.height > 1
     assert out["event_player_1_id"].to_list() == [777 if v == 777 else None for v in raw["player_two_id"]]
+    assert out["event_player_2_id"].null_count() == out.height  # the feed never names who drew it
 
 
 def test_a_faceoff_without_a_result_credits_nobody() -> None:
     path = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
-    pbp = pl.read_parquet(path).with_columns(home_win=pl.lit(None, dtype=pl.String))
+    pbp = pl.read_parquet(path).with_columns(
+        home_win=pl.lit(None, dtype=pl.String),
+        player_two_id=pl.when(pl.col("event") == "faceoff").then(777).otherwise(pl.col("player_two_id")).cast(pl.Int64),
+    )
     out = adapt_pwhl_pbp(pbp).filter(pl.col("event_type") == "FACEOFF")
     assert out.height > 100
     for column in ("event_player_1_id", "event_player_2_id", "event_team_abbr"):
         assert out[column].null_count() == out.height, column
+
+
+def test_the_impact_contract_needs_the_second_player() -> None:
+    path = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
+    with pytest.raises(ValueError, match="player_two_id"):
+        adapt_pwhl_pbp(pl.read_parquet(path).drop("player_two_id"))

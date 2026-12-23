@@ -347,6 +347,9 @@ def _parse_pbp_a(events: List[Any], game_id: Any = None) -> List[Dict[str, Any]]
             "goalie_id": None,
             "goalie_first": None,
             "goalie_last": None,
+            "goalie_out_id": None,
+            "goalie_out_first": None,
+            "goalie_out_last": None,
         }
 
         if ev in ("shot", "blocked_shot", "penaltyshot", "shootout"):
