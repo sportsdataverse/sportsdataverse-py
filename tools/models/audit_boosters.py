@@ -2,6 +2,10 @@
 
 Run python -m tools.models.audit_boosters to display coverage, or --check to
 fail if a card contradicts its artifact or an in-game WP contract disappears.
+Missing metadata for other models is recorded separately so a partial historical
+record stays visible. Checking declarations and trainer paths cannot establish
+byte-for-byte retraining parity. Pair this inventory with tools.models.historical_wp
+for prediction checks and tools.impact_minimums for player-impact ranking evidence.
 """
 
 from __future__ import annotations

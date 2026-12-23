@@ -56,7 +56,7 @@ def sample(directory: Path) -> pl.DataFrame:
 
 def candidate(train: dict[str, str]) -> int | None:
     """Round training half-signal up to two significant figures within observed support."""
-    m = float(train["half_signal"])
+    m = float(train["half_signal"] or "nan")
     if not math.isfinite(m) or m <= 0 or not train["observed_n"]:
         return None
     step = 10 ** max(0, math.floor(math.log10(m)) - 1)
@@ -78,8 +78,9 @@ def report(players: pl.DataFrame) -> pl.DataFrame:
             train = fits[league, metric, part, "through 2024"]
             test = fits[league, metric, part, "test"]
             n = candidate(train)
-            supported = n is not None and n <= float(test["largest_n"]) and bool(test["observed_n"])
-            r = n / (n + float(test["half_signal"])) if supported else None
+            m = float(test["half_signal"] or "nan")
+            supported = math.isfinite(m) and m > 0 and bool(test["observed_n"])
+            r = n / (n + m) if n is not None and supported and n <= float(test["largest_n"]) else None
             for year in (2025, 2026):
                 group = players.filter((pl.col("league") == league) & (pl.col("season") == year))
                 if group.is_empty():
