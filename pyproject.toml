@@ -448,6 +448,7 @@ files = [
     "sportsdataverse/nfl/nfl_loaders.py",
     "sportsdataverse/nfl/nfl_ngs.py",
     "sportsdataverse/nfl/nfl_pbp.py",
+    "sportsdataverse/nfl/_box_tables.py",
     "sportsdataverse/nfl/nfl_schedule.py",
     "sportsdataverse/nfl/shield_pbp/parse.py",
     "sportsdataverse/nfl/shield_pbp/playstats.py",

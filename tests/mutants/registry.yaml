@@ -15784,9 +15784,9 @@
 - id: nfl-box-cpoe-completions-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
-  snippet: '            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
-  mutant: '            pl.when(pl.col("_cp_scored").all())'
+  file: sportsdataverse/nfl/_box_tables.py
+  snippet: '        pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())'
+  mutant: '        pl.when(pl.col("_cp_scored").all())'
   test: tests/nfl/test_nfl_adv_box_fixes.py
   expected: kill
   note: >-
@@ -15795,7 +15795,7 @@
 - id: nfl-box-cpoe-sack-only
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),'
   mutant: 'xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")).otherwise(0),'
   test: tests/nfl/test_nfl_adv_box_fixes.py
@@ -15806,7 +15806,7 @@
 - id: nfl-box-cpoe-no-miss
   group: nfl-box-cpoe
   finding: lane-G-2-nfl-cpoe
-  file: sportsdataverse/nfl/nfl_pbp.py
+  file: sportsdataverse/nfl/_box_tables.py
   snippet: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)'
   mutant: '(pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(True)'
   test: tests/nfl/test_nfl_adv_box_fixes.py

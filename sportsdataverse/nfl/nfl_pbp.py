@@ -59,7 +59,7 @@ from sportsdataverse.football.espn_drives import flatten_drives as _flatten_driv
 from sportsdataverse.football._qbr import add_qbr_features as _add_qbr_features
 from sportsdataverse.football.box import build_situation_box as _build_situation_box
 from sportsdataverse.football.box import _receiver_box, _team_rush_tables
-from sportsdataverse.football.box import air_yards_box as _air_yards_box
+from sportsdataverse.nfl import _box_tables
 from sportsdataverse.football.box import _home_first, _ordered_rows
 from sportsdataverse.football.box import _avg_start_ep, _first_down_box, _first_down_by_yards, _first_down_flag
 from sportsdataverse.football.box import _one_name_per_player
@@ -3353,6 +3353,35 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
     )
 
 
+def _fumbler_from_text() -> pl.Expr:
+    return (
+        pl.when((pl.col("fumble_vec") == True) | _muffed_punt())
+        .then(
+            pl.coalesce(
+                pl.col("text").str.extract(_NFL_FUMBLER_RE, 1),
+                _abbreviated_name(_NFL_TAGGED_FUMBLER_RE),
+                pl.when(pl.col("sack") == True).then(pl.col("pass_player")).otherwise(None),
+                # an interception's "T.Lewis to TEN 44 for 8 yards. FUMBLES" is the
+                # returner's fumble, not the intended receiver's
+                pl.when(pl.col("int").fill_null(False) == True)
+                .then(pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1))
+                .when(pl.col("pass") == True)
+                .then(pl.col("receiver_player"))
+                .otherwise(None),
+                pl.when(pl.col("rush") == True).then(pl.col("rush_player")).otherwise(None),
+                pl.when(pl.col("fumble_vec") == True).then(_pre_fumble_carrier()),
+                # the first pass's 25-character window, only when it reads as a name (a return's
+                # "... (C.Griffin). FUMBLES (C.Griffin)" leaves "(C.Griffin).", the forcer)
+                pl.when(pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME))
+                .then(pl.col("fumble_player"))
+                .otherwise(None),
+            ),
+        )
+        # no fumble in the ruling that stands (a reversed one): no fumbler either
+        .otherwise(None)
+    )
+
+
 def _credit_defense(play_df: pl.DataFrame) -> pl.DataFrame:
     return play_df.with_columns(
         # Defense / special teams, NFL grammar first, CFB extractor as fallback.
@@ -3392,30 +3421,7 @@ def _credit_defense(play_df: pl.DataFrame) -> pl.DataFrame:
         ),
         # a muffed punt is nflverse's fumble (its fumbled_1 is the muffer); a muffed kickoff is not, and
         # fumble_vec counts neither (on a punt, a muff the receivers keep would read as a lost fumble)
-        fumble_player=pl.when((pl.col("fumble_vec") == True) | _muffed_punt())
-        .then(
-            pl.coalesce(
-                pl.col("text").str.extract(_NFL_FUMBLER_RE, 1),
-                _abbreviated_name(_NFL_TAGGED_FUMBLER_RE),
-                pl.when(pl.col("sack") == True).then(pl.col("pass_player")).otherwise(None),
-                # an interception's "T.Lewis to TEN 44 for 8 yards. FUMBLES" is the
-                # returner's fumble, not the intended receiver's
-                pl.when(pl.col("int").fill_null(False) == True)
-                .then(pl.col("text").str.extract(_NFL_INTERCEPTOR_RE, 1))
-                .when(pl.col("pass") == True)
-                .then(pl.col("receiver_player"))
-                .otherwise(None),
-                pl.when(pl.col("rush") == True).then(pl.col("rush_player")).otherwise(None),
-                pl.when(pl.col("fumble_vec") == True).then(_pre_fumble_carrier()),
-                # the first pass's 25-character window, only when it reads as a name (a return's
-                # "... (C.Griffin). FUMBLES (C.Griffin)" leaves "(C.Griffin).", the forcer)
-                pl.when(pl.col("fumble_player").str.strip_chars().str.contains("^" + _NFL_NAME))
-                .then(pl.col("fumble_player"))
-                .otherwise(None),
-            ),
-        )
-        # no fumble in the ruling that stands (a reversed one): no fumbler either
-        .otherwise(None),
+        fumble_player=_fumbler_from_text(),
         # the short return-touchdown text names the returner only: the first pass's "(.+) punt" window reads
         # him as the punter or kicker, so the name is left to the participants
         punter_player=pl.when(pl.col("text").str.contains(_NFL_LEGACY_PUNT_RETURN_YDS_RE))
@@ -3529,6 +3535,60 @@ def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
             "fumble_forced_player",
             "fumble_recovered_player",
         ],
+    )
+
+
+def _nfl_join_qbr(play_df: pl.DataFrame, passer_box: pl.DataFrame) -> pl.DataFrame:
+    qbs_list = passer_box["passer_player_name"].to_list()
+
+    pass_qbr_box = play_df.filter(
+        (pl.col("athlete_name").is_not_null() == True)
+        & (pl.col("scrimmage_play") == True)
+        & (pl.col("athlete_name").is_in(qbs_list)),
+    )
+
+    def wmean(x: str, w: str) -> pl.Expr:
+        # A QB with no play of a type has no weight: 0/0 would be NaN, which the booster reads as missing. The
+        # trainer replaced that empty group with 0 (cfb_qbr@9ef6010 qbr_xgb.R:81-85, replace_na); any other NaN
+        # still propagates.
+        return pl.when(pl.col(w).sum() > 0).then((pl.col(x) * pl.col(w)).sum() / pl.col(w).sum()).otherwise(0.0)
+
+    pass_qbr = (
+        _group_totals(
+            pass_qbr_box,
+            ["pos_team", "athlete_name"],
+            qbr_epa=wmean("qbr_epa", "weight"),
+            sack_epa=wmean("sack_epa", "sack_weight"),
+            pass_epa=wmean("pass_epa", "pass_weight"),
+            rush_epa=wmean("rush_epa", "rush_weight"),
+            pen_epa=wmean("pen_epa", "pen_weight"),
+            spread=(pl.col("start.pos_team_spread").first()),
+        )
+        .fill_null(0.0)
+        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
+    )
+
+    dtest_qbr = DMatrix(pass_qbr[qbr_vars], feature_names=list(qbr_vars))
+    qbr_result = qbr_model.predict(dtest_qbr)
+    pass_qbr = pass_qbr.with_columns(exp_qbr=pl.lit(qbr_result))
+    return passer_box.join(
+        pass_qbr,
+        left_on=["passer_player_name", "pos_team"],
+        right_on=["athlete_name", "pos_team"],
+    )
+
+
+def _nfl_team_penalized_box(play_df: pl.DataFrame) -> pl.DataFrame:
+    return (
+        _nfl_enforced_fouls(play_df)
+        .filter(pl.col("penalized_team").is_not_null())
+        .group_by(["penalized_team"])
+        .agg(
+            penalties=pl.len(),
+            penalty_yards=pl.col("penalty_yards_signed").abs().sum(),  # the 2002-2004 signs are arbitrary
+        )
+        .rename({"penalized_team": "pos_team"})
+        .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
     )
 
 
@@ -8341,249 +8401,31 @@ class NFLPlayProcess(object):
 
         play_df = _box_split_lateral_tds(_one_name_per_player(play_df))
 
-        _missed = pl.col("pass_attempt").eq(True) & pl.col("completion").eq(False)
-        pass_box = play_df.filter((pl.col("pass") == True) & (pl.col("scrimmage_play") == True)).with_columns(
-            # a sack is not a pass attempt: it carries no cp and must not veto the passer's CPOE
-            _cp_scored=(
-                (pl.col("cp").is_not_null() | (pl.col("pass_attempt") == False))  # noqa: E712
-                if "cp" in play_df.columns
-                else pl.lit(False)
-            ),
-            # did the feed score most passes that were not caught? ESPN's scores none. Not all:
-            # a throwaway or a spike has no cp in nflfastR either
-            _cp_scores_misses=(
-                (pl.col("cp").is_not_null().filter(_missed).mean() > 0.5).fill_null(False)
-                if "cp" in play_df.columns
-                else pl.lit(False)
-            ),
-        )
-        # nflfastR-style completion probability (``cp``) is the expected-completion
-        # basis for CPOE, the CFB box's ``cp_game_state``. The cp model needs air
-        # yards, which ESPN's NFL feed only yields for completions (yardsAfterCatch),
-        # so a passer's expected completions are published only when EVERY attempt
-        # in the group was scored -- a sum over completions alone would make
-        # CPOE a completed-passes-only number wearing an all-attempts name -- and
-        # only in a game whose feed scored the passes that were not caught: otherwise
-        # "every attempt scored" selects the passers who missed nobody (3 for 3,
-        # CPOE +0.35), and a value exists only where it is positive.
-        # (``_cp_scored`` is captured before the aggregation's ``fill_null(0.0)``
-        # turns an unscored attempt into a 0.0 expectation.)
-        _cp_expr = pl.col("cp") if "cp" in play_df.columns else pl.lit(None, dtype=pl.Float64)
-        _xcomp_expr = (
-            pl.when(pl.col("_cp_scored").all() & pl.col("_cp_scores_misses").first())
-            .then(_cp_expr.sum())
-            .otherwise(None)
-        )
-        passer_box = (
-            _group_totals(
-                pass_box,
-                ["pos_team", "passer_player_name"],
-                fill=_fill_numbers,
-                Comp=pl.col("completion").sum(),
-                Att=pl.col("pass_attempt").sum(),
-                Yds=pl.col("yds_receiving").sum(),
-                Pass_TD=pl.col("_passer_td").sum(),
-                Int=pl.col("int").sum(),
-                YPA=pl.col("yds_receiving").mean(),
-                EPA=pl.col("EPA").sum(),
-                EPA_per_Play=pl.col("EPA").mean(),
-                WPA=pl.col("wpa").sum(),
-                SR=pl.col("EPA_success").mean(),
-                Sck=pl.col("sack_vec").sum(),
-                xComp=_xcomp_expr,
-            )
-            .with_columns(
-                CompPct=(pl.when(pl.col("Att") == pl.lit(0)).then(0).otherwise(pl.col("Comp") / pl.col("Att"))),
-                # null, not 0, for a passer who only took sacks: no attempt, no expectation
-                xCompPct=pl.when(pl.col("Att") > 0).then(pl.col("xComp") / pl.col("Att")),
-            )
-            .with_columns(
-                CPOE=(pl.col("CompPct") - pl.col("xCompPct")),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-            .join(_air_yards_box(pass_box, "passer_player_name"), on=["pos_team", "passer_player_name"], how="left")
-        )
+        pass_box = _box_tables.passing_plays(play_df)
+        passer_box = _box_tables.passer_totals(play_df, pass_box)
 
-        # passer_box = passer_box.replace(pl.all(), pl.Null)
-        qbs_list = passer_box["passer_player_name"].to_list()
-
-        pass_qbr_box = play_df.filter(
-            (pl.col("athlete_name").is_not_null() == True)
-            & (pl.col("scrimmage_play") == True)
-            & (pl.col("athlete_name").is_in(qbs_list)),
-        )
-
-        def wmean(x: str, w: str) -> pl.Expr:
-            # A QB with no play of a type has no weight: 0/0 would be NaN, which the booster reads as missing. The
-            # trainer replaced that empty group with 0 (cfb_qbr@9ef6010 qbr_xgb.R:81-85, replace_na); any other NaN
-            # still propagates.
-            return pl.when(pl.col(w).sum() > 0).then((pl.col(x) * pl.col(w)).sum() / pl.col(w).sum()).otherwise(0.0)
-
-        pass_qbr = (
-            _group_totals(
-                pass_qbr_box,
-                ["pos_team", "athlete_name"],
-                qbr_epa=wmean("qbr_epa", "weight"),
-                sack_epa=wmean("sack_epa", "sack_weight"),
-                pass_epa=wmean("pass_epa", "pass_weight"),
-                rush_epa=wmean("rush_epa", "rush_weight"),
-                pen_epa=wmean("pen_epa", "pen_weight"),
-                spread=(pl.col("start.pos_team_spread").first()),
-            )
-            .fill_null(0.0)
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-        # # self.logger.info(pass_qbr)
-
-        dtest_qbr = DMatrix(pass_qbr[qbr_vars], feature_names=list(qbr_vars))
-        qbr_result = qbr_model.predict(dtest_qbr)
-        pass_qbr = pass_qbr.with_columns(exp_qbr=pl.lit(qbr_result))
-        passer_box = passer_box.join(
-            pass_qbr,
-            left_on=["passer_player_name", "pos_team"],
-            right_on=["athlete_name", "pos_team"],
-        )
+        passer_box = _nfl_join_qbr(play_df, passer_box)
 
         rusher_box, rush_count_box = _nfl_rushing_tables(play_df)
         receiver_box = _nfl_receiver_box(pass_box)
 
-        team_base_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                EPA_plays=pl.col("play").sum(),
-                # an interception's statYardage is the RETURN, the defense's yards: zero it, as CFB does
-                total_yards=pl.when(pl.col("int") == True).then(0).otherwise(pl.col("statYardage")).sum(),
-                EPA_overall_total=pl.col("EPA").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_base_box = _box_tables.team_totals(play_df)
 
-        team_pen_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=pl.col("penalty_flag") == True,
-                total_pen_yards=pl.col("statYardage").sum(),
-                EPA_penalty=pl.col("EPA_penalty").sum(),
-                penalty_first_downs_created=pl.col("penalty_1st_conv").sum(),
-                penalty_first_downs_created_rate=pl.col("penalty_1st_conv").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_pen_box = _box_tables.penalty_splits(play_df)
 
-        team_scrimmage_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=pl.col("scrimmage_play") == True,
-                scrimmage_plays=pl.col("scrimmage_play").sum(),
-                EPA_overall_off=pl.col("EPA").sum(),
-                EPA_overall_offense=pl.col("EPA").sum(),
-                EPA_per_play=pl.col("EPA").mean(),
-                EPA_non_explosive=pl.col("EPA_non_explosive").sum(),
-                EPA_non_explosive_per_play=pl.col("EPA_non_explosive").mean(),
-                EPA_explosive=pl.col("EPA_explosive").sum(),
-                EPA_explosive_rate=pl.col("EPA_explosive").mean(),
-                passes_rate=pl.col("pass").mean(),
-                # Exclude the interception's return yardage (its statYardage) from offense, as
-                # CFB does; the INT stays a 0-yard play in the yards_per_play denominator.
-                off_yards=pl.when(pl.col("int") == True).then(0).otherwise(pl.col("statYardage")).sum(),
-                total_off_yards=pl.when(pl.col("int") == True).then(0).otherwise(pl.col("statYardage")).sum(),
-                yards_per_play=pl.when(pl.col("int") == True).then(0).otherwise(pl.col("statYardage")).mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_scrimmage_box = _box_tables.scrimmage_totals(play_df)
 
-        team_sp_box = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=pl.col("sp") == True,
-                special_teams_plays=pl.col("sp").sum(),
-                EPA_sp=pl.col("EPA_sp").sum(),
-                EPA_special_teams=pl.col("EPA_sp").sum(),
-                field_goals=pl.col("fg_attempt").sum(),
-                EPA_fg=pl.col("EPA_fg").sum(),
-                punt_plays=pl.col("punt_play").sum(),
-                EPA_punt=pl.col("EPA_punt").sum(),
-                kickoff_plays=pl.col("kickoff_play").sum(),
-                EPA_kickoff=pl.col("EPA_kickoff").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_sp_box = _box_tables.special_teams(play_df)
 
-        team_scrimmage_box_pass = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
-                fill=_fill_numbers,
-                passes=pl.col("pass").sum(),
-                pass_yards=pl.col("yds_receiving").sum(),
-                # NFL box "net passing yards": gross passing yards less the yards lost to sacks
-                pass_yards_net=(pl.col("yds_receiving") + pl.col("yds_sacked")).sum(),
-                # a sack is a 0-yard dropback in passes / yards_per_pass; yards_per_dropback adds its (negative) yards
-                # back: (pass_yards + sack_yards) over the same dropbacks, the basis of SDV's `yardsdropback`
-                sack_yards=pl.col("yds_sacked").sum(),
-                yards_per_pass=pl.col("yds_receiving").mean(),
-                yards_per_dropback=(pl.col("yds_receiving") + pl.col("yds_sacked")).mean(),
-                passing_first_downs_created=pl.col("first_down_created").sum(),
-                passing_first_downs_created_rate=pl.col("first_down_created").mean(),
-                EPA_passing_overall=pl.col("EPA").sum(),
-                EPA_passing_per_play=pl.col("EPA").mean(),
-                EPA_explosive_passing=pl.col("EPA_explosive").sum(),
-                EPA_explosive_passing_rate=pl.col("EPA_explosive").mean(),
-                EPA_non_explosive_passing=pl.col("EPA_non_explosive").sum(),
-                EPA_non_explosive_passing_per_play=pl.col("EPA_non_explosive").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_scrimmage_box_pass = _box_tables.passing_splits(play_df)
 
-        team_scrimmage_box_rush = (
-            _group_totals(
-                play_df,
-                ["pos_team"],
-                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
-                fill=_fill_numbers,
-                rushes=pl.col("rush").sum(),
-                rush_yards=pl.col("yds_rushed").sum(),
-                yards_per_rush=pl.col("yds_rushed").mean(),
-                rushing_power_rate=pl.col("power_rush_attempt").mean(),
-                rushing_first_downs_created=pl.col("first_down_created").sum(),
-                rushing_first_downs_created_rate=pl.col("first_down_created").mean(),
-                EPA_rushing_overall=pl.col("EPA").sum(),
-                EPA_rushing_per_play=pl.col("EPA").mean(),
-                EPA_explosive_rushing=pl.col("EPA_explosive").sum(),
-                EPA_explosive_rushing_rate=pl.col("EPA_explosive").mean(),
-                EPA_non_explosive_rushing=pl.col("EPA_non_explosive").sum(),
-                EPA_non_explosive_rushing_per_play=pl.col("EPA_non_explosive").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_scrimmage_box_rush = _box_tables.rushing_splits(play_df)
 
         # nflverse / ESPN box totals (kneel-downs included; see rush_count_box). `rushes` /
         # `rush_yards` above stay designed rushes: the rush rates and EPA divide by them.
         team_rush = _team_rush_tables(play_df, rush_count_box, yards=pl.col("yds_rushed"), fill=_fill_numbers)
 
-        team_penalized_box = (
-            _nfl_enforced_fouls(play_df)
-            .filter(pl.col("penalized_team").is_not_null())
-            .group_by(["penalized_team"])
-            .agg(
-                penalties=pl.len(),
-                penalty_yards=pl.col("penalty_yards_signed").abs().sum(),  # the 2002-2004 signs are arbitrary
-            )
-            .rename({"penalized_team": "pos_team"})
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
+        team_penalized_box = _nfl_team_penalized_box(play_df)
 
         team_data_frames = [
             team_penalized_box,
@@ -8620,137 +8462,12 @@ class NFLPlayProcess(object):
             drive_start=pl.col("drive_start").cast(pl.Float32),
         )
 
-        # Drive-level columns repeat on every play of a drive, so drive metrics take one row
-        # per drive (the CFB box's rules, so the leagues agree). ESPN files the snap after a
-        # turnover under the drive that just ended (drive.id spans both offenses): only the
-        # labeled owner's snaps count, unless none of the drive's snaps are the owner's
-        # (swapped labels). A start at yard line 0 is a missing start, not one in the end zone.
-        _scrimmage = play_df.filter(pl.col("scrimmage_play") == True)  # noqa: E712
-        if "drive.team.abbreviation" in _scrimmage.columns:
-            _owned = (
-                (
-                    pl.when(pl.col("drive.team.abbreviation") == pl.col("homeTeamAbbrev"))
-                    .then(pl.col("homeTeamId"))
-                    .when(pl.col("drive.team.abbreviation") == pl.col("awayTeamAbbrev"))
-                    .then(pl.col("awayTeamId"))
-                ).cast(pl.Int64)
-                == pl.col("pos_team").cast(pl.Int64)
-            ).fill_null(False)
-            _scrimmage = _scrimmage.filter(_owned | ~_owned.any().over("drive.id"))
-        drive_rows = (
-            _scrimmage.group_by(["pos_team", "def_pos_team", "drive.id"], maintain_order=True)
-            .agg(pl.col("drive_start", "drive.yards", "drive.offensivePlays", "drive_stopped").first())
-            .with_columns(drive_start=pl.when(pl.col("drive_start") > 0).then(pl.col("drive_start")))
-        )
+        drive_rows = _box_tables.owned_drive_rows(play_df)
 
-        def_base_box = (
-            _group_totals(
-                play_df,
-                ["def_pos_team"],
-                where=pl.col("scrimmage_play") == True,
-                scrimmage_plays=pl.col("scrimmage_play").sum(),
-                TFL=pl.col("TFL").sum(),
-                TFL_pass=pl.col("TFL_pass").sum(),
-                TFL_rush=pl.col("TFL_rush").sum(),
-                havoc_total=pl.col("havoc").sum(),
-                havoc_total_rate=pl.col("havoc").mean(),
-                fumbles=pl.col("forced_fumble").sum(),
-                def_int=pl.col("int").sum(),
-            )
-            # one vote per drive faced, not per play: a long drive is still one stop or not
-            .join(
-                drive_rows.group_by(["def_pos_team"]).agg(drive_stopped_rate=100 * pl.col("drive_stopped").mean()),
-                on="def_pos_team",
-                how="left",
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                def_pos_team=pl.col("def_pos_team").cast(pl.Int32),
-            )
-        )
-
-        def_box_havoc_pass = (
-            _group_totals(
-                play_df,
-                ["def_pos_team"],
-                where=(pl.col("pass") == True) & (pl.col("scrimmage_play") == True),
-                num_pass_plays=pl.col("pass").sum(),
-                havoc_total_pass=pl.col("havoc").sum(),
-                havoc_total_pass_rate=pl.col("havoc").mean(),
-                sacks=pl.col("sack_vec").sum(),
-                sacks_rate=pl.col("sack_vec").mean(),
-                pass_breakups=pl.col("pass_breakup").sum(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                def_pos_team=pl.col("def_pos_team").cast(pl.Int32),
-            )
-        )
-
-        def_box_havoc_rush = (
-            _group_totals(
-                play_df,
-                ["def_pos_team"],
-                where=(pl.col("rush") == True) & (pl.col("scrimmage_play") == True),
-                havoc_total_rush=pl.col("havoc").sum(),
-                havoc_total_rush_rate=pl.col("havoc").mean(),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                def_pos_team=pl.col("def_pos_team").cast(pl.Int32),
-            )
-        )
-
-        def_data_frames = [def_base_box, def_box_havoc_pass, def_box_havoc_rush]
-        def_box = reduce(
-            lambda left, right: left.join(right, on=["def_pos_team"], how="full", coalesce=True),
-            def_data_frames,
-        )
+        def_box = _box_tables.defensive_box(play_df, drive_rows)
         def_box_json = json.loads(_home_first(def_box, "def_pos_team", int(self.homeTeamId)).write_json())
 
-        pos_ev = play_df.filter(pl.col("is_pos_team_turnover") == True).select(
-            team=pl.col("pos_team").cast(pl.Int32),
-            is_int=pl.col("int_turnover"),
-            is_st=(pl.col("pos_fumble_lost") & pl.col("is_st_turnover")),
-        )
-        def_ev = play_df.filter(pl.col("is_def_pos_team_turnover") == True).select(
-            team=pl.col("def_pos_team").cast(pl.Int32),
-            is_int=pl.lit(False),
-            is_st=(pl.col("def_fumble_lost") & pl.col("is_st_turnover")),
-        )
-        to_events = pl.concat([pos_ev, def_ev], how="vertical")
-
-        to_lost = (
-            to_events.group_by(["team"])
-            .agg(
-                turnovers=pl.len(),
-                st_turnovers_lost=pl.col("is_st").sum(),
-                Int=pl.col("is_int").sum(),
-                fumbles_lost=(pl.col("is_int") == False).sum(),
-            )
-            .rename({"team": "pos_team"})
-            .with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        )
-        to_aux = _group_totals(
-            play_df, ["pos_team"], where=pl.col("scrimmage_play") == True, pass_breakups=pl.col("pass_breakup").sum()
-        ).with_columns(pos_team=pl.col("pos_team").cast(pl.Int32))
-        # Fumbles sit on the same plays as fumbles_lost (every play, kicks included) and on the
-        # team that put the ball on the ground: on a punt pos_team is the KICKING team, so a
-        # returner's muff grouped by pos_team lands on the wrong side.
-        _fumbler = (
-            pl.coalesce(pl.col("fumbling_team"), pl.col("pos_team"))
-            if "fumbling_team" in play_df.columns
-            else pl.col("pos_team")
-        )
-        _fumble_lost = (
-            pl.when(_fumbler == pl.col("pos_team")).then(pl.col("pos_fumble_lost")).otherwise(pl.col("def_fumble_lost"))
-        ).fill_null(False)
-        to_fum = (
-            play_df.filter(pl.col("fumble_or_muff") == True)  # noqa: E712
-            .group_by(_fumbler.cast(pl.Int32).alias("pos_team"))
-            .agg(total_fumbles=pl.len(), fumbles_recovered=(_fumble_lost == False).sum())  # noqa: E712
-        )
-
+        to_lost, to_aux, to_fum = _box_tables.turnover_totals(play_df)
         team_ids = [int(self.homeTeamId), int(self.awayTeamId)]
         turnover_box = (
             pl.DataFrame({"pos_team": team_ids}, schema={"pos_team": pl.Int32})
@@ -8811,25 +8528,7 @@ class NFLPlayProcess(object):
             r["fumble_recoveries_gained"] = opp["fumbles_lost"]
         turnover_box_json = [by_id[t] for t in team_ids]
 
-        drives_data = (
-            drive_rows.group_by(["pos_team"])
-            .agg(
-                drive_total_available_yards=pl.col("drive_start").sum(),
-                drive_total_gained_yards=pl.col("drive.yards").sum(),
-                avg_field_position=pl.col("drive_start").mean(),
-                plays_per_drive=pl.col("drive.offensivePlays").mean(),
-                yards_per_drive=pl.col("drive.yards").mean(),
-                drives=pl.col("drive.id").n_unique(),
-                # the rate alone caps a drive's gain at what it had available
-                drive_total_gained_yards_rate=pl.when(pl.col("drive_start").sum() > 0).then(
-                    100 * pl.col("drive.yards").clip(0, pl.col("drive_start")).sum() / pl.col("drive_start").sum()
-                ),
-            )
-            .with_columns(pl.col(pl.Float32).round(2))
-            .with_columns(
-                pos_team=pl.col("pos_team").cast(pl.Int32),
-            )
-        )
+        drives_data = _box_tables.drive_totals(drive_rows)
         # Drive starts in EP units on the league's field-position curve. On a window of the
         # game (Game on Paper's quarter / half boxes re-run this on a slice of plays_frame),
         # each drive is valued at its first snap of the whole game, not of the window.
