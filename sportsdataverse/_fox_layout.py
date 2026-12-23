@@ -440,8 +440,9 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
 
     Structure: ``pbp.sections[0].groups[]`` are periods (1ST QUARTER / 1ST HALF /
     1ST PERIOD) each with ``plays[]``. ``left_score`` / ``right_score`` are the running
-    score, which Fox sends on scoring plays only (null on the rest). Some 2018-19 college games
-    say 0-0 after every basket; those scores are null too.
+    score, which Fox sends with scoring plays (null on most others). A 0-0 score is null: many
+    2017-18 to 2019-20 college games say 0-0 after every basket. The left team is the away team in
+    the NBA, WNBA and NHL; in college it can be either team at a neutral site.
     """
     rows: List[Dict] = []
     for sec in (raw.get("pbp", {}) or {}).get("sections", []) or []:
