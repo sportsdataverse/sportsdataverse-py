@@ -61,7 +61,7 @@ columns:
   type: character
 - description: ''
   name: birth_date
-  type: character
+  type: date
 - description: ''
   name: player2_id
   type: integer

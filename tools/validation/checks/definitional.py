@@ -1129,6 +1129,30 @@ RULES: dict[str, tuple[Rule, ...]] = {
 }
 
 
+# A bracketed defender elsewhere in a description says nothing about the missing
+# offensive player. Only count jersey tokens in the role's own grammatical slot.
+_JERSEY_AT_SNAP = r"^(?:\([^)]*\)\s*)*\[\d+\]"
+_ATTRIBUTION = {
+    "passer_iff_pass_attempt": ("desc", "passer_player_name", _JERSEY_AT_SNAP + r" (?:pass|sacked)\b"),
+    "rusher_iff_rush_attempt": ("desc", "rusher_player_name", _JERSEY_AT_SNAP),
+    "receiver_populated_on_completion": ("desc", "receiver_player_name", r"\bpass to \[\d+\]"),
+    "passer_populated_on_pass": ("text", "passer_player_name", r"^\s*-?\s*\d+[a-zA-Z]?\s+(?:pass|sacked)\b"),
+}
+
+
+def _attribution_evidence(rule: Rule, bad: pl.DataFrame, columns: list[str]) -> dict[str, int]:
+    """Explain a source limitation without changing severity or the violation count."""
+    if rule.name not in _ATTRIBUTION:
+        return {}
+    text, name, pattern = _ATTRIBUTION[rule.name]
+    if text not in bad.columns or bad.schema[text] != pl.String:
+        return {}
+    if text not in columns:
+        columns.append(text)
+    numeric = bad.select((pl.col(name).is_null() & pl.col(text).str.contains(pattern)).sum()).item()
+    return {"numeric_role_tokens": numeric}
+
+
 def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
     """Evaluate the dataset's definitional rules and report violations.
 
@@ -1178,15 +1202,18 @@ def run(dataset: str, frame: pl.DataFrame, ctx: CheckContext) -> list[Finding]:
             continue
         sample_cols = [k for k in ctx.join_keys if k in frame.columns]
         sample_cols += [c for c in rule.columns if c not in sample_cols]
-        sample = frame.filter(rule.violation).select(sample_cols).head(_SAMPLE_N).to_dicts()
+        bad = frame.filter(rule.violation)
+        evidence = _attribution_evidence(rule, bad, sample_cols)
+        sample = bad.select(sample_cols).head(_SAMPLE_N).to_dicts()
+        detail = f"; {evidence['numeric_role_tokens']} with a numeric role token" if evidence else ""
         findings.append(
             Finding(
                 "definitional",
                 rule.severity,
                 ctx.domain,
                 dataset,
-                f"{rule.name}: {rule.description} ({n} violating row(s))",
-                locator={"rule": rule.name, "columns": list(rule.columns)},
+                f"{rule.name}: {rule.description} ({n} violating row(s)){detail}",
+                locator={"rule": rule.name, "columns": list(rule.columns), **evidence},
                 metric=float(n),
                 needs_judgment=rule.needs_judgment,
                 sample=sample,

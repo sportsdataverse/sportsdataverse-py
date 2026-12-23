@@ -10,10 +10,10 @@ columns:
   type: integer
 - description: ''
   name: start_date
-  type: character
+  type: date
 - description: ''
   name: end_date
-  type: character
+  type: date
 - description: ''
   name: international
   type: logical

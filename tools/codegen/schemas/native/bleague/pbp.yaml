@@ -103,10 +103,10 @@ columns:
   type: character
 - description: ''
   name: recorded_at
-  type: character
+  type: datetime
 - description: ''
   name: edited_at
-  type: character
+  type: datetime
 - description: ''
   name: code
   type: integer

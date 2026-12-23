@@ -39,7 +39,7 @@ Game header from the game page: status, tip-off, venue, attendance, officials an
 |---|---|---|
 | `game_id` | Int64 | lkl.lt game id (key space: LKL games; the {gameId} of every route). Not sequential by season before 2018-19; not the Genius matchId. A frame parsed from a bare body has a null game_id when the body does not echo it (the runtime stamps it under _request). |
 | `game_status` | String | Game state label in Lithuanian: 'Pasibaigė' = finished, the only value served (the runtime refuses an unfinished game). |
-| `start_date` | String | Game date (Europe/Vilnius), parsed from the page header 'YYYY m. <month> D d., HH:MM'. |
+| `start_date` | Date | Game date (Europe/Vilnius), parsed from the page header 'YYYY m. <month> D d., HH:MM'. |
 | `start_time` | String | Tip-off 'HH:MM' local time (Europe/Vilnius by the site's wording; the page carries no offset). |
 | `arena` | String | Arena name as printed on the game page header. |
 | `attendance` | String | Attendance text as printed ('1097 žiūrovai' = 1097 spectators). |
@@ -648,7 +648,7 @@ Every played game of one LKL season (all pages of the site's results list, merge
 | `season_id` | Int64 | Results season id (key space: lkl.lt championships; LKL 2026-27 = 49436). From 2016-17 it is the Genius LiveStats competition id (leagueId 110). |
 | `season_end_year` | Int64 | Season END year (2026 = 2025-26), read from the season label 'YYYY-YYYY m. sezonas'. |
 | `game_id` | Int64 | lkl.lt game id (key space: LKL games; the {gameId} of every route). Not sequential by season before 2018-19; not the Genius matchId. A frame parsed from a bare body has a null game_id when the body does not echo it (the runtime stamps it under _request). |
-| `date` | String | Game date from the site's Lithuanian day header; checked to fall in the season (Aug 1 - Jul 31). |
+| `date` | Date | Game date from the site's Lithuanian day header; checked to fall in the season (Aug 1 - Jul 31). |
 | `weekday` | String | Weekday of the header, translated to English ('šeštadienis' -> 'Saturday'). |
 | `time` | String | Tip-off 'HH:MM', Europe/Vilnius. |
 | `arena` | String | Arena name ('Arena dar nežinoma' = arena not yet known, on some 2007-08 games). |

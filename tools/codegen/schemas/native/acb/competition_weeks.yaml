@@ -16,6 +16,6 @@ columns:
   type: character
 - description: ''
   name: start_date
-  type: character
+  type: datetime
 kind: dataframe
 schema: acb_competition_weeks

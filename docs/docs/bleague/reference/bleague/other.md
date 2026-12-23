@@ -47,9 +47,9 @@ Game header: competition, round, venue, officials, tip-off, both teams and the s
 | `interleague` | Boolean | True for an inter-league game (v1 header only). |
 | `stadium_cd` | String | StadiumCD as text (key space: B.LEAGUE venues; stability unverified). |
 | `attendance` | Int64 | Announced attendance. |
-| `game_datetime` | String | Scheduled tip-off as a UTC instant (the feed's JST wall clock minus nine hours). |
-| `game_start_time` | String | Actual start as a UTC instant (v1 header only; epoch seconds on the 2016-17 embed). |
-| `game_end_time` | String | Actual end as a UTC instant (v1 header only). |
+| `game_datetime` | Datetime | Scheduled tip-off as a UTC instant (the feed's JST wall clock minus nine hours). |
+| `game_start_time` | Datetime | Actual start as a UTC instant (v1 header only; epoch seconds on the 2016-17 embed). |
+| `game_end_time` | Datetime | Actual end as a UTC instant (v1 header only). |
 | `max_period` | Int64 | Number of periods the game had (4 plus overtimes). |
 | `current_period` | Int64 | Period the context was last written in (the last period for a final game). |
 | `rest_time` | Int64 | Clock remaining when last written (v1 header only; 0 for a final game). |
@@ -334,8 +334,8 @@ Play-by-play of a finished game in game order, with decoded action codes and x /
 | `success` | Boolean | Outcome flag: true = made / successful, false = missed; true on non-shot rows. v2 from 2022-23 only. |
 | `side` | String | Basket the play is charted at: 'left' (x near 0) or 'right' (x near 100); flips at half-time. Present from 2025-26 only; earlier seasons leave it null and the end must be inferred from x. |
 | `play_text` | String | Play description in Japanese: '#{shirt} {surname} {action} ({running count})'. ○ = made, × = missed, フリースロー = free throw, ブロック = block, ディフェンス / オフェンスリバウンド = defensive / offensive rebound, → = substitution out to in (v1). |
-| `recorded_at` | String | When the event was logged, as a UTC instant (v2 stores UTC text, v1 a JST-offset .NET date, the embed epoch seconds). |
-| `edited_at` | String | When the event was last edited, as a UTC instant; null when never edited. |
+| `recorded_at` | Datetime | When the event was logged, as a UTC instant (v2 stores UTC text, v1 a JST-offset .NET date, the embed epoch seconds). |
+| `edited_at` | Datetime | When the event was last edited, as a UTC instant; null when never edited. |
 | `code` | Int64 | Feed/organization code repeated on every row: 546 on v2, 6 on v1; meaning unverified. |
 
 **`return_parsed=False`** — the raw body (`dict`): the game context (`Game`, `PlayByPlays`, `HomeBoxscores`, `AwayBoxscores`, `Summaries` and on v1 `Leaders`, `Points`) stamped `_request` (`schedule_key`, `feed`), or the schedule / standings page record.

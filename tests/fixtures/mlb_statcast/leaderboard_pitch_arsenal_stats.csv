@@ -1,0 +1,6 @@
+﻿"last_name, first_name","player_id","team_name_alt","pitch_type","pitch_name","run_value_per_100","run_value","pitches","pitch_usage","pa","ba","slg","woba","whiff_percent","k_percent","put_away","est_ba","est_slg","est_woba","hard_hit_percent"
+"Gausman, Kevin",592332,"CHC","FF","4-Seam Fastball",0.6,9,"1521",50.6,"414","0.289","0.453","0.347",15,19.8,18.8,"0.28","0.462","0.343",47.7
+"Singer, Brady",663903,"CIN","SI","Sinker",-0.6,-9,"1416",50.6,"393","0.289","0.447","0.382",15.7,16.5,17,"0.291","0.469","0.381",47.4
+"Sánchez, Cristopher",650911,"PHI","SI","Sinker",0,0,"1402",44.4,"387","0.331","0.483","0.387",11.9,13.7,18.3,"0.309","0.496","0.367",53.5
+"Misiorowski, Jacob",694819,"MIL","FF","4-Seam Fastball",1.8,30,"1677",63.4,"381","0.174","0.261","0.243",40.2,43.6,32.9,"0.168","0.257","0.23",39.4
+"Peralta, Freddy",642547,"TB","FF","4-Seam Fastball",0.1,2,"1568",53,"375","0.265","0.435","0.352",22.4,17.9,16.1,"0.256","0.414","0.336",46.8

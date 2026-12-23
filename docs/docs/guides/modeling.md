@@ -132,7 +132,7 @@ print(spread_to_prob(7.0, sigma=13.45))   # a 7-point home favorite
 
 ## Season analytics on the released play-by-play
 
-Five modules turn released play-by-play, shots and box scores into season-level tables. The ones that
+Six modules turn released play-by-play, shots and box scores into season-level tables. The ones that
 read play-by-play or shots declare the columns they read as a constant, so you can load only those.
 
 | Module | Function | What it returns |
@@ -142,6 +142,7 @@ read play-by-play or shots declare the columns they read as a constant, so you c
 | `metric_curves` | `football_attempts`, `nflfastr_attempts`, `shot_attempts`, `college_shot_attempts`, `metric_curves` | Success-rate curves along a continuous axis (field goals by distance, completions by air yards, fourth downs by yards to go, shots by distance) for the league, teams and players |
 | `basketball_percentiles` | `basketball_team_games`, `basketball_percentiles` | The 1st to 99th percentile of 24 team-game rates for an NBA, WNBA or college season |
 | `defense_vs_position` | `defense_vs_position` | EPA per play, success and explosive rates each defense allowed to QBs, RBs, WRs and TEs |
+| `chain_maps` | `nba_chain_steps`, `ncaa_basketball_chain_steps`, `football_chain_steps`, `nhl_chain_steps`, `mlb_inning_chain_steps`, `mlb_count_chain_steps`, then `chain_transitions`, `chain_starts`, `chain_game_check` | How a possession, drive, stretch between whistles, half-inning or at-bat moves from state to state, how often, and what each state is worth |
 
 The football functions take CFB or NFL; `shot_events` / `shot_attempts` take NBA or
 WNBA stats shots. For college basketball, `college_shot_events` takes ESPN shots, whose
@@ -189,6 +190,14 @@ from sportsdataverse.analytics.basketball_percentiles import basketball_percenti
 games = basketball_team_games(load_wnba_team_boxscore(2026), load_wnba_schedule(2026), "wnba")
 ladder = basketball_percentiles(games)
 print(ladder.filter(pl.col("pctile").is_in([0.1, 0.5, 0.9])).select("pctile", "off_rtg", "efg_pct", "pace"))
+```
+
+```python
+from sportsdataverse.analytics.chain_maps import FOOTBALL_COLUMNS, chain_transitions, football_chain_steps
+
+steps = football_chain_steps(cfb_pbp.select(FOOTBALL_COLUMNS["cfb"]), "cfb")
+table = chain_transitions(steps, league="CFB", season="2024", provider="ESPN", producer="sdv-py")
+print(table.filter(pl.col("node") == "4th down, red zone").select("edge", "next_node", "share", "value_from_node"))
 ```
 
 Import from the modules themselves (`from sportsdataverse.analytics.paper_index import ...`):

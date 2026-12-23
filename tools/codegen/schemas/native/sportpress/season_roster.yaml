@@ -40,6 +40,6 @@ columns:
   type: character
 - description: ''
   name: birth_date
-  type: character
+  type: date
 kind: dataframe
 schema: sportpress_season_roster

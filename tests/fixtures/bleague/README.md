@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [B.LEAGUE fixtures - provenance](#bleague-fixtures---provenance)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -20,3 +21,15 @@ the maintainers' private reference checkout.
 | `html/game_detail_1.html` | a bare page around the captured `game_detail.json` record as `_contexts_s3id.data` (the real page is 0.9 MB) |
 | `html/schedule_2025_1004.html.gz`, `html/standings_2025_b1.html.gz` | the REAL pages `schedule/?tab=1&year=2025&event=2&mon=10&day=04` and `standings/?year=2025&tab=1`, gzipped |
 | `spec_paths.json` | the spec's routes, written by `tools/codegen/gen_bleague.py` (CI has no private reference checkout) |
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `game_info.json` | `bleague_game_info(schedule_key=504734)` |
+| `pbp.json` | `bleague_pbp(schedule_key=504734)` |
+| `schedule_days.json` | `bleague_schedule_days(day=4, month=10, season=2026, tab=1)` |

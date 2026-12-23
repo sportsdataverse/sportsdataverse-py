@@ -1,0 +1,2816 @@
+{
+ "analytics": {
+  "metrics": {
+   "nav_method": "sitenav",
+   "page_url": "/nfl/schedule",
+   "site": "espn",
+   "content_type": "schedule",
+   "page_infrastructure": "sCore",
+   "page_type": "schedule",
+   "league": "nfl",
+   "page_name": "espn:nfl:schedule",
+   "section": "nfl",
+   "plethoraTraceId": "not available",
+   "sport": "football"
+  },
+  "omniture": {
+   "espn3ContentType": "schedule:null:nfl",
+   "league": "nfl",
+   "countryRegion": "en-us",
+   "navMethod": "sitenav",
+   "hier1": "nfl:schedule",
+   "section": "nfl",
+   "pageName": "nfl:schedule",
+   "sections": "nfl:schedule",
+   "site": "espn",
+   "premium": "premium-no",
+   "appearance": "light",
+   "convrSport": "football",
+   "pageURL": "www.espn.com/nfl/schedule",
+   "lang": "en_us",
+   "prop46": "name=webservices-internal, type=0",
+   "contentType": "schedule",
+   "sport": "football",
+   "account": "wdgespcom",
+   "siteType": "full",
+   "prop58": "isIndex=false"
+  },
+  "nielsen": {
+   "espnuk": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnau": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "fantasy": {
+    "apid": "P302B69D5-F1DD-4E7A-BF8D-3E60F0EB5E5A",
+    "vc": "c07"
+   },
+   "espndeportes": {
+    "apid": "P890E2723-EDBC-4CCE-96BA-F35EA3E50650",
+    "vc": "c02"
+   },
+   "espnfc": {
+    "apid": "PE6995AAE-0C49-4372-B5E7-54C61BFE2AA5",
+    "vc": "c03"
+   },
+   "espnww": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "general": {
+    "ci": "us-600140",
+    "assetid": "N/A",
+    "segB": "N/A",
+    "sfcode": "dcr",
+    "segA": "N/A",
+    "section": "N/A",
+    "segC": "N/A",
+    "apn": "espnCOM"
+   },
+   "espnza": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnin": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "watchespn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "cricinfo": {
+    "apid": "PED8CDAC2-F114-41BE-8B98-AFA06FAEA06E",
+    "vc": "c04"
+   },
+   "espnbr": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   }
+  },
+  "device": "desktop",
+  "cto": true,
+  "qualtrics": false
+ },
+ "meta": {
+  "imageWidth": 1200,
+  "image": "https://a.espncdn.com/i/espn/espn_logos/espn_red.png",
+  "twitter_card": "summary",
+  "og_site_name": "ESPN.com",
+  "twitter_app_id_iphone": "317469184",
+  "description": "Visit ESPN to view the NFL Schedule for the current and previous seasons",
+  "og_type": "website",
+  "twitter_app_name_googleplay": "ESPN",
+  "label": "NFL",
+  "canonical": "https://www.espn.com/nfl/schedule",
+  "type": "schedule",
+  "title": "2024 NFL Schedule",
+  "imageHeight": 630,
+  "fb_app_id": "116656161708917",
+  "twitter_site": "espn",
+  "root": "nfl",
+  "twitter_app_id_googleplay": "com.espn.score_center",
+  "twitter_app_name_iphone": "ESPN"
+ },
+ "nowFeedSupported": true,
+ "type": "schedule",
+ "sport": [
+  "nfl"
+ ],
+ "content": {
+  "schedule": {
+   "20241003": {
+    "games": [
+     {
+      "date": "2024-10-04T00:15Z",
+      "uid": "s:20~l:28~e:401671815",
+      "week": {
+       "number": 5
+      },
+      "name": "Tampa Bay Buccaneers at Atlanta Falcons",
+      "competitions": [
+       {
+        "date": "2024-10-04T00:15Z",
+        "broadcast": "Prime Video",
+        "venue": {
+         "address": {
+          "country": "USA",
+          "city": "Atlanta",
+          "state": "GA"
+         },
+         "fullName": "Mercedes-Benz Stadium",
+         "indoor": true,
+         "id": "5348"
+        },
+        "conferenceCompetition": false,
+        "notes": [],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "shortName": "Prime Video"
+          },
+          "type": {
+           "id": "4",
+           "shortName": "Streaming"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "Prime Video"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "42/58, 509 YDS, 4 TD, 1 INT",
+            "athlete": {
+             "displayName": "Kirk Cousins",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/14880.png",
+             "jersey": "8",
+             "fullName": "Kirk Cousins",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/14880/kirk-cousins"
+              }
+             ],
+             "id": "14880",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "1"
+             },
+             "shortName": "K. Cousins"
+            },
+            "team": {
+             "id": "1"
+            },
+            "value": 509
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "10 CAR, 72 YDS",
+            "athlete": {
+             "displayName": "Rachaad White",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4697815.png",
+             "jersey": "1",
+             "fullName": "Rachaad White",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/4697815/rachaad-white"
+              }
+             ],
+             "id": "4697815",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "27"
+             },
+             "shortName": "R. White"
+            },
+            "team": {
+             "id": "27"
+            },
+            "value": 72
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671815~c:401671815",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:1",
+          "homeAway": "home",
+          "score": "36",
+          "winner": true,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "2-2",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "1",
+          "team": {
+           "alternateColor": "000000",
+           "venue": {
+            "id": "5348"
+           },
+           "color": "a71930",
+           "displayName": "Atlanta Falcons",
+           "abbreviation": "ATL",
+           "isActive": true,
+           "shortDisplayName": "Falcons",
+           "uid": "s:20~l:28~t:1",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/atl.png",
+           "name": "Falcons",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/atl.png",
+           "location": "Atlanta",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/atl/atlanta-falcons",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/atl/atlanta-falcons",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:1&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "1"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "7",
+            "period": 1,
+            "value": 7
+           },
+           {
+            "displayValue": "10",
+            "period": 2,
+            "value": 10
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:27",
+          "homeAway": "away",
+          "score": "30",
+          "winner": false,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "2-1",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "27",
+          "team": {
+           "alternateColor": "3e3a35",
+           "venue": {
+            "id": "3886"
+           },
+           "color": "bd1c36",
+           "displayName": "Tampa Bay Buccaneers",
+           "abbreviation": "TB",
+           "isActive": true,
+           "shortDisplayName": "Buccaneers",
+           "uid": "s:20~l:28~t:27",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/tb.png",
+           "name": "Buccaneers",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/tb.png",
+           "location": "Tampa Bay",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/tb/tampa-bay-buccaneers",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/tb/tampa-bay-buccaneers",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:27&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "27"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "10",
+            "period": 1,
+            "value": 10
+           },
+           {
+            "displayValue": "14",
+            "period": 2,
+            "value": 14
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Kirk Cousins sure earned all that money Thursday night.",
+          "type": "Recap",
+          "shortLinkText": "Cousins throws for 509 yards, hits Hodge in OT to give Falcons 36-30 win over Bucs"
+         }
+        ],
+        "id": "401671815",
+        "neutralSite": false,
+        "recent": false,
+        "attendance": 70016,
+        "startDate": "2024-10-04T00:15Z",
+        "status": {
+         "period": 5,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "altDetail": "OT",
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final/OT",
+          "shortDetail": "Final/OT"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671815/buccaneers-falcons",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671815",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671815",
+      "shortName": "TB @ ATL",
+      "status": {
+       "period": 5,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "altDetail": "OT",
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final/OT",
+        "shortDetail": "Final/OT"
+       }
+      }
+     }
+    ]
+   },
+   "20241006": {
+    "games": [
+     {
+      "date": "2024-10-06T13:30Z",
+      "uid": "s:20~l:28~e:401671804",
+      "week": {
+       "number": 5
+      },
+      "name": "New York Jets at Minnesota Vikings",
+      "competitions": [
+       {
+        "date": "2024-10-06T13:30Z",
+        "broadcast": "NFL Net",
+        "venue": {
+         "address": {
+          "country": "England",
+          "city": "London"
+         },
+         "fullName": "Tottenham Hotspur Stadium",
+         "indoor": false,
+         "id": "5534"
+        },
+        "conferenceCompetition": false,
+        "notes": [
+         {
+          "type": "event",
+          "headline": "NFL London Games"
+         }
+        ],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "darkLogo": "https://a.espncdn.com/guid/8281947e-bd6c-3a8a-9b1d-6fc957d1709a/logos/default-dark.png",
+           "logo": "https://a.espncdn.com/guid/8281947e-bd6c-3a8a-9b1d-6fc957d1709a/logos/default.png",
+           "shortName": "NFL Net"
+          },
+          "type": {
+           "id": "1",
+           "shortName": "TV"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "NFL Net"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "29/54, 244 YDS, 2 TD, 3 INT",
+            "athlete": {
+             "displayName": "Aaron Rodgers",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/8439.png",
+             "jersey": "8",
+             "fullName": "Aaron Rodgers",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/8439/aaron-rodgers"
+              }
+             ],
+             "id": "8439",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "20"
+             },
+             "shortName": "A. Rodgers"
+            },
+            "team": {
+             "id": "20"
+            },
+            "value": 244
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "14 CAR, 30 YDS",
+            "athlete": {
+             "displayName": "Ty Chandler",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4242431.png",
+             "jersey": "32",
+             "fullName": "Ty Chandler",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/4242431/ty-chandler"
+              }
+             ],
+             "id": "4242431",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "16"
+             },
+             "shortName": "T. Chandler"
+            },
+            "team": {
+             "id": "16"
+            },
+            "value": 30
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671804~c:401671804",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:16",
+          "homeAway": "home",
+          "score": "23",
+          "winner": true,
+          "records": [
+           {
+            "summary": "5-0",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "3-0",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "16",
+          "team": {
+           "alternateColor": "ffc62f",
+           "venue": {
+            "id": "5239"
+           },
+           "color": "4f2683",
+           "displayName": "Minnesota Vikings",
+           "abbreviation": "MIN",
+           "isActive": true,
+           "shortDisplayName": "Vikings",
+           "uid": "s:20~l:28~t:16",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/min.png",
+           "name": "Vikings",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/min.png",
+           "location": "Minnesota",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/min/minnesota-vikings",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/min/minnesota-vikings",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:16&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "16"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "10",
+            "period": 1,
+            "value": 10
+           },
+           {
+            "displayValue": "7",
+            "period": 2,
+            "value": 7
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:20",
+          "homeAway": "away",
+          "score": "17",
+          "winner": false,
+          "records": [
+           {
+            "summary": "2-3",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "1-1",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "20",
+          "team": {
+           "alternateColor": "ffffff",
+           "venue": {
+            "id": "3839"
+           },
+           "color": "115740",
+           "displayName": "New York Jets",
+           "abbreviation": "NYJ",
+           "isActive": true,
+           "shortDisplayName": "Jets",
+           "uid": "s:20~l:28~t:20",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/nyj.png",
+           "name": "Jets",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/nyj.png",
+           "location": "New York",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/nyj/new-york-jets",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/nyj/new-york-jets",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:20&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "20"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "0",
+            "period": 1,
+            "value": 0
+           },
+           {
+            "displayValue": "7",
+            "period": 2,
+            "value": 7
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Aaron Rodgers had a message for Andrew Van Ginkel after the Vikings linebacker returned an interception 63 yards for a touchdown.",
+          "type": "Recap",
+          "shortLinkText": "Vikings hold off Rodgers and the Jets for 23-17 win in London to improve to 5-0"
+         }
+        ],
+        "id": "401671804",
+        "neutralSite": true,
+        "recent": false,
+        "attendance": 61139,
+        "startDate": "2024-10-06T13:30Z",
+        "status": {
+         "period": 4,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final",
+          "shortDetail": "Final"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671804/jets-vikings",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671804",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671804",
+      "shortName": "NYJ VS MIN",
+      "status": {
+       "period": 4,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final",
+        "shortDetail": "Final"
+       }
+      }
+     },
+     {
+      "date": "2024-10-06T17:00Z",
+      "uid": "s:20~l:28~e:401671872",
+      "week": {
+       "number": 5
+      },
+      "name": "Carolina Panthers at Chicago Bears",
+      "competitions": [
+       {
+        "date": "2024-10-06T17:00Z",
+        "broadcast": "Fox",
+        "venue": {
+         "address": {
+          "country": "USA",
+          "city": "Chicago",
+          "state": "IL"
+         },
+         "fullName": "Soldier Field",
+         "indoor": false,
+         "id": "3933"
+        },
+        "conferenceCompetition": false,
+        "notes": [],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "shortName": "Fox"
+          },
+          "type": {
+           "id": "1",
+           "shortName": "TV"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "Fox"
+          ]
+         },
+         {
+          "market": "away",
+          "names": [
+           "NFL Sunday Ticket"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "20/29, 304 YDS, 2 TD",
+            "athlete": {
+             "displayName": "Caleb Williams",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4431611.png",
+             "jersey": "18",
+             "fullName": "Caleb Williams",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/4431611/caleb-williams"
+              }
+             ],
+             "id": "4431611",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "3"
+             },
+             "shortName": "C. Williams"
+            },
+            "team": {
+             "id": "3"
+            },
+            "value": 304
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "13 CAR, 97 YDS, 1 TD",
+            "athlete": {
+             "displayName": "Chuba Hubbard",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4241416.png",
+             "jersey": "30",
+             "fullName": "Chuba Hubbard",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/4241416/chuba-hubbard"
+              }
+             ],
+             "id": "4241416",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "29"
+             },
+             "shortName": "C. Hubbard"
+            },
+            "team": {
+             "id": "29"
+            },
+            "value": 97
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671872~c:401671872",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:3",
+          "homeAway": "home",
+          "score": "36",
+          "winner": true,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "3-0",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "3",
+          "team": {
+           "alternateColor": "e64100",
+           "venue": {
+            "id": "3933"
+           },
+           "color": "0b1c3a",
+           "displayName": "Chicago Bears",
+           "abbreviation": "CHI",
+           "isActive": true,
+           "shortDisplayName": "Bears",
+           "uid": "s:20~l:28~t:3",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/chi.png",
+           "name": "Bears",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/chi.png",
+           "location": "Chicago",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/chi/chicago-bears",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/chi/chicago-bears",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:3&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "3"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "7",
+            "period": 1,
+            "value": 7
+           },
+           {
+            "displayValue": "20",
+            "period": 2,
+            "value": 20
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:29",
+          "homeAway": "away",
+          "score": "10",
+          "winner": false,
+          "records": [
+           {
+            "summary": "1-4",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "0-2",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "29",
+          "team": {
+           "alternateColor": "000000",
+           "venue": {
+            "id": "3628"
+           },
+           "color": "0085ca",
+           "displayName": "Carolina Panthers",
+           "abbreviation": "CAR",
+           "isActive": true,
+           "shortDisplayName": "Panthers",
+           "uid": "s:20~l:28~t:29",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/car.png",
+           "name": "Panthers",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/car.png",
+           "location": "Carolina",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/car/carolina-panthers",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/car/carolina-panthers",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:29&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "29"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "7",
+            "period": 1,
+            "value": 7
+           },
+           {
+            "displayValue": "0",
+            "period": 2,
+            "value": 0
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Caleb Williams found DJ Moore wide open on a crossing pattern early in the game for a 34-yard touchdown. From there, just about everything else looked easy, too.",
+          "type": "Recap",
+          "shortLinkText": "Caleb Williams and DJ Moore lead the way in Bears' 36-10 rout of Panthers"
+         }
+        ],
+        "id": "401671872",
+        "neutralSite": false,
+        "recent": false,
+        "attendance": 59307,
+        "startDate": "2024-10-06T17:00Z",
+        "status": {
+         "period": 4,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final",
+          "shortDetail": "Final"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671872/panthers-bears",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671872",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671872",
+      "shortName": "CAR @ CHI",
+      "status": {
+       "period": 4,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final",
+        "shortDetail": "Final"
+       }
+      }
+     },
+     {
+      "date": "2024-10-06T17:00Z",
+      "uid": "s:20~l:28~e:401671626",
+      "week": {
+       "number": 5
+      },
+      "name": "Baltimore Ravens at Cincinnati Bengals",
+      "competitions": [
+       {
+        "date": "2024-10-06T17:00Z",
+        "broadcast": "CBS",
+        "venue": {
+         "address": {
+          "country": "USA",
+          "city": "Cincinnati",
+          "state": "OH"
+         },
+         "fullName": "Paycor Stadium",
+         "indoor": false,
+         "id": "3874"
+        },
+        "conferenceCompetition": false,
+        "notes": [],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "shortName": "CBS"
+          },
+          "type": {
+           "id": "1",
+           "shortName": "TV"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "CBS"
+          ]
+         },
+         {
+          "market": "away",
+          "names": [
+           "NFL Sunday Ticket"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "30/39, 392 YDS, 5 TD, 1 INT",
+            "athlete": {
+             "displayName": "Joe Burrow",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png",
+             "jersey": "9",
+             "fullName": "Joe Burrow",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/3915511/joe-burrow"
+              }
+             ],
+             "id": "3915511",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "4"
+             },
+             "shortName": "J. Burrow"
+            },
+            "team": {
+             "id": "4"
+            },
+            "value": 392
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "15 CAR, 92 YDS, 1 TD",
+            "athlete": {
+             "displayName": "Derrick Henry",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3043078.png",
+             "jersey": "22",
+             "fullName": "Derrick Henry",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/3043078/derrick-henry"
+              }
+             ],
+             "id": "3043078",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "33"
+             },
+             "shortName": "D. Henry"
+            },
+            "team": {
+             "id": "33"
+            },
+            "value": 92
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671626~c:401671626",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:4",
+          "homeAway": "home",
+          "score": "38",
+          "winner": false,
+          "records": [
+           {
+            "summary": "1-4",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "0-3",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "4",
+          "team": {
+           "alternateColor": "000000",
+           "venue": {
+            "id": "3874"
+           },
+           "color": "fb4f14",
+           "displayName": "Cincinnati Bengals",
+           "abbreviation": "CIN",
+           "isActive": true,
+           "shortDisplayName": "Bengals",
+           "uid": "s:20~l:28~t:4",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/cin.png",
+           "name": "Bengals",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/cin.png",
+           "location": "Cincinnati",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/cin/cincinnati-bengals",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/cin/cincinnati-bengals",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:4&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "4"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "0",
+            "period": 1,
+            "value": 0
+           },
+           {
+            "displayValue": "17",
+            "period": 2,
+            "value": 17
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:33",
+          "homeAway": "away",
+          "score": "41",
+          "winner": true,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "1-1",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "33",
+          "team": {
+           "alternateColor": "000000",
+           "venue": {
+            "id": "3814"
+           },
+           "color": "29126f",
+           "displayName": "Baltimore Ravens",
+           "abbreviation": "BAL",
+           "isActive": true,
+           "shortDisplayName": "Ravens",
+           "uid": "s:20~l:28~t:33",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/bal.png",
+           "name": "Ravens",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/bal.png",
+           "location": "Baltimore",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/bal/baltimore-ravens",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/bal/baltimore-ravens",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:33&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "33"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "7",
+            "period": 1,
+            "value": 7
+           },
+           {
+            "displayValue": "7",
+            "period": 2,
+            "value": 7
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Lamar Jackson and Joe Burrow traded touchdown throws all afternoon. It took a big run and a chip-shot kick in overtime to settle a wild game between the Baltimore Ravens and Cincinnati Bengals.",
+          "type": "Recap",
+          "shortLinkText": "Justin Tucker's field goal after Derrick Henry's big run lifts Ravens to a wild 41-38 overtime win"
+         }
+        ],
+        "id": "401671626",
+        "neutralSite": false,
+        "recent": false,
+        "attendance": 66341,
+        "startDate": "2024-10-06T17:00Z",
+        "status": {
+         "period": 5,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "altDetail": "OT",
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final/OT",
+          "shortDetail": "Final/OT"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671626/ravens-bengals",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671626",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671626",
+      "shortName": "BAL @ CIN",
+      "status": {
+       "period": 5,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "altDetail": "OT",
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final/OT",
+        "shortDetail": "Final/OT"
+       }
+      }
+     },
+     {
+      "date": "2024-10-07T01:45Z",
+      "uid": "s:20~l:28~e:401671784",
+      "week": {
+       "number": 5
+      },
+      "name": "Dallas Cowboys at Pittsburgh Steelers",
+      "competitions": [
+       {
+        "date": "2024-10-07T01:45Z",
+        "broadcast": "NBC/Peacock",
+        "venue": {
+         "address": {
+          "country": "USA",
+          "city": "Pittsburgh",
+          "state": "PA"
+         },
+         "fullName": "Acrisure Stadium",
+         "indoor": false,
+         "id": "3752"
+        },
+        "conferenceCompetition": false,
+        "notes": [],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "shortName": "NBC"
+          },
+          "type": {
+           "id": "1",
+           "shortName": "TV"
+          },
+          "lang": "en",
+          "region": "us"
+         },
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "shortName": "Peacock"
+          },
+          "type": {
+           "id": "4",
+           "shortName": "Streaming"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "NBC",
+           "Peacock"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "29/42, 352 YDS, 2 TD, 2 INT",
+            "athlete": {
+             "displayName": "Dak Prescott",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/2577417.png",
+             "jersey": "4",
+             "fullName": "Dak Prescott",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/2577417/dak-prescott"
+              }
+             ],
+             "id": "2577417",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "6"
+             },
+             "shortName": "D. Prescott"
+            },
+            "team": {
+             "id": "6"
+            },
+            "value": 352
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "20 CAR, 87 YDS",
+            "athlete": {
+             "displayName": "Rico Dowdle",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4038815.png",
+             "jersey": "13",
+             "fullName": "Rico Dowdle",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/4038815/rico-dowdle"
+              }
+             ],
+             "id": "4038815",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "6"
+             },
+             "shortName": "R. Dowdle"
+            },
+            "team": {
+             "id": "6"
+            },
+            "value": 87
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671784~c:401671784",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:23",
+          "homeAway": "home",
+          "score": "17",
+          "winner": false,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "1-1",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "23",
+          "team": {
+           "alternateColor": "ffb612",
+           "venue": {
+            "id": "3752"
+           },
+           "color": "000000",
+           "displayName": "Pittsburgh Steelers",
+           "abbreviation": "PIT",
+           "isActive": true,
+           "shortDisplayName": "Steelers",
+           "uid": "s:20~l:28~t:23",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/pit.png",
+           "name": "Steelers",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/pit.png",
+           "location": "Pittsburgh",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/pit/pittsburgh-steelers",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/pit/pittsburgh-steelers",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:23&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "23"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "3",
+            "period": 1,
+            "value": 3
+           },
+           {
+            "displayValue": "0",
+            "period": 2,
+            "value": 0
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:6",
+          "homeAway": "away",
+          "score": "20",
+          "winner": true,
+          "records": [
+           {
+            "summary": "3-2",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "0-2",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "6",
+          "team": {
+           "alternateColor": "b0b7bc",
+           "venue": {
+            "id": "3687"
+           },
+           "color": "002a5c",
+           "displayName": "Dallas Cowboys",
+           "abbreviation": "DAL",
+           "isActive": true,
+           "shortDisplayName": "Cowboys",
+           "uid": "s:20~l:28~t:6",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/dal.png",
+           "name": "Cowboys",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/dal.png",
+           "location": "Dallas",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/dal/dallas-cowboys",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/dal/dallas-cowboys",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:6&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "6"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "3",
+            "period": 1,
+            "value": 3
+           },
+           {
+            "displayValue": "3",
+            "period": 2,
+            "value": 3
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Dak Prescott drifted to his left, then drifted some more. On a seemingly endless night, what was another couple of seconds going to hurt?",
+          "type": "Recap",
+          "shortLinkText": "Prescott throws TD pass to Tolbert with 20 seconds left to lift Cowboys past Steelers, 20-17"
+         }
+        ],
+        "id": "401671784",
+        "neutralSite": false,
+        "recent": false,
+        "attendance": 67380,
+        "startDate": "2024-10-07T01:45Z",
+        "status": {
+         "period": 4,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final",
+          "shortDetail": "Final"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671784/cowboys-steelers",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671784",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671784",
+      "shortName": "DAL @ PIT",
+      "status": {
+       "period": 4,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final",
+        "shortDetail": "Final"
+       }
+      }
+     }
+    ]
+   },
+   "20241007": {
+    "games": [
+     {
+      "date": "2024-10-08T00:15Z",
+      "uid": "s:20~l:28~e:401671687",
+      "week": {
+       "number": 5
+      },
+      "name": "New Orleans Saints at Kansas City Chiefs",
+      "competitions": [
+       {
+        "date": "2024-10-08T00:15Z",
+        "broadcast": "ESPN",
+        "venue": {
+         "address": {
+          "country": "USA",
+          "city": "Kansas City",
+          "state": "MO"
+         },
+         "fullName": "Arrowhead Stadium",
+         "indoor": false,
+         "id": "3622"
+        },
+        "conferenceCompetition": false,
+        "notes": [],
+        "timeValid": true,
+        "geoBroadcasts": [
+         {
+          "market": {
+           "id": "1",
+           "type": "National"
+          },
+          "media": {
+           "darkLogo": "",
+           "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png",
+           "shortName": "ESPN"
+          },
+          "type": {
+           "id": "1",
+           "shortName": "TV"
+          },
+          "lang": "en",
+          "region": "us"
+         }
+        ],
+        "format": {
+         "regulation": {
+          "periods": 4
+         },
+         "overtime": {
+          "periods": 1
+         }
+        },
+        "broadcasts": [
+         {
+          "market": "national",
+          "names": [
+           "ESPN"
+          ]
+         }
+        ],
+        "playByPlayAvailable": true,
+        "leaders": [
+         {
+          "shortDisplayName": "PASS",
+          "displayName": "Passing Leader",
+          "name": "passingYards",
+          "leaders": [
+           {
+            "displayValue": "28/39, 331 YDS, 1 INT",
+            "athlete": {
+             "displayName": "Patrick Mahomes",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3139477.png",
+             "jersey": "15",
+             "fullName": "Patrick Mahomes",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/3139477/patrick-mahomes"
+              }
+             ],
+             "id": "3139477",
+             "position": {
+              "abbreviation": "QB"
+             },
+             "team": {
+              "id": "12"
+             },
+             "shortName": "P. Mahomes"
+            },
+            "team": {
+             "id": "12"
+            },
+            "value": 331
+           }
+          ],
+          "abbreviation": "PYDS"
+         },
+         {
+          "shortDisplayName": "RUSH",
+          "displayName": "Rushing Leader",
+          "name": "rushingYards",
+          "leaders": [
+           {
+            "displayValue": "27 CAR, 102 YDS, 1 TD",
+            "athlete": {
+             "displayName": "Kareem Hunt",
+             "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3059915.png",
+             "jersey": "29",
+             "fullName": "Kareem Hunt",
+             "active": true,
+             "links": [
+              {
+               "rel": [
+                "playercard",
+                "desktop",
+                "athlete"
+               ],
+               "href": "https://www.espn.com/nfl/player/_/id/3059915/kareem-hunt"
+              }
+             ],
+             "id": "3059915",
+             "position": {
+              "abbreviation": "RB"
+             },
+             "team": {
+              "id": "12"
+             },
+             "shortName": "K. Hunt"
+            },
+            "team": {
+             "id": "12"
+            },
+            "value": 102
+           }
+          ],
+          "abbreviation": "RYDS"
+         }
+        ],
+        "type": {
+         "id": "1",
+         "abbreviation": "STD"
+        },
+        "uid": "s:20~l:28~e:401671687~c:401671687",
+        "competitors": [
+         {
+          "uid": "s:20~l:28~t:12",
+          "homeAway": "home",
+          "score": "26",
+          "winner": true,
+          "records": [
+           {
+            "summary": "5-0",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "3-0",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "12",
+          "team": {
+           "alternateColor": "ffb612",
+           "venue": {
+            "id": "3622"
+           },
+           "color": "e31837",
+           "displayName": "Kansas City Chiefs",
+           "abbreviation": "KC",
+           "isActive": true,
+           "shortDisplayName": "Chiefs",
+           "uid": "s:20~l:28~t:12",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/kc.png",
+           "name": "Chiefs",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/kc.png",
+           "location": "Kansas City",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/kc/kansas-city-chiefs",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/kc/kansas-city-chiefs",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:12&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "12"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "7",
+            "period": 1,
+            "value": 7
+           },
+           {
+            "displayValue": "9",
+            "period": 2,
+            "value": 9
+           }
+          ],
+          "order": 0,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         },
+         {
+          "uid": "s:20~l:28~t:18",
+          "homeAway": "away",
+          "score": "13",
+          "winner": false,
+          "records": [
+           {
+            "summary": "2-3",
+            "name": "overall",
+            "abbreviation": "Game",
+            "type": "total"
+           },
+           {
+            "summary": "1-1",
+            "name": "Home",
+            "type": "home"
+           }
+          ],
+          "id": "18",
+          "team": {
+           "alternateColor": "000000",
+           "venue": {
+            "id": "3493"
+           },
+           "color": "d3bc8d",
+           "displayName": "New Orleans Saints",
+           "abbreviation": "NO",
+           "isActive": true,
+           "shortDisplayName": "Saints",
+           "uid": "s:20~l:28~t:18",
+           "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/no.png",
+           "name": "Saints",
+           "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/no.png",
+           "location": "New Orleans",
+           "links": [
+            {
+             "isExternal": false,
+             "rel": [
+              "clubhouse",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/_/name/no/new-orleans-saints",
+             "text": "Clubhouse",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "desktop",
+              "team"
+             ],
+             "href": "https://www.espn.com/nfl/team/roster/_/name/no/new-orleans-saints",
+             "text": "Roster",
+             "isPremium": false
+            },
+            {
+             "isExternal": false,
+             "rel": [
+              "roster",
+              "sportscenter",
+              "app",
+              "team"
+             ],
+             "href": "sportscenter://x-callback-url/showClubhouse?uid=s:20~l:28~t:18&section=roster",
+             "text": "Roster",
+             "isPremium": false
+            }
+           ],
+           "id": "18"
+          },
+          "type": "team",
+          "linescores": [
+           {
+            "displayValue": "0",
+            "period": 1,
+            "value": 0
+           },
+           {
+            "displayValue": "7",
+            "period": 2,
+            "value": 7
+           }
+          ],
+          "order": 1,
+          "statistics": [],
+          "curatedRank": {
+           "current": 99
+          }
+         }
+        ],
+        "highlights": [],
+        "headlines": [
+         {
+          "description": "— Patrick Mahomes threw for a bunch of yards. Travis Kelce caught a whole lot of his passes. And Kareem Hunt plowed into the end zone once again, sending a torrent of red fireworks flying over Arrowhead Stadium on Monday night.",
+          "type": "Recap",
+          "shortLinkText": "Patrick Mahomes throws for 331 yards, Derek Carr hurt as Chiefs shut down Saints for 26-13 victory"
+         }
+        ],
+        "id": "401671687",
+        "neutralSite": false,
+        "recent": false,
+        "attendance": 73592,
+        "startDate": "2024-10-08T00:15Z",
+        "status": {
+         "period": 4,
+         "displayClock": "0:00",
+         "isTBDFlex": false,
+         "clock": 0,
+         "type": {
+          "name": "STATUS_FINAL",
+          "description": "Final",
+          "id": "3",
+          "state": "post",
+          "completed": true,
+          "detail": "Final",
+          "shortDetail": "Final"
+         }
+        }
+       }
+      ],
+      "season": {
+       "year": 2024,
+       "type": 2,
+       "slug": "regular-season"
+      },
+      "links": [
+       {
+        "isExternal": false,
+        "shortText": "Gamecast",
+        "rel": [
+         "summary",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/game/_/gameId/401671687/saints-chiefs",
+        "text": "Gamecast",
+        "isPremium": false
+       },
+       {
+        "isExternal": false,
+        "shortText": "Box Score",
+        "rel": [
+         "boxscore",
+         "desktop",
+         "event"
+        ],
+        "language": "en-US",
+        "href": "https://www.espn.com/nfl/boxscore/_/gameId/401671687",
+        "text": "Box Score",
+        "isPremium": false
+       }
+      ],
+      "id": "401671687",
+      "shortName": "NO @ KC",
+      "status": {
+       "period": 4,
+       "displayClock": "0:00",
+       "clock": 0,
+       "type": {
+        "name": "STATUS_FINAL",
+        "description": "Final",
+        "id": "3",
+        "state": "post",
+        "completed": true,
+        "detail": "Final",
+        "shortDetail": "Final"
+       }
+      }
+     }
+    ]
+   }
+  },
+  "sortedLeagues": [],
+  "league": "nfl",
+  "activeDate": "20261222",
+  "title": "2024 NFL Schedule",
+  "description": "Visit ESPN to view the NFL Schedule for the current and previous seasons",
+  "root": "nfl",
+  "edition": "espn-en",
+  "pageTitle": "NFL",
+  "daysToShow": 7,
+  "canonical": "/nfl/schedule",
+  "sport": "football",
+  "parameters": {
+   "week": 5,
+   "year": 2024,
+   "seasontype": 2
+  },
+  "defaults": {
+   "week": 15,
+   "year": 2026,
+   "seasontype": 2
+  },
+  "calendar": [
+   {
+    "entries": [
+     {
+      "endDate": "2024-08-08T06:59Z",
+      "alternateLabel": "Hall of Fame Weekend",
+      "label": "Hall of Fame Weekend",
+      "detail": "Aug 1-7",
+      "value": "1",
+      "startDate": "2024-08-01T07:00Z"
+     },
+     {
+      "endDate": "2024-08-15T06:59Z",
+      "alternateLabel": "Preseason Week 1",
+      "label": "Preseason Week 1",
+      "detail": "Aug 8-14",
+      "value": "2",
+      "startDate": "2024-08-08T07:00Z"
+     }
+    ],
+    "endDate": "2024-09-05T06:59Z",
+    "label": "Preseason",
+    "value": "1",
+    "startDate": "2024-08-01T07:00Z"
+   },
+   {
+    "entries": [
+     {
+      "endDate": "2024-09-11T06:59Z",
+      "alternateLabel": "Week 1",
+      "label": "Week 1",
+      "detail": "Sep 5-10",
+      "value": "1",
+      "startDate": "2024-09-05T07:00Z"
+     },
+     {
+      "endDate": "2024-09-18T06:59Z",
+      "alternateLabel": "Week 2",
+      "label": "Week 2",
+      "detail": "Sep 11-17",
+      "value": "2",
+      "startDate": "2024-09-11T07:00Z"
+     }
+    ],
+    "endDate": "2025-01-08T07:59Z",
+    "label": "Regular Season",
+    "value": "2",
+    "startDate": "2024-09-05T07:00Z"
+   }
+  ],
+  "byeWeek": [
+   {
+    "shortDisplayName": "Lions",
+    "uid": "s:20~l:28~t:8",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/det.png",
+    "displayName": "Detroit Lions",
+    "name": "Lions",
+    "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png",
+    "location": "Detroit",
+    "links": [
+     {
+      "isExternal": false,
+      "rel": [
+       "clubhouse",
+       "desktop",
+       "team"
+      ],
+      "href": "https://www.espn.com/nfl/team/_/name/det/detroit-lions",
+      "text": "Clubhouse",
+      "isPremium": false
+     }
+    ],
+    "id": "8",
+    "abbreviation": "DET",
+    "isActive": true
+   },
+   {
+    "shortDisplayName": "Titans",
+    "uid": "s:20~l:28~t:10",
+    "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/ten.png",
+    "displayName": "Tennessee Titans",
+    "name": "Titans",
+    "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png",
+    "location": "Tennessee",
+    "links": [
+     {
+      "isExternal": false,
+      "rel": [
+       "clubhouse",
+       "desktop",
+       "team"
+      ],
+      "href": "https://www.espn.com/nfl/team/_/name/ten/tennessee-titans",
+      "text": "Clubhouse",
+      "isPremium": false
+     }
+    ],
+    "id": "10",
+    "abbreviation": "TEN",
+    "isActive": true
+   }
+  ],
+  "weekMap": {
+   "teamsOnBye": [
+    {
+     "shortDisplayName": "Lions",
+     "uid": "s:20~l:28~t:8",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/det.png",
+     "displayName": "Detroit Lions",
+     "name": "Lions",
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/det.png",
+     "location": "Detroit",
+     "links": [
+      {
+       "isExternal": false,
+       "rel": [
+        "clubhouse",
+        "desktop",
+        "team"
+       ],
+       "href": "https://www.espn.com/nfl/team/_/name/det/detroit-lions",
+       "text": "Clubhouse",
+       "isPremium": false
+      }
+     ],
+     "id": "8",
+     "abbreviation": "DET",
+     "isActive": true
+    },
+    {
+     "shortDisplayName": "Titans",
+     "uid": "s:20~l:28~t:10",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/ten.png",
+     "displayName": "Tennessee Titans",
+     "name": "Titans",
+     "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/ten.png",
+     "location": "Tennessee",
+     "links": [
+      {
+       "isExternal": false,
+       "rel": [
+        "clubhouse",
+        "desktop",
+        "team"
+       ],
+       "href": "https://www.espn.com/nfl/team/_/name/ten/tennessee-titans",
+       "text": "Clubhouse",
+       "isPremium": false
+      }
+     ],
+     "id": "10",
+     "abbreviation": "TEN",
+     "isActive": true
+    }
+   ],
+   "number": 5
+  },
+  "og_type": "website"
+ }
+}

@@ -313,3 +313,46 @@ def test_a_game_with_no_plays_yet_builds_empty_frames(monkeypatch: pytest.Monkey
         assert f[key].height == 0
         assert full[key].height > 0
     assert f["team_game_splits"].schema == full["team_game_splits"].schema
+
+
+@pytest.mark.parametrize("name", ["summary_nba.json", "nba_401766458.json.gz"])
+def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """ESPN left ``points_attempted`` empty on most NBA shots of 2020-21 to 2023-24: the column was there, the value not.
+
+    Read as "not a three" unless the text said so, those seasons lost 36,126 threes. An empty value now falls back to
+    the text and the location, one play at a time.
+    """
+    f = _frames(monkeypatch, "nba", name)
+    box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "three_point_field_goals_attempted").iter_rows())
+    # the text that names no three either ("misses 26-foot jumper", "jump shot"), as those seasons print it
+    text = pl.col("text").str.replace(r"(?i)three point ", "")
+    every, half = pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0
+    for lost, empty in ((every, None), (half, None), (every, 0)):  # 2021-22 has 1,975 zeros among the nulls
+        pbp = f["pbp"].with_columns(
+            pl.when(lost).then(empty).otherwise("points_attempted").alias("points_attempted"),
+            pl.when(lost).then(text).otherwise("text").alias("text"),
+        )
+        got = dict(gs.team_game_splits(pbp, league="nba").select("team_id", "fg3_fga").iter_rows())
+        assert got == box
+
+
+def test_a_frame_without_locations_still_reads_its_threes(monkeypatch: pytest.MonkeyPatch) -> None:
+    pbp = _frames(monkeypatch, "nba", "summary_nba.json")["pbp"]
+    bare = pbp.drop("x_legacy", "y_legacy")
+    assert bare.select(gs._three(bare)).to_series().sum() == pbp.select(gs._three(pbp)).to_series().sum() > 0
+
+
+def test_a_shot_placed_at_the_far_basket_is_not_a_three() -> None:
+    # WBB 2023-24, no points_attempted: Kate Martin's layup sits 84 feet from the hoop. Lowry's
+    # shot (NBA 2021-22, points_attempted 0) is a three by its spot
+    pbp = pl.DataFrame(
+        {
+            "text": ["Kate Martin made Layup. Assisted by Caitlin Clark.", "Kyle Lowry makes running pullup jump shot"],
+            "points_attempted": [None, 0],
+            "x_legacy": [-30.0, 10.0],
+            "y_legacy": [840.0, 250.0],
+        }
+    )
+    for dtype in (pl.Int32, pl.Float64, pl.String):
+        frame = pbp.with_columns(pl.col("points_attempted").cast(dtype))
+        assert frame.select(gs._three(frame)).to_series().to_list() == [False, True]

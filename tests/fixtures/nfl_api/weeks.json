@@ -1,0 +1,46 @@
+{
+ "weeks": [
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 18,
+   "byeTeams": [],
+   "dateBegin": "2025-01-01",
+   "dateEnd": "2025-01-08",
+   "weekType": "REG"
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 17,
+   "byeTeams": [],
+   "dateBegin": "2024-12-24",
+   "dateEnd": "2025-01-01",
+   "weekType": "REG"
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "week": 14,
+   "byeTeams": [
+    {
+     "id": "10400325-48de-3d6a-be29-8f829437f4c8",
+     "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/BAL",
+     "fullName": "Baltimore Ravens"
+    },
+    {
+     "id": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+     "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/DEN",
+     "fullName": "Denver Broncos"
+    }
+   ],
+   "dateBegin": "2024-12-04",
+   "dateEnd": "2024-12-11",
+   "weekType": "REG"
+  }
+ ],
+ "pagination": {
+  "limit": 20,
+  "token": null
+ }
+}

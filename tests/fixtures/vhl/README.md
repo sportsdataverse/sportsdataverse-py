@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [VHL fixtures (`www.vhlru.ru` + `online.vhlru.ru`, server-rendered HTML)](#vhl-fixtures-wwwvhlruru--onlinevhlruru-server-rendered-html)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -40,3 +41,15 @@ out of the live page (4.3 MB) on 2026-10-12 and wrapped in a minimal document: a
 **Capture records** (`captures/*.json`): copied verbatim from the maintainers' captures.
 These are the parsed records `vhl_runtime._get` returns (`return_parsed=False`), truncated to 3 rows
 per array; birth dates masked to `DD.MM.YYYY`.
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `game_info.json` | `vhl_game_info(game_id=899223, season=2026)` |
+| `goals.json` | `vhl_goals(game_id=899223, season=2026)` |
+| `pbp.json` | `vhl_pbp(game_id=899223, season=2026)` |

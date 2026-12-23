@@ -1,0 +1,148 @@
+[
+ {
+  "player_id": "0Oq6woOxQ6",
+  "team_id": "mKAqBBmqbg",
+  "minutes_played": 11962,
+  "shots_faced": 554,
+  "goals_conceded": 159,
+  "saves": 382,
+  "share_headed_shots": 0.1408,
+  "xgoals_gk_faced": 160.9079,
+  "goals_minus_xgoals_gk": -1.9079,
+  "goals_divided_by_xgoals_gk": 0.9881
+ },
+ {
+  "player_id": "0x5g1BmQ7O",
+  "team_id": "9z5k7Yg5A3",
+  "minutes_played": 879,
+  "shots_faced": 33,
+  "goals_conceded": 13,
+  "saves": 17,
+  "share_headed_shots": 0.2424,
+  "xgoals_gk_faced": 11.3395,
+  "goals_minus_xgoals_gk": 1.6605,
+  "goals_divided_by_xgoals_gk": 1.1464
+ },
+ {
+  "player_id": "0x5gP64wq7",
+  "team_id": [
+   "a2lqR4JMr0",
+   "WBLMvYAQxe"
+  ],
+  "minutes_played": 8394,
+  "shots_faced": 420,
+  "goals_conceded": 131,
+  "saves": 287,
+  "share_headed_shots": 0.15,
+  "xgoals_gk_faced": 138.868,
+  "goals_minus_xgoals_gk": -7.868,
+  "goals_divided_by_xgoals_gk": 0.9433
+ },
+ {
+  "player_id": "0x5gP9Jjq7",
+  "team_id": [
+   "19vQ2095K6",
+   "jYQJ8EW5GR",
+   "0KPqjA456v"
+  ],
+  "minutes_played": 3482,
+  "shots_faced": 175,
+  "goals_conceded": 66,
+  "saves": 106,
+  "share_headed_shots": 0.1657,
+  "xgoals_gk_faced": 58.3696,
+  "goals_minus_xgoals_gk": 7.6304,
+  "goals_divided_by_xgoals_gk": 1.1307
+ },
+ {
+  "player_id": "2lqRRj84qr",
+  "team_id": [
+   "mvzqoLZQap",
+   "kRQabn8MKZ",
+   "9z5k7Yg5A3",
+   "jYQJ8EW5GR"
+  ],
+  "minutes_played": 17815,
+  "shots_faced": 898,
+  "goals_conceded": 309,
+  "saves": 568,
+  "share_headed_shots": 0.1281,
+  "xgoals_gk_faced": 278.8726,
+  "goals_minus_xgoals_gk": 30.1274,
+  "goals_divided_by_xgoals_gk": 1.108
+ },
+ {
+  "player_id": "2lqRkj6AQr",
+  "team_id": "4wM42l4qjB",
+  "minutes_played": 25,
+  "shots_faced": 2,
+  "goals_conceded": 1,
+  "saves": 1,
+  "share_headed_shots": 0,
+  "xgoals_gk_faced": 0.9479,
+  "goals_minus_xgoals_gk": 0.0521,
+  "goals_divided_by_xgoals_gk": 1.055
+ },
+ {
+  "player_id": "2vQ1L20Oqr",
+  "team_id": [
+   "eVq3ya6MWO",
+   "kaDQ0wRqEv",
+   "a2lqRX2Mr0",
+   "zeQZkL1MKw",
+   "9z5k7Yg5A3"
+  ],
+  "minutes_played": 11787,
+  "shots_faced": 554,
+  "goals_conceded": 178,
+  "saves": 363,
+  "share_headed_shots": 0.1516,
+  "xgoals_gk_faced": 165.3655,
+  "goals_minus_xgoals_gk": 12.6345,
+  "goals_divided_by_xgoals_gk": 1.0764
+ },
+ {
+  "player_id": "7vQ7rmKYqD",
+  "team_id": "mvzqoLZQap",
+  "minutes_played": 141,
+  "shots_faced": 3,
+  "goals_conceded": 0,
+  "saves": 3,
+  "share_headed_shots": 0,
+  "xgoals_gk_faced": 0.1571,
+  "goals_minus_xgoals_gk": -0.1571,
+  "goals_divided_by_xgoals_gk": 0
+ },
+ {
+  "player_id": "9vQ2dZe15K",
+  "team_id": [
+   "vzqoOgNqap",
+   "Z2vQ1xlqrA",
+   "jYQJ19EqGR",
+   "YgOMngl5wN",
+   "X0Oq66zq6D",
+   "19vQ2095K6",
+   "mvzqoLZQap"
+  ],
+  "minutes_played": 14,
+  "shots_faced": 2,
+  "goals_conceded": 0,
+  "saves": 2,
+  "share_headed_shots": 0,
+  "xgoals_gk_faced": 0.3383,
+  "goals_minus_xgoals_gk": -0.3383,
+  "goals_divided_by_xgoals_gk": 0
+ },
+ {
+  "player_id": "EGMP2m4qaY",
+  "team_id": "19vQ2095K6",
+  "minutes_played": 0,
+  "shots_faced": 0,
+  "goals_conceded": 0,
+  "saves": 0,
+  "share_headed_shots": 0,
+  "xgoals_gk_faced": 0,
+  "goals_minus_xgoals_gk": 0,
+  "goals_divided_by_xgoals_gk": 0
+ }
+]

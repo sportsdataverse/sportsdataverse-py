@@ -83,26 +83,26 @@ GET /leaderboard/percentile-rankings — player percentile-ranking sliders (xwOB
 | `player_name` | String | Player name. |
 | `player_id` | Int64 | MLBAM player id. |
 | `year` | Int64 | Season year. |
-| `xwoba` | String | Expected wOBA. |
-| `xba` | String | Expected batting average. |
-| `xslg` | String | Expected slugging. |
-| `xiso` | String | Expected isolated power. |
-| `xobp` | String | Expected on-base percentage. |
-| `brl` | String | Barrels. |
-| `brl_percent` | String | Barrel rate (% of batted balls). |
-| `exit_velocity` | String | Exit velocity (mph). |
+| `xwoba` | Int64 | Expected wOBA. |
+| `xba` | Int64 | Expected batting average. |
+| `xslg` | Int64 | Expected slugging. |
+| `xiso` | Int64 | Expected isolated power. |
+| `xobp` | Int64 | Expected on-base percentage. |
+| `brl` | Int64 | Barrels. |
+| `brl_percent` | Int64 | Barrel rate (% of batted balls). |
+| `exit_velocity` | Int64 | Exit velocity (mph). |
 | `max_ev` | Int64 | Max ev. |
-| `hard_hit_percent` | String | Hard-hit rate (95+ mph EV). |
-| `k_percent` | String | Strikeout rate. |
-| `bb_percent` | String | Walk rate. |
-| `whiff_percent` | String | Whiff rate (swings and misses / swings). |
-| `chase_percent` | String | Chase rate. |
-| `arm_strength` | Int64 | Arm strength (mph, top throws). |
+| `hard_hit_percent` | Int64 | Hard-hit rate (95+ mph EV). |
+| `k_percent` | Int64 | Strikeout rate. |
+| `bb_percent` | Int64 | Walk rate. |
+| `whiff_percent` | Int64 | Whiff rate (swings and misses / swings). |
+| `chase_percent` | Int64 | Chase rate. |
+| `arm_strength` | Float64 | Arm strength (mph, top throws). |
 | `sprint_speed` | Int64 | Sprint speed (ft/sec, top 50% of competitive runs). |
-| `oaa` | Int64 | Outs Above Average. |
-| `bat_speed` | String | Bat speed (mph). |
-| `squared_up_rate` | String | Squared up rate. |
-| `swing_length` | String | Swing length (ft, head travel). |
+| `oaa` | Float64 | Outs Above Average. |
+| `bat_speed` | Float64 | Bat speed (mph). |
+| `squared_up_rate` | Float64 | Squared up rate. |
+| `swing_length` | Float64 | Swing length (ft, head travel). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -148,7 +148,7 @@ GET /leaderboard/sprint_speed — sprint-speed (ft/sec) leaderboard.
 | `position` | String | Position. |
 | `age` | Int64 | Player age. |
 | `competitive_runs` | Int64 | Competitive runs (qualifying sprint-speed runs). |
-| `bolts` | Int64 | Bolts. |
+| `bolts` | Float64 | Bolts. |
 | `hp_to_1b` | Float64 | Home-to-first time (s). |
 | `sprint_speed` | Float64 | Sprint speed (ft/sec, top 50% of competitive runs). |
 
@@ -267,8 +267,8 @@ GET /leaderboard/bat-tracking — bat-tracking (swing speed / squared-up) leader
 | `swing_length` | Float64 | Swing length (ft, head travel). |
 | `swords` | Int64 | Swords. |
 | `batter_run_value` | Float64 | Batter run value. |
-| `whiffs` | String | Whiffs. |
-| `whiff_per_swing` | String | Whiff per swing. |
+| `whiffs` | Int64 | Whiffs. |
+| `whiff_per_swing` | Float64 | Whiff per swing. |
 | `batted_ball_events` | Int64 | Batted ball events. |
 | `batted_ball_event_per_swing` | Float64 | Batted ball event per swing. |
 
@@ -424,17 +424,17 @@ GET /leaderboard/swing-take — swing/take run-value leaderboard.
 
 | col_name | type | description |
 |---|---|---|
-| `year` | String | Season year. |
+| `year` | Int64 | Season year. |
 | `last_name, first_name` | String | Last name, first name. |
-| `player_id` | String | MLBAM player id. |
-| `team_id` | String | MLBAM team id. |
-| `pa` | String | Plate appearances. |
-| `pitches` | String | Pitches. |
-| `runs_all` | String | Runs all. |
-| `runs_heart` | String | Runs heart. |
-| `runs_shadow` | String | Runs shadow. |
-| `runs_chase` | String | Runs chase. |
-| `runs_waste` | String | Runs waste. |
+| `player_id` | Int64 | MLBAM player id. |
+| `team_id` | Int64 | MLBAM team id. |
+| `pa` | Int64 | Plate appearances. |
+| `pitches` | Int64 | Pitches. |
+| `runs_all` | Float64 | Runs all. |
+| `runs_heart` | Float64 | Runs heart. |
+| `runs_shadow` | Float64 | Runs shadow. |
+| `runs_chase` | Float64 | Runs chase. |
+| `runs_waste` | Float64 | Runs waste. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -485,7 +485,7 @@ GET /leaderboard/statcast — exit velocity & barrels leaderboard.
 | `gb` | Float64 | Gb. |
 | `max_distance` | Int64 | Max distance. |
 | `avg_distance` | Int64 | Avg distance. |
-| `avg_hr_distance` | Int64 | Avg hr distance. |
+| `avg_hr_distance` | Float64 | Avg hr distance. |
 | `ev95plus` | Int64 | Ev95plus. |
 | `ev95percent` | Float64 | Ev95percent. |
 | `barrels` | Int64 | Barrels. |
@@ -750,7 +750,7 @@ GET /leaderboard/pitch-movement — pitch-movement leaderboard.
 | `team_name` | String | Team name. |
 | `team_name_abbrev` | String | Team name abbrev. |
 | `pitch_hand` | String | Pitcher handedness (R/L). |
-| `avg_speed` | Int64 | Average pitch velocity (mph). |
+| `avg_speed` | Float64 | Average pitch velocity (mph). |
 | `pitches_thrown` | Int64 | Pitches thrown. |
 | `total_pitches` | Int64 | Total pitches. |
 | `pitches_per_game` | Float64 | Pitches per game. |
@@ -858,15 +858,15 @@ GET /leaderboard/active-spin — active-spin leaderboard. A bare year is Savant'
 | `entity_name` | String | Player (or team) entity name. |
 | `entity_id` | Int64 | MLBAM id of the player/team entity. |
 | `pitch_hand` | String | Pitcher handedness (R/L). |
-| `active_spin_fourseam` | String | Active spin fourseam. |
+| `active_spin_fourseam` | Float64 | Active spin fourseam. |
 | `active_spin_sinker` | Float64 | Active spin sinker. |
 | `active_spin_cutter` | Float64 | Active spin cutter. |
 | `active_spin_changeup` | Float64 | Active spin changeup. |
-| `active_spin_splitter` | String | Active spin splitter. |
-| `active_spin_curve` | String | Active spin curve. |
+| `active_spin_splitter` | Float64 | Active spin splitter. |
+| `active_spin_curve` | Float64 | Active spin curve. |
 | `active_spin_slider` | Float64 | Active spin slider. |
 | `active_spin_sweeper` | Float64 | Active spin sweeper. |
-| `active_spin_slurve` | String | Active spin slurve. |
+| `active_spin_slurve` | Float64 | Active spin slurve. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1084,18 +1084,18 @@ GET /leaderboard/outs_above_average — Outs Above Average (OAA) fielding leader
 | col_name | type | description |
 |---|---|---|
 | `last_name, first_name` | String | Last name, first name. |
-| `player_id` | String | MLBAM player id. |
+| `player_id` | Int64 | MLBAM player id. |
 | `display_team_name` | String | Team display name. |
-| `year` | String | Season year. |
+| `year` | Int64 | Season year. |
 | `primary_pos_formatted` | String | Primary position (formatted). |
-| `fielding_runs_prevented` | String | Fielding Run Value (runs). |
-| `outs_above_average` | String | Outs Above Average. |
-| `outs_above_average_infront` | String | Outs above average infront. |
-| `outs_above_average_lateral_toward3bline` | String | Outs above average lateral toward3bline. |
-| `outs_above_average_lateral_toward1bline` | String | Outs above average lateral toward1bline. |
-| `outs_above_average_behind` | String | Outs above average behind. |
-| `outs_above_average_rhh` | String | Outs above average rhh. |
-| `outs_above_average_lhh` | String | Outs above average lhh. |
+| `fielding_runs_prevented` | Int64 | Fielding Run Value (runs). |
+| `outs_above_average` | Int64 | Outs Above Average. |
+| `outs_above_average_infront` | Int64 | Outs above average infront. |
+| `outs_above_average_lateral_toward3bline` | Int64 | Outs above average lateral toward3bline. |
+| `outs_above_average_lateral_toward1bline` | Int64 | Outs above average lateral toward1bline. |
+| `outs_above_average_behind` | Int64 | Outs above average behind. |
+| `outs_above_average_rhh` | Int64 | Outs above average rhh. |
+| `outs_above_average_lhh` | Int64 | Outs above average lhh. |
 | `actual_success_rate_formatted` | String | Actual success rate formatted. |
 | `adj_estimated_success_rate_formatted` | String | Adj estimated success rate formatted. |
 | `diff_success_rate_formatted` | String | Diff success rate formatted. |
@@ -1192,7 +1192,7 @@ GET /leaderboard/outfield_jump — outfielder jump leaderboard.
 | `year` | Int64 | Season year. |
 | `outs_above_average` | Int64 | Outs Above Average. |
 | `outs_per_play` | Float64 | Outs per play. |
-| `rel_league_burst_distance` | Int64 | Rel league burst distance. |
+| `rel_league_burst_distance` | Float64 | Rel league burst distance. |
 | `rel_league_reaction_distance` | Float64 | Rel league reaction distance. |
 | `rel_league_routing_distance` | Float64 | Rel league routing distance. |
 | `rel_league_bootup_distance` | Float64 | Rel league bootup distance. |
@@ -1238,23 +1238,23 @@ GET /leaderboard/catch_probability — outfielder catch-probability leaderboard.
 | col_name | type | description |
 |---|---|---|
 | `last_name, first_name` | String | Last name, first name. |
-| `player_id` | String | MLBAM player id. |
-| `oaa` | String | Outs Above Average. |
-| `n_fieldout_5stars` | String | 5-star (hardest) plays made. |
-| `n_opp_5stars` | String | 5-star play opportunities. |
-| `n_5star_percent` | String | Number of 5star rate. |
-| `n_fieldout_4stars` | String | Number of fieldout 4stars. |
-| `n_opp_4stars` | String | Number of opp 4stars. |
-| `n_4star_percent` | String | Number of 4star rate. |
-| `n_fieldout_3stars` | String | Number of fieldout 3stars. |
-| `n_opp_3stars` | String | Number of opp 3stars. |
-| `n_3star_percent` | String | Number of 3star rate. |
-| `n_fieldout_2stars` | String | Number of fieldout 2stars. |
-| `n_opp_2stars` | String | Number of opp 2stars. |
-| `n_2star_percent` | String | Number of 2star rate. |
-| `n_fieldout_1stars` | String | Number of fieldout 1stars. |
-| `n_opp_1stars` | String | Number of opp 1stars. |
-| `n_1star_percent` | String | Number of 1star rate. |
+| `player_id` | Int64 | MLBAM player id. |
+| `oaa` | Int64 | Outs Above Average. |
+| `n_fieldout_5stars` | Int64 | 5-star (hardest) plays made. |
+| `n_opp_5stars` | Int64 | 5-star play opportunities. |
+| `n_5star_percent` | Float64 | Number of 5star rate. |
+| `n_fieldout_4stars` | Int64 | Number of fieldout 4stars. |
+| `n_opp_4stars` | Int64 | Number of opp 4stars. |
+| `n_4star_percent` | Float64 | Number of 4star rate. |
+| `n_fieldout_3stars` | Int64 | Number of fieldout 3stars. |
+| `n_opp_3stars` | Int64 | Number of opp 3stars. |
+| `n_3star_percent` | Float64 | Number of 3star rate. |
+| `n_fieldout_2stars` | Int64 | Number of fieldout 2stars. |
+| `n_opp_2stars` | Int64 | Number of opp 2stars. |
+| `n_2star_percent` | Float64 | Number of 2star rate. |
+| `n_fieldout_1stars` | Int64 | Number of fieldout 1stars. |
+| `n_opp_1stars` | Int64 | Number of opp 1stars. |
+| `n_1star_percent` | Float64 | Number of 1star rate. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1310,14 +1310,14 @@ GET /leaderboard/arm-strength — fielder arm-strength leaderboard.
 | `total_throws_of` | Int64 | Total throws of. |
 | `max_arm_strength` | Float64 | Max arm strength (mph). |
 | `arm_1b` | Float64 | Arm 1b. |
-| `arm_2b` | String | Arm 2b. |
-| `arm_3b` | String | Arm 3b. |
-| `arm_ss` | String | Arm ss. |
-| `arm_lf` | String | Arm lf. |
-| `arm_cf` | String | Arm cf. |
-| `arm_rf` | String | Arm rf. |
-| `arm_inf` | String | Arm inf. |
-| `arm_of` | String | Arm of. |
+| `arm_2b` | Float64 | Arm 2b. |
+| `arm_3b` | Float64 | Arm 3b. |
+| `arm_ss` | Float64 | Arm ss. |
+| `arm_lf` | Float64 | Arm lf. |
+| `arm_cf` | Float64 | Arm cf. |
+| `arm_rf` | Float64 | Arm rf. |
+| `arm_inf` | Float64 | Arm inf. |
+| `arm_of` | Float64 | Arm of. |
 | `arm_overall` | Float64 | Arm overall. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -1419,7 +1419,7 @@ GET /leaderboard/catcher-framing — catcher framing leaderboard.
 | `rv_12` | Int64 | Rv 12. |
 | `pct_12` | Float64 | Pct 12. |
 | `rv_13` | Int64 | Rv 13. |
-| `pct_13` | Int64 | Pct 13. |
+| `pct_13` | Float64 | Pct 13. |
 | `rv_14` | Int64 | Rv 14. |
 | `pct_14` | Float64 | Pct 14. |
 | `rv_16` | Int64 | Rv 16. |

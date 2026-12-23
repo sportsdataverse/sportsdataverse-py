@@ -1,0 +1,46 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/circuits/601?lang=en&region=us",
+ "id": "601",
+ "fullName": "Melbourne Grand Prix Circuit",
+ "address": {
+  "city": "Melbourne",
+  "country": "Australia"
+ },
+ "type": "Street",
+ "length": "5.303 km",
+ "distance": "307.574 km",
+ "laps": 58,
+ "turns": 16,
+ "direction": "Clockwise",
+ "established": 1996,
+ "fastestLapDriver": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/5498?lang=en&region=us"
+ },
+ "fastestLapTime": "1:19.813",
+ "fastestLapYear": 2024,
+ "track": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/venues/241?lang=en&region=us"
+ },
+ "diagrams": [
+  {
+   "href": "https://a.espncdn.com/i/venues/f1/circuit/241.svg",
+   "width": 2000,
+   "height": 1125,
+   "alt": "",
+   "rel": [
+    "full",
+    "circuit"
+   ]
+  },
+  {
+   "href": "https://a.espncdn.com/i/venues/f1/circuit/241.jpg",
+   "width": 2000,
+   "height": 1125,
+   "alt": "",
+   "rel": [
+    "full",
+    "circuit"
+   ]
+  }
+ ]
+}

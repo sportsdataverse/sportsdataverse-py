@@ -178,10 +178,23 @@ def _linked_flags(desc: pl.Expr) -> list[pl.Expr]:
     nonfinal_ft = missed_ft & (pl.col("ft_number") < pl.col("ft_attempts")).fill_null(False)
     last_nonfinal = pl.when(miss).then(nonfinal_ft).forward_fill().over("game_id", **by_order)
     reb = pl.col("is_rebound")
+    # The feed can list a rebound before its miss. The player's own "(Off:1 Def:4)" count settles the side when only
+    # one of the two went up. Rows of one instant can repeat the later count, so it is read against the last
+    # different one.
+    mine = {"partition_by": ["game_id", "person_id", "is_rebound"], "order_by": "order_index"}
+    went_up = []
+    for side in ("Off", "Def"):
+        count = desc.str.extract(side + r":(\d+)").cast(pl.Int32)
+        before = count.shift(1).over(**mine)
+        both = desc.str.extract(r"(\(Off:\d+ Def:\d+\))")
+        changed = both != both.shift(1).over(**mine)
+        base = pl.when(before.is_null()).then(0).when(changed).then(before).forward_fill().over(**mine)
+        went_up.append((count > base).fill_null(False))
+    own = pl.when(went_up[0] & ~went_up[1]).then(True).when(went_up[1] & ~went_up[0]).then(False)
     return [
         (pl.col("is_missed_shot") & _ahead("is_block").fill_null(False)).alias("is_blocked"),
         (pl.col("is_turnover") & _ahead("is_steal").fill_null(False)).alias("is_live_ball_turnover"),
-        (reb & (pl.col("_team") == last_team)).fill_null(False).alias("is_offensive_rebound"),
+        (reb & pl.coalesce(own, pl.col("_team") == last_team)).fill_null(False).alias("is_offensive_rebound"),
         (reb & last_nonfinal).fill_null(False).alias("is_deadball_rebound"),
     ]
 

@@ -1,0 +1,36 @@
+{
+  "capture": {
+    "game_id": 400937492,
+    "season": 2017,
+    "odds_source": "core_odds_api",
+    "game_spread": -6.5,
+    "over_under": 53.5,
+    "home_favorite": true,
+    "game_spread_available": true,
+    "odds_full": {
+      "items": [
+        {
+          "provider": {
+            "name": "Caesars Sportsbook"
+          },
+          "spread": -6.0,
+          "overUnder": 53.0
+        }
+      ]
+    }
+  },
+  "summary": {
+    "header": {
+      "competitions": [
+        {
+          "status": {
+            "type": {
+              "name": "STATUS_POSTPONED"
+            }
+          }
+        }
+      ]
+    },
+    "drives": {}
+  }
+}

@@ -39,7 +39,7 @@ Games of one day of one competition and division: schedule keys, clubs, scores, 
 | `tab` | Int64 | Division tab: 1 = B1, 2 = B2, 3 = B3. |
 | `event` | Int64 | Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. |
 | `schedule_key` | Int64 | B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every season). The {schedule_key} every game wrapper takes and the schedule page's list-item id. |
-| `date` | String | Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START year). |
+| `date` | Date | Local game date, derived from the requested month and day (September to June; months 7-12 fall in the season's START year). |
 | `round_label` | String | Round label as printed, 第N節 (round N); playoffs print other labels. |
 | `round` | Int64 | Round number parsed from round_label; null when the label is not 第N節. |
 | `home_team_id` | String | Home club TeamID as text, mapped from the page's club filter. B.LEAGUE TeamID as text (key space: B.LEAGUE clubs, stable across seasons AND club renames: 703 = Tochigi Brex in 2016-17 = Utsunomiya Brex in 2025-26). The feed sends a string on v2 and an integer on v1; both are text here. Not a player id. |
@@ -182,7 +182,7 @@ Game days of the requested month for the competition.
 | `season` | Int64 | Season END year (2026 = 2025-26), the feed's Year (the START year) plus one. |
 | `tab` | Int64 | Division tab: 1 = B1, 2 = B2, 3 = B3. |
 | `event` | Int64 | Competition type of the page: 2 B1 league, 3 B1 Championship, 4 B1 relegation playoffs, 5 all-star, 7 B2 league, 8 B2 playoffs, 11 B1-B2 promotion/relegation, 15 B3 league, 32 B3 playoffs. |
-| `date` | String | Local date of a game day in the requested month (a date strip entry). |
+| `date` | Date | Local date of a game day in the requested month (a date strip entry). |
 
 **`return_parsed=False`** — the raw body (`dict`): the game context (`Game`, `PlayByPlays`, `HomeBoxscores`, `AwayBoxscores`, `Summaries` and on v1 `Leaders`, `Points`) stamped `_request` (`schedule_key`, `feed`), or the schedule / standings page record.
 

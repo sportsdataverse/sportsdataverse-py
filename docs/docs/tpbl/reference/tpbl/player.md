@@ -90,7 +90,7 @@ A player's game log in one division: one row per game played, with that game's w
 | `home_score` | Int64 | Home team final score in the game. |
 | `away_score` | Int64 | Away team final score in the game. |
 | `venue` | String | Venue name in Traditional Chinese (the API's game location). |
-| `tipoff` | String | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
+| `tipoff` | Datetime | Scheduled tip-off as a naive timestamp (no zone). Taiwan local date and time (UTC+8 by every tip-off seen; the API sends no zone). |
 | `periods_played` | Int64 | Number of quarters in which the player was on court in this game. |
 | `score` | Int64 | Points scored by the player in the game of this row (accumulated_stats of a one-game row is that game's total). |
 | `rebounds` | Int64 | Total rebounds by the player in the game of this row (accumulated_stats of a one-game row is that game's total) (offensive + defensive). |
