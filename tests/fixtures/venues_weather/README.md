@@ -21,6 +21,8 @@ answer to the request the code sends. No file was edited except the station list
 | `mos_KBUF_LAV_before_20230115T18Z.csv` | IEM `mos.py`, `KBUF`, `LAV` (LAMP), runs 2023-01-15 12Z to 18Z (IEM keeps only 12Z and 18Z this far back) |
 | `mos_KBUF_NBS_before_20230115T18Z.csv` | IEM `mos.py`, `KBUF`, `NBS` (NBM), runs 2023-01-14 18Z to 2023-01-15 18Z (01/07/13/19Z kept) |
 | `mos_EGLC_GFS_before_20231008T1330Z.csv` | IEM `mos.py`, `EGLC`, `GFS`: header only, no MOS abroad |
+| `asos_KLRY_20231029T20_21Z.csv` | IEM `asos.py`, station `KLRY`, 2023-10-29 20:00-21:00Z (Chiefs at Broncos, kickoff 20:25Z); captured 2026-12-23 |
+| `asos_KBJC_20231029T20_21Z.csv` | IEM `asos.py`, station `KBJC`, the same hour; captured 2026-12-23 |
 | `ghcnh_station_list_trimmed.csv` | NCEI `ghcnh-station-list.csv` (38,870 rows), trimmed |
 
 Note: IEM's `mos.py` treats `ets` as inclusive, so each MOS file holds the run whose model cycle
@@ -44,12 +46,17 @@ Source: Google ARCO-ERA5 (`gs://gcp-public-data-arco-era5`), Copernicus ERA5, CC
 ECMWF is responsible for any use that may be made of the Copernicus information or data it contains."
 
 **Station list trim.** The header plus every row (with or without an ICAO id) within 25 km of
-Highmark Stadium (42.7738, -78.7870), Tottenham Hotspur Stadium (51.6043, -0.0664) or Lambeau Field
-(44.5013, -88.0622), and every ICAO row within 150 km of them: 103 rows, 88 with an ICAO id. Rows are
-byte-for-byte copies in their original order. Because every ICAO station within 150 km of each venue is
+Highmark Stadium (42.7738, -78.7870), Tottenham Hotspur Stadium (51.6043, -0.0664), Lambeau Field
+(44.5013, -88.0622) or Empower Field at Mile High (39.74389, -105.02), and every ICAO row within 150 km of
+them: 142 rows, 118 with an ICAO id. The 39 Denver rows were added on 2026-12-23 from that day's list, which
+still held the other 103 unchanged. Rows are byte-for-byte copies in their original order. Because every ICAO station within 150 km of each venue is
 kept, the nearest stations found in the trimmed file are the nearest in the full list. The rows without
 an ICAO id near Highmark (3) and Tottenham (5) are closer than the nearest airport, which is what the
 ICAO filter test relies on.
+
+**A reused id.** `LRY` was Lowry AFB in Denver, where GHCNh still places it (10.7 km from the stadium). IEM's `LRY`
+is Harrisonville, Missouri, 918 km away: its reports carry their own position, which is what the reused-id test
+relies on.
 
 Sources: NOAA NCEI GHCNh station metadata (CC0); IEM ASOS and MOS archives for US stations (NWS / FAA
 public-domain products; IEM asks for attribution). No non-US observation is committed: those fall under
