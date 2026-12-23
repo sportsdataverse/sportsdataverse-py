@@ -49,6 +49,15 @@ columns:
 - name: goalie_last
   type: character
   description: ''
+- name: goalie_out_id
+  type: integer
+  description: ''
+- name: goalie_out_first
+  type: character
+  description: ''
+- name: goalie_out_last
+  type: character
+  description: ''
 - name: home_win
   type: character
   description: ''

@@ -73,6 +73,10 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
     if isinstance(return_as_pandas, str):
         raise TypeError(f"{{ ld.fn }}: return_as_pandas got the string {return_as_pandas!r}; pass season_type= by keyword")
 {% endif %}
+{% if ld.season_hook %}
+    from {{ ld.season_hook[0] }} import {{ ld.season_hook[1] }}  # deferred: the hook may call this module
+
+{% endif %}
     frames, missing = [], []
     for season in _as_season_list(seasons):
 {% if ld.min_season %}
@@ -101,6 +105,9 @@ def {{ ld.fn }}(seasons, return_as_pandas: bool = False):
         # copy of id, right after it). Per season, so a season that ships its own play_id keeps it
         # and an older one without it still gets one.
         df = _with_play_id(df)
+{% endif %}
+{% if ld.season_hook %}
+        df = {{ ld.season_hook[1] }}(df, season)
 {% endif %}
         frames.append(df)
     if missing:

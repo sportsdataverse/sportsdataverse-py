@@ -1763,6 +1763,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "goalie_id": pl.Int64,
         "goalie_first": pl.String,
         "goalie_last": pl.String,
+        "goalie_out_id": pl.Int64,
+        "goalie_out_first": pl.String,
+        "goalie_out_last": pl.String,
         "home_win": pl.String,
         "player_team_id": pl.Int64,
         "event_type": pl.String,
@@ -11501,6 +11504,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "post_on_first_id": pl.Int64,
         "post_on_second_id": pl.Int64,
         "post_on_third_id": pl.Int64,
+        "game_type": pl.String,
     },
     "loader_schemas:load_mlb_pitches": {
         "game_pk": pl.Int64,

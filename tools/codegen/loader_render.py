@@ -164,6 +164,7 @@ class _LoaderView:
         self.id_int32 = ld.id_int32
         self.column_aliases = ld.column_aliases
         self.post_hook = tuple(ld.post_hook.split(":")) if ld.post_hook else None
+        self.season_hook = tuple(ld.season_hook.split(":")) if ld.season_hook else None
         self.play_id_from_id = ld.play_id_from_id
         # (season_type, absolute url) for every non-default season type; the default reads abs_url.
         self.season_types = [(name, f"{bases[ld.base]}{url}") for name, url in ld.season_types.items()]
