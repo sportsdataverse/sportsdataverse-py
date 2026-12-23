@@ -262,6 +262,8 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> Dict[s
             continue
         elif key == "match" and isinstance(value, str):
             out["rosetta_match_id"] = value
+        elif key in ("team", "player") and isinstance(value, str):  # not expanded: the bare DataCore id
+            out[f"{name}_id"] = value or None
         elif isinstance(value, dict):
             out.update(_flatten(value, name + "_", base=leaf))
         elif isinstance(value, list):
@@ -931,6 +933,11 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     home = (match.get("home_team") or {}).get("external_id") or (match.get("home_team") or {}).get("id")
     team_id = team.get("external_id") or team.get("id") or None
     person = e.get("personId") or player.get("external_id") or None
+    bare = e.get("player")
+    if isinstance(bare, str) and bare:
+        # NBL1 2021-22 sends the player as an id alone. NBL 2020-23 stamps one placeholder id (as ``player`` AND
+        # ``personId``) on the clock, period and team events no player owns.
+        person = None if person == bare else bare
     return {
         "match_id": e.get("fixtureId") or _match_id(match),
         "rosetta_match_id": e.get("match") if isinstance(e.get("match"), str) else None,
