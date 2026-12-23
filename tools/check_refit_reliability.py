@@ -862,10 +862,10 @@ def fill_grid(summary: pl.DataFrame) -> pl.DataFrame:
 
 
 def gate_in_use(league: str, metric: str, part: str) -> tuple[float, str] | None:
-    """The sample a published rank needs, and what it counts; None for a metric with no such minimum."""
+    """The sample a published rank needs, and what it counts; None if no minimum ranks it (college RAPM)."""
     if metric == "factor":
         return (400.0 if league == "nba" else 200.0), "offense + defense"
-    if metric in ("rapm", "spm", "adj_rapm", "reml_rapm") and (metric == "rapm" or league in LEAGUE_ID):
+    if metric in ("rapm", "spm", "adj_rapm", "reml_rapm") and league in LEAGUE_ID:
         key, unit = {"off": ("off_rtg_on", "offense"), "def": ("def_rtg_on", "defense")}.get(
             part, ("net_rtg_on", "offense + defense")
         )

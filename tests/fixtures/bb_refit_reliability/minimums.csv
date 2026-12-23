@@ -1,16 +1,4 @@
 league,provider,era,span,metric,part,minimum,unit,half_signal,r_at_minimum
-mbb,NCAA,2011-2015,through 2024,rapm,off,530.0,offense,935.683,0.3616
-mbb,NCAA,2011-2015,through 2024,rapm,def,750.0,defense,1107.199,0.4038
-mbb,NCAA,2011-2015,through 2024,rapm,total,1100.0,offense + defense,1474.272,0.4273
-mbb,NCAA,2016-2019,through 2024,rapm,off,530.0,offense,982.5345,0.3504
-mbb,NCAA,2016-2019,through 2024,rapm,def,750.0,defense,1255.3078,0.374
-mbb,NCAA,2016-2019,through 2024,rapm,total,1100.0,offense + defense,1513.9657,0.4208
-mbb,NCAA,2020-2026,through 2024,rapm,off,530.0,offense,1222.2008,0.3025
-mbb,NCAA,2020-2026,through 2024,rapm,def,750.0,defense,1315.7665,0.3631
-mbb,NCAA,2020-2026,through 2024,rapm,total,1100.0,offense + defense,1717.7126,0.3904
-mbb,NCAA,2020-2026,test,rapm,off,530.0,offense,1193.8823,0.3074
-mbb,NCAA,2020-2026,test,rapm,def,750.0,defense,1275.6328,0.3703
-mbb,NCAA,2020-2026,test,rapm,total,1100.0,offense + defense,1764.2808,0.384
 nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,off,1700.0,offense,2756.1942,0.3815
 nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,def,1600.0,defense,2681.0768,0.3737
 nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,total,3100.0,offense + defense,5328.2936,0.3678
@@ -77,18 +65,6 @@ nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_tov,400.0,offense + defen
 nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_orb,400.0,offense + defense,inf,0.0
 nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_ftr,400.0,offense + defense,inf,0.0
 nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_other,400.0,offense + defense,5149.1252,0.0721
-wbb,NCAA,2011-2015,through 2024,rapm,off,240.0,offense,518.7536,0.3163
-wbb,NCAA,2011-2015,through 2024,rapm,def,590.0,defense,817.0544,0.4193
-wbb,NCAA,2011-2015,through 2024,rapm,total,600.0,offense + defense,856.5277,0.4119
-wbb,NCAA,2016-2019,through 2024,rapm,off,240.0,offense,482.6202,0.3321
-wbb,NCAA,2016-2019,through 2024,rapm,def,590.0,defense,820.0124,0.4184
-wbb,NCAA,2016-2019,through 2024,rapm,total,600.0,offense + defense,799.892,0.4286
-wbb,NCAA,2020-2026,through 2024,rapm,off,240.0,offense,501.1246,0.3238
-wbb,NCAA,2020-2026,through 2024,rapm,def,590.0,defense,867.4929,0.4048
-wbb,NCAA,2020-2026,through 2024,rapm,total,600.0,offense + defense,830.0301,0.4196
-wbb,NCAA,2020-2026,test,rapm,off,240.0,offense,501.0413,0.3239
-wbb,NCAA,2020-2026,test,rapm,def,590.0,defense,904.0585,0.3949
-wbb,NCAA,2020-2026,test,rapm,total,600.0,offense + defense,806.2788,0.4267
 wnba,NBA Stats,1997-2005,through 2024,rapm,off,610.0,offense,1369.6348,0.3081
 wnba,NBA Stats,1997-2005,through 2024,rapm,def,1200.0,defense,inf,0.0
 wnba,NBA Stats,1997-2005,through 2024,rapm,total,1600.0,offense + defense,2591.9445,0.3817

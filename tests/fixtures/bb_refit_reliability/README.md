@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [Basketball reliability with the model refitted in each half](#basketball-reliability-with-the-model-refitted-in-each-half)
+  - [Answer](#answer)
   - [Files](#files)
   - [Rules, set before scoring](#rules-set-before-scoring)
   - [Eras](#eras)
@@ -21,6 +22,22 @@ judged on, is its split-half reliability wrong? Each metric is computed twice on
 - `refit`: everything estimated from the games is estimated again inside each half.
 
 The tool's docstring says what that means for each metric. Method after Guan, Zhou and Wang (2026, arXiv 2612.33974).
+
+## Answer
+
+From 2025 and 2026, overall ratings (`verdicts.csv`; reliability of half a season, `once` then `refit`):
+
+| Rating | NBA 2025 | NBA 2026 | WNBA 2025 | WNBA 2026 | Verdict |
+|---|---|---|---|---|---|
+| Adjusted RAPM | 0.68, 0.60 | 0.65, 0.57 | 0.71, 0.60 | 0.77, 0.57 | down in both leagues |
+| Box-prior RAPM | 0.79, 0.70 | 0.77, 0.67 | 0.82, 0.74 | 0.84, 0.74 | down in both leagues |
+| WAR from adjusted RAPM | 0.96, 0.74 | 0.96, 0.72 | 0.95, 0.80 | 0.95, 0.79 | down in both leagues |
+| SPM | 0.86, 0.81 | 0.84, 0.81 | 0.84, 0.60 | 0.86, 0.75 | NBA unclear, WNBA down |
+| Plain RAPM | 0.43, 0.47 | 0.31, 0.43 | 0.19, 0.43 | 0.28, 0.45 | NBA unclear, WNBA and college up |
+
+Four-factor RAPM, shooter talent and the on-court control did not move anywhere. For plain RAPM `once` is a way nobody
+here uses: `nba_model_validation.reliability` already refits each half. The WAR range test uses one of the three ratings
+that the published `war` averages.
 
 ## Files
 
