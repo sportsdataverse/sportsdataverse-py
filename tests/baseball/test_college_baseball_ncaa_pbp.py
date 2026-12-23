@@ -708,6 +708,57 @@ def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str,
             "Urban,Joey out at home, c unassisted after advancing on wild pitch.",
             {"batter": "Urban,Joey", "play_type": "out", "is_out": True, "outs_on_play": 1},
         ),
+        # the batter reached: both outs are the runners' (12 seasons)
+        (
+            "2012",
+            "Cooperstone reached on a fielders choice, grounded into double play 3b to 2b (2-2 FBFB) Green, Gavin out on the "
+            "play Alexander out on the play.",
+            {"play_type": "double_play", "is_out": False, "is_double_play": True, "outs_on_play": 2},
+        ),
+        (
+            "2022",
+            "Rappoli reached on a fielder's choice, grounded into double play 3b to 2b to 1b to ss (1-0 B)3a Brasher out on "
+            "the play3a Marra out on the play.",
+            {"play_type": "double_play", "is_out": False, "outs_on_play": 2},
+        ),
+        (
+            "2017",
+            "HANSON, J. grounded into triple play 3b to ss to 1b (0-0): PALACE, N. out on the play: JACOB, C. out on the play.",
+            {"batter": "HANSON, J.", "play_type": "groundout", "hit_trajectory": "ground", "outs_on_play": 3},
+        ),
+        (
+            "2013",
+            "Maezes out at third c to 3b, stole third.",
+            {"batter": "Maezes", "play_type": "out", "outs_on_play": 1, "runners_advanced": []},
+        ),
+        (
+            "2026",
+            "Markham,Houston advanced from first base to third base on a throwing error by DiRito,Nick (E1), on a failed "
+            "pickoff attempt.",
+            {
+                "batter": "Markham,Houston",
+                "play_type": "runner_advance",
+                "runners_advanced": ["Markham,Houston->third"],
+            },
+        ),
+        ("2024", "Dante D?Amor walked (3-0 BBBB).", {"batter": "Dante D?Amor", "play_type": "walk"}),
+        (
+            "2022",
+            ". Patty advanced to second on a wild pitch.",
+            {"batter": ". Patty", "play_type": "wild_pitch", "runners_advanced": [". Patty->second"]},
+        ),
+        ("2016", "25 Thrasher stole second.", {"batter": "25 Thrasher", "runners_advanced": ["25 Thrasher->second"]}),
+        (
+            "2017",
+            "Morrow bunted and reached on a base hit",
+            {"batter": "Morrow", "play_type": "single", "is_hit": True},
+        ),
+        ("2017", "Holliman hit a sacrifice bunt and was putout (2-3)", {"play_type": "groundout", "outs_on_play": 1}),
+        (
+            "2020",
+            "Tarik LATCHMANSINGH reached base on Brandin Johnsons bobble(E5)",
+            {"batter": "Tarik LATCHMANSINGH", "play_type": "reached_on_error"},
+        ),
     ],
 )
 def test_real_rows_of_every_era(where: str, description: str, expected: dict) -> None:

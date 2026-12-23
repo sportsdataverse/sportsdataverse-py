@@ -52,8 +52,8 @@ __all__ = [
 # capitalized words are safely part of the name), softball bare "Last". Any word may be a bare
 # initial ("BAINER L", 2012; "C Mcguire", 2024).
 # A word may carry a lower-case prefix ("vanBreusegen", "deMayo", 2022) or a zero typed for an O ("MONTENEGR0", 2012);
-# "Peña" and "Zepeda–Felix" are 2023.
-_WORD = r"(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'’.\-–]*"
+# "Peña" and "Zepeda–Felix" are 2023; "D?Amor" is a lost apostrophe (2024).
+_WORD = r"(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'’?.\-–]*"
 _NAME = rf"{_WORD}(?:\s+{_WORD})*(?:,\s*{_WORD}\.?)?"
 
 # Clause separator inside a description (literal "3a", always followed by a
@@ -100,16 +100,16 @@ _NAME_PART = (
 _RUNNER = rf"{_NAME_PART}(?:[ ,]+{_NAME_PART})*"
 # Also ". Bowden" (no first name), "31" (a uniform number for a name, 2017), "curry,c" and "Claxton ward" (one lower-case word, only right before the verb).
 _BY_VERB_RE = re.compile(
-    rf"^((?:\.\s*)?(?:[a-z]+,[a-z]+|\d{{1,2}}|{_RUNNER}(?:\s+(?!{_NOT_NAME})[a-z]+)?))\s*,?\s+((?:(?:infield )?singled|doubled|tripled|homered|walked|intentionally walked|struck out"
+    rf"^((?:\.\s*)?(?:[a-z]+,[a-z]+|\d{{1,2}}|(?:\d{{1,2}}\s+)?{_RUNNER}(?:\s+(?!{_NOT_NAME})[a-z]+)?))\s*,?\s+((?:(?:infield )?singled|doubled|tripled|homered|walked|intentionally walked|struck out"
     r"|hit by pitch|hit (?:into|a sacrifice)|failed pickoff|(?:grounded|flied|lined|popped|fouled) (?:out|up|into)|reached\b|out (?:at|on)\b|advanced\b|scored\b"
     r"|stole\b).*)$",
     re.DOTALL,
 )
-_SCORED_RE = re.compile(rf"^((?:\.\s*)?{_RUNNER}),?\s+scored")  # "Dixon, B, scored" (2013)
+_SCORED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}),?\s+scored")  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*(?:scored\b|advanced to home\b(?!.*\bout at))")
 # 2026 pages name the base left too: "advanced from first base to third base".
-_ADVANCED_RE = re.compile(rf"^((?:\.\s*)?{_RUNNER}),?\s+advanced (?:from \w+(?: base)? )?to (\w+)")
+_ADVANCED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}),?\s+advanced (?:from \w+(?: base)? )?to (\w+)")
 _BASES = {"1st": "first", "2nd": "second", "3rd": "third"}  # "Moore advances to 2nd on the same error" (2023)
 _MOVE_RE = re.compile(r"\b(?:advanced (?:from \w+(?: base)? )?to (\w+)|stole (second|third))\b")
 # Present-tense pages (2022-2024) put each run in its own sentence: "... left field. Brown scores. Cates scores",
@@ -161,6 +161,7 @@ _BATTER_OUT_AT_FIRST_RE = re.compile(
 )
 _REACHED_ON_ERROR_RE = re.compile(
     r"reached (?:first )?on (?:an? )?(?:(?:throwing |fielding )?error|dropped fly|muffed throw)"
+    r"|^reached base on .*\(e\d\)"  # "reached base on Brandin Johnsons bobble(E5)" (2020)
     r"|sacrifice \w+\b[^;]*?, error (?:throwing |fielding )?by"
 )
 # Rows that are not a play: visits, timeouts, reviews, a bare score ("0-0") and the half-inning totals ("H: 1 LOB: 2").
@@ -230,7 +231,7 @@ def _name_closes(name: str, clause: str) -> bool:
 def _clauses(desc: str) -> "list[str]":
     out = []
     for piece in _SEP_RE.split(desc):  # the separators first, so none is left glued to a clause
-        cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if m.start() > 0]
+        cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]
         out += [piece[a:b].strip(" :") for a, b in zip([0, *cuts], [*cuts, len(piece)], strict=True)]
     return [c for c in out if c]
 
@@ -244,8 +245,9 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
     # order: specific before general (substitution is detected upstream in _decompose)
     # "struck out swinging, hit into double play c to 2b" stays the batter's strikeout, and a hit stays a hit
     if "double play" in low and not low.startswith(("struck out", "singled", "doubled", "tripled")):
-        return "double_play", {"is_double_play": True, "is_out": True}
-    if low.startswith(("singled", "infield singled")):
+        # "reached on a fielders choice, grounded into double play 3b to 2b": both outs are runners
+        return "double_play", {"is_double_play": True, "is_out": not low.startswith("reached")}
+    if low.startswith(("singled", "infield singled", "bunted and reached on a base hit")):
         return "single", {"is_hit": True}
     if low.startswith(("doubled", "ground-rule doubled")):
         return "double", {"is_hit": True}
@@ -267,7 +269,7 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         return "strikeout", {"is_out": not re.search(r"\breached\b", low), "strikeout_type": t}
     if low.startswith("hit into triple play"):  # the text does not say how the ball was hit
         return "groundout", {"is_out": True}
-    if low.startswith("grounded out"):
+    if low.startswith(("grounded out", "grounded into triple play")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
     if low.startswith("flied out") or low.startswith("flied into"):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
@@ -287,11 +289,11 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
     # after the fielder's choice and error tests: a 2026 "sacrifice bunt" can end in either
     if low.startswith(("sacrifice fly", "hit a sacrifice fly")):
         return "flyout", {"is_out": True, "hit_trajectory": "fly"}
-    if low.startswith(("sacrifice bunt", "sacrifice hit", "sacrifices")):
+    if low.startswith(("sacrifice bunt", "sacrifice hit", "sacrifices", "hit a sacrifice bunt")):
         return "groundout", {"is_out": True, "hit_trajectory": "ground"}
     if present and "scores on steal of home" in low:  # "Booker scores on steal of home" (2023)
         return "stolen_base", x
-    if "stole " in low:
+    if "stole " in low and not low.startswith("out at"):  # "out at third c to 3b, stole third" is an out
         return "stolen_base", x
     if not low.startswith("out at"):  # "out at home, c unassisted after advancing on passed ball" is the out
         if "wild pitch" in low:
@@ -300,7 +302,7 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
             return "passed_ball", x
     if re.search(r"\bon a balk\b", low):
         return "balk", x
-    if low.startswith("advanced to") or "advanced to" in low[:20] or rest.startswith("scored"):
+    if low.startswith(("advanced to", "advanced from")) or "advanced to" in low[:20] or rest.startswith("scored"):
         return "runner_advance", x
     how = _runner_out(low)
     # On a past-tense page a bare "Hartong picked off." or "Manuel caught stealing 2nd, catcher Floyd" is a scorer's
@@ -423,7 +425,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             name = batter if c is primary else who and who.group(1)
             for g in _MOVE_RE.finditer(_to_past(c) if present else c) if name else ():
                 base = g.group(1) or g.group(2)
-                out["runners_advanced"].append(f"{name}->{_BASES.get(base, base)}")
+                if not re.search(rf"\bout at {base}\b.*\bstole {base}\b", c):  # thrown out at the base he "stole"
+                    out["runners_advanced"].append(f"{name}->{_BASES.get(base, base)}")
 
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
     put_out = None  # the first runner caught stealing or picked off after someone else's advance
