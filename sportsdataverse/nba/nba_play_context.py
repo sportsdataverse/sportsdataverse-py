@@ -43,7 +43,7 @@ from typing import Any, Optional, Union
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._common.shot_rim import shot_distance_ft
+from sportsdataverse._common.shot_rim import is_unlocated, shot_distance_ft
 from sportsdataverse.nba import nba_play_context_constants as C
 from sportsdataverse.nba.nba_possessions import build_possessions
 
@@ -202,6 +202,11 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 
       ``y_legacy <= 87.5``).
     * ``arc_3`` — any other three (CTG's "non-corner three").
 
+    A shot with no location is ``long_mid``, or ``arc_3`` for a three. With ``game_id`` in the
+    frame, that includes a jumper, hook or three the feed filed at ``(0, 0)`` through 2009-10 (the WNBA: 2010;
+    :func:`~sportsdataverse._common.shot_rim.is_unlocated`). Without it the season is unknown, and such a two
+    is ``at_rim``.
+
     Args:
         enhanced_pbp: Frame from
             :func:`~sportsdataverse.nba.nba_enhanced_pbp.enhanced_pbp_from_payload`.
@@ -229,6 +234,9 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 
     if enhanced_pbp.is_empty():
         return enhanced_pbp.with_columns(pl.lit(None, dtype=pl.Utf8).alias("ctg_shot_zone"))
 
+    # not the feed's Int64 ``shot_distance``: a shot from 3.6 ft reads 4 there, past CTG's 4-foot ``at_rim`` line
+    # (against the pbpstats-live oracle it mis-binned every 3.5-3.9 ft shot as ``short_mid``)
+    distance = shot_distance_ft(enhanced_pbp.columns)
     x = pl.col("x_legacy").abs()
     is_fg = pl.col("is_field_goal") == 1
     is_three = pl.col("shot_value") == 3
@@ -236,60 +244,23 @@ def add_ctg_shot_zones(enhanced_pbp: pl.DataFrame, *, corner_min_abs_x: float = 
     zone = (
         pl.when(~is_fg)
         .then(None)
-        .when(is_three & (x >= corner_min_abs_x) & (pl.col("y_legacy") <= C.CORNER_THREE_MAX_Y))
+        .when(
+            is_three
+            & (x >= corner_min_abs_x)
+            & (pl.col("y_legacy") <= C.CORNER_THREE_MAX_Y)
+            & is_unlocated(enhanced_pbp.columns).not_()
+        )
         .then(pl.lit("corner_3"))
         .when(is_three)
         .then(pl.lit("arc_3"))
-        .when(_shot_distance_ft() < C.RIM_DISTANCE_FT)
+        .when(distance < C.RIM_DISTANCE_FT)
         .then(pl.lit("at_rim"))
-        .when(_shot_distance_ft() < C.SHORT_MID_DISTANCE_FT)
+        .when(distance < C.SHORT_MID_DISTANCE_FT)
         .then(pl.lit("short_mid"))
         .otherwise(pl.lit("long_mid"))
         .alias("ctg_shot_zone")
     )
     return enhanced_pbp.with_columns(zone)
-
-
-def _shot_distance_ft() -> pl.Expr:
-    """Exact shot distance in feet from the legacy coordinates (:func:`~sportsdataverse._common.shot_rim.shot_distance_ft`).
-
-    **Do not use the v3 ``shot_distance`` column for zone boundaries.** It is ``Int64`` (the feed rounds to whole
-    feet), so a shot released 3.6 ft from the rim reads ``4`` and falls on the wrong side of CTG's 4-foot ``at_rim``
-    boundary: against the pbpstats-live oracle the rounded column mis-binned every 3.5-3.9 ft shot as ``short_mid``.
-    The rounded column serves only when a coordinate is null. Also the distance
-    :func:`sportsdataverse.analytics.metric_curves.shot_attempts` bins: the feed's column is 0 for every three
-    released under 23.5 ft (the corner).
-    """
-    return shot_distance_ft()
-
-
-def _row_distance_ft(row: dict) -> Optional[float]:
-    """Row-wise twin of :func:`_shot_distance_ft` (exact distance from coordinates)."""
-    x, y = row.get("x_legacy"), row.get("y_legacy")
-    if x is None or y is None:
-        d = row.get("shot_distance")
-        return float(d) if d is not None else None
-    return ((float(x) ** 2 + float(y) ** 2) ** 0.5) / 10.0
-
-
-def _zone_of_row(row: dict, corner_min_abs_x: float = C.CORNER_THREE_ABS_X) -> Optional[str]:
-    """CTG zone for a single shot row (the row-wise twin of :func:`add_ctg_shot_zones`)."""
-    if not row.get("is_field_goal"):
-        return None
-    if (row.get("shot_value") or 0) == 3:
-        x = abs(row.get("x_legacy") or 0)
-        y = row.get("y_legacy") or 0
-        if x >= corner_min_abs_x and y <= C.CORNER_THREE_MAX_Y:
-            return "corner_3"
-        return "arc_3"
-    dist = _row_distance_ft(row)
-    if dist is None:
-        return None
-    if dist < C.RIM_DISTANCE_FT:
-        return "at_rim"
-    if dist < C.SHORT_MID_DISTANCE_FT:
-        return "short_mid"
-    return "long_mid"
 
 
 # ---------------------------------------------------------------------------
@@ -332,7 +303,6 @@ def _start_type_detail(
     prev_end_row: Optional[dict],
     pbp_rows: list[dict],
     pos_by_order: dict[int, int],
-    corner_min_abs_x: float = C.CORNER_THREE_ABS_X,
 ) -> tuple[str, str]:
     """Refine the engine's coarse start type into (fine start type, CTG bucket).
 
@@ -340,7 +310,8 @@ def _start_type_detail(
     encodes the validated period-start / timeout / steal / team-rebound
     decisions (see
     :func:`~sportsdataverse.nba.nba_possessions._possession_start_type`), so this
-    only *refines* the made/missed branches with the shot's CTG zone.
+    only *refines* the made/missed branches with the shot's CTG zone (``pbp_rows`` carry
+    ``ctg_shot_zone``).
     """
     if coarse == C.START_TYPE_TIMEOUT:
         return C.START_TYPE_TIMEOUT, "off_timeout"
@@ -354,7 +325,7 @@ def _start_type_detail(
     if coarse == "OffMadeShot":
         if et == "free_throw":
             return C.START_TYPE_FT_MAKE, "off_made"
-        zone = _zone_of_row(prev_end_row, corner_min_abs_x)
+        zone = prev_end_row.get("ctg_shot_zone")
         if zone is None:
             return C.START_TYPE_DEADBALL, "off_deadball"
         return f"Off{C.START_TYPE_ZONE_STEMS[zone]}Make", "off_made"
@@ -371,7 +342,7 @@ def _start_type_detail(
         shot = pbp_rows[shot_pos]
         if (shot.get("event_type") or "") == "free_throw":
             return C.START_TYPE_FT_MISS, "off_live_rebound"
-        zone = _zone_of_row(shot, corner_min_abs_x)
+        zone = shot.get("ctg_shot_zone")
         if zone is None:
             return C.START_TYPE_DEADBALL, "off_deadball"
         stem = C.START_TYPE_ZONE_STEMS[zone]
@@ -430,7 +401,9 @@ def add_start_type_detail(
             pl.lit(None, dtype=pl.Utf8).alias("possession_start_type_ctg"),
         )
 
-    pbp_rows: list[dict] = enhanced_pbp.sort("order_index").to_dicts()
+    pbp_rows: list[dict] = add_ctg_shot_zones(
+        enhanced_pbp.sort("order_index"), corner_min_abs_x=corner_min_abs_x
+    ).to_dicts()
     pos_by_order = {r["order_index"]: i for i, r in enumerate(pbp_rows)}
 
     poss = possessions.sort("possession_number")
@@ -451,7 +424,7 @@ def add_start_type_detail(
         if (r.get("number_in_period") or 0) == 1:
             coarse = C.START_TYPE_DEADBALL
             prev_end_row = None
-        detail, bucket = _start_type_detail(coarse, prev_end_row, pbp_rows, pos_by_order, corner_min_abs_x)
+        detail, bucket = _start_type_detail(coarse, prev_end_row, pbp_rows, pos_by_order)
         details.append(detail)
         buckets.append(bucket)
 

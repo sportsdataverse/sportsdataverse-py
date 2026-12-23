@@ -26,6 +26,7 @@ import polars as pl
 from scipy.optimize import minimize
 
 from sportsdataverse.errors import SeasonNotFoundError
+from sportsdataverse._common.espn_college_shots import college_shot_value
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT, TS_FT_WEIGHT
 from sportsdataverse.mbb.mbb_prediction_constants import mae as mae  # noqa: PLC0414 - re-export by reference
 from sportsdataverse.mbb.mbb_prediction_constants import spearman_corr as spearman_corr  # noqa: PLC0414
@@ -350,12 +351,19 @@ def aggregate_player_seasons(seasons: "list[int]", *, league: str = "mens") -> p
     team_id) with the counting columns :func:`player_per100_features` expects.
     Only rows with minutes are counted, and a row with minutes but no athlete
     (one per league in 2014) is dropped rather than kept as a null player_id.
-    Shot-location splits come from the shots release (2025+): free throws
-    (``MadeFreeThrow``) are excluded, layup/dunk/tip = rim, and jump shots
-    split three vs mid by ``score_value`` (the release's ``type_text`` carries
-    no three-point marker; ``score_value`` is populated on misses too). For
-    seasons without shots data, three-point attempts come from the box and
-    all remaining attempts fold into ``fga_mid``.
+    Shot-location splits come from the shots release: free throws are
+    excluded, layup/dunk/tip = rim, and jump shots split three vs mid by the
+    value of the shot. A miss has no ``score_value`` through 2013, so there
+    the play type says what it was worth
+    (:func:`~sportsdataverse._common.espn_college_shots.college_shot_value`).
+    For seasons without shots data (men's 2004 and 2005), three-point attempts
+    come from the box and all remaining attempts fold into ``fga_mid``.
+
+    The women's box lists the five starters only from 2004 to 2013 (ESPN's own
+    feed), so those seasons have no bench players and every ``starter_share``
+    describes the starters' games alone. ESPN recorded no minutes in them either
+    (null or 0 on every row), and only rows with minutes are counted: the women's
+    seasons before 2014 return no rows at all.
 
     Args:
         seasons: Seasons to aggregate.
@@ -413,18 +421,14 @@ def aggregate_player_seasons(seasons: "list[int]", *, league: str = "mens") -> p
     cls = (
         pl.when(pl.col("type_text").str.contains("(?i)layup|dunk|tip"))
         .then(pl.lit("rim"))
-        .when(pl.col("score_value") == 3)
+        .when(pl.col("shot_value") == 3)
         .then(pl.lit("three"))
         .otherwise(pl.lit("mid"))
     )
     shot_counts = (
-        shots.filter(
-            pl.col("athlete_id_1").is_not_null()
-            # field-goal attempts only: drop free throws (and stray 0/1-value rows)
-            # release token is "MadeFreeThrow" (no space); \s* also matches "free throw"
-            & (pl.col("type_text").str.contains(r"(?i)free\s*throw") == False)  # noqa: E712
-            & (pl.col("score_value") >= 2)
-        )
+        shots.with_columns(college_shot_value().alias("shot_value"))
+        # field-goal attempts only: a free throw or a shot of unknown value is null
+        .filter(pl.col("athlete_id_1").is_not_null() & pl.col("shot_value").is_not_null())
         .with_columns(
             pl.col("athlete_id_1").cast(pl.Int64, strict=False).cast(pl.Utf8).alias("player_id"),
             pl.col("season").cast(pl.Int64),

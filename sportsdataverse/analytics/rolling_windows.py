@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import polars as pl
 
+from sportsdataverse._common.shot_rim import stats_season_type as _stats_season_type
 from sportsdataverse._temporal import as_date
 
 __all__ = [
@@ -266,8 +267,8 @@ def shot_events(shots: pl.DataFrame, game_dates: pl.DataFrame) -> pl.DataFrame:
     period, then game clock running down, then the provider's row order.
 
     Args:
-        shots: released shots, any number of seasons (project to ``SHOT_COLUMNS``).
-            ``season`` is the asset's key: the ENDING year for the NBA, the calendar
+        shots: released shots, any number of seasons (project to ``SHOT_COLUMNS``; the WNBA files lack
+            ``season_type_id``, which is then read from ``game_id``). ``season`` is the asset's key: the ENDING year for the NBA, the calendar
             year for the WNBA.
         game_dates: ``game_id`` (text, ``"0022400007"``) and ``game_date`` (date) for
             every game in ``shots``.
@@ -310,7 +311,7 @@ def shot_events(shots: pl.DataFrame, game_dates: pl.DataFrame) -> pl.DataFrame:
     dates = game_dates.select(pl.col("game_id").cast(pl.Utf8), as_date(pl.col("game_date")))
     # the row index is the provider's action order: take it BEFORE the join, which may reorder
     s = (
-        shots.filter(pl.col("season_type_id").cast(pl.Utf8).is_in(_STATS_SEASON_TYPES))
+        shots.filter(_stats_season_type(shots.columns).is_in(_STATS_SEASON_TYPES))
         .with_row_index("_ri")
         .with_columns(pl.col("game_id").cast(pl.Utf8))
     )

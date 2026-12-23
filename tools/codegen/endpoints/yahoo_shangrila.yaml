@@ -1542,16 +1542,20 @@ endpoints:
   short: playbook_team_social_share
   summary: Yahoo shangrila persisted query `playbookTeamSocialShare` -> one row per
     `teams` entry
-- extra_params:
-  - name: game_id
+- example_args:
+    game_id: ten.g.15753055
+  extra_params:
+  - description: Yahoo match id (e.g. ``ten.g.15753055``), the ``match_id`` column
+      of the match rows.
+    name: game_id
     query_key: gameId
     type: str
   parser: parse_yahoo_shangrila
   path: /playbookTennisMatch
   returns_schema: native/yahoo_shangrila/playbook_tennis_match
   short: playbook_tennis_match
-  summary: Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events`
-    entry
+  summary: 'One tennis match: players, seeds, set scores, round, venue and surface
+    -> one row. Yahoo sends no point-by-point and no match statistics'
 - docstring:
     parsed_doc: A dict of polars/pandas DataFrames keyed by the payload's ``data``
       collections
@@ -2389,64 +2393,92 @@ endpoints:
   returns_schema: native/yahoo_shangrila/teams_basic
   short: teams_basic
   summary: Yahoo shangrila persisted query `teamsBasic` -> one row per `teams` entry
-- extra_params:
-  - name: tournament_id
+- example_args:
+    date: '2026-07-01'
+    season: '2026'
+    tournament_id: '65'
+  extra_params:
+  - description: Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_id``
+      column of the match rows. Without it there are no matches.
+    name: tournament_id
     query_key: tournamentId
     type: str
-  - name: season
+  - description: Season year (e.g. ``2026``).
+    name: season
     query_key: season
     type: str
-  - name: date
+  - description: Day to read (``YYYY-MM-DD``). Without it there are no matches.
+    name: date
     query_key: date
     type: str
-  parser: parse_yahoo_shangrila
+  parser: parse_yahoo_tennis_matches
   path: /tennisMatchesByDate
-  returns_schema: native/yahoo_shangrila/tennis_matches_by_date
+  returns_schema: native/yahoo_shangrila/tennis_matches
   short: tennis_matches_by_date
-  summary: Yahoo shangrila persisted query `tennisMatchesByDate` -> one row per `tennisTournaments`
-    entry
-- extra_params:
-  - name: tournament_id
+  summary: One tennis tournament's matches on one day -> one row per match
+- example_args:
+    season: '2026'
+    tournament_id: '65'
+  extra_params:
+  - description: Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_id``
+      column of the match rows.
+    name: tournament_id
     query_key: tournamentId
     type: str
-  - name: season
+  - description: 'Season year (e.g. ``2026``). Pass it: without one Yahoo picks an
+      edition itself, not always the latest. Full Wimbledon draws were there from
+      2021, none for 2020 or before.'
+    name: season
     query_key: season
     type: str
-  parser: parse_yahoo_shangrila
+  parser: parse_yahoo_tennis_matches
   path: /tennisTournament
-  returns_schema: native/yahoo_shangrila/tennis_tournament
+  returns_schema: native/yahoo_shangrila/tennis_matches
   short: tennis_tournament
-  summary: Yahoo shangrila persisted query `tennisTournament` -> one row per `tennisTournaments`
-    entry
-- extra_params:
-  - name: league_id
+  summary: One tennis tournament's draws, men's, women's and mixed -> one row per
+    match
+- example_args:
+    league_id: atp
+    season: '2026'
+  extra_params:
+  - description: '``atp`` (men''s and mixed) or ``wta``, in lower case (``ATP`` answers
+      no rows). Pass one: the list without a league leaves out events that the two
+      leagues'' own lists hold.'
+    name: league_id
     query_key: leagueId
     type: str
-  - name: match_type
+  - description: '``SINGLES`` or ``DOUBLES``; both by default.'
+    name: match_type
     query_key: matchType
     type: str
-  - name: season
+  - description: Season year (e.g. ``2026``). The lists start after 2016.
+    name: season
     query_key: season
     type: str
   parser: parse_yahoo_shangrila
   path: /tennisTournaments
   returns_schema: native/yahoo_shangrila/tennis_tournaments
   short: tennis_tournaments
-  summary: Yahoo shangrila persisted query `tennisTournaments` -> one row per `tennisTournaments`
-    entry
-- extra_params:
-  - name: season
+  summary: The season's tennis tournaments -> one row per event (a tournament's singles
+    and doubles are two)
+- example_args:
+    date: '2026-07-01'
+  extra_params:
+  - description: Season year (e.g. ``2026``). Optional; one that is not the date's
+      own year answers nothing.
+    name: season
     query_key: season
     type: str
-  - name: date
+  - description: Day to read (``YYYY-MM-DD``). Without it there are no matches.
+    name: date
     query_key: date
     type: str
-  parser: parse_yahoo_shangrila
+  parser: parse_yahoo_tennis_matches
   path: /tennisTournamentsByDate
-  returns_schema: native/yahoo_shangrila/tennis_tournaments_by_date
+  returns_schema: native/yahoo_shangrila/tennis_matches
   short: tennis_tournaments_by_date
-  summary: Yahoo shangrila persisted query `tennisTournamentsByDate` -> one row per
-    `tennisTournaments` entry
+  summary: Every tennis match Yahoo lists on one day, all tournaments -> one row per
+    match
 - extra_params:
   - name: count
     query_key: count

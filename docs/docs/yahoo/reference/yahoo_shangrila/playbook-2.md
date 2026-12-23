@@ -837,15 +837,15 @@ yahoo_playbook_team_social_share()
 
 ## yahoo_playbook_tennis_match
 
-Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events` entry
+One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no point-by-point and no match statistics
 
 **Endpoint URL:** `GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch`
 
-**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch)
+**Valid URL:** [https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch?gameId=ten.g.15753055](https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch?gameId=ten.g.15753055)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
-| `gameId` | `game_id` |  |  | `Y` | gameId query parameter. |
+| `gameId` | `game_id` |  |  | `Y` | Yahoo match id (e.g. ``ten.g.15753055``), the ``match_id`` column of the match rows. |
 
 ### Returns {#yahoo_playbook_tennis_match-returns}
 
@@ -903,5 +903,5 @@ Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events` en
 ### Example {#yahoo_playbook_tennis_match-example}
 
 ```python
-yahoo_playbook_tennis_match()
+yahoo_playbook_tennis_match(game_id='ten.g.15753055')
 ```

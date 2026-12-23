@@ -254,14 +254,16 @@ def _regular(df: pl.DataFrame) -> pl.DataFrame:
     return df.filter(pl.col("game_id").str.slice(2, 1) == "2")
 
 
-def load_pro(data: Path, league: str, season: int, possessions: Path | None = None) -> ProData:
-    """Read one season from the files on disk (``possessions`` swaps in another producer's file)."""
-    root = _pro_root(data, league)
+def load_pro(data: Path, league: str, season: int, possessions: Path) -> ProData:
+    """Read one season from the raw store and a possessions file.
+
+    ``possessions`` is the downloaded release asset (:func:`_possessions`) or another producer's file. The copy
+    committed in the producer repo is older than the release, so nothing falls back to it.
+    """
     logs, teams, bio = _store(data, league, season)
     logs = logs.unique(["game_id", "player_id"], keep="first", maintain_order=True)
     dates = logs.select("game_id", pl.col("game_date").cast(pl.Utf8).str.slice(0, 10)).unique("game_id")
-    src = possessions or root / f"possessions/parquet/{league}_possessions_{season}.parquet"
-    poss = _regular(pl.read_parquet(src)).drop_nulls(["points", *OFF, *DEF])
+    poss = _regular(pl.read_parquet(possessions)).drop_nulls(["points", *OFF, *DEF])
     poss = poss.drop([c for c in ("game_date",) if c in poss.columns])
     poss = poss.join(dates, on="game_id", how="left", maintain_order="left", validate="m:1")
     if poss["game_date"].null_count():

@@ -333,6 +333,9 @@ def load_wbb_player_boxscore(seasons, return_as_pandas: bool = False):
         |opponent_team_alternate_color     |String                                                 |
         |opponent_team_score               |Int32                                                  |
 
+    Note:
+        From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost every team-game, so bench players are missing and a team's players do not add up to its team box. minutes is null or 0 on every one of those rows. Full rosters start in 2014. Leave those seasons out of a player model, or treat them as starters only.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
 
@@ -1203,6 +1206,9 @@ def load_wbb_shots(seasons, return_as_pandas: bool = False):
         |team_name           |String  |
         |team_mascot         |String  |
         |team_abbrev         |String  |
+
+    Note:
+        Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3, except some JumpShot rows of 2023 to 2025 that still read 0 or 1 and a few dozen Not Available rows a season from 2019.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
