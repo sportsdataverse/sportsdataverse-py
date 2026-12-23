@@ -1,7 +1,7 @@
-"""How Yahoo, CBS and Fox word a play, read by the parser every source goes through.
+"""How Yahoo, CBS, Fox and stats.ncaa.org word a play, read by the parser every source goes through.
 
 Each row is a real play's text and the type its adapter gives it, from the first and the last season that source
-words the form that way (Yahoo 2016-26, CBS 2018-26, Fox 2017-26). They are written over plain runs of one stored
+words the form that way (Yahoo 2016-26, CBS 2018-26, Fox 2017-26, NCAA 2013-26). They are written over plain runs of one stored
 ESPN game (401628424), so the wording is the only thing under test.
 """
 
@@ -23,8 +23,18 @@ pytestmark = pytest.mark.filterwarnings(
 GAME = Path(__file__).parent / "fixtures" / "play_text_forms" / "summary_401628424_trimmed.json.gz"
 
 RUN_TD, PASS_TD, PUNT, CATCH = "Rushing Touchdown", "Passing Touchdown", "Punt", "Pass Reception"
-OWN, LOST = "Fumble Recovery (Own)", "Fumble Recovery (Opponent)"
-TYPE_IDS = {RUN_TD: "68", PASS_TD: "67", PUNT: "52", CATCH: "24", OWN: "9", LOST: "29", "Sack": "7"}
+OWN, LOST, KICK = "Fumble Recovery (Own)", "Fumble Recovery (Opponent)", "Kickoff"
+TYPE_IDS = {
+    RUN_TD: "68",
+    PASS_TD: "67",
+    PUNT: "52",
+    CATCH: "24",
+    OWN: "9",
+    LOST: "29",
+    KICK: "53",
+    "Rush": "5",
+    "Sack": "7",
+}
 
 PLAYS = [
     # Yahoo
@@ -107,6 +117,40 @@ PLAYS = [
         PUNT,
         {"yds_punted": 57},
     ),
+    (
+        "K.Eleby scrambles, runs ob at BYU 48 for 6 yards.",
+        "Rush",
+        {"rush": True, "rusher_player_name": "K.Eleby"},
+    ),
+    (
+        "A.Chiles pass left complete. Catch made by A.Honig for 32 yards. TOUCHDOWN. J.Kleather extra point is GOOD.",
+        PASS_TD,
+        {"passer_player_name": "A.Chiles", "yds_receiving": 32},
+    ),
+    (
+        "J.McCarthy pass complete to RUT End Zone. Catch made by D.Edwards at RUT End Zone. Gain of 14 yards. "
+        "D.Edwards for 14 yards, TOUCHDOWN. J.Turner extra point is GOOD.",
+        PASS_TD,
+        {"passer_player_name": "J.McCarthy", "receiver_player_name": "D.Edwards"},
+    ),
+    # stats.ncaa.org
+    (
+        "JIMMERSON, A. rush up middle for 5 yards to the USM9, fumble forced by POOLE,JaBoree, fumble by JIMMERSON, A. "
+        "recovered by USM POOLE,JaBoree at USM9.",
+        LOST,
+        {"rush": True, "yds_rushed": 5},
+    ),
+    (
+        "HOWARD, Keon rush scramble for 4 yards to the UTEP11, fumble forced by JONES, Alvin, fumble by HOWARD, Keon "
+        "recovered by UTEP LOGAN, Sky at UTEP9, QB hurry by JACKSON, Julian.",
+        LOST,
+        {"rush": True, "yds_rushed": 4},
+    ),
+    (
+        "(15:00) Sappington,Atticus kickoff 65 yards to the OSU00, Touchback.",
+        KICK,
+        {"kickoff_player_name": "Sappington,Atticus"},
+    ),
 ]
 
 
@@ -154,6 +198,11 @@ def test_a_cbs_sack_coded_incomplete_is_a_sack():
         # a made kick coded a bare "FG"
         ("R.Patterson 36 yards Field Goal is Good.", "FG", "59"),
         ("R.Patterson 36 yards Field Goal is No Good.", "FG", "60"),
+        # a pick coded an incompletion, 2017-20, and a run coded a pass, 2021
+        ("N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1. T.Pickens to MEM 2 for 1 yard.", "INC", "26"),
+        ("G.Muehlstein incomplete. Intended for J.Stewart.", "INC", "3"),
+        ("J.Reed rushed to MSU 38 for 9 yards. Tackled by B.Bolden at MSU 38.", "PASS", "5"),
+        ("C.Verdell pass complete. Catch made by J.Reed for 9 yards.", "PASS", "24"),
     ],
 )
 def test_fox_types_what_the_words_say(text, code, want):

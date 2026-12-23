@@ -70,7 +70,7 @@ TAGS = {
     "pass_complete": r"\bcomplete\b|\bcaught\b",
     # "steps back to pass" (Fox, CBS) opens sacks and scrambles too: it is no attempt on its own
     "pass": r"(?<!steps back to )\bpass(?:ed|es)?\b(?! interference)",
-    "rush": r"\b(?:run|runs|rush|rushed|rushes|rushing|scrambles?|scrambled|keeper)\b",
+    "rush": r"\b(?:run|runs|rush(?!, \{p\} pass)|rushed|rushes|rushing|scrambles?|scrambled|keeper)\b",
     "kneel": r"\bkneel|\btakes a knee\b",
     "spike": r"\bspike",
     "fumble": r"\bfumble[ds]?\b",
@@ -89,7 +89,7 @@ TAGS = {
     "out_of_bounds": r"\bout[- ]of[- ]bounds\b|\bout of bounds\b",
     "downed": r"\bdowned\b",
     "first_down": r"\{ord\} down\b|\bfirst down\b",
-    "blocked": r"(?<!illegal )(?<!chop )\bblock(?:ed|s)?\b(?! in (?:the )?back)",
+    "blocked": r"(?<!illegal )(?<!chop )(?<!blindside )\bblock(?:ed|s)?\b(?! in (?:the )?back)",
     "good": r"(?<!no )\bgood\b",
     "missed": r"\bno good\b|\bmiss(?:ed|es)?\b|\bfailed\b|\bwide (?:left|right)\b",
     "loss": r"\bloss of\b|\bfor a loss\b",
@@ -118,6 +118,9 @@ KINDS = (
     "fair_catch", "out_of_bounds", "downed", "first_down", "no_play", "declined", "offsetting", "review",
     "injury", "clock", "turnover_on_downs", "advance", "gain", "spot", "end_of_play", "accepted",
 )  # fmt: skip
+
+
+_TRY_IS_NOT = {"pass", "pass_complete", "pass_incomplete", "rush", "sack", "interception", "yards", "gain"}
 
 
 def split_clauses(form: str) -> list[str]:
@@ -199,6 +202,9 @@ def tag_form(segs: list[str]) -> list[tuple[str, list[str]]]:
             tags.append("good")  # "({P} kick)" after a TD is a made try; failures say so
         if i == 0 and BARE_RUN_RE.match(low) and tags and not {"penalty", "fumble", "return"} & set(tags):
             tags.append("rush")
+        if any(re.search(r"\bconversion attempt$", x.lower()) for x in segs[:i]):
+            # Fox: "... TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. K.Jenkins steps back to pass. Pass complete": the try
+            tags[:] = [t for t in tags if t not in _TRY_IS_NOT] or ["two_point"]
         prev_tags = out[i - 1][1] if i else []
         if (
             ("recovered" in prev_tags or "blocked" in prev_tags or "interception" in prev_tags)

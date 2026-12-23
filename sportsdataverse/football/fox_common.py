@@ -435,6 +435,10 @@ def _ruled_play(ruling: str, type_id: str, stat_yardage: int) -> Tuple[str, int]
     return action, int(yards.group(1)) if yards else stat_yardage
 
 
+_PICKED_RE = re.compile(r"\bincomplete\b.*\bintercepted by\b")
+_RAN_RE = re.compile(r"^\S+(?: \S+)? (?:rushed|scrambles) (?:to|for)\b")
+
+
 def _classify(
     play: Mapping[str, Any],
     events: Sequence[Mapping[str, Any]],
@@ -498,7 +502,8 @@ def _classify(
         if touchdown:
             return "38", other
         return ("18", None) if "blocked" in low else ("60", None)
-    if "INT" in codes:
+    # 2017-20 codes some picks an incompletion: "N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1."
+    if "INT" in codes or (_PICKED_RE.search(low) and "no play" not in low and "overturned" not in low):
         return ("36", other) if touchdown else ("26", None)
     if fumble and touchdown:
         return "39", recovering
@@ -533,9 +538,11 @@ def _classify(
     # Fox marks a spike with a PASS event; ESPN books it as an incompletion (no completion for the passer)
     if "INC" in codes or "spikes the ball" in low:
         return "3", None
-    if "PASS" in codes:
+    # 2021 codes some runs a pass: "J.Reed rushed to MSU 38 for 9 yards."
+    ran = _RAN_RE.search(low) and not re.search(r"\bpass|\bcomplete\b|\bcatch\b", low)
+    if "PASS" in codes and not ran:
         return "24", None
-    if "RUSH" in codes:
+    if "RUSH" in codes or "PASS" in codes:
         return "5", None
     return "8", None
 

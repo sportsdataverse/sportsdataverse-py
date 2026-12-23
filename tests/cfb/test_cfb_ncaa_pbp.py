@@ -749,6 +749,17 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
         ("(01:57) Kneel down by Castellanos,Tommy at ALA31 for loss of 2 yards.", {"rusher": "Castellanos,Tommy"}),
         # the team takes the knee: the box gives it to no player
         ("Kneel down by Western Ky. at WKU25 for loss of 3 yards.", {"rusher": None, "yards_gained": -3}),
+        # an enforced foul: the box credits the run to the foul's spot, the number in parentheses, unless it is longer
+        (
+            "No Huddle-Shotgun Taylor,Will rush left for 19 yards gain (12) to the SCS00, End Of Play P"
+            "ENALTY CLE Illegal Block in Back (Ngata,Joseph) 10 yards from SCS07 to SCS17.",
+            {"play_type": "rush", "rusher": "Taylor,Will", "yards_gained": 12},
+        ),
+        (
+            "No Huddle-Shotgun Sherrod,Malik rush left for 2 yards gain (3) to the USU30 (Tafisi,MJ; Ha"
+            "rris,Simeon) PENALTY USU Holding (Migao,Enoka) 10 yards from USU29 to USU19, 1ST DOWN.",
+            {"play_type": "rush", "yards_gained": 2},
+        ),
         # a run that names no runner (2025) is still a run
         (
             "No Huddle-Shotgun rush right for 0 yards to the SCSU07 (Barker,Joshua).",

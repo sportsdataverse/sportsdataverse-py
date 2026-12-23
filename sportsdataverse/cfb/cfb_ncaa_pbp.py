@@ -377,6 +377,20 @@ def _spaces(text: str) -> str:
     return " ".join(text.split())
 
 
+#: "rush middle for 16 yards gain (3) to the BCE41 ... PENALTY": the carry the box credits, up to the foul's spot.
+_CREDITED_RUN_RE = re.compile(r"\bfor \d+ yards? (?:gain|loss) \((-?\d+)\)", re.IGNORECASE)
+
+
+def _credited_run(text: str, gain: "int | None") -> "int | None":
+    """A run's yards after an enforced foul, as stats.ncaa.org's own box counts them.
+
+    Quarter by quarter, 2021-26, the box takes the number in parentheses 1,151 times to 21 when it is no longer than
+    the run, and the whole run 50 times to 3 when it is longer; a number under -20 is penalty yardage, not a carry.
+    """
+    m = _CREDITED_RUN_RE.search(text)
+    return int(m.group(1)) if m and gain is not None and -20 <= int(m.group(1)) <= gain else gain
+
+
 def _yards_gained(text: str) -> "int | None":
     """Signed yards of the play's FIRST ``for N yards`` clause -- the ball carrier's gain.
 
@@ -592,7 +606,7 @@ def _decompose_play_text(text: str) -> "dict":
             out["rusher"] = m.group("rusher")
     elif kind == "rush":
         out["play_type"] = "rush"
-        out["yards_gained"] = _yards_gained(text)
+        out["yards_gained"] = _credited_run(text, _yards_gained(text))
         m = _RUSH_RE.search(text)
         if m:
             out["rusher"] = m.group("rusher")

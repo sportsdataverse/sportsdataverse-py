@@ -414,17 +414,31 @@ _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
 # How Yahoo, Fox and CBS word a run: "rushed up the middle for 7 yard gain", "rushed to ARKS End Zone for 75 yards",
 # "scrambles to CC 14 for 3 yards". ESPN writes "run for" / "rush for". Group 1 is the distance (signed on Fox).
 _VENDOR_RUN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for (-?\d+) yards?\b"
+#: "JIMMERSON, A. rush up middle for 5 yards to the USM9, fumble forced by": stats.ncaa.org's runs before 2021 say where
+#: they went, and so do a few ESPN safeties ("rush over left guard for a loss of 1 yard").
+_RUN_WITH_HOLE_RE = (
+    r"\brush (?:(?:up|over|around|the|left|right|middle|end|guard|tackle|reverse|quarterback|keeper|scramble|draw|play"
+    r"|option|sneak) ){1,4}for\b"
+)
 _VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
 # A completion in their short form: "J.Daniels complete to M.Pittman." (CBS, Fox), "passed to Tre Harris for 3 yard gain".
-_VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to [A-Z]|\bCatch made by\b"
+_VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to (?:[A-Z]|ncaaf\.p\.)|\bCatch made by\b"
 # Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
 _VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
 # Fox and CBS names, "N.Weishar" or "E.St.Brown", and who threw to whom: "B.Wimbush complete to N.Weishar. N.Weishar
 # runs 12 yards for a touchdown." (2017-20), "J.Milroe pass complete. Catch made by K.Law for 22 yards. TOUCHDOWN."
 _VENDOR_NAME = r"[A-Z][\w'\-]*(?:\.[A-Z][\w'\-]*)+(?: (?:Jr|Sr)\.?| I{2,3}\b| IV\b)?"
 _VENDOR_PASSER_RE = (
-    r"^(" + _VENDOR_NAME + r") (?:steps back to pass\. (?:" + _VENDOR_NAME + r" )?)?(?i:(?:pass )?(?:in)?complete)\b"
+    r"^("
+    + _VENDOR_NAME
+    + r") (?:steps back to pass\. (?:"
+    + _VENDOR_NAME
+    + r" )?)?(?i:(?:pass (?:(?:short|deep|left|right|middle) )*)?(?:in)?complete)\b"
 )
+# "J.McCarthy pass complete to RUT End Zone. Catch made by D.Edwards at RUT End Zone."
+_VENDOR_END_ZONE_CATCH_RE = r"\bcomplete to [A-Z]+ End Zone\. Catch made by (" + _VENDOR_NAME + r")"
+# "K.Eleby scrambles, runs ob at BYU 48 for 6 yards."
+_VENDOR_SCRAMBLER_RE = r"^(" + _VENDOR_NAME + r") scrambles,"
 _VENDOR_SHORT_RECEIVER_RE = r"^" + _VENDOR_NAME + r" complete to (" + _VENDOR_NAME + r")(?:\.|,|$| )"
 # Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
 _VENDOR_XP_RE = r"([A-Z][\w'\.\-]*(?: [A-Z][\w'\.\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
@@ -7209,7 +7223,8 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
                 )
                 # a verb inside the window, never the surname: "Cooper Rush rush for no gain"
                 .str.replace(r"(?i) (?:run|rush) \S.*$|(?i) \d+ Yd Run", "")
-                .str.replace(r" \((.+)\)", ""),
+                .str.replace(r" \((.+)\)", "")
+                .fill_null(pl.col("text").str.extract(_VENDOR_SCRAMBLER_RE)),
             )
             .otherwise(None),
             # --- QB Names -----
@@ -7295,7 +7310,13 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
             )
             .otherwise(pl.col("pass_player")),
             receiver_player=pl.when(pl.col("pass") == True)
-            .then(pl.coalesce(pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE), "receiver_player"))
+            .then(
+                pl.coalesce(
+                    pl.col("text").str.extract(_VENDOR_SHORT_RECEIVER_RE),
+                    pl.col("text").str.extract(_VENDOR_END_ZONE_CATCH_RE),
+                    "receiver_player",
+                )
+            )
             .otherwise(pl.col("receiver_player")),
         )
     )
@@ -7561,6 +7582,8 @@ def _credit_kick_returns(play_df: pl.DataFrame) -> pl.DataFrame:
             .then(
                 pl.coalesce(
                     _espn_text.jersey_kicker(),
+                    # the 25 characters below cut into the clock of "(15:00) Sappington,Atticus kickoff 65 yards"
+                    pl.col("text").str.extract(r"^\(\d{1,2}:\d{2}\) ([^#()]{2,40}?) kickoff -?\d", 1),
                     _extract_player_name(pl.col("text"), r"(?i)(.{0,25}) kickoff|(.{0,25}) on-side").str.replace(
                         r"(?i) on-side| kickoff", ""
                     ),
@@ -8631,6 +8654,7 @@ class CFBPlayProcess(object):
                         # "(X Run for Two-Point Conversion)" is a try, not this play.
                         .and_(
                             pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                            | pl.col("text").str.contains(_RUN_WITH_HOLE_RE)
                             | pl.col("text").str.contains(_VENDOR_RUN_RE)
                             | pl.col("text").str.contains(_VENDOR_RUN_NO_GAIN_RE)
                         ),
