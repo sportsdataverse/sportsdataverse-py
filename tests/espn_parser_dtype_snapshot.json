@@ -2388,6 +2388,9 @@
    "type_text": "String",
    "valid": "Boolean",
    "wallclock": "String",
+   "team_id": "Int64",
+   "athlete_id": "Int64",
+   "athlete2_id": "Int64",
    "short_alternative_text": "String",
    "short_text": "String"
   }

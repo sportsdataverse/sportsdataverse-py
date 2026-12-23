@@ -2585,7 +2585,7 @@ def test_event_plays_keep_team_and_player_and_warn_on_a_partial_page():
 
     from sportsdataverse._common_espn_parsers import parse_event_plays
 
-    path = Path(__file__).parent / "fixtures" / "espn" / "event_plays_afl_by_era.json"
+    path = Path(__file__).parent / "fixtures" / "espn" / "australian_football" / "event_plays_by_era.json"
     for game in json.loads(path.read_text(encoding="utf-8")):
         with pytest.warns(UserWarning, match="page"):
             df = parse_event_plays(game["payload"])

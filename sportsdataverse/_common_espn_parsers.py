@@ -2096,8 +2096,9 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
         row["athlete2_id"] = _ref_id(people[1], "athletes") if len(people) > 1 else None
         rows.append(row)
 
-    df = _rows_frame(rows)
-    df = _snake_columns(df).astype(dict.fromkeys(("team_id", "athlete_id", "athlete2_id"), "Int64"))
+    df = _snake_columns(_rows_frame(rows))
+    if rows:  # no rows, no columns to cast
+        df = df.astype(dict.fromkeys(("team_id", "athlete_id", "athlete2_id"), "Int64"))
     return _to_output(df, return_as_pandas)
 
 
