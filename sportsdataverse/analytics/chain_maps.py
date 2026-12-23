@@ -1009,7 +1009,7 @@ def mlb_inning_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
     expectancy as :func:`sportsdataverse.mlb.mlb_markov_run_expectancy`.
 
     Args:
-        pbp: ``load_mlb_pbp`` rows. Keep regular-season games: the rows do not say which they are, the schedule does.
+        pbp: ``load_mlb_pbp`` rows. Keep regular-season games (``game_type == "R"``).
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``innings``.
@@ -1019,9 +1019,8 @@ def mlb_inning_chain_steps(pbp: pl.DataFrame) -> pl.DataFrame:
 
             import polars as pl
             from sportsdataverse.analytics.chain_maps import mlb_inning_chain_steps
-            from sportsdataverse.mlb import load_mlb_pbp, load_mlb_schedule
-            regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
-            steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi"))
+            from sportsdataverse.mlb import load_mlb_pbp
+            steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).filter(pl.col("game_type") == "R"))
 
         See Also:
             * `baseballr`_ -- baseball in R
@@ -1047,7 +1046,7 @@ def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFr
     pitches, or whose pitches do not reach the logged result, is left out.
 
     Args:
-        pbp: ``load_mlb_pbp`` rows. Keep regular-season games: the rows do not say which they are, the schedule does.
+        pbp: ``load_mlb_pbp`` rows. Keep regular-season games (``game_type == "R"``).
         pitches: the same games' ``load_mlb_pitches`` rows.
 
     Returns:
@@ -1058,9 +1057,8 @@ def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFr
 
             import polars as pl
             from sportsdataverse.analytics.chain_maps import mlb_count_chain_steps
-            from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches, load_mlb_schedule
-            regular = load_mlb_schedule([2026]).filter(pl.col("game_type") == "R").select("game_pk").unique()
-            pbp = load_mlb_pbp([2026]).join(regular, on="game_pk", how="semi")
+            from sportsdataverse.mlb import load_mlb_pbp, load_mlb_pitches
+            pbp = load_mlb_pbp([2026]).filter(pl.col("game_type") == "R")
             steps = mlb_count_chain_steps(pbp, load_mlb_pitches([2026]))
 
         See Also:

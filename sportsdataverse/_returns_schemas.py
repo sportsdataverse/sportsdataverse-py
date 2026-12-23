@@ -11483,6 +11483,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "post_on_first_id": pl.Int64,
         "post_on_second_id": pl.Int64,
         "post_on_third_id": pl.Int64,
+        "game_type": pl.String,
     },
     "loader_schemas:load_mlb_pitches": {
         "game_pk": pl.Int64,

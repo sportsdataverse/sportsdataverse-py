@@ -105,6 +105,11 @@ load_mlb_leverage_index(seasons=2024)
 ## load_mlb_pbp
 
 Release: [mlb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pbp/mlb_pbp_{season}.parquet`
+
+:::caution[Coverage]
+game_type comes from the same season's mlb_schedules release: one more small download a season.
+:::
+
 ### Returns {#load_mlb_pbp-returns}
 
 | col_name | type | description |
@@ -128,6 +133,7 @@ Release: [mlb_pbp](https://github.com/sportsdataverse/sportsdataverse-data/relea
 | `post_on_first_id` | Int64 | Person id on first base after the plate appearance; null when unoccupied. |
 | `post_on_second_id` | Int64 | Person id on second base after the plate appearance; null when unoccupied. |
 | `post_on_third_id` | Int64 | Person id on third base after the plate appearance; null when unoccupied. |
+| `game_type` | String | statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship series, `W` World Series), from the season's `mlb_schedules` release; null when that release has no such game. |
 
 ```python
 load_mlb_pbp(seasons=2024)

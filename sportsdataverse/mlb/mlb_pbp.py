@@ -16,10 +16,8 @@ def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
     Args:
         game_id (int): ESPN game id (the "event id"). Obtainable from
             :func:`espn_mlb_schedule`.
-        raw (bool): When True, returns the full nested payload unchanged.
-            When False (default), the same payload is returned for now — full
-            parsing into a tidy plays / boxscore dict is **not yet implemented**;
-            see the TODO below.
+        raw (bool): No effect: the full nested payload is returned either way. For tidy frames call
+            :func:`espn_mlb_summary`, whose ``plays`` frame has one row per pitch and play result.
 
     Returns:
         Dict: The Site v2 summary payload. Top-level keys typically include
@@ -43,20 +41,11 @@ def espn_mlb_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
             for p in plays[:3]:
                 print(p.get("text"))
 
-    TODO:
-        Full PBP parsing into a tidy pitch-by-pitch dataframe is unimplemented.
-        The reference shape to target is :func:`espn_nhl_pbp` — return a dict
-        with keys ``gameId, plays, boxscore, header, broadcasts, videos,
-        playByPlaySource, standings, leaders, seasonseries, pickcenter,
-        againstTheSpread, odds, gameInfo, season`` plus an MLB-specific
-        ``boxscore.batters`` / ``boxscore.pitchers`` split. Statcast-level
-        detail (exit velocity, launch angle, spin rate) is NOT in ESPN's
-        payload — use :func:`mlb_pbp` (statsapi.mlb.com) for that.
+    See Also:
+        :func:`espn_mlb_summary`: the same payload as tidy frames (``plays``, ``boxscore_team``,
+        ``boxscore_player``, ...). ESPN's ``outs`` is not the count after the play in every game: some games
+        carry the half-inning's last count on every row, and runner plays often carry 0.
     """
     url = f"http://site.api.espn.com/apis/site/v2/sports/baseball/mlb/summary?event={game_id}"
     payload = _download_json(download, url, **kwargs)
-    if raw:
-        return payload
-    # TODO: tidy-parse into plays / boxscore frames; for now we return the
-    # full Site v2 payload as a dict so callers can mine it directly.
     return payload

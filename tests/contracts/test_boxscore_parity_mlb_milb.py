@@ -1,0 +1,110 @@
+"""The cross-company baseball box check, on one real game (718399, 2023-04-29) as MLB.com, ESPN, Yahoo and Statcast wrote it."""
+
+from __future__ import annotations
+
+import copy
+import gzip
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+import polars as pl
+import pytest
+
+from tools.validation.checks import boxscore_parity_mlb_milb as box
+
+FIXTURE = Path(__file__).resolve().parents[1] / "fixtures" / "mlb_release" / "company_boxes_718399.json.gz"
+
+
+@pytest.fixture(scope="module")
+def game() -> dict[str, Any]:
+    return json.loads(gzip.decompress(FIXTURE.read_bytes()))
+
+
+def _wrong(plays: box.Lines, official: box.Lines, checked: int) -> list[tuple[str, str, int, int]]:
+    rows = box.compare_lines(plays, official)
+    assert len(rows) == checked  # nothing dropped out of the comparison
+    return [r for r in rows if r[2] != r[3]]
+
+
+def test_mlb_plays_close_to_every_companys_box(game: dict[str, Any]) -> None:
+    ours = box.feed_lines(game["mlb"])
+    assert ours["away"]["h"] + ours["home"]["h"] == 24
+    assert _wrong(ours, box.feed_box_lines(game["mlb"]), 28) == []
+    assert _wrong(ours, box.espn_box_lines(game["espn"]), 24) == []
+    assert _wrong(ours, box.yahoo_box_lines(game["yahoo"]), 6) == []
+
+
+def test_other_companies_plays_close_to_mlbs_box(game: dict[str, Any]) -> None:
+    official = box.feed_box_lines(game["mlb"])
+    espn = [(p["period"]["type"] == "Top", p.get("text") or "") for p in game["espn"]["plays"]]
+    assert (
+        _wrong(box.company_play_lines(espn, (game["yahoo"]["awayScore"], game["yahoo"]["homeScore"])), official, 22)
+        == []
+    )
+    yahoo = [
+        (p["gamePeriod"]["shortDisplayName"].startswith("Top"), re.sub(r"\[mlb\.p\.(\d+)\]", r"P\1", p["text"]))
+        for p in game["yahoo"]["playByPlay"]
+        if p["playTypeId"] in {"RESULT", "RUNNER"}
+    ]
+    assert (
+        _wrong(box.company_play_lines(yahoo, (game["yahoo"]["awayScore"], game["yahoo"]["homeScore"])), official, 22)
+        == []
+    )
+    assert _wrong(box.statcast_lines(pl.DataFrame(game["statcast"], infer_schema_length=None)), official, 18) == []
+
+
+def test_a_lost_play_shows(game: dict[str, Any]) -> None:
+    short = copy.deepcopy(game["mlb"])
+    plays = short["liveData"]["plays"]["allPlays"]
+    plays.remove(next(p for p in plays if p["result"]["eventType"] == "home_run"))
+    wrong = {r[1] for r in _wrong(box.feed_lines(short), box.espn_box_lines(game["espn"]), 24)}
+    assert {"ab", "r", "h", "hr", "rbi"} <= wrong
+
+
+@pytest.mark.parametrize(
+    ("text", "result"),
+    [
+        ("Mayo struck out looking.", "so"),
+        ("Durbin walked, Mayer to second, Story to third.", "bb"),
+        ("S Podsednik grounded into double play, second to shortstop to first, D DeJesus out at second.", "out"),
+        ("Hernández doubled to left on fan interference.", "2b"),
+        ("Ohtani reached first base on catcher's interference.", "ci"),
+        ("L Nix doubled to deep left, R Hernandez to third.", "2b"),
+        ("Paredes hit sacrifice fly to center, Peña scored.", "sac"),
+        ("P60129 popped out to second", "out"),
+        ("M Aviles singled to right, J Kendall to second.", "1b"),
+        ("C Jones to second on wild pitch by M Batista.", None),
+        ("N Cruz out at second on runner's fielder's choice.", None),
+        ("P60129 to second", None),
+        ("Marte picked off and caught stealing first.", None),
+    ],
+)
+def test_batter_result_reads_real_wordings(text: str, result: str | None) -> None:
+    assert box.batter_result(text) == result
+
+
+def test_a_dropped_foul_is_an_error_and_a_shared_error_counts_once() -> None:
+    def move(runner: int) -> dict[str, Any]:
+        credit = {"player": {"id": 9}, "credit": "f_throwing_error"}
+        return {
+            "movement": {"start": None, "end": "1B", "isOut": False},
+            "details": {"eventType": "field_error", "playIndex": 3, "runner": {"id": runner}},
+            "credits": [credit],
+        }
+
+    play = {
+        "result": {"eventType": "field_error"},
+        "about": {"halfInning": "top"},
+        "matchup": {"batter": {"id": 1}, "pitcher": {"id": 2}},
+        "runners": [move(1), move(5)],
+        "playEvents": [{"details": {"eventType": "error"}}, {"details": {}}],
+    }
+    payload = {
+        "gamePk": 1,
+        "gameData": {"teams": {"away": {"id": 100}, "home": {"id": 200}}},
+        "liveData": {"plays": {"allPlays": [play]}},
+    }
+    lines = box.feed_lines(payload)
+    assert (lines["home"]["e"], lines["away"]["e"]) == (2, 0)
