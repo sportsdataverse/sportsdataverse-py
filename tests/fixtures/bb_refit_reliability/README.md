@@ -35,9 +35,16 @@ From 2025 and 2026, overall ratings (`verdicts.csv`; reliability of half a seaso
 | SPM | 0.86, 0.81 | 0.84, 0.81 | 0.84, 0.60 | 0.86, 0.75 | NBA unclear, WNBA down |
 | Plain RAPM | 0.43, 0.47 | 0.31, 0.43 | 0.19, 0.43 | 0.28, 0.45 | NBA unclear, WNBA and college up |
 
-Four-factor RAPM, shooter talent and the on-court control did not move anywhere. For plain RAPM `once` is a way nobody
-here uses: `nba_model_validation.reliability` already refits each half. The WAR range test uses one of the three ratings
-that the published `war` averages.
+Four-factor RAPM, shooter talent and the on-court control did not move anywhere. How to read the rest:
+
+- For plain RAPM `once` is a way nobody here uses: `nba_model_validation.reliability` already refits each half.
+- Halving the prior does not explain the drop in adjusted RAPM (`prior_checks.csv`, added after scoring). A half rated
+  with all of last season behind it tracks the other half's plain RAPM no better than one rated with half of it.
+- Adjusted RAPM compared year over year also shares games through its prior. Pairs that share them agree 0.02 (NBA) and
+  0.04 (WNBA) better than pairs that do not. Plain RAPM shows no such gap.
+- The drop in SPM includes the noise of fitting its coefficients on half a season.
+- The WAR test uses WAR from adjusted RAPM alone. The published `war` averages three ratings, and its coverage is not
+  known. With the rating held fixed, which is all the range claims to cover, the halves agree for 86% to 99% of players.
 
 ## Files
 
@@ -46,7 +53,8 @@ that the published `war` averages.
 | `verdicts.csv` | league, provider, metric, part | the answer: `moved up`, `moved down`, `did not move` or `unclear`, from 2025 and 2026 only |
 | `summary.csv` | league, provider, season, metric, part | every season, with a number or the reason there is none (`status`) |
 | `curves.csv` | the same, by era and span | refit reliability by sample size, and the sample where it reaches one half |
-| `minimums.csv` | ranked metric, era and span | the published minimum beside that sample, in the same unit |
+| `minimums.csv` | ranked metric, era and span | the published minimum beside that sample, in the same unit. A `half_signal` above `largest_n` is extrapolated; `observed_n` is where the binned data itself reaches one half |
+| `prior_checks.csv` | league, season | what the adjusted RAPM prior does to the comparison (added after scoring) |
 | `war_coverage.csv` | league, season | how often two halves agree within the published WAR range (it is a 90% range) |
 | `checks.csv` | check | the placebo rule and the WAR range rule |
 | `producers.csv` | league, season, producer, metric | the same season through other producers |
@@ -59,7 +67,8 @@ that the published `war` averages.
   splits.
 - A player counts with half the league's on-court net rating minimum in each half: 1,550 possessions (NBA), 800 (WNBA),
   550 (men), 300 (women), offense plus defense. Shooters need 50 shots in each half. The `_all` columns count everyone.
-- Reliability is Pearson r. Ranges are 95%, from 1,000 resamples of players. `_full` is `2r / (1 + r)`, the full season.
+- Reliability is Pearson r. Ranges are 95%, from 1,000 resamples of players. `r_refit_full` is
+  `2r / (1 + r)`, an estimate for the full season.
 - A season moved when the change is at least 0.05 and its range leaves out 0. The verdict needs 2025 and 2026 to agree.
 - Seasons through 2024 are descriptive. 2025 and 2026 were scored once.
 
@@ -84,8 +93,11 @@ that the published `war` averages.
 
 ## Not covered
 
-EPV added, BPM and box BPM, current-season impact, matchup and play-type defense, and the men's three-season RAPM pool.
-The plan gives the reason for each. It is in the maintainers' notes: `2026-12-22-atlas-reliability-check-plan.md`.
+- EPV added: the league model has no player term, and refitting its booster in every half costs too much.
+- BPM and box BPM: fixed published weights, so nothing is fitted per player.
+- Current-season impact and BOBAN: filters that run in date order, so random halves do not apply.
+- Matchup and play-type defense: season totals from the source, with no rows per game.
+- The men's three-season RAPM pool: its producer already refits each half by game.
 
 ## Rebuild
 
