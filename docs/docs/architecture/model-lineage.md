@@ -77,7 +77,7 @@ the gates and cadence. No NFL booster ships a card in sdv-py.
 
 | artifact | fitting script | bundled in | release byte-identical |
 |---|---|---|---|
-| `sportsdataverse/nfl/models/ep_model.ubj` | `play_level` at nfl-data `bbe7269` (nflfastR's `cal_data` rows and roof mapping, 1999-2025 `nfl_model_pbp`) | this PR | no (refit after the 09-10 release; `nfl_model_artifacts` is republished when nfl-data#84 merges) |
+| `sportsdataverse/nfl/models/ep_model.ubj` | nfl-data `nfl_model_01_ep --source sdv` (nflfastR's `cal_data` rows and roof mapping, 1999-2019 of the rebuilt `nfl_model_pbp`; sha256 `94ff43d0`) | this PR | yes, from the December 2026 rebuild (`nfl_model_artifacts`) |
 | `sportsdataverse/nfl/models/wp_naive.ubj` | `play_level` | `c61e0d9ad1` | yes |
 | `sportsdataverse/nfl/models/wp_spread.ubj` | `play_level` | `c61e0d9ad1` | yes |
 | `sportsdataverse/nfl/models/cp_model.ubj` | `play_level` at nfl-data#88 (trained from 2009) | this PR | no (refit after the 09-10 release; `nfl_model_artifacts` is republished with the nfl-data follow-up) |
