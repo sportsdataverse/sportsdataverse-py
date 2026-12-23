@@ -40,16 +40,22 @@ _ESPN_NAME = r"[A-Z]\. [A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*)*"
 _ESPN_WORDING = [
     (re.compile(p), r)
     for p, r in (
-        (rf"({_ESPN_NAME}) and (?={_ESPN_NAME} scored)", r"\1 scored, "),
+        # "homered to center, C. Fagan, E. Ritter and J. Bailey scored": three runs
+        (rf"({_ESPN_NAME}),? and (?={_ESPN_NAME} scored)", r"\1 scored, "),
+        (rf"(?<=, )({_ESPN_NAME}), (?={_ESPN_NAME} scored)", r"\1 scored, "),
+        (rf"(?<=on error)\. (?={_ESPN_NAME} (?:scored|advanced|out)\b)", "; "),
+        (rf"^({_ESPN_NAME}) safe (?:at \w+ )?on (?=(?:throwing |fielding )?error\b)", r"\1 reached on a "),
+        (r"\bpicked off (first|second|third)\b", r"out at \1, picked off"),
         (rf", (?={_ESPN_NAME} (?: ?out|to|scored|tagged|safe|advanced|doubled)\b)", "; "),
         (rf"((?:^|; ){_ESPN_NAME}) to (second|third)\b", r"\1 advanced to \2"),
         (r"\btagged out at\b|  out at\b", " out at"),
         (r"\bdoubled off (first|second|third)\b", r"out at \1"),
         (r"\breached on (?:an? )?(?:bunt|infield) single\b", "singled"),
         (r"\breached fielder's choice\b", "reached on a fielder's choice"),
+        (r"\bsacrificed\b[^,;]*, safe at first on (error[^,;.]*)", r"reached on a \1, SAC, bunt"),
         (r"\bsafe at first on\b", "reached on a"),
         (r"\bsacrificed\b|\bhit sacrifice bunt\b", "grounded out, SAC, bunt"),
-        (r"\bautomatic out first\b", "out at first"),
+        (r"\bautomatic out (first|second|third)\b", r"out at \1"),
         (r"\bcaught stealing ?(second|third|home)\b", r"out at \1, caught stealing"),
         (r" on runner's fielder's choice\b", ""),
         (r"\bhit (?=sacrifice fly\b)", "hit a "),
@@ -113,8 +119,9 @@ def espn_box(payload: Mapping[str, Any], game_id: str) -> "tuple[pl.DataFrame, p
                 players.append({"game_id": game_id, "team_id": sides[str(t["team"]["id"])], "name": name, **row})
     key = {"game_id": pl.String, "team_id": pl.String}
     team = pl.DataFrame(teams, schema={**key, **dict.fromkeys(ESPN_TEAM, pl.Int64)})
-    # from 2020 on ESPN prints 0 for every sacrifice: a game with none on either side is unchecked, not zero
-    team = team.with_columns(pl.when(c(k).sum() > 0).then(c(k)).alias(k) for k in ("sf", "sh"))
+    if (((payload.get("header") or {}).get("season") or {}).get("year") or 0) >= 2020:
+        # ESPN prints 0 for every sacrifice since then: a game with none on either side is unchecked, not zero
+        team = team.with_columns(pl.when(c(k).sum() > 0).then(c(k)).alias(k) for k in ("sf", "sh"))
     player = pl.DataFrame(players, schema={**key, "name": pl.String, **dict.fromkeys(ESPN_PLAYER, pl.Int64)})
     player = (
         player.with_columns(player_id=_surname(c("name")))
@@ -161,8 +168,8 @@ def grade_outs(plays: pl.DataFrame) -> pl.DataFrame:
     """The parser's outs against ESPN's own count, one row per play.
 
     ESPN shows the outs *before* the play in most games (never above two) and *after* it in the 2026 softball feed
-    (up to three), so each game is read by the largest count it reaches. A roster row there says 0: the count only
-    ever goes up within a half-inning.
+    (up to three), so each game is read by the largest count it reaches. A roster row may say 0, or follow the third
+    out, so it is left out of the count and not graded; an out hidden in one shows up on the play before it.
 
     Args:
         plays: One or more games from :func:`espn_plays`.
@@ -174,10 +181,10 @@ def grade_outs(plays: pl.DataFrame) -> pl.DataFrame:
     half = ["contest_id", "inning", "inning_top_bot"]
     order = pl.struct("inning", bottom=c("inning_top_bot") == "bot")
     last_half = order == order.max().over("contest_id")
-    count = c("espn_outs").cum_max().over(half)
-    following = count.shift(-1).over(half)
+    count = pl.when(c("play_type") != "substitution").then(c("espn_outs")).cum_max().over(half)
+    following = count.shift(-1).backward_fill().over(half)
     before = pl.when(following.is_not_null() | last_half).then(following).otherwise(3) - count
-    after = count - count.shift(1).over(half).fill_null(0)
+    after = count - count.forward_fill().shift(1).over(half).fill_null(0)
     return plays.with_columns(
         espn_change=pl.when(c("espn_outs").max().over("contest_id") == 3).then(after).otherwise(before)
     ).with_columns(outs_ok=c("espn_change") == c("outs_on_play"))

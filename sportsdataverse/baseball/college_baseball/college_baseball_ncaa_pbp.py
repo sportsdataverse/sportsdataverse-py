@@ -113,7 +113,7 @@ _ADVANCED_RE = re.compile(
     rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}|\d{{1,2}}),?\s+advanced (?:from \w+(?: base)? )?to (\w+)"
 )
 _BASES = {"1st": "first", "2nd": "second", "3rd": "third"}  # "Moore advances to 2nd on the same error" (2023)
-_MOVE_RE = re.compile(r"\b(?:advanced (?:from \w+(?: base)? )?to (\w+)|stole (second|third))\b")
+_MOVE_RE = re.compile(r"\b(?:advanced (?:from \w+(?: base)? )?to (\w+)|(?:stole|steals) (second|third|2nd|3rd))\b")
 # Present-tense pages (2022-2024) put each run in its own sentence: "... left field. Brown scores. Cates scores",
 # or lead with it: "Booker scores on steal of home". Counted only on a present-tense page (see below).
 _PRESENT_SCORES_RE = re.compile(rf"(?:^|\.\s+)({_NAME})\s+scores\b")  # "Escobar  scores" (two spaces, 2023)
@@ -269,8 +269,8 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
         t = "swinging" if "swinging" in low else ("looking" if "looking" in low else None)
         # a dropped third strike: "struck out swinging, reached first on a wild pitch" is a strikeout and no out
         return "strikeout", {
-            # unless he is then put out: "..., reached first on a wild pitch, grounded out to c unassisted" (2022)
-            "is_out": "reached" not in low or "grounded out" in low,
+            # unless he is then put out: "..., reached first on a wild pitch, out at second c to ss"
+            "is_out": "reached" not in low or re.search(r"\breached\b.*\b(?:grounded out|out at)\b", low) is not None,
             "strikeout_type": t,
         }
     if low.startswith("hit into triple play"):  # the text does not say how the ball was hit
@@ -407,12 +407,12 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         # fielded position: the fielder who starts the play, else the "to <phrase>"
         joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
         fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
-        if out[
-            "is_hit"
-        ]:  # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
-            hit = re.split(r",\s*(?:out|advanced|reached|scored|stole)\b", rest)[0]
+        if out["is_hit"] or out["play_type"] == "reached_on_error":
+            # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
+            hit = re.split(r",\s*(?:out|advanced|reached|scored|stole|grounded out)\b", rest)[0]
             fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
-            fielder = fielder or re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
+            if not fielder and out["is_hit"]:
+                fielder = re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
         if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
             fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
         if fielder:
@@ -435,11 +435,13 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         for c in clauses:
             who = _BY_VERB_RE.match(c) or _LEADNAME_RE.match(c)
             name = batter if c is primary else who and who.group(1)
+            lost = {_BASES.get(b, b) for b in re.findall(r"\bout at (\w+)", c)}
             for g in _MOVE_RE.finditer(_to_past(c) if present else c) if name else ():
-                base = g.group(1) or g.group(2)
-                # home is a run or an out, never a base gained; nor is a base he "stole" and was thrown out at
-                if base != "home" and not re.search(rf"\bout at {base}\b.*\bstole {base}\b", c):
-                    out["runners_advanced"].append(f"{name}->{_BASES.get(base, base)}")
+                base = _BASES.get(g.group(1) or g.group(2), g.group(1) or g.group(2))
+                # home is a run or an out, and a base he is put out at ("advanced to second, out at second rf to ss",
+                # "out at third, stole third") is not gained
+                if base != "home" and base not in lost:
+                    out["runners_advanced"].append(f"{name}->{base}")
 
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too
     put_out = None  # the first runner caught stealing or picked off after someone else's advance

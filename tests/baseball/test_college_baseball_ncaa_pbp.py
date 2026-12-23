@@ -804,6 +804,23 @@ def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str,
             "Williams struck out swinging, reached first on a wild pitch, grounded out to c unassisted3a Kosmider advanced to second.",
             {"play_type": "strikeout", "is_out": True, "outs_on_play": 1},
         ),
+        # a base the runner is put out at is not a base gained
+        (
+            "2017 209413",
+            "Pope singled through the right side (0-0): A. Robinson advanced to second, out at second rf to ss.",
+            {"play_type": "single", "runners_advanced": [], "outs_on_play": 1},
+        ),
+        (
+            "2023 2392004",
+            "Fitzwater struck out swinging, reached first on a wild pitch, out at second c to ss.",
+            {"play_type": "strikeout", "is_out": True, "outs_on_play": 1},
+        ),
+        (
+            "2022 g5263361",
+            "T. Shadle reached on a throwing error by p, out at second rf to c to cf (3-1 BBBK)3a K. Espineli scored3a N. "
+            "Farrell scored.",
+            {"play_type": "reached_on_error", "fielded_position": None, "error_position": "p", "outs_on_play": 1},
+        ),
     ],
 )
 def test_real_rows_of_every_era(where: str, description: str, expected: dict) -> None:
@@ -812,15 +829,17 @@ def test_real_rows_of_every_era(where: str, description: str, expected: dict) ->
 
 
 def test_present_tense_rows_name_the_base_and_the_out() -> None:
-    # 2023 contest 2389633, 2022 legacy contest g5212400
-    moved, choice = decompose_college_baseball_plays(
+    # 2023 contest 2389633, 2022 legacy contest g5212400, 2023 legacy contest g5406775
+    moved, choice, steal = decompose_college_baseball_plays(
         [
             {"description": "Eavenson advances to 2nd on wild pitch"},
             {"description": "Stallings grounds into fielder's choice to shortstop Avent"},
+            {"description": "Miller steals 2nd"},
         ]
     ).to_dicts()
     assert (moved["play_type"], moved["runners_advanced"]) == ("wild_pitch", ["Eavenson->second"])
     assert (choice["play_type"], choice["outs_on_play"]) == ("fielders_choice", 1)
+    assert (steal["play_type"], steal["runners_advanced"]) == ("stolen_base", ["Miller->second"])
 
 
 def test_a_long_row_of_particles_is_read_in_linear_time():

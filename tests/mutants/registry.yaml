@@ -18049,7 +18049,7 @@
   group: bb-play-census
   finding: bb-play-census
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '"is_out": "reached" not in low or "grounded out" in low,'
+  snippet: '"is_out": "reached" not in low or re.search(r"\breached\b.*\b(?:grounded out|out at)\b", low) is not None,'
   mutant: '"is_out": True,'
   test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
   expected: kill

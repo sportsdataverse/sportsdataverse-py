@@ -62,7 +62,18 @@ def test_outs_match_espns_count_before_or_after_the_play(name: str, largest: int
     graded = diamond.grade_outs(diamond.espn_plays(_payload(name), "g"))
     assert graded["espn_outs"].max() == largest
     assert graded.filter(~pl.col("outs_ok")).height == 0
-    assert graded["outs_ok"].null_count() <= 1
+    # only the game's last play and the roster rows go ungraded
+    assert graded.filter(pl.col("play_type") != "substitution")["outs_ok"].null_count() <= 1
+
+
+def test_a_roster_row_after_the_third_out_does_not_hide_or_fake_a_miss() -> None:
+    play = {"period": {"type": "Top", "number": 1}, "type": {"text": "Play Result"}}
+    texts = [("A. Bee grounded out to second.", 0), ("C. Dee flied out to left.", 1), ("E. Eff struck out looking.", 2)]
+    texts += [("Smith to p for Jones.", 2), ("G. Gee walked.", 0)]
+    rows = [play | {"text": t, "outs": n} for t, n in texts]
+    rows[-1] = rows[-1] | {"period": {"type": "Bottom", "number": 1}}
+    graded = diamond.grade_outs(diamond.espn_plays({"plays": rows}, "g"))
+    assert graded["outs_ok"].to_list() == [True, True, True, None, None]
 
 
 def test_outs_the_text_gets_wrong_are_flagged() -> None:
@@ -81,6 +92,14 @@ def test_outs_the_text_gets_wrong_are_flagged() -> None:
         ("K. Henry doubled to left, J. Nichols and A. Maloney scored, K. Henry to third advancing on play. ", ("double", 0, 2)),
         ("R. Garcia grounded into double play, second to shortstop to first, G. Jenkins doubled off second.", ("double_play", 2, 0)),
         ("M. DeBord caught stealing second, catcher to shortstop.", ("caught_stealing", 1, 0)),
+        ("M. Slaw homered to center, C. Fagan, E. Ritter and J. Bailey scored. ", ("home_run", 0, 4)),
+        # the fielder named before the runner does not score
+        ("K. Talley reached on error by shortstop B. Marquez, T. Perrin scored. ", ("reached_on_error", 0, 1)),
+        ("M. Scott safe at second on error by second baseman K. Robinson. ", ("reached_on_error", 0, 0)),
+        ("K. Falterman safe at second on throwing error by catcher A. Newland.", ("reached_on_error", 0, 0)),
+        ("A. Bee sacrificed to pitcher, safe at first on error by pitcher C. Dee.", ("reached_on_error", 0, 0)),
+        ("T. Kern picked off second.", ("pickoff", 1, 0)),
+        ("M. Ewell automatic out second.", ("out", 1, 0)),
         ("- P Herr relieved pitcher.", ("substitution", 0, 0)),
     ],
 )  # fmt: skip
