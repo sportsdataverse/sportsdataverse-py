@@ -113698,34 +113698,64 @@ game_plan:
   schedule_table.defense_3_p_pct_1: Opponent three-point percentage in the game, on a 0 to 100 scale; lower means better defense.
   schedule_table.defense_3_pa_pct: Share of the opponent's field goal attempts in the game that were three-pointers, on a
     0 to 100 scale.
-  table_1.column_0: Label for whose figures the row holds, such as `D-I Avg`, the Division I average.
+  table_1.column_0: Whose figures the row holds, the team's name or `D-I Avg` for the Division I average.
   table_1.pct_points_c: Percentage of points scored by centers, on a 0 to 100 scale, for the group named in `column_0`.
+  table_1.pct_points_c_rk: National rank of the team's share of points scored by centers, with 1 the largest share;
+    null for `D-I Avg`.
   table_1.pct_points_pf: Percentage of points scored by power forwards, on a 0 to 100 scale, for the group named in `column_0`.
+  table_1.pct_points_pf_rk: National rank of the team's share of points scored by power forwards, with 1 the largest
+    share; null for `D-I Avg`.
   table_1.pct_points_sf: Percentage of points scored by small forwards, on a 0 to 100 scale, for the group named in `column_0`.
+  table_1.pct_points_sf_rk: National rank of the team's share of points scored by small forwards, with 1 the largest
+    share; null for `D-I Avg`.
   table_1.pct_points_sg: Percentage of points scored by shooting guards, on a 0 to 100 scale, for the group named in `column_0`.
+  table_1.pct_points_sg_rk: National rank of the team's share of points scored by shooting guards, with 1 the largest
+    share; null for `D-I Avg`.
   table_1.pct_points_pg: Percentage of points scored by point guards, on a 0 to 100 scale, for the group named in `column_0`.
-  table_2.column_0: Label for whose figures the row holds, such as `D-I Avg`, the Division I average.
+  table_1.pct_points_pg_rk: National rank of the team's share of points scored by point guards, with 1 the largest
+    share; null for `D-I Avg`.
+  table_2.column_0: Whose figures the row holds, the team's name or `D-I Avg` for the Division I average.
   table_2.pct_off_rebs_c: Percentage of offensive rebounds grabbed by centers, on a 0 to 100 scale, for the group named in
     `column_0`.
+  table_2.pct_off_rebs_c_rk: National rank of the team's share of offensive rebounds by centers, with 1 the largest
+    share; null for `D-I Avg`.
   table_2.pct_off_rebs_pf: Percentage of offensive rebounds grabbed by power forwards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_2.pct_off_rebs_pf_rk: National rank of the team's share of offensive rebounds by power forwards, with 1 the
+    largest share; null for `D-I Avg`.
   table_2.pct_off_rebs_sf: Percentage of offensive rebounds grabbed by small forwards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_2.pct_off_rebs_sf_rk: National rank of the team's share of offensive rebounds by small forwards, with 1 the
+    largest share; null for `D-I Avg`.
   table_2.pct_off_rebs_sg: Percentage of offensive rebounds grabbed by shooting guards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_2.pct_off_rebs_sg_rk: National rank of the team's share of offensive rebounds by shooting guards, with 1 the
+    largest share; null for `D-I Avg`.
   table_2.pct_off_rebs_pg: Percentage of offensive rebounds grabbed by point guards, on a 0 to 100 scale, for the group named
     in `column_0`.
-  table_3.column_0: Label for whose figures the row holds, such as `D-I Avg`, the Division I average.
+  table_2.pct_off_rebs_pg_rk: National rank of the team's share of offensive rebounds by point guards, with 1 the
+    largest share; null for `D-I Avg`.
+  table_3.column_0: Whose figures the row holds, the team's name or `D-I Avg` for the Division I average.
   table_3.pct_def_rebs_c: Percentage of defensive rebounds grabbed by centers, on a 0 to 100 scale, for the group named in
     `column_0`.
+  table_3.pct_def_rebs_c_rk: National rank of the team's share of defensive rebounds by centers, with 1 the largest
+    share; null for `D-I Avg`.
   table_3.pct_def_rebs_pf: Percentage of defensive rebounds grabbed by power forwards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_3.pct_def_rebs_pf_rk: National rank of the team's share of defensive rebounds by power forwards, with 1 the
+    largest share; null for `D-I Avg`.
   table_3.pct_def_rebs_sf: Percentage of defensive rebounds grabbed by small forwards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_3.pct_def_rebs_sf_rk: National rank of the team's share of defensive rebounds by small forwards, with 1 the
+    largest share; null for `D-I Avg`.
   table_3.pct_def_rebs_sg: Percentage of defensive rebounds grabbed by shooting guards, on a 0 to 100 scale, for the group
     named in `column_0`.
+  table_3.pct_def_rebs_sg_rk: National rank of the team's share of defensive rebounds by shooting guards, with 1 the
+    largest share; null for `D-I Avg`.
   table_3.pct_def_rebs_pg: Percentage of defensive rebounds grabbed by point guards, on a 0 to 100 scale, for the group named
     in `column_0`.
+  table_3.pct_def_rebs_pg_rk: National rank of the team's share of defensive rebounds by point guards, with 1 the
+    largest share; null for `D-I Avg`.
 get_2pt_probs:
   sequenceNumber: ESPN sequence number for the play within its game.
   is_home: True when the possession team is the home team.

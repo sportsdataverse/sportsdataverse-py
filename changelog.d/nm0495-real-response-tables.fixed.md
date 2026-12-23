@@ -6,3 +6,5 @@
   they name. (#1877)
 - **Docs:** the returns tables of the ASA goals-added, MLS match and standings, and NWSL lineup functions show each
   table returned, and 12 more (soccer, NFL, NBL, SHL, Basketligaen and Savant) match the live response. (#1877)
+- **KenPom:** the three position tables of `kenpom_game_plan` keep the team's own row, which was dropped, and give each
+  national rank its own `_rk` column. (#1877)

@@ -792,8 +792,8 @@ Yahoo shangrila persisted query `leagueTeams` -> one row per `leagues` entry
 
 | col_name | type | description |
 |---|---|---|
-| `short_name` | String | Short name of the league, such as `NFL`. |
-| `teams` | String | JSON-encoded list of teams, each with a Yahoo team id. |
+| `short_name` | String | Short name of the league, such as NCAAF. |
+| `teams` | String | Teams in the league as a JSON-style text array, with fields for each team including `teamId`, `displayName` and `fullName`. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
