@@ -37,7 +37,16 @@ from collections import Counter, defaultdict
 
 import polars as pl
 
-ERAS = ((2004, 2006, "2004-06"), (2007, 2013, "2007-13"), (2014, 2019, "2014-19"), (2020, 2100, "2020-26"))
+# where ESPN's wording changes: the share of a season's plays whose form the season before also used is 0.0 in 2005,
+# 0.70 in 2007, 0.31 in 2014, 0.53 in 2025 and 0.45 in 2026, and 0.78 or more in every other season
+ERAS = (
+    (2004, 2004, "2004"),
+    (2005, 2006, "2005-06"),
+    (2007, 2013, "2007-13"),
+    (2014, 2024, "2014-24"),
+    (2025, 2025, "2025"),
+    (2026, 2100, "2026"),
+)
 LOWER_VOCAB_FRAC = 0.003  # lowercase word in >= 0.3% of games is vocabulary
 PHRASE_MIN_GAMES = 150  # more games than any one player's career text spans
 TEAM_SHARE = 0.8  # one team (or, ALL-CAPS only, 5 teams: "KENTUCKY") in >= 80% of its games -> a team

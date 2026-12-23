@@ -7,6 +7,9 @@ generated ``load_cfb_adv_*`` / ``load_cfb_drives`` / ``load_cfb_player_box`` loa
 
 from __future__ import annotations
 
+from typing import Literal, overload
+
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse.nfl.cache import cached_loader
@@ -39,8 +42,28 @@ __all__ = [
 ]
 
 
+@overload
+def load_nfl_adv_defensive(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_defensive(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_defensive(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_defensive(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_defensive(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced team defense box (``espn_nfl_adv_defensive`` release).
 
     One row per (game, defense): the defensive section of sdv-py's NFLPlayProcess.create_box_score, which nfl-data
@@ -57,7 +80,7 @@ def load_nfl_adv_defensive(seasons: int | list[int] | bool | None, return_as_pan
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -79,10 +102,28 @@ def load_nfl_adv_defensive(seasons: int | list[int] | bool | None, return_as_pan
     return _load_nfl_tag_release("adv_defensive", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_defensive_players(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_defensive_players(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_defensive_players(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
 def load_nfl_adv_defensive_players(
     seasons: int | list[int] | bool | None, return_as_pandas: bool = False
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced defensive player box (``espn_nfl_adv_defensive_players`` release).
 
     One row per (game, defending team, player name): per-player defensive events from sdv-py's
@@ -100,7 +141,7 @@ def load_nfl_adv_defensive_players(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -122,10 +163,28 @@ def load_nfl_adv_defensive_players(
     return _load_nfl_tag_release("adv_defensive_players", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_drive_scripting(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_drive_scripting(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_drive_scripting(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
 def load_nfl_adv_drive_scripting(
     seasons: int | list[int] | bool | None, return_as_pandas: bool = False
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL per-game scripted vs non-scripted drive efficiency (``espn_nfl_adv_drive_scripting`` release).
 
     One row per (game, offense, script): the drive_scripting section of sdv-py's
@@ -142,7 +201,7 @@ def load_nfl_adv_drive_scripting(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -164,8 +223,26 @@ def load_nfl_adv_drive_scripting(
     return _load_nfl_tag_release("adv_drive_scripting", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_drives(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_drives(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_drives(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_drives(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_drives(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced drive box (``espn_nfl_adv_drives`` release).
 
     One row per (game, offense): the drives section of sdv-py's NFLPlayProcess.create_box_score, one vote per ESPN
@@ -182,7 +259,7 @@ def load_nfl_adv_drives(seasons: int | list[int] | bool | None, return_as_pandas
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -204,8 +281,26 @@ def load_nfl_adv_drives(seasons: int | list[int] | bool | None, return_as_pandas
     return _load_nfl_tag_release("adv_drives", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_passing(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_passing(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_passing(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced passing box (``espn_nfl_adv_passing`` release).
 
     Each row represents a passer for one offense in one game. Sacks count as plays. A passer with only
@@ -231,7 +326,7 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -253,8 +348,28 @@ def load_nfl_adv_passing(seasons: int | list[int] | bool | None, return_as_panda
     return _load_nfl_tag_release("adv_passing", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_player_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_player_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_player_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_player_usage(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_player_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game player usage box (``espn_nfl_adv_player_usage`` release).
 
     One row per (game, offense, player): the player_usage section of sdv-py's football.usage_box.create_usage_box
@@ -271,7 +386,7 @@ def load_nfl_adv_player_usage(seasons: int | list[int] | bool | None, return_as_
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -294,10 +409,28 @@ def load_nfl_adv_player_usage(seasons: int | list[int] | bool | None, return_as_
     return _load_nfl_tag_release("adv_player_usage", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_position_group_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_position_group_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_position_group_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
 def load_nfl_adv_position_group_tackles(
     seasons: int | list[int] | bool | None, return_as_pandas: bool = False
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL per-game tackles by defensive position group (``espn_nfl_adv_position_group_tackles`` release).
 
     One row per (game, defense, position group): the tackles section summed by position group
@@ -313,7 +446,7 @@ def load_nfl_adv_position_group_tackles(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -335,10 +468,28 @@ def load_nfl_adv_position_group_tackles(
     return _load_nfl_tag_release("adv_position_group_tackles", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_position_group_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_position_group_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_position_group_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
 def load_nfl_adv_position_group_usage(
     seasons: int | list[int] | bool | None, return_as_pandas: bool = False
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL per-game usage by offensive position group (``espn_nfl_adv_position_group_usage`` release).
 
     One row per (game, offense, position group): the player_usage counts summed by position group, the
@@ -355,7 +506,7 @@ def load_nfl_adv_position_group_usage(
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -377,8 +528,28 @@ def load_nfl_adv_position_group_usage(
     return _load_nfl_tag_release("adv_position_group_usage", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_receiving(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_receiving(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_receiving(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_receiving(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_receiving(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced receiving box (``espn_nfl_adv_receiving`` release).
 
     One row per (game, offense, receiver name): the receiver section of sdv-py's NFLPlayProcess.create_box_score
@@ -396,7 +567,7 @@ def load_nfl_adv_receiving(seasons: int | list[int] | bool | None, return_as_pan
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -418,8 +589,26 @@ def load_nfl_adv_receiving(seasons: int | list[int] | bool | None, return_as_pan
     return _load_nfl_tag_release("adv_receiving", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_rushing(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_rushing(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_rushing(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_rushing(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_rushing(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game advanced rushing box (``espn_nfl_adv_rushing`` release).
 
     One row per (game, offense, ball carrier name): the rusher section of sdv-py's NFLPlayProcess.create_box_score.
@@ -436,7 +625,7 @@ def load_nfl_adv_rushing(seasons: int | list[int] | bool | None, return_as_panda
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -458,8 +647,28 @@ def load_nfl_adv_rushing(seasons: int | list[int] | bool | None, return_as_panda
     return _load_nfl_tag_release("adv_rushing", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_situational(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_situational(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_situational(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_situational(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_situational(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game situational box (``espn_nfl_adv_situational`` release).
 
     One row per (game, offense): the situational section of sdv-py's NFLPlayProcess.create_box_score, splitting the
@@ -477,7 +686,7 @@ def load_nfl_adv_situational(seasons: int | list[int] | bool | None, return_as_p
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -499,8 +708,28 @@ def load_nfl_adv_situational(seasons: int | list[int] | bool | None, return_as_p
     return _load_nfl_tag_release("adv_situational", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_specialists(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_specialists(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_specialists(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_specialists(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_specialists(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game kicking and punting box (``espn_nfl_adv_specialists`` release).
 
     One row per (game, team, player name): per-player kicking, punting and return counts from sdv-py's
@@ -518,7 +747,7 @@ def load_nfl_adv_specialists(seasons: int | list[int] | bool | None, return_as_p
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -540,8 +769,28 @@ def load_nfl_adv_specialists(seasons: int | list[int] | bool | None, return_as_p
     return _load_nfl_tag_release("adv_specialists", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_st_blocks(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_blocks(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_blocks(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_st_blocks(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_st_blocks(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL per-game punt and field-goal blocks (``espn_nfl_adv_st_blocks`` release).
 
     One row per (game, blocking team, player) for every named punt or field-goal block: the st_blocks section of
@@ -557,7 +806,7 @@ def load_nfl_adv_st_blocks(seasons: int | list[int] | bool | None, return_as_pan
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -580,8 +829,28 @@ def load_nfl_adv_st_blocks(seasons: int | list[int] | bool | None, return_as_pan
     return _load_nfl_tag_release("adv_st_blocks", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_st_kickers(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_kickers(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_kickers(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_st_kickers(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_st_kickers(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game kicker box (``espn_nfl_adv_st_kickers`` release).
 
     One row per (game, kicking team, kicker): the st_kickers section of sdv-py's football.usage_box.create_usage_box
@@ -600,7 +869,7 @@ def load_nfl_adv_st_kickers(seasons: int | list[int] | bool | None, return_as_pa
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -623,8 +892,28 @@ def load_nfl_adv_st_kickers(seasons: int | list[int] | bool | None, return_as_pa
     return _load_nfl_tag_release("adv_st_kickers", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_st_punters(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_punters(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_punters(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_st_punters(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_st_punters(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game punter box (``espn_nfl_adv_st_punters`` release).
 
     One row per (game, punting team, punter): the st_punters section of sdv-py's football.usage_box.create_usage_box
@@ -641,7 +930,7 @@ def load_nfl_adv_st_punters(seasons: int | list[int] | bool | None, return_as_pa
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -664,8 +953,28 @@ def load_nfl_adv_st_punters(seasons: int | list[int] | bool | None, return_as_pa
     return _load_nfl_tag_release("adv_st_punters", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_st_returners(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_returners(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_returners(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_st_returners(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_st_returners(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game returner box (``espn_nfl_adv_st_returners`` release).
 
     One row per (game, returning team, returner): the st_returners section of sdv-py's
@@ -683,7 +992,7 @@ def load_nfl_adv_st_returners(seasons: int | list[int] | bool | None, return_as_
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -706,8 +1015,26 @@ def load_nfl_adv_st_returners(seasons: int | list[int] | bool | None, return_as_
     return _load_nfl_tag_release("adv_st_returners", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_st_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_team(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_st_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_st_team(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_st_team(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game team special teams box (``espn_nfl_adv_st_team`` release).
 
     One row per (game, team): the st_team section of sdv-py's football.usage_box.create_usage_box, the team's own
@@ -724,7 +1051,7 @@ def load_nfl_adv_st_team(seasons: int | list[int] | bool | None, return_as_panda
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -746,8 +1073,26 @@ def load_nfl_adv_st_team(seasons: int | list[int] | bool | None, return_as_panda
     return _load_nfl_tag_release("adv_st_team", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_tackles(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_tackles(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_tackles(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game tackler box (``espn_nfl_adv_tackles`` release).
 
     One row per (game, defense, tackler): the tackles section of sdv-py's football.usage_box.create_usage_box, from
@@ -763,7 +1108,7 @@ def load_nfl_adv_tackles(seasons: int | list[int] | bool | None, return_as_panda
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table (``player_id`` cast to Int64).
             Multi-season reads are unioned with ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no
             columns.
 
@@ -786,8 +1131,28 @@ def load_nfl_adv_tackles(seasons: int | list[int] | bool | None, return_as_panda
     return _load_nfl_tag_release("adv_tackles", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_team_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_team_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_team_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_team_usage(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_team_usage(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game team usage box (``espn_nfl_adv_team_usage`` release).
 
     One row per (game, offense): the team_usage section of sdv-py's football.usage_box.create_usage_box over the
@@ -804,7 +1169,7 @@ def load_nfl_adv_team_usage(seasons: int | list[int] | bool | None, return_as_pa
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -826,8 +1191,26 @@ def load_nfl_adv_team_usage(seasons: int | list[int] | bool | None, return_as_pa
     return _load_nfl_tag_release("adv_team_usage", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_adv_turnover(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_turnover(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_adv_turnover(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_adv_turnover(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_adv_turnover(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL per-game turnover box (``espn_nfl_adv_turnover`` release).
 
     One row per (game, team), both teams of every game: the turnover section of sdv-py's
@@ -845,7 +1228,7 @@ def load_nfl_adv_turnover(seasons: int | list[int] | bool | None, return_as_pand
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -867,8 +1250,24 @@ def load_nfl_adv_turnover(seasons: int | list[int] | bool | None, return_as_pand
     return _load_nfl_tag_release("adv_turnover", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_drives(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_drives(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_drives(seasons: int | list[int] | bool | None, return_as_pandas: bool) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_drives(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_drives(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL drives (``espn_nfl_drives`` release).
 
     One row per ESPN drive, unrolled from each game summary's drives block by sportsdataverse/nfl-data and stamped
@@ -885,7 +1284,7 @@ def load_nfl_drives(seasons: int | list[int] | bool | None, return_as_pandas: bo
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -907,8 +1306,26 @@ def load_nfl_drives(seasons: int | list[int] | bool | None, return_as_pandas: bo
     return _load_nfl_tag_release("drives", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_player_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_player_box(seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_player_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_player_box(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_player_box(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load the ESPN NFL player box score (``espn_nfl_player_box`` release).
 
     One row per (game, team, athlete, ESPN stat category): sportsdataverse/nfl-data turns each boxscore.players
@@ -927,7 +1344,7 @@ def load_nfl_player_box(seasons: int | list[int] | bool | None, return_as_pandas
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:
@@ -949,8 +1366,28 @@ def load_nfl_player_box(seasons: int | list[int] | bool | None, return_as_pandas
     return _load_nfl_tag_release("player_box", seasons, return_as_pandas)
 
 
+@overload
+def load_nfl_espn_depth_charts(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[False] = False
+) -> pl.DataFrame: ...
+
+
+@overload
+def load_nfl_espn_depth_charts(
+    seasons: int | list[int] | bool | None, return_as_pandas: Literal[True]
+) -> _pd.DataFrame: ...
+
+
+@overload
+def load_nfl_espn_depth_charts(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 @cached_loader
-def load_nfl_espn_depth_charts(seasons: int | list[int] | bool | None, return_as_pandas: bool = False) -> pl.DataFrame:
+def load_nfl_espn_depth_charts(
+    seasons: int | list[int] | bool | None, return_as_pandas: bool = False
+) -> pl.DataFrame | _pd.DataFrame:
     """Load ESPN NFL team depth charts (daily snapshots) (``espn_nfl_depthcharts`` release).
 
     ESPN NFL team depth charts, snapshotted daily by cfbfastR-cfb-data's espn_depthcharts_daily_snapshot (parser:
@@ -969,7 +1406,7 @@ def load_nfl_espn_depth_charts(seasons: int | list[int] | bool | None, return_as
             returns a polars dataframe.
 
     Returns:
-        pl.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
+        pl.DataFrame or pandas.DataFrame: The published columns, in the order of the returns table. Multi-season reads are unioned with
             ``diagonal_relaxed``. ``seasons=[]`` gives an empty frame with no columns.
 
     Raises:

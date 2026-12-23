@@ -101597,8 +101597,8 @@ decompose_college_baseball_plays:
     (1-2 KBFX).").
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
-  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present,
-    else from the "to <location>" phrase (e.g., "left field").
+  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present
+    (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field").
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
@@ -101606,20 +101606,24 @@ decompose_college_baseball_plays:
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
   is_double_play: True when the description mentions a double play.
   is_hit: True when the batter got a hit (single, double, triple or home run).
-  is_out: True when the batter was put out on the play, including strikeouts and double plays.
-  is_sacrifice: True when the description marks the play as a sacrifice ("sac" or "sacrifice").
-  outs_on_play: Number of outs recorded on the play, counting the batter's out and any runner outs in later clauses.
+  is_out: True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row
+    of their own.
+  is_sacrifice: True when the description marks the play as a sacrifice (the scorer's "SAC" or "SF" tag, or "sacrifice fly"
+    / "sacrifice bunt").
+  outs_on_play: Number of outs recorded on the play, counting the batter's out (also one made after reaching base) and any
+    runner outs in later clauses.
   pitch_sequence: Pitch-by-pitch letter code following the count in the description (e.g., "KBFX"); null when no count is given.
   play_number: Sequence number of the play within the game; defaults to the 1-based position of the row in the input when none
     is supplied.
   play_type: Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base",
-    "substitution", or "unknown" when no pattern matches.
+    "caught_stealing", "pickoff" or "substitution"; "other" for a row that is not a play (a mound visit, a replay review,
+    inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true.
   rbi: Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0
     when absent).
   runners_advanced: List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second").
   runs_scored: 'Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring
     or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score.'
-  sac_type: Kind of sacrifice, "bunt" or "fly", when detectable from the text; null otherwise.
+  sac_type: Kind of sacrifice, "bunt" or "fly"; null when the play is not one.
   score_away: Away team's score on the row, taken from score_away or parsed from the first half of a combined "away-home" score
     string (e.g., "3-2").
   score_home: Home team's score on the row, taken from score_home or parsed from the second half of a combined "away-home" score
@@ -108192,3 +108196,1440 @@ cricsheet_venues:
 cricsheet_venue_names:
   venue_id: Register id of the venue.
   name: Another name the venue has gone by.
+alltimeleadersgrids/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  blk: Blocked shots, in the unit `per_mode_simple` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple` selects.
+  fgm: Field goals made, in the unit `per_mode_simple` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple` selects.
+  ftm: Free throws made, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  oreb: Offensive rebounds, in the unit `per_mode_simple` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  stl: Steals, in the unit `per_mode_simple` selects.
+  tov: Turnovers, in the unit `per_mode_simple` selects.
+assistleaders/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+boxscoreadvancedv2/nbagl:
+  TeamStats.min: Minutes played by the team's players together, as MM:SS text.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreadvancedv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorefourfactorsv2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsFourFactors.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorefourfactorsv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorehustlev2/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together in the game.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played in the game.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+boxscorematchupsv3/nbagl:
+  away_team_id: NBA Stats id of the away team.
+  home_team_id: NBA Stats id of the home team.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+boxscoremiscv2/nbagl:
+  blk: Blocked shots in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsMisc.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoremiscv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreplayertrackv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorescoringv2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsScoring.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscorescoringv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoresummaryv2/nbagl:
+  InactivePlayers.first_name: Player's first name.
+  InactivePlayers.last_name: Player's last name.
+  first_name: Official's first name.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  home_team_id: NBA Stats id of the home team.
+  last_name: Official's last name.
+  league_id: League id; 20 is the G League.
+  player_id: NBA Stats id of the player.
+  pts: Points scored in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoresummaryv3/nbagl:
+  Officials.first_name: Official's first name.
+  Officials.person_id: NBA Stats id of the official.
+  away_team_id: NBA Stats id of the away team.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  person_id: NBA Stats id of the player.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoretraditionalv2/nbagl:
+  PlayerStats.min: Minutes played, as MM:SS text.
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played by the team's players together, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoretraditionalv3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreusagev2/nbagl:
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, as MM:SS text.
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  sqlTeamsUsage.min: Minutes played by the team's players together, as MM:SS text.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+boxscoreusagev3/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together, as MM:SS text.
+  away_team_id: NBA Stats id of the away team.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  first_name: Player's first name.
+  home_team_id: NBA Stats id of the home team.
+  minutes: Minutes played, as MM:SS text.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonallplayers/nbagl:
+  person_id: NBA Stats id of the player.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonplayerinfo/nbagl:
+  ast: Assists per game.
+  first_name: Player's first name.
+  last_name: Player's last name.
+  person_id: NBA Stats id of the player.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+commonplayoffseries/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  home_team_id: NBA Stats id of the home team.
+commonteamroster/nbagl:
+  first_name: Coach's first name.
+  last_name: Coach's last name.
+  nickname: First name the player goes by, such as AJ.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  team_id: NBA Stats id of the team.
+commonteamyears/nbagl:
+  league_id: League id; 20 is the G League.
+  team_id: NBA Stats id of the team.
+cumestatsteam/nbagl:
+  TotalTeamStats.gs: Games started, summed over the team's players (five a game).
+  ast: Assists over the games requested.
+  blk: Blocked shots over the games requested.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted over the games requested.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted over the games requested.
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  nickname: Team's name without the city; blank on the row whose `city` is OPPONENTS.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed over the games requested.
+  player: Player's full name.
+  pts: Points scored over the games requested.
+  stl: Steals over the games requested.
+  team_id: NBA Stats id of the team.
+  w: Games won, out of the games the row covers.
+draftcombinestats/nbagl:
+  first_name: Player's first name.
+  last_name: Player's last name.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+fantasywidget/nbagl:
+  ast: Assists per game.
+  blk: Blocked shots per game.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted per game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted per game.
+  gp: Games played over the span the row covers.
+  min: Minutes played per game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  stl: Steals per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers per game.
+franchisehistory/nbagl:
+  league_id: League id; 20 is the G League.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+franchiseleaders/nbagl:
+  ast: Assists for the franchise by its career assists leader.
+  blk: Blocked shots for the franchise by its career blocks leader.
+  pts: Points scored for the franchise by its career scoring leader.
+  reb: Rebounds for the franchise by its career rebounds leader.
+  stl: Steals for the franchise by its career steals leader.
+  team_id: NBA Stats id of the team.
+franchiseleaderswrank/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  league_id: League id; 20 is the G League.
+  minutes: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  player: Player's full name.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode` selects.
+franchiseplayers/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  league_id: League id; 20 is the G League.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player: Player's full name.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+gamerotation/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  person_id: NBA Stats id of the player.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+homepagev2/nbagl:
+  ast: Assists, the stat the players are ranked on.
+  blk: Blocked shots, the stat the players are ranked on.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  ft_pct: Share of free throws made, 0 to 1.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, the stat the players are ranked on.
+  reb: Total rebounds, the stat the players are ranked on.
+  stl: Steals, the stat the players are ranked on.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+hustlestatsboxscore/nbagl:
+  TeamStats.minutes: Minutes played by the team's players together in the game.
+  comment: Why the player did not play, such as DNP - Coach's Decision; blank for a player who did.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  minutes: Minutes played in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name, given apart from the city in `team_city`.
+infographicfanduelplayer/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers in the game.
+leaderstiles/nbagl:
+  AllTimeSeasonHigh.team_name: Team's name without the city, such as Skyhawks.
+  LowSeasonHigh.team_name: Team's name without the city, such as Skyhawks.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, the stat the players are ranked on.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+leaguedashlineups/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashplayerbiostats/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leaguedashplayerclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashplayershotlocations/nbagl:
+  nickname: First name the player goes by, such as AJ.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leaguedashplayerstats/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashteamclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguedashteamshotlocations/nbagl:
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+leaguedashteamstats/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguegamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  stl: Steals in the game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers in the game.
+leagueleaders/nbagl:
+  ast: Assists, in the unit `per_mode48` selects.
+  blk: Blocked shots, in the unit `per_mode48` selects.
+  dreb: Defensive rebounds, in the unit `per_mode48` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode48` selects.
+  fgm: Field goals made, in the unit `per_mode48` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode48` selects.
+  ftm: Free throws made, in the unit `per_mode48` selects.
+  gp: Games played over the span the row covers.
+  min: Minutes played, in the unit `per_mode48` selects.
+  oreb: Offensive rebounds, in the unit `per_mode48` selects.
+  player: Player's full name.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode48` selects.
+  reb: Total rebounds, in the unit `per_mode48` selects.
+  stl: Steals, in the unit `per_mode48` selects.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode48` selects.
+leaguelineupviz/nbagl:
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+leagueplayerondetails/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+leaguestandingsv3/nbagl:
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+playbyplayv2/nbagl:
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+playercareerstats/nbagl:
+  CareerTotalsAllStarSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  CareerTotalsRegularSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  CareerTotalsShowcaseSeason.team_id: 'Always 0: a career row is not tied to one team.'
+  SeasonRankingsPostSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsPostSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  ast: Assists, in the unit `per_mode36` selects.
+  blk: Blocked shots, in the unit `per_mode36` selects.
+  dreb: Defensive rebounds, in the unit `per_mode36` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode36` selects.
+  fgm: Field goals made, in the unit `per_mode36` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode36` selects.
+  ftm: Free throws made, in the unit `per_mode36` selects.
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  league_id: League id; 20 is the G League.
+  min: Minutes played, in the unit `per_mode36` selects.
+  oreb: Offensive rebounds, in the unit `per_mode36` selects.
+  pf: Personal fouls committed, in the unit `per_mode36` selects.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode36` selects.
+  reb: Total rebounds, in the unit `per_mode36` selects.
+  season_id: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode36` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode36` selects.
+playerdashboardbyclutch/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbygamesplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbygeneralsplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbylastngames/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyopponent/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyshootingsplits/nbagl:
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+playerdashboardbyteamperformance/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerdashboardbyyearoveryear/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerestimatedmetrics/nbagl:
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played per game.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerfantasyprofile/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+playerfantasyprofilebargraph/nbagl:
+  ast: Assists per game.
+  blk: Blocked shots per game.
+  fg_pct: Share of field goals made, 0 to 1.
+  ft_pct: Share of free throws made, 0 to 1.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  stl: Steals per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers per game.
+playergamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  player_id: NBA Stats id of the player.
+  plus_minus: Points scored minus points allowed over the minutes the row covers.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  stl: Steals in the game.
+  tov: Turnovers in the game.
+playergamelogs/nbagl:
+  ast: Assists, in the unit `per_mode_simple_nullable` selects.
+  blk: Blocked shots, in the unit `per_mode_simple_nullable` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple_nullable` selects.
+  fgm: Field goals made, in the unit `per_mode_simple_nullable` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple_nullable` selects.
+  ftm: Free throws made, in the unit `per_mode_simple_nullable` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, in the unit `per_mode_simple_nullable` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple_nullable` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_simple_nullable` selects.
+  pts: Points scored, in the unit `per_mode_simple_nullable` selects.
+  reb: Total rebounds, in the unit `per_mode_simple_nullable` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_simple_nullable` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple_nullable` selects.
+playerindex/nbagl:
+  ast: Assists per game.
+  person_id: NBA Stats id of the player.
+  pts: Points scored per game.
+  reb: Total rebounds per game.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+playerprofilev2/nbagl:
+  SeasonRankingsPostSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsPostSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gp: Games played over the span the row covers, as text; NR where the source gives no count.
+  SeasonRankingsRegularSeason.gs: Games started over the span the row covers, as text; NR where the source gives no count.
+  ast: Assists, in the unit `per_mode36` selects.
+  blk: Blocked shots, in the unit `per_mode36` selects.
+  dreb: Defensive rebounds, in the unit `per_mode36` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode36` selects.
+  fgm: Field goals made, in the unit `per_mode36` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode36` selects.
+  ftm: Free throws made, in the unit `per_mode36` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  gp: Games played over the span the row covers.
+  gs: Games started over the span the row covers.
+  league_id: League id; 20 is the G League.
+  min: Minutes played, in the unit `per_mode36` selects.
+  oreb: Offensive rebounds, in the unit `per_mode36` selects.
+  pf: Personal fouls committed, in the unit `per_mode36` selects.
+  player_id: NBA Stats id of the player.
+  pts: Points scored, in the unit `per_mode36` selects.
+  reb: Total rebounds, in the unit `per_mode36` selects.
+  season_id: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode36` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers, in the unit `per_mode36` selects.
+playervsplayer/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  first_name: Player's first name.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  last_name: Player's last name.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  person_id: NBA Stats id of the player.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+shotchartdetail/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+shotchartleaguewide/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+shotchartlineupdetail/nbagl:
+  fg_pct: Share of field goals from the shot zone made league-wide, 0 to 1.
+  fga: Field goals attempted from the shot zone, league-wide.
+  fgm: Field goals made from the shot zone, league-wide.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+teamdashboardbyclutch/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbygamesplits/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbygeneralsplits/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbylastngames/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyopponent/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyshootingsplits/nbagl:
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+teamdashboardbyteamperformance/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashboardbyyearoveryear/nbagl:
+  ast: Assists, in the unit `per_mode` selects.
+  blk: Blocked shots, in the unit `per_mode` selects.
+  dreb: Defensive rebounds, in the unit `per_mode` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode` selects.
+  fgm: Field goals made, in the unit `per_mode` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode` selects.
+  ftm: Free throws made, in the unit `per_mode` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode` selects.
+  oreb: Offensive rebounds, in the unit `per_mode` selects.
+  pf: Personal fouls committed, in the unit `per_mode` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode` selects.
+  pts: Points scored, in the unit `per_mode` selects.
+  reb: Total rebounds, in the unit `per_mode` selects.
+  stl: Steals, in the unit `per_mode` selects.
+  tov: Turnovers, in the unit `per_mode` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdashlineups/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamdetails/nbagl:
+  nickname: Team's name without the city, such as Lakers.
+  player: Player's full name.
+  team_id: NBA Stats id of the team.
+teamestimatedmetrics/nbagl:
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamgamelog/nbagl:
+  ast: Assists in the game.
+  blk: Blocked shots in the game.
+  dreb: Defensive rebounds in the game.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted in the game.
+  fgm: Field goals made in the game.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted in the game.
+  ftm: Free throws made in the game.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  l: Team's losses in the season so far, this game included.
+  min: Minutes played in the game.
+  oreb: Offensive rebounds in the game.
+  pf: Personal fouls committed in the game.
+  pts: Points scored in the game.
+  reb: Total rebounds in the game.
+  stl: Steals in the game.
+  team_id: NBA Stats id of the team.
+  tov: Turnovers in the game.
+  w: Team's wins in the season so far, this game included.
+  w_pct: Team's winning share in the season so far, this game included, 0 to 1.
+teamgamelogs/nbagl:
+  ast: Assists, in the unit `per_mode_simple_nullable` selects.
+  blk: Blocked shots, in the unit `per_mode_simple_nullable` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple_nullable` selects.
+  fgm: Field goals made, in the unit `per_mode_simple_nullable` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple_nullable` selects.
+  ftm: Free throws made, in the unit `per_mode_simple_nullable` selects.
+  game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
+  min: Minutes played, in the unit `per_mode_simple_nullable` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_simple_nullable` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple_nullable` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_simple_nullable` selects.
+  pts: Points scored, in the unit `per_mode_simple_nullable` selects.
+  reb: Total rebounds, in the unit `per_mode_simple_nullable` selects.
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  stl: Steals, in the unit `per_mode_simple_nullable` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple_nullable` selects.
+teaminfocommon/nbagl:
+  l: Games lost, out of the games the row covers.
+  league_id: League id; 20 is the G League.
+  season_id: 'Season id: one digit for the season type, then the start year; 22024 is the 2024-25 regular season.'
+  season_year: Season as start year and two-digit end year, such as 2024-25.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+  w: Games won, out of the games the row covers.
+teamplayerdashboard/nbagl:
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  nickname: First name the player goes by, such as AJ.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  player_name: Player's full name.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_id: NBA Stats id of the team.
+  team_name: Team's full name, city included, such as College Park Skyhawks.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamplayeronoffdetails/nbagl:
+  OverallTeamPlayerOnOffDetails.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamplayeronoffsummary/nbagl:
+  OverallTeamPlayerOnOffSummary.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamvsplayer/nbagl:
+  ShotAreaOverall.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ShotDistanceOverall.team_name: Team's full name, city included, such as College Park Skyhawks.
+  ast: Assists, in the unit `per_mode_detailed` selects.
+  blk: Blocked shots, in the unit `per_mode_detailed` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_detailed` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_detailed` selects.
+  fgm: Field goals made, in the unit `per_mode_detailed` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_detailed` selects.
+  ftm: Free throws made, in the unit `per_mode_detailed` selects.
+  gp: Games played over the span the row covers.
+  l: Games lost, out of the games the row covers.
+  min: Minutes played, in the unit `per_mode_detailed` selects.
+  oreb: Offensive rebounds, in the unit `per_mode_detailed` selects.
+  pf: Personal fouls committed, in the unit `per_mode_detailed` selects.
+  player_id: NBA Stats id of the player.
+  plus_minus: Points scored minus points allowed over the minutes the row covers, in the unit `per_mode_detailed` selects.
+  pts: Points scored, in the unit `per_mode_detailed` selects.
+  reb: Total rebounds, in the unit `per_mode_detailed` selects.
+  stl: Steals, in the unit `per_mode_detailed` selects.
+  team_abbreviation: Team's three-letter abbreviation, such as OSC.
+  team_id: NBA Stats id of the team.
+  team_name: Name of the team the row belongs to.
+  tov: Turnovers, in the unit `per_mode_detailed` selects.
+  w: Games won, out of the games the row covers.
+  w_pct: Share of the row's games won, 0 to 1.
+teamyearbyyearstats/nbagl:
+  ast: Assists, in the unit `per_mode_simple` selects.
+  blk: Blocked shots, in the unit `per_mode_simple` selects.
+  dreb: Defensive rebounds, in the unit `per_mode_simple` selects.
+  fg3_pct: Share of three-point field goals made, 0 to 1.
+  fg_pct: Share of field goals made, 0 to 1.
+  fga: Field goals attempted, in the unit `per_mode_simple` selects.
+  fgm: Field goals made, in the unit `per_mode_simple` selects.
+  ft_pct: Share of free throws made, 0 to 1.
+  fta: Free throws attempted, in the unit `per_mode_simple` selects.
+  ftm: Free throws made, in the unit `per_mode_simple` selects.
+  gp: Games played over the span the row covers.
+  oreb: Offensive rebounds, in the unit `per_mode_simple` selects.
+  pf: Personal fouls committed, in the unit `per_mode_simple` selects.
+  pts: Points scored, in the unit `per_mode_simple` selects.
+  reb: Total rebounds, in the unit `per_mode_simple` selects.
+  stl: Steals, in the unit `per_mode_simple` selects.
+  team_city: City or region in the team's name, such as College Park.
+  team_id: NBA Stats id of the team.
+  team_name: Team's name without the city, such as Skyhawks.
+  tov: Turnovers, in the unit `per_mode_simple` selects.

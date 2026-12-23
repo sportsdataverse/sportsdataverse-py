@@ -372,14 +372,14 @@ One row per input play with every text-derivable `PBP_SCHEMA` column populated (
 | `score_away` | Int64 | Away team's score on the row, taken from score_away or parsed from the first half of a combined "away-home" score string (e.g., "3-2"). |
 | `score_home` | Int64 | Home team's score on the row, taken from score_home or parsed from the second half of a combined "away-home" score string (e.g., "3-2"). |
 | `batter` | String | MLBAM player id of the batter. |
-| `play_type` | String | Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base", "substitution", or "unknown" when no pattern matches. |
+| `play_type` | String | Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base", "caught_stealing", "pickoff" or "substitution"; "other" for a row that is not a play (a mound visit, a replay review, inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true. |
 | `hit_trajectory` | String | Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays not described as one of those outs. |
-| `fielded_position` | String | Position or field location the ball was hit to, taken from a short position code in the text when present, else from the "to <location>" phrase (e.g., "left field"). |
+| `fielded_position` | String | Position or field location the ball was hit to, taken from a short position code in the text when present (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field"). |
 | `is_hit` | Boolean | True when the batter got a hit (single, double, triple or home run). |
-| `is_out` | Boolean | True when the batter was put out on the play, including strikeouts and double plays. |
+| `is_out` | Boolean | True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row of their own. |
 | `strikeout_type` | String | Kind of strikeout, "swinging" or "looking", when the text says which; null otherwise. |
-| `is_sacrifice` | Boolean | True when the description marks the play as a sacrifice ("sac" or "sacrifice"). |
-| `sac_type` | String | Kind of sacrifice, "bunt" or "fly", when detectable from the text; null otherwise. |
+| `is_sacrifice` | Boolean | True when the description marks the play as a sacrifice (the scorer's "SAC" or "SF" tag, or "sacrifice fly" / "sacrifice bunt"). |
+| `sac_type` | String | Kind of sacrifice, "bunt" or "fly"; null when the play is not one. |
 | `is_double_play` | Boolean | True when the description mentions a double play. |
 | `rbi` | Int64 | Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0 when absent). |
 | `count_balls` | Int64 | Balls in the count on the final pitch, parsed from the parenthesized count in the description (e.g., 1 from "(1-2 KBFX)"); null when no count is given. |
@@ -390,7 +390,7 @@ One row per input play with every text-derivable `PBP_SCHEMA` column populated (
 | `runs_scored` | Int64 | Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score. |
 | `scoring_runners` | List | List of names of the runners who scored on the play, including the batter on a home run. |
 | `runners_advanced` | List | List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second"). |
-| `outs_on_play` | Int64 | Number of outs recorded on the play, counting the batter's out and any runner outs in later clauses. |
+| `outs_on_play` | Int64 | Number of outs recorded on the play, counting the batter's out (also one made after reaching base) and any runner outs in later clauses. |
 | `is_scoring_play` | Boolean | Flag indicating that the play put points on the board (1 = scoring play, 0 = not). |
 | `description` | String | Raw play-by-play text of the play from which the other fields are parsed (e.g., "Jack Moss singled to left field (1-2 KBFX)."). |
 

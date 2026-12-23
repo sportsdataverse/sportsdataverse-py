@@ -1230,26 +1230,41 @@ def _seed_five(starters: List[int]) -> List[Optional[int]]:
     return five
 
 
-#: A slot a substitution emptied without a known replacement the gap patch must not undo
-#: (see :func:`_apply_pbp_sub`); :func:`_finish_lineups` writes it out as null. No player id is 0.
+#: A slot whose player went off while the running lineup already held the one coming on, so the
+#: walk was wrong before that row (see :func:`_apply_pbp_sub`). No player id is 0.
 _VACANT = 0
 
+#: A slot whose new player could not be named from the substitution. The first player to act, or to
+#: go off, without a slot held it all along (:func:`_backfill_five`). No player id is negative.
+#: :func:`_finish_lineups` writes both markers out as null, never as the player who left.
+_UNKNOWN = -1
 
-def _backfill_five(five: List[Optional[int]], pid: Optional[int]) -> None:
-    """Fill the first empty (``None`` or :data:`_VACANT`) slot in *five* with *pid*, if *pid* is not already present.
 
-    Mutates *five* in place.
+def _backfill_five(five: List[Optional[int]], pid: Optional[int], held: Sequence[dict] = (), side: str = "") -> None:
+    """Fill the first open slot in *five* with *pid*, if *pid* is not already present.
+
+    An open slot is ``None``, :data:`_VACANT` or :data:`_UNKNOWN`. Mutates *five* in place. An
+    :data:`_UNKNOWN` slot was opened by a substitution whose incoming player could not be named, and
+    *pid* is that player, so the rows walked since then are filled too.
 
     Args:
         five: Running 5-slot list for a team.
         pid: Player id to insert, or ``None`` (no-op).
+        held: The period's snapshot rows so far, in order (mutated in place).
+        side: ``"home"`` or ``"away"``, the side of *held* that *five* belongs to.
     """
     if not pid or pid in five:
         return
-    for i, v in enumerate(five):
-        if v is None or v == _VACANT:
-            five[i] = pid
-            return
+    slot = next((i for i, v in enumerate(five) if v is None or v <= 0), None)
+    if slot is None:
+        return
+    if five[slot] == _UNKNOWN:
+        col = f"{side}_player_{slot + 1}"
+        for row in reversed(held):
+            if row[col] != _UNKNOWN or any(row[f"{side}_player_{i}"] == pid for i in range(1, 6)):
+                break
+            row[col] = pid
+    five[slot] = pid
 
 
 def _resolve_sub_in(
@@ -1270,9 +1285,8 @@ def _resolve_sub_in(
 
     Returns:
         Resolved ``person_id`` int, or ``None`` if the name cannot be matched
-        or the match is ambiguous. A name that matches no one on the team's box score is
-        logged: the incoming player is then unknown, and the walk keeps the slot's previous
-        player only while he is not already on that side (else the slot stays empty).
+        or the match is ambiguous. A name that matches no one on the team is logged: the
+        incoming player is then unknown until a later row shows him (:data:`_UNKNOWN`).
     """
     name = _parse_sub_in_name(description)
     if not name:
@@ -1281,7 +1295,7 @@ def _resolve_sub_in(
     if len(candidates) == 1:
         return candidates[0]
     if not candidates:
-        logger.warning("substitution %r: no player named %r on the team's box score", description, name)
+        logger.warning("substitution %r: no player named %r on the team", description, name)
         return None
     # collision: prefer a candidate currently OFF court
     off = [c for c in candidates if c not in five]
@@ -1297,28 +1311,22 @@ def _apply_pbp_sub(five: List[Optional[int]], sub_out: Optional[int], sub_in: Op
     If *sub_out* is not found (data gap), *sub_in* is backfilled into a
     free slot instead.
 
-    When *sub_in* is ``None`` (the incoming player could not be resolved —
-    ambiguous ``SUB: X FOR Y`` description or missing name-map entry), the
-    outgoing slot is written as ``None``, intentionally leaving a gap that
-    the terminal ``forward_fill().backward_fill()`` pass in
-    :func:`players_on_court_from_pbp` will patch.
-
-    Args:
-        five: The team's current running 5-slot list (mutated in place).
-        sub_out: The outgoing player id (``person_id`` on a sub row).
-        sub_in: The incoming player id resolved via :func:`_resolve_sub_in`.
-            ``None`` means the incoming player is unresolvable; the slot is
-            left as ``None`` for the terminal ffill/bfill gap-patching step.
+    When *sub_in* is ``None`` (no player, or more than one, fits the ``SUB: X FOR Y`` name), the
+    slot is marked :data:`_UNKNOWN`. The outgoing player never keeps it: he is known to be off.
 
     An incoming player already in *five* means the running lineup was wrong before this row
     (he was never on the floor). He keeps his slot and the outgoing player's slot is marked
     :data:`_VACANT`: the next actor who shows on court fills it (:func:`_backfill_five`), and
     the gap patch never puts the outgoing player back there. The side never lists one player
     twice.
+
+    Args:
+        five: The team's current running 5-slot list (mutated in place).
+        sub_out: The outgoing player id (``person_id`` on a sub row).
+        sub_in: The incoming player id resolved via :func:`_resolve_sub_in`.
     """
     if sub_out and sub_out in five:
-        # sub_in=None here intentionally defers to the terminal ffill/bfill gap-patching.
-        five[five.index(sub_out)] = _VACANT if sub_in is not None and sub_in in five else sub_in
+        five[five.index(sub_out)] = _UNKNOWN if sub_in is None else _VACANT if sub_in in five else sub_in
     elif sub_in and sub_in not in five:
         _backfill_five(five, sub_in)
 
@@ -1376,7 +1384,7 @@ def _period_starters(
 
 def _seat_starter(starters: List[int], pid: Optional[int], entered_via_sub: set[int]) -> None:
     """Append *pid* to the period's starters unless it is unknown, a sub-in, already there, or a sixth."""
-    if pid and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
+    if pid and pid > 0 and pid not in entered_via_sub and pid not in starters and len(starters) < 5:
         starters.append(pid)
 
 
@@ -1427,40 +1435,70 @@ def _snapshot_row(
     }
 
 
-def _apply_tick_subs(
-    group: List[dict],
+def _walk_period(
+    period_rows: List[dict],
     name_map: Dict[int, Dict[str, List[int]]],
     home5: List[Optional[int]],
     away5: List[Optional[int]],
     home_team_id: int,
     away_team_id: int,
-) -> None:
-    """Apply every substitution in a same-tick *group* to *home5* / *away5* in place.
+) -> List[dict]:
+    """Walk one period from its opening lineups, returning a snapshot row per pbp row.
 
-    The rotation producer collapses all substitutions on one game-clock tick
-    into a single boundary, so a mid-tick event sees the *fully-settled*
-    post-batch lineup rather than a partially-applied intermediate.  Applying
-    the whole tick's subs at once reproduces that convention.
+    Consecutive substitutions on one game-clock tick are applied together, because the rotation
+    producer collapses them into a single boundary: the first substitution row has the lineup
+    before the batch and the others the settled one. Only an unbroken run of substitutions is
+    batched (a non-sub event ends it), so the coarse 1-second pbp clock never lumps unrelated
+    plays together.
 
     Args:
-        group: Consecutive rows sharing one elapsed tick (see
-            :func:`_row_elapsed_key`).
-        name_map: ``{team_id: {familyname_lower: [person_id, ...]}}``.
+        period_rows: The period's rows, in order.
+        name_map: ``{team_id: {name: [person_id, ...]}}``.
         home5: Home running 5-slot list (mutated in place).
         away5: Away running 5-slot list (mutated in place).
         home_team_id: Home team id.
         away_team_id: Away team id.
+
+    Returns:
+        One :func:`_snapshot_row` per row of *period_rows*.
     """
-    for r in group:
-        if not r["is_substitution"]:
-            continue
-        tid = int(r["team_id"] or 0)
-        team5 = home5 if tid == home_team_id else away5 if tid == away_team_id else None
-        if team5 is None:
-            continue
+    sides = {home_team_id: (home5, "home"), away_team_id: (away5, "away")}
+    out: List[dict] = []
+    i = 0
+    while i < len(period_rows):
+        r = period_rows[i]
+        five, side = sides.get(int(r["team_id"] or 0), (None, ""))
         pid = int(r["person_id"]) if r["person_id"] else None
-        sub_in = _resolve_sub_in(r["description"] or "", name_map.get(tid, {}), team5)
-        _apply_pbp_sub(team5, pid, sub_in)  # pid = OUTGOING player
+        if not r["is_substitution"] or five is None:
+            if five is not None and _shows_on_court(r):
+                _backfill_five(five, pid, out, side)
+            out.append(_snapshot_row(r, home5, away5))
+            i += 1
+            continue
+
+        key = _row_elapsed_key(r)
+        j = i
+        while j < len(period_rows) and period_rows[j]["is_substitution"] and _row_elapsed_key(period_rows[j]) == key:
+            j += 1
+        run = period_rows[i:j]
+        subs = []
+        for sub in run:
+            five, side = sides.get(int(sub["team_id"] or 0), (None, ""))
+            if five is None:
+                continue
+            leaving = int(sub["person_id"]) if sub["person_id"] else None
+            subs.append((sub, five, side, leaving))
+        # a player going off without a slot was on until now: he is who an unnamed substitution brought on
+        for _, five, side, leaving in subs:
+            if _UNKNOWN in five:
+                _backfill_five(five, leaving, out, side)
+        out.append(_snapshot_row(r, home5, away5))
+        for sub, five, _, leaving in subs:
+            coming = _resolve_sub_in(sub["description"] or "", name_map.get(int(sub["team_id"] or 0), {}), five)
+            _apply_pbp_sub(five, leaving, coming)
+        out.extend(_snapshot_row(r2, home5, away5) for r2 in run[1:])
+        i = j
+    return out
 
 
 def players_on_court_from_pbp(
@@ -1515,7 +1553,6 @@ def players_on_court_from_pbp(
         return pl.DataFrame(schema=LINEUPS_SCHEMA)
 
     starters = _starters_from_boxscore_v3(raw_box)
-    name_map = _boxscore_name_map(raw_box)
     home5: List[Optional[int]] = _seed_five(starters.get(home_team_id, []))
     away5: List[Optional[int]] = _seed_five(starters.get(away_team_id, []))
 
@@ -1533,11 +1570,13 @@ def players_on_court_from_pbp(
                 "description",
                 "is_substitution",
                 *_event_kind_columns(enhanced_pbp),
-                *[c for c in ("order_index",) if c in enhanced_pbp.columns],
+                *[c for c in ("order_index", "player_name", "player_name_i") if c in enhanced_pbp.columns],
             ]
         )
         .to_dicts()
     )
+
+    name_map = _sub_name_map(rows, raw_box, _boxscore_name_map(raw_box), _name_map_from_pbp_actors(rows))
 
     # Group rows by period, preserving the sorted (order_index) order within each.
     periods: List[int] = sorted({int(r["period"]) for r in rows})
@@ -1558,44 +1597,7 @@ def players_on_court_from_pbp(
             home5 = _period_starters(period_rows, home_team_id, name_map, home5)
             away5 = _period_starters(period_rows, away_team_id, name_map, away5)
 
-        # Walk the period's rows in order.  Substitutions are contiguously
-        # batched by game-clock tick: consecutive substitution rows that share
-        # one elapsed tick are applied together, so a mid-batch sub row sees the
-        # fully-settled lineup (matching the rotation producer, which collapses
-        # all subs on a tick into a single boundary).  Only an *unbroken run of
-        # substitutions* is batched — a non-sub event ends the run — so the
-        # coarse 1-second pbp clock never lumps unrelated plays together.
-        i = 0
-        n = len(period_rows)
-        while i < n:
-            r = period_rows[i]
-            tid = int(r["team_id"] or 0)
-            pid = int(r["person_id"]) if r["person_id"] else None
-            team5: Optional[List[Optional[int]]] = (
-                home5 if tid == home_team_id else away5 if tid == away_team_id else None
-            )
-            is_sub = bool(r["is_substitution"]) and team5 is not None
-            if not is_sub:
-                if team5 is not None and pid and _shows_on_court(r):
-                    _backfill_five(team5, pid)  # first-appearance backfill for actors
-                out_rows.append(_snapshot_row(r, home5, away5))
-                i += 1
-                continue
-
-            # First substitution of a same-tick run.  Gather the contiguous run
-            # of substitutions sharing this exact elapsed tick.
-            key = _row_elapsed_key(r)
-            j = i
-            while j < n and bool(period_rows[j]["is_substitution"]) and _row_elapsed_key(period_rows[j]) == key:
-                j += 1
-            run = period_rows[i:j]
-            # The first sub row snapshots the PRE-batch lineup; then apply all of
-            # the run's subs so the remaining sub rows see the settled lineup.
-            out_rows.append(_snapshot_row(r, home5, away5))
-            _apply_tick_subs(run, name_map, home5, away5, home_team_id, away_team_id)
-            for r2 in run[1:]:
-                out_rows.append(_snapshot_row(r2, home5, away5))
-            i = j
+        out_rows += _walk_period(period_rows, name_map, home5, away5, home_team_id, away_team_id)
 
     return _finish_lineups(out_rows)
 
@@ -1608,12 +1610,12 @@ def _event_kind_columns(enhanced_pbp: pl.DataFrame) -> List[str]:
 def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
     """Fill each empty slot from its own last (else next) player, never into a second slot of a side.
 
-    A substitution whose incoming player cannot be named leaves its slot empty. The patch keeps
-    the slot's previous player on the floor, the best guess the pbp allows; but if that player is
-    already in another slot of the side on that row (he came back through a substitution that
-    did resolve), the patch would list him twice, so the slot stays empty instead. The slots are
-    patched in order and each is checked against the ones already patched, so two empty slots
-    whose patch is the same player keep him in the first.
+    A period opens with an empty slot when one player on the floor never appears in its rows. The
+    patch seats the slot's previous player, the best guess the pbp allows, but not when the side
+    holds him in another slot at any point of the period: he is then not the one who never
+    appears, and the slot stays empty. The slots are patched in order and each is checked against
+    the ones already patched, so two empty slots whose patch is the same player keep him in the
+    first.
 
     Args:
         df: ``LINEUPS_SCHEMA`` rows of one or more games, in game order.
@@ -1625,11 +1627,12 @@ def _patch_slot_gaps(df: pl.DataFrame) -> pl.DataFrame:
     for side in ("home", "away"):
         cols = [f"{side}_player_{i}" for i in range(1, 6)]
         for c in cols:  # one at a time: a slot's check sees the slots patched before it
-            fill = pl.col(c).forward_fill().backward_fill().over("game_id")
-            taken = pl.any_horizontal([(fill == pl.col(o)).fill_null(False) for o in cols if o != c])
+            out = out.with_columns(pl.col(c).forward_fill().backward_fill().over("game_id").alias("_guess"))
+            elsewhere = pl.any_horizontal([(pl.col("_guess") == pl.col(o)).fill_null(False) for o in cols if o != c])
+            taken = elsewhere.any().over("game_id", "period", "_guess")
             out = out.with_columns(
-                pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then(fill).alias(c)
-            )
+                pl.when(pl.col(c).is_not_null()).then(pl.col(c)).when(taken == False).then("_guess").alias(c)
+            ).drop("_guess")
     return out
 
 
@@ -1651,7 +1654,7 @@ def _finish_lineups(out_rows: List[dict]) -> pl.DataFrame:
     """
     slots = [f"{side}_player_{i}" for side in ("home", "away") for i in range(1, 6)]
     df = _patch_slot_gaps(pl.DataFrame(out_rows, schema=LINEUPS_SCHEMA)).with_columns(
-        pl.when(pl.col(c) == _VACANT).then(None).otherwise(pl.col(c)).alias(c) for c in slots
+        pl.when(pl.col(c) <= 0).then(None).otherwise(pl.col(c)).alias(c) for c in slots
     )
     for side in ("home", "away"):
         known = pl.concat_list([f"{side}_player_{i}" for i in range(1, 6)]).list.drop_nulls().list.len()
@@ -1807,6 +1810,104 @@ def _merge_name_maps(
     return merged
 
 
+def _loose_name_matches(name: str, people: Sequence[Tuple[int, str, str]]) -> List[int]:
+    """Person ids a substitution name can mean when it is not spelled as the box score has it.
+
+    The feed abbreviates a first name to as many letters as it needs (``"Je. Green"``,
+    ``"Shaw. Williams"``, ``"Mark Morris"``) and may leave out a suffix (``"Porter"`` for
+    ``"Porter Jr."``) or write a name family first (``"Ming"`` for Yao Ming).
+
+    Args:
+        name: The folded incoming name.
+        people: ``(person_id, folded first name, folded family name)`` of the team.
+
+    Returns:
+        The ids of the first reading that fits anyone, in *people* order.
+    """
+    bare = _NAME_SUFFIX.sub("", name)
+    readings = [
+        lambda _first, last: last == name,
+        lambda _first, last: _NAME_SUFFIX.sub("", last) == bare,
+        lambda first, _last: first == bare,
+    ]
+    abbreviated = re.match(r"^([^.\s]+)(?:\.\s*|\s+)(.+)$", name)
+    if abbreviated:
+        start, family = abbreviated[1], abbreviated[2]
+        readings = [
+            lambda first, last: last == family and first.startswith(start),
+            lambda first, last: _NAME_SUFFIX.sub("", last) == _NAME_SUFFIX.sub("", family) and first.startswith(start),
+            *readings,
+        ]
+    for fits in readings:
+        ids = list(dict.fromkeys(pid for pid, first, last in people if fits(first, last)))
+        if ids:
+            return ids
+    return []
+
+
+def _sub_name_map(
+    rows: List[dict],
+    raw_box: Optional[dict],
+    *maps: Dict[int, Dict[str, List[int]]],
+) -> Dict[int, Dict[str, List[int]]]:
+    """The merged name *maps*, plus every incoming name of the game's substitutions they lack.
+
+    A substitution names its incoming player only in the text, and the text does not always
+    spell him as the box score or his own rows do. An unmatched name is looked up, in order:
+
+    1. In the outgoing half of the team's other substitutions, which pair the feed's own spelling
+       with a ``person_id``.
+    2. By :func:`_loose_name_matches` on the box score roster and the names on his own rows (the
+       box score carries current names: Enes Kanter's rows still say ``"Kanter"``).
+
+    Args:
+        rows: The game's pbp rows (``team_id``, ``person_id``, ``description``,
+            ``is_substitution`` and, when present, ``player_name``).
+        raw_box: Raw full-game ``boxscoretraditionalv3`` dict, or ``None``.
+        *maps: Name maps to merge first (:func:`_merge_name_maps`).
+
+    Returns:
+        ``{team_id: {name: [person_id, ...]}}``. A name nobody fits stays absent.
+    """
+    merged = _merge_name_maps(*maps)
+    people: Dict[int, List[Tuple[int, str, str]]] = {}
+    firsts: Dict[int, str] = {}
+    bt = (raw_box or {}).get("boxScoreTraditional") or {}
+    for side in ("homeTeam", "awayTeam"):
+        team = bt.get(side) or {}
+        for p in team.get("players") or []:
+            if team.get("teamId") and p.get("personId"):
+                firsts[int(p["personId"])] = _fold_name(p.get("firstName"))
+                person = (int(p["personId"]), _fold_name(p.get("firstName")), _fold_name(p.get("familyName")))
+                people.setdefault(int(team["teamId"]), []).append(person)
+
+    outgoing: Dict[int, Dict[str, List[int]]] = {}
+    subs = [r for r in rows if r["is_substitution"] and r["team_id"]]
+    for r in rows:
+        tid, pid = int(r["team_id"] or 0), int(r["person_id"] or 0)
+        if not tid or not pid:
+            continue
+        alias = (pid, firsts.get(pid, ""), _fold_name(r.get("player_name")))
+        if alias[2] and alias not in people.setdefault(tid, []):
+            people[tid].append(alias)
+        left = (
+            re.search(r"\s+FOR\s+(.+)$", r["description"] or "", flags=re.IGNORECASE) if r["is_substitution"] else None
+        )
+        if left:
+            ids = outgoing.setdefault(tid, {}).setdefault(_fold_name(left[1]), [])
+            if pid not in ids:
+                ids.append(pid)
+
+    for r in subs:
+        tid, name = int(r["team_id"]), _parse_sub_in_name(r["description"] or "")
+        names = merged.setdefault(tid, {})
+        if name and not names.get(name):
+            ids = outgoing.get(tid, {}).get(name) or _loose_name_matches(name, people.get(tid, []))
+            if ids:
+                names[name] = ids
+    return merged
+
+
 def players_on_court_from_quarter_boxscores(
     enhanced_pbp: pl.DataFrame,
     period_boxscores: Dict[int, dict],
@@ -1938,7 +2039,9 @@ def players_on_court_from_quarter_boxscores(
     # period-boundary appearance nor a recorded pbp action: it lists every
     # rostered player regardless of playing time, closing the residual gap
     # a stat-less late bench sub would otherwise leave unresolvable.
-    name_map = _merge_name_maps(
+    name_map = _sub_name_map(
+        rows,
+        raw_box,
         _name_map_from_period_boxes(period_boxscores),
         _name_map_from_pbp_actors(rows),
         _boxscore_name_map(raw_box) if raw_box else {},
@@ -1973,39 +2076,7 @@ def players_on_court_from_quarter_boxscores(
         home5 = _seed_period(period, home_team_id, home_pbp_seed)
         away5 = _seed_period(period, away_team_id, away_pbp_seed)
 
-        # Walk the period's rows in order — identical sub-batching convention
-        # to players_on_court_from_pbp (see that function's docstring / the
-        # module-level algorithm note for rationale): a substitution's own row
-        # snapshots the PRE-sub lineup, and a contiguous run of substitutions
-        # sharing one game-clock tick is applied together before any mid-run
-        # row is snapshotted.
-        i = 0
-        n = len(period_rows)
-        while i < n:
-            r = period_rows[i]
-            tid = int(r["team_id"] or 0)
-            pid = int(r["person_id"]) if r["person_id"] else None
-            team5: Optional[List[Optional[int]]] = (
-                home5 if tid == home_team_id else away5 if tid == away_team_id else None
-            )
-            is_sub = bool(r["is_substitution"]) and team5 is not None
-            if not is_sub:
-                if team5 is not None and pid and _shows_on_court(r):
-                    _backfill_five(team5, pid)  # first-appearance backfill for actors
-                out_rows.append(_snapshot_row(r, home5, away5))
-                i += 1
-                continue
-
-            key = _row_elapsed_key(r)
-            j = i
-            while j < n and bool(period_rows[j]["is_substitution"]) and _row_elapsed_key(period_rows[j]) == key:
-                j += 1
-            run = period_rows[i:j]
-            out_rows.append(_snapshot_row(r, home5, away5))
-            _apply_tick_subs(run, name_map, home5, away5, home_team_id, away_team_id)
-            for r2 in run[1:]:
-                out_rows.append(_snapshot_row(r2, home5, away5))
-            i = j
+        out_rows += _walk_period(period_rows, name_map, home5, away5, home_team_id, away_team_id)
 
     return _finish_lineups(out_rows)
 
