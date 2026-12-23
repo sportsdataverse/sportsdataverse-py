@@ -26,3 +26,9 @@ def test_processor_exposes_the_quote_that_was_selected(monkeypatch):
     monkeypatch.setattr("sportsdataverse.cfb.cfb_pbp._download_json", lambda *_: {"items": BOOKS["401520361"]})
     assert proc.__helper__espn_cfb_odds_information__() == (-18.5, 32.5, True, True, True)
     assert (proc.odds_provider, proc.odds_line_type) == ("ESPN BET", "close")
+
+
+def test_forecasts_do_not_supplant_books_or_fill_a_missing_market():
+    line = _pregame_line(BOOKS["401013445"])
+    assert line is not None and line[-1] == "Westgate"
+    assert _pregame_line(BOOKS["400869211"]) is None

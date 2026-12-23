@@ -936,5 +936,150 @@
         }
       }
     }
+  ],
+  "401013445": [
+    {
+      "provider": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/providers/25?lang=en&region=us",
+        "id": "25",
+        "name": "Westgate",
+        "priority": 0
+      },
+      "spread": -13.0,
+      "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "moneyLine": 0,
+        "spreadOdds": -110.0,
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-13",
+            "american": "-13"
+          },
+          "spread": {
+            "alternateDisplayValue": "-110",
+            "american": "-110"
+          }
+        },
+        "team": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2018/teams/166?lang=en&region=us"
+        }
+      }
+    },
+    {
+      "provider": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/providers/1001?lang=en&region=us",
+        "id": "1001",
+        "name": "accuscore",
+        "priority": 0
+      },
+      "spread": -12.5,
+      "homeTeamOdds": {
+        "favorite": true,
+        "underdog": false,
+        "moneyLine": 0,
+        "spreadOdds": -111.0,
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-12.5",
+            "american": "-12.5"
+          },
+          "spread": {
+            "alternateDisplayValue": "-111",
+            "american": "-111"
+          }
+        },
+        "team": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2018/teams/166?lang=en&region=us"
+        }
+      }
+    },
+    {
+      "provider": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/providers/1004?lang=en&region=us",
+        "id": "1004",
+        "name": "consensus",
+        "priority": 0
+      },
+      "spread": -13.0,
+      "homeTeamOdds": {
+        "winPercentage": 63.0,
+        "favorite": true,
+        "underdog": false,
+        "spreadOdds": -110.0,
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-13",
+            "american": "-13"
+          },
+          "spread": {
+            "alternateDisplayValue": "-110",
+            "american": "-110"
+          }
+        },
+        "team": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2018/teams/166?lang=en&region=us"
+        }
+      }
+    }
+  ],
+  "400869211": [
+    {
+      "provider": {
+        "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/providers/1002?lang=en&region=us",
+        "id": "1002",
+        "name": "teamrankings",
+        "priority": 0
+      },
+      "spread": 3.5,
+      "overUnder": 55.5,
+      "homeTeamOdds": {
+        "averageScore": 25.6,
+        "favorite": false,
+        "underdog": true,
+        "moneyLine": 150,
+        "spreadRecord": {
+          "wins": 0,
+          "losses": 0,
+          "pushes": 0,
+          "summary": "0-0-0"
+        },
+        "spreadOdds": -111.0,
+        "pastPerformances": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/teams/62/odds/1002/past-performances?lang=en&region=us"
+        },
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "+3.5",
+            "american": "+3.5"
+          },
+          "spread": {
+            "alternateDisplayValue": "-111",
+            "american": "-111"
+          },
+          "moneyLine": {
+            "alternateDisplayValue": "+150",
+            "american": "+150"
+          }
+        },
+        "team": {
+          "$ref": "http://sports.core.api.espn.com/v2/sports/football/leagues/college-football/seasons/2016/teams/62?lang=en&region=us"
+        }
+      },
+      "current": {
+        "over": {
+          "alternateDisplayValue": "-110",
+          "american": "-110"
+        },
+        "under": {
+          "alternateDisplayValue": "-104",
+          "american": "-104"
+        },
+        "total": {
+          "alternateDisplayValue": "55.5",
+          "american": "55.5"
+        }
+      }
+    }
   ]
 }

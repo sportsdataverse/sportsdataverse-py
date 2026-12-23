@@ -1024,11 +1024,38 @@ def _book_name(item: dict) -> str:
     return str(provider.get("name") or "").strip() if isinstance(provider, dict) else ""
 
 
-def _book_order(item: dict) -> tuple[int, str, str]:
-    """Prefer the canonical book, then a stable pregame alternative regardless of array order."""
-    name = _book_name(item).casefold()
-    rank = {"espn bet": 0, "draftkings": 1, "draft kings": 1, "caesars sportsbook": 2}
-    return rank.get(name, 3), name, str(item["provider"].get("id", ""))
+# Named books in archived core feeds. Forecasts (AccuScore, TeamRankings,
+# numberFire), consensus rows and in-game variants are not pregame books.
+_PREGAME_BOOKS = (
+    "espn bet",
+    "draftkings",
+    "draft kings",
+    "caesars sportsbook",
+    "caesars",
+    "caesar's",
+    "caesars sportsbook (colorado)",
+    "caesars sportsbook (new jersey)",
+    "caesars sportsbook (pennsylvania)",
+    "caesars sportsbook (tennessee)",
+    "westgate",
+    "fanduel",
+    "mgm",
+    "pointsbet",
+    "unibet",
+    "sugarhouse",
+    "wynn",
+    "cg technology",
+    "titanbets",
+    "5dimes.eu",
+    "betonline.ag",
+    "bovada.lv",
+    "betus.com",
+)
+
+
+def _book_order(item: dict) -> tuple[int, str]:
+    """Use the same book even when the API returns the items in another order."""
+    return _PREGAME_BOOKS.index(_book_name(item).casefold()), str(item["provider"].get("id", ""))
 
 
 def _book_line(item: dict) -> tuple[float, float | None, bool, str] | None:
@@ -1054,7 +1081,7 @@ def _pregame_line(items: object) -> tuple[float, float | None, bool, str, str] |
     """Select a single named pregame book and matching quote for historical replay."""
     if not isinstance(items, list):
         return None
-    books = [i for i in items if isinstance(i, dict) and _book_name(i) and "live odds" not in _book_name(i).casefold()]
+    books = [i for i in items if isinstance(i, dict) and _book_name(i).casefold() in _PREGAME_BOOKS]
     for book in sorted(books, key=_book_order):
         line = _book_line(book)
         if line is not None:
