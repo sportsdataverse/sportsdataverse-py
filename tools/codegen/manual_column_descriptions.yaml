@@ -28862,6 +28862,9 @@ easl_leaders:
     script. Null on some rows.'
   value: 'The leader''s value in the category: a per-game average, a count (pointsThreeMade) or a percentage (0-100). Float64.'
 easl_pbp:
+  clock: 'Time left in the period as sent, an ISO 8601 duration (`PT8M58S`). Null on a body the server built before it
+    sent the clock (seen without it on 2026-10-12, with it on every event of 11 games from 2023-24 to 2026-27 on 2026-12-23).'
+  clock_seconds: Whole seconds left in the period, from `clock` (538 for `PT8M58S`); null when `clock` is null.
   description: 'Event text. Shots read ''<2pt|3pt> <shot type> missed[ (modifier)]'' for EVERY field-goal attempt, made or
     not: the word ''missed'' is always there and the result is the change of `scores` (see the divergence notes). Shot types:
     Jump shot, Layup, Driving layup, Pull-up jump shot, Floating jump shot, Tip-in, Fadeaway, Step-back jump shot, Turnaround
@@ -36893,8 +36896,9 @@ scb_game:
 scb_game_actions:
   action_id: Action id, an integer unique across games of a league.
   action_identifier: Provider action key `<n>:<seq>` (opaque; the first part is not the period).
-  assisting_season_player_id: Season-player id of the assisting player; only on assisted made shots. Joins to box-score `seasonPlayer.id`
-    and action `seasonPlayerId`.
+  assisting_season_player_id: Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2023-24
+    on) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and
+    action `seasonPlayerId`.
   game_id: Game id, a string; unique within a league only (BBL and DBBL overlap), and not chronological.
   game_time: 'Game clock as HH:MM:SS: in an action, the time LEFT in the period (00:10:00 at the start of a 10-minute quarter);
     in a game header, 00:00:00 in every sample.'

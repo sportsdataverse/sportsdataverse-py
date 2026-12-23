@@ -38,7 +38,8 @@ sdv 2026). ``season`` (Int64) is stamped by the runtime or derived from ``year +
 **Times.** ``start_time_utc`` / ``event_time`` / ``created_at`` / ``updated_at`` stay ISO strings as sent (the
 fixture times carry no zone marker; ``start_time_utc`` is UTC, ``start_time_local`` the venue's local time);
 ``received_time`` is Unix epoch milliseconds. Durations (``minutes``, ``time_in_lead``) are ISO 8601 with unwrapped
-minutes (``PT27M53S``, a team's ``PT200M``). There is no game clock and no shot x/y anywhere on this server.
+minutes (``PT27M53S``, a team's ``PT200M``). The play-by-play carries the game clock
+(``PT8M58S`` left in the period) since late 2026; there is no shot x/y anywhere on this server.
 """
 
 from __future__ import annotations
@@ -444,6 +445,8 @@ SPECS: Dict[str, Spec] = {
         ("sequence", "sequence", _I),
         ("period_id", "periodId", _I),
         ("period_label", "", _S),
+        ("clock", "clock", _S),
+        ("clock_seconds", "", _I),
         ("event_time", "eventTime", _S),
         ("received_time", "receivedTime", _I),
         ("description", "description", _S),
@@ -634,6 +637,13 @@ def _shape_box(raw: Any) -> List[Dict[str, Any]]:
 
 
 _SHOT = re.compile(r"^(2pt|3pt)\b", re.IGNORECASE)
+_CLOCK = re.compile(r"^PT(?:(\d+)M)?(?:(\d+)(?:\.\d+)?S)?$")
+
+
+def _clock_seconds(value: Any) -> Optional[int]:
+    """``PT8M58S`` (time left in the period) -> 538; ``None`` for anything else."""
+    m = _CLOCK.match(value) if isinstance(value, str) else None
+    return int(m[1] or 0) * 60 + int(m[2] or 0) if m and (m[1] or m[2]) else None
 
 
 def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
@@ -659,6 +669,7 @@ def _shape_pbp(raw: Any) -> List[Dict[str, Any]]:
                 fixture_id=fid,
                 event_number=n,
                 period_label=_period_label(period),
+                clock_seconds=_clock_seconds(e.get("clock")),
                 team_score=mine,
                 opponent_score=others[0] if tid and len(others) == 1 else None,
                 points_scored=pts,
@@ -907,7 +918,7 @@ def parse_easl_pbp(raw: Any, *, return_as_pandas: bool = False) -> Frame:
         return_as_pandas: return a pandas frame instead of polars.
 
     Returns:
-        One row per event in delivered order: `event_number` (1-based), `sequence`, `period_id` / `period_label`, `event_time`, `received_time`, `description`, the acting team and player, the event team's running `team_score` and `opponent_score`, `points_scored` (the change of the team's running score since the previous event; the text always says `missed`) and the running score of both teams as `team1_*` / `team2_*` (the body's team order). Zero rows, typed from the returns schema, for an empty or malformed body.
+        One row per event in delivered order: `event_number` (1-based), `sequence`, `period_id` / `period_label`, the game `clock` left in the period and `clock_seconds` (null on a body the server built before it sent the clock), `event_time`, `received_time`, `description`, the acting team and player, the event team's running `team_score` and `opponent_score`, `points_scored` (the change of the team's running score since the previous event; the text always says `missed`) and the running score of both teams as `team1_*` / `team2_*` (the body's team order). Zero rows, typed from the returns schema, for an empty or malformed body.
 
     Raises:
         This parser does not raise on a malformed body; it returns a zero-row frame typed from the returns schema.

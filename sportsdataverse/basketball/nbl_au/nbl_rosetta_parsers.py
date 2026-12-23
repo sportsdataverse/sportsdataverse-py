@@ -984,7 +984,8 @@ def parse_nbl_rosetta_match_pbp(
     ``fixtureId``, arrive newest first, Title Case ``sub_type`` such as "Driving Layup", a real shot clock)
     and ``backfill`` (older seasons and NBL1 2025: no ``fixtureId``, oldest first, camelCase, and a shot clock
     that repeats the game clock; ``success`` is true on every non-shot event). ``sub_type_key`` folds both
-    spellings to snake_case; rows are sorted on ``action_id``.
+    spellings to snake_case; rows are sorted on ``action_id``. Some 2016-17 backfills send whole periods twice: an
+    event repeated with every field alike is kept once.
 
     ``x`` / ``y`` are percent of the court, 0-100, x along the length and y across the width, in game
     orientation (each team's shots sit at x > 50 for two periods and x < 50 for the others). Unverified: which
@@ -1015,7 +1016,13 @@ def parse_nbl_rosetta_match_pbp(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         match, _ = _match_of(body)
-        events = [_event(e, match) for e in match.get("play_by_play") or [] if isinstance(e, dict)]
+        sent: List[Dict[str, Any]] = []
+        seen: Dict[str, None] = {}
+        for e in match.get("play_by_play") or []:
+            if isinstance(e, dict) and (key := json.dumps(e, sort_keys=True, default=str)) not in seen:
+                seen[key] = None  # some 2016-17 backfills list whole periods twice, every field alike
+                sent.append(e)
+        events = [_event(e, match) for e in sent]
         return sorted(events, key=lambda r: (r["action_id"] is None, r["action_id"] or 0))
 
     return _parse(raw, "parse_nbl_rosetta_match_pbp", columns, return_as_pandas, shape)

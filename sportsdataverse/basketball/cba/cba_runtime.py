@@ -188,7 +188,9 @@ def _fetch(route: str, query: Dict[str, Any], body: Optional[Dict[str, Any]]) ->
     """One request through the throttled session (every attempt waits its turn); returns the decrypted JSON."""
     url = f"{API}/api/{route}"
     where = _rt._where(url)
-    method = "POST" if body is not None else "GET"
+    # The host answered POST on the body routes until autumn 2026; since then every route is GET only (a POST is an
+    # HTTP 500 "Request method 'POST' not supported", live-verified 2026-12-23), so body fields travel in the query.
+    params = {**query, **(body or {})}
     proxies = proxy_from_env(PROXY_ENV)
     fast = proxies is None and os.environ.get(DIRECT_ENV, "").strip() != "1"
     timeout: Any = (FAST_CONNECT_TIMEOUT, TIMEOUT) if fast else TIMEOUT
@@ -196,7 +198,7 @@ def _fetch(route: str, query: Dict[str, Any], body: Optional[Dict[str, Any]]) ->
     for attempt in range(ATTEMPTS):
         try:
             resp = SESSION.request(
-                method, url, params=query or None, json=body, headers=HEADERS, timeout=timeout, proxies=proxies,
+                "GET", url, params=params or None, headers=HEADERS, timeout=timeout, proxies=proxies,
             )  # fmt: skip
         except requests.RequestException as exc:  # the message can carry the proxy URL: class name only
             dropped = fast and _dropped_at_connect(exc)  # turned away at connect: never retried without a proxy

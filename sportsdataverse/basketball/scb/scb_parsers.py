@@ -303,7 +303,26 @@ def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] 
 
 
 def _fix_field_goals(row: Dict[str, Any]) -> Dict[str, Any]:
-    """Recompute field goals from the 2- and 3-point parts when the totals disagree (2005-06 box scores)."""
+    """Make the 2-point, 3-point and field-goal totals agree.
+
+    BBL team lines up to 2016-17 split the 2-point shots: ``twoPointShots*`` holds only some of them and
+    ``fieldGoals*`` the rest (8 of 12 plus 10 of 23 for 18 of 35). The points say when that is so, and the two are
+    added up. Then field goals are recomputed from the 2- and 3-point parts when the totals disagree (also 2005-06).
+    """
+    two, three, fg, ft, pts = (
+        _i(row.get(k))
+        for k in ("two_point_shots_made", "three_point_shots_made", "field_goals_made", "free_throws_made", "points")
+    )
+    two_a, fg_a = _i(row.get("two_point_shots_attempted")), _i(row.get("field_goals_attempted"))
+    if None not in (two, three, fg, ft, pts, two_a, fg_a) and fg:
+        rest = pts - 3 * three - ft
+        if rest != 2 * two and rest == 2 * (two + fg):
+            att = two_a + fg_a
+            row.update(
+                two_point_shots_made=two + fg,
+                two_point_shots_attempted=att,
+                two_point_shot_success_percent=round(100 * (two + fg) / att, 1) if att else 0.0,
+            )
     ints = [
         v
         for v in (
@@ -943,8 +962,9 @@ def parse_scb_game_teams(raw: Any, *, return_as_pandas: bool = False, columns: C
 
     The ``team_line_*`` columns are stats the API does not credit to a player (team rebounds, team
     turnovers, bench fouls); add them to the player lines to reach the team totals. ``seconds_played`` is
-    the team's total player-seconds (``12000`` for five players over 40 minutes). The 2005-06 totals are
-    recomputed from their parts as in :func:`parse_scb_game_players`.
+    the team's total player-seconds (``12000`` for five players over 40 minutes). Up to 2016-17 the BBL
+    body splits a team's 2-point shots over two fields; they are added up here (the points decide), and the
+    field-goal totals are recomputed from their parts as in :func:`parse_scb_game_players`.
 
     Args:
         raw: the ``/games/{gameId}/stats`` body.
