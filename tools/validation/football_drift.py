@@ -82,11 +82,11 @@ def _cfb_evidence(folder: Path, game: int) -> tuple[dict, dict, dict]:
     raw = json.loads((folder / "json" / "raw" / f"{game}.json").read_bytes())
     if str(raw["header"]["id"]) != str(game):
         raise ValueError(f"Wrong game summary for {game}")
-    plays = {}
+    plays: dict[str, list[str | None]] = {}
     for drive in raw["drives"].get("previous", []):
         for play in drive.get("plays", []):
             plays.setdefault(str(play["id"]), []).append(play.get("text"))
-    passing = {}
+    passing: dict[str, set[str]] = {}
     for team in raw.get("boxscore", {}).get("players", []):
         for group in team.get("statistics", []):
             if group["name"] == "passing":
@@ -94,7 +94,7 @@ def _cfb_evidence(folder: Path, game: int) -> tuple[dict, dict, dict]:
                     athlete = player.get("athlete") or {}
                     if athlete.get("id") and athlete.get("displayName"):
                         passing.setdefault(str(athlete["id"]), set()).add(athlete["displayName"])
-    participants = {}
+    participants: dict[str, list[str | int | None]] = {}
     path = folder / "play_participants" / "json" / f"{game}.json"
     if path.exists():
         capture = json.loads(path.read_bytes())
