@@ -94,19 +94,19 @@ Get player resources on a team.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `first_name` | String |  |
+| `player_id` | Int64 | CBS Sports identifier for the player. |
+| `first_name` | String | Player's first name as CBS lists it, such as Lonnie. |
 | `full_first_name` | String | Player's full given name including any middle names CBS records (Kieran James Ricardo); null throughout the US leagues and populated mainly in the soccer leagues. |
-| `last_name` | String |  |
+| `last_name` | String | Player's display last name as CBS lists it, which can be shorter than `full_last_name`. |
 | `full_last_name` | String | Player's full family name as CBS records it, which can be longer than the display last_name; null throughout the US leagues and populated mainly in soccer. |
 | `nick_name` | String |  |
-| `height` | String |  |
-| `weight` | Int64 |  |
+| `height` | String | Player's listed height as text in feet and inches separated by a hyphen, such as 6-1. |
+| `weight` | Int64 | Player's listed weight in pounds. |
 | `experience` | Int64 |  |
-| `school` | String |  |
-| `home_town` | String |  |
+| `school` | String | College the player attended, such as Auburn. |
+| `home_town` | String | Player's home town as a single string of city, state abbreviation and country code, such as Memphis, TN, USA. |
 | `debut` | String | Date of the player's debut for the team as CBS records it; null for every player in the captured leagues, so the shipped format is unverified. |
-| `birth_date` | String |  |
+| `birth_date` | String | Player's date of birth as text in MM-DD-YYYY format, such as 08-21-1992. |
 | `birth_country` | String |  |
 | `birth_country_code` | String | Lowercase three-letter code for the player's country of birth, e.g. eng, wal, fra; populated in the soccer leagues and null in the US ones. |
 | `nationality_country` | String | Country the player represents internationally, spelled out (England, Wales, France); can differ from birth_country for dual-eligible players. |

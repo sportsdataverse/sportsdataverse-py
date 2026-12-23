@@ -487,7 +487,7 @@ Release: [nhl_schedules](https://github.com/sportsdataverse/sportsdataverse-data
 | `goalie_box` | Boolean | Whether goalie box data is available. |
 | `game_info` | Boolean | Whether game info data is available. |
 | `game_rosters` | Boolean | Whether game rosters data is available. |
-| `scoring` | Boolean |  |
+| `scoring` | Boolean | Whether scoring data is available. |
 | `penalties` | Boolean | Penalty count. |
 | `scratches` | Boolean | Flag indicating a scratches payload was captured for this game in the NHL raw store. |
 | `linescore` | Boolean | Flag indicating a period-by-period linescore payload was captured for this game in the NHL raw store. |

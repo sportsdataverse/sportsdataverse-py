@@ -542,9 +542,9 @@ Team player on off summary.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court or off-court status the team's row is split by. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status the team's row is split by, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `min` | String | Minutes played. |
 | `plus_minus` | String | Plus/minus point differential while on court. |
@@ -560,9 +560,9 @@ Team player on off summary.
 | `team_id` | String | Unique team identifier. |
 | `team_abbreviation` | String | Short team abbreviation (e.g. 'LAS'). |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on/off court status defines the team split in the row. |
+| `vs_player_name` | String | Name of the player whose on/off court status defines the team split in the row, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played. |
 | `min` | String | Minutes played. |
 | `plus_minus` | String | Plus/minus point differential while on court. |

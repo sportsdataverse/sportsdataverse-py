@@ -50,7 +50,7 @@ View a home run derby object based on gamePk.
 | `is_verified` | Boolean | Whether the player profile is verified. |
 | `draft_year` | Float64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat blocks, each labeled with a stat type and stat group, such as metric averages for hitting. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -167,7 +167,7 @@ View a home run derby object based on bracket.
 | `is_verified` | Boolean | Whether the player profile is verified. |
 | `draft_year` | Float64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat entries, labeled by stat type and stat group, such as type `metricAverages` in group `hitting`. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -284,7 +284,7 @@ View a home run derby object based on pool.
 | `is_verified` | Boolean | Whether the player profile is verified. |
 | `draft_year` | Float64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat entries, each labeled with a stat type such as `metricAverages` and a stat group such as `hitting`. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |

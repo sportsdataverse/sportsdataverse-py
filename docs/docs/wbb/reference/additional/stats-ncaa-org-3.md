@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time"
-sidebar_label: "stats.ncaa.org: ncaa_wbb–start_time"
+title: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–select_matching"
+sidebar_label: "stats.ncaa.org: ncaa_wbb–select_matching"
 sidebar_position: 5
-description: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–select_matching — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–start_time
+# Women's college basketball — additional Python functions — stats.ncaa.org: ncaa_wbb–select_matching
 
 ### ncaa_wbb_join_pbp_shots {#ncaa_wbb_join_pbp_shots}
 
@@ -40,30 +40,30 @@ The pbp frame with shot columns attached (unmatched rows NA-filled).
 | `game_seconds` | Int64 | Elapsed game seconds at the event, counted from the opening tip through all earlier periods, including overtime. It is one of the keys that matches field-goal rows to chart shots. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
-| `player_1` | String |  |
-| `player_2` | String |  |
+| `event_team` | String | Team the event is credited to, such as the side that took the shot or free throw, got the rebound or made the turnover. |
+| `event_description` | String | Text of the play as logged on the stats.ncaa.org play-by-play page, including any LiveStats qualifiers. |
+| `player_1` | String | Main player on the event, such as the player entering or leaving on a substitution row; team events can carry a team label instead. |
+| `player_2` | String | Second player on the event; on a made field goal, the player credited with the assist, null when it was unassisted. |
 | `event_type` | String | Event / play type code (V2 PBP). |
 | `event_result` | String | Outcome of a shot attempt, 'made' or 'missed'. It is null on non-shot rows and is one of the keys matched to the chart's shot result. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `event_length` | Int64 |  |
-| `poss_num` | Int64 |  |
-| `poss_team` | String |  |
-| `poss_length` | Int64 |  |
-| `is_transition` | Boolean |  |
-| `home_1` | String |  |
-| `home_2` | String |  |
-| `home_3` | String |  |
-| `home_4` | String |  |
-| `home_5` | String |  |
-| `away_1` | String |  |
-| `away_2` | String |  |
-| `away_3` | String |  |
-| `away_4` | String |  |
-| `away_5` | String |  |
+| `event_length` | Int64 | Game time attributed to the event, in seconds. |
+| `poss_num` | Int64 | Number identifying the possession the event belongs to, shared by all events of that possession within the game. |
+| `poss_team` | String | Team in possession of the ball for the possession the event belongs to. |
+| `poss_length` | Int64 | Seconds elapsed in the possession at the time of the event. |
+| `is_transition` | Boolean | True when the row belongs to a transition possession: its first event is a shot, a steal or a foul by the defense within 10 seconds of the previous event, and the possession before it ended normally. Adapted from bigballR. |
+| `home_1` | String | First of the five home players listed on the court at the event. |
+| `home_2` | String | Second of the five home players listed on the court at the event. |
+| `home_3` | String | Third of the five home players listed on the court at the event. |
+| `home_4` | String | Fourth of the five home players listed on the court at the event. |
+| `home_5` | String | Fifth of the five home players listed on the court at the event. |
+| `away_1` | String | First of the five away players listed on the court at the event. |
+| `away_2` | String | Second of the five away players listed on the court at the event. |
+| `away_3` | String | Third of the five away players listed on the court at the event. |
+| `away_4` | String | Fourth of the five away players listed on the court at the event. |
+| `away_5` | String | Fifth of the five away players listed on the court at the event. |
 | `status` | String | Status label. |
-| `is_garbage_time` | Boolean |  |
+| `is_garbage_time` | Boolean | True when the event took place in garbage time, the late stretch of a game whose outcome is already decided. |
 | `sub_deviate` | Int64 |  |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
@@ -405,13 +405,13 @@ All games' shots row-bound (zero-row schema frame when none found).
 | `game_id` | String | Unique game identifier. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Cumulative game clock at the time of the shot, in seconds elapsed since the start of the game. |
 | `team` | String | Team-side label or team identifier. |
 | `player` | String | Player name. |
 | `shot_result` | String | Shot result ('Made' / 'Missed'). |
 | `x` | Float64 | X. |
 | `y` | Float64 | Y. |
-| `shot_dist` | Float64 |  |
+| `shot_dist` | Float64 | Distance of the shot from the center of the basket, in feet, with the target basket inferred for each game, team and period. |
 
 **Example**
 
@@ -459,7 +459,7 @@ One row per player — see `~sportsdataverse.mbb.mbb_ncaa_schedule.parse_ncaa_bb
 | `high_school` | String | High school the player attended, taken as text from the roster page's High School column. |
 | `player` | String | Player name. |
 | `clean_name` | String | Player's display name exactly as shown on the stats.ncaa.org roster page. It duplicates `name` and is kept alongside the normalized `player` join key. |
-| `ht_inches` | Int64 |  |
+| `ht_inches` | Int64 | Player height as a whole number of inches. |
 | `player_id` | String | Unique player identifier. |
 
 **Raises**
@@ -509,7 +509,7 @@ One row per scheduled game — see `~sportsdataverse.mbb.mbb_ncaa_schedule.parse
 | `away_score` | Int64 | Away team score at the time of the play. |
 | `box_id` | String |  |
 | `game_id` | String | Unique game identifier. |
-| `is_neutral` | Boolean |  |
+| `is_neutral` | Boolean | True when the game was played at a neutral site. |
 | `detail` | String | Detail. |
 | `attendance` | Int64 | Reported attendance. |
 
@@ -556,42 +556,42 @@ One row per team per game.
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `team` | String | Team-side label or team identifier. |
-| `mins` | Float64 |  |
-| `o_mins` | Float64 |  |
-| `d_mins` | Float64 |  |
+| `mins` | Float64 | Minutes played by the team in the game. |
+| `o_mins` | Float64 | Minutes the team spent on offense in the game. |
+| `d_mins` | Float64 | Minutes the team spent on defense in the game. |
 | `o_poss` | Float64 | Count of the team's offensive possessions in the game, counted from distinct play-by-play possession numbers. |
 | `d_poss` | Float64 | Count of the opponent's offensive possessions (the team's defensive possessions) in the game. |
 | `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions (pts / o_poss * 100), rounded to 3 decimals; 0 when undefined. |
 | `drtg` | Float64 | Defensive rating: points allowed per 100 defensive possessions (d_pts / d_poss * 100), rounded to 3 decimals; 0 when undefined. |
 | `netrtg` | Float64 | Net rating: offensive rating minus defensive rating, computed from the unrounded ratings and then rounded to 3 decimals. |
 | `pts` | Float64 | Points scored. |
-| `d_pts` | Float64 |  |
+| `d_pts` | Float64 | Points scored by the opponent in the game. |
 | `fga` | Float64 | Field goal attempts. |
-| `d_fga` | Float64 |  |
+| `d_fga` | Float64 | Field goal attempts by the opponent. |
 | `fgm` | Float64 | Field goals made. |
-| `d_fgm` | Float64 |  |
+| `d_fgm` | Float64 | Field goals made by the opponent. |
 | `tpa` | Float64 |  |
-| `d_tpa` | Float64 |  |
+| `d_tpa` | Float64 | Three-point field goal attempts by the opponent. |
 | `tpm` | Float64 |  |
-| `d_tpm` | Float64 |  |
+| `d_tpm` | Float64 | Three-point field goals made by the opponent. |
 | `fta` | Float64 | Free throw attempts. |
-| `d_fta` | Float64 |  |
+| `d_fta` | Float64 | Free throw attempts by the opponent. |
 | `ftm` | Float64 | Free throws made. |
-| `d_ftm` | Float64 |  |
+| `d_ftm` | Float64 | Free throws made by the opponent. |
 | `rima` | Float64 | Shots attempted at the rim by the team, counted from rim-type shot events such as layups, dunks and tip-ins. |
 | `d_rima` | Float64 | Shots attempted at the rim by the opponent, counted from rim-type shot events such as layups, dunks and tip-ins. |
-| `rimm` | Float64 |  |
-| `d_rimm` | Float64 |  |
+| `rimm` | Float64 | Shots made at the rim by the team. |
+| `d_rimm` | Float64 | Shots made at the rim by the opponent. |
 | `orb` | Float64 |  |
-| `d_orb` | Float64 |  |
+| `d_orb` | Float64 | Offensive rebounds by the opponent. |
 | `drb` | Float64 |  |
-| `d_drb` | Float64 |  |
+| `d_drb` | Float64 | Defensive rebounds by the opponent. |
 | `blk` | Float64 | Blocks. |
-| `d_blk` | Float64 |  |
+| `d_blk` | Float64 | Blocks by the opponent. |
 | `to` | Float64 | To. |
-| `d_to` | Float64 |  |
+| `d_to` | Float64 | Turnovers committed by the opponent. |
 | `ast` | Float64 | Assists. |
-| `d_ast` | Float64 |  |
+| `d_ast` | Float64 | Assists by the opponent. |
 | `e_poss` | Float64 | Estimated possessions: the average of the team's and the opponent's rounded FGA + weighted FTA - ORB + TO possession estimates. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
 | `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga), rounded to 3 decimals; 0 when undefined. |
@@ -997,94 +997,4 @@ from sportsdataverse.mbb.mbb_ncaa_html import parse_html, select_matching_own
 soup = parse_html('<div class="card-header">Coach <b>Info</b></div>')
 select_matching_own(soup, "div.card-header", r"^Coach")
 # [<div class="card-header">Coach <b>Info</b></div>]
-```
-
-### shot_js_to_html {#shot_js_to_html}
-
-`shot_js_to_html(js: 'str') -> 'list[Tag]'`
-
-Converts client-side `addShot(...)` JS calls into parseable
-
-`circle.shot` HTML, for pages where the shot map is built on the fly
-rather than baked into the initial HTML (`ShotEventParser
-.shot_js_to_html`). See the module docstring's "Scala
-idiom decision" note -- the Scala's `builders`/`browser` parameters
-are dropped here since the Scala body never actually uses them.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `js` | `str` |  | The concatenated `<script>` text containing one or more `addShot(x, y, ..., 'title', ...)` calls, one per line. |
-
-**Returns**
-
-The `circle.shot` elements reconstructed from every matching line (non-matching lines, e.g. the `addShot` function definition line itself, are silently skipped).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
-js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
-circles = shot_js_to_html(js)
-```
-
-### shot_value {#shot_value}
-
-`shot_value(event_str: 'str') -> 'int'`
-
-Classify a play-by-play event string as a 3, a 2, or an assist
-
-(`ShotEnrichmentUtils.shot_value`).
-
-Ported as an ordered first-match cascade, exactly mirroring the Scala
-`match` arm order (assist is tested first, so an assist string never
-falls through to a shot classifier).
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `event_str` | `str` |  | The raw play-by-play event string. |
-
-**Returns**
-
-`0` for an assist, `3` for any 3-pointer (made or missed), `2` for any 2-pointer (made or missed), or `-1` for anything else (rebounds, turnovers, unparseable, ...).
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_pbp_glue import shot_value
-shot_value("18:28:00,0-0,Eric Ayala, 3pt jumpshot made")   # 3
-shot_value("18:28:00,0-0,Kyle Guy, assist")                # 0
-shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
-```
-
-### start_time_from_period {#start_time_from_period}
-
-`start_time_from_period(period: 'int', is_women_game: 'bool') -> 'float'`
-
-The game-clock time (minutes elapsed) a period starts at.
-
-Women's games play four 10-minute quarters then 5-minute overtimes; men's
-games play two 20-minute halves then 5-minute overtimes.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `period` | `int` |  | The 1-indexed period number (1/2 = halves for men, 1-4 = quarters for women, 5+ = overtimes for both). |
-| `is_women_game` | `bool` |  | Whether to use the women's (quarters) or men's (halves) period schedule. |
-
-**Returns**
-
-The game-clock minute the period begins at.
-
-**Example**
-
-```python
-from sportsdataverse.mbb.mbb_ncaa_stints import start_time_from_period
-start_time_from_period(2, is_women_game=False)  # 20.0 (men's 2nd half)
-start_time_from_period(1, is_women_game=True)  # 0.0 (women's 1st quarter)
-start_time_from_period(6, is_women_game=False)  # 45.0 (men's 2nd OT)
 ```

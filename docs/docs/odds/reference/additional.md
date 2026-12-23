@@ -200,9 +200,9 @@ A `polars`/`pandas` `DataFrame` (one row per sport) by default; the raw JSON `li
 | col_name | type | description |
 |---|---|---|
 | `key` | String | The Odds API sport key, a lowercase slug such as 'americanfootball_ncaaf' or 'aussierules_afl', with futures keys ending in a suffix like '_championship_winner'; pass it as sport= to the other toa_* functions. |
-| `group` | String |  |
-| `title` | String |  |
-| `description` | String |  |
+| `group` | String | Broader category under which The Odds API groups the sport or league. |
+| `title` | String | Display name of the sport or league in The Odds API, as opposed to its slug in `key`. |
+| `description` | String | Short text from The Odds API describing the sport or league. |
 | `active` | Boolean | True when the sport is currently in season. The default request returns only active sports; passing all_sports=True also returns out-of-season keys, with False here. |
 | `has_outrights` | Boolean | True for futures keys such as 'americanfootball_ncaaf_championship_winner' or 'americanfootball_nfl_super_bowl_winner', False for game leagues such as 'americanfootball_ncaaf'. |
 
@@ -285,12 +285,12 @@ A `polars`/`pandas` `DataFrame` (one row per event, stamped with the snapshot ti
 | `snapshot_timestamp` | String | Time of the historical snapshot the API returned, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:40:39Z' for the default date '2023-11-29T22:45:00Z'). |
 | `previous_timestamp` | String | Time of the snapshot immediately before the returned one, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:35:39Z'). |
 | `next_timestamp` | String | Time of the snapshot immediately after the returned one, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:45:40Z'). |
-| `id` | String |  |
+| `id` | String | The Odds API id of the event, the value its event-level odds and markets functions take as `event_id`. |
 | `sport_key` | String | The Odds API sport key the event belongs to, the same slug toa_sports returns as key (sampled 'americanfootball_nfl', the function's default sport). |
 | `sport_title` | String | Display title of the sport key, e.g. 'NFL' for americanfootball_nfl. |
 | `commence_time` | String | Scheduled start of the event from The Odds API, an ISO-8601 UTC string with a trailing Z, kept as text. |
-| `home_team` | String |  |
-| `away_team` | String |  |
+| `home_team` | String | Home team in the event, as given by The Odds API. |
+| `away_team` | String | Away team in the event, as given by The Odds API. |
 
 **Example**
 
@@ -332,12 +332,12 @@ A long-form `polars`/`pandas` `DataFrame` (one row per event x bookmaker x marke
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
+| `event_id` | String | The Odds API id of the event the odds belong to, the same id accepted by the `event_ids` argument. |
 | `sport_key` | String | The Odds API sport key the event belongs to, the same slug toa_sports returns as key (sampled 'americanfootball_nfl', the function's default sport). |
 | `sport_title` | String | Display title of the sport key, e.g. 'NFL' for americanfootball_nfl. |
 | `commence_time` | String | Scheduled start of the event from The Odds API, an ISO-8601 UTC string with a trailing Z, kept as text. |
-| `home_team` | String |  |
-| `away_team` | String |  |
+| `home_team` | String | Name of the home team in the event, as given by The Odds API. |
+| `away_team` | String | Name of the away team in the event, as given by The Odds API. |
 | `bookmaker_key` | String | The Odds API bookmaker key, a lowercase slug such as 'draftkings', 'fanduel' or 'williamhill_us'. |
 | `bookmaker_title` | String | Bookmaker display name, e.g. 'DraftKings', 'BetOnline.ag', or 'Caesars' for williamhill_us. |
 | `bookmaker_last_update` | String | When this bookmaker last updated its odds for the event, an ISO-8601 UTC string with a trailing Z. |
@@ -390,12 +390,12 @@ A long-form `polars`/`pandas` `DataFrame` (one row per outcome, stamped with the
 | `snapshot_timestamp` | String | Time of the historical snapshot the API returned, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:40:39Z' for the default date '2023-11-29T22:45:00Z'). |
 | `previous_timestamp` | String | Time of the snapshot immediately before the returned one, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:35:39Z'). |
 | `next_timestamp` | String | Time of the snapshot immediately after the returned one, an ISO-8601 UTC string with a trailing Z; the same on every row of a call (sampled '2023-11-29T22:45:40Z'). |
-| `event_id` | String |  |
+| `event_id` | String | The Odds API id of the event the odds belong to, usable as the `event_id` argument of the package's single-event odds functions. |
 | `sport_key` | String | The Odds API sport key the event belongs to, the same slug toa_sports returns as key (sampled 'americanfootball_nfl', the function's default sport). |
 | `sport_title` | String | Display title of the sport key, e.g. 'NFL' for americanfootball_nfl. |
 | `commence_time` | String | Scheduled start of the event from The Odds API, an ISO-8601 UTC string with a trailing Z, kept as text. |
-| `home_team` | String |  |
-| `away_team` | String |  |
+| `home_team` | String | Name of the home team in the event, as given by The Odds API. |
+| `away_team` | String | Name of the away team in the event, as given by The Odds API. |
 | `bookmaker_key` | String | The Odds API bookmaker key, a lowercase slug such as 'draftkings', 'fanduel' or 'williamhill_us'. |
 | `bookmaker_title` | String | Bookmaker display name, e.g. 'DraftKings', 'BetOnline.ag', or 'Caesars' for williamhill_us. |
 | `bookmaker_last_update` | String | When this bookmaker last updated its odds for the event, an ISO-8601 UTC string with a trailing Z. |
@@ -437,7 +437,7 @@ A `polars`/`pandas` `DataFrame` (one row per participant) by default; raw JSON `
 | col_name | type | description |
 |---|---|---|
 | `full_name` | String | Full display name of the team or participant as The Odds API lists it for the requested sport key (e.g., a full team name in a team sport). |
-| `id` | String |  |
+| `id` | String | Unique identifier The Odds API issues for the team or participant. |
 
 **Example**
 

@@ -1,7 +1,7 @@
 ---
 title: "College football — additional Python functions — IDs and crosswalks"
 sidebar_label: "IDs and crosswalks"
-sidebar_position: 17
+sidebar_position: 18
 description: "College football — additional Python functions — IDs and crosswalks — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # College football — additional Python functions — IDs and crosswalks
@@ -99,11 +99,11 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `person_ke
 |---|---|---|
 | `person_key` | String | Normalized form of the player's name used as the cross-provider join key. It is taken from the ESPN entry when present, otherwise from Fox, otherwise from Yahoo. |
 | `espn_athlete_id` | Int64 | ESPN athlete id of the player. Null when ESPN's team roster does not list the player or ESPN was not among the selected providers. |
-| `fox_athlete_id` | String |  |
+| `fox_athlete_id` | String | Fox athlete id of the player, stored as text. Null when Fox's team roster does not list the player or Fox was not among the selected providers. |
 | `yahoo_athlete_id` | String | Yahoo player id taken from the playerId of Yahoo's active team roster. Null when Yahoo is not selected (it is opt-in), when no Yahoo team matched, or when no Yahoo player attached to this row. |
 | `name` | String | Position name (e.g. `Quarterback`). |
-| `espn_jersey` | String |  |
-| `fox_jersey` | String |  |
+| `espn_jersey` | String | Jersey number ESPN lists for the player, stored as text. Null when ESPN does not list the player. |
+| `fox_jersey` | String | Jersey number Fox lists for the player, stored as text. Null when Fox does not list the player. |
 | `espn_position` | String | Position ESPN lists for the player, as the position abbreviation, falling back to the position name. Null when ESPN does not list the player. |
 | `fox_position` | String | Position Fox lists for the player, read from Fox's position column, falling back to its position group. Null when Fox does not list the player. |
 | `yahoo_position` | String | Abbreviation of the first position in the player's Yahoo roster entry. Null when no Yahoo player attached to this row. |
@@ -231,7 +231,7 @@ A polars DataFrame (pandas when `return_as_pandas=True`) with columns `norm_key`
 | `espn_team_id` | Int64 | ESPN's numeric team id (e.g., 194 for Ohio State); null on rows with no ESPN team match, which covers most lower-division Yahoo teams. |
 | `espn_team` | String | ESPN's full team display name, school plus mascot (e.g. 'Akron Zips'); null on rows that matched no ESPN team. |
 | `espn_abbreviation` | String | ESPN's short team abbreviation, taken from the ESPN team directory; null on rows with no ESPN team match. |
-| `fox_team_id` | String |  |
+| `fox_team_id` | String | Fox Sports' team id, stored as text; null when no Fox team matched the row or Fox was not among the selected providers. |
 | `fox_team` | String | Fox Sports' team name, which that feed ships in all capitals (e.g. 'AIR FORCE FALCONS'); null when no Fox team matched. |
 | `fox_abbreviation` | String | Fox Sports' short team code from its teamnav directory (e.g. 'AC', 'AKRON'), which can differ from the Yahoo code for the same school ('AKRON' vs 'AKR'); null when no Fox team matched. |
 | `yahoo_team_id` | String | Yahoo Sports' dotted composite team id in the form 'ncaaf.t.<n>'; joins to team_id in yahoo_cfb_teams(). Null when no Yahoo team matched the row or Yahoo was not among the selected providers. |

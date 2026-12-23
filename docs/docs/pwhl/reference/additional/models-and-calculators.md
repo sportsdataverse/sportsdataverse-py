@@ -60,7 +60,7 @@ The subset of `df` with `df[date_col] < cutoff_date`.
 | `season` | Int64 | Season year (echoed from arg). |
 | `date` | Date | Game date (ISO 8601 datetime string). |
 | `team` | String | Team name. |
-| `opp_team` | String |  |
+| `opp_team` | String | Name of the opposing team in the game. |
 | `is_home` | Boolean | Home-team flag. |
 | `neutral_site` | Boolean | Whether the game is at a neutral site. |
 | `xgf` | Float64 |  |

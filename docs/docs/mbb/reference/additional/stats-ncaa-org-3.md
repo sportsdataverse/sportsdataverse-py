@@ -48,30 +48,30 @@ The input pbp frame + `team`, `player`, `x`, `y`, `shot_dist` (null on non-FG ro
 | `game_seconds` | Int64 | Seconds elapsed in the game at the event, counted from the start of play (halves of 1200 seconds, overtimes of 300). It is one of the keys that match field-goal attempts to charted shots. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
-| `player_1` | String |  |
-| `player_2` | String |  |
+| `event_team` | String | Team the play-by-play event is credited to. |
+| `event_description` | String | Text of the play-by-play event as logged by stats.ncaa.org, including any LiveStats qualifiers. |
+| `player_1` | String | Primary player credited with the event, such as the shooter on a shot or the player entering or leaving on a substitution; team events carry a team label instead. |
+| `player_2` | String | Second player on the event, the assister on a made field goal; null on a made field goal means it was unassisted. |
 | `event_type` | String | Event / play type code (V2 PBP). |
 | `event_result` | String | Outcome of a shot event, 'made' or 'missed'. It is the pbp-side key matched against the shot chart's result. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `event_length` | Int64 |  |
-| `poss_num` | Int64 |  |
-| `poss_team` | String |  |
-| `poss_length` | Int64 |  |
-| `is_transition` | Boolean |  |
-| `home_1` | String |  |
-| `home_2` | String |  |
-| `home_3` | String |  |
-| `home_4` | String |  |
-| `home_5` | String |  |
-| `away_1` | String |  |
-| `away_2` | String |  |
-| `away_3` | String |  |
-| `away_4` | String |  |
-| `away_5` | String |  |
+| `event_length` | Int64 | Length of the event in seconds, summed and divided by 60 to give lineup minutes. |
+| `poss_num` | Int64 | Number identifying the possession the event belongs to, shared by all events of that possession. |
+| `poss_team` | String | Team in possession of the ball on the event's possession. |
+| `poss_length` | Int64 | Time elapsed in the possession at the event, in seconds. |
+| `is_transition` | Boolean | True when the row belongs to a transition possession: its first event is a shot, a steal or a foul by the defense within 10 seconds of the previous event, and the possession before it ended normally. Adapted from bigballR. |
+| `home_1` | String | First of the five home team players listed on the court at the event. |
+| `home_2` | String | Second of the five home team players listed on the court at the event. |
+| `home_3` | String | Third of the five home team players listed on the court at the event. |
+| `home_4` | String | Fourth of the five home team players listed on the court at the event. |
+| `home_5` | String | Fifth of the five home team players listed on the court at the event. |
+| `away_1` | String | First of the five away team players listed on the court at the event. |
+| `away_2` | String | Second of the five away team players listed on the court at the event. |
+| `away_3` | String | Third of the five away team players listed on the court at the event. |
+| `away_4` | String | Fourth of the five away team players listed on the court at the event. |
+| `away_5` | String | Fifth of the five away team players listed on the court at the event. |
 | `status` | String | Status label. |
-| `is_garbage_time` | Boolean |  |
+| `is_garbage_time` | Boolean | True when the event is classed as garbage time, when the outcome of the game is effectively decided. |
 | `sub_deviate` | Int64 |  |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
@@ -247,14 +247,14 @@ every rate is recomputed from the summed counters (never averaged), and
 | `blk_mid` | Float64 | Blocks the player recorded where the immediately preceding play-by-play event was a "Two Point Jumper". |
 | `blk_three` | Float64 | Blocks the player recorded where the immediately preceding play-by-play event was a "Three Point Jumper". |
 | `pct_fga_trans` | Float64 | Share of the player's field-goal attempts that came in transition, fga_trans / fga, as a 0-1 fraction. |
-| `pct_tpa_trans` | Float64 |  |
-| `pct_rima_trans` | Float64 |  |
-| `pct_fgm_trans` | Float64 |  |
-| `pct_tpm_trans` | Float64 |  |
-| `pct_rimm_trans` | Float64 |  |
+| `pct_tpa_trans` | Float64 | Share of the player's total field-goal attempts that were three-point attempts in transition, tpa_trans / fga, as a 0-1 fraction. |
+| `pct_rima_trans` | Float64 | Share of the player's total field-goal attempts that were rim shot attempts in transition, rima_trans / fga, as a 0-1 fraction. |
+| `pct_fgm_trans` | Float64 | Share of the player's made field goals that came in transition, fgm_trans / fgm, as a 0-1 fraction. |
+| `pct_tpm_trans` | Float64 | Share of the player's total made field goals that were three-pointers made in transition, tpm_trans / fgm, as a 0-1 fraction. |
+| `pct_rimm_trans` | Float64 | Share of the player's total made field goals that were rim shots made in transition, rimm_trans / fgm, as a 0-1 fraction. |
 | `pct_fgm_ast` | Float64 | Share of the player's made field goals that were assisted, fgm_ast / fgm, as a 0-1 fraction. |
-| `pct_tpm_ast` | Float64 |  |
-| `pct_rimm_ast` | Float64 |  |
+| `pct_tpm_ast` | Float64 | Share of the player's made three-point field goals that were assisted, tpm_ast / tpm, as a 0-1 fraction. |
+| `pct_rimm_ast` | Float64 | Share of the player's made rim shots that were assisted, rimm_ast / rimm, as a 0-1 fraction. |
 | `pts_trans` | Float64 | Points the player scored on plays flagged as transition. |
 | `orb_trans` | Float64 | Offensive rebounds the player grabbed on plays flagged as transition. |
 | `drb_trans` | Float64 | Defensive rebounds the player grabbed on plays flagged as transition. |
@@ -449,7 +449,7 @@ All games' shots row-bound (zero-row `SHOTS_SCHEMA` frame when no ids survive or
 | `shot_result` | String | Shot result ('Made' / 'Missed'). |
 | `x` | Float64 | X. |
 | `y` | Float64 | Y. |
-| `shot_dist` | Float64 |  |
+| `shot_dist` | Float64 | Distance of the shot in feet, measured from the center of the basket the team is inferred to be shooting at. |
 
 **Example**
 
@@ -497,9 +497,9 @@ key columns are dropped — yielding two rows (one per team) per game.
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `team` | String | Team-side label or team identifier. |
-| `mins` | Float64 |  |
-| `o_mins` | Float64 |  |
-| `d_mins` | Float64 |  |
+| `mins` | Float64 | Minutes of game time covered by the team's play-by-play in the game. |
+| `o_mins` | Float64 | Minutes the team spent on offense in the game. |
+| `d_mins` | Float64 | Minutes the team spent on defense in the game. |
 | `o_poss` | Float64 | Count of offensive possessions, counted from the play-by-play possession numbers where the team held the ball. |
 | `d_poss` | Float64 | Count of defensive possessions, counted from the play-by-play possession numbers where the opponent held the ball. |
 | `ortg` | Float64 | Offensive rating: points scored per 100 offensive possessions (pts / o_poss * 100), rounded to 3 decimals; 0 when undefined. |
@@ -532,7 +532,7 @@ key columns are dropped — yielding two rows (one per team) per game.
 | `to` | Float64 | To. |
 | `d_to` | Float64 | Turnovers committed by the opponent. |
 | `ast` | Float64 | Assists. |
-| `d_ast` | Float64 |  |
+| `d_ast` | Float64 | Assists recorded by the opponent. |
 | `e_poss` | Float64 | Estimated possessions: the average of each side's rounded FGA + weighted FTA - ORB + TO, using the college free-throw possession weight. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
 | `d_fg_pct` | Float64 | Opponent field-goal percentage as a fraction (d_fgm / d_fga), rounded to 3 decimals; 0 when undefined. |

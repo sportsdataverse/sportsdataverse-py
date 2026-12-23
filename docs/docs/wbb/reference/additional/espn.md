@@ -157,12 +157,12 @@ Polars dataframe of game roster data with columns: 'athlete_id', 'athlete_uid', 
 | `jersey` | String | Jersey number worn by the player. |
 | `linked` | Boolean | TRUE if the record is linked to a related entity. |
 | `active` | Boolean | TRUE if the row represents an active record (player / team / season). |
-| `alternate_ids_sdr` | String |  |
+| `alternate_ids_sdr` | String | Alternate athlete identifier issued by ESPN under its `sdr` key, a numeric string that can match `athlete_id`. |
 | `birth_place_city` | String | Birth place city. |
 | `birth_place_state` | String | Birth place state. |
 | `birth_place_country` | String | Birth place country. |
 | `birth_country_alternate_id` | Int64 | Alternate identifier for the athlete's country of birth used in ESPN's country-flag system. |
-| `birth_country_abbreviation` | String |  |
+| `birth_country_abbreviation` | String | Three-letter abbreviation of the athlete's country of birth, such as USA. |
 | `headshot_href` | String | Headshot image URL. |
 | `headshot_alt` | String | Alternative-text label for the headshot. |
 | `flag_href` | String | URL of the SVG or PNG flag image representing the athlete's country of birth. |
@@ -663,7 +663,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `tournament_id` | Int64 | ESPN tournament identifier. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `broadcast` | String | Broadcast information string. |
-| `highlights` | List |  |
+| `highlights` | List | List of ESPN highlight records for the game, each with fields such as `id`, `cerebroId` and `source`; an empty list when there are none. |
 | `notes_type` | String | Notes type. |
 | `notes_headline` | String | Notes headline. |
 | `broadcast_market` | String | Broadcast market label (e.g. 'national', 'home'). |

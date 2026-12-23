@@ -117,7 +117,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [calculate_epa](additional/models-and-calculators.md#calculate_epa) | Expected points added: the change in EP across a play. |
 | [calculate_expected_points](additional/models-and-calculators.md#calculate_expected_points) | Expected points for each row. |
 | [calculate_field_goal_probability](additional/models-and-calculators.md#calculate_field_goal_probability) | Field-goal make probability for each row. |
-| [calculate_fourth_down](additional/models-and-calculators.md#calculate_fourth_down) | Fourth-down conversion model output for each row. |
+| [calculate_fourth_down](additional/models-and-calculators-2.md#calculate_fourth_down) | Fourth-down conversion model output for each row. |
 | [calculate_qbr](additional/models-and-calculators-2.md#calculate_qbr) | Model QBR for each row. |
 | [calculate_two_point_probability](additional/models-and-calculators-2.md#calculate_two_point_probability) | Two-point conversion success probability. |
 | [calculate_win_probability](additional/models-and-calculators-2.md#calculate_win_probability) | Win probability for each row. |
@@ -167,7 +167,7 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [add_play_type_canonical](additional/analytics.md#add_play_type_canonical) | Append `play_type_canonical` (and optionally `play_type_family`). |
 | [calculate_cfb_player_stats](additional/analytics.md#calculate_cfb_player_stats) | Add up passing, rushing and receiving stats for each college football player from play-by-play. |
 | [calculate_cfb_team_stats](additional/analytics.md#calculate_cfb_team_stats) | Add up each college football team's offense, and what its defense allowed, from play-by-play. |
-| [canonical_play_type_expr](additional/analytics.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
+| [canonical_play_type_expr](additional/analytics-2.md#canonical_play_type_expr) | Build the polars expression mapping raw `type.text` to a canonical type. |
 | [cfb_adjusted_tempo](additional/analytics-2.md#cfb_adjusted_tempo) | Team-season situation-neutral, opponent-adjusted tempo / pace. |
 | [cfb_game_excitement](additional/analytics-2.md#cfb_game_excitement) | Every college football game's excitement index, lead changes and biggest swing, ranked within its season. |
 | [cfb_game_story](additional/analytics-2.md#cfb_game_story) | How the winner won it, for one or many college football games: edges in EPA, the moment, periods, runs, performers. |
@@ -183,8 +183,8 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [create_situational_stats](additional/analytics-2.md#create_situational_stats) | Build the situational team-stats block from a plays frame. |
 | [dominance_ratings](additional/analytics-2.md#dominance_ratings) | One row per team: how far ahead it kept games, by spread-neutral win probability, raw and schedule-adjusted. |
 | [make_ratings_compute_results](additional/analytics-2.md#make_ratings_compute_results) | Build a `cfb_simulations` `compute_results` closure from fixed ratings. |
-| [play_type_family_expr](additional/analytics-2.md#play_type_family_expr) | Build the polars expression mapping a canonical type to its phase family. |
-| [rating_intervals](additional/analytics-2.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL). |
+| [play_type_family_expr](additional/analytics-3.md#play_type_family_expr) | Build the polars expression mapping a canonical type to its phase family. |
+| [rating_intervals](additional/analytics-3.md#rating_intervals) | One row per team: the adjusted-EPA net rating with a game-resampling interval (EXPERIMENTAL). |
 
 ## IDs and crosswalks
 

@@ -25,21 +25,21 @@ The input rows plus `exp_runs_remaining:Float64` (`proj_final - runs`, floored a
 
 | col_name | type | description |
 |---|---|---|
-| `event_id` | String |  |
-| `innings_number` | Int64 |  |
-| `batting_team_id` | String |  |
-| `runs` | Int64 |  |
-| `wickets` | Int64 |  |
-| `balls_bowled` | Int64 |  |
+| `event_id` | String | Identifier of the match that the innings state belongs to. |
+| `innings_number` | Int64 | Number of the innings within the match, with 1 for the first innings and 2 for the second. |
+| `batting_team_id` | String | Identifier of the team batting in the innings. |
+| `runs` | Int64 | Runs the batting team has scored so far in the innings. |
+| `wickets` | Int64 | Wickets the batting team has lost so far in the innings. |
+| `balls_bowled` | Int64 | Balls bowled so far in the innings. |
 | `balls_total` | Int64 |  |
-| `target` | Int64 |  |
+| `target` | Int64 | Chase target in runs for the team batting in the 2nd innings, used there as the benchmark for win probability. |
 | `fmt` | String |  |
-| `overs_left` | Int64 |  |
-| `wickets_left` | Int64 |  |
-| `resources_left` | Float64 |  |
-| `proj_final` | Float64 |  |
-| `win_prob_raw` | Float64 |  |
-| `win_prob` | Float64 |  |
+| `overs_left` | Int64 | Overs remaining in the innings, used as the divisor for `exp_run_rate`. |
+| `wickets_left` | Int64 | Wickets the batting team still has in hand in the innings. |
+| `resources_left` | Float64 | Batting resources remaining in the innings, based on the match format, overs left and wickets left. |
+| `proj_final` | Float64 | Projected final run total for the innings. |
+| `win_prob_raw` | Float64 | Batting team's win probability before calibration, from 0 to 1, based on the projected total against the chase target or par score. |
+| `win_prob` | Float64 | Batting team's calibrated win probability, from 0 to 1, adjusted from `win_prob_raw` to match empirical win rates. |
 | `exp_runs_remaining` | Float64 | Expected runs still to come in the innings, computed as the projected final total minus current runs and floored at 0. |
 | `exp_run_rate` | Float64 | Expected runs per remaining over, i.e. expected runs remaining divided by overs left; null when no overs remain. |
 
@@ -189,14 +189,14 @@ The input rows (sorted by `event_id, innings_number, balls_bowled`) plus `win_pr
 | `wickets` | Int64 | Wickets the batting team has lost in the innings as of this state. |
 | `balls_bowled` | Int64 | Balls bowled in the innings as of this state. Rows are ordered by this value within each match and innings. |
 | `balls_total` | Int64 |  |
-| `target` | Int64 |  |
+| `target` | Int64 | Runs target for the team chasing in the second innings, used as the benchmark for its win probability. |
 | `fmt` | String |  |
-| `overs_left` | Int64 |  |
+| `overs_left` | Int64 | Whole overs remaining in the innings as of this state, rounded down. |
 | `wickets_left` | Int64 | Wickets the batting side still has in hand at this state. |
 | `resources_left` | Float64 |  |
-| `proj_final` | Float64 |  |
-| `win_prob_raw` | Float64 |  |
-| `win_prob` | Float64 |  |
+| `proj_final` | Float64 | Projected final run total for the batting team's innings as of this state. |
+| `win_prob_raw` | Float64 | Batting team's win probability before calibration, from 0 to 1, based on how the projected final total compares with the chase target or first-innings par score. |
+| `win_prob` | Float64 | Batting team's win probability at this state, from 0 to 1, after calibrating `win_prob_raw` to match empirical win rates. |
 | `win_prob_before` | Float64 | Batting team's win probability at the previous state in the same match and innings. Null for the first state of each innings. |
 | `wpa_batting` | Float64 | Win probability added for the batting team: change in win_prob since the previous state in the same innings. It is 0 for the first state of each innings. |
 | `wpa_bowling` | Float64 | Win probability added for the bowling team. It is the negation of wpa_batting, so the bowling side gains exactly what the batting side loses. |

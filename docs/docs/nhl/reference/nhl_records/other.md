@@ -178,7 +178,7 @@ List NHL head coaches.
 | `featured_image` | String | URL of the coach's featured promotional or profile image on the NHL platform. |
 | `first_name` | String | Player first name. |
 | `full_name` | String | Player full name. |
-| `history` | String |  |
+| `history` | String | Free-text narrative of the coach's career history, which may contain HTML markup; null for many coaches. |
 | `hockey_hof_link` | String | URL to the coach's Hockey Hall of Fame profile page, if they are an inductee. |
 | `in_hockey_hof` | Boolean | Whether the player is in the Hockey Hall of Fame. |
 | `in_iihf_hockey_hof` | Boolean | Boolean flag indicating whether the coach is inducted into the IIHF Hockey Hall of Fame. |
@@ -240,7 +240,7 @@ Retrieve one coach by their numeric ID.
 | `featured_image` | String | URL of the featured promotional image associated with the coach's NHL profile. |
 | `first_name` | String | Coach's given name. |
 | `full_name` | String | Player full name. |
-| `history` | String |  |
+| `history` | String | Free-text narrative of the coach's career history, which may contain HTML markup. |
 | `hockey_hof_link` | String | URL to the coach's page on the Hockey Hall of Fame website, if inducted. |
 | `in_hockey_hof` | Boolean | Whether the player is in the Hockey Hall of Fame. |
 | `in_iihf_hockey_hof` | Boolean | Boolean flag indicating whether the coach is inducted into the IIHF Hockey Hall of Fame. |
@@ -299,7 +299,7 @@ All-time head-to-head records between every franchise pairing.
 | `home_last_meeting_season_id` | Int64 | NHL season identifier for the most recent home game played against this opponent franchise. |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
-| `home_points` | Int64 |  |
+| `home_points` | Int64 | Total standings points earned by the franchise in all-time home games against this opponent. |
 | `home_ties` | Int64 | Ties at home. |
 | `home_wins` | Int64 | Wins at home. |
 | `opponent_franchise_id` | Int64 | NHL records identifier for the opposing franchise in this all-time head-to-head record. |
@@ -323,8 +323,8 @@ All-time head-to-head records between every franchise pairing.
 | `total_losses` | Int64 | Total losses to date (goalie). |
 | `total_ot_losses` | Int64 | Total number of overtime losses accumulated by the franchise all-time against this opponent. |
 | `total_points` | Int64 | Total standings points earned by the franchise across all all-time games against this opponent. |
-| `total_ties` | Int64 |  |
-| `total_wins` | Int64 |  |
+| `total_ties` | Int64 | Total number of ties between the franchise and this opponent in all-time games across home and road. |
+| `total_wins` | Int64 | Total number of wins by the franchise in all-time games against this opponent across home and road. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -672,7 +672,7 @@ General Manager career records.
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `games` | Int64 | Games played. |
 | `gm_of_the_year` | Int64 | Number of times the general manager won the NHL GM of the Year Award during their career. |
-| `home_games` | Int64 |  |
+| `home_games` | Int64 | Total number of home games played by the GM's team across their tenure. |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Float64 | Home overtime losses. |
 | `home_ties` | Float64 | Ties at home. |
@@ -748,7 +748,7 @@ General Manager records scoped to franchise stints.
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `games` | Int64 | Games played. |
 | `gm_of_the_year` | Int64 | Number of NHL General Manager of the Year awards won during this franchise tenure. |
-| `home_games` | Int64 |  |
+| `home_games` | Int64 | Total home games played by the franchise during this GM's tenure. |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Float64 | Home overtime losses. |
 | `home_ties` | Float64 | Ties at home. |

@@ -33,7 +33,7 @@ Pull EDGE detail stats for a single skater.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Player date of birth (YYYY-MM-DD). |
 | `player_shoots_catches` | String | Handedness indicator for the skater showing the side they shoot from ('L' for left, 'R' for right). |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_position` | String | Primary player position. |
@@ -41,7 +41,7 @@ Pull EDGE detail stats for a single skater.
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_goals` | Int64 | Total regular-season goals scored by the skater in the current NHL season, as returned in the EDGE skater detail. |
 | `player_assists` | Int64 | Total regular-season assists recorded by the skater in the current NHL season, as returned in the EDGE skater detail. |
-| `player_points` | Int64 |  |
+| `player_points` | Int64 | Total points (goals plus assists) recorded by the skater, as returned in the EDGE skater detail. |
 | `player_games_played` | Int64 | Total number of regular-season games played by the skater in the current NHL season, as returned in the EDGE skater detail. |
 | `player_team_common_name_default` | String | Player team common name (default locale). |
 | `player_team_place_name_with_preposition_default` | String | Player team place name with preposition (default locale). |
@@ -167,7 +167,7 @@ Pull EDGE comparison data for a single skater.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Player date of birth in YYYY-MM-DD format. |
 | `player_shoots_catches` | String | Handedness of the skater's shot or, for goalies, their catching hand (L or R). |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_position` | String | Primary player position. |
@@ -175,7 +175,7 @@ Pull EDGE comparison data for a single skater.
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_goals` | Int64 | Total regular-season goals scored by the skater in the current season. |
 | `player_assists` | Int64 | Total regular-season assists recorded by the skater in the current season. |
-| `player_points` | Int64 |  |
+| `player_points` | Int64 | Total regular-season points (goals plus assists) recorded by the skater in the current season. |
 | `player_games_played` | Int64 | Number of regular-season games the skater appeared in during the current season. |
 | `player_team_common_name_default` | String | Player team common name (default locale). |
 | `player_team_place_name_with_preposition_default` | String | Player team place name with preposition (default locale). |
@@ -476,26 +476,26 @@ Pull the EDGE top-10 skaters by shot speed.
 
 | col_name | type | description |
 |---|---|---|
-| `shot_attempts70_to80` | Int64 |  |
-| `shot_attempts80_to90` | Int64 |  |
-| `shot_attempts90_to100` | Int64 |  |
-| `shot_attempts_over100` | Int64 |  |
-| `hardest_shot_imperial` | Float64 |  |
-| `hardest_shot_metric` | Float64 |  |
-| `hardest_shot_overlay_away_team_abbrev` | String |  |
-| `hardest_shot_overlay_away_team_score` | Int64 |  |
-| `hardest_shot_overlay_game_date` | String |  |
-| `hardest_shot_overlay_game_outcome_last_period_type` | String |  |
-| `hardest_shot_overlay_game_outcome_ot_periods` | Float64 |  |
-| `hardest_shot_overlay_game_type` | Int64 |  |
-| `hardest_shot_overlay_home_team_abbrev` | String |  |
-| `hardest_shot_overlay_home_team_score` | Int64 |  |
-| `hardest_shot_overlay_period_descriptor_max_regulation_periods` | Int64 |  |
-| `hardest_shot_overlay_period_descriptor_number` | Int64 |  |
-| `hardest_shot_overlay_period_descriptor_period_type` | String |  |
-| `hardest_shot_overlay_player_first_name_default` | String |  |
-| `hardest_shot_overlay_player_last_name_default` | String |  |
-| `hardest_shot_overlay_time_in_period` | String |  |
+| `shot_attempts70_to80` | Int64 | Number of the player's shot attempts recorded at 70 to 80 mph. |
+| `shot_attempts80_to90` | Int64 | Number of the player's shot attempts recorded at 80 to 90 mph. |
+| `shot_attempts90_to100` | Int64 | Number of the player's shot attempts recorded at 90 to 100 mph. |
+| `shot_attempts_over100` | Int64 | Number of the player's shot attempts recorded at over 100 mph. |
+| `hardest_shot_imperial` | Float64 | Speed of the player's hardest shot, in miles per hour. |
+| `hardest_shot_metric` | Float64 | Speed of the player's hardest shot, in kilometers per hour. |
+| `hardest_shot_overlay_away_team_abbrev` | String | Abbreviation of the away team in the game where the player's hardest shot was recorded. |
+| `hardest_shot_overlay_away_team_score` | Int64 | Away team score in the game where the player's hardest shot was recorded. |
+| `hardest_shot_overlay_game_date` | String | Date of the game where the player's hardest shot was recorded, in YYYY-MM-DD format. |
+| `hardest_shot_overlay_game_outcome_last_period_type` | String | Type of the last period in the game where the player's hardest shot was recorded: `REG` for regulation, `OT` for overtime or `SO` for shootout. |
+| `hardest_shot_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the player's hardest shot was recorded, null when the game ended in regulation. |
+| `hardest_shot_overlay_game_type` | Int64 | NHL game type code of the game where the player's hardest shot was recorded, where 2 is the regular season. |
+| `hardest_shot_overlay_home_team_abbrev` | String | Abbreviation of the home team in the game where the player's hardest shot was recorded. |
+| `hardest_shot_overlay_home_team_score` | Int64 | Home team score in the game where the player's hardest shot was recorded. |
+| `hardest_shot_overlay_period_descriptor_max_regulation_periods` | Int64 | Maximum number of regulation periods in the game where the player's hardest shot was recorded. |
+| `hardest_shot_overlay_period_descriptor_number` | Int64 | Number of the period in which the player's hardest shot was recorded, such as 1 for the first period. |
+| `hardest_shot_overlay_period_descriptor_period_type` | String | Type of the period in which the player's hardest shot was recorded, such as `REG` for regulation. |
+| `hardest_shot_overlay_player_first_name_default` | String | First name of the player who took the hardest shot (default language). |
+| `hardest_shot_overlay_player_last_name_default` | String | Last name of the player who took the hardest shot (default language). |
+| `hardest_shot_overlay_time_in_period` | String | Time in the period at which the player's hardest shot was recorded, in MM:SS format. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_last_name_default` | String | Player last name (default language). |
@@ -509,7 +509,7 @@ Pull the EDGE top-10 skaters by shot speed.
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `player_team_common_name_fr` | String |  |
+| `player_team_common_name_fr` | String | Player team common name (French locale). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -652,24 +652,24 @@ Pull the EDGE top-10 skaters by skating speed.
 
 | col_name | type | description |
 |---|---|---|
-| `bursts18_to20` | Int64 |  |
-| `bursts20_to22` | Int64 |  |
-| `bursts_over22` | Int64 |  |
-| `max_speed_imperial` | Float64 |  |
-| `max_speed_metric` | Float64 |  |
-| `max_speed_overlay_away_team_abbrev` | String |  |
-| `max_speed_overlay_away_team_score` | Int64 |  |
-| `max_speed_overlay_game_date` | String |  |
-| `max_speed_overlay_game_outcome_last_period_type` | String |  |
-| `max_speed_overlay_game_type` | Int64 |  |
-| `max_speed_overlay_home_team_abbrev` | String |  |
-| `max_speed_overlay_home_team_score` | Int64 |  |
-| `max_speed_overlay_period_descriptor_max_regulation_periods` | Int64 |  |
-| `max_speed_overlay_period_descriptor_number` | Int64 |  |
-| `max_speed_overlay_period_descriptor_period_type` | String |  |
-| `max_speed_overlay_player_first_name_default` | String |  |
-| `max_speed_overlay_player_last_name_default` | String |  |
-| `max_speed_overlay_time_in_period` | String |  |
+| `bursts18_to20` | Int64 | Number of skating bursts by the player at speeds from 18 to 20 miles per hour. |
+| `bursts20_to22` | Int64 | Number of skating bursts by the player at speeds from 20 to 22 miles per hour. |
+| `bursts_over22` | Int64 | Number of skating bursts by the player at speeds over 22 miles per hour. |
+| `max_speed_imperial` | Float64 | Player's top skating speed, in miles per hour. |
+| `max_speed_metric` | Float64 | Player's top skating speed, in kilometers per hour. |
+| `max_speed_overlay_away_team_abbrev` | String | Abbreviation of the away team in the game where the player reached top speed, such as VAN. |
+| `max_speed_overlay_away_team_score` | Int64 | Goals credited to the away team in the game where the player reached top speed. |
+| `max_speed_overlay_game_date` | String | Date of the game where the player reached top speed, in YYYY-MM-DD format. |
+| `max_speed_overlay_game_outcome_last_period_type` | String | Type of the last period of the game where the player reached top speed: REG for regulation, OT for overtime or SO for shootout. |
+| `max_speed_overlay_game_type` | Int64 | NHL game type code for the game where the player reached top speed, where 2 is the regular season. |
+| `max_speed_overlay_home_team_abbrev` | String | Abbreviation of the home team in the game where the player reached top speed, such as NYR. |
+| `max_speed_overlay_home_team_score` | Int64 | Goals credited to the home team in the game where the player reached top speed. |
+| `max_speed_overlay_period_descriptor_max_regulation_periods` | Int64 | Number of regulation periods in the format of the game where the player reached top speed. |
+| `max_speed_overlay_period_descriptor_number` | Int64 | Number of the period in which the player reached top speed, with 4 being the first overtime period. |
+| `max_speed_overlay_period_descriptor_period_type` | String | Type of the period in which the player reached top speed: REG for regulation or OT for overtime. |
+| `max_speed_overlay_player_first_name_default` | String | First name of the player who reached the top speed (default language). |
+| `max_speed_overlay_player_last_name_default` | String | Last name of the player who reached the top speed (default language). |
+| `max_speed_overlay_time_in_period` | String | Time elapsed within the period when the player reached top speed, in MM:SS format. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_last_name_default` | String | Player last name (default language). |
@@ -683,8 +683,8 @@ Pull the EDGE top-10 skaters by skating speed.
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `max_speed_overlay_game_outcome_ot_periods` | Float64 |  |
-| `player_team_common_name_fr` | String |  |
+| `max_speed_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the player reached top speed. |
+| `player_team_common_name_fr` | String | Player team common name (French locale). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

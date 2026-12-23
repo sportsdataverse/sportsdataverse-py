@@ -33,7 +33,7 @@ Pull categorized (cat) EDGE detail stats for a single skater.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Player date of birth (YYYY-MM-DD). |
 | `player_shoots_catches` | String | Side on which the skater shoots — L (left) or R (right). |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_position` | String | Primary player position. |
@@ -41,7 +41,7 @@ Pull categorized (cat) EDGE detail stats for a single skater.
 | `player_headshot` | String | URL to the player headshot image. |
 | `player_goals` | Int64 | Number of goals scored by the skater during the relevant tracking period. |
 | `player_assists` | Int64 | Number of assists credited to the skater during the relevant tracking period. |
-| `player_points` | Int64 |  |
+| `player_points` | Int64 | Number of points (goals plus assists) credited to the skater during the relevant tracking period. |
 | `player_games_played` | Int64 | Number of games in which the skater appeared during the relevant tracking period. |
 | `player_team_common_name_default` | String | Player team common name (default locale). |
 | `player_team_place_name_with_preposition_default` | String | Player team place name with preposition (default locale). |
@@ -122,7 +122,7 @@ Pull categorized (cat) EDGE detail stats for a single goalie.
 | `player_id` | Int64 | Unique player identifier. |
 | `player_first_name_default` | String | Player first name (default language). |
 | `player_last_name_default` | String | Player last name (default language). |
-| `player_birth_date` | String |  |
+| `player_birth_date` | String | Goalie's date of birth, in YYYY-MM-DD format. |
 | `player_shoots_catches` | String | Side on which the goalie catches — L (left) or R (right). |
 | `player_sweater_number` | Int64 | Player jersey number. |
 | `player_slug` | String | URL slug for the player. |

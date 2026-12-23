@@ -1,10 +1,41 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob"
-sidebar_label: "Models and calculators: wbb_in–win_prob"
+title: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob"
+sidebar_label: "Models and calculators: wbb_bracket–win_prob"
 sidebar_position: 12
-description: "Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: wbb_in–win_prob
+# Women's college basketball — additional Python functions — Models and calculators: wbb_bracket–win_prob
+
+### wbb_bracket_sim {#wbb_bracket_sim}
+
+`wbb_bracket_sim(seeded_field: 'pl.DataFrame', ratings: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Women's single-elimination bracket Monte Carlo.
+
+Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_bracket_sim` with `league="womens"`.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `seeded_field` | `DataFrame` |  | Bracket-ordered rows with `team_id` (adjacent rows meet in round 1). |
+| `ratings` | `DataFrame` |  | One row per team (`team_id, adj_em`). |
+| `n_sims` | `int` | `10000` | Number of simulated brackets. |
+| `seed` | `int` | `0` | RNG seed (deterministic output). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per field team: `team_id, seed?, reach_r32 .. champion` probabilities -- see the mbb core for the full contract.
+
+No returns table is published for this function: no capture: it needs a bracket-ordered field whose size is a power of two, and no package function returns one.
+
+**Example**
+
+```python
+from sportsdataverse.wbb import wbb_bracket_sim
+odds = wbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
+```
 
 ### wbb_in_game_win_prob {#wbb_in_game_win_prob}
 
@@ -30,7 +61,7 @@ One row per play: the five feature columns plus `home_win_prob` -- see the mbb c
 |---|---|---|
 | `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
 | `sec_left` | Float64 | Seconds of regulation game time remaining at the start of the play, clipped at 0, so overtime plays count as 0 seconds left. |
-| `sqrt_sec_left` | Float64 |  |
+| `sqrt_sec_left` | Float64 | Square root of `sec_left`, the regulation seconds remaining at the start of the play, so overtime plays are 0. |
 | `pregame_logit` | Float64 | Logit of the pregame home win probability passed in, clipped to [1e-6, 1 - 1e-6], repeated as a constant on every row of the game. |
 | `home_has_ball` | Int64 | Int8 flag that is 1 when the play's event team is the home team and 0 otherwise, including dead-ball or unknown-team plays; the college model reads home_possession instead. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |

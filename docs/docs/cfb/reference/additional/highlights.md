@@ -776,7 +776,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `uid` | String | ESPN global unique identifier. |
 | `date` | String | Date of the poll release. |
 | `attendance` | Int64 | Reported attendance at the game. |
-| `time_valid` | Boolean |  |
+| `time_valid` | Boolean | True when the game's scheduled start time is confirmed and valid. |
 | `date_valid` | Boolean | Boolean flag indicating whether the game's scheduled date is confirmed and valid. |
 | `neutral_site` | Boolean | TRUE/FALSE flag for if the game took place at a neutral site. |
 | `conference_competition` | Boolean | Whether the game counts as a conference game between two teams from the same conference. |
@@ -785,8 +785,8 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `start_date` | String | Season start timestamp (ISO 8601, UTC). |
 | `broadcast` | String | Broadcast network short name. |
 | `highlights` | List | Game highlight urls. |
-| `notes_type` | String |  |
-| `notes_headline` | String |  |
+| `notes_type` | String | Type label ESPN gives the note attached to the game, whose text is in `notes_headline`. |
+| `notes_headline` | String | Text of the note attached to the game, typically naming the event, tournament or championship round it belongs to. |
 | `broadcast_market` | String | Market of the first listed broadcast (e.g., "national", "home", "away"). |
 | `broadcast_name` | String | Network name of the first listed broadcast (e.g., "ESPN"). |
 | `type_id` | Int64 | Play-type id. |
@@ -797,7 +797,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `venue_address_state` | String | State of the game venue. |
 | `venue_address_country` | String | Country in which the game venue is located, as provided by ESPN's venue data. |
 | `venue_indoor` | Boolean | Whether the home venue is indoors. |
-| `status_clock` | Float64 |  |
+| `status_clock` | Float64 | Game clock reading as a number, the numeric counterpart of `status_display_clock`. |
 | `status_display_clock` | String | Game clock formatted for display, as shown on ESPN's scoreboard. |
 | `status_period` | Int64 | Current period of the game, or the last period played once it has ended; values above the regulation count indicate overtime. |
 | `status_type_id` | Int64 | ESPN numeric game-status code (e.g., 3 for a final). |
@@ -807,41 +807,41 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `status_type_description` | String | Plain-language game status (e.g., "Final"). |
 | `status_type_detail` | String | Detailed status text, such as the final with any overtime marker or the scheduled kickoff time (e.g., "Final/OT"). |
 | `status_type_short_detail` | String | Abbreviated status text for compact scoreboard display (e.g., "Final/OT"). |
-| `groups_id` | Int64 |  |
-| `groups_name` | String |  |
-| `groups_short_name` | String |  |
-| `groups_is_conference` | Boolean |  |
+| `groups_id` | Int64 | ESPN id of the conference group the game is listed under, named in `groups_name`. |
+| `groups_name` | String | Full name of the conference group the game is listed under. |
+| `groups_short_name` | String | Short name or abbreviation of the conference group the game is listed under. |
+| `groups_is_conference` | Boolean | True when the group the game is listed under is a conference. |
 | `format_regulation_periods` | Int64 | Number of periods in regulation for the game format (4 quarters in football). |
 | `home_id` | Int64 | Home team referencing id. |
-| `home_uid` | String |  |
-| `home_location` | String |  |
-| `home_name` | String |  |
+| `home_uid` | String | ESPN global unique identifier of the home team, combining sport, league and team ids in the form `s:<sport>~l:<league>~t:<team>`. |
+| `home_location` | String | School or place name of the home team, without the nickname. |
+| `home_name` | String | Nickname of the home team, without the school name. |
 | `home_abbreviation` | String | Short abbreviation of the home team. |
-| `home_display_name` | String |  |
-| `home_short_display_name` | String |  |
-| `home_color` | String |  |
-| `home_alternate_color` | String |  |
+| `home_display_name` | String | Full display name of the home team, combining school name and nickname. |
+| `home_short_display_name` | String | Shortened display name of the home team, usually the school name, abbreviated in some cases. |
+| `home_color` | String | Primary color of the home team as a six-digit hex code without the leading #. |
+| `home_alternate_color` | String | Alternate color of the home team as a six-digit hex code without the leading #. |
 | `home_is_active` | Boolean |  |
-| `home_venue_id` | Int64 |  |
-| `home_logo` | String |  |
-| `home_conference_id` | Int64 |  |
+| `home_venue_id` | Int64 | ESPN id of the home team's own venue, which can differ from the game's `venue_id`. |
+| `home_logo` | String | URL of the home team's logo image on ESPN's servers. |
+| `home_conference_id` | Int64 | ESPN id of the conference the home team belongs to. |
 | `home_score` | String | Home-team score after the play. |
 | `home_current_rank` | Int64 | AP or Coaches Poll ranking of the home team at the time of the game (null if unranked). |
 | `home_linescores` | List | Per-period point totals for the home team, stored as an array of quarter/overtime scores. |
 | `home_records` | List | Win-loss record of the home team at the time of the game, as reported by ESPN (e.g., overall or conference record). |
 | `away_id` | Int64 | Away team referencing id. |
-| `away_uid` | String |  |
-| `away_location` | String |  |
-| `away_name` | String |  |
+| `away_uid` | String | ESPN global unique identifier of the away team, combining sport, league and team ids in one string. |
+| `away_location` | String | School or place name of the away team, without the nickname. |
+| `away_name` | String | Nickname of the away team, without the school name. |
 | `away_abbreviation` | String | Short abbreviation of the away team. |
-| `away_display_name` | String |  |
-| `away_short_display_name` | String |  |
-| `away_color` | String |  |
-| `away_alternate_color` | String |  |
+| `away_display_name` | String | Full display name of the away team, made up of the school name and nickname. |
+| `away_short_display_name` | String | Shorter display name of the away team, typically the school name without the nickname. |
+| `away_color` | String | Primary color of the away team as a six-digit hex code without the leading #. |
+| `away_alternate_color` | String | Alternate color of the away team as a six-digit hex code without the leading #. |
 | `away_is_active` | Boolean |  |
-| `away_venue_id` | Int64 |  |
-| `away_logo` | String |  |
-| `away_conference_id` | Int64 |  |
+| `away_venue_id` | Int64 | ESPN venue id listed for the away team, which can differ from the venue where the game is played. |
+| `away_logo` | String | URL of the away team's logo image, hosted by ESPN. |
+| `away_conference_id` | Int64 | ESPN id of the away team's conference. |
 | `away_score` | String | Away-team score after the play. |
 | `away_current_rank` | Int64 | AP or Coaches Poll ranking of the away team at the time of the game (null if unranked). |
 | `away_linescores` | List | Per-period point totals for the away team, stored as an array of quarter/overtime scores. |
@@ -850,10 +850,10 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `season` | Int64 | Season (4-digit year). |
 | `season_type` | Int64 | ESPN season type (2 = regular, 3 = postseason). |
 | `week` | Int64 | Game week of the season. |
-| `home_logo_dark` | String |  |
-| `away_logo_dark` | String |  |
-| `home_winner` | Boolean |  |
-| `away_winner` | Boolean |  |
+| `home_logo_dark` | String | URL of the dark version of the home team's logo image, hosted by ESPN. |
+| `away_logo_dark` | String | URL of the dark version of the away team's logo image, hosted by ESPN. |
+| `home_winner` | Boolean | True when the home team won the game. |
+| `away_winner` | Boolean | True when the away team won the game. |
 | `status_type_alt_detail` | String | ESPN's short extra-time label on a final ("OT", "SO"); null when the game ended in regulation. |
 
 **Example**
@@ -904,7 +904,7 @@ Polars dataframe containing teams available.
 | `division` | String | Division in the conference for the team. |
 | `color` | String | Primary team color (hex, no `#`). |
 | `alt_color` | String | Team color (alternate). |
-| `logo` | String |  |
+| `logo` | String | URL of the team's logo image. |
 | `logo_dark` | String |  |
 
 **Example**

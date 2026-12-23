@@ -342,7 +342,7 @@ Matches across one or more seasons within a US-format date window.
 | `provider_away_score` | Int64 | Provider-reported: away side's score. |
 | `group_id` | String |  |
 | `sub_league` | String | Sub-league label. |
-| `time` | String |  |
+| `time` | String | Match time in minutes, not counting the stoppage time given separately in `additional_time`. |
 | `additional_time` | String | Stoppage time added, in minutes. |
 | `previous_leg_id` | String | Composite Match id of the previous leg (two-legged ties). |
 | `editorial_broadcasters_broadcaster_national1` | String | Broadcast listing: first national broadcaster carrying the match. |

@@ -99,18 +99,18 @@ Scoreboard v2.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `last_game_id` | String |  |
-| `last_game_date_est` | String |  |
-| `last_game_home_team_id` | Int64 |  |
-| `last_game_home_team_city` | String |  |
-| `last_game_home_team_name` | String |  |
-| `last_game_home_team_abbreviation` | String |  |
-| `last_game_home_team_points` | Int64 |  |
-| `last_game_visitor_team_id` | Int64 |  |
-| `last_game_visitor_team_city` | String |  |
-| `last_game_visitor_team_name` | String |  |
-| `last_game_visitor_team_city1` | String |  |
-| `last_game_visitor_team_points` | Int64 |  |
+| `last_game_id` | String | WNBA Stats game identifier of the last meeting between the two teams, such as 1022300148. |
+| `last_game_date_est` | String | Date of the last meeting between the two teams, in US Eastern time, as an ISO 8601 string with the time part set to midnight. |
+| `last_game_home_team_id` | Int64 | WNBA Stats team identifier of the home team in the last meeting. |
+| `last_game_home_team_city` | String | City or location name of the home team in the last meeting, such as Chicago. |
+| `last_game_home_team_name` | String | Nickname of the home team in the last meeting, without the city, such as Lynx. |
+| `last_game_home_team_abbreviation` | String | Three-letter abbreviation of the home team in the last meeting, such as CHI. |
+| `last_game_home_team_points` | Int64 | Points scored by the home team in the last meeting. |
+| `last_game_visitor_team_id` | Int64 | WNBA Stats team identifier of the visiting team in the last meeting. |
+| `last_game_visitor_team_city` | String | City or location name of the visiting team in the last meeting, such as Phoenix. |
+| `last_game_visitor_team_name` | String | Nickname of the visiting team in the last meeting, without the city, such as Mercury. |
+| `last_game_visitor_team_city1` | String | Three-letter abbreviation of the visiting team in the last meeting, such as PHO, not a city name. |
+| `last_game_visitor_team_points` | Int64 | Points scored by the visiting team in the last meeting. |
 
 **EastConfStandingsByDay**
 
@@ -119,7 +119,7 @@ Scoreboard v2.
 | `team_id` | Int64 | Unique team identifier. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_id` | String | Unique season identifier. |
-| `standingsdate` | String |  |
+| `standingsdate` | String | Date the conference standings are as of, in MM/DD/YYYY format. |
 | `conference` | String | Filter players or teams by conference. |
 | `team` | String | Team-side label or team identifier. |
 | `g` | Int64 | Games played. |
@@ -136,7 +136,7 @@ Scoreboard v2.
 | `team_id` | Int64 | Unique team identifier. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_id` | String | Unique season identifier. |
-| `standingsdate` | String |  |
+| `standingsdate` | String | Date the conference standings apply to, as an MM/DD/YYYY string. |
 | `conference` | String | Filter players or teams by conference. |
 | `team` | String | Team-side label or team identifier. |
 | `g` | Int64 | Games played. |

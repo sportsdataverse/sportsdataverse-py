@@ -90,54 +90,54 @@ A polars (or pandas) DataFrame in the published `load_nfl_team_stats` schema (~1
 | `def_pass_defended` | Int64 | Number of passes defended/broken up by this player |
 | `def_tds` | Int64 | Number of defensive touchdowns scored by this player |
 | `def_fumbles` | Int64 | Number of fumbles by this player |
-| `def_safeties` | Int64 |  |
-| `misc_yards` | Int64 |  |
-| `fumble_recovery_own` | Int64 |  |
-| `fumble_recovery_yards_own` | Int64 |  |
-| `fumble_recovery_opp` | Int64 |  |
-| `fumble_recovery_yards_opp` | Int64 |  |
-| `fumble_recovery_tds` | Int64 |  |
-| `penalties` | Int64 |  |
+| `def_safeties` | Int64 | Safeties credited to the team while it was the defensive team on the play. |
+| `misc_yards` | Int64 | Miscellaneous yards credited to the team, mostly returns of blocked punts and field goals. |
+| `fumble_recovery_own` | Int64 | Number of the team's own fumbles that it recovered. |
+| `fumble_recovery_yards_own` | Int64 | Yards gained by the team on recoveries of its own fumbles, including lateral-recovery yards. |
+| `fumble_recovery_opp` | Int64 | Number of opponent fumbles the team recovered. |
+| `fumble_recovery_yards_opp` | Int64 | Yards gained by the team on recoveries of opponent fumbles, including lateral-recovery yards. |
+| `fumble_recovery_tds` | Int64 | Fumble recoveries credited to the team, of its own or an opponent's fumble, on plays that ended in a touchdown. |
+| `penalties` | Int64 | Number of penalties called against the team. |
 | `penalty_yards` | Int64 | Yards gained (or lost) by the posteam from the penalty. |
-| `timeouts` | Int64 |  |
-| `punt_returns` | Int64 |  |
-| `punt_return_yards` | Int64 |  |
-| `kickoff_returns` | Int64 |  |
-| `kickoff_return_yards` | Int64 |  |
-| `fg_made` | Int64 |  |
-| `fg_att` | Int64 |  |
-| `fg_missed` | Int64 |  |
-| `fg_blocked` | Int64 |  |
-| `fg_long` | Float64 |  |
+| `timeouts` | Int64 | Number of timeouts charged to the team. |
+| `punt_returns` | Int64 | Number of punts the team returned, excluding fair catches, downed punts and punts out of bounds. |
+| `punt_return_yards` | Int64 | Total yards the team gained on punt returns. |
+| `kickoff_returns` | Int64 | Number of kickoffs the team returned, excluding fair catches and kickoffs out of bounds. |
+| `kickoff_return_yards` | Int64 | Total yards the team gained on kickoff returns. |
+| `fg_made` | Int64 | Number of field goals the team made. |
+| `fg_att` | Int64 | Number of field goals the team attempted. |
+| `fg_missed` | Int64 | Number of field goal attempts the team missed. |
+| `fg_blocked` | Int64 | Number of the team's own field goal attempts that were blocked. |
+| `fg_long` | Float64 | Distance in yards of the team's longest made field goal, null when it made none. |
 | `fg_pct` | Float64 | Field goal success rate, computed as fg_made divided by fg_att and rounded to three decimals. Null when the team attempted no field goals. |
-| `fg_made_0_19` | Int64 |  |
-| `fg_made_20_29` | Int64 |  |
-| `fg_made_30_39` | Int64 |  |
-| `fg_made_40_49` | Int64 |  |
-| `fg_made_50_59` | Int64 |  |
-| `fg_made_60_` | Int64 |  |
-| `fg_missed_0_19` | Int64 |  |
-| `fg_missed_20_29` | Int64 |  |
-| `fg_missed_30_39` | Int64 |  |
-| `fg_missed_40_49` | Int64 |  |
-| `fg_missed_50_59` | Int64 |  |
-| `fg_missed_60_` | Int64 |  |
-| `fg_made_list` | String |  |
-| `fg_missed_list` | String |  |
-| `fg_blocked_list` | String |  |
-| `fg_made_distance` | Int64 |  |
-| `fg_missed_distance` | Int64 |  |
-| `fg_blocked_distance` | Int64 |  |
-| `pat_made` | Int64 |  |
-| `pat_att` | Int64 |  |
-| `pat_missed` | Int64 |  |
-| `pat_blocked` | Int64 |  |
+| `fg_made_0_19` | Int64 | Number of field goals the team made from 0 to 19 yards. |
+| `fg_made_20_29` | Int64 | Number of field goals the team made from 20 to 29 yards. |
+| `fg_made_30_39` | Int64 | Field goals the team made from 30 to 39 yards. |
+| `fg_made_40_49` | Int64 | Field goals the team made from 40 to 49 yards. |
+| `fg_made_50_59` | Int64 | Field goals the team made from 50 to 59 yards. |
+| `fg_made_60_` | Int64 | Field goals the team made from 60 yards or longer. |
+| `fg_missed_0_19` | Int64 | Field goals the team missed from 19 yards or shorter. |
+| `fg_missed_20_29` | Int64 | Field goals the team missed from 20 to 29 yards. |
+| `fg_missed_30_39` | Int64 | Field goals the team missed from 30 to 39 yards. |
+| `fg_missed_40_49` | Int64 | Field goals the team missed from 40 to 49 yards. |
+| `fg_missed_50_59` | Int64 | Field goals the team missed from 50 to 59 yards. |
+| `fg_missed_60_` | Int64 | Field goals the team missed from 60 yards or longer. |
+| `fg_made_list` | String | Distances in yards of the field goals the team made, as whole numbers joined by semicolons. |
+| `fg_missed_list` | String | Distances in yards of the field goals the team missed, as whole numbers joined by semicolons. |
+| `fg_blocked_list` | String | Distances in yards of the team's field goal attempts that were blocked, as whole numbers joined by semicolons. |
+| `fg_made_distance` | Int64 | Total distance in yards of all field goals the team made. |
+| `fg_missed_distance` | Int64 | Total distance in yards of all field goals the team missed. |
+| `fg_blocked_distance` | Int64 | Total distance in yards of the team's field goal attempts that were blocked. |
+| `pat_made` | Int64 | Extra point kicks the team made. |
+| `pat_att` | Int64 | Extra point kicks the team attempted. |
+| `pat_missed` | Int64 | Extra point kicks the team missed, not counting blocked kicks. |
+| `pat_blocked` | Int64 | Extra point kicks attempted by the team that were blocked. |
 | `pat_pct` | Float64 | Point-after-touchdown success rate, computed as pat_made divided by pat_att and not rounded. Null when the team attempted none. |
-| `gwfg_made` | Int64 |  |
-| `gwfg_att` | Int64 |  |
-| `gwfg_missed` | Int64 |  |
-| `gwfg_blocked` | Int64 |  |
-| `gwfg_distance` | Int64 |  |
+| `gwfg_made` | Int64 | Game-winning field goal attempts the team made, with 0 when it had no such attempt. |
+| `gwfg_att` | Int64 | Game-winning field goals the team attempted, whether or not the kick was good, with 0 when it had none. |
+| `gwfg_missed` | Int64 | Game-winning field goal attempts the team missed, with 0 when it had no such attempt. |
+| `gwfg_blocked` | Int64 | Game-winning field goal attempts by the team that were blocked, with 0 when it had no such attempt. |
+| `gwfg_distance` | Int64 | Total kick distance in yards of the team's game-winning field goal attempts, made or not, with 0 when it had none. |
 
 **Raises**
 

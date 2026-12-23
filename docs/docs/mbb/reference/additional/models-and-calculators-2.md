@@ -736,10 +736,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | col_name | type | description |
 |---|---|---|
 | `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
+| `sec_left` | Float64 | Seconds left in the game at the play, from `start_game_seconds_remaining` and floored at 0, so overtime plays count as 0 unless given the period clock first. |
+| `sqrt_sec_left` | Float64 | Square root of `sec_left`, the game seconds remaining at the play floored at 0. |
 | `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
-| `home_has_ball` | Int64 |  |
+| `home_has_ball` | Int64 | 1 when the team credited with the play's event is the home team, 0 otherwise, including dead-ball plays and plays with no known team. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
 | `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
