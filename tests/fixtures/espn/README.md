@@ -306,6 +306,7 @@ same list shape on 2026-12-15; `statistics_league_epl.json` stands for them.
 | `statistics_league_nfl.json` | espn_site_v2 `statistics_league` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/statistics>; 2026 regular season, 16 categories, 785 leaders |
 | `draft_nba.json` | espn_site_v2 `draft` | nba | <https://site.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2024>; 58 picks, 22 traded |
 | `draft_wnba.json` | espn_site_v2 `draft` | wnba | <https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/draft?season=2024>; 36 picks, pick 30 has no `alternativeId` |
+| `draft_nba_with_prospects.json` | espn_site_v2 `draft` + core-API prospects | nba | <https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/draft?season=2025> with each pick's athlete filled from <https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2025/draft/athletes>, as `hoopR-nba-raw` stores it; captured 2026-12-22, trimmed to picks 1, 2 and 58 and their teams |
 | `team_depthcharts_nfl.json` | espn_site_v2 `team_depthcharts` | nfl | <https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/4/depthcharts>; 3 groups, 67 slots |
 | `team_depthcharts_nhl.json` | espn_site_v2 `team_depthcharts` | nhl | <https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/4/depthcharts>; 3 groups (Default, Power Play, Penalty Kill), 45 slots |
 | `statistics_league_nhl.json` | espn_site_v2 `statistics_league` | nhl | <https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/statistics>; 9 categories, 394 leaders |

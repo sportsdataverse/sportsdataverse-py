@@ -22,6 +22,7 @@ rest of the WNBA functions use, so match players by name to look them up.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal, overload
 
 import pandas as pd
@@ -453,6 +454,20 @@ def _safe_int(s: str | None) -> int | None:
             return None
 
 
+def _college_of(athlete: dict[str, Any], pk: dict[str, Any]) -> dict[str, Any]:
+    """The drafted player's college: the inline block, or its ``$ref`` id with ``athlete.team``'s names.
+
+    The core API's prospect records name a college only by reference (``.../colleges/150?lang=en``).
+    """
+    college: dict[str, Any] = athlete.get("college") or pk.get("college") or {}
+    ref_id = re.search(r"/colleges/(\d+)", college.get("$ref") or "")
+    if ref_id:
+        college = {"id": ref_id.group(1), **college}
+    if _first_non_blank(_safe_chr(college.get("name")), _safe_chr(college.get("displayName"))) is None:
+        college = {**_college_from_team(athlete), **college}
+    return college
+
+
 def _college_from_team(athlete: dict[str, Any]) -> dict[str, Any]:
     """The drafted player's college, read from ``athlete.team``.
 
@@ -483,7 +498,7 @@ def _parse_one_pick(
     athlete: dict[str, Any] = pk.get("athlete") or {}
     team: dict[str, Any] = pk.get("team") or {}
     team = _with_lookup(team, teams, team.get("id") or pk.get("teamId"))
-    college: dict[str, Any] = athlete.get("college") or pk.get("college") or _college_from_team(athlete)
+    college = _college_of(athlete, pk)
     position: dict[str, Any] = athlete.get("position") or {}
     position = _with_lookup(position, positions, position.get("id"))
     logos = team.get("logos") or []
@@ -551,8 +566,8 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
     the payload's own ``teams[]`` and ``positions[]``, ``pick_notes`` from
     ``tradeNote``, and the college from ``athlete.team``. College columns are
     null for a player drafted from outside US college basketball. Columns ESPN
-    does not ship (``college_id``, team slug and colors, first and last name)
-    stay null.
+    does not ship (team slug and colors, and on a payload without the core API's
+    prospect records ``college_id``, first and last name) stay null.
 
     Args:
         payload: The season's ``wnba/draft/json/{year}.json`` as a dict.
