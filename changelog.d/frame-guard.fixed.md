@@ -1,0 +1,1 @@
+- **Parsers:** Preserve pandas and Polars return types and distinguish bad provider data from reader failures. (#1855)

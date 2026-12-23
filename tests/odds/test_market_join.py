@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import pathlib
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -180,3 +181,12 @@ def test_a_repeated_gamma_event_still_serves_one_game():
     hit = out.filter(pl.col("matched_by").is_not_null())
     assert hit.height >= 1 and hit["gamma_event_id"].n_unique() == hit.height
     assert out.equals(join_espn_polymarket(games, gamma, "nhl", max_start_gap_hours=30))
+
+
+def test_recorded_frame_backends(recorded):
+    league, espn, kalshi, gamma = recorded
+    for join, market in ((join_espn_kalshi, kalshi), (join_espn_polymarket, gamma)):
+        default = join(espn, market, league)
+        pandas = join(espn, market, league, return_as_pandas=True)
+        assert isinstance(default, pl.DataFrame)
+        pd.testing.assert_frame_equal(pandas, default.to_pandas())

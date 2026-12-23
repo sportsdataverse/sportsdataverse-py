@@ -547,3 +547,15 @@ def test_one_game_scored_alone_matches_the_season_with_the_league_rating(real_20
     )
     j = season.join(one, on=["game_id", "player_id"], suffix="_one")
     assert j.height == season.height > 0 and (j["obpm"] - j["obpm_one"]).abs().max() < 1e-9
+
+
+def test_bpm_recorded_frame_backends(real_2025) -> None:
+    import pandas as pd
+
+    players, teams, positions, default = real_2025
+    pandas = nba_bpm(players, teams, positions, return_as_pandas=True)
+    assert isinstance(default, pl.DataFrame)
+    # Season aggregation has no row order contract. Compare the same player in both runs.
+    actual = pandas.set_index("player_id", verify_integrity=True).sort_index()
+    expected = default.to_pandas().set_index("player_id", verify_integrity=True).sort_index()
+    pd.testing.assert_frame_equal(actual, expected, rtol=1e-10, atol=1e-10)
