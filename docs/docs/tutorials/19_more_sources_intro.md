@@ -485,6 +485,7 @@ out the races that were decided in the garage.
 
 - F1 also has [`f1_schedule`](../f1/reference/f1.md#f1_schedule), and qualifying, sprints and pit stops one race per call.
   Jolpica allows 500 requests an hour, so wait a second between calls in a loop.
+- [NASCAR, IndyCar and MotoGP](34_motorsport_intro.md): races, standings and what pole is worth.
 - The G League has the same functions as the [NBA](04_nba_intro.md), with `nbagl` in the name.
 - [Yahoo and Fox](29_yahoo_fox_intro.md) are two more places to get scores, lines and team stats.
 - For more leagues, see [other ESPN leagues](15_other_espn_leagues_intro.md), [international basketball](16_international_basketball_intro.md)

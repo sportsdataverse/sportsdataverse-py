@@ -489,6 +489,7 @@ HANDWRITTEN = (
     "mbb_pregame_projection",
     "mbb_pregame_projections",
     "mbb_rapm",
+    "mbb_rating_sources",
     "mbb_ratings",
     "mbb_recruiting_projection",
     "mbb_schedule",

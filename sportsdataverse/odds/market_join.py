@@ -36,8 +36,9 @@ import json
 import re
 from dataclasses import dataclass
 from collections.abc import Iterable, Sequence
-from typing import Any
+from typing import Any, Literal, overload
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse.wexp.market import fair_win_probs
@@ -304,6 +305,42 @@ def _how(team_rule: str, date_rule: str, swapped: bool) -> str:
     return "+".join([team_rule, date_rule, *(["swapped"] if swapped else [])])
 
 
+@overload
+def join_espn_kalshi(
+    espn: pl.DataFrame,
+    kalshi: pl.DataFrame,
+    league: str,
+    *,
+    max_date_gap_days: int = 3,
+    method: str = "multiplicative",
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def join_espn_kalshi(
+    espn: pl.DataFrame,
+    kalshi: pl.DataFrame,
+    league: str,
+    *,
+    max_date_gap_days: int = 3,
+    method: str = "multiplicative",
+    return_as_pandas: Literal[True],
+) -> _pd.DataFrame: ...
+
+
+@overload
+def join_espn_kalshi(
+    espn: pl.DataFrame,
+    kalshi: pl.DataFrame,
+    league: str,
+    *,
+    max_date_gap_days: int = 3,
+    method: str = "multiplicative",
+    return_as_pandas: bool,
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 def join_espn_kalshi(
     espn: pl.DataFrame,
     kalshi: pl.DataFrame,
@@ -312,7 +349,7 @@ def join_espn_kalshi(
     max_date_gap_days: int = 3,
     method: str = "multiplicative",
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Join ESPN games to Kalshi game-winner markets, one row per ESPN game.
 
     Args:
@@ -421,6 +458,39 @@ def _kalshi_columns(ev: _KalshiEvent, how: str, cfg: MarketLeague, method: str) 
     }
 
 
+@overload
+def join_espn_polymarket(
+    espn: pl.DataFrame,
+    gamma_events: pl.DataFrame,
+    league: str,
+    *,
+    max_start_gap_hours: float = 6.0,
+    return_as_pandas: Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@overload
+def join_espn_polymarket(
+    espn: pl.DataFrame,
+    gamma_events: pl.DataFrame,
+    league: str,
+    *,
+    max_start_gap_hours: float = 6.0,
+    return_as_pandas: Literal[True],
+) -> _pd.DataFrame: ...
+
+
+@overload
+def join_espn_polymarket(
+    espn: pl.DataFrame,
+    gamma_events: pl.DataFrame,
+    league: str,
+    *,
+    max_start_gap_hours: float = 6.0,
+    return_as_pandas: bool,
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 def join_espn_polymarket(
     espn: pl.DataFrame,
     gamma_events: pl.DataFrame,
@@ -428,7 +498,7 @@ def join_espn_polymarket(
     *,
     max_start_gap_hours: float = 6.0,
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Join ESPN games to Polymarket Gamma game events, one row per ESPN game.
 
     Args:
@@ -594,7 +664,9 @@ _GAMMA_SCHEMA = {
 }
 
 
-def _frame(rows: list[dict], schema: dict[str, Any], espn: pl.DataFrame, as_pandas: bool) -> Any:
+def _frame(
+    rows: list[dict], schema: dict[str, Any], espn: pl.DataFrame, as_pandas: bool
+) -> pl.DataFrame | _pd.DataFrame:
     """Rows in the documented schema; ``game_id`` keeps the ESPN frame's dtype, so it joins back."""
     full = {"game_id": espn.schema.get("game_id", pl.Int64), **schema}
     df = pl.DataFrame([{k: r.get(k) for k in full} for r in rows], schema=full, orient="row")

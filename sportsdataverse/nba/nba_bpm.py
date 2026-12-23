@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import Dict, Tuple
+from typing import Dict, Literal as _Literal, Tuple, overload as _overload
 
+import pandas as _pd
 import polars as pl
 
 from sportsdataverse._common.possessions import PRO_FT_POSSESSION_WEIGHT, TS_FT_WEIGHT
@@ -443,6 +444,45 @@ def _nba_bpm_one(
     )
 
 
+@_overload
+def nba_bpm(
+    player_logs: pl.DataFrame,
+    team_logs: pl.DataFrame,
+    positions: pl.DataFrame,
+    *,
+    team_adjust: bool = True,
+    granularity: str = "season",
+    league_ortg: float | None = None,
+    return_as_pandas: _Literal[False] = False,
+) -> pl.DataFrame: ...
+
+
+@_overload
+def nba_bpm(
+    player_logs: pl.DataFrame,
+    team_logs: pl.DataFrame,
+    positions: pl.DataFrame,
+    *,
+    team_adjust: bool = True,
+    granularity: str = "season",
+    league_ortg: float | None = None,
+    return_as_pandas: _Literal[True],
+) -> _pd.DataFrame: ...
+
+
+@_overload
+def nba_bpm(
+    player_logs: pl.DataFrame,
+    team_logs: pl.DataFrame,
+    positions: pl.DataFrame,
+    *,
+    team_adjust: bool = True,
+    granularity: str = "season",
+    league_ortg: float | None = None,
+    return_as_pandas: bool,
+) -> pl.DataFrame | _pd.DataFrame: ...
+
+
 def nba_bpm(
     player_logs: pl.DataFrame,
     team_logs: pl.DataFrame,
@@ -452,7 +492,7 @@ def nba_bpm(
     granularity: str = "season",
     league_ortg: float | None = None,
     return_as_pandas: bool = False,
-) -> pl.DataFrame:
+) -> pl.DataFrame | _pd.DataFrame:
     """Faithful BPM 2.0 per player, at season or single-game granularity.
 
     Team adjustment (BPM 2.0): a
@@ -637,6 +677,6 @@ class NbaBpmModel:
         if pl_fold.is_empty():
             return RatingsFit(o_ratings={}, d_ratings={})
         scored = nba_bpm(pl_fold, tl_fold, self._positions, team_adjust=self._team_adjust)
-        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["obpm"])}
-        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dbpm"])}
+        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["obpm"], strict=True)}
+        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dbpm"], strict=True)}
         return RatingsFit(o_ratings=o, d_ratings=d)

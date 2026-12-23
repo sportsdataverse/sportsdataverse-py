@@ -201,7 +201,7 @@ def nba_career_trajectory(
         return pl.DataFrame(schema=schema).to_pandas() if return_as_pandas else pl.DataFrame(schema=schema)
 
     curve = nba_aging_curve(league=league).select("age", "rel_value")
-    rel_map = dict(zip(curve["age"].to_list(), curve["rel_value"].to_list()))
+    rel_map = dict(zip(curve["age"].to_list(), curve["rel_value"].to_list(), strict=True))
 
     def _rel(age: int) -> float:
         return float(rel_map.get(age, 1.0))

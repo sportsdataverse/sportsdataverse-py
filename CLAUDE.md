@@ -1128,8 +1128,8 @@ column as `Int64` at the parser boundary; `*_ids` list columns are not ids. All 
 `_codegen_runtime._cast_ids_int64`, by family:
 
 - ESPN: `_common_espn_parsers._ids_int64`, which skips the text-by-design ids in `_TEXT_IDS` (`now_id`).
-- NHL and HockeyTech: `_codegen_runtime._cast_id_columns`, whose `text_ids` argument names theirs (NHL
-  stats-rest `formatted_season_id` and the country `id`).
+- NHL, HockeyTech and the ESPN golf leaderboard: `_codegen_runtime._cast_id_columns`, whose `text_ids` argument
+  names the text ids (NHL stats-rest `formatted_season_id` and the country `id`).
 
 `_codegen_runtime._pandas_ids` keeps the ids nullable `Int64` (or `int64[pyarrow]` for the Arrow-backed
 frames) when `return_as_pandas=True`. A column holding a value that is not an integer is refused, not

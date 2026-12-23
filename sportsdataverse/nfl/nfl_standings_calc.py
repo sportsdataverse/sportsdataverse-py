@@ -360,7 +360,7 @@ def calculate_nfl_standings(
         by_division.setdefault((r["season"], r["division"]), []).append(r)
 
     div_ranks: dict[tuple[int, str], int] = {}
-    for (season, division), grp in by_division.items():
+    for (season, _division), grp in by_division.items():
         ranks = _rank_group(grp, tiers, h2h)
         for team, rank in ranks.items():
             div_ranks[(season, team)] = rank
@@ -373,7 +373,7 @@ def calculate_nfl_standings(
         by_conf.setdefault((r["season"], r["conf"]), []).append(r)
 
     seeds: dict[tuple[int, str], int | None] = {}
-    for (season, conf), grp in by_conf.items():
+    for (season, _conf), grp in by_conf.items():
         n_seeds = playoff_seeds if playoff_seeds is not None else _default_playoff_seeds(season)
         winners = [r for r in grp if r["div_rank"] == 1]
         wildcards = [r for r in grp if r["div_rank"] != 1]

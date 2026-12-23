@@ -13,6 +13,7 @@ from typing import Dict, Iterable, List, Optional, Set, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _object_rows
 
@@ -31,8 +32,8 @@ def _to_output(df: pd.DataFrame, return_as_pandas: bool) -> pl.DataFrame | pd.Da
         return df
     try:
         return pl.from_pandas(df)
-    except Exception:
-        # polars rejected a mixed/list-valued column — stringify object columns so the frame still converts (sdv-py parser convention).
+    except (*_FROM_PANDAS_ERRORS, OverflowError):
+        # polars rejected a mixed, nested or oversized integer column — stringify object columns so the frame still converts (sdv-py parser convention).
         df2 = df.copy()
         for col in [c for c in df2.columns if df2[c].dtype == "object"]:
             df2[col] = df2[col].astype(str)
@@ -99,7 +100,7 @@ def _csv_to_frame(
         return _empty_frame(return_as_pandas)
     try:
         df = pd.read_csv(StringIO(text))
-    except Exception:
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeError):
         return _empty_frame(return_as_pandas)
     # A header-only body (no games in the window) reads as 0 rows x 119 columns: keep the
     # columns so the empty frame carries the documented schema with its ids pinned.
@@ -138,7 +139,7 @@ def _html_decode_var(html: str, var_name: str) -> Union[Dict, List, None]:
     for m in re.finditer(pat, html):
         try:
             obj, _ = json.JSONDecoder().raw_decode(html, m.end())
-        except Exception:
+        except (ValueError, RecursionError):
             continue
         if isinstance(obj, (dict, list)):
             return obj

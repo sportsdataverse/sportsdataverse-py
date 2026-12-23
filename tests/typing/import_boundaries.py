@@ -13,8 +13,11 @@ if TYPE_CHECKING:
 
     import sportsdataverse as sdv
     from sportsdataverse import nfl
+    from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
+    from sportsdataverse.nba.nba_bpm import nba_bpm
     from sportsdataverse.nfl.nfl_field_position import load_nfl_fp_curve
+    from sportsdataverse.odds.market_join import join_espn_kalshi, join_espn_polymarket
 
     assert_type(_read_bundle(b"", "https://example.org"), pl.DataFrame)
     assert_type(load_nfl_fp_curve(), pl.DataFrame)
@@ -26,3 +29,20 @@ if TYPE_CHECKING:
         assert_type(nfl.load_nfl_adv_rushing(2026, False), pl.DataFrame)
         assert_type(sdv.load_nfl_adv_rushing(2026, return_as_pandas=True), pd.DataFrame)
         assert_type(nfl.load_nfl_adv_rushing(2026, as_pandas), pl.DataFrame | pd.DataFrame)
+
+    def check_parser_frames(frame: pl.DataFrame, flag: bool) -> None:
+        assert_type(parse_items({}), pl.DataFrame)
+        assert_type(parse_items({}, True, documented_table="items"), pd.DataFrame)
+        assert_type(parse_teams({}, documented_table="teams"), pl.DataFrame)
+        assert_type(parse_teams({}, True, documented_table="teams"), pd.DataFrame)
+        assert_type(parse_teams({}, flag, documented_table="teams"), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_scoreboard({}), pl.DataFrame)
+        assert_type(parse_scoreboard({}, return_as_pandas=True), pd.DataFrame)
+        assert_type(parse_scoreboard({}, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(nba_bpm(frame, frame, frame), pl.DataFrame)
+        assert_type(nba_bpm(frame, frame, frame, return_as_pandas=True), pd.DataFrame)
+        assert_type(nba_bpm(frame, frame, frame, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(join_espn_kalshi(frame, frame, "nba"), pl.DataFrame)
+        assert_type(join_espn_kalshi(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)
+        assert_type(join_espn_polymarket(frame, frame, "nba"), pl.DataFrame)
+        assert_type(join_espn_polymarket(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)

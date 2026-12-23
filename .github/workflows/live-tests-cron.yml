@@ -120,7 +120,8 @@ jobs:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           set -o pipefail
-          uv run --frozen pytest --nbmake examples/notebooks/ -q -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-notebooks.log
+          # 33 to 40 read whole-season tables, most from small league feeds: once a week (tutorials-refresh) is enough.
+          uv run --frozen pytest --nbmake examples/notebooks/ --ignore-glob='*/3[3-9]_*.ipynb' --ignore-glob='*/40_*.ipynb' -q -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-notebooks.log
       - name: Upload notebook execution log
         if: ${{ always() && !inputs.torvik_only }}
         uses: actions/upload-artifact@v7

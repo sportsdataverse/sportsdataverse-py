@@ -549,7 +549,7 @@ def cross_season(
     rate_corrs: List[float] = []
     covs: List[float] = []
     shared_counts: List[int] = []
-    for n, np1 in zip(season_frames, season_frames[1:]):
+    for n, np1 in zip(season_frames, season_frames[1:], strict=False):
         fit_n, pids_n = _fit_on(model, n)
         if not pids_n:
             continue
