@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any
 import polars as pl
 
 from sportsdataverse._common.source_budget import (
+    SOURCE_FAILURES,
     AllSourcesFailed as AllSourcesFailed,
     SourceUnavailable as SourceUnavailable,
     Attempt as Attempt,
@@ -411,7 +412,7 @@ def _process_game(
             if not isinstance(adapted, AdaptedGame):
                 raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
             adapted.source = src
-        except Exception as exc:
+        except SOURCE_FAILURES as exc:
             last_failure = exc
             attempts.append(Attempt(src, False, f"{type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue
@@ -429,7 +430,7 @@ def _process_game(
             adapted.odds_override = _odds_override_from_row(idmap_row)
         try:
             proc, game = _run_processor(league, espn_id, adapted)
-        except Exception as exc:
+        except SOURCE_FAILURES as exc:
             last_failure = exc
             attempts.append(Attempt(src, False, f"processor: {type(exc).__name__}: {exc}", time.perf_counter() - t0))
             continue

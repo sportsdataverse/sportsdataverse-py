@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from typing_extensions import assert_type
 
     import sportsdataverse as sdv
-    from sportsdataverse import nfl
+    from sportsdataverse import mlb, nba, nfl
     from sportsdataverse._common_espn_parsers import parse_items, parse_scoreboard, parse_teams
     from sportsdataverse.mbb.torvik_timemachine import _read_bundle
     from sportsdataverse.nba.nba_bpm import nba_bpm
@@ -46,3 +46,14 @@ if TYPE_CHECKING:
         assert_type(join_espn_kalshi(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)
         assert_type(join_espn_polymarket(frame, frame, "nba"), pl.DataFrame)
         assert_type(join_espn_polymarket(frame, frame, "nba", return_as_pandas=True), pd.DataFrame)
+
+    def check_league_imports(flag: bool) -> None:
+        assert_type(nba.load_nba_stats_leaguedash("player", 2025), pl.DataFrame)
+        assert_type(sdv.load_nba_stats_leaguedash("player", [2025], True), pd.DataFrame)
+        assert_type(sdv.load_nba_stats_leaguedash("player", 2025, flag), pl.DataFrame | pd.DataFrame)
+        assert_type(mlb.espn_mlb_player_stats(32801, 2025), pl.DataFrame)
+        assert_type(sdv.espn_mlb_player_stats(32801, 2025, return_as_pandas=True), pd.DataFrame)
+        assert_type(mlb.espn_mlb_player_stats(32801, 2025, return_as_pandas=flag), pl.DataFrame | pd.DataFrame)
+        assert_type(parse_items({}, flag, documented_table="items"), pl.DataFrame | pd.DataFrame)
+        # Strict unused-ignore checking fails if the parser acquires an arbitrary keyword escape hatch.
+        parse_items({}, unsupported=True)  # type: ignore[call-overload]

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "tools/check_installed.py"
+      - "tests/typing/**"
       - "tools/benchmark_import.py"
       - "tests/tools/test_check_installed.py"
       - "tests/tools/test_benchmark_import.py"
@@ -42,7 +43,7 @@ jobs:
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2 --no-install-project
       - name: Check wheel and replay captured data
         working-directory: candidate
-        run: uv run --no-sync python tools/check_installed.py
+        run: uv run --no-sync --with pandas-stubs==3.1.2.261202 python tools/check_installed.py --types
       - name: Compare matching base and candidate benchmarks
         if: github.event_name == 'workflow_dispatch' || hashFiles('candidate/tools/benchmark_import.py') != hashFiles('base/tools/benchmark_import.py')
         working-directory: candidate

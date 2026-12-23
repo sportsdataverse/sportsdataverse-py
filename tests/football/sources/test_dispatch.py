@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import copy
+import gzip
+import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import polars as pl
@@ -484,3 +487,31 @@ def test_espn_fetch_preserves_the_terminal_provider_error(monkeypatch, failure):
     assert caught.value.__cause__ is failure
     assert len(caught.value.attempts) == 1
     assert caught.value.attempts[0].error == f"{type(failure).__name__}: {failure}"
+
+
+@pytest.mark.parametrize("failure", [TypeError, AttributeError, AssertionError, NameError])
+def test_dispatch_does_not_hide_adapter_defects(monkeypatch, failure):
+    def broken(*args, **kwargs):
+        raise failure("broken adapter")
+
+    monkeypatch.setattr(dispatch, "_adapter_for", lambda league, source: broken)
+    with pytest.raises(failure, match="broken adapter"):
+        _process_game("nfl", NFL_GAME_ID, fallthrough=False)
+
+
+def test_bad_shield_envelope_falls_through_to_espn(nfl_summary, fast_processor, alternates_unavailable, monkeypatch):
+    """A list of plays where the CLE at JAX game object belongs is a provider error."""
+    from sportsdataverse.nfl.shield_pbp.to_espn_summary import _shield_adapter
+
+    fixture = Path(__file__).parents[2] / "fixtures" / "nfl_shield" / "2026_01_CLE_JAX.json.gz"
+    with gzip.open(fixture, "rt", encoding="utf8") as stream:
+        shield = json.load(stream)
+    monkeypatch.setitem(dispatch._ADAPTERS, ("nfl", "shield"), _shield_adapter)
+    row = {"shield_game_id": shield["id"], "home_espn_team_id": "30", "away_espn_team_id": "5"}
+    bad_envelope = {"data": shield["driveChart"]["plays"]}
+    result = _process_game(
+        "nfl", NFL_GAME_ID, source="shield", idmap_row=row, payloads={"shield": bad_envelope, "espn": nfl_summary}
+    )
+    assert result.provenance["served"] == "espn"
+    assert result.health["shield"] == "ValueError: Shield game detail data must be a mapping or null"
+    assert fast_processor[0].summary is nfl_summary

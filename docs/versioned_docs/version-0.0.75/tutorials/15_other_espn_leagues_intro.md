@@ -148,7 +148,7 @@ power-index, and drive-level detail out of the box.
 
 ### 📋 UFL: the scoreboard
 
-[`espn_ufl_scoreboard(dates=YYYYMMDD)`](../football/reference/ufl.md#espn_ufl_scoreboard)
+[`espn_ufl_scoreboard(dates=YYYYMMDD)`](../ufl/reference/site.md#espn_ufl_scoreboard)
 returns the game slate for a specific date. The raw payload is a dict whose
 `events` key holds one entry per game with nested team and status objects.
 Pass `return_parsed=True` to get a flat polars frame.
@@ -186,7 +186,7 @@ else:
 
 ### 🏫 UFL: teams
 
-[`espn_ufl_teams_site()`](../football/reference/ufl.md#espn_ufl_teams_site)
+[`espn_ufl_teams_site()`](../ufl/reference/site.md#espn_ufl_teams_site)
 lists every team with its `team_id` — the key you feed into every
 team-scoped call (`espn_ufl_team_schedule`, `espn_ufl_team_roster`, etc.).
 There are no required arguments.
@@ -208,7 +208,7 @@ else:
 
 ### 📊 UFL: standings
 
-[`espn_ufl_standings()`](../football/reference/ufl.md#espn_ufl_standings)
+[`espn_ufl_standings()`](../ufl/reference/site.md#espn_ufl_standings)
 returns the conference / division standings table. Pair with the
 team `id` from the teams frame to build a standings dashboard.
 
@@ -229,7 +229,7 @@ else:
 
 ### 📅 UFL: team schedule
 
-[`espn_ufl_team_schedule(team_id=, season=)`](../football/reference/ufl.md#espn_ufl_team_schedule)
+[`espn_ufl_team_schedule(team_id=, season=)`](../ufl/reference/site.md#espn_ufl_team_schedule)
 returns one row per game for a single team's season — useful for building
 a results table or joining standings context onto a game-log.
 
@@ -256,7 +256,7 @@ else:
 
 ### 🏟️ UFL: game summary & play-by-play
 
-[`espn_ufl_summary(event_id=)`](../football/reference/ufl.md#espn_ufl_summary)
+[`espn_ufl_summary(event_id=)`](../ufl/reference/site.md#espn_ufl_summary)
 returns the full ~700 KB Site v2 summary payload — box score, plays, drives,
 scoring plays, leaders, odds, and more. You can extract any sub-frame directly
 from the raw dict, or use the `parse_summary` parser (see the architecture
@@ -451,7 +451,7 @@ alongside the standard scoreboard/schedule/teams/standings family.
 
 ### ⚾ College baseball: scoreboard & teams
 
-[`espn_college_baseball_scoreboard(dates=YYYYMMDD)`](../baseball/reference/college_baseball.md#espn_college_baseball_scoreboard)
+[`espn_college_baseball_scoreboard(dates=YYYYMMDD)`](../college_baseball/reference/site.md#espn_college_baseball_scoreboard)
 returns the game slate for a date. The College World Series in June is peak
 traffic, so games should be available; the off-season window (November – January)
 returns an empty slate.
@@ -500,8 +500,8 @@ else:
 
 ### 📊 College baseball: standings & rankings
 
-[`espn_college_baseball_standings()`](../baseball/reference/college_baseball.md#espn_college_baseball_standings)
-returns conference standings. [`espn_college_baseball_rankings()`](../baseball/reference/college_baseball.md#espn_college_baseball_rankings)
+[`espn_college_baseball_standings()`](../college_baseball/reference/site.md#espn_college_baseball_standings)
+returns conference standings. [`espn_college_baseball_rankings()`](../college_baseball/reference/site.md#espn_college_baseball_rankings)
 returns the current AP / USA Today poll — one of the NCAA extras added by the
 `_NCAA_WRAPPERS` family.
 
@@ -670,8 +670,8 @@ signature events are the **Frozen Four** in April (men's) and March (women's).
 
 ### 🏒 Men's college hockey: scoreboard & teams
 
-[`espn_mch_scoreboard(dates=YYYYMMDD)`](../hockey/reference/mch.md#espn_mch_scoreboard)
-returns the game slate. [`espn_mch_teams_site()`](../hockey/reference/mch.md#espn_mch_teams_site)
+[`espn_mch_scoreboard(dates=YYYYMMDD)`](../mch/reference/site.md#espn_mch_scoreboard)
+returns the game slate. [`espn_mch_teams_site()`](../mch/reference/site.md#espn_mch_teams_site)
 lists all Division I programs — currently 60 teams.
 
 
@@ -761,9 +761,9 @@ else:
 ### 📅 Men's college hockey: team schedule & roster
 
 Pull a program's full schedule with
-[`espn_mch_team_schedule(team_id=, season=)`](../hockey/reference/mch.md#espn_mch_team_schedule)
+[`espn_mch_team_schedule(team_id=, season=)`](../mch/reference/site.md#espn_mch_team_schedule)
 and their roster with
-[`espn_mch_team_roster(team_id=, season=)`](../hockey/reference/mch.md#espn_mch_team_roster).
+[`espn_mch_team_roster(team_id=, season=)`](../mch/reference/site.md#espn_mch_team_roster).
 Boston University (team_id=103) won the 2024 national title — a good
 reference point.
 
@@ -1020,8 +1020,8 @@ else:
 
 ### Recipe 4 — News & injuries for any league 📰
 
-[`espn_{prefix}_news()`](../football/reference/ufl.md#espn_ufl_news) and
-[`espn_{prefix}_injuries()`](../football/reference/ufl.md#espn_ufl_injuries)
+[`espn_{prefix}_news()`](../ufl/reference/site.md#espn_ufl_news) and
+[`espn_{prefix}_injuries()`](../ufl/reference/site.md#espn_ufl_injuries)
 need no arguments — just call them for the latest feed. Both return raw
 dicts; parsed versions are available where a parser is registered.
 
@@ -1121,15 +1121,15 @@ for name, mod in [('ufl', ufl), ('xfl', xfl), ('cfl', cfl),
 ## 🔗 See Also
 
 - **Spring / pro football reference docs:**
-  [UFL](../football/reference/ufl.md) ·
-  [XFL](../football/reference/xfl.md) ·
-  [CFL](../football/reference/cfl.md)
+  [UFL](../ufl/reference/site.md) ·
+  [XFL](../xfl/reference/site.md) ·
+  [CFL](../cfl/reference/site.md)
 - **College baseball / softball reference docs:**
-  [College Baseball](../baseball/reference/college_baseball.md) ·
-  [College Softball](../baseball/reference/college_softball.md)
+  [College Baseball](../college_baseball/reference/site.md) ·
+  [College Softball](../college_softball/reference/site.md)
 - **NCAA hockey reference docs:**
-  [Men's College Hockey](../hockey/reference/mch.md) ·
-  [Women's College Hockey](../hockey/reference/wch.md)
+  [Men's College Hockey](../mch/reference/site.md) ·
+  [Women's College Hockey](../wch/reference/site.md)
 - **Cross-league architecture deep-dive:** `docs/docs/architecture/espn-cross-league.md`
 - **Parser layer:** `docs/docs/parsers/`
 - **Companion notebooks:**

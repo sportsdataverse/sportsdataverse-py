@@ -14,6 +14,7 @@ Plays falling between drives (kickoffs / PATs / timeouts) get a null posteam.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any, Dict, List, Optional
 
 import polars as pl
@@ -720,6 +721,20 @@ def _try_possession(
     return posteam, None
 
 
+def _drive_chart(game: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Allow missing charts but reject malformed provider data before indexing rows."""
+    chart = game.get("driveChart")
+    if chart is None:
+        return {}
+    if not isinstance(chart, Mapping):
+        raise ValueError("Shield driveChart must be an object")
+    for key in ("plays", "drives"):
+        rows = chart.get(key)
+        if rows is not None and (not isinstance(rows, list) or any(not isinstance(row, Mapping) for row in rows)):
+            raise ValueError(f"Shield driveChart.{key} must be an array of objects")
+    return chart
+
+
 def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFrame:
     """Parse one Shield game payload into a base play-level polars frame.
 
@@ -736,7 +751,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
     season = int(game["season"]) if game.get("season") is not None else None
     season_type = game.get("seasonType")
     week = _nflverse_week(game.get("week"), season, season_type)
-    dc = game.get("driveChart") or {}
+    dc = _drive_chart(game)
     plays = dc.get("plays") or []
 
     home_abbr, away_abbr, team_by_id, game_id = _resolve_teams_and_game_id(game, season, game_id)

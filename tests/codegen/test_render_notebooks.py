@@ -3,6 +3,10 @@ that moved to a family page goes to that page."""
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
+import pytest
 import nbformat
 import yaml
 
@@ -148,3 +152,62 @@ def test_every_failing_cell_is_named_not_only_the_first():
         "cell 1: KeyError: 'a'",
         "cell 2: AssetFetchError: x: HTTP 503",
     ]
+
+
+def _tutorial_routes(directory):
+    routes = {}
+    for page in sorted(directory.glob("*.md")):
+        body = page.read_text(encoding="utf-8")
+        metadata = yaml.safe_load(body.split("\n---\n", 1)[0])
+        if not metadata or "custom_edit_url" not in metadata:
+            continue
+        doc_id = metadata.get("id", re.sub(r"^\d+[_-]", "", page.stem))
+        slug = metadata.get("slug", doc_id)
+        route = slug if slug.startswith("/") else f"/tutorials/{slug}"
+        route = route.rstrip("/")
+        assert route not in routes, f"Duplicate route {route} in {page.name} and {routes.get(route)}"
+        routes[route] = page.stem
+    return routes
+
+
+def test_published_tutorial_routes_and_notebooks():
+    directory = Path(__file__).resolve().parents[2] / "docs/docs/tutorials"
+    routes = _tutorial_routes(directory)
+    base = NB.rsplit("/", 1)[0] + "/"
+    assert routes["/tutorials/cricket_intro"] == "14_cricket_intro"
+    assert routes["/tutorials/cricket_ball_by_ball"] == "37_cricket_intro"
+    for stem, _, _ in rn.TUTORIALS:
+        assert stem in routes.values()
+        assert (rn.NB_DIR / f"{stem}.ipynb").is_file()
+        body = (directory / f"{stem}.md").read_text(encoding="utf-8")
+        assert f"custom_edit_url: {base.replace('/blob/', '/edit/')}{stem}.ipynb" in body
+        assert f"]({base}{stem}.ipynb)" in body
+        for sibling in re.findall(r"\]\((\d+_[a-z0-9_]+)\.md(?:#[^)]*)?\)", body):
+            assert sibling in routes.values(), f"{stem} links to missing {sibling}"
+
+
+def test_duplicate_route_even_with_distinct_ids(tmp_path):
+    for n in (14, 37):
+        (tmp_path / f"{n}_cricket.md").write_text(
+            f"---\nid: cricket_{n}\ncustom_edit_url: notebook\nslug: cricket_intro\n---\n"
+        )
+    with pytest.raises(AssertionError, match="Duplicate route /tutorials/cricket_intro"):
+        _tutorial_routes(tmp_path)
+
+
+@pytest.mark.parametrize("version", ["0.0.74", "0.0.75"])
+@pytest.mark.parametrize(
+    "league, tutorial, function",
+    [("cfb", "02_cfb_intro", "espn_cfb_play_participants"), ("pwhl", "10_pwhl_intro", "pwhl_pbp")],
+)
+def test_archived_live_recipes_link_to_single_game_functions(version, league, tutorial, function):
+    root = Path(__file__).resolve().parents[2] / "docs/versioned_docs" / f"version-{version}"
+    body = (root / "tutorials" / f"{tutorial}.md").read_text(encoding="utf-8")
+    target = f"{league}/reference/additional.md"
+    links = re.findall(rf"\[`{function}`\]\(([^)]+)\)", body)
+    assert links and set(links) == {f"../{target}#{function}"}
+    reference = (root / target).read_text(encoding="utf-8")
+    assert any(
+        line.startswith(f"### `{function}(game_id") and line.endswith(f"{{#{function}}}")
+        for line in reference.splitlines()
+    )

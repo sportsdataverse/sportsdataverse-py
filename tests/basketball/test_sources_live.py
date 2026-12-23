@@ -514,3 +514,46 @@ def test_the_detail_schema_matches_the_live_frame() -> None:
     assert list(DETAIL) == [c["name"] for c in schema["columns"]]
     described = yaml.safe_load((codegen / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
     assert {c for c, d in described["live_espn_pbp_detail"].items() if str(d).strip()} == set(DETAIL)
+
+
+def test_live_source_preserves_programming_errors(monkeypatch):
+    def broken(*args, **kwargs):
+        raise TypeError("bad projection")
+
+    monkeypatch.setattr(live, "_live_to_espn_summary", broken)
+    with pytest.raises(TypeError, match="bad projection"):
+        _adapt(GAMES[0])
+
+
+def test_live_source_rejects_malformed_game_object():
+    league, event, *_ = game = GAMES[0]
+    payload = copy.deepcopy(_payload(game))
+    payload["playbyplay"]["game"] = []
+    with pytest.raises(dispatch.SourceUnavailable, match="game object"):
+        live._live_adapter(league, event, dispatch.SourceContext(payload=payload))
+
+
+@pytest.mark.parametrize(
+    ("feed", "path", "bad"),
+    [
+        ("playbyplay", ("actions",), 1),
+        ("playbyplay", ("actions", 0), None),
+        ("playbyplay", ("actions", 0, "qualifiers"), 1),
+        ("playbyplay", ("actions", 0, "orderNumber"), "not a number"),
+        ("boxscore", ("homeTeam", "players"), 1),
+        ("boxscore", ("awayTeam", "periods", 0), None),
+        ("boxscore", ("awayTeam", "statistics"), []),
+        ("boxscore", ("homeTeam", "players", 0, "statistics"), 1),
+    ],
+)
+def test_malformed_nested_live_data_falls_through_to_espn(monkeypatch, feed, path, bad):
+    game = GAMES[0]
+    payload = _payload(game)
+    target = payload[feed]["game"]
+    for key in path[:-1]:
+        target = target[key]
+    target[path[-1]] = bad
+    monkeypatch.setitem(dispatch.SOURCE_ORDER, "nba", ("espn", "live"))
+    out = _process_game("nba", game[1], source="live", payloads={"live": payload, "espn": _espn(game)})
+    assert out.provenance["served"] == "espn"
+    assert "ValueError: liveData" in out.health["live"]

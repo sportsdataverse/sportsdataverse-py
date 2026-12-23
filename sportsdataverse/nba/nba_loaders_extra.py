@@ -172,6 +172,12 @@ def load_nba_stats_leaguedash(
     seasons: int | Iterable[int],
     return_as_pandas: Literal[False] = ...,
 ) -> pl.DataFrame: ...
+@overload
+def load_nba_stats_leaguedash(
+    family: str,
+    seasons: int | Iterable[int],
+    return_as_pandas: bool,
+) -> pl.DataFrame | pd.DataFrame: ...
 def load_nba_stats_leaguedash(
     family: str,
     seasons: int | Iterable[int],

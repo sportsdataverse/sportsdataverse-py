@@ -11,6 +11,10 @@ from concurrent.futures import Future
 from dataclasses import dataclass
 from typing import TypeVar
 
+from polars.exceptions import PolarsError
+
+from sportsdataverse.errors import SportsDataverseError
+
 _Context = TypeVar("_Context")
 _Result = TypeVar("_Result")
 
@@ -27,6 +31,12 @@ class Attempt:
 
 class SourceUnavailable(Exception):
     """An adapter could not produce a summary (fetch failed, id unmapped, not implemented)."""
+
+
+# A malformed payload, missing feed, network failure or rejected frame can
+# be specific to one source. Do not swallow broken call signatures, missing
+# attributes, assertions or undefined names by trying another adapter.
+SOURCE_FAILURES = (SourceUnavailable, SportsDataverseError, OSError, RuntimeError, ValueError, LookupError, PolarsError)
 
 
 class AllSourcesFailed(Exception):

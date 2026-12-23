@@ -164,6 +164,22 @@ class TestRealGameParse:
     def _df():
         return parse_game(json.load(gzip.open(GAME, "rt", encoding="utf-8")))
 
+    @pytest.mark.parametrize("chart", [1, [], {"plays": 1}, {"drives": {}}, {"plays": [None]}, {"drives": [1]}])
+    def test_malformed_chart(self, chart):
+        with gzip.open(GAME, "rt", encoding="utf-8") as stream:
+            game = json.load(stream)
+        game["driveChart"] = chart
+        with pytest.raises(ValueError, match="Shield driveChart"):
+            parse_game(game)
+
+    def test_missing_chart(self):
+        with gzip.open(GAME, "rt", encoding="utf-8") as stream:
+            game = json.load(stream)
+        game.pop("driveChart")
+        assert parse_game(game).is_empty()
+        game["driveChart"] = None
+        assert parse_game(game).is_empty()
+
     def test_frame_shape_and_game_id(self):
         df = self._df()
         assert df.height > 130  # ~150+ non-deleted plays
