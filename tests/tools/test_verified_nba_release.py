@@ -28,6 +28,7 @@ def test_december_release():
         ("hash", "Unverified"),
         ("partial", "Missing or duplicate possessions"),
         ("score", "score"),
+        ("defense", "scheduled opponents"),
         ("missing", "player set"),
         ("counts", "off_poss"),
     ],
@@ -43,11 +44,17 @@ def test_stale_and_inconsistent_snapshots(tmp_path, change, reason):
     elif change == "hash":
         (tmp_path / "nba_schedule_2027.parquet").write_bytes(b"")
     else:
-        stem = "possessions" if change in ("partial", "score") else "player_impact"
+        stem = "possessions" if change in ("partial", "score", "defense") else "player_impact"
         path = tmp_path / f"nba_{stem}_2027.parquet"
         df = pl.read_parquet(path.read_bytes())
         if change in ("partial", "missing"):
             df = df.slice(1)
+        elif change == "defense":
+            df = df.with_columns(
+                defense_team_id=pl.when(pl.int_range(pl.len()) == 0)
+                .then("offense_team_id")
+                .otherwise("defense_team_id")
+            )
         elif change == "score":
             df = df.with_columns(pl.col("points").shift(1, fill_value=0))
         else:

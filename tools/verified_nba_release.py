@@ -50,6 +50,14 @@ def _check_games(rows: pl.DataFrame, games: pl.DataFrame) -> None:
         ).height
     ):
         raise ValueError("Missing or duplicate possessions")
+    pairs = pl.concat(
+        [
+            games.select("game_id", offense_team_id="home_team_id", defense_team_id="away_team_id"),
+            games.select("game_id", offense_team_id="away_team_id", defense_team_id="home_team_id"),
+        ]
+    )
+    if rows.join(pairs, on=["game_id", "offense_team_id", "defense_team_id"], how="anti").height:
+        raise ValueError("Possession teams differ from scheduled opponents")
     totals = rows.group_by("game_id", "offense_team_id").agg(pl.col("points").sum())
     if rows["points"].null_count() or totals.height != games.height * 2:
         raise ValueError("Incomplete team totals")

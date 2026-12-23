@@ -32,10 +32,17 @@ def _lineup(row: dict, team: int, scorer: int, roster: dict[int, int]) -> bool:
 def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, roster: dict[int, int]) -> tuple:
     """Cross-check the running score and both published views of each scoring lineup."""
     rows = {r["possession_number"]: r for r in possessions.iter_rows(named=True)}
-    if not rows or len(rows) != possessions.height or events["order_index"].n_unique() != events.height:
+    if (
+        not rows
+        or None in rows
+        or len(rows) != possessions.height
+        or events["order_index"].null_count()
+        or events["order_index"].n_unique() != events.height
+    ):
         raise ValueError("Missing or duplicate possession or event key")
     scores: Counter = Counter()
     by_player: Counter = Counter()
+    by_possession: Counter = Counter()
     unresolved = []
     previous = 0
     for event in events.sort("order_index").iter_rows(named=True):
@@ -46,6 +53,10 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
         delta = total - previous
         if delta not in (1, 2, 3) or team not in teams or not scorer:
             raise ValueError("Unattributed scoring event")
+        # Administrative events need no possession. Every scoring change does.
+        if event["possession_number"] is None:
+            raise ValueError("Scoring event has no possession number")
+        by_possession[event["possession_number"], team] += delta
         by_player[team, scorer] += delta
         scores[team] += delta
         if tuple(scores[t] for t in teams) != (int(event["score_home"]), int(event["score_away"])):
@@ -61,7 +72,12 @@ def _scoring(events: pl.DataFrame, possessions: pl.DataFrame, teams: tuple, rost
         ):
             unresolved.append(event["order_index"])
         previous = total
-    return scores, by_player, unresolved
+    # Two possessions can exchange points without changing a team or player total.
+    expected = {(n, r["offense_team_id"]): r["points"] for n, r in rows.items()}
+    mismatches = sorted(
+        {n for n, t in expected.keys() | by_possession.keys() if expected.get((n, t), 0) != by_possession[n, t]}
+    )
+    return scores, by_player, unresolved, mismatches
 
 
 def inspect_game(directory: Path, year: int, game_id: str) -> dict:
@@ -88,7 +104,7 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
         or set(possessions["offense_team_id"]) != set(teams)
     ):
         raise ValueError(f"{game_id}: incomplete totals or unknown team")
-    scores, by_player, unresolved = _scoring(events, possessions, teams, roster)
+    scores, by_player, unresolved, mismatches = _scoring(events, possessions, teams, roster)
     official = {(t, p): pts for t, p, pts in player_log.select("team_id", "player_id", "pts").iter_rows()}
     result = {}
     for side in ("home", "away"):
@@ -115,12 +131,13 @@ def inspect_game(directory: Path, year: int, game_id: str) -> dict:
         "rows": len(possessions),
         **result,
         "review_order_indices": unresolved,
+        "review_possession_numbers": mismatches,
     }
 
 
 def disputed(game: dict) -> bool:
     """Never let equal team totals hide player or lineup discrepancies."""
-    return bool(game["review_order_indices"]) or any(
+    return bool(game["review_order_indices"] or game["review_possession_numbers"]) or any(
         side["official_minus_events_by_player"] or side["events_minus_possessions"]
         for side in (game["home"], game["away"])
     )
