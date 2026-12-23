@@ -238,11 +238,16 @@ def _cells(tr: _Node) -> List[_Node]:
     return [c for c in tr.children if isinstance(c, _Node) and c.tag in ("td", "th")]
 
 
+def _header_texts(table: _Node) -> List[str]:
+    first = next(iter(table.findall("tr")), None)
+    return [] if first is None else [c.text() for c in _cells(first)]
+
+
 def _rows(table: _Node, header: List[str], what: str) -> List[List[_Node]]:
     trs = list(table.findall("tr"))
     if not trs:
         raise _NotParsed(f"{what}: no rows")
-    got = [c.text() for c in _cells(trs[0])]
+    got = _header_texts(table)
     if got != header:
         raise _NotParsed(f"{what}: header drift {got} != {header}")
     body = [_cells(tr) for tr in trs[1:]]
@@ -365,6 +370,8 @@ def _calendar_record(html: str, g: int, t: int) -> Dict[str, Any]:
 
 _RESULT_HEADER = ["Equipos", "Resultado", "Fecha", "Hora"]
 _STANDINGS_HEADER = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "DIF", "%", "R"]
+# Some past seasons (Primera FEB 2019-20, LF2 2019-20, 2020-21 and 2023-24) print league points instead.
+_STANDINGS_HEADER_PT = ["Po", "Equipo", "PJ", "PG", "PP", "PF", "PC", "PT", "R"]
 _FINAL_HEADER = ["Po", "Equipo"]
 
 
@@ -419,9 +426,12 @@ def _results_record(html: str, g: int, t: int) -> Dict[str, Any]:
     st = root.find("table", id_end="_clasificacionDataGrid")
     rec["standings"] = []
     if st is not None:
-        for c in _rows(st, _STANDINGS_HEADER, "standings"):
+        by_points = _header_texts(st) == _STANDINGS_HEADER_PT
+        for c in _rows(st, _STANDINGS_HEADER_PT if by_points else _STANDINGS_HEADER, "standings"):
             tid, name = _team(c[1])
-            streak = c[9].text()
+            streak = c[-1].text()
+            scored, conceded = _int_text(c[5].text()), _int_text(c[6].text())
+            diff = None if scored is None or conceded is None else scored - conceded
             rec["standings"].append(
                 {
                     "position": _int_text(c[0].text()),
@@ -430,10 +440,11 @@ def _results_record(html: str, g: int, t: int) -> Dict[str, Any]:
                     "played": _int_text(c[2].text()),
                     "won": _int_text(c[3].text()),
                     "lost": _int_text(c[4].text()),
-                    "points_for": _int_text(c[5].text()),
-                    "points_against": _int_text(c[6].text()),
-                    "point_diff": _int_text(c[7].text()),
-                    "win_pct": _pct_text(c[8].text()),
+                    "points_for": scored,
+                    "points_against": conceded,
+                    "point_diff": diff if by_points else _int_text(c[7].text()),
+                    "win_pct": None if by_points else _pct_text(c[8].text()),
+                    "league_points": _int_text(c[7].text()) if by_points else None,
                     "streak": _int_text(streak),
                     "streak_text": streak or None,
                 }
@@ -1398,6 +1409,7 @@ _STANDINGS_SPEC: Spec = {
     "points_against": INT,
     "point_diff": INT,
     "win_pct": F,
+    "league_points": INT,
     "streak": INT,
     "streak_text": S,
 }
@@ -1415,7 +1427,8 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
         One row per team. ``table`` is ``live`` (the in-season league table, with games, points and
         streak) or ``final`` (the final classification once the season is over: only ``position`` and
         the team, every other statistic is null); the page shows one of the two. ``win_pct`` is 0-100
-        (the page's ``100,0%``), ``streak`` a signed integer (+3 = three wins in a row). Only the first
+        (the page's ``100,0%``). Some past seasons print league points instead (``league_points``): there
+        ``win_pct`` is null and ``point_diff`` is points for minus points against. ``streak`` is a signed integer (+3 = three wins in a row). Only the first
         phase of the group is shown. A record without a table gives a zero-row frame with the
         documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
@@ -1449,6 +1462,7 @@ def parse_feb_standings(raw: Any, *, return_as_pandas: bool = False, columns: Op
                             "points_against": _i(r.get("points_against")),
                             "point_diff": _i(r.get("point_diff")),
                             "win_pct": _f(r.get("win_pct")),
+                            "league_points": _i(r.get("league_points")),
                             "streak": _i(r.get("streak")),
                             "streak_text": _s(r.get("streak_text")),
                         }

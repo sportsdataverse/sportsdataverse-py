@@ -9,3 +9,6 @@
 - **B.League (Japan):** the 2026-27 foul codes have names (`foul_flagrant`, `foul_disruptive`,
   `foul_technical_category_1`, `foul_bench_technical`), and `bleague_schedule` reads days with canceled games and the
   older short club names.
+- **Spain (FEB):** `feb_results` and `feb_standings` read the seasons whose table prints league points, such as Primera
+  FEB 2019-20 (`AssetFetchError` before); `feb_standings` gains `league_points`.
+- **Denmark:** one fixture without a date no longer refuses a whole `sportality_schedule` season (2019-20).

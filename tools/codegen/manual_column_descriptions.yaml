@@ -30302,9 +30302,10 @@ feb_standings:
   comp_id: Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210).
   competition: Competition name on the page header ('PRIMERA FEB').
   group: The site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa); not a competition id.
+  league_points: Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere.
   lost: Games lost (PP); null in the final classification.
   played: Games played (PJ); null in the final classification.
-  point_diff: Point difference (DIF), signed; null in the final classification.
+  point_diff: Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification.
   points_against: Points conceded (PC); null in the final classification.
   points_for: Points scored (PF); null in the final classification.
   position: Rank in the table (Po).
@@ -30314,7 +30315,7 @@ feb_standings:
   table: live = the in-season league table; final = the final classification once the season is over.
   team: Team name as printed in the table (sponsor name, uppercase).
   team_id: Team-season id (new every season; joins the schedule and game wrappers).
-  win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted).
+  win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead.
   won: Games won (PG); null in the final classification.
 feb_team_stats:
   assist: Assists (asistencias; integer as a string).
