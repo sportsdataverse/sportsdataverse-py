@@ -50,14 +50,19 @@ def test_a_box_of_zeros_or_without_numbers_does_not_break_the_table() -> None:
     zeros = _box([(1, 10, 0)])
     assert "| 1 | all 0 |  |  |" in _table(box_report.grade({"team": (zeros, zeros, ["goals"])}))
     empty = zeros.with_columns(goals=pl.lit(None, dtype=pl.Int64))
-    got = box_report.grade({"team": (zeros, empty, ["goals"])})
-    assert got == {"team": {"error": "the official box has no numbers"}}
-    assert "| X | 2027 | team | 0 | | | the official box has no numbers |" in _table(got)
+    got = box_report.grade({"team": (_box([(1, 10, 3), (3, 10, 1)]), empty, ["goals"])})
+    assert (
+        "| X | 2027 | team | 1 | | | the official box has no numbers, games without a box: 1, "
+        "numbers only in our box: 1 |" in _table(got)
+    )
 
 
 def test_grade_says_so_when_no_game_is_on_both_sides() -> None:
     got = box_report.grade({"team": (_box([(1, 10, 3)]), _box([(2, 10, 3)]), ["goals"])})
-    assert got == {"team": {"error": "no game is on both sides"}}
+    assert (
+        "| X | 2027 | team | 0 | | | no game is on both sides, games without plays: 1, games without a box: 1 |"
+        in _table(got)
+    )
 
 
 def test_newest_season_is_one_every_release_has() -> None:
@@ -94,7 +99,8 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
     assert "| Gone | | | | | | FileNotFoundError: no season is in every release |" in text
     assert "| Good | 2027 | team | 1 | 100.00% | goals 100.0% | 2028 is not in every release |" in text
     assert "| Panic | | | | | | PanicException: index out of bounds |" in text
-    assert json.loads((tmp_path / "r.json").read_text("utf-8"))["sources"]["Good"]["season"] == 2027
+    saved = json.loads((tmp_path / "r.json").read_text("utf-8"))
+    assert saved["complete"] and saved["sources"]["Good"]["season"] == 2027
 
 
 def test_every_source_hands_its_files_to_its_function_in_the_order_of_its_tags(
@@ -125,6 +131,32 @@ def test_credits_the_official_box_leaves_empty_are_reported() -> None:
     official = ours.with_columns(carries=pl.lit(None, dtype=pl.Int64), targets=pl.lit(None, dtype=pl.Int64))
     text = _table(box_report.grade({"team": (ours, official, ["receptions", "carries", "targets"])}))
     assert "numbers only in our box: 2, no official numbers: carries, targets |" in text
+
+
+def test_a_stat_the_official_box_never_fills_counts_unmatched_rows_too() -> None:
+    ours = pl.DataFrame({"game_id": [1, 1], "team_id": [10, 11], "goals": [3, 0], "carries": [4, 5]})
+    official = pl.DataFrame({"game_id": [1], "team_id": [10], "goals": [3], "carries": [None]}, schema=ours.schema)
+    assert box_report.grade({"team": (ours, official, ["goals", "carries"])})["team"]["ours_only"] == 2
+
+
+def test_a_stopped_run_keeps_what_was_done_and_says_what_was_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
+
+    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
+        if tags == ["slow"]:
+            raise KeyboardInterrupt
+        return 2027, [], 2027
+
+    monkeypatch.setattr(box_report, "_load", load)
+    monkeypatch.setattr(box_report, "SOURCES", {"Good": (["good"], lambda: good), "Slow": (["slow"], lambda: good)})
+    with pytest.raises(KeyboardInterrupt):
+        box_report.main(["--out", str(tmp_path / "r.json")])
+    table = (tmp_path / "r.md").read_text("utf-8")
+    assert "| Good | 2027 | team | 1 | 100.00% |" in table
+    assert "| Slow | | | | | | not reached before the run stopped |" in table
+    assert json.loads((tmp_path / "r.json").read_text("utf-8"))["complete"] is False
 
 
 def test_one_miss_in_many_does_not_read_100_percent() -> None:

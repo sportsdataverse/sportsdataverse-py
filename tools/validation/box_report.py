@@ -140,7 +140,8 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         has; ``repeated_rows``, official rows for a key already seen (the last one is graded); ``ours_only``, numbers
         other than 0 for which the official box has no row or no value; ``stats_without_numbers``, stats it never
         fills; ``exact_pct`` over every number and ``nonzero_exact_pct`` without those that are 0 on both sides, the
-        honest rate for a stat most players have 0 of; and ``stats``, the same per stat.
+        honest rate for a stat most players have 0 of; and ``stats``, the same per stat. A level that cannot be
+        rated has ``error`` and the counts only.
     """
     out: dict[str, Any] = {}
     for level, (ours, official, stats) in pairs.items():
@@ -149,22 +150,26 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         shared = c("game_id").is_in(list(held & wanted))
         ours, both = ours.filter(shared), official.filter(shared)
         graded = both.unique(key, keep="last", maintain_order=True)
-        if graded.is_empty():
-            out[level] = {"error": "no game is on both sides"}
-            continue
-        rates = src.compare(ours, graded, key, stats)
-        blank = ours.join(graded, on=key, how="inner", suffix="_box")  # a null official value is not graded
-        blanks = sum(blank.filter((c(s).fill_null(0) != 0) & c(f"{s}_box").is_null()).height for s in stats)
-        if rates.is_empty():
-            out[level] = {"error": "the official box has no numbers"}
-            continue
-        nonzero = rates.filter(c("nonzero_n") > 0)
-        out[level] = {
+        gaps: dict[str, Any] = {
             "games": len(held & wanted),
             "games_without_plays": len(wanted - held),
             "games_without_box": len(held - wanted),
             "repeated_rows": both.height - graded.height,
-            "ours_only": rates["ours_only"].sum() + blanks,
+            "ours_only": 0,
+        }
+        if graded.is_empty():
+            out[level] = {"error": "no game is on both sides", **gaps}
+            continue
+        rates = src.compare(ours, graded, key, stats)
+        # no official row, or a row without the value: neither is in the rates
+        beside = ours.join(graded.select(*key, *(c(s).alias(f"{s}_box") for s in stats)), on=key, how="left")
+        gaps["ours_only"] = sum(beside.filter((c(s).fill_null(0) != 0) & c(f"{s}_box").is_null()).height for s in stats)
+        if rates.is_empty():
+            out[level] = {"error": "the official box has no numbers", **gaps}
+            continue
+        nonzero = rates.filter(c("nonzero_n") > 0)
+        out[level] = {
+            **gaps,
             "stats_without_numbers": [s for s in stats if s not in set(rates["stat"])],
             "exact_pct": 100.0 * rates["exact"].sum() / rates["n"].sum(),
             "nonzero_exact_pct": (nonzero["nonzero_exact_pct"] * nonzero["nonzero_n"]).sum()
@@ -253,12 +258,13 @@ def markdown(report: dict[str, Any]) -> str:
             lines.append(f"| {name} | | | | | | {r['error']} |")
             continue
         for level, g in r["levels"].items():
+            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
             if "error" in g:
-                lines.append(f"| {name} | {r['season']} | {level} | 0 | | | {g['error']} |")
+                said = ", ".join([g["error"], *gaps])
+                lines.append(f"| {name} | {r['season']} | {level} | {g['games']:,} | | | {said} |")
                 continue
             rated = {s: v["nonzero_exact_pct"] for s, v in g["stats"].items() if v["nonzero_n"]}
             low = min(rated, key=rated.__getitem__) if rated else None
-            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
             if g["stats_without_numbers"]:
                 gaps.append(f"no official numbers: {', '.join(g['stats_without_numbers'])}")
             if r.get("newest", r["season"]) > r["season"]:
@@ -271,12 +277,26 @@ def markdown(report: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _write(report: dict[str, Any], out: Path) -> None:
+    """Write the JSON and, beside it, the table. Each file is swapped in whole: a stopped run leaves no half file."""
+    for path, text in ((out, json.dumps(report, indent=1)), (out.with_suffix(".md"), markdown(report))):
+        part = path.with_name(path.name + ".part")
+        part.write_text(text, encoding="utf-8")
+        part.replace(path)
+
+
 def main(argv: list[str] | None = None) -> int:
-    """Grade every source, write the JSON, print the table. Always returns 0."""
+    """Grade every source and print the table. Always returns 0.
+
+    The JSON and the table (same name, ``.md``) are rewritten after each source. A source the run was stopped
+    before says so, and ``complete`` stays false until the last one is done.
+    """
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON report")
     args = parser.parse_args(argv)
-    report: dict[str, Any] = {"date": date.today().isoformat(), "sources": {}}
+    waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
+    report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
+    _write(report, args.out)
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
@@ -287,7 +307,8 @@ def main(argv: list[str] | None = None) -> int:
             report["sources"][name] = {
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
-        args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")  # each time: a time limit keeps the rest
+        report["complete"] = name == list(SOURCES)[-1]
+        _write(report, args.out)
     print(markdown(report))
     return 0
 

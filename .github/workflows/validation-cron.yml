@@ -788,7 +788,13 @@ jobs:
         if: always()
         continue-on-error: true
         timeout-minutes: 20
-        run: uv run --frozen python -m tools.validation.box_report --out box_report.json >> "$GITHUB_STEP_SUMMARY"
+        run: uv run --frozen python -m tools.validation.box_report --out box_report.json
+
+      # Its own step: the table is rewritten after each source, so the time limit above keeps what was done.
+      - name: Show the box-score report
+        if: always()
+        continue-on-error: true
+        run: cat box_report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the box-score report
         if: always()
