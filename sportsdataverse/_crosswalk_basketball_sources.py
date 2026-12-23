@@ -1313,7 +1313,7 @@ def parse_super_sked(payload: Any, year: Optional[int] = None) -> pl.DataFrame:
     if isinstance(payload, str):
         try:
             payload = json.loads(payload)
-        except Exception:
+        except (ValueError, RecursionError):
             return pl.DataFrame(schema=schema)
     if not isinstance(payload, list) or not payload:
         return pl.DataFrame(schema=schema)

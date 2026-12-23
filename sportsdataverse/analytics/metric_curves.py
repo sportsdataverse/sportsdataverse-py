@@ -599,7 +599,7 @@ def college_shot_attempts(shots: pl.DataFrame, league: str) -> pl.DataFrame:
 
 
 def _edges() -> pl.DataFrame:
-    rows = [(m, float(lo), float(hi)) for m, e in BUCKET_EDGES.items() for lo, hi in zip(e[:-1], e[1:])]
+    rows = [(m, float(lo), float(hi)) for m, e in BUCKET_EDGES.items() for lo, hi in zip(e[:-1], e[1:], strict=True)]
     return pl.DataFrame(rows, schema={"metric": pl.Utf8, "x_lo": pl.Float64, "x_hi": pl.Float64}, orient="row")
 
 

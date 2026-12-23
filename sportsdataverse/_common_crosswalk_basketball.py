@@ -381,6 +381,15 @@ def fuzzy_match(
             seen.add(b)
             blocks.append(b)
 
+    def unmatched_row(index: int, conf: Optional[float] = None) -> dict:
+        return {
+            "block": l_block[index],
+            "left_id": l_id[index],
+            "right_id": None,
+            "match_method": "unmatched",
+            "match_confidence": conf,
+        }
+
     for b in blocks:
         l_idx = [i for i, v in enumerate(l_block) if v == b]
         r_idx = [j for j, v in enumerate(r_block) if v == b]
@@ -388,19 +397,10 @@ def fuzzy_match(
         block_rows: List[Optional[dict]] = [None] * len(l_idx)
         pending: List[int] = []
 
-        def unmatched_row(left_pos: int, conf: Optional[float] = None) -> dict:
-            return {
-                "block": b,
-                "left_id": l_id[l_idx[left_pos]],
-                "right_id": None,
-                "match_method": "unmatched",
-                "match_confidence": conf,
-            }
-
         for pos, i in enumerate(l_idx):
             key = l_key[i] or ""
             if not key:
-                block_rows[pos] = unmatched_row(pos)
+                block_rows[pos] = unmatched_row(l_idx[pos])
                 continue
             hits = [k for k, j in enumerate(r_idx) if not r_used[k] and (r_key[j] or "") == key]
             if hits:
@@ -428,7 +428,7 @@ def fuzzy_match(
             i = l_idx[pos]
             avail = [k for k in range(len(r_idx)) if not r_used[k]]
             if not avail:
-                block_rows[pos] = unmatched_row(pos)
+                block_rows[pos] = unmatched_row(l_idx[pos])
                 continue
             sims = [jaro_winkler(l_key[i] or "", r_key[r_idx[k]] or "") for k in avail]
             best = max(sims)
@@ -462,7 +462,7 @@ def fuzzy_match(
                     "match_confidence": best,
                 }
             else:
-                block_rows[pos] = unmatched_row(pos, best)
+                block_rows[pos] = unmatched_row(l_idx[pos], best)
 
         rows.extend(r for r in block_rows if r is not None)
 

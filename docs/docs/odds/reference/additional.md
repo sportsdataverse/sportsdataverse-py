@@ -653,7 +653,7 @@ Where one league's games live on each venue.
 
 ### join_espn_kalshi {#join_espn_kalshi}
 
-`join_espn_kalshi(espn: 'pl.DataFrame', kalshi: 'pl.DataFrame', league: 'str', *, max_date_gap_days: 'int' = 3, method: 'str' = 'multiplicative', return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`join_espn_kalshi(espn: 'pl.DataFrame', kalshi: 'pl.DataFrame', league: 'str', *, max_date_gap_days: 'int' = 3, method: 'str' = 'multiplicative', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Join ESPN games to Kalshi game-winner markets, one row per ESPN game.
 
@@ -716,7 +716,7 @@ joined.filter(pl.col("matched_by").is_null())
 
 ### join_espn_polymarket {#join_espn_polymarket}
 
-`join_espn_polymarket(espn: 'pl.DataFrame', gamma_events: 'pl.DataFrame', league: 'str', *, max_start_gap_hours: 'float' = 6.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame'`
+`join_espn_polymarket(espn: 'pl.DataFrame', gamma_events: 'pl.DataFrame', league: 'str', *, max_start_gap_hours: 'float' = 6.0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | _pd.DataFrame'`
 
 Join ESPN games to Polymarket Gamma game events, one row per ESPN game.
 

@@ -695,7 +695,7 @@ def parse_leaders(payload: Any, return_as_pandas: bool = False) -> Any:
         pos_data = top.get(pos_key)
         if not isinstance(pos_data, dict):
             continue
-        for cat_key, cat_val in pos_data.items():
+        for cat_val in pos_data.values():
             if not isinstance(cat_val, dict):
                 continue
             results = cat_val.get("results") or []
