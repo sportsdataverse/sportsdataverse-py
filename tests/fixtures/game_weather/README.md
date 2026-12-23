@@ -10,7 +10,8 @@ Real rows captured 2026-12-23 for `tests/tools/test_build_game_weather.py`.
 | `asos_denver_20231029.csv` | IEM `asos.py`, exactly the request `build` makes for that day: `KAPA`, `KBJC`, `KBKF`, `KLRY`, 2023-10-29 19:15Z to 2023-10-30 00:36Z |
 | `slices.parquet` | what `slices` returned for CFB 2023 games 401520216, 401531409 and 401532447 |
 | `reports.parquet` | the IEM reports of the airports near those three stadiums, 70 minutes either side of the three slices |
-| `locations.parquet`, `venues.parquet` | the `game_locations` rows of 401551752 and 401520216, and their stadiums from `load_espn_venues` (`venues.parquet` re-read after the release's roof fix the same day: SoFi Stadium is now indoor) |
+| `locations.parquet`, `venues.parquet` | the `game_locations` rows of 401551752 and 401520216, and the stadiums of these games and the four below from `load_espn_venues` (read again on 2026-12-23 after the `venues` release's roof fix: SoFi Stadium is indoor) |
+| `locations_nfl.parquet`, `nfl_schedule_roofs.parquet` | the `game_locations` rows and nflverse's `game_id`, `espn`, `roof` of four NFL games: 401547403 (Atlanta, closed), 401547417 (Atlanta, open), 401547502 (Denver, outdoors) and 401873187 (Houston, January 2027, no roof yet) |
 
 The station list is `../venues_weather/ghcnh_station_list_trimmed.csv`.
 

@@ -46,7 +46,7 @@ One row per `venue_id`. If the file is not published, an empty frame and a warni
 | `elevation_m` | Float64 | Ground elevation in meters at the latitude and longitude. |
 | `elev_source` | String | "usgs_epqs" (USGS 3DEP Elevation Point Query Service), "terrain_tiles" (Terrain Tiles, outside its coverage) or "curated" (by hand). |
 | `tz` | String | IANA time zone of the venue ("America/Denver"). |
-| `indoor` | Boolean | Whether the playing surface is under a roof; a retractable roof counts, open or closed. ESPN's flag, corrected where it is wrong. |
+| `indoor` | Boolean | Whether the playing surface is under a roof; a retractable roof counts, open or closed. ESPN's flag, corrected where it is wrong. An id ESPN uses for two buildings (2068, Richmond's stadium and its arena) has one answer. |
 | `leagues` | String | Leagues whose schedules name the venue, comma separated ("mbb,nba,wbb"). |
 | `first_season` | Int64 | First season with a game there, as each league's schedule numbers its seasons. |
 | `last_season` | Int64 | Last season with a game there, as each league's schedule numbers its seasons. |

@@ -3,9 +3,10 @@
 Three rows per game: ``kickoff``, ``q3`` (the first play of the second half) and ``final`` (the last play). Everything
 is read from free sources that allow commercial use (:data:`sportsdataverse.venues.weather.ATTRIBUTION`):
 
-* **Where:** ``load_game_locations`` and ``load_espn_venues``. A game in an indoor venue, or at a site the venue table
-  cannot place, gets no rows. The NFL's retractable roofs come from nflverse's schedule, game by game. College games
-  under the same roofs are left out: nobody records whether the roof was open.
+* **Where:** ``load_game_locations`` and ``load_espn_venues``. A game at a site the venue table cannot place gets no
+  rows. For the NFL, nflverse's schedule says game by game whether the roof was open, and its word beats the venue
+  table's, which only fills the games it has no roof for. College games in an indoor venue are left out: nobody records
+  whether a retractable roof was open.
 * **When:** the plays' own clock (``wallclock`` in the ESPN play-by-play releases, 2014 on). ESPN's clock is wrong in
   three ways that :func:`play_times` undoes. Plays after midnight UTC often carry the day before, plays with no clock
   carry midnight, and 2014 to 2016 are off by New York's UTC offset (:data:`CLOCK_SHIFT`). A moment without a usable
