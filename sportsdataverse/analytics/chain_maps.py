@@ -167,8 +167,9 @@ def _in_order(rows: list[dict]) -> list[dict]:
         miss = b["kind"] in ("shot", "ft") and not b["made"] and (b["kind"] == "shot" or b["num"] == b["of"])
         own = (a["kind"], a["team"] == b["team"]) in (("oreb", True), ("dreb", False))
         # the ball is loose after a missed shot, and for the defense only after the last free throw of a trip
-        up = before is not None and (before["kind"] == "shot" or a["kind"] == "oreb" or before["num"] == before["of"])
-        loose = up and before["kind"] in ("shot", "ft") and not before["made"]
+        loose = before is not None and before["kind"] in ("shot", "ft") and not before["made"]
+        if before is not None and before["kind"] == "ft" and a["kind"] == "dreb":
+            loose = loose and before["num"] == before["of"]
         if own and miss and not loose and a["secs"] == b["secs"]:
             rows[i], rows[i + 1] = b, a
     return rows

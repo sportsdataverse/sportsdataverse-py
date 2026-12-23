@@ -217,8 +217,9 @@ def test_the_play_that_ended_a_drive_comes_last():
     unnamed = [kick | {"drive.result": None}, run]
     assert cm._close_drive(unnamed) == (unnamed, 0.0)
     good, blank = _play("Field Goal Good", 3, "FG"), _play("Field Goal Good", 0, "FG")
-    assert cm._close_drive([run, good, blank]) == ([run, good], 0.0)  # the copy with the points is kept
-    assert cm._close_drive([run, good, good]) == ([run, good], 3.0)
+    first = _play(result="FG")
+    assert cm._close_drive([first, good, blank]) == ([first, good], 0.0)  # the copy with the points is kept
+    assert cm._close_drive([first, good, good]) == ([first, good], 3.0)
     miss = _play("Field Goal Missed", 0, "MISSED FG")
     assert cm._close_drive([miss, run, good]) == ([miss, run, good], 0.0)  # the last one ends it
     assert cm._close_drive([miss, run]) == ([run, miss], 0.0)
