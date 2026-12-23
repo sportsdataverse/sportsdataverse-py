@@ -1,0 +1,133 @@
+league,provider,era,span,metric,part,minimum,unit,half_signal,r_at_minimum,largest_n,observed_n
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,off,1700.0,offense,2756.1942,0.3815,2600.0,2175.0909
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,def,1600.0,defense,2681.0768,0.3737,2603.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,rapm,total,3100.0,offense + defense,5328.2936,0.3678,5194.0,4170.1255
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,spm,off,1700.0,offense,430.7231,0.7979,2600.0,438.5524
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,spm,def,1600.0,defense,367.8367,0.8131,2603.0,336.8543
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,spm,total,3100.0,offense + defense,1251.8918,0.7123,5194.0,1211.9305
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,reml_rapm,off,1700.0,offense,886.4085,0.6573,2600.0,1017.7048
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,reml_rapm,def,1600.0,defense,540.6591,0.7474,2603.0,113.1021
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,reml_rapm,total,3100.0,offense + defense,1775.2775,0.6359,5194.0,2241.4561
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,o_efg,400.0,offense + defense,6316.2733,0.0596,5200.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,o_tov,400.0,offense + defense,4162.4005,0.0877,5200.0,4304.3494
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,o_orb,400.0,offense + defense,3752.3143,0.0963,5200.0,4799.2745
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,o_ftr,400.0,offense + defense,3842.5713,0.0943,5200.0,3451.1304
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,o_other,400.0,offense + defense,inf,0.0,5200.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,d_efg,400.0,offense + defense,7354.2259,0.0516,5206.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,d_tov,400.0,offense + defense,4029.9297,0.0903,5206.0,4397.382
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,d_orb,400.0,offense + defense,inf,0.0,5206.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,d_ftr,400.0,offense + defense,5373.7685,0.0693,5206.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,factor,d_other,400.0,offense + defense,inf,0.0,5206.0,
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,adj_rapm,off,1700.0,offense,1056.7545,0.6167,2593.0,1202.4441
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,adj_rapm,def,1600.0,defense,1465.1314,0.522,2596.0,1536.5538
+nba,NBA Stats,1997-2015 quarter-box lineups,through 2024,adj_rapm,total,3100.0,offense + defense,2936.487,0.5135,5178.0,3315.2726
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,rapm,off,1700.0,offense,3000.7013,0.3616,2377.0,2333.5703
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,rapm,def,1600.0,defense,3900.3827,0.2909,2375.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,rapm,total,3100.0,offense + defense,5787.1386,0.3488,4739.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,spm,off,1700.0,offense,470.4823,0.7832,2377.0,460.4948
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,spm,def,1600.0,defense,495.4347,0.7636,2375.0,409.2255
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,spm,total,3100.0,offense + defense,1029.7717,0.7506,4739.0,983.3756
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,adj_rapm,off,1700.0,offense,1453.9659,0.539,2377.0,1511.1417
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,adj_rapm,def,1600.0,defense,2337.3998,0.4064,2375.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,adj_rapm,total,3100.0,offense + defense,3259.8892,0.4874,4739.0,3273.3508
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,reml_rapm,off,1700.0,offense,994.5751,0.6309,2377.0,1056.4339
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,reml_rapm,def,1600.0,defense,873.0065,0.647,2375.0,50.0
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,reml_rapm,total,3100.0,offense + defense,1512.0341,0.6722,4739.0,72.0
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,o_efg,400.0,offense + defense,7497.6996,0.0506,4754.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,o_tov,400.0,offense + defense,5475.7712,0.0681,4754.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,o_orb,400.0,offense + defense,2876.3732,0.1221,4754.0,3416.2304
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,o_ftr,400.0,offense + defense,3973.0055,0.0915,4754.0,3547.0425
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,o_other,400.0,offense + defense,inf,0.0,4754.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,d_efg,400.0,offense + defense,inf,0.0,4750.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,d_tov,400.0,offense + defense,3678.5184,0.0981,4750.0,4571.3041
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,d_orb,400.0,offense + defense,inf,0.0,4750.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,d_ftr,400.0,offense + defense,8130.4843,0.0469,4750.0,
+nba,NBA Stats,2016-2026 rotation lineups,through 2024,factor,d_other,400.0,offense + defense,inf,0.0,4750.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,rapm,off,1700.0,offense,2573.9138,0.3978,2360.0,1962.7087
+nba,NBA Stats,2016-2026 rotation lineups,test,rapm,def,1600.0,defense,3476.2131,0.3152,2361.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,rapm,total,3100.0,offense + defense,4432.2438,0.4116,4712.0,3428.0561
+nba,NBA Stats,2016-2026 rotation lineups,test,spm,off,1700.0,offense,328.4217,0.8381,2360.0,349.8575
+nba,NBA Stats,2016-2026 rotation lineups,test,spm,def,1600.0,defense,206.6896,0.8856,2361.0,213.7863
+nba,NBA Stats,2016-2026 rotation lineups,test,spm,total,3100.0,offense + defense,789.0766,0.7971,4712.0,723.2621
+nba,NBA Stats,2016-2026 rotation lineups,test,adj_rapm,off,1700.0,offense,1225.5275,0.5811,2360.0,1425.2065
+nba,NBA Stats,2016-2026 rotation lineups,test,adj_rapm,def,1600.0,defense,1923.2082,0.4541,2361.0,1744.2364
+nba,NBA Stats,2016-2026 rotation lineups,test,adj_rapm,total,3100.0,offense + defense,2454.9154,0.5581,4712.0,1590.5529
+nba,NBA Stats,2016-2026 rotation lineups,test,reml_rapm,off,1700.0,offense,740.3543,0.6966,2360.0,61.0
+nba,NBA Stats,2016-2026 rotation lineups,test,reml_rapm,def,1600.0,defense,833.2225,0.6576,2361.0,61.0
+nba,NBA Stats,2016-2026 rotation lineups,test,reml_rapm,total,3100.0,offense + defense,915.6896,0.772,4712.0,77.0
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,o_efg,400.0,offense + defense,7939.088,0.048,4720.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,o_tov,400.0,offense + defense,4364.2009,0.084,4720.0,4217.0801
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,o_orb,400.0,offense + defense,1827.0425,0.1796,4720.0,829.7807
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,o_ftr,400.0,offense + defense,4145.2495,0.088,4720.0,3516.0588
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,o_other,400.0,offense + defense,5114.8127,0.0725,4720.0,3868.9896
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_efg,400.0,offense + defense,inf,0.0,4722.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_tov,400.0,offense + defense,3296.0359,0.1082,4722.0,2713.2024
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_orb,400.0,offense + defense,inf,0.0,4722.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_ftr,400.0,offense + defense,inf,0.0,4722.0,
+nba,NBA Stats,2016-2026 rotation lineups,test,factor,d_other,400.0,offense + defense,5149.1252,0.0721,4722.0,3694.8414
+wnba,NBA Stats,1997-2005,through 2024,rapm,off,610.0,offense,1369.6348,0.3081,866.0,
+wnba,NBA Stats,1997-2005,through 2024,rapm,def,1200.0,defense,inf,0.0,869.0,
+wnba,NBA Stats,1997-2005,through 2024,rapm,total,1600.0,offense + defense,2591.9445,0.3817,1733.0,1501.8913
+wnba,NBA Stats,1997-2005,through 2024,spm,off,610.0,offense,768.2474,0.4426,866.0,
+wnba,NBA Stats,1997-2005,through 2024,spm,def,1200.0,defense,976.5236,0.5513,869.0,602.4275
+wnba,NBA Stats,1997-2005,through 2024,spm,total,1600.0,offense + defense,1863.365,0.462,1734.0,
+wnba,NBA Stats,1997-2005,through 2024,reml_rapm,off,610.0,offense,442.5032,0.5796,866.0,550.8043
+wnba,NBA Stats,1997-2005,through 2024,reml_rapm,def,1200.0,defense,557.147,0.6829,869.0,499.4488
+wnba,NBA Stats,1997-2005,through 2024,reml_rapm,total,1600.0,offense + defense,699.2234,0.6959,1733.0,578.1485
+wnba,NBA Stats,1997-2005,through 2024,factor,o_efg,200.0,offense + defense,inf,0.0,1732.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,o_tov,200.0,offense + defense,2711.5781,0.0687,1732.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,o_orb,200.0,offense + defense,inf,0.0,1732.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,o_ftr,200.0,offense + defense,2756.0201,0.0677,1732.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,o_other,200.0,offense + defense,inf,0.0,1732.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,d_efg,200.0,offense + defense,inf,0.0,1738.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,d_tov,200.0,offense + defense,1696.5161,0.1055,1738.0,1616.8061
+wnba,NBA Stats,1997-2005,through 2024,factor,d_orb,200.0,offense + defense,inf,0.0,1738.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,d_ftr,200.0,offense + defense,inf,0.0,1738.0,
+wnba,NBA Stats,1997-2005,through 2024,factor,d_other,200.0,offense + defense,inf,0.0,1738.0,
+wnba,NBA Stats,1997-2005,through 2024,adj_rapm,off,610.0,offense,842.2896,0.42,867.0,599.8636
+wnba,NBA Stats,1997-2005,through 2024,adj_rapm,def,1200.0,defense,1663.3052,0.4191,870.0,
+wnba,NBA Stats,1997-2005,through 2024,adj_rapm,total,1600.0,offense + defense,1644.8791,0.4931,1734.0,1457.9701
+wnba,NBA Stats,2006-2026,through 2024,rapm,off,610.0,offense,1165.3352,0.3436,973.0,949.327
+wnba,NBA Stats,2006-2026,through 2024,rapm,def,1200.0,defense,inf,0.0,970.0,
+wnba,NBA Stats,2006-2026,through 2024,rapm,total,1600.0,offense + defense,2357.4618,0.4043,1942.0,1636.2949
+wnba,NBA Stats,2006-2026,through 2024,spm,off,610.0,offense,488.7602,0.5552,973.0,418.2883
+wnba,NBA Stats,2006-2026,through 2024,spm,def,1200.0,defense,691.8674,0.6343,970.0,626.2699
+wnba,NBA Stats,2006-2026,through 2024,spm,total,1600.0,offense + defense,988.3992,0.6181,1942.0,747.321
+wnba,NBA Stats,2006-2026,through 2024,adj_rapm,off,610.0,offense,601.21,0.5036,973.0,604.6986
+wnba,NBA Stats,2006-2026,through 2024,adj_rapm,def,1200.0,defense,1313.8935,0.4773,970.0,953.1754
+wnba,NBA Stats,2006-2026,through 2024,adj_rapm,total,1600.0,offense + defense,1266.1875,0.5582,1942.0,1333.2
+wnba,NBA Stats,2006-2026,through 2024,reml_rapm,off,610.0,offense,409.6288,0.5983,973.0,485.8864
+wnba,NBA Stats,2006-2026,through 2024,reml_rapm,def,1200.0,defense,596.5917,0.6679,970.0,791.3691
+wnba,NBA Stats,2006-2026,through 2024,reml_rapm,total,1600.0,offense + defense,750.3609,0.6807,1942.0,956.6538
+wnba,NBA Stats,2006-2026,through 2024,factor,o_efg,200.0,offense + defense,2648.6595,0.0702,1946.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,o_tov,200.0,offense + defense,2359.2333,0.0781,1946.0,1906.0986
+wnba,NBA Stats,2006-2026,through 2024,factor,o_orb,200.0,offense + defense,1559.2296,0.1137,1946.0,1558.1735
+wnba,NBA Stats,2006-2026,through 2024,factor,o_ftr,200.0,offense + defense,2931.6334,0.0639,1946.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,o_other,200.0,offense + defense,inf,0.0,1946.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,d_efg,200.0,offense + defense,inf,0.0,1940.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,d_tov,200.0,offense + defense,1906.8719,0.0949,1940.0,1615.1257
+wnba,NBA Stats,2006-2026,through 2024,factor,d_orb,200.0,offense + defense,inf,0.0,1940.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,d_ftr,200.0,offense + defense,3725.6246,0.0509,1940.0,
+wnba,NBA Stats,2006-2026,through 2024,factor,d_other,200.0,offense + defense,inf,0.0,1940.0,
+wnba,NBA Stats,2006-2026,test,rapm,off,610.0,offense,2098.7021,0.2252,1202.0,755.3132
+wnba,NBA Stats,2006-2026,test,rapm,def,1200.0,defense,1513.3248,0.4423,1203.0,564.8988
+wnba,NBA Stats,2006-2026,test,rapm,total,1600.0,offense + defense,2620.2259,0.3791,2403.0,1672.7655
+wnba,NBA Stats,2006-2026,test,spm,off,610.0,offense,359.4725,0.6292,1202.0,155.0076
+wnba,NBA Stats,2006-2026,test,spm,def,1200.0,defense,366.5187,0.766,1203.0,201.2263
+wnba,NBA Stats,2006-2026,test,spm,total,1600.0,offense + defense,902.9014,0.6393,2403.0,52.0
+wnba,NBA Stats,2006-2026,test,adj_rapm,off,610.0,offense,1030.9978,0.3717,1202.0,259.575
+wnba,NBA Stats,2006-2026,test,adj_rapm,def,1200.0,defense,934.7848,0.5621,1203.0,558.3208
+wnba,NBA Stats,2006-2026,test,adj_rapm,total,1600.0,offense + defense,1641.7915,0.4936,2403.0,1571.7518
+wnba,NBA Stats,2006-2026,test,reml_rapm,off,610.0,offense,383.5405,0.614,1202.0,43.0
+wnba,NBA Stats,2006-2026,test,reml_rapm,def,1200.0,defense,389.4719,0.755,1203.0,42.0
+wnba,NBA Stats,2006-2026,test,reml_rapm,total,1600.0,offense + defense,383.3479,0.8067,2403.0,52.0
+wnba,NBA Stats,2006-2026,test,factor,o_efg,200.0,offense + defense,inf,0.0,2404.0,
+wnba,NBA Stats,2006-2026,test,factor,o_tov,200.0,offense + defense,2357.1904,0.0782,2404.0,1718.1273
+wnba,NBA Stats,2006-2026,test,factor,o_orb,200.0,offense + defense,1884.7213,0.0959,2404.0,1599.934
+wnba,NBA Stats,2006-2026,test,factor,o_ftr,200.0,offense + defense,3225.3941,0.0584,2404.0,531.1817
+wnba,NBA Stats,2006-2026,test,factor,o_other,200.0,offense + defense,inf,0.0,2404.0,
+wnba,NBA Stats,2006-2026,test,factor,d_efg,200.0,offense + defense,inf,0.0,2406.0,
+wnba,NBA Stats,2006-2026,test,factor,d_tov,200.0,offense + defense,2470.1633,0.0749,2406.0,2210.7299
+wnba,NBA Stats,2006-2026,test,factor,d_orb,200.0,offense + defense,inf,0.0,2406.0,
+wnba,NBA Stats,2006-2026,test,factor,d_ftr,200.0,offense + defense,inf,0.0,2406.0,1753.5569
+wnba,NBA Stats,2006-2026,test,factor,d_other,200.0,offense + defense,inf,0.0,2406.0,
