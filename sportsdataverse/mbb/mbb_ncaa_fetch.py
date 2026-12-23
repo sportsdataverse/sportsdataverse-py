@@ -1236,14 +1236,8 @@ class NcaaFetcher:
             except _IMPLEMENTATION_ERRORS:
                 raise
             except (ImportError, _TermsGateError):
-                # A missing optional dependency is a SETUP error, not a transport
-                # error, and no amount of proxy rotation installs patchright.
-                # Rotating on it burned the whole pool (with backoff between each
-                # attempt) and then reported the real cause under a "failed after
-                # rotating proxies" headline -- which reads as a ban and sends the
-                # reader hunting for an IP problem that does not exist. Re-raise so
-                # the install instruction from _ensure_page is the error. Same for
-                # the Terms gate: no proxy rotation gets past it.
+                # Rotating cannot install a dependency or clear a terms gate.
+                # Preserve the setup hint instead of reporting pool exhaustion.
                 raise
             except Exception as exc:  # rotate on any transport failure
                 last_err = str(exc)

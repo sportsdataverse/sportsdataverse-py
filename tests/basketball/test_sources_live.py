@@ -514,3 +514,20 @@ def test_the_detail_schema_matches_the_live_frame() -> None:
     assert list(DETAIL) == [c["name"] for c in schema["columns"]]
     described = yaml.safe_load((codegen / "manual_column_descriptions.yaml").read_text(encoding="utf-8"))
     assert {c for c, d in described["live_espn_pbp_detail"].items() if str(d).strip()} == set(DETAIL)
+
+
+def test_live_source_preserves_programming_errors(monkeypatch):
+    def broken(*args, **kwargs):
+        raise TypeError("bad projection")
+
+    monkeypatch.setattr(live, "_live_to_espn_summary", broken)
+    with pytest.raises(TypeError, match="bad projection"):
+        _adapt(GAMES[0])
+
+
+def test_live_source_rejects_malformed_game_object():
+    league, event, *_ = game = GAMES[0]
+    payload = copy.deepcopy(_payload(game))
+    payload["playbyplay"]["game"] = []
+    with pytest.raises(dispatch.SourceUnavailable, match="game object"):
+        live._live_adapter(league, event, dispatch.SourceContext(payload=payload))

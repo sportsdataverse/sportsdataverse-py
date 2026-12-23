@@ -815,14 +815,14 @@ def _live_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             project (no game object, a team the id map does not know).
     """
     from sportsdataverse.basketball.sources.dispatch import AdaptedGame
-    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+    from sportsdataverse._common.source_budget import SOURCE_FAILURES, SourceUnavailable
     from sportsdataverse.nba.nba_live import _fetch_live
 
     payload = dict(ctx.payload or {})
     try:
         lookup = _idmap_lookup(league, payload.get("idmap"))
         row = _resolve_game(league, espn_id, payload.get("idmap"))
-    except Exception as exc:  # an id-map miss or Data API error hands over to the next source
+    except SOURCE_FAILURES as exc:
         raise SourceUnavailable(f"{league} {espn_id}: {type(exc).__name__}: {exc}") from exc
     if not row or not row.get("source_id"):
         raise SourceUnavailable(f"{league} {espn_id}: ESPN game not in the id map (no liveData game id)")
@@ -832,11 +832,13 @@ def _live_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         box = payload.get("boxscore") or _fetch_live("boxscore", game_id, league=league)
         # an injected payload of another game would be served under this ESPN id (dispatch checks header.id only)
         for name, body in (("playbyplay", pbp), ("boxscore", box)):
-            got = str(((body or {}).get("game") or {}).get("gameId") or "")
+            if not isinstance(body, Mapping) or not isinstance(body.get("game"), Mapping):
+                raise ValueError(f"{name} payload is missing a game object")
+            got = str(body["game"].get("gameId") or "")
             if got != game_id:
                 raise ValueError(f"{name} payload is game {got!r}, the id map says {game_id}")
         summary, notes = _live_to_espn_summary(pbp, box, espn_id=espn_id, season=int(row["season"]), lookup=lookup)
-    except Exception as exc:  # network / NoDataError / projection -> the next source
+    except (ImportError, *SOURCE_FAILURES) as exc:
         raise SourceUnavailable(f"{league} {espn_id}: liveData {game_id}: {type(exc).__name__}: {exc}") from exc
     return AdaptedGame(
         summary=summary, native_ids={"espn_event_id": str(espn_id), "live_game_id": game_id}, notes=notes

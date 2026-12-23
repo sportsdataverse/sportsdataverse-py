@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,7 @@ def main():
                 probe.write_bytes((consumer / probe.name).read_bytes())
                 subprocess.run(
                     [sys.executable, "-I", "-m", "mypy", "--config-file", str(consumer / "imports.ini"), str(probe)],
+                    env=dict(os.environ, MYPYPATH=str(site)),
                     cwd=site,
                     check=True,
                 )
