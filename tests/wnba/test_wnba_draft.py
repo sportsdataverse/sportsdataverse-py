@@ -100,7 +100,8 @@ def test_release_helper_reads_the_college_and_leaves_it_null_for_internationals(
 
 def test_release_helper_reads_a_college_that_is_only_a_reference():
     """hoopR-nba-raw adds the core API's prospect record to each pick; its college is a bare ``$ref``."""
-    nba = helper_nba_draft(_draft_payload("nba_with_prospects"), season=2025)
+    path = _ESPN_FIXTURES.parent / "nba_draft" / "espn_draft_2025_with_prospects.json"
+    nba = helper_nba_draft(json.loads(path.read_text(encoding="utf-8")), season=2025)
     cols = ("athlete_first_name", "team_abbreviation", "college_id", "college_name", "college_abbreviation")
     assert _pick(nba, 1, *cols) == ("Cooper", "DAL", 150, "Duke", "DUKE")
     assert _pick(nba, 2, *cols) == ("Dylan", "SA", 164, "Rutgers", "RUTG")
