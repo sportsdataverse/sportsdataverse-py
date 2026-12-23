@@ -71,3 +71,9 @@ def test_minutes_text_names_the_captured_format():
         assert ("MM:SS" in text) is all(":" in str(v) for v in fr[col].drop_nulls()), (s, sec, col)
         clock.add("MM:SS" in text)
     assert clock == {True, False}
+
+
+def test_people_who_are_not_players_are_not_called_players():
+    texts = {k: t for k, t in _written().items() if k[1] in ("Officials", "Coaches") and k[2] != "team_id"}
+    assert {k[1] for k in texts} == {"Officials", "Coaches"}
+    assert not [k for k, t in texts.items() if "layer" in t]

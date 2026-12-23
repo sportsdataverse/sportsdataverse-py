@@ -147,11 +147,11 @@ def describe(schema: str, section: str, col: str, frames: dict, per_mode: str | 
     values = _values(frames, section, col)
     if "Rankings" in section and col in ("gp", "gs"):
         return f"{IDENTITY[col][:-1]}, as text; NR where the source gives no count."
-    if section == "Officials":
-        who = {"person_id": "NBA Stats id of the official.", "first_name": "Official's first name."}
-        who["last_name"] = "Official's last name."
-        if col in who:
-            return who[col]
+    role = {"Officials": "Official", "Coaches": "Coach"}.get(section)
+    if role and col == "person_id":
+        return f"NBA Stats id of the {role.lower()}."
+    if role and col in ("first_name", "last_name"):
+        return f"{role}'s {col.removesuffix('_name')} name."
     if col == "team_id" and section.startswith("CareerTotals") and values and set(values) == {"0"}:
         return "Always 0: a career row is not tied to one team."
     if col == "minutes" or (col == "min" and schema.startswith("boxscore")):

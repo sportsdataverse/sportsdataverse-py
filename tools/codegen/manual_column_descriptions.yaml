@@ -108340,8 +108340,8 @@ commonplayoffseries/nbagl:
   game_id: 'NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20.'
   home_team_id: NBA Stats id of the home team.
 commonteamroster/nbagl:
-  first_name: Player's first name.
-  last_name: Player's last name.
+  first_name: Coach's first name.
+  last_name: Coach's last name.
   nickname: First name the player goes by, such as AJ.
   player: Player's full name.
   player_id: NBA Stats id of the player.

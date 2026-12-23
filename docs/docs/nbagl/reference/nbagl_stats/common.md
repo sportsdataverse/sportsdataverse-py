@@ -242,8 +242,8 @@ Common team roster.
 | `coach_id` | Int64 |  |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `season` | String |  |
-| `first_name` | String | Player's first name. |
-| `last_name` | String | Player's last name. |
+| `first_name` | String | Coach's first name. |
+| `last_name` | String | Coach's last name. |
 | `coach_name` | String | Full name of a coach or staff member listed for the team, for example a head coach, assistant coach, or trainer. |
 | `is_assistant` | Int64 | Integer staff-role code that accompanies coach_type. It is not a simple yes/no flag; for example, 3 appears alongside a "Trainer" entry. |
 | `coach_type` | String | Text label for the staff member's role on the team's staff (e.g., "Head Coach" or "Trainer"). |
