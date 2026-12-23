@@ -192,8 +192,9 @@ _VIOLATION_TYPES = (*_VIOLATIONS, (r"^double lane$", "double_lane"), (r"^lane$",
 _GENERIC_TURNOVER_TYPE = "lost ball turnover"
 #: college foul labels whose text ("Foul on NAME") names no class
 _GENERIC_FOUL_TYPES = ("personalfoul", "foul turnover")
-#: the stealer / blocker named inline: "X steals", "Stolen by X" (NBA 2002-06, WNBA 2002-12), "X blocks", "Blocked by X"
-_STEAL_TEXT = r"\bsteals?\b|\bstolen by\b"
+#: the stealer / blocker named inline: "X steals", "Stolen by X" (NBA 2002-06, WNBA 2002-12), "X lost ball turnover Y"
+#: (NBA 2013-17, WNBA 2012-17: Y's box-score steals need these rows), "X blocks", "Blocked by X"
+_STEAL_TEXT = r"(?i:\bsteals?\b|\bstolen by\b)| turnover ?[A-Z]\S* \S"
 _BLOCK_TEXT = r"\bblocks\b|\bblocked by\b"
 #: the shooter's name and the assist clause, cut from the text before the shot rules read it
 _SHOT_NAME = r"^.*?\b(?:made|missed|makes|misses)\b"
@@ -220,6 +221,11 @@ def _first_match(col: pl.Expr, table: tuple[tuple[str, str], ...]) -> pl.Expr:
     return out
 
 
+def _names_stealer() -> pl.Expr:
+    """Whether a turnover's text names who stole the ball (a capital starts the name, so the text as written)."""
+    return pl.col("text").fill_null("").str.contains(_STEAL_TEXT)
+
+
 def _is_timeout(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     """A timeout by its type, or by its text on a row whose type names no event."""
     untyped = tt.is_in(["", "not available", "end game", "end period"])
@@ -237,7 +243,8 @@ def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
     def said(e: pl.Expr) -> pl.Expr:
         return pl.when(e.str.contains(r"three[- ]point")).then(3).when(e.str.contains(r"two[- ]point")).then(2)
 
-    given = [pl.when(pl.col(c).is_in([2, 3])).then(pl.col(c)) for c in ("points_attempted", "score_value")]
+    points = [pl.col(c).cast(pl.Int64, strict=False) for c in ("points_attempted", "score_value")]
+    given = [pl.when(p.is_in([2, 3])).then(p) for p in points]
     close = pl.when(tx.str.contains(r"\b(?:lay-?up|dunk|hook|tip)")).then(2)
     return pl.when(pl.col("is_field_goal")).then(pl.coalesce(said(tx), said(tt), *given, close)).cast(pl.Int32)
 
@@ -255,7 +262,7 @@ def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Exp
         f["sub"].alias("is_substitution"),
         f["jump"].alias("is_jump_ball"),
         (_is_timeout(tt, tx) & ~pl.any_horizontal(*[f[k] for k in _PLAYS])).alias("is_timeout"),
-        (f["steal_row"] | (f["tov"] & tx.str.contains(_STEAL_TEXT))).alias("is_steal"),
+        (f["steal_row"] | (f["tov"] & _names_stealer())).alias("is_steal"),
         (f["block_row"] | (f["fga"] & tx.str.contains(_BLOCK_TEXT))).alias("is_block"),
         f["steal_row"].alias("_steal_row"),
         f["block_row"].alias("_block_row"),
@@ -280,7 +287,12 @@ def _foul_flags(tt: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     foul = pl.col("is_foul")
     # "Technical Foul on X" names its class even under a generic type; a player's name follows "on"
     lead = pl.col("_tx").str.extract(r"^(.*?)foul on ", 1)
-    typed = pl.when(~tt.is_in(_GENERIC_FOUL_TYPES)).then(_first_match(s, _FOUL_CLASS))
+    # a row typed as another event ("Offensive Rebound" reading "Foul on X") says nothing about the foul
+    of_foul = tt.str.contains(r"foul|charge|technical|flagrant|take|block|three")
+    said = _first_match(pl.col("_tx").str.replace(r"\bfoul on .*", ""), _FOUL_CLASS)
+    typed = pl.when(~tt.is_in(_GENERIC_FOUL_TYPES)).then(
+        pl.when(of_foul).then(_first_match(s, _FOUL_CLASS)).otherwise(said)
+    )
     cls = pl.when(foul).then(pl.coalesce(_first_match(lead, _FOUL_CLASS), typed))
     known = pl.when(foul & cls.is_null()).then(None).otherwise(True)  # null where the class is unknown
 
@@ -384,7 +396,7 @@ def _linked_flags(order: list[pl.Expr] | None) -> list[pl.Expr]:
         (pl.col("is_missed_shot") & (tx.str.contains(_BLOCK_TEXT) | (block1 | block2).fill_null(False))).alias(
             "is_blocked"
         ),
-        (pl.col("is_turnover") & (tx.str.contains(_STEAL_TEXT) | ahead("_steal_row", 1).fill_null(False))).alias(
+        (pl.col("is_turnover") & (_names_stealer() | ahead("_steal_row", 1).fill_null(False))).alias(
             "is_live_ball_turnover"
         ),
     ]
@@ -415,7 +427,8 @@ def espn_descriptor_flags(pbp: pl.DataFrame) -> pl.DataFrame:
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` rows (one game or a season). Needs ``game_id``,
-            ``type_text`` and ``text``; reads ``shooting_play``, ``scoring_play``, ``athlete_id_1``,
+            ``type_text`` and ``text``; reads ``shooting_play``, ``scoring_play``, ``score_value``,
+            ``points_attempted``, ``athlete_id_1``,
             ``clock_display_value`` and the in-game row order when present: ``order_index`` (the
             ``order_repairs`` / ``v3_placement`` order), else ``game_play_number``.
             Descriptor columns already on ``pbp`` are replaced.

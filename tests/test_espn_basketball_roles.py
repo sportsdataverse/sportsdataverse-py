@@ -25,6 +25,7 @@ from sportsdataverse._espn_basketball_roles import (
     TEXT_NAMES,
     add_roles,
     name_key,
+    shot_distance,
     text_kind,
     text_name,
 )
@@ -68,12 +69,13 @@ def test_role_columns_and_dtypes(monkeypatch: pytest.MonkeyPatch, name: str) -> 
         assert df.schema[f"{r}_player_id"] == df.schema["athlete_id_1"] == pl.Int32
         assert df.schema[f"{r}_player_name"] == pl.String
     assert df.schema["shot_distance"] == pl.Float64
-    # every role id is one of the play's slots (no fixture needs the text fallback)
+    # every role id is one of the play's slots, or the box-score player the text names
     slots = [c for c in ("athlete_id_1", "athlete_id_2", "athlete_id_3") if c in df.columns]
     for r in ROLES:
         rid = pl.col(f"{r}_player_id")
         off_slot = rid.is_not_null() & ~pl.any_horizontal([(rid == pl.col(s)).fill_null(False) for s in slots])
-        assert df.filter(off_slot).height == 0, r
+        named = pl.col("text").str.contains(pl.col(f"{r}_player_name"), literal=True).fill_null(False)
+        assert df.filter(off_slot & ~named).height == 0, r
 
 
 @pytest.mark.parametrize("name", FIXTURES)
@@ -97,10 +99,11 @@ def test_roles_never_contradict_the_text(monkeypatch: pytest.MonkeyPatch, name: 
 @pytest.mark.parametrize("name", FIXTURES)
 def test_roles_sit_on_their_plays(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
     df, _ = _game(monkeypatch, name)
-    # the frame's own flags: ESPN's shooting_play is false on a mistyped shot (NBA 2013) and on "MadeFreeThrow"
-    shooting, scoring = pl.col("is_field_goal") | pl.col("is_free_throw"), pl.col("is_made_shot")
-    assert df.filter(pl.col("shooter_player_id").is_not_null() & ~shooting).height == 0
-    assert df.filter(pl.col("assist_player_id").is_not_null() & ~(shooting & scoring)).height == 0
+    # read from the text, not from the flags the roles share (ESPN's shooting_play is false on a mistyped shot)
+    shot = pl.col("text").str.contains(r"(?i)\b(?:makes?|made|miss(?:es|ed)?|blocks|blocked by)\b")
+    makes = pl.col("text").str.contains(r"(?i)\b(?:makes?|made)\b")
+    assert df.filter(pl.col("shooter_player_name").is_not_null() & ~shot)["text"].to_list() == []
+    assert df.filter(pl.col("assist_player_name").is_not_null() & ~makes)["text"].to_list() == []
     for r in ("sub_in", "sub_out"):
         assert (
             df.filter(pl.col(f"{r}_player_id").is_not_null() & ~pl.col("type_text").str.contains("Substitution")).height
@@ -254,12 +257,23 @@ READ_FROM_TEXT = [
     # NBA 2006: ESPN leaves out the first player, so the second one sits in slot 1
     ("nba_260110030", "Substitution", "Bernard Robinson Jr enters the game for Primoz Brezec", {"sub_in_player_id": None, "sub_in_player_name": "Bernard Robinson Jr", "sub_out_player_name": "Primoz Brezec"}),
     ("nba_260110030", "Personal Foul", "Bernard Robinson Jr personal foul (David Wesley", {"foul_player_id": None, "foul_player_name": "Bernard Robinson Jr"}),
-    # a player the text names only in a foul and a rebound: "Foul on X" never names a team
+    # a player the text names only in a foul and a rebound: "Foul on X" names no team through 2013
     ("wbb_290232368", "Foul Turnover", "Foul on Taryn Johnson", {"foul_player_name": "Taryn Johnson"}),
     ("wbb_290232368", "Defensive Rebound", "Taryn Johnson Defensive Rebound", {"rebound_player_name": "Taryn Johnson"}),
     # NBA and WNBA 2018-20: the player coming in is left out, so the one slot is the player going out
     ("nba_400974443", "Substitution", "enters the game for LeBron James", {"sub_in_player_id": None, "sub_in_player_name": None, "sub_out_player_name": "LeBron James"}),
     ("wnba_401104923", "Substitution", "enters the game for Nneka Ogwumike", {"sub_in_player_id": None, "sub_out_player_id": 1068, "sub_out_player_name": "Nneka Ogwumike"}),
+    # a mistyped row's slots belong to the event it is typed as (here a substitution of Neal for Parker)
+    ("nba_400278496", "Substitution", "Manu Ginobili misses jump shot", {"shooter_player_name": "Manu Ginobili", "block_player_name": None, "is_blocked": False}),
+    # the box score's "Michael Sweetney" and "Jake Tsakalidis": a shared first name is no swap
+    ("nba_260424014", "Personal Foul", "Michael Doleac personal foul (Mike Sweetney", {"foul_player_name": "Michael Doleac"}),
+    ("nba_220416024", "Substitution", "Iakovos Tsakalidis enters the game for Jake Voskuhl", {"sub_in_player_name": "Jake Tsakalidis", "sub_out_player_name": "Jake Voskuhl"}),
+    ("mbb_401174992", "JumpShot", "Matthew Mims made Three Point Jumper. Assisted by Matt Dentlinger", {"shooter_player_name": "Matt Mims", "assist_player_name": "Matt Dentlinger"}),
+    # a team under a name its own columns lack ("Cal State Northridge") is no player
+    ("mbb_401373733", "PersonalFoul", "Foul on CSU Northridge", {"is_foul": True, "foul_player_name": None}),
+    # NBA 2013-17 and WNBA 2012-17: the name after "turnover" stole the ball
+    ("nba_400578573", "Lost Ball Turnover", "Kyle Lowry possession lost ball turnoverLeBron James", {"is_steal": True, "is_live_ball_turnover": True, "steal_player_name": "LeBron James"}),
+    ("wbb_283212509", "Offensive Rebound", "Foul on Nicole James", {"is_foul": True, "is_offensive_foul": False, "foul_player_name": "Nicole James"}),
     # violations, and the value of a missed three
     ("wnba_230830006", "Kicked Ball Violation", "Kicked Ball", {"violation_type": "kicked_ball"}),
     ("wnba_230830006", "Lane Violation", "Nikki Teasley Lane Violation", {"violation_type": "lane"}),
@@ -282,6 +296,31 @@ def test_a_bracket_after_a_space_still_names_the_player() -> None:
     df = pl.DataFrame({"text": ["A Bee makes layup (Jordan Hamilton assists )", "A Bee  bad pass (Swin Cash steals )"]})
     assert df.select(text_name("assist"))["text"][0] == "Jordan Hamilton"
     assert df.select(text_name("steal"))["text"][1] == "Swin Cash"
+
+
+def test_a_player_whose_name_starts_with_the_team_is_kept() -> None:
+    """Charlotte Smith-Taylor of Charlotte (WNBA 2004, game 240904001), had the box score left her out."""
+    df = pl.DataFrame(
+        {
+            "game_id": [240904001] * 2,
+            "season": [2004] * 2,
+            "type_text": ["JumpShot", "Defensive Rebound"],
+            "text": ["Charlotte Smith-Taylor missed 15 ft Jumper.", "Charlotte Sting Defensive Rebound."],
+            "shooting_play": [True, False],
+            "scoring_play": [False, False],
+            "home_team_location": ["Charlotte"] * 2,
+            "home_team_mascot": ["Sting"] * 2,
+            "home_team_abbrev": ["CHA"] * 2,
+        }
+    )
+    out = add_roles(df, {})
+    assert out["shooter_player_name"].to_list() == ["Charlotte Smith-Taylor", None]
+    assert out["rebound_player_name"].to_list() == [None, None]
+
+
+def test_wnba_2012_distance_with_a_space_after_the_dash() -> None:
+    df = pl.DataFrame({"type_text": ["JumpShot"], "text": ["Lauren Jackson  misses 4- foot jumper"]})
+    assert df.select(shot_distance(df.columns))["shot_distance"].to_list() == [4.0]
 
 
 def test_a_challenge_is_not_read_as_the_call_it_quotes() -> None:

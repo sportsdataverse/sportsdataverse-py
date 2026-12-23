@@ -27,15 +27,16 @@ The text also corrects the fields where the two disagree:
 - ``type_text`` is wrong on whole games: every foul and turnover of 41 WNBA games in September 2012 is
   a "JumpShot", 244 MBB 2018 games type every play "Not Available", and NBA 2013 types some shots
   "Offensive Rebound". When the text states the event (:data:`TEXT_KINDS`), it decides, and
-  ``type_text`` decides the rest.
+  ``type_text`` decides the rest. The slots of such a row can belong to the event it is typed as, so
+  there the text names the players and a slot counts only where its name does not disagree.
 - ESPN sometimes leaves out a player its box score does not know, and the other player on the play
   moves up to slot 1 ("A enters the game for B" with slot 1 = B; also "A bad pass (B steals)" with
   slot 1 = B, and "team makes ... (B assists)"). When the text names slot 1's player second, slot 1
   holds the second role (assist, block, steal, sub_out, the fouled player) and slot 2, or the text,
   the first.
 - WBB box scores through 2013 list only part of each team. A player the text names but the box does
-  not gets a ``{role}_player_name`` with a null id, when the name is clearly a person's
-  (:func:`_people`).
+  not gets a ``{role}_player_name``, when the name is clearly a person's (:func:`_people`); the id is
+  ESPN's slot id, null when the slot is empty.
 """
 
 from __future__ import annotations
@@ -68,7 +69,13 @@ TEXT_NAMES: dict[str, tuple[str, ...]] = {
     "shooter": (r"^(.+?) (?:makes|misses|made|missed) ", r" blocks (.+?) ?'s? ", r"^(.+?)'s? .* blocked by "),
     "assist": (r"\(([^()]+?) assists? ?\)", r"(?i)assisted by (.+?)\.?\s*$"),
     "block": (r"^(.+?) blocks ", r"^(.+?) Block\.?\s*$", r"(?i)blocked by (.+?)\.?\s*$"),
-    "steal": (r"\(([^()]+?) steals? ?\)", r"^(.+?) Steal\.?\s*$", r"(?i)stolen by (.+?)\.?\s*$"),
+    # NBA 2013-17 and WNBA 2012-17 also write "X possession lost ball turnoverY" (the name glued on)
+    "steal": (
+        r"\(([^()]+?) steals? ?\)",
+        r"^(.+?) Steal\.?\s*$",
+        r"(?i)stolen by (.+?)\.?\s*$",
+        r" turnover ?([A-Z]\S* \S.*?)\s*$",
+    ),
     # older college offensive fouls ship as one "Foul Turnover" row reading "Foul on X"
     "turnover": (
         r"(?i)^foul on (.+?)\.?\s*$",
@@ -132,8 +139,8 @@ ROLE_COLUMNS: dict[str, pl.DataType] = {
     "shot_distance": pl.Float64(),
 }
 
-# "23-foot three point jumper"; older WNBA "missed 8 ft Two Point Shot"
-_FOOT = r"(\d+)(?:-foot| ft\b)"
+# "23-foot three point jumper", WNBA 2012 "9- foot jumper"; older WNBA "missed 8 ft Two Point Shot"
+_FOOT = r"(\d+)(?:- ?foot| ft\b)"
 # ESPN's "not located" sentinel is about -2.1e8; a real coordinate is a few dozen feet.
 _COORD_FLOOR = -1000.0
 
@@ -214,6 +221,24 @@ def _flags(columns: list[str], kind: pl.Expr | None = None) -> dict[str, pl.Expr
     typed_tov = tt.str.contains(r"(?i)turnover|^traveling$") & ~(foul_tov & foul_text)
     # NBA/WNBA "PersonalBlock" is a blocking foul; WBB 2010-13 types the blocked-shot row so ("X Block.")
     typed_block = tt.str.contains(r"(?i)^block") | (tt.str.contains(r"(?i)^personal ?block$") & ~foul_text)
+    typed_foul = (
+        # "Shooting Block" / "PersonalBlock" are blocking fouls and "PersonalTake" a take foul, not blocks
+        tt.str.contains(r"(?i)foul|charge|technical|flagrant|take|personal ?block|shooting ?block")
+        & ~typed_ft
+        & ~typed_tov
+        & ~typed_block
+        & ~(foul_tov & ~foul_text)
+    )
+    typed = {
+        "ft": typed_ft,
+        "fga": flag("shooting_play") & ~typed_ft,
+        "tov": typed_tov,
+        "foul": typed_foul,
+        "rebound": tt.str.contains(r"(?i)rebound"),
+        "sub": tt.str.contains(r"(?i)substitution"),
+        "steal_row": typed_steal,
+        "block_row": typed_block,
+    }
     return {
         "ft": ft,
         "shot": shot,
@@ -221,17 +246,9 @@ def _flags(columns: list[str], kind: pl.Expr | None = None) -> dict[str, pl.Expr
         "made": fga & scored,
         "missed": fga & ~scored,
         "tov": pick("tov", typed_tov),
-        # "Shooting Block" / "PersonalBlock" are blocking fouls and "PersonalTake" a take foul, not blocks
-        "foul": pick(
-            "foul",
-            tt.str.contains(r"(?i)foul|charge|technical|flagrant|take|personal ?block|shooting ?block")
-            & ~typed_ft
-            & ~typed_tov
-            & ~typed_block
-            & ~(foul_tov & ~foul_text),
-        ),
-        "rebound": pick("rebound", tt.str.contains(r"(?i)rebound")),
-        "sub": pick("sub", tt.str.contains(r"(?i)substitution")),
+        "foul": pick("foul", typed_foul),
+        "rebound": pick("rebound", typed["rebound"]),
+        "sub": pick("sub", typed["sub"]),
         "jump": kind.is_null() & tt.str.contains(r"(?i)^jump ?ball$") & ~txt.str.contains(r"(?i)violation"),
         "steal_row": pick("steal_row", typed_steal),
         "block_row": pick("block_row", typed_block),
@@ -240,6 +257,10 @@ def _flags(columns: list[str], kind: pl.Expr | None = None) -> dict[str, pl.Expr
         "out_text": txt.str.contains(r"(?i)subbing out|leaves the game|^enters the game for "),
         "won_text": txt.str.contains(r"(?i)won by"),
         "lost_text": txt.str.contains(r"(?i)lost by"),
+        # the text's event is not the one the row is typed as (a row typed as no event is not in conflict)
+        "retyped": kind.is_not_null()
+        & ~pl.coalesce([pl.when(kind == k).then(e) for k, e in typed.items()]).fill_null(True)
+        & pl.any_horizontal(*typed.values()),
     }
 
 
@@ -290,19 +311,22 @@ def _slot_roles(f: dict[str, pl.Expr], a1: pl.Expr, a2: pl.Expr, a3: pl.Expr) ->
     }
 
 
+def _first(e: pl.Expr) -> pl.Expr:
+    """The first name of a name key, three letters or more."""
+    return e.str.extract(r"^(\S{3,}) ", 1)
+
+
 def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
     """Whether slot 1 holds the player the text names second (:data:`_PAIRS`), or slot 2 the one it names first.
 
     Reads the ``_key_{role}`` columns of :func:`add_roles`. A slot name matches a text name when the two are
     equal, or share the first name while the text's two first names differ ("Hamchetou Maiga" is the box
-    score's "Hamchetou Maiga-Ba").
+    score's "Hamchetou Maiga-Ba"). A slot that equals its own text name is never swapped: in "Michael Doleac
+    personal foul (Mike Sweetney draws the foul)" slot 2 is "Michael Sweetney".
     """
 
-    def first(e: pl.Expr) -> pl.Expr:
-        return e.str.extract(r"^(\S{3,}) ", 1)
-
     def is_(slot: pl.Expr, this: pl.Expr, other: pl.Expr) -> pl.Expr:
-        same_first = (first(slot) == first(this)) & (first(this) != first(other))
+        same_first = (_first(slot) == _first(this)) & (_first(this) != _first(other))
         return ((slot == this) | same_first).fill_null(False)
 
     none = pl.lit(None, dtype=pl.String)
@@ -313,7 +337,8 @@ def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
         t1 = pl.when(mask).then(pl.col(f"_key_{one}")).otherwise(t1)
         t2 = pl.when(mask).then(pl.col(f"_key_{two}")).otherwise(t2)
     n1, n2 = _key(name1), _key(name2)
-    return (is_(n1, t2, t1) & ~is_(n1, t1, t2)) | (is_(n2, t1, t2) & ~is_(n2, t2, t1))
+    settled = ((n1 == t1) | (n2 == t2)).fill_null(False)
+    return ~settled & ((is_(n1, t2, t1) & ~is_(n1, t1, t2)) | (is_(n2, t1, t2) & ~is_(n2, t2, t1)))
 
 
 def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
@@ -321,12 +346,16 @@ def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
 
     Teams rebound, foul and turn the ball over in the text ("Southern Miss Turnover."), but they do none
     of these, so a two-word name found here, that is not one of the game's teams, is a person's. The
-    college "Foul on X" never names a team either.
+    college "Foul on X" names no team through 2013 (0 of 281,000 checked), while the box score is partial;
+    from 2014 the box lists everyone and an unknown X is a team under another name ("Foul on CSU Northridge").
     """
     doers = ("shooter", "assist", "block", "steal", "sub_in", "sub_out")
     said = pbp.select(pl.when(masks[r]).then(pl.col(f"_key_{r}")).alias(r) for r in doers)
-    fouled = pbp.select(pl.when(pl.col("text").str.contains(r"(?i)^foul on ")).then(pl.col("_key_foul")).alias("foul"))
-    said = said.with_columns(fouled.get_columns())
+    if "season" in pbp.columns:
+        partial_box = pl.col("season").cast(pl.Int64, strict=False) <= 2013
+        foul_on = pl.col("text").str.contains(r"(?i)^foul on ")
+        fouled = pbp.select(pl.when(partial_box & foul_on).then(pl.col("_key_foul")).alias("foul"))
+        said = said.with_columns(fouled.get_columns())
     names = {
         n for c in said.columns for n in said[c].unique().to_list() if n and " " in n and not re.search(r"[()\d]", n)
     }
@@ -336,10 +365,16 @@ def _people(pbp: pl.DataFrame, masks: dict[str, pl.Expr]) -> list[str]:
         if re.match(r"(?:home|away)_team_(?:name|location|mascot|abbrev|name_alt|display_name)$", c)
     ]
     teams = {name_key(t) for c in team_cols for t in pbp[c].unique().to_list() if t}
+    for side in ("home", "away"):
+        full = [f"{side}_team_{part}" for part in ("location", "mascot")]
+        if set(full) <= set(pbp.columns):
+            teams |= {name_key(f"{place} {mascot}") for place, mascot in pbp.select(full).unique().iter_rows()}
+    # a one-word team matches only whole: Charlotte Smith-Taylor plays for Charlotte
     return sorted(
         n
         for n in names
-        if not n.startswith("team ") and not any(n.startswith(t) or t.startswith(n) for t in teams if t)
+        if not n.startswith("team ")
+        and not any(t.startswith(n) or (" " in t and n.startswith(t + " ")) for t in teams if t)
     )
 
 
@@ -404,6 +439,7 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
         pl.col(f"athlete_id_{i}").cast(pl.Int32) if f"athlete_id_{i}" in cols else pl.lit(None, dtype=pl.Int32)
         for i in (1, 2, 3)
     )
+    slot1, slot2 = a1, a2
     # each mask, text name and key is computed once, as a column of ``work``: the expressions below use them many times
     work, f = with_flags(pbp)
     work = work.with_columns(text_name(r).alias(f"_said_{r}") for r in (*TEXT_NAMES, "fouled"))
@@ -437,9 +473,21 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
     out = []
     for role in ROLES:
         rid = slots[role]
-        if role in TEXT_NAMES and by_key:
-            from_text = pl.col(f"_key_{role}").replace_strict(by_key, default=None, return_dtype=pl.Int32)
-            rid = pl.coalesce(rid, pl.when(masks[role]).then(from_text))
+        if role in TEXT_NAMES:
+            key = pl.col(f"_key_{role}")
+            from_text = pl.lit(None, dtype=pl.Int32)
+            if by_key:
+                from_text = pl.when(masks[role]).then(key.replace_strict(by_key, default=None, return_dtype=pl.Int32))
+            # on a retyped row a slot needs the text's name, or its first name ("Hamchetou Maiga" / "Maiga-Ba"),
+            # unless the box score does not know the slot's player at all
+            slot_key = pl.when(rid == slot1).then(_key(name1)).when(rid == slot2).then(_key(name2))
+            same = (slot_key == key) | (_first(slot_key) == _first(key)) | slot_key.is_null()
+            agrees = key.is_not_null() & same.fill_null(False)
+            rid = (
+                pl.when(~f["retyped"])
+                .then(pl.coalesce(rid, from_text))
+                .otherwise(pl.coalesce(from_text, pl.when(agrees).then(rid)))
+            )
         out.append(rid.cast(id_dt).alias(f"{role}_player_id"))
         nm = rid.replace_strict(names, default=None, return_dtype=pl.String) if names else pl.lit(None, pl.String)
         if role in TEXT_NAMES and people:

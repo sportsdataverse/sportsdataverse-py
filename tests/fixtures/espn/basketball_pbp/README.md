@@ -36,6 +36,14 @@ release assets they are named after, for the v3-placement finals; the tests serv
 | `nba_271118019.json.gz` | hoopR-nba-raw, 2007-11-18 BOS @ ORL (copied 2026-12-22) | "illegal defense" typed Defensive Goaltending; missed threes with no value field |
 | `nba_400974443.json.gz` | hoopR-nba-raw, 2017-10-20 CLE @ MIL (copied 2026-12-22) | "enters the game for X" with the player coming in left out: the one slot is X, who goes out |
 | `wnba_401104923.json.gz` | wehoop-wnba-raw, 2019-05-31 CON @ LA (copied 2026-12-22) | the same in the WNBA |
+| `nba_220416024.json.gz` | hoopR-nba-raw, 2002-04-16 PHX @ SA (copied 2026-12-22) | the text's "Iakovos Tsakalidis" is the box score's Jake, who comes in for Jake Voskuhl |
+| `nba_260424014.json.gz` | hoopR-nba-raw, 2006-04-25 CHI @ MIA (copied 2026-12-22) | "Michael Doleac ... (Mike Sweetney ...)": the box score's Sweetney is a Michael too |
+| `nba_400278496.json.gz` | hoopR-nba-raw, 2013-02-14 SA @ CLE (copied 2026-12-22) | a missed shot typed "Substitution", with the substitution's players in the slots |
+| `nba_400578573.json.gz` | hoopR-nba-raw, 2014-12-06 CLE @ TOR (copied 2026-12-22) | "possession lost ball turnoverLeBron James": the stealer's name glued on |
+| `wnba_240904001.json.gz` | wehoop-wnba-raw, 2004-09-04 TUL @ CHA (copied 2026-12-22) | Charlotte Smith-Taylor plays for Charlotte |
+| `mbb_401174992.json.gz` | hoopR-mbb-raw, 2020-02-02 SDST @ WIU (copied 2026-12-22) | "Matthew Mims made ... Assisted by Matt Dentlinger": the box score has Matt Mims |
+| `mbb_401373733.json.gz` | hoopR-mbb-raw, 2022-02-20 CSUF @ CSUN (copied 2026-12-22) | "Foul on CSU Northridge": a team its own columns call Cal State Northridge |
+| `wbb_283212509.json.gz` | wehoop-wbb-raw, 2008-11-16 IUPU @ PUR (copied 2026-12-22) | "Foul on Nicole James" typed "Offensive Rebound" |
 | `nba_400277783.json.gz` | hoopR-nba-raw, 2012-11-08 DET @ SAC (copied 2026-12-22) | made shots typed Offensive Rebound; "1 of 1" free throws typed "1 of 2" |
 | `mbb_320140036.json.gz` | hoopR-mbb-raw, 2012-01-15 TCU @ CSU (copied 2026-12-22) | free throws and turnovers typed End Game or as shots |
 | `mbb_400991199.json.gz` | hoopR-mbb-raw, 2018-02-18 MONM @ SIE (copied 2026-12-22) | one of 244 games whose plays are all typed "Not Available" |

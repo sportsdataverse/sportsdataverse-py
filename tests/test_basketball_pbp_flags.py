@@ -251,3 +251,16 @@ def test_an_incomplete_order_index_falls_back_to_espns_order(mbb: pl.DataFrame) 
     out = espn_descriptor_flags(holed)
     for c in ("is_blocked", "is_live_ball_turnover"):
         assert out[c].equals(mbb[c]), c
+
+
+@pytest.mark.parametrize("dtype", [pl.Float64, pl.String, pl.Int64])
+def test_shot_value_takes_any_dtype_of_points(dtype: pl.DataType) -> None:
+    """A frame that went through pandas carries the points as floats."""
+    df = pl.DataFrame(
+        {"game_id": [1], "type_text": ["Jump Shot"], "text": ["A Bee makes 24-foot jumper"]}
+    ).with_columns(
+        pl.lit(True).alias("shooting_play"),
+        pl.lit(True).alias("scoring_play"),
+        pl.lit(3).cast(dtype).alias("score_value"),
+    )
+    assert espn_descriptor_flags(df)["shot_value"].to_list() == [3]

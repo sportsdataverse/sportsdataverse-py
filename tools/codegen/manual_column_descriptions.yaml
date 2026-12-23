@@ -93262,7 +93262,7 @@ espn_mbb_pbp:
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
-  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null on a miss whose text gives no value (an older NBA or WNBA "24-foot jumper").'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93456,7 +93456,7 @@ espn_nba_pbp:
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
-  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null on a miss whose text gives no value (an older NBA or WNBA "24-foot jumper").'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93649,7 +93649,7 @@ espn_wbb_pbp:
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
-  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null on a miss whose text gives no value (an older NBA or WNBA "24-foot jumper").'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -93843,7 +93843,7 @@ espn_wnba_pbp:
     NBA / WNBA turnover whose text names the stealer (``X steals``, ``Stolen by X``). False otherwise.'
   is_block: 'True on a block: a college ``Block Shot`` row (WBB 2010-13 types it ``PersonalBlock``), or an NBA / WNBA field-goal
     attempt whose text names the blocker (``X blocks``, ``Blocked by X``). False otherwise.'
-  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null on a miss whose text gives no value (an older NBA or WNBA "24-foot jumper").'
+  shot_value: '2 or 3 on a field-goal attempt, made or missed: from the text ("three point"), else ``type_text``, ``points_attempted``, a make''s ``score_value``, or 2 for a layup, dunk, hook or tip. Null when none of them gives a value: a miss reading only "24-foot jumper" (older NBA and WNBA) and a few makes.'
   shot_family: 'Family of the field-goal attempt, read from ``type_text`` and ``text`` (the shooter''s name and the assist
     clause cut), first match wins: heave, dunk, tip, hook, layup (a finger roll too), else jump_shot; a tip dunk is a dunk
     with is_tip. Null off field goals.'
@@ -95179,8 +95179,8 @@ add_ctg_shot_zones:
   turnover_type_std: Canonical turnover type from ``sub_type``, the ESPN vocabulary (bad_pass, lost_ball, traveling, shot_clock,
     offensive_foul, also for a bare ``Foul``, out_of_bounds_bad_pass, out_of_bounds_lost_ball, out_of_bounds_step, backcourt,
     three_seconds, five_seconds, eight_seconds, ten_seconds, palming, double_dribble, discontinued_dribble, kicked_ball, inbound,
-    lane_violation, jump_ball_violation, illegal_assist, excess_timeout, offensive_goaltending or out_of_bounds); unspecified
-    when it names none; null off turnovers.
+    lane_violation, jump_ball_violation, illegal_assist, illegal_screen, basket_from_below, too_many_players, excess_timeout,
+    offensive_goaltending or out_of_bounds); unspecified when it names none; null off turnovers.
   is_live_ball_turnover: True on a turnover whose next row in the event order is a steal row; False otherwise.
   is_team_turnover: 'True on a turnover charged to the team: a ``person_id`` set and either equal to ``team_id`` or with ``team_id``
     0 (the team''s id is in ``person_id``); False otherwise.'
