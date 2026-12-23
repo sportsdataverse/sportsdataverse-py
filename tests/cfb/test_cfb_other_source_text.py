@@ -35,6 +35,7 @@ TYPE_IDS = {
     KICK: "53",
     "Rush": "5",
     "Sack": "7",
+    "Interception Return Touchdown": "36",
 }
 
 PLAYS = [
