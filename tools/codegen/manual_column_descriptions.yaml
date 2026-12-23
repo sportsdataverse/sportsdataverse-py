@@ -101494,8 +101494,8 @@ decompose_college_baseball_plays:
     (1-2 KBFX).").
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
-  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present,
-    else from the "to <location>" phrase (e.g., "left field").
+  fielded_position: Position or field location the ball was hit to, taken from a short position code in the text when present
+    (the first fielder of a chain such as "ss to 2b to 1b"), else from the "to <location>" phrase (e.g., "left field").
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
@@ -101503,20 +101503,24 @@ decompose_college_baseball_plays:
   inning_top_bot: Half of the inning as supplied with the input row, "top" or "bot"; null when not supplied.
   is_double_play: True when the description mentions a double play.
   is_hit: True when the batter got a hit (single, double, triple or home run).
-  is_out: True when the batter was put out on the play, including strikeouts and double plays.
-  is_sacrifice: True when the description marks the play as a sacrifice ("sac" or "sacrifice").
-  outs_on_play: Number of outs recorded on the play, counting the batter's out and any runner outs in later clauses.
+  is_out: True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row
+    of their own.
+  is_sacrifice: True when the description marks the play as a sacrifice (the scorer's "SAC" or "SF" tag, or "sacrifice fly"
+    / "sacrifice bunt").
+  outs_on_play: Number of outs recorded on the play, counting the batter's out (also one made after reaching base) and any
+    runner outs in later clauses.
   pitch_sequence: Pitch-by-pitch letter code following the count in the description (e.g., "KBFX"); null when no count is given.
   play_number: Sequence number of the play within the game; defaults to the 1-based position of the row in the input when none
     is supplied.
   play_type: Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base",
-    "substitution", or "unknown" when no pattern matches.
+    "caught_stealing", "pickoff" or "substitution"; "other" for a row that is not a play (a mound visit, a replay review,
+    inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true.
   rbi: Runs batted in credited on the play, parsed from the RBI notation in the text (1 when RBI appears without a number, 0
     when absent).
   runners_advanced: List of runner advances on the play, each formatted "<runner>-><base>" (e.g., "Smith->second").
   runs_scored: 'Number of runs that scored on the play, counted from the play text: runner clauses that show a runner scoring
     or reaching home safely, a steal of home, and the batter on a home run or when the batter comes all the way around to score.'
-  sac_type: Kind of sacrifice, "bunt" or "fly", when detectable from the text; null otherwise.
+  sac_type: Kind of sacrifice, "bunt" or "fly"; null when the play is not one.
   score_away: Away team's score on the row, taken from score_away or parsed from the first half of a combined "away-home" score
     string (e.g., "3-2").
   score_home: Home team's score on the row, taken from score_home or parsed from the second half of a combined "away-home" score

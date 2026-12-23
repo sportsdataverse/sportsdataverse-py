@@ -418,3 +418,105 @@ def test_steal_of_home_comment_on_a_past_tense_page_stays_unknown() -> None:
         ]
     ).to_dicts()
     assert (rows[-1]["play_type"], rows[-1]["runs_scored"]) == ("unknown", 0)
+
+
+# Real descriptions from the published ncaa_baseball_pbp seasons, a wording per row; every one was "unknown", a plain
+# "out" or an unflagged sacrifice before. (season, description, play_type, sac_type, outs_on_play)
+_WORDING_CASES = [
+    # sacrifices: the tag of 2012-2025 pages, then the 2026 wording
+    (2014, "Laird out at first c to 2b, SAC, bunt (1-0) McMullen advanced to third.", "groundout", "bunt", 1),
+    (2026, "Lutterman,Hudson sacrifice fly to cf, RBI (0-0); Gates,Sam scored.", "flyout", "fly", 1),
+    (
+        2026,
+        "Galloway,Jacob sacrifice bunt, p to 1b (0-1 K); Vance,Cooper advanced to second base.",
+        "groundout",
+        "bunt",
+        1,
+    ),
+    (
+        2026,
+        "Siervo,Joe sacrifice fly to left center putout by lf, RBI (3-2 KFBBB); McAloose,Michael scored; Leonard,Brooks"
+        " out at 2B on the play, lf to ss to 2b, in a double play.",
+        "flyout",
+        "fly",
+        2,
+    ),
+    # a name or a pitch sequence that only looks like the tag
+    (2015, "PLESAC, Zach struck out looking.", "strikeout", None, 1),
+    (2021, "Susac, Daniel singled down the rf line.", "single", None, 0),
+    (2012, "WROZEK grounded out to 1b unassisted (0-2 SF).", "groundout", None, 1),
+    # runners put out
+    (2015, "WOODS, J. out at second c to 2b, caught stealing.", "caught_stealing", None, 1),
+    (2026, "Crighton,Jack out caught stealing at second base, c to 2b.", "caught_stealing", None, 1),
+    (2020, "H. Hopkins picked off, out at first p to 1b.", "pickoff", None, 1),
+    (
+        2022,
+        "T. Washingto picked off, advanced to second; A. Gryniewic out at home c to 1b to c, caught stealing.",
+        "caught_stealing",
+        None,
+        1,
+    ),
+    (2023, "Hartong picked off.", "unknown", None, 0),  # a comment on the row before, which holds the out
+    # the batter thrown out at first, or safe
+    (2019, "GUERRA out at first 1b to p (0-1 K).", "groundout", None, 1),
+    (
+        2021,
+        "J. Volpicell reached first on a fielding error by 3b J. Jackson advanced to second.",
+        "reached_on_error",
+        None,
+        0,
+    ),
+    (2019, "Brandon Bay reached on catchers interference.", "catcher_interference", None, 0),
+    (2014, "Vehlewald infield fly to 3b (2-1 BFB).", "popup", None, 1),
+    (2026, "Pennella,JP ground-rule doubled to left field (0-1 S).", "double", None, 0),
+    (2013, "ALLBRITTON, flied out to rf (0-0).", "flyout", None, 1),
+    # a batter who reaches and is thrown out makes an out; the lead runner's out is not counted twice
+    (2013, "Spiess singled, out at second rf to ss.", "single", None, 1),
+    (2019, "Forte advanced to second on a balk.", "balk", None, 0),
+    # rows that are not a play
+    (2024, "Failed sacrifice bunt attempt.", "other", None, 0),
+    (2014, "infield fly rule called.", "other", None, 0),
+    (2022, "H: 1 LOB: 1", "other", None, 0),
+    (2025, "Call was confirmed, runner out at second.", "other", None, 0),
+]
+
+
+@pytest.mark.parametrize(("season", "desc", "play_type", "sac_type", "outs"), _WORDING_CASES)
+def test_wording_of_every_season_classifies(
+    season: int, desc: str, play_type: str, sac_type: "str | None", outs: int
+) -> None:
+    row = decompose_college_baseball_plays([{"description": desc}]).row(0, named=True)
+    assert (row["play_type"], row["sac_type"], row["outs_on_play"]) == (play_type, sac_type, outs), season
+    assert row["is_sacrifice"] is (sac_type is not None)
+    if play_type == "other":
+        assert row["batter"] is None
+
+
+def test_every_finished_half_inning_has_three_outs() -> None:
+    """The outs of a half-inning add to three on every captured page, except a last half ended by a walk-off."""
+    for p in GAMES:
+        halves = _parse(p).group_by("inning", "inning_top_bot", maintain_order=True).agg(pl.col("outs_on_play").sum())
+        assert halves.head(halves.height - 1)["outs_on_play"].to_list() == [3] * (halves.height - 1), p.name
+
+
+def test_runner_put_out_after_an_advance_leads_the_row() -> None:
+    """2012 contest 755563: the row opens with one runner's advance, but the play is the other runner's caught stealing."""
+    row = decompose_college_baseball_plays(
+        [{"description": "Mach advanced to second Champagne out at third c to 3b, caught stealing."}]
+    ).row(0, named=True)
+    assert (row["play_type"], row["batter"], row["is_out"], row["outs_on_play"]) == (
+        "caught_stealing",
+        "Champagne",
+        True,
+        1,
+    )
+
+
+def test_fielders_are_the_first_to_touch_the_ball() -> None:
+    dp, err = decompose_college_baseball_plays(
+        [
+            {"description": "BEGEMAN grounded into double play 2b to ss to 1b (0-1) DEEDS out on the play."},
+            {"description": "J. Volpicell reached first on a fielding error by 3b J. Jackson advanced to second."},
+        ]
+    ).to_dicts()
+    assert (dp["fielded_position"], err["error_position"]) == ("2b", "3b")
