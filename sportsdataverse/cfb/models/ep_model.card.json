@@ -37,5 +37,6 @@
   "trained_date": "2026-12-01",
   "xgb_device": "cuda",
   "num_boost_round": 525,
-  "training_frame": "pbp_full.parquet"
+  "training_frame": "pbp_full.parquet",
+  "sha256": "88fb8ceebca9601be076616c241ec96f77806cd4ba3f3c684a0928fc50c6859b"
 }

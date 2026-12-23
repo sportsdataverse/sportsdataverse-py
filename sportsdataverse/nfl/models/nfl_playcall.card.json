@@ -1,0 +1,31 @@
+{
+  "model_type": "nfl_playcall",
+  "features": [
+    "down",
+    "ydstogo",
+    "yardline_100",
+    "score_differential",
+    "half_seconds_remaining",
+    "game_seconds_remaining",
+    "wp",
+    "shotgun",
+    "no_huddle",
+    "xpass",
+    "n_rb",
+    "n_te",
+    "n_wr",
+    "has_participation"
+  ],
+  "num_boost_round": 300,
+  "sha256": "412fda889fb55fbddcefc5bc4bb5e3a44aa18bb91a854625c4f36fac6e4b2fc8",
+  "training_seasons": [
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021
+  ],
+  "fitting_script": "tools/models/nfl_scheme/train_playcall.py",
+  "source": "Window from retained trainer. No independent holdout declared."
+}

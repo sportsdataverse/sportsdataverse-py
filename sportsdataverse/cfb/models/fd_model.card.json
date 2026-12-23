@@ -63,5 +63,6 @@
   "holdout_scope": "season 2026, season_type 2, the 824 games frozen in cfbfastR-cfb-data models/fourth_down/fd_rebuild_holdout.json (25,326 3rd/4th-down rush/pass plays); disjoint from training_seasons. Refit by cfbfastR-cfb-data fourth_down/rebuild_gate.py refit-r3 under models/fourth_down/PREREG_fd_refit_r3.md (non-inferiority to the previous booster; an owner-approved second look at that holdout); record in gate_record.",
   "num_boost_round": 157,
   "xgb_device": "cuda",
-  "gate_record": "fd_model.gate.json"
+  "gate_record": "fd_model.gate.json",
+  "sha256": "12b55633a46d956bd3aa5495c4015e81db06b767e8741d5a2358e40823035e88"
 }
