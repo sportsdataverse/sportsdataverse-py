@@ -36,6 +36,12 @@ from sportsdataverse._common.ratings import (
 from sportsdataverse.errors import InsufficientInputError
 from sportsdataverse.mbb.mbb_loaders import load_mbb_player_boxscore, load_mbb_schedule, load_mbb_team_boxscore
 from sportsdataverse.mbb.mbb_prediction_constants import GAME_MINUTES, get_constants
+from sportsdataverse.mbb.mbb_rating_sources import (
+    PACE_PRIOR_POSS,
+    SCORE_ONLY_SEASONS,
+    division_one_games,
+    fill_from_ncaa_box,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -719,6 +725,9 @@ def load_preseason_prior(season: int, schedule: pl.DataFrame, *, league: str = "
     if not (schedule.height and prev_sched.height and prev_box.height):
         return pl.DataFrame(schema=PRIOR_SCHEMA)
     teams = college_teams(normalize_college_schedule(schedule))
+    if season - 1 in SCORE_ONLY_SEASONS[league]:
+        prev = normalize_college_schedule(division_one_games(prev_sched))
+        return season_prior(prev, prev_box, teams, league=league, pace_prior_poss=PACE_PRIOR_POSS)
     return season_prior(normalize_college_schedule(prev_sched), prev_box, teams, league=league)
 
 
@@ -753,32 +762,33 @@ def _blend_ratings(eff: pl.DataFrame, ratings: pl.DataFrame, prior: pl.DataFrame
 def _league_loaders(league: str):  # type: ignore[no-untyped-def]
     """(schedule, team_box) loaders for a league -- the mens cores serve wbb too.
 
-    The team box loader adds the finished games ESPN has no team box for (:func:`_fill_missing_team_box`),
-    so everything rated through this pair counts the same games.
+    The team box loader adds the finished games ESPN has no team box for (from the NCAA box, then
+    :func:`_fill_missing_team_box`), so everything rated through this pair counts the same games.
     """
     if league == "womens":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_player_boxscore, load_wbb_schedule, load_wbb_team_boxscore
 
         return load_wbb_schedule, _filled_team_box_loader(
-            load_wbb_schedule, load_wbb_team_boxscore, load_wbb_player_boxscore
+            load_wbb_schedule, load_wbb_team_boxscore, load_wbb_player_boxscore, league=league
         )
     return load_mbb_schedule, _filled_team_box_loader(
-        load_mbb_schedule, load_mbb_team_boxscore, load_mbb_player_boxscore
+        load_mbb_schedule, load_mbb_team_boxscore, load_mbb_player_boxscore, league=league
     )
 
 
 def _filled_team_box_loader(  # type: ignore[no-untyped-def]
-    load_schedule, load_team_box, load_player_box
+    load_schedule, load_team_box, load_player_box, *, league
 ):
-    """``load_team_box`` plus the rows :func:`_fill_missing_team_box` can add for the same seasons.
+    """``load_team_box`` plus the games the NCAA box and :func:`_fill_missing_team_box` can add for the same seasons.
 
     The player box is read only when a finished game has no team box. A failed read raises, like the
     team box's own: a rating that quietly lost games is what this exists to prevent.
     """
 
     def load(seasons: list[int]) -> pl.DataFrame:
-        team_box = load_team_box(seasons)
-        missing = _finished_games_without_box(_normalize_schedule(load_schedule(seasons)), team_box)
+        raw_schedule = load_schedule(seasons)
+        team_box = fill_from_ncaa_box(load_team_box(seasons), raw_schedule, league=league)
+        missing = _finished_games_without_box(_normalize_schedule(raw_schedule), team_box)
         for season in missing["season"].unique().sort().to_list() if missing.height else []:
             # one season at a time: a player box is ~200k rows, and only a few games of it are kept
             games = missing.filter(pl.col("season") == season)
@@ -878,6 +888,10 @@ def _normalize_schedule(schedule: pl.DataFrame) -> pl.DataFrame:
     return out
 
 
+# What final scores alone cannot give: a tempo, or how the margin splits into offense and defense.
+_NOT_FROM_SCORES = ("adj_o", "adj_d", "adj_tempo", "raw_o", "raw_d", "adj_o_blend", "adj_d_blend")
+
+
 def mbb_team_ratings(
     seasons: int | list[int], *, league: str = "mens", return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
@@ -889,8 +903,13 @@ def mbb_team_ratings(
 
     A finished game with no ESPN team box is rated from the player box when both teams' player
     points add up to the final score and both have turnovers. Any other finished game without a box
-    is left out, and ``games`` counts only the rated ones: ESPN has a women's team box for 13% to 33% of the
-    2009-2016 games, so those seasons rest on a few games per team.
+    is left out, and ``games`` counts only the rated ones.
+
+    ESPN has a women's team box for only 13% to 33% of the 2009-2016 games. Women's 2011-2016 and men's 2017
+    add the Division I games from the NCAA team box (:mod:`~sportsdataverse.mbb.mbb_rating_sources`). Women's
+    2009 and 2010 have no such box and are rated from the final scores of their Division I games at one pace:
+    ``adj_em``, its rank and z-score and ``adj_em_blend`` are filled, and ``adj_o``, ``adj_d``, ``adj_tempo``,
+    ``raw_o``, ``raw_d``, ``adj_o_blend`` and ``adj_d_blend`` are null.
 
     The ``_blend`` columns are the same fixed point with the season sim's preseason prior
     blended in (:func:`load_preseason_prior`): each Division I team is shrunk toward last
@@ -934,8 +953,13 @@ def mbb_team_ratings(
     load_schedule, load_team_box = _league_loaders(league)
     raw_schedule = load_schedule(seasons_list)
     schedule = _normalize_schedule(raw_schedule)
-    team_box = load_team_box(seasons_list)
-    eff = raw_game_efficiency(schedule, team_box)
+    scored = [s for s in seasons_list if s in SCORE_ONLY_SEASONS[league]]
+    boxed = [s for s in seasons_list if s not in SCORE_ONLY_SEASONS[league]]
+    effs = [raw_game_efficiency(schedule, load_team_box(boxed))] if boxed else []
+    if scored and raw_schedule.height:
+        by_score = division_one_games(raw_schedule.filter(pl.col("season").cast(pl.Int64).is_in(scored)))
+        effs.append(_schedule_efficiency(_normalize_schedule(by_score), PACE_PRIOR_POSS))
+    eff = pl.concat(effs) if effs else pl.DataFrame(schema=_EFF_SCHEMA)
 
     if eff.height == 0:
         out = pl.DataFrame(schema=_RATINGS_SCHEMA)
@@ -960,6 +984,10 @@ def mbb_team_ratings(
                 (
                     (pl.col("adj_em") - pl.col("adj_em").mean().over("season")) / pl.col("adj_em").std().over("season")
                 ).alias("adj_em_z"),
+            )
+            .with_columns(
+                pl.when(pl.col("season").is_in(scored)).then(None).otherwise(pl.col(c)).alias(c)
+                for c in _NOT_FROM_SCORES
             )
             .select(list(_RATINGS_SCHEMA))
             .sort(["season", "rank"])
