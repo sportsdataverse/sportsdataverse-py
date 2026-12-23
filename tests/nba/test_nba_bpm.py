@@ -556,6 +556,7 @@ def test_bpm_recorded_frame_backends(real_2025) -> None:
     pandas = nba_bpm(players, teams, positions, return_as_pandas=True)
     assert isinstance(default, pl.DataFrame)
     # Season aggregation has no row order contract. Compare the same player in both runs.
-    actual = pandas.set_index("player_id", verify_integrity=True).sort_index()
-    expected = default.to_pandas().set_index("player_id", verify_integrity=True).sort_index()
+    actual = pandas.set_index("player_id").sort_index()
+    expected = default.to_pandas().set_index("player_id").sort_index()
+    assert actual.index.is_unique and expected.index.is_unique
     pd.testing.assert_frame_equal(actual, expected, rtol=1e-10, atol=1e-10)
