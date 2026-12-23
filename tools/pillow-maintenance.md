@@ -26,7 +26,12 @@ both Python resolution branches until a compatible patch exists.
 
 ## Recheck and validate
 
-From an authenticated maintainer checkout run
+Run `python tools/pillow_status.py` from an authenticated maintainer checkout.
+It lists every resolution and its environment markers. Exit 1 keeps the follow-up
+open until GitHub marks the alert fixed and every locked version falls outside
+the affected range. A listed patch alone does not prove install compatibility.
+
+For the original alert and the two dependency trees run
 
 ```sh
 gh api repos/{owner}/{repo}/dependabot/alerts/161 --jq '[.state,.security_vulnerability.first_patched_version]'

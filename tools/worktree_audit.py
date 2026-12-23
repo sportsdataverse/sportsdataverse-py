@@ -1,4 +1,10 @@
-"""Read-only, explicit PR audit. No branch, checkout or ignored file is removed."""
+"""Read-only PR audit. No branch, checkout or ignored file is removed.
+
+Save stdout before cleanup. After Git finishes, run
+python tools/worktree_recovery.py snapshot.json recovery.bundle
+to reconcile recorded tips, registrations and leftover files independently.
+Neither report authorizes deletion.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +12,7 @@ import argparse
 import json
 import re
 import subprocess
+from pathlib import Path
 
 
 def output(*args):
@@ -72,13 +79,19 @@ def report(number, main):
         fields = block.split("\0")
         if "branch " + ref in fields:
             path = fields[0].removeprefix("worktree ")
-            state = output("git", "--no-optional-locks", "-C", path, "status", "--porcelain=v1", "--ignored", "-z")
+            missing = not Path(path).is_dir()
+            state = (
+                ""
+                if missing
+                else output("git", "--no-optional-locks", "-C", path, "status", "--porcelain=v1", "--ignored", "-z")
+            )
             paths.append(
                 dict(
                     path=path,
                     head=next(x[5:] for x in fields if x.startswith("HEAD ")),
                     dirty=sum(bool(x) and not x.startswith("!! ") for x in state.split("\0")),
                     ignored=sum(x.startswith("!! ") for x in state.split("\0")),
+                    missing=missing,
                     locked=any(x.startswith(("locked", "prunable")) for x in fields),
                 )
             )
@@ -89,6 +102,8 @@ def report(number, main):
     reasons = blockers(
         pr, tip, remote, ancestor, active, any(p["dirty"] for p in paths), any(p["ignored"] for p in paths)
     )
+    if any(p["missing"] for p in paths):
+        reasons.append("registered path missing")
     if any(p["locked"] for p in paths):
         reasons.append("locked or prunable checkout")
     return dict(
