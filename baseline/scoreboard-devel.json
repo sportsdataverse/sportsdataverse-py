@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1187,
+      "value": 1188,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
