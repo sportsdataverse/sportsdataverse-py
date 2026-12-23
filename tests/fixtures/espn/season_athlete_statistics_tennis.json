@@ -1,0 +1,47 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2/athletes/9250/statistics/0?lang=en&region=us",
+ "season": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026?lang=en&region=us"
+ },
+ "athlete": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/tennis/athletes/9250?lang=en&region=us"
+ },
+ "splits": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "TOT",
+  "type": "total",
+  "categories": [
+   {
+    "name": "general",
+    "displayName": "General",
+    "shortDisplayName": "General",
+    "abbreviation": "gen",
+    "summary": "",
+    "stats": [
+     {
+      "name": "singlesWon",
+      "displayName": "Singles Won",
+      "shortDisplayName": "Singles Won",
+      "description": "Singles Won",
+      "abbreviation": "SW",
+      "value": 47.0,
+      "displayValue": "47"
+     },
+     {
+      "name": "singlesLost",
+      "displayName": "Singles Lost",
+      "shortDisplayName": "Singles Lost",
+      "description": "Singles Lost",
+      "abbreviation": "SL",
+      "value": 21.0,
+      "displayValue": "21"
+     }
+    ]
+   }
+  ]
+ },
+ "seasonType": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/seasons/2026/types/2?lang=en&region=us"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "data": {
+  "olympics": [
+   {
+    "season": 2024,
+    "displayName": "Paris 2024 Summer Olympics",
+    "type": "SUMMER_OLYMPICS"
+   }
+  ]
+ },
+ "extensions": {}
+}

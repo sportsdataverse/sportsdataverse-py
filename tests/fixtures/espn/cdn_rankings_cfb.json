@@ -1,0 +1,281 @@
+{
+ "analytics": {
+  "metrics": {
+   "page_url": "/college-football/rankings",
+   "site": "espn",
+   "content_type": "rankings",
+   "page_infrastructure": "sCore",
+   "page_type": "rankings",
+   "league": "ncf",
+   "page_name": "espn:ncf:rankings",
+   "section": "ncf",
+   "plethoraTraceId": "not available",
+   "sport": "football"
+  },
+  "omniture": {
+   "league": "ncf",
+   "countryRegion": "en-us",
+   "hier1": "ncf:rankings",
+   "section": "ncf",
+   "pageName": "ncf:rankings",
+   "sections": "ncf:rankings",
+   "site": "espn",
+   "premium": "premium-no",
+   "appearance": "light",
+   "convrSport": "football",
+   "pageURL": "www.espn.com/college-football/rankings",
+   "lang": "en_us",
+   "prop46": "name=webservices-internal, type=0",
+   "contentType": "rankings",
+   "sport": "football",
+   "account": "wdgespcom",
+   "siteType": "full",
+   "prop58": "isIndex=false"
+  },
+  "nielsen": {
+   "espnuk": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnau": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "fantasy": {
+    "apid": "P302B69D5-F1DD-4E7A-BF8D-3E60F0EB5E5A",
+    "vc": "c07"
+   },
+   "espndeportes": {
+    "apid": "P890E2723-EDBC-4CCE-96BA-F35EA3E50650",
+    "vc": "c02"
+   },
+   "espnfc": {
+    "apid": "PE6995AAE-0C49-4372-B5E7-54C61BFE2AA5",
+    "vc": "c03"
+   },
+   "espnww": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "general": {
+    "ci": "us-600140",
+    "assetid": "N/A",
+    "segB": "N/A",
+    "sfcode": "dcr",
+    "segA": "N/A",
+    "section": "N/A",
+    "segC": "N/A",
+    "apn": "espnCOM"
+   },
+   "espnza": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnin": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "watchespn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "cricinfo": {
+    "apid": "PED8CDAC2-F114-41BE-8B98-AFA06FAEA06E",
+    "vc": "c04"
+   },
+   "espnbr": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   }
+  },
+  "device": "desktop",
+  "cto": true,
+  "qualtrics": false
+ },
+ "meta": {
+  "imageWidth": 1200,
+  "image": "https://a.espncdn.com/i/espn/espn_logos/espn_red.png",
+  "twitter_card": "summary",
+  "og_site_name": "ESPN.com",
+  "twitter_app_id_iphone": "317469184",
+  "description": "Check out the 2024 NCAA College Football Polls and Rankings for Week 5",
+  "og_type": "website",
+  "twitter_app_name_googleplay": "ESPN",
+  "label": "NCAAF",
+  "canonical": "https://www.espn.com/college-football/rankings",
+  "type": "rankings",
+  "title": "2024 NCAA College Football Polls and Rankings for Week 5 - ESPN",
+  "imageHeight": 630,
+  "fb_app_id": "116656161708917",
+  "twitter_site": "espn",
+  "root": "ncf",
+  "twitter_app_id_googleplay": "com.espn.score_center",
+  "twitter_app_name_iphone": "ESPN"
+ },
+ "nowFeedSupported": true,
+ "type": "rankings",
+ "sport": [
+  "ncf"
+ ],
+ "content": {
+  "title": "2024 NCAA College Football Polls and Rankings for Week 5 - ESPN",
+  "description": "Check out the 2024 NCAA College Football Polls and Rankings for Week 5",
+  "data": {
+   "rankings": [
+    {
+     "drops": [
+      {
+       "team_display_name": "Nebraska",
+       "previous_rank": 22
+      },
+      {
+       "team_display_name": "Northern Illinois",
+       "previous_rank": 23
+      }
+     ],
+     "ranks": [
+      {
+       "team_display_name": "Texas",
+       "trend": "-",
+       "formatted_record": "4-0",
+       "first_place_votes": 44,
+       "rank": 1,
+       "previous_rank": 1,
+       "team_abbreviation": "TEX",
+       "team_url": "https://www.espn.com/college-football/team/_/id/251/texas-longhorns",
+       "team_logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png",
+       "points": 1527
+      },
+      {
+       "team_display_name": "Georgia",
+       "trend": "-",
+       "formatted_record": "3-0",
+       "first_place_votes": 13,
+       "rank": 2,
+       "previous_rank": 2,
+       "team_abbreviation": "UGA",
+       "team_url": "https://www.espn.com/college-football/team/_/id/61/georgia-bulldogs",
+       "team_logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png",
+       "points": 1482
+      }
+     ],
+     "name": "AP Top 25",
+     "short_name": "AP Poll",
+     "id": 1,
+     "others": [
+      {
+       "team_display_name": "Washington State",
+       "points": 67
+      },
+      {
+       "team_display_name": "Indiana",
+       "points": 63
+      }
+     ],
+     "selected": false
+    },
+    {
+     "drops": [
+      {
+       "team_display_name": "Nebraska",
+       "previous_rank": 22
+      },
+      {
+       "team_display_name": "Memphis",
+       "previous_rank": 23
+      }
+     ],
+     "ranks": [
+      {
+       "team_display_name": "Georgia",
+       "trend": "-",
+       "formatted_record": "3-0",
+       "first_place_votes": 35,
+       "rank": 1,
+       "previous_rank": 1,
+       "team_abbreviation": "UGA",
+       "team_url": "https://www.espn.com/college-football/team/_/id/61/georgia-bulldogs",
+       "team_logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png",
+       "points": 1350
+      },
+      {
+       "team_display_name": "Texas",
+       "trend": "-",
+       "formatted_record": "4-0",
+       "first_place_votes": 18,
+       "rank": 2,
+       "previous_rank": 2,
+       "team_abbreviation": "TEX",
+       "team_url": "https://www.espn.com/college-football/team/_/id/251/texas-longhorns",
+       "team_logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png",
+       "points": 1324
+      }
+     ],
+     "name": "AFCA Coaches Poll",
+     "short_name": "AFCA Coaches Poll",
+     "id": 2,
+     "others": [
+      {
+       "team_display_name": "Washington State",
+       "points": 94
+      },
+      {
+       "team_display_name": "Indiana",
+       "points": 67
+      }
+     ],
+     "selected": false
+    }
+   ],
+   "rankingFilters": [
+    {
+     "value": "all",
+     "label": "All",
+     "href": "/college-football/rankings/_/week/5/year/2024/seasontype/2",
+     "selected": true
+    },
+    {
+     "label": "Playoff Picture",
+     "href": "http://espn.go.com/college-football/playoffPicture",
+     "selected": false
+    },
+    {
+     "value": 21,
+     "label": "CFP Rankings",
+     "href": "/college-football/rankings/_/poll/21/week/5/year/2024/seasontype/2",
+     "selected": false
+    }
+   ],
+   "seasonFilters": [
+    {
+     "label": "2026",
+     "href": "/college-football/rankings/_/week/1/year/2026/seasontype/3",
+     "selected": false
+    },
+    {
+     "label": "2025",
+     "href": "/college-football/rankings/_/week/1/year/2025/seasontype/3",
+     "selected": false
+    }
+   ],
+   "weekFilters": [
+    {
+     "label": "Preseason",
+     "href": "/college-football/rankings/_/week/1/year/2024/seasontype/2",
+     "selected": false
+    },
+    {
+     "label": "Week 2",
+     "href": "/college-football/rankings/_/week/2/year/2024/seasontype/2",
+     "selected": false
+    }
+   ]
+  },
+  "og_type": "website",
+  "canonical": "/college-football/rankings"
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "sports": [
+  {
+   "id": "70",
+   "leagues": [
+    {
+     "abbreviation": "NHL",
+     "id": "90",
+     "name": "National Hockey League",
+     "season": {
+      "displayName": "2026-27",
+      "year": 2027
+     },
+     "shortName": "NHL",
+     "slug": "nhl",
+     "teams": [
+      {
+       "team": {
+        "abbreviation": "ANA",
+        "alternateColor": "000000",
+        "color": "fc4c02",
+        "displayName": "Anaheim Ducks",
+        "id": "25",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/nhl/team/_/name/ana/anaheim-ducks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/nhl/team/roster/_/name/ana/anaheim-ducks",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Anaheim",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/ana.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/ana.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/ana.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Ducks",
+        "nickname": "Anaheim",
+        "shortDisplayName": "Ducks",
+        "slug": "anaheim-ducks",
+        "uid": "s:70~l:90~t:25"
+       }
+      },
+      {
+       "team": {
+        "abbreviation": "BOS",
+        "alternateColor": "fdb71a",
+        "color": "231f20",
+        "displayName": "Boston Bruins",
+        "id": "1",
+        "isActive": true,
+        "isAllStar": false,
+        "links": [
+         {
+          "href": "https://www.espn.com/nhl/team/_/name/bos/boston-bruins",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "clubhouse",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Clubhouse",
+          "text": "Clubhouse"
+         },
+         {
+          "href": "https://www.espn.com/nhl/team/roster/_/name/bos/boston-bruins",
+          "isExternal": false,
+          "isHidden": false,
+          "isPremium": false,
+          "language": "en-US",
+          "rel": [
+           "roster",
+           "desktop",
+           "team"
+          ],
+          "shortText": "Roster",
+          "text": "Roster"
+         }
+        ],
+        "location": "Boston",
+        "logos": [
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500/bos.png",
+          "rel": [
+           "full",
+           "default"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/bos.png",
+          "rel": [
+           "full",
+           "dark"
+          ],
+          "width": 500
+         },
+         {
+          "alt": "",
+          "height": 500,
+          "href": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/bos.png",
+          "rel": [
+           "full",
+           "scoreboard",
+           "dark"
+          ],
+          "width": 500
+         }
+        ],
+        "name": "Bruins",
+        "nickname": "Boston",
+        "shortDisplayName": "Bruins",
+        "slug": "boston-bruins",
+        "uid": "s:70~l:90~t:1"
+       }
+      }
+     ],
+     "uid": "s:70~l:90",
+     "year": 2027
+    }
+   ],
+   "name": "Ice Hockey",
+   "slug": "hockey",
+   "uid": "s:70"
+  }
+ ]
+}

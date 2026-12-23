@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [CEBL fixtures](#cebl-fixtures)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -21,3 +22,13 @@ Source: the maintainers' captures of 2026-10-12, host
 
 The Stats Hub page chunk (`/_next/static/chunks/app/league-leaders/page-<hash>.js`) holds the header key; the runtime
 reads it from there and a test fails if any fixture holds the key.
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `player_gamelog.json` | `cebl_player_gamelog(player_id=570965, season=2025)` |

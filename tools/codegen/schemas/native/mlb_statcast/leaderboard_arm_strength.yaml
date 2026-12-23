@@ -53,28 +53,28 @@ columns:
   type: numeric
   description: "Arm 1b."
 - name: arm_2b
-  type: character
+  type: numeric
   description: "Arm 2b."
 - name: arm_3b
-  type: character
+  type: numeric
   description: "Arm 3b."
 - name: arm_ss
-  type: character
+  type: numeric
   description: "Arm ss."
 - name: arm_lf
-  type: character
+  type: numeric
   description: "Arm lf."
 - name: arm_cf
-  type: character
+  type: numeric
   description: "Arm cf."
 - name: arm_rf
-  type: character
+  type: numeric
   description: "Arm rf."
 - name: arm_inf
-  type: character
+  type: numeric
   description: "Arm inf."
 - name: arm_of
-  type: character
+  type: numeric
   description: "Arm of."
 - name: arm_overall
   type: numeric

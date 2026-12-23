@@ -304,7 +304,7 @@ The roster of a team-season: jersey, names, position, height and birth date.
 | `height_m` | Float64 | Height in meters (1.93). |
 | `position_he` | String | Position in Hebrew. |
 | `position` | String | Position code: PG, G, G-F, F, F-C or C. |
-| `birth_date` | String | Date of birth (public player bio); null when not published. |
+| `birth_date` | Date | Date of birth (public player bio); null when not published. |
 
 **`return_parsed=False`** — the raw body (`dict`): the ASMX body `{"<key>": [row, ...]}` (every value a string) plus `_request` (the op and the wire parameters sent).
 
@@ -719,7 +719,7 @@ Games (schedule and results) of a season filtered by board, round, team and game
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL game id (the ig_ space, e.g. 8888 for a pre-season game). |
-| `game_date` | String | Local Israel date of the game. |
+| `game_date` | Date | Local Israel date of the game. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `home_team_id` | Int64 | Home team-season id (team1 on the wire; verified home against Segev). On external boards (board_id >= 1001) an external-team id (the ig_team_ space), not a team-season. |
 | `away_team_id` | Int64 | Away team-season id (team2 on the wire). On external boards an external-team id. |
@@ -786,7 +786,7 @@ A club's games of a season in external competitions (BoardsEx boards: European c
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL game id (the ig_ space, e.g. 8888 for a pre-season game). |
-| `game_date` | String | Local Israel date of the game. |
+| `game_date` | Date | Local Israel date of the game. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `home_team_id` | Int64 | Home team-season id (team1 on the wire; verified home against Segev). On external boards (board_id >= 1001) an external-team id (the ig_team_ space), not a team-season. |
 | `away_team_id` | Int64 | Away team-season id (team2 on the wire). On external boards an external-team id. |
@@ -838,7 +838,7 @@ Every game of a club in a season, domestic and external, in one frame.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | Int64 | IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL game id (the ig_ space, e.g. 8888 for a pre-season game). |
-| `game_date` | String | Local Israel date of the game. |
+| `game_date` | Date | Local Israel date of the game. |
 | `season` | Int64 | Season END year as an integer (2026 = 2025-26): the host's own cYear, no mapping. |
 | `home_team_id` | Int64 | Home team-season id (team1 on the wire; verified home against Segev). On external boards (board_id >= 1001) an external-team id (the ig_team_ space), not a team-season. |
 | `away_team_id` | Int64 | Away team-season id (team2 on the wire). On external boards an external-team id. |

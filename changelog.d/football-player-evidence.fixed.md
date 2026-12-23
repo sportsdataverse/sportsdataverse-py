@@ -1,0 +1,1 @@
+- **Football:** Show numeric role tokens in validation and recover CFB passer names confirmed by the box. (#1854)

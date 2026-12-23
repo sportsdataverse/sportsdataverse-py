@@ -1,0 +1,130 @@
+{
+ "group": 1,
+ "season_start": 2026,
+ "season_label": "2026/2027",
+ "competition": "PRIMERA FEB",
+ "seasons": [
+  {
+   "season_start": 2026,
+   "label": "2026/2027"
+  },
+  {
+   "season_start": 2025,
+   "label": "2025/2026"
+  }
+ ],
+ "phases": [
+  {
+   "phase_id": 89991,
+   "label": "Liga Regular Único",
+   "selected": true
+  }
+ ],
+ "comp_id": "115",
+ "rounds": [
+  {
+   "round_id": 672419,
+   "label": "Jornada 1(25/09/2026)",
+   "selected": false
+  },
+  {
+   "round_id": 672420,
+   "label": "Jornada 2(02/10/2026)",
+   "selected": false
+  }
+ ],
+ "results_title": "Resultados Jornada 12(18/12/2026)",
+ "next_round_title": "Próxima Jornada 13 27/12/2026",
+ "results": [
+  {
+   "game_id": 2535829,
+   "home_team_id": 1010494,
+   "home_team": "PARTIZÁN DE FUENLABRADA",
+   "away_team_id": 1009713,
+   "away_team": "PALMER BASKET MALLORCA PALMA",
+   "result_text": "91-83",
+   "home_score": 91,
+   "away_score": 83,
+   "status": "played",
+   "date": "2026-12-19",
+   "time": "18:30"
+  },
+  {
+   "game_id": 2535830,
+   "home_team_id": 1009095,
+   "home_team": "CLUB OURENSE BALONCESTO",
+   "away_team_id": 1009716,
+   "away_team": "BUENO ARENAS ALBACETE BASKET",
+   "result_text": "92-99",
+   "home_score": 92,
+   "away_score": 99,
+   "status": "played",
+   "date": "2026-12-19",
+   "time": "19:00"
+  }
+ ],
+ "next_round": [
+  {
+   "game_id": 2535836,
+   "home_team_id": 1008378,
+   "home_team": "INVEREADY ASKATUAK GIPUZKOA",
+   "away_team_id": 1009072,
+   "away_team": "FIBWI MALLORCA BASQUET PALMA",
+   "result_text": "*-*",
+   "home_score": null,
+   "away_score": null,
+   "status": "scheduled",
+   "date": "2026-12-26",
+   "time": "19:00"
+  },
+  {
+   "game_id": 2535837,
+   "home_team_id": 1010493,
+   "home_team": "MOVISTAR ESTUDIANTES",
+   "away_team_id": 1010494,
+   "away_team": "PARTIZÁN DE FUENLABRADA",
+   "result_text": "*-*",
+   "home_score": null,
+   "away_score": null,
+   "status": "scheduled",
+   "date": "2026-12-27",
+   "time": "12:00"
+  }
+ ],
+ "standings": [
+  {
+   "position": 1,
+   "team_id": 1010207,
+   "team": "IBEROLEA PALENCIA",
+   "played": 12,
+   "won": 11,
+   "lost": 1,
+   "points_for": 1015,
+   "points_against": 854,
+   "point_diff": 161,
+   "win_pct": 91.7,
+   "streak": 8,
+   "streak_text": "+8"
+  },
+  {
+   "position": 2,
+   "team_id": 1008797,
+   "team": "CAJASIETE GRAN CANARIA",
+   "played": 12,
+   "won": 10,
+   "lost": 2,
+   "points_for": 1108,
+   "points_against": 916,
+   "point_diff": 192,
+   "win_pct": 83.3,
+   "streak": 6,
+   "streak_text": "+6"
+  }
+ ],
+ "final_standings": [],
+ "_request": {
+  "group": 1,
+  "season": 2027,
+  "season_start": 2026
+ }
+}

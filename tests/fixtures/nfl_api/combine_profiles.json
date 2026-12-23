@@ -1,0 +1,446 @@
+{
+ "combineProfiles": [
+  {
+   "id": "96c7afdb-62c8-4e8b-81c8-817a2ec9bbf9",
+   "year": 2024,
+   "person": {
+    "id": "3200574f-4f40-0916-e834-d5877cceecdd",
+    "displayName": "A.J. Woods",
+    "esbId": "WOO400916",
+    "firstName": "Anthony",
+    "lastName": "Woods",
+    "hometown": "Germantown, MD",
+    "collegeNames": [
+     "Pittsburgh"
+    ]
+   },
+   "armLength": null,
+   "athleticismScore": null,
+   "benchPress": null,
+   "broadJump": null,
+   "bio": null,
+   "collegeClass": "Senior",
+   "draftGrade": null,
+   "draftProjection": "Priority free agent",
+   "fortyYardDash": null,
+   "grade": 5.63,
+   "handSize": null,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/league/god-draft-headshots/2024/3200574f-4f40-0916-e834-d5877cceecdd",
+   "height": 69.0,
+   "nflComparison": null,
+   "overview": "<p>Woods is missing the size and length to stay outside, so he will need to prove that his quickness can override his average speed from the slot. He’s patient from press and has adequate short-area footwork to stay close to most routes. When he falls behind, he’s unlikely to make up the difference against NFL competition. Jump balls can eat him up against receivers with size. Overall, his athletic ability appears to be good enough for consideration, but there might be too many holes for defensive coaches to poke in his game.</p>",
+   "productionScore": null,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": null,
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li><p>Little wasted motion reading and responding to receiver’s release.</p>\n</li>\n<li><p>Quick to find and feel the route in man coverage.</p>\n</li>\n<li><p>Clings tight to bigger bodies and competes hard for space.</p>\n</li>\n<li><p>Adequate short-area footwork to change direction quickly.</p>\n</li>\n<li><p>Has had success on kick and punt cover teams.</p>\n</li>\n</ul>",
+   "tenYardSplit": null,
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li><p>Below-average height and overall length to stay outside.</p>\n</li>\n<li><p>Not enough close-out speed once he falls behind.</p>\n</li>\n<li><p>Gets bodied and beaten on jump balls.</p>\n</li>\n<li><p>Has a tendency to lose cover discipline on gadget plays.</p>\n</li>\n<li><p>Too many missed tackles due to arm tackling angles.</p>\n</li>\n</ul>",
+   "combineAttendance": false,
+   "position": "CB",
+   "positionGroup": "DB",
+   "verticalJump": null,
+   "weight": 186.0
+  },
+  {
+   "id": "649b4613-5832-4372-86d6-13d16377e490",
+   "year": 2024,
+   "person": {
+    "id": "32004241-5223-5889-95d9-0ba3aeeb36ed",
+    "displayName": "AJ Barner",
+    "esbId": "BAR235889",
+    "firstName": "AJ",
+    "lastName": "Barner",
+    "hometown": "Aurora, OH",
+    "collegeNames": [
+     "Michigan",
+     "Indiana"
+    ]
+   },
+   "armLength": 33.375,
+   "athleticismScore": 70.44,
+   "benchPress": null,
+   "broadJump": null,
+   "bio": "<ul><li><strong>2020 (Indiana):</strong> Played in 8 games as a reserve and on special teams (no statistics).</li><li><strong>2021 (Indiana): </strong>Played in 12 games with 1 start (14-162-11.6, TD).</li><li><strong>2022 (Indiana): </strong>Team captain. Played in 10 games with 8 starts (28-199-7.1, 3 TDs).</li><li><strong>2023:</strong> Honorable Mention All-Big Ten Conference. Played in all 15 games with 8 starts for the national champions (22-249-11.3, TD). </li></ul>\n<p><em>-- by Chad Reuter</em></p>",
+   "collegeClass": "Senior",
+   "draftGrade": 70.23,
+   "draftProjection": "Rounds 4-5",
+   "fortyYardDash": null,
+   "grade": 6.1,
+   "handSize": 9.0,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/%7B%7Binstance%7D%7D/god-draft-headshots/2024/32004241-5223-5889-95d9-0ba3aeeb36ed",
+   "height": 78.0,
+   "nflComparison": null,
+   "overview": "<p>In-line tight end who continues improving as a run blocker but is unlikely to offer much as a pass catcher. He was a captain at Indiana before transferring to Michigan, and scouts say he attacks practices and weight training with a single-minded obsession to get better and compete. He's technically sound in the early stages of the run block but needs to improve with his positioning to create better lanes for the runner. He can handle some pass protection but needs to keep improving. Barner's role might be a little limited as a blocking Y tight end with below-average pass-catching traits, but he should earn playing time in the future.</p>",
+   "productionScore": 62.31,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": {
+    "designation": "UNOFFICIAL",
+    "seconds": 4.84
+   },
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Dots defender's frame with crisp under-hook punch.</li>\n<li>Timing and athleticism to succeed with combo blocks.</li>\n<li>Improved with foot chop and block finishing as run blocker.</li>\n<li>Took time, but showed vast improvement in pass pro.</li>\n<li>Provides quarterback a big target as zone-beater.</li>\n<li>Smart scrambler to uncover for moving quarterback.</li>\n</ul>",
+   "tenYardSplit": null,
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Will base up the block rather than work it left or right.</li>\n<li>Hasn't learned to reset his hands for improved sustain.</li>\n<li>Inconsistent locating his landmarks as zone blocker.</li>\n<li>Heavy feet with limited range of influence as pass catcher.</li>\n<li>Average success rate on contested catches.</li>\n</ul>",
+   "combineAttendance": true,
+   "position": "TE",
+   "positionGroup": "TE",
+   "verticalJump": null,
+   "weight": 251.0
+  },
+  {
+   "id": "2f6902d7-01e0-4cdf-8223-c378a65ae1c8",
+   "year": 2024,
+   "person": {
+    "id": "32004341-5315-0132-2201-3aae381c7cc2",
+    "displayName": "Aaron Casey",
+    "esbId": "CAS150132",
+    "firstName": "Aaron",
+    "lastName": "Casey",
+    "hometown": "Douglasville, GA",
+    "collegeNames": [
+     "Indiana"
+    ]
+   },
+   "armLength": 32.75,
+   "athleticismScore": 62.9,
+   "benchPress": {
+    "designation": "OFFICIAL",
+    "repetitions": 16
+   },
+   "broadJump": {
+    "designation": "OFFICIAL",
+    "inches": 117
+   },
+   "bio": null,
+   "collegeClass": "Senior",
+   "draftGrade": 68.49,
+   "draftProjection": "Round 7",
+   "fortyYardDash": {
+    "designation": "OFFICIAL",
+    "seconds": 4.75
+   },
+   "grade": 5.88,
+   "handSize": 9.375,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/%7B%7Binstance%7D%7D/god-draft-headshots/2024/32004341-5315-0132-2201-3aae381c7cc2",
+   "height": 72.875,
+   "nflComparison": null,
+   "overview": "<p>Casey looks like and hits like an NFL inside linebacker but doesn't always seem to see the game like one. The instincts and play recognition fall below par, but the production still stands out. His high number of solo tackles displays an ability to work through blocks and hammer ball-carriers or pass catchers. Casey will take shots downhill when he reads his keys but needs to balance that aggression with more patience to keep from running himself into traffic. He's not the best fit for pass coverage, but he's an instant &quot;yes&quot; for special teams. If he runs well enough, Casey could find a home as a backup inside linebacker and special teams ace.</p>",
+   "productionScore": 70.27,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": {
+    "designation": "UNOFFICIAL",
+    "seconds": 4.69
+   },
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Stuffed the stat sheet with 20 tackles for loss and 78 solo tackles in 2023.</li>\n<li>&quot;Physicality&quot; is the first word that comes to mind when tape comes on.</li>\n<li>Challenges blocks with consistent thump and aggression.</li>\n<li>Takes off to beat blockers and set the edge against play-side zone.</li>\n<li>Plays off the block and powers through runners as a heavy tackler.</li>\n<li>Agility and play strength could create pressure opportunities for him as a blitzer.</li>\n</ul>",
+   "tenYardSplit": {
+    "designation": "UNOFFICIAL",
+    "seconds": 1.59
+   },
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Doesn't display as much as teams might like in the way of instincts or play recognition.</li>\n<li>Needs to stay lighter on his feet when scraping laterally to the ball.</li>\n<li>Drifts down into the trash, getting trapped behind blockers inside.</li>\n<li>Way too many missed tackles due to inconsistent wrap-up technique.</li>\n<li>Below-average awareness and squeeze as a zone defender.</li>\n</ul>",
+   "combineAttendance": true,
+   "position": "LB",
+   "positionGroup": "LB",
+   "verticalJump": {
+    "designation": "OFFICIAL",
+    "inches": 30.0
+   },
+   "weight": 231.0
+  },
+  {
+   "id": "245bcf79-625e-4993-b076-cb8d4d099dea",
+   "year": 2024,
+   "person": {
+    "id": "32004953-4106-9215-25ad-e3a4021a3f62",
+    "displayName": "Adisa Isaac",
+    "esbId": "ISA069215",
+    "firstName": "Adisa",
+    "lastName": "Isaac",
+    "hometown": "Brooklyn, NY",
+    "collegeNames": [
+     "Penn State"
+    ]
+   },
+   "armLength": 33.875,
+   "athleticismScore": 73.31,
+   "benchPress": null,
+   "broadJump": {
+    "designation": "OFFICIAL",
+    "inches": 123
+   },
+   "bio": "<ul><li><strong>2019:</strong> Played in 11 games as a reserve (14 tackles, 3 TFL with 1.5 sacks, FF).</li><li><strong>2020:</strong> Played in 9 contests (13 tackles, 1.5 sacks)&nbsp;</li><li><strong>2021:</strong> Missed the season after suffering a torn Achilles during a summer workout.&nbsp;</li><li><strong>2022:</strong> Third-team All-Big Ten Conference. Led the team with 11 TFL. Started all 13 games (28 tackles, 4 sacks).</li><li><strong>2023:</strong> Second-team All-Big Ten Conference. Led the team with 16 TFL, 7.5 sacks. Started all 13 games (37 tackles, FF).</li></ul>\n<p><em>-- by Chad Reuter</em></p>",
+   "collegeClass": "Senior",
+   "draftGrade": 74.21,
+   "draftProjection": "Round 3",
+   "fortyYardDash": {
+    "designation": "OFFICIAL",
+    "seconds": 4.74
+   },
+   "grade": 6.23,
+   "handSize": 9.625,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/%7B%7Binstance%7D%7D/god-draft-headshots/2024/32004953-4106-9215-25ad-e3a4021a3f62",
+   "height": 76.375,
+   "nflComparison": "Chase Winovich",
+   "overview": "<p>Heady edge prospect combining traits, tools and motor to create playmaking opportunities. Isaac plays with good recognition and awareness of his surroundings both before and after the snap. His snap quickness combines with active hands/feet to help him work his way around blocks at a solid clip. He’s primarily an outside rusher with a decent inside move, but he needs to do a better job of developing counters and learning to work back under at the top of the rush to keep from being redirected. The anchor strength needs improvement to become a more consistent edge setter and rush finisher, but his production, length and motor could eventually earn him a starting job as a 3-4 rush linebacker.</p>",
+   "productionScore": 74.49,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": null,
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": "“He’s a little light but I really like the competitiveness and how he never gives the tackles a break. He’s always through the whistle.” - AFC regional scout",
+   "strengths": "<ul>\n<li>Team captain who leads by example with hard-charging playing style.</li>\n<li>Ultra decisive with good pre-snap awareness of formation and play potential.</li>\n<li>Quick hand strike allows him to separate and chase the play.</li>\n<li>Extended effort and non-stop foot chop bring added production.</li>\n<li>Hustles on efficient angles to short-circuit run plays from the back side.</li>\n<li>Uses two-hand swat and/or effective dip-and-corner to win at the top of the rush.</li>\n<li>Able to hit a sudden slide step to beat the tackle inside.</li>\n</ul>",
+   "tenYardSplit": {
+    "designation": "UNOFFICIAL",
+    "seconds": 1.64
+   },
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Needs to get bigger and stronger in his lower body.</li>\n<li>Average contact balance; pinballs around when working the edges.</li>\n<li>Too committed to outside rush track and will overrun the arc.</li>\n<li>Rush loses momentum when he’s unable to trim the edge.</li>\n<li>Speed-to-power rush challenges might not be enough to beat NFL tackles.</li>\n</ul>",
+   "combineAttendance": true,
+   "position": "EDGE",
+   "positionGroup": "DL",
+   "verticalJump": {
+    "designation": "OFFICIAL",
+    "inches": 34.5
+   },
+   "weight": 247.0
+  },
+  {
+   "id": "fcb093b6-60cd-4cb4-9bd4-e0214fe7add7",
+   "year": 2024,
+   "person": {
+    "id": "32004252-4f24-5049-eb13-626bd8e76a2d",
+    "displayName": "Ahmarean Brown",
+    "esbId": "BRO245049",
+    "firstName": "Ahmarean",
+    "lastName": "Brown",
+    "hometown": "Tampa, FL",
+    "collegeNames": [
+     "South Carolina"
+    ]
+   },
+   "armLength": null,
+   "athleticismScore": null,
+   "benchPress": null,
+   "broadJump": null,
+   "bio": null,
+   "collegeClass": "Senior",
+   "draftGrade": null,
+   "draftProjection": "Priority free agent",
+   "fortyYardDash": null,
+   "grade": 5.65,
+   "handSize": null,
+   "headshot": null,
+   "height": 68.0,
+   "nflComparison": null,
+   "overview": "<p>Brown’s short-area elusiveness can make him a fun watch on receiver screens and jet sweeps. His smallish frame will be an issue for teams concerned with long-term durability, though. He can run with separation speed vertically but isn’t built to win contested catches on any of the three levels. Brown displayed ability as a punt returner in 2022 and he might be pigeonholed as a “gadget guy” and punt returner if he makes a team.</p>",
+   "productionScore": null,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": null,
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Showed impressive speed at pro day.</li>\n<li>Scored 7 touchdowns on 21 catches as deep target at Georgia Tech in 2019.</li>\n<li>Talent as a gadget option for jet sweeps and quick-game throws.</li>\n<li>Very slippery with ability to dart in and out to elude tacklers.</li>\n<li>Able to race around contain as a punt returner.</li>\n</ul>",
+   "tenYardSplit": null,
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Never improved on his freshman production from 2019.</li>\n<li>Smallish frame will make durability a concern.</li>\n<li>Not a winner on contested catches.</li>\n<li>Below-average route runner with small catch radius.</li>\n</ul>",
+   "combineAttendance": false,
+   "position": "WR",
+   "positionGroup": "WR",
+   "verticalJump": null,
+   "weight": 170.0
+  },
+  {
+   "id": "f2c7507f-ac02-4f4e-b8a1-1493d6b0f33e",
+   "year": 2024,
+   "person": {
+    "id": "32005341-4d00-0469-48d8-b13e0a0e9cf3",
+    "displayName": "Andre' Sam",
+    "esbId": "SAM000469",
+    "firstName": "Andre'",
+    "lastName": "Sam",
+    "hometown": "Iowa, LA",
+    "collegeNames": [
+     "LSU",
+     "Marshall",
+     "McNeese State"
+    ]
+   },
+   "armLength": 30.0,
+   "athleticismScore": 60.89,
+   "benchPress": null,
+   "broadJump": {
+    "designation": "OFFICIAL",
+    "inches": 123
+   },
+   "bio": null,
+   "collegeClass": "Senior",
+   "draftGrade": 61.17,
+   "draftProjection": "Priority free agent",
+   "fortyYardDash": {
+    "designation": "OFFICIAL",
+    "seconds": 4.59
+   },
+   "grade": 5.69,
+   "handSize": 9.25,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/%7B%7Binstance%7D%7D/god-draft-headshots/2024/32005341-4d00-0469-48d8-b13e0a0e9cf3",
+   "height": 70.875,
+   "nflComparison": null,
+   "overview": "<p>Unique journey to the draft with 53 career starts over seven years with three different teams. Sam has added substantial weight to his frame since coming into college but is still built more like a cornerback than a safety. He plays with a smooth pedal and solid response time to the quarterback’s eyes and operation from his safety perch. He is more consistent lining up over the slot or playing from split safety alignments, where his attention is much more focused than when he’s digesting the field from single-high. He improved as a tackler as the season wore on, but angles of pursuit might still be an issue. Sam has late-round potential.</p>",
+   "productionScore": 61.48,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": {
+    "designation": "UNOFFICIAL",
+    "seconds": 4.52
+   },
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Mentally tough with a history of overcoming adversity.</li>\n<li>Quick to fill and tackle when he’s playing near the line.</li>\n<li>Substantially reduced missed tackles over second half of last season.</li>\n<li>Triggers quickly when he recognizes play design.</li>\n<li>Trusts eyes and swoops in from high safety to play the football.</li>\n<li>Fairly fluid shifting gears from backpedal to forward drive.</li>\n</ul>",
+   "tenYardSplit": {
+    "designation": "UNOFFICIAL",
+    "seconds": 1.55
+   },
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Fairly average in playing combination routes from back end.</li>\n<li>Gets caught slipping on deepest coverage duties at times.</li>\n<li>Takes subpar angles to the runner from single-high safety.</li>\n<li>Inconsistent open-field tackling turned into touchdowns.</li>\n<li>Will be a 26-year-old rookie.</li>\n</ul>",
+   "combineAttendance": true,
+   "position": "SAF",
+   "positionGroup": "DB",
+   "verticalJump": {
+    "designation": "OFFICIAL",
+    "inches": 36.0
+   },
+   "weight": 191.0
+  },
+  {
+   "id": "6ef77e87-f1de-446e-b548-658032870aaa",
+   "year": 2024,
+   "person": {
+    "id": "3200434f-4b42-2041-d6ea-bb25c63df9ec",
+    "displayName": "Andrew Coker",
+    "esbId": "COK422041",
+    "firstName": "Andrew",
+    "lastName": "Coker",
+    "hometown": "Katy, TX",
+    "collegeNames": [
+     "TCU"
+    ]
+   },
+   "armLength": 34.0,
+   "athleticismScore": 53.86,
+   "benchPress": null,
+   "broadJump": {
+    "designation": "OFFICIAL",
+    "inches": 94
+   },
+   "bio": null,
+   "collegeClass": "Senior",
+   "draftGrade": 59.96,
+   "draftProjection": "Priority free agent",
+   "fortyYardDash": {
+    "designation": "OFFICIAL",
+    "seconds": 5.36
+   },
+   "grade": 5.66,
+   "handSize": 9.5,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/%7B%7Binstance%7D%7D/god-draft-headshots/2024/3200434f-4b42-2041-d6ea-bb25c63df9ec",
+   "height": 78.875,
+   "nflComparison": null,
+   "overview": "<p>Four-year starter as a right tackle prospect with the potential to bump inside to guard. Coker is a decent athlete who can mirror the rush and get out into space in the run game, but his lack of core strength could be an issue. He’s unable to generate much push as a drive blocker and can be driven back into the pocket by a strong bull rush or a leveraged stab move. He plays with pretty good technique and quality hand usage, but sustaining his block and neutralizing NFL power merchants still needs proof of concept. Coker will face an uphill battle as either a tackle or guard.</p>",
+   "productionScore": 54.38,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": null,
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Four-year starter with good size and length.</li>\n<li>Punch is well-timed and he uses active hands through combat.</li>\n<li>Mirrors through engagement with good balance and base.</li>\n<li>Typically utilizes inside hands when fitting up the run block.</li>\n<li>Plays with good timing when working from man to man on combos.</li>\n<li>Smooth skip-pull with adequate speed to lead block in space.</li>\n</ul>",
+   "tenYardSplit": {
+    "designation": "UNOFFICIAL",
+    "seconds": 1.85
+   },
+   "threeConeDrill": {
+    "designation": "OFFICIAL",
+    "seconds": 7.95
+   },
+   "twentyYardShuttle": {
+    "designation": "OFFICIAL",
+    "seconds": 4.93
+   },
+   "weaknesses": "<ul>\n<li>Leaves his feet behind his hands as a run blocker.</li>\n<li>Segmented into run blocks with below-average reactive agility.</li>\n<li>Needs to keep shoulders square longer in pass sets.</li>\n<li>Footwork gets panicky and sloppy when rush heats up.</li>\n<li>Can be too easy to dislodge his anchor with power.</li>\n</ul>",
+   "combineAttendance": true,
+   "position": "OT",
+   "positionGroup": "OL",
+   "verticalJump": {
+    "designation": "OFFICIAL",
+    "inches": 25.5
+   },
+   "weight": 315.0
+  },
+  {
+   "id": "a8cf0d5a-4f24-4e4b-9531-34e9d1cf1ab0",
+   "year": 2024,
+   "person": {
+    "id": "32004d41-5435-4835-373b-a7451d0e7339",
+    "displayName": "Bayron Matos",
+    "esbId": "MAT354835",
+    "firstName": "Bayron",
+    "lastName": "Matos",
+    "hometown": "Santo Domingo, Dominican Republic",
+    "collegeNames": [
+     "University of South Florida",
+     "New Mexico"
+    ]
+   },
+   "armLength": null,
+   "athleticismScore": null,
+   "benchPress": null,
+   "broadJump": null,
+   "bio": null,
+   "collegeClass": null,
+   "draftGrade": null,
+   "draftProjection": "Round 7/PFA",
+   "fortyYardDash": null,
+   "grade": 5.67,
+   "handSize": null,
+   "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/league/god-draft-headshots/2024/32004d41-5435-4835-373b-a7451d0e7339",
+   "height": 79.0,
+   "nflComparison": null,
+   "overview": "<p>Based on his impressive body type, long arms and basketball background, it won’t be a shock if Matos is selected late in this year’s draft even though he never took a snap in a college football game. Matos is a decent athlete, but he’s not as sudden or fluid in his lateral movements as I expected. His pro-day workout featured good protection posture and inside hands with a crisp punch, but he’ll need extensive practice time and coaching to get to where he needs to be as a pro. He’s likely to be stashed on a practice squad early on in his career.</p>",
+   "productionScore": null,
+   "profileAuthor": "Lance Zierlein",
+   "proFortyYardDash": null,
+   "sixtyYardShuttle": null,
+   "sizeScore": null,
+   "sourcesTellUs": null,
+   "strengths": "<ul>\n<li>Built like a superhero with tremendous lean mass and long arms.</li>\n<li>Played basketball at New Mexico and South Florida.</li>\n<li>Possesses adequate tools and elite NFL traits for practice squad potential.</li>\n<li>Throws hands with good pop and tight, inside track in drills.</li>\n</ul>",
+   "tenYardSplit": null,
+   "threeConeDrill": null,
+   "twentyYardShuttle": null,
+   "weaknesses": "<ul>\n<li>Slow getting out of his stance on pull-blocking drills at pro day.</li>\n<li>Sluggish redirecting his weight in mirror drills.</li>\n<li>Will need to improve football strength.</li>\n</ul>",
+   "combineAttendance": false,
+   "position": "G",
+   "positionGroup": "OL",
+   "verticalJump": null,
+   "weight": 313.0
+  }
+ ],
+ "pagination": {
+  "limit": 40,
+  "token": "r-CU0wAAACg="
+ }
+}

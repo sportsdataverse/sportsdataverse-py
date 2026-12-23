@@ -28,7 +28,7 @@ columns:
   type: integer
 - description: ''
   name: birth_date
-  type: character
+  type: date
 - description: ''
   name: birth_place
   type: character

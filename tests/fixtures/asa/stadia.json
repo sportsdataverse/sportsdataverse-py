@@ -1,0 +1,36 @@
+[
+ {
+  "stadium_id": "0x5g6ojM7O",
+  "stadium_name": "Shell Energy Stadium",
+  "capacity": 22039,
+  "year_built": 2012,
+  "roof": false,
+  "turf": false,
+  "street": "2200 Texas Avenue",
+  "city": "Houston",
+  "province": "Texas",
+  "country": "USA",
+  "postal_code": "77590",
+  "latitude": 29.7522,
+  "longitude": -95.3524,
+  "field_x": 115,
+  "field_y": 73
+ },
+ {
+  "stadium_id": "0x5gJZjM7O",
+  "stadium_name": "Chase Stadium",
+  "capacity": 18000,
+  "year_built": 2020,
+  "roof": false,
+  "turf": false,
+  "street": "1350 NW 55th Street",
+  "city": "Fort Lauderdale",
+  "province": "Florida",
+  "country": "USA",
+  "postal_code": "33309",
+  "latitude": 26.1931,
+  "longitude": -80.1611,
+  "field_x": 115,
+  "field_y": 75
+ }
+]

@@ -40,7 +40,7 @@ columns:
   type: character
 - description: ''
   name: period_scores
-  type: character
+  type: list
 - description: ''
   name: home_team_page_id
   type: integer
