@@ -803,7 +803,7 @@ def player_game_splits(
         )
         counted = players.join(counted, on=key, how="left", maintain_order="left")  # the box's players only
     else:
-        counted = counted.with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
+        counted = counted.sort(key).with_columns(pl.lit(None, dtype=pl.Float64).alias("minutes"))
     out = counted.join(
         team.with_columns(pl.col("team_id").cast(pl.Int32)), on="team_id", how="left", maintain_order="left"
     )
