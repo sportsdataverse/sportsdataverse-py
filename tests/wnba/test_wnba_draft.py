@@ -1,11 +1,20 @@
-"""Smoke tests for sportsdataverse.wnba.wnba_draft."""
+"""Tests for sportsdataverse.wnba.wnba_draft and the NBA release helper that shares its parser."""
 
 from __future__ import annotations
 
-import polars as pl
+import json
+import sys
+from pathlib import Path
 
+import polars as pl
+import pytest
+
+from sportsdataverse.nba.nba_draft import helper_nba_draft
 from sportsdataverse.wnba import espn_wnba_draft
+from sportsdataverse.wnba.wnba_draft import helper_wnba_draft
 from tests.conftest import skip_if_no_live
+
+_ESPN_FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "espn"
 
 CORE_COLUMNS: set[str] = {
     "season",
@@ -48,3 +57,74 @@ def test_espn_wnba_draft_raw_returns_dict():
     # ESPN modern endpoint inlines picks at the top level; legacy nests
     # under rounds[].picks. Accept either.
     assert "picks" in raw or "rounds" in raw
+
+
+# --- offline: real ESPN 2024 payloads (tests/fixtures/espn/README.md) ---
+
+
+def _draft_payload(league: str) -> dict:
+    return json.loads((_ESPN_FIXTURES / f"draft_{league}.json").read_text(encoding="utf-8"))
+
+
+def _pick(df: pl.DataFrame, overall: int, *cols: str) -> tuple:
+    return df.filter(pl.col("overall_pick") == overall).select(*cols).row(0)
+
+
+@pytest.mark.parametrize(("league", "rows"), [("wnba", 36), ("nba", 58)])
+def test_release_helper_names_every_team_and_position(league: str, rows: int):
+    """ESPN puts only ids on a pick; the names are in the payload's own ``teams[]`` / ``positions[]``."""
+    helper = helper_wnba_draft if league == "wnba" else helper_nba_draft
+    df = helper(_draft_payload(league), season=2024)
+    assert df.height == rows
+    filled = ["team_uid", "team_location", "team_name", "team_abbreviation", "team_display_name", "team_logo"]
+    filled += ["team_short_display_name", "athlete_position_name", "athlete_position_abbreviation"]
+    assert df.select(filled).null_count().row(0) == (0,) * len(filled)
+
+
+def test_release_helper_reads_the_college_and_leaves_it_null_for_internationals():
+    college = ("college_name", "college_short_name", "college_abbreviation")
+    wnba = helper_wnba_draft(_draft_payload("wnba"), season=2024)
+    assert _pick(wnba, 1, "athlete_display_name", "team_display_name", *college) == (
+        "Caitlin Clark", "Indiana Fever", "Iowa", "Iowa", "IOWA"
+    )  # fmt: skip
+    # pick 9 is a French player: ESPN repeats the country in athlete.team
+    assert _pick(wnba, 9, *college) == (None, None, None)
+    assert wnba["college_name"].null_count() == 6
+
+    nba = helper_nba_draft(_draft_payload("nba"), season=2024)
+    assert _pick(nba, 1, "athlete_display_name", *college) == ("Zaccharie Risacher", None, None, None)
+    assert _pick(nba, 9, "athlete_display_name", "team_abbreviation", *college) == (
+        "Zach Edey", "MEM", "Purdue", "Purdue", "PUR"
+    )  # fmt: skip
+
+
+def test_release_helper_reads_the_trade_note():
+    wnba = helper_wnba_draft(_draft_payload("wnba"), season=2024)
+    assert _pick(wnba, 1, "pick_notes") == (None,)
+    assert _pick(wnba, 8, "pick_notes") == ("From CHI via ATL and LAS",)
+
+
+@pytest.mark.parametrize("helper", [helper_wnba_draft, helper_nba_draft])
+def test_release_helper_refuses_another_years_draft(helper):
+    """ESPN answers the current draft for a season parameter it ignores (``?year=``)."""
+    league = "wnba" if helper is helper_wnba_draft else "nba"
+    with pytest.raises(ValueError, match="draft payload is for 2024, not 2013"):
+        helper(_draft_payload(league), season=2013)
+
+
+def test_live_wrapper_names_the_team_position_and_school(monkeypatch):
+    payload = _draft_payload("wnba")
+
+    class _Response:
+        status_code = 200
+        text = json.dumps(payload)
+
+        @staticmethod
+        def json() -> dict:
+            return payload
+
+    monkeypatch.setattr(sys.modules["sportsdataverse.wnba.wnba_draft"], "download", lambda *a, **k: _Response())
+    df = espn_wnba_draft(season=2024)
+    named = ("team_abbreviation", "team_display_name", "athlete_position_name", "school_name", "school_abbreviation")
+    assert _pick(df, 1, *named) == ("IND", "Indiana Fever", "Point Guard", "Iowa", "IOWA")
+    assert df.select(named).null_count().row(0) == (0,) * len(named)

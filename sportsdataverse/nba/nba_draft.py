@@ -47,6 +47,9 @@ def helper_nba_draft(payload: dict, *, season: int) -> pl.DataFrame:
         ``round``, ``pick``. Empty (zero-column) frame when no picks parse --
         season builders skip empty frames.
 
+    Raises:
+        ValueError: The payload names another draft year than ``season``.
+
     Example:
         Quick start::
 
