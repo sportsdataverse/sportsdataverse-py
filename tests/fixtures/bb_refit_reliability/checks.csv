@@ -1,6 +1,6 @@
 check,league,provider,metric,part,era,seasons,value,result
 placebo,mbb,ESPN,placebo_shooter,total,2003-2013 value from the shot type,8,0.0056,pass
-placebo,mbb,ESPN,placebo_shooter,total,2014-2026 value on every shot,11,-0.0009,pass
+placebo,mbb,ESPN,placebo_shooter,total,2014-2026 value on every shot,13,0.0007,pass
 placebo,mbb,NCAA,placebo_rapm,def,2011-2015,5,-0.0066,pass
 placebo,mbb,NCAA,placebo_rapm,off,2011-2015,5,-0.007,pass
 placebo,mbb,NCAA,placebo_rapm,total,2011-2015,5,-0.0143,pass
@@ -8,22 +8,22 @@ placebo,mbb,NCAA,placebo_rapm,def,2016-2019,4,0.0017,pass
 placebo,mbb,NCAA,placebo_rapm,off,2016-2019,4,-0.0152,pass
 placebo,mbb,NCAA,placebo_rapm,total,2016-2019,4,-0.0264,pass
 placebo,mbb,NCAA,placebo_shooter,total,2016-2019,1,0.0879,pass
-placebo,mbb,NCAA,placebo_rapm,def,2020-2026,5,-0.0059,pass
-placebo,mbb,NCAA,placebo_rapm,off,2020-2026,5,-0.0305,pass
-placebo,mbb,NCAA,placebo_rapm,total,2020-2026,5,-0.0292,pass
-placebo,mbb,NCAA,placebo_shooter,total,2020-2026,5,0.004,pass
+placebo,mbb,NCAA,placebo_rapm,def,2020-2026,7,-0.021,pass
+placebo,mbb,NCAA,placebo_rapm,off,2020-2026,7,-0.0071,pass
+placebo,mbb,NCAA,placebo_rapm,total,2020-2026,7,-0.0098,pass
+placebo,mbb,NCAA,placebo_shooter,total,2020-2026,7,0.004,pass
 placebo,nba,ESPN,placebo_shooter,total,1997-2015 quarter-box lineups,14,-0.012,pass
-placebo,nba,ESPN,placebo_shooter,total,2016-2026 rotation lineups,9,0.0027,pass
+placebo,nba,ESPN,placebo_shooter,total,2016-2026 rotation lineups,11,0.0027,pass
 placebo,nba,NBA Stats,placebo_rapm,def,1997-2015 quarter-box lineups,19,-0.0204,pass
 placebo,nba,NBA Stats,placebo_rapm,off,1997-2015 quarter-box lineups,19,0.0065,pass
 placebo,nba,NBA Stats,placebo_rapm,total,1997-2015 quarter-box lineups,19,-0.006,pass
 placebo,nba,NBA Stats,placebo_shooter,total,1997-2010 a fifth or more of shots unlocated,14,-0.015,pass
-placebo,nba,NBA Stats,placebo_shooter,total,2011-2026 shots located,14,0.0144,pass
-placebo,nba,NBA Stats,placebo_rapm,def,2016-2026 rotation lineups,9,-0.0219,pass
-placebo,nba,NBA Stats,placebo_rapm,off,2016-2026 rotation lineups,9,-0.0131,pass
-placebo,nba,NBA Stats,placebo_rapm,total,2016-2026 rotation lineups,9,0.0061,pass
+placebo,nba,NBA Stats,placebo_shooter,total,2011-2026 shots located,16,0.0281,pass
+placebo,nba,NBA Stats,placebo_rapm,def,2016-2026 rotation lineups,11,-0.0219,pass
+placebo,nba,NBA Stats,placebo_rapm,off,2016-2026 rotation lineups,11,-0.0131,pass
+placebo,nba,NBA Stats,placebo_rapm,total,2016-2026 rotation lineups,11,0.0061,pass
 placebo,wbb,ESPN,placebo_shooter,total,2003-2013 value from the shot type,8,-0.0127,pass
-placebo,wbb,ESPN,placebo_shooter,total,2014-2026 value on every shot,11,-0.0048,pass
+placebo,wbb,ESPN,placebo_shooter,total,2014-2026 value on every shot,13,0.0099,pass
 placebo,wbb,NCAA,placebo_rapm,def,2011-2015,5,-0.0107,pass
 placebo,wbb,NCAA,placebo_rapm,off,2011-2015,5,0.0009,pass
 placebo,wbb,NCAA,placebo_rapm,total,2011-2015,5,-0.0027,pass
@@ -31,19 +31,19 @@ placebo,wbb,NCAA,placebo_rapm,def,2016-2019,4,0.0123,pass
 placebo,wbb,NCAA,placebo_rapm,off,2016-2019,4,0.0029,pass
 placebo,wbb,NCAA,placebo_rapm,total,2016-2019,4,0.0116,pass
 placebo,wbb,NCAA,placebo_shooter,total,2016-2019,1,-0.0066,pass
-placebo,wbb,NCAA,placebo_rapm,def,2020-2026,5,0.0043,pass
-placebo,wbb,NCAA,placebo_rapm,off,2020-2026,5,-0.0034,pass
-placebo,wbb,NCAA,placebo_rapm,total,2020-2026,5,0.0096,pass
-placebo,wbb,NCAA,placebo_shooter,total,2020-2026,5,0.0096,pass
+placebo,wbb,NCAA,placebo_rapm,def,2020-2026,7,0.0043,pass
+placebo,wbb,NCAA,placebo_rapm,off,2020-2026,7,-0.0034,pass
+placebo,wbb,NCAA,placebo_rapm,total,2020-2026,7,0.0068,pass
+placebo,wbb,NCAA,placebo_shooter,total,2020-2026,7,0.0096,pass
 placebo,wnba,ESPN,placebo_shooter,total,1997-2005,4,0.0132,pass
-placebo,wnba,ESPN,placebo_shooter,total,2006-2026,19,-0.0431,pass
+placebo,wnba,ESPN,placebo_shooter,total,2006-2026,21,-0.0329,pass
 placebo,wnba,NBA Stats,placebo_rapm,def,1997-2005,9,-0.0309,pass
 placebo,wnba,NBA Stats,placebo_rapm,off,1997-2005,9,-0.0622,pass
 placebo,wnba,NBA Stats,placebo_rapm,total,1997-2005,9,0.0031,pass
 placebo,wnba,NBA Stats,placebo_shooter,total,1997-2010 a fifth or more of shots unlocated,14,0.017,pass
-placebo,wnba,NBA Stats,placebo_rapm,def,2006-2026,19,0.0298,pass
-placebo,wnba,NBA Stats,placebo_rapm,off,2006-2026,19,-0.0118,pass
-placebo,wnba,NBA Stats,placebo_rapm,total,2006-2026,19,0.0289,pass
-placebo,wnba,NBA Stats,placebo_shooter,total,2011-2026 shots located,14,0.0806,pass
-war range,nba,NBA Stats,war,total,test seasons,0,,not scored
-war range,wnba,NBA Stats,war,total,test seasons,0,,not scored
+placebo,wnba,NBA Stats,placebo_rapm,def,2006-2026,21,0.0298,pass
+placebo,wnba,NBA Stats,placebo_rapm,off,2006-2026,21,0.0031,pass
+placebo,wnba,NBA Stats,placebo_rapm,total,2006-2026,21,0.0285,pass
+placebo,wnba,NBA Stats,placebo_shooter,total,2011-2026 shots located,16,0.0518,pass
+war range,nba,NBA Stats,war,total,test seasons,2,0.5225,too narrow
+war range,wnba,NBA Stats,war,total,test seasons,2,0.6944,too narrow

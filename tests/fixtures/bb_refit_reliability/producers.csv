@@ -195,6 +195,20 @@ nba,2024,published rating,adj_rapm,,,,572,0.9965,3.2828,tested
 nba,2024,published rating,reml_rapm,,,,572,1.0,0.0,tested
 nba,2024,archived 2026-12-05,rapm,1230,242618,0.4471,572,0.9995,0.3188,tested
 nba,2024,fresh parse,rapm,1230,242636,0.4443,572,1.0,0.0,tested
+nba,2025,published possessions,rapm,1230,243747,0.4738,,,,tested
+nba,2025,published rating,rapm,,,,569,1.0,0.0,tested
+nba,2025,published rating,spm,,,,569,1.0,0.0,tested
+nba,2025,published rating,adj_rapm,,,,569,0.9994,0.9936,tested
+nba,2025,published rating,reml_rapm,,,,569,1.0,0.0,tested
+nba,2025,archived 2026-12-05,rapm,1230,243735,0.4755,569,0.9995,0.2208,tested
+nba,2025,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2026,published possessions,rapm,1230,245661,0.4313,,,,tested
+nba,2026,published rating,rapm,,,,582,1.0,0.0,tested
+nba,2026,published rating,spm,,,,582,1.0,0.0,tested
+nba,2026,published rating,adj_rapm,,,,582,0.9996,0.6271,tested
+nba,2026,published rating,reml_rapm,,,,582,1.0,0.0,tested
+nba,2026,archived 2026-12-05,rapm,1230,245661,0.4314,582,1.0,0.0298,tested
+nba,2026,fresh parse,rapm,,,,,,,not tested: no file for this season
 wnba,1997,published possessions,rapm,112,16863,0.5417,,,,tested
 wnba,1997,published rating,rapm,,,,98,0.9994,0.3271,tested
 wnba,1997,published rating,spm,,,,97,0.9998,0.0298,tested
@@ -391,3 +405,17 @@ wnba,2024,published rating,adj_rapm,,,,157,0.9989,0.7501,tested
 wnba,2024,published rating,reml_rapm,,,,157,1.0,0.0,tested
 wnba,2024,archived 2026-12-05,rapm,240,38037,0.4745,157,0.9994,0.2743,tested
 wnba,2024,fresh parse,rapm,240,38038,0.4814,157,1.0,0.0,tested
+wnba,2025,published possessions,rapm,286,44579,0.4327,,,,tested
+wnba,2025,published rating,rapm,,,,181,1.0,0.0,tested
+wnba,2025,published rating,spm,,,,181,1.0,0.0,tested
+wnba,2025,published rating,adj_rapm,,,,181,0.9983,0.9249,tested
+wnba,2025,published rating,reml_rapm,,,,181,1.0,0.0,tested
+wnba,2025,archived 2026-12-05,rapm,286,44589,0.4326,181,0.9994,0.3103,tested
+wnba,2025,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2026,published possessions,rapm,330,52762,0.4495,,,,tested
+wnba,2026,published rating,rapm,,,,238,1.0,0.0,tested
+wnba,2026,published rating,spm,,,,238,1.0,0.0,tested
+wnba,2026,published rating,adj_rapm,,,,238,0.988,4.1813,tested
+wnba,2026,published rating,reml_rapm,,,,238,1.0,0.0,tested
+wnba,2026,archived 2026-12-05,rapm,330,52756,0.4479,238,0.9993,0.2193,tested
+wnba,2026,fresh parse,rapm,,,,,,,not tested: no file for this season
