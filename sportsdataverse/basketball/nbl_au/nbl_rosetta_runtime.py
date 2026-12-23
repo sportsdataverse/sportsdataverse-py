@@ -25,7 +25,9 @@ measured against the live API (2026-10-12):
 * **Scope.** Every row of a scoped route must prove it answers the request, type-strictly
   (a row without the field is refused): the org shortcode, ``season.year``, the match id, the
   team, player or season id. A body for another org, season or entity is an
-  :class:`AssetFetchError`, never an empty frame (:data:`SCOPES`).
+  :class:`AssetFetchError`, never an empty frame (:data:`SCOPES`). One exception: a season's
+  ``matches`` can hold a cross-league exhibition (an NBL club against an NBL1 select side, filed
+  under the NBL preseason); those rows are dropped when the other rows are the asked org's.
 * **Truncated pages.** Rosetta caches a body per path for ``ttlRemaining`` seconds and serves it
   whatever the query string, so a request can receive a page cut by an earlier caller's
   ``limit``. When the runtime supplied the limit (the caller sent none), a row count equal to
@@ -202,12 +204,17 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
         raise NoDataError(f"{where}: Rosetta answered data: [] (an unknown id, org or type, or nothing yet)")
     if not all(isinstance(r, dict) for r in rows):
         raise AssetFetchError(f"{where}: data rows are not objects")
+    if route == "matches" and isinstance(data, list):
+        orgs = [_dig(r, f"season.{_SHORTCODE}") for r in rows]
+        others = set(ORGS) - {groups.get("org")}
+        if sum(o in others for o in orgs) < orgs.count(groups.get("org")):
+            rows = [r for r, o in zip(rows, orgs) if o not in others]
     _scope(where, route, groups, rows)
     if route in PAGING and sent_limit is not None and isinstance(data, list):
         sizes = PAGING[route][1] | {sent_limit}
-        if len(rows) in sizes:
+        if len(data) in sizes:
             raise AssetFetchError(
-                f"{where}: {len(rows)} rows is a page size {sorted(sizes)}: a page cut by a cached request; "
+                f"{where}: {len(data)} rows is a page size {sorted(sizes)}: a page cut by a cached request; "
                 f"retry after the cache entry expires (ttlRemaining={body.get('ttlRemaining')!r}s)"
             )
     return rows
@@ -260,6 +267,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
             params["limit"] = sent_limit = PAGING[route][0]
     headers = {**GATE_HEADERS, **(kwargs.pop("headers", None) or {})}
     body = basketball_runtime._fetch_json(url, params, headers=headers, **kwargs)
-    _check(url, route, groups, body, sent_limit)
+    rows = _check(url, route, groups, body, sent_limit)
+    if isinstance(body["data"], list):
+        body["data"] = rows
     body[REQUEST_KEY] = stamp
     return body

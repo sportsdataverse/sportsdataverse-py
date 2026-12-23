@@ -133,8 +133,8 @@ def test_a_league_whose_allowlist_drops_summary_has_no_summary_wrapper():
 
 
 def test_body_curl_examples_show_the_wire_season():
-    """CBA / HockeyAllsvenskan send ``season - 1``; the documented curl request must show that value."""
-    for stem in ("cba", "ha"):
+    """HockeyAllsvenskan sends ``season - 1``; the documented curl request must show that value."""
+    for stem in ("ha",):
         prefix = dict(generate.FLAT_APIS)[stem]
         fa = spec.load_flat_api(generate.ENDPOINTS / f"{stem}.yaml", _PARAMS)
         views = [

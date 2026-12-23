@@ -569,6 +569,20 @@ def test_a_body_for_another_scope_is_refused_not_emptied(transport, url, fixture
         R._get(f"{HOST}/{url}")
 
 
+def test_a_cross_league_exhibition_is_dropped_from_a_season(transport):
+    """NBL1 2026 holds one NBL preseason game (Brisbane against an NBL1 select side) among its own games."""
+    good = _load("org__matches__in__season__year__type--nbl_2025.json")
+    url = f"{HOST}/nbl/matches/in/season/2026/regular"
+    stray = copy.deepcopy(good["data"][0])
+    stray["season"]["competition"]["league"]["organisation"]["shortcode"] = "nbl1"
+    _answer(transport, {**good, "data": [*good["data"], stray]})
+    assert R._get(url)["data"] == good["data"]
+    stray["season"]["competition"]["league"]["organisation"]["shortcode"] = None  # unproven, not another league
+    _answer(transport, {**good, "data": [*good["data"], stray]})
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+
+
 def test_a_row_missing_the_scope_field_is_refused(transport):
     body = _load("org__standings__year__regular--nbl_2025.json")
     del body["data"][0]["season"]["year"]

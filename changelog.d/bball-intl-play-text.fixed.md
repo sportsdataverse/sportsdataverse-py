@@ -14,3 +14,6 @@
 - **Spain (FEB):** `feb_results` and `feb_standings` read the seasons whose table prints league points, such as Primera
   FEB 2019-20 (`AssetFetchError` before); `feb_standings` gains `league_points`.
 - **Denmark:** one fixture without a date no longer refuses a whole `sportality_schedule` season (2019-20).
+- **BNXT (Belgium and the Netherlands):** a mislabeled period marker no longer refuses a game in `sportpress_game_film`.
+  The docs now say that box scores and plays cover every season from 2021-22.
+- **NBL1:** `nbl_rosetta_matches` drops a cross-league exhibition instead of refusing the season (NBL1 2026).

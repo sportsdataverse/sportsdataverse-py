@@ -786,6 +786,21 @@ def test_an_empty_box_score_is_no_data(site):
         bnxt_pkg.sportpress_game_box(competition_id=COMP, game_id=GAME)
 
 
+def test_a_period_marker_of_the_other_side_does_not_refuse_the_game(site):
+    """Some 2022-23 and 2023-24 games put the home team on every period marker with ``is_home`` false."""
+    film = copy.deepcopy(_full("film__game__competitionId__gameId"))
+    home = next(r["team"] for r in film["data"] if r["is_home"])
+    for r in film["data"]:
+        if r["event_code"] == 1101:
+            r.update(team=home, is_home=False)
+    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+    assert bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME).height == len(film["data"])
+    next(r for r in film["data"] if r["event_code"] == 1000)["is_home"] ^= True  # a shot must be of its own side
+    site(_api(_game_routes(**{f"/film/game/{COMP}/{GAME}": film})))
+    with pytest.raises(AssetFetchError, match="of a team outside"):
+        bnxt_pkg.sportpress_game_film(competition_id=COMP, game_id=GAME)
+
+
 def test_a_film_that_does_not_end_on_the_final_score_is_refused(site):
     film = _full("film__game__competitionId__gameId")
     film["data"] = film["data"][:200]  # a truncated play-by-play
