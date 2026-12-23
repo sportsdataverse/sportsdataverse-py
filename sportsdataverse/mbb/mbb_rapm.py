@@ -1798,14 +1798,15 @@ def pick_ridge_regression(
                 # NOTE (landmine 10): plain multiplication, no JS `zip[.]||0`
                 # NaN-as-falsy coalesce -- see module docstring, landmine 10.
                 combined_adj_eff_pre_prior = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results_pre_prior)) + add_low_volume_adj_rtg
+                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results_pre_prior, strict=True))
+                    + add_low_volume_adj_rtg
                 )
                 adj_eff_err_pre_prior = combined_adj_eff_pre_prior - actual_eff[off_or_def]
 
                 results = use_weak_priors_to_fix_errors[off_or_def](adj_eff_err_pre_prior, results_pre_prior)
 
                 combined_adj_eff = (
-                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results)) + add_low_volume_adj_rtg
+                    sum(p * r for p, r in zip(pct_by_player[off_or_def], results, strict=True)) + add_low_volume_adj_rtg
                 )
                 adj_non_abs_eff_err = combined_adj_eff - actual_eff[off_or_def]
                 adj_eff_err = abs(adj_non_abs_eff_err)
@@ -1818,7 +1819,7 @@ def pick_ridge_regression(
 
                 if not found_lambda:
                     if not_first_step:
-                        diffs = [abs(a - b) for a, b in zip(results, last_attempt["results"])]
+                        diffs = [abs(a - b) for a, b in zip(results, last_attempt["results"], strict=True)]
                         mean_diff = sum(diffs) / len(diffs)
                         # (TS's `tempMaxDiff` companion is computed upstream only to
                         # feed a debug console.log -- deliberately not tracked here.)
@@ -2283,7 +2284,7 @@ def calc_collinearity_diag(weight_matrix: NDArray[np.float64], ctx: RapmPlayerCo
     """
     _, q, vt = np.linalg.svd(weight_matrix, full_matrices=False)
 
-    sorted_q_with_index = sorted(zip(q.tolist(), range(ctx["num_players"])), key=lambda zi: zi[0])
+    sorted_q_with_index = sorted(zip(q.tolist(), range(ctx["num_players"]), strict=True), key=lambda zi: zi[0])
 
     # NOTE (landmine 13): `zip[0] || 0` / `zip[0] || 1` falsy-coalesce --
     # not reachable via either oracle fixture (finite, well-conditioned

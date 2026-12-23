@@ -329,3 +329,30 @@ def test_a_bench_player_seated_twice_leaves_a_flagged_short_stretch(
     )
     with pytest.warns(LineupTotalsWarning, match="0022500595"):
         _rows(game)
+
+
+def test_rotation_missing_trailing_cell_preserves_the_supplied_fields():
+    raw = _raw("0022500232", "gamerotation")
+    team = raw["resultSets"][0]
+    original = parse_rotation_resultsets(raw)[team["name"]][0]
+    team["rowSet"][0].pop()
+    partial = parse_rotation_resultsets(raw)[team["name"]][0]
+    assert partial == {key: original[key] for key in team["headers"][:-1]}
+
+
+def test_prediction_requires_one_coefficient_per_design_column():
+    from dataclasses import replace
+
+    import numpy as np
+
+    from sportsdataverse.nba.nba_model_validation import RidgeRapmModel, predict_points
+    from sportsdataverse.nba.nba_rapm import build_rapm_design
+
+    design, target, _ = build_rapm_design(_build("0022500232")["possessions"])
+    fit = RidgeRapmModel().fit(design, target)
+    expected = np.asarray(design @ fit.coef) + fit.intercept
+    assert expected.shape == target.shape and len(target) > 0
+    np.testing.assert_array_equal(predict_points(design, fit), expected)
+    for bad in (fit.coef[:-1], fit.coef[:, None]):
+        with pytest.raises(ValueError, match="one coefficient"):
+            predict_points(design, replace(fit, coef=bad))

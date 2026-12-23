@@ -958,7 +958,9 @@ def parse_rotation_resultsets(raw_rotation: dict) -> dict[str, list[dict]]:
         row_set: list[list] = rs.get("rowSet") or []
         if not headers or not row_set:
             continue
-        records = [dict(zip(headers, row)) for row in row_set]
+        # Preserve only named, supplied cells. Missing trailing provider
+        # fields remain absent rather than acquiring a fabricated value.
+        records = [dict(zip(headers, row, strict=False)) for row in row_set]
         out[name] = records
     return out
 
