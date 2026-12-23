@@ -1,0 +1,233 @@
+{
+ "type": "rosters",
+ "fetched": 1797995527,
+ "ttlRemaining": 1800,
+ "count": 16,
+ "source": "nxs",
+ "data": [
+  {
+   "jersey_number": "2",
+   "playing_position": "F",
+   "season": {
+    "competition": {
+     "league": {
+      "organisation": {
+       "shortcode": "nbl"
+      }
+     }
+    }
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_transparent": "https://cdn.prod.website-files.com/64a50350adad23f0f1ef8f43/6848c6b2fd4727d1965018a8_Perth%20blk.png",
+    "color_primary": "#d8282f",
+    "color_secondary": "#000000",
+    "gender": null,
+    "team_nickname": "PER",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456",
+    "team_logo_transparent_blurhash": "L8FXME-;1H$*@ZIU~q%M3pIUDOD%"
+   },
+   "player": {
+    "id": "2337cf0e-9ee7-439d-8aec-770b3876368c",
+    "external_id": "506a8485-410d-11f0-8bae-9dbbf7342624",
+    "first_name": "Lat",
+    "last_name": "Mayen",
+    "full_name": "Lat Mayen",
+    "jersey_number": "2",
+    "playing_position": "F",
+    "image": null,
+    "external_player_image": "https://images.dc.connect.sportradar.com/b1sjj/2f12d35e52eb4b5487b1c6bc786ae771?size=800&format=webp",
+    "active": true,
+    "date_of_birth": "1998-08-16",
+    "nationality": null,
+    "height": 206,
+    "weight": 92,
+    "dominant_hand": null,
+    "gender": "MALE",
+    "nationality_code": "AUS",
+    "socials_faceboook": null,
+    "socials_twitter": null,
+    "socials_instagram": null,
+    "socials_tiktok": null,
+    "birthplace": null,
+    "rookie_year": null,
+    "latest_playing_position": "G",
+    "external_player_image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+   }
+  },
+  {
+   "jersey_number": "12",
+   "playing_position": "G",
+   "season": {
+    "competition": {
+     "league": {
+      "organisation": {
+       "shortcode": "nbl"
+      }
+     }
+    }
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_transparent": "https://cdn.prod.website-files.com/64a50350adad23f0f1ef8f43/6848c6b2fd4727d1965018a8_Perth%20blk.png",
+    "color_primary": "#d8282f",
+    "color_secondary": "#000000",
+    "gender": null,
+    "team_nickname": "PER",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456",
+    "team_logo_transparent_blurhash": "L8FXME-;1H$*@ZIU~q%M3pIUDOD%"
+   },
+   "player": {
+    "id": "4bd329eb-e26f-4377-8d9f-718634af1ee3",
+    "external_id": "c2782518-b3d6-11f0-b4a7-dbbbdd6e819b",
+    "first_name": "David",
+    "last_name": "Duke Jnr",
+    "full_name": "David Duke Jnr",
+    "jersey_number": "12",
+    "playing_position": "G",
+    "image": "https://images.dc.connect.sportradar.com/b1sjj/8f253d09169f490c9936be53ebb1ffe7?size=800&format=webp",
+    "external_player_image": "https://images.dc.connect.sportradar.com/b1sjj/8f253d09169f490c9936be53ebb1ffe7?size=800&format=webp",
+    "active": true,
+    "date_of_birth": "1999-10-13",
+    "nationality": null,
+    "height": 193,
+    "weight": null,
+    "dominant_hand": null,
+    "gender": "MALE",
+    "nationality_code": "USA",
+    "socials_faceboook": null,
+    "socials_twitter": null,
+    "socials_instagram": null,
+    "socials_tiktok": null,
+    "birthplace": null,
+    "rookie_year": null,
+    "latest_playing_position": null,
+    "image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4",
+    "external_player_image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+   }
+  },
+  {
+   "jersey_number": "22",
+   "playing_position": "F",
+   "season": {
+    "competition": {
+     "league": {
+      "organisation": {
+       "shortcode": "nbl"
+      }
+     }
+    }
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_transparent": "https://cdn.prod.website-files.com/64a50350adad23f0f1ef8f43/6848c6b2fd4727d1965018a8_Perth%20blk.png",
+    "color_primary": "#d8282f",
+    "color_secondary": "#000000",
+    "gender": null,
+    "team_nickname": "PER",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456",
+    "team_logo_transparent_blurhash": "L8FXME-;1H$*@ZIU~q%M3pIUDOD%"
+   },
+   "player": {
+    "id": "7623e128-1104-45bf-af1e-3f0d93c0c906",
+    "external_id": "768a7234-410d-11f0-a382-2902fc2f936f",
+    "first_name": "Thomas",
+    "last_name": "Gerovich",
+    "full_name": "Thomas Gerovich",
+    "jersey_number": "22",
+    "playing_position": "F",
+    "image": "https://images.dc.connect.sportradar.com/b1sjj/f774988e148048c0bfa2d24e8a642379?size=800&format=webp",
+    "external_player_image": "https://images.dc.connect.sportradar.com/b1sjj/f774988e148048c0bfa2d24e8a642379?size=800&format=webp",
+    "active": true,
+    "date_of_birth": "2004-04-23",
+    "nationality": null,
+    "height": null,
+    "weight": null,
+    "dominant_hand": null,
+    "gender": "MALE",
+    "nationality_code": "AUS",
+    "socials_faceboook": null,
+    "socials_twitter": null,
+    "socials_instagram": null,
+    "socials_tiktok": null,
+    "birthplace": null,
+    "rookie_year": null,
+    "latest_playing_position": "F",
+    "image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4",
+    "external_player_image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+   }
+  },
+  {
+   "jersey_number": "18",
+   "playing_position": "G",
+   "season": {
+    "competition": {
+     "league": {
+      "organisation": {
+       "shortcode": "nbl"
+      }
+     }
+    }
+   },
+   "team": {
+    "id": "bc5327d5-322e-4796-b103-4c3b63869edb",
+    "external_id": "befee10a-410c-11f0-b3f4-1b3c55488bbb",
+    "name": "Perth Wildcats",
+    "team_code": "PER",
+    "team_logo": "https://nxs.nbl.com.au/assets/b6393791-e4fa-4e34-a861-1c6096ab168e.png",
+    "team_logo_transparent": "https://cdn.prod.website-files.com/64a50350adad23f0f1ef8f43/6848c6b2fd4727d1965018a8_Perth%20blk.png",
+    "color_primary": "#d8282f",
+    "color_secondary": "#000000",
+    "gender": null,
+    "team_nickname": "PER",
+    "team_logo_blurhash": "LDH_Pv_N1b?HHrkCTJD%1v?HD456",
+    "team_logo_transparent_blurhash": "L8FXME-;1H$*@ZIU~q%M3pIUDOD%"
+   },
+   "player": {
+    "id": "a02b99c8-0fde-41b1-9ccb-f78d47576d17",
+    "external_id": "e7e4e672-8d64-11f0-8a2c-574375edf1bd",
+    "first_name": "Mason",
+    "last_name": "Jones",
+    "full_name": "Mason Jones",
+    "jersey_number": null,
+    "playing_position": null,
+    "image": "https://images.dc.connect.sportradar.com/b1sjj/0080e87aad9a46b1972a4b8ca84fcca9?size=800&format=webp",
+    "external_player_image": "https://images.dc.connect.sportradar.com/b1sjj/0080e87aad9a46b1972a4b8ca84fcca9?size=800&format=webp",
+    "active": true,
+    "date_of_birth": "1998-07-21",
+    "nationality": null,
+    "height": 193,
+    "weight": null,
+    "dominant_hand": null,
+    "gender": "MALE",
+    "nationality_code": "USA",
+    "socials_faceboook": null,
+    "socials_twitter": null,
+    "socials_instagram": null,
+    "socials_tiktok": null,
+    "birthplace": null,
+    "rookie_year": null,
+    "latest_playing_position": null,
+    "image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4",
+    "external_player_image_blurhash": "L6PZfSi_.AyE_3t7t7R**0o#DgR4"
+   }
+  }
+ ],
+ "_request": {
+  "org": "nbl",
+  "season": 2026,
+  "year": 2025
+ }
+}

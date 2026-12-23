@@ -160,7 +160,7 @@ Player biography: birth, nationality, height, current team and social links.
 | `game_role` | String | Position or staff role, in Spanish: Base (point guard), Escolta (shooting guard), Alero (small forward), Ala-pivot (power forward), Pivot (center); Entrenador (head coach), Segundo Entrenador / Entrenador Ayudante (assistant coach). Null or '' in many rows |
 | `is_license_active` | Boolean | True when the license is active in the current season. |
 | `licensing` | String | License code (for example EUR, JFL); meaning unverified. |
-| `birth_date` | String | Birth date (the API sends DD-MM-YYYY). |
+| `birth_date` | Date | Birth date (the API sends DD-MM-YYYY). |
 | `birth_place` | String | Birth place (town or city) as sent. |
 | `birth_country` | String | Birth country as sent, a Spanish name. |
 | `birth_country_iso` | String | ISO 3166-1 alpha-2 code of the birth country; null for an unseen name. |
@@ -483,7 +483,7 @@ A player's game log for an edition (default: the current one).
 | `match_id` | Int64 | ACB match id of the game. |
 | `round_type` | String | Phase code of the game (LR regular season, PO playoff). |
 | `round_number` | Int64 | Round number within the phase. |
-| `date` | String | Tip-off instant (UTC). |
+| `date` | Datetime | Tip-off instant (UTC). |
 | `home_team_id` | Int64 | Season-team id: one team's entry in one competition edition (4467 = Barça in Liga 2026-27, 4388 = Real Madrid in Liga 2025-26). Changes every season and competition. Joins every `homeTeamId` / `awayTeamId` / `teamId` / `teamEditionId`. Not the club id. |
 | `home_club_id` | Int64 | Club id, stable across seasons and sponsor names (2 = Barça, 9 = Real Madrid, 13 = Valencia Basket): the `clubId` request param and every `homeClubId` / `awayClubId`. |
 | `home_team` | String | Team name that season (sponsor names change) |

@@ -1,0 +1,914 @@
+{
+ "rosters": [
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10403800-517c-7b8c-65a3-c61b95d86123",
+    "abbreviation": "ARI",
+    "fullName": "Arizona Cardinals",
+    "conferenceAbbr": "NFC",
+    "conferenceFullName": "National Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/AZ",
+    "divisionFullName": "NFC West",
+    "league": "National Football League",
+    "location": "Arizona",
+    "nickName": "Cardinals",
+    "venues": [
+     {
+      "id": "00081907-ad83-307e-8d26-209df8e6df50",
+      "name": "State Farm Stadium",
+      "city": "Glendale",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "32004144-4137-3948-a77f-ac8f4d02b20f",
+     "collegeNames": [
+      "Illinois",
+      "Garden City CC"
+     ],
+     "displayName": "Isaiah Adams",
+     "birthDate": "2000-07-21",
+     "firstName": "Isaiah",
+     "commonFirstName": "Isaiah",
+     "esbId": "ADA373948",
+     "gsisId": "00-0039808",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/ule1nyboygcfxxc0qz8l",
+     "height": 76,
+     "internationalExempt": false,
+     "jerseyNumber": "74",
+     "lastName": "Adams",
+     "nflExperience": 0,
+     "position": "G",
+     "positionGroup": "OL",
+     "status": "ACT",
+     "weight": 316,
+     "slug": "isaiah-adams"
+    },
+    {
+     "id": "32004241-4313-3180-7b1e-26db2b1b1ffe",
+     "collegeNames": [
+      "Washington"
+     ],
+     "displayName": "Andre Baccellia",
+     "birthDate": "1997-01-07",
+     "firstName": "Andre",
+     "commonFirstName": "Andre",
+     "esbId": "BAC133180",
+     "gsisId": "00-0035876",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/uaqykjil87rj71rkyz70",
+     "height": 70,
+     "internationalExempt": false,
+     "jerseyNumber": "82",
+     "lastName": "Baccellia",
+     "nflExperience": 2,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "DEV",
+     "weight": 175,
+     "slug": "andre-baccellia"
+    },
+    {
+     "id": "32004241-4e56-1270-3b25-65ca0ebab0df",
+     "collegeNames": [
+      "San Diego State"
+     ],
+     "displayName": "Keshawn Banks",
+     "birthDate": "1999-12-21",
+     "firstName": "Keshawn",
+     "commonFirstName": "Keshawn",
+     "esbId": "BAN561270",
+     "gsisId": "00-0038462",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/psqcg6omspml02ur6jlf",
+     "height": 75,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Banks",
+     "nflExperience": 1,
+     "position": "DE",
+     "positionGroup": "DL",
+     "status": "DEV",
+     "weight": 251,
+     "slug": "keshawn-banks"
+    },
+    {
+     "id": "32005345-4957-7844-37c0-7f661b87396e",
+     "collegeNames": [],
+     "displayName": "Bernhard Seikovits",
+     "birthDate": "1997-07-24",
+     "firstName": "Bernhard",
+     "commonFirstName": "Bernhard",
+     "esbId": "SEI577844",
+     "gsisId": "00-0037020",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/zxycrw3lu1abbqa9bkgh",
+     "height": 77,
+     "internationalExempt": false,
+     "jerseyNumber": "80",
+     "lastName": "Seikovits",
+     "nflExperience": 1,
+     "position": "TE",
+     "positionGroup": "TE",
+     "status": "DEV",
+     "weight": 262,
+     "slug": "bernhard-seikovits"
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10400200-f401-4e53-5175-0974e4f16cf7",
+    "abbreviation": "ATL",
+    "fullName": "Atlanta Falcons",
+    "conferenceAbbr": "NFC",
+    "conferenceFullName": "National Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/ATL",
+    "divisionFullName": "NFC South",
+    "league": "National Football League",
+    "location": "Atlanta",
+    "nickName": "Falcons",
+    "venues": [
+     {
+      "id": "00082076-29a1-1a41-96a5-14b0d14d1317",
+      "name": "Mercedes-Benz Stadium",
+      "city": "Atlanta",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "32004142-4564-3008-2068-183a4c673624",
+     "collegeNames": [
+      "Tennessee"
+     ],
+     "displayName": "Micah Abernathy",
+     "birthDate": "1997-02-10",
+     "firstName": "Micah",
+     "commonFirstName": "Micah",
+     "esbId": "ABE643008",
+     "gsisId": "00-0035098",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/vp6ezokvuuzydfr3v8ae",
+     "height": 72,
+     "internationalExempt": false,
+     "jerseyNumber": "29",
+     "lastName": "Abernathy",
+     "nflExperience": 2,
+     "position": "DB",
+     "positionGroup": "DB",
+     "status": "RES",
+     "weight": 196,
+     "slug": "micah-abernathy"
+    },
+    {
+     "id": "32004148-4f41-5291-1f5d-8a51fd647dfa",
+     "collegeNames": [
+      "SMU"
+     ],
+     "displayName": "Junior Aho",
+     "birthDate": "1999-02-02",
+     "firstName": "Junior",
+     "commonFirstName": "Junior",
+     "esbId": "AHO415291",
+     "gsisId": "00-0039175",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/iue7rvo1keuyltqxespb",
+     "height": 76,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Aho",
+     "nflExperience": 1,
+     "position": "DT",
+     "positionGroup": "DL",
+     "status": "DEV",
+     "weight": 272,
+     "slug": "junior-aho"
+    },
+    {
+     "id": "32004241-5522-6433-b510-a755c3ef0c65",
+     "collegeNames": [
+      "Minnesota",
+      "Houston Christian University"
+     ],
+     "displayName": "Kyler Baugh",
+     "birthDate": "2001-11-28",
+     "firstName": "Kyler",
+     "commonFirstName": "Kyler",
+     "esbId": "BAU226433",
+     "gsisId": "00-0039609",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/eudnrort6lravlzivtxo",
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Baugh",
+     "nflExperience": 0,
+     "position": "DT",
+     "positionGroup": "DL",
+     "status": "DEV",
+     "weight": 305,
+     "slug": "kyler-baugh"
+    },
+    {
+     "id": "3200484f-4425-0493-dbfc-02187ee1253d",
+     "collegeNames": [
+      "Prairie View A&M",
+      "Hinds CC",
+      "Alcorn State"
+     ],
+     "displayName": "KhaDarel Hodge",
+     "birthDate": "1994-01-03",
+     "firstName": "KhaDarel",
+     "commonFirstName": "KhaDarel",
+     "esbId": "HOD250493",
+     "gsisId": "00-0034854",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/mozew14dow474cun5eqp",
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": "12",
+     "lastName": "Hodge",
+     "nflExperience": 5,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "ACT",
+     "weight": 208,
+     "slug": "khadarel-hodge"
+    },
+    {
+     "id": "32004f47-4939-6877-d2a5-2a5dd954e3f4",
+     "collegeNames": [],
+     "displayName": "Kehinde Oginni Hassan",
+     "birthDate": "1999-03-03",
+     "firstName": "Kehinde",
+     "commonFirstName": "Kehinde",
+     "esbId": "OGI396877",
+     "gsisId": "00-0037213",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/lql6bfbmb43izb4prine",
+     "height": 78,
+     "internationalExempt": false,
+     "jerseyNumber": "72",
+     "lastName": "Oginni",
+     "nflExperience": 1,
+     "position": "DL",
+     "positionGroup": "DL",
+     "status": "CUT",
+     "weight": 232,
+     "slug": "kehinde-oginni"
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10400750-259b-33ac-eee3-a3852e83cd1f",
+    "abbreviation": "CAR",
+    "fullName": "Carolina Panthers",
+    "conferenceAbbr": "NFC",
+    "conferenceFullName": "National Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/CAR",
+    "divisionFullName": "NFC South",
+    "league": "National Football League",
+    "location": "Carolina",
+    "nickName": "Panthers",
+    "venues": [
+     {
+      "id": "00081769-78fe-4172-a6d6-395cf0141069",
+      "name": "Bank of America Stadium",
+      "city": "Charlotte",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "32004155-4d02-9663-e388-1aee2167ab0b",
+     "collegeNames": [
+      "Oregon"
+     ],
+     "displayName": "Popo Aumavae",
+     "birthDate": "1999-01-15",
+     "firstName": "Popo",
+     "commonFirstName": "Popo",
+     "esbId": "AUM029663",
+     "gsisId": "00-0039490",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/v2vhg3d9eyyjkbtlsbvy",
+     "height": 75,
+     "internationalExempt": false,
+     "jerseyNumber": "78",
+     "lastName": "Aumavae",
+     "nflExperience": 0,
+     "position": "DT",
+     "positionGroup": "DL",
+     "status": "RES",
+     "weight": 315,
+     "slug": "popo-aumavae"
+    },
+    {
+     "id": "32004241-4929-4159-1b7e-8cea75d377e4",
+     "collegeNames": [
+      "TCU",
+      "Louisiana"
+     ],
+     "displayName": "Emani Bailey",
+     "birthDate": "2001-11-28",
+     "firstName": "Emani",
+     "commonFirstName": "Emani",
+     "esbId": "BAI294159",
+     "gsisId": "00-0039311",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/vkhejipux90mr60rzljm",
+     "height": 67,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Bailey",
+     "nflExperience": 0,
+     "position": "RB",
+     "positionGroup": "RB",
+     "status": "DEV",
+     "weight": 202,
+     "slug": "emani-bailey"
+    },
+    {
+     "id": "32004a4f-4808-8709-6a98-a0831580cc33",
+     "collegeNames": [
+      "Northwestern",
+      "Arizona State",
+      "Vanderbilt"
+     ],
+     "displayName": "Cam Johnson",
+     "birthDate": "1999-04-12",
+     "firstName": "Cam",
+     "commonFirstName": "Cam",
+     "esbId": "JOH088709",
+     "gsisId": "00-0039525",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/ouhws4p8rsdfafopohy7",
+     "height": 72,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Johnson",
+     "nflExperience": 0,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "CUT",
+     "weight": 218,
+     "slug": "cam-johnson-2"
+    },
+    {
+     "id": "32004f4c-4156-5911-c3fa-3718aef04414",
+     "collegeNames": [
+      "Ohio State"
+     ],
+     "displayName": "Praise Olatoke",
+     "birthDate": "2000-06-23",
+     "firstName": "Praise",
+     "commonFirstName": "Praise",
+     "esbId": "OLA565911",
+     "gsisId": "00-0039914",
+     "headshot": null,
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Olatoke",
+     "nflExperience": 0,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "DEV",
+     "weight": 205,
+     "slug": "praise-olatoke"
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10401400-b89b-96e5-55d1-caa7e18de3d8",
+    "abbreviation": "DEN",
+    "fullName": "Denver Broncos",
+    "conferenceAbbr": "AFC",
+    "conferenceFullName": "American Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/DEN",
+    "divisionFullName": "AFC West",
+    "league": "National Football League",
+    "location": "Denver",
+    "nickName": "Broncos",
+    "venues": [
+     {
+      "id": "00085786-61c2-c519-196f-576acb0dcd5f",
+      "name": "Empower Field at Mile High",
+      "city": "Denver",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "32004142-5246-2444-8520-7fc5f4ad93f6",
+     "collegeNames": [
+      "Missouri"
+     ],
+     "displayName": "Kris Abrams-Draine",
+     "birthDate": "2001-10-04",
+     "firstName": "Kris",
+     "commonFirstName": "Kris",
+     "esbId": "ABR462444",
+     "gsisId": "00-0039371",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/hc2oebsxs7vx7ydwiozy",
+     "height": 71,
+     "internationalExempt": false,
+     "jerseyNumber": "31",
+     "lastName": "Abrams-Draine",
+     "nflExperience": 0,
+     "position": "CB",
+     "positionGroup": "DB",
+     "status": "ACT",
+     "weight": 178,
+     "slug": "kris-abrams-draine"
+    },
+    {
+     "id": "32004144-4b34-6075-d3fb-453dad04614a",
+     "collegeNames": [
+      "South Carolina"
+     ],
+     "displayName": "Nate Adkins",
+     "birthDate": "1999-07-09",
+     "firstName": "Nathan",
+     "commonFirstName": "Nate",
+     "esbId": "ADK346075",
+     "gsisId": "00-0038783",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/hedaw0ksq5qdzp9uhe3w",
+     "height": 75,
+     "internationalExempt": false,
+     "jerseyNumber": "45",
+     "lastName": "Adkins",
+     "nflExperience": 2,
+     "position": "TE",
+     "positionGroup": "TE",
+     "status": "ACT",
+     "weight": 252,
+     "slug": "nate-adkins"
+    },
+    {
+     "id": "32004148-4d08-8990-8df4-f46ca7aff75b",
+     "collegeNames": [
+      "Washington"
+     ],
+     "displayName": "Salvon Ahmed",
+     "birthDate": "1998-12-29",
+     "firstName": "Salvon",
+     "commonFirstName": "Salvon",
+     "esbId": "AHM088990",
+     "gsisId": "00-0036020",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/hic7tce2wdcqy01ucjjw",
+     "height": 71,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Ahmed",
+     "nflExperience": 5,
+     "position": "RB",
+     "positionGroup": "RB",
+     "status": "TRD",
+     "weight": 197,
+     "slug": "salvon-ahmed"
+    },
+    {
+     "id": "32004241-4952-5506-1d78-37d56fd4fd51",
+     "collegeNames": [
+      "Fresno State",
+      "Sacramento State"
+     ],
+     "displayName": "Levelle Bailey",
+     "birthDate": "2000-12-04",
+     "firstName": "Levelle",
+     "commonFirstName": "Levelle",
+     "esbId": "BAI525506",
+     "gsisId": "00-0039565",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/bh2dnmiacue2xuedzqdc",
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": "56",
+     "lastName": "Bailey",
+     "nflExperience": 0,
+     "position": "LB",
+     "positionGroup": "LB",
+     "status": "ACT",
+     "weight": 225,
+     "slug": "levelle-bailey"
+    },
+    {
+     "id": "3200434c-4f54-7098-254b-c618e3dcca09",
+     "collegeNames": [
+      "Miami",
+      "Louisville"
+     ],
+     "displayName": "K.J. Cloyd",
+     "birthDate": "2001-02-19",
+     "firstName": "K.J.",
+     "commonFirstName": "K.J.",
+     "esbId": "CLO547098",
+     "gsisId": "00-0039705",
+     "headshot": null,
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Cloyd",
+     "nflExperience": 0,
+     "position": "LB",
+     "positionGroup": "LB",
+     "status": "DEV",
+     "weight": 228,
+     "slug": null
+    },
+    {
+     "id": "32005354-4912-9837-7193-9c8d8376b821",
+     "collegeNames": [
+      "Auburn",
+      "McLennan CC",
+      "Baylor"
+     ],
+     "displayName": "Jarrett Stidham",
+     "birthDate": "1996-08-08",
+     "firstName": "Jarrett",
+     "commonFirstName": "Jarrett",
+     "esbId": "STI129837",
+     "gsisId": "00-0035264",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/uzdn86skeienyyqxyiuw",
+     "height": 75,
+     "internationalExempt": false,
+     "jerseyNumber": "8",
+     "lastName": "Stidham",
+     "nflExperience": 5,
+     "position": "QB",
+     "positionGroup": "QB",
+     "status": "ACT",
+     "weight": 215,
+     "slug": "jarrett-stidham"
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10402120-b0bc-693d-098a-803014096eb0",
+    "abbreviation": "HOU",
+    "fullName": "Houston Texans",
+    "conferenceAbbr": "AFC",
+    "conferenceFullName": "American Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/HOU",
+    "divisionFullName": "AFC South",
+    "league": "National Football League",
+    "location": "Houston",
+    "nickName": "Texans",
+    "venues": [
+     {
+      "id": "00083698-a263-8c18-f063-4dc45196bfef",
+      "name": "NRG Stadium",
+      "city": "Houston",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "3200414b-4541-5291-73e4-84e805a9ffce",
+     "collegeNames": [
+      "Florida State"
+     ],
+     "displayName": "Cam Akers",
+     "birthDate": "1999-06-22",
+     "firstName": "Cam",
+     "commonFirstName": "Cam",
+     "esbId": "AKE415291",
+     "gsisId": "00-0036414",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/dutj0wamu7giwghnmr4m",
+     "height": 70,
+     "internationalExempt": false,
+     "jerseyNumber": "22",
+     "lastName": "Akers",
+     "nflExperience": 4,
+     "position": "RB",
+     "positionGroup": "RB",
+     "status": "TRC",
+     "weight": 217,
+     "slug": "cam-akers"
+    },
+    {
+     "id": "3200414c-5310-7778-36da-c32d1386abd2",
+     "collegeNames": [
+      "Florida Atlantic"
+     ],
+     "displayName": "Azeez Al-Shaair",
+     "birthDate": "1997-08-04",
+     "firstName": "Azeez",
+     "commonFirstName": "Azeez",
+     "esbId": "ALS107778",
+     "gsisId": "00-0035166",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/bugtvs5zdroqjpxhq8hu",
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": "0",
+     "lastName": "Al-Shaair",
+     "nflExperience": 6,
+     "position": "LB",
+     "positionGroup": "LB",
+     "status": "ACT",
+     "weight": 228,
+     "slug": "azeez-al-shaair"
+    },
+    {
+     "id": "3200414e-4323-7308-5fd8-f38ac1e8e110",
+     "collegeNames": [
+      "Clemson"
+     ],
+     "displayName": "Tremayne Anchrum",
+     "birthDate": "1998-06-24",
+     "firstName": "Tremayne",
+     "commonFirstName": "Tremayne",
+     "esbId": "ANC237308",
+     "gsisId": "00-0036437",
+     "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/league/feseaztzo9rf9ysqzmih",
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Anchrum",
+     "nflExperience": 5,
+     "position": "G",
+     "positionGroup": "OL",
+     "status": "DEV",
+     "weight": 314,
+     "slug": "tremayne-anchrum"
+    },
+    {
+     "id": "32004155-5452-9722-6c49-55672c70bcd6",
+     "collegeNames": [
+      "Mississippi State",
+      "East Mississippi JC"
+     ],
+     "displayName": "Denico Autry",
+     "birthDate": "1990-07-15",
+     "firstName": "Denico",
+     "commonFirstName": "Denico",
+     "esbId": "AUT529722",
+     "gsisId": "00-0031254",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/avrrswmjrzes0ggi3bsg",
+     "height": 77,
+     "internationalExempt": false,
+     "jerseyNumber": "96",
+     "lastName": "Autry",
+     "nflExperience": 11,
+     "position": "DE",
+     "positionGroup": "DL",
+     "status": "ACT",
+     "weight": 285,
+     "slug": "denico-autry"
+    },
+    {
+     "id": "32004445-4c44-0817-a646-b67c3fe533fb",
+     "collegeNames": [
+      "Houston",
+      "Independence Comm. College",
+      "Alabama A&M"
+     ],
+     "displayName": "Tank Dell",
+     "birthDate": "1999-10-29",
+     "firstName": "Nathaniel",
+     "commonFirstName": "Tank",
+     "esbId": "DEL440817",
+     "gsisId": "00-0038977",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/nwfuoyhr6o2urgwox2nb",
+     "height": 70,
+     "internationalExempt": false,
+     "jerseyNumber": "3",
+     "lastName": "Dell",
+     "nflExperience": 2,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "RES",
+     "weight": 165,
+     "slug": "tank-dell"
+    },
+    {
+     "id": "32004a41-4e43-9601-3bc3-9d2a327c58fc",
+     "collegeNames": [
+      "South Dakota State"
+     ],
+     "displayName": "Jaxon Janke",
+     "birthDate": "1999-11-10",
+     "firstName": "Jaxon",
+     "commonFirstName": "Jaxon",
+     "esbId": "JAN439601",
+     "gsisId": null,
+     "headshot": null,
+     "height": 75,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Janke",
+     "nflExperience": 0,
+     "position": "WR",
+     "positionGroup": "WR",
+     "status": "DEV",
+     "weight": 210,
+     "slug": null
+    }
+   ]
+  },
+  {
+   "season": 2024,
+   "seasonType": "REG",
+   "team": {
+    "id": "10403300-f235-cf9b-6d3a-2f182be48dd1",
+    "abbreviation": "NO",
+    "fullName": "New Orleans Saints",
+    "conferenceAbbr": "NFC",
+    "conferenceFullName": "National Football Conference",
+    "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/NO",
+    "divisionFullName": "NFC South",
+    "league": "National Football League",
+    "location": "New Orleans",
+    "nickName": "Saints",
+    "venues": [
+     {
+      "id": "00082870-94c7-53ad-b2bf-a1d334cf1512",
+      "name": "Caesars Superdome",
+      "city": "New Orleans",
+      "country": "USA"
+     }
+    ]
+   },
+   "persons": [
+    {
+     "id": "32004142-5215-9741-f276-aebd8758d3ad",
+     "collegeNames": [
+      "Mississippi State"
+     ],
+     "displayName": "Johnathan Abram",
+     "birthDate": "1996-10-25",
+     "firstName": "Johnathan",
+     "commonFirstName": "Johnathan",
+     "esbId": "ABR159741",
+     "gsisId": "00-0035693",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/d2zdaol75a3i4s2sdb4r",
+     "height": 71,
+     "internationalExempt": false,
+     "jerseyNumber": "24",
+     "lastName": "Abram",
+     "nflExperience": 6,
+     "position": "DB",
+     "positionGroup": "DB",
+     "status": "CUT",
+     "weight": 205,
+     "slug": "johnathan-abram"
+    },
+    {
+     "id": "32004144-4504-2937-5d43-1392b15dc292",
+     "collegeNames": [
+      "Stanford"
+     ],
+     "displayName": "Paulson Adebo",
+     "birthDate": "1999-07-03",
+     "firstName": "Saiid",
+     "commonFirstName": "Paulson",
+     "esbId": "ADE042937",
+     "gsisId": "00-0036937",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/yft8adxhq7go3eqd8d9k",
+     "height": 73,
+     "internationalExempt": false,
+     "jerseyNumber": "29",
+     "lastName": "Adebo",
+     "nflExperience": 4,
+     "position": "CB",
+     "positionGroup": "DB",
+     "status": "RES",
+     "weight": 192,
+     "slug": "paulson-adebo"
+    },
+    {
+     "id": "3200414e-4449-0583-df36-6bf7ff57ee76",
+     "collegeNames": [
+      "Indiana",
+      "Mississippi"
+     ],
+     "displayName": "Ryder Anderson",
+     "birthDate": "1998-10-15",
+     "firstName": "Ryder",
+     "commonFirstName": "Ryder",
+     "esbId": "AND490583",
+     "gsisId": "00-0037621",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/jdfbxog0kjbvrxpmekjt",
+     "height": 78,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Anderson",
+     "nflExperience": 2,
+     "position": "DL",
+     "positionGroup": "DL",
+     "status": "DEV",
+     "weight": 280,
+     "slug": "ryder-anderson"
+    },
+    {
+     "id": "3200464c-5509-7161-3ab5-92cf518693f3",
+     "collegeNames": [
+      "Middle Tennessee State"
+     ],
+     "displayName": "Tra Fluellen",
+     "birthDate": "2001-03-22",
+     "firstName": "Travion",
+     "commonFirstName": "Tra",
+     "esbId": "FLU097161",
+     "gsisId": "00-0039959",
+     "headshot": null,
+     "height": 74,
+     "internationalExempt": false,
+     "jerseyNumber": null,
+     "lastName": "Fluellen",
+     "nflExperience": 0,
+     "position": "SAF",
+     "positionGroup": "DB",
+     "status": "DEV",
+     "weight": 210,
+     "slug": null
+    },
+    {
+     "id": "32004b41-4d24-4058-5a3b-01bd39e6a25d",
+     "collegeNames": [
+      "Tennessee",
+      "Hutchinson CC",
+      "Alabama"
+     ],
+     "displayName": "Alvin Kamara",
+     "birthDate": "1995-07-25",
+     "firstName": "Alvin",
+     "commonFirstName": "Alvin",
+     "esbId": "KAM244058",
+     "gsisId": "00-0033906",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/hedvtdbdgdyf4lo5e12p",
+     "height": 70,
+     "internationalExempt": false,
+     "jerseyNumber": "41",
+     "lastName": "Kamara",
+     "nflExperience": 8,
+     "position": "RB",
+     "positionGroup": "RB",
+     "status": "ACT",
+     "weight": 215,
+     "slug": "alvin-kamara"
+    },
+    {
+     "id": "32005241-4d04-3107-b1cd-570007956a91",
+     "collegeNames": [
+      "Wisconsin",
+      "Wisconsin-Stevens Point",
+      "Mid-State Technical College (J.C.)",
+      "Madison Area Technical College"
+     ],
+     "displayName": "Ryan Ramczyk",
+     "birthDate": "1994-04-22",
+     "firstName": "Ryan",
+     "commonFirstName": "Ryan",
+     "esbId": "RAM043107",
+     "gsisId": "00-0033888",
+     "headshot": "https://static.www.nfl.com/image/private/{formatInstructions}/league/oauaar0dbefdcwjksxde",
+     "height": 78,
+     "internationalExempt": false,
+     "jerseyNumber": "71",
+     "lastName": "Ramczyk",
+     "nflExperience": 8,
+     "position": "OT",
+     "positionGroup": "OL",
+     "status": "PUP",
+     "weight": 314,
+     "slug": "ryan-ramczyk"
+    },
+    {
+     "id": "3200534d-5913-2430-a3fd-db172ea62ed7",
+     "collegeNames": [],
+     "displayName": "Charlie Smyth",
+     "birthDate": "2001-06-26",
+     "firstName": "Charlie",
+     "commonFirstName": "Charlie",
+     "esbId": "SMY132430",
+     "gsisId": "00-0039229",
+     "headshot": "https://static.www.nfl.com/image/upload/{formatInstructions}/league/fim3qvizom5q4y8uk6nf",
+     "height": 76,
+     "internationalExempt": false,
+     "jerseyNumber": "39",
+     "lastName": "Smyth",
+     "nflExperience": 0,
+     "position": "K",
+     "positionGroup": "SPEC",
+     "status": "DEV",
+     "weight": 210,
+     "slug": "charlie-smyth"
+    }
+   ]
+  }
+ ],
+ "pagination": {
+  "limit": 40,
+  "token": null
+ }
+}

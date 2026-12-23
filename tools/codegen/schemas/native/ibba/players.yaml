@@ -37,6 +37,6 @@ columns:
   type: character
 - description: ''
   name: birth_date
-  type: character
+  type: date
 kind: dataframe
 schema: ibba_players

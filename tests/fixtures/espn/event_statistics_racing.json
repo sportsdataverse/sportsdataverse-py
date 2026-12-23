@@ -1,0 +1,35 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/statistics?lang=en&region=us",
+ "id": "0",
+ "name": "All Splits",
+ "abbreviation": "TOT",
+ "categories": [
+  {
+   "name": "general",
+   "displayName": "General",
+   "shortDisplayName": "General",
+   "abbreviation": "gen",
+   "summary": "",
+   "stats": [
+    {
+     "name": "laps",
+     "displayName": "Laps",
+     "shortDisplayName": "Laps",
+     "description": "Total race laps",
+     "abbreviation": "LP",
+     "value": 58.0,
+     "displayValue": "58"
+    },
+    {
+     "name": "length",
+     "displayName": "Length",
+     "shortDisplayName": "Length",
+     "description": "Total race length",
+     "abbreviation": "L",
+     "value": 306.0,
+     "displayValue": "306"
+    }
+   ]
+  }
+ ]
+}

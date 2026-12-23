@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [NWSL (StatsPerform SDP) fixtures](#nwsl-statsperform-sdp-fixtures)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -26,3 +27,13 @@ Row arrays are trimmed to three entries. `sdp_stages.json` is a real
 `{"stages": null}` body -- a pure-league season has no stages -- and is kept
 precisely because it is the empty-payload case the parser must survive. Do not
 hand-edit.
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `matchdays.json` | `nwsl_matchdays(season_id='nwsl::Football_Season::0b6761e4701749f593690c0f338da74c')` |

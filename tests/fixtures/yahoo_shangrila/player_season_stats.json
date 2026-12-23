@@ -1,0 +1,77 @@
+{
+ "data": {
+  "players": [
+   {
+    "playerId": "nfl.p.26686",
+    "active": true,
+    "positions": [
+     {
+      "positionId": "TIGHT_END",
+      "name": "Tight End",
+      "abbreviation": "TE"
+     }
+    ],
+    "teamId": "nfl.t.12",
+    "playerSeasonStats": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "team": {
+       "teamId": "nfl.t.12",
+       "abbreviation": "KC"
+      },
+      "stats": [
+       {
+        "statId": "FIELD_GOAL_ATTEMPTS_40_49",
+        "statType": {
+         "statId": "FIELD_GOAL_ATTEMPTS_40_49",
+         "displayName": "Field Goals Attempted (40-49 Yards)",
+         "sortOrder": "DESCENDING",
+         "contextAgnosticAbbreviation": "FGA49",
+         "abbreviation": "FGA49",
+         "statTypeGroup": {
+          "statTypeGroupId": "KICKING",
+          "displayName": "Kicking"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "PASSING_INTERCEPTIONS_PER_GAME",
+        "statType": {
+         "statId": "PASSING_INTERCEPTIONS_PER_GAME",
+         "displayName": "Interceptions per Game",
+         "sortOrder": "DESCENDING",
+         "contextAgnosticAbbreviation": "Int/G",
+         "abbreviation": "Int/G",
+         "statTypeGroup": {
+          "statTypeGroupId": "PASSING",
+          "displayName": "Passing"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "RECEIVING_FIRST_DOWNS",
+        "statType": {
+         "statId": "RECEIVING_FIRST_DOWNS",
+         "displayName": "Receiving First Downs",
+         "sortOrder": "DESCENDING",
+         "contextAgnosticAbbreviation": "1stD",
+         "abbreviation": "1stD",
+         "statTypeGroup": {
+          "statTypeGroupId": "RECEIVING",
+          "displayName": "Receiving"
+         }
+        },
+        "value": "46"
+       }
+      ],
+      "cutType": "TOTAL"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

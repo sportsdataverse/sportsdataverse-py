@@ -19,7 +19,7 @@ columns:
   type: character
 - description: ''
   name: start_time
-  type: character
+  type: datetime
 - description: ''
   name: venue
   type: character

@@ -22,10 +22,10 @@ columns:
   type: character
 - description: ''
   name: start_time
-  type: character
+  type: datetime
 - description: ''
   name: start_time_utc
-  type: character
+  type: datetime
 - description: ''
   name: period
   type: integer

@@ -10,6 +10,24 @@ columns:
 - name: week
   type: integer
   description: Week number of the injury report.
+- name: injuries
+  type: character
+  description: JSON-stringified array of detailed injury objects (empty when not specified).
+- name: injury_status
+  type: character
+  description: Game-status designation (e.g. OUT, DOUBTFUL, QUESTIONABLE).
+- name: practices
+  type: character
+  description: JSON-stringified array of practice-participation notes.
+- name: practice_days
+  type: character
+  description: JSON-stringified array of per-day practice status objects (date, status).
+- name: practice_status
+  type: character
+  description: Most recent practice-participation status (e.g. FULL, LIMITED, DNP).
+- name: position
+  type: character
+  description: Player's position abbreviation (e.g. "DE").
 - name: team_id
   type: character
   description: NFL.com Shield GUID of the player's team.
@@ -40,21 +58,3 @@ columns:
 - name: person_headshot
   type: character
   description: Templated URL of the player's headshot image.
-- name: injuries
-  type: character
-  description: JSON-stringified array of detailed injury objects (empty when not specified).
-- name: injury_status
-  type: character
-  description: Game-status designation (e.g. OUT, DOUBTFUL, QUESTIONABLE).
-- name: practices
-  type: character
-  description: JSON-stringified array of practice-participation notes.
-- name: practice_days
-  type: character
-  description: JSON-stringified array of per-day practice status objects (date, status).
-- name: practice_status
-  type: character
-  description: Most recent practice-participation status (e.g. FULL, LIMITED, DNP).
-- name: position
-  type: character
-  description: Player's position abbreviation (e.g. "DE").

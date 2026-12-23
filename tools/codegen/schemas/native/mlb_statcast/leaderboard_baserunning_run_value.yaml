@@ -32,7 +32,7 @@ columns:
   type: numeric
   description: "Runner runs xb swipe."
 - name: runner_runs_xb_snipe
-  type: integer
+  type: numeric
   description: "Runner runs xb snipe."
 - name: runner_runs_xb_freeze
   type: numeric

@@ -17,7 +17,7 @@ columns:
   type: numeric
   description: "Outs per play."
 - name: rel_league_burst_distance
-  type: integer
+  type: numeric
   description: "Rel league burst distance."
 - name: rel_league_reaction_distance
   type: numeric

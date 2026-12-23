@@ -5,6 +5,7 @@
 - [SHL fixtures (`www.shl.se/api`)](#shl-fixtures-wwwshlseapi)
   - [Truncated route samples (`*.json`)](#truncated-route-samples-json)
   - [Full bodies (`full/`)](#full-bodies-full)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -43,3 +44,13 @@ dtype tests come from these, not from the 3-row samples:
 | `statistics-v2__stats-info__teams_result__iuzqg7dqk9.json` | `https://www.shl.se/api/statistics-v2/stats-info/teams_result?ssgtUuid=iuzqg7dqk9&count=1000` (14 teams) |
 | `statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json` | `https://www.shl.se/api/statistics-v2/stats-info/goalkeepers_summary?ssgtUuid=iuzqg7dqk9&count=1000` (36 goalies) |
 | `statistics-v2__layout-info__directory.json` | **Derived** from `https://www.shl.se/api/statistics-v2/layout-info`, re-fetched 2026-11-04 (754 KB): the first (statnet) item only, its `originalSeasonSeriesGameTypeTeams` list, with every ssgt's `state`, `ssgtUuid`, `gameType`, `season` and `series` (uuid, code, name) kept and the team lists, filters and module lists dropped. All 110 SHL ssgts, 1975/76 to 2026/27. |
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `pbp.json` | `shl_pbp(game_uuid='bdhvuc5tex')` |

@@ -23,7 +23,7 @@ columns:
   type: integer
   description: "Competitive runs (qualifying sprint-speed runs)."
 - name: bolts
-  type: integer
+  type: numeric
   description: "Bolts."
 - name: hp_to_1b
   type: numeric
