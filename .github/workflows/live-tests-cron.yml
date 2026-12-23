@@ -78,9 +78,11 @@ jobs:
       # The REST step conclusion can hide a failure under continue-on-error.
       # Separate markers expose the raw outcome without retrieving any logs.
       - name: Torvik ZIP passed coverage
+        continue-on-error: true
         if: ${{ !cancelled() && steps.torvik.outcome == 'success' }}
         run: echo 'Torvik ZIP passed coverage.' >> "$GITHUB_STEP_SUMMARY"
       - name: Torvik ZIP failed coverage
+        continue-on-error: true
         if: ${{ !cancelled() && steps.torvik.outcome == 'failure' }}
         run: echo 'Torvik ZIP failed coverage. Check the download and parser separately.' >> "$GITHUB_STEP_SUMMARY"
       - name: Run remaining live tests
