@@ -32,3 +32,11 @@ def test_forecasts_do_not_supplant_books_or_fill_a_missing_market():
     line = _pregame_line(BOOKS["401013445"])
     assert line is not None and line[-1] == "Westgate"
     assert _pregame_line(BOOKS["400869211"]) is None
+
+
+def test_core_close_contains_prices_instead_of_points():
+    # The close fields contain -110 and -120 in 401520145. The current period
+    # contains the actual home handicap and game total.
+    assert _pregame_line(BOOKS["401520145"]) == (-0.5, 54.5, True, "current", "ESPN BET")
+    assert _pregame_line(BOOKS["401117496"]) == (-14, None, True, "current", "DraftKings")
+    assert _pregame_line(BOOKS["401112073"]) == (-43, None, True, "current", "DraftKings")

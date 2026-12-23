@@ -1081,5 +1081,89 @@
         }
       }
     }
+  ],
+  "401520145": [
+    {
+      "spread": -0.5,
+      "overUnder": 54.5,
+      "provider": {
+        "name": "ESPN BET",
+        "id": "58"
+      },
+      "homeTeamOdds": {
+        "close": {
+          "pointSpread": {
+            "alternateDisplayValue": "-110",
+            "american": "-110"
+          }
+        },
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-0.5",
+            "american": "-0.5"
+          }
+        }
+      },
+      "close": {
+        "total": {
+          "alternateDisplayValue": "-120",
+          "american": "-120"
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "54.5",
+          "american": "54.5"
+        }
+      }
+    }
+  ],
+  "401117496": [
+    {
+      "spread": -14.0,
+      "overUnder": 7.5,
+      "provider": {
+        "name": "DraftKings",
+        "id": "40"
+      },
+      "homeTeamOdds": {
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-14",
+            "american": "-14"
+          }
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "7.5",
+          "american": "7.5"
+        }
+      }
+    }
+  ],
+  "401112073": [
+    {
+      "spread": -43.0,
+      "overUnder": -1.0,
+      "provider": {
+        "name": "DraftKings",
+        "id": "40"
+      },
+      "homeTeamOdds": {
+        "current": {
+          "pointSpread": {
+            "alternateDisplayValue": "-43",
+            "american": "-43"
+          }
+        }
+      },
+      "current": {
+        "total": {
+          "alternateDisplayValue": "-1",
+          "american": "-1"
+        }
+      }
+    }
   ]
 }

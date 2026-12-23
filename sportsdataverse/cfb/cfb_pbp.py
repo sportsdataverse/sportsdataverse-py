@@ -1058,21 +1058,30 @@ def _book_order(item: dict) -> tuple[int, str]:
     return _PREGAME_BOOKS.index(_book_name(item).casefold()), str(item["provider"].get("id", ""))
 
 
+def _market_points(raw: object) -> float | None:
+    """Reject American prices filed as points in the 2022 and 2023 core archives."""
+    value = _quote_number(raw)
+    return value if value is not None and abs(value) < 100 else None
+
+
 def _book_line(item: dict) -> tuple[float, float | None, bool, str] | None:
     """Read the home handicap, never the odds paid on that handicap."""
     home = item.get("homeTeamOdds")
     home = home if isinstance(home, dict) else {}
     for kind in ("close", "current", "open"):
         quote = home.get(kind)
-        spread = _quote_number(quote.get("pointSpread")) if isinstance(quote, dict) else None
+        spread = _market_points(quote.get("pointSpread")) if isinstance(quote, dict) else None
         if spread is None and kind == "current":
-            spread = _quote_number(item.get("spread"))
+            spread = _market_points(item.get("spread"))
         if spread is None:
             continue
         market = item.get(kind)
-        total = _quote_number(market.get("total")) if isinstance(market, dict) else None
+        total = _market_points(market.get("total")) if isinstance(market, dict) else None
         if total is None and kind == "current":
-            total = _quote_number(item.get("overUnder"))
+            total = _market_points(item.get("overUnder"))
+        # A negative sentinel or an impossible implied team score is no market total.
+        if total is not None and total <= abs(spread):
+            total = None
         return spread, total, spread <= 0, kind
     return None
 

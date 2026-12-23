@@ -24,6 +24,8 @@ def _score(path: Path, game: int, odds: dict) -> pl.DataFrame:
     processor = CFBPlayProcess(gameId=game, join_participants=False, odds_override=odds)
     processor.espn_cfb_pbp(summary=summary)
     processor.run_processing_pipeline()
+    if processor.plays_frame is None:
+        raise ValueError(f"No processed plays for {game}")
     return processor.plays_frame.select("id", "EPA", "wp_before")
 
 
