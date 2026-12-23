@@ -1,0 +1,772 @@
+{
+ "data": {
+  "games": [
+   {
+    "type": "RACE",
+    "season": 2025,
+    "hasPoints": true,
+    "broadcastChannels": [
+     {
+      "name": "ESPN",
+      "abbr": "ESPN"
+     }
+    ],
+    "venue": {
+     "alias": {
+      "path": "/racing/venues/Circuit-Of-The-Americas/"
+     },
+     "displayName": "Circuit of The Americas",
+     "country": "USA",
+     "city": "Austin",
+     "state": "TX",
+     "countryDetails": {
+      "flagImage": [
+       {
+        "url": "https://s.yimg.com/cv/apiv2/default/soccer/flags/wwc/20190412/usa_300x300.png"
+       }
+      ]
+     },
+     "venueImageCropped": [
+      {
+       "width": 460,
+       "height": 324,
+       "url": "https://s.yimg.com/iu/api/res/1.2/B0hHpBU2njtiml0CfQ6IBg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTMyNDt3PTQ2MA--/https://s.yimg.com/cv/apiv2/sports/tracks/f1/circuit_of_the_americas_us.gif"
+      }
+     ]
+    },
+    "raceId": "motorsports.g.2480",
+    "poleWinner": {
+     "playerId": "motorsports.p.12",
+     "displayName": "Max Verstappen",
+     "alias": {
+      "path": "/racing/drivers/Max-Verstappen-12/"
+     },
+     "shortDisplayName": "M. Verstappen",
+     "car": {
+      "owner": "Red Bull Racing",
+      "number": 1,
+      "engine": "Tag Heuer",
+      "model": "Red Bull RB13"
+     },
+     "driverRaceResults": [
+      {
+       "qualifyingTime": null,
+       "qualifyingSpeed": null,
+       "time": "1:34:00.161",
+       "fastestLapTime": "1:37.991",
+       "status": "RUNNING"
+      }
+     ],
+     "team": {
+      "teamLogo": {
+       "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+      }
+     },
+     "suggestedHeadshot": null
+    },
+    "displayName": "United States Grand Prix",
+    "lapsCompleted": 56,
+    "distanceKm": "496.85",
+    "laps": 56,
+    "league": {
+     "sport": {
+      "name": "Auto Racing"
+     },
+     "name": "Formula 1",
+     "fullName": "motorsports.l.f1",
+     "shortName": "F1"
+    },
+    "raceWinner": {
+     "playerId": "motorsports.p.12",
+     "displayName": "Max Verstappen",
+     "alias": {
+      "path": "/racing/drivers/Max-Verstappen-12/"
+     },
+     "shortDisplayName": "M. Verstappen",
+     "car": {
+      "owner": "Red Bull Racing",
+      "number": 1,
+      "engine": "Tag Heuer",
+      "model": "Red Bull RB13"
+     },
+     "driverRaceResults": [
+      {
+       "qualifyingTime": null,
+       "qualifyingSpeed": null,
+       "time": "1:34:00.161",
+       "fastestLapTime": "1:37.991",
+       "status": "RUNNING"
+      }
+     ],
+     "team": {
+      "teamLogo": {
+       "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+      }
+     },
+     "suggestedHeadshot": null
+    },
+    "distanceMi": "308.73",
+    "alias": {
+     "url": "https://sports.yahoo.com/f1/races/united-states-grand-prix-2025-2480/"
+    },
+    "startTime": "2025-10-19T14:00:00-05:00",
+    "results": [
+     {
+      "startingPos": 1,
+      "laps": 56,
+      "points": 25,
+      "bonusPoints": 0,
+      "driver": {
+       "playerId": "motorsports.p.12",
+       "displayName": "Max Verstappen",
+       "alias": {
+        "path": "/racing/drivers/Max-Verstappen-12/"
+       },
+       "shortDisplayName": "M. Verstappen",
+       "car": {
+        "owner": "Red Bull Racing",
+        "number": 1,
+        "engine": "Tag Heuer",
+        "model": "Red Bull RB13"
+       },
+       "driverRaceResults": [
+        {
+         "qualifyingTime": null,
+         "qualifyingSpeed": null,
+         "time": "1:34:00.161",
+         "fastestLapTime": "1:37.991",
+         "status": "RUNNING"
+        }
+       ],
+       "team": {
+        "teamLogo": {
+         "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+        }
+       },
+       "suggestedHeadshot": null
+      },
+      "lapsLed": 56,
+      "qualifyingTime": null,
+      "place": 1,
+      "qualifyingSpeed": null,
+      "time": "1:34:00.161"
+     },
+     {
+      "startingPos": 2,
+      "laps": 56,
+      "points": 18,
+      "bonusPoints": 0,
+      "driver": {
+       "playerId": "motorsports.p.1550",
+       "displayName": "Lando Norris",
+       "alias": {
+        "path": "/racing/drivers/Lando-Norris-1550/"
+       },
+       "shortDisplayName": "L. Norris",
+       "car": {
+        "owner": "McLaren",
+        "number": 4,
+        "engine": "Mercedes AMG F1 M16",
+        "model": "McLaren MCL39"
+       },
+       "driverRaceResults": [
+        {
+         "qualifyingTime": null,
+         "qualifyingSpeed": null,
+         "time": "7.959",
+         "fastestLapTime": "1:37.620",
+         "status": "RUNNING"
+        }
+       ],
+       "team": {
+        "teamLogo": {
+         "url": "https://s.yimg.com/xe/f1/teams/mclaren.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/xe/f1/teams/mclaren_wbg.png"
+        }
+       },
+       "suggestedHeadshot": null
+      },
+      "lapsLed": 0,
+      "qualifyingTime": null,
+      "place": 2,
+      "qualifyingSpeed": null,
+      "time": "7.959"
+     }
+    ],
+    "practiceSessions": [
+     {
+      "type": "FIRST_FREE_PRACTICE",
+      "startDate": "2025-10-17-05:00",
+      "startTime": "2025-10-17T12:30:00-05:00",
+      "status": "FINAL",
+      "results": [
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.1550",
+         "displayName": "Lando Norris",
+         "alias": {
+          "path": "/racing/drivers/Lando-Norris-1550/"
+         },
+         "shortDisplayName": "L. Norris",
+         "car": {
+          "owner": "McLaren",
+          "number": 4,
+          "engine": "Mercedes AMG F1 M16",
+          "model": "McLaren MCL39"
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "1.758",
+           "fastestLapTime": "1:33.294",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/mclaren.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/mclaren_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 1,
+        "fastestLapTime": "1:33.294",
+        "laps": 23
+       },
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.13",
+         "displayName": "Nico Hulkenberg",
+         "alias": {
+          "path": "/racing/drivers/Nico-Hulkenberg-13/"
+         },
+         "shortDisplayName": "N. Hulkenberg",
+         "car": {
+          "owner": "Audi F1 Team",
+          "number": 27,
+          "engine": "Ferrari 061",
+          "model": "Sauber C36"
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "0.255",
+           "fastestLapTime": "0.255",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/kicksauber.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/kicksauber_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 2,
+        "fastestLapTime": "0.255",
+        "laps": 24
+       }
+      ]
+     }
+    ],
+    "qualifyingSessions": [
+     {
+      "type": "QUALIFIERS_SESSION_1",
+      "startDate": "2025-10-18-05:00",
+      "startTime": "2025-10-18T16:00:00-05:00",
+      "status": "FINAL",
+      "results": [
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.12",
+         "displayName": "Max Verstappen",
+         "alias": {
+          "path": "/racing/drivers/Max-Verstappen-12/"
+         },
+         "shortDisplayName": "M. Verstappen",
+         "car": {
+          "owner": "Red Bull Racing",
+          "number": 1,
+          "engine": "Tag Heuer",
+          "model": "Red Bull RB13"
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "0",
+           "fastestLapTime": "1:33.207",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 1,
+        "fastestLapTime": "1:33.207",
+        "laps": 6
+       },
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.1490",
+         "displayName": "George Russell",
+         "alias": {
+          "path": "/racing/drivers/George-Russell-1490/"
+         },
+         "shortDisplayName": "G. Russell",
+         "car": {
+          "owner": "Mercedes AMG Motorsport",
+          "number": 63,
+          "engine": "Mercedes M08 EQ Power+",
+          "model": "Mercedes F1 W08 EQ Power+"
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "0",
+           "fastestLapTime": "1:33.311",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/mercedes.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/mercedes_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 2,
+        "fastestLapTime": "1:33.311",
+        "laps": 7
+       }
+      ]
+     },
+     {
+      "type": "QUALIFIERS_SESSION_2",
+      "startDate": "2025-10-18-05:00",
+      "startTime": "2025-10-18T16:25:00-05:00",
+      "status": "FINAL",
+      "results": [
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.12",
+         "displayName": "Max Verstappen",
+         "alias": {
+          "path": "/racing/drivers/Max-Verstappen-12/"
+         },
+         "shortDisplayName": "M. Verstappen",
+         "car": {
+          "owner": "Red Bull Racing",
+          "number": 1,
+          "engine": "Tag Heuer",
+          "model": "Red Bull RB13"
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "0",
+           "fastestLapTime": "1:32.701",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 1,
+        "fastestLapTime": "1:32.701",
+        "laps": 9
+       },
+       {
+        "points": 0,
+        "bonusPoints": 0,
+        "driver": {
+         "playerId": "motorsports.p.1478",
+         "displayName": "Charles Leclerc",
+         "alias": {
+          "path": "/racing/drivers/Charles-Leclerc-1478/"
+         },
+         "shortDisplayName": "C. Leclerc",
+         "car": {
+          "owner": "Ferrari",
+          "number": 16,
+          "engine": "",
+          "model": ""
+         },
+         "driverRaceResults": [
+          {
+           "qualifyingTime": null,
+           "qualifyingSpeed": null,
+           "time": "0",
+           "fastestLapTime": "1:32.869",
+           "status": "RUNNING"
+          }
+         ],
+         "team": {
+          "teamLogo": {
+           "url": "https://s.yimg.com/xe/f1/teams/ferrari.png"
+          },
+          "teamLogoWhite": {
+           "url": "https://s.yimg.com/xe/f1/teams/ferrari_wbg.png"
+          }
+         },
+         "suggestedHeadshot": null
+        },
+        "place": 2,
+        "fastestLapTime": "1:32.869",
+        "laps": 11
+       }
+      ]
+     }
+    ],
+    "sprint": {
+     "qualifyingSessions": [
+      {
+       "type": "SPRINT_SHOOTOUT_Q1",
+       "startDate": "2025-10-17-05:00",
+       "startTime": "2025-10-17T16:30:00-05:00",
+       "status": "FINAL",
+       "results": [
+        {
+         "points": 0,
+         "bonusPoints": 0,
+         "driver": {
+          "playerId": "motorsports.p.1550",
+          "displayName": "Lando Norris",
+          "alias": {
+           "path": "/racing/drivers/Lando-Norris-1550/"
+          },
+          "shortDisplayName": "L. Norris",
+          "car": {
+           "owner": "McLaren",
+           "number": 4,
+           "engine": "Mercedes AMG F1 M16",
+           "model": "McLaren MCL39"
+          },
+          "driverRaceResults": [
+           {
+            "qualifyingTime": null,
+            "qualifyingSpeed": null,
+            "time": "0",
+            "fastestLapTime": "1:33.224",
+            "status": "RUNNING"
+           }
+          ],
+          "team": {
+           "teamLogo": {
+            "url": "https://s.yimg.com/xe/f1/teams/mclaren.png"
+           },
+           "teamLogoWhite": {
+            "url": "https://s.yimg.com/xe/f1/teams/mclaren_wbg.png"
+           }
+          },
+          "suggestedHeadshot": null
+         },
+         "place": 1,
+         "fastestLapTime": "1:33.224",
+         "laps": 6
+        },
+        {
+         "points": 0,
+         "bonusPoints": 0,
+         "driver": {
+          "playerId": "motorsports.p.12",
+          "displayName": "Max Verstappen",
+          "alias": {
+           "path": "/racing/drivers/Max-Verstappen-12/"
+          },
+          "shortDisplayName": "M. Verstappen",
+          "car": {
+           "owner": "Red Bull Racing",
+           "number": 1,
+           "engine": "Tag Heuer",
+           "model": "Red Bull RB13"
+          },
+          "driverRaceResults": [
+           {
+            "qualifyingTime": null,
+            "qualifyingSpeed": null,
+            "time": "0",
+            "fastestLapTime": "1:33.363",
+            "status": "RUNNING"
+           }
+          ],
+          "team": {
+           "teamLogo": {
+            "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+           },
+           "teamLogoWhite": {
+            "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+           }
+          },
+          "suggestedHeadshot": null
+         },
+         "place": 2,
+         "fastestLapTime": "1:33.363",
+         "laps": 6
+        }
+       ]
+      },
+      {
+       "type": "SPRINT_SHOOTOUT_Q2",
+       "startDate": "2025-10-17-05:00",
+       "startTime": "2025-10-17T16:49:00-05:00",
+       "status": "FINAL",
+       "results": [
+        {
+         "points": 0,
+         "bonusPoints": 0,
+         "driver": {
+          "playerId": "motorsports.p.1550",
+          "displayName": "Lando Norris",
+          "alias": {
+           "path": "/racing/drivers/Lando-Norris-1550/"
+          },
+          "shortDisplayName": "L. Norris",
+          "car": {
+           "owner": "McLaren",
+           "number": 4,
+           "engine": "Mercedes AMG F1 M16",
+           "model": "McLaren MCL39"
+          },
+          "driverRaceResults": [
+           {
+            "qualifyingTime": null,
+            "qualifyingSpeed": null,
+            "time": "0",
+            "fastestLapTime": "1:33.033",
+            "status": "RUNNING"
+           }
+          ],
+          "team": {
+           "teamLogo": {
+            "url": "https://s.yimg.com/xe/f1/teams/mclaren.png"
+           },
+           "teamLogoWhite": {
+            "url": "https://s.yimg.com/xe/f1/teams/mclaren_wbg.png"
+           }
+          },
+          "suggestedHeadshot": null
+         },
+         "place": 1,
+         "fastestLapTime": "1:33.033",
+         "laps": 3
+        },
+        {
+         "points": 0,
+         "bonusPoints": 0,
+         "driver": {
+          "playerId": "motorsports.p.12",
+          "displayName": "Max Verstappen",
+          "alias": {
+           "path": "/racing/drivers/Max-Verstappen-12/"
+          },
+          "shortDisplayName": "M. Verstappen",
+          "car": {
+           "owner": "Red Bull Racing",
+           "number": 1,
+           "engine": "Tag Heuer",
+           "model": "Red Bull RB13"
+          },
+          "driverRaceResults": [
+           {
+            "qualifyingTime": null,
+            "qualifyingSpeed": null,
+            "time": "0",
+            "fastestLapTime": "1:33.163",
+            "status": "RUNNING"
+           }
+          ],
+          "team": {
+           "teamLogo": {
+            "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+           },
+           "teamLogoWhite": {
+            "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+           }
+          },
+          "suggestedHeadshot": null
+         },
+         "place": 2,
+         "fastestLapTime": "1:33.163",
+         "laps": 3
+        }
+       ]
+      }
+     ],
+     "type": "SPRINT",
+     "startDate": "2025-10-18-05:00",
+     "startTime": "2025-10-18T12:00:00-05:00",
+     "status": "FINAL",
+     "results": [
+      {
+       "points": 8,
+       "bonusPoints": 0,
+       "driver": {
+        "playerId": "motorsports.p.12",
+        "displayName": "Max Verstappen",
+        "alias": {
+         "path": "/racing/drivers/Max-Verstappen-12/"
+        },
+        "shortDisplayName": "M. Verstappen",
+        "car": {
+         "owner": "Red Bull Racing",
+         "number": 1,
+         "engine": "Tag Heuer",
+         "model": "Red Bull RB13"
+        },
+        "driverRaceResults": [
+         {
+          "qualifyingTime": null,
+          "qualifyingSpeed": null,
+          "time": "37:58.229",
+          "fastestLapTime": "1:36.527",
+          "status": "RUNNING"
+         }
+        ],
+        "team": {
+         "teamLogo": {
+          "url": "https://s.yimg.com/xe/f1/teams/redbull.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/xe/f1/teams/redbull_wbg.png"
+         }
+        },
+        "suggestedHeadshot": null
+       },
+       "place": 1,
+       "fastestLapTime": "1:36.527",
+       "laps": 19
+      },
+      {
+       "points": 7,
+       "bonusPoints": 0,
+       "driver": {
+        "playerId": "motorsports.p.1490",
+        "displayName": "George Russell",
+        "alias": {
+         "path": "/racing/drivers/George-Russell-1490/"
+        },
+        "shortDisplayName": "G. Russell",
+        "car": {
+         "owner": "Mercedes AMG Motorsport",
+         "number": 63,
+         "engine": "Mercedes M08 EQ Power+",
+         "model": "Mercedes F1 W08 EQ Power+"
+        },
+        "driverRaceResults": [
+         {
+          "qualifyingTime": null,
+          "qualifyingSpeed": null,
+          "time": "0.395",
+          "fastestLapTime": "1:36.876",
+          "status": "RUNNING"
+         }
+        ],
+        "team": {
+         "teamLogo": {
+          "url": "https://s.yimg.com/xe/f1/teams/mercedes.png"
+         },
+         "teamLogoWhite": {
+          "url": "https://s.yimg.com/xe/f1/teams/mercedes_wbg.png"
+         }
+        },
+        "suggestedHeadshot": null
+       },
+       "place": 2,
+       "fastestLapTime": "1:36.876",
+       "laps": 19
+      }
+     ]
+    },
+    "previousWinner": {
+     "playerId": "motorsports.p.1478",
+     "displayName": "Charles Leclerc",
+     "alias": {
+      "path": "/racing/drivers/Charles-Leclerc-1478/"
+     },
+     "shortDisplayName": "C. Leclerc",
+     "car": {
+      "owner": "Ferrari",
+      "number": 16,
+      "engine": "",
+      "model": ""
+     },
+     "driverRaceResults": [
+      {
+       "qualifyingTime": null,
+       "qualifyingSpeed": null,
+       "time": "15.373",
+       "fastestLapTime": "1:38.231",
+       "status": "RUNNING"
+      }
+     ],
+     "team": {
+      "teamLogo": {
+       "url": "https://s.yimg.com/xe/f1/teams/ferrari.png"
+      },
+      "teamLogoWhite": {
+       "url": "https://s.yimg.com/xe/f1/teams/ferrari_wbg.png"
+      }
+     },
+     "suggestedHeadshot": null
+    },
+    "shortName": null,
+    "sport": {
+     "sportId": 7,
+     "name": "Auto Racing"
+    },
+    "startDate": "2025-10-19-05:00",
+    "status": "FINAL"
+   }
+  ]
+ },
+ "extensions": {}
+}

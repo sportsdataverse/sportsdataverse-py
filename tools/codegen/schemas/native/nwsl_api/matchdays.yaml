@@ -5,7 +5,7 @@ columns:
 - description: Underlying StatsPerform/Opta provider id (e.g. `opta:...`).
   name: provider_id
   type: character
-- description: Stage display name.
+- description: Name of the match day, e.g. Matchday 1.
   name: name
   type: character
 - description: Composite Season id (Utf8 join key).
@@ -23,7 +23,7 @@ columns:
 - description: Ordinal position of the match day within the season.
   name: index
   type: character
-- description: Short team name.
+- description: Short name of the match day, e.g. MD 1.
   name: short_name
   type: character
 - description: Identifier of the match-day format.

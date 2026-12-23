@@ -40,11 +40,11 @@ Pull EDGE detail stats for a single team.
 | `team_slug` | String | Team URL slug. |
 | `team_conference` | String | Name of the NHL conference (e.g., Eastern, Western) to which this team belongs, as returned by the NHL api-web team detail endpoint. |
 | `team_division` | String | Name of the NHL division (e.g., Atlantic, Metro, Central, Pacific) to which this team belongs, as returned by the NHL api-web team detail endpoint. |
-| `team_wins` | Int64 |  |
-| `team_losses` | Int64 |  |
+| `team_wins` | Int64 | Games the team won in the season and game type requested. |
+| `team_losses` | Int64 | Games the team lost in regulation in the season and game type requested, with overtime and shootout losses counted separately in `team_ot_losses`. |
 | `team_ot_losses` | Int64 | Total number of games this team has lost in overtime or a shootout (earning one standings point each) in the current season. |
 | `team_games_played` | Int64 | Total number of regular-season or playoff games this team has played in the current season, from the NHL api-web team detail endpoint. |
-| `team_points` | Int64 |  |
+| `team_points` | Int64 | Standings points the team earned in the season and game type requested, with two for each win and one for each overtime or shootout loss. |
 | `shot_speed_shot_attempts_over90_value` | Int64 | Total count of shot attempts recorded at a speed exceeding 90 mph by this team's players during the season, from NHL EDGE tracking data. |
 | `shot_speed_shot_attempts_over90_rank` | Int64 | Team's league rank by number of shot attempts exceeding 90 mph in shot speed, with rank 1 indicating the highest count, from NHL EDGE tracking data. |
 | `shot_speed_top_shot_speed_imperial` | Float64 | Fastest recorded shot speed by any player on this team during the season, expressed in miles per hour, from NHL EDGE tracking data. |
@@ -540,24 +540,24 @@ Pull the EDGE top-10 teams by skating speed.
 
 | col_name | type | description |
 |---|---|---|
-| `bursts18_to20` | Int64 |  |
-| `bursts20_to22` | Int64 |  |
-| `bursts_over22` | Int64 |  |
-| `max_skating_speed_imperial` | Float64 |  |
-| `max_skating_speed_metric` | Float64 |  |
-| `max_skating_speed_overlay_away_team_abbrev` | String |  |
-| `max_skating_speed_overlay_away_team_score` | Int64 |  |
-| `max_skating_speed_overlay_game_date` | String |  |
-| `max_skating_speed_overlay_game_outcome_last_period_type` | String |  |
-| `max_skating_speed_overlay_game_type` | Int64 |  |
-| `max_skating_speed_overlay_home_team_abbrev` | String |  |
-| `max_skating_speed_overlay_home_team_score` | Int64 |  |
-| `max_skating_speed_overlay_period_descriptor_max_regulation_periods` | Int64 |  |
-| `max_skating_speed_overlay_period_descriptor_number` | Int64 |  |
-| `max_skating_speed_overlay_period_descriptor_period_type` | String |  |
-| `max_skating_speed_overlay_player_first_name_default` | String |  |
-| `max_skating_speed_overlay_player_last_name_default` | String |  |
-| `max_skating_speed_overlay_time_in_period` | String |  |
+| `bursts18_to20` | Int64 | Number of skating bursts by the team at speeds from 18 to 20 miles per hour. |
+| `bursts20_to22` | Int64 | Number of skating bursts by the team at speeds from 20 to 22 miles per hour. |
+| `bursts_over22` | Int64 | Number of skating bursts by the team at speeds over 22 miles per hour. |
+| `max_skating_speed_imperial` | Float64 | Fastest skating speed reached by a player on the team, in miles per hour. |
+| `max_skating_speed_metric` | Float64 | Fastest skating speed reached by a player on the team, in kilometers per hour. |
+| `max_skating_speed_overlay_away_team_abbrev` | String | Abbreviation of the away team in the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_away_team_score` | Int64 | Goals credited to the away team in the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_game_date` | String | Date of the game where the team's fastest skating speed was recorded, as YYYY-MM-DD. |
+| `max_skating_speed_overlay_game_outcome_last_period_type` | String | Type of the last period in the game where the team's fastest skating speed was recorded: `REG` for regulation, `OT` for overtime or `SO` for shootout. |
+| `max_skating_speed_overlay_game_type` | Int64 | NHL numeric game type code for the game where the team's fastest skating speed was recorded, such as 2. |
+| `max_skating_speed_overlay_home_team_abbrev` | String | Abbreviation of the home team in the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_home_team_score` | Int64 | Goals credited to the home team in the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_period_descriptor_max_regulation_periods` | Int64 | Number of regulation periods in the game format for the game where the team's fastest skating speed was recorded. |
+| `max_skating_speed_overlay_period_descriptor_number` | Int64 | Number of the period in which the team's fastest skating speed was recorded, with 4 being the first overtime. |
+| `max_skating_speed_overlay_period_descriptor_period_type` | String | Type of period in which the team's fastest skating speed was recorded: `REG` for regulation or `OT` for overtime. |
+| `max_skating_speed_overlay_player_first_name_default` | String | First name of the player who reached the team's fastest skating speed (default language). |
+| `max_skating_speed_overlay_player_last_name_default` | String | Last name of the player who reached the team's fastest skating speed (default language). |
+| `max_skating_speed_overlay_time_in_period` | String | Time in the period when the team's fastest skating speed was recorded, as MM:SS. |
 | `team_abbrev` | String | Team abbreviation. |
 | `team_common_name_default` | String | Team common name (default language). |
 | `team_id` | Int64 | Unique team identifier. |
@@ -566,7 +566,7 @@ Pull the EDGE top-10 teams by skating speed.
 | `team_slug` | String | Team URL slug. |
 | `team_team_logo_dark` | String | URL to the team dark logo. |
 | `team_team_logo_light` | String | URL to the team light logo. |
-| `max_skating_speed_overlay_game_outcome_ot_periods` | Float64 |  |
+| `max_skating_speed_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the game where the team's fastest skating speed was recorded. |
 | `team_common_name_fr` | String | Team common name (French localization). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

@@ -10,12 +10,3 @@ columns:
 - name: year
   type: integer
   description: "Season year."
-- name: xba
-  type: numeric
-  description: "Expected batting average."
-- name: xslg
-  type: numeric
-  description: "Expected slugging."
-- name: xwoba
-  type: numeric
-  description: "Expected wOBA."

@@ -88,7 +88,7 @@ _ROUTES: Dict[str, Tuple[str, str]] = {
 _FULL: Dict[str, List[str]] = {
     "pbp": ["gameday__play-by-play__bdhvuc5tex.json"],
     "boxscore": ["gameday__boxscore__bdhvuc5tex.json"],
-    "player_box": ["gameday__boxscore__bdhvuc5tex.json"],
+    "player_box": ["../player_box.json", "gameday__boxscore__bdhvuc5tex.json"],
     "stats_info": [
         "statistics-v2__stats-info__teams_result__iuzqg7dqk9.json",
         "statistics-v2__stats-info__goalkeepers_summary__iuzqg7dqk9.json",

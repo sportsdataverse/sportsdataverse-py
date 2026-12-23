@@ -1,0 +1,15 @@
+{
+ "data": {
+  "games": [
+   {
+    "gameId": "nfl.g.20261224021",
+    "gametimeTicketUrl": "https://gametime.co/nfl-football/houston-texans-at-philadelphia-eagles-thursday-night-football-tickets/12-24-2026-philadelphia-pa-lincoln-financial-field/events/695de056b6d92c5111f91455?utm_campaign=yahoo_integration&utm_source=yahoo",
+    "gameTicketPrice": {
+     "currencySymbol": "$",
+     "price": "17.00"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

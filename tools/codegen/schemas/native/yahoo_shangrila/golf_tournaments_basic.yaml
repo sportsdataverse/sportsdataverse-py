@@ -27,13 +27,19 @@ columns:
   name: status
   type: character
 - description: ''
+  name: association
+  type: character
+- description: ''
+  name: purse
+  type: character
+- description: ''
+  name: scoring_system
+  type: character
+- description: ''
   name: alias_url
   type: character
 - description: ''
   name: alias_path
-  type: character
-- description: ''
-  name: association
   type: character
 - description: ''
   name: league_short_name
@@ -42,10 +48,10 @@ columns:
   name: league_full_name
   type: character
 - description: ''
-  name: league_alias
+  name: league_alias_path
   type: character
 - description: ''
-  name: purse
+  name: league_alias
   type: character
 kind: dataframe
 schema: golf_tournaments_basic

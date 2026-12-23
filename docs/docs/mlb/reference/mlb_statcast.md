@@ -47,7 +47,7 @@ toc_max_heading_level: 2
 | [mlb_statcast_leaderboard_baserunning](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_baserunning) | GET /leaderboard/baserunning — extra-bases-taken run-value leaderboard. |
 | [mlb_statcast_leaderboard_year_to_year](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_year_to_year) | GET /leaderboard/statcast-year-to-year — year-to-year metric change leaderboard. |
 | [mlb_statcast_leaderboard_timer_infractions](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_timer_infractions) | GET /leaderboard/pitch-timer-infractions — pitch-timer infractions leaderboard. |
-| [mlb_statcast_leaderboard_custom](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_custom) | GET /leaderboard/custom — build-your-own metric leaderboard (comma-separated selections). |
+| [mlb_statcast_leaderboard_custom](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_custom) | GET /leaderboard/custom — build-your-own metric leaderboard. Each metric named in `selections` (comma-separated) adds its own column; without it only the … |
 | [mlb_statcast_leaderboard_fielding_run_value](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_fielding_run_value) | GET /leaderboard/fielding-run-value — fielding run-value leaderboard (HTML-embedded JSON). |
 | [mlb_statcast_leaderboard_park_factors](mlb_statcast/leaderboard-2.md#mlb_statcast_leaderboard_park_factors) | GET /leaderboard/statcast-park-factors — Statcast park-factors leaderboard (HTML-embedded JSON). |
 

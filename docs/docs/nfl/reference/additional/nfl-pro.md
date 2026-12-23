@@ -408,10 +408,10 @@ A polars (or pandas) `DataFrame`, one row per team.
 | `teamType` | String | Classification of the team type within the NFL system (e.g., 'NFL' for active franchises). |
 | `ticketPhoneNumber` | String | Phone number for ticket sales inquiries for this team. |
 | `yearFound` | Int64 | Year the franchise was founded. |
-| `conference_id` | String |  |
+| `conference_id` | String | NFL Next Gen Stats identifier for the conference the team belongs to. |
 | `conference_abbr` | String |  |
 | `conference_fullName` | String | Full name of the conference the team belongs to (e.g., 'American Football Conference'). |
-| `division_id` | String |  |
+| `division_id` | String | NFL Next Gen Stats identifier for the division the team belongs to. |
 | `division_abbr` | String |  |
 | `division_fullName` | String | Full name of the division the team belongs to (e.g., 'AFC West'). |
 | `divisionAbbr` | String | Abbreviation of the division the team belongs to (e.g., 'AFC West'). |

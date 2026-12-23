@@ -16,24 +16,15 @@ columns:
   type: character
 - description: ''
   name: current_week
-  type: integer
+  type: numeric
 - description: ''
   name: current_season
-  type: integer
+  type: numeric
 - description: ''
   name: stats_season
   type: character
 - description: ''
-  name: sport_name
-  type: character
-- description: ''
   name: league_weeks
-  type: character
-- description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_navigation_links
   type: character
 - description: ''
   name: league_seasons
@@ -43,6 +34,18 @@ columns:
   type: character
 - description: ''
   name: divisions
+  type: character
+- description: ''
+  name: sport_name
+  type: character
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_subpages
+  type: character
+- description: ''
+  name: alias
   type: character
 kind: dataframe
 schema: leagues_season_states

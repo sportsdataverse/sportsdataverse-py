@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_KICKING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "KICKOFFS",
+    "displayName": "Kickoffs",
+    "abbreviation": "KO",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "KICKOFF_YARDS_PER_KICKOFF",
+    "displayName": "Yards Kicked per Kickoff",
+    "abbreviation": "Yds/KO",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "ATL",
+       "displayName": "Atlanta",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "KICKOFFS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "BUF",
+       "displayName": "Buffalo",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "KICKOFFS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CHI",
+       "displayName": "Chicago",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/chicago/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "KICKOFFS",
+        "value": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

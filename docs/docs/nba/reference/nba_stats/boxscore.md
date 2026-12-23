@@ -436,7 +436,7 @@ Box score matchups v3.
 | `position` | String | Listed roster position (G, F, C, etc.). |
 | `comment` | String | Player status / inactive reason (e.g. 'DNP - Coach's Decision', 'Inactive'). |
 | `jersey_num` | String | Player jersey number shown in the NBA or WNBA Stats matchup boxscore row. |
-| `matchups` | String |  |
+| `matchups` | String | JSON-style text list of the opposing players the row's player was matched up with, each entry giving fields such as `personId`, `firstName`, `familyName` and `nameI`. |
 
 **TeamStats**
 
@@ -895,18 +895,18 @@ Box score summary v2.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `last_game_id` | String |  |
-| `last_game_date_est` | String |  |
-| `last_game_home_team_id` | Int64 |  |
-| `last_game_home_team_city` | String |  |
-| `last_game_home_team_name` | String |  |
-| `last_game_home_team_abbreviation` | String |  |
-| `last_game_home_team_points` | Int64 |  |
-| `last_game_visitor_team_id` | Int64 |  |
-| `last_game_visitor_team_city` | String |  |
-| `last_game_visitor_team_name` | String |  |
-| `last_game_visitor_team_city1` | String |  |
-| `last_game_visitor_team_points` | Int64 |  |
+| `last_game_id` | String | NBA Stats game identifier for the previous meeting between the two teams. |
+| `last_game_date_est` | String | Date of the previous meeting between the two teams, in US Eastern time, as a timestamp such as 2023-05-22T00:00:00. |
+| `last_game_home_team_id` | Int64 | NBA Stats team identifier for the team listed as the home team in the last meeting record. |
+| `last_game_home_team_city` | String | City of the team listed as the home team in the last meeting record, such as Denver. |
+| `last_game_home_team_name` | String | Nickname, without the city, of the team listed as the home team in the last meeting record, such as Nuggets. |
+| `last_game_home_team_abbreviation` | String | Three-letter abbreviation of the team listed as the home team in the last meeting record, such as DEN. |
+| `last_game_home_team_points` | Int64 | Points scored in the last meeting by the team listed as the home team. |
+| `last_game_visitor_team_id` | Int64 | NBA Stats team identifier for the team listed as the visiting team in the last meeting record. |
+| `last_game_visitor_team_city` | String | City of the team listed as the visiting team in the last meeting record, such as Los Angeles. |
+| `last_game_visitor_team_name` | String | Nickname, without the city, of the team listed as the visiting team in the last meeting record, such as Lakers. |
+| `last_game_visitor_team_city1` | String | Three-letter abbreviation, not the city, of the team listed as the visiting team in the last meeting record, such as LAL. |
+| `last_game_visitor_team_points` | Int64 | Points scored in the last meeting by the team listed as the visiting team. |
 
 **SeasonSeries**
 
@@ -918,7 +918,7 @@ Box score summary v2.
 | `game_date_est` | String | Game date est. |
 | `home_team_wins` | Int64 | Home team's team wins. |
 | `home_team_losses` | Int64 | Home team's team losses. |
-| `series_leader` | String |  |
+| `series_leader` | String | Name of the team ahead in the season series between the two teams, given as its city or location, such as Denver. |
 
 **AvailableVideo**
 

@@ -97,13 +97,13 @@ Polars dataframe containing historical contracts available. The data is Over The
 | `player_page` | String | Player's OverTheCap url |
 | `otc_id` | Int64 | Over the Cap ID for player |
 | `gsis_id` | String | Game Stats and Info Service ID: the primary ID for play-by-play data. |
-| `date_of_birth` | String |  |
+| `date_of_birth` | String | Player's date of birth, written as text with the full month name, day and year, such as April 19, 1993. |
 | `height` | String | Official height, in inches |
 | `weight` | String | Official weight, in pounds |
 | `college` | String | Official college (usually the last one attended) |
 | `draft_year` | Int64 | Year that player was drafted |
 | `draft_round` | Int64 | Round that player was drafted in |
-| `draft_overall` | Int64 |  |
+| `draft_overall` | Int64 | Overall pick number at which the player was drafted, counted across all rounds of the draft. |
 | `draft_team` | String | Team that drafted player |
 | `season_history` | List | List of structs, one per season of the player's whole career (year as a string, team, base_salary, prorated_bonus, option_bonus, roster_bonus, guaranteed_salary, cap_number, cap_percent, cash_paid, workout_bonus, per_game_roster_bonus, other_bonus), money in millions of dollars, with a 'Total' row. The same list repeats on every contract row of the player; load_nfl_contract_seasons() unnests it once. |
 | `contract_history` | List | List of structs, one per contract in the player's OverTheCap contract history (team, contract_type, status, year_signed, yrs, total, apy, guarantees, amount_earned, percent_earned, effective_apy), with money fields in millions of dollars. The same list repeats on every contract row of the player; load_nfl_contract_history() unnests it once. |

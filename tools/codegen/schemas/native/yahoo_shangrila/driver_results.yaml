@@ -1,3 +1,33 @@
-columns: []
+columns:
+- description: ''
+  name: race_id
+  type: character
+- description: ''
+  name: race
+  type: character
+- description: ''
+  name: place
+  type: integer
+- description: ''
+  name: points
+  type: integer
+- description: ''
+  name: race_start_date
+  type: character
+- description: ''
+  name: race_display_name
+  type: character
+- description: ''
+  name: race_alias_url
+  type: character
+- description: ''
+  name: race_league_display_abbr
+  type: character
+- description: ''
+  name: race_league_display_short
+  type: character
+- description: ''
+  name: race_league_full_name
+  type: character
 kind: dataframe
 schema: driver_results

@@ -1,0 +1,81 @@
+[
+ {
+  "player_id": "0Oq6woOxQ6",
+  "team_id": "mKAqBBmqbg",
+  "minutes_played": 11962,
+  "data": [
+   {
+    "action_type": "Claiming",
+    "goals_added_raw": -0.1664,
+    "goals_added_above_avg": -0.1158,
+    "count_actions": 111
+   },
+   {
+    "action_type": "Fielding",
+    "goals_added_raw": -0.8496,
+    "goals_added_above_avg": -0.2035,
+    "count_actions": 2226
+   }
+  ]
+ },
+ {
+  "player_id": "0x5g1BmQ7O",
+  "team_id": "9z5k7Yg5A3",
+  "minutes_played": 879,
+  "data": [
+   {
+    "action_type": "Claiming",
+    "goals_added_raw": -0.0276,
+    "goals_added_above_avg": -0.0239,
+    "count_actions": 17
+   },
+   {
+    "action_type": "Fielding",
+    "goals_added_raw": 0.0147,
+    "goals_added_above_avg": 0.0622,
+    "count_actions": 105
+   }
+  ]
+ },
+ {
+  "player_id": "0x5g2Z8ZM7",
+  "team_id": "NPqxKXZ59d",
+  "minutes_played": 16809,
+  "data": [
+   {
+    "action_type": "Claiming",
+    "goals_added_raw": 0.0528,
+    "goals_added_above_avg": 0.1238,
+    "count_actions": 193
+   },
+   {
+    "action_type": "Fielding",
+    "goals_added_raw": -0.7012,
+    "goals_added_above_avg": 0.2068,
+    "count_actions": 4175
+   }
+  ]
+ },
+ {
+  "player_id": "0x5gP64wq7",
+  "team_id": [
+   "a2lqR4JMr0",
+   "WBLMvYAQxe"
+  ],
+  "minutes_played": 8394,
+  "data": [
+   {
+    "action_type": "Claiming",
+    "goals_added_raw": 0.1688,
+    "goals_added_above_avg": 0.2042,
+    "count_actions": 162
+   },
+   {
+    "action_type": "Fielding",
+    "goals_added_raw": -0.5745,
+    "goals_added_above_avg": -0.1211,
+    "count_actions": 895
+   }
+  ]
+ }
+]

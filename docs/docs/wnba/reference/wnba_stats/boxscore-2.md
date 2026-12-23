@@ -124,18 +124,18 @@ Box score summary v2.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique game identifier. |
-| `last_game_id` | String |  |
-| `last_game_date_est` | String |  |
-| `last_game_home_team_id` | Int64 |  |
-| `last_game_home_team_city` | String |  |
-| `last_game_home_team_name` | String |  |
-| `last_game_home_team_abbreviation` | String |  |
-| `last_game_home_team_points` | Int64 |  |
-| `last_game_visitor_team_id` | Int64 |  |
-| `last_game_visitor_team_city` | String |  |
-| `last_game_visitor_team_name` | String |  |
-| `last_game_visitor_team_city1` | String |  |
-| `last_game_visitor_team_points` | Int64 |  |
+| `last_game_id` | String | WNBA Stats game identifier of the last meeting between the two teams. |
+| `last_game_date_est` | String | Date of the last meeting between the two teams, in US Eastern time, as an ISO 8601 timestamp with the time set to midnight. |
+| `last_game_home_team_id` | Int64 | WNBA Stats team identifier of the home team in the last meeting. |
+| `last_game_home_team_city` | String | City or region name of the home team in the last meeting, such as Indiana. |
+| `last_game_home_team_name` | String | Nickname of the home team in the last meeting, without the city, such as Fever. |
+| `last_game_home_team_abbreviation` | String | Three-letter abbreviation of the home team in the last meeting, such as IND. |
+| `last_game_home_team_points` | Int64 | Points scored by the home team in the last meeting. |
+| `last_game_visitor_team_id` | Int64 | WNBA Stats team identifier of the visiting team in the last meeting. |
+| `last_game_visitor_team_city` | String | City or region name of the visiting team in the last meeting, such as Phoenix. |
+| `last_game_visitor_team_name` | String | Nickname of the visiting team in the last meeting, without the city, such as Mercury. |
+| `last_game_visitor_team_city1` | String | Three-letter abbreviation of the visiting team in the last meeting, such as PHX, despite the city in the column name. |
+| `last_game_visitor_team_points` | Int64 | Points scored by the visiting team in the last meeting. |
 
 **SeasonSeries**
 
@@ -147,7 +147,7 @@ Box score summary v2.
 | `game_date_est` | String | Game date est. |
 | `home_team_wins` | Int64 | Home team's team wins. |
 | `home_team_losses` | Int64 | Home team's team losses. |
-| `series_leader` | String |  |
+| `series_leader` | String | Team leading the season series between the two teams, or `Tied` when they have won the same number of games. |
 
 **AvailableVideo**
 

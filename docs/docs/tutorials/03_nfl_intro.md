@@ -26,7 +26,7 @@ pip install "sportsdataverse[all]"
 |---|---|
 | Every play, with EPA and win probability | [`load_nfl_pbp`](../nfl/reference/loaders/pbp.md#load_nfl_pbp) |
 | Games, scores and betting lines | [`load_nfl_schedule`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_schedule) |
-| Weekly player stats, snap counts | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_player_stats), [`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) |
+| Weekly player stats, snap counts | [`load_nfl_player_stats`](../nfl/reference/additional/nflverse-data-releases-3.md#load_nfl_player_stats), [`load_nfl_snap_counts`](../nfl/reference/loaders/other-2.md#load_nfl_snap_counts) |
 | Rosters, depth charts and drafts | [`load_nfl_rosters`](../nfl/reference/loaders/other-2.md#load_nfl_rosters), [`load_nfl_depth_charts`](../nfl/reference/loaders/other-2.md#load_nfl_depth_charts), [`load_nfl_draft_picks`](../nfl/reference/additional/nflverse-data-releases-2.md#load_nfl_draft_picks) |
 | Standings and injuries from NFL.com | [`nfl_standings`](../nfl/reference/nfl_api/other.md#nfl_standings), [`nfl_injuries`](../nfl/reference/nfl_api/other.md#nfl_injuries) |
 | Player tracking (Next Gen Stats) | [`nfl_ngs_statboard`](../nfl/reference/additional/nfl-pro.md#nfl_ngs_statboard), [`nfl_ngs_leaders`](../nfl/reference/additional/nfl-pro.md#nfl_ngs_leaders) |

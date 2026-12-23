@@ -1,0 +1,38 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "players": [
+     {
+      "playerId": "nfl.p.26686",
+      "active": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/players/26686/"
+      },
+      "firstName": "Travis",
+      "lastName": "Kelce",
+      "displayName": "Travis Kelce",
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/NMtaaJ0PEF2uhVSxjXOCuw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08192026/26686.png"
+      },
+      "team": {
+       "teamId": "nfl.t.12",
+       "displayName": "Kansas City",
+       "fullName": "Kansas City Chiefs",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/kansas-city/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/7NaX7XbXla4HJ.D6nWzOjA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_KC.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/tVwWleReU6BXg6pQW4yGZw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_KC_wbg.png"
+       }
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

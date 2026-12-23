@@ -1,0 +1,508 @@
+{
+ "data": {
+  "leagues": [
+   {},
+   {
+    "nflGames": [
+     {
+      "gameId": "nfl.g.20261224021",
+      "status": "PREGAME",
+      "statusDisplayName": "Dec 24, 7:15 PM CST",
+      "shortName": "Hou @ Phi",
+      "displayName": "Houston @ Philadelphia",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/houston-texans-philadelphia-eagles-20261224021/"
+      },
+      "league": {
+       "shortName": "NFL"
+      },
+      "startTime": "2026-12-24T19:15:00-06:00",
+      "gameProps": [],
+      "spread": [
+       {
+        "baseCategory": "SPREAD",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "description": "A bet on the outcome of a game where one team is given a point handicap.",
+        "eventDisplayName": "Texans at Eagles",
+        "id": 270035129,
+        "name": "Game Matchup Spread",
+        "leagueShortName": "NFL",
+        "options": [
+         {
+          "id": 815224581,
+          "shortName": "-7",
+          "americanOdds": -110,
+          "decimalOdds": "1.900",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Texans"
+           }
+          ],
+          "name": "Houston -7",
+          "optionDetails": [
+           {
+            "value": "-7",
+            "key": "points"
+           }
+          ]
+         },
+         {
+          "id": 815224582,
+          "shortName": "+7",
+          "americanOdds": -108,
+          "decimalOdds": "1.930",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Eagles"
+           }
+          ],
+          "name": "Philadelphia +7",
+          "optionDetails": [
+           {
+            "value": "7",
+            "key": "points"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD"
+       }
+      ],
+      "totals": [
+       {
+        "baseCategory": "TOTALS",
+        "closeTime": "2026-12-25T01:15:00Z",
+        "description": "A bet on if the total number of points scored in a game is over or under a given value.",
+        "eventDisplayName": "Texans at Eagles",
+        "id": 270035128,
+        "name": "Game Matchup Total",
+        "leagueShortName": "NFL",
+        "options": [
+         {
+          "id": 815224579,
+          "shortName": "O 36.5",
+          "americanOdds": -110,
+          "decimalOdds": "1.909",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Over 36.5",
+          "optionDetails": [
+           {
+            "value": "36.5",
+            "key": "over"
+           }
+          ]
+         },
+         {
+          "id": 815224580,
+          "shortName": "U 36.5",
+          "americanOdds": -110,
+          "decimalOdds": "1.909",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Under 36.5",
+          "optionDetails": [
+           {
+            "value": "36.5",
+            "key": "under"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER"
+       }
+      ],
+      "playerProps": []
+     },
+     {
+      "gameId": "nfl.g.20261225003",
+      "status": "PREGAME",
+      "statusDisplayName": "Dec 25, 12:00 PM CST",
+      "shortName": "GB @ Chi",
+      "displayName": "Green Bay @ Chicago",
+      "alias": {
+       "url": "https://sports.yahoo.com/nfl/green-bay-packers-chicago-bears-20261225003/"
+      },
+      "league": {
+       "shortName": "NFL"
+      },
+      "startTime": "2026-12-25T12:00:00-06:00",
+      "gameProps": [],
+      "spread": [
+       {
+        "baseCategory": "SPREAD",
+        "closeTime": "2026-12-25T18:00:00Z",
+        "description": "A bet on the outcome of a game where one team is given a point handicap.",
+        "eventDisplayName": "Green Bay at Chicago",
+        "id": 257463510,
+        "name": "Game Matchup Spread",
+        "leagueShortName": "NFL",
+        "options": [
+         {
+          "id": 787954415,
+          "shortName": "+3.5",
+          "americanOdds": -115,
+          "decimalOdds": "1.870",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Packers"
+           }
+          ],
+          "name": "Green Bay +3.5",
+          "optionDetails": [
+           {
+            "value": "3.5",
+            "key": "points"
+           }
+          ]
+         },
+         {
+          "id": 787954416,
+          "shortName": "-3.5",
+          "americanOdds": -105,
+          "decimalOdds": "1.952",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Bears"
+           }
+          ],
+          "name": "Chicago -3.5",
+          "optionDetails": [
+           {
+            "value": "-3.5",
+            "key": "points"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD"
+       }
+      ],
+      "totals": [
+       {
+        "baseCategory": "TOTALS",
+        "closeTime": "2026-12-25T18:00:00Z",
+        "description": "A bet on if the total number of points scored in a game is over or under a given value.",
+        "eventDisplayName": "Green Bay at Chicago",
+        "id": 257463508,
+        "name": "Game Matchup Total",
+        "leagueShortName": "NFL",
+        "options": [
+         {
+          "id": 787954411,
+          "shortName": "U 48.5",
+          "americanOdds": -111,
+          "decimalOdds": "1.900",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Under 48.5",
+          "optionDetails": [
+           {
+            "value": "48.5",
+            "key": "under"
+           }
+          ]
+         },
+         {
+          "id": 787954412,
+          "shortName": "O 48.5",
+          "americanOdds": -109,
+          "decimalOdds": "1.917",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Over 48.5",
+          "optionDetails": [
+           {
+            "value": "48.5",
+            "key": "over"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER"
+       }
+      ],
+      "playerProps": []
+     }
+    ],
+    "league": "NFL",
+    "displayShort": "NFL"
+   },
+   {
+    "nbaGames": [
+     {
+      "gameId": "nba.g.2026122209",
+      "status": "PREGAME",
+      "statusDisplayName": "9:30 PM CST",
+      "shortName": "DAL @ GSW",
+      "displayName": "Dallas @ Golden State",
+      "alias": {
+       "url": "https://sports.yahoo.com/nba/dallas-mavericks-golden-state-warriors-2026122209/"
+      },
+      "league": {
+       "shortName": "NBA"
+      },
+      "startTime": "2026-12-22T21:30:00-06:00",
+      "gameProps": [],
+      "spread": [
+       {
+        "baseCategory": "SPREAD",
+        "closeTime": "2026-12-23T03:30:00Z",
+        "description": "A bet on the outcome of a game where one team is given a point handicap.",
+        "eventDisplayName": "Mavericks at Warriors",
+        "id": 271721561,
+        "name": "Game Matchup Spread",
+        "leagueShortName": "NBA",
+        "options": [
+         {
+          "id": 818724089,
+          "shortName": "+3.5",
+          "americanOdds": -113,
+          "decimalOdds": "1.884",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Warriors"
+           }
+          ],
+          "name": "Golden State +3.5",
+          "optionDetails": [
+           {
+            "value": "3.5",
+            "key": "points"
+           }
+          ]
+         },
+         {
+          "id": 818724090,
+          "shortName": "-3.5",
+          "americanOdds": -107,
+          "decimalOdds": "1.934",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Mavericks"
+           }
+          ],
+          "name": "Dallas -3.5",
+          "optionDetails": [
+           {
+            "value": "-3.5",
+            "key": "points"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD"
+       }
+      ],
+      "totals": [
+       {
+        "baseCategory": "TOTALS",
+        "closeTime": "2026-12-23T03:30:00Z",
+        "description": "A bet on if the total number of points scored in a game is over or under a given value.",
+        "eventDisplayName": "Mavericks at Warriors",
+        "id": 271721562,
+        "name": "Game Matchup Total",
+        "leagueShortName": "NBA",
+        "options": [
+         {
+          "id": 818724091,
+          "shortName": "O 221.5",
+          "americanOdds": -116,
+          "decimalOdds": "1.860",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Over 221.5",
+          "optionDetails": [
+           {
+            "value": "221.5",
+            "key": "over"
+           }
+          ]
+         },
+         {
+          "id": 818724092,
+          "shortName": "U 221.5",
+          "americanOdds": -111,
+          "decimalOdds": "1.900",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Under 221.5",
+          "optionDetails": [
+           {
+            "value": "221.5",
+            "key": "under"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER"
+       }
+      ],
+      "playerProps": []
+     }
+    ],
+    "league": "NBA",
+    "displayShort": "NBA"
+   },
+   {
+    "ncaabGames": [
+     {
+      "gameId": "ncaab.g.202612220246",
+      "status": "PREGAME",
+      "statusDisplayName": "11:00 PM CST",
+      "shortName": "ALST @ HAW",
+      "displayName": "Alabama State @ Hawai'i",
+      "alias": {
+       "url": "https://sports.yahoo.com/ncaab/alabama-state-hornets-hawaii-rainbow-warriors-202612220246/"
+      },
+      "league": {
+       "shortName": "NCAAB"
+      },
+      "startTime": "2026-12-22T23:00:00-06:00",
+      "gameProps": [],
+      "spread": [
+       {
+        "baseCategory": "SPREAD",
+        "closeTime": "2026-12-23T05:00:00Z",
+        "description": "A bet on the outcome of a game where one team is given a point handicap.",
+        "eventDisplayName": "Alabama State at Warriors",
+        "id": 271711527,
+        "name": "Game Matchup Spread",
+        "leagueShortName": "NCAAB",
+        "options": [
+         {
+          "id": 818703228,
+          "shortName": "+22.5",
+          "americanOdds": -105,
+          "decimalOdds": "1.950",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Hornets"
+           }
+          ],
+          "name": "Alabama State +22.5",
+          "optionDetails": [
+           {
+            "value": "22.5",
+            "key": "points"
+           }
+          ]
+         },
+         {
+          "id": 818703229,
+          "shortName": "-22.5",
+          "americanOdds": -115,
+          "decimalOdds": "1.870",
+          "status": "AVAILABLE",
+          "teams": [
+           {
+            "nickname": "Rainbow Warriors"
+           }
+          ],
+          "name": "Warriors -22.5",
+          "optionDetails": [
+           {
+            "value": "-22.5",
+            "key": "points"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Spread",
+        "type": "SPREAD"
+       }
+      ],
+      "totals": [
+       {
+        "baseCategory": "TOTALS",
+        "closeTime": "2026-12-23T05:00:00Z",
+        "description": "A bet on if the total number of points scored in a game is over or under a given value.",
+        "eventDisplayName": "Alabama State at Warriors",
+        "id": 271711528,
+        "name": "Game Matchup Total",
+        "leagueShortName": "NCAAB",
+        "options": [
+         {
+          "id": 818703230,
+          "shortName": "O 135.5",
+          "americanOdds": -115,
+          "decimalOdds": "1.870",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Over 135.5",
+          "optionDetails": [
+           {
+            "value": "135.5",
+            "key": "over"
+           }
+          ]
+         },
+         {
+          "id": 818703231,
+          "shortName": "U 135.5",
+          "americanOdds": -113,
+          "decimalOdds": "1.890",
+          "status": "AVAILABLE",
+          "teams": [],
+          "name": "Under 135.5",
+          "optionDetails": [
+           {
+            "value": "135.5",
+            "key": "under"
+           }
+          ]
+         }
+        ],
+        "players": [],
+        "status": "AVAILABLE",
+        "shortName": "Game Matchup Total",
+        "type": "OVER_UNDER"
+       }
+      ],
+      "playerProps": []
+     }
+    ],
+    "league": "NCAAB",
+    "displayShort": "NCAAB"
+   },
+   {
+    "mlbGames": [],
+    "league": "MLB",
+    "displayShort": "MLB"
+   },
+   {
+    "nhlGames": [],
+    "league": "NHL",
+    "displayShort": "NHL"
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -117,7 +117,7 @@ description: "sdv-py NFL: endpoint references, dataset loaders and parsers for N
 - [`fg_make_probability`](reference/additional/models-and-calculators-8#fg_make_probability)
 - [`fit_nfl_field_position_ep`](reference/additional/models-and-calculators-8#fit_nfl_field_position_ep)
 - [`get_2pt_probs`](reference/additional/models-and-calculators-8#get_2pt_probs)
-- [`get_2pt_wp`](reference/additional/models-and-calculators-8#get_2pt_wp)
+- [`get_2pt_wp`](reference/additional/models-and-calculators-9#get_2pt_wp)
 - [`get_4th_down_probs`](reference/additional/models-and-calculators-9#get_4th_down_probs)
 - [`get_fg_wp`](reference/additional/models-and-calculators-10#get_fg_wp)
 - [`get_go_wp`](reference/additional/models-and-calculators-11#get_go_wp)
@@ -241,7 +241,7 @@ Each `sportsdataverse` function and its equivalent in the sister R package, [`nf
 | [`load_nfl_pbp`](reference/loaders/pbp#load_nfl_pbp) | [`load_pbp`](https://nflreadr.nflverse.com/reference/load_pbp.html) |
 | [`load_nfl_pbp_participation`](reference/loaders/pbp#load_nfl_pbp_participation) | [`load_participation`](https://nflreadr.nflverse.com/reference/load_participation.html) |
 | [`load_nfl_pfr_advstats`](reference/additional/nflverse-data-releases-2#load_nfl_pfr_advstats) | [`load_pfr_advstats`](https://nflreadr.nflverse.com/reference/load_pfr_advstats.html) |
-| [`load_nfl_player_stats`](reference/additional/nflverse-data-releases-2#load_nfl_player_stats) | [`load_player_stats`](https://nflreadr.nflverse.com/reference/load_player_stats.html) |
+| [`load_nfl_player_stats`](reference/additional/nflverse-data-releases-3#load_nfl_player_stats) | [`load_player_stats`](https://nflreadr.nflverse.com/reference/load_player_stats.html) |
 | [`load_nfl_players`](reference/additional/nflverse-data-releases-3#load_nfl_players) | [`load_players`](https://nflreadr.nflverse.com/reference/load_players.html) |
 | [`load_nfl_rosters`](reference/loaders/other-2#load_nfl_rosters) | [`load_rosters`](https://nflreadr.nflverse.com/reference/load_rosters.html) |
 | [`load_nfl_schedule`](reference/additional/nflverse-data-releases-3#load_nfl_schedule) | [`load_schedules`](https://nflreadr.nflverse.com/reference/load_schedules.html) |

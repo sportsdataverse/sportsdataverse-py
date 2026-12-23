@@ -1,0 +1,42 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "leagueId": 2,
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "name": "National Football League",
+    "displayShort": "NFL",
+    "displayAbbr": "NFL",
+    "currentSeason": 2026,
+    "leagueSeasons": [
+     {
+      "name": "2013",
+      "season": 2013
+     },
+     {
+      "name": "2014",
+      "season": 2014
+     }
+    ],
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/",
+     "path": "/nfl/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/nfl/schedule/",
+       "path": "/nfl/schedule/"
+      },
+      {
+       "type": "scoreboard",
+       "url": "https://sports.yahoo.com/nfl/scoreboard/",
+       "path": "/nfl/scoreboard/"
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

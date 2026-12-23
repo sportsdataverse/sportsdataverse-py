@@ -14,14 +14,19 @@ toc_max_heading_level: 2
 - [UEFA.com](https://www.uefa.com/) — the public site these keyless front-end hosts render
 - [uefa-api](https://github.com/ErikMichelson/uefa-api) — community TypeScript wrapper over the same hosts
 
+## Team
+
+| Function | Summary |
+|---|---|
+| [uefa_team_statistics](uefa/team.md#uefa_team_statistics) | Per-team match statistics of one UEFA match (one row per team). |
+| [uefa_teams](uefa/team.md#uefa_teams) | Teams entered in a UEFA competition season. |
+
 ## Other
 
 | Function | Summary |
 |---|---|
 | [uefa_competitions](uefa/other.md#uefa_competitions) | UEFA competitions by id (Champions League 1, Europa League 3, Conference League 2019). |
 | [uefa_livescore](uefa/other.md#uefa_livescore) | Matches live right now across UEFA competitions. |
-| [uefa_matches](uefa/other.md#uefa_matches) | Matches of a UEFA competition season. |
-| [uefa_players](uefa/other-2.md#uefa_players) | Players registered in a UEFA competition season. |
-| [uefa_standings](uefa/other-2.md#uefa_standings) | Group / league-phase standings of a UEFA competition season. |
-| [uefa_team_statistics](uefa/other-2.md#uefa_team_statistics) | Per-team match statistics of one UEFA match (one row per team). |
-| [uefa_teams](uefa/other-2.md#uefa_teams) | Teams entered in a UEFA competition season. |
+| [uefa_matches](uefa/other-2.md#uefa_matches) | Matches of a UEFA competition season. |
+| [uefa_players](uefa/other-3.md#uefa_players) | Players registered in a UEFA competition season. |
+| [uefa_standings](uefa/other-3.md#uefa_standings) | Group / league-phase standings of a UEFA competition season. |

@@ -1,3 +1,27 @@
-columns: []
+columns:
+- description: ''
+  name: short_name
+  type: character
+- description: ''
+  name: full_name
+  type: character
+- description: ''
+  name: name
+  type: character
+- description: ''
+  name: weekly_football
+  type: character
+- description: ''
+  name: individual_football
+  type: character
+- description: ''
+  name: team_football
+  type: character
+- description: ''
+  name: sport_sport_id
+  type: character
+- description: ''
+  name: sport_name
+  type: character
 kind: dataframe
 schema: league_stats_overview

@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_KICKING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "FIELD_GOAL_ATTEMPTS",
+    "displayName": "Field Goal Attempts",
+    "abbreviation": "FGA",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "FIELD_GOALS_MADE",
+    "displayName": "Field Goals Made",
+    "abbreviation": "FGM",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "ATL",
+       "displayName": "Atlanta",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/atlanta/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "FIELD_GOAL_ATTEMPTS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "BUF",
+       "displayName": "Buffalo",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/buffalo/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "FIELD_GOAL_ATTEMPTS",
+        "value": null
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "CHI",
+       "displayName": "Chicago",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/chicago/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_KICKING",
+        "value": "17"
+       },
+       {
+        "statId": "FIELD_GOAL_ATTEMPTS",
+        "value": null
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

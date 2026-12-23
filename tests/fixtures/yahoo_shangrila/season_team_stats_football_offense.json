@@ -1,0 +1,123 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_OFFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "POINTS_PER_GAME",
+    "displayName": "Points per Game",
+    "abbreviation": "Pts/G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "TOTAL_OFFENSIVE_YARDS_PER_GAME",
+    "displayName": "Total Offensive Yards per Game",
+    "abbreviation": "Yds/G",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "DAL",
+       "displayName": "Dallas",
+       "location": "Dallas",
+       "nickname": "Cowboys",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/dallas/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/PEQCa5sY9VWfR4NKGjWxZA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DAL.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_OFFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_PER_GAME",
+        "value": "27.7"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "LAR",
+       "displayName": "LA Rams",
+       "location": "Los Angeles",
+       "nickname": "Rams",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/la-rams/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/3IIu7T6sognrvK7aqoEX7g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/20260413/500px/Rams.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_OFFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_PER_GAME",
+        "value": "30.5"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "DET",
+       "displayName": "Detroit",
+       "location": "Detroit",
+       "nickname": "Lions",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/detroit/"
+       },
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/1o1PNNYP43RJ2NytWMwdlw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_DET.png",
+        "height": 128,
+        "width": 128
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_OFFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "POINTS_PER_GAME",
+        "value": "28.3"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

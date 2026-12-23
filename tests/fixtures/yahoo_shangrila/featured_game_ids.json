@@ -1,0 +1,19 @@
+{
+ "data": {
+  "featuredGames": [
+   {
+    "gameId": "nba.g.2026122225",
+    "seasonPhase": "REGULAR_SEASON"
+   },
+   {
+    "gameId": "ncaaf.g.202612220065",
+    "seasonPhase": "POSTSEASON"
+   },
+   {
+    "gameId": "nba.g.2026122209",
+    "seasonPhase": "REGULAR_SEASON"
+   }
+  ]
+ },
+ "extensions": {}
+}

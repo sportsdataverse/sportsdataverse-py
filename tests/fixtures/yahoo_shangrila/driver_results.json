@@ -1,0 +1,46 @@
+{
+ "data": {
+  "players": [
+   {
+    "driverRaceResults": [
+     {
+      "raceId": "motorsports.g.2957",
+      "race": null,
+      "place": 3,
+      "points": 0
+     },
+     {
+      "raceId": "motorsports.g.2958",
+      "race": null,
+      "place": 6,
+      "points": 0
+     },
+     {
+      "raceId": "motorsports.g.2959",
+      "race": null,
+      "place": 6,
+      "points": 0
+     },
+     {
+      "raceId": "motorsports.g.2961",
+      "race": {
+       "startDate": "2026-03-07-06:00",
+       "displayName": "Australian Grand Prix",
+       "alias": {
+        "url": "https://sports.yahoo.com/f1/races/australian-grand-prix-2026-2961/"
+       },
+       "league": {
+        "displayAbbr": "F1",
+        "displayShort": "F1",
+        "fullName": "motorsports.l.f1"
+       }
+      },
+      "place": 6,
+      "points": 8
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

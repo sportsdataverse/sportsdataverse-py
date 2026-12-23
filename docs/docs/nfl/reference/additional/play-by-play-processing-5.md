@@ -59,8 +59,8 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `yards_gained` | Int64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
 | `desc` | String | Detailed string description for the given play. |
 | `desc_with_jersey_numbers` | String | The play description with each player's jersey number (Shield's playDescriptionWithJerseyNumbers: "31-Da.Johnson right guard ..."), on 96-100% of plays in 1999 and from 2003, mostly null in the 2000-02 thin-feed years; a 2026 preseason number can carry a letter ("12S-B.Gillikin"). nflfastR's name-to-id rules read it (2020 HOU's two "D.Johnson" rushers, #25 and #31). SDV extension. |
-| `shield_play_type` | String |  |
-| `special_teams_play_type` | String |  |
+| `shield_play_type` | String | Play type label from the NFL Shield feed, kept alongside the nflverse `play_type`. |
+| `special_teams_play_type` | String | Special teams play type as given by the NFL Shield feed's `specialTeamsPlayType` field. |
 | `sp` | Int64 | Binary indicator for whether or not a score occurred on the play. |
 | `pass_attempt` | Int64 | Binary indicator for if the play was a pass attempt (includes sacks). |
 | `complete_pass` | Int64 | Binary indicator for if the pass was completed. |
@@ -73,9 +73,9 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `rush_touchdown` | Int64 | Binary indicator for if the play resulted in a rushing TD. |
 | `return_touchdown` | Int64 | Binary indicator for if the play resulted in a return TD. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
 | `field_goal_attempt` | Int64 | Binary indicator for field goal attempt. |
-| `field_goal_made` | Int64 |  |
-| `field_goal_missed` | Int64 |  |
-| `field_goal_blocked` | Int64 |  |
+| `field_goal_made` | Int64 | Binary indicator for if the field goal attempt was made. |
+| `field_goal_missed` | Int64 | Binary indicator for if the field goal attempt was missed, with blocked kicks flagged separately in `field_goal_blocked`. |
+| `field_goal_blocked` | Int64 | Binary indicator for if the field goal attempt was blocked. |
 | `extra_point_attempt` | Int64 | Binary indicator for extra point attempt. |
 | `two_point_attempt` | Int64 | Binary indicator for two point conversion attempt. |
 | `punt_attempt` | Int64 | Binary indicator for punts. |
@@ -104,26 +104,26 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `kickoff_short_of_landing_zone` | Int64 | Binary indicator (1/0) that a kickoff landed short of the landing zone, a penalty that puts the ball at the receiving team's 40 (Shield statId 421, 2024 on). 0 before 2024. |
 | `kickoff_landing_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff landed in the landing zone and went into the end zone for a touchback at the 20 (Shield statIds 422/424, 2024 on). 0 before 2024. |
 | `kickoff_end_zone_touchback` | Int64 | Binary indicator (1/0) that a kickoff went into or through the end zone in the air for a touchback under the 2024 dynamic kickoff (Shield statIds 423/425 in 2024, ball at the 30; 426/427 from 2025, at the 35). 0 before 2024. |
-| `extra_point_good` | Int64 |  |
-| `extra_point_failed` | Int64 |  |
-| `extra_point_blocked` | Int64 |  |
-| `extra_point_safety` | Int64 |  |
-| `extra_point_aborted` | Int64 |  |
-| `two_point_rush_good` | Int64 |  |
-| `two_point_rush_failed` | Int64 |  |
-| `two_point_rush_safety` | Int64 |  |
-| `two_point_pass_good` | Int64 |  |
-| `two_point_pass_failed` | Int64 |  |
-| `two_point_pass_safety` | Int64 |  |
-| `two_point_pass_reception_good` | Int64 |  |
-| `two_point_pass_reception_failed` | Int64 |  |
+| `extra_point_good` | Int64 | Binary indicator for if the extra point attempt was good. |
+| `extra_point_failed` | Int64 | Binary indicator for if the extra point attempt failed, with blocked kicks flagged separately in `extra_point_blocked`. |
+| `extra_point_blocked` | Int64 | Binary indicator for if the extra point attempt was blocked. |
+| `extra_point_safety` | Int64 | Binary indicator for if the extra point attempt resulted in a safety. |
+| `extra_point_aborted` | Int64 | Binary indicator for if the extra point attempt was aborted. |
+| `two_point_rush_good` | Int64 | Binary indicator for if a two point conversion attempt by rush was successful. |
+| `two_point_rush_failed` | Int64 | Binary indicator for if a two point conversion attempt by rush failed. |
+| `two_point_rush_safety` | Int64 | Binary indicator for if a two point conversion attempt by rush resulted in a safety. |
+| `two_point_pass_good` | Int64 | Binary indicator for if a two point conversion attempt by pass was successful. |
+| `two_point_pass_failed` | Int64 | Binary indicator for if a two point conversion attempt by pass failed. |
+| `two_point_pass_safety` | Int64 | Binary indicator for if a two point conversion attempt by pass resulted in a safety. |
+| `two_point_pass_reception_good` | Int64 | Binary indicator for if the feed credited a successful reception on a two point conversion pass attempt. |
+| `two_point_pass_reception_failed` | Int64 | Binary indicator for if the feed recorded a failed reception on a two point conversion pass attempt. |
 | `two_point_return` | Int64 |  |
 | `def_tackles_for_loss` | Int64 | Number of tackles for loss (TFL) for this player |
 | `def_tackles_for_loss_yards` | Int64 | Yards lost from TFLs involving this player |
-| `td_ids_touchdown` | Int64 |  |
-| `misc_yards` | Int64 |  |
-| `fumble_recovery_own_lateral_yards` | Int64 |  |
-| `fumble_recovery_opp_lateral_yards` | Int64 |  |
+| `td_ids_touchdown` | Int64 | Count of touchdown stat ids credited on the play, used to total defensive touchdowns. |
+| `misc_yards` | Int64 | Miscellaneous yards on the play, summed from its entries with stat ids 63 and 64. |
+| `fumble_recovery_own_lateral_yards` | Int64 | Yards gained on laterals after a team recovered its own fumble, summed over the play's entries. |
+| `fumble_recovery_opp_lateral_yards` | Int64 | Yards gained on laterals after a team recovered an opponent's fumble, summed over the play's entries. |
 | `air_yards` | Int64 | Numeric value for distance in yards perpendicular to the line of scrimmage at where the targeted receiver either caught or didn't catch the ball. |
 | `yards_after_catch` | Int64 | Numeric value for distance in yards perpendicular to the yard line where the receiver made the reception to where the play ended. |
 | `passing_yards` | Int64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
@@ -303,10 +303,10 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `total_away_raw_air_epa` | Float64 | Cumulative total raw air EPA for the away team in the game so far. |
 | `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. |
 | `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. |
-| `receive_2h_ko` | Int64 |  |
-| `posteam_spread` | Float64 |  |
-| `elapsed_share` | Float64 |  |
-| `spread_time` | Float64 |  |
+| `receive_2h_ko` | Int64 | Binary indicator for whether or not the posteam receives the second half kickoff. |
+| `posteam_spread` | Float64 | Point spread from the posteam's side: the game spread when the home team has possession, and its negative otherwise. |
+| `elapsed_share` | Float64 | Share of the 3,600 seconds of regulation that has elapsed, from 0 at kickoff to 1 when no game time remains. |
+| `spread_time` | Float64 | Point spread decayed by time played, equal to the spread times exp(-4 * `elapsed_share`), so it shrinks toward 0 as the game goes on. |
 | `Diff_Time_Ratio` | Float64 |  |
 | `wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play. |
 | `vegas_wp` | Float64 | Estimated win probability for the posteam given the current situation at the start of the given play, incorporating pre-game Vegas line. |
@@ -341,33 +341,33 @@ A polars DataFrame, one row per play (plus, while `summary.phase` is `INGAME`, o
 | `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. |
 | `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. |
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
-| `qbr_epa` | Float64 |  |
+| `qbr_epa` | Float64 | Quarterback expected points added (`qb_epa`) adjusted for the QBR calculation: floored at -5.0, and otherwise set to -3.5 on fumble plays. |
 | `weight` | Float64 | Official weight, in pounds |
-| `non_fumble_sack` | Boolean |  |
-| `sack_epa` | Float64 |  |
-| `pass_epa` | Float64 |  |
-| `rush_epa` | Float64 |  |
-| `pen_epa` | Float64 |  |
-| `sack_weight` | Float64 |  |
-| `pass_weight` | Float64 |  |
-| `rush_weight` | Float64 |  |
-| `pen_weight` | Float64 |  |
-| `action_play` | Boolean |  |
+| `non_fumble_sack` | Boolean | True when the play was a sack without a fumble. |
+| `sack_epa` | Float64 | Adjusted quarterback expected points added (`qbr_epa`) on sacks without a fumble, null on all other plays. |
+| `pass_epa` | Float64 | Adjusted quarterback expected points added (`qbr_epa`) on pass plays, null on all other plays. |
+| `rush_epa` | Float64 | Expected points added on rush plays, taken from the clamped `qbr_epa`. |
+| `pen_epa` | Float64 | Expected points added on penalty plays, taken from the clamped `qbr_epa`. |
+| `sack_weight` | Float64 | Win probability leverage weight for sacks without a fumble, lower in low-leverage blowout situations and null on all other plays. |
+| `pass_weight` | Float64 | Win probability leverage weight (`weight`) for pass plays, used to average `pass_epa` with low-leverage plays counting less. |
+| `rush_weight` | Float64 | Win probability leverage weight (`weight`) for rush plays, used to average `rush_epa` with low-leverage plays counting less. |
+| `pen_weight` | Float64 | Win probability leverage weight (`weight`) for penalty plays, used to average `pen_epa` with low-leverage plays counting less. |
+| `action_play` | Boolean | True when `qb_epa` is not zero, meaning the play changed expected points. |
 | `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, 0 otherwise. |
-| `go_wp` | Float64 |  |
-| `first_down_prob` | Float64 |  |
-| `wp_succeed` | Float64 |  |
-| `wp_fail` | Float64 |  |
-| `fg_make_prob` | Float64 |  |
-| `make_fg_wp` | Float64 |  |
-| `miss_fg_wp` | Float64 |  |
-| `fg_wp` | Float64 |  |
-| `punt_wp` | Float64 |  |
+| `go_wp` | Float64 | Estimated win probability from going for it on fourth down, weighting the possible outcomes by their probability. |
+| `first_down_prob` | Float64 | Estimated probability that going for it on fourth down gains a first down. |
+| `wp_succeed` | Float64 | Estimated win probability if the team goes for it on fourth down and converts. |
+| `wp_fail` | Float64 | Estimated win probability if the team goes for it on fourth down and does not convert. |
+| `fg_make_prob` | Float64 | Estimated probability, from 0 to 1, that a field goal attempt on the play would be made. |
+| `make_fg_wp` | Float64 | Estimated win probability if a field goal is attempted and made, with the opponent then receiving a kickoff. |
+| `miss_fg_wp` | Float64 | Estimated win probability if a field goal is attempted and missed, with the opponent taking over at the spot. |
+| `fg_wp` | Float64 | Estimated win probability from attempting a field goal, combining the made and missed outcomes using the make probability. |
+| `punt_wp` | Float64 | Estimated win probability from punting, from the punting team's perspective, based on a distribution of punt landing spots. |
 | `go_boost` | Float64 |  |
-| `go_wp_diff` | Float64 |  |
-| `punt_wp_diff` | Float64 |  |
-| `fg_wp_diff` | Float64 |  |
-| `fourth_down_recommendation` | String |  |
+| `go_wp_diff` | Float64 | Win probability from going for it minus that of the recommended option, 0 when going for it is recommended and otherwise 0 or below. |
+| `punt_wp_diff` | Float64 | Win probability from punting minus that of the recommended option, 0 when punting is recommended and otherwise 0 or below. |
+| `fg_wp_diff` | Float64 | Win probability from attempting a field goal minus that of the recommended option, 0 when a field goal is recommended and otherwise 0 or below. |
+| `fourth_down_recommendation` | String | Fourth-down choice with the highest estimated win probability: `go`, `punt` or `field_goal`. |
 | `play_type_nfl` | String | nflverse NFL play type (PASS, RUSH, SACK, INTERCEPTION, KICK_OFF, PENALTY, TIMEOUT, ...) -- the Shield feed's playType with an intercepted pass labeled INTERCEPTION, as nflverse labels it. |
 | `drive` | Int64 | Numeric drive number in the game. |
 | `aborted_play` | Int64 | Binary indicator (1/0) that the play description contains "Aborted" (a botched snap or exchange), nflfastR's clean_pbp rule. |

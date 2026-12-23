@@ -28,13 +28,12 @@ from typing import Any, Dict
 
 from gen_soccer_common import (
     ROOT,
-    columns_from_frame,
     get_ops,
     load_spec,
     markdown_descriptions,
-    parse_capture,
     refs_dir,
     rewrite_schema_dir,
+    schema_doc,
     spec_descriptions,
     write_yaml,
 )
@@ -59,6 +58,11 @@ LEAGUE_DESCRIPTION = (
     'USL Super League seasons use split-year labels (`season_name="2024-25"`).'
 )
 
+# Live captures (2026-12-22) committed here, read before the reference checkout's: it has none for these two
+# routes, or an older column order.
+FIXTURES = ROOT / "tests/fixtures/asa"
+_LIVE = ("goalkeepers_goals_added", "managers")
+
 # Routes whose rows nest a per-action-type ``data[]`` breakdown.
 _GOALS_ADDED_SUFFIX = "_goals_added"
 
@@ -80,7 +84,9 @@ def _parser_for(short: str) -> str:
 
 
 def _capture_for(refs: Path, short: str) -> Path | None:
-    """First committed capture for ``short`` across the league capture dirs."""
+    """The live capture for ``short`` in :data:`_LIVE`, else the first one across the league capture dirs."""
+    if short in _LIVE:
+        return FIXTURES / f"{short}.json"
     stem = short.replace(_GOALS_ADDED_SUFFIX, "_goals-added")
     for league in _CAPTURE_LEAGUES:
         candidate = refs / "captures" / league / f"{stem}.json"
@@ -155,11 +161,7 @@ def main() -> None:
     for path, _op in ops:
         short = _short_from_path(path)
         parser = parse_asa_goals_added if short.endswith(_GOALS_ADDED_SUFFIX) else parse_asa
-        frame = parse_capture(_capture_for(refs, short), parser, primary="summary")
-        write_yaml(
-            schema_dir / f"{short}.yaml",
-            {"schema": short, "kind": "dataframe", "columns": columns_from_frame(frame, descriptions)},
-        )
+        write_yaml(schema_dir / f"{short}.yaml", schema_doc(short, _capture_for(refs, short), parser, descriptions))
     print(f"asa: {len(ops)} endpoints")
 
 

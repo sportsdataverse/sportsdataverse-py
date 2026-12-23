@@ -22,6 +22,7 @@ import requests
 import yaml
 
 from sportsdataverse import _league_feeds as lf
+from sportsdataverse.australian_football.squiggle_parsers import parse_squiggle_games
 from sportsdataverse.errors import AssetFetchError, NoDataError, SchemaDriftWarning
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -357,6 +358,18 @@ def test_australian_football_scores_are_six_a_goal(stem, short):
     df = _frame(stem, short)
     for side in ("home", "away"):
         assert (df[f"{side}_score"] == 6 * df[f"{side}_goals"] + df[f"{side}_behinds"]).all()
+
+
+def test_squiggle_is_final_keeps_the_finals_code():
+    """Squiggle codes a final as a small number (7, for example), so ``is_final`` is an integer, not a Boolean.
+
+    The saved round holds home-and-away games only (all 0), so one game's code is set here to what a final sends.
+    """
+    raw = _load("squiggle", "games")
+    assert _frame("squiggle", "games")["is_final"].to_list() == [0] * len(raw["games"])
+    raw["games"][0]["is_final"] = 7
+    df = parse_squiggle_games(raw)
+    assert df.schema["is_final"] == pl.Int64 and df["is_final"][0] == 7
 
 
 def test_afl_and_squiggle_agree_on_the_round():

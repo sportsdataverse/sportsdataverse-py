@@ -654,7 +654,7 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `fgm_pg_rank` | Int64 | Rank of the player's field goals made per game among all players in the season's frame. |
 | `fga_pg_rank` | Int64 | Rank of the player's field goals attempted per game among all players in the season's frame. |
 | `fg_pct_rank` | Int64 | Rank of the player's field-goal percentage among all players in the season's frame. |
-| `team_count` | Int64 |  |
+| `team_count` | Int64 | Number of teams the player played for during the season. |
 | `season` | Int64 | Season year. |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |

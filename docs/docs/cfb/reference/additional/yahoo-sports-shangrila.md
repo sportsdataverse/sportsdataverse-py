@@ -116,17 +116,17 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `field_goals_made_20_29` | String |  |
 | `games_rushing` | String |  |
 | `games_defense` | String |  |
-| `forced_fumbles` | String |  |
+| `forced_fumbles` | String | Fumbles the player forced during the season. |
 | `interception_return_yards` | String |  |
 | `punt_return_touchdowns` | String |  |
 | `longest_field_goal` | String |  |
-| `sacks_taken` | String |  |
+| `sacks_taken` | String | Times the player was sacked as a passer during the season. |
 | `receiving_yards_per_reception` | String |  |
-| `receiving_yards` | String |  |
+| `receiving_yards` | String | Receiving yards the player gained during the season. |
 | `field_goals_made_30_39` | String |  |
 | `field_goals_made_50_plus` | String |  |
 | `games_offense` | String |  |
-| `punts` | String |  |
+| `punts` | String | Number of punts the player kicked during the season. |
 | `field_goals_made` | String |  |
 | `field_goals_50_plus` | String |  |
 | `all_purpose_yards` | String |  |
@@ -154,12 +154,12 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `passes_defended` | String |  |
 | `longest_pass` | String |  |
 | `points_scored_kicking` | String |  |
-| `passing_yards` | String |  |
+| `passing_yards` | String | Passing yards the player threw for during the season. |
 | `receiving_yards_per_game` | String |  |
 | `rushing_attempts` | String | Team rushing attempts. |
 | `games_passing` | String |  |
 | `field_goal_attempts_50_plus` | String |  |
-| `targets` | String |  |
+| `targets` | String | Passes thrown to the player as the intended receiver during the season. |
 | `qb_rating` | String |  |
 | `games_receiving` | String |  |
 | `longest_kickoff_return` | String |  |
@@ -169,8 +169,8 @@ A wide polars DataFrame (default), a pandas DataFrame when `return_as_pandas=Tru
 | `extra_point_attempts` | String |  |
 | `interceptions_forced` | String |  |
 | `extra_points_made` | String |  |
-| `punt_yards` | String |  |
-| `receptions` | String |  |
+| `punt_yards` | String | Total yards on the player's punts during the season. |
+| `receptions` | String | Passes the player caught during the season. |
 | `field_goal_attempts_30_39` | String |  |
 | `field_goals_40_to_49` | String |  |
 | `punt_return_yards` | String | Team punt return yards. |

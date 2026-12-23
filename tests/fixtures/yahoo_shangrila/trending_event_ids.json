@@ -1,0 +1,25 @@
+{
+ "data": {
+  "trendingEvents": [
+   {
+    "eventType": "GAME",
+    "eventId": "nba.g.2026122225",
+    "eventGroupId": null,
+    "season": 2026
+   },
+   {
+    "eventType": "GAME",
+    "eventId": "ncaaf.g.202612220065",
+    "eventGroupId": null,
+    "season": 2026
+   },
+   {
+    "eventType": "GAME",
+    "eventId": "nhl.g.2026122227",
+    "eventGroupId": null,
+    "season": 2026
+   }
+  ]
+ },
+ "extensions": {}
+}

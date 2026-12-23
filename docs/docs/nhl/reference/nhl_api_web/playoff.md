@@ -36,7 +36,7 @@ Pull a single playoff series payload.
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_type` | Int64 | Game type the row belongs to. |
 | `game_number` | Int64 | Game number within the schedule. |
-| `if_necessary` | Boolean |  |
+| `if_necessary` | Boolean | True when the game is an if-necessary playoff game, played only if the series has not already been decided. |
 | `neutral_site` | Boolean | Whether the game is at a neutral site. |
 | `start_time_utc` | String | Scheduled start time in UTC. |
 | `eastern_utc_offset` | String | Eastern time UTC offset. |

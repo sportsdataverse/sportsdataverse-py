@@ -1,11 +1,5 @@
 columns:
 - description: ''
-  name: sport_sport_id
-  type: character
-- description: ''
-  name: sport_name
-  type: character
-- description: ''
   name: short_name
   type: character
 - description: ''
@@ -27,9 +21,6 @@ columns:
   name: current_season_phase
   type: character
 - description: ''
-  name: current_game_season_phase
-  type: character
-- description: ''
   name: current_season
   type: integer
 - description: ''
@@ -45,10 +36,16 @@ columns:
   name: current_season_league_weeks
   type: character
 - description: ''
-  name: divisions
+  name: current_game_season_phase
   type: character
 - description: ''
   name: conferences
+  type: character
+- description: ''
+  name: sport_sport_id
+  type: character
+- description: ''
+  name: sport_name
   type: character
 kind: dataframe
 schema: league_filters_data

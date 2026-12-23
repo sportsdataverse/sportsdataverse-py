@@ -1,0 +1,31 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.21",
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/LMc69gy_HY3HmJb_Ncl8xg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png.cf.webp"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/4c7L4sZhULItVuFgBDQVwg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png.cf.webp"
+    },
+    "displayName": "Philadelphia",
+    "fullName": "Philadelphia Eagles",
+    "nickname": "Eagles",
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/",
+     "path": "/nfl/teams/philadelphia/"
+    },
+    "primaryColor": "004851",
+    "secondaryColor": "a2aaad",
+    "abbreviation": "PHI",
+    "league": {
+     "displayShort": "NFL",
+     "name": "National Football League",
+     "shortName": "NFL"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

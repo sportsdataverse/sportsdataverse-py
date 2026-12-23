@@ -1,0 +1,107 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "name": "NASCAR Cup Series",
+    "fullName": "motorsports.l.nascar",
+    "currentLeagueSeason": [
+     {
+      "name": "2027",
+      "season": 2027
+     }
+    ],
+    "leagueSeasons": [
+     {
+      "name": "2012",
+      "season": 2012
+     },
+     {
+      "name": "2013",
+      "season": 2013
+     }
+    ],
+    "driverSeasonStats": [
+     {
+      "player": {
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Larson-1940/"
+       },
+       "playerId": "motorsports.p.1940",
+       "displayName": "Kyle Larson",
+       "car": {
+        "owner": "Hendrick Motorsports",
+        "number": 5,
+        "engine": "Chevrolet",
+        "model": "Chevrolet"
+       },
+       "team": {
+        "teamLogo": {
+         "url": "https://s.yimg.com/xe/nascar/teams/hendrick.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/xe/nascar/teams/hendrick_wbg.png"
+        }
+       }
+      },
+      "stats": [
+       {
+        "value": "1",
+        "statType": {
+         "abbreviation": "Place"
+        },
+        "statId": "PLACE"
+       },
+       {
+        "value": "2501",
+        "statType": {
+         "abbreviation": "Points"
+        },
+        "statId": "POINTS"
+       }
+      ]
+     },
+     {
+      "player": {
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Christopher-Bell-1642/"
+       },
+       "playerId": "motorsports.p.1642",
+       "displayName": "Christopher Bell",
+       "car": {
+        "owner": "Joe Gibbs Racing",
+        "number": 20,
+        "engine": "Toyota",
+        "model": "Toyota"
+       },
+       "team": {
+        "teamLogo": {
+         "url": "https://s.yimg.com/xe/nascar/teams/JGR.png"
+        },
+        "teamLogoWhite": {
+         "url": "https://s.yimg.com/xe/nascar/teams/JGR_wbg.png"
+        }
+       }
+      },
+      "stats": [
+       {
+        "value": "2",
+        "statType": {
+         "abbreviation": "Place"
+        },
+        "statId": "PLACE"
+       },
+       {
+        "value": "2452",
+        "statType": {
+         "abbreviation": "Points"
+        },
+        "statId": "POINTS"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

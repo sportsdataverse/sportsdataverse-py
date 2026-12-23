@@ -28,11 +28,11 @@ Team details.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `abbreviation` | String |  |
+| `abbreviation` | String | Team's three-letter abbreviation, such as LAL. |
 | `nickname` | String | Team's name without the city, such as Lakers. |
 | `yearfounded` | Int64 | Year the franchise was founded. |
-| `city` | String |  |
-| `arena` | String |  |
+| `city` | String | City name the team plays under, such as Los Angeles. |
+| `arena` | String | Name of the team's home arena, such as Crypto.com Arena. |
 | `arenacapacity` | String | Seating capacity of the team's home arena. |
 | `owner` | String | Name of the team's owner or ownership group. |
 | `generalmanager` | String | Name of the team's general manager. |
@@ -44,7 +44,7 @@ Team details.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `city` | String |  |
+| `city` | String | City the franchise played under during the years covered by the row, such as Minneapolis. |
 | `nickname` | String | Team's name without the city, such as Lakers. |
 | `yearfounded` | Int64 | Year the franchise was founded. |
 | `yearactivetill` | Int64 | Last year the franchise played under this city and nickname. For the current name it is the latest season on record (e.g., 2023), not an end date. |
@@ -60,44 +60,44 @@ Team details.
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
-| `oppositeteam` | String |  |
+| `yearawarded` | Int64 | Year in which the team won the championship, as a four-digit year such as 1949. |
+| `oppositeteam` | String | Name of the opponent the team beat in the championship final, with the current nickname in parentheses in cases such as Syracuse Nationals (76ers). |
 
 **TeamAwardsConf**
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
+| `yearawarded` | Int64 | Year for which the team is credited with the conference title, as a four-digit year such as 1972. |
 | `oppositeteam` | String |  |
 
 **TeamAwardsDiv**
 
 | col_name | type | description |
 |---|---|---|
-| `yearawarded` | Int64 |  |
+| `yearawarded` | Int64 | Year the team won the division title, as a four-digit year such as 1950. |
 | `oppositeteam` | String |  |
 
 **TeamHof**
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 |  |
+| `playerid` | Int64 | Unique player identifier issued by NBA Stats (stats.nba.com). |
 | `player` | String | Player's full name. |
-| `position` | String |  |
-| `jersey` | String |  |
-| `seasonswithteam` | String |  |
-| `year` | Int64 |  |
+| `position` | String | Player's position abbreviation, such as F for forward or C for center. |
+| `jersey` | String | Player's jersey number, stored as text, with multiple numbers separated by commas. |
+| `seasonswithteam` | String | Seasons the player spent with the team, given as four-digit years and separated by commas when there is more than one. |
+| `year` | Int64 | Year the player was inducted into the Hall of Fame, as a four-digit year. |
 
 **TeamRetired**
 
 | col_name | type | description |
 |---|---|---|
-| `playerid` | Int64 |  |
+| `playerid` | Int64 | NBA Stats player id of the person whose number or honor the team retired. |
 | `player` | String | Player's full name. |
-| `position` | String |  |
-| `jersey` | String |  |
-| `seasonswithteam` | String |  |
-| `year` | Int64 |  |
+| `position` | String | Playing position abbreviation, such as F-C, or a non-playing role, such as Broadcaster. |
+| `jersey` | String | Jersey number the team retired for the person, with multiple numbers separated by commas, such as 8,24. |
+| `seasonswithteam` | String | Span of years the person spent with the team, written as start and end years, such as 2007-2014. |
+| `year` | Int64 | Year the team retired the person's jersey or otherwise honored them in its retired list, such as 2017. |
 
 **TeamAwardsCommCup**
 
@@ -216,9 +216,9 @@ Team game log.
 |---|---|---|
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
-| `game_date` | String |  |
-| `matchup` | String |  |
-| `wl` | String |  |
+| `game_date` | String | Date the game was played, as text with an upper-case month abbreviation, day and year, such as MAR 30, 2024. |
+| `matchup` | String | Matchup as text with the abbreviations of the two teams, where @ means the first team was the visitor, such as STO @ SXF. |
+| `wl` | String | Result of the game for the team: W for a win, L for a loss. |
 | `w` | Int64 | Team's wins in the season so far, this game included. |
 | `l` | Int64 | Team's losses in the season so far, this game included. |
 | `w_pct` | Float64 | Team's winning share in the season so far, this game included, 0 to 1. |
@@ -302,9 +302,9 @@ Team game logs.
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
-| `game_date` | String |  |
-| `matchup` | String |  |
-| `wl` | String |  |
+| `game_date` | String | Date of the game as ISO 8601 date-time text with the time part at midnight, such as 2024-03-30T00:00:00. |
+| `matchup` | String | Matchup as team abbreviations with the row's team first, where @ means that team was the away side, such as CCG @ GRG. |
+| `wl` | String | Result of the game for the row's team, where W is a win and L is a loss. |
 | `min` | Float64 | Minutes played, in the unit `per_mode_simple_nullable` selects. |
 | `fgm` | Float64 | Field goals made, in the unit `per_mode_simple_nullable` selects. |
 | `fga` | Float64 | Field goals attempted, in the unit `per_mode_simple_nullable` selects. |
@@ -403,14 +403,14 @@ Team info common.
 | `team_conference` | String | Conference the team belongs to. |
 | `team_division` | String | Division the team belongs to. |
 | `team_code` | String | Lowercase slug of the team used in stats.nba.com URLs (e.g. 'lakers'). |
-| `team_slug` | String |  |
+| `team_slug` | String | Lowercase slug of the team's name without the city, such as kings. |
 | `w` | Int64 | Games won, out of the games the row covers. |
 | `l` | Int64 | Games lost, out of the games the row covers. |
-| `pct` | Float64 |  |
+| `pct` | Float64 | Share of games won, from 0 to 1, out of the games the row covers. |
 | `conf_rank` | Int64 | Team's current rank within its conference. |
 | `div_rank` | Int64 | Team's current rank within its division. |
-| `min_year` | String |  |
-| `max_year` | String |  |
+| `min_year` | String | First season the provider lists for the team, as the season's four-digit start year, such as 2008. |
+| `max_year` | String | Most recent season the provider lists for the team, as the season's four-digit start year, such as 2025. |
 
 **TeamSeasonRanks**
 
@@ -627,9 +627,9 @@ Team vs player.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court or off-court status splits the team's stats. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status splits the team's stats, written last name first with a comma. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `gp` | String | Games played over the span the row covers. |
 | `w` | String | Games won, out of the games the row covers. |
 | `l` | String | Games lost, out of the games the row covers. |
@@ -704,9 +704,9 @@ Team vs player.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court status the team's shooting numbers are split by. |
+| `vs_player_name` | String | Name of the player whose on-court status the team's shooting numbers are split by, in last name, first name order. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made, in the unit `per_mode_detailed` selects. |
 | `fga` | String | Field goals attempted, in the unit `per_mode_detailed` selects. |
@@ -720,9 +720,9 @@ Team vs player.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court or off-court status the row's team shooting is split by. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status the row's team shooting is split by, written last name first with a comma. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made, in the unit `per_mode_detailed` selects. |
 | `fga` | String | Field goals attempted, in the unit `per_mode_detailed` selects. |
@@ -749,9 +749,9 @@ Team vs player.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court status the row's team shooting stats are split by. |
+| `vs_player_name` | String | Name of the player in `vs_player_id`, written last name first with a comma before the first name. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made, in the unit `per_mode_detailed` selects. |
 | `fga` | String | Field goals attempted, in the unit `per_mode_detailed` selects. |
@@ -765,9 +765,9 @@ Team vs player.
 | `team_id` | String | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Name of the team the row belongs to. |
-| `vs_player_id` | String |  |
-| `vs_player_name` | String |  |
-| `court_status` | String |  |
+| `vs_player_id` | String | NBA Stats id of the player whose on-court or off-court status the row is split by. |
+| `vs_player_name` | String | Name of the player whose on-court or off-court status the row is split by, written last name first with a comma. |
+| `court_status` | String | Court status of the player in `vs_player_id` for the team stats in the row: on or off the court. |
 | `group_value` | String | Value of the split within the group (e.g. a specific opponent, month, or result). |
 | `fgm` | String | Field goals made, in the unit `per_mode_detailed` selects. |
 | `fga` | String | Field goals attempted, in the unit `per_mode_detailed` selects. |
@@ -814,11 +814,11 @@ Team year by year stats.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_city` | String | City or region in the team's name, such as College Park. |
 | `team_name` | String | Team's name without the city, such as Skyhawks. |
-| `year` | String |  |
+| `year` | String | Season the row covers, written as the start year and two-digit end year, such as 2008-09. |
 | `gp` | Int64 | Games played over the span the row covers. |
-| `wins` | Int64 |  |
-| `losses` | Int64 |  |
-| `win_pct` | Float64 |  |
+| `wins` | Int64 | Games the team won that season, not counting playoff wins, which are in `po_wins`. |
+| `losses` | Int64 | Games the team lost that season, not counting playoff losses, which are in `po_losses`. |
+| `win_pct` | Float64 | Share of games the team won that season, 0 to 1. |
 | `conf_rank` | Int64 | Team's final rank within its conference for the season. |
 | `div_rank` | Int64 | Team's final rank within its division for the season. |
 | `po_wins` | Int64 | Playoff wins recorded by the team that season. |

@@ -1,0 +1,102 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_DEFENSE",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "RUSHING_ATTEMPTS_ALLOWED",
+    "displayName": "Rushing Attempts Allowed",
+    "abbreviation": "Att",
+    "sortOrder": "ASCENDING"
+   },
+   {
+    "statId": "RUSHING_YARDS_ALLOWED",
+    "displayName": "Rushing Yards Allowed",
+    "abbreviation": "RushYds",
+    "sortOrder": "ASCENDING"
+   }
+  ],
+  "cutTypes": [
+   {
+    "cutTypeId": "HOME",
+    "displayName": "Home"
+   },
+   {
+    "cutTypeId": "AWAY",
+    "displayName": "Away"
+   },
+   {
+    "cutTypeId": "DAY",
+    "displayName": "Day"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "team": {
+       "abbreviation": "JAX",
+       "displayName": "Jacksonville",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/jacksonville/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS_ALLOWED",
+        "value": "369"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "DEN",
+       "displayName": "Denver",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/denver/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS_ALLOWED",
+        "value": "400"
+       }
+      ]
+     },
+     {
+      "team": {
+       "abbreviation": "SEA",
+       "displayName": "Seattle",
+       "alias": {
+        "url": "https://sports.yahoo.com/nfl/teams/seattle/"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_DEFENSE",
+        "value": "17"
+       },
+       {
+        "statId": "RUSHING_ATTEMPTS_ALLOWED",
+        "value": "418"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

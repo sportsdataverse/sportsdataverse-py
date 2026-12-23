@@ -182,7 +182,7 @@ def asa_goalkeepers_goals_added(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Per-goalkeeper Goals Added with a per-action-type data[] breakdown.
 
     Endpoint: ``GET https://app.americansocceranalysis.com/api/v1/{league_slug}/goalkeepers/goals-added``
@@ -199,12 +199,12 @@ def asa_goalkeepers_goals_added(
         split_by_games: `true` => one row per entity per game.
         start_date: Lower date bound (`YYYY-MM-DD`), where the route supports date windows.
         end_date: Upper date bound (`YYYY-MM-DD`), where the route supports date windows.
-        return_parsed: parse the payload through parse_asa_goals_added -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_asa_goals_added -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The ASA API returned 404 (route not published for that league).
@@ -448,7 +448,7 @@ def asa_players_goals_added(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Per-player Goals Added (g+) with a per-action-type data[] breakdown.
 
     Endpoint: ``GET https://app.americansocceranalysis.com/api/v1/{league_slug}/players/goals-added``
@@ -465,12 +465,12 @@ def asa_players_goals_added(
         split_by_games: `true` => one row per entity per game.
         start_date: Lower date bound (`YYYY-MM-DD`), where the route supports date windows.
         end_date: Upper date bound (`YYYY-MM-DD`), where the route supports date windows.
-        return_parsed: parse the payload through parse_asa_goals_added -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_asa_goals_added -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The ASA API returned 404 (route not published for that league).
@@ -927,7 +927,7 @@ def asa_teams_goals_added(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Per-team Goals Added for/against with a per-action-type data[] breakdown.
 
     Endpoint: ``GET https://app.americansocceranalysis.com/api/v1/{league_slug}/teams/goals-added``
@@ -944,12 +944,12 @@ def asa_teams_goals_added(
         split_by_games: `true` => one row per entity per game.
         start_date: Lower date bound (`YYYY-MM-DD`), where the route supports date windows.
         end_date: Upper date bound (`YYYY-MM-DD`), where the route supports date windows.
-        return_parsed: parse the payload through parse_asa_goals_added -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_asa_goals_added -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The ASA API returned 404 (route not published for that league).

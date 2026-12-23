@@ -140,7 +140,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `logo_url` | String | URL of the entity's logo image on Fox's image CDN (e.g., "https://b.fssta.com/uploads/application/leagues/logos/NFL.vresize.200.200..."). |
 | `image_alt_text` | String | Alt text Fox supplies for the entity's logo image (e.g. 'National Football League'). |
 | `rank` | String | QBR Rank in specified timeframe |
-| `details` | String |  |
+| `details` | String | Text of the detail items Fox supplies for the league header, joined into one string with ' · ' between items; null when there are none. |
 
 **Example**
 
@@ -213,7 +213,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `event_time` | String | Scheduled start time of the game as an ISO-8601 UTC timestamp string (e.g. '2026-09-20T17:00:00Z'). |
 | `event_status` | Int64 | Fox numeric event status code for the game; always 2 in sampled data, captured when every listed game was still to be played. |
 | `team` | String | NFL team. Uses official abbreviations as per NFL.com |
-| `spread` | String |  |
+| `spread` | String | Point spread listed on the Fox odds board for the row's team in the game, in points, stored as a string. |
 | `to_win` | String | Moneyline for the row's team to win the game, as an American-odds string (e.g. '+196', '-238'). |
 | `total` | String | The sum of each team's score in the game. Equals h_score + v_score. Is NA for games which haven't yet been played. Convenient for evaluating over/under total bets. |
 
@@ -240,13 +240,13 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `title` | String |  |
 | `subtitle` | String | Player context line in 'TEAM #jersey - POSITION' form (e.g. 'HOU #12 - WR'). |
-| `headline` | String |  |
-| `description` | String |  |
+| `headline` | String | Headline of the player news item. |
+| `description` | String | Free-text body of the news item, separate from the analysis in `impact`. |
 | `impact_title` | String | Heading Fox shows above the impact paragraph; always 'Impact' in sampled data. |
 | `impact` | String | Free-text analysis paragraph (headed by impact_title) on what the news means for the player's availability or role. |
 | `date` | String |  |
 | `source` | String |  |
-| `athlete_id` | String |  |
+| `athlete_id` | String | Fox Sports id of the player the news item is about, taken from the end of `content_uri`. |
 | `content_uri` | String | Fox Bifrost content path of the player the news item is about, in sport/league/entity-type/id form (e.g. 'football/nfl/athletes/22256'). |
 | `web_url` | String | Site-relative foxsports.com path of the player's page (not an absolute URL), e.g. '/nfl/nico-collins-player'. |
 
@@ -327,7 +327,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `uri` | String | Absolute Fox Bifrost API URL (https://api.foxsports.com/bifrost/v1/nfl/...) of the segment feed this selection loads, ending in a segment id such as 2026-1-1. |
 | `web_url` | String | Site-relative foxsports.com path of the page for this selection (not an absolute URL), carrying seasonType and week query parameters such as seasonType=reg&week=1. |
 | `selected` | String | Fox's default-selection flag, which Fox sets only on group-filter (groupList) items; this league's navigation payload has no groupList, so the column is null on every row. The current date or week is marked by the payload-level currentSelectionId, which the parser does not return. |
-| `group_id` | String |  |
+| `group_id` | String | Fox Sports ID of the group filter attached to the navigation selection, taken from its `groupId` parameter; null when the selection carries no such parameter. |
 
 **Example**
 
@@ -354,14 +354,14 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `afc_east` | String | Team's position number in the AFC East standings table, stored as a string (e.g. '1', '2'); the column is named from that table's header cell, so it is null on rows from every other table. |
 | `v1` | String | Unlabeled second column of the Fox table (blank header, so named by position): the team nickname, e.g. 'Bills'. |
 | `w_l_t` | String | Team's record as a win-loss-tie string with the tie count shown only when nonzero (e.g. '1-0', '1-1-1'). |
-| `pct` | String |  |
-| `pf` | String |  |
+| `pct` | String | Team's winning percentage as a string on a 0 to 1 scale with three decimals, such as .750. |
+| `pf` | String | Points scored by the team, as an integer stored as text. |
 | `pa` | String | Points allowed by the team, as an integer string (e.g. '31'). |
-| `home` | String |  |
-| `away` | String |  |
-| `conf` | String |  |
+| `home` | String | Team's record in home games as a 'W-L' string, such as 2-1. |
+| `away` | String | Team's record in away games as a 'W-L' string, such as 1-2. |
+| `conf` | String | Team's record in conference games as a 'W-L' string, such as 2-1. |
 | `div` | String | Team's division record as a 'W-L' string (e.g. '1-0', '0-1'); null on rows from standings tables that have no DIV column. |
-| `strk` | String |  |
+| `strk` | String | Team's current streak as a string, W for wins or L for losses followed by the number of straight games, such as W1. |
 | `entity_id` | String | Fox id of the row's linked team as a string: the trailing number of the row's entityLink contentUri. |
 | `afc_north` | String | Team's position number in the AFC North standings table, stored as a string (e.g. '1', '2'); the column is named from that table's header cell, so it is null on rows from every other table. |
 | `afc_south` | String | Team's position number in the AFC South standings table, stored as a string (e.g. '1', '2'); the column is named from that table's header cell, so it is null on rows from every other table. |
@@ -395,7 +395,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `category` | String | Broader category of player positions |
-| `stat` | String |  |
+| `stat` | String | Title Fox Sports gives the statistic the player leads in, the longer label that goes with `stat_abbreviation`. |
 | `stat_abbreviation` | String | Fox's short code for the leader stat (e.g. 'PYDS', 'RTD', 'K-RET YDS'). |
 | `player` | String | Player name |
 | `value` | String | Total contract value |
@@ -497,12 +497,12 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `selection_list` | String | Fox navigation list the row came from (groupList, dailyList or selectionList); always 'selectionList' in sampled data. |
 | `id` | String | ID of the player in the 'name' column. |
-| `title` | String |  |
+| `title` | String | Display title of the navigation selection, using the item's name when Fox gives no title. |
 | `date` | String |  |
 | `uri` | String | Absolute Fox Bifrost API URL (https://api.foxsports.com/bifrost/v1/nfl/...) of the segment feed this selection loads, ending in a segment id such as 2026-1-1. |
 | `web_url` | String | Site-relative foxsports.com path of the page for this selection (not an absolute URL), carrying seasonType and week query parameters such as seasonType=reg&week=1. |
 | `selected` | String | Fox's default-selection flag, which Fox sets only on group-filter (groupList) items; this league's navigation payload has no groupList, so the column is null on every row. The current date or week is marked by the payload-level currentSelectionId, which the parser does not return. |
-| `group_id` | String |  |
+| `group_id` | String | Fox Sports group ID from the selection's `groupId` parameter, null when the selection carries no such parameter. |
 
 **Example**
 
@@ -571,8 +571,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `team_id` | String | Fox Bifrost team id the standings were requested for, stored as text and repeated on every row. |
 | `section` | String | Title of the standings section (a group of one or more tables) that this row came from. |
-| `afc_west` | String |  |
-| `v1` | String |  |
+| `afc_west` | String | Team's position in the AFC West standings, as text with 1 for first place; null on rows from other standings tables. |
+| `v1` | String | Team's nickname without the city, such as Bills. |
 | `w_l_t` | String | Team's overall win-loss-tie record, as display text. |
 | `pct` | String | Team's winning percentage, as display text. |
 | `pf` | String | Points the team has scored, as display text. |
@@ -583,15 +583,15 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `div` | String | Team's record against division opponents, as display text. |
 | `strk` | String | Team's current win or loss streak, as display text. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
-| `afc_east` | String |  |
-| `afc_north` | String |  |
-| `afc_south` | String |  |
-| `nfc_east` | String |  |
-| `nfc_north` | String |  |
-| `nfc_south` | String |  |
-| `nfc_west` | String |  |
-| `american_football_conference` | String |  |
-| `national_football_conference` | String |  |
+| `afc_east` | String | Team's position in the AFC East standings, as text with 1 for first place; null on rows from other standings tables. |
+| `afc_north` | String | Team's position in the AFC North standings, as text with 1 for first place; null on rows from other standings tables. |
+| `afc_south` | String | Team's position in the AFC South standings, as text with 1 for first place; null on rows from other standings tables. |
+| `nfc_east` | String | Team's position in the NFC East standings, as text with 1 for first place; null on rows from other standings tables. |
+| `nfc_north` | String | Team's position in the NFC North standings, as text with 1 for first place; null on rows from other standings tables. |
+| `nfc_south` | String | Team's position in the NFC South standings, as text with 1 for first place; null on rows from other standings tables. |
+| `nfc_west` | String | Team's position in the NFC West standings, as text with 1 for first place; null on rows from other standings tables. |
+| `american_football_conference` | String | Team's position in the American Football Conference standings, as text with 1 for first place; null on rows from other standings tables. |
+| `national_football_conference` | String | Team's position in the National Football Conference standings, as text with 1 for first place; null on rows from other standings tables. |
 
 **Example**
 
@@ -740,7 +740,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 
 | col_name | type | description |
 |---|---|---|
-| `group` | String |  |
+| `group` | String | Title of the Fox team navigation group the team is listed under. |
 | `fox_id` | String | Fox Sports team id as a string, taken from the trailing number of content_uri (e.g. '17'). |
 | `abbreviation` | String | Short team label shown in the Fox team navigation, typically the team abbreviation (e.g., "DAL"). |
 | `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |

@@ -1,0 +1,54 @@
+{
+ "data": {
+  "players": [
+   {
+    "alias": {
+     "path": "/mlb/players/10215/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/mlb/players/10215/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "playerId": "mlb.p.10215",
+    "displayName": "Tyler O'Neill",
+    "shortDisplayName": "T. O'Neill",
+    "playerCutout": {
+     "width": 180,
+     "imageType": "LARGE_CUTOUT_HD",
+     "url": "https://s.yimg.com/iu/api/res/1.2/aGlE8wTs1w2lb5b2xW4jHw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTE4MA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/10215.png",
+     "height": 120,
+     "playerId": "mlb.p.10215"
+    },
+    "team": {
+     "alias": {
+      "path": "/mlb/teams/baltimore/",
+      "lang": "en-US",
+      "url": "https://sports.yahoo.com/mlb/teams/baltimore/",
+      "domain": "https://sports.yahoo.com"
+     },
+     "displayName": "Baltimore",
+     "primaryColor": "df4601",
+     "secondaryColor": "000000",
+     "teamId": "mlb.t.1",
+     "teamLogoWhite": {
+      "width": 500,
+      "lastUpdated": "2019-03-14T14:20:54-05:00",
+      "imageType": "TEAM_LOGO_WHITE",
+      "url": "https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles_wbg.png",
+      "height": 500,
+      "teamId": "mlb.t.1"
+     },
+     "teamLogo": {
+      "width": 500,
+      "lastUpdated": "2019-03-14T14:20:26-05:00",
+      "imageType": "TEAM_LOGO",
+      "url": "https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles.png",
+      "height": 500,
+      "teamId": "mlb.t.1"
+     },
+     "gametimeTicketUrl": "https://gametime.co/baltimore-orioles-tickets/performers/mlbbal?utm_source=yahoo&utm_campaign=yahoo-partnership"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

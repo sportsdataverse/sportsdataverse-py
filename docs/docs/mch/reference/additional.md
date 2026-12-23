@@ -37,7 +37,7 @@ One row per team: `team_id, adj_off, adj_def, adj_net, raw_off, raw_def, games`.
 | `team_id` | String |  |
 | `adj_off` | Float64 |  |
 | `adj_def` | Float64 |  |
-| `adj_net` | Float64 |  |
+| `adj_net` | Float64 | Opponent-adjusted goal-margin rating for the team, built from its completed games on the scoreboard dates supplied, where higher is better. |
 | `raw_off` | Float64 |  |
 | `raw_def` | Float64 |  |
 | `games` | Int64 | Number of completed games for the team found on the scoreboard dates supplied, which feed its ratings. |

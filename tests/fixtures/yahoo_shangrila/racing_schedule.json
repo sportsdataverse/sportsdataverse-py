@@ -1,0 +1,341 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "leagueSeasons": [
+     {
+      "name": "2012",
+      "season": 2012
+     },
+     {
+      "name": "2013",
+      "season": 2013
+     }
+    ],
+    "currentSeason": 2027,
+    "shortName": "NASCAR",
+    "leagueId": 15,
+    "races": [
+     {
+      "raceId": "motorsports.g.2848",
+      "displayName": "Cook Out Clash at Bowman Gray",
+      "startTime": "2026-02-04T17:00:00-06:00",
+      "startDate": "2026-02-04-06:00",
+      "status": "FINAL",
+      "lapsCompleted": 200,
+      "laps": 200,
+      "distanceMi": "50.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "FS2",
+        "abbr": "FS2"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/cook-out-clash-at-bowman-gray-2026-2848/"
+      },
+      "poleWinner": {
+       "displayName": "Kyle Larson",
+       "playerId": "motorsports.p.1940",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Larson-1940/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Ryan Preece",
+       "playerId": "motorsports.p.1565",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Ryan-Preece-1565/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Chase Elliott",
+       "playerId": "motorsports.p.88",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Chase-Elliott-88/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/venues/Bowman-Gray-Stadium/"
+       },
+       "venueId": "motorsports.v.214",
+       "displayName": "Bowman Gray Stadium",
+       "city": "Winston-Salem",
+       "country": "United States",
+       "state": "NC"
+      }
+     },
+     {
+      "raceId": "motorsports.g.2849",
+      "displayName": "Duel at Daytona 1",
+      "startTime": "2026-02-12T18:00:00-06:00",
+      "startDate": "2026-02-12-06:00",
+      "status": "FINAL",
+      "lapsCompleted": 63,
+      "laps": 60,
+      "distanceMi": "150.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "FS1",
+        "abbr": "FS1"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/america-250-florida-duel-at-daytona-2026-2849/"
+      },
+      "poleWinner": {
+       "displayName": "Kyle Busch",
+       "playerId": "motorsports.p.78",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Busch-78/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Joey Logano",
+       "playerId": "motorsports.p.104",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Joey-Logano-104/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Bubba Wallace",
+       "playerId": "motorsports.p.122",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Bubba-Wallace-122/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/motorsports/venue/Daytona-International-Speedway/"
+       },
+       "venueId": "motorsports.v.90",
+       "displayName": "Daytona International Speedway",
+       "city": "Daytona Beach",
+       "country": "United States",
+       "state": "Florida"
+      }
+     }
+    ],
+    "prevRaces": [
+     {
+      "raceId": "motorsports.g.2848",
+      "displayName": "Cook Out Clash at Bowman Gray",
+      "startTime": "2026-02-04T17:00:00-06:00",
+      "startDate": "2026-02-04-06:00",
+      "status": "FINAL",
+      "lapsCompleted": 200,
+      "laps": 200,
+      "distanceMi": "50.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "FS2",
+        "abbr": "FS2"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/cook-out-clash-at-bowman-gray-2026-2848/"
+      },
+      "poleWinner": {
+       "displayName": "Kyle Larson",
+       "playerId": "motorsports.p.1940",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Larson-1940/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Ryan Preece",
+       "playerId": "motorsports.p.1565",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Ryan-Preece-1565/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Chase Elliott",
+       "playerId": "motorsports.p.88",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Chase-Elliott-88/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/venues/Bowman-Gray-Stadium/"
+       },
+       "venueId": "motorsports.v.214",
+       "displayName": "Bowman Gray Stadium",
+       "city": "Winston-Salem",
+       "country": "United States",
+       "state": "NC"
+      }
+     },
+     {
+      "raceId": "motorsports.g.2849",
+      "displayName": "Duel at Daytona 1",
+      "startTime": "2026-02-12T18:00:00-06:00",
+      "startDate": "2026-02-12-06:00",
+      "status": "FINAL",
+      "lapsCompleted": 63,
+      "laps": 60,
+      "distanceMi": "150.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "FS1",
+        "abbr": "FS1"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/america-250-florida-duel-at-daytona-2026-2849/"
+      },
+      "poleWinner": {
+       "displayName": "Kyle Busch",
+       "playerId": "motorsports.p.78",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Busch-78/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Joey Logano",
+       "playerId": "motorsports.p.104",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Joey-Logano-104/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Bubba Wallace",
+       "playerId": "motorsports.p.122",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Bubba-Wallace-122/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/motorsports/venue/Daytona-International-Speedway/"
+       },
+       "venueId": "motorsports.v.90",
+       "displayName": "Daytona International Speedway",
+       "city": "Daytona Beach",
+       "country": "United States",
+       "state": "Florida"
+      }
+     }
+    ],
+    "nextRaces": [],
+    "todayRace": [
+     {
+      "raceId": "motorsports.g.2799",
+      "displayName": "Brickyard 400",
+      "startTime": "2026-07-26T13:00:00-05:00",
+      "startDate": "2026-07-26-05:00",
+      "status": "FINAL",
+      "lapsCompleted": 160,
+      "laps": 160,
+      "distanceMi": "400.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "TNT",
+        "abbr": "TNT"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/brickyard-400-presented-by-ppg-2026-2799/"
+      },
+      "poleWinner": {
+       "displayName": "Carson Hocevar",
+       "playerId": "motorsports.p.1702",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Carson-Hocevar-1702/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Corey Heim",
+       "playerId": "motorsports.p.1787",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Corey-Heim-1787/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Bubba Wallace",
+       "playerId": "motorsports.p.122",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Bubba-Wallace-122/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/motorsports/venue/Indianapolis-Motor-Speedway/"
+       },
+       "venueId": "motorsports.v.79",
+       "displayName": "Indianapolis Motor Speedway",
+       "city": "Indianapolis",
+       "country": "USA",
+       "state": "IN"
+      }
+     },
+     {
+      "raceId": "motorsports.g.2848",
+      "displayName": "Cook Out Clash at Bowman Gray",
+      "startTime": "2026-02-04T17:00:00-06:00",
+      "startDate": "2026-02-04-06:00",
+      "status": "FINAL",
+      "lapsCompleted": 200,
+      "laps": 200,
+      "distanceMi": "50.00",
+      "season": 2026,
+      "broadcastChannels": [
+       {
+        "name": "FS2",
+        "abbr": "FS2"
+       }
+      ],
+      "hasPoints": true,
+      "alias": {
+       "url": "https://sports.yahoo.com/nascar/races/cook-out-clash-at-bowman-gray-2026-2848/"
+      },
+      "poleWinner": {
+       "displayName": "Kyle Larson",
+       "playerId": "motorsports.p.1940",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Kyle-Larson-1940/"
+       }
+      },
+      "raceWinner": {
+       "displayName": "Ryan Preece",
+       "playerId": "motorsports.p.1565",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Ryan-Preece-1565/"
+       }
+      },
+      "previousWinner": {
+       "displayName": "Chase Elliott",
+       "playerId": "motorsports.p.88",
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/drivers/Chase-Elliott-88/"
+       }
+      },
+      "venue": {
+       "alias": {
+        "url": "https://sports.yahoo.com/racing/venues/Bowman-Gray-Stadium/"
+       },
+       "venueId": "motorsports.v.214",
+       "displayName": "Bowman Gray Stadium",
+       "city": "Winston-Salem",
+       "country": "United States",
+       "state": "NC"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

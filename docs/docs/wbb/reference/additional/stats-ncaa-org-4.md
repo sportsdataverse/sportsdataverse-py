@@ -1,10 +1,100 @@
 ---
-title: "Women's college basketball — additional Python functions — stats.ncaa.org: sum_event–validate_lineup"
-sidebar_label: "stats.ncaa.org: sum_event–validate_lineup"
+title: "Women's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup"
+sidebar_label: "stats.ncaa.org: shot_js–validate_lineup"
 sidebar_position: 6
-description: "Women's college basketball — additional Python functions — stats.ncaa.org: sum_event–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — stats.ncaa.org: sum_event–validate_lineup
+# Women's college basketball — additional Python functions — stats.ncaa.org: shot_js–validate_lineup
+
+### shot_js_to_html {#shot_js_to_html}
+
+`shot_js_to_html(js: 'str') -> 'list[Tag]'`
+
+Converts client-side `addShot(...)` JS calls into parseable
+
+`circle.shot` HTML, for pages where the shot map is built on the fly
+rather than baked into the initial HTML (`ShotEventParser
+.shot_js_to_html`). See the module docstring's "Scala
+idiom decision" note -- the Scala's `builders`/`browser` parameters
+are dropped here since the Scala body never actually uses them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `js` | `str` |  | The concatenated `<script>` text containing one or more `addShot(x, y, ..., 'title', ...)` calls, one per line. |
+
+**Returns**
+
+The `circle.shot` elements reconstructed from every matching line (non-matching lines, e.g. the `addShot` function definition line itself, are silently skipped).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_shot_parser import shot_js_to_html
+js = "addShot(27.0, 77.0, 392, false, 1, 'title text', 'class', false);"
+circles = shot_js_to_html(js)
+```
+
+### shot_value {#shot_value}
+
+`shot_value(event_str: 'str') -> 'int'`
+
+Classify a play-by-play event string as a 3, a 2, or an assist
+
+(`ShotEnrichmentUtils.shot_value`).
+
+Ported as an ordered first-match cascade, exactly mirroring the Scala
+`match` arm order (assist is tested first, so an assist string never
+falls through to a shot classifier).
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `event_str` | `str` |  | The raw play-by-play event string. |
+
+**Returns**
+
+`0` for an assist, `3` for any 3-pointer (made or missed), `2` for any 2-pointer (made or missed), or `-1` for anything else (rebounds, turnovers, unparseable, ...).
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_pbp_glue import shot_value
+shot_value("18:28:00,0-0,Eric Ayala, 3pt jumpshot made")   # 3
+shot_value("18:28:00,0-0,Kyle Guy, assist")                # 0
+shot_value("04:28:0,52-59,Team, rebound deadballdeadball")  # -1
+```
+
+### start_time_from_period {#start_time_from_period}
+
+`start_time_from_period(period: 'int', is_women_game: 'bool') -> 'float'`
+
+The game-clock time (minutes elapsed) a period starts at.
+
+Women's games play four 10-minute quarters then 5-minute overtimes; men's
+games play two 20-minute halves then 5-minute overtimes.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `period` | `int` |  | The 1-indexed period number (1/2 = halves for men, 1-4 = quarters for women, 5+ = overtimes for both). |
+| `is_women_game` | `bool` |  | Whether to use the women's (quarters) or men's (halves) period schedule. |
+
+**Returns**
+
+The game-clock minute the period begins at.
+
+**Example**
+
+```python
+from sportsdataverse.mbb.mbb_ncaa_stints import start_time_from_period
+start_time_from_period(2, is_women_game=False)  # 20.0 (men's 2nd half)
+start_time_from_period(1, is_women_game=True)  # 0.0 (women's 1st quarter)
+start_time_from_period(6, is_women_game=False)  # 45.0 (men's 2nd OT)
+```
 
 ### sum_event_stats {#sum_event_stats}
 
