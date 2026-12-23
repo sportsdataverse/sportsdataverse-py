@@ -339,7 +339,8 @@ basketball and European hockey families under `basketball/` and `hockey/`.
   with a gap as float64; those helpers keep it Int64 when every value present is a JSON
   integer. Hand a polars frame to pandas with `_codegen_runtime._as_pandas(df)` (nullable
   `Int64` where there is a gap), never a bare `df.to_pandas()`.
-  `tests/test_whole_number_columns.py` holds both.
+  `tests/test_whole_number_columns.py` checks the parser modules and its `SOURCE_READERS`
+  list; add a new hand-written reader there.
 
 ### `return_parsed` parameter
 

@@ -21,6 +21,7 @@ from typing import Callable, Dict, Mapping, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.errors import RawStoreMissError
 from sportsdataverse.nba.nba_possession_rules import (
     SHOT_KEYS,
@@ -1957,5 +1958,5 @@ def nba_possessions(
     df = attach_possession_lineups(poss, oc, enh, home_team_id=home).with_columns(pl.lit(used).alias("lineup_source"))
 
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df

@@ -11,6 +11,7 @@ Every payload here is a committed real response; the expected values are read fr
 from __future__ import annotations
 
 import ast
+import importlib
 import inspect
 import json
 import warnings
@@ -40,29 +41,53 @@ DIRECT_PANDAS = {
 # models and analytics are not here: they read published files, or compute their columns.
 SOURCE_READERS = (
     "_common_espn_player_stats.py",
+    "baseball/college_baseball/college_baseball_ncaa_box.py",
+    "baseball/college_baseball/college_baseball_ncaa_pbp.py",
+    "cfb/cfb_ncaa_box.py",
+    "cfb/cfb_ncaa_cfbfastr.py",
+    "cfb/cfb_ncaa_pbp.py",
     "cfb/cfb_yahoo_ext.py",
     "football/play_participants.py",
+    "mbb/mbb_ncaa_box_stats.py",
+    "mbb/mbb_ncaa_game_pbp.py",
     "mbb/mbb_ncaa_schedule.py",
+    "mbb/mbb_ncaa_scoreboard.py",
+    "mbb/mbb_ncaa_team_ids.py",
     "mbb/mbb_schedule.py",
     "mbb/torvik_timemachine.py",
     "mlb/mlb_statcast_extra.py",
     "nba/bref.py",
     "nba/nba_enhanced_pbp.py",
+    "nba/nba_lineups.py",
     "nba/nba_live.py",
     "nba/nba_official_injury.py",
+    "nba/nba_officiating.py",
+    "nba/nba_possessions.py",
     "nba/nba_salary_draft.py",
     "nba/nba_schedule.py",
+    "nba/nba_v3_v2_adapter.py",
     "nba/realgm.py",
+    "nbagl/nbagl_engine.py",
+    "nfl/nfl_build.py",
     "nfl/nfl_games.py",
     "nfl/nfl_ngs.py",
     "nhl/nhl_schedule.py",
+    "scrape/ncaa/_box_html.py",
+    "scrape/ncaa/reference.py",
+    "scrape/ncaa/scoreboard.py",
+    "scrape/ncaa/seasons.py",
+    "soccer/soccer_events.py",
     "wbb/herhoopstats.py",
     "wbb/wbb_game_officials.py",
     "wbb/wbb_ncaa_schedule.py",
+    "wbb/wbb_ncaa_scoreboard.py",
+    "wbb/wbb_ncaa_team_ids.py",
     "wbb/wbb_schedule.py",
     "wbb/wbb_standings.py",
     "wbb/wbb_team_roster.py",
     "wbb/wbb_team_stats.py",
+    "wnba/wnba_draft.py",
+    "wnba/wnba_engine.py",
     "wnba/wnba_schedule.py",
 )
 
@@ -178,6 +203,7 @@ def test_a_real_decimal_column_stays_float():
     flat = _json_normalize(rows)
     floats = [k for k in rows[0] if any(type(r.get(k)) is float for r in rows)]
     assert floats and all(flat[k].dtype == "float64" for k in floats)
+    assert _json_normalize([{"x": 3.0}, {}])["x"].dtype == "float64"
 
 
 def test_no_parser_turns_an_integer_column_into_decimals_for_pandas(cases):
@@ -216,14 +242,73 @@ def test_an_html_table_keeps_whole_numbers_beside_an_empty_cell():
     assert str(pandas["wt"].dtype) == "Int64" and pandas["wt"].dropna().tolist() == players["wt"].drop_nulls().to_list()
 
 
-def test_play_by_play_keeps_whole_numbers_for_pandas(monkeypatch):
-    """The public NBA play-by-play: a foul count is empty on every row that is not a foul."""
-    from sportsdataverse.nba import nba_enhanced_pbp as module
+def test_an_html_whole_number_is_read_from_its_cell_text():
+    """The text says what the site wrote: ``183.0`` is a decimal, a long id is exact, one past int64 is left alone."""
+    from sportsdataverse._html_tables import html_tables
 
-    payload = _load("nba_v3_padded/0020000376.json")
-    monkeypatch.setattr(module, "_fetch_pbp", lambda game_id, league_id="00": payload)
-    frame = module.nba_enhanced_pbp("0020000376")
-    pandas = module.nba_enhanced_pbp("0020000376", return_as_pandas=True)
-    gapped = [c for c, t in frame.schema.items() if t.is_integer() and 0 < frame[c].null_count() < frame.height]
-    assert {"player_fouls", "ft_attempts"} <= set(gapped)
+    long_id, largest, too_long = "401856682123456789", "9223372036854775807", "99999999999999999999"
+    rows = (("183.0", long_id, largest, too_long, "1,234"), ("",) * 5, ("7", "2", "3", "4", "-5"))
+    body = "".join("<tr><td>x</td>" + "".join(f"<td>{cell}</td>" for cell in row) + "</tr>" for row in rows)
+    head = "".join(f"<th>{name}</th>" for name in ("team", "a", "b", "c", "d", "e"))
+    frame = html_tables(f"<table id='t'><tr>{head}</tr>{body}</table>")["t"]
+    assert frame.schema["a"] == pl.Float64
+    assert frame.schema["d"] != pl.Int64
+    assert frame["b"].to_list() == [int(long_id), None, 2]
+    assert frame["c"].to_list() == [int(largest), None, 3]
+    assert frame["e"].to_list() == [1234, None, -5]
+
+
+def test_a_page_with_a_table_inside_a_cell_still_parses():
+    """stats.ncaa.org's scoreboard nests a table in a cell: re-reading the outer one must not touch the inner."""
+    from sportsdataverse._html_tables import html_tables
+
+    page = (FIXTURES / "ncaa/bigballr/html/scoreboard_18423_12-05-2024.html").read_text(encoding="utf-8")
+    assert len(html_tables(page)) > 10
+
+
+def _integers_survive(frame: pl.DataFrame, pandas: Any) -> set[str]:
+    """The integer columns of ``frame`` with a gap, each checked to be an integer in ``pandas`` too."""
+    gapped = {c for c, t in frame.schema.items() if t.is_integer() and 0 < frame[c].null_count() < frame.height}
     assert {c: str(pandas[c].dtype).lower() for c in gapped} == {c: str(frame.schema[c]).lower() for c in gapped}
+    return gapped
+
+
+@pytest.mark.parametrize(
+    ("module", "function"),
+    [
+        ("nba.nba_enhanced_pbp", "nba_enhanced_pbp"),
+        ("wnba.wnba_engine", "wnba_enhanced_pbp"),
+        ("nbagl.nbagl_engine", "nbagl_enhanced_pbp"),
+    ],
+)
+def test_play_by_play_keeps_whole_numbers_for_pandas(monkeypatch, module, function):
+    """A foul count is empty on every row that is not a foul. One NBA capture: the three share its layout."""
+    source = importlib.import_module(f"sportsdataverse.{module}")
+    payload = _load("nba_v3_padded/0020000376.json")
+    for name in ("nba.nba_enhanced_pbp", module):
+        target = importlib.import_module(f"sportsdataverse.{name}")
+        monkeypatch.setattr(target, "_fetch_pbp", lambda *args, **kwargs: payload, raising=False)
+    read = getattr(source, function)
+    gapped = _integers_survive(read("0020000376"), read("0020000376", return_as_pandas=True))
+    assert {"player_fouls", "ft_attempts"} <= gapped
+
+
+@pytest.mark.parametrize(
+    ("module", "function", "fixture", "column"),
+    [
+        ("cfb.cfb_ncaa_pbp", "parse_cfb_ncaa_pbp", "cfb_ncaa/mfb_play_by_play_6386335.html", "yards_gained"),
+        ("cfb.cfb_ncaa_box", "parse_cfb_ncaa_drives", "cfb_ncaa/mfb_drives_6386512.html", "quarter"),
+    ],
+)
+def test_ncaa_football_pages_keep_whole_numbers_for_pandas(module, function, fixture, column):
+    read = getattr(importlib.import_module(f"sportsdataverse.{module}"), function)
+    page = (FIXTURES / fixture).read_text(encoding="utf-8")
+    assert column in _integers_survive(read(page), read(page, return_as_pandas=True))
+
+
+def test_nfl_optional_play_numbers_are_integers():
+    """ESPN sends them as JSON integers in every committed capture; the processor pins the type."""
+    from sportsdataverse.nfl.nfl_pbp import _OPTIONAL_PLAY_COLS
+
+    for column in ("pointAfterAttempt.id", "pointAfterAttempt.value", "penalty.yards", "yardsAfterCatch"):
+        assert _OPTIONAL_PLAY_COLS[column] == pl.Int64, column

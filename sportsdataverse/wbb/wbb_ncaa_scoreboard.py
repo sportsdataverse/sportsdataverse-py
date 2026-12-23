@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Optional, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.mbb.mbb_ncaa_scoreboard import _ncaa_bb_date_games
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -80,4 +81,4 @@ def ncaa_wbb_date_games(
         fetcher=fetcher,
         league="wbb",
     )
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

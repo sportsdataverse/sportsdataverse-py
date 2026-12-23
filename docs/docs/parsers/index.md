@@ -112,7 +112,8 @@ Every parser obeys these rules:
    keep polars ingestion clean.
 5. **Keeps whole numbers whole.** A JSON column whose values are all integers
    is `Int64` even when some rows have no value. In pandas such a column
-   is the nullable `Int64` (a gap is `pd.NA`); with no gap it is `int64`.
+   is the nullable `Int64` (a gap is `pd.NA`); with no gap it is `int64`
+   (an id column is always `Int64`).
    Statcast search files are CSV, so their columns have the documented types.
 
 ## ENDPOINT_PARSERS registry

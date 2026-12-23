@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Union
 import polars as pl
 from bs4 import BeautifulSoup
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each
 
 if TYPE_CHECKING:
@@ -258,7 +259,7 @@ def parse_college_baseball_ncaa_player_stats(
     out: "dict" = {}
     for cat, rows in buckets.items():
         df = pl.DataFrame(rows, infer_schema_length=None)
-        out[cat] = df.to_pandas() if return_as_pandas else df
+        out[cat] = _as_pandas(df) if return_as_pandas else df
     return out
 
 
@@ -313,5 +314,5 @@ def parse_college_baseball_ncaa_situational_stats(
     out: "dict" = {}
     for kind, rows in buckets.items():
         df = pl.DataFrame(rows, infer_schema_length=None)
-        out[kind] = df.to_pandas() if return_as_pandas else df
+        out[kind] = _as_pandas(df) if return_as_pandas else df
     return out

@@ -78,6 +78,7 @@ from typing import TYPE_CHECKING, Callable, Literal, Optional, Union, overload
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.mbb.mbb_ncaa_html import jsoup_text, parse_html
 from sportsdataverse.errors import SeasonNotFoundError
 from sportsdataverse.scrape.ncaa.seasons import _d1_ids_by_label, ncaa_season_division_id
@@ -547,5 +548,5 @@ def ncaa_mbb_date_games(
         league="mbb",
     )
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df
