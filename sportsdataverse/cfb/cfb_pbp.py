@@ -414,6 +414,9 @@ _FOR_N_YARDS_LOSS_RE = r"(?i)for (?:a )?(\d+) y(?:ar)?ds? loss"
 # How Yahoo, Fox and CBS word a run: "rushed up the middle for 7 yard gain", "rushed to ARKS End Zone for 75 yards",
 # "scrambles to CC 14 for 3 yards". ESPN writes "run for" / "rush for". Group 1 is the distance (signed on Fox).
 _VENDOR_RUN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for (-?\d+) yards?\b"
+_VENDOR_RUN_NO_GAIN_RE = r"\b(?:rushed|scrambles) (?:[^.(]*? )?for no gain\b"
+# A completion in their short form: "J.Daniels complete to M.Pittman." (CBS, Fox), "passed to Tre Harris for 3 yard gain".
+_VENDOR_COMPLETE_RE = r"[\w'\-] complete to [A-Z]|\bpassed to [A-Z]|\bCatch made by\b"
 # Their catches: "pass complete. Catch made by D.Wells for 15 yards" and "passed to Derrick Dillon for 7 yard touchdown".
 _VENDOR_CATCH_RE = r"(?:\bpass complete\b.*?\bCatch made by\b|\bpassed to\b).*?\bfor (-?\d+) yards?\b"
 # Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
@@ -7860,6 +7863,7 @@ class CFBPlayProcess(object):
                         .and_(
                             pl.col("text").str.contains(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
                             | pl.col("text").str.contains(_VENDOR_RUN_RE)
+                            | pl.col("text").str.contains(_VENDOR_RUN_NO_GAIN_RE)
                         ),
                     )
                     # a run ESPN types "Penalty" because its accepted foul is enforced: the vendor text writes the
@@ -7958,6 +7962,12 @@ class CFBPlayProcess(object):
                         (pl.col("type.text") == "Fumble").and_(
                             pl.col("text").str.contains(r"(?i)pass complete|pass incomplete|pass intercepted"),
                         ),
+                    )
+                    # Yahoo, Fox and CBS completions typed by the fumble that followed
+                    .or_(
+                        pl.col("type.text").str.contains("Fumble")
+                        & pl.col("text").str.contains(_VENDOR_COMPLETE_RE)
+                        & (pl.col("text").str.contains(r"(?i)\bkicks\b|\bpunt(?:s|ed)\b") == False)
                     )
                     # Interception plays are pass attempts. The branches above
                     # only catch them in the 2005 and 2014+ text formats; 2004
@@ -9996,6 +10006,7 @@ class CFBPlayProcess(object):
                     -1 * pl.col("text").str.extract(r"(?i)loss of (\d+)", 1).cast(pl.Int32, strict=False),
                     -1
                     * pl.col("text").str.extract(r"(?i)sacked\b[^,]*?\bfor -?(\d+) y", 1).cast(pl.Int32, strict=False),
+                    pl.when(pl.col("text").str.contains(r"(?i)sacked\b[^,.]*?\bfor no gain")).then(pl.lit(0, pl.Int32)),
                 )
             )
             .otherwise(None),

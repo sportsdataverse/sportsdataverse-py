@@ -526,7 +526,9 @@ def _classify(
             return "8", None
         return (from_text, offence) if from_text == "59" else (from_text, None)
     if touchdown:
-        return ("67", offence) if " pass " in f" {low} " or "catch made" in low else ("68", offence)
+        # 2017-18 has "B.Wimbush complete to N.Weishar. N.Weishar runs 12 yards for a touchdown."
+        thrown = " pass " in f" {low} " or "catch made" in low or " complete to " in low
+        return ("67", offence) if thrown else ("68", offence)
     # Fox marks a spike with a PASS event; ESPN books it as an incompletion (no completion for the passer)
     if "INC" in codes or "spikes the ball" in low:
         return "3", None

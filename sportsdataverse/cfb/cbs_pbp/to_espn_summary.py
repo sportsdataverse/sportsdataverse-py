@@ -190,7 +190,8 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, own_recovery: bo
     if first == "Sack":
         return "7"
     if first == "IncompletePass":
-        return "3"
+        # some sacks from 2019 on carry this type: "J.Salopek sacked at WMC 18 for -5 yards"
+        return "7" if re.search(r"(?i)\bsacked at\b", text) else "3"
     if first == "CompletePass":
         return "67" if touchdown else "24"
     if first == "Rush":
