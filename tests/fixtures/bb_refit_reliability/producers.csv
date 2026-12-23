@@ -1,0 +1,421 @@
+league,season,producer,metric,games,possessions,r_refit,players,agree_r,largest_gap,status
+nba,1997,published possessions,rapm,1189,217341,0.5039,,,,tested
+nba,1997,published rating,rapm,,,,442,1.0,0.0,tested
+nba,1997,published rating,spm,,,,441,1.0,0.0,tested
+nba,1997,published rating,reml_rapm,,,,442,1.0,0.0,tested
+nba,1997,archived 2026-12-05,rapm,1189,217249,0.51,442,0.9994,0.2289,tested
+nba,1997,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,1997,published rating,adj_rapm,,,,,,,no data: no earlier season to build the prior from
+nba,1998,published possessions,rapm,1189,217763,0.5403,,,,tested
+nba,1998,published rating,rapm,,,,439,1.0,0.0,tested
+nba,1998,published rating,spm,,,,439,1.0,0.0,tested
+nba,1998,published rating,adj_rapm,,,,439,0.9994,0.4477,tested
+nba,1998,published rating,reml_rapm,,,,439,1.0,0.0,tested
+nba,1998,archived 2026-12-05,rapm,1189,217600,0.5448,439,0.9993,0.2294,tested
+nba,1998,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,1999,published possessions,rapm,725,130897,0.5487,,,,tested
+nba,1999,published rating,rapm,,,,440,1.0,0.0,tested
+nba,1999,published rating,spm,,,,440,1.0,0.0,tested
+nba,1999,published rating,adj_rapm,,,,440,0.9994,0.6209,tested
+nba,1999,published rating,reml_rapm,,,,440,1.0,0.0,tested
+nba,1999,archived 2026-12-05,rapm,725,130847,0.5529,440,0.9995,0.1958,tested
+nba,1999,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2000,published possessions,rapm,1189,224199,0.478,,,,tested
+nba,2000,published rating,rapm,,,,438,1.0,0.0,tested
+nba,2000,published rating,spm,,,,438,1.0,0.0,tested
+nba,2000,published rating,adj_rapm,,,,438,0.9995,0.5877,tested
+nba,2000,published rating,reml_rapm,,,,438,1.0,0.0,tested
+nba,2000,archived 2026-12-05,rapm,1189,224135,0.4813,438,0.9996,0.2374,tested
+nba,2000,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2001,published possessions,rapm,1189,219784,0.5127,,,,tested
+nba,2001,published rating,rapm,,,,440,1.0,0.0,tested
+nba,2001,published rating,spm,,,,440,1.0,0.0,tested
+nba,2001,published rating,adj_rapm,,,,440,0.9989,0.8634,tested
+nba,2001,published rating,reml_rapm,,,,440,1.0,0.0,tested
+nba,2001,archived 2026-12-05,rapm,1189,217830,0.3935,440,0.8952,3.0315,tested
+nba,2001,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2002,published possessions,rapm,1189,218001,0.4224,,,,tested
+nba,2002,published rating,rapm,,,,439,1.0,0.0,tested
+nba,2002,published rating,spm,,,,439,1.0,0.0,tested
+nba,2002,published rating,adj_rapm,,,,439,0.9978,1.9507,tested
+nba,2002,published rating,reml_rapm,,,,439,1.0,0.0,tested
+nba,2002,archived 2026-12-05,rapm,1189,217940,0.4233,439,0.9996,0.1572,tested
+nba,2002,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2003,published possessions,rapm,1189,219153,0.4993,,,,tested
+nba,2003,published rating,rapm,,,,428,1.0,0.0,tested
+nba,2003,published rating,spm,,,,428,1.0,0.0,tested
+nba,2003,published rating,adj_rapm,,,,428,0.9994,0.4702,tested
+nba,2003,published rating,reml_rapm,,,,428,1.0,0.0,tested
+nba,2003,archived 2026-12-05,rapm,1189,219097,0.501,428,0.9996,0.2495,tested
+nba,2003,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2004,published possessions,rapm,1189,216859,0.3539,,,,tested
+nba,2004,published rating,rapm,,,,442,1.0,0.0,tested
+nba,2004,published rating,spm,,,,442,1.0,0.0,tested
+nba,2004,published rating,adj_rapm,,,,442,0.9995,0.3925,tested
+nba,2004,published rating,reml_rapm,,,,442,1.0,0.0,tested
+nba,2004,archived 2026-12-05,rapm,1189,216828,0.3507,442,0.9996,0.3544,tested
+nba,2004,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2005,published possessions,rapm,1230,226473,0.4335,,,,tested
+nba,2005,published rating,rapm,,,,464,1.0,0.0,tested
+nba,2005,published rating,spm,,,,464,1.0,0.0,tested
+nba,2005,published rating,adj_rapm,,,,464,0.9991,0.9845,tested
+nba,2005,published rating,reml_rapm,,,,464,1.0,0.0,tested
+nba,2005,archived 2026-12-05,rapm,1230,226475,0.4307,464,0.9992,0.762,tested
+nba,2005,fresh parse,rapm,1230,226517,0.4295,464,0.9994,0.5337,tested
+nba,2006,published possessions,rapm,1230,225223,0.3384,,,,tested
+nba,2006,published rating,rapm,,,,457,1.0,0.0,tested
+nba,2006,published rating,spm,,,,457,1.0,0.0,tested
+nba,2006,published rating,adj_rapm,,,,457,0.9995,0.3618,tested
+nba,2006,published rating,reml_rapm,,,,457,1.0,0.0,tested
+nba,2006,archived 2026-12-05,rapm,1230,225192,0.3381,457,0.9995,0.3257,tested
+nba,2006,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2007,published possessions,rapm,1230,228377,0.3271,,,,tested
+nba,2007,published rating,rapm,,,,458,1.0,0.0,tested
+nba,2007,published rating,spm,,,,458,1.0,0.0,tested
+nba,2007,published rating,adj_rapm,,,,458,0.9995,0.493,tested
+nba,2007,published rating,reml_rapm,,,,458,1.0,0.0,tested
+nba,2007,archived 2026-12-05,rapm,1230,228419,0.3304,458,0.9995,0.2823,tested
+nba,2007,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2008,published possessions,rapm,1230,229105,0.439,,,,tested
+nba,2008,published rating,rapm,,,,451,1.0,0.0,tested
+nba,2008,published rating,spm,,,,451,1.0,0.0,tested
+nba,2008,published rating,adj_rapm,,,,451,0.9996,0.4947,tested
+nba,2008,published rating,reml_rapm,,,,451,1.0,0.0,tested
+nba,2008,archived 2026-12-05,rapm,1230,229216,0.4372,451,0.9993,0.3439,tested
+nba,2008,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2009,published possessions,rapm,1230,227536,0.3383,,,,tested
+nba,2009,published rating,rapm,,,,445,1.0,0.0,tested
+nba,2009,published rating,spm,,,,445,1.0,0.0,tested
+nba,2009,published rating,adj_rapm,,,,445,0.999,1.3397,tested
+nba,2009,published rating,reml_rapm,,,,445,1.0,0.0,tested
+nba,2009,archived 2026-12-05,rapm,1230,227524,0.3364,445,0.9996,0.322,tested
+nba,2009,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2010,published possessions,rapm,1230,229554,0.3654,,,,tested
+nba,2010,published rating,rapm,,,,441,1.0,0.0,tested
+nba,2010,published rating,spm,,,,441,1.0,0.0,tested
+nba,2010,published rating,adj_rapm,,,,441,0.9994,0.4519,tested
+nba,2010,published rating,reml_rapm,,,,441,1.0,0.0,tested
+nba,2010,archived 2026-12-05,rapm,1230,229505,0.3663,441,0.9995,0.2259,tested
+nba,2010,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2011,published possessions,rapm,1230,228084,0.4033,,,,tested
+nba,2011,published rating,rapm,,,,452,1.0,0.0,tested
+nba,2011,published rating,spm,,,,452,1.0,0.0,tested
+nba,2011,published rating,adj_rapm,,,,452,0.9987,1.0464,tested
+nba,2011,published rating,reml_rapm,,,,452,1.0,0.0,tested
+nba,2011,archived 2026-12-05,rapm,1230,228066,0.3981,452,0.9994,0.3119,tested
+nba,2011,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2012,published possessions,rapm,990,182281,0.4208,,,,tested
+nba,2012,published rating,rapm,,,,478,1.0,0.0,tested
+nba,2012,published rating,spm,,,,478,1.0,0.0,tested
+nba,2012,published rating,adj_rapm,,,,478,0.9993,0.5296,tested
+nba,2012,published rating,reml_rapm,,,,478,1.0,0.0,tested
+nba,2012,archived 2026-12-05,rapm,990,182244,0.4214,478,0.9994,0.267,tested
+nba,2012,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2013,published possessions,rapm,1229,227877,0.4277,,,,tested
+nba,2013,published rating,rapm,,,,469,1.0,0.0,tested
+nba,2013,published rating,spm,,,,469,1.0,0.0,tested
+nba,2013,published rating,adj_rapm,,,,469,0.999,0.5055,tested
+nba,2013,published rating,reml_rapm,,,,469,1.0,0.0,tested
+nba,2013,archived 2026-12-05,rapm,1229,227926,0.4242,469,0.9986,1.08,tested
+nba,2013,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2014,published possessions,rapm,1230,232749,0.4951,,,,tested
+nba,2014,published rating,rapm,,,,481,1.0,0.0,tested
+nba,2014,published rating,spm,,,,481,1.0,0.0,tested
+nba,2014,published rating,adj_rapm,,,,481,0.9994,0.4238,tested
+nba,2014,published rating,reml_rapm,,,,481,1.0,0.0,tested
+nba,2014,archived 2026-12-05,rapm,1230,232744,0.4941,481,0.9991,0.7423,tested
+nba,2014,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2015,published possessions,rapm,1230,232427,0.4269,,,,tested
+nba,2015,published rating,rapm,,,,492,1.0,0.0,tested
+nba,2015,published rating,spm,,,,492,1.0,0.0,tested
+nba,2015,published rating,adj_rapm,,,,492,0.9995,0.356,tested
+nba,2015,published rating,reml_rapm,,,,492,1.0,0.0,tested
+nba,2015,archived 2026-12-05,rapm,1230,232568,0.4315,492,0.9979,0.6973,tested
+nba,2015,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2016,published possessions,rapm,1230,236938,0.4565,,,,tested
+nba,2016,published rating,rapm,,,,476,1.0,0.0,tested
+nba,2016,published rating,spm,,,,476,1.0,0.0,tested
+nba,2016,published rating,adj_rapm,,,,476,0.9992,0.6595,tested
+nba,2016,published rating,reml_rapm,,,,476,1.0,0.0,tested
+nba,2016,archived 2026-12-05,rapm,1230,236861,0.4542,476,0.9997,0.2077,tested
+nba,2016,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2017,published possessions,rapm,1230,237920,0.386,,,,tested
+nba,2017,published rating,rapm,,,,486,1.0,0.0,tested
+nba,2017,published rating,spm,,,,486,1.0,0.0,tested
+nba,2017,published rating,adj_rapm,,,,486,0.9989,0.8216,tested
+nba,2017,published rating,reml_rapm,,,,486,1.0,0.0,tested
+nba,2017,archived 2026-12-05,rapm,1230,237872,0.3914,486,0.9996,0.2,tested
+nba,2017,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2018,published possessions,rapm,1230,239439,0.3793,,,,tested
+nba,2018,published rating,rapm,,,,540,1.0,0.0,tested
+nba,2018,published rating,spm,,,,540,1.0,0.0,tested
+nba,2018,published rating,adj_rapm,,,,540,0.9994,0.6126,tested
+nba,2018,published rating,reml_rapm,,,,540,1.0,0.0,tested
+nba,2018,archived 2026-12-05,rapm,1230,239419,0.3731,540,0.9995,0.1774,tested
+nba,2018,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2019,published possessions,rapm,1230,246482,0.4051,,,,tested
+nba,2019,published rating,rapm,,,,530,1.0,0.0,tested
+nba,2019,published rating,spm,,,,530,1.0,0.0,tested
+nba,2019,published rating,adj_rapm,,,,530,0.9997,0.5406,tested
+nba,2019,published rating,reml_rapm,,,,530,1.0,0.0,tested
+nba,2019,archived 2026-12-05,rapm,1230,246493,0.4068,530,0.9996,0.2184,tested
+nba,2019,fresh parse,rapm,1230,246482,0.4052,530,1.0,0.0646,tested
+nba,2020,published possessions,rapm,1059,212932,0.3399,,,,tested
+nba,2020,published rating,rapm,,,,529,1.0,0.0,tested
+nba,2020,published rating,spm,,,,529,1.0,0.0,tested
+nba,2020,published rating,adj_rapm,,,,529,0.9991,0.8619,tested
+nba,2020,published rating,reml_rapm,,,,529,1.0,0.0,tested
+nba,2020,archived 2026-12-05,rapm,1059,212916,0.3426,529,0.9995,0.1833,tested
+nba,2020,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2021,published possessions,rapm,1080,214368,0.3345,,,,tested
+nba,2021,published rating,rapm,,,,540,1.0,0.0,tested
+nba,2021,published rating,spm,,,,540,1.0,0.0,tested
+nba,2021,published rating,adj_rapm,,,,540,0.9985,1.4331,tested
+nba,2021,published rating,reml_rapm,,,,540,1.0,0.0,tested
+nba,2021,archived 2026-12-05,rapm,1080,214358,0.3301,540,0.9995,0.179,tested
+nba,2021,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2022,published possessions,rapm,1230,241738,0.3892,,,,tested
+nba,2022,published rating,rapm,,,,605,1.0,0.0,tested
+nba,2022,published rating,spm,,,,605,1.0,0.0,tested
+nba,2022,published rating,adj_rapm,,,,605,0.9989,1.3954,tested
+nba,2022,published rating,reml_rapm,,,,605,1.0,0.0,tested
+nba,2022,archived 2026-12-05,rapm,1230,241734,0.3884,605,0.9996,0.2214,tested
+nba,2022,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2023,published possessions,rapm,1230,244527,0.4123,,,,tested
+nba,2023,published rating,rapm,,,,539,1.0,0.0,tested
+nba,2023,published rating,spm,,,,539,1.0,0.0,tested
+nba,2023,published rating,adj_rapm,,,,539,0.9993,1.0836,tested
+nba,2023,published rating,reml_rapm,,,,539,1.0,0.0,tested
+nba,2023,archived 2026-12-05,rapm,1230,244505,0.4121,539,0.9995,0.2512,tested
+nba,2023,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2024,published possessions,rapm,1230,242636,0.4443,,,,tested
+nba,2024,published rating,rapm,,,,572,1.0,0.0,tested
+nba,2024,published rating,spm,,,,572,1.0,0.0,tested
+nba,2024,published rating,adj_rapm,,,,572,0.9965,3.2828,tested
+nba,2024,published rating,reml_rapm,,,,572,1.0,0.0,tested
+nba,2024,archived 2026-12-05,rapm,1230,242618,0.4471,572,0.9995,0.3188,tested
+nba,2024,fresh parse,rapm,1230,242636,0.4443,572,1.0,0.0,tested
+nba,2025,published possessions,rapm,1230,243747,0.4738,,,,tested
+nba,2025,published rating,rapm,,,,569,1.0,0.0,tested
+nba,2025,published rating,spm,,,,569,1.0,0.0,tested
+nba,2025,published rating,adj_rapm,,,,569,0.9994,0.9936,tested
+nba,2025,published rating,reml_rapm,,,,569,1.0,0.0,tested
+nba,2025,archived 2026-12-05,rapm,1230,243735,0.4755,569,0.9995,0.2208,tested
+nba,2025,fresh parse,rapm,,,,,,,not tested: no file for this season
+nba,2026,published possessions,rapm,1230,245661,0.4313,,,,tested
+nba,2026,published rating,rapm,,,,582,1.0,0.0,tested
+nba,2026,published rating,spm,,,,582,1.0,0.0,tested
+nba,2026,published rating,adj_rapm,,,,582,0.9996,0.6271,tested
+nba,2026,published rating,reml_rapm,,,,582,1.0,0.0,tested
+nba,2026,archived 2026-12-05,rapm,1230,245661,0.4314,582,1.0,0.0298,tested
+nba,2026,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,1997,published possessions,rapm,112,16863,0.5417,,,,tested
+wnba,1997,published rating,rapm,,,,98,0.9994,0.3271,tested
+wnba,1997,published rating,spm,,,,97,0.9998,0.0298,tested
+wnba,1997,published rating,reml_rapm,,,,98,0.9998,0.246,tested
+wnba,1997,archived 2026-12-05,rapm,112,16846,0.5568,98,0.9971,0.6202,tested
+wnba,1997,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,1997,published rating,adj_rapm,,,,,,,no data: no earlier season to build the prior from
+wnba,1998,published possessions,rapm,149,22198,0.4471,,,,tested
+wnba,1998,published rating,rapm,,,,128,0.9995,0.3742,tested
+wnba,1998,published rating,spm,,,,127,1.0,0.0272,tested
+wnba,1998,published rating,adj_rapm,,,,128,0.9529,1.8613,tested
+wnba,1998,published rating,reml_rapm,,,,128,0.9998,0.3282,tested
+wnba,1998,archived 2026-12-05,rapm,149,22185,0.4463,128,0.9993,0.2438,tested
+wnba,1998,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,1999,published possessions,rapm,192,27425,0.25,,,,tested
+wnba,1999,published rating,rapm,,,,150,1.0,0.0,tested
+wnba,1999,published rating,spm,,,,150,1.0,0.0,tested
+wnba,1999,published rating,adj_rapm,,,,150,0.9992,0.3587,tested
+wnba,1999,published rating,reml_rapm,,,,150,1.0,0.0,tested
+wnba,1999,archived 2026-12-05,rapm,192,27405,0.25,150,0.9991,0.196,tested
+wnba,1999,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2000,published possessions,rapm,256,36028,0.5051,,,,tested
+wnba,2000,published rating,rapm,,,,204,1.0,0.0,tested
+wnba,2000,published rating,spm,,,,204,1.0,0.0,tested
+wnba,2000,published rating,adj_rapm,,,,204,0.9975,1.5136,tested
+wnba,2000,published rating,reml_rapm,,,,204,1.0,0.0,tested
+wnba,2000,archived 2026-12-05,rapm,256,36002,0.5101,204,0.9992,0.287,tested
+wnba,2000,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2001,published possessions,rapm,256,35407,0.2972,,,,tested
+wnba,2001,published rating,rapm,,,,207,1.0,0.0,tested
+wnba,2001,published rating,spm,,,,207,1.0,0.0,tested
+wnba,2001,published rating,adj_rapm,,,,207,0.9944,1.495,tested
+wnba,2001,published rating,reml_rapm,,,,207,1.0,0.0,tested
+wnba,2001,archived 2026-12-05,rapm,256,35405,0.2925,207,0.9985,0.3353,tested
+wnba,2001,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2002,published possessions,rapm,256,35615,0.292,,,,tested
+wnba,2002,published rating,rapm,,,,207,1.0,0.0,tested
+wnba,2002,published rating,spm,,,,207,1.0,0.0,tested
+wnba,2002,published rating,adj_rapm,,,,207,0.9963,1.5713,tested
+wnba,2002,published rating,reml_rapm,,,,207,1.0,0.0,tested
+wnba,2002,archived 2026-12-05,rapm,256,35605,0.2887,207,0.9996,0.1435,tested
+wnba,2002,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2003,published possessions,rapm,238,33220,0.341,,,,tested
+wnba,2003,published rating,rapm,,,,177,1.0,0.0,tested
+wnba,2003,published rating,spm,,,,177,1.0,0.0,tested
+wnba,2003,published rating,adj_rapm,,,,177,0.9992,0.2969,tested
+wnba,2003,published rating,reml_rapm,,,,177,1.0,0.0,tested
+wnba,2003,archived 2026-12-05,rapm,238,33205,0.3372,177,0.9995,0.2275,tested
+wnba,2003,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2004,published possessions,rapm,221,30658,0.1546,,,,tested
+wnba,2004,published rating,rapm,,,,163,1.0,0.0,tested
+wnba,2004,published rating,spm,,,,163,1.0,0.0,tested
+wnba,2004,published rating,adj_rapm,,,,163,0.9987,0.3369,tested
+wnba,2004,published rating,reml_rapm,,,,163,1.0,0.0,tested
+wnba,2004,archived 2026-12-05,rapm,221,30652,0.1534,163,0.9993,0.2137,tested
+wnba,2004,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2005,published possessions,rapm,221,30683,0.3805,,,,tested
+wnba,2005,published rating,rapm,,,,168,1.0,0.0,tested
+wnba,2005,published rating,spm,,,,168,1.0,0.0,tested
+wnba,2005,published rating,adj_rapm,,,,168,0.9843,3.4687,tested
+wnba,2005,published rating,reml_rapm,,,,168,1.0,0.0,tested
+wnba,2005,archived 2026-12-05,rapm,221,30661,0.3786,168,0.9995,0.1535,tested
+wnba,2005,fresh parse,rapm,221,30683,0.3805,168,1.0,0.0,tested
+wnba,2006,published possessions,rapm,237,36324,0.5847,,,,tested
+wnba,2006,published rating,rapm,,,,182,1.0,0.0,tested
+wnba,2006,published rating,spm,,,,182,1.0,0.0,tested
+wnba,2006,published rating,adj_rapm,,,,182,0.9989,0.6718,tested
+wnba,2006,published rating,reml_rapm,,,,182,1.0,0.0,tested
+wnba,2006,archived 2026-12-05,rapm,237,36293,0.5784,182,0.9996,0.1659,tested
+wnba,2006,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2007,published possessions,rapm,220,34546,0.5102,,,,tested
+wnba,2007,published rating,rapm,,,,173,1.0,0.0,tested
+wnba,2007,published rating,spm,,,,173,1.0,0.0,tested
+wnba,2007,published rating,adj_rapm,,,,173,0.9989,0.3673,tested
+wnba,2007,published rating,reml_rapm,,,,173,1.0,0.0,tested
+wnba,2007,archived 2026-12-05,rapm,220,34540,0.5012,173,0.9991,0.2705,tested
+wnba,2007,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2008,published possessions,rapm,238,37090,0.2502,,,,tested
+wnba,2008,published rating,rapm,,,,191,1.0,0.1531,tested
+wnba,2008,published rating,spm,,,,191,1.0,0.0396,tested
+wnba,2008,published rating,adj_rapm,,,,191,0.9978,0.6334,tested
+wnba,2008,published rating,reml_rapm,,,,191,1.0,0.2288,tested
+wnba,2008,archived 2026-12-05,rapm,238,37077,0.2464,190,0.999,0.2587,tested
+wnba,2008,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2009,published possessions,rapm,220,34557,-0.0166,,,,tested
+wnba,2009,published rating,rapm,,,,164,1.0,0.0,tested
+wnba,2009,published rating,spm,,,,164,1.0,0.0,tested
+wnba,2009,published rating,adj_rapm,,,,164,0.9975,1.0773,tested
+wnba,2009,published rating,reml_rapm,,,,164,1.0,0.0,tested
+wnba,2009,archived 2026-12-05,rapm,220,34557,-0.0215,164,0.9993,0.2907,tested
+wnba,2009,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2010,published possessions,rapm,204,32213,0.5346,,,,tested
+wnba,2010,published rating,rapm,,,,143,1.0,0.0,tested
+wnba,2010,published rating,spm,,,,143,1.0,0.0,tested
+wnba,2010,published rating,adj_rapm,,,,143,0.9988,0.6705,tested
+wnba,2010,published rating,reml_rapm,,,,143,1.0,0.0,tested
+wnba,2010,archived 2026-12-05,rapm,204,32207,0.5282,143,0.9985,0.7301,tested
+wnba,2010,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2011,published possessions,rapm,204,31458,0.3563,,,,tested
+wnba,2011,published rating,rapm,,,,142,1.0,0.0,tested
+wnba,2011,published rating,spm,,,,142,1.0,0.0,tested
+wnba,2011,published rating,adj_rapm,,,,142,0.999,0.5102,tested
+wnba,2011,published rating,reml_rapm,,,,142,1.0,0.0,tested
+wnba,2011,archived 2026-12-05,rapm,204,31449,0.3539,142,0.9993,0.2459,tested
+wnba,2011,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2012,published possessions,rapm,204,31582,0.3086,,,,tested
+wnba,2012,published rating,rapm,,,,146,1.0,0.0,tested
+wnba,2012,published rating,spm,,,,146,1.0,0.0,tested
+wnba,2012,published rating,adj_rapm,,,,146,0.9984,0.5343,tested
+wnba,2012,published rating,reml_rapm,,,,146,1.0,0.0,tested
+wnba,2012,archived 2026-12-05,rapm,204,31595,0.315,146,0.9989,0.3101,tested
+wnba,2012,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2013,published possessions,rapm,204,31323,0.4275,,,,tested
+wnba,2013,published rating,rapm,,,,147,1.0,0.0,tested
+wnba,2013,published rating,spm,,,,146,1.0,0.0,tested
+wnba,2013,published rating,adj_rapm,,,,147,0.9989,0.8151,tested
+wnba,2013,published rating,reml_rapm,,,,147,1.0,0.0,tested
+wnba,2013,archived 2026-12-05,rapm,204,31305,0.4253,147,0.9991,0.3754,tested
+wnba,2013,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2014,published possessions,rapm,204,31371,0.2205,,,,tested
+wnba,2014,published rating,rapm,,,,154,1.0,0.0,tested
+wnba,2014,published rating,spm,,,,154,1.0,0.0,tested
+wnba,2014,published rating,adj_rapm,,,,154,0.9991,0.3782,tested
+wnba,2014,published rating,reml_rapm,,,,154,1.0,0.0,tested
+wnba,2014,archived 2026-12-05,rapm,204,31359,0.2342,154,0.9986,0.4102,tested
+wnba,2014,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2015,published possessions,rapm,204,30876,0.2168,,,,tested
+wnba,2015,published rating,rapm,,,,159,1.0,0.0,tested
+wnba,2015,published rating,spm,,,,159,1.0,0.0,tested
+wnba,2015,published rating,adj_rapm,,,,159,0.999,0.4207,tested
+wnba,2015,published rating,reml_rapm,,,,159,1.0,0.0,tested
+wnba,2015,archived 2026-12-05,rapm,204,30904,0.2167,159,0.9986,0.3773,tested
+wnba,2015,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2016,published possessions,rapm,204,32078,0.3691,,,,tested
+wnba,2016,published rating,rapm,,,,158,1.0,0.0,tested
+wnba,2016,published rating,spm,,,,158,1.0,0.0,tested
+wnba,2016,published rating,adj_rapm,,,,158,0.9983,0.3956,tested
+wnba,2016,published rating,reml_rapm,,,,158,1.0,0.0,tested
+wnba,2016,archived 2026-12-05,rapm,204,32064,0.3805,158,0.9995,0.2149,tested
+wnba,2016,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2017,published possessions,rapm,204,32109,0.4419,,,,tested
+wnba,2017,published rating,rapm,,,,157,1.0,0.0,tested
+wnba,2017,published rating,spm,,,,157,1.0,0.0,tested
+wnba,2017,published rating,adj_rapm,,,,157,0.9992,0.5853,tested
+wnba,2017,published rating,reml_rapm,,,,157,1.0,0.0,tested
+wnba,2017,archived 2026-12-05,rapm,204,32107,0.4393,157,0.9994,0.1793,tested
+wnba,2017,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2018,published possessions,rapm,203,32015,0.5082,,,,tested
+wnba,2018,published rating,rapm,,,,157,1.0,0.0,tested
+wnba,2018,published rating,spm,,,,157,1.0,0.0,tested
+wnba,2018,published rating,adj_rapm,,,,157,0.9985,0.7225,tested
+wnba,2018,published rating,reml_rapm,,,,157,1.0,0.0,tested
+wnba,2018,archived 2026-12-05,rapm,203,32015,0.4987,157,0.9993,0.2924,tested
+wnba,2018,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2019,published possessions,rapm,204,31968,0.4093,,,,tested
+wnba,2019,published rating,rapm,,,,157,1.0,0.0,tested
+wnba,2019,published rating,spm,,,,157,1.0,0.0,tested
+wnba,2019,published rating,adj_rapm,,,,157,0.9989,0.503,tested
+wnba,2019,published rating,reml_rapm,,,,157,1.0,0.0,tested
+wnba,2019,archived 2026-12-05,rapm,204,31969,0.4113,157,0.9988,0.5809,tested
+wnba,2019,fresh parse,rapm,204,31968,0.4092,157,1.0,0.0669,tested
+wnba,2020,published possessions,rapm,132,21165,0.574,,,,tested
+wnba,2020,published rating,rapm,,,,145,1.0,0.0,tested
+wnba,2020,published rating,spm,,,,145,1.0,0.0,tested
+wnba,2020,published rating,adj_rapm,,,,145,0.996,1.1793,tested
+wnba,2020,published rating,reml_rapm,,,,145,1.0,0.0,tested
+wnba,2020,archived 2026-12-05,rapm,132,21159,0.5778,145,0.9993,0.2524,tested
+wnba,2020,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2021,published possessions,rapm,192,30382,0.4452,,,,tested
+wnba,2021,published rating,rapm,,,,154,1.0,0.0,tested
+wnba,2021,published rating,spm,,,,154,1.0,0.0,tested
+wnba,2021,published rating,adj_rapm,,,,154,0.997,0.9461,tested
+wnba,2021,published rating,reml_rapm,,,,154,1.0,0.0,tested
+wnba,2021,archived 2026-12-05,rapm,192,30380,0.4454,154,0.9995,0.2064,tested
+wnba,2021,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2022,published possessions,rapm,216,34427,0.4959,,,,tested
+wnba,2022,published rating,rapm,,,,166,1.0,0.0,tested
+wnba,2022,published rating,spm,,,,166,1.0,0.0,tested
+wnba,2022,published rating,adj_rapm,,,,166,0.998,0.6989,tested
+wnba,2022,published rating,reml_rapm,,,,166,1.0,0.0,tested
+wnba,2022,archived 2026-12-05,rapm,216,34430,0.4878,166,0.9991,0.368,tested
+wnba,2022,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2023,published possessions,rapm,240,38197,0.4647,,,,tested
+wnba,2023,published rating,rapm,,,,156,1.0,0.0,tested
+wnba,2023,published rating,spm,,,,156,1.0,0.0,tested
+wnba,2023,published rating,adj_rapm,,,,156,0.9988,0.583,tested
+wnba,2023,published rating,reml_rapm,,,,156,1.0,0.0,tested
+wnba,2023,archived 2026-12-05,rapm,240,38197,0.4648,156,0.9992,0.2836,tested
+wnba,2023,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2024,published possessions,rapm,240,38038,0.4814,,,,tested
+wnba,2024,published rating,rapm,,,,157,1.0,0.0,tested
+wnba,2024,published rating,spm,,,,157,1.0,0.0,tested
+wnba,2024,published rating,adj_rapm,,,,157,0.9989,0.7501,tested
+wnba,2024,published rating,reml_rapm,,,,157,1.0,0.0,tested
+wnba,2024,archived 2026-12-05,rapm,240,38037,0.4745,157,0.9994,0.2743,tested
+wnba,2024,fresh parse,rapm,240,38038,0.4814,157,1.0,0.0,tested
+wnba,2025,published possessions,rapm,286,44579,0.4327,,,,tested
+wnba,2025,published rating,rapm,,,,181,1.0,0.0,tested
+wnba,2025,published rating,spm,,,,181,1.0,0.0,tested
+wnba,2025,published rating,adj_rapm,,,,181,0.9983,0.9249,tested
+wnba,2025,published rating,reml_rapm,,,,181,1.0,0.0,tested
+wnba,2025,archived 2026-12-05,rapm,286,44589,0.4326,181,0.9994,0.3103,tested
+wnba,2025,fresh parse,rapm,,,,,,,not tested: no file for this season
+wnba,2026,published possessions,rapm,330,52762,0.4495,,,,tested
+wnba,2026,published rating,rapm,,,,238,1.0,0.0,tested
+wnba,2026,published rating,spm,,,,238,1.0,0.0,tested
+wnba,2026,published rating,adj_rapm,,,,238,0.988,4.1813,tested
+wnba,2026,published rating,reml_rapm,,,,238,1.0,0.0,tested
+wnba,2026,archived 2026-12-05,rapm,330,52756,0.4479,238,0.9993,0.2193,tested
+wnba,2026,fresh parse,rapm,,,,,,,not tested: no file for this season

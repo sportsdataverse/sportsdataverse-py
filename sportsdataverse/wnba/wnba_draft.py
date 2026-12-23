@@ -10,15 +10,19 @@ position id, college team, headshot, ESPN profile link) the older
 ``$ref`` resolution to fetch. This wrapper flattens that ``picks[]`` array
 to a single polars DataFrame, one row per pick.
 
-Fields ESPN does not inline on the draft response (e.g. ``firstName`` /
-``lastName``, ``weight``, ``age``, birth city / state, full position name,
-school id) come back as ``None``; resolve them via
-``espn_wnba_athlete_info`` (or the matching wehoop R wrapper) using the
-returned ``athlete_id``.
+Team and position names are not on the pick itself: they come from the
+payload's top-level ``teams[]`` and ``positions[]``, matched on ``teamId`` and
+``position.id``.
+
+Fields ESPN does not ship on the draft response (e.g. ``firstName`` /
+``lastName``, ``weight``, ``age``, birth city / state, school id) come back
+as ``None``. ``athlete_id`` is ESPN's draft-prospect id, not the player id the
+rest of the WNBA functions use, so match players by name to look them up.
 """
 
 from __future__ import annotations
 
+import re
 from typing import Any, Literal, overload
 
 import pandas as pd
@@ -110,10 +114,14 @@ def espn_wnba_draft(
         ``school_id``, ``school_name``, ``school_abbreviation``,
         ``link_web``.
 
-        Fields ESPN does not inline on the draft response (e.g.
+        ``school_name`` is the college (``"Oregon"``), not its nickname. ESPN
+        lists a player drafted from outside US college basketball under a
+        country or a club, and that is what ``school_name`` holds for them.
+
+        Fields ESPN does not ship on the draft response (e.g.
         first / last name, weight, age, birth location, school id) come
-        back as ``None``; resolve them via the athlete-info endpoint
-        using the returned ``athlete_id``.
+        back as ``None``. ``athlete_id`` is ESPN's draft-prospect id, not the
+        player id the rest of the WNBA functions use.
 
         If ``raw=True``, returns the raw response dict.
 
@@ -197,10 +205,12 @@ def _iter_pick_rows(payload: dict[str, Any], season: int) -> Any:
     Falls back to walking ``rounds[].picks[]`` if ESPN reverts to the
     nested-rounds shape.
     """
+    teams = _by_id(payload.get("teams"))
+    positions = _by_id(payload.get("positions"))
     picks_raw = payload.get("picks")
     if isinstance(picks_raw, list) and picks_raw:
         for pick in picks_raw:
-            row = _pick_to_row(pick, season=season)
+            row = _pick_to_row(pick, season=season, teams=teams, positions=positions)
             if row is not None:
                 yield row
         return
@@ -212,7 +222,7 @@ def _iter_pick_rows(payload: dict[str, Any], season: int) -> Any:
                 continue
             round_no = _coerce_int(rd.get("number"))
             for pick in rd.get("picks") or []:
-                row = _pick_to_row(pick, season=season, round_default=round_no)
+                row = _pick_to_row(pick, season=season, round_default=round_no, teams=teams, positions=positions)
                 if row is not None:
                     yield row
 
@@ -221,8 +231,13 @@ def _pick_to_row(
     pick: Any,
     season: int,
     round_default: int | None = None,
+    teams: dict[str, dict[str, Any]] | None = None,
+    positions: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
-    """Flatten a single inlined ESPN pick dict to an output row."""
+    """Flatten a single inlined ESPN pick dict to an output row.
+
+    ``teams`` / ``positions`` are the payload's own tables, keyed by id. A value on the pick wins.
+    """
     if not isinstance(pick, dict):
         return None
 
@@ -232,6 +247,7 @@ def _pick_to_row(
     position = athlete.get("position") or {}
     if not isinstance(position, dict):
         position = {}
+    position = _with_lookup(position, positions or {}, position.get("id"))
     school = athlete.get("team") or {}
     if not isinstance(school, dict):
         school = {}
@@ -250,6 +266,7 @@ def _pick_to_row(
     pick_team = pick.get("team")
     if not isinstance(pick_team, dict):
         pick_team = {}
+    pick_team = _with_lookup(pick_team, teams or {}, pick_team.get("id") or pick.get("teamId"))
     row["team_id"] = _coerce_int(pick.get("teamId") or pick_team.get("id"))
     row["team_abbreviation"] = _stringify(pick_team.get("abbreviation"))
     row["team_display_name"] = _stringify(pick_team.get("displayName"))
@@ -275,12 +292,27 @@ def _pick_to_row(
     row["headshot_href"] = _stringify(headshot.get("href"))
 
     row["school_id"] = _coerce_int(school.get("id"))
-    row["school_name"] = _stringify(school.get("displayName") or school.get("name") or school.get("location"))
+    row["school_name"] = _stringify(school.get("displayName") or school.get("location") or school.get("name"))
     row["school_abbreviation"] = _stringify(school.get("abbreviation"))
 
     row["link_web"] = _stringify(athlete.get("link") or athlete.get("proLink"))
 
     return row
+
+
+def _by_id(items: Any) -> dict[str, dict[str, Any]]:
+    """Key a payload table (``teams[]`` / ``positions[]``) by its id as text."""
+    if not isinstance(items, list):
+        return {}
+    return {str(it["id"]): it for it in items if isinstance(it, dict) and it.get("id") is not None}
+
+
+def _with_lookup(inline: dict[str, Any], table: dict[str, dict[str, Any]], key: Any) -> dict[str, Any]:
+    """``inline`` with the fields it lacks filled from ``table[key]``."""
+    found = table.get(str(key)) if key is not None else None
+    if not found:
+        return inline
+    return {**found, **{k: v for k, v in inline.items() if v is not None}}
 
 
 def _coerce_int(v: Any) -> int | None:
@@ -422,12 +454,53 @@ def _safe_int(s: str | None) -> int | None:
             return None
 
 
-def _parse_one_pick(season: int, round_meta: dict[str, str | None], pk: dict[str, Any]) -> dict[str, Any]:
-    """One pick's 35-column row in the R ``parse_one_pick`` order."""
+def _college_of(athlete: dict[str, Any], pk: dict[str, Any]) -> dict[str, Any]:
+    """The drafted player's college: the inline block, or its ``$ref`` id with ``athlete.team``'s names.
+
+    The core API's prospect records name a college only by reference (``.../colleges/150?lang=en``).
+    """
+    college: dict[str, Any] = athlete.get("college") or pk.get("college") or {}
+    ref_id = re.search(r"/colleges/(\d+)", college.get("$ref") or "")
+    if ref_id:
+        college = {"id": ref_id.group(1), **college}
+    if _first_non_blank(_safe_chr(college.get("name")), _safe_chr(college.get("displayName"))) is None:
+        college = {**college, **_college_from_team(athlete)}
+    return college
+
+
+def _college_from_team(athlete: dict[str, Any]) -> dict[str, Any]:
+    """The drafted player's college, read from ``athlete.team``.
+
+    ``leagueAffiliation`` marks a player who came from somewhere else (a country, a club, a high
+    school); ESPN repeats that value in ``athlete.team``, so it is not a college.
+    """
+    prior = athlete.get("team")
+    if not isinstance(prior, dict) or athlete.get("leagueAffiliation"):
+        return {}
+    return {
+        "name": prior.get("location"),
+        "shortName": prior.get("shortDisplayName"),
+        "abbreviation": prior.get("abbreviation"),
+    }
+
+
+def _parse_one_pick(
+    season: int,
+    round_meta: dict[str, str | None],
+    pk: dict[str, Any],
+    teams: dict[str, dict[str, Any]],
+    positions: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """One pick's 35-column row in the R ``parse_one_pick`` order.
+
+    ``teams`` / ``positions`` are the payload's own tables, keyed by id. A value on the pick wins.
+    """
     athlete: dict[str, Any] = pk.get("athlete") or {}
     team: dict[str, Any] = pk.get("team") or {}
-    college: dict[str, Any] = athlete.get("college") or pk.get("college") or {}
+    team = _with_lookup(team, teams, team.get("id") or pk.get("teamId"))
+    college = _college_of(athlete, pk)
     position: dict[str, Any] = athlete.get("position") or {}
+    position = _with_lookup(position, positions, position.get("id"))
     logos = team.get("logos") or []
     # R: team[["logo"]] %||% purrr::pluck(team, "logos", 1, "href") -- NULL-coalesce.
     logo = team.get("logo")
@@ -440,7 +513,9 @@ def _parse_one_pick(season: int, round_meta: dict[str, str | None], pk: dict[str
         "pick": _safe_int(_safe_chr(pk.get("pick"))),
         "overall_pick": _safe_int(_first_non_blank(_safe_chr(pk.get("overall")), _safe_chr(pk.get("overallPick")))),
         "pick_traded": _safe_chr(pk.get("traded")),
-        "pick_notes": _first_non_blank(_safe_chr(pk.get("notes")), _safe_chr(pk.get("note"))),
+        "pick_notes": _first_non_blank(
+            _safe_chr(pk.get("notes")), _safe_chr(pk.get("note")), _safe_chr(pk.get("tradeNote"))
+        ),
         "athlete_id": _safe_int(_safe_chr(athlete.get("id"))),
         "athlete_uid": _safe_chr(athlete.get("uid")),
         "athlete_guid": _safe_chr(athlete.get("guid")),
@@ -487,6 +562,13 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
     parquet: Int32 ids/ordinals, String everything else, ``pick_traded`` as
     ``"TRUE"``/``"FALSE"`` (R ``as.character`` on a logical).
 
+    ESPN puts only ids on a modern pick. The team and position names come from
+    the payload's own ``teams[]`` and ``positions[]``, ``pick_notes`` from
+    ``tradeNote``, and the college from ``athlete.team``. College columns are
+    null for a player drafted from outside US college basketball. Columns ESPN
+    does not ship (team slug and colors, and on a payload without the core API's
+    prospect records ``college_id``, first and last name) stay null.
+
     Args:
         payload: The season's ``wnba/draft/json/{year}.json`` as a dict.
         season: Draft year the payload belongs to.
@@ -495,6 +577,11 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
         pl.DataFrame: One row per pick, deduped and sorted by
         ``overall_pick``, ``round``, ``pick``. Empty (zero-column) frame when
         no picks parse -- season builders skip empty frames.
+
+    Raises:
+        ValueError: The payload names another draft year than ``season``. ESPN
+            answers the current draft when it doesn't recognize the season
+            parameter, and every pick would then carry the wrong team.
 
     Example:
         Quick start::
@@ -514,6 +601,11 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
 
     .. _wehoop: https://wehoop.sportsdataverse.org
     """
+    payload_year = _safe_int(_safe_chr(payload.get("year")))
+    if payload_year is not None and payload_year != season:
+        raise ValueError(f"draft payload is for {payload_year}, not {season}")
+    teams = _by_id(payload.get("teams"))
+    positions = _by_id(payload.get("positions"))
     pieces: list[dict[str, Any]] = []
     rounds = payload.get("rounds")
     # ESPN's modern payloads set `rounds` to an integer count; only iterate an
@@ -527,10 +619,10 @@ def helper_wnba_draft(payload: dict, *, season: int) -> pl.DataFrame:
                 "round_display_name": _first_non_blank(_safe_chr(r.get("displayName")), _safe_chr(r.get("name"))),
             }
             for p in r.get("picks") or []:
-                pieces.append(_parse_one_pick(season, rmeta, p))
+                pieces.append(_parse_one_pick(season, rmeta, p, teams, positions))
     flat_meta: dict[str, str | None] = {"round_number": None, "round_display_name": None}
     for p in payload.get("picks") or []:
-        pieces.append(_parse_one_pick(season, flat_meta, p))
+        pieces.append(_parse_one_pick(season, flat_meta, p, teams, positions))
     if not pieces:
         return pl.DataFrame()
     df = pl.DataFrame(

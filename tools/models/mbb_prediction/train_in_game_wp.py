@@ -61,6 +61,12 @@ metrics are the NBA script's, imported rather than re-implemented. College speci
    possession each booster reads (:func:`late_metrics`), and the report scores every model under both
    pairings.
 
+Play order. ``_load_pbp`` reads each game in the corrected play order (``order_index``); the shipped boosters
+were fit in ESPN's array order (``game_play_number``). Measured 2026-12-22 on the current releases: 136 of
+5.4M (MBB) and 124 of 5.2M (WBB) training rows change a feature, no label does, and a refit in the corrected
+order ties a refit in the array order on the 2026 holdout (Brier -0.000003 and -0.0000003, both 95% intervals
+across 0). The order is no reason to refit, so the boosters were kept.
+
 Replaces ``dev/mbb_prediction/train_in_game_wp.py`` (untracked): a 2023-only fit with a daily as-of
 prior and no clock transform, whose booster carried no lineage and held home WP flat in the final
 minute (no monotone constraint, OT folded to ``sec_left = 0``).
@@ -94,6 +100,7 @@ REPO = Path(__file__).resolve().parents[3]
 if str(REPO) not in sys.path:
     sys.path.insert(0, str(REPO))
 
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order  # noqa: E402
 from sportsdataverse.mbb import mbb_game_predict  # noqa: E402
 from sportsdataverse.mbb.mbb_game_predict import in_game_features  # noqa: E402
 from sportsdataverse.mbb.mbb_play_by_play import _repair_halves_clock  # noqa: E402
@@ -150,7 +157,7 @@ def _schedule(lg: str, season: int) -> pl.DataFrame:
 
 
 def _load_pbp(lg: str, season: int) -> pl.DataFrame:
-    """One season's pbp, sorted, scores forward-filled per game, with the schedule's ``neutral_site``."""
+    """One season's pbp in play order, scores forward-filled per game, with the schedule's ``neutral_site``."""
     if lg == "wbb":
         from sportsdataverse.wbb.wbb_loaders import load_wbb_pbp as load
     else:
@@ -161,11 +168,9 @@ def _load_pbp(lg: str, season: int) -> pl.DataFrame:
     missing = [c for c in ("type_text", *_PLAY_COLS) if c not in raw.columns]
     if missing:  # home_possession would be 0 on every play: a possession-blind fit
         raise ValueError(f"{lg} {season} pbp has no {missing}: the possession input needs them")
-    cols = [c for c in (*shared.FIXTURE_COLS, *_PLAY_COLS, *_CLOCKS) if c in raw.columns]
-    pbp = (
-        raw.select(list(dict.fromkeys(cols)))
-        .with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
-        .sort("game_id", "game_play_number")
+    cols = [c for c in (*shared.FIXTURE_COLS, *_PLAY_COLS, *_CLOCKS, "order_index") if c in raw.columns]
+    pbp = _sort_in_play_order(
+        raw.select(list(dict.fromkeys(cols))).with_columns(pl.col("game_id").cast(pl.Int64).cast(pl.Utf8))
     )
     neutral = (
         _schedule(lg, season)

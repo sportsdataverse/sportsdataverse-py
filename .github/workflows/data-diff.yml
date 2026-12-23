@@ -15,8 +15,9 @@ on:
       - "tests/fixtures/**"
       - "tests/*/fixtures/**"
       - "tools/pr_data_diff.py"
-      # the case list: tools/codegen/{generate,spec,gen_nba_stats,native_captures}.py, native_fixture_map.yaml
+      # the case list: tools/codegen/{generate,spec,gen_nba_stats,native_captures}.py and its two YAML maps
       - "tools/codegen/*.py"
+      - "tools/codegen/native_capture_index.yaml"
       - "tools/codegen/native_fixture_map.yaml"
       - ".github/workflows/data-diff.yml"
   workflow_dispatch:
