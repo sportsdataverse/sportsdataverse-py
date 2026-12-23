@@ -16,6 +16,7 @@ import pytest
 
 from sportsdataverse.baseball.college_baseball.college_baseball_ncaa_pbp import (
     PBP_SCHEMA,
+    _decompose,
     decompose_college_baseball_plays,
     parse_college_baseball_ncaa_pbp,
 )
@@ -520,3 +521,19 @@ def test_fielders_are_the_first_to_touch_the_ball() -> None:
         ]
     ).to_dicts()
     assert (dp["fielded_position"], err["error_position"]) == ("2b", "3b")
+
+
+@pytest.mark.parametrize(
+    ("description", "batter", "play_type"),
+    [
+        ("O'#393aCONNELL struck out swinging (1-2 FBFS).", "O'CONNELL", "strikeout"),
+        ("Van der Wel popped up to ss (1-1 SB).", "Van der Wel", "popup"),
+        ("De la Cruz hit by pitch (1-0 H).", "De la Cruz", "hit_by_pitch"),
+        ("de Jesus, A. fouled out to 1b.", "de Jesus, A.", "foulout"),
+        ("J. jr walked.", "J. jr", "walk"),
+    ],
+)
+def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str, batter: str, play_type: str) -> None:
+    # real rows of the 2016 and 2026 pages
+    play = _decompose(description)
+    assert (play["batter"], play["play_type"]) == (batter, play_type)
