@@ -2,6 +2,7 @@
 
 Run from the repo with python -m tools.compare_cfb_lines <cfb/betting/json>.
 Pass --summaries tests/cfb/fixtures to score both lines on matching ESPN games.
+Unplayed postponements and cancellations report a skip reason.
 One JSON object per matched core capture. Untimed quotes are historical only.
 """
 
@@ -17,10 +18,13 @@ import polars as pl
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess, _pregame_line
 
 
-def _score(path: Path, game: int, odds: dict) -> pl.DataFrame:
+def _read_summary(path: Path) -> dict:
     opener = gzip.open if path.suffix == ".gz" else open
     with opener(path, "rt", encoding="utf8") as stream:
-        summary = json.load(stream)
+        return json.load(stream)
+
+
+def _score(summary: dict, game: int, odds: dict) -> pl.DataFrame:
     processor = CFBPlayProcess(gameId=game, join_participants=False, odds_override=odds)
     processor.espn_cfb_pbp(summary=summary)
     processor.run_processing_pipeline()
@@ -67,7 +71,14 @@ def compare(capture: dict, summaries: Path | None = None) -> dict | None:
             (p for suffix in (".json", ".json.gz") if (p := summaries / f"summary_{game}{suffix}").is_file()), None
         )
         if summary:
-            before, after = (_score(summary, game, inputs) for inputs in (prior, new))
+            data = _read_summary(summary)
+            competitions = (data.get("header") or {}).get("competitions") or [{}]
+            status = ((competitions[0].get("status") or {}).get("type") or {}).get("name")
+            if not data.get("drives") and status in {"STATUS_POSTPONED", "STATUS_CANCELED", "STATUS_CANCELLED"}:
+                return {**row, "replay_skipped": status}
+            # Processing annotates the summary in place. Start each run from the original.
+            before = _score(data, game, prior)
+            after = _score(_read_summary(summary), game, new)
             if not before["id"].equals(after["id"]):
                 raise ValueError(f"Play identity changed for {game}")
             row["plays"] = before.height
