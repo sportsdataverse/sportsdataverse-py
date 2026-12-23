@@ -15640,9 +15640,9 @@
 - id: cfb-0245-scorer-is-snap-team
   group: cfb-0245
   finding: ACC-2026-0245
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '            pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
-  mutant: '            pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
+  file: sportsdataverse/cfb/_play_labels.py
+  snippet: '        pl.col("end.team.id").cast(pl.Int64) == pl.col("start.team.id").cast(pl.Int64)'
+  mutant: '        pl.col("end.team.id").cast(pl.Int64) != pl.col("start.team.id").cast(pl.Int64)'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-
