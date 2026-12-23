@@ -1159,6 +1159,7 @@ def espn_mma_game_plays(
     event_id: Union[int, str],
     cid: Optional[Union[int, str]] = None,
     limit: Optional[int] = 1000,
+    page: Optional[int] = 1,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1169,13 +1170,14 @@ def espn_mma_game_plays(
     Bound to sport='mma'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays``
-    Example URL: https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401913646/plays?limit=1000
+    Example URL: https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/600061400/competitions/401913646/plays?limit=1000&page=1
 
     Args:
         league: ESPN league slug, e.g. 'ufc' (required; no default). ``ufc`` or ``pfl``, or another promotion of https://sports.core.api.espn.com/v2/sports/mma/leagues (48 on 2026-12-22).
         event_id: ESPN event id: one fight card, from the scoreboard's ``event_id``.
         cid: Bout (competition) id, from the scoreboard's ``bout_id``. Always pass it: the default, ``event_id``, is the card and not a bout.
         limit: Maximum number of items to return.
+        page: page query parameter.
         return_parsed: parse the payload through parse_event_plays -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1197,6 +1199,7 @@ def espn_mma_game_plays(
     _check_kwargs("espn_mma_game_plays", kwargs)
     _params = {
         "limit": limit,
+        "page": page,
     }
     _params.update(_caller_params)
     cid = cid if cid is not None else event_id

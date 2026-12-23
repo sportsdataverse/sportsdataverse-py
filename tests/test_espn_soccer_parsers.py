@@ -394,3 +394,26 @@ def test_soccer_header_says_the_match_is_over(slug, name, final_round):
     assert header["is_final"].item() is final_round
     assert header["status_state"].item() == "post"
     assert header["status_completed"].item() is True
+
+
+# -- commentary rows, one real match per era (2005 and 2009 text only, 2023 and 2025 with coded plays) -----
+@pytest.mark.parametrize(
+    "event, starts, want",
+    [
+        ("192152", "Second yellow card to Phillip Cocu", ("red-card", "148", "12692", None)),
+        ("192152", "Offside, PSV.", ("offside", "148", "76732", "69148")),  # the player caught, then the passer
+        ("273103", "Goal!  1. FC Köln 0", ("goal", "268", "122356", "32709")),  # the "1." is not the score
+        ("273103", "Substitution, 1. FC Köln.", ("substitution", "122", "102270", "121222")),
+        ("659926", "Foul by Rafael Navarro", ("foul", "184", "288791", "231192")),
+        ("659926", "Timothy Tillman (Los Angeles Football Club) wins", ("free-kick-won", "18966", "231192", "288791")),
+        ("659926", "Corner,  Los Angeles Football Club.", ("corner-awarded", "18966", "238233", None)),
+        ("401862584", "Foul by Ole Didrik Blomberg (Bodø/Glimt)", ("foul", "2980", "307798", "287025")),
+    ],
+)
+def test_commentary_event_team_and_players_by_era(event, starts, want):
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    matches = json.loads((FIX / "commentary_by_era.json").read_text(encoding="utf-8"))
+    summary = next(m["summary"] for m in matches if m["event"] == event)
+    df = parse_soccer_summary(summary, section="commentary").filter(pl.col("text").str.starts_with(starts))
+    assert df.select("event_slug", "team_id", "athlete_id", "athlete2_id").row(0) == want

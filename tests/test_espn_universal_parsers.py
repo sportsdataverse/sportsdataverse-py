@@ -2573,3 +2573,25 @@ def test_athlete_gamelog_ignores_malformed_metadata_and_event_entries():
     }
     df = parse_athlete_gamelog(payload)
     assert df.height == 1 and df["points"][0] == "9" and df["event_date"][0] is None
+
+
+def test_event_plays_keep_team_and_player_and_warn_on_a_partial_page():
+    """Australian football, 2017, 2023 and 2026: ids come from ESPN's links; 1,000 of ~1,600 plays is a warning."""
+    import json
+    import re
+    from pathlib import Path
+
+    import pytest
+
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    path = Path(__file__).parent / "fixtures" / "espn" / "event_plays_afl_by_era.json"
+    for game in json.loads(path.read_text(encoding="utf-8")):
+        with pytest.warns(UserWarning, match="page"):
+            df = parse_event_plays(game["payload"])
+        for raw, row in zip(game["payload"]["items"], df.iter_rows(named=True)):
+            team = re.search(r"/teams/(\d+)", (raw.get("team") or {}).get("$ref") or "")
+            who = [re.search(r"/athletes/(\d+)", p["athlete"]["$ref"]) for p in raw.get("participants") or []]
+            assert row["team_id"] == (int(team[1]) if team else None)
+            assert row["athlete_id"] == (int(who[0][1]) if who else None)
+        assert df["athlete_id"].null_count() < df.height

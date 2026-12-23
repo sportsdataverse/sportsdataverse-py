@@ -735,13 +735,14 @@ Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/{event_id}/competitions/{cid}/plays`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/401584793/competitions/401584793/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/401584793/competitions/401584793/plays?limit=1000)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/401584793/competitions/401584793/plays?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/soccer/leagues/ger.1/events/401584793/competitions/401584793/plays?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_bundesliga_game_plays-returns}
 
@@ -776,6 +777,9 @@ Event plays.
 | `wallclock` | String | UTC wall-clock timestamp of when the play occurred, in ISO 8601 form (e.g., "2023-11-09T01:10:45Z"). |
 | `short_alternative_text` | String | Abbreviated alternate description of the play using shortened player names (e.g., "B. Lopez blocks C. Cunningham 's 6-foot two point shot"). |
 | `short_text` | String | Abbreviated description of the play using shortened player names (e.g., "B. Lopez blocks C. Cunningham 's 6-foot two point shot"). |
+| `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
+| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play (the shooter on a shot). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play (for example the player who assisted). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -354,7 +354,7 @@ Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/{event_id}/competitions/{cid}/plays`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -362,6 +362,7 @@ Event plays.
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_rugby_game_plays-returns}
 
@@ -384,6 +385,9 @@ Event plays.
 | `team_$ref` | String | URL of the ESPN Core API resource for the team the play is attributed to, for the season. |
 | `added_clock_value` | Float64 | Stoppage time in seconds. |
 | `added_clock_display_value` | String | Match minute as ESPN shows it, stoppage time included. |
+| `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
+| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play (the shooter on a shot). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play (for example the player who assisted). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

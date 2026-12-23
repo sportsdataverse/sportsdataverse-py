@@ -2039,15 +2039,28 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     Returns:
         pl.DataFrame: Tidy frame; zero rows if payload is empty.
 
+    Warns:
+        UserWarning: the payload is one page of several (``pageCount > 1``), so plays are missing; the
+            wrapper's ``page`` fetches the others. An Australian football game has about 1,600 plays; the
+            wrapper asks for 1,000 a page.
+
     Note:
-        The ``participants[]``, ``probability``, and ``start``/``end``
-        sub-objects are flattened one level deep. Deeply nested structures
-        (``athletesInvolved[]``) are kept as string representations to avoid
-        column-count explosion.
+        ``probability`` and ``start``/``end`` are flattened. ``team_id``, ``athlete_id`` and
+        ``athlete2_id`` are read from the ESPN links: the team, and the first two entries of
+        ``participants[]`` in ESPN's order (a scorer and the player who assisted, say). They are null
+        when ESPN names nobody. Any further participants and ``athletesInvolved[]`` are left out.
     """
     if not payload:
         return _empty_frame(return_as_pandas)
 
+    pages = payload.get("pageCount")
+    if type(pages) is int and pages > 1:
+        warnings.warn(
+            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(payload.get('items') or [])} of "
+            f"{payload.get('count', '?')} plays); pass the wrapper's page= to fetch the rest",
+            UserWarning,
+            stacklevel=3,
+        )
     items = payload.get("items") or payload.get("plays") or []
     if not items:
         return _empty_frame(return_as_pandas)
@@ -2076,10 +2089,15 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                                 row[f"{k}_{k2}_{k3}"] = v3
             elif isinstance(v, list):
                 row[k] = str(v)
+        people = play.get("participants")
+        people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
+        row["team_id"] = _ref_id(play.get("team"), "teams")
+        row["athlete_id"] = _ref_id(people[0], "athletes") if people else None
+        row["athlete2_id"] = _ref_id(people[1], "athletes") if len(people) > 1 else None
         rows.append(row)
 
     df = _rows_frame(rows)
-    df = _snake_columns(df)
+    df = _snake_columns(df).astype(dict.fromkeys(("team_id", "athlete_id", "athlete2_id"), "Int64"))
     return _to_output(df, return_as_pandas)
 
 

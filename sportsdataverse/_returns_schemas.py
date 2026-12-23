@@ -2742,6 +2742,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "wallclock": pl.String,
         "short_alternative_text": pl.String,
         "short_text": pl.String,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_plays/australian_football": {
         "$ref": pl.String,
@@ -2768,6 +2771,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "away_behinds": pl.Float64,
         "coordinate_x": pl.Float64,
         "coordinate_y": pl.Float64,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_plays/mma": {
         "$ref": pl.String,
@@ -2782,6 +2788,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "clock_display_value": pl.String,
         "scoring_play": pl.Boolean,
         "wallclock": pl.String,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_plays/rugby": {
         "$ref": pl.String,
@@ -2799,6 +2808,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "team_$ref": pl.String,
         "added_clock_value": pl.Float64,
         "added_clock_display_value": pl.String,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_plays/rugby_league": {
         "$ref": pl.String,
@@ -2818,6 +2830,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "team_$ref": pl.String,
         "added_clock_value": pl.Float64,
         "added_clock_display_value": pl.String,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_plays/volleyball": {
         "$ref": pl.String,
@@ -2838,6 +2853,9 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "priority": pl.Boolean,
         "score_value": pl.Int64,
         "team_$ref": pl.String,
+        "team_id": pl.Int64,
+        "athlete_id": pl.Int64,
+        "athlete2_id": pl.Int64,
     },
     "event_probabilities": {
         "$ref": pl.String,
