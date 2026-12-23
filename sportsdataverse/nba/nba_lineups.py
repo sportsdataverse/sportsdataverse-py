@@ -1826,9 +1826,9 @@ def _loose_name_matches(name: str, people: Sequence[Tuple[int, str, str]]) -> Li
     """
     bare = _NAME_SUFFIX.sub("", name)
     readings = [
-        lambda first, last: last == name,
-        lambda first, last: _NAME_SUFFIX.sub("", last) == bare,
-        lambda first, last: first == bare,
+        lambda _first, last: last == name,
+        lambda _first, last: _NAME_SUFFIX.sub("", last) == bare,
+        lambda first, _last: first == bare,
     ]
     abbreviated = re.match(r"^([^.\s]+)(?:\.\s*|\s+)(.+)$", name)
     if abbreviated:
