@@ -83,13 +83,23 @@ def _provider_drives(game: Mapping[str, Any]) -> list[dict[str, Any]]:
     drives = game.get("drives")
     if drives is None:
         return []
-    if not isinstance(drives, list) or not all(isinstance(drive, dict) for drive in drives):
+    if not isinstance(drives, list):
         raise ValueError("Yahoo drives must be an array of objects")
+    # Historical feeds can use null placeholders. Leave a null-only chart
+    # empty so possession changes can supply the missing drives.
+    chart = []
     for drive in drives:
+        if drive is None:
+            continue
+        if not isinstance(drive, dict):
+            raise ValueError("Yahoo drives must be an array of objects")
+        if isinstance(drive.get("driveId"), (list, Mapping)):
+            raise ValueError("Yahoo driveId must be scalar")
         plays = drive.get("playList")
         if plays is not None and (not isinstance(plays, list) or not all(type(pid) in (int, str) for pid in plays)):
             raise ValueError("Yahoo drive playList must be an array of play IDs")
-    return drives
+        chart.append(drive)
+    return chart
 
 
 def _has_plays(game: Mapping[str, Any]) -> bool:

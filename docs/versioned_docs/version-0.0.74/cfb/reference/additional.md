@@ -13,7 +13,8 @@ not covered by the generated API-endpoint reference above.
 ### `espn_cfb_play_participants(game_id, *, raw=False, return_as_pandas=False, resolve_missing=True, resolve_missing_max=50, **kwargs)` {#espn_cfb_play_participants}
 
 Fetch the athletes involved in each play for one ESPN game. The default
-Polars table has one row per play. Set `return_as_pandas=True` for pandas
+Polars table has one row per play with at least one participant. Use a left
+join to keep plays without participants. Set `return_as_pandas=True` for pandas
 or `raw=True` for the unflattened play data.
 
 By default, missing names trigger up to `resolve_missing_max` extra athlete

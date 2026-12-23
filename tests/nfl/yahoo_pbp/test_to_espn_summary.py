@@ -636,11 +636,25 @@ def test_a_yahoo_run_side_matches_espn_play_by_play(cle_jax_pair):
     assert paired.filter(pl.col("yahoo").is_null()).height >= 3  # the three N.Mullens kneels
 
 
-def test_invalid_drive_chart_falls_through_to_captured_espn(cle_jax_espn, monkeypatch):
+def test_null_drive_placeholders_preserve_possession_reconstruction():
+    game = _game(CLE_JAX_YAHOO_ID)
+    game.pop("drives")
+    expected, _ = _yahoo_to_espn_summary(game, CLE_JAX_ROW)
+    assert expected["drives"]["previous"]
+    game["drives"] = [None]
+    actual, _ = _yahoo_to_espn_summary(game, CLE_JAX_ROW)
+    assert actual["drives"] == expected["drives"]
+
+
+@pytest.mark.parametrize("bad,field", [(1, "drives"), ([], "driveId"), ({}, "driveId")])
+def test_invalid_drive_chart_falls_through_to_captured_espn(cle_jax_espn, monkeypatch, bad, field):
     from sportsdataverse.football.sources import dispatch
 
     game = _game(CLE_JAX_YAHOO_ID)
-    game["drives"] = 1
+    if field == "driveId":
+        game["drives"][0]["driveId"] = bad
+    else:
+        game["drives"] = bad
     monkeypatch.setitem(dispatch.SOURCE_ORDER, "nfl", ("espn", "yahoo"))
     result = _process_game(
         "nfl",
@@ -653,4 +667,4 @@ def test_invalid_drive_chart_falls_through_to_captured_espn(cle_jax_espn, monkey
     )
     assert result.provenance["served"] == "espn"
     assert result.provenance["fallback"]
-    assert "ValueError: Yahoo drives" in result.provenance["attempts"][0]["error"]
+    assert f"ValueError: Yahoo {field}" in result.provenance["attempts"][0]["error"]
