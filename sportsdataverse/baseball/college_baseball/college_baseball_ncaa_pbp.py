@@ -52,8 +52,8 @@ __all__ = [
 # capitalized words are safely part of the name), softball bare "Last". Any word may be a bare
 # initial ("BAINER L", 2012; "C Mcguire", 2024).
 # A word may carry a lower-case prefix ("vanBreusegen", "deMayo", 2022) or a zero typed for an O ("MONTENEGR0", 2012);
-# "Peña" and "Zepeda–Felix" are 2023; "D?Amor" is a lost apostrophe (2024).
-_WORD = r"(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'’?.\-–]*"
+# "Peña" and "Zepeda" + a long dash + "Felix" are 2023; "D?Amor" is a lost apostrophe (2024).
+_WORD = r"(?:(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)(?=[A-Z]))?[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ0'\u2019?.\-\u2013]*"
 _NAME = rf"{_WORD}(?:\s+{_WORD})*(?:,\s*{_WORD}\.?)?"
 
 # Clause separator inside a description (literal "3a", always followed by a

@@ -34,7 +34,7 @@ ESPN_TEAM = {
 ESPN_PLAYER = {"ab": "AB", "r": "R", "h": "H", "hr": "HR", "rbi": "RBI", "bb": "BB", "k": "K"}
 
 
-_ESPN_NAME = r"[A-Z]\. [A-Z][\w.'’-]*(?: [A-Z][\w.'’-]*)*"
+_ESPN_NAME = r"[A-Z]\. [A-Z][\w.'\u2019-]*(?: [A-Z][\w.'\u2019-]*)*"
 #: ESPN writes its own play text for the softball games it scores pitch by pitch (2022 on: "A. Yoder to second"). Each
 #: pair turns one of its phrases into the school scorer's.
 _ESPN_WORDING = [
