@@ -1378,11 +1378,6 @@ def _ref_id(node: Any, segment: str) -> Optional[int]:
     return int(m.group(1)) if m else None
 
 
-def _whole_number(*values: Any) -> Optional[int]:
-    """The first of ``values`` that is an integer or the text of one, or None."""
-    return next((int(v) for v in values if v is not None and re.fullmatch(r"-?\d+", str(v))), None)
-
-
 def _ref_url(node: Any) -> Optional[str]:
     """The URL of a Core v2 ``{"$ref": url}`` link, or None."""
     ref = node.get("$ref") if isinstance(node, dict) else None
@@ -2053,19 +2048,11 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
         ``probability`` and ``start``/``end`` are flattened. ``team_id``, ``athlete_id`` and
         ``athlete2_id`` are read from the ESPN links: the team, and the first two entries of
         ``participants[]`` in ESPN's order, which differs by sport (shooter then assister in basketball,
-        pitcher then batter in baseball). They are the last three columns, null when ESPN names nobody. Any further participants and ``athletesInvolved[]`` are left out.
+        pitcher then batter in baseball). They come last, null when ESPN names nobody; a payload with an id column of its own keeps that one. Any further participants and ``athletesInvolved[]`` are left out.
     """
     if not payload:
         return _empty_frame(return_as_pandas)
 
-    pages = payload.get("pageCount")
-    if type(pages) is int and pages > 1:
-        warnings.warn(
-            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(payload.get('items') or [])} of "
-            f"{payload.get('count', '?')} plays); pass the wrapper's page= to fetch the rest",
-            UserWarning,
-            stacklevel=4,  # past the two wrappers to the parser's caller
-        )
     items = payload.get("items") or payload.get("plays") or []
     if not items:
         return _empty_frame(return_as_pandas)
@@ -2073,10 +2060,20 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     if items is None:
         return _empty_frame(return_as_pandas)
 
+    pages = payload.get("pageCount")
+    if type(pages) is int and pages > 1:
+        warnings.warn(
+            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(items)} of "
+            f"{payload.get('count', '?')} plays); pass the wrapper's page= to fetch the rest",
+            UserWarning,
+            stacklevel=4,  # past the two wrappers to the parser's caller
+        )
+
     # Drop keys that are too deeply nested or too large for a flat frame
     _skip = {"participants", "athletesInvolved", "drive"}
 
     rows: List[dict] = []
+    links: Dict[str, list] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
     for play in items:
         row: dict = {}
         for k, v in play.items():
@@ -2096,19 +2093,15 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                 row[k] = str(v)
         people = play.get("participants")
         people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
-        # a play that carries an id itself instead of a link to it
-        team, athlete = (
-            [row.pop(k, None) for k in keys] for keys in (("team_id", "teamId"), ("athlete_id", "athleteId"))
-        )
-        row["team_id"] = _ref_id(play.get("team"), "teams") or _whole_number(*team)
-        row["athlete_id"] = (_ref_id(people[0], "athletes") if people else None) or _whole_number(*athlete)
-        row["athlete2_id"] = _ref_id(people[1], "athletes") if len(people) > 1 else None
+        links["team_id"].append(_ref_id(play.get("team"), "teams"))
+        for i, col in enumerate(("athlete_id", "athlete2_id")):
+            links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
         rows.append(row)
 
     df = _snake_columns(_rows_frame(rows))
-    if rows:  # no rows, no columns to cast; the ids go last, after every column the payload itself has
-        ids = ["team_id", "athlete_id", "athlete2_id"]
-        df = df[[c for c in df.columns if c not in ids] + ids].astype(dict.fromkeys(ids, "Int64"))
+    for col, ids in links.items():
+        if rows and col not in df.columns:  # a payload that carries the id itself keeps its own column
+            df[col] = pd.array([n if n is not None and n < 2**63 else None for n in ids], dtype="Int64")
     return _to_output(df, return_as_pandas)
 
 

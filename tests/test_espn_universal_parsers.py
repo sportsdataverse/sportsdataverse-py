@@ -20,6 +20,7 @@ import warnings
 from pathlib import Path
 from typing import Any, Dict, List
 
+import pandas as pd
 import polars as pl
 import pytest
 
@@ -2599,14 +2600,19 @@ def test_event_plays_keep_team_and_player_and_warn_on_a_partial_page():
 
 
 def test_event_plays_ids_go_last_and_no_page_fields_means_no_warning():
-    """A payload without ``pageCount``; a play that carries its team inline keeps that team's id."""
+    """A payload without ``pageCount``, whose second play has a column the first lacks."""
     import warnings
 
     from sportsdataverse._common_espn_parsers import parse_event_plays
 
     ref = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
     items = [
-        {"id": "1", "team": {"id": "13"}, "text": "a", "participants": [{"athlete": {"$ref": f"{ref}/athletes/7"}}]},
+        {
+            "id": "1",
+            "team": {"$ref": f"{ref}/teams/13"},
+            "text": "a",
+            "participants": [{"athlete": {"$ref": f"{ref}/athletes/7"}}],
+        },
         {"id": "2", "team": {"$ref": f"{ref}/seasons/2026/teams/2?lang=en"}, "text": "b", "zone": "late column"},
     ]
     with warnings.catch_warnings():
@@ -2626,27 +2632,46 @@ def test_game_plays_wrapper_asks_for_the_page_it_is_given(monkeypatch):
     assert [p["page"] for p in asked] == [1, 2]
 
 
-def test_event_plays_second_player_and_ids_a_play_carries_itself():
+def test_event_plays_second_player():
     from sportsdataverse._common_espn_parsers import parse_event_plays
 
-    link = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
-    people = [{"athlete": {"$ref": f"{link}/seasons/2026/athletes/{i}?lang=en"}} for i in (11, 12)]
-    df = parse_event_plays(
-        {
-            "items": [
-                {"id": "1", "participants": people, "team": {"$ref": f"{link}/seasons/2026/teams/3"}},
-                {"id": "2", "teamId": "5", "athleteId": 7},
-                {"id": "3", "team": {"id": "-1"}},
-            ]
-        }
-    )
-    assert df.columns[-3:] == ["team_id", "athlete_id", "athlete2_id"]
-    assert df.select(df.columns[-3:]).rows() == [(3, 11, 12), (5, 7, None), (-1, None, None)]
+    link = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/2026"
+    people = [{"athlete": {"$ref": f"{link}/athletes/{i}?lang=en"}} for i in (11, 12)]
+    df = parse_event_plays({"items": [{"id": "1", "participants": people, "team": {"$ref": f"{link}/teams/3"}}]})
+    assert df.select("team_id", "athlete_id", "athlete2_id").rows() == [(3, 11, 12)]
+
+
+@pytest.mark.parametrize(
+    "play, column, value",
+    [
+        ({"teamId": "5"}, "team_id", 5),
+        ({"teamID": 5}, "team_id", 5),
+        ({"team": {"id": "-1"}}, "team_id", -1),
+        ({"team": {"id": "home"}}, "team_id", "home"),
+        ({"athleteID": 7}, "athlete_id", 7),
+        ({"athlete2_id": "8"}, "athlete2_id", 8),
+        ({"team": {"$ref": f"http://x/teams/{10**20}"}}, "team_id", None),  # beyond int64
+    ],
+)
+@pytest.mark.filterwarnings("ignore::sportsdataverse.errors.SchemaDriftWarning")  # "home" is no integer id, as before
+@pytest.mark.parametrize("as_pandas", [False, True])
+def test_event_plays_leave_an_id_the_play_carries_itself_alone(play, column, value, as_pandas):
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    df = parse_event_plays({"items": [{"id": "1", **play}]}, return_as_pandas=as_pandas)
+    got = df[column][0]
+    assert (got is None or got is pd.NA) if value is None else got == value
+    assert {"team_id", "athlete_id", "athlete2_id"} <= set(df.columns)
+
+
+def test_event_plays_a_page_count_beside_unusable_items_is_an_empty_frame():
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    with pytest.warns(UserWarning):
+        assert len(parse_event_plays({"items": 5, "pageCount": 3})) == 0
 
 
 def test_event_plays_partial_page_warning_points_at_the_caller():
-    import pytest
-
     from sportsdataverse._common_espn_parsers import parse_event_plays
 
     with pytest.warns(UserWarning, match="page 1 of 2") as caught:

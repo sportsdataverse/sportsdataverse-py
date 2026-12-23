@@ -489,13 +489,211 @@ def test_one_broken_entry_does_not_empty_a_section():
         {"header": {"competitions": [None]}},
         {"header": {"competitions": [{"competitors": [None]}]}},
         {"header": "x"},
-        {"rosters": [None, {"roster": [None]}]},
+        {"rosters": [None, {"roster": [None, {"athlete": "x"}]}]},
+        {"header": {"competitions": [{"competitors": [{"team": "x"}]}]}},
+        {"commentary": [None, row]},
+        {"rosters": [{"roster": [{"athlete": {"id": [1], "displayName": "Al Bo"}}]}]},
+        *({"commentary": [{**row, "play": {key: "x"}}]} for key in ("type", "period", "clock", "team", "participants")),
+        {"commentary": [{**row, "play": "x", "time": "12"}]},
+        {"commentary": [{**row, "play": {"type": {"type": 7}, "participants": ["x", None]}}]},
     ):
         df = parse_soccer_summary({"commentary": [row], **broken}, section="commentary")
         assert df["athlete_name"].to_list() == ["A B"], broken
     player = {
         "athlete": {"id": "1", "displayName": "A B"},
-        "stats": [{"name": "saves", "value": "-"}, {"name": "totalShots", "value": 2.0}],
+        "stats": [None, {"name": "saves", "value": "-"}, {"name": "totalShots", "value": 2.0}],
     }
     df = parse_soccer_summary({"rosters": [{"team": {"id": "9"}, "roster": [player]}]}, section="lineups")
     assert df.select("saves", "total_shots").row(0) == (None, 2)
+    df = parse_soccer_summary({"keyEvents": [{"id": "1", "participants": ["x"]}]}, section="key_events")
+    assert df.height == 1
+
+
+def _rows(rows: list, players: dict | None = None) -> list:
+    """Parsed (slug, team, player id, second player id) of made-up (text, play, second) rows, Home (1) v Bodo/Glimt (2)."""
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    clubs = {"1": "Home", "2": "Bodo/Glimt"}
+    summary = {
+        "header": {
+            "competitions": [{"competitors": [{"team": {"id": i, "displayName": n}} for i, n in clubs.items()]}]
+        },
+        "rosters": [
+            {"team": {"id": club}, "roster": [{"athlete": {"id": i, "displayName": n}} for i, n in names]}
+            for club, names in (players or {}).items()
+        ],
+        "commentary": [
+            {"text": t, "time": {"value": at[0] if at else 60.0}, **({"play": p} if p else {})} for t, p, *at in rows
+        ],
+    }
+    df = parse_soccer_summary(summary, section="commentary")
+    return df.select("event_slug", "team_id", "athlete_id", "athlete2_id").rows()
+
+
+def _play(kind: str, *people: tuple, play_id: str = "9") -> dict:
+    return {
+        "id": play_id,
+        "type": {"type": kind},
+        "participants": [{"athlete": {"id": i, "displayName": n}} for i, n in people],
+    }
+
+
+def test_commentary_half_and_delay_rows_take_nothing_from_another_events_play():
+    foul = _play("foul", ("5", "Al Bo"), ("6", "Cy Di"))
+    assert _rows([("Second Half begins Home 0, Bodo/Glimt 0.", foul)]) == [(None, None, None, None)]
+    rows = [("Delay in match Ed Fo (Home) because of an injury.", foul)]
+    assert _rows(rows, {"1": [("7", "Ed Fo")]}) == [("start-delay", "1", "7", None)]
+
+
+_FOUL, _WON = "Foul by Al Bo (Home).", "Ed Fo (Bodo/Glimt) wins a free kick."
+_BOTH = {"1": [("5", "Al Bo")], "2": [("7", "Ed Fo"), ("6", "Cy Di")]}
+
+
+def test_commentary_foul_takes_the_other_player_from_the_row_beside_it():
+    play = _play("foul", ("5", "Al Bo"), ("6", "Cy Di"))  # ESPN's play lists Cy Di, its text Ed Fo
+    assert _rows([(_FOUL, play), (_WON, play)], _BOTH) == [("foul", "1", "5", "7"), ("free-kick-won", "2", "7", "5")]
+    assert _rows([(_FOUL, play, 60), (_WON, play, 62)], _BOTH)[0][3] == "7"  # one play, seconds apart
+    # a minute apart on one play they are two fouls, and so are rows seconds apart on two plays
+    assert _rows([(_FOUL, play, 60), (_WON, play, 120)], _BOTH)[0][3] == "6"
+    assert _rows([(_FOUL, play, 60), (_WON, {**play, "id": "10"}, 62)], _BOTH)[0][3] == "6"
+    # both rows are about Home: not the two halves of one foul
+    assert _rows([(_FOUL, play), ("Ed Fo (Home) wins a free kick.", play)], _BOTH)[0][3] == "6"
+    # no play joins these two rows
+    assert [r[3] for r in _rows([(_FOUL, None), (_WON, None)], _BOTH)] == [None, None]
+    # a foul play about two other people says nothing about who was fouled here
+    assert _rows([(_FOUL, _play("foul", ("8", "Gu Ha"), ("6", "Cy Di")))], _BOTH) == [("foul", "1", "5", None)]
+    twice = _play("foul", ("5", "Al Bo"), ("5", "Al Bo"))
+    assert _rows([(_FOUL, twice)]) == [("foul", "1", "5", None)]
+    hand = ("Hand ball by Al Bo (Home).", _play("handball", ("5", "Al Bo")))
+    assert _rows([hand, (_WON, hand[1])], _BOTH) == [("handball", "1", "5", None), ("free-kick-won", "2", "7", "5")]
+
+
+def test_commentary_fouls_on_one_play_pair_by_the_second():
+    """usa.1 2013, event 359536: ESPN hangs a free kick of 1131 s on the play of a foul of 1314 s."""
+    play = _play("foul", ("5", "Al Bo"), ("7", "Ed Fo"))
+    earlier = ("Cy Di (Bodo/Glimt) wins a free kick.", play, 1131)
+    rows = _rows([earlier, (_FOUL, play, 1314), (_WON, play, 1314)], _BOTH)
+    assert [r[3] for r in rows] == [None, "7", "5"]
+    # three rows of one second: either free kick could be the foul's, so ESPN's play decides
+    rows = _rows([(earlier[0], play, 1314), (_FOUL, play, 1314), (_WON, play, 1314)], _BOTH)
+    assert [r[3] for r in rows] == [None, "7", "5"]
+
+
+def test_commentary_row_that_names_only_the_club_has_no_player():
+    play = _play("foul", ("5", "Al Bo"), ("6", "Cy Di"))
+    assert _rows([("(Bodo/Glimt) wins a free kick on the left wing.", play)]) == [("free-kick-won", "2", None, None)]
+
+
+def test_commentary_player_of_the_other_club_is_not_the_one_named():
+    away = {"2": [("6", "Al Bo"), ("8", "Pedro Silva")]}
+    assert _rows([(_FOUL, None)], away)[0][2] is None
+    listed = _play("foul", ("6", "Al Bo"))
+    assert _rows([(_FOUL, listed)], away)[0][2] is None
+    assert _rows([(_FOUL, listed)], {"1": [("5", "Al Bo")], **away})[0][2] == "5"
+    assert _rows([("Foul by Juan Silva (Home).", _play("foul", ("8", "Pedro Silva")))], away)[0][2] is None
+    own = _play("foul", ("5", "Al Bo"), ("9", "Gu Ha"))  # a teammate is not who was fouled
+    assert _rows([(_FOUL, own)], {"1": [("5", "Al Bo"), ("9", "Gu Ha")]})[0][3] is None
+    # the assist is by the scorer's club, the paired player by the other one
+    names = {"1": [("5", "Al Bo"), ("11", "Jo Ka")], "2": [("7", "Ed Fo"), ("12", "Jo Ka")]}
+    goal = "Goal!  Home 1, Bodo/Glimt 0. Al Bo (Home) header. Assisted by Jo Ka with a cross."
+    assert _rows([(goal, None)], names)[0][3] == "11"
+    play = _play("foul", ("5", "Al Bo"))
+    assert _rows([(_FOUL, play), ("Jo Ka (Bodo/Glimt) wins a free kick.", play)], names)[0][3] == "12"
+
+
+def test_commentary_one_name_on_both_sides_and_one_player_listed_twice():
+    players = {"1": [("5", "Al Bo"), ("5", "Al Bo")], "2": [("6", "Cy Di")]}
+    assert _rows([("Foul by Al Bo (Home).", None)], players)[0][2] == "5"
+    players = {"1": [("5", "Al Bo")], "2": [("6", "Al Bo")]}
+    rows = [
+        ("Foul by Al Bo (Home).", None),
+        ("Foul by Al Bo (Bodø/Glimt).", None),
+        ("Corner, Home. Conceded by Al Bo.", None),
+    ]
+    assert [r[2] for r in _rows(rows, players)] == ["5", "6", "6"]
+    assert _rows([rows[0]], {"1": [("5", "Al Bo"), ("6", "Al Bo")]})[0][2] is None  # two in one club
+
+
+def test_commentary_spelling_settled_by_one_row_serves_the_others():
+    rows = [
+        ("Offside, Home. Sam Sarver is caught offside.", None),
+        ("Attempt missed. Sam Sarver (Home) shot misses.", _play("shot-off-target", ("5", "Samuel Sarver"))),
+    ]
+    assert [r[2] for r in _rows(rows)] == ["5", "5"]
+
+
+def test_commentary_spelling_is_reused_only_when_it_is_one_player_of_one_club():
+    miss = "Attempt missed. {} ({}) shot misses."
+    first = (miss.format("J. Silva", "Home"), _play("shot-off-target", ("5", "Joao Silva")))
+    second = (miss.format("J. Silva", "Home"), _play("shot-off-target", ("6", "Jose Silva")))
+    asked = ("Offside, Home. J. Silva is caught offside.", None)
+    assert _rows([first, asked])[1][2] == "5"
+    assert _rows([first, second, asked])[2][2] is None
+    assert _rows([first, ("Offside, Bodo/Glimt. J. Silva is caught offside.", None)])[1][2] is None
+    # clubs of another match: nothing says the two are one club
+    foreign = (miss.format("J. Silva", "Foo"), first[1])
+    assert _rows([foreign, ("Offside, Bar. J. Silva is caught offside.", None)])[1][2] is None
+
+
+@pytest.mark.parametrize(
+    "text, play, want",
+    [
+        # the play's player counts only under a shared name and in a play of the row's kind
+        ("Foul by Al Bo (Home).", _play("foul", ("5", "Cy Di")), ("foul", "1", None, None)),
+        ("Foul by Al Bo (Home).", _play("corner-awarded", ("5", "Alan Bo")), ("foul", "1", None, None)),
+        (
+            "Attempt missed. Al Bo (Home) misses.",
+            _play("free-kick", ("5", "Alan Bo")),
+            ("shot-off-target", "1", "5", None),
+        ),
+        ("Attempt saved. Al Bo (Bodø/Glimt) saved.", None, ("shot-on-target", "2", None, None)),
+        (
+            "Penalty missed! Still Home 1, Bodø/Glimt 1! Al Bo (Home) misses.",
+            None,
+            ("penalty---missed", "1", None, None),
+        ),
+        (
+            "Goal!  Home 1, Bodø/Glimt 0. Al Bo (Home) header.",
+            _play("goal---header", ("5", "Al Bo")),
+            ("goal---header", "1", "5", None),
+        ),
+        (
+            "Delay over. They are ready to continue.",
+            {"id": "9", "type": {"type": "end-delay"}},
+            ("end-delay", None, None, None),
+        ),
+        (" Second Half begins Home 0, Bodo/Glimt 0.", _play("foul", ("5", "Al Bo")), (None, None, None, None)),
+        ("Delay in match because of an injury (Home).", None, (None, None, None, None)),
+        (
+            "Al Bo crosses the ball",
+            {**_play("cross", ("5", "Al Bo")), "team": {"displayName": "Home"}},
+            ("cross", "1", "5", None),
+        ),
+    ],
+)
+def test_commentary_play_player_team_and_slug(text, play, want):
+    assert _rows([(text, play)]) == [want]
+
+
+def test_commentary_substitution_because_of_an_injury():
+    from sportsdataverse.soccer.soccer_espn_parsers import _read_form
+
+    said = _read_form("Substitution, Home. Al Bo replaces Cy Di because of an injury.")[0]
+    assert (said["p"], said["p2"]) == ("Al Bo", "Cy Di")
+
+
+def test_commentary_penalty_missed_with_the_score_in_between():
+    from sportsdataverse.soccer.soccer_espn_parsers import _read_form
+
+    said = _read_form("Penalty missed! Still Home 1, Bodø/Glimt 1! Al Bo (Home) misses.")[0]
+    assert (said["p"], said["t"]) == ("Al Bo", "Home")
+
+
+def test_key_events_second_player():
+    from sportsdataverse.soccer.soccer_espn_parsers import parse_soccer_summary
+
+    goal = {"id": "1", **_play("goal", ("5", "Al Bo"), ("6", "Cy Di"))}
+    df = parse_soccer_summary({"keyEvents": [goal, {"id": "2"}]}, section="key_events")
+    assert df.select("athlete_id", "athlete2_id", "athlete2_name").rows() == [("5", "6", "Cy Di"), (None, None, None)]
+    alone = parse_soccer_summary({"keyEvents": [{"id": "2"}]}, section="key_events")
+    assert alone.schema["athlete2_id"] == pl.Utf8  # not Null when no event has a second player

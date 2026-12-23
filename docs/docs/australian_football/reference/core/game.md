@@ -387,7 +387,7 @@ Event plays.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API resource for this individual play within the event's plays collection. |
-| `id` | Int64 | ESPN id of the play. From 2023 ESPN lists about 2% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value. |
+| `id` | Int64 | ESPN id of the play. From 2023 ESPN lists 2 to 3% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value. |
 | `sequence_number` | String | Sequence number ordering the plays within the event, stored as text (e.g., "4"). |
 | `type_id` | Int64 | ESPN identifier of the play type (e.g., 615 for a jump ball). |
 | `type_text` | String | Name of the play type (e.g., "Jumpball"). |

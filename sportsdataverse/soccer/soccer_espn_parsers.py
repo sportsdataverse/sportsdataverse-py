@@ -219,7 +219,7 @@ def _build_lineups(payload: dict) -> pl.DataFrame:
             for player in entry.get("roster") or []:
                 athlete = player.get("athlete") or {}
                 pos = player.get("position") or {}
-                stats = {st.get("name"): st.get("value") for st in player.get("stats") or []}
+                stats = {st.get("name"): st.get("value") for st in _dicts(player.get("stats"))}
                 rows.append(
                     {
                         "team_id": team_id,
@@ -365,8 +365,19 @@ def _build_team_stats(payload: dict) -> pl.DataFrame:
         return pl.DataFrame()
 
 
-def _participant(participants: list, i: int) -> dict:
-    return ((participants[i] or {}).get("athlete") or {}) if len(participants) > i else {}
+def _dict(value: Any) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def _dicts(value: Any) -> list[dict]:
+    """The dict entries of a list; one broken entry does not cost the section its other rows."""
+    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
+
+
+def _participant(participants: Any, i: int) -> dict:
+    """The athlete ESPN lists at position ``i`` of a play, ``{}`` when there is none."""
+    entry = participants[i] if isinstance(participants, list) and len(participants) > i else None
+    return _dict(_dict(entry).get("athlete"))
 
 
 _WHO = r"(?P<p>[^()]+?) \((?P<t>.+?)\)"  # "Player (Club)"; club names hold dots and digits ("1. FC Köln")
@@ -397,6 +408,7 @@ _COMMENTARY_FORMS = [
         (rf"^(?:Foul|Dangerous play) by {_WHO}", "foul", 0, 1),
         (rf"^Hand ?ball by {_WHO}", "handball", 0, None),
         (rf"^{_WHO} wins a free kick", "free-kick-won", 1, 0),
+        (r"^\((?P<t>[^()]+)\) wins a free kick", "free-kick-won", None, 0),  # a few rows name only the club
         (
             rf"^Corner, *{_CLUB}\.(?: +Conceded by (?P<p>[^()]+?)\.?)?$",
             "corner-awarded",
@@ -420,12 +432,15 @@ _COMMENTARY_FORMS = [
         (rf"^Second yellow card to {_WHO}", "red-card", 0, None),
         (rf"^{_WHO} is shown the yellow card", "yellow-card", 0, None),
         (rf"^{_WHO} is shown the red card", "red-card", 0, None),
+        (rf"^Delay in match (?:because of an injury )?(?!because ){_WHO}", "start-delay", 0, None),
     ]
 ]
 
 
 # Play types, besides the wording's own, that ESPN hangs a row on: a free kick won shares the foul's play.
-_SHARED_PLAYS = {"free-kick-won": ("foul",), "shot-off-target": ("free-kick",), "red-card": ("yellow-red-card",)}
+_SHARED_PLAYS = {"free-kick-won": ("foul",), "shot-off-target": ("free-kick",)}
+# lines about the match that name no player
+_MATCH_LINE = re.compile(r"^(?:Delay |Match |Penalty Shootout |(?:First|Second) Half|Lineups |Fourth official|Game )")
 _PARTICLES = frozenset("da das de del den der di do dos du el la le van von".split())
 
 
@@ -448,11 +463,6 @@ def _shares_name(a: Any, b: Any) -> bool:
     return bool(common) and (min(len(one), len(two)) == 1 or common != {one[0]} or common != {two[0]})
 
 
-def _dicts(value: Any) -> list[dict]:
-    """The dict entries of a list; one broken entry does not cost the section its other rows."""
-    return [v for v in value if isinstance(v, dict)] if isinstance(value, list) else []
-
-
 def _stat_count(value: Any) -> Optional[int]:
     """A box score count as an int; None for "-" and other text."""
     try:
@@ -472,14 +482,13 @@ def _read_form(text: Any) -> tuple:
 
 
 def _summary_teams(payload: dict) -> list[tuple[dict, set[str]]]:
-    header = payload.get("header")
-    comps = _dicts(header.get("competitions")) if isinstance(header, dict) else []
-    teams = [c.get("team") or {} for c in _dicts(comps[0].get("competitors"))] if comps else []
+    comps = _dicts(_dict(payload.get("header")).get("competitions"))
+    teams = [_dict(c.get("team")) for c in _dicts(comps[0].get("competitors"))] if comps else []
     names = ("displayName", "shortDisplayName", "name", "location", "nickname")
     known = [(t, {_name_key(t.get(k)) for k in names} - {""}) for t in teams]
     # The text can spell a club its own way ("Los Angeles Football Club" for LAFC, "1. FC Köln" for FC Cologne).
     # When it names one club we know and one we do not, the second is the other side.
-    said = {(_read_form(item.get("text"))[0] or {}).get("t") for item in payload.get("commentary") or []} - {None}
+    said = {(_read_form(item.get("text"))[0] or {}).get("t") for item in _dicts(payload.get("commentary"))} - {None}
     matched = [t for t, _ in known if any(_match_team(n, known) is t for n in said)]
     unknown = {_name_key(n) for n in said if not _match_team(n, known)}
     if len(known) == 2 and len(matched) == len(unknown) == 1:
@@ -499,7 +508,85 @@ def _match_team(name: Any, teams: list[tuple[dict, set[str]]]) -> dict:
     return {}
 
 
-def _read_commentary(text: Any, play: dict, teams: list, roster: dict[str, dict]) -> dict:
+class _Lineups:
+    """Player ids of one match by name and club, from the lineups and from what its own rows have settled."""
+
+    def __init__(self, payload: dict) -> None:
+        self._club: dict[Any, Any] = {}
+        self._by_name: dict[str, dict[Any, dict]] = {}
+        self._spelled: dict[tuple, dict[Any, dict]] = {}
+        for entry in _dicts(payload.get("rosters")):
+            club = _dict(entry.get("team")).get("id")
+            for p in _dicts(entry.get("roster")):
+                athlete = _dict(p.get("athlete"))
+                if isinstance(athlete.get("id"), (str, int)):  # by id: ESPN lists some players twice
+                    self._club[athlete["id"]] = club
+                    self._by_name.setdefault(_name_key(athlete.get("displayName")), {})[athlete["id"]] = athlete
+
+    def may_play_for(self, athlete: dict, club: Any) -> bool:
+        """False when the lineups have the player in the other club."""
+        theirs = self._club.get(athlete["id"]) if isinstance(athlete.get("id"), (str, int)) else None
+        return club is None or theirs is None or theirs == club
+
+    def find(self, name: Any, club: Any = None) -> dict:
+        """The one player of that name, in ``club`` when it is known; ``{}`` when there is none or more than one."""
+        found = [a for a in (self._by_name.get(_name_key(name)) or {}).values() if self.may_play_for(a, club)]
+        return found[0] if len(found) == 1 else {}
+
+    def learn(self, name: Any, club: Any, athlete: dict) -> None:
+        """Remember that this match spells ``athlete`` as ``name``."""
+        if club is not None and isinstance(athlete.get("id"), (str, int)):
+            self._spelled.setdefault((_name_key(name), club), {})[athlete["id"]] = athlete
+
+    def recall(self, name: Any, club: Any) -> dict:
+        found = self._spelled.get((_name_key(name), club)) or {}
+        return next(iter(found.values())) if len(found) == 1 else {}
+
+
+# the wording of the row that names the other player of a foul
+_PAIRED_FORMS = {"foul": ("free-kick-won",), "handball": ("free-kick-won",), "free-kick-won": ("foul", "handball")}
+
+
+def _other_halves(items: list[dict], n: int) -> list[int]:
+    """The rows next to row ``n`` that can be the other half of its foul: same second, other club.
+
+    A shared play is weaker evidence than the time: many matches of 2012 and 2013 hang every foul of a minute on
+    one play, or number the plays one row off. It only joins rows a few seconds apart.
+    """
+
+    def moment(m: int) -> tuple:
+        return _dict(items[m].get("play")).get("id"), _dict(items[m].get("time")).get("value")
+
+    said, form, _, _ = _read_form(items[n].get("text"))
+    play_id, when = moment(n)
+    if play_id is None or form not in _PAIRED_FORMS or not isinstance(when, (int, float)):
+        return []
+    halves = []
+    for m in (n - 1, n + 1):
+        if not 0 <= m < len(items):
+            continue
+        other_play, then = moment(m)
+        if other_play is None or not isinstance(then, (int, float)):
+            continue
+        if then != when and (other_play != play_id or abs(then - when) > 3):
+            continue
+        other, other_form, _, _ = _read_form(items[m].get("text"))
+        if other_form in _PAIRED_FORMS[form] and _name_key(other["t"]) != _name_key(said["t"]):
+            halves.append(m)
+    return halves
+
+
+def _paired_row(items: list[dict], n: int) -> Optional[str]:
+    """Who the other half of a foul names, when the two rows can only belong to each other."""
+    halves = _other_halves(items, n)
+    if _read_form(items[n].get("text"))[1] == "handball":  # nobody was fouled
+        return None
+    if len(halves) == 1 and _other_halves(items, halves[0]) == [n]:
+        return _read_form(items[halves[0]].get("text"))[0].get("p")
+    return None
+
+
+def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, paired: Optional[str] = None) -> dict:
     """Event, team and players of one commentary row, as its text states them.
 
     ESPN's ``play`` block is not enough: a foul and the free kick it gives share one play, whose
@@ -507,15 +594,23 @@ def _read_commentary(text: Any, play: dict, teams: list, roster: dict[str, dict]
     lists the passer, not the player caught; and rows of the older seasons have no play at all.
     In many matches of 2012 and 2013 the play belongs to another event altogether.
 
-    Ids come from the player of that name in the play or the match roster. The play's player of another
+    Ids come from the player of that name in the play or the match lineups. The play's player of another
     spelling counts only when the play is of the row's kind; otherwise the name stands without an id.
+    ``paired`` is the other player of a foul, when a neighboring row names one (:func:`_paired_row`).
+    A row in wording we do not know takes its play's event and players, but a line about the match (a half, a
+    delay) never takes a player from it.
     """
-    participants = play.get("participants") or []
+    participants = play.get("participants")
+    count = len(participants) if isinstance(participants, list) else 0
+    kind = _dict(play.get("type")).get("type")
+    slug = kind if isinstance(kind, str) else None
+    team = _dict(play.get("team"))
+    team = team if team.get("id") else _match_team(team.get("displayName"), teams) or team
 
-    def known(athlete: dict) -> dict:  # most plays list a player by name only; the roster has the id
-        return athlete if athlete.get("id") else roster.get(_name_key(athlete.get("displayName"))) or athlete
+    def known(athlete: dict) -> dict:  # most plays list a player by name only; the lineup has the id
+        return athlete if athlete.get("id") else lineups.find(athlete.get("displayName")) or athlete
 
-    listed = [known(_participant(participants, i)) for i in range(len(participants))]
+    listed = [known(_participant(participants, i)) for i in range(count)]
 
     def at(i: Optional[int]) -> dict:
         return listed[i] if i is not None and i < len(listed) else {}
@@ -523,35 +618,43 @@ def _read_commentary(text: Any, play: dict, teams: list, roster: dict[str, dict]
     def same(a: dict, b: dict) -> bool:
         return bool(a) and (a == b or (a.get("id") is not None and a.get("id") == b.get("id")))
 
-    team = play.get("team") or {}
-    team = team if team.get("id") else _match_team(team.get("displayName"), teams) or team
-    first, second, slug = at(0), at(1), (play.get("type") or {}).get("type")
+    first, second = at(0), at(1)
     said, form, i, j = _read_form(text)
     if said:
         fits = (slug or "").startswith((form.split("---")[0], *_SHARED_PLAYS.get(form, ())))
+        team = _match_team(said["t"], teams) or {"displayName": said["t"]}
+        other = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
 
-        def player(name: Optional[str], i: Optional[int]) -> dict:
+        def player(name: Optional[str], i: Optional[int], club: Any) -> dict:
             if not name:
                 return {}
             key = _name_key(name)
-            named = [a for a in listed if _name_key(a.get("displayName")) == key]
+            named = [a for a in listed if _name_key(a.get("displayName")) == key and lineups.may_play_for(a, club)]
             if named and all(same(a, named[0]) for a in named):
-                return named[0]
+                return named[0] if named[0].get("id") else lineups.find(name, club) or named[0]
             if named:  # two players of one name in one play: their order tells them apart
                 return at(i) if fits and at(i) in named else {"displayName": name}
-            if roster.get(key):
-                return roster[key]
-            return at(i) if fits and _shares_name(name, at(i).get("displayName")) else {"displayName": name}
+            if lineups.find(name, club):
+                return lineups.find(name, club)
+            if fits and _shares_name(name, at(i).get("displayName")) and lineups.may_play_for(at(i), club):
+                lineups.learn(name, club, at(i))
+                return at(i)
+            return lineups.recall(name, club) or {"displayName": name}
 
         slug = slug if (slug or "").startswith(form) else form  # keep ESPN's finer "goal---header"
-        first = player(said.get("p"), i)
+        # a corner names the player who conceded it, of the other club than the one that takes it
+        first = player(said.get("p"), i, (other if form == "corner-awarded" else team).get("id"))
         if "p2" in said:
-            second = player(said["p2"], j)
+            second = player(said["p2"], j, team.get("id"))
+        elif paired:
+            second = player(paired, j, other.get("id"))
         else:  # a foul row's text names one player; the play lists both, if it is this row's play
-            second = at(j) if fits and same(first, at(i)) and not same(first, at(j)) else {}
-        team = _match_team(said["t"], teams) or {"displayName": said["t"]}
+            settled = fits and same(first, at(i)) and not same(first, at(j))
+            second = at(j) if settled and lineups.may_play_for(at(j), other.get("id")) else {}
         if form == "own-goal":  # the text names the scorer's club; ESPN credits the other one, as key_events does
-            team = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
+            team = other
+    elif _MATCH_LINE.match(str(text or "").strip()) and any(listed):
+        first, second, team, slug = {}, {}, {}, None  # "Second Half begins", on the play of a foul
     return {
         "event_slug": slug,
         "team_id": team.get("id"),
@@ -576,20 +679,18 @@ _COMMENTARY_TEXT_COLS = [
 
 def _build_commentary(payload: dict) -> pl.DataFrame:
     try:
-        items = payload.get("commentary") or []
+        items = _dicts(payload.get("commentary"))
         rows = []
-        teams = _summary_teams(payload)
-        roster: dict[str, dict] = {}
-        for entry in _dicts(payload.get("rosters")):
-            for p in _dicts(entry.get("roster")):
-                athlete = p.get("athlete") or {}
-                key = _name_key(athlete.get("displayName"))
-                roster[key] = {} if key in roster else athlete  # two players of one name: no id
-        for item in items:
-            time_block = item.get("time") or {}
-            play = item.get("play") or {}
-            type_block = play.get("type") or {}
-            clock_block = play.get("clock") or {}
+        teams, lineups = _summary_teams(payload), _Lineups(payload)
+        # twice: a spelling the lineup lacks gets its id from any row of the match whose play settles it
+        for _ in range(2):
+            read = [
+                _read_commentary(item.get("text"), _dict(item.get("play")), teams, lineups, _paired_row(items, n))
+                for n, item in enumerate(items)
+            ]
+        for item, said in zip(items, read):
+            time_block, play = _dict(item.get("time")), _dict(item.get("play"))
+            type_block, clock_block = _dict(play.get("type")), _dict(play.get("clock"))
             rows.append(
                 {
                     "sequence": item.get("sequence"),
@@ -602,11 +703,11 @@ def _build_commentary(payload: dict) -> pl.DataFrame:
                     "play_type_slug": type_block.get("type"),
                     "play_text": play.get("text"),
                     "play_short_text": play.get("shortText"),
-                    "period": (play.get("period") or {}).get("number"),
+                    "period": _dict(play.get("period")).get("number"),
                     "clock": clock_block.get("displayValue"),
                     "clock_value": clock_block.get("value"),
                     "scoring_play": play.get("scoringPlay"),
-                    **_read_commentary(item.get("text"), play, teams, roster),
+                    **said,
                     **_coords(play),
                     "wallclock": play.get("wallclock"),
                 }

@@ -72623,7 +72623,7 @@ summary/soccer:
     full name, display name and position.
   standings.group: Name of the standings group or table the team's entry is listed under.
   standings.rank: Team's position in its standings group, where 1 is first place.
-  lineups.appearances: 1 when the player took part in the match, 0 when not.
+  lineups.appearances: ESPN's appearance count for the match. 1 when the player took part, 0 when not; a few old rows say 2.
   lineups.sub_ins: 1 when the player came on as a substitute.
   lineups.total_goals: Goals the player scored, own goals not included.
   lineups.goal_assists: Goals the player assisted.
@@ -72636,19 +72636,19 @@ summary/soccer:
   lineups.yellow_cards: Yellow cards shown to the player.
   lineups.red_cards: Red cards shown to the player, a second yellow included.
   lineups.saves: Saves by the goalkeeper; null for other players.
-  lineups.shots_faced: Shots faced while in goal; 0 for outfield players.
+  lineups.shots_faced: Shots the goalkeeper faced. ESPN often sends 0 for keepers with saves (all of 2014 to 2019), so 0 can mean not recorded.
   lineups.goals_conceded: Goals conceded, as ESPN lists it. Most matches give outfield players their side's total too, so read it for goalkeepers.
   key_events.team_name: Team of the event. On an own goal, the team that gains it.
   key_events.athlete2_id: ESPN id of the second player of the event.
   key_events.athlete2_name: Second player of the event. On a goal the player who assisted, on a substitution the player
     who went off.
-  commentary.event_slug: What the row's text says happened, in ESPN's play-type slugs. Unlike play_type_slug it is filled
-    where ESPN sends no play (most seasons before 2013), and it is 'free-kick-won' on the row for the player who was
+  commentary.event_slug: What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled
+    from the text where ESPN sends no play (many rows before 2013), and it is 'free-kick-won' on the row for the player who was
     fouled, which shares its play_id with the foul.
   commentary.team_id: ESPN id of the team in team_name.
   commentary.team_name: Team the row is about. The side awarded the corner, the side given the free kick, and on an own
     goal the side that gains it.
-  commentary.athlete_id: ESPN id of the player in athlete_name; null when the player is not in the play or the lineups.
+  commentary.athlete_id: ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is.
   commentary.athlete_name: Player the text names. The player fouled on a 'free-kick-won' row, the player caught on an
     offside, the player who conceded a corner.
   commentary.athlete2_id: ESPN id of the player in athlete2_name.
@@ -91419,7 +91419,7 @@ athlete_core/rugby_league:
 athlete_core/volleyball:
     middle_name: 'Middle name; empty when ESPN has none.'
 event_plays/australian_football:
-    id: "ESPN id of the play. From 2023 ESPN lists about 2% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value."
+    id: "ESPN id of the play. From 2023 ESPN lists 2 to 3% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value."
     athlete_id: 'ESPN id of the player who made the play.'
     type_type: 'Play type slug (e.g. "centre-bounce").'
     home_goals: 'Goals the home team has after the play.'
