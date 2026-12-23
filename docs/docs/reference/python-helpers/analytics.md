@@ -190,7 +190,9 @@ finals = games.select(
     final_points=pl.col("home_score") + pl.col("away_score"),
 )
 steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(games, on="game_pk", how="semi"))
-chain_game_check(steps, finals).filter(pl.col("gap") != 0)
+check = chain_game_check(steps, finals)
+check.filter(pl.col("gap") != 0)  # points that do not match
+check.filter(pl.col("gap").is_null())  # games in only one of the two frames: not checked
 ```
 
 ### chain_starts {#chain_starts}
@@ -893,7 +895,7 @@ trip. The 2009-10 file has no usable event types.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_ncaa_mbb_pbp` or `load_ncaa_wbb_pbp` rows, in file order. |
-| `league` | `str` |  | `"mbb"` or `"wbb"`. Only men shoot one-and-ones. |
+| `league` | `str` |  | `"mbb"` or `"wbb"`. Women shot one-and-ones only while they played halves, through 2014-15. |
 
 **Returns**
 

@@ -136,9 +136,25 @@ def test_free_throws_without_numbers_are_grouped_into_trips(steps):
     assert s.filter(pl.col("edge") == "offense keeps it, no rebound logged").height == 0
 
 
+def test_women_shot_one_and_ones_only_while_they_played_halves():
+    """The same missed front ends, once on a clock of halves and once on a clock of quarters."""
+    halves = _read("mbb_pbp")
+    minutes = pl.col("clock").str.split(":")
+    short = pl.concat_str(minutes.list.get(0).cast(pl.Int64) // 2, minutes.list.get(1), separator=":")
+    quarters = halves.with_columns(clock=short, is_one_and_one=pl.lit(None, dtype=pl.Boolean))
+    halves = halves.with_columns(is_one_and_one=pl.lit(None, dtype=pl.Boolean))
+    count = {
+        (league, name): cm.ncaa_basketball_chain_steps(raw, league).filter(pl.col("node") == "One-and-one").height
+        for league in ("mbb", "wbb")
+        for name, raw in (("halves", halves), ("quarters", quarters))
+    }
+    assert count["wbb", "halves"] == count["mbb", "halves"] > 0
+    assert count["wbb", "quarters"] == 0
+
+
 def test_late_and_close_knows_halves_from_quarters(steps):
     late = pl.col("late_and_close") == "Last 5 minutes, within 5"
-    # the league argument says who shoots one-and-ones; the clock says how the game is divided
+    # the clock, not the league argument, says how the game is divided
     men, same = (cm.ncaa_basketball_chain_steps(_read("mbb_pbp"), k) for k in ("mbb", "wbb"))
     first = pl.col("step") == 0
     assert men.filter(first & late).height == same.filter(first & late).height == 24

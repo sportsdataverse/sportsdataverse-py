@@ -40,7 +40,7 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 from collections.abc import Iterator
-from itertools import groupby
+from itertools import groupby, pairwise
 from typing import Any
 
 import numpy as np
@@ -149,8 +149,10 @@ _LINE = {1: "Last free throw", 2: "Two free throws left"}
 def _in_order(rows: list[dict]) -> list[dict]:
     """Drop rows the chain does not use and put each trip's free throws in shot order (some feeds shuffle them)."""
     rows = [r for r in rows if r["kind"] != "x"]
-    late = [b["kind"] == "ft" and b["num"] > 1 and a["secs"] == b["secs"] for a, b in zip(rows, rows[1:])] + [False]
-    rows = [r for r, x in zip(rows, late) if not (x and r["kind"] == "dead")]  # deadball rebounds inside a trip
+    late = [b["kind"] == "ft" and b["num"] > 1 and a["secs"] == b["secs"] for a, b in pairwise(rows)] + [False]
+    rows = [
+        r for r, x in zip(rows, late, strict=False) if not (x and r["kind"] == "dead")
+    ]  # deadball rebounds inside a trip
     i = 0
     while i < len(rows):
         j = i
@@ -160,7 +162,9 @@ def _in_order(rows: list[dict]) -> list[dict]:
             j += 1
         run = rows[i:j]
         trip = [sum(q["num"] == r["num"] for q in run[:k]) for k, r in enumerate(run)]  # two trips can share a clock
-        rows[i:j] = [r for _, _, _, r in sorted((n, r["num"], k, r) for k, (n, r) in enumerate(zip(trip, run)))]
+        rows[i:j] = [
+            r for _, _, _, r in sorted((n, r["num"], k, r) for k, (n, r) in enumerate(zip(trip, run, strict=True)))
+        ]
         i = max(j, i + 1)
     for i, b in enumerate(rows[1:]):  # a rebound logged just before its own miss
         a, before = rows[i], rows[i - 1] if i else None
@@ -175,77 +179,128 @@ def _in_order(rows: list[dict]) -> list[dict]:
     return rows
 
 
+class _Possession:
+    """One possession read event by event. ``loose``: a miss is up for grabs. ``alive``: the offense holds the ball."""
+
+    def __init__(self) -> None:
+        self.steps: list[tuple] = []
+        self.live, self.loose, self.alive = _NEW, False, True
+        self.end: str | None = None
+
+    def add(self, node: str, edge: str, points: float = 0) -> None:
+        self.steps.append((node, edge, points, 0))
+
+    def read(self, kind: str, *what: Any) -> None:
+        if kind == "dead":  # an NCAA deadball rebound changes the state only when a miss is loose
+            kind = "oreb" if what[0] else "dreb"
+        if kind in ("oreb", "dreb"):
+            if self.loose:
+                self.add(_LOOSE, "offensive rebound" if kind == "oreb" else "defensive rebound")
+                self.live, self.loose, self.alive, self.end = _AGAIN, False, kind == "oreb", "Defensive rebound"
+            return
+        self.settle(same_trip=kind == "ft" and (what[0] > 1 or what[3] == "and1"))
+        if kind == "shot":
+            self.shot(*what)
+        elif kind == "ft":
+            self.free_throw(*what)
+        else:
+            self.turnover(*what)
+
+    def settle(self, same_trip: bool) -> None:
+        """The offense acts again, so it kept the ball: after a miss, or after a finished trip or basket."""
+        if self.loose:
+            self.add(_LOOSE, "offense keeps it, no rebound logged")
+            self.live, self.loose, self.alive = _AGAIN, False, True
+        if not self.alive and not same_trip:  # a lane violation or a flagrant
+            self.live, self.alive = _AGAIN, True
+
+    def shot(self, zone: str, made: int, value: int, and1: bool) -> None:
+        self.add(self.live, f"{zone.lower()} attempt")
+        self.alive, self.loose = False, not made
+        if made:
+            self.add(zone, "made and fouled" if and1 else "made", value)
+            self.end = "Basket"
+        else:
+            self.add(zone, "missed")
+
+    def free_throw(self, num: int, of: int, made: int, kind: str) -> None:
+        left = max(of - num + 1, 1)
+        node = "One-and-one" if kind == "1and1" and num == 1 else _LINE.get(left, "Three free throws left")
+        if self.alive and kind != "and1":
+            self.add(self.live, "fouled, to the line")
+        self.add(node, "made" if made else "missed", made)
+        self.alive = False
+        if left == 1 or (node == "One-and-one" and not made):
+            self.loose, self.end = not made, "Free throw"
+
+    def technicals(self, shots: list[tuple]) -> None:
+        """Technical or flagrant free throws in a row: one step, and the offense keeps the ball."""
+        self.settle(same_trip=shots[0][1] > 1)
+        self.add(self.live, "technical or flagrant free throws", sum(e[3] for e in shots))
+        self.alive = True
+
+    def turnover(self, steal: bool) -> None:
+        self.add(self.live, "turnover, live ball" if steal else "turnover, dead ball")
+        self.alive, self.end = False, "Live-ball turnover" if steal else "Dead-ball turnover"
+
+    def close(self) -> tuple[list[tuple], str]:
+        if self.loose:
+            self.add(_LOOSE, "no rebound logged")
+        elif self.alive or self.end is None:
+            self.add(self.live, "clock runs out or nothing logged")
+        else:
+            return self.steps, self.end
+        return self.steps, "Clock runs out"
+
+
 def _basketball_unit(ev: list[tuple]) -> tuple[list[tuple], str]:
     """The offense's events in order -> (steps, ending)."""
-    steps: list[tuple] = []
-    live, i, n = _NEW, 0, len(ev)
-    loose, alive, end = False, True, None  # loose: a miss is up for grabs; alive: the offense holds the ball
-    while i < n:
-        e = ev[i]
-        k = e[0]
-        if k == "dead":  # an NCAA deadball rebound changes the state only when a miss is loose
-            if not loose:
-                i += 1
-                continue
-            k = "oreb" if e[1] else "dreb"
-        if loose:
-            if k in ("oreb", "dreb"):
-                steps.append((_LOOSE, "offensive rebound" if k == "oreb" else "defensive rebound", 0, 0))
-                loose, alive = False, k == "oreb"
-                live, end = _AGAIN, "Defensive rebound"
-                i += 1
-                continue
-            steps.append((_LOOSE, "offense keeps it, no rebound logged", 0, 0))
-            loose, alive, live = False, True, _AGAIN
-        if not alive and k in ("shot", "to", "ft") and not (k == "ft" and (e[1] > 1 or e[4] == "and1")):
-            live, alive = (
-                _AGAIN,
-                True,
-            )  # the offense keeps it after a finished trip or basket (lane violation, flagrant)
-        if k == "shot":
-            _, zone, made, val, and1 = e
-            steps.append((live, f"{zone.lower()} attempt", 0, 0))
-            alive = False
-            if made:
-                steps.append((zone, "made and fouled" if and1 else "made", val, 0))
-                end = "Basket"
-            else:
-                steps.append((zone, "missed", 0, 0))
-                loose = True
+    unit = _Possession()
+    for technical, run in groupby(ev, key=lambda e: e[0] == "ft" and e[4] == "tech"):
+        if technical:
+            unit.technicals(list(run))
+        else:
+            for e in run:
+                unit.read(*e)
+    return unit.close()
+
+
+def _ft_kind(r: dict, before: tuple | None, one_and_one: bool) -> str:
+    if r["of"] == 1 and before and before[0] == "shot" and before[2] and before[4]:
+        return "and1"
+    if r["of"] == 1 and one_and_one and not r["made"]:
+        return "1and1"  # a missed front end is logged as one shot of one
+    return r["ftkind"] or "trip"
+
+
+def _offense_events(rows: list[dict], team: int, one_and_one: bool) -> tuple[list[tuple], list[tuple[int, int]]]:
+    """Rows in order -> (the offense's events, (team, points) for what the team without the ball did)."""
+    ev: list[tuple] = []
+    others = []
+    for j, r in enumerate(rows):
+        k = r["kind"]
+        # a shot-clock or five-second turnover is charged to no team: it is the offense's
+        if k in ("shot", "ft", "to") and r["team"] != team and (r["team"] or k != "to"):
+            others.append((r["team"], 0 if k == "to" else r["made"] * (1 if k == "ft" else r["val"] or 0)))
+        elif k == "shot":
+            and1 = r["and1"]
+            if and1 is None:  # NCAA: a one-shot free throw by the same team is the next thing after the make
+                nx = next((x for x in rows[j + 1 :] if x["team"] == team and x["kind"] != "dead"), None)
+                and1 = bool(r["made"] and nx and nx["kind"] == "ft" and nx["of"] == 1)
+            ev.append(("shot", r["zone"], r["made"], r["val"] or 0, and1))
         elif k == "ft":
-            _, num, of, made, kind = e
-            if kind == "tech":
-                pts = 0
-                while i < n and ev[i][0] == "ft" and ev[i][4] == "tech":
-                    pts += ev[i][3]
-                    i += 1
-                steps.append((live, "technical or flagrant free throws", pts, 0))
-                alive = True
-                continue
-            left = max(of - num + 1, 1)
-            node = "One-and-one" if kind == "1and1" and num == 1 else _LINE.get(left, "Three free throws left")
-            if alive and kind != "and1":
-                steps.append((live, "fouled, to the line", 0, 0))
-            steps.append((node, "made" if made else "missed", made, 0))
-            alive = False
-            if left == 1 or (node == "One-and-one" and not made):
-                loose, end = not made, "Free throw"
+            ev.append(("ft", r["num"], r["of"], r["made"], _ft_kind(r, ev[-1] if ev else None, one_and_one)))
         elif k == "to":
-            steps.append((live, "turnover, live ball" if e[1] else "turnover, dead ball", 0, 0))
-            alive, end = False, "Live-ball turnover" if e[1] else "Dead-ball turnover"
-        i += 1
-    if loose:
-        steps.append((_LOOSE, "no rebound logged", 0, 0))
-        end = "Clock runs out"
-    elif alive or end is None:
-        steps.append((live, "clock runs out or nothing logged", 0, 0))
-        end = "Clock runs out"
-    return steps, end
+            ev.append(("to", r["live"]))
+        else:
+            ev.append((k, r["team"] == team) if k == "dead" else (k,))
+    return ev, others
 
 
-def _basketball(frame: pl.DataFrame, one_and_one: bool) -> pl.DataFrame:
+def _basketball(frame: pl.DataFrame, one_and_one: str = "never") -> pl.DataFrame:
     """frame: game, poss, period, secs, off_team, team, kind, zone, made, val, and1, num, of, ftkind, live, in order."""
-    # a clock often above 12 minutes (one bad reading is not enough) means halves: the WNBA through 2005, women's college through 2014-15, men's college
+    # a clock often above 12 minutes (one bad reading is not enough) means halves: the WNBA through 2005, women's
+    # college through 2014-15, men's college
     frame = frame.with_columns(
         pl.col("secs").fill_null(1200),
         final=pl.when((pl.col("secs") > 720).mean().over("game") > 0.1).then(2).otherwise(4),
@@ -258,34 +313,11 @@ def _basketball(frame: pl.DataFrame, one_and_one: bool) -> pl.DataFrame:
             game, score, prev_end, prev_period = g, Counter(), None, None
         period, team, secs = raw[0]["period"], raw[0]["off_team"], raw[0]["secs"]
         lead = score[team] - sum(v for t, v in score.items() if t != team)
-        ev: list[tuple] = []
-        rows = _in_order(raw)
-        for j, r in enumerate(rows):
-            k = r["kind"]
-            # a shot-clock or five-second turnover is charged to no team: it is the offense's
-            if k in ("shot", "ft", "to") and r["team"] != team and (r["team"] or k != "to"):
-                pts = 0 if k == "to" else r["made"] * (1 if k == "ft" else r["val"] or 0)
-                out.off(g, "team without the ball scores", pts)
-                score[r["team"]] += pts
-            elif k == "shot":
-                a1 = r["and1"]
-                if a1 is None:  # NCAA: a one-shot free throw by the same team is the next thing after the make
-                    nx = next((x for x in rows[j + 1 :] if x["team"] == team and x["kind"] != "dead"), None)
-                    a1 = bool(r["made"] and nx and nx["kind"] == "ft" and nx["of"] == 1)
-                ev.append(("shot", r["zone"], r["made"], r["val"] or 0, a1))
-            elif k == "ft":
-                kind = r["ftkind"]
-                if ev and ev[-1][0] == "shot" and ev[-1][2] and ev[-1][4] and r["of"] == 1:
-                    kind = "and1"
-                elif one_and_one and r["of"] == 1 and not r["made"]:
-                    kind = "1and1"  # a missed front end is logged as one shot of one
-                ev.append(("ft", r["num"], r["of"], r["made"], kind or "trip"))
-            elif k == "to":
-                ev.append(("to", r["live"]))
-            elif k in ("oreb", "dreb"):
-                ev.append((k,))
-            elif k == "dead":
-                ev.append((k, r["team"] == team))
+        bonus = one_and_one == "always" or (one_and_one == "in halves" and raw[0]["final"] == 2)
+        ev, others = _offense_events(_in_order(raw), team, bonus)
+        for other, pts in others:
+            out.off(g, "team without the ball scores", pts)
+            score[other] += pts
         steps, end = _basketball_unit(ev)
         late = period >= raw[0]["final"] and secs <= 300 and abs(lead) <= 5
         out.add(
@@ -403,7 +435,7 @@ def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFram
         )
         .sort("game", "poss", "order_index")
     )
-    return _basketball(f, one_and_one=False)
+    return _basketball(f)
 
 
 def ncaa_basketball_chain_steps(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
@@ -415,7 +447,7 @@ def ncaa_basketball_chain_steps(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
 
     Args:
         pbp: ``load_ncaa_mbb_pbp`` or ``load_ncaa_wbb_pbp`` rows, in file order.
-        league: ``"mbb"`` or ``"wbb"``. Only men shoot one-and-ones.
+        league: ``"mbb"`` or ``"wbb"``. Women shot one-and-ones only while they played halves, through 2014-15.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``how_started``, ``score_state`` and ``late_and_close``.
@@ -495,7 +527,7 @@ def ncaa_basketball_chain_steps(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
         )
         .sort("game", "ord")
     )
-    return _basketball(f, one_and_one=league == "mbb")
+    return _basketball(f, one_and_one="always" if league == "mbb" else "in halves")
 
 
 # ---------------------------------------------------------------- football
@@ -585,7 +617,9 @@ def _close_drive(rows: list[dict]) -> tuple[list[dict], float]:
     """
     kinds, res = [_ends_drive(r) for r in rows], rows[0]["drive.result"] or ""
     named = "FG" if "FG" in res else next((k for k in ("PUNT", "INT", "FUMBLE") if k in res), None)
-    scored = [k in ("TD", "SAFETY") or (k == "FG" and r["pos_score_pts"] == 3) for k, r in zip(kinds, rows)]
+    scored = [
+        k in ("TD", "SAFETY") or (k == "FG" and r["pos_score_pts"] == 3) for k, r in zip(kinds, rows, strict=True)
+    ]
     ends = [i for i, k in enumerate(kinds) if scored[i] or (k and k == named)]
     if not ends:
         return rows, 0.0
@@ -596,7 +630,7 @@ def _close_drive(rows: list[dict]) -> tuple[list[dict], float]:
     end = max(reversed(rows[first : e + 1]), key=lambda r: abs(r["pos_score_pts"] or 0))
     off = sum(abs(r["pos_score_pts"] or 0) for r in rows[first : e + 1]) - abs(end["pos_score_pts"] or 0)
     before, late = rows[:first], []
-    for r, kind in zip(rows[e + 1 :], kinds[e + 1 :]):
+    for r, kind in zip(rows[e + 1 :], kinds[e + 1 :], strict=True):
         ty, pts = r["type.text"], r["pos_score_pts"] or 0
         two, spot = ty.startswith(("Two Point", "Two-Point", "2pt")), r["start.yardsToEndzone"] or 0
         # a try can also look like a snap: 1st and 10 from the 3
@@ -616,6 +650,75 @@ def _try(points: float, result: str | None) -> str:
     if points == 1:
         return "kick good"
     return "two-point try failed" if result == "failure" else "kick missed or no try"
+
+
+def _football_rows(pbp: pl.DataFrame, league: str) -> pl.DataFrame:
+    """The columns the chain reads, in log order, with ``why`` set on rows that are not on it."""
+    p = (
+        pbp.with_columns(
+            pl.lit(None, dtype=pl.String).alias(c) for c in ["two_point_conv_result"] if c not in pbp.columns
+        )
+        .select(FOOTBALL_COLUMNS[league])
+        .rename({"sack_vec" if league == "nfl" else "sack": "sacked"})
+        .with_columns(pl.col("game_id").cast(pl.String), pl.col("type.text").fill_null("Unknown"))
+        .sort("game_id", "game_play_number")
+    )
+    t = pl.col("type.text")
+    overtime = pl.col("period.number") > 4 if league == "cfb" else pl.lit(False)
+    dead = t.str.contains("Kickoff") | t.is_in(["Timeout", "Official Timeout", "Two-minute warning", "Unknown"])
+    return p.with_columns(
+        why=pl.when(overtime)
+        .then(pl.lit("overtime"))
+        .when(dead)
+        .then(pl.lit("kickoff or dead row"))
+        .when(pl.col("start.down").is_between(1, 4).fill_null(False) == False)
+        .then(pl.lit("no down logged"))
+        .when(pl.col("start.distance").is_null() | pl.col("start.yardsToEndzone").is_null())
+        .then(pl.lit("no distance or spot logged"))
+    )
+
+
+def _drive_end(how: str, r: dict) -> str:
+    """How the drive ended, if this play was its last."""
+    res = r["drive.result"] or ""
+    if how in _GIVEN_UP:
+        return how.capitalize()
+    if r["pos_score_pts"] == -2 or "Safety" in r["type.text"]:
+        return "Safety"
+    if "END OF" in res or res == "KICKOFF":
+        return "Half or game ends"
+    if res.startswith("FUMBLE"):
+        return "Fumble lost"
+    return "Turned over on downs" if r["start.down"] == 4 or res.startswith("DOWNS") else "Next play not logged"
+
+
+def _drive_steps(rows: list[dict], nodes: str) -> tuple[list[tuple], str]:
+    """One drive's snaps in order -> (steps, ending)."""
+    steps: list[tuple] = []
+    end = ""
+    for i, r in enumerate(rows):
+        down, yards, pts = _DOWN[r["start.down"]], r["start.yardsToEndzone"], r["pos_score_pts"] or 0
+        size = "short" if r["start.distance"] <= 3 else "medium" if r["start.distance"] <= 7 else "long"
+        zone = "red zone" if yards <= 20 else "midfield" if yards <= 60 else "own end"
+        node = {
+            "zone": f"{down} down, {zone}",
+            "distance": f"{down} and {size}",
+            "distance_zone": f"{down} and {size}, {zone}",
+        }[nodes]
+        us, them, go = max(pts, 0), max(-pts, 0), _TO_GO[size]
+        how = _snap(r, i == len(rows) - 1)
+        if "Field Goal" in r["type.text"]:
+            kick = "good" if pts == 3 else "missed or blocked"
+            steps += [(node, "field goal try", 0, 0, go), ("Field goal try", kick, us, them, go)]
+            end = "Field goal" if pts == 3 else "Missed field goal"
+        elif pts >= 6 and how not in _GIVEN_UP:
+            tried = _try(pts - 6, r["two_point_conv_result"])
+            steps += [(node, how, 6, 0, go), ("Try after touchdown", tried, pts - 6, 0, go)]
+            end = "Touchdown"
+        else:
+            steps.append((node, how, us, them, go))
+            end = _drive_end(how, r)
+    return steps, end
 
 
 def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") -> pl.DataFrame:
@@ -665,28 +768,7 @@ def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") ->
     if nodes not in ("zone", "distance", "distance_zone"):
         raise ValueError(f"nodes must be 'zone', 'distance' or 'distance_zone', not {nodes!r}")
     out = _Steps(_FB_SPLITS)
-    p = (
-        pbp.with_columns(
-            pl.lit(None, dtype=pl.String).alias(c) for c in ["two_point_conv_result"] if c not in pbp.columns
-        )
-        .select(FOOTBALL_COLUMNS[league])
-        .rename({"sack_vec" if league == "nfl" else "sack": "sacked"})
-        .with_columns(pl.col("game_id").cast(pl.String), pl.col("type.text").fill_null("Unknown"))
-        .sort("game_id", "game_play_number")
-    )
-    t = pl.col("type.text")
-    overtime = pl.col("period.number") > 4 if league == "cfb" else pl.lit(False)
-    dead = t.str.contains("Kickoff") | t.is_in(["Timeout", "Official Timeout", "Two-minute warning", "Unknown"])
-    p = p.with_columns(
-        why=pl.when(overtime)
-        .then(pl.lit("overtime"))
-        .when(dead)
-        .then(pl.lit("kickoff or dead row"))
-        .when(pl.col("start.down").is_between(1, 4).fill_null(False) == False)
-        .then(pl.lit("no down logged"))
-        .when(pl.col("start.distance").is_null() | pl.col("start.yardsToEndzone").is_null())
-        .then(pl.lit("no distance or spot logged"))
-    )
+    p = _football_rows(pbp, league)
     gone = p.filter(pl.col("why").is_not_null()).group_by("game_id", "why", maintain_order=True)
     for g, why, pts in gone.agg(pl.col("pos_score_pts").abs().sum()).rows():
         out.off(g, why, pts)
@@ -701,44 +783,7 @@ def football_chain_steps(pbp: pl.DataFrame, league: str, nodes: str = "zone") ->
         out.off(g, "another offense inside the drive", stray)
         keep, extra = _close_drive(keep)
         out.off(g, "after the drive ended", extra)
-        steps, end = [], ""
-        for i, r in enumerate(keep):
-            ty, down, yards = r["type.text"], r["start.down"], r["start.yardsToEndzone"]
-            size = "short" if r["start.distance"] <= 3 else "medium" if r["start.distance"] <= 7 else "long"
-            zone = "red zone" if yards <= 20 else "midfield" if yards <= 60 else "own end"
-            node = {
-                "zone": f"{_DOWN[down]} down, {zone}",
-                "distance": f"{_DOWN[down]} and {size}",
-                "distance_zone": f"{_DOWN[down]} and {size}, {zone}",
-            }[nodes]
-            pts, res, go = r["pos_score_pts"] or 0, r["drive.result"] or "", _TO_GO[size]
-            opp = max(-pts, 0)
-            if "Field Goal" in ty:
-                steps += [
-                    (node, "field goal try", 0, 0, go),
-                    ("Field goal try", "good" if pts == 3 else "missed or blocked", max(pts, 0), opp, go),
-                ]
-                end = "Field goal" if pts == 3 else "Missed field goal"
-                continue
-            how = _snap(r, i == len(keep) - 1)
-            if pts >= 6 and how not in _GIVEN_UP:
-                tried = _try(pts - 6, r["two_point_conv_result"])
-                steps += [(node, how, 6, 0, go), ("Try after touchdown", tried, pts - 6, 0, go)]
-                end = "Touchdown"
-                continue
-            steps.append((node, how, max(pts, 0), opp, go))
-            if how in _GIVEN_UP:
-                end = how.capitalize()
-            elif opp == 2 or "Safety" in ty:
-                end = "Safety"
-            elif "END OF" in res or res == "KICKOFF":
-                end = "Half or game ends"
-            elif res.startswith("FUMBLE"):
-                end = "Fumble lost"
-            elif down == 4 or res.startswith("DOWNS"):
-                end = "Turned over on downs"
-            else:
-                end = "Next play not logged"
+        steps, end = _drive_steps(keep, nodes)
         far, lead = keep[0]["start.yardsToEndzone"], _margin(keep[0]["start.pos_score_diff"] or 0, 9)
         out.add(
             g,
@@ -946,7 +991,7 @@ def _mlb_halves(pbp: pl.DataFrame) -> Iterator[tuple[str, int, bool, list[dict]]
         .sort("game_id", "at_bat_index")
     )
     for (game, inning, half), rows in _groups(states, ["game_id", "inning", "half"]):
-        for r, after in zip(rows, [*rows[1:], None]):
+        for r, after in zip(rows, [*rows[1:], None], strict=True):
             r["what"] = _MLB_EVENT.get(r["event_type"], "runner play")
             r["bases_after"] = after["base_state"] if after else None  # nothing follows the last out or a walk-off
         # mlb_base_out_transitions' rule: no bottom of the 9th or later, and only halves that reach three outs
@@ -1262,7 +1307,9 @@ def chain_game_check(steps: pl.DataFrame, finals: pl.DataFrame) -> pl.DataFrame:
                 final_points=pl.col("home_score") + pl.col("away_score"),
             )
             steps = mlb_inning_chain_steps(load_mlb_pbp([2026]).join(games, on="game_pk", how="semi"))
-            chain_game_check(steps, finals).filter(pl.col("gap") != 0)
+            check = chain_game_check(steps, finals)
+            check.filter(pl.col("gap") != 0)  # points that do not match
+            check.filter(pl.col("gap").is_null())  # games in only one of the two frames: not checked
     """
     total, on = pl.col("points") + pl.col("points_against"), pl.col("unit").is_not_null()
     got = steps.group_by("game_id").agg(
