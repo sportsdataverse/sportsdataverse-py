@@ -1,0 +1,1 @@
+- **CFB:** Prefer closing lines from pregame books and identify the core odds provider and quote type. (#1851)
