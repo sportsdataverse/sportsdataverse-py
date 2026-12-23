@@ -959,6 +959,7 @@ def _pipeline_payload(game_id: str | int, pbp_txt: dict, plays: list, adv_box_sc
             "overUnderAvailable": pbp_txt["overUnderAvailable"],
             "overUnder": pbp_txt["overUnder"],
             "odds_source": pbp_txt.get("odds_source"),
+            **{key: pbp_txt[key] for key in ("odds_provider", "odds_line_type") if key in pbp_txt},
             "pickcenter": np.array(pbp_txt["pickcenter"]).tolist(),
             "scoringPlays": np.array(pbp_txt["scoringPlays"]).tolist(),
             "winprobability": np.array(pbp_txt["winprobability"]).tolist(),
@@ -7495,6 +7496,12 @@ class CFBPlayProcess(object):
         pbp_txt["overUnder"] = init["overUnder"]
         pbp_txt["overUnderAvailable"] = init["overUnderAvailable"]
         pbp_txt["odds_source"] = self.odds_source
+        # Avoid carrying a previous quote into a reused summary or an explicit override.
+        for key in ("odds_provider", "odds_line_type"):
+            pbp_txt.pop(key, None)
+        if self.odds_source == "core_odds_api" and self.odds_provider:
+            pbp_txt["odds_provider"] = self.odds_provider
+            pbp_txt["odds_line_type"] = self.odds_line_type
         # Home and Away identification variables
         # A missing or null name part is "", never str(None) == "None" (adapter-built headers).
         if pbp_txt["header"]["competitions"][0]["competitors"][0]["homeAway"] == "home":
