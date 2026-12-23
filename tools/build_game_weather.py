@@ -104,8 +104,6 @@ AGREE: Final = 0.9
 #: agrees :data:`AGREE` of the time would do as badly less than once in a hundred.
 FULL_SEASON: Final = 150
 CHANCE: Final = 0.01
-#: Stadiums under a fixed roof that the venue table calls outdoor: the Fargodome and SoFi Stadium.
-ROOFED: Final = (3714, 7065)
 #: How far an airport may be from the median of the (three or more) airports near a stadium, in °C and knots, before
 #: its readings are taken as broken and it is left out of the game. 99.9% of 6,134 readings are within 6.7 °C and
 #: 11 knots; beyond are a Miami University airport 10 °C too warm all day and winds typed ten times too high
@@ -261,7 +259,6 @@ def outdoor_games(league: str, season: int) -> pl.DataFrame:
         .select("game_id", "season", "start_utc", "venue_id")
         .join(venues.select("venue_id", "latitude", "longitude", "country", "tz", "indoor"), on="venue_id", how="inner")
         .drop_nulls(["start_utc", "latitude", "longitude", "country", "tz"])
-        .with_columns(pl.col("indoor") | pl.col("venue_id").is_in(ROOFED))
     )
     if league == "nfl":
         games = games.join(nfl_roofs(season), on="game_id", how="left", validate="1:1")

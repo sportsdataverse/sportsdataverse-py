@@ -156,9 +156,10 @@ def test_a_season_whose_plays_are_gone_is_refused(monkeypatch):
 
 def test_a_college_game_under_sofis_roof_is_not_outdoors(monkeypatch):
     monkeypatch.setattr(build, "load_game_locations", lambda *_: pl.read_parquet(HERE / "locations.parquet"))
-    monkeypatch.setattr(build, "load_espn_venues", lambda: pl.read_parquet(HERE / "venues.parquet"))
+    venues = pl.read_parquet(HERE / "venues.parquet")
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues)
     assert build.outdoor_games("cfb", 2023)["game_id"].to_list() == [401520216]
-    monkeypatch.setattr(build, "ROOFED", ())
+    monkeypatch.setattr(build, "load_espn_venues", lambda: venues.with_columns(indoor=pl.lit(False)))
     assert 401551752 in build.outdoor_games("cfb", 2023)["game_id"].to_list()
 
 
