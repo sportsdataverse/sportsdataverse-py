@@ -41,10 +41,12 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import parse_yahoo_tennis_matches
 
 __all__ = [
     "parse_yahoo_shangrila",
     "parse_yahoo_shangrila_tables",
+    "parse_yahoo_tennis_matches",
 ]
 
 Frame = Union[pl.DataFrame, pd.DataFrame]

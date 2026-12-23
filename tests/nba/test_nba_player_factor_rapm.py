@@ -177,10 +177,12 @@ def test_totals_are_the_published_plain_rapm() -> None:
 def test_nba_totals_track_the_published_release(season: int) -> None:
     # Live: the NBA possessions and player_impact release assets (network, about 4 GB peak). The
     # producer (hoopR-nba-stats-data) fits plain RAPM at the frozen league penalty, RAPM_PENALTY["00"]
-    # (2,683); both seasons were re-uploaded 2026-11-15 at it, so plain RAPM at that penalty is
-    # compared. Observed 2026-11-24: 2024-25 r 0.999999 / 0.999998, max |diff| 0.032 / 0.043;
-    # 2025-26 r 0.999999 / 1.000000, max 0.036 / 0.017 (o_rapm / d_rapm). The residual gap is the
-    # on-floor lineups of the possessions release, not the possessions or the penalty.
+    # (2,683), so plain RAPM at that penalty is compared. Red with a nonzero drift means the possessions
+    # of a finished season were published again and player_impact was not refit on them (its nightly
+    # refits the current season only): rebuild it with that repo's nba_models.yml. It happened on
+    # 2026-12-11 and 2026-12-23. A 2026-12-23 test build of both seasons on that day's possessions gave
+    # drift (0, 0), r 1.000000 and max |diff| 0.000. Observed 2026-11-24, with older on-floor lineups in
+    # the ratings: r 0.999998 or more, max |diff| 0.043.
     split = nba_player_factor_rapm(season)
     assert split["ridge_alpha"].unique().to_list() == [RAPM_PENALTY["00"]]
     rows = nba_factor_rapm_rows(*_load(season, "00"), "regular-season")

@@ -1,0 +1,170 @@
+{
+ "data": {
+  "events": [
+   {
+    "eventId": "ten.g.15753055",
+    "startTime": "2026-07-01T13:50:00-05:00",
+    "startDate": "2026-07-01-05:00",
+    "broadcastChannels": [],
+    "sport": {
+     "name": "Tennis"
+    },
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "tennisRound": {
+     "roundNumber": 2,
+     "displayName": "Round of 64",
+     "displayShortName": "R64"
+    },
+    "tournament": {
+     "events": [
+      {
+       "eventDisplayName": "Men's Singles"
+      }
+     ],
+     "season": 2026,
+     "previousChampions": [
+      {
+       "displayName": "Jannik Sinner"
+      }
+     ],
+     "displayName": "Wimbledon",
+     "purse": null,
+     "surface": "Grass",
+     "venue": {
+      "country": "England",
+      "coverType": null,
+      "city": "London",
+      "state": null,
+      "displayName": "All England Lawn Tennis and Croquet Club"
+     }
+    },
+    "alias": {
+     "url": "https://sports.yahoo.com/tennis/2026/wimbledon/mens-singles/stefanos-tsitsipas-novak-djokovic-15753055/"
+    },
+    "league": {
+     "name": "Association of Tennis Professionals",
+     "displayShort": "ATP",
+     "shortName": "ATP",
+     "sport": {
+      "name": "Tennis"
+     },
+     "alias": null
+    },
+    "side1Players": [
+     {
+      "playerId": "ten.p.22253",
+      "firstName": "Stefanos",
+      "lastName": "Tsitsipas",
+      "displayName": "Stefanos Tsitsipas",
+      "shortDisplayName": "S. Tsitsipas",
+      "rank": [
+       {
+        "rank": 36
+       }
+      ],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/ibghLoyg6hkRgZVQcBTYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20191209/300x300/greece.png"
+        }
+       ],
+       "name": "Greece"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/ibghLoyg6hkRgZVQcBTYEg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/soccer/flags/20191209/300x300/greece.png"
+        }
+       ],
+       "name": "Greece"
+      },
+      "age": 28,
+      "birthDate": "1998-08-12",
+      "birthCity": "Athens",
+      "birthState": "",
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": 198,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": 90,
+      "forehand": "RIGHT"
+     }
+    ],
+    "side1Seed": null,
+    "side2Players": [
+     {
+      "playerId": "ten.p.1068",
+      "firstName": "Novak",
+      "lastName": "Djokovic",
+      "displayName": "Novak Djokovic",
+      "shortDisplayName": "N. Djokovic",
+      "rank": [
+       {
+        "rank": 12
+       }
+      ],
+      "country": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Zes3ihKQVMfAjQS6cVimpQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/world-flags/20210711/300x300/serbia_300x300_s.png"
+        }
+       ],
+       "name": "Serbia"
+      },
+      "birthCountryDetails": {
+       "flagImage": [
+        {
+         "url": "https://s.yimg.com/iu/api/res/1.2/Zes3ihKQVMfAjQS6cVimpQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/cv/apiv2/default/world-flags/20210711/300x300/serbia_300x300_s.png"
+        }
+       ],
+       "name": "Serbia"
+      },
+      "age": 39,
+      "birthDate": "1987-05-22",
+      "birthCity": "Belgrade",
+      "birthState": "",
+      "birthCountry": null,
+      "displayHeight": null,
+      "weight": 170,
+      "height": null,
+      "heightInCm": null,
+      "weightInKg": 77,
+      "forehand": "RIGHT"
+     }
+    ],
+    "side2Seed": 7,
+    "winnerIds": [
+     "ten.p.1068"
+    ],
+    "currentSet": null,
+    "setScores": [
+     {
+      "setNumber": 1,
+      "side1Score": 3,
+      "side1TieBreakerScore": null,
+      "side2Score": 6,
+      "side2TieBreakerScore": null
+     },
+     {
+      "setNumber": 2,
+      "side1Score": 4,
+      "side1TieBreakerScore": null,
+      "side2Score": 6,
+      "side2TieBreakerScore": null
+     },
+     {
+      "setNumber": 3,
+      "side1Score": 2,
+      "side1TieBreakerScore": null,
+      "side2Score": 6,
+      "side2TieBreakerScore": null
+     }
+    ],
+    "bets": []
+   }
+  ]
+ },
+ "extensions": {}
+}
