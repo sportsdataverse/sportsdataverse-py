@@ -1357,11 +1357,12 @@ def test_the_old_ncaa_kick_wordings_on_a_touchdown_row(text: str, made: bool) ->
     )
     out = CFBPlayProcess(gameId=1)._CFBPlayProcess__add_xp_suffix_cols(frame).row(0, named=True)
     assert (out["xp_attempt"], out["xp_made"]) == (True, made)
-    # a touchdown ESPN typed as the play itself keeps its separate kick row: not read
-    out = CFBPlayProcess(gameId=1)._CFBPlayProcess__add_xp_suffix_cols(
-        frame.with_columns(pl.lit("Rush").alias("orig_play_type"))
-    )
-    assert out["xp_attempt"].to_list() == [False]
+    # a touchdown ESPN typed as the play itself: read, unless its separate kick row follows
+    td = frame.with_columns(pl.lit("Rush").alias("orig_play_type"))
+    kick = td.with_columns(pl.lit("Extra Point Good").alias("type.text"), td_play=pl.lit(False))
+    for rows, attempt in ((td, True), (pl.concat([td, kick]), False)):
+        out = CFBPlayProcess(gameId=1)._CFBPlayProcess__add_xp_suffix_cols(rows)
+        assert out["xp_attempt"].to_list()[0] is attempt
 
 
 def test_a_penalty_between_a_touchdown_and_its_try_is_dead_ball() -> None:

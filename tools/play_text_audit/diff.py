@@ -24,11 +24,10 @@ import os
 
 import polars as pl
 
-ERAS = ["2004-06", "2007-13", "2014-19", "2020-26"]
 ACTION_PASS = {"pass_complete", "pass_incomplete", "pass", "interception"}
-# The parser does not count a play the officials wiped out ("..., NO PLAY") as a rush, pass, sack or
-# turnover. Those plays are counted as `nullified`, never as misses.
-NOT_ON_NULLIFIED = {"rush", "pass_attempt", "completion", "sack", "interception", "fumble", "touchdown", "kneel"}
+# The parser credits nothing on a play the officials wiped out ("..., NO PLAY"): only the penalty stands.
+# Those plays are counted as `nullified`, never as misses.
+STANDS_ON_NULLIFIED = {"penalty", "penalty_no_play", "penalty_declined"}
 
 
 def _kinds(*k: str) -> pl.Expr:
@@ -78,26 +77,58 @@ PARSER_FLAGS = sorted({c for _, c in FLAGS.values()})
 # vendor) -> -N, 4 signed yards. Polars runs these, so Rust regex: no lookaround.
 YD = r"(?:yards?|yds?|yd)\b"
 GAIN = r"\bfor (?:(no gain)|(?:a )?loss of (\d+)|(\d+) " + YD + r" loss|(-?\d+) " + YD + ")"
-# Each read applies only to plays whose clauses are that action ("Xavier Rush for 10 yds" is a catch).
+# Each read applies only to plays whose clauses are that action ("Xavier Rush for 10 yds" is a catch), and a
+# gain stops at a fumble: in "complete to A, fumbled, recovered by B, B for 9 yds" nine is the return.
 YARDS = {
     "yds_rushed": (r"(?i)\b(?:run|rush|rushed|scrambles?|scrambled|keeper)\b[^,;]*?" + GAIN, "yds_rushed", "exp_rush"),
     "yds_receiving": (r"(?i)\bcomplete\b[^;]*?" + GAIN, "yds_receiving", "exp_completion"),
+    "yds_sacked": (r"(?i)\bsacked\b[^,;]*?" + GAIN, "yds_sacked", "exp_sack"),
     "yds_punted": (r"(?i)\bpunt(?:s|ed)?\b(?: for)? ()()()(\d+) " + YD, "yds_punted", "exp_punt"),
     "yds_kickoff": (r"(?i)\bkick-?off\b(?: for)? ()()()(\d+) " + YD, "yds_kickoff", "exp_kickoff"),
+    "yds_fg": (r"(?i)()()()\b(\d+)[ -]" + YD + r" (?:field goal|fg)\b", "yds_fg", "exp_field_goal"),
+    "yds_int_return": (r"(?i)\bintercepted\b.*?\breturned " + GAIN, "yds_int_return", "exp_interception"),
+    "yds_punt_return": (r"(?i)\bpunt\b.*?\breturned by [^,;]*?" + GAIN, "yds_punt_return", "exp_punt"),
+    "yds_kickoff_return": (r"(?i)\bkickoff\b.*?\breturned by [^,;]*?" + GAIN, "yds_kickoff_return", "exp_kickoff"),
+    # the parser signs a penalty by the team it hurts; the text gives only the size
+    "yds_penalty": (
+        r"(?i)()()()\bpenalty (\d+)[ -]" + YD + r"[^.;]*\baccepted\b",
+        "yds_penalty",
+        "exp_penalty",
+    ),
 }
+CUT_AT_FUMBLE = {"yds_rushed", "yds_receiving", "yds_sacked"}
 
 
-def text_yards(rx: str) -> pl.Expr:
-    nogain = pl.col("text").str.extract(rx, 1)
-    loss = pl.coalesce(pl.col("text").str.extract(rx, 2), pl.col("text").str.extract(rx, 3)).cast(
-        pl.Int64, strict=False
-    )
-    signed = pl.col("text").str.extract(rx, 4).cast(pl.Int64, strict=False)
+def text_yards(field: str) -> pl.Expr:
+    rx, text = YARDS[field][0], pl.col("text")
+    if field in CUT_AT_FUMBLE:
+        text = text.str.replace(r"(?i)\b(?:fumble[ds]?|muffed|lateral(?:ed|s)?)\b.*$", "")
+    if field == "yds_rushed":
+        # 2023 rows that join ESPN's wording to the vendor's: "run for 6 yds ... No Huddle X rush left for 6 yards
+        # loss". ESPN's half drops the sign, so the vendor's half is the one to read.
+        vendor = text.str.extract(r"(?is)\brun for .*?((?:No Huddle|Shotgun).*\brush .*\bloss\b.*)$", 1)
+        text = pl.coalesce(vendor, text)
+        # The parser books the credited run, up to the spot of the foul. The vendor writes it on either side: six in
+        # "rush middle for 12 yards gain (6)", twelve in "rush left for 12 yards gain (17)". A run brought back by a
+        # penalty has no credited figure in its words, so it is not checked.
+        two = text.str.extract_groups(r"(?i)\bfor (-?\d+) yards? gain \((-?\d+)\)")
+        less = pl.min_horizontal(two.struct.field("1").cast(pl.Int64), two.struct.field("2").cast(pl.Int64))
+        text = pl.when(less.is_not_null()).then(pl.format("rush for {} yards", less)).otherwise(text)
+        fouled = pl.col("text").str.contains(r"(?i)\bpenalty\b") & ~pl.col("text").str.contains(r"\bgain \(-?\d")
+        text = pl.when(~fouled | pl.col("text").str.contains(r"(?i)\bdeclined\b")).then(text)
+    nogain = text.str.extract(rx, 1)
+    loss = pl.coalesce(text.str.extract(rx, 2), text.str.extract(rx, 3)).cast(pl.Int64, strict=False)
+    signed = text.str.extract(rx, 4).cast(pl.Int64, strict=False)
     return pl.when(nogain.is_not_null() & (nogain != "")).then(0).when(loss.is_not_null()).then(-loss).otherwise(signed)
 
 
-def form_expectations(clauses: pl.DataFrame) -> pl.DataFrame:
-    per_form = clauses.group_by("form").agg(
+def parser_yards(field: str) -> pl.Expr:
+    col = pl.col(YARDS[field][1]).cast(pl.Float64, strict=False).cast(pl.Int64, strict=False)
+    return col.abs() if field == "yds_penalty" else col
+
+
+def form_tags(clauses: pl.DataFrame) -> pl.DataFrame:
+    return clauses.group_by("form").agg(
         pl.col("kind").alias("kinds"),
         pl.col("tags").explode(empty_as_null=False).drop_nulls().unique().alias("all_tags"),
         pl.col("tags")
@@ -107,7 +138,10 @@ def form_expectations(clauses: pl.DataFrame) -> pl.DataFrame:
         .unique()
         .alias("np_tags"),
     )
-    return per_form.select("form", *[expr.alias(f"exp_{f}") for f, (expr, _) in FLAGS.items()])
+
+
+def form_expectations(clauses: pl.DataFrame) -> pl.DataFrame:
+    return form_tags(clauses).select("form", *[expr.alias(f"exp_{f}") for f, (expr, _) in FLAGS.items()])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -142,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     flag_rows = []
     for f, (_, col) in FLAGS.items():
         got = pl.col(col).fill_null(False)
-        nullified = pl.col("exp_penalty_no_play").fill_null(False) if f in NOT_ON_NULLIFIED else pl.lit(False)
+        nullified = pl.col("exp_penalty_no_play").fill_null(False) if f not in STANDS_ON_NULLIFIED else pl.lit(False)
         e = pl.col(f"exp_{f}").fill_null(False) & ~nullified
         flag_rows.append(
             d.group_by("era", "form")
@@ -166,14 +200,14 @@ def main(argv: list[str] | None = None) -> int:
 
     # ---- yards
     yard_rows = []
-    for f, (rx, col, gate) in YARDS.items():
+    for f, (_, _, gate) in YARDS.items():
         t = d.select(
             "era",
             "form",
             "text",
             "play_type",
-            text_yards(rx).alias("text_yds"),
-            pl.col(col).alias("parser_yds"),
+            text_yards(f).alias("text_yds"),
+            parser_yards(f).alias("parser_yds"),
             pl.col("exp_penalty_no_play").fill_null(False).alias("nullified"),
             pl.col(gate).fill_null(False).alias("gate"),
         )
