@@ -93,7 +93,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `height` | Float64 | Official height, in inches |
 | `display_height` | String | Athlete's listed height as a formatted feet-and-inches display string (e.g., "6' 2\""). |
 | `age` | Int64 | Age as of last pipeline build, rounded to one decimal. Pipeline is built on a weekly basis. |
-| `date_of_birth` | String |  |
+| `date_of_birth` | String | Athlete's date of birth, stored as a string. |
 | `debut_year` | Int64 |  |
 | `slug` | String | URL-friendly slug of the athlete's name used in ESPN web paths. |
 | `jersey` | String | Athlete's jersey number, stored as a string. |
@@ -120,7 +120,7 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `contract_active` | Boolean |  |
 | `status_id` | Int64 | ESPN numeric code for the athlete's roster status. |
 | `status_name` | String | Name of the athlete's roster status (e.g., "Active"). |
-| `status_type` | String |  |
+| `status_type` | String | Type tag ESPN carries for the athlete's roster status. |
 | `status_abbreviation` | String | Abbreviated form of the athlete's roster status. |
 | `position_id` | Int64 | ESPN's numeric identifier of the athlete's listed position (the Core v2 position resource id). |
 | `position_name` | String | Name of the athlete's listed position from ESPN's position resource, e.g. Guard or Offensive Lineman. |
@@ -135,9 +135,9 @@ pl.DataFrame | pd.DataFrame | dict: Raw payload if requested, otherwise game ros
 | `draft_selection` | Int64 | Overall pick number at which the athlete was drafted. |
 | `draft_team_href` | String | ESPN API hyperlink reference URL for the team that originally drafted this player. |
 | `draft_pick_href` | String | ESPN API hyperlink reference URL for the draft-pick record associated with this player. |
-| `hand_type` | String |  |
-| `hand_abbreviation` | String |  |
-| `hand_display_value` | String |  |
+| `hand_type` | String | Type tag ESPN carries for the athlete's handedness. |
+| `hand_abbreviation` | String | Abbreviated form of the athlete's handedness. |
+| `hand_display_value` | String | Display form of the athlete's handedness as ESPN renders it. |
 | `starter` | Boolean | Whether the player is marked as a starter on the team's roster for this game. |
 | `jersey_right` | String | Secondary or alternate jersey number display string used by ESPN (e.g., for special-game uniforms). |
 | `valid` | Boolean |  |
@@ -240,7 +240,7 @@ Polars (or pandas) DataFrame, one row per play with at least one participant (a 
 | `recoverer_player_name` | String |  |
 | `sacked_by_player_name` | String |  |
 | `snapper_player_name` | String |  |
-| `holder_player_name` | String |  |
+| `holder_player_name` | String | String name for the holder on the kick, the first one listed when ESPN's participants name more than one. |
 | `kicker_player_id` | String | Unique identifier for the kicker on FG or kickoff. |
 | `returner_player_id` | String |  |
 | `assisted_by_player_id` | String |  |
@@ -259,7 +259,7 @@ Polars (or pandas) DataFrame, one row per play with at least one participant (a 
 | `recoverer_player_id` | String |  |
 | `sacked_by_player_id` | String |  |
 | `snapper_player_id` | String |  |
-| `holder_player_id` | String |  |
+| `holder_player_id` | String | Unique ESPN identifier for the holder on the kick, the first one listed when ESPN's participants name more than one. |
 | `kicker_position_id` | String |  |
 | `returner_position_id` | String |  |
 | `assisted_by_position_id` | String |  |
@@ -300,12 +300,12 @@ Polars (or pandas) DataFrame, one row per play with at least one participant (a 
 | `holder_player_names` | List |  |
 | `kicker_player_ids` | List |  |
 | `returner_player_ids` | List |  |
-| `assisted_by_player_ids` | List |  |
+| `assisted_by_player_ids` | List | List of ESPN athlete ids for every player ESPN lists as an `assisted_by` participant on the play. |
 | `other_player_ids` | List |  |
 | `passer_player_ids` | List |  |
 | `receiver_player_ids` | List |  |
 | `rusher_player_ids` | List |  |
-| `tackler_player_ids` | List |  |
+| `tackler_player_ids` | List | List of ESPN athlete ids for every player ESPN lists as a tackler on the play. |
 | `pass_defender_player_ids` | List |  |
 | `scorer_player_ids` | List |  |
 | `pat_scorer_player_ids` | List |  |
@@ -373,8 +373,8 @@ A single-row wide DataFrame (polars by default). When `raw=True` returns the raw
 | `height` | Float64 | Official height, in inches |
 | `display_height` | String | Athlete's height formatted for display in feet and inches (e.g., "6' 2\""). |
 | `age` | Int64 | Age as of last pipeline build, rounded to one decimal. Pipeline is built on a weekly basis. |
-| `date_of_birth` | String |  |
-| `jersey` | String |  |
+| `date_of_birth` | String | Athlete's date of birth as listed by ESPN, stored as text. |
+| `jersey` | String | Jersey number ESPN lists for the athlete, stored as text. |
 | `slug` | String | URL-friendly slug of the athlete's name used in ESPN web paths. |
 | `active` | Boolean | Whether ESPN lists the athlete as active. |
 | `position_id` | Int64 | ESPN identifier of the athlete's position. |
@@ -605,7 +605,7 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `id` | Int64 | ID of the player in the 'name' column. |
 | `uid` | String | ESPN composite uid string for the game, built from sport, league and event segments joined by '~'. |
 | `date` | String | Scheduled start of the game as an ISO 8601 UTC timestamp at minute precision (e.g., "2025-01-16T00:00Z"). |
-| `attendance` | Int64 |  |
+| `attendance` | Int64 | Reported number of spectators at the game. |
 | `time_valid` | Boolean |  |
 | `neutral_site` | Boolean | True when the game is played at a neutral venue rather than the home team's stadium. |
 | `conference_competition` | Boolean | True when ESPN flags the game as a conference matchup. |
@@ -613,17 +613,17 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `recent` | Boolean |  |
 | `start_date` | String | Competition start time as an ISO 8601 UTC timestamp, normally the same as date. |
 | `broadcast` | String | Broadcast label string ESPN attaches to the competition; empty when none is listed. |
-| `highlights` | List |  |
-| `notes_type` | String |  |
-| `notes_headline` | String |  |
-| `broadcast_market` | String |  |
+| `highlights` | List | List of ESPN highlight entries attached to the game, each with fields such as `id` and `source`; an empty list when there are none. |
+| `notes_type` | String | Type label ESPN gives the note attached to the game, such as event. |
+| `notes_headline` | String | Headline text of the note ESPN attaches to the game, naming the event or round it belongs to. |
+| `broadcast_market` | String | Market the listed broadcast serves, such as national or home. |
 | `broadcast_name` | String | Network or service name of the listed broadcast (e.g., "ESPN"). |
 | `type_id` | Int64 | ESPN competition-type id for the game (e.g., 1 for a standard game). |
 | `type_abbreviation` | String | Abbreviation of the competition type (e.g., "STD" for a standard game). |
 | `venue_id` | Int64 | ESPN id of the venue hosting the game. |
 | `venue_full_name` | String | Full name of the venue hosting the game. |
 | `venue_address_city` | String | City where the venue is located. |
-| `venue_address_state` | String |  |
+| `venue_address_state` | String | State where the venue is located, as a two-letter abbreviation. |
 | `venue_address_country` | String | Two-letter ISO country code or country name for the country where the venue is located. |
 | `venue_indoor` | Boolean | True when the venue is indoor or domed. |
 | `status_clock` | Float64 | Game clock in seconds remaining in the current period; 0 once a period or the game ends. |
@@ -645,11 +645,11 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `home_abbreviation` | String | Short abbreviation of the home team. |
 | `home_display_name` | String | Full display name of the home team, location plus nickname. |
 | `home_short_display_name` | String | Short display name of the home team, usually the nickname. |
-| `home_color` | String |  |
-| `home_alternate_color` | String |  |
+| `home_color` | String | Primary color of the home team as a six-digit hex code without the leading #. |
+| `home_alternate_color` | String | Alternate color of the home team as a six-digit hex code without the leading #. |
 | `home_is_active` | Boolean |  |
 | `home_venue_id` | Int64 | ESPN venue id of the home team's own home stadium, which can differ from venue_id for neutral-site games. |
-| `home_logo` | String |  |
+| `home_logo` | String | URL of the home team's logo image on ESPN's content server. |
 | `home_score` | String | The number of points the home team scored. Is NA for games which haven't yet been played. |
 | `home_current_rank` | Int64 | Always null. The NFL has no poll, so ESPN ships no curatedRank; kept so the column set matches the college schedules. |
 | `home_linescores` | List | Comma-separated or serialized quarter-by-quarter score totals for the home team. |
@@ -661,11 +661,11 @@ Polars dataframe containing schedule dates for the requested season. A day with 
 | `away_abbreviation` | String | Short abbreviation of the away team. |
 | `away_display_name` | String | Full display name of the away team, location plus nickname. |
 | `away_short_display_name` | String | Short display name of the away team, usually the nickname. |
-| `away_color` | String |  |
-| `away_alternate_color` | String |  |
+| `away_color` | String | Primary color of the away team as a six-digit hex code without the leading #. |
+| `away_alternate_color` | String | Alternate color of the away team as a six-digit hex code without the leading #. |
 | `away_is_active` | Boolean |  |
 | `away_venue_id` | Int64 | ESPN venue id of the away team's own home stadium. |
-| `away_logo` | String |  |
+| `away_logo` | String | URL of the away team's logo image on ESPN's content server. |
 | `away_score` | String | The number of points the away team scored. Is NA for games which haven't yet been played. |
 | `away_current_rank` | Int64 | Always null. The NFL has no poll, so ESPN ships no curatedRank; kept so the column set matches the college schedules. |
 | `away_linescores` | List | Comma-separated or serialized quarter-by-quarter score totals for the away team. |

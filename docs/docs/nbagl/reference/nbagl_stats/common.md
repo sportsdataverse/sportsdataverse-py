@@ -31,16 +31,16 @@ Common all players.
 | `display_last_comma_first` | String | Player name formatted as "Last, First". |
 | `display_first_last` | String | Player name formatted as "First Last". |
 | `rosterstatus` | Int64 | Roster status flag (1 = currently on a roster, 0 = not). |
-| `from_year` | String |  |
-| `to_year` | String |  |
+| `from_year` | String | First year of the player's span in the league, as a four-digit year such as 2017. |
+| `to_year` | String | Last year of the player's span in the league, as a four-digit year such as 2025. |
 | `playercode` | String | URL-style player code slug used by the league's legacy stats pages. |
-| `player_slug` | String |  |
+| `player_slug` | String | Lowercase slug of the player's name, with first and last name joined by an underscore, such as tyshawn_abbott. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_city` | String | City or region in the team's name, such as College Park. |
 | `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_code` | String | Lowercase slug of the player's team used in stats.nba.com URLs (e.g. 'lakers'). |
-| `team_slug` | String |  |
+| `team_slug` | String | Lowercase slug of the team's name, such as ignite. |
 | `is_nba_assigned` | Int64 | Flag indicating whether the player is currently on an NBA roster assignment (two-way and G League assignment tracking). |
 | `nba_assigned_team_id` | Int64 | Team identifier of the NBA team the player is assigned to, when on assignment. |
 | `games_played_flag` | String | Y/N flag for whether the player has appeared in a league game. |
@@ -90,16 +90,16 @@ Common player info.
 | `display_first_last` | String | NBA or WNBA Stats value for display first last in the commonplayerinfo result set. |
 | `display_last_comma_first` | String | NBA or WNBA Stats value for display last comma first in the commonplayerinfo result set. |
 | `display_fi_last` | String | NBA or WNBA Stats value for display fi last in the commonplayerinfo result set. |
-| `player_slug` | String |  |
+| `player_slug` | String | Player's name as a lowercase, hyphenated slug, such as jahmir-young. |
 | `birthdate` | String | Player's date of birth as an ISO timestamp string (e.g. '1984-12-30T00:00:00'). |
-| `school` | String |  |
+| `school` | String | School the player attended, such as Maryland. |
 | `country` | String |  |
 | `last_affiliation` | String | NBA or WNBA Stats value for last affiliation in the commonplayerinfo result set. |
-| `height` | String |  |
-| `weight` | String |  |
+| `height` | String | Player's height as a feet-inches string, such as 6-0. |
+| `weight` | String | Player's weight in pounds, stored as a string. |
 | `season_exp` | Int64 | NBA or WNBA Stats value for season exp in the commonplayerinfo result set. |
-| `jersey` | String |  |
-| `position` | String |  |
+| `jersey` | String | Player's jersey number, stored as a string. |
+| `position` | String | Player's listed playing position, spelled out as a word such as Guard. |
 | `rosterstatus` | String | NBA or WNBA Stats value for rosterstatus in the commonplayerinfo result set. |
 | `games_played_current_season_flag` | String | Flag indicating games played current season flag for the requested NBA or WNBA Stats context. |
 | `team_id` | Int64 | NBA Stats id of the team. |
@@ -113,8 +113,8 @@ Common player info.
 | `dleague_flag` | String | Flag indicating dleague flag for the requested NBA or WNBA Stats context. |
 | `nba_flag` | String | Flag indicating NBA flag for the requested NBA or WNBA Stats context. |
 | `games_played_flag` | String | Flag indicating games played flag for the requested NBA or WNBA Stats context. |
-| `draft_year` | String |  |
-| `draft_round` | String |  |
+| `draft_year` | String | Year the player was drafted, as a string; 'Undrafted' when never drafted. |
+| `draft_round` | String | Draft round in which the player was selected, as a string; 'Undrafted' when never drafted. |
 | `draft_number` | String | Overall pick the player was selected with, as a string; 'Undrafted' when never drafted. |
 | `greatest_75_flag` | String | Flag indicating greatest 75 flag for the requested NBA or WNBA Stats context. |
 
@@ -128,7 +128,7 @@ Common player info.
 | `pts` | Float64 | Points scored per game. |
 | `ast` | Float64 | Assists per game. |
 | `reb` | Float64 | Total rebounds per game. |
-| `pie` | Int64 |  |
+| `pie` | Int64 | Player Impact Estimate (PIE), the NBA Stats measure of a player's overall statistical contribution, for the season in `time_frame`. |
 
 **AvailableSeasons**
 
@@ -175,7 +175,7 @@ Common playoff series.
 |---|---|---|
 | `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `home_team_id` | Int64 | NBA Stats id of the home team. |
-| `visitor_team_id` | Int64 |  |
+| `visitor_team_id` | Int64 | NBA Stats id of the visiting team. |
 | `series_id` | String | Playoff series id, the game id stem without the game sequence digit (e.g. '004230010' for the 2023-24 playoffs' first series). |
 | `game_num` | Int64 | NBA or WNBA Stats value for game number in the commonplayoffseries result set. |
 
@@ -219,19 +219,19 @@ Common team roster.
 | col_name | type | description |
 |---|---|---|
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `season` | String |  |
+| `season` | String | Season the roster belongs to, given as a four-digit year such as 2023. |
 | `league_id` | String | League identifier from the stats API ("00" = NBA, "10" = WNBA, "20" = G League). |
 | `player` | String | Player's full name. |
 | `nickname` | String | First name the player goes by, such as AJ. |
-| `player_slug` | String |  |
+| `player_slug` | String | Player's name in lowercase, hyphenated form, such as gabe-levin. |
 | `num` | String | Jersey number as printed on the roster (string; may be blank or carry a suffix). |
-| `position` | String |  |
-| `height` | String |  |
-| `weight` | String |  |
-| `birth_date` | String |  |
-| `age` | Float64 |  |
-| `exp` | String |  |
-| `school` | String |  |
+| `position` | String | Player's listed position as a letter code, such as G for guard or F for forward. |
+| `height` | String | Player's listed height in feet and inches, written as feet-inches, such as 6-8. |
+| `weight` | String | Player's listed weight in pounds, stored as text. |
+| `birth_date` | String | Player's date of birth as text with an uppercase month abbreviation, such as AUG 02, 1994. |
+| `age` | Float64 | Player's age in whole years. |
+| `exp` | String | Player's years of experience as listed on the roster, stored as text. |
+| `school` | String | School or college listed for the player, such as Long Beach State. |
 | `player_id` | Int64 | NBA Stats id of the player. |
 | `how_acquired` | String | How the team acquired the player (e.g. draft, trade, free agency). |
 
@@ -239,9 +239,9 @@ Common team roster.
 
 | col_name | type | description |
 |---|---|---|
-| `coach_id` | Int64 |  |
+| `coach_id` | Int64 | NBA Stats id of the coach or staff member. |
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `season` | String |  |
+| `season` | String | Season the coaching staff listing is for, as a four-digit year such as 2023. |
 | `first_name` | String | Coach's first name. |
 | `last_name` | String | Coach's last name. |
 | `coach_name` | String | Full name of a coach or staff member listed for the team, for example a head coach, assistant coach, or trainer. |
@@ -286,9 +286,9 @@ Common team years.
 |---|---|---|
 | `league_id` | String | League id; 20 is the G League. |
 | `team_id` | Int64 | NBA Stats id of the team. |
-| `min_year` | String |  |
-| `max_year` | String |  |
-| `abbreviation` | String |  |
+| `min_year` | String | First year the team is on record in the league, as a four-digit year such as 2001. |
+| `max_year` | String | Most recent year the team is on record in the league, as a four-digit year such as 2026. |
+| `abbreviation` | String | Three-letter abbreviation of the team, such as OKL. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

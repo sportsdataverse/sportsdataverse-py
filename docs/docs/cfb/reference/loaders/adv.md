@@ -122,7 +122,7 @@ Release: [espn_cfb_adv_passing](https://github.com/sportsdataverse/sportsdataver
 | `YPA` | Float64 | Yards per pass attempt. |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
 | `EPA_per_Play` | Float64 | EPA per play on the passer's plays. |
-| `WPA` | Float64 |  |
+| `WPA` | Float64 | Win Probability Added summed over the passer's plays in the game, on a scale where 1 is a full win; negative values mean the plays lowered the team's chance of winning. |
 | `SR` | Float64 | Success rate on the passer's plays. |
 | `Sck` | Int64 | Times the passer was sacked. |
 | `CompPct` | Float64 | Completion percentage from the advanced box score. |
@@ -197,7 +197,7 @@ Release: [espn_cfb_adv_receiving](https://github.com/sportsdataverse/sportsdatav
 | `YPT` | Float64 | Receiving yards per target, the mean of receiving yardage over every target rather than over receptions only. |
 | `EPA` | Float64 | Expected Points Added on the play (cfbfastR EPA model output). |
 | `EPA_per_Play` | Float64 | EPA per play on the passer's plays. |
-| `WPA` | Float64 |  |
+| `WPA` | Float64 | Win Probability Added summed over the plays on which the player was the targeted receiver; positive values mean the team's chance of winning rose. |
 | `SR` | Float64 | Success rate on the passer's plays. |
 | `Fum` | Int64 | Count of the receiver's targeted pass plays whose text mentions a fumble; it is a play-level flag, not a fumble charged to this player. |
 | `Fum_Lost` | Int64 | Count of the receiver's targeted plays on which a fumble was lost to the opponent. |

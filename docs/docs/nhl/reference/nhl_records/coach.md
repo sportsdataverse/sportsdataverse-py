@@ -32,7 +32,7 @@ Coach career-records (regular season).
 | `first_name` | String | Player first name. |
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `games` | Int64 | Games played. |
-| `home_games` | Int64 |  |
+| `home_games` | Int64 | Total home games coached across the coach's career for the game type in `game_type_id`. |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
 | `home_ties` | Int64 | Ties at home. |
@@ -156,7 +156,7 @@ Coach records scoped to individual franchise stints.
 | `franchise_name` | String | Franchise name. |
 | `game_type_id` | Int64 | Game type identifier (regular/playoffs). |
 | `games` | Int64 | Games played. |
-| `home_games` | Int64 |  |
+| `home_games` | Int64 | Number of home games coached with this franchise in the given game type (`game_type_id`). |
 | `home_losses` | Int64 | Losses at home. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
 | `home_ties` | Int64 | Ties at home. |

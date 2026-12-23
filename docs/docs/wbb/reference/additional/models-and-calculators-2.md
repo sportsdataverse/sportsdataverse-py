@@ -1,10 +1,38 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket"
-sidebar_label: "Models and calculators: build_wbb–wbb_bracket"
+title: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment"
+sidebar_label: "Models and calculators: build_productivity–wbb_adjustment"
 sidebar_position: 11
-description: "Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: build_wbb–wbb_bracket
+# Women's college basketball — additional Python functions — Models and calculators: build_productivity–wbb_adjustment
+
+### build_productivity {#build_productivity}
+
+`build_productivity(o_rtg: 'float', o_adj: 'float', usage: 'float', avg_efficiency: 'float') -> 'dict[str, float]'`
+
+Public port of `RatingUtils.buildProductivity` (`RatingUtils.ts:963-990`).
+
+Promoted to public -- see the module docstring's "Ported
+behavior" section for the promotion rationale (RAPM needs to
+import this across module boundaries).
+
+Converts `ORtg` and a few other numbers into "productivity" using Dean
+Oliver's PUE ("Player Usage Efficiency") formulation, SoS-adjusted via
+`o_adj = avgEfficiency / Def_SOS`. **RAPM prior source:**
+`Adj_ORtgPlus` is the value RAPM uses as an individual-offense prior.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `o_rtg` | `float` |  | The player's (possibly override-adjusted) `ORtg`. |
+| `o_adj` | `float` |  | `avg_efficiency / Def_SOS` -- the strength-of-schedule adjustment factor. |
+| `usage` | `float` |  | `100 * TotPoss / (Team_Poss or 1)` -- the player's possession-usage percentage. |
+| `avg_efficiency` | `float` |  | The league/context average efficiency (`100` in every vendored jest call). |
+
+**Returns**
+
+`{"Adj_ORtg": float, "Adj_ORtgPlus": float, "Usage_Bonus": float, "SoS_Bonus": float}` -- keys kept TS-verbatim (see module docstring's naming-convention note).
 
 ### build_wbb_season_wp {#build_wbb_season_wp}
 
@@ -67,8 +95,8 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `time` | String | Time left within the period |
 | `clock_minutes` | Int64 | Clock minutes split from seconds for developer convenience |
 | `clock_seconds` | Int64 | Clock seconds split from minutes for developer convenience |
-| `home_timeout_called` | Boolean |  |
-| `away_timeout_called` | Boolean |  |
+| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
+| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
 | `half` | Int64 | Half of the game |
 | `game_half` | Int64 | Half of the game |
 | `lag_qtr` | Int64 | A lag column on the quarter |
@@ -88,8 +116,8 @@ The season's `load_wbb_pbp` frame with `pregame_home_prob` + `home_win_prob` app
 | `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
 | `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
 | `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
-| `athlete_name_1` | String |  |
-| `athlete_name_2` | String |  |
+| `athlete_name_1` | String | Full name of the primary athlete on the play, such as the shooter or the player subbing in, matching `athlete_id_1`. |
+| `athlete_name_2` | String | Full name of the secondary athlete on the play, such as an assister, matching `athlete_id_2`; null when no second athlete is recorded. |
 | `athlete_name_3` | String |  |
 | `media_id` | Int64 | Where did you come from |
 | `pregame_home_prob` | Float64 | Pregame probability (0 to 1) that the home team wins. It comes from leakage-free weekly as-of team ratings turned into an expected margin and passed through a normal CDF. Games without an as-of rating fall back to a flat home-court-advantage-only value. It is constant across every play of a game. |
@@ -632,10 +660,10 @@ One row per input play: `score_diff` (home - away), `sec_left` (clipped at 0 -- 
 | col_name | type | description |
 |---|---|---|
 | `score_diff` | Float64 | Home score minus away score at the play. On shootout plays (e.g., NHL) it is forced to 0 so every shootout row reads as tied. |
-| `sec_left` | Float64 |  |
-| `sqrt_sec_left` | Float64 |  |
+| `sec_left` | Float64 | Seconds left in the game at the play, from `start_game_seconds_remaining` and floored at 0, so overtime plays count as 0 unless given the period clock first. |
+| `sqrt_sec_left` | Float64 | Square root of `sec_left`, the game seconds remaining at the play floored at 0. |
 | `pregame_logit` | Float64 | Log-odds, log(p / (1 - p)), of the pregame home win probability supplied to the feature builder. It is the same constant on every play as a pregame anchor feature. |
-| `home_has_ball` | Int64 |  |
+| `home_has_ball` | Int64 | 1 when the team credited with the play's event is the home team, 0 otherwise, including dead-ball plays and plays with no known team. |
 | `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
 | `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
 | `home_possession` | Int8 | Who has the ball after the play: 1 home, -1 away, 0 unknown. A rebound or steal gives the ball to the play's team, a made field goal or turnover to the other team, and a free throw to the other team only when it ends the trip (after a same-team free throw or made field goal; otherwise the shooter keeps it); a missed field goal, jump ball, dead-ball rebound, period end or game end makes it unknown, and other plays keep it. A play with no team (null or 0) sets no side. College only: the college in-game boosters read it in place of home_has_ball. 0 on every row without type_text, scoring_play and shooting_play. |
@@ -1504,35 +1532,4 @@ One row per (season, game_id, team_id) in `~sportsdataverse.mbb.mbb_adjustment_l
 ```python
 from sportsdataverse.wbb.wbb_adjustment_ledger import wbb_adjustment_ledger
 wbb_adjustment_ledger(2025).sort("loo_influence").head()
-```
-
-### wbb_bracket_sim {#wbb_bracket_sim}
-
-`wbb_bracket_sim(seeded_field: 'pl.DataFrame', ratings: 'pl.DataFrame', *, n_sims: 'int' = 10000, seed: 'int' = 0, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Women's single-elimination bracket Monte Carlo.
-
-Delegates to `sportsdataverse.mbb.mbb_season_sim.mbb_bracket_sim` with `league="womens"`.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seeded_field` | `DataFrame` |  | Bracket-ordered rows with `team_id` (adjacent rows meet in round 1). |
-| `ratings` | `DataFrame` |  | One row per team (`team_id, adj_em`). |
-| `n_sims` | `int` | `10000` | Number of simulated brackets. |
-| `seed` | `int` | `0` | RNG seed (deterministic output). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per field team: `team_id, seed?, reach_r32 .. champion` probabilities -- see the mbb core for the full contract.
-
-No returns table is published for this function: no capture: it needs a bracket-ordered field whose size is a power of two, and no package function returns one.
-
-**Example**
-
-```python
-from sportsdataverse.wbb import wbb_bracket_sim
-odds = wbb_bracket_sim(field_64, ratings, n_sims=20000, seed=42)
 ```

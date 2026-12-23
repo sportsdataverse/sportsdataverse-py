@@ -140,7 +140,7 @@ Cross-sport headlines (limit, offset).
 | `links_app_sportscenter_href` | String | SportsCenter app deep link. |
 | `links_mobile_href` | String | Mobile article URL. |
 | `links_web_href` | String | Web article URL. |
-| `video` | String |  |
+| `video` | String | Videos attached to the article (list, stringified), with fields such as `id`, `dataSourceIdentifier` and `cerebroId` for each video. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

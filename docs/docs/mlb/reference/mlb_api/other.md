@@ -62,7 +62,7 @@ GET /api/v1/game/{gamePk}/boxscore — team + player boxscore for one game.
 
 | col_name | type | description |
 |---|---|---|
-| `team_side` | String |  |
+| `team_side` | String | Whether the player's team was the home or away side in the game, given as `home` or `away`. |
 | `team_id` | Int64 | Unique ESPN team identifier. |
 | `team_name` | String | Team name. |
 | `jersey_number` | String | Jersey number worn (often blank for non-uniformed roles). |
@@ -811,7 +811,7 @@ GET /api/v1/leagues — list leagues.
 | `name` | String | League display name as the source lists it (PFF: 'Pro Football'). |
 | `link` | String | API link to the game feed. |
 | `abbreviation` | String | League abbreviation as the source lists it (e.g. NFL). |
-| `name_short` | String |  |
+| `name_short` | String | Short form of the league name, such as American. |
 | `season_state` | String | A string describing the current phase of the league's season (e.g., 'inProgress', 'offseason', 'preseason'). |
 | `has_wild_card` | Boolean | Boolean flag indicating whether this league includes a wild card playoff format for postseason eligibility. |
 | `has_split_season` | Boolean | Boolean flag indicating whether this league divides its season into two halves with separate standings (as used historically in some minor leagues). |
@@ -821,8 +821,8 @@ GET /api/v1/leagues — list leagues.
 | `num_wildcard_teams` | Int64 | The number of wild card berths available for postseason entry in this league for the given season. |
 | `season` | String | Season year. |
 | `org_code` | String | The organizational code identifying the parent body (e.g., 'MLB') governing this league within the MLB Stats API hierarchy. |
-| `conferences_in_use` | Boolean |  |
-| `divisions_in_use` | Boolean |  |
+| `conferences_in_use` | Boolean | True when the league uses conferences to group its teams. |
+| `divisions_in_use` | Boolean | True when the league uses divisions to group its teams. |
 | `sort_order` | Int64 | Display sort order for the sport. |
 | `active` | Boolean | Whether the player is currently active. |
 | `season_date_info_season_id` | String | Season identifier for the date info block. |

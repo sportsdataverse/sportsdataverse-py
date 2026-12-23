@@ -258,7 +258,7 @@ pl.DataFrame | pd.DataFrame: One row per team for the women's college basketball
 | `team_is_active` | Boolean | TRUE if the team is currently active. |
 | `team_is_all_star` | Boolean | TRUE if the row represents an All-Star team. |
 | `team_location` | String | Team city or location string. |
-| `team_logos` | List |  |
+| `team_logos` | List | List of ESPN logo images for the team, each entry a dict with fields including the image URL (`href`), `height` and `alt` text. |
 | `team_name` | String | Full team display name (e.g. 'Las Vegas Aces'). |
 | `team_nickname` | String | Team nickname. |
 | `team_short_display_name` | String | Short team display name (e.g. 'Aces'). |

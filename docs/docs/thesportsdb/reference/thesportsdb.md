@@ -115,12 +115,12 @@ One league.
 
 | col_name | type | description |
 |---|---|---|
-| `id_league` | String |  |
-| `id_ap_ifootball` | String |  |
-| `id_ap_ifootballv3` | String |  |
-| `str_sport` | String |  |
-| `str_league` | String |  |
-| `str_league_alternate` | String |  |
+| `id_league` | String | TheSportsDB's identifier for the league. |
+| `id_ap_ifootball` | String | API-Football's identifier for the league. |
+| `id_ap_ifootballv3` | String | Identifier for the league in version 3 of API-Football. |
+| `str_sport` | String | Sport the league plays, such as Soccer. |
+| `str_league` | String | Name of the league, such as English Premier League. |
+| `str_league_alternate` | String | Alternate names and related search terms for the league, separated by commas. |
 | `int_division` | String |  |
 | `id_cup` | String |  |
 | `str_current_season` | String | Season label the provider lists as the league's current season. |
@@ -149,7 +149,7 @@ One league.
 | `str_description_no` | String | Descriptive text about the league in Norwegian. |
 | `str_description_pl` | String | Descriptive text about the league in Polish. |
 | `str_description_il` | String | Descriptive text about the league in Hebrew. |
-| `str_tv_rights` | String |  |
+| `str_tv_rights` | String | Free-text list of the league's television broadcasters by country or region, with the years covered given for some. |
 | `str_fanart1` | String | Link to the first fan-art image for the league. |
 | `str_fanart2` | String | Link to the second fan-art image for the league. |
 | `str_fanart3` | String | Link to the third fan-art image for the league. |
@@ -159,9 +159,9 @@ One league.
 | `str_logo` | String | Link to the league's logo image. |
 | `str_poster` | String | Link to the league's poster image. |
 | `str_trophy` | String | Link to an image of the league's trophy. |
-| `str_naming` | String |  |
+| `str_naming` | String | Template for building event names in the league, with placeholders in braces for values such as the home and away team names. |
 | `str_complete` | String |  |
-| `str_locked` | String |  |
+| `str_locked` | String | Lock status the provider gives the league's record, such as unlocked. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -220,9 +220,9 @@ Next 15 events of a league.
 | `str_official` | String | Name of the match official; an empty string when none is listed. |
 | `str_weather` | String |  |
 | `date_event` | String | Scheduled event date as a YYYY-MM-DD string (e.g., "2026-10-10"). |
-| `date_event_local` | String |  |
+| `date_event_local` | String | Scheduled event date in local time, as a YYYY-MM-DD string. |
 | `str_time` | String | Scheduled start time as an HH:MM:SS string, matching the time part of the timestamp. |
-| `str_time_local` | String |  |
+| `str_time_local` | String | Scheduled start time in local time, as an HH:MM:SS string. |
 | `str_group` | String |  |
 | `id_home_team` | String | TheSportsDB team identifier of the home team, as a numeric string. |
 | `str_home_team_badge` | String | URL of the home team's badge image on TheSportsDB's media host. |
@@ -242,7 +242,7 @@ Next 15 events of a league.
 | `str_banner` | String | URL of the event's banner image; null when none exists. |
 | `str_map` | String |  |
 | `str_tweet1` | String |  |
-| `str_video` | String |  |
+| `str_video` | String | URL of a YouTube video for the event. |
 | `str_status` | String | Short event status code (e.g., "NS" for not started). |
 | `str_postponed` | String | Whether the event has been postponed, as "yes" or "no". |
 | `str_locked` | String | Lock state of the event record on TheSportsDB (e.g., "unlocked"). |
@@ -378,9 +378,9 @@ All leagues.
 
 | col_name | type | description |
 |---|---|---|
-| `id_league` | String |  |
-| `str_league` | String |  |
-| `str_sport` | String |  |
+| `id_league` | String | Unique league identifier issued by TheSportsDB, such as 4328. |
+| `str_league` | String | Full name of the league, such as English Premier League. |
+| `str_sport` | String | Name of the sport the league plays, such as Soccer. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -425,22 +425,22 @@ One player.
 | `id_wikidata` | String | Wikidata entity identifier for the player (e.g., "Q129700"). |
 | `id_transfer_mkt` | String | Cross-reference identifier for the player on Transfermarkt. |
 | `id_espn` | String | Cross-reference identifier for the player on ESPN. |
-| `id_google` | String |  |
+| `id_google` | String | Google Knowledge Graph identifier for the player, as a text path starting with `/g/`. |
 | `str_nationality` | String | Player's nationality as a country name (e.g., "Italy"). |
 | `str_player` | String | Player's full display name. |
 | `str_player_alternate` | String | Alternate or fuller form of the player's name, such as a full birth name. |
 | `str_team` | String | Name of the player's current team; free agents carry a placeholder such as "_Free Agent Soccer". |
 | `str_team2` | String | Name of a secondary team the player is attached to; empty string or null when there is none. |
 | `str_sport` | String | Sport the player competes in (e.g., "Soccer"). |
-| `int_soccer_xml_team_id` | String |  |
+| `int_soccer_xml_team_id` | String | Cross-reference identifier for the player's team in the XMLSoccer data service, stored as text. |
 | `date_born` | String | Player's date of birth as a YYYY-MM-DD string. |
 | `date_died` | String | Player's date of death as a YYYY-MM-DD string; null for living players. |
 | `str_number` | String | Player's shirt or jersey number, stored as text (e.g., "9"). |
 | `date_signed` | String | Date the player signed with the current team, as a YYYY-MM-DD string. |
-| `str_signing` | String |  |
+| `str_signing` | String | Transfer fee paid to sign the player, as free text with a currency symbol and amount; can be an empty string. |
 | `str_wage` | String | Free-text wage or salary figure for the player; often empty. |
 | `str_outfitter` | String | Apparel or boot sponsor the player is outfitted by; often empty. |
-| `str_kit` | String |  |
+| `str_kit` | String | Brand and model of the boots the player wears, as free text; can be an empty string. |
 | `str_agent` | String | Name of the player's agent or representative; often empty. |
 | `str_birth_location` | String | Player's place of birth as free text (e.g., "Palermo, Italy"). |
 | `str_death_location` | String | Player's place of death as free text; null for living players. |
@@ -680,7 +680,7 @@ League table.
 |---|---|---|
 | `id_standing` | String | Identifier of this standings-row record, stored as a string (e.g., "9765486"). |
 | `int_rank` | String | Team's position in the table, as a string (e.g., "1"). |
-| `id_team` | String |  |
+| `id_team` | String | TheSportsDB identifier of the team in this standings row, stored as a string, such as 133604. |
 | `str_team` | String | Name of the team in this standings row (e.g., "Arsenal"). |
 | `str_badge` | String | URL of the team's badge image, served at the provider's "tiny" size. |
 | `id_league` | String | Identifier of the league the table belongs to, stored as a string (e.g., "4328"). |
@@ -697,7 +697,7 @@ League table.
 | `int_goals_against` | String | Goals conceded by the team, as a string. |
 | `int_goal_difference` | String | Goals scored minus goals conceded, as a string. |
 | `int_points` | String | League points accumulated by the team, as a string. |
-| `date_updated` | String |  |
+| `date_updated` | String | Date and time the standings data was last updated, as a `YYYY-MM-DD HH:MM:SS` string with no time zone given. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

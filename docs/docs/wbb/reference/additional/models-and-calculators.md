@@ -1,10 +1,10 @@
 ---
-title: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity"
-sidebar_label: "Models and calculators: AssistEvent–build_productivity"
+title: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors"
+sidebar_label: "Models and calculators: AssistEvent–build_priors"
 sidebar_position: 10
-description: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity — function reference in sdv-py, the SportsDataverse Python package."
+description: "Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_productivity
+# Women's college basketball — additional Python functions — Models and calculators: AssistEvent–build_priors
 
 ### AssistEvent {#AssistEvent}
 
@@ -991,7 +991,7 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `time_valid` | Boolean | Time valid. |
 | `neutral_site` | Boolean | Neutral site. |
 | `conference_competition` | Boolean | Conference competition. |
-| `play_by_play_available` | Boolean |  |
+| `play_by_play_available` | Boolean | True when play-by-play data is available for the game. |
 | `recent` | Boolean | Recent. |
 | `start_date` | String | Start date (YYYY-MM-DD). |
 | `notes_type` | String | Notes type. |
@@ -1031,9 +1031,9 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `home_conference_id` | Int64 | Unique identifier for home conference. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `home_winner` | Boolean | Home team's winner. |
-| `home_current_rank` | Float64 |  |
-| `home_linescores` | String |  |
-| `home_records` | String |  |
+| `home_current_rank` | Float64 | Home team's current ranking, where 1 is the best and 99 is the placeholder for an unranked team. |
+| `home_linescores` | String | Home team's points in each period, stored as text listing the period number, value and display value. |
+| `home_records` | String | Home team's win-loss records, stored as text listing each record's name, type and summary, including the overall record. |
 | `away_team_id` | Int64 | Unique identifier for the away team. |
 | `away_uid` | String | Away team's uid. |
 | `away_location` | String | Away team's location. |
@@ -1049,9 +1049,9 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `away_conference_id` | Int64 | Unique identifier for away conference. |
 | `away_score` | Int64 | Away team score at the time of the play. |
 | `away_winner` | Boolean | Away team's winner. |
-| `away_current_rank` | Float64 |  |
-| `away_linescores` | String |  |
-| `away_records` | String |  |
+| `away_current_rank` | Float64 | Away team's current ranking, where 1 is the best and 99 is the placeholder for an unranked team. |
+| `away_linescores` | String | Away team's points in each period, stored as text listing the period number, value and display value. |
+| `away_records` | String | Away team's win-loss records, stored as text listing each record's name, type and summary, including the overall record. |
 | `game_id` | Int64 | Unique game identifier. |
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
@@ -1061,8 +1061,8 @@ A `polars.DataFrame` containing only rows with `date < cutoff_date`.
 | `groups_name` | String | Groups name. |
 | `groups_short_name` | String | Groups short name. |
 | `groups_is_conference` | Boolean | Groups is conference. |
-| `game_json` | Boolean |  |
-| `game_json_url` | String |  |
+| `game_json` | Boolean | True when a JSON data file is available for the game. |
+| `game_json_url` | String | URL of the game's JSON file in the sportsdataverse `hoopR-mbb-raw` repository on GitHub. |
 | `game_date_time` | Datetime | Game start date/time (ISO 8601). |
 | `date` | Date | Date in YYYY-MM-DD format. |
 | `PBP` | Boolean |  |
@@ -1106,7 +1106,7 @@ The subset with `season < target_season`.
 | `raw_d` | Float64 | Raw d. |
 | `games` | Int64 | Games played. |
 | `rank` | Int64 | Rank. |
-| `adj_em_z` | Float64 |  |
+| `adj_em_z` | Float64 | Team's adjusted efficiency margin (`adj_em`) expressed as a z-score, where higher means a better margin relative to the other teams. |
 
 **Example**
 
@@ -1378,31 +1378,3 @@ from sportsdataverse.mbb.mbb_rapm import build_priors
 priors = build_priors({}, {}, 100.0, ["Wiggins, Aaron"], -1)
 print(priors["players_weak"][0])
 ```
-
-### build_productivity {#build_productivity}
-
-`build_productivity(o_rtg: 'float', o_adj: 'float', usage: 'float', avg_efficiency: 'float') -> 'dict[str, float]'`
-
-Public port of `RatingUtils.buildProductivity` (`RatingUtils.ts:963-990`).
-
-Promoted to public -- see the module docstring's "Ported
-behavior" section for the promotion rationale (RAPM needs to
-import this across module boundaries).
-
-Converts `ORtg` and a few other numbers into "productivity" using Dean
-Oliver's PUE ("Player Usage Efficiency") formulation, SoS-adjusted via
-`o_adj = avgEfficiency / Def_SOS`. **RAPM prior source:**
-`Adj_ORtgPlus` is the value RAPM uses as an individual-offense prior.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `o_rtg` | `float` |  | The player's (possibly override-adjusted) `ORtg`. |
-| `o_adj` | `float` |  | `avg_efficiency / Def_SOS` -- the strength-of-schedule adjustment factor. |
-| `usage` | `float` |  | `100 * TotPoss / (Team_Poss or 1)` -- the player's possession-usage percentage. |
-| `avg_efficiency` | `float` |  | The league/context average efficiency (`100` in every vendored jest call). |
-
-**Returns**
-
-`{"Adj_ORtg": float, "Adj_ORtgPlus": float, "Usage_Bonus": float, "SoS_Bonus": float}` -- keys kept TS-verbatim (see module docstring's naming-convention note).

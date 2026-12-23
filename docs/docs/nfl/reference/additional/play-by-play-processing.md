@@ -608,7 +608,7 @@ A one-row-per-player season-roster `DataFrame` with the documented schema. An em
 | `position` | String | Primary position as reported by NFL.com |
 | `depth_chart_position` | String | Position assigned on depth chart. Not always accurate! |
 | `jersey_number` | Int64 | Jersey number. Often useful for joins by name/team/jersey. |
-| `status` | String |  |
+| `status` | String | Player's roster status as reported by the NFL Shield API for the team and season. |
 | `full_name` | String | Full name as per NFL.com |
 | `first_name` | String | First name of player |
 | `last_name` | String | Last name of player |

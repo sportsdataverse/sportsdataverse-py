@@ -149,7 +149,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `lead_wp_before` | Float64 | Value of wp_before on the next play, used for sequence-aware derivations. |
 | `lead_pos_team2` | Float64 | Value of pos_team 2 plays ahead, used for sequence-aware derivations. |
 | `id` | Int64 | 247Sports referencing id for the recruit. |
-| `sequenceNumber` | Int64 |  |
+| `sequenceNumber` | Int64 | ESPN sequence number for the play within its game. |
 | `text` | String | Full play description. |
 | `awayScore` | Int64 | Away team's running score after the play -- ESPN's awayScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
 | `homeScore` | Int64 | Home team's running score after the play -- ESPN's homeScore with feed errors repaired (a score rises only on or right after a scoring play); when the repaired score still misses the header final and ESPN's scoring summary adds up to it, rebuilt from that summary. |
@@ -213,7 +213,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `drive.end.clock.displayValue` | String | ESPN's `end.clock.displayValue` field for the drive containing this play. |
 | `seasonType` | Int64 | ESPN season type for the game (2 = regular season, 3 = postseason). |
 | `week` | Int64 | Game week of the season. |
-| `status_type_completed` | Boolean |  |
+| `status_type_completed` | Boolean | True when the game's status is completed. |
 | `homeTeamId` | Int64 | ESPN's home-team Id for the game, stamped on every play. |
 | `awayTeamId` | Int64 | ESPN's away-team Id for the game, stamped on every play. |
 | `homeFinalScore` | Int64 | Final score of the home team from the ESPN game header, repeated on every play of the game; the processing step checks the running score at the last play against it. |
@@ -281,7 +281,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `down_4_end` | Boolean | True when it is 4th down at the end of the play. |
 | `td_check` | Boolean | Internal flag used while reconciling whether the play produced a touchdown. |
 | `forced_fumble` | Boolean | True when the defense forced a fumble on the play. |
-| `is_home` | Boolean |  |
+| `is_home` | Boolean | True when the possession team is the home team. |
 | `lag_HA_score_diff` | Float64 | Value of HA_score_diff on the previous play, used for sequence-aware derivations. |
 | `HA_score_diff` | Int64 | Home score minus away score for the play. |
 | `net_HA_score_pts` | Float64 | Net points the play added to the home-minus-away score margin. |
@@ -321,19 +321,19 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `kneel_down` | Boolean | Whether the play is an offensive kneel, from explicit kneel text plus an end-of-half TEAM-rush heuristic. |
 | `scrimmage_play` | Boolean | True when the play is a play from scrimmage rather than a special-teams or administrative row. |
 | `pos_score_diff_end` | Int64 | Score differential from the possessing team's perspective at the end of the play. |
-| `fumble_lost` | Boolean |  |
+| `fumble_lost` | Boolean | True when a fumble on the play was lost to the other team. |
 | `fumble_recovered` | Boolean | True when a fumble on the play was recovered. |
-| `field_goal_result` | String |  |
-| `extra_point_result` | String |  |
+| `field_goal_result` | String | Outcome of the field goal attempt on the play, `made` or `missed`. |
+| `extra_point_result` | String | Result of the extra point kick after the touchdown on the play: `good`, `blocked` or `failed`. Null when there was no kick or ESPN labels no kick on the play. |
 | `two_point_conv_result` | String | String result of the two-point conversion attempt: success, failure, or safety (touchback in the defensive end zone). |
-| `defensive_two_point_attempt` | Boolean |  |
-| `defensive_two_point_conv` | Boolean |  |
+| `defensive_two_point_attempt` | Boolean | True when the defense returned a conversion try for two points. Only successful returns are flagged, so it always equals `defensive_two_point_conv`. |
+| `defensive_two_point_conv` | Boolean | True when the defense scored two points on the opponent's conversion try. |
 | `yds_punted_source` | String | Provenance of yds_punted: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
 | `yds_kickoff_source` | String | Provenance of yds_kickoff: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
 | `yds_punt_return_source` | String | Provenance of yds_punt_return: "text" when the value was present before the special-teams derivation step (parsed from the play text, or set by a flag convention such as a blocked punt's 0), "derived" when that step filled it from field position, null when there is no value. |
 | `air_yardsToEndzone` | Float64 | Yards to the endzone at the catch spot, parsed from the 2025+ vendor catch-spot text; null before 2025 or when unresolvable. |
-| `air_yards` | Float64 |  |
-| `yards_after_catch` | Float64 |  |
+| `air_yards` | Float64 | Yards the pass traveled in the air relative to the line of scrimmage, negative when behind it. |
+| `yards_after_catch` | Float64 | Yards the receiver gained after catching the pass. |
 | `kickoff_return_player_name` | String | Name of the player returning the kickoff, when the play was returned. |
 | `punt_return_player_name` | String | Name of the player returning the punt, when the punt was returned. |
 | `xp_attempt` | Boolean | Whether an extra-point kick was attempted on the play. |
@@ -375,7 +375,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `new_down` | Int64 | Down after the play, including any penalty enforcement. |
 | `new_distance` | Int64 | Distance to go after the play, including any penalty enforcement. |
 | `under_2` | Boolean | Whether the play began with two minutes or less remaining in the half. |
-| `goal_to_go` | Boolean |  |
+| `goal_to_go` | Boolean | True when the play is a goal-to-go situation, with the goal line as the line to gain. |
 | `stopped_run` | Boolean | True on a rush (any play type the processor counts as a rush, not a kneel) that gained two or fewer yards; a rushing touchdown of one or two yards counts. |
 | `opportunity_run` | Boolean | True when a rush reached 4 yards -- the carries on which the blocking did its job. Matches cfbfastR's espn_cfb_15 definition. Assets published before the 2026-08 fix carry the inverted (4 yards or fewer) flag. |
 | `highlight_run` | Boolean | True when the rush gained 8 or more yards. |
@@ -402,7 +402,7 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `TFL_rush` | Boolean | True when the play was a tackle for loss on a rush play. |
 | `havoc` | Boolean | True when the defense disrupted the play: a pass breakup, tackle for loss, interception or forced fumble. |
 | `first_down_yards` | Boolean | Whether the play gained enough yardage to earn a first down. |
-| `first_down_penalty` | Boolean |  |
+| `first_down_penalty` | Boolean | True when the play produced a first down by penalty. |
 | `first_down_earned` | Boolean | Whether the play earned a first down, by yards or by penalty. |
 | `start.pos_team_spread` | Float64 | ESPN's `pos_team_spread` value for the play state at the start of the play. |
 | `start.elapsed_share` | Float64 | ESPN's `elapsed_share` value for the play state at the start of the play. |
@@ -471,13 +471,13 @@ A pandas copy of `pbp_df` plus: * `two_pt_wp` -- `prob_2pt * wp(pts=2) + (1 - pr
 | `home_wp_after_naive` | Float64 | End-of-play naive win probability mapped to the home team. |
 | `away_wp_after_naive` | Float64 | End-of-play naive win probability mapped to the away team. |
 | `wpa_naive` | Float64 | Win probability added on the play under the spread-free (naive) model. |
-| `cp` | Float64 |  |
+| `cp` | Float64 | Modeled probability that the pass is completed (0-1). |
 | `cp_game_state` | Float64 | Completion probability from the 8-feature game-state booster, scored on every pass play regardless of which model produced cp. On one scale across seasons, so use it (not cp) for anything summed or averaged; null on non-pass plays. |
 | `cp_model` | String | Which completion-probability booster scored cp on the play: "air_yards" (the 11-feature model, used where ESPN's play text gives a catch/target spot -- essentially 2025 onward) or "game_state" (the 8-feature model used everywhere else). The two are not on one scale, so group any cpoe aggregate by this column; null on non-pass plays. |
-| `cpoe` | Float64 |  |
+| `cpoe` | Float64 | Completion percentage over expected on the pass, in percentage points: 100 x (completion, 1 or 0, minus `cp`). |
 | `era` | Int64 |  |
-| `xpass` | Float64 |  |
-| `pass_oe` | Float64 |  |
+| `xpass` | Float64 | Modeled probability that the play is a pass (0-1). |
+| `pass_oe` | Float64 | Pass rate over expected on the play, in percentage points: 100 x (pass, 1 or 0, minus `xpass`). |
 | `drive_start` | Float64 | Yard line at which the drive began. |
 | `drive_stopped` | Boolean | True when the play ended the drive. |
 | `drive_play_index` | Int64 | Sequence number of the play within its drive. |

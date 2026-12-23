@@ -46,7 +46,7 @@ A league.
 | `last_message_text_map` | String |  |
 | `last_message_time` | Int64 | Time of the most recent league chat message, in epoch milliseconds (e.g., 1562011712227). |
 | `last_pinned_message_id` | String | Id of the most recently pinned message in the league chat, as a string. |
-| `last_read_id` | String |  |
+| `last_read_id` | String | Id of the last message marked as read in the league chat, as a string. |
 | `draft_id` | String | Sleeper draft id of the league's draft, as a string. |
 | `league_id` | String | Sleeper league id, as a string. |
 | `previous_league_id` | String | League id of the same league in the prior season, as a string; links seasons of a renewed league. |
@@ -272,10 +272,10 @@ All NFL players (large; fetch at most once per day). Most players have no gsis_i
 | `practice_participation` | String |  |
 | `injury_status` | String | Current injury designation (e.g. 'Questionable', 'Out'); null when healthy or unknown. |
 | `college` | String | College the player attended, as the source lists it. |
-| `search_first_name` | String |  |
+| `search_first_name` | String | Player's first name in lowercase, as a normalized form for searching. |
 | `rotowire_id` | String | RotoWire player id, as a string. |
 | `injury_notes` | String |  |
-| `search_full_name` | String |  |
+| `search_full_name` | String | Player's full name in lowercase with the spaces removed, as a normalized form for searching, such as gjkinne. |
 | `gsis_id` | String | NFL GSIS player id (e.g. '00-0035057'). Null for about two thirds of players, active ones included, so join nflverse data through the sleeper_id of load_nfl_ff_playerids() instead. |
 | `years_exp` | Int64 | Years of professional experience. |
 | `status` | String | Player status as the source lists it (e.g. 'Active', 'Inactive'). |
@@ -287,15 +287,15 @@ All NFL players (large; fetch at most once per day). Most players have no gsis_i
 | `search_rank` | Int64 |  |
 | `fantasy_data_id` | String | FantasyData player id, as a string. |
 | `espn_id` | String | ESPN athlete id, as a string. |
-| `sport` | String |  |
-| `search_last_name` | String |  |
+| `sport` | String | Sport code for the player record, in lowercase, such as nfl. |
+| `search_last_name` | String | Player's last name in lowercase, as a normalized form for searching. |
 | `competitions` | String |  |
-| `hashtag` | String |  |
+| `hashtag` | String | Hashtag for the player built from the lowercase full name, league, team code and jersey number, such as #gjkinne-NFL-FA-2. |
 | `stats_id` | String | STATS (Stats Perform) player id, as a string. |
 | `practice_description` | String |  |
 | `oddsjam_id` | String |  |
 | `full_name` | String | Player's full name as the source lists it. |
-| `fantasy_positions` | String |  |
+| `fantasy_positions` | String | Fantasy football positions listed for the player, as a JSON-stringified array of position abbreviations. |
 | `age` | Int64 | Player's age in years at capture (string), where the source lists it. |
 | `first_name` | String | Player's first name as the source lists it. |
 | `player_shard` | String |  |
@@ -351,7 +351,7 @@ Rosters in a league.
 | `players` | String | Stringified list of Sleeper player ids on the roster (starters, bench and reserve). |
 | `reserve` | String | Stringified list of Sleeper player ids placed in the roster's reserve (IR) slots; null when the slots are empty. |
 | `roster_id` | String | Roster number within the league, an integer slot that starts at 1 and is stored as text. |
-| `starters` | String |  |
+| `starters` | String | Stringified list of Sleeper player ids in the roster's starting lineup. |
 | `taxi` | String | Stringified list of Sleeper player ids on the roster's taxi squad; null when the league has no taxi squad or it is empty. |
 | `settings_fpts` | Int64 | Whole-number part of the fantasy points the roster has scored this season; combine with settings_fpts_decimal for the full total. |
 | `settings_fpts_against` | Int64 | Whole-number part of the fantasy points scored against the roster this season; combine with settings_fpts_against_decimal for the full total. |
@@ -489,7 +489,7 @@ Transactions for a week.
 | `type` | String | Transaction type (e.g. 'waiver', 'free_agent', 'trade'). |
 | `created` | Int64 | Time the transaction was created, as epoch milliseconds (e.g., 1536735185478). |
 | `leg` | Int64 | Leg of the season the transaction belongs to, as an integer; in Sleeper this is typically the week number (e.g., 1). |
-| `draft_picks` | String |  |
+| `draft_picks` | String | JSON-encoded list of the draft picks involved in the transaction. |
 | `creator` | String | Sleeper user id of the user who created the transaction, as a string (e.g., "457511950237696"). |
 | `transaction_id` | String | Sleeper transaction id, as a string. |
 | `adds` | String | JSON-encoded object mapping each added player id to the roster id that receives that player (e.g., {"3204": 2}). |
@@ -652,9 +652,9 @@ Leagues a user is in for a season.
 | `name` | String | Name, as reported by MFL but reordered into FirstName LastName instead of Last, First |
 | `company_id` | String |  |
 | `last_author_id` | String | Sleeper user id of the author of the most recent league chat message, as a string. |
-| `roster_positions` | String |  |
+| `roster_positions` | String | Roster slots in the league's lineup setup, as a JSON array string of position codes with one entry per slot. |
 | `last_message_time` | Int64 | Time of the most recent league chat message, as Unix epoch milliseconds. |
-| `last_read_id` | String |  |
+| `last_read_id` | String | Sleeper id of the last league chat message marked as read, as a string. |
 | `loser_bracket_overrides_id` | String |  |
 | `last_author_avatar` | String | Avatar image hash of the author of the most recent league chat message. |
 | `last_transaction_id` | String | Sleeper id of the league's most recent transaction (trade, waiver or free-agent move). |
@@ -674,7 +674,7 @@ Leagues a user is in for a season.
 | `settings_leg` | Int64 | Current week (leg) of the league season. |
 | `settings_max_keepers` | Int64 | Maximum number of players each team may keep between seasons. |
 | `settings_num_teams` | Int64 | Number of teams configured for the league. |
-| `settings_offseason_adds` | Int64 |  |
+| `settings_offseason_adds` | Int64 | Flag (1/0) for whether players can be added during the offseason. |
 | `settings_pick_trading` | Int64 | Flag (1/0) for whether draft picks can be traded. |
 | `settings_playoff_teams` | Int64 | Number of teams that qualify for the playoffs. |
 | `settings_playoff_week_start` | Int64 | Week in which the league playoffs begin. |
@@ -682,7 +682,7 @@ Leagues a user is in for a season.
 | `settings_reserve_allow_out` | Int64 | Flag (1/0) for whether players listed as out may occupy reserve slots. |
 | `settings_reserve_allow_sus` | Int64 | Flag (1/0) for whether suspended players may occupy reserve slots. |
 | `settings_reserve_slots` | Int64 | Number of reserve (injured) roster slots per team. |
-| `settings_start_week` | Int64 |  |
+| `settings_start_week` | Int64 | Week in which the league's season begins. |
 | `settings_taxi_allow_vets` | Int64 | Flag (1/0) for whether veteran players may be placed on the taxi squad. |
 | `settings_taxi_deadline` | Int64 |  |
 | `settings_taxi_slots` | Int64 | Number of taxi squad roster slots per team. |
@@ -691,7 +691,7 @@ Leagues a user is in for a season.
 | `settings_trade_review_days` | Int64 | Number of days a pending trade is held for review before processing. |
 | `settings_type` | Int64 |  |
 | `settings_waiver_budget` | Int64 | Free-agent acquisition budget each team starts with (e.g., 100). |
-| `settings_waiver_clear_days` | Int64 |  |
+| `settings_waiver_clear_days` | Int64 | Number of days a player stays on waivers before clearing. |
 | `settings_waiver_day_of_week` | Int64 |  |
 | `settings_waiver_type` | Int64 |  |
 | `settings_was_auto_archived` | Int64 | Flag (1/0) for whether the league was automatically archived. |
@@ -755,7 +755,7 @@ Leagues a user is in for a season.
 | `scoring_settings_bonus_rec_yd_100` | Float64 | Bonus fantasy points for a game with 100+ receiving yards. |
 | `scoring_settings_bonus_rush_yd_100` | Float64 | Bonus fantasy points for a game with 100+ rushing yards. |
 | `scoring_settings_bonus_pass_yd_400` | Float64 | Bonus fantasy points for a game with 400+ passing yards. |
-| `scoring_settings_blk_kick_ret_yd` | Float64 |  |
+| `scoring_settings_blk_kick_ret_yd` | Float64 | Fantasy points awarded per yard gained on a blocked kick return. |
 | `scoring_settings_sack_yd` | Float64 | Fantasy points awarded per yard lost by the opposing offense on sacks. |
 | `scoring_settings_pr_td` | Float64 | Fantasy points awarded per punt return touchdown. |
 | `scoring_settings_tkl_ast` | Float64 | Fantasy points awarded per assisted tackle. |
@@ -882,9 +882,9 @@ Playoff bracket.
 | `r` | Int64 | Playoff round number of the bracket matchup (1 = first round). |
 | `l` | Int64 | Roster id of the matchup loser; null until played. |
 | `w` | Int64 | Roster id of the matchup winner; null until played. |
-| `t1` | Int64 |  |
-| `t2` | Int64 |  |
-| `t2_from_w` | Int64 |  |
+| `t1` | Int64 | Roster id of the first team in the bracket matchup. |
+| `t2` | Int64 | Roster id of the second team in the bracket matchup. |
+| `t2_from_w` | Int64 | Matchup id (`m`) of the earlier bracket matchup whose winner fills the `t2` slot; null when the slot is not fed by a matchup winner. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -114,10 +114,10 @@ Per-skater frame: `player_id`, `season`, `top_speed`, `distance_km`, `speed_burs
 |---|---|---|
 | `player_id` | Int64 | Unique player identifier. |
 | `season` | Int64 | Season year (echoed from arg). |
-| `top_speed` | Float64 |  |
-| `distance_km` | Float64 |  |
+| `top_speed` | Float64 | Skater's top skating speed from the EDGE data, used as a component of `skating_value`. |
+| `distance_km` | Float64 | Distance the skater covered on the ice, in kilometers, used as a component of `skating_value`. |
 | `speed_bursts_20` | Float64 |  |
-| `oz_time_pct` | Float64 |  |
+| `oz_time_pct` | Float64 | Share of time spent in the offensive zone, as a fraction from 0 to 1, used as a component of `skating_value`. |
 | `skating_value` | Float64 | Weighted composite of the skating components, scored across all skaters in the input. With the default method it is the weighted mean z-score; with the percentile method it is the weighted mean percentile rank (0 to 1). It is 0.0 when no weighted components are present. |
 | `skating_value_rank` | Int64 | Ordinal rank of skating_value in descending order across the skaters in the input (1 = highest composite). It is null when no weighted components are present. |
 

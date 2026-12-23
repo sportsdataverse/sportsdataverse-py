@@ -201,7 +201,7 @@ View all PCL conferences.
 | `link` | String | API link to the game feed. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `has_wildcard` | Boolean | Whether the season has a wild card round. |
-| `name_short` | String |  |
+| `name_short` | String | Short name of the conference, such as PCL American. |
 | `league_id` | Int64 | League MLBAM ID. |
 | `league_link` | String | API link to the league. |
 | `sport_id` | Int64 | Sport MLBAM ID. |
@@ -248,7 +248,7 @@ View PCL conferences by conferenceId.
 | `link` | String | API link to the game feed. |
 | `abbreviation` | String | Short abbreviation. |
 | `has_wildcard` | Boolean | Whether the season has a wild card round. |
-| `name_short` | String |  |
+| `name_short` | String | Short name of the conference, such as PCL American. |
 | `league_id` | Int64 | League MLBAM ID. |
 | `league_link` | String | API link to the league. |
 | `sport_id` | Int64 | Sport MLBAM ID. |

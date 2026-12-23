@@ -220,19 +220,19 @@ Pull the gamecenter right-rail payload (in-game widgets).
 | col_name | type | description |
 |---|---|---|
 | `category` | String | Stat leader category. |
-| `away_value` | String |  |
-| `home_value` | String |  |
+| `away_value` | String | Away team's value for the statistic named in `category`, stored as text because the format varies by statistic: a count, a 0 to 1 share, or a pair such as 31/59. |
+| `home_value` | String | Home team's value for the statistic named in `category`, stored as text because the format varies by statistic: a count, a 0 to 1 share, or a pair such as 28/59. |
 
 **game_info**
 
 | col_name | type | description |
 |---|---|---|
-| `referees` | String |  |
-| `linesmen` | String |  |
-| `away_team_head_coach_default` | String |  |
-| `away_team_scratches` | String |  |
-| `home_team_head_coach_default` | String |  |
-| `home_team_scratches` | String |  |
+| `referees` | String | List of the referees assigned to the game, each entry holding the official's full name under `default`. |
+| `linesmen` | String | List of the linesmen assigned to the game, each entry holding the official's full name under `default`. |
+| `away_team_head_coach_default` | String | Full name of the away team's head coach, such as Kris Knoblauch. |
+| `away_team_scratches` | String | List of the away team's scratched players, those not dressed for the game, each with an NHL player `id`, `firstName` and `lastName`. |
+| `home_team_head_coach_default` | String | Full name of the home team's head coach, such as Paul Maurice. |
+| `home_team_scratches` | String | List of the home team's scratched players, those not dressed for the game, each with an NHL player `id`, `firstName` and `lastName`. |
 
 **linescore_by_period**
 
@@ -248,9 +248,9 @@ Pull the gamecenter right-rail payload (in-game widgets).
 
 | col_name | type | description |
 |---|---|---|
-| `away_team_wins` | Int64 |  |
-| `home_team_wins` | Int64 |  |
-| `needed_to_win` | Int64 |  |
+| `away_team_wins` | Int64 | Games the away team has won in the season series between the two teams. |
+| `home_team_wins` | Int64 | Games the home team has won in the season series between the two teams. |
+| `needed_to_win` | Int64 | Total wins a team needs to take the series, not the number still remaining, such as 4. |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
@@ -400,7 +400,7 @@ Pull the NHL standings.
 
 | col_name | type | description |
 |---|---|---|
-| `clinch_indicator` | String |  |
+| `clinch_indicator` | String | Letter code for the team's clinching status: x for a playoff berth, y for the division, z for the conference, p for the Presidents' Trophy and e for eliminated from the playoffs. |
 | `conference_abbrev` | String | Conference abbreviation. |
 | `conference_home_sequence` | Int64 | Team's rank within its conference based solely on home-game results in the NHL api-web standings. |
 | `conference_l10_sequence` | Int64 | Team's rank within its conference based on performance in the last 10 games played, as reported by the NHL api-web standings endpoint. |
@@ -427,7 +427,7 @@ Pull the NHL standings.
 | `home_goals_for` | Int64 | Total number of goals scored by the team in home games during the current season. |
 | `home_losses` | Int64 | Number of home games the team has lost. |
 | `home_ot_losses` | Int64 | Home overtime losses. |
-| `home_points` | Int64 |  |
+| `home_points` | Int64 | Standings points the team earned in home games, with two for each win and one for each overtime or shootout loss. |
 | `home_regulation_plus_ot_wins` | Int64 | Number of home wins achieved in regulation or overtime (excluding shootout decisions) in the current season. |
 | `home_regulation_wins` | Int64 | Number of home wins achieved in regulation time (within 60 minutes) in the current season. |
 | `home_ties` | Int64 | Number of home games the team has tied. |

@@ -445,10 +445,10 @@ Summary.
 | `scoring_type_name` | String | Machine-readable name of the scoring type for a scoring play (e.g., "touchdown"). |
 | `scoring_type_display_name` | String | Display name of the scoring type for a scoring play (e.g., "Touchdown"). |
 | `scoring_type_abbreviation` | String | Abbreviation of the scoring type for a scoring play (e.g., "TD"). |
-| `point_after_attempt_id` | Int64 |  |
-| `point_after_attempt_text` | String |  |
-| `point_after_attempt_abbreviation` | String |  |
-| `point_after_attempt_value` | Int64 |  |
+| `point_after_attempt_id` | Int64 | ESPN id for the type of point-after attempt that followed a touchdown, matching the wording in `point_after_attempt_text`. |
+| `point_after_attempt_text` | String | Type of point-after attempt that followed a touchdown, such as Extra Point Good or Two Point Pass. |
+| `point_after_attempt_abbreviation` | String | Short label for the type of point-after attempt, which can be the full wording, such as Extra Point Good. |
+| `point_after_attempt_value` | Int64 | Point value ESPN lists for the try after the touchdown: 1 for an extra point, 2 for a two-point conversion and 0 for no points. |
 
 **scoring_plays**
 
@@ -689,10 +689,10 @@ Conferences.
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String | Player short name (i.e. "F.Last") |
-| `is_conference` | Boolean |  |
+| `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 |  |
-| `depth` | Int64 |  |
-| `children_count` | Int64 |  |
+| `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |
+| `children_count` | Int64 | Number of groups directly beneath this one in the hierarchy, with 0 when there are none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

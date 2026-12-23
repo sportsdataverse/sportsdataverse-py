@@ -1,10 +1,116 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_la–nba_reml"
-sidebar_label: "Models and calculators: nba_la–nba_reml"
+title: "NBA — additional Python functions — Models and calculators: nba_four–nba_predict"
+sidebar_label: "Models and calculators: nba_four–nba_predict"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: nba_la–nba_reml — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_four–nba_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_la–nba_reml
+# NBA — additional Python functions — Models and calculators: nba_four–nba_predict
+
+### nba_four_factor_rapm {#nba_four_factor_rapm}
+
+`nba_four_factor_rapm(possessions: 'pl.DataFrame', *, alphas: 'np.ndarray | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+
+Four-factor RAPM: four independent ridge fits (efg/ftr/orbd/tov) on the SAME design.
+
+Each factor is regressed on the identical offense/defense design matrix,
+differing only in the per-possession response (`_FACTOR_RESPONSES`).
+Output mirrors the oracle's `RA_*__Off/__Def` layout. **DECISION 5/6/7**
+govern the response definitions.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `possessions` | `DataFrame` |  | Possession+lineup frame carrying team-level `fg2m, fg3m, ftm, oreb, tov` and the ten lineup columns. Must also carry a `points` column -- `~sportsdataverse.nba.nba_rapm.build_rapm_design` (invoked internally) requires it unconditionally even though none of the four factor responses use it. `offense_team_id` is NOT required here (unlike `nba_la_rapm`): none of the four factor responses need the offense-only shooter join. |
+| `alphas` | `ndarray \| None` | `None` | Optional RidgeCV alpha grid override, shared by all four factor fits. `None` (default) auto-selects `oracle_rapm_alphas` evaluated at the possession count -- the operative WP2 oracle schedule. |
+| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
+
+**Returns**
+
+Frame with `FOUR_FACTOR_SCHEMA` — `{factor}__off` / `{factor}__def` columns per factor, plus possession counts. Empty input → zero-row frame.
+
+| col_name | type | description |
+|---|---|---|
+| `player_id` | Int64 | Unique player identifier. |
+| `efg__off` | Float64 | Offensive shooting RAPM: the player's estimated effect on his team's points from field goals, per 100 possessions, from a ridge regression; higher is better. It is fit on field-goal points, not on effective field-goal percentage itself. |
+| `efg__def` | Float64 | Defensive shooting RAPM: the player's estimated effect on opponents' points from field goals, per 100 possessions, from a ridge regression, signed so that positive means the opponent scores fewer. It is fit on field-goal points, not on effective field-goal percentage itself. |
+| `ftr__off` | Float64 | Offensive free-throw RAPM: the player's estimated effect on his team's made free throws, per 100 possessions, from a ridge regression; higher is better. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
+| `ftr__def` | Float64 | Defensive free-throw RAPM: the player's estimated effect on opponents' made free throws, per 100 possessions, from a ridge regression, signed so that positive means the opponent makes fewer. It is fit on free throws made, not on free-throw rate (FTA/FGA). |
+| `orbd__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on the offensive-rebounding factor response, given as the coefficient × 100 (per 100 possessions); higher means a better offensive effect. |
+| `orbd__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponents' offensive-rebounding factor response, given as the negated coefficient × 100 (per 100 possessions); positive means the player limits opponent offensive rebounds. |
+| `tov__off` | Float64 | Ridge-regression (RAPM) estimate of the player's offensive impact on turnovers, fit on the negated turnover response and given as the coefficient × 100 (per 100 possessions); higher is better, so turnover-prone players score lower. |
+| `tov__def` | Float64 | Ridge-regression (RAPM) estimate of the player's defensive impact on opponent turnovers, per 100 possessions, signed so that higher is better; a higher value means the player forces more takeaways. |
+| `off_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on offense, taken as the column sum of the design matrix's offense columns. |
+| `def_poss` | Int64 | Number of possessions in the fitted sample on which the player was on the court on defense, taken as the column sum of the design matrix's defense columns. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_rapm_variants import nba_four_factor_rapm
+ff = nba_four_factor_rapm(season_poss)
+print(ff.sort("efg__off", descending=True).head())
+```
+
+### nba_in_game_win_prob {#nba_in_game_win_prob}
+
+`nba_in_game_win_prob(pbp: 'pl.DataFrame', pregame_home_prob: 'float', *, league_id: 'str' = '00', return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Per-play home win probability from the bundled in-game model.
+
+Scores `in_game_features` through the committed artifact
+(`sportsdataverse/nba/models/nba_in_game_wp.ubj` for NBA, `wnba_in_game_wp.ubj`
+for WNBA): a shallow monotone-constrained xgboost booster fit by
+`tools/models/nba_prediction/train_in_game_wp.py` (NBA on 2022, 2023 and 2025,
+held out on 2026; WNBA on 2021-2024, held out on 2025). Within the final minute
+the clock reaches the model only through `margin_per_sqrt_sec`, so at a fixed
+lead the probability moves toward the leader as time runs out. This is the raw
+model output: it never applies the game result. `nba_game_page.score_win_prob` sets the
+last play of a finished game to the result, and that settle step is small now but
+not always zero (the WNBA booster saturates near 0.99 for a lead of 5 or more).
+
+Gate note: the plan's concurrent oracle (stats.nba.com
+`winprobabilitypbp` HOME_PCT) is a dead endpoint, so this model is
+validated ONLY on realized-outcome calibration, not against a native WP
+feed. See the fixtures README + SDD ledger.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | Play-by-play for ONE game in the `load_nba_pbp` schema (`start_game_seconds_remaining`, `home_score`, `away_score`, `team_id`, `home_team_id`). |
+| `pregame_home_prob` | `float` |  | Pregame home win probability (e.g. from `win_prob_from_margin`). |
+| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League (selects the bundled artifact). |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per play: the `in_game_features` columns plus `home_win_prob`.
+
+| col_name | type | description |
+|---|---|---|
+| `score_diff` | Float64 | Home score minus away score at the play, in points; positive when the home team leads. |
+| `sec_left` | Float64 | Seconds remaining in regulation at the start of the play, taken from start_game_seconds_remaining and clipped at 0, so overtime plays count as 0 seconds left. |
+| `sqrt_sec_left` | Float64 | Square root of sec_left, the seconds remaining in regulation (overtime counts as 0). |
+| `pregame_logit` | Float64 | Log-odds of the pregame home win probability passed to the function, clipped to [1e-6, 1 - 1e-6] before the logit; the same constant on every row of the game. |
+| `home_has_ball` | Int64 | 1 when the play's event team is the home team, else 0; dead-ball plays and plays with no team are 0. |
+| `margin_per_sqrt_sec` | Float64 | Score margin over the time left, score_diff / sqrt(sec_left + 1): a fixed lead grows as the clock runs down. The basketball in-game boosters read the final minute only through this column. |
+| `sqrt_sec_left_60` | Float64 | Square root of the seconds left, floored at one minute (sqrt(max(sec_left, 60))): the clock the basketball in-game boosters read outside the final minute. |
+| `home_win_prob` | Float64 | Model-estimated probability (0 to 1) that the home team wins, scored per play from the bundled in-game model. This is the raw model output and does not apply the final game result. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ImportError` | If the bundled artifact is an xgboost `.ubj` and `xgboost` is not installed. |
+
+**Example**
+
+```python
+from sportsdataverse.nba.nba_game_predict import nba_in_game_win_prob
+from sportsdataverse.nba.nba_loaders import load_nba_pbp
+pbp = load_nba_pbp([2024]).filter(pl.col("game_id") == 401585828)
+wp = nba_in_game_win_prob(pbp, 0.62)
+```
 
 ### nba_la_rapm {#nba_la_rapm}
 
@@ -536,80 +642,4 @@ One row per input game (`home_team_id` / `away_team_id` in the ratings' id dtype
 from sportsdataverse.nba.nba_game_predict import nba_predict_games
 from sportsdataverse.nba.nba_team_ratings import nba_team_ratings
 preds = nba_predict_games(games, nba_team_ratings(2024))
-```
-
-### nba_reml_rapm {#nba_reml_rapm}
-
-`nba_reml_rapm(possessions: 'pl.DataFrame', prior: 'dict[int, tuple[float, float]]', *, penalty: 'str' = 'fixed', lambdas: 'tuple[float, float] | None' = None, league_id: 'str | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Season impact rating: RAPM shrunk toward a box prior, at a fixed league penalty or one chosen by REML.
-
-The posterior mean of a prior-informed RAPM (the same design and sign convention as
-`~sportsdataverse.nba.nba_rapm.nba_rapm` and `~sportsdataverse.nba.nba_adj_rapm.nba_adj_rapm`).
-The prior is used as given (no scale multiplier). Two penalty rules:
-
-* `penalty="fixed"` (the default): the league's adjusted-RAPM penalty,
-  `~sportsdataverse.nba.nba_adj_rapm.ADJ_RAPM_PENALTY` (NBA 3,728), on offense and defense.
-* `penalty="reml"`: one offense and one defense penalty chosen per call by restricted maximum
-  likelihood (`fit_reml_prior_ridge`). REML's penalty is the ratio of the per-possession noise to
-  how far players sit from their prior; with the v2 box prior it puts 90% of the weight on the prior on
-  offense and 81% on defense (possession-weighted), and offense reaches the upper bound in 2018, 2019
-  and 2023.
-
-Why fixed is the default: measured by `tools/fit_box_prior_v2.py` on NBA regular seasons 1998-2026
-with the v2 box prior, against today's `~sportsdataverse.nba.nba_adj_rapm.nba_adj_rapm` on the
-same held-out possessions, the fixed rule lowers the error by 1.64 bp of MSE (SE 0.10, better in all 29
-seasons) and by 1.43 bp after a mid-season cut date (2006-2026, SE 0.29, 17 of 21); REML by 0.73
-(SE 0.17, 22 of 29) and 1.03 (SE 0.49, 14 of 21). Head to head the fixed rule beats the REML pick by
-0.91 bp on held-out games (SE 0.14, 27 of 29 seasons). The 3,728 was cross-validated on these seasons for
-the previous-season SPM prior, so refitting it for the v2 prior is open. The cut-date test counts 2006+
-only (1998-2005 priors learn from later seasons); height and position come from one later index.
-
-Built for the box prior of `sportsdataverse.nba.nba_box_prior` (`o_prior` / `d_prior` of
-`~sportsdataverse.nba.nba_box_prior.apply_box_prior`), but any per-100 `(o, d)` prior works.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `possessions` | `DataFrame` |  | A possession+lineup frame (`points`, `off_player_1..5`, `def_player_1..5`). |
-| `prior` | `dict[int, tuple[float, float]]` |  | `{player_id: (o_prior, d_prior)}` per 100 possessions (`d` positive = good defense). A player absent from it gets `(0, 0)`: a league-average prior. |
-| `penalty` | `str` | `'fixed'` | `"fixed"` (the league's adjusted-RAPM penalty) or `"reml"` (chosen per call). |
-| `lambdas` | `tuple[float, float] \| None` | `None` | `(lambda_o, lambda_d)` to fit at; overrides `penalty`. |
-| `league_id` | `str \| None` | `None` | `"00"`, `"10"` or `"20"`: the league whose fixed penalty is used. `None` reads it from the `game_id` prefix (NBA without one). |
-| `return_as_pandas` | `bool` | `False` | Return a `pandas.DataFrame` instead of polars. |
-
-**Returns**
-
-One row per player, columns `REML_RAPM_SCHEMA`: `o_reml_rapm` / `d_reml_rapm` / `reml_rapm` (per 100, `d` positive = good defense, `reml_rapm = o + d`), the prior used (`o_box_prior` / `d_box_prior`: whatever `prior` held, the box prior or another), the weight of a player's own prior in his posterior mean (`o_prior_weight` / `d_prior_weight`, 0 to 1; see `RemlFit`), possession counts, and the chosen penalties (`lambda_o` / `lambda_d`, the same on every row). Zero rows with that schema when no possession has a full lineup.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA stats person id. |
-| `o_reml_rapm` | Float64 | Offensive season impact per 100: the posterior mean of RAPM shrunk toward the prior at lambda_o (the league fixed penalty by default, REML with penalty="reml", or the lambdas= given). |
-| `d_reml_rapm` | Float64 | Defensive season impact per 100 (positive = good defense) at lambda_d (the league fixed penalty by default, REML with penalty="reml", or the lambdas= given). |
-| `reml_rapm` | Float64 | o_reml_rapm + d_reml_rapm. |
-| `o_box_prior` | Float64 | The offensive prior the rating shrank toward (per 100; the box prior v2 when built by tools/fit_box_prior_v2.py). |
-| `d_box_prior` | Float64 | The defensive prior the rating shrank toward (per 100, positive = good defense). |
-| `o_prior_weight` | Float64 | Weight of the player's own offensive prior in their posterior mean, 0 to 1 (diagonal of M^-1 diag(lambda)). |
-| `d_prior_weight` | Float64 | Weight of the player's own defensive prior in their posterior mean, 0 to 1. |
-| `off_poss` | Int64 | Offensive possessions in the fit. |
-| `def_poss` | Int64 | Defensive possessions in the fit. |
-| `lambda_o` | Float64 | Offense penalty the fit used (points-per-possession scale; ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row). |
-| `lambda_d` | Float64 | Defense penalty the fit used (ADJ_RAPM_PENALTY by default, REML with penalty="reml", or the lambdas= given; the same on every row). |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If `penalty` is not `"fixed"` or `"reml"`. |
-
-**Example**
-
-```python
-from sportsdataverse.nba import nba_reml_rapm
-prior = {r["player_id"]: (r["o_prior"], r["d_prior"]) for r in priors.iter_rows(named=True)}
-rating = nba_reml_rapm(possessions, prior)  # fixed penalty
-by_reml = nba_reml_rapm(possessions, prior, penalty="reml")
-print(rating.sort("reml_rapm", descending=True).head())
 ```

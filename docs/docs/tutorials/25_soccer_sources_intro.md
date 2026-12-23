@@ -25,7 +25,7 @@ pip install "sportsdataverse[all]" matplotlib
 |---|---|
 | Expected goals for MLS, NWSL and USL teams | [`asa_teams_xgoals`](../soccer/reference/asa.md#asa_teams_xgoals) |
 | Player value and MLS salaries | [`asa_players_goals_added`](../soccer/reference/asa.md#asa_players_goals_added), [`asa_players_salaries`](../soccer/reference/asa.md#asa_players_salaries) |
-| Champions League tables and matches | [`uefa_standings`](../soccer/reference/uefa/other-2.md#uefa_standings), [`uefa_matches`](../soccer/reference/uefa/other.md#uefa_matches) |
+| Champions League tables and matches | [`uefa_standings`](../soccer/reference/uefa/other-3.md#uefa_standings), [`uefa_matches`](../soccer/reference/uefa/other-2.md#uefa_matches) |
 | Transfers and market values | [`load_soccer_transfermarkt_transfers`](../soccer/reference/additional.md#load_soccer_transfermarkt_transfers), [`load_soccer_transfermarkt_player_valuations`](../soccer/reference/additional.md#load_soccer_transfermarkt_player_valuations) |
 | Results and odds for European leagues | [`football_data_league_season`](../soccer/reference/football_data.md#football_data_league_season) |
 

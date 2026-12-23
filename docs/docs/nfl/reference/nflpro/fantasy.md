@@ -43,11 +43,11 @@ GET /api/secured/stats/fantasy/season — one row per player for the season — 
 | `gp` | Int64 | Games played in the season (and season type) -- the denominator of every `*_pg` per-game column. |
 | `gs` | Int64 | Games started in the season. |
 | `o_snap` | Int64 | Offensive snaps played. |
-| `o_snap3rd` | Int64 |  |
+| `o_snap3rd` | Int64 | Offensive snaps the player played on third down. |
 | `o_tm_snap` | Int64 | Offensive snaps the player's team played; the denominator of pt_pct. |
 | `o_snap_pg` | Float64 | Offensive snaps per game (o_snap / gp). |
 | `pt_pct` | Float64 | Playing-time share: offensive snaps played over the team's offensive snaps (o_snap / o_tm_snap). |
-| `pt_pct3rd` | Float64 |  |
+| `pt_pct3rd` | Float64 | Third-down playing-time share as a fraction from 0 to 1: the player's third-down offensive snaps over the team's third-down offensive snaps. |
 | `pass_cmp` | Int64 | Pass completions. |
 | `pass_att` | Int64 | Pass attempts, season total. |
 | `pass_yd` | Int64 | Passing yards, season total. |
@@ -284,11 +284,11 @@ GET /api/secured/stats/fantasy/game — one row per player-game — fantasy scor
 | `final_score` | String | Final score as 'own-opponent' (e.g. '19-32' for a 32-19 loss). |
 | `game_result` | String | Result from the player's team's side: 'W', 'L' or 'T'. |
 | `o_snap` | Int64 | Offensive snaps played. |
-| `o_snap3rd` | Int64 |  |
+| `o_snap3rd` | Int64 | Offensive snaps played on third down. |
 | `o_tm_snap` | Int64 | Offensive snaps the player's team played; the denominator of pt_pct. |
 | `o_snap_pg` | Int64 | Offensive snaps per game (o_snap / gp). |
 | `pt_pct` | Float64 | Playing-time share: offensive snaps played over the team's offensive snaps (o_snap / o_tm_snap). |
-| `pt_pct3rd` | Float64 |  |
+| `pt_pct3rd` | Float64 | Third-down playing-time share as a fraction from 0 to 1: third-down offensive snaps played over the team's third-down offensive snaps. |
 | `pass_cmp` | Int64 | Pass completions. |
 | `pass_att` | Int64 | Pass attempts in the game. |
 | `pass_yd` | Int64 | Passing yards in the game. |

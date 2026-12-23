@@ -105,7 +105,7 @@ A polars (or pandas) `DataFrame`, one row per play (empty frame if the game has 
 | `playDeleted` | Boolean | Indicates whether this play record has been marked as deleted or voided. |
 | `playDescription` | String | Official text description of the play as provided by the NFL. |
 | `playDescriptionWithJerseyNumbers` | String | Play description text augmented with player jersey numbers for participant identification. |
-| `playId` | Int64 |  |
+| `playId` | Int64 | NFL.com (`api.nfl.com`) identifier for the play. |
 | `playStats` | List | Internal NFL stat identifier linking this play to associated statistical records. |
 | `playType` | String | Categorical classification of the play type (e.g., PASS, RUSH, PUNT, KICKOFF). |
 | `prePlayByPlay` | String | Narrative text describing the game situation or setup immediately before this play. |
@@ -294,7 +294,7 @@ A polars (or pandas) `DataFrame`, one row per game.
 | `time` | String | Time at start of play provided in string format as minutes:seconds remaining in the quarter. |
 | `gameType` | String |  |
 | `international` | Boolean | Boolean flag indicating whether this game is designated as an international (outside the United States) game. |
-| `neutralSite` | Boolean |  |
+| `neutralSite` | Boolean | True when the game is played at a neutral site rather than at either team's home venue. |
 | `season` | Int64 | 4 digit number indicating to which season(s) the specified timeframe belongs to. |
 | `seasonType` | String | Phase of the season in which this game takes place (e.g., 'REG', 'POST', 'PRE'). |
 | `status` | String | Game status label as returned by api.nfl.com (e.g., "SCHEDULED"). |

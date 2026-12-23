@@ -13,7 +13,7 @@ _frames = functools.lru_cache(maxsize=None)(gen._frames)
 
 @functools.lru_cache(maxsize=1)
 def _written() -> dict:
-    """Every ``(schema, section, column)`` this generator covers, with the text the docs render."""
+    """Every blank G League cell with its own text, ``{(schema, section, column): text}``."""
     out = {}
     for path in sorted((gen._ROOT / "tools/codegen/schemas" / gen.BUCKET).glob("*.yaml")):
         doc = yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -30,9 +30,10 @@ def _written() -> dict:
 def test_committed_text_is_what_the_generator_writes():
     rows = [{"schema": s, "section": sec, "col": col} for s, sec, col in _written()]
     out, skipped = gen.compose(rows)
-    assert len(rows) == 3798 and not skipped
+    # The rest have no rule here: they were written one by one from the captures and sit in the same blocks.
+    assert (len(rows) - sum(skipped.values()), sum(skipped.values())) == (3798, 452)
     committed = generate._manual_col_descs()
-    assert {k: committed[k] for k in out} == out
+    assert {k: {c: committed[k].get(c) for c in out[k]} for k in out} == out
 
 
 def test_team_game_log_record_is_a_running_total():

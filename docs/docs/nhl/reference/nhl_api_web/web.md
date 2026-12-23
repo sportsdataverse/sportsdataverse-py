@@ -27,12 +27,12 @@ Pull the play-by-play feed for one NHL game.
 |---|---|---|
 | `event_id` | Int64 | ESPN event id (echoed from arg). |
 | `time_in_period` | String | Time elapsed in the period when the shot occurred. |
-| `time_remaining` | String |  |
+| `time_remaining` | String | Time left in the current period when the play event occurred, as MM:SS counting down, such as 14:15. |
 | `situation_code` | String |  |
 | `home_team_defending_side` | String | Ice end ('left' or 'right') that the home team is defending in the current period, used to orient x/y coordinates in the NHL api-web play-by-play feed. |
 | `type_code` | Int64 | Numeric event-type code identifying the category of play (e.g., goal, shot, hit, penalty, faceoff) in the NHL api-web play-by-play feed. |
 | `type_desc_key` | String | String key describing the event type category (e.g., 'goal', 'shot-on-goal', 'hit', 'faceoff') in the NHL api-web play-by-play feed. |
-| `sort_order` | Int64 |  |
+| `sort_order` | Int64 | Integer that orders the play events within the game, with lower values earlier; values are not necessarily consecutive. |
 | `period_descriptor_number` | Int64 | Period number. |
 | `period_descriptor_period_type` | String | Period type (e.g., REG, OT). |
 | `period_descriptor_max_regulation_periods` | Int64 | Maximum number of regulation periods. |
