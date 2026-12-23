@@ -26,21 +26,27 @@ metric        ``once``                               ``refit``
 ``net_on``    on-court net rating: no model, so both columns are the same number (the control)
 ============  =====================================  ==============================================
 
-Usage::
+Usage, with ``D`` the folder holding the sibling data repos, ``R`` one with the published possession files
+(``R/nba``, ``R/wnba``) and ``O`` a scratch folder for player files::
 
-    python tools/check_refit_reliability.py run --league nba --seasons 2019 --data <folder of sibling repos>
-    python tools/check_refit_reliability.py run --league nba --seasons 2025 2026 --data <...> --score
-    python tools/check_refit_reliability.py report --write
+    python tools/check_refit_reliability.py run --league nba --seasons 2019 --data D --released R --out O
+    python tools/check_refit_reliability.py run --league nba --seasons 2019 --data D --released R --out O --producers
+    python tools/check_refit_reliability.py report --out O --write
+    python tools/check_refit_reliability.py run --league nba --seasons 2025 2026 --data D --released R --out O --score
 
-``--score`` is needed for the two test seasons (2025 and 2026) and refuses a league already scored.
+``--score`` is needed for the two test seasons (2025 and 2026). It refuses a league already scored, and one whose
+earlier results are not committed.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
+import inspect
 import json
 import math
+import subprocess
 import sys
 import time
 from dataclasses import dataclass
@@ -76,15 +82,38 @@ DEF = [f"def_player_{i}" for i in range(1, 6)]
 ERAS: dict[str, list[tuple[int, str]]] = {
     "nba": [(1997, "1997-2015 quarter-box lineups"), (2016, "2016-2026 rotation lineups")],
     "wnba": [(1997, "1997-2005"), (2006, "2006-2026")],
-    "mbb": [(2011, "2011-2015"), (2016, "2016-2019"), (2020, "2020-2026")],
-    "wbb": [(2011, "2011-2015"), (2016, "2016-2019"), (2020, "2020-2026")],
+    "mbb": [(2003, "2003-2010"), (2011, "2011-2015"), (2016, "2016-2019"), (2020, "2020-2026")],
+    "wbb": [(2004, "2004-2010"), (2011, "2011-2015"), (2016, "2016-2019"), (2020, "2020-2026")],
 }
+#: stats.nba.com and stats.wnba.com give no location for 19-36% of shots before 2011.
+SHOT_ERAS = [(1997, "1997-2010 a fifth or more of shots unlocated"), (2011, "2011-2026 all shots located")]
+#: Everything the report must answer for, so that a cell nobody fitted still gets a row and a reason.
+SIDES = ("off", "def", "total")
+FACTOR_PARTS = tuple(f"{s}_{f}" for s in "od" for f in ("efg", "tov", "orb", "ftr", "other"))
+COLLEGE_PARTS: dict[str, tuple[str, ...]] = {
+    "rapm": SIDES,
+    "net_on": ("total",),
+    "shooter": ("total",),
+    "placebo_rapm": SIDES,
+    "placebo_shooter": ("total",),
+}
+PRO_PARTS = COLLEGE_PARTS | {
+    "spm": SIDES,
+    "adj_rapm": SIDES,
+    "reml_rapm": SIDES,
+    "factor": FACTOR_PARTS,
+    "war": ("total",),
+}
+PROVIDER = {"nba": "NBA Stats", "wnba": "NBA Stats", "mbb": "NCAA", "wbb": "NCAA"}
+ESPN_SHOTS_FROM = {"nba": 2002, "wnba": 2002, "mbb": 2003, "wbb": 2004}
+NCAA_SHOTS_FROM = 2019
 KEYS = ["league", "provider", "season", "split", "metric", "part"]
 
 
-def era(league: str, season: int) -> str:
-    """The era a season belongs to."""
-    return [name for first, name in ERAS[league] if season >= first][-1]
+def era(league: str, season: int, metric: str = "", provider: str = "") -> str:
+    """The era a season belongs to (the official shot files break in another year than the lineups)."""
+    shots = "shooter" in metric and provider == "NBA Stats"
+    return [name for first, name in (SHOT_ERAS if shots else ERAS[league]) if season >= first][-1]
 
 
 def alternate(games: list[Any], seed: int | None = None) -> dict[Any, int]:
@@ -579,7 +608,11 @@ def _bins(expr: pl.Expr) -> pl.Expr:
 
 
 def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFrame | None:
-    """``game_id, player_id, made, cell``: field goals only, ``cell`` the location / value cell of the table."""
+    """``game_id, game_date, player_id, made, cell``: field goals, ``cell`` the league table's location / value cell.
+
+    Pro shots are regular season only. College files have no season type, so every game held is in, and no date,
+    so ``game_date`` is null there and games go in id order.
+    """
     if provider == "ESPN":
         repo = {
             "nba": "hoopR-dev/hoopR-nba-data", "wnba": "wehoop-dev/wehoop-wnba-data",
@@ -588,7 +621,15 @@ def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFr
         path = data / repo / league / f"shots/parquet/shots_{season}.parquet"
         if not path.exists():
             return None
-        s = pl.read_parquet(path)
+        s = pl.read_parquet(path).with_columns(
+            pl.col("game_id").cast(pl.Int64), pl.lit(None, pl.Utf8).alias("game_date")
+        )
+        if league in LEAGUE_ID:
+            games = pl.read_parquet(data / repo / league / f"schedules/parquet/{league}_schedule_{season}.parquet")
+            games = games.filter(pl.col("season_type") == 2).select(
+                pl.col("game_id").cast(pl.Int64), pl.col("game_date").cast(pl.Utf8).str.slice(0, 10)
+            )
+            s = s.drop("game_date").join(games.unique("game_id"), on="game_id", how="inner", validate="m:1")
         s = s.filter(~pl.col("type_text").str.contains(r"(?i)free\s*throw") & pl.col("athlete_id_1").is_not_null())
         kind = pl.col("type_text").str.to_lowercase()
         family = pl.when(kind.str.contains("dunk")).then(pl.lit("dunk")).when(kind.str.contains("lay")).then(
@@ -601,6 +642,7 @@ def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFr
             cell = pl.concat_str(family, pl.col("score_value").cast(pl.Utf8), separator="|")
         return s.select(
             "game_id",
+            "game_date",
             pl.col("athlete_id_1").alias("player_id"),
             pl.col("scoring_play").alias("made"),
             cell.alias("cell"),
@@ -608,9 +650,16 @@ def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFr
     if league in ("nba", "wnba"):
         path = _pro_root(data, league) / f"shots/parquet/shots_{season}.parquet"
         s = _regular(pl.read_parquet(path)).drop_nulls(["shot_distance", "shot_value", "shot_result"])
-        cell = pl.concat_str(pl.col("shot_value").cast(pl.Utf8), _bins(pl.col("shot_distance")), separator="|")
+        logs = _pro_root(data, league) / f"player_game_logs/parquet/player_game_logs_{season}.parquet"
+        dates = _regular(pl.read_parquet(logs)).select("game_id", pl.col("game_date").cast(pl.Utf8).str.slice(0, 10))
+        s = s.drop("game_date", strict=False).join(dates.unique("game_id"), on="game_id", how="left", validate="m:1")
+        # a shot with no location is filed at (0, 0), distance 0: not a shot at the rim
+        lost = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0) & pl.lit(season < 2011)
+        place = pl.when(lost).then(pl.lit("unlocated")).otherwise(_bins(pl.col("shot_distance")))
+        cell = pl.concat_str(pl.col("shot_value").cast(pl.Utf8), place, separator="|")
         return s.select(
             "game_id",
+            "game_date",
             pl.col("person_id").alias("player_id"),
             (pl.col("shot_result") == "Made").alias("made"),
             cell.alias("cell"),
@@ -621,8 +670,12 @@ def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFr
         return None
     s = pl.read_parquet(path).drop_nulls(["shooter_player_id", "made", "shot_zone"])
     cell = pl.concat_str(pl.col("shot_zone"), pl.col("point_value").cast(pl.Utf8), separator="|")
-    return s.select("contest_id", pl.col("shooter_player_id").alias("player_id"), "made", cell.alias("cell")).rename(
-        {"contest_id": "game_id"}
+    return s.select(
+        pl.col("contest_id").alias("game_id"),
+        pl.lit(None, pl.Utf8).alias("game_date"),
+        pl.col("shooter_player_id").alias("player_id"),
+        "made",
+        cell.alias("cell"),
     )
 
 
@@ -648,7 +701,8 @@ def talent(shots: pl.DataFrame, table: pl.DataFrame, k: float, value: str = "mad
 def shot_season(shots: pl.DataFrame, league: str, provider: str, season: int, seed: int | None = None) -> pl.DataFrame:
     """Shooter talent and its placebo (makes drawn from the league table) for one season and split."""
     shots = shots.with_columns(pl.col("made").cast(pl.Float64), pl.col("game_id").cast(pl.Int64))
-    half = alternate(shots.select("game_id").unique().sort("game_id")["game_id"].to_list(), seed)
+    order = shots.select("game_id", "game_date").unique().sort("game_date", "game_id")
+    half = alternate(order["game_id"].to_list(), seed)
     s = shots.with_columns(pl.col("game_id").replace_strict(half, return_dtype=pl.Int64).alias("_h"))
 
     def rate(df: pl.DataFrame, value: str) -> pl.DataFrame:
@@ -741,10 +795,116 @@ def summarize(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
         k = dict(zip(KEYS, key, strict=True))
         floor = min_sample(str(k["league"]), str(k["metric"]))
         kept = g.filter(pl.min_horizontal("poss_0", "poss_1") >= floor).sort("player_id")
-        res = compare(kept.select(cols).to_numpy(), n_boot if k["split"] == "alternate" else 2)
+        main = k["split"] == "alternate"
+        res = compare(kept.select(cols).to_numpy(), n_boot if main else 2)
         everyone = paired_r(g.select(cols).to_numpy()) if g.height > 2 else (float("nan"),) * 2
         res |= {"r_once_all": float(everyone[0]), "r_refit_all": float(everyone[1]), "players_all": g.height}
-        rows.append(k | {"era": era(str(k["league"]), int(k["season"]))} | res | {"moved": moved(res)})
+        # what two halves of this reliability say about the full season (Spearman-Brown)
+        res |= {f"{c}_full": 2 * res[c] / (1 + res[c]) if res[c] > -1 else float("nan") for c in ("r_once", "r_refit")}
+        res["moved"] = moved(res)
+        if not main:  # a random split is a point: only the main split is resampled
+            res |= dict.fromkeys(("refit_lo", "refit_hi", "change_lo", "change_hi", "moved"))
+        status = "tested" if res["players"] >= 20 else "no data: under 20 players over the minimum"
+        name = era(str(k["league"]), int(k["season"]), str(k["metric"]), str(k["provider"]))
+        rows.append(k | {"era": name} | res | {"status": status})
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def missing_reason(league: str, provider: str, season: int, metric: str) -> str:
+    """Why a cell of the grid has no number: what the source lacks, else that it was not run."""
+    if provider == "ESPN" and "shooter" not in metric:
+        return "no data: ESPN files carry no lineups"
+    if "shooter" in metric:
+        first = {"ESPN": ESPN_SHOTS_FROM[league], "NCAA": NCAA_SHOTS_FROM}.get(provider, 1997)
+        if season < first:
+            return f"no data: {provider} shots start in {first}"
+    elif league not in LEAGUE_ID and season <= 2010:
+        return "no data: possessions start in 2010, with player ids matched on under 5% of them"
+    elif metric in ("adj_rapm", "war") and season == 1997:
+        return "no data: no earlier season to build the prior from"
+    return "not tested: not scored yet" if season >= TEST_SEASONS[0] else "not tested: not fitted"
+
+
+def fill_grid(summary: pl.DataFrame) -> pl.DataFrame:
+    """The main split over every league, provider, season, metric and part: a number, or why there is none."""
+    grid = [
+        {"league": lg, "provider": p, "season": y, "split": "alternate", "metric": m, "part": x}
+        for lg in ERAS
+        for p in (PROVIDER[lg], "ESPN")
+        for y in range(ERAS[lg][0][0], TEST_SEASONS[-1] + 1)
+        for m, parts in (PRO_PARTS if lg in LEAGUE_ID else COLLEGE_PARTS).items()
+        for x in parts
+    ]
+    full = pl.DataFrame(grid)
+    extra = summary.filter(pl.col("split") == "alternate").join(full, on=KEYS, how="anti")
+    if extra.height:
+        raise ValueError(f"the grid lacks fitted cells: {extra.select(KEYS).unique(['metric', 'part']).rows()[:5]}")
+    out = pl.concat([summary, full.join(summary, on=KEYS, how="anti")], how="diagonal")
+    fill = [
+        r["status"] or missing_reason(r["league"], r["provider"], r["season"], r["metric"])
+        for r in out.select("status", *KEYS).iter_rows(named=True)
+    ]
+    eras = [era(r["league"], r["season"], r["metric"], r["provider"]) for r in out.select(KEYS).iter_rows(named=True)]
+    return out.with_columns(pl.Series("status", fill), pl.Series("era", eras)).sort(KEYS)
+
+
+def gate_in_use(league: str, metric: str, part: str) -> tuple[float, str] | None:
+    """The sample a published rank needs, and what it counts; None for a metric with no such minimum."""
+    if metric == "factor":
+        return (400.0 if league == "nba" else 200.0), "offense + defense"
+    if metric in ("rapm", "spm", "adj_rapm", "reml_rapm") and (metric == "rapm" or league in LEAGUE_ID):
+        key, unit = {"off": ("off_rtg_on", "offense"), "def": ("def_rtg_on", "defense")}.get(
+            part, ("net_rtg_on", "offense + defense")
+        )
+        return float(ON_OFF_MIN_N[league][key]), unit
+    return None
+
+
+def minimums(curve: pl.DataFrame) -> pl.DataFrame:
+    """The published minimum of each ranked metric beside the sample at which its refit reliability is one half.
+
+    ``r_at_minimum`` is ``n / (n + half_signal)`` at the minimum. ``half_signal`` is in the minimum's own unit: a
+    four-factor part is measured on one side's possessions and its minimum counts both, so it is doubled.
+    """
+    rows = []
+    for r in curve.iter_rows(named=True):
+        use = gate_in_use(r["league"], r["metric"], r["part"])
+        if use is None:
+            continue
+        m = r["half_signal_n"] * (2 if r["metric"] == "factor" else 1)
+        ok = m is not None and math.isfinite(m)
+        rows.append(
+            {k: r[k] for k in ("league", "provider", "era", "span", "metric", "part")}
+            | {
+                "minimum": use[0],
+                "unit": use[1],
+                "half_signal": m,
+                "r_at_minimum": use[0] / (use[0] + m) if ok else 0.0,
+            }
+        )
+    return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def checks(summary: pl.DataFrame, war: pl.DataFrame) -> pl.DataFrame:
+    """The two pass / fail rules: no signal in the placebo in any era, and the WAR range wide enough."""
+    s = summary.filter((pl.col("split") == "alternate") & pl.col("metric").str.starts_with("placebo"))
+    s = s.filter(pl.col("status") == "tested")
+    rows = []
+    for key, g in s.group_by("league", "provider", "metric", "part", "era", maintain_order=True):
+        v = float(g["r_refit"].median())
+        lg, provider, metric, part, name = key
+        rows.append(
+            {"check": "placebo", "league": lg, "provider": provider, "metric": metric, "part": part, "era": name}
+            | {"seasons": g.height, "value": v, "result": "pass" if abs(v) <= 0.10 else "fail"}
+        )
+    for lg in LEAGUE_ID:
+        w = war.filter((pl.col("league") == lg) & pl.col("season").is_in(TEST_SEASONS))["refit_coverage"].to_list()
+        low = [x < 0.85 for x in w]
+        result = "not scored" if len(w) < 2 else "too narrow" if all(low) else "unclear" if any(low) else "pass"
+        rows.append(
+            {"check": "war range", "league": lg, "provider": PROVIDER[lg], "metric": "war", "part": "total"}
+            | {"era": "test seasons", "seasons": len(w), "value": max(w) if w else None, "result": result}
+        )
     return pl.DataFrame(rows, infer_schema_length=None)
 
 
@@ -761,10 +921,10 @@ def curves(players: pl.DataFrame, bins: int = 12, min_bin: int = 30) -> pl.DataF
         .then(pl.lit("test"))
         .otherwise(pl.lit("through 2024"))
         .alias("span"),
-        pl.struct("league", "season")
-        .map_elements(lambda s: era(s["league"], s["season"]), return_dtype=pl.Utf8)
-        .alias("era"),
     ).filter(pl.col("g") >= 25)
+    names = d.select("league", "season", "metric", "provider").unique()
+    names = names.with_columns(pl.Series("era", [era(*r) for r in names.iter_rows()], dtype=pl.Utf8))
+    d = d.join(names, on=["league", "season", "metric", "provider"], how="left", validate="m:1")
     d = d.with_columns(
         (pl.col(c) - pl.col(c).mean().over("league", "provider", "season", "metric", "part")).alias(c)
         for c in ("refit_0", "refit_1")
@@ -798,9 +958,11 @@ def war_coverage(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
     for (league, season), g in d.group_by("league", "season", maintain_order=True):
         g = g.filter(pl.min_horizontal("poss_0", "poss_1") >= min_sample(str(league), "war"))
         g = g.drop_nulls(["se_0", "se_1", "se_once_0", "se_once_1"]).sort("player_id")
-        if g.height < 20:
-            continue
         row = {"league": league, "season": season, "players": g.height}
+        if g.height < 20:
+            rows.append(row | {"status": "no data: under 20 players over the minimum"})
+            continue
+        row["status"] = "tested"
         for name, v, se in (("refit", "refit", "se"), ("fixed_rating", "once", "se_once")):
             z = ((g[f"{v}_0"] - g[f"{v}_1"]) / (g[f"{se}_0"] ** 2 + g[f"{se}_1"] ** 2).sqrt()).to_numpy()
             ok = (np.abs(z) <= Z90).astype(float)
@@ -814,23 +976,29 @@ def war_coverage(players: pl.DataFrame, n_boot: int = N_BOOT) -> pl.DataFrame:
 
 def verdicts(summary: pl.DataFrame) -> pl.DataFrame:
     """One verdict per league, provider, metric and part from the two test seasons, beside the earlier ones."""
-    s = summary.filter(pl.col("split") == "alternate")
     by = ["league", "provider", "metric", "part"]
     rows = []
-    for key, g in s.group_by(by, maintain_order=True):
-        t = {r["season"]: r for r in g.iter_rows(named=True)}
-        early = g.filter(pl.col("season") < TEST_SEASONS[0])
-        a, b = (t.get(y) for y in TEST_SEASONS)
+    for key, g in summary.group_by(by, maintain_order=True):
+        main = {r["season"]: r for r in g.filter(pl.col("split") == "alternate").iter_rows(named=True)}
+        other = g.filter(pl.col("split") != "alternate")
+        early = g.filter(
+            (pl.col("split") == "alternate") & (pl.col("season") < TEST_SEASONS[0]) & (pl.col("status") == "tested")
+        )
+        a, b = (main[y] for y in TEST_SEASONS)
+        blank = next((r["status"] for r in (a, b) if r["status"] != "tested"), None)
+        row = dict(zip(by, key, strict=True)) | {"verdict": blank or verdict(a, b)}
+        for y in TEST_SEASONS:
+            row |= {
+                f"{c}_{y}": main[y][c] for c in ("players", "r_once", "r_refit", "change", "change_lo", "change_hi")
+            }
+            splits = other.filter(pl.col("season") == y)["change"]
+            row |= {f"random_splits_lo_{y}": splits.min(), f"random_splits_hi_{y}": splits.max()}
         rows.append(
-            dict(zip(by, key, strict=True))
+            row
             | {
-                "verdict": verdict(a, b) if a and b else "not scored",
-                **{
-                    f"{c}_{y}": (t[y][c] if y in t else None)
-                    for y in TEST_SEASONS
-                    for c in ("r_once", "r_refit", "change")
-                },
                 "early_seasons": early.height,
+                "early_median_once": early["r_once"].median(),
+                "early_median_refit": early["r_refit"].median(),
                 "early_median_change": early["change"].median(),
                 "early_moved_up": (early["moved"] == "up").sum(),
                 "early_moved_down": (early["moved"] == "down").sum(),
@@ -842,31 +1010,54 @@ def verdicts(summary: pl.DataFrame) -> pl.DataFrame:
 # ------------------------------------------------------------------------------------------------ run
 
 
-def _cached(path: Path, build: Callable[[], pl.DataFrame]) -> pl.DataFrame:
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(".tmp")
-        build().write_parquet(tmp)
-        tmp.replace(path)
-    return pl.read_parquet(path)
+def code_id(kind: str) -> str:
+    """Hash of the functions behind a player file (``ratings`` or ``shots``), so a file never outlives its code."""
+    shared = [alternate, _long, _tag, _regular]
+    shots = [_bins, load_shots, _shrink_k, talent, shot_season]
+    ratings = [
+        Fit, fit_rapm, once_rapm, on_court, _factors, pts_per_shot, load_pro, _store, _inches, _prior_means, _spm,
+        prior_spm, _box_model, _war_halves, pro_season, load_college, _stint_resid, college_season,
+    ]  # fmt: skip
+    source = "".join(inspect.getsource(f) for f in [*shared, *(shots if kind == "shots" else ratings)])
+    return hashlib.sha256(source.encode()).hexdigest()[:16]
+
+
+def _check_code(path: Path) -> None:
+    want = code_id("shots" if "_shots_" in path.name else "ratings")
+    if (have := pl.read_parquet_metadata(path).get("code")) != want:
+        raise SystemExit(f"{path.name} was fitted by other code ({have}, now {want}): delete it and fit it again")
+
+
+def _cached(path: Path, build: Callable[[], pl.DataFrame]) -> None:
+    """Build ``path`` once; a file another version of the code built is refused, not reused."""
+    if path.exists():
+        return _check_code(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    build().write_parquet(tmp, metadata={"code": code_id("shots" if "_shots_" in path.name else "ratings")})
+    tmp.replace(path)
 
 
 def _possessions(released: Path, league: str, season: int) -> Path:
     return released / league / f"{league}_possessions_{season}.parquet"
 
 
+def _suffix(seed: int | None) -> str:
+    return "" if seed is None else f"_seed{seed}"
+
+
 def run(
     league: str, seasons: list[int], data: Path, out: Path, released: Path | None, seeds: tuple[int, ...] = SEEDS
 ) -> None:
     """Fit every metric of each season and save one player file per season, split and source."""
-    providers = {"nba": "NBA Stats", "wnba": "NBA Stats", "mbb": "NCAA", "wbb": "NCAA"}
     for season in seasons:
         t0 = time.time()
-        for provider in (providers[league], "ESPN"):
+        for provider in (PROVIDER[league], "ESPN"):
             shots = load_shots(data, league, provider, season)
             if shots is not None:
-                name = f"{league}_shots_{provider.replace(' ', '')}_{season}.parquet"
-                _cached(out / name, lambda s=shots, p=provider: shot_season(s, league, p, season))
+                for seed in (None, *(seeds if league in LEAGUE_ID else ())):
+                    name = f"{league}_shots_{provider.replace(' ', '')}_{season}{_suffix(seed)}.parquet"
+                    _cached(out / name, lambda s=shots, p=provider, x=seed: shot_season(s, league, p, season, x))
         t1 = time.time()
         if league in LEAGUE_ID:
             assert released is not None
@@ -874,10 +1065,12 @@ def run(
             last = season - 1
             before = load_pro(data, league, last, _possessions(released, league, last)) if season > 1997 else None
             for seed in (None, *seeds):
-                f = out / f"{league}_ratings_{season}{'' if seed is None else f'_seed{seed}'}.parquet"
-                if not f.exists():
-                    prev = prior_spm(before, seed) if before is not None else None
-                    _cached(f, lambda p=prev, x=seed: pro_season(d, p, data, x, extras=x is None))
+
+                def build(x: int | None = seed) -> pl.DataFrame:
+                    prev = prior_spm(before, x) if before is not None else None
+                    return pro_season(d, prev, data, x, extras=x is None)
+
+                _cached(out / f"{league}_ratings_{season}{_suffix(seed)}.parquet", build)
         elif season > 2010:
             r = load_college(data, league, season)
             _cached(out / f"{league}_ratings_{season}.parquet", lambda: college_season(r, league, season))
@@ -961,8 +1154,18 @@ def producers(league: str, seasons: list[int], data: Path, released: Path, other
                 o = load_pro(data, league, season, path)
                 same = _agree(full, _total(fit_rapm(o.poss, lid)))
                 rows.append(key | {"producer": producer, "metric": "rapm"} | _halves_r(o, half) | same)
+            else:
+                rows.append(
+                    key | {"producer": producer, "metric": "rapm", "status": "not tested: no file for this season"}
+                )
+        if season == 1997:
+            why = "no data: no earlier season to build the prior from"
+            rows.append(rated | {"metric": "adj_rapm", "status": why})
         print(f"{league} {season}: producers compared", flush=True)
-    return pl.DataFrame(rows, infer_schema_length=None)
+    out = pl.DataFrame(rows, infer_schema_length=None)
+    if "status" not in out.columns:
+        out = out.with_columns(pl.lit(None, pl.Utf8).alias("status"))
+    return out.with_columns(pl.col("status").fill_null("tested"))
 
 
 def fresh(league: str, seasons: list[int], data: Path, folder: Path) -> None:
@@ -996,9 +1199,12 @@ def report(out: Path, write: bool) -> None:
     files = sorted(f for f in out.glob("*.parquet") if "_producers_" not in f.name)
     if not files:
         raise SystemExit(f"nothing fitted in {out}")
+    for f in files:
+        _check_code(f)
     players = pl.concat([pl.read_parquet(f) for f in files], how="diagonal")
-    s = summarize(players)
-    tables = {"summary": s, "verdicts": verdicts(s), "curves": curves(players), "war_coverage": war_coverage(players)}
+    s, c, w = fill_grid(summarize(players)), curves(players), war_coverage(players)
+    tables = {"summary": s, "verdicts": verdicts(s), "curves": c, "minimums": minimums(c), "war_coverage": w}
+    tables["checks"] = checks(s, w)
     if made := sorted(out.glob("*_producers_*.parquet")):
         tables["producers"] = pl.concat([pl.read_parquet(f) for f in made], how="diagonal").sort("league", "season")
     for name, t in tables.items():
@@ -1007,6 +1213,50 @@ def report(out: Path, write: bool) -> None:
             RESULTS.mkdir(parents=True, exist_ok=True)
             num = [c for c, x in t.schema.items() if x == pl.Float64]
             t.with_columns(pl.col(num).round(4)).write_csv(RESULTS / f"{name}.csv")
+
+
+def _now() -> str:
+    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+
+def _save(path: Path, record: dict[str, str]) -> None:
+    path.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def _finished(league: str) -> bool:
+    log = RESULTS / f"scored_{league}.json"
+    return log.exists() and "finished" in json.loads(log.read_text())
+
+
+def _committed(league: str) -> str:
+    """The commit holding this tool and the league's earlier results, or stop: the plan scores last."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip()
+
+    paths = [str(Path(__file__).resolve()), str(RESULTS / "summary.csv")]
+    if len(git("ls-files", "--", *paths).splitlines()) < 2 or git("status", "--porcelain", "--", *paths):
+        raise SystemExit("commit the tool and the results through 2024 before scoring")
+    s = pl.read_csv(RESULTS / "summary.csv", infer_schema_length=None)
+    s = s.filter((pl.col("league") == league) & (pl.col("season") < TEST_SEASONS[0]))
+    if (gaps := s.filter(pl.col("status").str.starts_with("not tested"))).height or not s.height:
+        raise SystemExit(f"{league}: {gaps.height} earlier cells are not tested in the committed results")
+    return git("rev-parse", "HEAD")
+
+
+def start_scoring(league: str, out: Path) -> None:
+    """Open the league's score log. A finished one is final; a crashed one resumes on the same code and folder."""
+    log, head = RESULTS / f"scored_{league}.json", _committed(league)
+    code = f"{code_id('ratings')}/{code_id('shots')}"
+    if log.exists():
+        old = json.loads(log.read_text())
+        if "finished" in old:
+            raise SystemExit(f"{league} was scored on {old['finished']}: the test seasons are scored once")
+        if (old["code"], old["out"]) != (code, str(out)):
+            raise SystemExit(f"{league} was started with other code or another --out: finish it with those")
+        return
+    with log.open("x", encoding="utf-8", newline="\n") as f:
+        f.write(json.dumps({"started": _now(), "commit": head, "code": code, "out": str(out)}, indent=2) + "\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1038,20 +1288,15 @@ def main(argv: list[str] | None = None) -> int:
     if a.producers and a.league not in LEAGUE_ID:
         ap.error("--producers compares NBA and WNBA files")
     test = [s for s in a.seasons if s >= TEST_SEASONS[0]]
-    log = RESULTS / "scored.json"
-    done = json.loads(log.read_text()) if log.exists() else {}
-    if test and a.producers and a.league not in done:
+    if test and a.producers and not _finished(a.league):
         raise SystemExit("score the test seasons before comparing their producers")
-    if test and not a.producers:
+    scoring = bool(test) and not a.producers
+    if scoring:
         if not a.score:
             raise SystemExit(f"{test} are test seasons: pass --score, once, after the earlier seasons are committed")
         if sorted(test) != list(TEST_SEASONS) or len(test) != len(a.seasons):
             raise SystemExit(f"score exactly {list(TEST_SEASONS)}, together and alone")
-        if a.league in done:
-            raise SystemExit(f"{a.league} was scored on {done[a.league]}: the test seasons are scored once")
-        RESULTS.mkdir(parents=True, exist_ok=True)
-        done[a.league] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-        log.write_text(json.dumps(done, indent=2) + "\n", encoding="utf-8", newline="\n")
+        start_scoring(a.league, a.out)
     if a.producers:
         t = producers(
             a.league, a.seasons, a.data, a.released, {n: Path(d) for n, _, d in (o.partition("=") for o in a.other)}
@@ -1059,6 +1304,9 @@ def main(argv: list[str] | None = None) -> int:
         t.write_parquet(a.out / f"{a.league}_producers_{min(a.seasons)}_{max(a.seasons)}.parquet")
         return 0
     run(a.league, a.seasons, a.data, a.out, a.released, () if a.no_seeds else SEEDS)
+    if scoring:
+        log = RESULTS / f"scored_{a.league}.json"
+        _save(log, json.loads(log.read_text()) | {"finished": _now()})
     return 0
 
 
