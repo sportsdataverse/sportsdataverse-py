@@ -189,3 +189,41 @@ def test_the_nba_and_nfl_boxes_read_the_right_official_columns(monkeypatch: pyte
     official = box_report._nfl(empty, box)["player"][1].row(0, named=True)
     assert (official["completions"], official["pass_attempts"], official["pass_yards"]) == (20, 30, 0)
     assert (official["carries"], official["rush_yards"], official["receptions"], official["targets"]) == (3, 4, 6, 8)
+
+
+def test_real_weekly_difference_and_comparability_controls(tmp_path: Path) -> None:
+    # ESPN NFL player box vs rebuilt 2026 release, 2026-12-23. Vary only
+    # report metadata to exercise the weekly boundary, never infer a floor.
+    key = {"game_id": [401872657], "team_id": [25], "player_id": [4696044]}
+    official = pl.DataFrame({**key, "rush_yards": [65]})
+    rebuilt = pl.DataFrame({**key, "rush_yards": [66]})
+    levels = box_report.grade({"player": (rebuilt, official, ["rush_yards"])})
+    assert levels["player"]["example"] == {
+        "stat": "rush_yards",
+        "game_id": 401872657,
+        "team_id": 25,
+        "player_id": 4696044,
+        "official": 65,
+        "rebuilt": 66,
+    }
+    name = "ESPN NFL players"
+    source = {"season": 2026, "newest": 2026, "levels": levels}
+    paths = []
+    for day in ("02", "09", "16", "23"):
+        path = tmp_path / (day + ".json")
+        report = {"date": "2026-12-" + day, "complete": True, "sources": {name: source}}
+        path.write_text(json.dumps(report))
+        paths.append(path)
+    observed = box_report.trend(paths[::-1])
+    assert observed[name]["review_eligible"]
+    assert observed[name]["frequent_misses"] == {"player.rush_yards": 4}
+    assert observed["PWHL"]["comparable_weeks"] == 0
+    assert box_report.trend([paths[0], *paths[2:]])[name]["comparable_weeks"] == 2
+    with pytest.raises(ValueError, match="Multiple reports"):
+        box_report.trend([*paths, paths[0]])
+    paths[-1].write_text(json.dumps({**report, "complete": False}))
+    assert box_report.trend(paths)[name]["comparable_weeks"] == 0
+    paths[-1].write_text(json.dumps({**report, "sources": {name: {"error": "unreadable"}}}))
+    assert box_report.trend(paths)[name]["reports"][-1]["error"] == "unreadable"
+    paths[-1].write_text(json.dumps({**report, "sources": {name: {**source, "season": 2025}}}))
+    assert box_report.trend(paths)[name]["comparable_weeks"] == 0
