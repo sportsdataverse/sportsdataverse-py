@@ -10,7 +10,8 @@ Real rows captured 2026-12-23 for `tests/tools/test_build_game_weather.py`.
 | `asos_denver_20231029.csv` | IEM `asos.py`, exactly the request `build` makes for that day: `KAPA`, `KBJC`, `KBKF`, `KLRY`, 2023-10-29 19:15Z to 2023-10-30 00:36Z |
 | `slices.parquet` | what `slices` returned for CFB 2023 games 401520216, 401531409 and 401532447 |
 | `reports.parquet` | the IEM reports of the airports near those three stadiums, 70 minutes either side of the three slices |
-| `locations.parquet`, `venues.parquet` | the `game_locations` rows of 401551752 and 401520216, and their stadiums from `load_espn_venues` |
+| `locations.parquet`, `venues.parquet` | the `game_locations` rows of 401551752 and 401520216, and the stadiums of these games and the four below from `load_espn_venues` (read again on 2026-12-23 after the `venues` release's roof fix: SoFi Stadium is indoor) |
+| `locations_nfl.parquet`, `nfl_schedule_roofs.parquet` | the `game_locations` rows and nflverse's `game_id`, `espn`, `roof` of four NFL games: 401547403 (Atlanta, closed), 401547417 (Atlanta, open), 401547502 (Denver, outdoors) and 401873187 (Houston, January 2027, no roof yet) |
 
 The station list is `../venues_weather/ghcnh_station_list_trimmed.csv`.
 
@@ -40,7 +41,7 @@ And the four CFB 2023 games without plays here:
 | 401520216 | Winston-Salem's special report at 15:11 has the rain since 14:54, the hourly one at 15:54 has the hour's |
 | 401531409 | Concord's 18:50 report has a steady wind of 50 knots with gusts to 20; its 21:59 report is nine minutes late |
 | 401532447 | Miami University's airport reads 10 °C warmer than its three neighbours all evening |
-| 401551752 | the LA Bowl at SoFi Stadium, which the venue table calls outdoor |
+| 401551752 | the LA Bowl at SoFi Stadium, under a roof |
 
 Sources: SportsDataverse releases (CC BY 4.0), nflverse (CC BY 4.0), IEM ASOS archive (NWS / FAA public-domain reports;
 IEM asks for attribution).
