@@ -221,18 +221,21 @@ def test_nhl_box_applies_the_league_rules() -> None:
     assert _row(player, player_id=44)["blocked_shots"] == 1
 
 
-def test_pwhl_box_charges_the_player_who_took_the_penalty() -> None:
+def test_pwhl_box_credits_the_right_player_and_team() -> None:
     base = {"game_id": 1, "team_id": "2", "player_team_id": None, "player_id": 11, "player_two_id": None}
-    base |= {"player_three_id": None, "penalty_length": None}
+    base |= {"player_three_id": None, "penalty_length": None, "home_team_id": "3", "away_team_id": "2"}
     plays = [
         {**base, "event": "shot"},
+        {**base, "event": "penaltyshot"},
+        {**base, "event": "blocked_shot", "player_two_id": 21},
         {**base, "event": "goal", "player_two_id": 12, "player_three_id": 13},
         {**base, "event": "penalty", "player_two_id": 14, "penalty_length": "2"},
         {**base, "event": "hit", "team_id": None, "player_team_id": "2"},  # some rows name only the player's team
     ]
     schema = {"player_team_id": pl.String, "player_two_id": pl.Int64, "player_three_id": pl.Int64}
     team, player = src.pwhl_box(pl.DataFrame(plays, schema_overrides={**schema, "penalty_length": pl.String}))
-    assert _row(team, team_id=2)["shots"] == 1
+    assert _row(team, team_id=2)["shots"] == 2
+    assert _row(player, player_id=21)["blocked_shots"] == _row(team, team_id=3)["blocked_shots"] == 1
     assert _row(team, team_id=2)["assists"] == 2
     assert _row(team, team_id=2)["hits"] == 1
     assert _row(player, player_id=14)["penalty_minutes"] == 2
