@@ -148,8 +148,8 @@ _FOUL_CLASS = (
 )
 _TURNOVER_TYPE = (
     (r"offensive goaltending", "offensive_goaltending"),
-    (r"out of bounds[ -]+bad pass", "out_of_bounds_bad_pass"),
-    (r"out of bounds[ -]+lost ball", "out_of_bounds_lost_ball"),
+    (r"out of bounds[ -]+bad pass|bad pass out of bounds", "out_of_bounds_bad_pass"),
+    (r"out of bounds[ -]+lost ball|lost ball out of bounds", "out_of_bounds_lost_ball"),
     (r"steps? out of bounds|out of bounds - step", "out_of_bounds_step"),
     (r"bad pass", "bad_pass"),
     (r"lost ball", "lost_ball"),
@@ -237,16 +237,18 @@ def _shot_value(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
 
     ESPN's ``score_value`` is 0 on an NBA or WNBA miss, and ``points_attempted`` starts in 2020-21. A missed
     layup, dunk, hook or tip is a 2 (of 1.3M NBA makes so described, 4 were threes). Any other miss whose text
-    gives no value stays null: 27,065 made NBA threes read only "24-foot jumper".
+    gives no value stays null: 27,065 made NBA threes read only "24-foot jumper". The G League's type "Two Point Shot"
+    is a catch-all that also covers threes, so it settles nothing.
     """
 
     def said(e: pl.Expr) -> pl.Expr:
-        return pl.when(e.str.contains(r"three[- ]point")).then(3).when(e.str.contains(r"two[- ]point")).then(2)
+        return pl.when(e.str.contains(r"(?:three|\b3)[- ]point")).then(3).when(e.str.contains(r"two[- ]point")).then(2)
 
     points = [pl.col(c).cast(pl.Int64, strict=False) for c in ("points_attempted", "score_value")]
     given = [pl.when(p.is_in([2, 3])).then(p) for p in points]
+    typed = pl.when(tt.str.strip_chars() != "two point shot").then(said(tt))
     close = pl.when(tx.str.contains(r"\b(?:lay-?up|dunk|hook|tip)")).then(2)
-    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(said(tx), said(tt), *given, close)).cast(pl.Int32)
+    return pl.when(pl.col("is_field_goal")).then(pl.coalesce(said(tx), typed, *given, close)).cast(pl.Int32)
 
 
 def _event_flags(tt: pl.Expr, tx: pl.Expr, f: dict[str, pl.Expr]) -> list[pl.Expr]:
@@ -315,6 +317,17 @@ def _text_first(pattern: str, tx: pl.Expr, tt: pl.Expr) -> pl.Expr:
     return pl.coalesce(tx.str.extract(pattern, 1), tt.str.extract(pattern, 1))
 
 
+def _mislabeled_kick(tt: pl.Expr, tx: pl.Expr) -> pl.Expr:
+    """A WNBA kicked ball that ESPN sent as "X Jump Ball", typed "Jumpball Violation", from 2005 to 2010.
+
+    WNBA.com lists a kicked-ball violation at the same clock on 837 of the 854 such rows and a jump-ball
+    violation on none. The same words in 2002-04 and 2011-12 are jump-ball violations (55 of 56). ESPN's
+    WNBA game ids of those years start with the year plus 20 (``250830004`` is 2005).
+    """
+    year = pl.col("game_id").cast(pl.Int64, strict=False) // 10_000_000
+    return (tt == "jumpball violation") & tx.str.contains(r"jump ball\s*$") & year.is_between(25, 30)
+
+
 def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     """Free throws, turnovers, violations, timeouts, challenges, rebounds and team plays."""
     ftr = pl.col("is_free_throw")
@@ -345,7 +358,11 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
         pl.when(tov).then(pl.coalesce(from_text, from_type, pl.lit("unspecified"))).alias("turnover_type_std"),
         (tov & team).alias("is_team_turnover"),
         pl.when(~pl.any_horizontal(tov, reb, ftr, "is_field_goal", "is_foul", "is_substitution"))
-        .then(pl.coalesce(_first_match(tx.str.strip_chars(), _VIOLATIONS), _first_match(tt, _VIOLATION_TYPES)))
+        .then(
+            pl.when(_mislabeled_kick(tt, tx))
+            .then(pl.lit("kicked_ball"))
+            .otherwise(pl.coalesce(_first_match(tx.str.strip_chars(), _VIOLATIONS), _first_match(tt, _VIOLATION_TYPES)))
+        )
         .alias("violation_type"),
         pl.when(pl.col("is_timeout") == True)
         .then(_first_match(s, ((r"official|tv ?time", "official"), (r"short", "short"), (r"full|regular", "full"))))

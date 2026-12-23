@@ -459,6 +459,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team name. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
+| `left_score` | Int64 |  |
+| `right_score` | Int64 |  |
 | `play_text` | String | Free-text description of the play as written in the play-by-play feed. |
 
 **Example**

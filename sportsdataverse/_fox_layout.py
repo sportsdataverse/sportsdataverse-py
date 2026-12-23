@@ -102,6 +102,11 @@ def _uri_id(uri: Optional[str]) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def _whole(value: Any) -> Optional[int]:
+    """``"12"`` or ``12`` as an int, else None (Fox sends a score as text)."""
+    return int(value) if str(value).isdigit() else None
+
+
 def _clean(name: Any) -> str:
     return re.sub(r"\W+", "_", str(name)).strip("_").lower() or "v"
 
@@ -434,7 +439,9 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     """event/{id}/data pbp for period sports (nba/mbb/nhl): one row per play.
 
     Structure: ``pbp.sections[0].groups[]`` are periods (1ST QUARTER / 1ST HALF /
-    1ST PERIOD) each with ``plays[]``.
+    1ST PERIOD) each with ``plays[]``. ``left_score`` / ``right_score`` are the running
+    score, which Fox sends on scoring plays only (null on the rest). Some 2018-19 college games
+    say 0-0 after every basket; those scores are null too.
     """
     rows: List[Dict] = []
     for sec in (raw.get("pbp", {}) or {}).get("sections", []) or []:
@@ -442,6 +449,7 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
             period = grp.get("title")
             left, right = grp.get("leftTeamAbbr"), grp.get("rightTeamAbbr")
             for p in grp.get("plays", []) or []:
+                score = (_whole(p.get("leftTeamScore")), _whole(p.get("rightTeamScore")))
                 rows.append(
                     {
                         "game_id": str(game_id),
@@ -453,6 +461,8 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
                         "team": (p.get("entityLink") or {}).get("title") or p.get("imageAltText"),
                         "left_score_change": p.get("leftTeamScoreChange"),
                         "right_score_change": p.get("rightTeamScoreChange"),
+                        "left_score": score[0] if any(score) else None,
+                        "right_score": score[1] if any(score) else None,
                         "play_text": p.get("playDescription"),
                     }
                 )

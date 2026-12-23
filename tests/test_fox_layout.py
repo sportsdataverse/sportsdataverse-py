@@ -298,9 +298,28 @@ def test_parse_period_pbp_unchanged():
         "team",
         "left_score_change",
         "right_score_change",
+        "left_score",
+        "right_score",
         "play_text",
     }
     assert all(r["game_id"] == "262052" for r in rows)
+    # the running score comes with every scoring play, no other, and moves by what the play is worth
+    away = home = 0
+    for r in rows:
+        scored = r["left_score_change"] or r["right_score_change"]
+        assert (r["left_score"] is not None) == (r["right_score"] is not None) == bool(scored)
+        if scored:
+            step = (r["left_score"] - away, r["right_score"] - home)
+            assert (step[0] > 0, step[1] > 0) == (r["left_score_change"], r["right_score_change"])
+            assert sum(step) == (
+                3
+                if "3-pointer" in r["play_text"] or "three" in r["play_text"]
+                else 1
+                if "free throw" in r["play_text"]
+                else 2
+            )
+            away, home = r["left_score"], r["right_score"]
+    assert (away, home) != (0, 0)
 
 
 def test_fox_get_builds_the_same_request(monkeypatch):
