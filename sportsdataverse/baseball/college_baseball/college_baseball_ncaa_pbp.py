@@ -61,7 +61,8 @@ _NAME = rf"{_WORD}(?:\s+{_WORD})*(?:,\s*{_WORD}\.?)?"
 # Clause separator inside a description. Baseball uses the literal token "3a";
 # softball uses "; " (semicolon) -- accept either (verified e2e on WSB 6548848).
 _SEP_RE = re.compile(
-    r"(?:3a|;)\s+(?=[A-Z]|\.\s*[A-Z]|(?:van|von|de[lr]?|dela|d[aiu]|la|le|mac|mc)\s*[A-Z]|[a-z]+,[a-z]\b)"
+    r"(?:3a|;)\s+(?=[A-Z]|\.\s*[A-Z]|(?:van|von|ten|ter|de[lr]?|dela|d[aiu]|la|le|mac|mc)\s*[A-Z]|[a-z]+,[a-z]\b"
+    r"|\d{1,2}\s+(?:out|advanced|scored|stole)\b)"  # uniform numbers for names: "3a 4 advanced to third" (2023)
 )
 # Count + pitch sequence, e.g. "(3-2 FBFBBF)" or "(0-0)".
 _COUNT_RE = re.compile(r"\((\d+)-(\d+)(?:\s+([A-Z]+))?\)")
@@ -90,13 +91,12 @@ _NOT_NAME = (
     r"(?:singled|doubled|tripled|homered|walked|intentionally|struck|hit|grounded|flied|lined|popped|fouled|reached|out|advanced"
     r"|scored|stole|picked|caught|failed|placed|pinch|sacrifice|infield|ground|to|for|at|on|in|of|by|and|the|an?|is|was|has|had"
     r"|then|who|with|after|before|from|batter|runner|play|call|called|pitcher|ball|pitch|ruled|safe|not|no|just|also|never|near"
-    r"|nearly|almost|as|but|or|up|over|into)\b"
+    r"|nearly|almost|thrown|as|but|or|up|over|into)\b"
 )
 # "M. john", "C. handel", "L. sicklen": the page lower-cases some last names.
-_NAME_PART = (
-    rf"(?:[A-Z][a-z]?\.\s+(?!{_NOT_NAME})[a-z]{{2,}}|{_WORD}"
-    r"|van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.?|ii|iii|iv)"
-)
+_PARTICLE = r"(?:van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.?|ii|iii|iv)"
+# A particle after an initial has one reading only ("D." then "de"): with two, a long row backtracks exponentially.
+_NAME_PART = rf"(?:[A-Z][a-z]?\.\s+(?!{_NOT_NAME}|{_PARTICLE}\b)[a-z]{{2,}}|{_WORD}|{_PARTICLE})"
 _RUNNER = rf"{_NAME_PART}(?:[ ,]+{_NAME_PART})*"
 # Also ". Bowden" (no first name), "31" (a uniform number for a name, 2017), "curry,c" and "Claxton ward" (one lower-case word, only right before the verb).
 _BY_VERB_RE = re.compile(
@@ -105,11 +105,13 @@ _BY_VERB_RE = re.compile(
     r"|stole\b).*)$",
     re.DOTALL,
 )
-_SCORED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}),?\s+scored")  # "Dixon, B, scored" (2013)
+_SCORED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}|\d{{1,2}}),?\s+scored")  # "Dixon, B, scored" (2013)
 # A runner (or the batter) who moves up and then scores in one clause: "... advanced to third, scored on an error".
 _THEN_SCORED_RE = re.compile(r",\s*(?:scored\b|advanced to home\b(?!.*\bout at))")
 # 2026 pages name the base left too: "advanced from first base to third base".
-_ADVANCED_RE = re.compile(rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}),?\s+advanced (?:from \w+(?: base)? )?to (\w+)")
+_ADVANCED_RE = re.compile(
+    rf"^((?:\.\s*|\d{{1,2}}\s+)?{_RUNNER}|\d{{1,2}}),?\s+advanced (?:from \w+(?: base)? )?to (\w+)"
+)
 _BASES = {"1st": "first", "2nd": "second", "3rd": "third"}  # "Moore advances to 2nd on the same error" (2023)
 _MOVE_RE = re.compile(r"\b(?:advanced (?:from \w+(?: base)? )?to (\w+)|stole (second|third))\b")
 # Present-tense pages (2022-2024) put each run in its own sentence: "... left field. Brown scores. Cates scores",
@@ -178,7 +180,7 @@ _COMMENT_RE = re.compile(
     r"|^call (?:of|on|is|was|stands|upheld|confirmed|overturned)\b"
     r"|^failed sacrifice\b|^infield fly rule\b"
     # J. Challenge is a batter (2017). "UTM is challenging the call of out at 2nd", "The previous call was confirmed, runner is out at 2b."
-    r"|\b(?:challeng(?:ed|ing)|appealing|overturned|upheld)\b|(?<!\b[a-z]\. )\bchallenges?\b|\b(?:ruling|call) (?:on|of)\b"
+    r"|\b(?:challeng(?:ed|ing)|appealing|overturned|upheld)\b|(?<!\b[a-z]\. )\bchallenges?\b(?!,\s*[a-z]\b|\s+(?:singled|doubled|tripled|homered|walked|struck|grounded|flied|lined|popped|fouled|reached|advanced|scored|stole)\b)|\b(?:ruling|call) (?:on|of)\b"
     r"|^the (?:play|call)\b|^play (?:is |was )?(?:confirmed|stands?)\b|\b(?:previous|original) (?:play|call)\b|\bcalls? (?:is |was )?(?:stands?|confirmed)\b|\bafter review\b"
 )
 
@@ -266,7 +268,11 @@ def _classify(rest: str, present: bool = False) -> "tuple[str, dict]":
     if low.startswith("struck out"):
         t = "swinging" if "swinging" in low else ("looking" if "looking" in low else None)
         # a dropped third strike: "struck out swinging, reached first on a wild pitch" is a strikeout and no out
-        return "strikeout", {"is_out": not re.search(r"\breached\b", low), "strikeout_type": t}
+        return "strikeout", {
+            # unless he is then put out: "..., reached first on a wild pitch, grounded out to c unassisted" (2022)
+            "is_out": "reached" not in low or "grounded out" in low,
+            "strikeout_type": t,
+        }
     if low.startswith("hit into triple play"):  # the text does not say how the ball was hit
         return "groundout", {"is_out": True}
     if low.startswith(("grounded out", "grounded into triple play")):
@@ -401,6 +407,12 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         # fielded position: the fielder who starts the play, else the "to <phrase>"
         joined = "; ".join(clauses)  # not desc: in "error by ss3a Rives advanced" the separator sticks to the position
         fielder = _ALONE_RE.search(rest) or _CHAIN_RE.search(rest) or _POS_RE.search(rest) or _LOC_RE.search(rest)
+        if out[
+            "is_hit"
+        ]:  # where the hit went, not who made a later throw: "to right field, out at second 1b unassisted"
+            hit = re.split(r",\s*(?:out|advanced|reached|scored|stole)\b", rest)[0]
+            fielder = _ALONE_RE.search(hit) or _CHAIN_RE.search(hit) or _POS_RE.search(hit) or _LOC_RE.search(hit)
+            fielder = fielder or re.search(r"\b([lcr]f) to \w+\b", rest)  # "up the middle, out at second cf to ss"
         if not fielder and out["play_type"] == "fielders_choice":  # "...; Copeland out at second ss to 2b"
             fielder = _CHAIN_RE.search(joined) or _ALONE_RE.search(joined)
         if fielder:
@@ -425,7 +437,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             name = batter if c is primary else who and who.group(1)
             for g in _MOVE_RE.finditer(_to_past(c) if present else c) if name else ():
                 base = g.group(1) or g.group(2)
-                if not re.search(rf"\bout at {base}\b.*\bstole {base}\b", c):  # thrown out at the base he "stole"
+                # home is a run or an out, never a base gained; nor is a base he "stole" and was thrown out at
+                if base != "home" and not re.search(rf"\bout at {base}\b.*\bstole {base}\b", c):
                     out["runners_advanced"].append(f"{name}->{_BASES.get(base, base)}")
 
     # runner clauses; a row led by a runner's advance ("Fogel, A. advanced to second Kaler, K. ...") counts it too

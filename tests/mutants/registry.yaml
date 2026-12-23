@@ -12871,7 +12871,7 @@
   group: bb-runner-clauses
   finding: bb-runner-clause-split
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: "cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if m.start() > 0]"
+  snippet: 'cuts = [m.start() for m in _RUNNER_START_RE.finditer(piece) if re.search("[A-Za-z]", piece[: m.start()])]'
   mutant: "cuts = []"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k \"runner_clauses or reconciles or run_on\""
   expected: kill
@@ -18049,8 +18049,8 @@
   group: bb-play-census
   finding: bb-play-census
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '{"is_out": not re.search(r"\breached\b", low), "strikeout_type": t}'
-  mutant: '{"is_out": True, "strikeout_type": t}'
+  snippet: '"is_out": "reached" not in low or "grounded out" in low,'
+  mutant: '"is_out": True,'
   test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
   expected: kill
   note: 'A batter who reaches on a dropped third strike counts as an out, and the half-inning ends with four.'

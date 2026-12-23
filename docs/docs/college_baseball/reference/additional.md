@@ -374,7 +374,7 @@ One row per input play with every text-derivable `PBP_SCHEMA` column populated (
 | `batter` | String | MLBAM player id of the batter. |
 | `play_type` | String | Play category parsed from the description text, e.g. "single", "strikeout", "groundout", "walk", "stolen_base", "caught_stealing", "pickoff" or "substitution"; "other" for a row that is not a play (a mound visit, a replay review, inning totals) and "unknown" when no pattern matches. A sacrifice keeps the type of the out, with is_sacrifice true. |
 | `hit_trajectory` | String | Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays not described as one of those outs. |
-| `fielded_position` | String | Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after "putout by"), or the field location the ball was hit to when the text names no fielder; never a base a runner reached. |
+| `fielded_position` | String | Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after "putout by"), or the field location the ball was hit to when the text names no fielder; on a hit, where the ball went, not who made a later throw; never a base a runner reached. |
 | `is_hit` | Boolean | True when the batter got a hit (single, double, triple or home run). |
 | `is_out` | Boolean | True when the player in batter was put out, including strikeouts, double plays and a runner thrown out on a row of their own. |
 | `strikeout_type` | String | Kind of strikeout, "swinging" or "looking", when the text says which; null otherwise. |

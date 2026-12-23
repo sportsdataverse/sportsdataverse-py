@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import time
 import polars as pl
 import pytest
 
@@ -710,29 +711,29 @@ def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str,
         ),
         # the batter reached: both outs are the runners' (12 seasons)
         (
-            "2012",
+            "2012 761340",
             "Cooperstone reached on a fielders choice, grounded into double play 3b to 2b (2-2 FBFB) Green, Gavin out on the "
             "play Alexander out on the play.",
             {"play_type": "double_play", "is_out": False, "is_double_play": True, "outs_on_play": 2},
         ),
         (
-            "2022",
+            "2022 2175415",
             "Rappoli reached on a fielder's choice, grounded into double play 3b to 2b to 1b to ss (1-0 B)3a Brasher out on "
             "the play3a Marra out on the play.",
             {"play_type": "double_play", "is_out": False, "outs_on_play": 2},
         ),
         (
-            "2017",
+            "2017 216029",
             "HANSON, J. grounded into triple play 3b to ss to 1b (0-0): PALACE, N. out on the play: JACOB, C. out on the play.",
             {"batter": "HANSON, J.", "play_type": "groundout", "hit_trajectory": "ground", "outs_on_play": 3},
         ),
         (
-            "2013",
+            "2013 661275",
             "Maezes out at third c to 3b, stole third.",
             {"batter": "Maezes", "play_type": "out", "outs_on_play": 1, "runners_advanced": []},
         ),
         (
-            "2026",
+            "2026 6483591",
             "Markham,Houston advanced from first base to third base on a throwing error by DiRito,Nick (E1), on a failed "
             "pickoff attempt.",
             {
@@ -741,23 +742,67 @@ def test_names_with_a_lower_case_part_or_an_escaped_apostrophe(description: str,
                 "runners_advanced": ["Markham,Houston->third"],
             },
         ),
-        ("2024", "Dante D?Amor walked (3-0 BBBB).", {"batter": "Dante D?Amor", "play_type": "walk"}),
+        ("2024 4525771", "Dante D?Amor walked (3-0 BBBB).", {"batter": "Dante D?Amor", "play_type": "walk"}),
         (
-            "2022",
+            "2022 g5197154",
             ". Patty advanced to second on a wild pitch.",
             {"batter": ". Patty", "play_type": "wild_pitch", "runners_advanced": [". Patty->second"]},
         ),
-        ("2016", "25 Thrasher stole second.", {"batter": "25 Thrasher", "runners_advanced": ["25 Thrasher->second"]}),
         (
-            "2017",
+            "2016 294261",
+            "25 Thrasher stole second.",
+            {"batter": "25 Thrasher", "runners_advanced": ["25 Thrasher->second"]},
+        ),
+        (
+            "2017 g4296758",
             "Morrow bunted and reached on a base hit",
             {"batter": "Morrow", "play_type": "single", "is_hit": True},
         ),
-        ("2017", "Holliman hit a sacrifice bunt and was putout (2-3)", {"play_type": "groundout", "outs_on_play": 1}),
         (
-            "2020",
+            "2017 g4296758",
+            "Holliman hit a sacrifice bunt and was putout (2-3)",
+            {"play_type": "groundout", "outs_on_play": 1},
+        ),
+        (
+            "2020 g4946724",
             "Tarik LATCHMANSINGH reached base on Brandin Johnsons bobble(E5)",
             {"batter": "Tarik LATCHMANSINGH", "play_type": "reached_on_error"},
+        ),
+        # a hit keeps the place it went, whoever makes the later out
+        (
+            "2017 g4324191",
+            "Matthew Lillard singled to right field, out at second 1b unassisted.",
+            {"fielded_position": "right field", "outs_on_play": 1},
+        ),
+        # uniform numbers and "ten" after the separator
+        (
+            "2023 2408130",
+            "5 reached on a fielder's choice, RBI3a 10 out at first ss to 1b3a 4 advanced to third3a 6 scored, unearned.",
+            {
+                "batter": "5",
+                "runners_advanced": ["4->third"],
+                "scoring_runners": ["6"],
+                "runs_scored": 1,
+                "outs_on_play": 1,
+            },
+        ),
+        (
+            "2026 6501446",
+            "Hanley flied out to lf, SAC, RBI (0-0)3a ten Oever scored.",
+            {"play_type": "flyout", "scoring_runners": ["ten Oever"], "runs_scored": 1},
+        ),
+        # home is a run, not a base gained
+        (
+            "2023 2396369",
+            "HILLIER, Three grounded out to 2b, RBI; FOSTER, Cam advanced to second; TROYER, Camden advanced to third; "
+            "KEETER, Nathan advanced to home on a fielder's choice.",
+            {"runners_advanced": ["FOSTER, Cam->second", "TROYER, Camden->third"], "runs_scored": 1},
+        ),
+        # a dropped third strike that ends in an out
+        (
+            "2022 g5204440",
+            "Williams struck out swinging, reached first on a wild pitch, grounded out to c unassisted3a Kosmider advanced to second.",
+            {"play_type": "strikeout", "is_out": True, "outs_on_play": 1},
         ),
     ],
 )
@@ -776,3 +821,10 @@ def test_present_tense_rows_name_the_base_and_the_out() -> None:
     ).to_dicts()
     assert (moved["play_type"], moved["runners_advanced"]) == ("wild_pitch", ["Eavenson->second"])
     assert (choice["play_type"], choice["outs_on_play"]) == ("fielders_choice", 1)
+
+
+def test_a_long_row_of_particles_is_read_in_linear_time():
+    """ "D. de" once had two readings, so 20 of them took ten seconds."""
+    start = time.perf_counter()
+    decompose_college_baseball_plays([{"contest_id": "1", "inning": 1, "description": "D. de " * 40 + "x"}])
+    assert time.perf_counter() - start < 2

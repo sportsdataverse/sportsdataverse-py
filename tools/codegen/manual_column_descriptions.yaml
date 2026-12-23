@@ -103792,7 +103792,8 @@ decompose_college_baseball_plays:
   error_position: Position charged with an error on the play, parsed from the error notation in the text; null when no error
     is described.
   fielded_position: Short code of the fielder who starts the play (the first of a chain such as "ss to 1b", or the one after
-    "putout by"), or the field location the ball was hit to when the text names no fielder; never a base a runner reached.
+    "putout by"), or the field location the ball was hit to when the text names no fielder; on a hit, where the ball went,
+    not who made a later throw; never a base a runner reached.
   fielding: Name of the team in the field on the play, as supplied with the input row.
   hit_trajectory: 'Batted-ball trajectory implied by the out verb: "ground", "fly", "line", "pop" or "foul"; null for plays
     not described as one of those outs.'
