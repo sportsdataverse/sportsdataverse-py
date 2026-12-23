@@ -344,10 +344,16 @@ _NFL_PASS_TYPE_NOT_COMPLETE_RE = r"(?i)incomplete|intercepted|spiked|sacked"
 _NFL_LATERAL_NAME_RE = r"Lateral to (" + _NFL_NAME + r")"
 _NFL_LATERAL_YDS_RE = r"Lateral to " + _NFL_NAME + r"[^.]*? for (-?\d+) yards?"
 # Where someone else ended up with it, or first touched it: "touched at KC 42, RECOVERED by KC-D.Sorensen at KC 41".
-_NFL_RECOVERY_SPOT_RE = r"(?:touched|(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]*?) at ([A-Z]{2,3}) (\d{1,2})"
+_NFL_RECOVERY_SPOT_RE = (
+    r"(?:touched|(?:RECOVERED|recovered) by [A-Z]{2,3}-[^,]{2,25}?) at (?:([A-Z]{2,3}) )?(-?\d{1,2})\b"
+)
 # "FUMBLES", who forced it "(K.Neal)" and who else had a hand in it "[T.Dobbins]".
 _NFL_FUMBLES = r"FUMBLES(?: \([^)]*\)| \[[^\]]*\])*"
-_NFL_SPOT = r"(?:([A-Z]{2,3}) )?(\d{1,2})"
+# A spot: "DET 46", "50", or behind a goal line, "GB -2".
+_NFL_SPOT = r"(?:([A-Z]{2,3}) )?(-?\d{1,2})"
+# Where the carrier went down, to tell a spot ESPN wrote on the wrong half ("to MIA 34 for 6 yards ... ball out of bounds
+# at BUF 34", mostly 2020-22).
+_NFL_TACKLE_SPOT_RE = r"(?:to|at) ([A-Z]{2,3}) (\d{1,2}) for (?:no gain|-?\d+ yards?)"
 # Where a carrier's own fumble ended the play: he fell on it and went nowhere (only a note may follow, such as
 # "TEN-D.Moore was injured" or a challenge), or it rolled out of bounds.
 _NFL_OWN_RECOVERY_END_RE = (
@@ -1711,7 +1717,7 @@ logger.addHandler(logging.NullHandler())
 def _standing_ruling(text: pl.Expr) -> pl.Expr:
     """The play text of the ruling that stands: after "... and the play was REVERSED." the text restates the play.
 
-    2012 also has "Play Challenged by Replay Assistant and REVERSED."
+    2008-12 also have "Play Challenged by Replay Assistant and REVERSED."
 
     A fumble the replay took away (2025-26: 14 of 100 fumble texts) is no fumble: ESPN types the play by the final
     ruling ("Pass Incompletion"), lists no fumbler, and nflverse has neither the fumble nor the fumbler.
@@ -1722,11 +1728,21 @@ def _standing_ruling(text: pl.Expr) -> pl.Expr:
 def _play_text(text: pl.Expr) -> pl.Expr:
     """The words that say what the play was and gained: the ruling that stands, or all of them where it is not restated.
 
-    ESPN cuts some long texts off ("... and the play was REVERSED. L.Bl"), so a restatement counts only when it ends as
-    a sentence does.
+    ESPN cuts some long texts off ("... and the play was REVERSED. L.Bl", "... REVERSED. (Shotgun)"), so a restatement
+    counts only when it tells a play and ends as a sentence does.
     """
     ruling = _standing_ruling(text).str.strip_chars()
-    return pl.when(ruling.str.contains(r"[.)]$")).then(ruling).otherwise(text.fill_null(""))
+    told = r"(?i)\bfor (?:no gain|-?\d+ y)|incomplete|intercepted|fumbles|sacked|spiked|punts|kicks|field goal|no play"
+    return pl.when(ruling.str.contains(told) & ruling.str.contains(r"[.)]$")).then(ruling).otherwise(text.fill_null(""))
+
+
+def _from_the_throw(text: pl.Expr) -> pl.Expr:
+    """*text* without a fumble the passer had before he threw; an overturned fumble told before the throw is not one."""
+    return (
+        pl.when(text.str.contains("REVERSED"))
+        .then(text)
+        .otherwise(text.str.replace(_NFL_FUMBLE_BEFORE_PASS_RE, "pass "))
+    )
 
 
 def _muffed_punt() -> pl.Expr:
@@ -4550,6 +4566,7 @@ class NFLPlayProcess(object):
                         (
                             pl.col("type.text").is_in(
                                 [
+                                    "Fumble",
                                     "Fumble Recovery (Opponent)",
                                     "Fumble Recovery (Opponent) Touchdown",
                                     "Fumble Recovery (Own)",
@@ -4589,6 +4606,7 @@ class NFLPlayProcess(object):
                         (
                             pl.col("type.text").is_in(
                                 [
+                                    "Fumble",
                                     "Fumble Recovery (Own)",
                                     "Fumble Recovery (Own) Touchdown",
                                     "Fumble Recovery (Opponent)",
@@ -5404,9 +5422,11 @@ class NFLPlayProcess(object):
             pl.col("penalty_no_play") & pl.col("text").str.contains(r"(?i)\d+ yard field goal is").fill_null(False)
         )
         # A pass ESPN typed by the fumble that ended it, and the ruling that stands
+        ruling = _play_text(pl.col("text"))
         fumble_typed_pass = (
             pl.col("type.text").is_in(
                 [
+                    "Fumble",
                     "Fumble Recovery (Opponent)",
                     "Fumble Recovery (Opponent) Touchdown",
                     "Fumble Recovery (Own)",
@@ -5415,9 +5435,8 @@ class NFLPlayProcess(object):
                 ],
             )
             & (pl.col("pass") == True)  # noqa: E712
-            & (pl.col("text").str.contains("(?i)sacked") == False)  # noqa: E712
+            & (ruling.str.contains("(?i)sacked") == False)  # noqa: E712
         ).fill_null(False)
-        ruling = _play_text(pl.col("text"))
         play_df = (
             play_df.with_columns(
                 # --- Sacks -----
@@ -5886,12 +5905,7 @@ class NFLPlayProcess(object):
             _ruling=pl.when(pl.col("type.text").str.contains("Fumble"))
             .then(_play_text(pl.col("text")))
             .otherwise(_standing_ruling(pl.col("text")))
-        ).with_columns(
-            # (an overturned fumble told before the throw is not one)
-            _catch=pl.when(pl.col("_ruling").str.contains("REVERSED"))
-            .then(pl.col("_ruling"))
-            .otherwise(pl.col("_ruling").str.replace(_NFL_FUMBLE_BEFORE_PASS_RE, "pass "))
-        )
+        ).with_columns(_catch=_from_the_throw(pl.col("_ruling")))
         _gain_text = _before_turnover("_ruling")
         _catch_text = _before_turnover("_catch")
         play_df = play_df.with_columns(
@@ -6671,17 +6685,33 @@ class NFLPlayProcess(object):
             .then(credited)
             .otherwise(pl.col("yds_receiving")),
         )
-        # A fumble recovered by anyone but the carrier: the carrier is credited
-        # up to the recovery spot when the ball went backwards ("to CLV 36 for 17
-        # yards ... recovered by JAX-B.Tuten at CLV 41" -> 12), and never with a
-        # teammate's advance. A loss is made good up to the line when the ball is recovered farther on ("to MIN 49 for
-        # -3 yards ... RECOVERED by DET-E.Sims at DET 48" -> 0), as in ESPN's box. His own recovery is read below. Only the ruling that stands counts: an overturned fumble
-        # ("... ball out of bounds at BLT 44. ... REVERSED. W.McGahee right end to IND 32 for 16 yards") moves nothing.
+        # A fumble someone else recovers credits the carrier up to where it was touched or recovered when the ball went
+        # backwards ("to CLV 36 for 17 yards ... recovered by JAX-B.Tuten at CLV 41" -> 12), and never with a teammate's
+        # advance. A loss is made good up to the line when the ball is recovered farther on ("to MIN 49 for -3 yards ...
+        # RECOVERED by DET-E.Sims at DET 48" -> 0), as in ESPN's box. His own recovery is read below. Only the ruling
+        # that stands counts: an overturned fumble ("... ball out of bounds at BLT 44. ... REVERSED. W.McGahee right end
+        # to IND 32 for 16 yards") moves nothing.
         ruling = _play_text(pl.col("text"))
-        rec_abbr_raw = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 1)
-        rec_abbr = rec_abbr_raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=rec_abbr_raw)
-        rec_yl = ruling.str.extract(_NFL_RECOVERY_SPOT_RE, 2).cast(pl.Int32, strict=False)
-        rec_y100 = pl.when(_abbr_compat(rec_abbr, off_abbr)).then(100 - rec_yl).otherwise(rec_yl)
+        ruling = pl.when(pl.col("completion") == True).then(_from_the_throw(ruling)).otherwise(ruling)  # noqa: E712
+        # The same yard number on the other half of the field is a slip of ESPN's, not a ball that went that far.
+        down_abbr = ruling.str.extract(_NFL_TACKLE_SPOT_RE, 1)
+        down_line = ruling.str.extract(_NFL_TACKLE_SPOT_RE, 2).cast(pl.Int32, strict=False)
+
+        def _spot_y100(pattern: str) -> pl.Expr:
+            raw = ruling.str.extract(pattern, 1)
+            abbr = raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=raw)
+            line = ruling.str.extract(pattern, 2).cast(pl.Int32, strict=False)
+            wrong_half = ((raw != down_abbr) & (line == down_line) & (line < 45)).fill_null(False)
+            return (
+                pl.when(wrong_half)
+                .then(None)
+                .when(line == 50)
+                .then(line)
+                .when(abbr.is_not_null())
+                .then(pl.when(_abbr_compat(abbr, off_abbr)).then(100 - line).otherwise(line))
+            )
+
+        rec_y100 = _spot_y100(_NFL_RECOVERY_SPOT_RE)
         rec_credit = (pl.col("start.yardsToEndzone") - rec_y100).cast(pl.Int32)
         lost_or_teammate = (
             (pl.col("fumble_vec") == True)  # noqa: E712
@@ -6693,16 +6723,7 @@ class NFLPlayProcess(object):
         # behind it ("to SF 14 for 4 yards ... and recovers at SF 15" -> 5); a ball that rolls out of bounds only ever
         # costs him yards.
         def _end_credit(pattern: str) -> pl.Expr:
-            raw = ruling.str.extract(pattern, 1)
-            abbr = raw.replace_strict(_NFL_TEXT_TEAM_ALIASES, default=raw)
-            line = ruling.str.extract(pattern, 2).cast(pl.Int32, strict=False)
-            y100 = (
-                pl.when(line == 50)
-                .then(line)
-                .when(abbr.is_not_null())
-                .then(pl.when(_abbr_compat(abbr, off_abbr)).then(100 - line).otherwise(line))
-            )
-            return (pl.col("start.yardsToEndzone") - y100).cast(pl.Int32)
+            return (pl.col("start.yardsToEndzone") - _spot_y100(pattern)).cast(pl.Int32)
 
         # a declined foul, or the defense's marked off after the play, leaves the gain as it was
         flag_moves_nothing = (pl.col("penalty_flag") == False).or_(  # noqa: E712

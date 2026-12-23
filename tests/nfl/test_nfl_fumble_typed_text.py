@@ -190,6 +190,36 @@ PLAYS = [
         LOST,
         {**CAUGHT, "yds_receiving": 7},
     ),
+    # 281123014, 2008: the "no gain" is the return's, not the receiver's
+    (
+        "K.Orton pass short left to J.McKie to SL 7 for 6 yards (O.Atogwe). FUMBLES (O.Atogwe), RECOVERED by "
+        "SL-F.Brown at SL 5. F.Brown to SL 5 for no gain (C.Steltz).",
+        LOST,
+        {**CAUGHT, "yds_receiving": 6},
+    ),
+    # 290913019, 2009: ESPN's plain "Fumble" can be a throw after the bad snap
+    (
+        "(Shotgun) J.Campbell FUMBLES (Aborted) at WAS 29, and recovers at WAS 28. J.Campbell pass short middle to"
+        " L.Betts pushed ob at NYG 43 for 23 yards (M.Johnson).",
+        FUMBLE,
+        {**CAUGHT, "rush": False, "yds_receiving": 23},
+    ),
+    # 331013027, 2013: cut off after the formation
+    (
+        "(Shotgun) L.McCoy right end to PHI 39 for 12 yards (D.Revis). FUMBLES (D.Revis), RECOVERED by TB-D.Revis "
+        "at PHI 39. D.Revis for 39 yards, TOUCHDOWN. The Replay Assistant challenged the runner was down by "
+        "contact ruling, and the play was REVERSED. (Shotgun)",
+        LOST,
+        {"pass": False, "rush": True, "rusher_player_name": "L.McCoy", "yds_rushed": 12},
+    ),
+    # 290913029, 2009: "Play Challenged by PHI and REVERSED" took the fumble away
+    (
+        "L.McCoy right end to CAR 13 for 5 yards (R.Marshall). FUMBLES (R.Marshall), RECOVERED by CAR-R.Marshall "
+        "at CAR 13. R.Marshall to CAR 13 for no gain (S.Andrews). Play Challenged by PHI and REVERSED. L.McCoy "
+        "right end to CAR 12 for 6 yards (R.Marshall).",
+        ("5", "Rush"),
+        {"pass": False, "rush": True, "fumble_vec": False},
+    ),
 ]
 
 
@@ -216,3 +246,7 @@ def test_the_play_is_read_from_its_words(text, kind, want):
     row = _frame().filter(pl.col("text") == text)
     assert row.height == 1
     assert row.select(list(want)).to_dicts()[0] == want
+
+
+def test_the_helper_columns_do_not_reach_the_output():
+    assert not {"_ruling", "_catch"} & set(_frame().columns)

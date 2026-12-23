@@ -499,6 +499,36 @@ def test_offensive_foul_credits_the_run_to_the_spot_of_the_foul(processed):
     assert out["lateral_player_name"].to_list()[-1] == "K.Shakir" and out["yds_lateral"].to_list()[-1] == 10
 
 
+def _credited(proc, text, to_go, offense, defense, written, side=None, declined=False):
+    thrown = " pass " in text
+    df = pl.DataFrame(
+        {
+            "text": [text],
+            "rush": [not thrown],
+            "pass": [thrown],
+            "completion": [thrown],
+            "yds_rushed": [None if thrown else written],
+            "yds_receiving": [written if thrown else None],
+            "start.yardsToEndzone": [to_go],
+            "statYardage": [0],
+            "type.text": ["Fumble Recovery (Own)"],
+            "penalty_flag": [side is not None],
+            "penalty_side": [side],
+            "penalty_declined": [declined],
+            "penalty_offset": [False],
+            "penalty_no_play": [False],
+            "fumble_vec": [True],
+            "pos_team": [1],
+            "homeTeamId": [1],
+            "homeTeamAbbrev": [offense],
+            "awayTeamAbbrev": [defense],
+        },
+        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32, "penalty_side": pl.String},
+    )
+    out = proc._NFLPlayProcess__credit_to_spot_of_foul(df)
+    return out["yds_receiving" if thrown else "yds_rushed"].item()
+
+
 # (play text, yards to the end zone, offense, defense, yards written, yards ESPN's box credits)
 FUMBLE_END_CASES = [
     # the carrier recovered his own fumble: the gain ends where he recovered it
@@ -682,6 +712,22 @@ FUMBLE_END_CASES = [
         10,
         8,
     ),  # 331027008, 2013, the lateral came after it
+    (
+        "(Shotgun) K.Lumpkin left end to NYG 28 for -3 yards (J.Abraham). FUMBLES (J.Abraham), RECOVERED by ATL-C.Hope at 50. C.Hope to 50 for no gain (M.Bennett).",
+        69,
+        "NYG",
+        "ATL",
+        -3,
+        0,
+    ),  # 321216001, 2012, at midfield
+    (
+        "(7:07) (Shotgun) M.Mariota pass deep right to R.Matthews to KC 5 for 35 yards (E.Berry). FUMBLES (E.Berry), RECOVERED by KC-D.Sorensen at KC -8. D.Sorensen pushed ob at KC 47 for 55 yards (J.Kline).",
+        40,
+        "TEN",
+        "KC",
+        35,
+        35,
+    ),  # 400874686, 2016, in the end zone
     # it rolled out behind the end of the gain: the gain ends where it went out
     (
         "M.Moore pass short right to J.King to MIN 35 for 9 yards (J.Brinkley). FUMBLES (J.Brinkley), ball out of bounds at MIN 37.",
@@ -733,6 +779,24 @@ FUMBLE_END_CASES = [
         20,
         18,
     ),  # 401131037, 2019
+    # the fumble before the throw was the passer's
+    (
+        "(5:23) (Shotgun) L.Jones Aborted. C.Hubbard FUMBLES at 50, recovered by PIT-L.Jones at 50. L.Jones pass short left to F.Toussaint to CLV 43 for 2 yards (C.Kirksey).",
+        45,
+        "PIT",
+        "CLE",
+        2,
+        2,
+    ),  # 400951762, 2017
+    # ESPN wrote the spot on the wrong half: it says nothing
+    (
+        "(13:54) (Shotgun) J.Allen pass short left to D.Singletary to MIA 34 for 6 yards (A.Van Ginkel). FUMBLES (A.Van Ginkel), ball out of bounds at BUF 34.",
+        40,
+        "BUF",
+        "MIA",
+        6,
+        6,
+    ),  # 401326353, 2021
     # it rolled out ahead: the gain stands
     (
         "(Shotgun) J.Cutler pass deep middle to E.Bennett to SL 20 for 71 yards (O.Atogwe). FUMBLES (O.Atogwe), ball out of bounds at SL 6.",
@@ -763,33 +827,29 @@ def test_a_gain_ends_where_the_carrier_recovered_or_the_ball_rolled_out(
 ):
     """ESPN's box credit on real plays from 2008 to 2026, read off the box less the player's other plays that game."""
     proc, _ = processed
-    thrown = " pass " in text
-    df = pl.DataFrame(
-        {
-            "text": [text],
-            "rush": [not thrown],
-            "pass": [thrown],
-            "completion": [thrown],
-            "yds_rushed": [None if thrown else written],
-            "yds_receiving": [written if thrown else None],
-            "start.yardsToEndzone": [to_go],
-            "statYardage": [0],
-            "type.text": ["Fumble Recovery (Own)"],
-            "penalty_flag": ["PENALTY ON" in text.upper()],
-            "penalty_side": ["def" if "PENALTY ON" in text.upper() else None],
-            "penalty_declined": ["declined" in text],
-            "penalty_offset": [False],
-            "penalty_no_play": [False],
-            "fumble_vec": [True],
-            "pos_team": [1],
-            "homeTeamId": [1],
-            "homeTeamAbbrev": [offense],
-            "awayTeamAbbrev": [defense],
-        },
-        schema_overrides={"yds_rushed": pl.Int32, "yds_receiving": pl.Int32, "penalty_side": pl.String},
+    side = "def" if "PENALTY ON" in text.upper() else None
+    assert _credited(proc, text, to_go, offense, defense, written, side, "declined" in text) == box
+
+
+@pytest.mark.parametrize(
+    ("side", "declined", "note", "want"),
+    [
+        ("def", False, "", 28),
+        ("def", True, "", 28),
+        ("off", True, "", 28),
+        # the offense's own foul is settled at its spot, and a play that did not count credits nobody
+        ("off", False, "", 0),
+        ("def", False, " PENALTY on OAK-T.Scott, Defensive Offside, 5 yards, enforced at OAK 47 - No Play.", 0),
+    ],
+)
+def test_which_fouls_leave_the_fumble_rules_on(processed, side, declined, note, want):
+    """300912010, 2010 (28 yards in the box), under each kind of foul."""
+    text = (
+        "(Shotgun) V.Young pass deep middle to B.Scaife to OAK 21 for 26 yards (T.Howard). FUMBLES (T.Howard), and "
+        "recovers at OAK 19. B.Scaife to OAK 19 for no gain (H.Eugene)." + note
     )
-    out = proc._NFLPlayProcess__credit_to_spot_of_foul(df)
-    assert out["yds_receiving" if thrown else "yds_rushed"].to_list() == [box]
+    proc, _ = processed
+    assert _credited(proc, text, 47, "TEN", "OAK", 0, side, declined) == want
 
 
 def test_scoring_opp_is_yards_to_endzone_not_the_raw_yardline(processed):
