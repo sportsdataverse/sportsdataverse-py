@@ -4510,7 +4510,12 @@ class NFLPlayProcess(object):
                                     "Fumble Return Touchdown",
                                 ],
                             )
-                        ).and_(pl.col("text").str.contains(_NFL_FUMBLE_ROW_PASS_RE)),
+                        ).and_(
+                            # the try after the score can be a pass too, and is not this play
+                            pl.col("text")
+                            .str.replace(r"(?s)TWO-POINT CONVERSION ATTEMPT.*", "")
+                            .str.contains(_NFL_FUMBLE_ROW_PASS_RE)
+                        ),
                     )
                     .or_(
                         (pl.col("type.text") == "Fumble Recovery (Opponent) Touchdown").and_(
@@ -6624,9 +6629,14 @@ class NFLPlayProcess(object):
         )
         return play_df.with_columns(
             # A fumbled snap is a carry for no yards: the loss is the fumble's. On 63 of the 75 in 2025 ESPN's box
-            # leaves the loss out of the rusher's yards; on 9 it agrees either way and on 3 it matches neither.
+            # leaves the loss out of the rusher's yards and on 9 it agrees either way. On the other 3 he picks the ball
+            # up and runs past the line ("and recovers at MIA 14. T.Tagovailoa to MIA 22"): he keeps the net gain.
             yds_rushed=pl.when((pl.col("rush") == True) & pl.col("text").str.contains(r"FUMBLES \(Aborted\)"))  # noqa: E712
-            .then(pl.lit(0, pl.Int32))
+            .then(
+                pl.when(pl.col("text").str.contains("and recovers") & (pl.col("yds_rushed") > 0))
+                .then(pl.col("yds_rushed"))
+                .otherwise(pl.lit(0, pl.Int32))
+            )
             .when(lost_or_teammate.and_(pl.col("rush") == True).and_(rec_credit < pl.col("yds_rushed")))  # noqa: E712
             .then(rec_credit)
             .otherwise(pl.col("yds_rushed")),

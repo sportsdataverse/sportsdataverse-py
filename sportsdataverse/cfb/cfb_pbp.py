@@ -441,7 +441,10 @@ _VENDOR_END_ZONE_CATCH_RE = r"\bcomplete to [A-Z]+ End Zone\. Catch made by (" +
 _VENDOR_SCRAMBLER_RE = r"^(" + _VENDOR_NAME + r") scrambles,"
 _VENDOR_SHORT_RECEIVER_RE = r"^" + _VENDOR_NAME + r" complete to (" + _VENDOR_NAME + r")(?:\.|,|$| )"
 # Their extra points: "N.McCord extra point is GOOD." (Fox, CBS) and "(Jared Sackett made PAT)" (Yahoo).
-_VENDOR_XP_RE = r"([A-Z][\w'\.\-]*(?: [A-Z][\w'\.\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
+# The name stops at a sentence: "TOUCHDOWN. T.Pelino extra point is GOOD." is T.Pelino's kick.
+_VENDOR_XP_RE = (
+    r"(" + _VENDOR_NAME + r"|[A-Z][\w'\-]+(?: [A-Z][\w'\-]+)*) (?i:extra point is) (?i:(good|no good|blocked|missed))\b"
+)
 _VENDOR_PAT_RE = r"\(([^()]+?) (made|missed) PAT\)"
 # A completion's text up to a lateral that follows the catch (group 1); the lateral's own
 # yards belong to the ball carrier it reached, not the receiver. ESPN also writes "lat. to"
@@ -8820,8 +8823,13 @@ class CFBPlayProcess(object):
                 _both=(pl.col("rush") == True) & (pl.col("pass") == True) & (pl.col("sack_vec") == False),
                 _pass_ruling=pl.when(_ruling_text() == pl.col("text"))
                 .then(
-                    pl.col("text").str.find(r"(?i)pass (?:complete|incomplete|intercepted)")
-                    < pl.col("text").str.find(r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)")
+                    pl.col("text").str.find(
+                        r"(?i:pass (?:complete|incomplete|intercepted))|" + _VENDOR_COMPLETE_RE + r"|\bpassed to\b"
+                    )
+                    < pl.col("text").str.find(
+                        r"run for|\brush (?:(?:left|right|middle) )?(?:for\b|,)|"
+                        + "|".join((_RUN_WITH_HOLE_RE, _VENDOR_RUN_RE, _VENDOR_RUN_NO_GAIN_RE))
+                    )
                 )
                 .otherwise(
                     _ruling_text().str.contains(r"(?i)pass (?:complete|incomplete|intercepted)")

@@ -72,6 +72,13 @@ PLAYS = [
         LOST,
         SNAP,
     ),
+    # 401772937, 2025: he picks up the bad snap and runs past the line; ESPN's box keeps the net gain (3 on this row)
+    (
+        "(Shotgun) T.Tagovailoa FUMBLES (Aborted) at MIA 14, and recovers at MIA 14. T.Tagovailoa to MIA 22 for 8 yards "
+        "(C.Lewis).",
+        OWN,
+        {"pass": False, "rush": True, "yds_rushed": 3},
+    ),
 ]
 
 

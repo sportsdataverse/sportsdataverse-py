@@ -133,6 +133,20 @@ PLAYS = [
         PASS_TD,
         {"passer_player_name": "J.McCarthy", "receiver_player_name": "D.Edwards"},
     ),
+    (
+        "N.Sheppard rushed for 3 yards. TOUCHDOWN. T.Pelino extra point is GOOD.",
+        "Rushing Touchdown",
+        {"rush": True, "xp_made": True, "xp_kicker_player_name": "T.Pelino"},
+    ),
+    # a catch, then laterals worded as runs: the throw comes first
+    (
+        "T.DeVito pass complete to ILL 29. Catch made by C.Washington at ILL 29. Gain of 17 yards. Lateral to "
+        "I.Williams to ILL 46 for yards. I.Williams rushed lateral to ILL 46 for 2 yards. Lateral to T.Reiman to ILL "
+        "45 for yards. T.Reiman rushed lateral to ILL 46 for 2 yards. Lateral to T.DeVito to ILL 47 for yards. "
+        "T.DeVito rushed lateral to ILL 47 for 2 yards. T.DeVito FUMBLES. Fumble RECOVERED by MSST-M.Banks",
+        "Fumble Recovery (Opponent)",
+        {"pass": True, "rush": False, "completion": True, "passer_player_name": "T.DeVito"},
+    ),
     # stats.ncaa.org
     (
         "JIMMERSON, A. rush up middle for 5 yards to the USM9, fumble forced by POOLE,JaBoree, fumble by JIMMERSON, A. "
@@ -198,6 +212,20 @@ def test_a_cbs_sack_coded_incomplete_is_a_sack():
         # a made kick coded a bare "FG"
         ("R.Patterson 36 yards Field Goal is Good.", "FG", "59"),
         ("R.Patterson 36 yards Field Goal is No Good.", "FG", "60"),
+        # the try after the score is not the play: a run stays a run, and its foul does not wipe out a pick-six
+        (
+            "T.McGowan runs 2 yards for a touchdown. D.Mack complete to O.Anderson. O.Anderson to LSU End Zone for "
+            "2 yards. Conversion is good.",
+            "TD",
+            "68",
+        ),
+        (
+            "J.Blackman incomplete. INTERCEPTED by W.Harts at FSU 26. W.Harts runs 26 yards for a touchdown. "
+            "J.Daniels incomplete. Penalty on FSU J.McRae, Holding, 2 yards, enforced at FSU 3. No Play. J.Daniels to "
+            "FSU End Zone for 1 yard. Conversion is good.",
+            "TD",
+            "36",
+        ),
         # a pick coded an incompletion, 2017-20, and a run coded a pass, 2021
         ("N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1. T.Pickens to MEM 2 for 1 yard.", "INC", "26"),
         ("G.Muehlstein incomplete. Intended for J.Stewart.", "INC", "3"),

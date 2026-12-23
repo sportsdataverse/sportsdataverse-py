@@ -749,6 +749,16 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
         ("(01:57) Kneel down by Castellanos,Tommy at ALA31 for loss of 2 yards.", {"rusher": "Castellanos,Tommy"}),
         # the team takes the knee: the box gives it to no player
         ("Kneel down by Western Ky. at WKU25 for loss of 3 yards.", {"rusher": None, "yards_gained": -3}),
+        # the word after a "First Last," starts the next clause
+        (
+            "Kyle Shurmur pass incomplete to Kalija Lipscomb, QB hurry by Harris, Charles.",
+            {"play_type": "pass", "receiver": "Kalija Lipscomb"},
+        ),
+        (
+            "Adrian Martinez pass incomplete to JD Spielman, PENALTY NIU personal foul (FOSTER, Traysho) 15 yards to "
+            "the NIU19, 1ST DOWN NEB, NO PLAY.",
+            {"receiver": "JD Spielman"},
+        ),
         # an enforced foul: the box credits the run to the foul's spot, the number in parentheses, unless it is longer
         (
             "No Huddle-Shotgun Taylor,Will rush left for 19 yards gain (12) to the SCS00, End Of Play P"

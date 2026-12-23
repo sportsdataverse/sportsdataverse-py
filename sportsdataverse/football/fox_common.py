@@ -503,7 +503,9 @@ def _classify(
             return "38", other
         return ("18", None) if "blocked" in low else ("60", None)
     # 2017-20 codes some picks an incompletion: "N.Tronti incomplete. INTERCEPTED by T.Pickens at MEM 1."
-    if "INT" in codes or (_PICKED_RE.search(low) and "no play" not in low and "overturned" not in low):
+    # A foul on the try after a pick-six ("Conversion is good.") says "No Play" of the try, not of the pick.
+    called_back = "no play" in (low.split("touchdown")[0] if "conversion is" in low else low) or "overturned" in low
+    if "INT" in codes or (_PICKED_RE.search(low) and not called_back):
         return ("36", other) if touchdown else ("26", None)
     if fumble and touchdown:
         return "39", recovering
@@ -533,7 +535,9 @@ def _classify(
         return (from_text, offence) if from_text == "59" else (from_text, None)
     if touchdown:
         # 2017-18 has "B.Wimbush complete to N.Weishar. N.Weishar runs 12 yards for a touchdown."
-        thrown = " pass " in f" {low} " or "catch made" in low or " complete to " in low
+        # Only up to the score: "T.McGowan runs 2 yards for a touchdown. D.Mack complete to O.Anderson." throws the try
+        scored = low.split("touchdown")[0]
+        thrown = " pass " in f" {scored} " or "catch made" in scored or " complete to " in scored
         return ("67", offence) if thrown else ("68", offence)
     # Fox marks a spike with a PASS event; ESPN books it as an incompletion (no completion for the passer)
     if "INC" in codes or "spikes the ball" in low:
