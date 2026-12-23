@@ -1,10 +1,10 @@
 ---
-title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb"
-sidebar_label: "Models and calculators: AssistEvent–build_mbb"
+title: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_d"
+sidebar_label: "Models and calculators: AssistEvent–build_d"
 sidebar_position: 13
-description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb — function reference in sdv-py, the SportsDataverse Python package."
+description: "Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_d — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_mbb
+# Men's college basketball — additional Python functions — Models and calculators: AssistEvent–build_d
 
 ### AssistEvent {#AssistEvent}
 
@@ -1278,101 +1278,4 @@ print(d_rtg["value"], diags["dRtg"])
 d_rtg2, adj_d_rtg2, raw_d_rtg2, raw_adj_d_rtg2, _ = build_d_rtg(
     player, 100.0, False, True,
 )
-```
-
-### build_mbb_season_wp {#build_mbb_season_wp}
-
-`build_mbb_season_wp(season: 'int', *, league: 'str' = 'mens', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-A season's play-by-play with win-probability columns joined in.
-
-Loads the season's play-by-play, schedule, and team boxscores, builds a
-leakage-free weekly as-of pregame anchor per game, scores every play through
-the bundled in-game win-probability artifact, and returns the full
-`load_mbb_pbp` frame with `pregame_home_prob` + `home_win_prob`
-appended -- the enrich-in-place shape that overwrites the season's
-`play_by_play_<season>.parquet` release asset.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `int` |  | Season year (e.g. `2024`); bounded by `load_mbb_pbp` release availability (`>= 2002`). |
-| `league` | `str` | `'mens'` | `"mens"` or `"womens"` (selects the loaders + constants). |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-The season's `load_mbb_pbp` frame (every column preserved) with the two `_WP_COLS` appended (both `Float64`) plus the Boolean `wp_pace_prior` (see `_compile_season_wp`), sorted by `game_id` then play order (`order_index` where every row of the game carries a distinct one, else `game_play_number`).
-
-| col_name | type | description |
-|---|---|---|
-| `game_play_number` | Int64 | Sequential play number within the game. |
-| `id` | Int64 | Id. |
-| `sequence_number` | Int64 | Sequence number representing a shot-possession (V3 PBP). |
-| `type_id` | Int64 | Type identifier (numeric). |
-| `type_text` | String | Display text for the type field. |
-| `text` | String | Text description of the play / record. |
-| `away_score` | Int64 | Away team score at the time of the play. |
-| `home_score` | Int64 | Home team score at the time of the play. |
-| `period_number` | Int64 | Numeric period (1-4 for quarters; 5+ for OT). |
-| `period_display_value` | String | Period display label (e.g. '1st Quarter', 'OT'). |
-| `clock_display_value` | String | Game clock display string (e.g. '8:32'). |
-| `scoring_play` | Boolean | TRUE if the play resulted in points scored. |
-| `score_value` | Int64 | Point value of the play (2 / 3 / 1). |
-| `team_id` | Int64 | Unique team identifier. |
-| `athlete_id_1` | Int64 | Primary athlete identifier (e.g. shooter). |
-| `wallclock` | String | Wallclock. |
-| `shooting_play` | Boolean | TRUE if the play was a shooting attempt. |
-| `athlete_id_2` | Int64 | Secondary athlete identifier (e.g. assister / fouler). |
-| `game_id` | Int64 | Unique game identifier. |
-| `season` | Int64 | Season year. |
-| `season_type` | Int64 | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `home_team_id` | Int64 | Unique identifier for the home team. |
-| `home_team_name` | String | Home team name. |
-| `home_team_mascot` | String | Home team mascot. |
-| `home_team_abbrev` | String | Home team three-letter abbreviation. |
-| `home_team_name_alt` | String | Alternate home team name. |
-| `away_team_id` | Int64 | Unique identifier for the away team. |
-| `away_team_name` | String | Away team name. |
-| `away_team_mascot` | String | Away team mascot. |
-| `away_team_abbrev` | String | Away team three-letter abbreviation. |
-| `away_team_name_alt` | String | Alternate away team name. |
-| `game_spread` | Float64 | Game spread (signed; positive = home favored). |
-| `home_favorite` | Boolean | TRUE if the home team is the betting favorite. |
-| `game_spread_available` | Boolean | TRUE if a point spread was available. |
-| `home_team_spread` | Float64 | Home team's point spread. |
-| `half` | Int64 | Half of the game (1 or 2). |
-| `time` | String | Time / clock value. |
-| `clock_minutes` | Int64 | Clock minutes split out for convenience. |
-| `clock_seconds` | Int64 | Clock seconds split out for convenience. |
-| `home_timeout_called` | Boolean | True when the home team called a timeout on the play. |
-| `away_timeout_called` | Boolean | True when the away team called a timeout on the play. |
-| `lag_period` | Int64 | Period number of the previous play. |
-| `lead_period` | Int64 | Period number of the next play. |
-| `lag_half` | Int64 | A lag column on the half |
-| `lead_half` | Int64 | A lead column on the half |
-| `start_period_seconds_remaining` | Int64 | Seconds remaining in the period at the start of the play. |
-| `start_game_seconds_remaining` | Int64 | Seconds remaining in the game at the start of the play. |
-| `end_period_seconds_remaining` | Int64 | Seconds remaining in the period at the end of the play. |
-| `end_game_seconds_remaining` | Int64 | Seconds remaining in the game at the end of the play. |
-| `game_date` | Date | Game date (YYYY-MM-DD). |
-| `game_date_time` | Datetime | Game start date/time (ISO 8601). |
-| `coordinate_x` | Float64 | X coordinate on the court (half-court layout). |
-| `coordinate_y` | Float64 | Y coordinate on the court (half-court layout). |
-| `coordinate_x_raw` | Float64 | X coordinate as returned by the API before any adjustment. |
-| `coordinate_y_raw` | Float64 | Y coordinate as returned by the API before any adjustment. |
-| `athlete_name_1` | String | Name of the primary athlete on the play (e.g. shooter), matching `athlete_id_1`. |
-| `athlete_name_2` | String | Name of the secondary athlete on the play (e.g. assister / fouler), matching `athlete_id_2`. |
-| `athlete_name_3` | String |  |
-| `media_id` | String | Media identifier (video / image). |
-| `pregame_home_prob` | Float64 | Pregame probability (0-1) that the home team wins. It comes from team ratings fit only on games before the game's week. Games without a rating for both teams get a flat home-court-only fallback, and the value repeats on every row of the game. |
-| `home_win_prob` | Float64 | In-game probability (0-1) that the home team wins as of this play, scored by the bundled win-probability model from the score, clock and possession state, anchored on pregame_home_prob. |
-
-**Example**
-
-```python
-from sportsdataverse.mbb import build_mbb_season_wp
-wp = build_mbb_season_wp(2024)
-wp.select("game_id", "game_play_number", "home_win_prob").head()
 ```
