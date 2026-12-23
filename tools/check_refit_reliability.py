@@ -107,13 +107,20 @@ PRO_PARTS = COLLEGE_PARTS | {
 PROVIDER = {"nba": "NBA Stats", "wnba": "NBA Stats", "mbb": "NCAA", "wbb": "NCAA"}
 ESPN_SHOTS_FROM = {"nba": 2002, "wnba": 2002, "mbb": 2003, "wbb": 2004}
 NCAA_SHOTS_FROM = 2019
+#: ESPN college files give a miss no point value before 2014, and there is no men's file for two seasons.
+ESPN_COLLEGE_SHOT_ERAS = [(2003, "2003-2013 value from the shot type"), (2014, "2014-2026 value on every shot")]
+ESPN_NO_FILE = {("mbb", 2004), ("mbb", 2005)}
 KEYS = ["league", "provider", "season", "split", "metric", "part"]
 
 
 def era(league: str, season: int, metric: str = "", provider: str = "") -> str:
     """The era a season belongs to (the official shot files break in another year than the lineups)."""
-    shots = "shooter" in metric and provider == "NBA Stats"
-    return [name for first, name in (SHOT_ERAS if shots else ERAS[league]) if season >= first][-1]
+    breaks = ERAS[league]
+    if "shooter" in metric and provider == "NBA Stats":
+        breaks = SHOT_ERAS
+    elif "shooter" in metric and provider == "ESPN" and league not in LEAGUE_ID:
+        breaks = ESPN_COLLEGE_SHOT_ERAS
+    return [name for first, name in breaks if season >= first][-1]
 
 
 def alternate(games: list[Any], seed: int | None = None) -> dict[Any, int]:
@@ -638,8 +645,12 @@ def load_shots(data: Path, league: str, provider: str, season: int) -> pl.DataFr
             x, y = pl.col("coordinate_x_raw").cast(pl.Float64), pl.col("coordinate_y_raw").cast(pl.Float64)
             cell = pl.concat_str(family, _bins(((x - 25) ** 2 + y**2).sqrt()), separator="|", ignore_nulls=True)
         else:
-            s = s.filter(pl.col("score_value").is_in([2, 3]))
-            cell = pl.concat_str(family, pl.col("score_value").cast(pl.Utf8), separator="|")
+            value = pl.col("score_value")
+            if season < 2014:  # a miss carries value 0 there: the shot type still says which it was
+                s = s.filter(kind.str.contains("shot"))
+                value = pl.when(kind.str.contains("three point")).then(3).otherwise(2)
+            s = s.with_columns(value.alias("_value")).filter(pl.col("_value").is_in([2, 3]))
+            cell = pl.concat_str(family, pl.col("_value").cast(pl.Utf8), separator="|")
         return s.select(
             "game_id",
             "game_date",
@@ -818,6 +829,8 @@ def missing_reason(league: str, provider: str, season: int, metric: str) -> str:
         first = {"ESPN": ESPN_SHOTS_FROM[league], "NCAA": NCAA_SHOTS_FROM}.get(provider, 1997)
         if season < first:
             return f"no data: {provider} shots start in {first}"
+        if provider == "ESPN" and (league, season) in ESPN_NO_FILE:
+            return "no data: no ESPN shot file for this season"
     elif league not in LEAGUE_ID and season <= 2010:
         return "no data: possessions start in 2010, with player ids matched on under 5% of them"
     elif metric in ("adj_rapm", "war") and season == 1997:
@@ -883,6 +896,19 @@ def minimums(curve: pl.DataFrame) -> pl.DataFrame:
             }
         )
     return pl.DataFrame(rows, infer_schema_length=None)
+
+
+def main_split(summary: pl.DataFrame) -> pl.DataFrame:
+    """The main split's rows, with the lowest and highest change among the random splits beside each."""
+    key = [k for k in KEYS if k != "split"]
+    other = summary.filter(pl.col("split") != "alternate").group_by(key)
+    other = other.agg(
+        pl.len().alias("random_splits"),
+        pl.col("change").min().alias("random_lo"),
+        pl.col("change").max().alias("random_hi"),
+    )
+    main = summary.filter(pl.col("split") == "alternate").drop("split")
+    return main.join(other, on=key, how="left", validate="1:1").sort(key)
 
 
 def checks(summary: pl.DataFrame, war: pl.DataFrame) -> pl.DataFrame:
@@ -1203,7 +1229,13 @@ def report(out: Path, write: bool) -> None:
         _check_code(f)
     players = pl.concat([pl.read_parquet(f) for f in files], how="diagonal")
     s, c, w = fill_grid(summarize(players)), curves(players), war_coverage(players)
-    tables = {"summary": s, "verdicts": verdicts(s), "curves": c, "minimums": minimums(c), "war_coverage": w}
+    tables = {
+        "summary": main_split(s),
+        "verdicts": verdicts(s),
+        "curves": c,
+        "minimums": minimums(c),
+        "war_coverage": w,
+    }
     tables["checks"] = checks(s, w)
     if made := sorted(out.glob("*_producers_*.parquet")):
         tables["producers"] = pl.concat([pl.read_parquet(f) for f in made], how="diagonal").sort("league", "season")

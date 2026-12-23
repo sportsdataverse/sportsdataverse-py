@@ -300,6 +300,20 @@ def test_shots_are_regular_season_and_unlocated_ones_get_their_own_cell(tmp_path
     assert crr.load_shots(tmp_path, "nba", "NBA Stats", 2019)["cell"].to_list() == ["2|0", "2|0"]
 
 
+def test_an_early_college_miss_takes_its_value_from_the_shot_type(tmp_path):
+    folder = tmp_path / "hoopR-dev/hoopR-mbb-data/mbb/shots/parquet"
+    folder.mkdir(parents=True)
+    pl.DataFrame(
+        {
+            "game_id": [1] * 5, "athlete_id_1": [7] * 5, "scoring_play": [True, False, False, False, True],
+            "type_text": ["JumpShot", "JumpShot", "Three Point Jump Shot", "End Game", "MadeFreeThrow"],
+            "score_value": [2, 0, 0, 0, 1],
+        }
+    ).write_parquet(folder / "shots_2010.parquet")  # fmt: skip
+    s = crr.load_shots(tmp_path, "mbb", "ESPN", 2010)
+    assert s.select("cell", "made").rows() == [("jump|2", True), ("jump|2", False), ("jump|3", False)]
+
+
 def _players(season: int = 2019, n: int = 200) -> pl.DataFrame:
     v = np.random.default_rng(season).normal(size=(n, 4))
     return pl.DataFrame(v, schema=["once_0", "once_1", "refit_0", "refit_1"], orient="row").with_columns(
@@ -326,6 +340,7 @@ def test_every_cell_of_the_grid_has_a_number_or_a_reason():
     assert why("nba", "ESPN", 2019, "rapm") == "no data: ESPN files carry no lineups"
     assert why("mbb", "NCAA", 2010, "rapm").startswith("no data: possessions")
     assert why("wbb", "NCAA", 2018, "shooter") == "no data: NCAA shots start in 2019"
+    assert why("mbb", "ESPN", 2004, "shooter") == "no data: no ESPN shot file for this season"
     assert why("nba", "NBA Stats", 2018, "rapm") == "not tested: not fitted"
     assert why("nba", "NBA Stats", 2026, "rapm") == "not tested: not scored yet"
     v = crr.verdicts(s)
@@ -337,6 +352,9 @@ def test_every_cell_of_the_grid_has_a_number_or_a_reason():
 def test_a_random_split_is_a_point_and_carries_no_range_or_flag():
     s = crr.summarize(_players().with_columns(split=pl.lit("random 1")), n_boot=50)
     assert s.select("moved", "change_lo", "change_hi", "refit_lo", "refit_hi").row(0) == (None,) * 5
+    m = crr.main_split(crr.fill_grid(pl.concat([s, crr.summarize(_players(), n_boot=5)], how="diagonal_relaxed")))
+    row = m.filter(pl.col("status") == "tested")
+    assert row.select("random_splits", "random_lo", "random_hi").row(0) == (1, s["change"][0], s["change"][0])
     assert s["r_refit_full"][0] == pytest.approx(2 * s["r_refit"][0] / (1 + s["r_refit"][0]))
 
 
