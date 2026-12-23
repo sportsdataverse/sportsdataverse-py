@@ -53,9 +53,8 @@ def _v3(plays: pl.DataFrame, team: pl.DataFrame, player: pl.DataFrame) -> dict[s
     ours_team, ours_player = src.stats_v3_box(plays)
     stats = [c(v).alias(k) for k, v in _V3.items()]
     played = ~c("minutes").fill_null("").is_in(["", "0:00", "00:00"])
-    official_team = team.unique(_TEAM, keep="last").select(*_TEAM, *stats)
-    official_player = player.unique(["game_id", "team_id", "person_id"], keep="last").filter(played)
-    official_player = official_player.select(*_TEAM, player_id="person_id", *stats)
+    official_team = team.select(*_TEAM, *stats)
+    official_player = player.filter(played).select(*_TEAM, player_id="person_id", *stats)
     return {"team": (ours_team, official_team, list(_V3)), "player": (ours_player, official_player, list(_V3))}
 
 
@@ -113,7 +112,6 @@ def _nfl(plays: pl.DataFrame, box: pl.DataFrame) -> dict[str, Pair]:
         rows = box.filter((c("category") == group) & c("athlete_id").is_not_null()).select(
             *_TEAM, player_id="athlete_id", **{k: v.cast(pl.Int64) for k, v in cols.items()}
         )
-        rows = rows.unique(_PLAYER, keep="last")
         official = rows if official is None else official.join(rows, on=_PLAYER, how="full", coalesce=True)
     assert official is not None
     return {"player": (ours, official, src.ESPN_NFL)}
@@ -137,23 +135,39 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         pairs: Level name ("team", "player") to our box, the official box and the stats.
 
     Returns:
-        Per level: ``games`` graded, ``games_without_plays``, ``exact_pct`` over every number, and per stat
-        ``n`` and ``exact_pct``, plus ``nonzero_exact_pct``, the honest rate for a stat most players have 0 of.
+        Per level: ``games`` graded; ``games_without_plays`` and ``games_without_box``, the games only one side
+        has; ``repeated_rows``, official rows for a key already seen (the last one is graded); ``ours_only``, numbers
+        above 0 that only our box has; ``exact_pct`` over every number and ``nonzero_exact_pct`` over those above 0
+        on either side, the honest rate for a stat most players have 0 of; and ``stats``, the same per stat.
     """
     out: dict[str, Any] = {}
     for level, (ours, official, stats) in pairs.items():
-        held = ours["game_id"].unique()
-        both = official.filter(c("game_id").is_in(held.implode()))
-        if both.is_empty():
+        key = _TEAM if level == "team" else _PLAYER
+        held, wanted = set(ours["game_id"].unique()), set(official["game_id"].unique())
+        shared = c("game_id").is_in(list(held & wanted))
+        ours, both = ours.filter(shared), official.filter(shared)
+        graded = both.unique(key, keep="last", maintain_order=True)
+        if graded.is_empty():
             out[level] = {"error": "no game is on both sides"}
             continue
-        rates = src.compare(ours, both, _TEAM if level == "team" else _PLAYER, stats)
+        rates = src.compare(ours, graded, key, stats)
+        if rates.is_empty():
+            out[level] = {"error": "the official box has no numbers"}
+            continue
+        nonzero = rates.filter(c("nonzero_n") > 0)
         out[level] = {
-            "games": both["game_id"].n_unique(),
-            "games_without_plays": official["game_id"].n_unique() - both["game_id"].n_unique(),
+            "games": len(held & wanted),
+            "games_without_plays": len(wanted - held),
+            "games_without_box": len(held - wanted),
+            "repeated_rows": both.height - graded.height,
+            "ours_only": rates["ours_only"].sum(),
             "exact_pct": 100.0 * rates["exact"].sum() / rates["n"].sum(),
+            "nonzero_exact_pct": (nonzero["nonzero_exact_pct"] * nonzero["nonzero_n"]).sum()
+            / nonzero["nonzero_n"].sum()
+            if nonzero.height
+            else None,
             "stats": {
-                r["stat"]: {k: r[k] for k in ("n", "exact_pct", "nonzero_exact_pct")}
+                r["stat"]: {k: r[k] for k in ("n", "exact_pct", "nonzero_n", "nonzero_exact_pct")}
                 for r in rates.iter_rows(named=True)
             },
         }
@@ -195,8 +209,19 @@ def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame]]:
     return season, frames
 
 
+_GAPS = {
+    "games_without_plays": "games without plays",
+    "games_without_box": "games without a box",
+    "repeated_rows": "repeated official rows",
+    "ours_only": "numbers only in our box",
+}
+
+
 def markdown(report: dict[str, Any]) -> str:
-    """The report as one table: a row per source and level, with its weakest stat.
+    """The report as one table: a row per source and level, with its weakest stat and what could not be graded.
+
+    The rates are over the numbers above 0 on either side: all-zero rows match by themselves and hide a stat
+    that is never right.
 
     Args:
         report: What :func:`main` writes.
@@ -207,20 +232,26 @@ def markdown(report: dict[str, Any]) -> str:
     lines = [
         f"### Box scores rebuilt from the plays, {report['date']} (report only)",
         "",
-        "| Source | Season | Level | Games | Exact | Weakest stat |",
-        "|---|---|---|---|---|---|",
+        "Share of the numbers above 0 that are equal in both boxes.",
+        "",
+        "| Source | Season | Level | Games | Exact | Weakest stat | Not graded |",
+        "|---|---|---|---|---|---|---|",
     ]
     for name, r in report["sources"].items():
         if "error" in r:
-            lines.append(f"| {name} | | | | not graded: {r['error']} | |")
+            lines.append(f"| {name} | | | | | | {r['error']} |")
             continue
         for level, g in r["levels"].items():
             if "error" in g:
-                lines.append(f"| {name} | {r['season']} | {level} | 0 | not graded: {g['error']} | |")
+                lines.append(f"| {name} | {r['season']} | {level} | 0 | | | {g['error']} |")
                 continue
-            stat, low = min(g["stats"].items(), key=lambda kv: kv[1]["exact_pct"])
+            rated = {s: v["nonzero_exact_pct"] for s, v in g["stats"].items() if v["nonzero_n"]}
+            low = min(rated, key=rated.__getitem__) if rated else None
+            gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
+            exact = f"{g['nonzero_exact_pct']:.2f}%" if rated else "all 0"
+            weakest = f"{low} {rated[low]:.1f}%" if low else ""
             lines.append(
-                f"| {name} | {r['season']} | {level} | {g['games']:,} | {g['exact_pct']:.2f}% | {stat} {low['exact_pct']:.1f}% |"
+                f"| {name} | {r['season']} | {level} | {g['games']:,} | {exact} | {weakest} | {', '.join(gaps)} |"
             )
     return "\n".join(lines) + "\n"
 

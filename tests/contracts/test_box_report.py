@@ -22,6 +22,39 @@ def test_grade_leaves_out_games_that_have_no_plays_yet() -> None:
     assert (got["games"], got["games_without_plays"], got["exact_pct"]) == (1, 1, 50.0)
 
 
+def _table(levels: dict[str, object]) -> str:
+    return box_report.markdown({"date": "2027-01-03", "sources": {"X": {"season": 2027, "levels": levels}}})
+
+
+def test_the_table_shows_everything_that_was_not_graded() -> None:
+    ours = _box([(1, 10, 3), (1, 11, 2), (1, 12, 4), (3, 10, 1)])
+    official = _box([(1, 10, 9), (1, 10, 3), (1, 11, 2), (2, 10, 5)])
+    levels = box_report.grade({"team": (ours, official, ["goals"])})
+    assert (
+        "| X | 2027 | team | 1 | 100.00% | goals 100.0% | games without plays: 1, games without a box: 1, "
+        "repeated official rows: 1, numbers only in our box: 1 |" in _table(levels)
+    )
+
+
+def test_the_weakest_stat_is_not_hidden_by_rows_where_both_sides_are_zero() -> None:
+    rows = [(1, t, 5, 0, 0) for t in range(99)]
+    cols = ["game_id", "team_id", "hits", "steals", "never"]
+    ours = pl.DataFrame([*rows, (1, 99, 5, 0, 0)], schema=cols, orient="row")
+    official = pl.DataFrame([*rows, (1, 99, 5, 1, 0)], schema=cols, orient="row")
+    got = box_report.grade({"team": (ours, official, cols[2:])})
+    assert got["team"]["stats"]["steals"]["exact_pct"] == 99.0
+    assert "| 99.01% | steals 0.0% |" in _table(got)
+
+
+def test_a_box_of_zeros_or_without_numbers_does_not_break_the_table() -> None:
+    zeros = _box([(1, 10, 0)])
+    assert "| 1 | all 0 |  |  |" in _table(box_report.grade({"team": (zeros, zeros, ["goals"])}))
+    empty = zeros.with_columns(goals=pl.lit(None, dtype=pl.Int64))
+    got = box_report.grade({"team": (zeros, empty, ["goals"])})
+    assert got == {"team": {"error": "the official box has no numbers"}}
+    assert "| X | 2027 | team | 0 | | | the official box has no numbers |" in _table(got)
+
+
 def test_grade_says_so_when_no_game_is_on_both_sides() -> None:
     got = box_report.grade({"team": (_box([(1, 10, 3)]), _box([(2, 10, 3)]), ["goals"])})
     assert got == {"team": {"error": "no game is on both sides"}}
@@ -51,6 +84,26 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
     monkeypatch.setattr(box_report, "SOURCES", {"Gone": (["gone"], lambda: good), "Good": (["good"], lambda: good)})
     assert box_report.main(["--out", str(tmp_path / "r.json")]) == 0
     text = capsys.readouterr().out
-    assert "| Gone | | | | not graded: FileNotFoundError: no season is in every release | |" in text
-    assert "| Good | 2027 | team | 1 | 100.00% | goals 100.0% |" in text
+    assert "| Gone | | | | | | FileNotFoundError: no season is in every release |" in text
+    assert "| Good | 2027 | team | 1 | 100.00% | goals 100.0% |  |" in text
     assert json.loads((tmp_path / "r.json").read_text("utf-8"))["sources"]["Good"]["season"] == 2027
+
+
+def test_every_source_hands_its_files_to_its_function_in_the_order_of_its_tags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def gh(*args: str) -> str:
+        tag = args[2]
+        if args[1] == "view":
+            return f"{tag}_2026.parquet\n{tag}_2027.parquet\n"
+        folder = Path(args[args.index("-D") + 1])
+        folder.mkdir(parents=True)
+        pl.DataFrame({"tag": [tag]}).write_parquet(folder / args[args.index("-p") + 1])
+        return ""
+
+    monkeypatch.setattr(box_report, "_gh", gh)
+    for name, (tags, build) in box_report.SOURCES.items():
+        season, frames = box_report._load(tags, tmp_path / name)
+        assert (season, [f["tag"][0] for f in frames]) == (2027, tags)
+        assert build.__code__.co_argcount == len(tags), name
+        assert "pbp" in tags[0] and build.__code__.co_varnames[0] == "plays", name
