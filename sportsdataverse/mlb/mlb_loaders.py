@@ -45,6 +45,7 @@ __all__ = [
     "load_ncaa_baseball_linescore",
     "load_ncaa_baseball_team_stats",
     "load_ncaa_baseball_player_stats",
+    "load_ncaa_baseball_player_batting_from_pbp",
     "load_ncaa_baseball_situational_stats",
     "load_ncaa_baseball_games",
     "load_mlb_groups",
@@ -1929,6 +1930,84 @@ def load_ncaa_baseball_player_stats(seasons, return_as_pandas: bool = False):
         pl.concat(frames, how="diagonal_relaxed")
         if frames
         else _empty_from_schema("loader_schemas:load_ncaa_baseball_player_stats")
+    )
+    return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def load_ncaa_baseball_player_batting_from_pbp(seasons, return_as_pandas: bool = False):
+    """Load ncaa_baseball_player_batting_from_pbp (sportsdataverse-data release).
+
+    Source: https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_batting_from_pbp
+
+    Args:
+        seasons: an int or iterable of seasons (>= 2013).
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        A polars (or pandas) DataFrame; seasons with no published asset are
+        skipped with a warning rather than raising (404-safe).
+
+        |col_name   |type   |
+        |:----------|:------|
+        |contest_id |String |
+        |game_date  |String |
+        |team       |String |
+        |team_id    |String |
+        |number     |String |
+        |name       |String |
+        |position   |String |
+        |pa         |Int64  |
+        |ab         |Int64  |
+        |r          |Int64  |
+        |h          |Int64  |
+        |2b         |Int64  |
+        |3b         |Int64  |
+        |hr         |Int64  |
+        |rbi        |Int64  |
+        |bb         |Int64  |
+        |hbp        |Int64  |
+        |k          |Int64  |
+        |sf         |Int64  |
+        |sh         |Int64  |
+        |sb         |Int64  |
+        |cs         |Int64  |
+        |season     |Int64  |
+
+    Note:
+        Not official statistics: batting lines added up from the plays, for the seasons whose stats.ncaa.org box pages list the players but no numbers (2013 and 2015-2023; 2014 has official lines in load_ncaa_baseball_player_stats). One row per listed player with a batting play in the game. A batter whose name in the plays fits no listed player, or fits two teammates, has no row (1.4-3.1% of plate appearances a season), and games without plays are absent: the file covers 25-42% of the games in 2013, 2015 and 2016, so do not read season totals there, 91% in 2017, 98% in 2019 and all of them in the other seasons. Stolen bases and caught stealing are undercounted (when a player had one, 84-86% and 91-93% match); pitching and fielding are not included.
+
+    Raises:
+        SeasonNotFoundError: if a requested season is below 2013.
+
+    Example:
+        Quick start::
+
+            load_ncaa_baseball_player_batting_from_pbp(seasons=2023)
+    """
+    frames, missing = [], []
+    for season in _as_season_list(seasons):
+        if int(season) < 2013:
+            raise SeasonNotFoundError("season cannot be less than 2013")
+        df = _read_release_parquet(
+            f"https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_player_batting_from_pbp/ncaa_baseball_player_batting_from_pbp_{season}.parquet"
+        )
+        if df is None:
+            missing.append(season)
+            continue
+        frames.append(df)
+    if missing:
+        cli_warn(
+            "load_ncaa_baseball_player_batting_from_pbp: no data for season(s) {missing} (skipped)".format(
+                missing=missing
+            )
+        )
+    # diagonal: per-season release schemas can drift (columns added/dropped
+    # over the years) -- union columns, null-fill gaps.
+    # No season resolved: the documented columns with zero rows, never a (0, 0) frame (A-M7).
+    out = (
+        pl.concat(frames, how="diagonal_relaxed")
+        if frames
+        else _empty_from_schema("loader_schemas:load_ncaa_baseball_player_batting_from_pbp")
     )
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
 
