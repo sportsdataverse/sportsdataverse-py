@@ -69,7 +69,7 @@ TEXT_NAMES: dict[str, tuple[str, ...]] = {
     "shooter": (r"^(.+?) (?:makes|misses|made|missed) ", r" blocks (.+?) ?'s? ", r"^(.+?)'s? .* blocked by "),
     "assist": (r"\(([^()]+?) assists? ?\)", r"(?i)assisted by (.+?)\.?\s*$"),
     "block": (r"^(.+?) blocks ", r"^(.+?) Block\.?\s*$", r"(?i)blocked by (.+?)\.?\s*$"),
-    # NBA 2013-17 and WNBA 2012-17 also write "X possession lost ball turnoverY" (the name glued on)
+    # NBA 2013-18 and WNBA 2012-18 also write "X possession lost ball turnoverY" (the name glued on)
     "steal": (
         r"\(([^()]+?) steals? ?\)",
         r"^(.+?) Steal\.?\s*$",
@@ -90,7 +90,8 @@ TEXT_NAMES: dict[str, tuple[str, ...]] = {
         r"^(.+?) (?:Personal|Shooting|Offensive|Loose Ball|Technical|Flagrant|Away From Play|Clear Path|Inbound)\b",
         r"^([A-Z].*?) [a-z0-9(]",
     ),
-    "rebound": (r"(?i)^(.+?) (?:offensive|defensive) rebound",),
+    # a long college name cuts the word off ("Danielle Hamilton-Carter Defensive Reboun.")
+    "rebound": (r"(?i)^(.+?) (?:offensive|defensive) rebo",),
     "sub_in": (r"^(.+?) enters the game for ", r"^(.+?) subbing in\b"),
     "sub_out": (r"(?:^| )enters the game for (.+)$", r"^(.+?) subbing out\b"),
     "jump_ball_recoverer": (r"\(([^()]+?) gains possession ?\)",),
@@ -117,7 +118,7 @@ TEXT_KINDS: tuple[tuple[str, str], ...] = (
     ("fga", rf"{_VERB} .*{_SHOT_NOUN}| blocks .+'s? .*{_SHOT_NOUN}|{_SHOT_NOUN} blocked by "),
     ("rebound", r"(?i)\b(?:offensive|defensive|dead ?-?ball)(?: team)? reb"),
     ("tov", r"(?i)\bturnover\b|\bbad pass\b|\blost ball\b"),
-    ("foul", r"(?i)\b(?:personal|shooting|loose ball) (?:foul|block|take)\b"),
+    ("foul", r"(?i)\b(?:personal|shooting|loose ball) (?:foul|block|blocking foul|take)\b"),
     ("steal_row", r"^\S.* Steal\.?\s*$"),
     ("block_row", r"^\S.* Block\.?\s*$"),
     ("sub", r"(?i)\benters the game\b|\bsubbing (?:in|out)\b"),
@@ -316,6 +317,11 @@ def _first(e: pl.Expr) -> pl.Expr:
     return e.str.extract(r"^(\S{3,}) ", 1)
 
 
+def _last(key: pl.Expr) -> pl.Expr:
+    """A name key's last word."""
+    return key.str.extract(r"(\S+)$", 1)
+
+
 def _swapped(f: dict[str, pl.Expr], name1: pl.Expr, name2: pl.Expr) -> pl.Expr:
     """Whether slot 1 holds the player the text names second (:data:`_PAIRS`), or slot 2 the one it names first.
 
@@ -478,10 +484,10 @@ def add_roles(pbp: pl.DataFrame, box_names: dict[int, str], box_teams: dict[int,
             from_text = pl.lit(None, dtype=pl.Int32)
             if by_key:
                 from_text = pl.when(masks[role]).then(key.replace_strict(by_key, default=None, return_dtype=pl.Int32))
-            # on a retyped row a slot needs the text's name, or its first name ("Hamchetou Maiga" / "Maiga-Ba"),
-            # unless the box score does not know the slot's player at all
+            # on a retyped row a slot needs the text's name, or its first or last name ("Hamchetou Maiga" /
+            # "Maiga-Ba", "Moe" / "Maurice Harkless"), unless the box score does not know the slot's player at all
             slot_key = pl.when(rid == slot1).then(_key(name1)).when(rid == slot2).then(_key(name2))
-            same = (slot_key == key) | (_first(slot_key) == _first(key)) | slot_key.is_null()
+            same = (_first(slot_key) == _first(key)) | (_last(slot_key) == _last(key)) | slot_key.is_null()
             agrees = key.is_not_null() & same.fill_null(False)
             rid = (
                 pl.when(~f["retyped"])

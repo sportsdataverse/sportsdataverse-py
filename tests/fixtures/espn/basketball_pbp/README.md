@@ -38,6 +38,7 @@ release assets they are named after, for the v3-placement finals; the tests serv
 | `wnba_401104923.json.gz` | wehoop-wnba-raw, 2019-05-31 CON @ LA (copied 2026-12-22) | the same in the WNBA |
 | `nba_220416024.json.gz` | hoopR-nba-raw, 2002-04-16 PHX @ SA (copied 2026-12-22) | the text's "Iakovos Tsakalidis" is the box score's Jake, who comes in for Jake Voskuhl |
 | `nba_260424014.json.gz` | hoopR-nba-raw, 2006-04-25 CHI @ MIA (copied 2026-12-22) | "Michael Doleac ... (Mike Sweetney ...)": the box score's Sweetney is a Michael too |
+| `nba_400278282.json.gz` | hoopR-nba-raw, 2013-01-15 OKC @ PHX (copied 2026-12-22) | "makes two point shot" typed "Offensive Rebound", and its rebound typed as the shot |
 | `nba_400278496.json.gz` | hoopR-nba-raw, 2013-02-14 SA @ CLE (copied 2026-12-22) | a missed shot typed "Substitution", with the substitution's players in the slots |
 | `nba_400578573.json.gz` | hoopR-nba-raw, 2014-12-06 CLE @ TOR (copied 2026-12-22) | "possession lost ball turnoverLeBron James": the stealer's name glued on |
 | `wnba_240904001.json.gz` | wehoop-wnba-raw, 2004-09-04 TUL @ CHA (copied 2026-12-22) | Charlotte Smith-Taylor plays for Charlotte |

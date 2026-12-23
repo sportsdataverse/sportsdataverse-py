@@ -135,7 +135,7 @@ _FOUL_CLASS = (
     (r"take foul|personal ?take", "take"),
     (r"shooting ?block", "shooting_block"),
     (r"personal ?block", "blocking"),
-    (r"technical|flopping|hanging|\bbench\b", "technical"),
+    (r"technical|tech ?foul|flopping|hanging|\bbench\b", "technical"),
     (r"\bshooting\b", "shooting"),
     (r"\bcharge\b", "charge"),
     (r"\boffensive\b", "offensive"),
@@ -193,7 +193,7 @@ _GENERIC_TURNOVER_TYPE = "lost ball turnover"
 #: college foul labels whose text ("Foul on NAME") names no class
 _GENERIC_FOUL_TYPES = ("personalfoul", "foul turnover")
 #: the stealer / blocker named inline: "X steals", "Stolen by X" (NBA 2002-06, WNBA 2002-12), "X lost ball turnover Y"
-#: (NBA 2013-17, WNBA 2012-17: Y's box-score steals need these rows), "X blocks", "Blocked by X"
+#: (NBA 2013-18, WNBA 2012-18: Y's box-score steals need these rows), "X blocks", "Blocked by X"
 _STEAL_TEXT = r"(?i:\bsteals?\b|\bstolen by\b)| turnover ?[A-Z]\S* \S"
 _BLOCK_TEXT = r"\bblocks\b|\bblocked by\b"
 #: the shooter's name and the assist clause, cut from the text before the shot rules read it
@@ -330,7 +330,6 @@ def _other_flags(tt: pl.Expr, tx: pl.Expr, s: pl.Expr) -> list[pl.Expr]:
     no_athlete = pl.col("athlete_id_1").is_null() & pl.col("athlete_id_1").is_not_null().any().over("game_id")
     team = ((reb | tov) & no_athlete) | ((reb | tov | pl.col("is_field_goal") | ftr) & says_team)
     return [
-        # the text's count wins: NBA 2013 types a "1 of 1" as "Free Throw - Flagrant 2 of 2"
         # the type first: where the two disagree (NBA and WNBA 2013-17) the text's numbers are the wrong ones
         pl.when(ftr).then(_text_first(r"(\d) of \d", tt, tx).cast(pl.Int32)).alias("ft_number"),
         pl.when(ftr).then(_text_first(r"\d of (\d)", tt, tx).cast(pl.Int32)).alias("ft_attempts"),

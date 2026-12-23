@@ -319,8 +319,8 @@ def test_a_player_whose_name_starts_with_the_team_is_kept() -> None:
         {
             "game_id": [240904001] * 2,
             "season": [2004] * 2,
-            "type_text": ["JumpShot", "Defensive Rebound"],
-            "text": ["Charlotte Smith-Taylor missed 15 ft Jumper.", "Charlotte Sting Defensive Rebound."],
+            "type_text": ["JumpShot", "Turnover"],
+            "text": ["Charlotte Smith-Taylor missed 15 ft Jumper.", "Charlotte Sting Turnover."],
             "shooting_play": [True, False],
             "scoring_play": [False, False],
             "home_team_location": ["Charlotte"] * 2,
@@ -330,7 +330,53 @@ def test_a_player_whose_name_starts_with_the_team_is_kept() -> None:
     )
     out = add_roles(df, {})
     assert out["shooter_player_name"].to_list() == ["Charlotte Smith-Taylor", None]
-    assert out["rebound_player_name"].to_list() == [None, None]
+    assert out["turnover_player_name"].to_list() == [None, None]
+
+
+@pytest.mark.parametrize(
+    ("type_text", "text", "slot", "box", "want"),
+    [
+        # WBB through 2013 types a steal as a turnover; its slot is the stealer, whatever first name the text uses
+        ("Lost Ball Turnover", "Nnemkadi Ogwumike Steal.", "Nneka Ogwumike", {1: "Nneka Ogwumike"}, ("steal", 1)),
+        # a row typed as another event keeps a slot that shares the text's first or last name ...
+        ("Substitution", "Moe Harkless misses jumper", "Maurice Harkless", {1: "Maurice Harkless"}, ("shooter", 1)),
+        ("Substitution", "Hamchetou Maiga misses jumper", "Hamchetou Maiga-Ba", {1: "Hamchetou Maiga-Ba"}, ("shooter", 1)),
+        # ... unless the box score has the text's own player, and never another name's
+        ("Substitution", "Michael Beasley misses jumper", "Michael Doleac", {1: "Michael Doleac", 2: "Michael Beasley"}, ("shooter", 2)),
+        ("Substitution", "Ed Davis misses jumper", "Kyle Lowry", {1: "Kyle Lowry"}, ("shooter", None)),
+        # ESPN's own slip (WBB 2013, 12 plays): the slot holds another player altogether
+        ("Lost Ball Turnover", "Stephanie Geehan Steal.", "Brittany  Obi-Tabot", {1: "Brittany  Obi-Tabot"}, ("steal", None)),
+    ],
+)  # fmt: skip
+def test_the_slot_on_a_row_typed_as_another_event(
+    type_text: str, text: str, slot: str, box: dict[int, str], want: tuple[str, int | None]
+) -> None:
+    df = pl.DataFrame(
+        {
+            "game_id": [1],
+            "season": [2012],
+            "type_text": [type_text],
+            "text": [text],
+            "shooting_play": [False],
+            "scoring_play": [False],
+            "athlete_id_1": [1],
+            "athlete_name_1": [slot],
+        }
+    )
+    role, player = want
+    assert add_roles(df, box)[f"{role}_player_id"].to_list() == [player]
+
+
+def test_a_cut_off_rebound_text_still_names_the_player() -> None:
+    """ESPN cut long college texts through 2013 (WBB 313170059): "Danielle Hamilton-Carter Offensive Reboun."."""
+    df = pl.DataFrame({"text": ["Danielle Hamilton-Carter Offensive Reboun.", "Chris Douglas-Roberts Defensive Rebo."]})
+    assert df.select(text_name("rebound"))["text"].to_list() == ["Danielle Hamilton-Carter", "Chris Douglas-Roberts"]
+
+
+def test_a_2018_blocking_foul_with_no_type() -> None:
+    """NBA and WNBA 2018 type "Kevin Love personal blocking foul" as "Not Available"."""
+    df = pl.DataFrame({"type_text": ["Not Available"], "text": ["Kevin Love personal blocking foul"]})
+    assert df.select(text_kind(df.columns).alias("k"), text_name("foul").alias("n")).row(0) == ("foul", "Kevin Love")
 
 
 def test_wnba_2012_distance_with_a_space_after_the_dash() -> None:
