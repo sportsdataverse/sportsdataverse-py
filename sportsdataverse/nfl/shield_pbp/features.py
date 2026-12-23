@@ -122,10 +122,14 @@ def _add_timeouts_remaining(df: pl.DataFrame) -> pl.DataFrame:
             away_timeouts_remaining=(pl.col("_per_half") - pl.col("_away_used")),
         )
         .with_columns(
-            posteam_timeouts_remaining=pl.when(pl.col("posteam") == pl.col("home_team"))
+            posteam_timeouts_remaining=pl.when(pl.col("posteam").is_null())
+            .then(None)
+            .when(pl.col("posteam") == pl.col("home_team"))
             .then(pl.col("home_timeouts_remaining"))
             .otherwise(pl.col("away_timeouts_remaining")),
-            defteam_timeouts_remaining=pl.when(pl.col("posteam") == pl.col("home_team"))
+            defteam_timeouts_remaining=pl.when(pl.col("posteam").is_null())
+            .then(None)
+            .when(pl.col("posteam") == pl.col("home_team"))
             .then(pl.col("away_timeouts_remaining"))
             .otherwise(pl.col("home_timeouts_remaining")),
         )

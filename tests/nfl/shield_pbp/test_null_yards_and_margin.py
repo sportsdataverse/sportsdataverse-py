@@ -8,7 +8,9 @@ from pathlib import Path
 
 import polars as pl
 import pytest
+from sportsdataverse.nfl.ep_wp import enrich_nfl_pbp
 from sportsdataverse.nfl.shield_pbp.build import build_pbp
+from sportsdataverse.nfl.shield_pbp.to_espn_summary import _stat_yardage
 
 FIX = Path(__file__).parents[2] / "fixtures" / "nfl_shield"
 
@@ -36,6 +38,33 @@ def test_a_row_with_no_possession_team_has_no_margin(name):
     df = _build(name)
     nobody = df.filter(pl.col("posteam").is_null())
     assert "END GAME" in nobody["desc"].to_list()
-    for col in ("posteam_score", "defteam_score", "score_differential", "yards_gained"):
+    for col in (
+        "posteam_score",
+        "defteam_score",
+        "score_differential",
+        "posteam_timeouts_remaining",
+        "defteam_timeouts_remaining",
+        "yards_gained",
+    ):
         assert nobody[col].null_count() == nobody.height, col
     assert df.filter(pl.col("posteam").is_not_null())["score_differential"].null_count() == 0
+
+
+@pytest.mark.parametrize("name, play", [("2003_19_CAR_STL", 3481), ("2025_02_SEA_PIT", 1755)])
+def test_a_good_two_point_try_gains_two(name, play):
+    assert _build(name).filter(pl.col("play_id") == play)["yards_gained"].to_list() == [2]
+
+
+def test_a_delay_notice_with_no_team_does_not_set_the_wp_before_it():
+    # the notice has no margin to score; scored anyway, it put -0.10 of wpa on the extra point before it
+    game = enrich_nfl_pbp(_build("2025_01_CAR_JAX"), method="lead_diff")
+    assert abs(game.filter(pl.col("play_id") == 1267)["wpa"][0]) < 0.01
+
+
+def test_espn_yardage_on_grounding_and_interceptions():
+    # nflfastR's yards_gained is 0 on both; ESPN books the grounding loss and the interception return
+    grounding = {"incomplete_pass": 1, "penalty": 1, "yards_gained": 0}
+    assert _stat_yardage("PASS", {"yardsGained": -10}, grounding) == -10
+    assert _stat_yardage("PASS", {"yardsGained": -10}, {**grounding, "penalty": 0}) == 0
+    pick = {"interception": 1, "return_yards": 22, "yards_gained": 0}
+    assert _stat_yardage("INTERCEPTION", {"yardsGained": 0}, pick) == 22

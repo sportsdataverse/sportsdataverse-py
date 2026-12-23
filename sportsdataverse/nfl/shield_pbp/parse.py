@@ -677,8 +677,8 @@ def _merge_base_stats(row: dict[str, Any], stat_row: dict[str, Any]) -> None:
     for col in _BASE_PLAYERS:
         row[col] = stat_row.get(col)
     if stat_row and row["yards_gained"] is None:
-        # No yardage stat fires on a play that gained nothing, or on a try. nflfastR writes 0 there (2 on a good try);
-        # only the stat-less END QUARTER / END GAME rows stay null. The drive and series results compare this with
+        # No yardage stat fires on a play that gained nothing, or on a try. nflfastR writes 0 there
+        # (2 on a good try); only rows with no stats at all (END QUARTER, GAME, a delay notice) stay null. The drive and series results compare this with
         # ydstogo, so a null loses the turnover on downs of a fourth-down incompletion. The feed's own yardsGained
         # is no substitute: it credits 9 yards to a blocked field goal.
         good_try = stat_row.get("two_point_rush_good") or stat_row.get("two_point_pass_good")

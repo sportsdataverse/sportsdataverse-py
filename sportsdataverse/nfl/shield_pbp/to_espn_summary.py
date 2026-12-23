@@ -255,13 +255,18 @@ def _stat_yardage(play_type: str, play: Mapping[str, Any], row: Mapping[str, Any
 
     Measured over 25 crosswalked 2025-2026 games, agreement with ESPN per play type: the
     **return** yards on a kickoff (.873) or punt (.901) -- ESPN books the return, not the
-    kick; the parser's stat-summed yardage on a scrimmage play (pass/rush/sack, .98); the
+    kick -- and on an interception; the parser's stat-summed yardage on a scrimmage play (pass/rush/sack, .98); the
     feed's own ``yardsGained`` on a field goal (.83), a penalty-only row (.97) and everything
     else. The wrong pick is not cosmetic: ``statYardage`` is the official yardage for a plain
     play, the ``downs_turnover`` test and the ``qb_epa`` re-spot.
     """
     if play_type in ("KICK_OFF", "PUNT"):
         return int(row.get("return_yards") or 0)
+    if row.get("interception"):
+        return int(row.get("return_yards") or 0)
+    if row.get("incomplete_pass") and row.get("penalty"):
+        # intentional grounding: the parser's yardage is nflfastR's 0, ESPN books the spot of the foul
+        return int(play.get("yardsGained") or 0)
     if play_type in ("PASS", "RUSH", "SACK") and row.get("yards_gained") is not None:
         return int(row["yards_gained"])
     return int(play.get("yardsGained") or 0)

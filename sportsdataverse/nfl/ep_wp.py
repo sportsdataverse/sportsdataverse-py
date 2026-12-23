@@ -3200,13 +3200,15 @@ def _wp_valued_expr(df: pl.DataFrame) -> pl.Expr:
     tries known only from their formation or text, such as a ``(Pass formation)`` false start before a
     two point try, whose value :func:`_apply_try_kickoff_wp_overlay` sets and nflfastR keeps. A kickoff
     without a quarter is not one (nflfastR's kickoff fix needs ``qtr <= 4``, its overtime model
-    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA.
+    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA. Nor is a row
+    with no possession team (a delay notice): it has no margin to score, and nobody's ``wp`` to report.
     """
     ko, pat, two = _ot_wp._try_kind_exprs(df)
     kick = ko | _lead_kickoff_expr(df)
     if "qtr" in df.columns:
         kick = kick & pl.col("qtr").is_not_null()
-    return _is_real_play_expr(df).fill_null(False) | kick | pat | two
+    valued = _is_real_play_expr(df).fill_null(False) | kick | pat | two
+    return valued & pl.col("posteam").is_not_null() if "posteam" in df.columns else valued
 
 
 def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...], *, is_play: Optional[pl.Expr] = None) -> pl.DataFrame:
