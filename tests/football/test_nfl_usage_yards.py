@@ -109,9 +109,13 @@ def test_official_yards_require_final_status() -> None:
     path = Path(__file__).parents[1] / "nfl/fixtures/summary_401872922.json"
     summary = json.loads(path.read_text(encoding="utf8"))
     assert is_final(summary)
+    competitions = summary["header"]["competitions"]
+    assert not is_final({"header": {"competitions": competitions * 2}})
+    assert not is_final({"header": {"competitions": [{"status": None}]}})
     status = summary["header"]["competitions"][0]["status"]["type"]
-    status["completed"] = False
-    assert not is_final(summary)
+    for flag in (False, 1, "true", None):
+        status["completed"] = flag
+        assert not is_final(summary)
     del status["completed"]
     assert not is_final(summary)
     assert not is_final(None)
