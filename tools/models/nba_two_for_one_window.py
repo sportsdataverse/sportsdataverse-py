@@ -1,9 +1,9 @@
 """BB-D44's 2-for-1 floor and window, from the published NBA possessions, 2015-16 to 2025-26.
 
-Run (possessions come from the ``nba_stats_possessions`` release: the copy committed in the producer repo is
-older. The rest is a hoopR-nba-stats-data checkout's ``nba_stats/pbp/parquet``)::
+Run (possessions and play-by-play both come from the ``nba_stats_possessions`` and ``nba_stats_pbp`` releases: the
+copies committed in the producer repo are older, and the two join on ``order_index``)::
 
-    uv run python tools/models/nba_two_for_one_window.py <hoopR-nba-stats-data>/nba_stats
+    uv run python tools/models/nba_two_for_one_window.py
 
 Regular-season possessions (``game_id`` ``002``), outside garbage time, and in period 4 and
 overtime only within 10 points (``two_for_one_summary``'s filter), are flagged with
@@ -28,13 +28,12 @@ null):
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 
-from sportsdataverse.nba import load_nba_stats_possessions
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
 
 SEASONS = range(2016, 2027)
@@ -45,10 +44,10 @@ EXCESS_MIN = 0.05
 MID = (120.0, 600.0)
 
 
-def season_frame(data: Path, season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
+def season_frame(season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     """The season's window possessions (wide) and its mid-period seconds-to-first-shot sample."""
-    poss = load_nba_stats_possessions([season - 1])  # the loader takes the START year
-    pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{season}.parquet")
+    poss = load_nba_stats_possessions([season - 1])  # the loaders take the START year
+    pbp = load_nba_stats_pbp([season - 1])
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, window=WIDE).filter(
         (pl.col("game_id").str.slice(2, 1) == "2") & (pl.col("is_garbage_time") == False)  # noqa: E712
     )
@@ -131,8 +130,7 @@ def pick_window(go: pl.DataFrame) -> tuple[float, float]:
 
 
 if __name__ == "__main__":
-    data = Path(sys.argv[1])
-    frames = [season_frame(data, s) for s in SEASONS]
+    frames = [season_frame(s) for s in SEASONS]
     w = pl.concat(f[0] for f in frames)
     mid = pl.concat(f[1] for f in frames)
     w_all = pl.concat([w, w.with_columns(pl.lit(None, dtype=pl.Int32).alias("season"))])

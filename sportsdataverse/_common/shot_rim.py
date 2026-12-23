@@ -14,8 +14,8 @@ splits cut at the same :data:`RIM_FT` on the coordinates' distance:
 **The (0, 0) placeholder.** The stats.nba.com / stats.wnba.com play-by-play files a shot whose location was not
 recorded at ``x_legacy = y_legacy = 0`` with ``shot_distance`` 0: 22% to 36% of a season's attempts in the NBA through
 2009-10 and 19% to 30% in the WNBA through 2010, and not one in 2010-11 / 2011 to 2016-17 / 2017. By their shot type
-98% to 99% of them were at the rim, where the average is right and the exact spot is not; the rest are jumpers, hooks
-and threes that were never at the rim. :func:`is_placeholder` marks them all and :func:`is_unlocated` the second kind,
+95% to 99.8% of a season's were dunks, layups and tip-ins, where the distance is about right and the exact spot is not;
+the rest are jumpers, hooks and threes that were never at the rim. :func:`is_placeholder` marks them all and :func:`is_unlocated` the second kind,
 to which :func:`shot_distance_ft` and :func:`rim_distance_ft` give no distance. Both read the season from the stats
 ``game_id``, so a frame without that column (or with ESPN game ids) is unchanged.
 
@@ -99,7 +99,8 @@ def is_unlocated(columns: Collection[str]) -> pl.Expr:
 
     Args:
         columns: The frame's columns. ``sub_type`` says what the shot was and ``shot_value`` that a three is no rim
-            shot; without ``sub_type`` no placeholder can be told apart, so all of them are unlocated.
+            shot. Without ``sub_type`` only the threes can be told apart: the rest stay at the rim, as at least 95%
+            of them are.
 
     Returns:
         A Boolean expression, never null.
@@ -110,13 +111,12 @@ def is_unlocated(columns: Collection[str]) -> pl.Expr:
             from sportsdataverse._common.shot_rim import is_unlocated
             shots.select(is_unlocated(shots.columns).sum())
     """
-    placeholder = is_placeholder(columns)
-    if "sub_type" not in columns:
-        return placeholder
-    rim = pl.col("sub_type").cast(pl.Utf8).str.contains(_RIM_TYPE).fill_null(False)
+    away = pl.lit(False)
+    if "sub_type" in columns:
+        away = away | pl.col("sub_type").cast(pl.Utf8).str.contains(_RIM_TYPE).fill_null(False).not_()
     if "shot_value" in columns:
-        rim = rim & (pl.col("shot_value") == 3).fill_null(False).not_()
-    return placeholder & rim.not_()
+        away = away | (pl.col("shot_value") == 3).fill_null(False)
+    return is_placeholder(columns) & away
 
 
 def shot_distance_ft(columns: Collection[str] = ("x_legacy", "y_legacy", "shot_distance")) -> pl.Expr:

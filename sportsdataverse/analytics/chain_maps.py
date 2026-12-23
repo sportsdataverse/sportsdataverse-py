@@ -46,6 +46,8 @@ from typing import Any
 import numpy as np
 import polars as pl
 
+from sportsdataverse._common.shot_rim import is_unlocated as _is_unlocated
+
 __all__ = [
     "END",
     "FOOTBALL_COLUMNS",
@@ -410,7 +412,7 @@ def nba_chain_steps(pbp: pl.DataFrame, possessions: pl.DataFrame) -> pl.DataFram
             .alias("kind"),
             pl.when(pl.col("shot_value") == 3)
             .then(pl.lit("Three"))
-            .when(pl.col("shot_distance") <= RIM_DISTANCE_FT)
+            .when((pl.col("shot_distance") <= RIM_DISTANCE_FT) & _is_unlocated(p.columns).not_())
             .then(pl.lit("Rim shot"))
             .otherwise(pl.lit("Midrange"))
             .alias("zone"),

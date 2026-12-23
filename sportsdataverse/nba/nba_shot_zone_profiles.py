@@ -60,8 +60,8 @@ def nba_shot_zone_rows(shots: pl.DataFrame, *, league_id: str = "00") -> pl.Data
     Args:
         shots: The shots release rows (``game_id``, ``season``, ``team_id``, ``person_id``,
             ``player_name``, ``shot_result``, ``shot_value``, ``shot_distance``, ``x_legacy``,
-            ``y_legacy``, ``description`` and ``sub_type``; without ``sub_type`` every ``(0, 0)`` placeholder
-            is unlocated).
+            ``y_legacy``, ``description`` and ``sub_type``; without ``sub_type`` only the threes among the
+            ``(0, 0)`` placeholders are unlocated).
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
 
     Returns:

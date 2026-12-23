@@ -884,9 +884,9 @@ come from the box and all remaining attempts fold into `fga_mid`.
 
 The women's box lists the five starters only from 2004 to 2013 (ESPN's own
 feed), so those seasons have no bench players and every `starter_share`
-describes the starters' games alone. Most of those rows also have no
-`minutes` (67 to 100% by season), and a row without minutes counts as a
-game not played: few player-seasons are left before 2014.
+describes the starters' games alone. ESPN recorded no minutes in them either
+(null or 0 on every row), and only rows with minutes are counted: the women's
+seasons before 2014 return no rows at all.
 
 **Parameters**
 

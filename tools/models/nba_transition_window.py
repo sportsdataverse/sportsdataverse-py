@@ -1,7 +1,8 @@
 """BB-D7's transition window against Synergy's ``Transition`` play type, every season Synergy covers.
 
-Run (possessions come from the ``nba_stats_possessions`` release: the copy committed in the producer repo is
-older. The rest is a hoopR-nba-stats-data checkout's ``nba_stats/{pbp,synergy}/parquet``)::
+Run (possessions and play-by-play both come from the ``nba_stats_possessions`` and ``nba_stats_pbp`` releases: the
+copies committed in the producer repo are older, and the two join on ``order_index``. Synergy is a hoopR-nba-stats-data
+checkout's ``nba_stats/synergy/parquet``)::
 
     uv run python tools/models/nba_transition_window.py <hoopR-nba-stats-data>/nba_stats
 
@@ -23,7 +24,7 @@ from pathlib import Path
 
 import polars as pl
 
-from sportsdataverse.nba import load_nba_stats_possessions
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import POSSESSION_FLAGS_SCHEMA, add_possession_flags
 
 SEASONS = range(2016, 2027)
@@ -46,8 +47,8 @@ def synergy(data: Path, season: int) -> tuple[pl.DataFrame, float, bool]:
 
 
 def season_rows(data: Path, season: int) -> list[dict[str, float]]:
-    poss = load_nba_stats_possessions([season - 1])  # the loader takes the START year
-    pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{season}.parquet")
+    poss = load_nba_stats_possessions([season - 1])  # the loaders take the START year
+    pbp = load_nba_stats_pbp([season - 1])
     poss = poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False)
     syn, syn_share, per_game = synergy(data, season)
     out = []

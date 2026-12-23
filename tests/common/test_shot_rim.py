@@ -117,10 +117,13 @@ def test_the_old_seasons_zero_zero_is_no_location(name: str, placeholders: int) 
     assert rest.select(shot_distance_ft(rest.columns)).to_series().equals(rest.select(legacy_distance_ft()).to_series())
 
 
-def test_without_the_shot_type_every_placeholder_is_unlocated() -> None:
-    shots = pl.read_parquet(FIX / "bb_shot_zones" / "wnba_stats_shots_2010.parquet").drop("sub_type")
-    assert shots.select(is_unlocated(shots.columns).sum()).item() == 944
-    assert shots.select(shot_distance_ft(shots.columns).null_count()).item() == 944
+@pytest.mark.parametrize("name", ["nba_stats_shots_2010", "wnba_stats_shots_2010"])
+def test_without_the_shot_type_a_placeholder_stays_at_the_rim(name: str) -> None:
+    """95% or more of a season's placeholders are rim shots, so dropping them all would lose half the rim attempts."""
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / f"{name}.parquet").drop("sub_type")
+    assert shots.select(is_unlocated(shots.columns).sum()).item() == 0
+    three = shots.filter(is_placeholder(shots.columns)).with_columns(shot_value=pl.lit(3))
+    assert three.select(is_unlocated(three.columns).all()).item()
 
 
 def test_the_placeholder_seasons_are_read_from_the_stats_game_id() -> None:

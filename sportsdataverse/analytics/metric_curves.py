@@ -157,7 +157,8 @@ NFLFASTR_ATTEMPT_COLUMNS: tuple[str, ...] = (
     "passer_player_name",
 )
 
-#: the ``{nba,wnba}_stats_shots`` columns :func:`shot_attempts` reads (project to these)
+#: the ``{nba,wnba}_stats_shots`` columns :func:`shot_attempts` reads (project to these; the WNBA files have no
+#: ``season_type_id``)
 SHOT_ATTEMPT_COLUMNS: tuple[str, ...] = (
     "game_id",
     "season",
@@ -468,7 +469,8 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     """``fg_pct_by_shot_distance`` attempts from released ``{nba,wnba}_stats_shots``.
 
     Regular-season (``season_type_id`` ``"2"``) and playoff (``"4"``) shots; success =
-    ``shot_result == "Made"``; player = the shooter (stats.nba ``person_id``); no EPA.
+    ``shot_result == "Made"``; player = the shooter (stats.nba ``person_id``); no EPA. A frame without
+    ``season_type_id`` (every WNBA file) gets it from the third digit of ``game_id``.
 
     The distance binned is the exact release distance from the legacy coordinates,
     ``sqrt(x_legacy^2 + y_legacy^2) / 10`` feet (tenths of a foot, rim at the origin, the
@@ -485,7 +487,8 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     1-4 ft buckets are short of the same shots: compare them with later seasons only as one 0-4 ft group.
 
     Args:
-        shots: ``load_{nba,wnba}_stats_shots`` rows, any number of seasons (project to ``SHOT_ATTEMPT_COLUMNS``).
+        shots: ``load_{nba,wnba}_stats_shots`` rows, any number of seasons (project to
+            ``SHOT_ATTEMPT_COLUMNS``; the WNBA files lack ``season_type_id``).
         league: ``"nba"`` (default) or ``"wnba"`` -- which stats site the ids come from; stamps
             ``id_source`` ``nba_stats`` / ``wnba_stats``.
 
@@ -517,8 +520,12 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     if shots.height == 0:
         return pl.DataFrame(schema=ATTEMPT_SCHEMA)
     distance = shot_distance_ft(shots.columns)
+    if "season_type_id" in shots.columns:
+        season_type = pl.col("season_type_id").cast(pl.Utf8)
+    else:
+        season_type = pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1)
     made = shots.filter(
-        pl.col("season_type_id").cast(pl.Utf8).is_in(_STATS_SEASON_TYPES)
+        season_type.is_in(_STATS_SEASON_TYPES)
         & distance.is_not_null()
         & pl.col("shot_result").is_in(["Made", "Missed"])
     )

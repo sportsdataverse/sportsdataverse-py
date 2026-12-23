@@ -1112,7 +1112,8 @@ rw.filter(pl.col("qualified") & (pl.col("delta_prev_rank") == 1)).select(
 `fg_pct_by_shot_distance` attempts from released `{nba,wnba}_stats_shots`.
 
 Regular-season (`season_type_id` `"2"`) and playoff (`"4"`) shots; success =
-`shot_result == "Made"`; player = the shooter (stats.nba `person_id`); no EPA.
+`shot_result == "Made"`; player = the shooter (stats.nba `person_id`); no EPA. A frame without
+`season_type_id` (every WNBA file) gets it from the third digit of `game_id`.
 
 The distance binned is the exact release distance from the legacy coordinates,
 `sqrt(x_legacy^2 + y_legacy^2) / 10` feet (tenths of a foot, rim at the origin, the
@@ -1132,7 +1133,7 @@ at 0 ft, so in those seasons the 0-1 ft bucket means "at the rim, distance not r
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `shots` | `DataFrame` |  | `load_{nba,wnba}_stats_shots` rows, any number of seasons (project to `SHOT_ATTEMPT_COLUMNS`). |
+| `shots` | `DataFrame` |  | `load_{nba,wnba}_stats_shots` rows, any number of seasons (project to `SHOT_ATTEMPT_COLUMNS`; the WNBA files lack `season_type_id`). |
 | `league` | `str` | `'nba'` | `"nba"` (default) or `"wnba"` -- which stats site the ids come from; stamps `id_source` `nba_stats` / `wnba_stats`. |
 
 **Returns**

@@ -123,12 +123,10 @@ def test_placeholders_are_unlocated_unless_the_type_is_a_rim_shot(
     rows = _rows(name, league_id)
     assert rows["zone"].null_count() == 1
     assert team_shot_zones(rows, level=level)["unlocated_fga"].sum() == 1
-    # with no shot type to go by, none of them is located
+    # with no shot type to go by they stay at the rim, where nearly all of them were
     blind = nsz.nba_shot_zone_rows(s.drop("sub_type"), league_id=league_id)
-    assert blind["zone"].null_count() == placeholders
-    # dropping them all is the bias this guards against: more than half of the rim shots go with them
-    rim = (rows["zone"] == "rim").sum()
-    assert (blind["zone"] == "rim").sum() == rim - (placeholders - 1) < rim / 2
+    assert blind["zone"].null_count() == 0
+    assert (blind["zone"] == "rim").sum() == (rows["zone"] == "rim").sum() + 1
 
 
 def test_zero_zero_is_a_real_spot_in_a_modern_season() -> None:

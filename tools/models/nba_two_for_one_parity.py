@@ -1,10 +1,10 @@
 """``rules="strict_window"`` against a published 2025-26 2-for-1 table, row by row.
 
-Run (possessions come from the ``nba_stats_possessions`` release, the play-by-play from a hoopR-nba-stats-data
-checkout; the table is read from ``tools/models/local/two_for_one_reference.csv``,
-which is gitignored and never committed, or from an optional second argument)::
+Run (possessions and play-by-play come from the ``nba_stats_possessions`` and ``nba_stats_pbp`` releases, which join on
+``order_index``; the table is read from ``tools/models/local/two_for_one_reference.csv``,
+which is gitignored and never committed, or from an optional argument)::
 
-    uv run python tools/models/nba_two_for_one_parity.py <hoopR-nba-stats-data>/nba_stats [table.csv]
+    uv run python tools/models/nba_two_for_one_parity.py [table.csv]
 
 With no table present the script prints a notice and exits 0.
 
@@ -50,7 +50,7 @@ from pathlib import Path
 
 import polars as pl
 
-from sportsdataverse.nba import load_nba_stats_possessions
+from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
 
 SEASON = 2026
@@ -89,9 +89,9 @@ def theirs(csv: Path) -> pl.DataFrame:
     )
 
 
-def ours(data: Path) -> pl.DataFrame:
-    poss = load_nba_stats_possessions([SEASON - 1])  # the loader takes the START year
-    pbp = pl.read_parquet(data / "pbp" / "parquet" / f"nba_play_by_play_{SEASON}.parquet")
+def ours() -> pl.DataFrame:
+    poss = load_nba_stats_possessions([SEASON - 1])  # the loaders take the START year
+    pbp = load_nba_stats_pbp([SEASON - 1])
     assert (poss["game_id"] == "0022500001").any(), "the 2026 release is not 2025-26"
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="strict_window")
     return f.select(
@@ -205,14 +205,13 @@ def committed_outputs(res: pl.DataFrame, o: pl.DataFrame) -> tuple[pl.DataFrame,
 
 
 if __name__ == "__main__":
-    data = Path(sys.argv[1])
-    csv = Path(sys.argv[2]) if len(sys.argv) > 2 else REFERENCE
+    csv = Path(sys.argv[1]) if len(sys.argv) > 1 else REFERENCE
     if not csv.exists():
-        if len(sys.argv) > 2:
+        if len(sys.argv) > 1:
             sys.exit(f"reference table not found: {csv}")
         print(f"skipped: no reference table at {csv} (kept local, not committed)")
         sys.exit(0)
-    o = ours(data)
+    o = ours()
     res = compare(theirs(csv), o)
     LOCAL.mkdir(exist_ok=True)
     res.write_csv(LOCAL / "two_for_one_parity_rows.csv", float_precision=3)
