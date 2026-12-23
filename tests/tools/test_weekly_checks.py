@@ -61,3 +61,28 @@ def test_queue_distinguishes_cancellation_from_retried_jobs():
     latest, previous = queue([old, newer], [], lambda _: [])
     assert latest["workflow_start_seconds"] is None and not latest["cancelled_with_newer_push"]
     assert previous["workflow_start_seconds"] == 60 and previous["cancelled_with_newer_push"]
+
+
+def test_shard_gaps_are_independent_of_completed_job_status():
+    from tools.weekly_checks import coverage
+
+    run = dict(id=51094958459, head_sha="main", event="schedule", run_attempt=1, conclusion="failure")
+    jobs = [{"name": f"mutation registry ({i}/12)"} for i in range(1, 13)]
+    report = dict(run, artifact="mutation-nightly-0-1")
+    rows = [{"status": status} for status in ("timeout", "survived", "invalid", "untested", "killed", "skipped")]
+    (row,) = coverage({run["id"]: run}, [(report, rows)], lambda _: jobs)
+    assert len(row["missing"]) == 11 and "mutation-nightly-11-1" in row["missing"]
+    assert row["results"][report["artifact"]] == {entry["status"]: 1 for entry in rows}
+    (unknown,) = coverage({run["id"]: run}, [], lambda _: [])
+    assert unknown["missing"] is None
+
+
+def test_only_a_later_compatible_kill_resolves_the_original():
+    row = {"id": "rule", "definition": "a", "status": "untested"}
+    pr = dict(id=1, event="pull_request", head_sha="pr", created_at="2026-12-20")
+    nightly = dict(id=2, event="schedule", head_sha="descendant", created_at="2026-12-21")
+    reports = [(pr, [row]), (nightly, [dict(row, status="timeout")])]
+    assert reconcile(reports, lambda *_: True)[0]["outcome"] == "timeout"
+    reports.append((dict(nightly, id=3, created_at="2026-12-22"), [dict(row, status="killed")]))
+    assert reconcile(reports, lambda *_: True)[0]["nightly"] == 3
+    assert "outcome" not in reconcile(reports, lambda *_: False)[0]

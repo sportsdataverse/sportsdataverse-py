@@ -7,6 +7,7 @@ GitHub supplies the branch, event, attempt and revision. Never execute PR files.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import re
 import io
 import time
@@ -155,8 +156,9 @@ def evidence(runs, artifacts, audit):
         nightly = run["event"] == "schedule" and run["head_branch"] == "main"
         if not nightly and run["event"] not in {"pull_request", "merge_group"}:
             continue
-        prefix = "mutation-nightly-" if nightly else "mutation-pr-"
-        if item["name"].startswith(prefix) and item["name"].endswith(f"-{run['run_attempt']}"):
+        attempt = run["run_attempt"]
+        pattern = rf"mutation-nightly-[0-9]+-{attempt}" if nightly else f"mutation-pr-{attempt}"
+        if re.fullmatch(pattern, item["name"]):
             path = f"artifacts/{item['id']}/zip"
             blob = audit.read(path)
             if blob is None:
@@ -171,7 +173,39 @@ def evidence(runs, artifacts, audit):
             except (KeyError, ValueError, zipfile.BadZipFile, RuntimeError):
                 audit.errors.append(path)
                 continue
-            yield run, rows
+            yield dict(run, artifact=item["name"]), rows
+
+
+def coverage(runs, reports, fetch_jobs):
+    """Infer the expected matrix from each scheduled attempt, never today's workflow."""
+    observed = {}
+    for run, rows in reports:
+        observed.setdefault(run["id"], {})[run["artifact"]] = dict(Counter(row["status"] for row in rows))
+    for run in runs.values():
+        event = run["event"]
+        if event not in {"pull_request", "merge_group", "schedule"}:
+            continue
+        attempt = run["run_attempt"]
+        expected = {f"mutation-pr-{attempt}"}
+        if event == "schedule":
+            totals = {
+                int(match[1])
+                for job in fetch_jobs(run)
+                if (match := re.fullmatch(r"mutation registry \([0-9]+/([0-9]+)\)", job["name"]))
+            }
+            expected = set()
+            if len(totals) == 1:
+                expected = {f"mutation-nightly-{i}-{attempt}" for i in range(totals.pop())}
+        received = observed.get(run["id"], {})
+        yield {
+            "run": run["id"],
+            "revision": run["head_sha"],
+            "attempt": attempt,
+            "event": event,
+            "workflow": run["conclusion"] or run["status"],
+            "results": received,
+            "missing": sorted(expected - received.keys()) if expected else None,
+        }
 
 
 @lru_cache(maxsize=None)
@@ -272,6 +306,7 @@ def main():
     green = {row["verified_by"] for row in timings}
     lag = next((n for n, sha in enumerate(commits) if sha in green), None)
     reported = {run["id"] for run, _ in reports}
+    inventory = list(coverage(runs, reports, audit.jobs))
     print(
         json.dumps(
             {
@@ -279,6 +314,9 @@ def main():
                 "collection": "partial" if audit.errors else "complete",
                 "unavailable": audit.errors,
                 "mutation_artifacts": len(reports),
+                "mutation_coverage": inventory,
+                "incomplete_mutation_runs": [row["run"] for row in inventory if row["missing"] != []],
+                "pending_by_outcome": dict(Counter(row.get("outcome", "unobserved") for row in pending)),
                 "verified_main_lag": None if audit.errors else lag,
                 "pushes": timings,
                 "no_mutation_artifact": sorted(

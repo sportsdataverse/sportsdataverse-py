@@ -44,6 +44,12 @@ private cache to resume. Only completed job pages for the same run, attempt and
 commit are reused. The seven-day window, artifact lists and runs refresh on each
 invocation. Never use a partial report as a passing check.
 
+Inspect `mutation_coverage` by tested revision and run attempt. A null
+`missing` list means the matrix could not be established. An empty list
+means the expected artifacts were read. Review their individual outcomes
+even on successful workflows. Deferred rows stay open until a later
+scheduled descendant kills the same definition.
+
 The summary reports the latest verified main lag in commits, each main push,
 and the oldest deferred mutation without a subsequent matching kill. Workflow startup and the first required job start are measured
 from the original push run creation, excluding retries. Job wait measures each
