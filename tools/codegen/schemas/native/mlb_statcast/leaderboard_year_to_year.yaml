@@ -7,72 +7,72 @@ columns:
 - name: entity_id
   type: integer
   description: "MLBAM id of the player/team entity."
-- name: 2015
-  type: character
+- name: '2015'
+  type: double
   description: "2015."
-- name: 2016
-  type: character
+- name: '2016'
+  type: double
   description: "2016."
 - name: delta_2015_2016
-  type: character
+  type: double
   description: "Delta 2015 2016."
-- name: 2017
-  type: character
+- name: '2017'
+  type: double
   description: "2017."
 - name: delta_2016_2017
-  type: character
+  type: double
   description: "Delta 2016 2017."
-- name: 2018
-  type: character
+- name: '2018'
+  type: double
   description: "2018."
 - name: delta_2017_2018
-  type: character
+  type: double
   description: "Delta 2017 2018."
-- name: 2019
-  type: character
+- name: '2019'
+  type: double
   description: "2019."
 - name: delta_2018_2019
-  type: character
+  type: double
   description: "Delta 2018 2019."
-- name: 2020
-  type: character
+- name: '2020'
+  type: double
   description: "2020."
 - name: delta_2019_2020
-  type: character
+  type: double
   description: "Delta 2019 2020."
-- name: 2021
-  type: character
+- name: '2021'
+  type: double
   description: "2021."
 - name: delta_2020_2021
-  type: character
+  type: double
   description: "Delta 2020 2021."
-- name: 2022
-  type: character
+- name: '2022'
+  type: double
   description: "2022."
 - name: delta_2021_2022
-  type: character
+  type: double
   description: "Delta 2021 2022."
-- name: 2023
-  type: character
+- name: '2023'
+  type: double
   description: "2023."
 - name: delta_2022_2023
-  type: character
+  type: double
   description: "Delta 2022 2023."
-- name: 2024
-  type: character
+- name: '2024'
+  type: double
   description: "2024."
 - name: delta_2023_2024
-  type: character
+  type: double
   description: "Delta 2023 2024."
-- name: 2025
-  type: character
+- name: '2025'
+  type: double
   description: "2025."
 - name: delta_2024_2025
-  type: character
+  type: double
   description: "Delta 2024 2025."
-- name: 2026
-  type: character
+- name: '2026'
+  type: double
   description: "2026."
 - name: delta_2025_2026
-  type: character
+  type: double
   description: "Delta 2025 2026."

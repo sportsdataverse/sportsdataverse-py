@@ -105,7 +105,7 @@ Game header of a report: date, attendance, score by period, teams, coaches and o
 | `home_score` | Int64 | Home final goals. |
 | `away_score` | Int64 | Away final goals. |
 | `decision` | String | OT or SO when the game went past regulation; null otherwise. |
-| `period_scores` | String | Score of each period 'home:away', overtime and shootout included (SO game: '0:2','0:0','2:0','0:0','0:1'). |
+| `period_scores` | List | Score of each period 'home:away', overtime and shootout included (SO game: '0:2','0:0','2:0','0:0','0:1'). |
 | `home_team_page_id` | Int64 | Home team page id. Team page id (vhlru.ru only): the {team_id} of /en/teams/{team_id}/ (Toros = 390). Neither a club id nor a team-season id; it joins nothing else (bridge: the calendar row of the same game_id). |
 | `home_team` | String | Home team name (Latin, FULL form: 'Kristall S'; the report's tables use the short 'Kristall'). |
 | `home_short` | String | Home team short name (the report tables' form). |
@@ -184,8 +184,8 @@ Goals of a game with scorer, assists, strength and the jerseys on ice for both t
 | `assist2` | String | Second assist name; null when none. |
 | `assist2_jersey` | Int64 | Second assist jersey number. |
 | `assist2_season_total` | Int64 | The second assist's season assist count after this goal. |
-| `home_on_ice` | String | Jersey numbers of the home players on ice at the goal (goalie included); the column header is the home team's short name. Shootout row: the goalie only. |
-| `away_on_ice` | String | Jersey numbers of the away players on ice at the goal (goalie included); the column header is the away team's short name. Empty on the shootout row. |
+| `home_on_ice` | List | Jersey numbers of the home players on ice at the goal (goalie included); the column header is the home team's short name. Shootout row: the goalie only. |
+| `away_on_ice` | List | Jersey numbers of the away players on ice at the goal (goalie included); the column header is the away team's short name. Empty on the shootout row. |
 
 **`return_parsed=False`** — the page's parsed record (`dict`), plus `_request` (season, stage, tn and the ids asked for).
 
@@ -417,7 +417,7 @@ Text broadcast of a game (online.vhlru.ru, Russian text): goals, penalties, shoo
 | `strength_code` | String | Goal strength code in Cyrillic: РАВ (even), БОЛ (power play), МЕН (shorthanded, unobserved), БУЛ (penalty shot / shootout); empty string seen as null. |
 | `strength` | String | strength_code in English: even, power_play, shorthanded, penalty_shot_or_shootout. |
 | `text` | String | Event text verbatim in RUSSIAN (team, players, infraction, period stats); not translated. |
-| `player_ids` | String | Player ids linked in the event text (//vhlru.ru/players/{id}/), scorer first; empty for most kinds. |
+| `player_ids` | List | Player ids linked in the event text (//vhlru.ru/players/{id}/), scorer first; empty for most kinds. |
 | `home_team` | String | Home team name in Cyrillic. |
 | `away_team` | String | Away team name in Cyrillic. |
 

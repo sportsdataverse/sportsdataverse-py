@@ -1,0 +1,99 @@
+{
+ "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/athletes/4665?lang=en&region=us",
+ "id": "4665",
+ "uid": "s:2000~a:4665",
+ "type": "racing",
+ "guid": "a1329d3d-acd6-21b7-e7f6-7b226047f683",
+ "alternateId": "4305544",
+ "firstName": "Max",
+ "middleName": "",
+ "lastName": "Verstappen",
+ "fullName": "Max Verstappen",
+ "displayName": "Max Verstappen",
+ "shortName": "M. Verstappen",
+ "dateOfBirth": "1997-09-30T07:00Z",
+ "links": [
+  {
+   "language": "en-US",
+   "rel": [
+    "playercard",
+    "desktop",
+    "athlete"
+   ],
+   "href": "https://www.espn.com/racing/driver/_/id/4665/max-verstappen",
+   "text": "Player Card",
+   "shortText": "Player Card",
+   "isExternal": false,
+   "isPremium": false
+  },
+  {
+   "language": "en-US",
+   "rel": [
+    "stats",
+    "desktop",
+    "athlete"
+   ],
+   "href": "https://www.espn.com/f1/player/stats/_/id/4665/max-verstappen",
+   "text": "Stats",
+   "shortText": "Stats",
+   "isExternal": false,
+   "isPremium": false
+  },
+  {
+   "language": "en-US",
+   "rel": [
+    "stats",
+    "sportscenter",
+    "app",
+    "athlete"
+   ],
+   "href": "sportscenter://x-callback-url/showClubhouse?uid=s:2000~a:4665&section=stats",
+   "text": "Stats",
+   "shortText": "Stats",
+   "isExternal": false,
+   "isPremium": false
+  }
+ ],
+ "birthPlace": {
+  "city": "Hasselt"
+ },
+ "slug": "max-verstappen",
+ "headshot": {
+  "href": "https://a.espncdn.com/i/headshots/f1/players/full/4665.png",
+  "alt": "Max Verstappen"
+ },
+ "flag": {
+  "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+  "alt": "Netherlands",
+  "rel": [
+   "country-flag"
+  ]
+ },
+ "linked": true,
+ "active": true,
+ "eventLog": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026/athletes/4665/eventlog?lang=en&region=us"
+ },
+ "status": {
+  "id": "1",
+  "name": "Active",
+  "type": "active",
+  "abbreviation": "Active"
+ },
+ "abbreviation": "VER",
+ "vehicles": [
+  {
+   "number": "3",
+   "manufacturer": "Red Bull",
+   "engine": "Red Bull",
+   "tire": "Pirelli",
+   "team": "Red Bull",
+   "series": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1?lang=en&region=us"
+   },
+   "season": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/seasons/2026?lang=en&region=us"
+   }
+  }
+ ]
+}

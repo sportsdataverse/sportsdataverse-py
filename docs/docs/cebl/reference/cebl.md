@@ -192,7 +192,7 @@ One team's roster in one season: player, nationality, birth date, position and j
 | `player_id` | Int64 | CEBL player id (its own key space). Joins /players/{player_id}/ and `id` in the other player rows. Genius LiveStats `data.json` carries no person id, so the join to Genius play-by-play is by name, team and jersey number (unverified). |
 | `full_name` | String | Player's full name. |
 | `nationality` | String | Nationality: an upper-case English country name ('CANADA', 'UNITED STATES', 'SOUTH SUDAN'); null when unknown. |
-| `birth_date` | String | Date of birth, YYYY-MM-DD (players' public bio field); null when unknown. |
+| `birth_date` | Date | Date of birth, YYYY-MM-DD (players' public bio field); null when unknown. |
 | `position` | String | Playing position: G (guard), F (forward), C (center), or a combination such as 'C/F'; null when unknown. |
 | `jersey_number` | String | Jersey number, as a string of up to 2 characters ('0', '00' and '1' are distinct); null when unknown. |
 | `photo_url` | String | Player headshot URL on the Genius Sports image CDN (images.statsengine.playbyplay.api.geniussports.com). |
@@ -317,7 +317,7 @@ Schedule and results of one season (regular season and finals), with the Genius 
 | `season` | Int64 | Season of the game: the year of start_time_utc (the calendar year = the sdv END year). |
 | `game_id` | Int64 | CEBL game id (its own key space: 568 in 2019, 8 digits from 2025, e.g. 14708701). No route is keyed by it; the Genius match id is in `stats_url_en`. |
 | `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organization CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
-| `start_time_utc` | String | Scheduled tip-off, ISO 8601 in UTC ('2025-05-11T22:00:00Z'). |
+| `start_time_utc` | Datetime | Scheduled tip-off, ISO 8601 in UTC ('2025-05-11T22:00:00Z'). |
 | `competition` | String | REGULAR (regular season) or FINALS (playoffs). |
 | `status` | String | Game status. Observed: COMPLETE (final) and CANELLED (sic: canceled; 1 game in 2025, 2 in 2026). The Stats Hub also knows SCHEDULED, IN_PROGRESS, DELAYED and FINISHED. |
 | `period` | Int64 | Last period played when the API sets it (seen only on a canceled game, which carried period 3); null on a finished game. |
@@ -583,7 +583,7 @@ One player's profile and current team: name, nationality, birth date, position, 
 | `player_id` | Int64 | CEBL player id (its own key space). Joins /players/{player_id}/ and `id` in the other player rows. Genius LiveStats `data.json` carries no person id, so the join to Genius play-by-play is by name, team and jersey number (unverified). |
 | `full_name` | String | Player's full name. |
 | `nationality` | String | Nationality: an upper-case English country name ('CANADA', 'UNITED STATES', 'SOUTH SUDAN'); null when unknown. |
-| `birth_date` | String | Date of birth, YYYY-MM-DD (players' public bio field); null when unknown. |
+| `birth_date` | Date | Date of birth, YYYY-MM-DD (players' public bio field); null when unknown. |
 | `age` | Int64 | Age in whole years on the day of the request (computed by the API); null when the birth date is unknown. |
 | `position` | String | Playing position: G (guard), F (forward), C (center), or a combination such as 'C/F'; null when unknown. |
 | `jersey_number` | String | Jersey number, as a string of up to 2 characters ('0', '00' and '1' are distinct); null when unknown. |
@@ -635,7 +635,7 @@ One player's game log: one row per game played, with the Genius match id of the 
 |---|---|---|
 | `player_id` | Int64 | CEBL player id of the log asked for (from the request; the body does not echo it). |
 | `season` | Int64 | Season of the game: the year of game_date (the calendar year = the sdv END year). |
-| `game_date` | String | Tip-off of the game, ISO 8601 in UTC (same as the game's `start_time_utc`). |
+| `game_date` | Datetime | Tip-off of the game, ISO 8601 in UTC (same as the game's `start_time_utc`). |
 | `genius_match_id` | Int64 | Genius LiveStats match id parsed from the stats URL (the join to the genius family, organization CEBL, where play-by-play and shots live). Derived from the URL, not fetched; null when the URL is absent. |
 | `team_abbreviated_name` | String | Three-letter code of the player's team in that game ('OTT'). |
 | `matchup` | String | '{TEAM} {team score} {vs or @} {opponent score} {OPP}': the player's team code and score first; `vs` = a home game, `@` = an away game ('OTT 91 @ 95 BHB'). |
@@ -702,7 +702,7 @@ News articles in one language. The API answered an empty list on every probe, so
 | `news_id` | Int64 | CEBL news article id; null when the API gives none. Unobserved: the route answered an empty list on every probe. |
 | `language` | String | Language code of the request ('en'); the body does not echo it. |
 | `title` | String | Article headline (upstream schema; unobserved, the route answered an empty list on every probe). |
-| `published_at_utc` | String | Publication time in UTC (upstream schema; unobserved, no article was ever served). |
+| `published_at_utc` | Datetime | Publication time in UTC (upstream schema; unobserved, no article was ever served). |
 | `image_url` | String | Article image URL (upstream schema; unobserved, no article was ever served). |
 | `html_content` | String | Article body as HTML (upstream schema; unobserved, no article was ever served). |
 

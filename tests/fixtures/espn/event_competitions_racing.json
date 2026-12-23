@@ -1,0 +1,289 @@
+{
+ "count": 5,
+ "pageIndex": 1,
+ "pageSize": 1000,
+ "pageCount": 1,
+ "items": [
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143?lang=en&region=us",
+   "id": "401839143",
+   "guid": "65eaf3be-f0e7-3cf9-ad9d-b5fd08843a72",
+   "uid": "s:2000~l:2030~e:600057451~c:401839143",
+   "date": "2026-12-04T09:30Z",
+   "type": {
+    "id": "1",
+    "text": "Free Practice",
+    "abbreviation": "FP1"
+   },
+   "timeValid": true,
+   "previewAvailable": false,
+   "recapAvailable": false,
+   "conversationAvailable": false,
+   "commentaryAvailable": false,
+   "summaryAvailable": true,
+   "liveAvailable": false,
+   "ticketsAvailable": false,
+   "onWatchESPN": false,
+   "recent": false,
+   "bracketAvailable": false,
+   "wallclockAvailable": false,
+   "highlightsAvailable": false,
+   "marquee": false,
+   "gameSource": {
+    "id": "3",
+    "description": "scrubbed",
+    "state": "full"
+   },
+   "competitors": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/4665?lang=en&region=us",
+     "id": "4665",
+     "uid": "s:2000~a:4665",
+     "type": "athlete",
+     "order": 1,
+     "winner": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/4665?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/4665/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/4665/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "3",
+      "manufacturer": "Red Bull",
+      "teamColor": "00327D"
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/5498?lang=en&region=us",
+     "id": "5498",
+     "uid": "s:2000~a:5498",
+     "type": "athlete",
+     "order": 2,
+     "winner": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/5498?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/5498/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/competitors/5498/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "16",
+      "manufacturer": "Ferrari",
+      "teamColor": "DC0000"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "type": "event",
+     "text": "Etihad Airways Abu Dhabi Grand Prix Practice 1"
+    }
+   ],
+   "status": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/status?lang=en&region=us"
+   },
+   "broadcasts": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/broadcasts?lang=en&region=us"
+   },
+   "statistics": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839143/statistics?lang=en&region=us"
+   },
+   "session": 1
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144?lang=en&region=us",
+   "id": "401839144",
+   "guid": "e953f8b6-1d17-3b5e-afae-dfa725662c87",
+   "uid": "s:2000~l:2030~e:600057451~c:401839144",
+   "date": "2026-12-04T13:00Z",
+   "type": {
+    "id": "1",
+    "text": "Free Practice",
+    "abbreviation": "FP2"
+   },
+   "timeValid": true,
+   "previewAvailable": false,
+   "recapAvailable": false,
+   "conversationAvailable": false,
+   "commentaryAvailable": false,
+   "summaryAvailable": true,
+   "liveAvailable": false,
+   "ticketsAvailable": false,
+   "onWatchESPN": false,
+   "recent": false,
+   "bracketAvailable": false,
+   "wallclockAvailable": false,
+   "highlightsAvailable": false,
+   "marquee": false,
+   "gameSource": {
+    "id": "3",
+    "description": "scrubbed",
+    "state": "full"
+   },
+   "competitors": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/5579?lang=en&region=us",
+     "id": "5579",
+     "uid": "s:2000~a:5579",
+     "type": "athlete",
+     "order": 1,
+     "winner": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/5579?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/5579/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/5579/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "1",
+      "manufacturer": "McLaren",
+      "teamColor": "FF8700"
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/4665?lang=en&region=us",
+     "id": "4665",
+     "uid": "s:2000~a:4665",
+     "type": "athlete",
+     "order": 2,
+     "winner": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/4665?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/4665/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/competitors/4665/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "3",
+      "manufacturer": "Red Bull",
+      "teamColor": "00327D"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "type": "event",
+     "text": "Etihad Airways Abu Dhabi Grand Prix Practice 2"
+    }
+   ],
+   "status": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/status?lang=en&region=us"
+   },
+   "broadcasts": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/broadcasts?lang=en&region=us"
+   },
+   "statistics": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839144/statistics?lang=en&region=us"
+   },
+   "session": 2
+  },
+  {
+   "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147?lang=en&region=us",
+   "id": "401839147",
+   "guid": "b0f7145f-9e58-343d-ad3c-a0a732430865",
+   "uid": "s:2000~l:2030~e:600057451~c:401839147",
+   "date": "2026-12-06T13:00Z",
+   "type": {
+    "id": "3",
+    "text": "Race",
+    "abbreviation": "Race"
+   },
+   "timeValid": true,
+   "previewAvailable": false,
+   "recapAvailable": false,
+   "conversationAvailable": false,
+   "commentaryAvailable": false,
+   "summaryAvailable": true,
+   "liveAvailable": false,
+   "ticketsAvailable": false,
+   "onWatchESPN": false,
+   "recent": false,
+   "bracketAvailable": false,
+   "wallclockAvailable": false,
+   "highlightsAvailable": false,
+   "marquee": false,
+   "gameSource": {
+    "id": "3",
+    "description": "scrubbed",
+    "state": "full"
+   },
+   "competitors": [
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/4665?lang=en&region=us",
+     "id": "4665",
+     "uid": "s:2000~a:4665",
+     "type": "athlete",
+     "order": 1,
+     "startOrder": 4,
+     "winner": true,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/4665?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/4665/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/4665/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "3",
+      "manufacturer": "Red Bull",
+      "teamColor": "00327D"
+     }
+    },
+    {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/5752?lang=en&region=us",
+     "id": "5752",
+     "uid": "s:2000~a:5752",
+     "type": "athlete",
+     "order": 2,
+     "startOrder": 5,
+     "winner": false,
+     "athlete": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/athletes/5752?lang=en&region=us"
+     },
+     "status": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/5752/status?lang=en&region=us"
+     },
+     "statistics": {
+      "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/competitors/5752/statistics?lang=en&region=us"
+     },
+     "vehicle": {
+      "number": "81",
+      "manufacturer": "McLaren",
+      "teamColor": "FF8700"
+     }
+    }
+   ],
+   "notes": [
+    {
+     "type": "event",
+     "text": "Etihad Airways Abu Dhabi Grand Prix Race"
+    }
+   ],
+   "status": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/status?lang=en&region=us"
+   },
+   "broadcasts": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/broadcasts?lang=en&region=us"
+   },
+   "statistics": {
+    "$ref": "http://sports.core.api.espn.com/v2/sports/racing/leagues/f1/events/600057451/competitions/401839147/statistics?lang=en&region=us"
+   },
+   "session": 1
+  }
+ ]
+}

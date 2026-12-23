@@ -1,0 +1,98 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "shortName": "NASCAR",
+    "players": [
+     {
+      "playerId": "motorsports.p.7",
+      "displayName": "Kevin Magnussen",
+      "firstName": "Kevin",
+      "lastName": "Magnussen",
+      "alias": {
+       "url": "https://sports.yahoo.com/racing/drivers/Kevin-Magnussen-7/",
+       "path": "/racing/drivers/Kevin-Magnussen-7/"
+      },
+      "playerCutout": null,
+      "playerHeadshot": null,
+      "suggestedHeadshot": null
+     },
+     {
+      "playerId": "motorsports.p.68",
+      "displayName": "AJ Allmendinger",
+      "firstName": "AJ",
+      "lastName": "Allmendinger",
+      "alias": {
+       "url": "https://sports.yahoo.com/racing/drivers/Aj-Allmendinger-68/",
+       "path": "/racing/drivers/Aj-Allmendinger-68/"
+      },
+      "playerCutout": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/9RuQrq8k.aJymNd1f02rsQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/https://s.yimg.com/xe/i/us/sp/v/nascar_cutout/drivers_l/20150520/1245.png"
+      },
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/UWrKznlmJXChlrm_qk_EYQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/http://l.yimg.com/xe/i/us/sp/v/nascar/drivers_l/20120402/1245.jpg"
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/UWrKznlmJXChlrm_qk_EYQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/http://l.yimg.com/xe/i/us/sp/v/nascar/drivers_l/20120402/1245.jpg"
+      }
+     }
+    ]
+   },
+   {
+    "shortName": "NASCAR2",
+    "players": [
+     {
+      "playerId": "motorsports.p.69",
+      "displayName": "Aric Almirola",
+      "firstName": "Aric",
+      "lastName": "Almirola",
+      "alias": {
+       "url": "https://sports.yahoo.com/racing/drivers/Aric-Almirola-69/",
+       "path": "/racing/drivers/Aric-Almirola-69/"
+      },
+      "playerCutout": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/iRbA3gcKDZElwGJUrADvKA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/https://s.yimg.com/xe/i/us/sp/v/nascar_cutout/drivers_l/20150520/1361.png"
+      },
+      "playerHeadshot": null,
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/iRbA3gcKDZElwGJUrADvKA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/https://s.yimg.com/xe/i/us/sp/v/nascar_cutout/drivers_l/20150520/1361.png"
+      }
+     },
+     {
+      "playerId": "motorsports.p.71",
+      "displayName": "Trevor Bayne",
+      "firstName": "Trevor",
+      "lastName": "Bayne",
+      "alias": {
+       "url": "https://sports.yahoo.com/racing/drivers/Trevor-Bayne-71/",
+       "path": "/racing/drivers/Trevor-Bayne-71/"
+      },
+      "playerCutout": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/GrqYDt2.SpgeathgJOBINA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/https://s.yimg.com/xe/i/us/sp/v/nascar_cutout/drivers_l/20150520/1724.png"
+      },
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/PUyOqHkOYyLl53ZNFEyuGA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/http://l.yimg.com/xe/i/us/sp/v/nascar/drivers_l/20120402/1724.jpg"
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/PUyOqHkOYyLl53ZNFEyuGA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTQwO3c9MzA-/http://l.yimg.com/xe/i/us/sp/v/nascar/drivers_l/20120402/1724.jpg"
+      }
+     },
+     {
+      "playerId": "motorsports.p.83",
+      "displayName": "Matt DiBenedetto",
+      "firstName": "Matt",
+      "lastName": "DiBenedetto",
+      "alias": {
+       "url": "https://sports.yahoo.com/racing/drivers/Matt-Dibenedetto-83/",
+       "path": "/racing/drivers/Matt-Dibenedetto-83/"
+      },
+      "playerCutout": null,
+      "playerHeadshot": null,
+      "suggestedHeadshot": null
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

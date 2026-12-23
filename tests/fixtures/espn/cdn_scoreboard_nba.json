@@ -1,0 +1,2103 @@
+{
+ "pinnedCount": 0,
+ "nowFeedMD5Hash": "acf19a78266d5103d4132ce1db99162c",
+ "type": "scoreboard",
+ "content": {
+  "league": "nba",
+  "sbGroup": {
+   "pageTitle": "NBA",
+   "altTitle": "National Basketball Association",
+   "scheduleStartDate": "2002-10-10",
+   "isCollege": false,
+   "league": "nba",
+   "sport": "basketball"
+  },
+  "sbData": {
+   "leagues": [
+    {
+     "calendarIsWhitelist": false,
+     "calendar": [
+      "2024-09-24T07:00Z",
+      "2024-09-25T07:00Z",
+      "2024-09-26T07:00Z",
+      "2024-09-27T07:00Z",
+      "2024-09-28T07:00Z",
+      "2024-09-29T07:00Z",
+      "2024-09-30T07:00Z",
+      "2024-10-01T07:00Z",
+      "2024-10-02T07:00Z",
+      "2024-10-03T07:00Z",
+      "2024-10-19T07:00Z",
+      "2024-10-20T07:00Z",
+      "2024-10-21T07:00Z",
+      "2024-11-05T08:00Z",
+      "2024-11-28T08:00Z",
+      "2024-12-18T08:00Z",
+      "2024-12-24T08:00Z",
+      "2025-02-14T08:00Z",
+      "2025-02-15T08:00Z",
+      "2025-02-17T08:00Z",
+      "2025-02-18T08:00Z",
+      "2025-04-12T07:00Z",
+      "2025-04-14T07:00Z",
+      "2025-04-17T07:00Z",
+      "2025-05-17T07:00Z",
+      "2025-05-19T07:00Z",
+      "2025-05-30T07:00Z",
+      "2025-06-01T07:00Z",
+      "2025-06-02T07:00Z",
+      "2025-06-03T07:00Z",
+      "2025-06-04T07:00Z",
+      "2025-06-06T07:00Z",
+      "2025-06-07T07:00Z",
+      "2025-06-09T07:00Z",
+      "2025-06-10T07:00Z",
+      "2025-06-12T07:00Z",
+      "2025-06-14T07:00Z",
+      "2025-06-15T07:00Z",
+      "2025-06-17T07:00Z",
+      "2025-06-18T07:00Z",
+      "2025-06-20T07:00Z",
+      "2025-06-21T07:00Z",
+      "2025-06-23T07:00Z",
+      "2025-06-24T07:00Z",
+      "2025-06-25T07:00Z",
+      "2025-06-26T07:00Z"
+     ],
+     "uid": "s:40~l:46",
+     "calendarType": "day",
+     "calendarEndDate": "2025-06-27T06:59Z",
+     "calendarStartDate": "2024-09-24T07:00Z",
+     "name": "National Basketball Association",
+     "season": {
+      "year": 2025,
+      "endDate": "2025-06-27T06:59Z",
+      "displayName": "2024-25",
+      "type": {
+       "name": "Regular Season",
+       "id": "2",
+       "type": 2,
+       "abbreviation": "reg"
+      },
+      "startDate": "2024-09-24T07:00Z"
+     },
+     "id": "46",
+     "abbreviation": "NBA",
+     "logos": [
+      {
+       "lastUpdated": "2018-06-05T12:07Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "default"
+       ],
+       "href": "https://a.espncdn.com/i/teamlogos/leagues/500/nba.png",
+       "height": 500
+      },
+      {
+       "lastUpdated": "2026-12-22T19:16Z",
+       "width": 500,
+       "alt": "",
+       "rel": [
+        "full",
+        "dark"
+       ],
+       "href": "https://a.espncdn.com/combiner/i?img=/i/teamlogos/leagues/500-dark/nba.png&w=500&h=500&transparent=true",
+       "height": 500
+      }
+     ],
+     "slug": "nba"
+    }
+   ],
+   "provider": {
+    "displayName": "Draft Kings",
+    "name": "Draft Kings",
+    "id": "100",
+    "priority": 1
+   },
+   "events": [
+    {
+     "date": "2025-01-16T00:00Z",
+     "uid": "s:40~l:46~e:401705127",
+     "name": "New York Knicks at Philadelphia 76ers",
+     "competitions": [
+      {
+       "date": "2025-01-16T00:00Z",
+       "broadcast": "ESPN",
+       "venue": {
+        "address": {
+         "city": "Philadelphia",
+         "state": "PA"
+        },
+        "fullName": "Xfinity Mobile Arena",
+        "indoor": true,
+        "id": "1845"
+       },
+       "conferenceCompetition": false,
+       "notes": [],
+       "timeValid": true,
+       "geoBroadcasts": [
+        {
+         "market": {
+          "id": "1",
+          "type": "National"
+         },
+         "media": {
+          "darkLogo": "",
+          "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png",
+          "shortName": "ESPN"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        },
+        {
+         "market": {
+          "id": "2",
+          "type": "Home"
+         },
+         "media": {
+          "shortName": "NBC Sports Phil"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        }
+       ],
+       "format": {
+        "regulation": {
+         "periods": 4
+        }
+       },
+       "broadcasts": [
+        {
+         "market": "national",
+         "names": [
+          "ESPN"
+         ]
+        },
+        {
+         "market": "home",
+         "names": [
+          "NBC Sports Phil",
+          "MSG"
+         ]
+        }
+       ],
+       "playByPlayAvailable": true,
+       "type": {
+        "id": "1",
+        "abbreviation": "STD"
+       },
+       "uid": "s:40~l:46~e:401705127~c:401705127",
+       "competitors": [
+        {
+         "uid": "s:40~l:46~t:20",
+         "homeAway": "home",
+         "score": "119",
+         "winner": false,
+         "records": [
+          {
+           "summary": "15-24",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "6-13",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "33",
+             "athlete": {
+              "displayName": "Tyrese Maxey",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4431678.png",
+              "jersey": "0",
+              "fullName": "Tyrese Maxey",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4431678/tyrese-maxey"
+               }
+              ],
+              "id": "4431678",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "20"
+              },
+              "shortName": "T. Maxey"
+             },
+             "team": {
+              "id": "20"
+             },
+             "value": 33
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "10",
+             "athlete": {
+              "displayName": "Kelly Oubre Jr.",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3133603.png",
+              "jersey": "10",
+              "fullName": "Kelly Oubre Jr.",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3133603/kelly-oubre-jr"
+               }
+              ],
+              "id": "3133603",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "20"
+              },
+              "shortName": "K. Oubre Jr."
+             },
+             "team": {
+              "id": "20"
+             },
+             "value": 10
+            }
+           ],
+           "abbreviation": "Reb"
+          },
+          {
+           "shortDisplayName": "RAT",
+           "displayName": "Rating",
+           "name": "rating",
+           "leaders": [
+            {
+             "displayValue": "33 PTS, 6 REB, 6 AST",
+             "athlete": {
+              "displayName": "Tyrese Maxey",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4431678.png",
+              "jersey": "0",
+              "fullName": "Tyrese Maxey",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4431678/tyrese-maxey"
+               }
+              ],
+              "id": "4431678",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "20"
+              },
+              "shortName": "T. Maxey"
+             },
+             "team": {
+              "id": "20"
+             },
+             "value": 47.04999923706055
+            }
+           ],
+           "abbreviation": "RAT"
+          }
+         ],
+         "id": "20",
+         "team": {
+          "alternateColor": "e01234",
+          "venue": {
+           "id": "1845"
+          },
+          "color": "1d428a",
+          "displayName": "Philadelphia 76ers",
+          "abbreviation": "PHI",
+          "isActive": true,
+          "shortDisplayName": "76ers",
+          "uid": "s:40~l:46~t:20",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/phi.png",
+          "name": "76ers",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/phi.png",
+          "location": "Philadelphia",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/phi/philadelphia-76ers",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/phi/philadelphia-76ers",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:20&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "20"
+         },
+         "type": "team",
+         "linescores": [
+          {
+           "displayValue": "21",
+           "period": 1,
+           "value": 21
+          },
+          {
+           "displayValue": "26",
+           "period": 2,
+           "value": 26
+          }
+         ],
+         "order": 0,
+         "statistics": [
+          {
+           "displayValue": "35",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "35.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        },
+        {
+         "uid": "s:40~l:46~t:18",
+         "homeAway": "away",
+         "score": "125",
+         "winner": true,
+         "records": [
+          {
+           "summary": "27-15",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "13-7",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "38",
+             "athlete": {
+              "displayName": "Jalen Brunson",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3934672.png",
+              "jersey": "11",
+              "fullName": "Jalen Brunson",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3934672/jalen-brunson"
+               }
+              ],
+              "id": "3934672",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "18"
+              },
+              "shortName": "J. Brunson"
+             },
+             "team": {
+              "id": "18"
+             },
+             "value": 38
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "17",
+             "athlete": {
+              "displayName": "Josh Hart",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3062679.png",
+              "jersey": "3",
+              "fullName": "Josh Hart",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3062679/josh-hart"
+               }
+              ],
+              "id": "3062679",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "18"
+              },
+              "shortName": "J. Hart"
+             },
+             "team": {
+              "id": "18"
+             },
+             "value": 17
+            }
+           ],
+           "abbreviation": "Reb"
+          },
+          {
+           "shortDisplayName": "RAT",
+           "displayName": "Rating",
+           "name": "rating",
+           "leaders": [
+            {
+             "displayValue": "38 PTS",
+             "athlete": {
+              "displayName": "Jalen Brunson",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3934672.png",
+              "jersey": "11",
+              "fullName": "Jalen Brunson",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3934672/jalen-brunson"
+               }
+              ],
+              "id": "3934672",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "18"
+              },
+              "shortName": "J. Brunson"
+             },
+             "team": {
+              "id": "18"
+             },
+             "value": 56.349998474121094
+            }
+           ],
+           "abbreviation": "RAT"
+          }
+         ],
+         "id": "18",
+         "team": {
+          "alternateColor": "f58426",
+          "venue": {
+           "id": "1830"
+          },
+          "color": "1d428a",
+          "displayName": "New York Knicks",
+          "abbreviation": "NY",
+          "isActive": true,
+          "shortDisplayName": "Knicks",
+          "uid": "s:40~l:46~t:18",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/ny.png",
+          "name": "Knicks",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/ny.png",
+          "location": "New York",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/ny/new-york-knicks",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/ny/new-york-knicks",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:18&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "18"
+         },
+         "type": "team",
+         "linescores": [
+          {
+           "displayValue": "30",
+           "period": 1,
+           "value": 30
+          },
+          {
+           "displayValue": "30",
+           "period": 2,
+           "value": 30
+          }
+         ],
+         "order": 1,
+         "statistics": [
+          {
+           "displayValue": "45",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "45.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        }
+       ],
+       "highlights": [],
+       "headlines": [
+        {
+         "description": "— Jalen Brunson scored 16 of his 38 points in the fourth quarter and overtime, and Josh Hart had the 11th triple-double of his career as the New York Knicks beat the Philadelphia 76ers 125-119 on Wednesday night.",
+         "type": "Recap",
+         "shortLinkText": "Brunson scores 16 of his 38 points in 4th quarter and OT as Knicks beat 76ers 125-119"
+        }
+       ],
+       "id": "401705127",
+       "neutralSite": false,
+       "recent": false,
+       "attendance": 20088,
+       "startDate": "2025-01-16T00:00Z",
+       "status": {
+        "period": 5,
+        "displayClock": "0.0",
+        "clock": 0,
+        "type": {
+         "altDetail": "OT",
+         "name": "STATUS_FINAL",
+         "description": "Final",
+         "id": "3",
+         "state": "post",
+         "completed": true,
+         "detail": "Final/OT",
+         "shortDetail": "Final/OT"
+        }
+       }
+      }
+     ],
+     "season": {
+      "year": 2025,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "links": [
+      {
+       "isExternal": false,
+       "shortText": "Gamecast",
+       "rel": [
+        "summary",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/game/_/gameId/401705127/knicks-76ers",
+       "text": "Gamecast",
+       "isPremium": false
+      },
+      {
+       "isExternal": false,
+       "shortText": "Box Score",
+       "rel": [
+        "boxscore",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/boxscore/_/gameId/401705127",
+       "text": "Box Score",
+       "isPremium": false
+      }
+     ],
+     "id": "401705127",
+     "shortName": "NY @ PHI",
+     "status": {
+      "period": 5,
+      "displayClock": "0.0",
+      "clock": 0,
+      "type": {
+       "altDetail": "OT",
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final/OT",
+       "shortDetail": "Final/OT"
+      }
+     }
+    },
+    {
+     "date": "2025-01-16T00:30Z",
+     "uid": "s:40~l:46~e:401705128",
+     "name": "Boston Celtics at Toronto Raptors",
+     "competitions": [
+      {
+       "date": "2025-01-16T00:30Z",
+       "broadcast": "",
+       "venue": {
+        "address": {
+         "city": "Toronto",
+         "state": "ON"
+        },
+        "fullName": "Scotiabank Arena",
+        "indoor": true,
+        "id": "1838"
+       },
+       "conferenceCompetition": false,
+       "notes": [],
+       "timeValid": true,
+       "geoBroadcasts": [
+        {
+         "market": {
+          "id": "2",
+          "type": "Home"
+         },
+         "media": {
+          "shortName": "NBC Sports BO"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        },
+        {
+         "market": {
+          "id": "2",
+          "type": "Home"
+         },
+         "media": {
+          "shortName": "Sportsnet"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        }
+       ],
+       "format": {
+        "regulation": {
+         "periods": 4
+        }
+       },
+       "broadcasts": [
+        {
+         "market": "away",
+         "names": [
+          "NBA League Pass"
+         ]
+        },
+        {
+         "market": "home",
+         "names": [
+          "NBC Sports BO",
+          "Sportsnet"
+         ]
+        }
+       ],
+       "playByPlayAvailable": true,
+       "type": {
+        "id": "1",
+        "abbreviation": "STD"
+       },
+       "uid": "s:40~l:46~e:401705128~c:401705128",
+       "competitors": [
+        {
+         "uid": "s:40~l:46~t:28",
+         "homeAway": "home",
+         "score": "110",
+         "winner": true,
+         "records": [
+          {
+           "summary": "10-31",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "9-13",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "22",
+             "athlete": {
+              "displayName": "RJ Barrett",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4395625.png",
+              "jersey": "9",
+              "fullName": "RJ Barrett",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4395625/rj-barrett"
+               }
+              ],
+              "id": "4395625",
+              "position": {
+               "abbreviation": "F"
+              },
+              "team": {
+               "id": "28"
+              },
+              "shortName": "R. Barrett"
+             },
+             "team": {
+              "id": "28"
+             },
+             "value": 22
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "11",
+             "athlete": {
+              "displayName": "Jakob Poeltl",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3134908.png",
+              "jersey": "19",
+              "fullName": "Jakob Poeltl",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3134908/jakob-poeltl"
+               }
+              ],
+              "id": "3134908",
+              "position": {
+               "abbreviation": "C"
+              },
+              "team": {
+               "id": "28"
+              },
+              "shortName": "J. Poeltl"
+             },
+             "team": {
+              "id": "28"
+             },
+             "value": 11
+            }
+           ],
+           "abbreviation": "Reb"
+          },
+          {
+           "shortDisplayName": "RAT",
+           "displayName": "Rating",
+           "name": "rating",
+           "leaders": [
+            {
+             "displayValue": "22 PTS, 10 REB, 8 AST",
+             "athlete": {
+              "displayName": "RJ Barrett",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4395625.png",
+              "jersey": "9",
+              "fullName": "RJ Barrett",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4395625/rj-barrett"
+               }
+              ],
+              "id": "4395625",
+              "position": {
+               "abbreviation": "F"
+              },
+              "team": {
+               "id": "28"
+              },
+              "shortName": "R. Barrett"
+             },
+             "team": {
+              "id": "28"
+             },
+             "value": 46.150001525878906
+            }
+           ],
+           "abbreviation": "RAT"
+          }
+         ],
+         "id": "28",
+         "team": {
+          "alternateColor": "000000",
+          "venue": {
+           "id": "1838"
+          },
+          "color": "d91244",
+          "displayName": "Toronto Raptors",
+          "abbreviation": "TOR",
+          "isActive": true,
+          "shortDisplayName": "Raptors",
+          "uid": "s:40~l:46~t:28",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/tor.png",
+          "name": "Raptors",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/tor.png",
+          "location": "Toronto",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/tor/toronto-raptors",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/tor/toronto-raptors",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:28&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "28"
+         },
+         "type": "team",
+         "linescores": [
+          {
+           "displayValue": "25",
+           "period": 1,
+           "value": 25
+          },
+          {
+           "displayValue": "30",
+           "period": 2,
+           "value": 30
+          }
+         ],
+         "order": 0,
+         "statistics": [
+          {
+           "displayValue": "56",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "56.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        },
+        {
+         "uid": "s:40~l:46~t:2",
+         "homeAway": "away",
+         "score": "97",
+         "winner": false,
+         "records": [
+          {
+           "summary": "28-12",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "14-7",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "20",
+             "athlete": {
+              "displayName": "Payton Pritchard",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4066354.png",
+              "jersey": "11",
+              "fullName": "Payton Pritchard",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4066354/payton-pritchard"
+               }
+              ],
+              "id": "4066354",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "2"
+              },
+              "shortName": "P. Pritchard"
+             },
+             "team": {
+              "id": "2"
+             },
+             "value": 20
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "10",
+             "athlete": {
+              "displayName": "Jayson Tatum",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4065648.png",
+              "jersey": "0",
+              "fullName": "Jayson Tatum",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4065648/jayson-tatum"
+               }
+              ],
+              "id": "4065648",
+              "position": {
+               "abbreviation": "F"
+              },
+              "team": {
+               "id": "2"
+              },
+              "shortName": "J. Tatum"
+             },
+             "team": {
+              "id": "2"
+             },
+             "value": 10
+            }
+           ],
+           "abbreviation": "Reb"
+          },
+          {
+           "shortDisplayName": "RAT",
+           "displayName": "Rating",
+           "name": "rating",
+           "leaders": [
+            {
+             "displayValue": "18 PTS, 8 REB",
+             "athlete": {
+              "displayName": "Kristaps Porzingis",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3102531.png",
+              "jersey": "7",
+              "fullName": "Kristaps Porzingis",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3102531/kristaps-porzingis"
+               }
+              ],
+              "id": "3102531",
+              "position": {
+               "abbreviation": "C"
+              },
+              "team": {
+               "id": "2"
+              },
+              "shortName": "K. Porzingis"
+             },
+             "team": {
+              "id": "2"
+             },
+             "value": 36.099998474121094
+            }
+           ],
+           "abbreviation": "RAT"
+          }
+         ],
+         "id": "2",
+         "team": {
+          "alternateColor": "ffffff",
+          "venue": {
+           "id": "1824"
+          },
+          "color": "008348",
+          "displayName": "Boston Celtics",
+          "abbreviation": "BOS",
+          "isActive": true,
+          "shortDisplayName": "Celtics",
+          "uid": "s:40~l:46~t:2",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/bos.png",
+          "name": "Celtics",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/bos.png",
+          "location": "Boston",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/bos/boston-celtics",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/bos/boston-celtics",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:2&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "2"
+         },
+         "type": "team",
+         "linescores": [
+          {
+           "displayValue": "29",
+           "period": 1,
+           "value": 29
+          },
+          {
+           "displayValue": "24",
+           "period": 2,
+           "value": 24
+          }
+         ],
+         "order": 1,
+         "statistics": [
+          {
+           "displayValue": "45",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "45.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        }
+       ],
+       "highlights": [],
+       "headlines": [
+        {
+         "description": "— RJ Barrett had 22 points and 10 rebounds, and the Toronto Raptors snapped a 10-game losing streak against Boston with a 110-97 victory over the Celtics on Wednesday night.",
+         "type": "Recap",
+         "shortLinkText": "Barrett stars as Raptors beat Celtics 110-97 to snap 10-game losing streak against Boston"
+        }
+       ],
+       "id": "401705128",
+       "neutralSite": false,
+       "recent": false,
+       "attendance": 18566,
+       "startDate": "2025-01-16T00:30Z",
+       "status": {
+        "period": 4,
+        "displayClock": "0.0",
+        "clock": 0,
+        "type": {
+         "name": "STATUS_FINAL",
+         "description": "Final",
+         "id": "3",
+         "state": "post",
+         "completed": true,
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       }
+      }
+     ],
+     "season": {
+      "year": 2025,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "links": [
+      {
+       "isExternal": false,
+       "shortText": "Gamecast",
+       "rel": [
+        "summary",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/game/_/gameId/401705128/celtics-raptors",
+       "text": "Gamecast",
+       "isPremium": false
+      },
+      {
+       "isExternal": false,
+       "shortText": "Box Score",
+       "rel": [
+        "boxscore",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/boxscore/_/gameId/401705128",
+       "text": "Box Score",
+       "isPremium": false
+      }
+     ],
+     "id": "401705128",
+     "shortName": "BOS @ TOR",
+     "status": {
+      "period": 4,
+      "displayClock": "0.0",
+      "clock": 0,
+      "type": {
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     }
+    },
+    {
+     "date": "2025-01-16T02:30Z",
+     "uid": "s:40~l:46~e:401705131",
+     "name": "Golden State Warriors at Minnesota Timberwolves",
+     "competitions": [
+      {
+       "date": "2025-01-16T02:30Z",
+       "broadcast": "ESPN",
+       "venue": {
+        "address": {
+         "city": "Minneapolis",
+         "state": "MN"
+        },
+        "fullName": "Target Center",
+        "indoor": true,
+        "id": "2029"
+       },
+       "conferenceCompetition": false,
+       "notes": [],
+       "timeValid": true,
+       "geoBroadcasts": [
+        {
+         "market": {
+          "id": "1",
+          "type": "National"
+         },
+         "media": {
+          "darkLogo": "",
+          "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png",
+          "shortName": "ESPN"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        },
+        {
+         "market": {
+          "id": "2",
+          "type": "Home"
+         },
+         "media": {
+          "shortName": "FanDuel SN North"
+         },
+         "type": {
+          "id": "1",
+          "shortName": "TV"
+         },
+         "lang": "en",
+         "region": "us"
+        }
+       ],
+       "format": {
+        "regulation": {
+         "periods": 4
+        }
+       },
+       "broadcasts": [
+        {
+         "market": "national",
+         "names": [
+          "ESPN"
+         ]
+        },
+        {
+         "market": "away",
+         "names": [
+          "NBA League Pass"
+         ]
+        },
+        {
+         "market": "home",
+         "names": [
+          "FanDuel SN North",
+          "NBC Sports BA"
+         ]
+        }
+       ],
+       "playByPlayAvailable": true,
+       "type": {
+        "id": "1",
+        "abbreviation": "STD"
+       },
+       "uid": "s:40~l:46~e:401705131~c:401705131",
+       "competitors": [
+        {
+         "records": [
+          {
+           "summary": "21-19",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "10-9",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "28",
+             "athlete": {
+              "displayName": "Anthony Edwards",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4594268.png",
+              "jersey": "5",
+              "fullName": "Anthony Edwards",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4594268/anthony-edwards"
+               }
+              ],
+              "id": "4594268",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "16"
+              },
+              "shortName": "A. Edwards"
+             },
+             "team": {
+              "id": "16"
+             },
+             "value": 28
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "10",
+             "athlete": {
+              "displayName": "Rudy Gobert",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3032976.png",
+              "jersey": "27",
+              "fullName": "Rudy Gobert",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3032976/rudy-gobert"
+               }
+              ],
+              "id": "3032976",
+              "position": {
+               "abbreviation": "C"
+              },
+              "team": {
+               "id": "16"
+              },
+              "shortName": "R. Gobert"
+             },
+             "team": {
+              "id": "16"
+             },
+             "value": 10
+            }
+           ],
+           "abbreviation": "Reb"
+          }
+         ],
+         "team": {
+          "alternateColor": "79bc43",
+          "venue": {
+           "id": "2029"
+          },
+          "color": "266092",
+          "displayName": "Minnesota Timberwolves",
+          "abbreviation": "MIN",
+          "isActive": true,
+          "shortDisplayName": "Timberwolves",
+          "uid": "s:40~l:46~t:16",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/min.png",
+          "name": "Timberwolves",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/min.png",
+          "location": "Minnesota",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/min/minnesota-timberwolves",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/min/minnesota-timberwolves",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:16&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "16"
+         },
+         "type": "team",
+         "uid": "s:40~l:46~t:16",
+         "homeAway": "home",
+         "score": "115",
+         "winner": false,
+         "record": "4-1",
+         "id": "16",
+         "linescores": [
+          {
+           "displayValue": "12",
+           "period": 1,
+           "value": 12
+          },
+          {
+           "displayValue": "30",
+           "period": 2,
+           "value": 30
+          }
+         ],
+         "order": 0,
+         "statistics": [
+          {
+           "displayValue": "41",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "41.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        },
+        {
+         "records": [
+          {
+           "summary": "20-20",
+           "name": "overall",
+           "abbreviation": "Game",
+           "type": "total"
+          },
+          {
+           "summary": "10-10",
+           "name": "Home",
+           "type": "home"
+          }
+         ],
+         "leaders": [
+          {
+           "shortDisplayName": "Pts",
+           "displayName": "Points",
+           "name": "points",
+           "leaders": [
+            {
+             "displayValue": "31",
+             "athlete": {
+              "displayName": "Stephen Curry",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3975.png",
+              "jersey": "30",
+              "fullName": "Stephen Curry",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3975/stephen-curry"
+               }
+              ],
+              "id": "3975",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "9"
+              },
+              "shortName": "S. Curry"
+             },
+             "team": {
+              "id": "9"
+             },
+             "value": 31
+            }
+           ],
+           "abbreviation": "Pts"
+          },
+          {
+           "shortDisplayName": "Reb",
+           "displayName": "Rebounds",
+           "name": "rebounds",
+           "leaders": [
+            {
+             "displayValue": "15",
+             "athlete": {
+              "displayName": "Trayce Jackson-Davis",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/4431684.png",
+              "jersey": "32",
+              "fullName": "Trayce Jackson-Davis",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/4431684/trayce-jackson-davis"
+               }
+              ],
+              "id": "4431684",
+              "position": {
+               "abbreviation": "F"
+              },
+              "team": {
+               "id": "9"
+              },
+              "shortName": "T. Jackson-Davis"
+             },
+             "team": {
+              "id": "9"
+             },
+             "value": 15
+            }
+           ],
+           "abbreviation": "Reb"
+          },
+          {
+           "shortDisplayName": "RAT",
+           "displayName": "Rating",
+           "name": "rating",
+           "leaders": [
+            {
+             "displayValue": "31 PTS, 8 AST",
+             "athlete": {
+              "displayName": "Stephen Curry",
+              "headshot": "https://a.espncdn.com/i/headshots/nba/players/full/3975.png",
+              "jersey": "30",
+              "fullName": "Stephen Curry",
+              "active": true,
+              "links": [
+               {
+                "rel": [
+                 "playercard",
+                 "desktop",
+                 "athlete"
+                ],
+                "href": "https://www.espn.com/nba/player/_/id/3975/stephen-curry"
+               }
+              ],
+              "id": "3975",
+              "position": {
+               "abbreviation": "G"
+              },
+              "team": {
+               "id": "9"
+              },
+              "shortName": "S. Curry"
+             },
+             "team": {
+              "id": "9"
+             },
+             "value": 49.20000076293945
+            }
+           ],
+           "abbreviation": "RAT"
+          }
+         ],
+         "team": {
+          "alternateColor": "1d428a",
+          "venue": {
+           "id": "2465"
+          },
+          "color": "fdb927",
+          "displayName": "Golden State Warriors",
+          "abbreviation": "GS",
+          "isActive": true,
+          "shortDisplayName": "Warriors",
+          "uid": "s:40~l:46~t:9",
+          "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/scoreboard/gs.png",
+          "name": "Warriors",
+          "logo": "https://a.espncdn.com/i/teamlogos/nba/500/scoreboard/gs.png",
+          "location": "Golden State",
+          "links": [
+           {
+            "isExternal": false,
+            "rel": [
+             "clubhouse",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/_/name/gs/golden-state-warriors",
+            "text": "Clubhouse",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "desktop",
+             "team"
+            ],
+            "href": "https://www.espn.com/nba/team/roster/_/name/gs/golden-state-warriors",
+            "text": "Roster",
+            "isPremium": false
+           },
+           {
+            "isExternal": false,
+            "rel": [
+             "roster",
+             "sportscenter",
+             "app",
+             "team"
+            ],
+            "href": "sportscenter://x-callback-url/showClubhouse?uid=s:40~l:46~t:9&section=roster",
+            "text": "Roster",
+            "isPremium": false
+           }
+          ],
+          "id": "9"
+         },
+         "type": "team",
+         "uid": "s:40~l:46~t:9",
+         "homeAway": "away",
+         "score": "116",
+         "winner": true,
+         "record": "1-4",
+         "id": "9",
+         "linescores": [
+          {
+           "displayValue": "34",
+           "period": 1,
+           "value": 34
+          },
+          {
+           "displayValue": "21",
+           "period": 2,
+           "value": 21
+          }
+         ],
+         "order": 1,
+         "statistics": [
+          {
+           "displayValue": "45",
+           "name": "rebounds",
+           "abbreviation": "REB"
+          },
+          {
+           "displayValue": "45.0",
+           "name": "avgRebounds",
+           "abbreviation": "REB"
+          }
+         ]
+        }
+       ],
+       "highlights": [],
+       "series": {
+        "summary": "MIN wins series 4-1",
+        "competitors": [
+         {
+          "wins": 4,
+          "uid": "s:40~l:46~t:16",
+          "ties": 0,
+          "id": "16",
+          "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2025/teams/16?lang=en&region=us"
+         },
+         {
+          "wins": 1,
+          "uid": "s:40~l:46~t:9",
+          "ties": 0,
+          "id": "9",
+          "href": "http://sports.core.api.espn.pvt/v2/sports/basketball/leagues/nba/seasons/2025/teams/9?lang=en&region=us"
+         }
+        ],
+        "totalCompetitions": 7,
+        "completed": true,
+        "type": "playoff",
+        "title": "Playoff Series"
+       },
+       "headlines": [
+        {
+         "description": "— Stephen Curry made seven 3-pointers and scored 31 points to help the Golden State Warriors stave off a furious comeback Wednesday by the <a...",
+         "type": "Recap",
+         "shortLinkText": "Warriors fend off Timberwolves 116-115 behind Curry's 31 points to climb back to .500"
+        }
+       ],
+       "id": "401705131",
+       "neutralSite": false,
+       "recent": false,
+       "attendance": 18978,
+       "startDate": "2025-01-16T02:30Z",
+       "status": {
+        "period": 4,
+        "displayClock": "0.0",
+        "clock": 0,
+        "type": {
+         "name": "STATUS_FINAL",
+         "description": "Final",
+         "id": "3",
+         "state": "post",
+         "completed": true,
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       }
+      }
+     ],
+     "season": {
+      "year": 2025,
+      "type": 2,
+      "slug": "regular-season"
+     },
+     "links": [
+      {
+       "isExternal": false,
+       "shortText": "Gamecast",
+       "rel": [
+        "summary",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/game/_/gameId/401705131/warriors-timberwolves",
+       "text": "Gamecast",
+       "isPremium": false
+      },
+      {
+       "isExternal": false,
+       "shortText": "Box Score",
+       "rel": [
+        "boxscore",
+        "desktop",
+        "event"
+       ],
+       "language": "en-US",
+       "href": "https://www.espn.com/nba/boxscore/_/gameId/401705131",
+       "text": "Box Score",
+       "isPremium": false
+      }
+     ],
+     "id": "401705131",
+     "shortName": "GS @ MIN",
+     "status": {
+      "period": 4,
+      "displayClock": "0.0",
+      "clock": 0,
+      "type": {
+       "name": "STATUS_FINAL",
+       "description": "Final",
+       "id": "3",
+       "state": "post",
+       "completed": true,
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     }
+    }
+   ]
+  },
+  "isWeekOriented": false,
+  "dateParams": {
+   "date": "20250115"
+  },
+  "calendar": [
+   "2024-09-24T07:00Z",
+   "2024-09-25T07:00Z",
+   "2024-09-26T07:00Z",
+   "2024-09-27T07:00Z",
+   "2024-09-28T07:00Z",
+   "2024-09-29T07:00Z",
+   "2024-09-30T07:00Z",
+   "2024-10-01T07:00Z",
+   "2024-10-02T07:00Z",
+   "2024-10-03T07:00Z",
+   "2024-10-19T07:00Z",
+   "2024-10-20T07:00Z",
+   "2024-10-21T07:00Z",
+   "2024-11-05T08:00Z",
+   "2024-11-28T08:00Z",
+   "2024-12-18T08:00Z",
+   "2024-12-24T08:00Z",
+   "2025-02-14T08:00Z",
+   "2025-02-15T08:00Z",
+   "2025-02-17T08:00Z",
+   "2025-02-18T08:00Z",
+   "2025-04-12T07:00Z",
+   "2025-04-14T07:00Z",
+   "2025-04-17T07:00Z",
+   "2025-05-17T07:00Z",
+   "2025-05-19T07:00Z",
+   "2025-05-30T07:00Z",
+   "2025-06-01T07:00Z",
+   "2025-06-02T07:00Z",
+   "2025-06-03T07:00Z",
+   "2025-06-04T07:00Z",
+   "2025-06-06T07:00Z",
+   "2025-06-07T07:00Z",
+   "2025-06-09T07:00Z",
+   "2025-06-10T07:00Z",
+   "2025-06-12T07:00Z",
+   "2025-06-14T07:00Z",
+   "2025-06-15T07:00Z",
+   "2025-06-17T07:00Z",
+   "2025-06-18T07:00Z",
+   "2025-06-20T07:00Z",
+   "2025-06-21T07:00Z",
+   "2025-06-23T07:00Z",
+   "2025-06-24T07:00Z",
+   "2025-06-25T07:00Z",
+   "2025-06-26T07:00Z"
+  ],
+  "defaults": {},
+  "title": "NBA Basketball Scores - NBA Scoreboard - ESPN",
+  "description": "Real-time NBA Basketball scores on ESPN",
+  "og_type": "website",
+  "canonical": "/nba/scoreboard"
+ },
+ "analytics": {
+  "metrics": {
+   "page_url": "/nba/scoreboard",
+   "site": "espn",
+   "content_type": "scoreboard",
+   "page_infrastructure": "sCore",
+   "page_type": "scoreboard",
+   "league": "nba",
+   "page_name": "espn:nba:scoreboard",
+   "section": "nba",
+   "plethoraTraceId": "not available",
+   "sport": "basketball"
+  },
+  "omniture": {
+   "espn3ContentType": "scoreboard:null:nba",
+   "league": "nba",
+   "countryRegion": "en-us",
+   "hier1": "nba:scoreboard",
+   "section": "nba",
+   "pageName": "nba:scoreboard",
+   "sections": "nba:scoreboard",
+   "site": "espn",
+   "premium": "premium-no",
+   "appearance": "light",
+   "convrSport": "basketball",
+   "pageURL": "www.espn.com/nba/scoreboard",
+   "lang": "en_us",
+   "prop46": "name=webservices-internal, type=0",
+   "contentType": "scoreboard",
+   "sport": "basketball",
+   "account": "wdgespcom",
+   "siteType": "full",
+   "prop58": "isIndex=false"
+  },
+  "nielsen": {
+   "espnuk": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnau": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "fantasy": {
+    "apid": "P302B69D5-F1DD-4E7A-BF8D-3E60F0EB5E5A",
+    "vc": "c07"
+   },
+   "espndeportes": {
+    "apid": "P890E2723-EDBC-4CCE-96BA-F35EA3E50650",
+    "vc": "c02"
+   },
+   "espnfc": {
+    "apid": "PE6995AAE-0C49-4372-B5E7-54C61BFE2AA5",
+    "vc": "c03"
+   },
+   "espnww": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "general": {
+    "ci": "us-600140",
+    "assetid": "N/A",
+    "segB": "N/A",
+    "sfcode": "dcr",
+    "segA": "N/A",
+    "section": "N/A",
+    "segC": "N/A",
+    "apn": "espnCOM"
+   },
+   "espnza": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "espnin": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "watchespn": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   },
+   "cricinfo": {
+    "apid": "PED8CDAC2-F114-41BE-8B98-AFA06FAEA06E",
+    "vc": "c04"
+   },
+   "espnbr": {
+    "apid": "P07264C85-15CD-4A80-8E56-B5BFA6D93296",
+    "vc": "b01"
+   }
+  },
+  "device": "desktop",
+  "cto": true,
+  "qualtrics": false
+ },
+ "nowFeedCount": 25,
+ "meta": {
+  "imageWidth": 1200,
+  "image": "https://a.espncdn.com/i/espn/espn_logos/espn_red.png",
+  "twitter_card": "summary",
+  "og_site_name": "ESPN.com",
+  "twitter_app_id_iphone": "317469184",
+  "description": "Real-time NBA Basketball scores on ESPN",
+  "og_type": "website",
+  "twitter_app_name_googleplay": "ESPN",
+  "label": "NBA",
+  "canonical": "https://www.espn.com/nba/scoreboard",
+  "type": "scoreboard",
+  "title": "NBA Basketball Scores - NBA Scoreboard - ESPN",
+  "imageHeight": 630,
+  "fb_app_id": "116656161708917",
+  "twitter_site": "espn",
+  "root": "nba",
+  "twitter_app_id_googleplay": "com.espn.score_center",
+  "twitter_app_name_iphone": "ESPN"
+ },
+ "nowFeedSupported": true,
+ "sport": [
+  "nba"
+ ]
+}

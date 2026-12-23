@@ -1,0 +1,16 @@
+[
+ {
+  "optaId": 11690,
+  "sportecId": "MLS-CLU-000001",
+  "fullName": "Los Angeles Football Club",
+  "slug": "los-angeles-football-club",
+  "shortName": "LAFC",
+  "abbreviation": "LAFC",
+  "backgroundColor": "#212121",
+  "logoBWSlug": "webcomp_1a2ee9e1-cac2-4f2b-b771-620376f002ee",
+  "logoColorSlug": "webcomp_3ca52419-147a-45cf-9c62-02f73306aa0e",
+  "logoColorUrl": "https://images.mlssoccer.com/image/upload/{formatInstructions}/v1747755309/assets/logos/mls-clubs/Club_Logo-LAFC_djrhru.png",
+  "crestColorSlug": "webcomp_d81f7b0b-8c59-49ce-8c59-ee5afe10aa03",
+  "ecalWidgetId": "6a29f79cca6887000286c90e"
+ }
+]

@@ -1,0 +1,71 @@
+{
+ "year": 2024,
+ "currentDay": 1,
+ "currentOverall": 1,
+ "currentPick": 1,
+ "currentRound": 1,
+ "draftState": "POST",
+ "teamOnTheClock": null,
+ "days": [
+  {
+   "year": 2024,
+   "day": 1,
+   "firstPick": 1,
+   "lastPick": 32
+  },
+  {
+   "year": 2024,
+   "day": 2,
+   "firstPick": 33,
+   "lastPick": 100
+  }
+ ],
+ "picks": [
+  {
+   "year": 2024,
+   "draftRound": 1,
+   "draftPosition": 1,
+   "draftNumberOverall": 1,
+   "personId": "32005749-4c17-6897-a516-9754023602e6",
+   "pickIsIn": true,
+   "teamId": "10400810-db30-43d6-221c-620006f3ca19",
+   "tradeNote": "CAR>CHI",
+   "tweetSent": false,
+   "tweetsSent": [
+    {
+     "account": "nfldraft",
+     "sent": false
+    },
+    {
+     "account": "nflnetwork",
+     "sent": false
+    }
+   ]
+  },
+  {
+   "year": 2024,
+   "draftRound": 1,
+   "draftPosition": 2,
+   "draftNumberOverall": 2,
+   "personId": "32004441-4e56-7618-ab61-f08cbf558acd",
+   "pickIsIn": true,
+   "teamId": "10405110-ec3c-669e-2614-db3dc1736e95",
+   "tradeNote": null,
+   "tweetSent": false,
+   "tweetsSent": [
+    {
+     "account": "nfldraft",
+     "sent": false
+    },
+    {
+     "account": "nflnetwork",
+     "sent": false
+    }
+   ]
+  }
+ ],
+ "pagination": {
+  "limit": 40,
+  "token": "xekn4wAAACg="
+ }
+}

@@ -3,6 +3,7 @@
 **Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
 
 - [MLS web API fixtures](#mls-web-api-fixtures)
+  - [Live parser captures (2026-12-23)](#live-parser-captures-2026-12-23)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -27,3 +28,13 @@ Row arrays are trimmed to three entries. Note these captures are the ground
 truth where the OpenAPI spec disagrees: `/competitions`, the seasons list, the
 season match list and the standings route all answer with an **envelope**, not
 the bare array the spec declares. Do not hand-edit.
+
+## Live parser captures (2026-12-23)
+
+One real response per endpoint, saved on 2026-12-23 (UTC) from the call in the table with `return_parsed=False`.
+Arrays are cut to their first entries; every value kept is as the call returned it.
+Each parses to the same columns and types as the full response. Do not hand-edit.
+
+| File | Call |
+|---|---|
+| `sportapi_clubs_by_sportec_ids.json` | `mls_sportapi_clubs_by_sportec_ids(ids='MLS-CLU-000001')` |

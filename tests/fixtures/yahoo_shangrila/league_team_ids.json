@@ -1,0 +1,18 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "shortName": "NFL",
+    "teams": [
+     {
+      "teamId": "nfl.t.1"
+     },
+     {
+      "teamId": "nfl.t.2"
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

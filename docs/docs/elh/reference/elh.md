@@ -366,7 +366,7 @@ Extraliga games of one recent day with both id spaces (hokej.cz and onlajny) for
 | `league_name` | String | League name, e.g. Tipsport extraliga. |
 | `hokejcz_game_id` | Int64 | hokej.cz game id (the S3 file name; shots match.id, scoreboard hokejcz_id). Int64. |
 | `onlajny_game_id` | Int64 | Onlajny game id; the scoreboard is the only place it meets the hokej.cz game id. |
-| `game_date` | String | Game date (shots: YYYY-MM-DD string; scoreboard: Date). |
+| `game_date` | Date | Game date (shots: YYYY-MM-DD string; scoreboard: Date). |
 | `start_time` | String | Start time, local HH:MM. |
 | `status_code` | String | Game state code: K = finished (others unobserved). |
 | `status_name` | String | Game state in Czech, e.g. konec zapasu (end of game). |

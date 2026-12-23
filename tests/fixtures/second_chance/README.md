@@ -15,7 +15,7 @@ columns the count reads plus the clock text and `score_value`; sorted by `game_p
 
 | League | Game | Season | Why |
 |---|---|---|---|
-| NBA | 401616465 (CHI 111, CHA 100) | 2023-24 | the game story's hand-counted game (CHI 16, CHA 12); stale repeats dip the running score |
+| NBA | 401616465 (CHI 111, CHA 100) | 2023-24 | the game story's hand-counted game (CHI 16, CHA 12); stale repeats dip the running score; `points_attempted` empty on every play, so it also keeps the release's `coordinate_x_raw` / `coordinate_y_raw` |
 | NBA | 401703371 (DET, MIA; OT) | 2024-25 | first 2024-25 regular-season overtime game by `game_id` |
 | WNBA | 401620350 | 2024 | named by the spec |
 | WNBA | 401620226 (OT) | 2024 | first 2024 regular-season overtime game by `game_id` |

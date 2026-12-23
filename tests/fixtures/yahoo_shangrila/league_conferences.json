@@ -1,0 +1,22 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "shortName": "NCAAF",
+    "conferences": [
+     {
+      "name": "Atlantic Coast",
+      "conferenceId": 1,
+      "divisionId": 1
+     },
+     {
+      "name": "Big Ten",
+      "conferenceId": 4,
+      "divisionId": 1
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

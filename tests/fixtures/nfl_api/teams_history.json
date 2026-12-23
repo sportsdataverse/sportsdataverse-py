@@ -1,0 +1,45 @@
+{
+ "teams": [
+  {
+   "id": "10408600-77a1-8b0f-8f54-99b7e0a7d1b2",
+   "season": 2024,
+   "abbreviation": "AFC",
+   "fullName": "AFC Pro Bowl Team",
+   "teamType": "PRO",
+   "conferenceAbbr": "AFC",
+   "conferenceFullName": "American Football Conference",
+   "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/APR",
+   "divisionFullName": null,
+   "league": "National Football League",
+   "location": "AFC",
+   "nickName": "AFC",
+   "venues": []
+  },
+  {
+   "id": "10403800-517c-7b8c-65a3-c61b95d86123",
+   "season": 2024,
+   "abbreviation": "ARI",
+   "fullName": "Arizona Cardinals",
+   "teamType": "TEAM",
+   "conferenceAbbr": "NFC",
+   "conferenceFullName": "National Football Conference",
+   "currentLogo": "https://static.www.nfl.com/{formatInstructions}/league/api/clubs/logos/AZ",
+   "divisionFullName": "NFC West",
+   "league": "National Football League",
+   "location": "Arizona",
+   "nickName": "Cardinals",
+   "venues": [
+    {
+     "id": "00081907-ad83-307e-8d26-209df8e6df50",
+     "name": "State Farm Stadium",
+     "city": "Glendale",
+     "country": "USA"
+    }
+   ]
+  }
+ ],
+ "pagination": {
+  "limit": 40,
+  "token": null
+ }
+}
