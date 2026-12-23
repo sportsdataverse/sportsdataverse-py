@@ -88,16 +88,31 @@ def reconcile(records: list[dict], bundle: Path) -> list[dict]:
     for record in records:
         ref = "refs/heads/" + record["pr"]["headRefName"]
         # A branch without a checkout still needs an exact recovery tip.
-        checkouts = record["worktrees"] or [{"head": record.get("local"), "path": None}]
+        if not record["worktrees"] and record.get("local") is None:
+            result.append(
+                {
+                    "state": "no recorded local tip",
+                    "branch": ref,
+                    "current_tip": refs.get(ref),
+                    "recovery_ref": None,
+                    "separate_approval_required": True,
+                }
+            )
+            continue
+        checkouts = record["worktrees"] or [{"head": record["local"], "path": None}]
         for checkout in checkouts:
             head = checkout["head"]
             expected = f"{head} {ref}"
             if expected not in heads or record.get("local", head) != head:
                 raise ValueError(f"missing exact recovery ref for {ref}")
             path = checkout["path"]
-            live = registered.get(os.path.normcase(path)) if path else None
+            live = (
+                registered.get(os.path.normcase(path))
+                if path
+                else next((fields for fields in registered.values() if fields.get("branch") == ref), None)
+            )
             if live:
-                detail = {"state": "registered" if Path(path).exists() else "registered missing"}
+                detail = {"state": "registered" if Path(live["worktree"]).exists() else "registered missing"}
             elif path is None:
                 detail = {"state": "no prior checkout"}
             else:
@@ -111,6 +126,7 @@ def reconcile(records: list[dict], bundle: Path) -> list[dict]:
                     "current_tip": refs.get(ref),
                     "branch_reused": ref in refs and refs[ref] != head,
                     "registered": live is not None,
+                    "registered_path": live.get("worktree") if live else None,
                     "registered_tip": live.get("HEAD") if live else None,
                     "registered_ref": live.get("branch") if live else None,
                     "separate_approval_required": True,

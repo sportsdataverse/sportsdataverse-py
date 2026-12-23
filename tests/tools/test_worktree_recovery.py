@@ -1,4 +1,5 @@
 import subprocess
+from pathlib import Path
 
 import pytest
 
@@ -30,7 +31,9 @@ def test_interrupted_cleanup_and_reused_branch(tmp_path, monkeypatch):
     assert row["recorded_tip"] == row["current_tip"] == head
     assert row["path"] is None and row["separate_approval_required"]
     git("worktree", "add", str(path), "topic")
-    live = reconcile([record], bundle)[0]
+    absent, late, live = reconcile([dict(detached_record, local=None), detached_record, record], bundle)
+    assert absent["recovery_ref"] is None and absent["separate_approval_required"]
+    assert late["registered"] and Path(late["registered_path"]) == path and late["path"] is None
     assert live["registered"] and live["registered_tip"] == head
     assert live["registered_ref"] == "refs/heads/topic"
     path.rename(tmp_path / "interrupted")
