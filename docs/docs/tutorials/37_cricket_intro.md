@@ -247,7 +247,7 @@ print(f"Next year = {start:+.2f} + {keep:.2f} x last year (a typical regular: {l
 
 ### 4. Try it on the seasons since
 
-Three ways to guess a bowler's figure: call him a typical regular, trust last year in full, or use the line. Regulars are better than the league,
+Four ways to guess a bowler's figure: call him average for the league, call him a typical regular, trust last year in full, or use the line. Regulars are better than the league,
 because captains don't give ten death overs to a bowler who can't bowl them, so "typical" is a bit below zero. The error is the typical miss, in runs an
 over.
 
@@ -259,10 +259,11 @@ def typical_miss(guess):
 
 pl.DataFrame(
     {
-        "guess": ["He is a typical regular", "Trust last year in full", "Use the line"],
+        "guess": ["He is average for the league", "He is a typical regular", "Trust last year in full", "Use the line"],
         "typical_miss": [
             round(typical_miss(guess), 2)
             for guess in (
+                pl.lit(0.0),
                 pl.lit(learn["next_year"].mean()),
                 pl.col("against_league"),
                 start + keep * pl.col("against_league"),
@@ -275,16 +276,17 @@ pl.DataFrame(
 
 
 
-    shape: (3, 2)
-    ┌─────────────────────────┬──────────────┐
-    │ guess                   ┆ typical_miss │
-    │ ---                     ┆ ---          │
-    │ str                     ┆ f64          │
-    ╞═════════════════════════╪══════════════╡
-    │ He is a typical regular ┆ 1.68         │
-    │ Trust last year in full ┆ 1.96         │
-    │ Use the line            ┆ 1.68         │
-    └─────────────────────────┴──────────────┘
+    shape: (4, 2)
+    ┌──────────────────────────────┬──────────────┐
+    │ guess                        ┆ typical_miss │
+    │ ---                          ┆ ---          │
+    │ str                          ┆ f64          │
+    ╞══════════════════════════════╪══════════════╡
+    │ He is average for the league ┆ 1.73         │
+    │ He is a typical regular      ┆ 1.68         │
+    │ Trust last year in full      ┆ 1.96         │
+    │ Use the line                 ┆ 1.68         │
+    └──────────────────────────────┴──────────────┘
 
 
 
@@ -296,7 +298,7 @@ fig, ax = plt.subplots(figsize=(8, 5))
 ax.scatter(pairs["against_league"], pairs["next_year"], color="#1b6ca8", alpha=0.6, edgecolor="none")
 edge = [pairs["against_league"].min(), pairs["against_league"].max()]
 ax.plot(edge, edge, color="#999999", linestyle="--", label="If nothing changed")
-ax.plot(edge, [start + keep * value for value in edge], color="#d95f02", linewidth=2, label="What to expect")
+ax.plot(edge, [start + keep * value for value in edge], color="#d95f02", linewidth=2, label=f"Fitted on seasons to {LAST_LEARN}")
 ax.set_xlabel("Runs an over against the league, one season")
 ax.set_ylabel("The same bowler, next season")
 ax.set_title("Last season's death figures say little about the next", loc="left", fontweight="bold")
@@ -312,12 +314,12 @@ plt.show()
 
 
 **The answer:** hardly at all. In the seasons since 2020, taking last year's figure at face value was clearly the worst guess. The line did no better
-than ignoring the figure and calling every bowler a typical regular. What helps is knowing that he *is* a regular: they cost about half a run an over
-less than the league. So pick from the bowlers your captains already trust at the death, and choose among them on something else, such as the batter
+than ignoring the figure and calling every bowler a typical regular, about half a run an over better than the league. So pick from the bowlers your captains already trust at the death, and choose among them on something else, such as the batter
 at the crease.
 
-Two things this can't see. The test has only a few dozen pairs of seasons, so a small lasting edge could hide in it. And ten overs is a small sample:
-a few edges for four move the figure by a run an over.
+Three things this can't see. The test has only 52 pairs of seasons, so a small lasting edge could hide in it. It covers only bowlers who got ten death
+overs again the next year, and the ones who were dropped may have done worse. And ten overs is a small sample: a few edges for four move the figure by a
+run an over.
 
 ## Where to next
 
