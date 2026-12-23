@@ -43,7 +43,7 @@ def test_the_weakest_stat_is_not_hidden_by_rows_where_both_sides_are_zero() -> N
     official = pl.DataFrame([*rows, (1, 99, 5, 1, 0)], schema=cols, orient="row")
     got = box_report.grade({"team": (ours, official, cols[2:])})
     assert got["team"]["stats"]["steals"]["exact_pct"] == 99.0
-    assert "| 99.01% | steals 0.0% |" in _table(got)
+    assert "| 99.00% | steals 0.0% |" in _table(got)
 
 
 def test_a_box_of_zeros_or_without_numbers_does_not_break_the_table() -> None:
@@ -65,6 +65,7 @@ def test_newest_season_is_one_every_release_has() -> None:
     assert box_report.newest_season([plays, ["team_box_2026.parquet", "manifest.json"]]) == (
         2026,
         ["play_by_play_2026.parquet", "team_box_2026.parquet"],
+        2027,
     )
     with pytest.raises(FileNotFoundError):
         box_report.newest_season([plays, ["team_box_2025.parquet"]])
@@ -75,17 +76,24 @@ def test_a_source_that_fails_is_a_row_and_the_run_still_passes(
 ) -> None:
     good = {"team": (_box([(1, 10, 3)]), _box([(1, 10, 3)]), ["goals"])}
 
-    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame]]:
+    def load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
         if tags == ["gone"]:
             raise FileNotFoundError("no season is in every release")
-        return 2027, []
+        if tags == ["panic"]:
+            raise pl.exceptions.PanicException("index out of bounds")
+        return 2027, [], 2028
 
     monkeypatch.setattr(box_report, "_load", load)
-    monkeypatch.setattr(box_report, "SOURCES", {"Gone": (["gone"], lambda: good), "Good": (["good"], lambda: good)})
+    monkeypatch.setattr(
+        box_report,
+        "SOURCES",
+        {"Gone": (["gone"], lambda: good), "Panic": (["panic"], lambda: good), "Good": (["good"], lambda: good)},
+    )
     assert box_report.main(["--out", str(tmp_path / "r.json")]) == 0
     text = capsys.readouterr().out
     assert "| Gone | | | | | | FileNotFoundError: no season is in every release |" in text
-    assert "| Good | 2027 | team | 1 | 100.00% | goals 100.0% |  |" in text
+    assert "| Good | 2027 | team | 1 | 100.00% | goals 100.0% | 2028 is not in every release |" in text
+    assert "| Panic | | | | | | PanicException: index out of bounds |" in text
     assert json.loads((tmp_path / "r.json").read_text("utf-8"))["sources"]["Good"]["season"] == 2027
 
 
@@ -103,7 +111,49 @@ def test_every_source_hands_its_files_to_its_function_in_the_order_of_its_tags(
 
     monkeypatch.setattr(box_report, "_gh", gh)
     for name, (tags, build) in box_report.SOURCES.items():
-        season, frames = box_report._load(tags, tmp_path / name)
-        assert (season, [f["tag"][0] for f in frames]) == (2027, tags)
-        assert build.__code__.co_argcount == len(tags), name
-        assert "pbp" in tags[0] and build.__code__.co_varnames[0] == "plays", name
+        season, frames, newest = box_report._load(tags, tmp_path / name)
+        assert (season, [f["tag"][0] for f in frames], newest) == (2027, tags, 2027)
+        # each parameter is named after what its release holds
+        holds = {"plays": "pbp", "team": "team_box", "player": "er_box", "stats": "player_stats", "box": "player_box"}
+        params = build.__code__.co_varnames[: build.__code__.co_argcount]
+        assert len(params) == len(tags), name
+        assert all(holds[p] in t for p, t in zip(params, tags)), name
+
+
+def test_credits_the_official_box_leaves_empty_are_reported() -> None:
+    ours = pl.DataFrame({"game_id": [1], "team_id": [10], "receptions": [3], "carries": [4], "targets": [5]})
+    official = ours.with_columns(carries=pl.lit(None, dtype=pl.Int64), targets=pl.lit(None, dtype=pl.Int64))
+    text = _table(box_report.grade({"team": (ours, official, ["receptions", "carries", "targets"])}))
+    assert "numbers only in our box: 2, no official numbers: carries, targets |" in text
+
+
+def test_one_miss_in_many_does_not_read_100_percent() -> None:
+    n = 30_000
+    ours = pl.DataFrame({"game_id": [1] * n, "team_id": range(n), "goals": [1] * n})
+    official = ours.with_columns(goals=pl.when(pl.col("team_id") == 0).then(2).otherwise(pl.col("goals")))
+    assert "| 99.99% | goals 99.9% |" in _table(box_report.grade({"team": (ours, official, ["goals"])}))
+
+
+def test_the_nba_and_nfl_boxes_read_the_right_official_columns(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every official column holds a different number, so a swapped one shows."""
+    empty = pl.DataFrame()
+    monkeypatch.setattr(box_report.src, "stats_v3_box", lambda plays: (empty, empty))
+    monkeypatch.setattr(box_report.src, "espn_nfl_box", lambda plays: (empty, empty))
+    columns = list(box_report._V3.values())
+    team = pl.DataFrame({"game_id": ["1"], "team_id": [10], **{k: [i] for i, k in enumerate(columns)}})
+    player = team.with_columns(person_id=pl.lit(7), minutes=pl.lit("12:00"))
+    bench = player.with_columns(person_id=pl.lit(8), minutes=pl.lit("0:00"))
+    pairs = box_report._v3(empty, team, pl.concat([player, bench]))
+    row = pairs["player"][1].row(0, named=True)
+    assert pairs["player"][1]["player_id"].to_list() == [7]
+    assert (row["fgm"], row["fga"], row["fg3m"], row["oreb"], row["dreb"], row["pf"]) == (1, 2, 3, 7, 8, 13)
+
+    numbers = ["passingYards", "passingTouchdowns", "interceptions", "rushingAttempts", "rushingYards"]
+    numbers += ["rushingTouchdowns", "receptions", "receivingYards", "receivingTargets"]
+    line = {"game_id": 1, "team_id": 2, "athlete_id": 3, "completions/passingAttempts": "20/30"}
+    box = pl.DataFrame(
+        [{**line, "category": k, **{x: i for i, x in enumerate(numbers)}} for k in ("passing", "rushing", "receiving")]
+    )
+    official = box_report._nfl(empty, box)["player"][1].row(0, named=True)
+    assert (official["completions"], official["pass_attempts"], official["pass_yards"]) == (20, 30, 0)
+    assert (official["carries"], official["rush_yards"], official["receptions"], official["targets"]) == (3, 4, 6, 8)

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import subprocess
 import tempfile
@@ -137,8 +138,9 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
     Returns:
         Per level: ``games`` graded; ``games_without_plays`` and ``games_without_box``, the games only one side
         has; ``repeated_rows``, official rows for a key already seen (the last one is graded); ``ours_only``, numbers
-        above 0 that only our box has; ``exact_pct`` over every number and ``nonzero_exact_pct`` over those above 0
-        on either side, the honest rate for a stat most players have 0 of; and ``stats``, the same per stat.
+        other than 0 for which the official box has no row or no value; ``stats_without_numbers``, stats it never
+        fills; ``exact_pct`` over every number and ``nonzero_exact_pct`` without those that are 0 on both sides, the
+        honest rate for a stat most players have 0 of; and ``stats``, the same per stat.
     """
     out: dict[str, Any] = {}
     for level, (ours, official, stats) in pairs.items():
@@ -151,6 +153,8 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
             out[level] = {"error": "no game is on both sides"}
             continue
         rates = src.compare(ours, graded, key, stats)
+        blank = ours.join(graded, on=key, how="inner", suffix="_box")  # a null official value is not graded
+        blanks = sum(blank.filter((c(s).fill_null(0) != 0) & c(f"{s}_box").is_null()).height for s in stats)
         if rates.is_empty():
             out[level] = {"error": "the official box has no numbers"}
             continue
@@ -160,7 +164,8 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
             "games_without_plays": len(wanted - held),
             "games_without_box": len(held - wanted),
             "repeated_rows": both.height - graded.height,
-            "ours_only": rates["ours_only"].sum(),
+            "ours_only": rates["ours_only"].sum() + blanks,
+            "stats_without_numbers": [s for s in stats if s not in set(rates["stat"])],
             "exact_pct": 100.0 * rates["exact"].sum() / rates["n"].sum(),
             "nonzero_exact_pct": (nonzero["nonzero_exact_pct"] * nonzero["nonzero_n"]).sum()
             / nonzero["nonzero_n"].sum()
@@ -178,14 +183,15 @@ def _gh(*args: str) -> str:
     return subprocess.run(["gh", *args], check=True, capture_output=True, encoding="utf-8", timeout=300).stdout
 
 
-def newest_season(assets: list[list[str]]) -> tuple[int, list[str]]:
-    """The newest season every release has, and its file in each.
+def newest_season(assets: list[list[str]]) -> tuple[int, list[str], int]:
+    """The newest season every release has, its file in each, and the newest season any release has.
 
     Args:
         assets: Asset names of each release.
 
     Returns:
-        The season and one file name per release.
+        The season, one file name per release, and the newest season of any: later than the first when a
+        release has stopped.
 
     Raises:
         FileNotFoundError: If no season is in all of them.
@@ -194,19 +200,19 @@ def newest_season(assets: list[list[str]]) -> tuple[int, list[str]]:
     shared = set.intersection(*(set(f) for f in found))
     if not shared:
         raise FileNotFoundError("no season is in every release")
-    return max(shared), [f[max(shared)] for f in found]
+    return max(shared), [f[max(shared)] for f in found], max(max(f) for f in found)
 
 
-def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame]]:
+def _load(tags: list[str], folder: Path) -> tuple[int, list[pl.DataFrame], int]:
     names = [
         _gh("release", "view", t, "-R", REPO, "--json", "assets", "--jq", ".assets[].name").splitlines() for t in tags
     ]
-    season, files = newest_season(names)
+    season, files, newest = newest_season(names)
     frames = []
     for tag, name in zip(tags, files):
         _gh("release", "download", tag, "-R", REPO, "-p", name, "-D", str(folder / tag), "--clobber")
         frames.append(pl.read_parquet(folder / tag / name))
-    return season, frames
+    return season, frames, newest
 
 
 _GAPS = {
@@ -217,11 +223,16 @@ _GAPS = {
 }
 
 
+def _pct(value: float, digits: int) -> str:
+    """Rounded down, so only a rate with no miss reads 100."""
+    return f"{math.floor(value * 10**digits + 1e-6) / 10**digits:.{digits}f}%"
+
+
 def markdown(report: dict[str, Any]) -> str:
     """The report as one table: a row per source and level, with its weakest stat and what could not be graded.
 
-    The rates are over the numbers above 0 on either side: all-zero rows match by themselves and hide a stat
-    that is never right.
+    The rates leave out numbers that are 0 on both sides: those match by themselves and hide a stat that is
+    never right.
 
     Args:
         report: What :func:`main` writes.
@@ -232,7 +243,7 @@ def markdown(report: dict[str, Any]) -> str:
     lines = [
         f"### Box scores rebuilt from the plays, {report['date']} (report only)",
         "",
-        "Share of the numbers above 0 that are equal in both boxes.",
+        "Share of the numbers that are equal in both boxes, leaving out those that are 0 in both.",
         "",
         "| Source | Season | Level | Games | Exact | Weakest stat | Not graded |",
         "|---|---|---|---|---|---|---|",
@@ -248,8 +259,12 @@ def markdown(report: dict[str, Any]) -> str:
             rated = {s: v["nonzero_exact_pct"] for s, v in g["stats"].items() if v["nonzero_n"]}
             low = min(rated, key=rated.__getitem__) if rated else None
             gaps = [f"{words}: {g[k]:,}" for k, words in _GAPS.items() if g[k]]
-            exact = f"{g['nonzero_exact_pct']:.2f}%" if rated else "all 0"
-            weakest = f"{low} {rated[low]:.1f}%" if low else ""
+            if g["stats_without_numbers"]:
+                gaps.append(f"no official numbers: {', '.join(g['stats_without_numbers'])}")
+            if r.get("newest", r["season"]) > r["season"]:
+                gaps.append(f"{r['newest']} is not in every release")
+            exact = _pct(g["nonzero_exact_pct"], 2) if rated else "all 0"
+            weakest = f"{low} {_pct(rated[low], 1)}" if low else ""
             lines.append(
                 f"| {name} | {r['season']} | {level} | {g['games']:,} | {exact} | {weakest} | {', '.join(gaps)} |"
             )
@@ -265,14 +280,14 @@ def main(argv: list[str] | None = None) -> int:
     for name, (tags, build) in SOURCES.items():
         try:
             with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
-                season, frames = _load(tags, Path(folder))
-                report["sources"][name] = {"season": season, "levels": grade(build(*frames))}
-        except Exception as e:  # noqa: BLE001 -- report only: one bad source must not hide the others
+                season, frames, newest = _load(tags, Path(folder))
+                report["sources"][name] = {"season": season, "newest": newest, "levels": grade(build(*frames))}
+        except (Exception, pl.exceptions.PanicException) as e:  # noqa: BLE001 -- one bad source must not hide the others
             said = str(getattr(e, "stderr", None) or e).strip().splitlines()
             report["sources"][name] = {
                 "error": f"{type(e).__name__}: {said[0] if said else ''}"[:200].replace("|", "/")
             }
-    args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+        args.out.write_text(json.dumps(report, indent=1), encoding="utf-8")  # each time: a time limit keeps the rest
     print(markdown(report))
     return 0
 
