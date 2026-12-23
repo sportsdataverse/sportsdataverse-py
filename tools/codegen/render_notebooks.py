@@ -291,8 +291,11 @@ def _frontmatter(stem: str, label: str, position: int) -> str:
     desc = _description(stem)
     # JSON string = a valid double-quoted YAML scalar, so quotes and colons in the text are safe.
     desc_line = f"description: {json.dumps(desc, ensure_ascii=False)}\n" if desc else ""
+    # Docusaurus strips the number from both cricket_intro filenames. Keep
+    # tutorial 14's published route and give the Cricsheet page its own ID.
+    id_line = "id: cricket_ball_by_ball\n" if stem == "37_cricket_intro" else ""
     return (
-        f"---\ntitle: {label} tutorial\n{desc_line}sidebar_label: {label}\nsidebar_position: {position}\n"
+        f"---\n{id_line}title: {label} tutorial\n{desc_line}sidebar_label: {label}\nsidebar_position: {position}\n"
         f"custom_edit_url: {edit}\n---\n\n"
     )
 

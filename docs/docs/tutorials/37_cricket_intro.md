@@ -1,4 +1,5 @@
 ---
+id: cricket_ball_by_ball
 title: Cricket, ball by ball tutorial
 description: "Every ball of more than 20,000 matches, from Cricsheet, an open data set. Tests, one-day matches, T20s and the big leagues, men and women. No key needed."
 sidebar_label: Cricket, ball by ball
