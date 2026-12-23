@@ -13633,9 +13633,19 @@
   file: sportsdataverse/golf/golf_espn_parsers.py
   snippet: '    df = df.sort(["event_id", "sort_order"], nulls_last=True, maintain_order=True)'
   mutant: '    df = df'
-  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_string_ids
+  test: tests/test_espn_golf_parsers.py::test_leaderboard_one_row_per_player_with_int64_ids
   expected: kill
   note: The leaderboard payload is not in leaderboard order; unsorted, row 0 is not the leader.
+
+- id: golf-text-id-kept-not-nulled
+  group: golf-espn-parsers
+  finding: espn-golf-parser
+  file: sportsdataverse/golf/golf_espn_parsers.py
+  snippet: '    df = _cast_id_columns(df, "ESPN golf leaderboard")'
+  mutant: '    df = df.cast({"event_id": pl.Int64, "player_id": pl.Int64}, strict=False)'
+  test: tests/test_espn_golf_parsers.py::test_text_player_id_is_kept_and_warned
+  expected: kill
+  note: A forced cast would null an id that is not an integer without a word.
 
 - id: golf-thru-is-holes-completed
   group: golf-espn-parsers
