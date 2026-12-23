@@ -1,0 +1,28 @@
+schema: chain_starts
+kind: dataframe
+hand_authored: true
+columns:
+- name: split
+  type: character
+  description: ''
+- name: split_value
+  type: character
+  description: ''
+- name: node
+  type: character
+  description: ''
+- name: n
+  type: integer
+  description: ''
+- name: share
+  type: double
+  description: ''
+- name: units
+  type: integer
+  description: ''
+- name: points_per_unit
+  type: double
+  description: ''
+- name: against_per_unit
+  type: double
+  description: ''

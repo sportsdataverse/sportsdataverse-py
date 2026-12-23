@@ -1234,6 +1234,7 @@ categories:
       - sportsdataverse.analytics.metric_curves
       - sportsdataverse.analytics.basketball_percentiles
       - sportsdataverse.analytics.defense_vs_position
+      - sportsdataverse.analytics.chain_maps
       - sportsdataverse.football.drive_points
       - sportsdataverse.venues.locations
       - sportsdataverse.football.tendencies
