@@ -90382,14 +90382,16 @@ team_core/rugby_league:
 team_core/volleyball:
     nickname: 'Nickname ESPN gives the team, often the same as its name.'
     alternate_ids_sdr: 'Id of the team or game in ESPN''s older SDR system.'
+scoreboard/golf:
+  event_id: ESPN event (tournament) id.
 # ESPN golf: espn_golf_leaderboard (parse_golf_leaderboard). espn_golf_scoreboard's golf table inherits these
 # through generate._DESC_INHERITS ("golf/scoreboard").
 leaderboard:
-  event_id: ESPN event (tournament) id, as a string.
+  event_id: ESPN event (tournament) id.
   event_name: Tournament name (e.g. "Masters Tournament").
   event_date: Tournament start date, ISO 8601 UTC as ESPN sends it.
   event_status: Tournament status name (e.g. "STATUS_FINAL", "STATUS_IN_PROGRESS", "STATUS_SCHEDULED").
-  player_id: ESPN golfer (athlete) id, as a string.
+  player_id: ESPN golfer (athlete) id.
   player_name: Golfer's display name.
   player_short_name: Golfer's short name (e.g. "R. McIlroy").
   country: Country the golfer represents, from the flag ESPN shows beside the name.
