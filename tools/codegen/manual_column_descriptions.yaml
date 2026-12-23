@@ -84616,12 +84616,16 @@ nba_player_war:
     (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement
     level; a season''s war adds up to the league''s wins minus a team of replacement players'' (.189 NBA 2024-25, .104 WNBA 2025).'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
-    are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread
-    is the source uncertainty.'
+    are held fixed, so this is the sampling uncertainty of the team side and the playing time and leaves out the uncertainty in
+    the rating itself. The war_bpm / war_rapm / war_boban spread shows how far the sources disagree. Tested for WAR from adjusted
+    RAPM alone, one of the three ratings war averages: with the rating refitted on each half of 2025 and 2026 (its prior on half
+    of the season before), the gap between a player''s two halves fell inside its 90% range for 50-52% of NBA and 69% of WNBA regulars
+    (poss of at least 775 / 400 in each half), against 86-91% and 91-99% with the rating held fixed. The coverage of the published three-rating war is not known.'
   war_bpm: war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up
     to the same league total.
   war_rapm: war from rating_rapm alone.
@@ -84672,12 +84676,16 @@ wnba_player_war:
     (REPLACEMENT_LEVEL; NBA -1.98, WNBA -3.18 per 100). On that scale a season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; NBA 31.56, WNBA 31.31). 0 at replacement
     level; a season''s war adds up to the league''s wins minus a team of replacement players'' (.189 NBA 2024-25, .104 WNBA 2025).'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
-    are held fixed, so this is the sampling uncertainty of the team side and the playing time; the war_bpm / war_rapm / war_boban spread
-    is the source uncertainty.'
+    are held fixed, so this is the sampling uncertainty of the team side and the playing time and leaves out the uncertainty in
+    the rating itself. The war_bpm / war_rapm / war_boban spread shows how far the sources disagree. Tested for WAR from adjusted
+    RAPM alone, one of the three ratings war averages: with the rating refitted on each half of 2025 and 2026 (its prior on half
+    of the season before), the gap between a player''s two halves fell inside its 90% range for 50-52% of NBA and 69% of WNBA regulars
+    (poss of at least 775 / 400 in each half), against 86-91% and 91-99% with the rating held fixed. The coverage of the published three-rating war is not known.'
   war_bpm: war from rating_bpm alone. Every source shares the league's replacement level, so war_bpm, war_rapm and war_boban add up
     to the same league total.
   war_rapm: war from rating_rapm alone.
@@ -84726,12 +84734,14 @@ mbb_player_war:
     (REPLACEMENT_LEVEL; MBB -1.66, WBB -1.99 per 100). A season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement against an average D1 schedule: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; MBB 38.91,
     WBB 47.10). 0 at replacement level; a replacement team wins about .35.'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
     are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate''s adjusted
-    net rating is the adjusted rating plus the change in the raw one); box BPM''s own sampling error is in no column.'
+    net rating is the adjusted rating plus the change in the raw one). It leaves out the uncertainty in box BPM itself; no
+    column gives that, and the coverage has not been tested.'
   vorp_rank: Rank of vorp within the season among every player (1 = most; ties average); null under 10 players.
   war_rank: Rank of war within the season among every player (1 = most; ties average); null under 10 players.
   vorp_pct: 'Percentile of vorp within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null.'
@@ -84832,12 +84842,14 @@ wbb_player_war:
     (REPLACEMENT_LEVEL; MBB -1.66, WBB -1.99 per 100). A season of possessions at R + 1 is a VORP of 1.'
   war: 'Wins above replacement against an average D1 schedule: (rating - R) * poss / 100 / points per win (PTS_PER_WIN; MBB 38.91,
     WBB 47.10). 0 at replacement level; a replacement team wins about .35.'
-  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates as war_lo).
+  war_hi: High end of the nominal 90% interval for war (95th percentile of the same 1000 game-resampled replicates
+    as war_lo). Like war_lo, it leaves out the uncertainty in the rating itself.
   war_lo: 'Low end of the nominal 90% interval for war (5th percentile of 1000 bootstrap replicates, each team-season seeded on its
     own): each team-season''s games resampled with replacement (a game''s player possessions, team possessions and margin move together),
     then their possessions, the team net rating, the anchoring and the centering recomputed. The source ratings and the replacement level
     are held fixed, so this is the sampling uncertainty of the team side and the playing time (in college the replicate''s adjusted
-    net rating is the adjusted rating plus the change in the raw one); box BPM''s own sampling error is in no column.'
+    net rating is the adjusted rating plus the change in the raw one). It leaves out the uncertainty in box BPM itself; no
+    column gives that, and the coverage has not been tested.'
   vorp_rank: Rank of vorp within the season among every player (1 = most; ties average); null under 10 players.
   war_rank: Rank of war within the season among every player (1 = most; ties average); null under 10 players.
   vorp_pct: 'Percentile of vorp within the season: 100 * (n + 1 - rank) / (n + 1), n the players ranked; null when the rank is null.'
