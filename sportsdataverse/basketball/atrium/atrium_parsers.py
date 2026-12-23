@@ -180,7 +180,7 @@ _SIDE_TYPES = (S, S, S, N, S)
 
 
 def _sides(prefixes: Iterable[str] = ("home", "away"), cols: Iterable[str] = _SIDE_COLS) -> Dict[str, Any]:
-    types = dict(zip(_SIDE_COLS, _SIDE_TYPES))
+    types = dict(zip(_SIDE_COLS, _SIDE_TYPES, strict=True))
     return {f"{p}_{c}": types[c] for p in prefixes for c in cols}
 
 

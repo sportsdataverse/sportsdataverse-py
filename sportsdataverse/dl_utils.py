@@ -840,7 +840,7 @@ def download(
                 proxy = None
 
             # Surface ESPN 404 explicitly; the wrapper layer keys on this.
-            if hasattr(e, "code") and getattr(e, "code") == 404:
+            if getattr(e, "code", None) == 404:
                 logger.error(_redact_secrets(f"404: {url} \nparams: {params}"))
 
             delay = _retry_delay(response, attempt)
@@ -1061,10 +1061,11 @@ def normalize_team_roster_columns(teams_df: pl.DataFrame) -> pl.DataFrame:
 
 _V = _TypeVar("_V")
 _Fallback = _TypeVar("_Fallback")
+_EMPTY_ARRAY = np.array([])
 
 
 def key_check(
-    obj: _Mapping[str, _V], key: str, replacement: _Fallback | np.ndarray = np.array([])
+    obj: _Mapping[str, _V], key: str, replacement: _Fallback | np.ndarray = _EMPTY_ARRAY
 ) -> _V | _Fallback | np.ndarray:
     """Return ``obj[key]`` when present, otherwise ``replacement``.
 
@@ -1101,7 +1102,9 @@ def key_check(
         See Also:
             * :func:`flatten_json_iterative` -- flatten a whole payload instead
     """
-    return obj[key] if key in obj.keys() else replacement
+    if key in obj.keys():
+        return obj[key]
+    return np.array([]) if replacement is _EMPTY_ARRAY else replacement
 
 
 @pl.api.register_dataframe_namespace("janitor")

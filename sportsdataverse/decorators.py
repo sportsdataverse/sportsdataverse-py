@@ -55,7 +55,7 @@ def timer(number: int = 10) -> _Callable[[_Callable[_P, _R]], _Callable[_P, _R]]
         @functools.wraps(func)
         def wrapper_timer(*args: _P.args, **kwargs: _P.kwargs) -> _R:
             tic = time.perf_counter()
-            for i in range(number - 1):
+            for _ in range(number - 1):
                 func(*args, **kwargs)
             else:
                 value = func(*args, **kwargs)

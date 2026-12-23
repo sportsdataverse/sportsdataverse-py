@@ -418,7 +418,7 @@ def team_pace_projection(
             poss = team_pace_projection("1", "2", ratings)
     """
     avg = season_pace(ratings, "adj_pace", get_constants(league_id).avg_pace)
-    pace = dict(zip(ratings["team_id"].to_list(), ratings["adj_pace"].to_list()))
+    pace = dict(zip(ratings["team_id"].to_list(), ratings["adj_pace"].to_list(), strict=True))
 
     def _pace(team_id: str) -> float:
         p = pace.get(team_id)

@@ -637,6 +637,6 @@ class NbaBpmModel:
         if pl_fold.is_empty():
             return RatingsFit(o_ratings={}, d_ratings={})
         scored = nba_bpm(pl_fold, tl_fold, self._positions, team_adjust=self._team_adjust)
-        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["obpm"])}
-        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dbpm"])}
+        o = {int(p): float(v) for p, v in zip(scored["player_id"], scored["obpm"], strict=True)}
+        d = {int(p): float(v) for p, v in zip(scored["player_id"], scored["dbpm"], strict=True)}
         return RatingsFit(o_ratings=o, d_ratings=d)

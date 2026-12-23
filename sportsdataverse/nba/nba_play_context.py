@@ -1199,7 +1199,7 @@ def starters_on_court_counts(
         .cast(pl.Int64)
         .alias("n_starters"),
     )
-    return dict(zip(counted["possession_number"].to_list(), counted["n_starters"].to_list()))
+    return dict(zip(counted["possession_number"].to_list(), counted["n_starters"].to_list(), strict=True))
 
 
 def _require_lineups(df: pl.DataFrame) -> None:
