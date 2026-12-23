@@ -49,10 +49,9 @@ _CREDITS = {
 # a payload whose plays never carry a field has no such column
 _NEEDED = pl.DataFrame(
     schema={
-        **{
-            k: pl.String
-            for k in ("period_descriptor_period_type", "type_desc_key", "details_reason", "details_type_code")
-        },
+        **dict.fromkeys(
+            ("period_descriptor_period_type", "type_desc_key", "details_reason", "details_type_code"), pl.String
+        ),
         **{f"details_{who}": pl.Int64 for pairs in _CREDITS.values() for who, _ in pairs},
         "details_duration": pl.Int64,
         "details_goalie_in_net_id": pl.Int64,

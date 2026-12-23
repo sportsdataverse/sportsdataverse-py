@@ -587,7 +587,7 @@ def parse_pbp(
     # no goalie left the ice: the names are all missing and pandas makes them numbers, which breaks a concat of games
     names = [c for c in ("goalie_out_first", "goalie_out_last") if c in frame.columns]
     if return_as_pandas:
-        return frame.astype({c: object for c in names})
+        return frame.astype(dict.fromkeys(names, object))
     return frame.with_columns(pl.col(names).cast(pl.String))
 
 
