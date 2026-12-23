@@ -24,8 +24,8 @@ toc_max_heading_level: 2
 | [nbagl_stats_boxscoreplayertrackv3](nbagl_stats/boxscore.md#nbagl_stats_boxscoreplayertrackv3) | Box score player track v3. |
 | [nbagl_stats_boxscorescoringv2](nbagl_stats/boxscore.md#nbagl_stats_boxscorescoringv2) | Box score scoring v2. |
 | [nbagl_stats_boxscorescoringv3](nbagl_stats/boxscore.md#nbagl_stats_boxscorescoringv3) | Box score scoring v3. |
-| [nbagl_stats_boxscoresummaryv2](nbagl_stats/boxscore.md#nbagl_stats_boxscoresummaryv2) | Box score summary v2. |
-| [nbagl_stats_boxscoresummaryv3](nbagl_stats/boxscore.md#nbagl_stats_boxscoresummaryv3) | Box score summary v3. |
+| [nbagl_stats_boxscoresummaryv2](nbagl_stats/boxscore-2.md#nbagl_stats_boxscoresummaryv2) | Box score summary v2. |
+| [nbagl_stats_boxscoresummaryv3](nbagl_stats/boxscore-2.md#nbagl_stats_boxscoresummaryv3) | Box score summary v3. |
 | [nbagl_stats_boxscoretraditionalv2](nbagl_stats/boxscore-2.md#nbagl_stats_boxscoretraditionalv2) | Box score traditional v2. |
 | [nbagl_stats_boxscoretraditionalv3](nbagl_stats/boxscore-2.md#nbagl_stats_boxscoretraditionalv3) | Box score traditional v3. |
 | [nbagl_stats_boxscoreusagev2](nbagl_stats/boxscore-2.md#nbagl_stats_boxscoreusagev2) | Box score usage v2. |
@@ -70,8 +70,8 @@ toc_max_heading_level: 2
 | [nbagl_stats_leaguedashplayershotlocations](nbagl_stats/leaguedash.md#nbagl_stats_leaguedashplayershotlocations) | League dash player shot locations. |
 | [nbagl_stats_leaguedashplayerstats](nbagl_stats/leaguedash.md#nbagl_stats_leaguedashplayerstats) | League dash player stats. |
 | [nbagl_stats_leaguedashteamclutch](nbagl_stats/leaguedash.md#nbagl_stats_leaguedashteamclutch) | League dash team clutch. |
-| [nbagl_stats_leaguedashteamshotlocations](nbagl_stats/leaguedash.md#nbagl_stats_leaguedashteamshotlocations) | League dash team shot locations. |
-| [nbagl_stats_leaguedashteamstats](nbagl_stats/leaguedash.md#nbagl_stats_leaguedashteamstats) | League dash team stats. |
+| [nbagl_stats_leaguedashteamshotlocations](nbagl_stats/leaguedash-2.md#nbagl_stats_leaguedashteamshotlocations) | League dash team shot locations. |
+| [nbagl_stats_leaguedashteamstats](nbagl_stats/leaguedash-2.md#nbagl_stats_leaguedashteamstats) | League dash team stats. |
 
 ## Player
 
@@ -95,9 +95,9 @@ toc_max_heading_level: 2
 | [nbagl_stats_playerdashboardbygamesplits](nbagl_stats/playerdash-2.md#nbagl_stats_playerdashboardbygamesplits) | Player dashboard by game splits. |
 | [nbagl_stats_playerdashboardbygeneralsplits](nbagl_stats/playerdash-3.md#nbagl_stats_playerdashboardbygeneralsplits) | Player dashboard by general splits. |
 | [nbagl_stats_playerdashboardbylastngames](nbagl_stats/playerdash-4.md#nbagl_stats_playerdashboardbylastngames) | Player dashboard by last n games. |
-| [nbagl_stats_playerdashboardbyopponent](nbagl_stats/playerdash-4.md#nbagl_stats_playerdashboardbyopponent) | Player dashboard by opponent. |
+| [nbagl_stats_playerdashboardbyopponent](nbagl_stats/playerdash-5.md#nbagl_stats_playerdashboardbyopponent) | Player dashboard by opponent. |
 | [nbagl_stats_playerdashboardbyshootingsplits](nbagl_stats/playerdash-5.md#nbagl_stats_playerdashboardbyshootingsplits) | Player dashboard by shooting splits. |
-| [nbagl_stats_playerdashboardbyteamperformance](nbagl_stats/playerdash-5.md#nbagl_stats_playerdashboardbyteamperformance) | Player dashboard by team performance. |
+| [nbagl_stats_playerdashboardbyteamperformance](nbagl_stats/playerdash-6.md#nbagl_stats_playerdashboardbyteamperformance) | Player dashboard by team performance. |
 | [nbagl_stats_playerdashboardbyyearoveryear](nbagl_stats/playerdash-6.md#nbagl_stats_playerdashboardbyyearoveryear) | Player dashboard by year over year. |
 
 ## Schedule
@@ -140,14 +140,14 @@ toc_max_heading_level: 2
 | Function | Summary |
 |---|---|
 | [nbagl_stats_teamdashboardbyclutch](nbagl_stats/teamdash.md#nbagl_stats_teamdashboardbyclutch) | Team dashboard by clutch. |
-| [nbagl_stats_teamdashboardbygamesplits](nbagl_stats/teamdash.md#nbagl_stats_teamdashboardbygamesplits) | Team dashboard by game splits. |
+| [nbagl_stats_teamdashboardbygamesplits](nbagl_stats/teamdash-2.md#nbagl_stats_teamdashboardbygamesplits) | Team dashboard by game splits. |
 | [nbagl_stats_teamdashboardbygeneralsplits](nbagl_stats/teamdash-2.md#nbagl_stats_teamdashboardbygeneralsplits) | Team dashboard by general splits. |
-| [nbagl_stats_teamdashboardbylastngames](nbagl_stats/teamdash-2.md#nbagl_stats_teamdashboardbylastngames) | Team dashboard by last n games. |
+| [nbagl_stats_teamdashboardbylastngames](nbagl_stats/teamdash-3.md#nbagl_stats_teamdashboardbylastngames) | Team dashboard by last n games. |
 | [nbagl_stats_teamdashboardbyopponent](nbagl_stats/teamdash-3.md#nbagl_stats_teamdashboardbyopponent) | Team dashboard by opponent. |
-| [nbagl_stats_teamdashboardbyshootingsplits](nbagl_stats/teamdash-3.md#nbagl_stats_teamdashboardbyshootingsplits) | Team dashboard by shooting splits. |
-| [nbagl_stats_teamdashboardbyteamperformance](nbagl_stats/teamdash-3.md#nbagl_stats_teamdashboardbyteamperformance) | Team dashboard by team performance. |
-| [nbagl_stats_teamdashboardbyyearoveryear](nbagl_stats/teamdash-4.md#nbagl_stats_teamdashboardbyyearoveryear) | Team dashboard by year over year. |
-| [nbagl_stats_teamdashlineups](nbagl_stats/teamdash-4.md#nbagl_stats_teamdashlineups) | Team dash lineups. |
+| [nbagl_stats_teamdashboardbyshootingsplits](nbagl_stats/teamdash-4.md#nbagl_stats_teamdashboardbyshootingsplits) | Team dashboard by shooting splits. |
+| [nbagl_stats_teamdashboardbyteamperformance](nbagl_stats/teamdash-4.md#nbagl_stats_teamdashboardbyteamperformance) | Team dashboard by team performance. |
+| [nbagl_stats_teamdashboardbyyearoveryear](nbagl_stats/teamdash-5.md#nbagl_stats_teamdashboardbyyearoveryear) | Team dashboard by year over year. |
+| [nbagl_stats_teamdashlineups](nbagl_stats/teamdash-5.md#nbagl_stats_teamdashlineups) | Team dash lineups. |
 
 ## Other
 
@@ -164,6 +164,6 @@ toc_max_heading_level: 2
 | [nbagl_stats_hustlestatsboxscore](nbagl_stats/other.md#nbagl_stats_hustlestatsboxscore) | Hustle stats box score. |
 | [nbagl_stats_infographicfanduelplayer](nbagl_stats/other.md#nbagl_stats_infographicfanduelplayer) | Infographic fanduel player. |
 | [nbagl_stats_leaderstiles](nbagl_stats/other.md#nbagl_stats_leaderstiles) | Leaders tiles. |
-| [nbagl_stats_playbyplayv2](nbagl_stats/other.md#nbagl_stats_playbyplayv2) | Play by play v2. |
+| [nbagl_stats_playbyplayv2](nbagl_stats/other-2.md#nbagl_stats_playbyplayv2) | Play by play v2. |
 | [nbagl_stats_playbyplayv3](nbagl_stats/other-2.md#nbagl_stats_playbyplayv3) | Play by play v3. |
 | [nbagl_stats_scoreboardv3](nbagl_stats/other-2.md#nbagl_stats_scoreboardv3) | Scoreboard v3. |

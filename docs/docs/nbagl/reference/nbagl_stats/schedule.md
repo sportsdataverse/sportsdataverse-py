@@ -1,7 +1,7 @@
 ---
 title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Schedule"
 sidebar_label: "Schedule"
-sidebar_position: 15
+sidebar_position: 16
 description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Schedule — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---

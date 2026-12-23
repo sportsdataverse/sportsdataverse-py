@@ -20,9 +20,12 @@ import sys
 
 import polars as pl
 
+REVIEW_NOTE = r"(?is)\s*(?:The previous play is under|\(\s*(?:original|overturned) play\s*:).*$"
+
 KEEP = {
     "season": "season",
     "game_id": "game_id",
+    "id": "play_id",
     "sequenceNumber": "sequence",
     "type.id": "type_id",
     "orig_play_type": "orig_play_type",
@@ -147,8 +150,8 @@ def main(argv: list[str] | None = None) -> int:
         frames.append(
             df.with_columns(
                 pl.col("type_id", "sequence").cast(pl.String),
-                pl.col("season", "game_id").cast(pl.Int64),
-                pl.col("text").fill_null("").str.strip_chars(),
+                pl.col("season", "game_id", "play_id").cast(pl.Int64),
+                ruling_only(pl.col("text").fill_null("")).str.strip_chars(),
                 *[pl.col(c).cast(pl.String) for c in TEAM_COLS],
                 *[pl.col(c).cast(pl.Boolean, strict=False) for c in PARSER_FLAGS],
                 *[pl.col(c).cast(pl.Float64, strict=False).cast(pl.Int64, strict=False) for c in PARSER_YARDS],
@@ -177,7 +180,19 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+def ruling_only(text: pl.Expr) -> pl.Expr:
+    """The play as it stands: a replay's review note and the call it reversed say nothing about it."""
+    # Villanova's TD Ayo-Durojaiye (2021-23) is a person, not a touchdown
+    text = text.str.replace_all(r"\bTD Ayo", "T.D. Ayo")
+    return text.str.replace(REVIEW_NOTE, " The play was reviewed.")
+
+
 def _selftest() -> None:
+    said = (
+        'J.Doe pass incomplete. The previous play is under automatic review - "x". (Original Play: J.Doe pass complete)'
+    )
+    got = pl.select(ruling_only(pl.lit(said))).item()
+    assert got == "J.Doe pass incomplete. The play was reviewed.", got
     names = ["Fordham", "FOR", "Rams", "Miami (OH)", "RedHawks"]
     got = mask_game(["punt for 37 yards to the FOR 27", "Miami (OH) Penalty, holding", "for the Rams"], names)
     assert got == ["punt for 37 yards to the {T} 27", "{T} Penalty, holding", "for the {T}"], got

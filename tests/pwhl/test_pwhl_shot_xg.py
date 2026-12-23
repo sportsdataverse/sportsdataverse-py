@@ -19,6 +19,7 @@ import sportsdataverse.pwhl.pwhl_xg_proxy  # noqa: F401
 _mod = sys.modules["sportsdataverse.pwhl.pwhl_xg_proxy"]
 
 _ROOT = Path(__file__).resolve().parents[2]
+_SLICE = _ROOT / "tests" / "fixtures" / "pwhl_player_impact" / "play_by_play_2025_slice.parquet"
 _SCHEMAS = _ROOT / "tools" / "codegen" / "schemas" / "loader_schemas.yaml"
 _RELEASES = _ROOT / "tools" / "codegen" / "endpoints" / "releases.yaml"
 
@@ -80,6 +81,26 @@ def test_shot_xg_scores_shot_rows_with_the_published_schema():
     # fallback: every xg equals the shot-row goal rate (1 goal / 4 shots)
     assert set(out["xg"].to_list()) == {0.25}
     assert out["shot_distance"].null_count() == 0
+
+
+def test_shot_xg_takes_the_goal_flags_from_the_goal_row():
+    """The feed flags empty-net and penalty-shot goals on the ``goal`` row after the shot.
+
+    Real 2025 slice (tests/fixtures/pwhl_player_impact/README.md): 296 shots, 25 goals, one into an empty net.
+    """
+    pbp = pl.read_parquet(_SLICE)
+    assert pbp.filter(pl.col("event") == "shot")["empty_net"].null_count() == 296
+
+    out = _mod.pwhl_shot_xg(pbp)
+    assert out.height == 296
+    counts = out.group_by("goal", "empty_net", "penalty_shot").len().sort("goal", "empty_net").rows()
+    assert counts == [(False, None, None, 271), (True, "0", "0", 24), (True, "1", "0", 1)]
+
+    # the flag sits on the scorer's shot
+    flagged = pbp.filter((pl.col("event") == "goal") & (pl.col("empty_net") == "1"))
+    scorer = out.filter(pl.col("empty_net") == "1")
+    keys = ["game_id", "player_id"]
+    assert scorer.select(pl.col(keys).cast(pl.Int64)).rows() == flagged.select(pl.col(keys).cast(pl.Int64)).rows()
 
 
 def test_shot_xg_empty_and_shotless_inputs_return_typed_empty():

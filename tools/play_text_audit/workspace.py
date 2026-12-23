@@ -25,6 +25,7 @@ import polars as pl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import diff as DF
+import form_table as FT
 import templates
 
 ERAS = [e[2] for e in templates.ERAS]
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--source", required=True, help="which parse this is, and when: shown on the page")
     a = ap.parse_args(argv)
 
     def path(name: str) -> str:
@@ -53,6 +55,11 @@ def main(argv: list[str] | None = None) -> int:
 
     d = pl.read_parquet(path("plays.parquet")).with_columns(pl.col(*KEYS).fill_null("(none)"))
     cl = pl.read_parquet(path("clauses.parquet"))
+    graded = pl.read_parquet(path("graded.parquet"))  # football_facts.py
+    form_status = {
+        r["form"]: [r["status"], r["failing"], [f"{p['problems']} ({p['count']:,})" for p in r["problems"]]]
+        for r in FT.form_table(graded).iter_rows(named=True)
+    }
 
     # ---- forms
     rows = (
@@ -117,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     summary = []
     for f, (_, col) in DF.FLAGS.items():
-        nul = pl.col("exp_penalty_no_play").fill_null(False) if f in DF.NOT_ON_NULLIFIED else pl.lit(False)
+        nul = pl.col("exp_penalty_no_play").fill_null(False) if f not in DF.STANDS_ON_NULLIFIED else pl.lit(False)
         e, got = pl.col(f"exp_{f}").fill_null(False), pl.col(col).fill_null(False)
         r = dd.select(
             (e & ~nul).sum().alias("a"),
@@ -130,7 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     era_miss = flags.group_by("field").agg(*[pl.col("miss").filter(pl.col("era") == e).sum().alias(e) for e in ERAS])
     em = {r["field"]: [r[e] for e in ERAS] for r in era_miss.iter_rows(named=True)}
     for s in summary:
-        s["eraMiss"] = em.get(s["field"], [0, 0, 0, 0])
+        s["eraMiss"] = em.get(s["field"], [0] * len(ERAS))
     cells = (
         flags.with_columns((pl.col("miss") + pl.col("extra")).alias("w"))
         .pipe(_desc, "w", ["field", "era", "form"])
@@ -152,11 +159,11 @@ def main(argv: list[str] | None = None) -> int:
             "eras": ERAS,
             "eraPlays": [int(d.filter(pl.col("era") == e).height) for e in ERAS],
             "minRows": MIN_ROWS,
-            "source": "cfbfastR-cfb-data cfb/pbp/parquet, built 2026-10-09 with sdv-py main abfd4928",
+            "source": a.source,
         },
         "rows": [
             [r["play_type"], r["orig_play_type"], r["type_id"], r["form"], r["n"], [r[e] for e in ERAS],
-             r["nt"], [r["s0"], r["s1"]], ex(r)]
+             r["nt"], [r["s0"], r["s1"]], ex(r), *form_status.get(r["form"], ["not_checked", [], []])]
             for r in big.iter_rows(named=True)
         ],
         "tail": [
