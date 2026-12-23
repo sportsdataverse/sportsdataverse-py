@@ -35,6 +35,12 @@ What changed from the 2026-07 single-season fit (the late-game flatness, BB-D28 
 5. Several seasons pooled; boosting rounds picked by early stopping on the last training season
    (a validation season, never the holdout), then refit on every training season.
 
+Play order. ``_load_pbp`` reads each game in the corrected play order (``order_index``); the shipped boosters
+were fit in ESPN's array order (``game_play_number``). Measured 2026-12-22 on the current releases: the
+order changes no training row's features or label, only the row positions, and a refit in the corrected order
+ties the shipped booster on the holdout (Brier: NBA 2026 -0.00008, 95% interval [-0.00015, +0.0000006]; WNBA
+2025 +0.0002, [-0.0001, +0.0005]), so the boosters were kept.
+
 The holdout is scored through the serving path (``score_win_prob`` with the booster swapped in),
 for the new booster and for the baseline booster read from git (``--baseline-ref``). Metrics go to
 ``in_game_wp_<lg>_holdout.json`` beside this script; the late-game rows of the holdout go to the
@@ -54,6 +60,7 @@ import numpy as np
 import polars as pl
 import xgboost as xgb
 
+from sportsdataverse.basketball.espn_order_repairs import _sort_in_play_order
 from sportsdataverse.nba import nba_game_predict
 from sportsdataverse.nba.nba_game_page import game_regulation_periods, home_prior, ot_adjusted_seconds, score_win_prob
 from sportsdataverse.nba.nba_game_predict import _IN_GAME_FEATURES, in_game_features
@@ -106,7 +113,8 @@ def _load_pbp(league_id: str, season: int) -> pl.DataFrame:
         from sportsdataverse.wnba.wnba_loaders import load_wnba_pbp as load
     else:
         from sportsdataverse.nba.nba_loaders import load_nba_pbp as load
-    pbp = load([season]).sort("game_id", "game_play_number")
+    # the corrected play order: ESPN's array position lists some plays late
+    pbp = _sort_in_play_order(load([season]))
     # a null score means "no change" (score_win_prob's rule), carried per game
     return pbp.with_columns(pl.col("home_score", "away_score").forward_fill().over("game_id").fill_null(0))
 
