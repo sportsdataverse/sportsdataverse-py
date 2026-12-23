@@ -342,7 +342,7 @@ def test_ncaa_baseball_box_and_its_official_side_share_keys() -> None:
     zero = {k: "0" for k in src.NCAA_BATTING}
     page = {"contest_id": "7", "team_id": "55", "category": "batting", "number": "3", "position": "CF"}
     stats = [
-        {**page, "name": "Brooks Leonard", **zero, "ab": "2", "h": "1"},
+        {**page, "name": "Brooks Leonard", **zero, "ab": "3", "h": "1"},
         {**page, "name": "Rice", "number": None, "position": None, **zero, "ab": "2"},
     ]
     oteam, oplayer = src.ncaa_baseball_official_box(pl.DataFrame(stats))
