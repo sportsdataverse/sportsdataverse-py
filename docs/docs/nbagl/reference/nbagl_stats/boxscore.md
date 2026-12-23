@@ -1,11 +1,11 @@
 ---
-title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscoresummaryv3"
-sidebar_label: "Box scores: boxscoreadvancedv2–boxscoresummaryv3"
+title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscorescoringv3"
+sidebar_label: "Box scores: boxscoreadvancedv2–boxscorescoringv3"
 sidebar_position: 1
-description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscoresummaryv3 — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscorescoringv3 — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscoresummaryv3
+# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Box scores: boxscoreadvancedv2–boxscorescoringv3
 
 ## nbagl_stats_boxscoreadvancedv2
 
@@ -32,16 +32,16 @@ Box score advanced v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `nickname` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `nickname` | String | First name the player goes by, such as AJ. |
 | `start_position` | String | Position the player started the game at ('F', 'C', or 'G'); empty for bench players. |
-| `comment` | String |  |
-| `min` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
+| `min` | String | Minutes played, as MM:SS text. |
 | `e_off_rating` | Float64 | Estimated offensive rating: points produced per 100 possessions using the stats API's estimated-possession formula. |
 | `off_rating` | Float64 | Points scored per 100 possessions while on the floor. |
 | `e_def_rating` | Float64 | Estimated defensive rating: points allowed per 100 possessions using the estimated-possession formula. |
@@ -69,12 +69,12 @@ Box score advanced v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `min` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `min` | String | Minutes played by the team's players together, as MM:SS text. |
 | `e_off_rating` | Float64 | Estimated offensive rating: points produced per 100 possessions using the stats API's estimated-possession formula. |
 | `off_rating` | Float64 | Points scored per 100 possessions while on the floor. |
 | `e_def_rating` | Float64 | Estimated defensive rating: points allowed per 100 possessions using the estimated-possession formula. |
@@ -142,22 +142,22 @@ Box score advanced v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `person_id` | Int64 | Player identifier from the league's stats API. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played, as MM:SS text. |
 | `estimated_offensive_rating` | Float64 | Estimated offensive rating from the stats API's estimated-metrics family. |
 | `offensive_rating` | Float64 | Points scored per 100 possessions while on the floor (offensive rating). |
 | `estimated_defensive_rating` | Float64 | Estimated defensive rating from the stats API's estimated-metrics family. |
@@ -186,14 +186,14 @@ Box score advanced v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together, as MM:SS text. |
 | `estimated_offensive_rating` | Float64 | Estimated offensive rating from the stats API's estimated-metrics family. |
 | `offensive_rating` | Float64 | Points scored per 100 possessions while on the floor (offensive rating). |
 | `estimated_defensive_rating` | Float64 | Estimated defensive rating from the stats API's estimated-metrics family. |
@@ -260,16 +260,16 @@ Box score four factors v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `nickname` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `nickname` | String | First name the player goes by, such as AJ. |
 | `start_position` | String | Position the player started the game at ('F', 'C', or 'G'); empty for bench players. |
-| `comment` | String |  |
-| `min` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
+| `min` | String | Minutes played, as MM:SS text. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
 | `fta_rate` | Float64 | Free throw attempt rate: free throw attempts per field goal attempt. |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
@@ -283,12 +283,12 @@ Box score four factors v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `min` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `min` | String | Minutes played by the team's players together, as MM:SS text. |
 | `efg_pct` | Float64 | Effective field goal percentage: (FGM + 0.5 * FG3M) / FGA. |
 | `fta_rate` | Float64 | Free throw attempt rate: free throw attempts per field goal attempt. |
 | `tm_tov_pct` | Float64 | Turnovers committed per 100 possessions. |
@@ -341,22 +341,22 @@ Box score four factors v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `person_id` | Int64 | Player identifier from the league's stats API. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played, as MM:SS text. |
 | `effective_field_goal_percentage` | Float64 | Effective field goal percentage four-factor, as a decimal. |
 | `free_throw_attempt_rate` | Float64 | Free throw attempts per field goal attempt (free throw rate four-factor). |
 | `team_turnover_percentage` | Float64 | Turnovers committed per 100 possessions (turnover four-factor). |
@@ -371,14 +371,14 @@ Box score four factors v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together, as MM:SS text. |
 | `effective_field_goal_percentage` | Float64 | Effective field goal percentage four-factor, as a decimal. |
 | `free_throw_attempt_rate` | Float64 | Free throw attempts per field goal attempt (free throw rate four-factor). |
 | `team_turnover_percentage` | Float64 | Turnovers committed per 100 possessions (turnover four-factor). |
@@ -426,22 +426,22 @@ Box score hustle v2.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name, given apart from the city in `team_city`. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `person_id` | Int64 | Player identifier from the league's stats API. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played in the game. |
 | `points` | Int64 |  |
 | `contested_shots` | Int64 | Opponent shot attempts contested in the game. |
 | `contested_shots2pt` | Int64 | Opponent two-point attempts contested. |
@@ -464,14 +464,14 @@ Box score hustle v2.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name, given apart from the city in `team_city`. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together in the game. |
 | `points` | Int64 |  |
 | `contested_shots` | Int64 | Opponent shot attempts contested in the game. |
 | `contested_shots2pt` | Int64 | Opponent two-point attempts contested. |
@@ -527,11 +527,11 @@ Box score matchups v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique stats.nba.com game identifier in endpoints that use compact schedule field names. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name, given apart from the city in `team_city`. |
 | `team_tricode` | String | Three-letter team code used by NBA or WNBA Stats schedule and scoreboard feeds. |
 | `team_slug` | String | URL slug for teamslug used by NBA or WNBA Stats pages. |
 
@@ -577,16 +577,16 @@ Box score misc v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `nickname` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `nickname` | String | First name the player goes by, such as AJ. |
 | `start_position` | String | Position the player started the game at ('F', 'C', or 'G'); empty for bench players. |
-| `comment` | String |  |
-| `min` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
+| `min` | String | Minutes played, as MM:SS text. |
 | `pts_off_tov` | Int64 | Points scored following opponent turnovers. |
 | `pts_2_nd_chance` | Int64 | Second-chance points scored after offensive rebounds. |
 | `pts_fb` | Int64 | Fast-break points scored. |
@@ -595,21 +595,21 @@ Box score misc v2.
 | `opp_pts_2_nd_chance` | Float64 | Opponent second-chance points scored while on the floor. |
 | `opp_pts_fb` | Float64 | Opponent fast-break points scored while on the floor. |
 | `opp_pts_paint` | Float64 | Opponent points in the paint scored while on the floor. |
-| `blk` | Int64 |  |
+| `blk` | Int64 | Blocked shots in the game. |
 | `blka` | Int64 | Number of own field goal attempts that were blocked by opponents. |
-| `pf` | Int64 |  |
+| `pf` | Int64 | Personal fouls committed in the game. |
 | `pfd` | Int64 | Personal fouls drawn. |
 
 **sqlTeamsMisc**
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `min` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `min` | String | Minutes played by the team's players together, as MM:SS text. |
 | `pts_off_tov` | Float64 | Points scored following opponent turnovers. |
 | `pts_2_nd_chance` | Float64 | Second-chance points scored after offensive rebounds. |
 | `pts_fb` | Float64 | Fast-break points scored. |
@@ -618,9 +618,9 @@ Box score misc v2.
 | `opp_pts_2_nd_chance` | Float64 | Opponent second-chance points scored while on the floor. |
 | `opp_pts_fb` | Float64 | Opponent fast-break points scored while on the floor. |
 | `opp_pts_paint` | Float64 | Opponent points in the paint scored while on the floor. |
-| `blk` | Int64 |  |
+| `blk` | Int64 | Blocked shots in the game. |
 | `blka` | Int64 | Number of own field goal attempts that were blocked by opponents. |
-| `pf` | Int64 |  |
+| `pf` | Int64 | Personal fouls committed in the game. |
 | `pfd` | Int64 | Personal fouls drawn. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
@@ -666,22 +666,22 @@ Box score misc v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `person_id` | Int64 | Player identifier from the league's stats API. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played, as MM:SS text. |
 | `points_off_turnovers` | Int64 | Points scored off opponent turnovers. |
 | `points_second_chance` | Int64 | Second-chance points scored after offensive rebounds. |
 | `points_fast_break` | Int64 | Fast-break points scored. |
@@ -700,14 +700,14 @@ Box score misc v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together, as MM:SS text. |
 | `points_off_turnovers` | Int64 | Points scored off opponent turnovers. |
 | `points_second_chance` | Int64 | Second-chance points scored after offensive rebounds. |
 | `points_fast_break` | Int64 | Fast-break points scored. |
@@ -759,22 +759,22 @@ Box score player track v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique stats.nba.com game identifier in endpoints that use compact schedule field names. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team code used by NBA or WNBA Stats schedule and scoreboard feeds. |
 | `team_slug` | String | URL slug for teamslug used by NBA or WNBA Stats pages. |
 | `person_id` | Int64 | Stats API identifier for personid associated with this NBA or WNBA Stats row. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Display name for familyname associated with this NBA or WNBA Stats row. |
 | `name_i` | String | NBA or WNBA Stats value for namei in the boxscoreplayertrackv3 result set. |
 | `player_slug` | String | URL slug for playerslug used by NBA or WNBA Stats pages. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | NBA or WNBA Stats value for jerseynum in the boxscoreplayertrackv3 result set. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played, as MM:SS text. |
 | `speed` | Float64 |  |
 | `distance` | Float64 |  |
 | `rebound_chances_offensive` | Int64 | Rebounding metric for reboundchancesoffensive in the requested NBA or WNBA Stats split. |
@@ -801,14 +801,14 @@ Box score player track v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique stats.nba.com game identifier in endpoints that use compact schedule field names. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team code used by NBA or WNBA Stats schedule and scoreboard feeds. |
 | `team_slug` | String | URL slug for teamslug used by NBA or WNBA Stats pages. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together, as MM:SS text. |
 | `distance` | Float64 |  |
 | `rebound_chances_offensive` | Int64 | Rebounding metric for reboundchancesoffensive in the requested NBA or WNBA Stats split. |
 | `rebound_chances_defensive` | Int64 | Rebounding metric for reboundchancesdefensive in the requested NBA or WNBA Stats split. |
@@ -871,16 +871,16 @@ Box score scoring v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `nickname` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `nickname` | String | First name the player goes by, such as AJ. |
 | `start_position` | String | Position the player started the game at ('F', 'C', or 'G'); empty for bench players. |
-| `comment` | String |  |
-| `min` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
+| `min` | String | Minutes played, as MM:SS text. |
 | `pct_fga_2_pt` | Float64 | Share of field goal attempts taken as two-pointers. |
 | `pct_fga_3_pt` | Float64 | Share of field goal attempts taken as three-pointers. |
 | `pct_pts_2_pt` | Float64 | Share of points scored on two-point field goals. |
@@ -901,12 +901,12 @@ Box score scoring v2.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `min` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `min` | String | Minutes played by the team's players together, as MM:SS text. |
 | `pct_fga_2_pt` | Float64 | Share of field goal attempts taken as two-pointers. |
 | `pct_fga_3_pt` | Float64 | Share of field goal attempts taken as three-pointers. |
 | `pct_pts_2_pt` | Float64 | Share of points scored on two-point field goals. |
@@ -966,22 +966,22 @@ Box score scoring v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
 | `person_id` | Int64 | Player identifier from the league's stats API. |
-| `first_name` | String |  |
+| `first_name` | String | Player's first name. |
 | `family_name` | String | Player's family (last) name. |
 | `name_i` | String | Abbreviated player name (first initial and last name). |
 | `player_slug` | String | URL-friendly slug for the player's name. |
 | `position` | String |  |
-| `comment` | String |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `jersey_num` | String | Player's jersey number. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played, as MM:SS text. |
 | `percentage_field_goals_attempted2pt` | Float64 | Share of field goal attempts taken as two-pointers, as a decimal. |
 | `percentage_field_goals_attempted3pt` | Float64 | Share of field goal attempts taken as three-pointers, as a decimal. |
 | `percentage_points2pt` | Float64 | Share of points scored on two-pointers, as a decimal. |
@@ -1003,14 +1003,14 @@ Box score scoring v3.
 | col_name | type | description |
 |---|---|---|
 | `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
+| `away_team_id` | Int64 | NBA Stats id of the away team. |
+| `home_team_id` | Int64 | NBA Stats id of the home team. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 | `team_tricode` | String | Three-letter team abbreviation. |
 | `team_slug` | String | URL-friendly slug for the team name. |
-| `minutes` | String |  |
+| `minutes` | String | Minutes played by the team's players together, as MM:SS text. |
 | `percentage_field_goals_attempted2pt` | Float64 | Share of field goal attempts taken as two-pointers, as a decimal. |
 | `percentage_field_goals_attempted3pt` | Float64 | Share of field goal attempts taken as three-pointers, as a decimal. |
 | `percentage_points2pt` | Float64 | Share of points scored on two-pointers, as a decimal. |
@@ -1042,311 +1042,4 @@ Box score scoring v3.
 
 ```python
 nbagl_stats_boxscorescoringv3()
-```
-
-## nbagl_stats_boxscoresummaryv2
-
-Box score summary v2.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/boxscoresummaryv2`
-
-**Valid URL:** [https://stats.nba.com/stats/boxscoresummaryv2?GameID=2022500137](https://stats.nba.com/stats/boxscoresummaryv2?GameID=2022500137)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameID` | `game_id` |  |  | `Y` |  |
-
-### Returns {#nbagl_stats_boxscoresummaryv2-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`GameSummary`, `OtherStats`, `Officials`, `InactivePlayers`, `GameInfo`, `LineScore`, `LastMeeting`, `SeasonSeries`, `AvailableVideo`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**GameSummary**
-
-| col_name | type | description |
-|---|---|---|
-| `game_date_est` | String |  |
-| `game_sequence` | Int64 |  |
-| `game_id` | String |  |
-| `game_status_id` | Int64 |  |
-| `game_status_text` | String |  |
-| `gamecode` | String |  |
-| `home_team_id` | Int64 |  |
-| `visitor_team_id` | Int64 |  |
-| `season` | String |  |
-| `live_period` | Int64 |  |
-| `live_pc_time` | String |  |
-| `natl_tv_broadcaster_abbreviation` | String |  |
-| `live_period_time_bcast` | String |  |
-| `wh_status` | Int64 |  |
-
-**OtherStats**
-
-| col_name | type | description |
-|---|---|---|
-| `league_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `pts_paint` | Int64 | Points scored in the paint. |
-| `pts_2_nd_chance` | Int64 | Second-chance points the team scored, i.e., points on possessions extended by an offensive rebound. |
-| `pts_fb` | Int64 | Fast-break points the team scored. |
-| `largest_lead` | Int64 |  |
-| `lead_changes` | Int64 |  |
-| `times_tied` | Int64 |  |
-| `team_turnovers` | Int64 |  |
-| `total_turnovers` | Int64 |  |
-| `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
-| `pts_off_to` | Int64 | Points the team scored off the opponent's turnovers. |
-
-**Officials**
-
-| col_name | type | description |
-|---|---|---|
-| `official_id` | Int64 |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `jersey_num` | String |  |
-
-**InactivePlayers**
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `jersey_num` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-
-**GameInfo**
-
-| col_name | type | description |
-|---|---|---|
-| `game_date` | String |  |
-| `attendance` | Int64 |  |
-| `game_time` | String |  |
-
-**LineScore**
-
-| col_name | type | description |
-|---|---|---|
-| `game_date_est` | String |  |
-| `game_sequence` | Int64 |  |
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_city_name` | String |  |
-| `team_nickname` | String |  |
-| `team_wins_losses` | String |  |
-| `pts_qtr1` | Int64 |  |
-| `pts_qtr2` | Int64 |  |
-| `pts_qtr3` | Int64 |  |
-| `pts_qtr4` | Int64 |  |
-| `pts_ot1` | Int64 |  |
-| `pts_ot2` | Int64 | Scoring or score-margin metric for points ot2 in the requested NBA or WNBA Stats split. |
-| `pts_ot3` | Int64 | Scoring or score-margin metric for points ot3 in the requested NBA or WNBA Stats split. |
-| `pts_ot4` | Int64 | Scoring or score-margin metric for points ot4 in the requested NBA or WNBA Stats split. |
-| `pts_ot5` | Int64 | Scoring or score-margin metric for points ot5 in the requested NBA or WNBA Stats split. |
-| `pts_ot6` | Int64 | Scoring or score-margin metric for points ot6 in the requested NBA or WNBA Stats split. |
-| `pts_ot7` | Int64 | Scoring or score-margin metric for points ot7 in the requested NBA or WNBA Stats split. |
-| `pts_ot8` | Int64 | Scoring or score-margin metric for points ot8 in the requested NBA or WNBA Stats split. |
-| `pts_ot9` | Int64 | Scoring or score-margin metric for points ot9 in the requested NBA or WNBA Stats split. |
-| `pts_ot10` | Int64 | Scoring or score-margin metric for points ot10 in the requested NBA or WNBA Stats split. |
-| `pts` | Int64 |  |
-
-**LastMeeting**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `last_game_id` | String |  |
-| `last_game_date_est` | String |  |
-| `last_game_home_team_id` | Int64 |  |
-| `last_game_home_team_city` | String |  |
-| `last_game_home_team_name` | String |  |
-| `last_game_home_team_abbreviation` | String |  |
-| `last_game_home_team_points` | Int64 |  |
-| `last_game_visitor_team_id` | Int64 |  |
-| `last_game_visitor_team_city` | String |  |
-| `last_game_visitor_team_name` | String |  |
-| `last_game_visitor_team_city1` | String |  |
-| `last_game_visitor_team_points` | Int64 |  |
-
-**SeasonSeries**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `home_team_id` | Int64 |  |
-| `visitor_team_id` | Int64 |  |
-| `game_date_est` | String |  |
-| `home_team_wins` | Int64 |  |
-| `home_team_losses` | Int64 |  |
-| `series_leader` | String |  |
-
-**AvailableVideo**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `video_available_flag` | Int64 |  |
-| `pt_available` | Int64 |  |
-| `pt_xyz_available` | Int64 |  |
-| `wh_status` | Int64 |  |
-| `hustle_status` | Int64 |  |
-| `historical_status` | Int64 |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nbagl_stats_boxscoresummaryv2-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nbagl_stats_boxscoresummaryv2-example}
-
-```python
-nbagl_stats_boxscoresummaryv2()
-```
-
-## nbagl_stats_boxscoresummaryv3
-
-Box score summary v3.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/boxscoresummaryv3`
-
-**Valid URL:** [https://stats.nba.com/stats/boxscoresummaryv3?GameID=2022500137](https://stats.nba.com/stats/boxscoresummaryv3?GameID=2022500137)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameID` | `game_id` |  |  | `Y` |  |
-
-### Returns {#nbagl_stats_boxscoresummaryv3-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`PlayerStats`, `TeamStats`, `Officials`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**PlayerStats**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `game_code` | String |  |
-| `game_status` | Int64 |  |
-| `game_status_text` | String |  |
-| `period` | Int64 |  |
-| `game_clock` | String |  |
-| `game_time_utc` | String |  |
-| `game_et` | String |  |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `duration` | String |  |
-| `attendance` | Int64 |  |
-| `sellout` | Int64 |  |
-| `series_game_number` | String |  |
-| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
-| `game_sub_label` | String |  |
-| `series_text` | String |  |
-| `if_necessary` | Boolean |  |
-| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
-| `video_available_flag` | Int64 |  |
-| `pt_available` | Int64 |  |
-| `pt_xyz_available` | Int64 |  |
-| `wh_status` | Int64 |  |
-| `hustle_status` | Int64 |  |
-| `historical_status` | Int64 |  |
-| `game_subtype` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_city` | String |  |
-| `team_tricode` | String | Three-letter team abbreviation. |
-| `team_slug` | String | URL-friendly slug for the team name. |
-| `team_wins` | Int64 | Team's win total entering the game. |
-| `team_losses` | Int64 | Team's loss total entering the game. |
-| `score` | Int64 |  |
-| `in_bonus` | String | Whether the team is currently in the bonus (penalty) foul situation, as reported by the stats API. |
-| `timeouts_remaining` | Int64 | Timeouts the team has remaining. |
-| `seed` | Int64 | Team's playoff seed, populated for postseason games. |
-| `person_id` | Int64 |  |
-| `name` | String |  |
-| `name_i` | String |  |
-| `first_name` | String |  |
-| `family_name` | String |  |
-| `jersey_num` | String |  |
-
-**TeamStats**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String | Unique 10-character game identifier from the league's stats API. |
-| `game_code` | String |  |
-| `game_status` | Int64 |  |
-| `game_status_text` | String |  |
-| `period` | Int64 |  |
-| `game_clock` | String |  |
-| `game_time_utc` | String |  |
-| `game_et` | String |  |
-| `away_team_id` | Int64 |  |
-| `home_team_id` | Int64 |  |
-| `duration` | String |  |
-| `attendance` | Int64 |  |
-| `sellout` | Int64 |  |
-| `series_game_number` | String |  |
-| `game_label` | String | Label the stats API gives the game, such as a playoff round or special-event name; an empty string when the game has no label. |
-| `game_sub_label` | String |  |
-| `series_text` | String |  |
-| `if_necessary` | Boolean |  |
-| `is_neutral` | Boolean | True when the game is played at a neutral site rather than the home team's arena, otherwise false. |
-| `video_available_flag` | Int64 |  |
-| `pt_available` | Int64 |  |
-| `pt_xyz_available` | Int64 |  |
-| `wh_status` | Int64 |  |
-| `hustle_status` | Int64 |  |
-| `historical_status` | Int64 |  |
-| `game_subtype` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_city` | String |  |
-| `team_tricode` | String | Three-letter team abbreviation. |
-| `team_slug` | String | URL-friendly slug for the team name. |
-| `team_wins` | Int64 | Team's win total entering the game. |
-| `team_losses` | Int64 | Team's loss total entering the game. |
-| `score` | Int64 |  |
-| `in_bonus` | String | Whether the team is currently in the bonus (penalty) foul situation, as reported by the stats API. |
-| `timeouts_remaining` | Int64 | Timeouts the team has remaining. |
-| `seed` | Int64 | Team's playoff seed, populated for postseason games. |
-| `dummy_key` | String | Placeholder key emitted by the stats API's box score summary payload; carries no data. |
-
-**Officials**
-
-| col_name | type | description |
-|---|---|---|
-| `person_id` | Int64 |  |
-| `name` | String |  |
-| `name_i` | String |  |
-| `first_name` | String |  |
-| `family_name` | String |  |
-| `jersey_num` | String |  |
-| `assignment` | String |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nbagl_stats_boxscoresummaryv3-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nbagl_stats_boxscoresummaryv3-example}
-
-```python
-nbagl_stats_boxscoresummaryv3()
 ```

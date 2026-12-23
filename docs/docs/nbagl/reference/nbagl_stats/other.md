@@ -1,11 +1,11 @@
 ---
-title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–playbyplayv2"
-sidebar_label: "Other: alltimeleadersgrids–playbyplayv2"
-sidebar_position: 23
-description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–playbyplayv2 — function reference in sdv-py, the SportsDataverse Python package."
+title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles"
+sidebar_label: "Other: alltimeleadersgrids–leaderstiles"
+sidebar_position: 25
+description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–playbyplayv2
+# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles
 
 ## nbagl_stats_alltimeleadersgrids
 
@@ -30,9 +30,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `gp` | Int64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `gp` | Int64 | Games played over the span the row covers. |
 | `gp_rank` | Int64 | All-time league rank of the player's career games-played total on the leaders grid (1 = most games). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -40,9 +40,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `pts` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `pts` | Float64 | Points scored, in the unit `per_mode_simple` selects. |
 | `pts_rank` | Int64 | All-time league rank of the player's career points figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -50,9 +50,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `ast` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `ast` | Float64 | Assists, in the unit `per_mode_simple` selects. |
 | `ast_rank` | Int64 | All-time league rank of the player's career assists figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -60,9 +60,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `stl` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `stl` | Float64 | Steals, in the unit `per_mode_simple` selects. |
 | `stl_rank` | Int64 | All-time league rank of the player's career steals figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -70,9 +70,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `oreb` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `oreb` | Float64 | Offensive rebounds, in the unit `per_mode_simple` selects. |
 | `oreb_rank` | Int64 | All-time league rank of the player's career offensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -80,9 +80,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `dreb` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `dreb` | Float64 | Defensive rebounds, in the unit `per_mode_simple` selects. |
 | `dreb_rank` | Int64 | All-time league rank of the player's career defensive rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -90,9 +90,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `reb` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `reb` | Float64 | Total rebounds, in the unit `per_mode_simple` selects. |
 | `reb_rank` | Int64 | All-time league rank of the player's career total rebounds figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -100,9 +100,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `blk` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `blk` | Float64 | Blocked shots, in the unit `per_mode_simple` selects. |
 | `blk_rank` | Int64 | All-time league rank of the player's career blocks figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -110,9 +110,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `fgm` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `fgm` | Float64 | Field goals made, in the unit `per_mode_simple` selects. |
 | `fgm_rank` | Int64 | All-time league rank of the player's career field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -120,9 +120,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `fga` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `fga` | Float64 | Field goals attempted, in the unit `per_mode_simple` selects. |
 | `fga_rank` | Int64 | All-time league rank of the player's career field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -130,9 +130,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `fg_pct` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg_pct_rank` | Int64 | All-time league rank of the player's career field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -140,9 +140,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `tov` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `tov` | Float64 | Turnovers, in the unit `per_mode_simple` selects. |
 | `tov_rank` | Int64 | All-time league rank of the player's career turnover total on the leaders grid. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -150,8 +150,8 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
 | `fg3_m` | Float64 | Three-point field goals made. |
 | `fg3_m_rank` | Int64 | All-time league rank of the player's career three-point field goals made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
@@ -160,8 +160,8 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
 | `fg3_a` | Float64 | Three-point field goal attempts. |
 | `fg3_a_rank` | Int64 | All-time league rank of the player's career three-point field goal attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
@@ -170,9 +170,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `fg3_pct` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
 | `fg3_pct_rank` | Int64 | All-time league rank of the player's career three-point field goal percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -180,9 +180,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `pf` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `pf` | Float64 | Personal fouls committed, in the unit `per_mode_simple` selects. |
 | `pf_rank` | Int64 | All-time league rank of the player's career personal fouls figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -190,9 +190,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `ftm` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `ftm` | Float64 | Free throws made, in the unit `per_mode_simple` selects. |
 | `ftm_rank` | Int64 | All-time league rank of the player's career free throws made figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -200,9 +200,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `fta` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `fta` | Float64 | Free throws attempted, in the unit `per_mode_simple` selects. |
 | `fta_rank` | Int64 | All-time league rank of the player's career free throw attempts figure on the leaders grid, either a total or a per-game average depending on the per-mode requested. |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -210,9 +210,9 @@ All time leaders grids.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `ft_pct` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 | `ft_pct_rank` | Int64 | All-time league rank of the player's career free throw percentage on the leaders grid (1 = highest). |
 | `is_active_flag` | String | Flag indicating whether the player is currently active in the league. |
 
@@ -256,14 +256,14 @@ Assist leaders.
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `ast` | Float64 |  |
+| `ast` | Float64 | Assists, in the unit `per_mode_simple` selects. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -371,32 +371,32 @@ Cume stats team.
 | col_name | type | description |
 |---|---|---|
 | `jersey_num` | String |  |
-| `player` | String |  |
-| `person_id` | String |  |
-| `team_id` | String |  |
-| `gp` | String |  |
-| `gs` | String |  |
+| `player` | String | Player's full name. |
+| `person_id` | String | NBA Stats id of the player. |
+| `team_id` | String | NBA Stats id of the team. |
+| `gp` | String | Games played over the span the row covers. |
+| `gs` | String | Games started over the span the row covers. |
 | `actual_minutes` | String | Whole minutes of actual playing time accumulated over the aggregated games. |
 | `actual_seconds` | String | Leftover seconds of actual playing time beyond the whole minutes. |
 | `fg` | String | Field goals made over the aggregated games. |
-| `fga` | String |  |
-| `fg_pct` | String |  |
+| `fga` | String | Field goals attempted over the games requested. |
+| `fg_pct` | String | Share of field goals made, 0 to 1. |
 | `fg3` | String | Three-point field goals made over the aggregated games. |
 | `fg3_a` | String | Three-point field goal attempts. |
-| `fg3_pct` | String |  |
+| `fg3_pct` | String | Share of three-point field goals made, 0 to 1. |
 | `ft` | String | Free throws made over the aggregated games. |
-| `fta` | String |  |
-| `ft_pct` | String |  |
+| `fta` | String | Free throws attempted over the games requested. |
+| `ft_pct` | String | Share of free throws made, 0 to 1. |
 | `off_reb` | String | Offensive rebounds over the aggregated games. |
 | `def_reb` | String | Defensive rebounds over the aggregated games. |
 | `tot_reb` | String | Total rebounds over the aggregated games. |
-| `ast` | String |  |
-| `pf` | String |  |
+| `ast` | String | Assists over the games requested. |
+| `pf` | String | Personal fouls committed over the games requested. |
 | `dq` | String | Disqualifications (fouled out) over the aggregated games. |
-| `stl` | String |  |
+| `stl` | String | Steals over the games requested. |
 | `turnovers` | String |  |
-| `blk` | String |  |
-| `pts` | String |  |
+| `blk` | String | Blocked shots over the games requested. |
+| `pts` | String | Points scored over the games requested. |
 | `max_actual_minutes` | String | Most whole minutes played in any single aggregated game. |
 | `max_actual_seconds` | String | Seconds component paired with the single-game maximum minutes. |
 | `max_reb` | String | Most rebounds recorded in any single aggregated game. |
@@ -425,38 +425,38 @@ Cume stats team.
 | col_name | type | description |
 |---|---|---|
 | `city` | String |  |
-| `nickname` | String |  |
-| `team_id` | Int64 |  |
-| `w` | Int64 |  |
-| `l` | Int64 |  |
+| `nickname` | String | Team's name without the city; blank on the row whose `city` is OPPONENTS. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `w` | Int64 | Games won, out of the games the row covers. |
+| `l` | Int64 | Games lost, out of the games the row covers. |
 | `w_home` | Int64 | Wins in home games over the aggregated games. |
 | `l_home` | Int64 | Losses in home games over the aggregated games. |
 | `w_road` | Int64 | Wins in road (away) games over the aggregated games. |
 | `l_road` | Int64 | Losses in road (away) games over the aggregated games. |
 | `team_turnovers` | Int64 |  |
 | `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
-| `gp` | Int64 |  |
-| `gs` | Int64 |  |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `gs` | Int64 | Games started, summed over the team's players (five a game). |
 | `actual_minutes` | Int64 | Whole minutes of actual playing time accumulated over the aggregated games. |
 | `actual_seconds` | Int64 | Leftover seconds of actual playing time beyond the whole minutes. |
 | `fg` | Int64 | Field goals made over the aggregated games. |
-| `fga` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `fga` | Int64 | Field goals attempted over the games requested. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3` | Int64 | Three-point field goals made over the aggregated games. |
 | `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
 | `ft` | Int64 | Free throws made over the aggregated games. |
-| `fta` | Int64 |  |
-| `ft_pct` | Float64 |  |
+| `fta` | Int64 | Free throws attempted over the games requested. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 | `off_reb` | Int64 | Offensive rebounds over the aggregated games. |
 | `def_reb` | Int64 | Defensive rebounds over the aggregated games. |
 | `tot_reb` | Int64 | Total rebounds over the aggregated games. |
-| `ast` | Int64 |  |
-| `pf` | Int64 |  |
-| `stl` | Int64 |  |
+| `ast` | Int64 | Assists over the games requested. |
+| `pf` | Int64 | Personal fouls committed over the games requested. |
+| `stl` | Int64 | Steals over the games requested. |
 | `total_turnovers` | Int64 |  |
-| `blk` | Int64 |  |
-| `pts` | Int64 |  |
+| `blk` | Int64 | Blocked shots over the games requested. |
+| `pts` | Int64 | Points scored over the games requested. |
 | `avg_reb` | Float64 | Average rebounds per game over the aggregated games. |
 | `avg_pts` | Float64 | Average points per game over the aggregated games. |
 | `dq` | Int64 | Disqualifications (fouled out) over the aggregated games. |
@@ -466,11 +466,11 @@ Cume stats team.
 | col_name | type | description |
 |---|---|---|
 | `city` | String |  |
-| `nickname` | String |  |
-| `team_id` | Int64 |  |
+| `nickname` | String | Team's name without the city; blank on the row whose `city` is OPPONENTS. |
+| `team_id` | Int64 | NBA Stats id of the team. |
 | `ft` | Int64 | Free throws made over the aggregated games. |
-| `fta` | Int64 |  |
-| `ft_pct` | Float64 |  |
+| `fta` | Int64 | Free throws attempted over the games requested. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 | `ft_1_pt` | Float64 |  |
 | `fta_1_pt` | Float64 |  |
 | `ft_pct_1_pt` | Float64 |  |
@@ -518,10 +518,10 @@ Draft combine stats.
 | col_name | type | description |
 |---|---|---|
 | `season` | String |  |
-| `player_id` | Int64 |  |
-| `first_name` | String |  |
-| `last_name` | String |  |
-| `player_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `first_name` | String | Player's first name. |
+| `last_name` | String | Player's last name. |
+| `player_name` | String | Player's full name. |
 | `position` | String |  |
 | `height_wo_shoes` | Float64 | Height measured without shoes, in inches. |
 | `height_wo_shoes_ft_in` | String | Height without shoes formatted as feet and inches. |
@@ -618,26 +618,26 @@ Fantasy widget.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `gp` | Int64 |  |
-| `min` | Float64 |  |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `gp` | Int64 | Games played over the span the row covers. |
+| `min` | Float64 | Minutes played per game. |
 | `fan_duel_pts` | Float64 | Fantasy points under FanDuel's scoring formula. |
 | `nba_fantasy_pts` | Float64 | Fantasy points under the NBA's fantasy scoring formula. |
-| `pts` | Float64 |  |
-| `reb` | Float64 |  |
-| `ast` | Float64 |  |
-| `blk` | Float64 |  |
-| `stl` | Float64 |  |
-| `tov` | Float64 |  |
+| `pts` | Float64 | Points scored per game. |
+| `reb` | Float64 | Total rebounds per game. |
+| `ast` | Float64 | Assists per game. |
+| `blk` | Float64 | Blocked shots per game. |
+| `stl` | Float64 | Steals per game. |
+| `tov` | Float64 | Turnovers per game. |
 | `fg3_m` | Float64 | Three-point field goals made. |
-| `fga` | Float64 |  |
-| `fg_pct` | Float64 |  |
-| `fta` | Float64 |  |
-| `ft_pct` | Float64 |  |
+| `fga` | Float64 | Field goals attempted per game. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
+| `fta` | Float64 | Free throws attempted per game. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -677,11 +677,11 @@ Game rotation.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
-| `person_id` | Int64 |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `person_id` | Int64 | NBA Stats id of the player. |
 | `player_first` | String | NBA or WNBA Stats value for player first in the gamerotation result set. |
 | `player_last` | String | NBA or WNBA Stats value for player last in the gamerotation result set. |
 | `in_time_real` | Float64 | Real-time clock value when the player entered the game rotation stint. |
@@ -694,11 +694,11 @@ Game rotation.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | Int64 |  |
-| `team_city` | String |  |
-| `team_name` | String |  |
-| `person_id` | Int64 |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
+| `person_id` | Int64 | NBA Stats id of the player. |
 | `player_first` | String | NBA or WNBA Stats value for player first in the gamerotation result set. |
 | `player_last` | String | NBA or WNBA Stats value for player last in the gamerotation result set. |
 | `in_time_real` | Float64 | Real-time clock value when the player entered the game rotation stint. |
@@ -751,112 +751,112 @@ Homepage v2.
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `pts` | Float64 |  |
+| `pts` | Float64 | Points scored, the stat the players are ranked on. |
 
 **HomePageStat2**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `reb` | Float64 |  |
+| `reb` | Float64 | Total rebounds, the stat the players are ranked on. |
 
 **HomePageStat3**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `ast` | Float64 |  |
+| `ast` | Float64 | Assists, the stat the players are ranked on. |
 
 **HomePageStat4**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `stl` | Float64 |  |
+| `stl` | Float64 | Steals, the stat the players are ranked on. |
 
 **HomePageStat5**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `fg_pct` | Float64 |  |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 
 **HomePageStat6**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `ft_pct` | Float64 |  |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 
 **HomePageStat7**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `fg3_pct` | Float64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
 
 **HomePageStat8**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `blk` | Float64 |  |
+| `blk` | Float64 | Blocked shots, the stat the players are ranked on. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -895,23 +895,23 @@ Hustle stats box score.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
 | `hustle_status` | Int64 |  |
 
 **PlayerStats**
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `player_id` | String |  |
-| `player_name` | String |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | String | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `player_id` | String | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
 | `start_position` | String | Position the player started the game at (F, C, or G); empty for reserves. |
-| `comment` | String |  |
-| `minutes` | Int64 |  |
-| `pts` | Int64 |  |
+| `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
+| `minutes` | Int64 | Minutes played in the game. |
+| `pts` | Int64 | Points scored in the game. |
 | `contested_shots` | Int64 |  |
 | `contested_shots_2_pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots_3_pt` | Int64 | Opponent three-point attempts contested. |
@@ -932,13 +932,13 @@ Hustle stats box score.
 
 | col_name | type | description |
 |---|---|---|
-| `game_id` | String |  |
-| `team_id` | String |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
-| `team_city` | String |  |
-| `minutes` | Int64 |  |
-| `pts` | Int64 |  |
+| `game_id` | String | NBA Stats game id: ten digits as text, leading zeros kept; G League ids start with 20. |
+| `team_id` | String | NBA Stats id of the team. |
+| `team_name` | String | Team's name, given apart from the city in `team_city`. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_city` | String | City or region in the team's name, such as College Park. |
+| `minutes` | Int64 | Minutes played by the team's players together in the game. |
+| `pts` | Int64 | Points scored in the game. |
 | `contested_shots` | Int64 |  |
 | `contested_shots_2_pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots_3_pt` | Int64 | Opponent three-point attempts contested. |
@@ -990,39 +990,39 @@ Infographic fanduel player.
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `team_id` | Int64 |  |
-| `team_name` | String |  |
-| `team_abbreviation` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `jersey_num` | String |  |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `location` | String |  |
 | `fan_duel_pts` | Float64 | Scoring or score-margin metric for fan duel points in the requested NBA or WNBA Stats split. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `usg_pct` | Float64 | Percentage or rate for usage percentage in the requested NBA or WNBA Stats split. |
-| `min` | Float64 |  |
-| `fgm` | Int64 |  |
-| `fga` | Int64 |  |
-| `fg_pct` | Float64 |  |
+| `min` | Float64 | Minutes played in the game. |
+| `fgm` | Int64 | Field goals made in the game. |
+| `fga` | Int64 | Field goals attempted in the game. |
+| `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 | `fg3_m` | Int64 | Three-point field goals made. |
 | `fg3_a` | Int64 | Three-point field goal attempts. |
-| `fg3_pct` | Float64 |  |
-| `ftm` | Int64 |  |
-| `fta` | Int64 |  |
-| `ft_pct` | Float64 |  |
-| `oreb` | Int64 |  |
-| `dreb` | Int64 |  |
-| `reb` | Int64 |  |
-| `ast` | Int64 |  |
-| `tov` | Int64 |  |
-| `stl` | Int64 |  |
-| `blk` | Int64 |  |
+| `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
+| `ftm` | Int64 | Free throws made in the game. |
+| `fta` | Int64 | Free throws attempted in the game. |
+| `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
+| `oreb` | Int64 | Offensive rebounds in the game. |
+| `dreb` | Int64 | Defensive rebounds in the game. |
+| `reb` | Int64 | Total rebounds in the game. |
+| `ast` | Int64 | Assists in the game. |
+| `tov` | Int64 | Turnovers in the game. |
+| `stl` | Int64 | Steals in the game. |
+| `blk` | Int64 | Blocked shots in the game. |
 | `blka` | Int64 | Blocked field-goal attempts against for the requested NBA or WNBA Stats split. |
-| `pf` | Int64 |  |
+| `pf` | Int64 | Personal fouls committed in the game. |
 | `pfd` | Int64 | Personal fouls drawn for the requested NBA or WNBA Stats split. |
-| `pts` | Int64 |  |
-| `plus_minus` | Int64 |  |
+| `pts` | Int64 | Points scored in the game. |
+| `plus_minus` | Int64 | Points scored minus points allowed over the minutes the row covers. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1068,48 +1068,48 @@ Leaders tiles.
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
-| `pts` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
+| `pts` | Float64 | Points scored, the stat the players are ranked on. |
 
 **AllTimeSeasonHigh**
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `pts` | Float64 |  |
-| `season_year` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `pts` | Float64 | Points scored, the stat the players are ranked on. |
+| `season_year` | String | Season as start year and two-digit end year, such as 2024-25. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 
 **LastSeasonHigh**
 
 | col_name | type | description |
 |---|---|---|
 | `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 |  |
-| `player` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
-| `pts` | Float64 |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player` | String | Player's full name. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
+| `pts` | Float64 | Points scored, the stat the players are ranked on. |
 
 **LowSeasonHigh**
 
 | col_name | type | description |
 |---|---|---|
-| `player_id` | Int64 |  |
-| `player_name` | String |  |
-| `pts` | Float64 |  |
-| `season_year` | String |  |
-| `team_id` | Int64 |  |
-| `team_abbreviation` | String |  |
-| `team_name` | String |  |
+| `player_id` | Int64 | NBA Stats id of the player. |
+| `player_name` | String | Player's full name. |
+| `pts` | Float64 | Points scored, the stat the players are ranked on. |
+| `season_year` | String | Season as start year and two-digit end year, such as 2024-25. |
+| `team_id` | Int64 | NBA Stats id of the team. |
+| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
+| `team_name` | String | Team's name without the city, such as Skyhawks. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -1126,84 +1126,4 @@ Leaders tiles.
 
 ```python
 nbagl_stats_leaderstiles(league_id='20', season='2024-25')
-```
-
-## nbagl_stats_playbyplayv2
-
-Play by play v2.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/playbyplayv2`
-
-**Valid URL:** [https://stats.nba.com/stats/playbyplayv2?EndPeriod=0&GameID=2022500137&StartPeriod=0](https://stats.nba.com/stats/playbyplayv2?EndPeriod=0&GameID=2022500137&StartPeriod=0)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `EndPeriod` | `end_period` |  |  | `Y` |  |
-| `GameID` | `game_id` |  |  | `Y` |  |
-| `StartPeriod` | `start_period` |  |  | `Y` |  |
-
-### Returns {#nbagl_stats_playbyplayv2-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`PlayByPlay`, `AvailableVideo`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**PlayByPlay**
-
-| col_name | type | description |
-|---|---|---|
-| `game_id` | String |  |
-| `eventnum` | Int64 | Sequential event number within the game's play-by-play feed. |
-| `eventmsgtype` | Int64 | Numeric event type code (1 = made shot, 2 = missed shot, 3 = free throw, 4 = rebound, 5 = turnover, 6 = foul, ...). |
-| `eventmsgactiontype` | Int64 | Numeric sub-type code refining eventmsgtype (e.g. the specific shot, foul, or turnover variety). |
-| `period` | Int64 |  |
-| `wctimestring` | String | Wall-clock time of day when the event occurred. |
-| `pctimestring` | String | Game clock remaining in the period when the event occurred (MM:SS). |
-| `homedescription` | String | Text description of the event from the home team's perspective; empty when not a home-team action. |
-| `neutraldescription` | String | Neutral text description of the event (e.g. period start/end); empty for team actions. |
-| `visitordescription` | String | Text description of the event from the visiting team's perspective; empty when not a visitor action. |
-| `score` | String |  |
-| `scoremargin` | String | Score margin after the event ('TIE' when tied); empty on non-scoring events. |
-| `person1_type` | Int64 | Numeric code classifying the entity in the event's first participant slot (player1); 0 when no person or team is attached, as on period-start events. |
-| `player1_id` | Int64 |  |
-| `player1_name` | String |  |
-| `player1_team_id` | Int64 |  |
-| `player1_team_city` | String |  |
-| `player1_team_nickname` | String |  |
-| `player1_team_abbreviation` | String |  |
-| `person2_type` | Int64 | Numeric code classifying the entity in the event's second participant slot (player2); 0 when the event has no second participant. |
-| `player2_id` | Int64 |  |
-| `player2_name` | String |  |
-| `player2_team_id` | Int64 |  |
-| `player2_team_city` | String |  |
-| `player2_team_nickname` | String |  |
-| `player2_team_abbreviation` | String |  |
-| `person3_type` | Int64 | Numeric code classifying the entity in the event's third participant slot (player3); 0 when the event has no third participant. |
-| `player3_id` | Int64 |  |
-| `player3_name` | String |  |
-| `player3_team_id` | Int64 |  |
-| `player3_team_city` | String |  |
-| `player3_team_nickname` | String |  |
-| `player3_team_abbreviation` | String |  |
-| `video_available_flag` | Int64 |  |
-
-**AvailableVideo**
-
-| col_name | type | description |
-|---|---|---|
-| `video_available_flag` | Int64 |  |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nbagl_stats_playbyplayv2-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nbagl_stats_playbyplayv2-example}
-
-```python
-nbagl_stats_playbyplayv2()
 ```

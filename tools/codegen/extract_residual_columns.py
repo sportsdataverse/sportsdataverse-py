@@ -127,7 +127,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "native/wnba_stats": 191,
     # Measured 2026-10-26 when the G League stem was built from the same parser-on-capture tables
     # (hoopR's column docs fill the rest, as for native/nba_stats).
-    "native/nbagl_stats": 4374,  # no R package documents the G League; hoopR's NBA (and wehoop's WNBA) text was wrong on its columns, so blank
+    "native/nbagl_stats": 576,  # no R package documents the G League; gen_nbagl_stats_descriptions.py wrote the shared columns, the rest are blank
     "native/fotmob": 160,
     "native/uefa": 392,
     "native/sleeper": 78,
@@ -142,7 +142,7 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/ahl": 2,
     "autodoc/ajhl": 1,
     "autodoc/cchl": 1,
-    "autodoc/cfb": 516,
+    "autodoc/cfb": 496,
     "autodoc/chl": 2,
     "autodoc/global": 104,
     "autodoc/gojhl": 1,
@@ -163,11 +163,11 @@ _DEFERRED_BUCKETS: dict[str, int | None] = {
     "autodoc/ushl": 2,
     "autodoc/wbb": 191,
     "autodoc/whl": 1,
-    "autodoc/wnba": 201,
+    "autodoc/wnba": 199,
     "autodoc/college_baseball": 10,
     "autodoc/mch": 6,
     "autodoc/soccer": 32,
-    "loader_schemas": 199,
+    "loader_schemas": 195,
     "native/cbs_napi": 23,
     "native/mlb_api": 10,
     "native/mls_api": 6,
