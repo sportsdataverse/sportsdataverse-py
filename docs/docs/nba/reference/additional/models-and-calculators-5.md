@@ -482,7 +482,7 @@ coef_weighted = train_spm(box_feats, rapm_ratings, weight="min", alpha=SPM_ALPHA
 
 ### validate_model {#validate_model}
 
-`validate_model(model: 'AnyModel', season_frames: 'List[pl.DataFrame]', *, model_name: 'str' = 'model', oracles: 'Tuple[str, ...]' = ('retrodiction', 'reliability', 'cross_season', 'calibration'), seed: 'int' = 0, external_ratings: 'Optional[pl.DataFrame]' = None, external_oracle: 'Optional[pl.DataFrame]' = None, external_rating_col: 'str' = 'rating', external_oracle_col: 'str' = 'oracle_value', external_join: 'str' = 'id', walk_forward_horizon_days: 'int' = 14, walk_forward_min_games: 'int' = 15) -> 'ValidationReport'`
+`validate_model(model: 'AnyModel', season_frames: 'List[pl.DataFrame]', *, model_name: 'str' = 'model', oracles: 'Tuple[str, ...]' = ('retrodiction', 'reliability', 'cross_season', 'calibration'), seed: 'int' = 0, external_ratings: 'Optional[pl.DataFrame]' = None, external_oracle: 'Optional[pl.DataFrame]' = None, external_rating_col: 'str' = 'rating', external_oracle_col: 'str' = 'oracle_value', external_join: 'str' = 'id', walk_forward_horizon_days: 'int' = 14, walk_forward_min_games: 'int' = 15, reliability_prior_for: 'Optional[PriorBuilder]' = None) -> 'ValidationReport'`
 
 Run the selected oracles and assemble a `ValidationReport`.
 
@@ -506,6 +506,7 @@ frames. Any oracle not selected is left `None`.
 | `external_join` | `str` | `'id'` | `"id"` or `"name"`, forwarded to `external_validity`. |
 | `walk_forward_horizon_days` | `int` | `14` | Forwarded to `walk_forward`. |
 | `walk_forward_min_games` | `int` | `15` | Forwarded to `walk_forward` as `min_games_before_first_checkpoint`. |
+| `reliability_prior_for` | `Optional[PriorBuilder]` | `None` | Forwarded to `reliability` as `prior_for`: a separate prior for each half. |
 
 **Returns**
 

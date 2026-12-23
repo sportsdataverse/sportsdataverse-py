@@ -10,6 +10,11 @@ toc_max_heading_level: 2
 ## load_wbb_player_boxscore
 
 Release: [espn_womens_college_basketball_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/espn_womens_college_basketball_player_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_womens_college_basketball_player_boxscores/player_box_{season}.parquet` · [dataset page](https://github.com/sportsdataverse/wehoop-wbb-data/blob/main/docs/datasets/player_box.md)
+
+:::caution[Coverage]
+From 2004 through 2013 ESPN's own feed lists starters only: five rows for almost every team-game, so bench players are missing and a team's players do not add up to its team box. minutes is null or 0 on every one of those rows. Full rosters start in 2014. Leave those seasons out of a player model, or treat them as starters only.
+:::
+
 ### Returns {#load_wbb_player_boxscore-returns}
 
 | col_name | type | description |

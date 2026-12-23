@@ -69,9 +69,7 @@ def nba_2026_shots() -> pl.DataFrame:
 
 @pytest.fixture(scope="module")
 def wnba_2025_shots() -> pl.DataFrame:
-    # the WNBA shots carry no season_type_id; the producer derives it from the game id's type digit
-    shots = pl.read_parquet(FIX / "metric_curves" / "wnba_stats_shots_2025_slice.parquet")
-    return shots.with_columns(season_type_id=pl.col("game_id").str.slice(2, 1))
+    return pl.read_parquet(FIX / "metric_curves" / "wnba_stats_shots_2025_slice.parquet")
 
 
 def _coordinate_ft(df: pl.DataFrame) -> list[float]:
@@ -269,7 +267,7 @@ def test_zeroed_corner_threes_bin_at_their_coordinate_distance(nba_2026_shots):
 
 def test_every_shot_attempt_carries_its_coordinate_distance(nba_2026_shots, wnba_2025_shots):
     for shots, league in ((nba_2026_shots, "nba"), (wnba_2025_shots, "wnba")):
-        att = shot_attempts(shots.select(SHOT_ATTEMPT_COLUMNS), league=league)
+        att = shot_attempts(shots.select(c for c in SHOT_ATTEMPT_COLUMNS if c in shots.columns), league=league)
         assert att.height == shots.height
         assert att["x"].to_list() == pytest.approx(_coordinate_ft(shots))
         # where the feed's whole-foot distance is not zeroed it is the coordinate distance rounded
@@ -280,7 +278,7 @@ def test_every_shot_attempt_carries_its_coordinate_distance(nba_2026_shots, wnba
 def test_wnba_zeroed_threes_bin_at_their_coordinate_distance(wnba_2025_shots):
     # same feed defect, worse share: the WNBA arc is 22.146 ft, so every corner and near-arc three is zeroed
     league = _league(
-        metric_curves(shot_attempts(wnba_2025_shots.select(SHOT_ATTEMPT_COLUMNS), league="wnba"), "wnba"),
+        metric_curves(shot_attempts(wnba_2025_shots, league="wnba"), "wnba"),
         "fg_pct_by_shot_distance",
     )
     assert dict(zip(league["x_lo"], league["attempts"])) == {0.0: 10, 22.0: 12, 23.0: 25, 24.0: 3}
@@ -378,3 +376,25 @@ def test_package_level_export_and_reference_docs():
     doc = "\n".join(page.read_text(encoding="utf-8") for page in pages)
     for name in ("metric_curves", "football_attempts", "nflfastr_attempts", "shot_attempts"):
         assert f"{{#{name}}}" in doc, name
+
+
+@pytest.mark.parametrize(("name", "league"), [("nba_stats_shots_2010", "nba"), ("wnba_stats_shots_2010", "wnba")])
+def test_a_shot_with_no_recorded_location_is_in_no_distance_bucket(name, league):
+    # old seasons file it at (0, 0): the dunks, layups and tip-ins stay at 0 ft, anything else is left out
+    shots = pl.read_parquet(FIX / "bb_shot_zones" / f"{name}.parquet")
+    # no season_type_id, as in every WNBA file: the game id says regular season or playoffs
+    att = shot_attempts(shots.select(c for c in SHOT_ATTEMPT_COLUMNS if c != "season_type_id"), league=league)
+    origin = shots.filter((pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0))
+    lost = origin.filter(pl.col("sub_type").str.contains("(?i)dunk|layup|tip").not_())
+    assert lost.height == 1
+    assert att.height == shots.height - 1
+    assert (att["x"] == 0).sum() == origin.height - 1
+
+
+def test_the_season_type_comes_from_the_game_id_when_the_file_has_none(nba_2026_shots, wnba_2025_shots):
+    # the NBA file states it, so the derived answer can be checked against the feed's own
+    assert "season_type_id" in nba_2026_shots.columns
+    assert "season_type_id" not in wnba_2025_shots.columns
+    assert_frame_equal(shot_attempts(nba_2026_shots.drop("season_type_id")), shot_attempts(nba_2026_shots))
+    preseason = wnba_2025_shots.with_columns(game_id=pl.lit("1012500001"))
+    assert shot_attempts(preseason, league="wnba").height == 0

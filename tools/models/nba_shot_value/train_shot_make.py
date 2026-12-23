@@ -1,7 +1,7 @@
 """Fit, gate and bundle the NBA and WNBA shot-make boosters (the location model of ``score_shot_xpoints``).
 
 Run (the ``{nba,wnba}_stats_pbp`` releases; ``--data-root`` reads a producer checkout's parquet instead,
-the same files)::
+which can be older than the release)::
 
     uv run python tools/models/nba_shot_value/train_shot_make.py --league-id 00
     uv run python tools/models/nba_shot_value/train_shot_make.py --league-id 10

@@ -11840,11 +11840,11 @@
   group: bb-shot-zones
   finding: BB-D35
   file: sportsdataverse/nba/nba_shot_zone_profiles.py
-  snippet: '        located = located & ~((pl.col("season") <= WNBA_PLACEHOLDER_THROUGH) & (x == 0) & (y == 0))'
-  mutant: '        located = located'
-  test: tests/nba/test_nba_shot_zone_profiles.py::test_wnba_placeholders_are_unlocated
+  snippet: '    located = located & is_unlocated(s.columns).not_()'
+  mutant: '    located = located'
+  test: tests/nba/test_nba_shot_zone_profiles.py::test_placeholders_are_unlocated_unless_the_type_is_a_rim_shot
   expected: kill
-  note: The 944 hoop-centre placeholders of the WNBA 2010 fixture would all count as rim attempts.
+  note: A jumper with no recorded location would count as a rim attempt.
 
 - id: bb-sz-wnba-corner-band
   group: bb-shot-zones

@@ -136,8 +136,9 @@ wnba = nba_team_strength(2025, league_id="10")
 `nba_team_strength` on frames the caller already holds, with no download.
 
 The release producers (hoopR-nba-stats-data, wehoop-wnba-stats-data) build the
-`nba_team_strength` / `wnba_team_strength` releases from their committed
-possessions and schedules through this; `nba_team_strength` loads the same two
+`nba_team_strength` / `wnba_team_strength` releases from their own
+possessions and schedules through this (anyone else should read the possessions release:
+the copies committed in those repos are older); `nba_team_strength` loads the same two
 frames from the releases and runs the same math without these checks.
 
 **Parameters**

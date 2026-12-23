@@ -13,9 +13,11 @@ release; :mod:`sportsdataverse.wnba.wnba_shot_zone_profiles` binds it.
   the NBA break, and for the NBA also ``|x_legacy| >= 220``, which every such three already
   reaches). The WNBA's corner sat nearer than 22 ft until 2013 (19 ft 9 in, then 20 ft 6.25 in),
   so the WNBA keeps the band test alone.
-* **Unlocated.** WNBA seasons through 2010 park a share of their attempts at exactly
-  ``(0, 0)`` (no location recorded; 5,022 of 27,095 regular-season attempts in 2010, none from 2011): they count
-  in ``fga`` and ``unlocated_fga`` and in no zone.
+* **Unlocated.** NBA seasons through 2009-10 and WNBA seasons through 2010 park a fifth to a third of their
+  attempts at exactly ``(0, 0)`` (no location recorded; 5,022 of 27,095 WNBA regular-season attempts in 2010, none
+  the season after). Nearly all are dunks, layups and tip-ins by their ``sub_type``: those count at the
+  rim, and without them the 2010 rim share reads about a third of the 2011 one (half in the WNBA). The others
+  (jumpers, hooks, threes, a few with no type) count in ``fga`` and ``unlocated_fga`` and in no zone (:func:`sportsdataverse._common.shot_rim.is_unlocated`).
 * **Assisted.** A make is assisted when its description credits an assist (``"(Green 5 AST)"``).
 """
 
@@ -25,6 +27,7 @@ from typing import TYPE_CHECKING, Literal, overload
 
 import polars as pl
 
+from sportsdataverse._common.shot_rim import is_unlocated
 from sportsdataverse._common.shot_zone_profiles import SHOT_ROWS_SCHEMA, player_shot_zones, team_shot_zones
 from sportsdataverse.nba.nba_shot_zones import _CORNER_MIN_ABS_X, add_shot_zones
 
@@ -36,8 +39,6 @@ __all__ = ["nba_player_shot_zones", "nba_team_shot_zones"]
 _LEVEL = {"00": "nba", "10": "wnba"}
 #: Regular-season game ids: ``002...`` NBA, ``102...`` WNBA.
 _REGULAR = {"00": "002", "10": "102"}
-#: The last WNBA season with hoop-center placeholder attempts.
-WNBA_PLACEHOLDER_THROUGH = 2010
 _ZONE = {
     "restricted_area": "rim",
     "in_the_paint_non_ra": "mid",
@@ -59,7 +60,8 @@ def nba_shot_zone_rows(shots: pl.DataFrame, *, league_id: str = "00") -> pl.Data
     Args:
         shots: The shots release rows (``game_id``, ``season``, ``team_id``, ``person_id``,
             ``player_name``, ``shot_result``, ``shot_value``, ``shot_distance``, ``x_legacy``,
-            ``y_legacy``, ``description``).
+            ``y_legacy``, ``description`` and ``sub_type``; without ``sub_type`` only the threes among the
+            ``(0, 0)`` placeholders are unlocated).
         league_id: ``"00"`` NBA or ``"10"`` WNBA.
 
     Returns:
@@ -77,8 +79,7 @@ def nba_shot_zone_rows(shots: pl.DataFrame, *, league_id: str = "00") -> pl.Data
         return pl.DataFrame(schema=SHOT_ROWS_SCHEMA)
     x, y = pl.col("x_legacy"), pl.col("y_legacy")
     located = x.is_not_null() & y.is_not_null() & pl.col("shot_distance").is_not_null()
-    if league_id == "10":
-        located = located & ~((pl.col("season") <= WNBA_PLACEHOLDER_THROUGH) & (x == 0) & (y == 0))
+    located = located & is_unlocated(s.columns).not_()
     # a feed glitch can carry team_id 0 (one WNBA 2025 attempt): no team, so no side of the game
     s = s.with_columns(pl.when(pl.col("team_id") != 0).then(pl.col("team_id")).alias("team_id"))
     zoned = add_shot_zones(

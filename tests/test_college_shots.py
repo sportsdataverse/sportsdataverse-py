@@ -12,6 +12,7 @@ import polars as pl
 import pytest
 
 import sportsdataverse
+from sportsdataverse._common.espn_college_shots import college_shot_value
 from sportsdataverse.analytics.metric_curves import (
     ATTEMPT_SCHEMA,
     BUCKET_EDGES,
@@ -146,3 +147,59 @@ def test_package_level_exports_and_reference_docs():
     doc = "\n".join(page.read_text(encoding="utf-8") for page in pages)
     for name in ("college_shot_events", "college_shot_attempts", "basketball_team_games", "basketball_percentiles"):
         assert f"{{#{name}}}" in doc, name
+
+
+@pytest.mark.parametrize("name", ["mbb_2013", "mbb_2015", "wbb_2008"])
+def test_the_shot_value_matches_the_box_on_makes_and_misses(name):
+    """``college_shot_value`` against the team box; through 2013 a filter on ``score_value`` keeps the makes only."""
+    shots, _, box = _slice(name)
+    shots = shots.filter(pl.col("game_id").is_in([DOUBLED, TIPS]).not_()).with_columns(value=college_shot_value())
+    made = pl.col("scoring_play") == True  # noqa: E712
+    got = {
+        (g, t): counts
+        for g, t, *counts in shots.filter(pl.col("value").is_not_null())
+        .group_by(pl.col("game_id", "team_id").cast(pl.Int64))
+        .agg(a=pl.len(), m=made.sum(), a3=(pl.col("value") == 3).sum(), m3=((pl.col("value") == 3) & made).sum())
+        .rows()
+    }
+    want = {k: v for k, v in _box(box).items() if k in got}
+    assert len(got) >= 2 and got == want
+    by_points = shots.filter(pl.col("score_value").is_in([2, 3]))
+    if name == "mbb_2015":
+        assert by_points.filter(pl.col("scoring_play") == False).height > 0  # noqa: E712
+    else:
+        assert by_points["scoring_play"].all()  # not one miss
+
+
+def test_player_season_shot_splits_match_the_player_box_before_2014(monkeypatch):
+    """The rim, mid-range and three attempts of a 2012-13 player add up to the box, misses included."""
+    from sportsdataverse.mbb import mbb_player_value_constants as pvc
+
+    shots, _, _ = _slice("mbb_2013")
+    box = pl.read_parquet(FIX / "rolling_windows" / "mbb_player_box_2013_slice.parquet")
+    monkeypatch.setattr(pvc, "_load_player_box", lambda seasons, league: box)
+    monkeypatch.setattr(pvc, "_load_shots", lambda seasons, league: shots)
+    got = pvc.aggregate_player_seasons([2013]).with_columns(fga=pl.sum_horizontal("fga_rim", "fga_mid", "fga_three"))
+    off = got.filter(
+        (pl.col("fga") != pl.col("field_goals_attempted"))
+        | (pl.col("fga_three") != pl.col("three_point_field_goals_attempted"))
+    )
+    # ESPN's play-by-play credits player 62414's three attempts to a teammate with no minutes
+    assert got.height == 19
+    assert off["player_id"].to_list() == ["62414"]
+
+
+def test_a_dunk_share_before_2014_counts_the_missed_rim_shots():
+    from sportsdataverse.mbb.mbb_play_style import _shot_features
+
+    shots, _, _ = _slice("mbb_2013")
+    got = _shot_features(shots.with_columns(athlete_id_2=pl.lit(None, dtype=pl.Int32)))
+    rim = shots.filter(pl.col("type_text").str.contains("(?i)dunk|lay ?up|tip"))
+    assert rim.filter(pl.col("scoring_play") == False).height > 0  # noqa: E712
+    want = {
+        str(p): dunks / n
+        for p, dunks, n in rim.group_by("athlete_id_1")
+        .agg(pl.col("type_text").str.contains("(?i)dunk").sum(), pl.len())
+        .rows()
+    }
+    assert {p: v for p, v in got.select("player_id", "dunk_share").rows() if p in want} == pytest.approx(want)
