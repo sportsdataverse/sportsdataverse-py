@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     forms = FT.form_table(g)
     forms.write_parquet(os.path.join(a.data, "forms.parquet"))
     FT.coverage(g, (*FT.CELL, "season")).write_parquet(os.path.join(a.data, "coverage.parquet"))
-    dis = pl.concat(disputed)
+    dis = pl.concat([x for x in disputed if x.width > 5] or disputed[:1])
     dis.write_parquet(os.path.join(a.data, "disputed_names.parquet"))
     print(f"{dis.height:,} names where ESPN's participants and ESPN's text differ (not graded)")
     c = FT.coverage(g).row(0, named=True)

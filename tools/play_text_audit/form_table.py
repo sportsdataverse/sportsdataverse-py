@@ -17,7 +17,8 @@ that still hold.
 Nothing is pooled across sources or producers, and a form passes only if every season and era of it
 does: ``failing`` names the ones that do not, ``unproven`` the ones with too little to go on (a wrong
 play, but fewer than ``MIN_BAD``, or fewer than ``MIN_CHECKED`` checked plays). Unproven is not a pass:
-check more games there.
+a form with no failing season or era but an unproven one has the status ``unproven``, never
+``read_right``. Check more games there.
 
     python tools/play_text_audit/form_table.py --self-test
 """
@@ -66,7 +67,8 @@ NOTHING_TO_READ = {
     "stoppage", "clock_note",
 }  # fmt: skip
 
-STATUS = ("read_right", "read_partly", "misread", "not_read", "not_checked", "nothing_to_read")
+STATUS = ("read_right", "read_partly", "misread", "not_read", "not_checked", "nothing_to_read")  # of a play
+FORM_STATUS = (*STATUS, "unproven")  # of a form: ``read_right`` is proven in every season and era it occurs in
 RIGHT_FLOOR = 0.99  # a form is read right when at least this share of its checked plays is
 MIN_BAD = 2  # one bad play does not fail a season or an era; two do, however few plays there are
 MIN_CHECKED = 20  # fewer checked plays than this prove nothing about a season or an era
@@ -175,7 +177,7 @@ def form_table(graded: pl.DataFrame, examples: int = 2) -> pl.DataFrame:
         .when(checked == 0)
         .then(pl.lit("not_checked"))
         .when((pl.col("read_right") >= RIGHT_FLOOR * checked) & (pl.col("failing").list.len() == 0))
-        .then(pl.lit("read_right"))
+        .then(pl.when(pl.col("unproven").list.len() == 0).then(pl.lit("read_right")).otherwise(pl.lit("unproven")))
     )
     for s in _FAILING:
         status = status.when(pl.col(s) == worst).then(pl.lit(s))
@@ -295,7 +297,7 @@ def _selftest() -> None:
     g2 = grade_plays(p2, f2)
     t2 = {r["producer"]: r for r in form_table(g2).iter_rows(named=True)}
     assert t2["fresh"]["status"] == "misread" and t2["fresh"]["failing"] == ["2005", "2005-06"], t2["fresh"]
-    assert t2["release"]["status"] == "read_right" and t2["release"]["failing"] == [], t2["release"]
+    assert t2["release"]["status"] == "unproven" and t2["release"]["failing"] == [], t2["release"]
 
     # one wrong play of one, or of three, is under the threshold: not failing, and not a pass either
     for bad, right in ((1, 0), (1, 2), (0, 3)):
@@ -307,6 +309,11 @@ def _selftest() -> None:
         f3 = f2.head(len(m)).with_columns(pl.Series("reads", [x[2] for x in m]))
         r3 = form_table(grade_plays(g3, f3)).row(0, named=True)
         assert (r3["failing"], r3["unproven"]) == ([], ["2005", "2005-06"]), (bad, right, r3)
+        assert r3["status"] == "unproven", (bad, right, r3)
+    # the same form without the 2005 plays is proven wherever it occurs
+    proven = form_table(g2.filter((pl.col("season") == 2024) & (pl.col("producer") == "fresh"))).row(0, named=True)
+    assert (proven["status"], proven["unproven"]) == ("read_right", []), proven
+    assert {r["status"] for t_ in (t, t2) for r in t_.values()} <= set(FORM_STATUS)
 
     cov = coverage(g2, (*CELL, "season"))
     cells = grid(cov, [2005, 2024], {("espn", "release", 2024): "no data"})
