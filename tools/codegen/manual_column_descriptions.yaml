@@ -72642,7 +72642,6 @@ summary/soccer:
   key_events.athlete2_id: ESPN id of the second player of the event.
   key_events.athlete2_name: Second player of the event. On a goal the player who assisted, on a substitution the player
     who went off.
-  key_events.shootout: Whether the event is a kick of the penalty shootout after the match.
   commentary.event_slug: What the row's text says happened, in ESPN's play-type slugs. Unlike play_type_slug it is filled
     where ESPN sends no play (most seasons before 2013), and it is 'free-kick-won' on the row for the player who was
     fouled, which shares its play_id with the foul.
@@ -98238,8 +98237,12 @@ event_play:
   wallclock: UTC timestamp of when the play happened in real time (e.g., "2023-11-09T01:10:45Z").
 event_plays:
   team_id: ESPN id of the team making the play, read from the play's team link.
-  athlete_id: ESPN id of the first player ESPN lists on the play (the shooter on a shot).
-  athlete2_id: ESPN id of the second player ESPN lists on the play (for example the player who assisted).
+  athlete_id: ESPN id of the first player ESPN lists on the play. The order is ESPN's and differs by sport and play
+    type. First come the passer, rusher or kicker (football), the shooter or the player coming in (basketball), the
+    shooter or faceoff winner (hockey), the pitcher (baseball), the scorer, fouler or player coming on (soccer).
+  athlete2_id: ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the
+    player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the
+    player who assisted, was fouled or went off (soccer).
   $ref: URL of the ESPN Core API resource for this individual play within the event's plays collection.
   alternative_text: Alternate full-sentence description of the play, often naming the players involved (e.g., "Jalen Duren vs.
     Brook Lopez (Cade Cunningham gains possession)").

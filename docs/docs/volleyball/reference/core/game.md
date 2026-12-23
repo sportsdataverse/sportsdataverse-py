@@ -454,8 +454,8 @@ Event plays.
 | `score_value` | Int64 | Points scored on the play; 0 when no points were scored. |
 | `team_$ref` | String | URL of the ESPN Core API resource for the team the play is attributed to, for the season. |
 | `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
-| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play (the shooter on a shot). |
-| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play (for example the player who assisted). |
+| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play. The order is ESPN's and differs by sport and play type. First come the passer, rusher or kicker (football), the shooter or the player coming in (basketball), the shooter or faceoff winner (hockey), the pitcher (baseball), the scorer, fouler or player coming on (soccer). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the player who assisted, was fouled or went off (soccer). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

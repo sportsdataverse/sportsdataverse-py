@@ -2047,8 +2047,8 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     Note:
         ``probability`` and ``start``/``end`` are flattened. ``team_id``, ``athlete_id`` and
         ``athlete2_id`` are read from the ESPN links: the team, and the first two entries of
-        ``participants[]`` in ESPN's order (a scorer and the player who assisted, say). They are null
-        when ESPN names nobody. Any further participants and ``athletesInvolved[]`` are left out.
+        ``participants[]`` in ESPN's order, which differs by sport (shooter then assister in basketball,
+        pitcher then batter in baseball). They are the last three columns, null when ESPN names nobody. Any further participants and ``athletesInvolved[]`` are left out.
     """
     if not payload:
         return _empty_frame(return_as_pandas)
@@ -2091,14 +2091,16 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                 row[k] = str(v)
         people = play.get("participants")
         people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
-        row["team_id"] = _ref_id(play.get("team"), "teams")
+        inline = str(row.pop("team_id", None) or "")  # a play that carries its team instead of a link to it
+        row["team_id"] = _ref_id(play.get("team"), "teams") or (int(inline) if inline.isdigit() else None)
         row["athlete_id"] = _ref_id(people[0], "athletes") if people else None
         row["athlete2_id"] = _ref_id(people[1], "athletes") if len(people) > 1 else None
         rows.append(row)
 
     df = _snake_columns(_rows_frame(rows))
-    if rows:  # no rows, no columns to cast
-        df = df.astype(dict.fromkeys(("team_id", "athlete_id", "athlete2_id"), "Int64"))
+    if rows:  # no rows, no columns to cast; the ids go last, after every column the payload itself has
+        ids = ["team_id", "athlete_id", "athlete2_id"]
+        df = df[[c for c in df.columns if c not in ids] + ids].astype(dict.fromkeys(ids, "Int64"))
     return _to_output(df, return_as_pandas)
 
 

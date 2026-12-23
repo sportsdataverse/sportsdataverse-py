@@ -412,7 +412,7 @@ Event plays.
 | `coordinate_y` | Float64 | Y coordinate of the play on the court shot-chart grid. Very large negative placeholder values (around -214748365) appear when no location is recorded. |
 | `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
 | `athlete_id` | Int64 | ESPN id of the player who made the play. |
-| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play (for example the player who assisted). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the player who assisted, was fouled or went off (soccer). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

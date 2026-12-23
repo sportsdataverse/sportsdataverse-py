@@ -116,6 +116,18 @@ def test_play_by_play_order_and_shot_details():
     assert old.height == 282 and not old["marker_id"].str.ends_with("-G").any()
 
 
+def test_play_by_play_log_faults():
+    """Real rows: 2021 two-pointers sent as 1_PT, and a 2024 log that writes each faceoff a second time."""
+    faults = _load("play_by_play_log_faults.json")
+    sent = faults["two"]["payload"]
+    assert {r["shotType"] for r in sent["items"]} == {"1_PT"}
+    assert set(P.parse_pll_play_by_play(sent)["shot_type"]) == {"2_PT"}
+    log = faults["faceoff"]["payload"]
+    faceoffs = P.parse_pll_play_by_play(log)
+    assert faceoffs.height == len(log["items"]) / 2
+    assert not faceoffs["marker_id"].str.starts_with("faceoff-").any()
+
+
 def test_leaders_are_long_and_ranked():
     lead = P.parse_pll_season_leaders(_load("season_leaders_2026_regular.json"))
     first = lead.filter(pl.col("rank") == 1)

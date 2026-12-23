@@ -2595,3 +2595,31 @@ def test_event_plays_keep_team_and_player_and_warn_on_a_partial_page():
             assert row["team_id"] == (int(team[1]) if team else None)
             assert row["athlete_id"] == (int(who[0][1]) if who else None)
         assert df["athlete_id"].null_count() < df.height
+
+
+def test_event_plays_ids_go_last_and_no_page_fields_means_no_warning():
+    """A payload without ``pageCount``; a play that carries its team inline keeps that team's id."""
+    import warnings
+
+    from sportsdataverse._common_espn_parsers import parse_event_plays
+
+    ref = "http://sports.core.api.espn.com/v2/sports/basketball/leagues/nba"
+    items = [
+        {"id": "1", "team": {"id": "13"}, "text": "a", "participants": [{"athlete": {"$ref": f"{ref}/athletes/7"}}]},
+        {"id": "2", "team": {"$ref": f"{ref}/seasons/2026/teams/2?lang=en"}, "text": "b", "zone": "late column"},
+    ]
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        df = parse_event_plays({"items": items})
+    assert df.columns[-3:] == ["team_id", "athlete_id", "athlete2_id"]
+    assert df.select("team_id", "athlete_id", "athlete2_id").rows() == [(13, 7, None), (2, None, None)]
+
+
+def test_game_plays_wrapper_asks_for_the_page_it_is_given(monkeypatch):
+    from sportsdataverse.australian_football import australian_football_espn_ext as ext
+
+    asked = []
+    monkeypatch.setattr(ext, "_get", lambda url, *a, **k: asked.append(k.get("params") or a[0]) or {"items": []})
+    ext.espn_australian_football_game_plays(league="afl", event_id="1133514")
+    ext.espn_australian_football_game_plays(league="afl", event_id="1133514", page=2)
+    assert [p["page"] for p in asked] == [1, 2]

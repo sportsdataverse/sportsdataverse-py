@@ -208,9 +208,6 @@ frames:
   - name: athlete2_name
     type: character
     description: ''
-  - name: shootout
-    type: logical
-    description: ''
   - name: wallclock
     type: character
     description: ''

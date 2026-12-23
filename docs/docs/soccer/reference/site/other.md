@@ -160,7 +160,6 @@ Summary.
 | `athlete_name` | String | Display name of the athlete. |
 | `athlete2_id` | String | ESPN id of the second player of the event. |
 | `athlete2_name` | String | Second player of the event. On a goal the player who assisted, on a substitution the player who went off. |
-| `shootout` | Boolean | Whether the event is a kick of the penalty shootout after the match. |
 | `wallclock` | String | Real-world UTC timestamp of the event, as an ISO 8601 string (e.g., "2026-05-24T15:04:31Z"). |
 
 **team_stats**

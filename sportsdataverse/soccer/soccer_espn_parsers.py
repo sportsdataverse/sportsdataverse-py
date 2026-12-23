@@ -324,14 +324,13 @@ def _build_key_events(payload: dict) -> pl.DataFrame:
                     "athlete_name": primary.get("displayName"),
                     "athlete2_id": second.get("id"),
                     "athlete2_name": second.get("displayName"),
-                    "shootout": ev.get("shootout"),
                     "wallclock": ev.get("wallclock"),
                 }
             )
         if not rows:
             return pl.DataFrame()
         return _float_coords(pl.DataFrame(_stringify_lists(rows), infer_schema_length=None)).with_columns(
-            pl.col("athlete2_id", "athlete2_name").cast(pl.Utf8), pl.col("shootout").cast(pl.Boolean)
+            pl.col("athlete2_id", "athlete2_name").cast(pl.Utf8)
         )
     except _SECTION_ERRORS as exc:
         _warn_schema_drift("soccer.key_events", exc)

@@ -24,3 +24,5 @@ Added 2026-10-10 (direct `curl` of the Site v2 host, no auth), for the rule-cata
 
 The schema introspection in `generate.py` reads only the `<league>/site-v2/<endpoint>.json`
 names, so these suffixed files are test-only.
+- `commentary_by_era.json`: header teams, lineup names and up to two commentary rows of each kind from four real
+  matches (2005 and 2009, text only; 2023 and 2025, with coded plays), captured 2026-12-23 from the ESPN summary route.
