@@ -47508,6 +47508,8 @@ load_mlb_pbp:
   post_on_first_id: Person id on first base after the plate appearance; null when unoccupied.
   post_on_second_id: Person id on second base after the plate appearance; null when unoccupied.
   post_on_third_id: Person id on third base after the plate appearance; null when unoccupied.
+  game_type: statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship
+    series, `W` World Series), from the season's `mlb_schedules` release; null when that release has no such game.
 load_mlb_pitches:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pbp and mlb_runners.

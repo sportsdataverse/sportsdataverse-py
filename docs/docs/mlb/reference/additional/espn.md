@@ -100,7 +100,7 @@ espn_mlb_pbp - pull the full ESPN game-summary payload for one MLB game.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int` |  | ESPN game id (the "event id"). Obtainable from `espn_mlb_schedule`. |
-| `raw` | `bool` | `False` | When True, returns the full nested payload unchanged. When False (default), the same payload is returned for now — full parsing into a tidy plays / boxscore dict is **not yet implemented**; see the TODO below. |
+| `raw` | `bool` | `False` | No effect: the full nested payload is returned either way. For tidy frames call `espn_mlb_summary`, whose `plays` frame has one row per pitch, play result and other ESPN line. |
 
 **Returns**
 

@@ -323,6 +323,10 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
         |post_on_first_id  |Int64   |
         |post_on_second_id |Int64   |
         |post_on_third_id  |Int64   |
+        |game_type         |String  |
+
+    Note:
+        game_type comes from the same season's mlb_schedules release: one more small download a season.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
@@ -332,6 +336,8 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
 
             load_mlb_pbp(seasons=2024)
     """
+    from sportsdataverse.mlb._game_type import _attach_game_type  # deferred: the hook may call this module
+
     frames, missing = [], []
     for season in _as_season_list(seasons):
         if int(season) < 1988:
@@ -342,6 +348,7 @@ def load_mlb_pbp(seasons, return_as_pandas: bool = False):
         if df is None:
             missing.append(season)
             continue
+        df = _attach_game_type(df, season)
         frames.append(df)
     if missing:
         cli_warn("load_mlb_pbp: no data for season(s) {missing} (skipped)".format(missing=missing))
@@ -392,6 +399,9 @@ def load_mlb_pitches(seasons, return_as_pandas: bool = False):
         |total_distance   |Float64 |
         |trajectory       |String  |
         |hardness         |String  |
+
+    Note:
+        Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. Leave a game out of pitch counts when over 60% of its plate appearances, or 10 in a row, have the fewest pitches their result allows. No game from 2000 on does.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1988.
