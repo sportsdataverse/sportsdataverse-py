@@ -1940,6 +1940,15 @@ loaders:
   min_season: 2012
   example_args:
     seasons: 2025
+- fn: load_ncaa_baseball_player_batting_from_pbp
+  league: mlb
+  base: sdv_releases
+  url: ncaa_baseball_player_batting_from_pbp/ncaa_baseball_player_batting_from_pbp_{season}.parquet
+  tag: ncaa_baseball_player_batting_from_pbp
+  min_season: 2013
+  notes: "Not official statistics: batting lines added up from the plays, for the seasons whose stats.ncaa.org box pages list the players but no numbers (2013 and 2015-2023; 2014 has official lines in load_ncaa_baseball_player_stats). One row per listed player with a batting play in the game. A batter whose name in the plays fits no listed player, or fits two teammates, has no row (1.4-3.1% of plate appearances a season), and games without plays are absent: the file covers 25-42% of the games in 2013, 2015 and 2016, so do not read season totals there, 91% in 2017, 98% in 2019 and all of them in the other seasons. Stolen bases and caught stealing are undercounted (when a player had one, 84-86% and 91-93% match); pitching and fielding are not included."
+  example_args:
+    seasons: 2023
 - fn: load_ncaa_baseball_situational_stats
   league: mlb
   base: sdv_releases

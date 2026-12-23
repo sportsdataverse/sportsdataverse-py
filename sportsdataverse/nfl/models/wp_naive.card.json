@@ -1,0 +1,19 @@
+{
+  "model_type": "wp_naive",
+  "features": [
+    "receive_2h_ko",
+    "home",
+    "half_seconds_remaining",
+    "game_seconds_remaining",
+    "Diff_Time_Ratio",
+    "score_differential",
+    "down",
+    "ydstogo",
+    "yardline_100",
+    "posteam_timeouts_remaining",
+    "defteam_timeouts_remaining"
+  ],
+  "num_boost_round": 65,
+  "sha256": "5099367dfc6bd62ce4fa53164f42e563dc948cb8f3d3142f2728482b9ff34dae",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

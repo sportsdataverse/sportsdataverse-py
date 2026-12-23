@@ -1,0 +1,14 @@
+{
+  "model_type": "qbr_model",
+  "features": [
+    "qbr_epa",
+    "pass_epa",
+    "rush_epa",
+    "sack_epa",
+    "pen_epa",
+    "spread"
+  ],
+  "num_boost_round": 45,
+  "sha256": "25bfb25d58d0f2e6437fda667f91c1b17fb9f2ed37b9a5a0ce1dba80ea37d9f1",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

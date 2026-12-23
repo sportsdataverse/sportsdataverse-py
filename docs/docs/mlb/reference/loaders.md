@@ -39,6 +39,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | `load_ncaa_baseball_linescore` | [ncaa_baseball_linescore](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_linescore) | — |
 | `load_ncaa_baseball_team_stats` | [ncaa_baseball_team_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_team_stats) | — |
 | `load_ncaa_baseball_player_stats` | [ncaa_baseball_player_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_stats) | — |
+| `load_ncaa_baseball_player_batting_from_pbp` | [ncaa_baseball_player_batting_from_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_player_batting_from_pbp) | — |
 | `load_ncaa_baseball_situational_stats` | [ncaa_baseball_situational_stats](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_situational_stats) | — |
 | `load_ncaa_baseball_games` | [ncaa_baseball_games](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_games) | — |
 | `load_mlb_groups` | [mlb_groups](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_groups) | — |
@@ -66,6 +67,7 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_ncaa_baseball_linescore](loaders/ncaa.md#load_ncaa_baseball_linescore) | Release: ncaa_baseball_linescore · asset … |
 | [load_ncaa_baseball_team_stats](loaders/ncaa.md#load_ncaa_baseball_team_stats) | Release: ncaa_baseball_team_stats · asset … |
 | [load_ncaa_baseball_player_stats](loaders/ncaa.md#load_ncaa_baseball_player_stats) | Release: ncaa_baseball_player_stats · asset … |
+| [load_ncaa_baseball_player_batting_from_pbp](loaders/ncaa.md#load_ncaa_baseball_player_batting_from_pbp) | Release: ncaa_baseball_player_batting_from_pbp · asset … |
 | [load_ncaa_baseball_situational_stats](loaders/ncaa.md#load_ncaa_baseball_situational_stats) | Release: ncaa_baseball_situational_stats · asset … |
 | [load_ncaa_baseball_games](loaders/ncaa.md#load_ncaa_baseball_games) | Release: ncaa_baseball_games · asset … |
 | [load_ncaa_baseball_groups](loaders/ncaa.md#load_ncaa_baseball_groups) | Release: ncaa_baseball_groups · asset … |

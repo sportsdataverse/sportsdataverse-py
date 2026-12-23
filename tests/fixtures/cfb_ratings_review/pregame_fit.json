@@ -1,0 +1,40 @@
+{
+  "net_points_scale": 36.3851124705409,
+  "hfa_points": 3.0685919953137786,
+  "margin_sd": 16.50976508381822,
+  "total_intercept": 11.710352885318404,
+  "total_pace_scale": 0.31851429456761404,
+  "total_epa_scale": 9.618052201963746,
+  "slope_by_games": {
+    "0-3": 30.156742851351975,
+    "4-5": 32.69847880695701,
+    "6-7": 38.10840040016924,
+    "8-20": 47.842440791677376
+  },
+  "n_train": 1763,
+  "seasons": [
+    2022,
+    2023,
+    2024
+  ],
+  "rating": "rt_adj_net",
+  "margin_sd_curve": 16.402830029865658,
+  "holdout_seasons": [
+    2025
+  ],
+  "adj_net_sd": 0.2257565198368432,
+  "ratings_engine": "adj-epa-margin-2026-11-25",
+  "sportsdataverse_sha": null,
+  "gop_net_adj_epa": {
+    "net_points_scale": 36.38784355123668,
+    "hfa_points": 3.068606986808646,
+    "margin_sd": 16.509567485830555,
+    "n_train": 1763,
+    "seasons": [
+      2022,
+      2023,
+      2024
+    ]
+  },
+  "gop_frame_sha256": "1b5b598afa0ccfa72846fc18a7ca23cea121bc942f40f688f382803b0aba8e69"
+}

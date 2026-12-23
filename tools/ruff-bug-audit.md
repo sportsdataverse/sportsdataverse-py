@@ -4,6 +4,7 @@
 
 - [Ruff bugbear audit](#ruff-bugbear-audit)
   - [Remaining zip calls](#remaining-zip-calls)
+    - [Basketball alignment follow-up](#basketball-alignment-follow-up)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -31,3 +32,17 @@ trailing values before requiring equality. For event streams, check whether a
 final event has a successor before enforcing equal lengths. For model and
 crosswalk code, establish a common row order as well as equal length before
 tightening the contract. Do not bulk-apply a non-strict flag.
+
+### Basketball alignment follow-up
+
+Of the 110 remaining zip findings above, three MBB RAPM comparisons now
+require one coefficient per player or per previous estimate. The collinearity
+check validates the number of player columns before enumerating singular
+values, which can be fewer in short lineup windows. Calibration coverage
+must match every reported level. The NBA validation harness rejects
+a column vector that would broadcast a residual into a square matrix.
+
+The NBA rotation reader intentionally keeps only supplied, named cells.
+Removing the last field from a captured Minnesota–Denver rotation row
+(0022500232) preserves the preceding fields without inventing the missing one.
+These six reviewed sites leave 104 B905 findings at the same baseline.

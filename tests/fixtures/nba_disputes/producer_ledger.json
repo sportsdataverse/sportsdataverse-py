@@ -1,0 +1,128 @@
+{
+  "1997": [
+    {
+      "game_id": "0029600070",
+      "plays": 442,
+      "rows": 179,
+      "home": {
+        "team_id": 1610612739,
+        "official": 108,
+        "possessions": 101,
+        "events": 101,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "36": 7
+        }
+      },
+      "away": {
+        "team_id": 1610612743,
+        "official": 79,
+        "possessions": 86,
+        "events": 86,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "36": -7
+        }
+      }
+    },
+    {
+      "game_id": "0029600332",
+      "plays": 492,
+      "rows": 198,
+      "home": {
+        "team_id": 1610612760,
+        "official": 123,
+        "possessions": 123,
+        "events": 123,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {}
+      },
+      "away": {
+        "team_id": 1610612744,
+        "official": 83,
+        "possessions": 81,
+        "events": 81,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "957": 2
+        }
+      }
+    },
+    {
+      "game_id": "0029600370",
+      "plays": 461,
+      "rows": 170,
+      "home": {
+        "team_id": 1610612760,
+        "official": 93,
+        "possessions": 91,
+        "events": 91,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "88": 2
+        }
+      },
+      "away": {
+        "team_id": 1610612742,
+        "official": 79,
+        "possessions": 76,
+        "events": 76,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "45": 3
+        }
+      }
+    }
+  ],
+  "2004": [
+    {
+      "game_id": "0020300778",
+      "plays": 448,
+      "rows": 193,
+      "home": {
+        "team_id": 1610612740,
+        "official": 120,
+        "possessions": 120,
+        "events": 120,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {}
+      },
+      "away": {
+        "team_id": 1610612764,
+        "official": 98,
+        "possessions": 101,
+        "events": 101,
+        "events_minus_possessions": 0,
+        "official_minus_events_by_player": {
+          "2407": -3
+        }
+      }
+    }
+  ],
+  "2013": [
+    {
+      "game_id": "0021201214",
+      "plays": 0,
+      "rows": 0,
+      "home": {
+        "team_id": 1610612738,
+        "official": 0,
+        "possessions": null,
+        "events": null,
+        "events_minus_possessions": null,
+        "official_minus_events_by_player": null
+      },
+      "away": {
+        "team_id": 1610612754,
+        "official": 0,
+        "possessions": null,
+        "events": null,
+        "events_minus_possessions": null,
+        "official_minus_events_by_player": null
+      }
+    }
+  ],
+  "2025": [],
+  "2026": [],
+  "2027": []
+}
