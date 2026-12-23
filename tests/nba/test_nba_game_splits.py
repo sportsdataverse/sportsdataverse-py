@@ -313,3 +313,23 @@ def test_a_game_with_no_plays_yet_builds_empty_frames(monkeypatch: pytest.Monkey
         assert f[key].height == 0
         assert full[key].height > 0
     assert f["team_game_splits"].schema == full["team_game_splits"].schema
+
+
+@pytest.mark.parametrize("name", ["summary_nba.json", "nba_401766458.json.gz"])
+def test_a_three_without_points_attempted_is_read_from_the_play(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """ESPN left ``points_attempted`` empty on most NBA shots of 2020-21 to 2023-24: the column was there, the value not.
+
+    Read as "not a three" unless the text said so, those seasons lost 36,126 threes. An empty value now falls back to
+    the text and the location, one play at a time.
+    """
+    f = _frames(monkeypatch, "nba", name)
+    box = dict(f["team_box"].select(pl.col("team_id").cast(pl.Int32), "three_point_field_goals_attempted").iter_rows())
+    # the text that names no three either ("misses 26-foot jumper", "jump shot"), as those seasons print it
+    text = pl.col("text").str.replace(r"(?i)three point ", "")
+    for lost in (pl.lit(True), pl.col("game_play_number").cast(pl.Int64) % 2 == 0):
+        pbp = f["pbp"].with_columns(
+            pl.when(lost).then(None).otherwise("points_attempted").alias("points_attempted"),
+            pl.when(lost).then(text).otherwise("text").alias("text"),
+        )
+        got = dict(gs.team_game_splits(pbp, league="nba").select("team_id", "fg3_fga").iter_rows())
+        assert got == box

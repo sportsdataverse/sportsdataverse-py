@@ -283,3 +283,57 @@ def test_a_double_lane_violation_is_labelled() -> None:
         (pl.col("action_type") == "Violation") & (pl.col("sub_type") == "Double Lane")
     )
     assert rows.height == 1 and rows["violation_type"].to_list() == ["double_lane"]
+
+
+def _v3_rows(plays: list[tuple[str, str, int, int, str, str]]) -> pl.DataFrame:
+    """A payload of ``(clock, actionType, teamId, personId, playerName, description)`` plays, parsed."""
+    keys = ("clock", "actionType", "teamId", "personId", "playerName", "description")
+    template = _raw("0022500584")["game"]["actions"][5]
+    actions = [
+        {**template, "subType": "", **dict(zip(keys, p, strict=True)), "actionNumber": i, "actionId": i}
+        for i, p in enumerate(plays, start=1)
+    ]
+    return enhanced_pbp_from_payload({"game": {"gameId": "0022500584", "actions": actions}})
+
+
+def test_a_rebound_listed_before_its_miss_takes_its_side_from_the_counter() -> None:
+    # 0022600102 (2026-27), 1st 7:03: Dunn's defensive board of Doncic's miss is listed first, after a Clippers miss
+    lac, lal = 1610612746, 1610612747
+    df = _v3_rows(
+        [
+            ("PT07M40.00S", "Missed Shot", lac, 1627739, "Dunn", "MISS Dunn 26' 3PT Jump Shot"),
+            ("PT07M38.00S", "Rebound", lac, 1627739, "Dunn", "Dunn REBOUND (Off:0 Def:1)"),
+            ("PT07M03.00S", "Missed Shot", lal, 1629029, "Doncic", "MISS Doncic 13' Turnaround Fadeaway Shot"),
+            ("PT07M03.00S", "Rebound", lac, 1627739, "Dunn", "Dunn REBOUND (Off:0 Def:2)"),
+            # one instant, two boards: both rows print the later count, so the first side comes from the counter's rise
+            # and the second from the miss
+            ("PT06M36.00S", "Missed Shot", lal, 1628436, "Kornet", "MISS Kornet 2' Layup"),
+            ("PT06M36.00S", "Rebound", lal, 1628436, "Kornet", "Kornet REBOUND (Off:2 Def:0)"),
+            ("PT06M36.00S", "Missed Shot", lal, 1628436, "Kornet", "MISS Kornet Tip Dunk Shot"),
+            ("PT06M35.00S", "Rebound", lal, 1628436, "Kornet", "Kornet REBOUND (Off:2 Def:0)"),
+            ("PT06M20.00S", "Rebound", lal, 0, "", "Lakers Rebound"),
+        ]
+    )
+    boards = df.filter(pl.col("is_rebound") == True).select("description", "is_offensive_rebound").rows()
+    assert boards == [
+        ("Dunn REBOUND (Off:0 Def:1)", False),
+        ("Dunn REBOUND (Off:0 Def:2)", False),
+        ("Kornet REBOUND (Off:2 Def:0)", True),
+        ("Kornet REBOUND (Off:2 Def:0)", True),
+        ("Lakers Rebound", True),
+    ]
+
+
+def test_a_block_of_a_heave_names_its_blocker() -> None:
+    # 0022500032 (2025-26): the heave belongs to the team, and the block row came with no player; the box has Castle's
+    sas, hou = 1610612759, 1610612745
+    castle = ("PT00M01.00S", "Free Throw", sas, 1642264, "Castle", "Castle Free Throw 1 of 1 (8 PTS)")
+    heave = ("PT00M00.10S", "Heave", 0, 0, "", "ROCKETS Heave")
+    block = ("PT00M00.10S", "", 0, 0, "", "Castle BLOCK (1 BLK)")
+    want = pl.col("is_block") == True
+    row = _v3_rows([castle, heave, block]).filter(want).select("person_id", "team_id", "player_name").rows()
+    assert row == [(1642264, sas, "Castle")]
+    # two players of that name in the game: no way to tell, so the row stays as the feed sent it
+    other = ("PT00M02.00S", "Free Throw", hou, 1, "Castle", "Castle Free Throw 1 of 1 (1 PTS)")
+    row = _v3_rows([castle, other, heave, block]).filter(want).select("person_id", "team_id", "player_name").rows()
+    assert row == [(0, 0, "")]
