@@ -9,6 +9,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from sportsdataverse.errors import SchemaDriftWarning
 from sportsdataverse.golf.golf_espn_parsers import (
     GOLF_LEADERBOARD_SCHEMA,
     parse_golf_leaderboard,
@@ -22,11 +23,11 @@ def _load(league: str, endpoint: str) -> dict:
     return json.loads((FIXTURES / league / "site-v2" / f"{endpoint}.json").read_text(encoding="utf-8"))
 
 
-def test_leaderboard_one_row_per_player_with_string_ids():
+def test_leaderboard_one_row_per_player_with_int64_ids():
     df = parse_golf_leaderboard(_load("pga", "leaderboard"))  # 2026 Masters, 91 players
     assert df.height == 91
     assert df.schema == pl.Schema(GOLF_LEADERBOARD_SCHEMA)
-    assert df["event_id"].unique().to_list() == ["401811941"]
+    assert df["event_id"].unique().to_list() == [401811941]
     assert df["player_id"].n_unique() == 91
     assert df["sort_order"].is_sorted()
 
@@ -34,7 +35,7 @@ def test_leaderboard_one_row_per_player_with_string_ids():
 def test_leaderboard_winner_row():
     df = parse_golf_leaderboard(_load("pga", "leaderboard"))
     top = df.row(0, named=True)
-    assert top["player_id"] == "3470"
+    assert top["player_id"] == 3470
     assert top["position"] == "1"
     assert top["player_status"] == "STATUS_FINISH"
     assert top["to_par"] == -12
@@ -73,7 +74,7 @@ def test_scoreboard_field(league, players):
 def test_scoreboard_and_leaderboard_agree_on_scores():
     sb = parse_golf_scoreboard(_load("pga", "scoreboard")).select("player_id", "to_par", "round_1")
     lb = parse_golf_leaderboard(_load("pga", "leaderboard")).select("player_id", "to_par", "round_1")
-    assert sb.schema["player_id"] == lb.schema["player_id"]
+    assert sb.schema["player_id"] == lb.schema["player_id"] == pl.Int64
     joined = sb.join(lb, on="player_id", suffix="_lb")
     assert joined.height == 91
     assert (joined["round_1"] == joined["round_1_lb"]).all()
@@ -95,6 +96,26 @@ def test_return_as_pandas():
     assert isinstance(pdf, pd.DataFrame)
     assert len(pdf) == 91
     assert list(pdf.columns) == list(GOLF_LEADERBOARD_SCHEMA)
+    assert str(pdf["event_id"].dtype) == str(pdf["player_id"].dtype) == "Int64"
+
+
+def test_missing_player_id_is_null_and_stays_an_integer_in_pandas():
+    payload = {"events": [{"id": "9", "competitions": [{"competitors": [{"id": "1", "order": 1}, {"order": 2}]}]}]}
+    df = parse_golf_leaderboard(payload)
+    assert df.schema == pl.Schema(GOLF_LEADERBOARD_SCHEMA)
+    assert df["player_id"].to_list() == [1, None]
+    pdf = parse_golf_leaderboard(payload, return_as_pandas=True)
+    assert str(pdf["player_id"].dtype) == "Int64"
+
+
+def test_text_player_id_is_kept_and_warned():
+    payload = {
+        "events": [{"id": "9", "competitions": [{"competitors": [{"id": "1", "order": 1}, {"id": "a-2", "order": 2}]}]}]
+    }
+    with pytest.warns(SchemaDriftWarning, match="player_id"):
+        df = parse_golf_leaderboard(payload)
+    assert df["player_id"].to_list() == ["1", "a-2"]
+    assert df["event_id"].to_list() == [9, 9]
 
 
 def test_to_par_display_values():
@@ -122,7 +143,7 @@ def test_playoff_line_is_not_a_round():
     row = parse_golf_leaderboard(_player(score="-6", linescores=lines)).row(0, named=True)
     assert row["round_4"] is None
     assert row["total_strokes"] == 210
-    assert (row["event_id"], row["player_id"]) == ("9", "1")
+    assert (row["event_id"], row["player_id"]) == (9, 1)
 
 
 @pytest.mark.parametrize(
@@ -141,7 +162,7 @@ def test_malformed_nodes_are_zero_rows(payload):
 
 def test_malformed_player_fields_never_raise():
     row = parse_golf_leaderboard(_player(athlete="x", status="x", score=None, linescores="x")).row(0, named=True)
-    assert row["player_id"] == "1"
+    assert row["player_id"] == 1
     assert row["player_name"] is None
     assert row["total_strokes"] is None
 
@@ -181,8 +202,8 @@ def test_withdrawal_and_disqualification_are_told_apart_from_a_missed_cut():
     # ... and only the abbreviation separates them
     assert dict(df.group_by("player_status_abbr").len().iter_rows()) == {"F": 51, "CUT": 17, "WD": 1, "DQ": 1}
     woods, spieth = _row(df, "Tiger Woods"), _row(df, "Jordan Spieth")
-    assert (woods["player_id"], woods["player_status_abbr"]) == ("462", "WD")
-    assert (spieth["player_id"], spieth["player_status_abbr"]) == ("5467", "DQ")
+    assert (woods["player_id"], woods["player_status_abbr"]) == (462, "WD")
+    assert (spieth["player_id"], spieth["player_status_abbr"]) == (5467, "DQ")
     # a mid-round withdrawal keeps the partial round's strokes; Woods's row has no thru, so it comes from hole
     assert (woods["round_1"], woods["round_2"], woods["round_3"], woods["thru"]) == (72, 24, None, 6)
     assert (spieth["round_1"], spieth["round_2"], spieth["round_3"], spieth["total_strokes"]) == (66, 73, None, 139)

@@ -3,7 +3,7 @@ kind: dataframe
 description: "Golf: one row per player per event on the scoreboard (position, player status, playoff flag, holes completed, earnings and cup points are null; see the leaderboard)."
 columns:
 - name: event_id
-  type: character
+  type: integer
   description: ''
 - name: event_name
   type: character
@@ -15,7 +15,7 @@ columns:
   type: character
   description: ''
 - name: player_id
-  type: character
+  type: integer
   description: ''
 - name: player_name
   type: character
