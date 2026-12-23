@@ -161,6 +161,12 @@ def test_an_early_end_of_neither_kind_raises(scripts: tuple[ModuleType, ModuleTy
         _season_frame(scripts[0], "wnba", 2025, poss)
 
 
+def test_a_season_the_release_lacks_stops_the_tool(scripts: tuple[ModuleType, ModuleType]) -> None:
+    """The loaders only warn about a missing season; pooling the rest would write a partial table under the usual name."""
+    with pytest.raises(ValueError, match="returned no rows"):
+        _season_frame(scripts[0], "wnba", 2025, _flagged("wnba", 2025).clear())
+
+
 def test_relabel_moves_only_its_rows(scripts: tuple[ModuleType, ModuleType], season: pl.DataFrame) -> None:
     ends = scripts[0]
     assert ends.relabel(season, "today").equals(season)

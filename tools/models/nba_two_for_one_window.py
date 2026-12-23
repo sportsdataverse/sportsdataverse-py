@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
@@ -46,8 +47,8 @@ MID = (120.0, 600.0)
 
 def season_frame(season: int) -> tuple[pl.DataFrame, pl.DataFrame]:
     """The season's window possessions (wide) and its mid-period seconds-to-first-shot sample."""
-    poss = load_nba_stats_possessions([season - 1])  # the loaders take the START year
-    pbp = load_nba_stats_pbp([season - 1])
+    poss = release_season(load_nba_stats_possessions, season - 1)  # the loaders take the START year
+    pbp = release_season(load_nba_stats_pbp, season - 1)
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, window=WIDE).filter(
         (pl.col("game_id").str.slice(2, 1) == "2") & (pl.col("is_garbage_time") == False)  # noqa: E712
     )

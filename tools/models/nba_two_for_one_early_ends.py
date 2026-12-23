@@ -58,6 +58,7 @@ from pathlib import Path
 
 import numpy as np
 import polars as pl
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import (
@@ -94,9 +95,15 @@ SCENARIOS = {
 def season_frame(league: str, season: int) -> pl.DataFrame:
     """Every regular-season possession, with ``group`` set in the window the summary keeps."""
     if league == "nba":  # these loaders take the season's START year, the WNBA ones its year
-        d, sched = load_nba_stats_possessions([season - 1]), load_nba_stats_schedules([season - 1])
+        d, sched = (
+            release_season(load_nba_stats_possessions, season - 1),
+            release_season(load_nba_stats_schedules, season - 1),
+        )
     else:
-        d, sched = load_wnba_stats_possessions([season]), load_wnba_stats_schedules([season])
+        d, sched = (
+            release_season(load_wnba_stats_possessions, season),
+            release_season(load_wnba_stats_schedules, season),
+        )
     if d.schema["game_id"] != sched.schema["game_id"]:
         raise TypeError("game_id dtype differs between possessions and schedule")
     regular = sched.filter(pl.col("season_type") == "regular-season").select("game_id").unique()

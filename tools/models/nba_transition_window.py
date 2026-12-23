@@ -23,6 +23,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import POSSESSION_FLAGS_SCHEMA, add_possession_flags
@@ -47,8 +48,8 @@ def synergy(data: Path, season: int) -> tuple[pl.DataFrame, float, bool]:
 
 
 def season_rows(data: Path, season: int) -> list[dict[str, float]]:
-    poss = load_nba_stats_possessions([season - 1])  # the loaders take the START year
-    pbp = load_nba_stats_pbp([season - 1])
+    poss = release_season(load_nba_stats_possessions, season - 1)  # the loaders take the START year
+    pbp = release_season(load_nba_stats_pbp, season - 1)
     poss = poss.drop(*POSSESSION_FLAGS_SCHEMA, strict=False)
     syn, syn_share, per_game = synergy(data, season)
     out = []

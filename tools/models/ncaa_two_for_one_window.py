@@ -46,12 +46,13 @@ gets only (41, 42], so its flag rests on weaker evidence.
 
 from __future__ import annotations
 
-import sys
+import argparse
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 from nba_two_for_one_window import EXCESS_MIN, MID, pick_floor
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_GO_FLOOR, _after_opponent
@@ -242,9 +243,12 @@ def pro_frame(league: str, season: int) -> pl.DataFrame:
     """A pro season in the same shape: regular season, quarters 1-3, outside garbage time."""
     cols = ["game_id", "period", "change_clock", "first_shot_clock", "is_garbage_time"]
     if league == "nba":  # these loaders take the season's START year, the WNBA ones its year
-        d, s = load_nba_stats_possessions([season - 1]), load_nba_stats_schedules([season - 1])
+        d, s = (
+            release_season(load_nba_stats_possessions, season - 1),
+            release_season(load_nba_stats_schedules, season - 1),
+        )
     else:
-        d, s = load_wnba_stats_possessions([season]), load_wnba_stats_schedules([season])
+        d, s = release_season(load_wnba_stats_possessions, season), release_season(load_wnba_stats_schedules, season)
     d = d.select(cols)
     regular = s.filter(pl.col("season_type") == "regular-season").select("game_id").unique()
     return d.join(regular, on="game_id", how="semi").filter(
@@ -294,4 +298,8 @@ def main(ncaa: Path, pro: bool) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), "--pro" in sys.argv[2:])
+    ap = argparse.ArgumentParser(description="College 2-for-1 floors and windows, from the published play-by-play.")
+    ap.add_argument("ncaa", type=Path, metavar="ncaa_pbp_dir", help="folder of ncaa_{mbb,wbb}_pbp_<season>.parquet")
+    ap.add_argument("--pro", action="store_true", help="add the NBA / WNBA comparison rows, from the releases")
+    args = ap.parse_args()  # also refuses the old second folder, which would otherwise drop the pro rows unnoticed
+    main(args.ncaa, args.pro)

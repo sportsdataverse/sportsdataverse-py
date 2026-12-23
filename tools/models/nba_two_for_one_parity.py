@@ -49,6 +49,7 @@ import sys
 from pathlib import Path
 
 import polars as pl
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_SCHEMA, add_two_for_one_flags
@@ -90,8 +91,8 @@ def theirs(csv: Path) -> pl.DataFrame:
 
 
 def ours() -> pl.DataFrame:
-    poss = load_nba_stats_possessions([SEASON - 1])  # the loaders take the START year
-    pbp = load_nba_stats_pbp([SEASON - 1])
+    poss = release_season(load_nba_stats_possessions, SEASON - 1)  # the loaders take the START year
+    pbp = release_season(load_nba_stats_pbp, SEASON - 1)
     assert (poss["game_id"] == "0022500001").any(), "the 2026 release is not 2025-26"
     f = add_two_for_one_flags(poss.drop(*TWO_FOR_ONE_SCHEMA, strict=False), pbp, rules="strict_window")
     return f.select(

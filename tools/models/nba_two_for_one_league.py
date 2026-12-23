@@ -21,6 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import polars as pl
+from release_season import release_season
 
 from sportsdataverse.nba import load_nba_stats_pbp, load_nba_stats_possessions
 from sportsdataverse.nba.nba_possession_flags import (
@@ -34,8 +35,16 @@ from sportsdataverse.wnba import load_wnba_stats_pbp, load_wnba_stats_possession
 Loader = Callable[[int], pl.DataFrame]
 LEAGUES: dict[str, tuple[Loader, Loader, range]] = {
     # the NBA loaders take the season's START year, the WNBA ones its year
-    "nba": (lambda y: load_nba_stats_possessions([y - 1]), lambda y: load_nba_stats_pbp([y - 1]), range(2016, 2027)),
-    "wnba": (lambda y: load_wnba_stats_possessions([y]), lambda y: load_wnba_stats_pbp([y]), range(2006, 2027)),
+    "nba": (
+        lambda y: release_season(load_nba_stats_possessions, y - 1),
+        lambda y: release_season(load_nba_stats_pbp, y - 1),
+        range(2016, 2027),
+    ),
+    "wnba": (
+        lambda y: release_season(load_wnba_stats_possessions, y),
+        lambda y: release_season(load_wnba_stats_pbp, y),
+        range(2006, 2027),
+    ),
 }
 
 
