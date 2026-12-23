@@ -3451,7 +3451,7 @@ def load_nba_stats_shots(seasons, return_as_pandas: bool = False):
         |score_away     |String |
 
     Note:
-        Through 2009-10 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (22 to 36% of a season's shots; none in the seasons just after). By sub_type 95 to 99.8% of a season's were at the rim; the others are jumpers, hooks and threes with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them.
+        Through 2009-10 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (22 to 36% of a season's shots; none in the seasons just after). By sub_type 97 to 99.8% of a season's were at the rim; the others are jumpers, hooks, threes and a few untyped shots with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1996.

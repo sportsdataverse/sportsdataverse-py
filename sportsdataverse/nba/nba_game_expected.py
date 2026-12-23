@@ -62,6 +62,7 @@ import polars as pl
 from sportsdataverse.mbb.mbb_shot_quality_constants import get_constants
 from sportsdataverse.nba.nba_game_page import _box_season, _ratio, _resolve_league, game_regulation_periods
 from sportsdataverse._common.possessions import TS_FT_WEIGHT
+from sportsdataverse._common.shot_rim import is_unlocated as _is_unlocated
 from sportsdataverse.nba.nba_game_splits import _final_points, _possessions, _split_events
 from sportsdataverse.nba.nba_shot_zones import _CORNER_MIN_ABS_X, add_shot_zones
 
@@ -172,7 +173,12 @@ def _cell_keys(shots: pl.DataFrame) -> pl.DataFrame:
     return shots.with_columns(
         (x / _SQUARE_SIDE + 0.5).floor().cast(pl.Int64).alias("i"),
         (y / _SQUARE_SIDE + 0.5).floor().cast(pl.Int64).alias("j"),
-        ((x.abs() <= _COURT_HALF_WIDTH) & (y >= _COURT_BASELINE_Y) & pl.col("shot_distance").is_not_null())
+        (
+            (x.abs() <= _COURT_HALF_WIDTH)
+            & (y >= _COURT_BASELINE_Y)
+            & pl.col("shot_distance").is_not_null()
+            & ~_is_unlocated(shots.columns)
+        )
         .fill_null(False)
         .alias("_on_court"),
     )

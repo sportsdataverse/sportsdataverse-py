@@ -482,8 +482,9 @@ def reliability(
 
     A :class:`PriorModel` carries one prior, and by default both halves shrink toward it. When that prior was
     built from the season being split, each half has then seen the other's games, and the figure is too high: by
-    0.07 to 0.10 for the NBA's box-prior rating and 0.08 to 0.19 for the WNBA's. Pass ``prior_for`` to build a
-    separate prior from each half's own games. A prior from earlier seasons only needs no ``prior_for``.
+    0.07 to 0.10 for the NBA's box-prior rating and 0.08 to 0.19 for the WNBA's, on average over the test seasons.
+    Pass ``prior_for`` to build a separate prior from each half's own games. A prior from earlier seasons only needs
+    no ``prior_for``.
 
     Args:
         model: A ``RapmModel``, ``RatingsModel`` or ``PriorModel`` instance. It is never changed.

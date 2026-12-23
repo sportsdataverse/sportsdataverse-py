@@ -1,9 +1,9 @@
 """Can college 2-for-1s be flagged? The floor and window method of ``nba_two_for_one_window.py``, on NCAA clocks.
 
-Run (the published ``ncaa_{mbb,wbb}_pbp`` releases in one folder; the optional second folder holds the
-NBA / WNBA releases, ``{nba,wnba}/{possessions,schedules}/parquet``, for the comparison rows)::
+Run (the published ``ncaa_{mbb,wbb}_pbp`` releases in one folder; ``--pro`` adds the NBA / WNBA comparison
+rows, read from the ``{nba,wnba}_stats_{possessions,schedules}`` releases)::
 
-    uv run python tools/models/ncaa_two_for_one_window.py <ncaa_pbp_dir> [<pro_root>]
+    uv run python tools/models/ncaa_two_for_one_window.py <ncaa_pbp_dir> [--pro]
 
 Possessions are built from every play-by-play row (``poss_num``; the possessions release leaves out those
 with an unknown lineup), Division I against Division I, outside garbage time. Only periods before the last
@@ -19,7 +19,7 @@ at 2020, the first season both reset the clock to 20 after an offensive rebound,
 * ``ncaa_two_for_one_window.csv``, two curves in 1-second bins per regime, as in the NBA script:
   ``extra_by_first_shot`` and ``go_by_change`` (``rate``, the ``natural`` rate of an ordinary possession
   with the same time, and ``excess`` = rate minus natural, the hurry; ``excess_near`` is the excess against
-  possessions starting 60-120 s before the period's end). With ``<pro_root>``, the NBA and WNBA too (quarters 1-3).
+  possessions starting 60-120 s before the period's end). With ``--pro``, the NBA and WNBA too (quarters 1-3).
 * ``ncaa_two_for_one_summary.csv``, one row per league, regime and season (null: pooled): clock checks
   (``clock_null``, the share of rows with no readable clock; ``whole_tens``, the share of first shots at 10-109 s whose clock ends in 0, 0.10 when
   nothing is rounded), the ``floor`` (a season row gives that season's own; every ``hurry`` uses the
@@ -53,7 +53,9 @@ import numpy as np
 import polars as pl
 from nba_two_for_one_window import EXCESS_MIN, MID, pick_floor
 
+from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import TWO_FOR_ONE_GO_FLOOR, _after_opponent
+from sportsdataverse.wnba import load_wnba_stats_possessions, load_wnba_stats_schedules
 
 #: (league, regime) -> (ending years, shot clock, last regulation period)
 REGIMES: dict[tuple[str, str], tuple[range, int, int]] = {
@@ -236,20 +238,21 @@ def curve_rows(league: str, regime: str, name: str, curve: pl.DataFrame) -> pl.D
     return curve.filter(pl.col("bin").is_between(10, 90)).select(*head, pl.all())
 
 
-def pro_frame(root: Path, league: str, season: int) -> pl.DataFrame:
+def pro_frame(league: str, season: int) -> pl.DataFrame:
     """A pro season in the same shape: regular season, quarters 1-3, outside garbage time."""
     cols = ["game_id", "period", "change_clock", "first_shot_clock", "is_garbage_time"]
-    d = pl.read_parquet(
-        root / league / "possessions" / "parquet" / f"{league}_possessions_{season}.parquet", columns=cols
-    )
-    s = pl.read_parquet(root / league / "schedules" / "parquet" / f"{league}_schedule_{season}.parquet")
+    if league == "nba":  # these loaders take the season's START year, the WNBA ones its year
+        d, s = load_nba_stats_possessions([season - 1]), load_nba_stats_schedules([season - 1])
+    else:
+        d, s = load_wnba_stats_possessions([season]), load_wnba_stats_schedules([season])
+    d = d.select(cols)
     regular = s.filter(pl.col("season_type") == "regular-season").select("game_id").unique()
     return d.join(regular, on="game_id", how="semi").filter(
         (pl.col("period") < 4) & (pl.col("is_garbage_time") == False)  # noqa: E712
     )
 
 
-def main(ncaa: Path, pro_root: Path | None) -> None:
+def main(ncaa: Path, pro: bool) -> None:
     curves, rows, teams = [], [], []
     for (league, regime), (seasons, shot_clock, last) in REGIMES.items():
         frames, checks = [], []
@@ -275,8 +278,8 @@ def main(ncaa: Path, pro_root: Path | None) -> None:
             recent = pooled.filter(pl.col("season").is_in(list(TEAM_SEASONS)))
             teams.append(team_hurry(recent, floor).select(pl.lit(league).alias("league"), pl.all()))
         print(league, regime, "floor", floor, "window", window_of(go, floor), flush=True)
-    for league in ("nba", "wnba") if pro_root else ():
-        frames = [pro_frame(pro_root, league, s) for s in range(2016, 2027)]
+    for league in ("nba", "wnba") if pro else ():
+        frames = [pro_frame(league, s) for s in range(2016, 2027)]
         pooled = pl.concat(frames)
         go = go_curve(pooled, TWO_FOR_ONE_GO_FLOOR)
         curves.append(curve_rows(league, "24s", "go_by_change", go))
@@ -291,4 +294,4 @@ def main(ncaa: Path, pro_root: Path | None) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), Path(sys.argv[2]) if len(sys.argv) > 2 else None)
+    main(Path(sys.argv[1]), "--pro" in sys.argv[2:])

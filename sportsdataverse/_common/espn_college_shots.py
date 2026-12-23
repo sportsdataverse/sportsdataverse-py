@@ -8,7 +8,8 @@ what ``score_value`` means in 2014:
   (``"Three Point Jump Shot"``), on makes and misses alike.
 * **From 2014** it is what the shot was worth, made or missed, and from partway through 2019-20 the play type no
   longer names the three. Some ``"JumpShot"`` rows from 2023 to 2025 still carry 0 or 1 (a few dozen in 2023, a few
-  thousand a season after that): they could be a two or a three, so they have no value here.
+  thousand a season after that): they could be a two or a three, so they have no value here. So have a few dozen ``"Not Available"``
+  misses a season from 2019 to 2023.
 
 No release covers men's 2003-04 or 2004-05 (seasons 2004 and 2005).
 """

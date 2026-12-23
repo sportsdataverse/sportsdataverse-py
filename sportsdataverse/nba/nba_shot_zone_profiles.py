@@ -16,8 +16,8 @@ release; :mod:`sportsdataverse.wnba.wnba_shot_zone_profiles` binds it.
 * **Unlocated.** NBA seasons through 2009-10 and WNBA seasons through 2010 park a fifth to a third of their
   attempts at exactly ``(0, 0)`` (no location recorded; 5,022 of 27,095 WNBA regular-season attempts in 2010, none
   the season after). Nearly all are dunks, layups and tip-ins by their ``sub_type``: those count at the
-  rim, and without them the 2010 rim share reads half the 2011 one. The others (jumpers, hooks, threes) count in
-  ``fga`` and ``unlocated_fga`` and in no zone (:func:`sportsdataverse._common.shot_rim.is_unlocated`).
+  rim, and without them the 2010 rim share reads about a third of the 2011 one (half in the WNBA). The others
+  (jumpers, hooks, threes, a few with no type) count in ``fga`` and ``unlocated_fga`` and in no zone (:func:`sportsdataverse._common.shot_rim.is_unlocated`).
 * **Assisted.** A make is assisted when its description credits an assist (``"(Green 5 AST)"``).
 """
 

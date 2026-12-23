@@ -5,9 +5,9 @@ The flag (:func:`~sportsdataverse.nba.nba_possession_flags.add_two_for_one_flags
 those that end at or above ``GO_FLOOR`` (an *early end*) into ``went`` would change, and whether the
 data can tell a team that was going from one that was not.
 
-Run (the published releases, one folder per league, ``<root>/{nba,wnba}/{possessions,schedules}/parquet``)::
+Run (reads the published ``{nba,wnba}_stats_{possessions,schedules}`` releases)::
 
-    uv run python tools/models/nba_two_for_one_early_ends.py <root>
+    uv run python tools/models/nba_two_for_one_early_ends.py
 
 Regular seasons, with ``two_for_one_summary``'s filter (no garbage time; period 4 and overtime within
 10 points). Written beside this file as ``nba_two_for_one_early_ends.csv``, long form
@@ -54,17 +54,18 @@ trips held, to 0.90 (0.95), the reverse. The rates above don't settle which one 
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import polars as pl
 
+from sportsdataverse.nba import load_nba_stats_possessions, load_nba_stats_schedules
 from sportsdataverse.nba.nba_possession_flags import (
     TWO_FOR_ONE_GO_FLOOR,
     TWO_FOR_ONE_SHOT_CLOCK,
     two_for_one_summary,
 )
+from sportsdataverse.wnba import load_wnba_stats_possessions, load_wnba_stats_schedules
 
 SEASONS = {"nba": range(1997, 2027), "wnba": range(2006, 2027)}
 POOL = range(2016, 2027)
@@ -90,10 +91,12 @@ SCENARIOS = {
 }
 
 
-def season_frame(root: Path, league: str, season: int) -> pl.DataFrame:
+def season_frame(league: str, season: int) -> pl.DataFrame:
     """Every regular-season possession, with ``group`` set in the window the summary keeps."""
-    d = pl.read_parquet(root / league / "possessions" / "parquet" / f"{league}_possessions_{season}.parquet")
-    sched = pl.read_parquet(root / league / "schedules" / "parquet" / f"{league}_schedule_{season}.parquet")
+    if league == "nba":  # these loaders take the season's START year, the WNBA ones its year
+        d, sched = load_nba_stats_possessions([season - 1]), load_nba_stats_schedules([season - 1])
+    else:
+        d, sched = load_wnba_stats_possessions([season]), load_wnba_stats_schedules([season])
     if d.schema["game_id"] != sched.schema["game_id"]:
         raise TypeError("game_id dtype differs between possessions and schedule")
     regular = sched.filter(pl.col("season_type") == "regular-season").select("game_id").unique()
@@ -360,10 +363,10 @@ def measures(d: pl.DataFrame, w: pl.DataFrame) -> list[tuple]:
     return rows
 
 
-def league_rows(root: Path, league: str) -> list[tuple]:
+def league_rows(league: str) -> list[tuple]:
     out, pool_d, pool_w, teams, noise = [], [], [], [], []
     for season in SEASONS[league]:
-        d = season_frame(root, league, season)
+        d = season_frame(league, season)
         w = expected(d, natural(d, d.filter(pl.col("group").is_not_null())))
         out += [(league, season, *r) for r in measures(d, w)]
         t = team_rows(w)
@@ -390,7 +393,7 @@ def league_rows(root: Path, league: str) -> list[tuple]:
 
 
 if __name__ == "__main__":
-    rows = [r for lg in ("nba", "wnba") for r in league_rows(Path(sys.argv[1]), lg)]
+    rows = [r for lg in ("nba", "wnba") for r in league_rows(lg)]
     schema = {"league": pl.Utf8, "season": pl.Int64, "measure": pl.Utf8, "n": pl.Int64} | dict.fromkeys(
         ("value", "lo", "hi"), pl.Float64
     )

@@ -70,6 +70,27 @@ def legacy_distance_ft(x: str = "x_legacy", y: str = "y_legacy") -> pl.Expr:
     return ((pl.col(x).cast(pl.Float64) ** 2 + pl.col(y).cast(pl.Float64) ** 2).sqrt() / 10.0).fill_nan(None)
 
 
+def stats_season_type(columns: Collection[str]) -> pl.Expr:
+    """The season type of a stats.nba.com / stats.wnba.com row as text (``"2"`` regular season, ``"4"`` playoffs).
+
+    Args:
+        columns: The frame's columns. ``season_type_id`` is read when the file has it (the WNBA shot files do not);
+            otherwise the third digit of ``game_id`` says the same.
+
+    Returns:
+        A Utf8 expression.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse._common.shot_rim import stats_season_type
+            shots.filter(stats_season_type(shots.columns) == "2")
+    """
+    if "season_type_id" in columns:
+        return pl.col("season_type_id").cast(pl.Utf8)
+    return pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1)
+
+
 def is_placeholder(columns: Collection[str] = ("game_id", "x_legacy", "y_legacy")) -> pl.Expr:
     """Whether an attempt sits at the feed's (0, 0) "location not recorded" spot, in a season that used it.
 

@@ -31,6 +31,7 @@ from __future__ import annotations
 import polars as pl
 
 from sportsdataverse._common.shot_rim import shot_distance_ft
+from sportsdataverse._common.shot_rim import stats_season_type as _stats_season_type
 from sportsdataverse.football.usage_box import _standing_scrimmage
 from sportsdataverse.analytics.rolling_windows import _STATS_SEASON_TYPES, _as_id
 
@@ -520,12 +521,8 @@ def shot_attempts(shots: pl.DataFrame, league: str = "nba") -> pl.DataFrame:
     if shots.height == 0:
         return pl.DataFrame(schema=ATTEMPT_SCHEMA)
     distance = shot_distance_ft(shots.columns)
-    if "season_type_id" in shots.columns:
-        season_type = pl.col("season_type_id").cast(pl.Utf8)
-    else:
-        season_type = pl.col("game_id").cast(pl.Utf8).str.zfill(10).str.slice(2, 1)
     made = shots.filter(
-        season_type.is_in(_STATS_SEASON_TYPES)
+        _stats_season_type(shots.columns).is_in(_STATS_SEASON_TYPES)
         & distance.is_not_null()
         & pl.col("shot_result").is_in(["Made", "Missed"])
     )

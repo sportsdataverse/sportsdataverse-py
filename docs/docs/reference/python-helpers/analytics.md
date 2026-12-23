@@ -1190,7 +1190,7 @@ period, then game clock running down, then the provider's row order.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `shots` | `DataFrame` |  | released shots, any number of seasons (project to `SHOT_COLUMNS`). `season` is the asset's key: the ENDING year for the NBA, the calendar year for the WNBA. |
+| `shots` | `DataFrame` |  | released shots, any number of seasons (project to `SHOT_COLUMNS`; the WNBA files lack `season_type_id`, which is then read from `game_id`). `season` is the asset's key: the ENDING year for the NBA, the calendar year for the WNBA. |
 | `game_dates` | `DataFrame` |  | `game_id` (text, `"0022400007"`) and `game_date` (date) for every game in `shots`. |
 
 **Returns**

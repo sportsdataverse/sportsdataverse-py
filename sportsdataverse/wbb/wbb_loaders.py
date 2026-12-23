@@ -1208,7 +1208,7 @@ def load_wbb_shots(seasons, return_as_pandas: bool = False):
         |team_abbrev         |String  |
 
     Note:
-        Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3, except some JumpShot rows of 2023 to 2025 that still read 0 or 1.
+        Through 2013 ESPN records a missed shot with score_value 0, so filtering on score_value 2 or 3 keeps makes only (every season reads 100% shooting); take a miss's value from type_text there. From 2014 a miss carries 2 or 3, except some JumpShot rows of 2023 to 2025 that still read 0 or 1 and a few dozen Not Available rows a season from 2019.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.

@@ -360,6 +360,15 @@ def test_shot_seq_runs_period_then_clock_down(nba_events):
     ]  # PT11M28 made 3, PT09M14 made 2, PT09M00 missed 3, PT06M22 made 3
 
 
+def test_shot_events_reads_a_wnba_file_without_season_type_id():
+    # the WNBA releases carry no season_type_id; game 1022600220 is a regular-season game
+    shots = pl.read_parquet(FIX.parent / "bb_shot_lineups" / "wnba_stats_shots.parquet")
+    assert "season_type_id" not in shots.columns
+    dates = pl.DataFrame({"game_id": ["1022600220"], "game_date": [date(2026, 8, 1)]})
+    counts = dict(shot_events(shots, dates).group_by("window_unit").len().iter_rows())
+    assert counts == {"fga": shots.height, "fg3a": shots.filter(pl.col("shot_value") == 3).height}
+
+
 def test_shot_events_guard_ids_dates_and_empty(nba_shots, nba_dates):
     with pytest.raises(TypeError, match="person_id"):
         shot_events(nba_shots.with_columns(pl.col("person_id").cast(pl.Float64)), nba_dates)
