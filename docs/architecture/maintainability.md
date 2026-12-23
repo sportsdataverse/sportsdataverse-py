@@ -218,8 +218,9 @@ modules, with 762 in the mypy list. Regenerate the inventory at your checkout be
 
 1. Put a real provider response in `tests/fixtures/<provider>/`. Record its provenance and request parameters
    in the fixture README, excluding credentials. Use full responses for dtype checks.
-2. Check the fixture path conventions in `tools/codegen/native_captures.py`. For irregular names, use
-   `native_fixture_map.yaml` or the provider's shared loader when the parser needs request context.
+2. Check the fixture path conventions in `tools/codegen/native_captures.py`. For irregular names, add a line to
+   `native_capture_index.yaml`, or use the provider's shared loader when the parser needs request context.
+   `native_fixture_map.yaml` also makes `generate.py --schemas` rewrite the endpoint's schema.
 3. In a test, inspect `tools.pr_data_diff.build_plan(root)` and assert that the intended parser and fixture
    appear together. A file on disk alone does not establish coverage.
 4. Run the parser against the captured response. Compare values, order, dtypes, nulls and warnings with
