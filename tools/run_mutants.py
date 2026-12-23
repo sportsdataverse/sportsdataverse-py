@@ -50,6 +50,8 @@ nightly run catches that.
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
 import os
 import shlex
 import subprocess
@@ -337,8 +339,25 @@ def report_selection(
     return counts
 
 
+def write_outcomes(
+    path: Path, selected: list[dict[str, Any]], results: list[tuple[dict[str, Any], dict[str, Any], str]]
+) -> None:
+    """Match a deferred ID only to the same registry definition in a later run."""
+    statuses = {r["id"]: result["status"] for r, result, _ in results}
+    entries = [
+        {
+            "id": r["id"],
+            "definition": hashlib.sha256(json.dumps(r, sort_keys=True, default=str).encode()).hexdigest(),
+            "status": statuses.get(r["id"], "untested"),
+        }
+        for r in selected
+    ]
+    path.write_text(json.dumps(entries) + "\n", encoding="utf-8")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--outcomes", type=Path, help="write JSON outcomes including deferred IDs")
     ap.add_argument("--registry", type=Path, default=REGISTRY)
     ap.add_argument("--root", type=Path, default=ROOT, help="source tree the rows' paths are relative to")
     ap.add_argument("--only", help="run the rows with this id, finding or group only")
@@ -448,6 +467,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"{g}: {sum(ks)}/{len(ks)} mutants killed")
 
     report_selection(selected, results)
+    if args.outcomes:
+        write_outcomes(args.outcomes, selected, results)
     fatal = [r["id"] for r, res, v in results if v == "FAIL"]
     killed = sum(res["status"] == "killed" for _, res, _ in results)
     early = sum(v == "killed early" for _, _, v in results)

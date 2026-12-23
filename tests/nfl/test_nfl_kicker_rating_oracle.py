@@ -30,7 +30,8 @@ def test_env_adjusted_calibration_deciles(fg19):
     """Gate: |mean_pred - mean_actual| <= 0.04 per exp_make_prob decile,
     on the HELD-OUT 2019-2023 fixture (n=5321; ~532 attempts per decile).
 
-    Observed at gate time (2026-07-08, 2010-2018 fit): max decile gap 0.0378
+    Observed 2026-12-22 (venue-table altitudes): max decile gap 0.0336; before that
+    2026-07-08, 2010-2018 fit with sea level everywhere but Denver and Glendale: 0.0378
     (single decile near p~0.72; every other decile <= 0.026).  Gate derived
     from the out-of-sample observed value: at n=532 the binomial 2-sigma
     noise band at p~0.72 is ~0.039, and the outlier decile's mean_actual is
@@ -50,6 +51,13 @@ def test_env_adjusted_calibration_deciles(fg19):
     dec = np.arange(len(p))[np.argsort(order)] * 10 // len(p)
     gaps = [abs(p[dec == i].mean() - made[dec == i].mean()) for i in range(10)]
     assert max(gaps) <= 0.04, f"decile gaps {gaps}"
+
+
+def test_the_held_out_kicks_are_scored_at_their_own_stadium(fg19):
+    """Every kick has a stadium in the table, and 177 of them would read another altitude from the home club."""
+    assert fg19["stadium_id"].is_in(list(k.STADIUM_ID_ALTITUDE)).all()
+    moved = (k._altitude_kft(fg19) - k._altitude_kft(fg19.drop("stadium_id"))).abs() > 1e-9
+    assert moved.sum() == 177
 
 
 def test_known_elite_kicker_top_decile(fg19):
@@ -85,3 +93,11 @@ def test_as_of_split_wired_through_rating(fg19):
     assert early.height < kicks.height
     rated = k._kicker_rating_from(early)
     assert rated["fg_att"].sum() == early.filter(pl.col("kicker_player_id").is_not_null()).height
+
+
+def test_altitude_matches_captured_venues() -> None:
+    # All eight misassigned neutral games plus Oakland, Las Vegas, a Super Bowl and Mexico City.
+    kicks = pl.read_csv(FIXTURES / "stadium_altitude_sample.csv")
+    expected = (kicks["elevation_m"] / 0.3048).round(0) / 1000
+    assert k._altitude_kft(kicks).equals(expected)
+    assert k._altitude_kft(kicks.drop("game_id")).ne(expected).sum() == 8

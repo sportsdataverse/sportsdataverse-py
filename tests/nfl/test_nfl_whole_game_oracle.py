@@ -45,7 +45,7 @@ from sportsdataverse.nfl.model_vars import (
 )
 import sportsdataverse.nfl.nfl_fourth_down as nfl_fourth_down
 from sportsdataverse.nfl import NFLPlayProcess
-from sportsdataverse.nfl.nfl_pbp import _touchdown_did_not_stand
+from sportsdataverse.nfl.nfl_pbp import _nfl_rushing_tables, _touchdown_did_not_stand
 from tests.nfl._whole_game import CAPTURES, FIX, load_summary, run
 
 pytestmark = [pytest.mark.whole_game, pytest.mark.xdist_group("nfl_whole_game")]
@@ -1268,3 +1268,18 @@ def test_kickoff_touchback_epa_agrees_with_nflverse(era):
         assert j.select(err.mean()).item() <= _TB_NFLVERSE_MAE[era]
     else:
         assert _bad(j, err <= pl.col("epa").abs() + 0.01, ["play_id", "EPA", "epa"]) == []
+
+
+def test_kneel_only_box_credits_the_carrier_without_an_efficiency_rate() -> None:
+    """Two captured kneels count toward the runner and team, without a designed-rush sample."""
+    plays = run(401671740).plays.filter(pl.col("id").is_in([4016717402433, 4016717404375]))
+    assert plays["text"].to_list() == [
+        "J.Hurts kneels to PHI 20 for -1 yards.",
+        "B.Mayfield kneels to PHI 18 for -1 yards.",
+    ]
+    players, carries = _nfl_rushing_tables(plays)
+    assert carries.select("rusher_player_name", "yds_rushed").rows() == [("J.Hurts", -1), ("B.Mayfield", -1)]
+    assert players.sort("pos_team").select("rusher_player_name", "Car", "Yds", "EPA_per_Play", "SR").rows() == [
+        ("J.Hurts", 1, -1, None, None),
+        ("B.Mayfield", 1, -1, None, None),
+    ]

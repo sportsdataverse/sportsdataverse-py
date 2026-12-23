@@ -19,10 +19,15 @@ on:
   schedule:
     - cron: "0 9 * * *" # Nightly, 09:00 UTC (04:00 ET), after the quality nightly
   workflow_dispatch:
+    inputs:
+      torvik_only:
+        description: Run only the Torvik bundle check, without updating drift issues
+        type: boolean
+        default: false
 permissions:
   contents: read # each job below widens only what it needs
 concurrency:
-  group: live-tests-cron
+  group: ${{ inputs.torvik_only && 'torvik-probe' || 'live-tests-cron' }}
   cancel-in-progress: false
 jobs:
   live:
@@ -56,13 +61,26 @@ jobs:
         run: uv python install 3.13.2
       - name: Install project + extras + dep groups
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2
-      - name: Run live tests
-        id: run-pytest
+      - name: Torvik 2025 ZIP and daily team coverage
+        id: torvik
+        # Run first so an unrelated provider outage cannot exhaust --maxfail.
+        # The next step combines both exit statuses for the drift issue.
+        continue-on-error: ${{ !inputs.torvik_only }}
         env:
           SDV_PY_LIVE_TESTS: "1"
           # Only the single 2025 bundle test enables a proxy, inside its test scope.
           SDV_TORVIK_USER: ${{ secrets.DECODO_USER_NAME }}
           SDV_TORVIK_PASSWORD: ${{ secrets.DECODO_PASSWORD }}
+        run: |
+          set -o pipefail
+          uv run --frozen pytest -q tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 -rA 2>&1 | tee pytest-live.log
+          grep -Fq "1 passed" pytest-live.log
+      - name: Run remaining live tests
+        if: ${{ !inputs.torvik_only }}
+        id: run-pytest
+        env:
+          SDV_PY_LIVE_TESTS: "1"
+          TORVIK_STATUS: ${{ steps.torvik.outcome }}
         # --maxfail=10 keeps the report focused on the first cluster of
         # failures rather than running through 30+ flaky timeouts.
         # tee the output so the next step can grep it for the failure
@@ -72,13 +90,14 @@ jobs:
           # -W default: upstream-data warnings report here; the PR jobs enforce pytest.ini's `error`.
           # A command-line -W outranks pytest.ini's filterwarnings, so the two known kloppy notices
           # (its unclosed spool buffer, see pytest.ini, and its StatsBomb license notice) are re-ignored after it.
-          uv run --frozen pytest --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-live.log
+          uv run --frozen pytest --deselect=tests/mbb/test_mbb_torvik_timemachine.py::test_live_bundle_2025 --maxfail=10 -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee -a pytest-live.log
+          test "$TORVIK_STATUS" = success
       - name: CFB release cards vs the bundle (live)
         # The cfb_model_artifacts release (read by cfbfastR) must carry the boosters, cards and gate
         # records sdv-py bundles. The PR guard compares against a pin; this compares against the
         # release itself, so a publish that moved the release away from the pin fails here, in its
         # own step. Fix: docs/docs/architecture/model-lineage.md, "Publishing a CFB model".
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.torvik_only }}
         env:
           GH_TOKEN: ${{ github.token }} # read only: gh release view / download
         run: |
@@ -86,12 +105,12 @@ jobs:
           uv run --frozen python tools/cfb_release_cards.py check --live | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run example notebooks (nbmake)
         # !cancelled(): run even when the live tests failed, so a drift week still gets the notebook signal.
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !inputs.torvik_only }}
         # The example notebooks hit the same live APIs. Flakiness here shouldn't
         # mask the core live-test drift signal (the tracking issue keys off the
         # live tests), so this leg is informational: continue-on-error with a
         # separate uploaded log. A reproducible notebook break still surfaces here.
-        continue-on-error: true
+        continue-on-error: ${{ !inputs.torvik_only }}
         env:
           SDV_PY_LIVE_TESTS: "1"
           # Optional: when the ODDS_API_KEY repo secret is set, the betting-odds
@@ -103,7 +122,7 @@ jobs:
           set -o pipefail
           uv run --frozen pytest --nbmake examples/notebooks/ -q -rN -W default -W "ignore:Unclosed file <kloppy.infra.io.buffered_stream.BufferedStream:ResourceWarning" -W "ignore::UserWarning:kloppy._providers.statsbomb" 2>&1 | tee pytest-notebooks.log
       - name: Upload notebook execution log
-        if: always()
+        if: ${{ always() && !inputs.torvik_only }}
         uses: actions/upload-artifact@v7
         with:
           name: pytest-notebooks-log
@@ -122,7 +141,7 @@ jobs:
   report:
     name: drift tracking issue
     needs: live
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && !inputs.torvik_only }}
     runs-on: ubuntu-latest
     permissions:
       issues: write # open / update / close the drift tracking issue

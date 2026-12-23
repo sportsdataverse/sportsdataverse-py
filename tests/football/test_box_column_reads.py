@@ -16,7 +16,7 @@ import polars as pl
 import pytest
 from polars.testing import assert_frame_equal
 
-from sportsdataverse.cfb import cfb_pbp
+from sportsdataverse.cfb import _box as cfb_box, cfb_pbp
 from sportsdataverse.football import drive_points, usage_box
 from sportsdataverse.football.box import _team_rush_tables, fill_missing, fill_numbers, group_totals
 from sportsdataverse.nfl import nfl_pbp
@@ -91,17 +91,28 @@ def test_group_totals_names_a_missing_column(games):
 @pytest.mark.parametrize("league", ["cfb", "nfl"])
 def test_no_table_fills_the_whole_frame(games, league, monkeypatch):
     """Every fill a box asks for gets the columns its table reads, never the whole frame."""
-    module = {"cfb": cfb_pbp, "nfl": nfl_pbp}[league]
+    modules = {"cfb": (cfb_pbp, cfb_box), "nfl": (nfl_pbp,)}[league]
     name = {"cfb": "_fill_missing", "nfl": "_fill_numbers"}[league]
-    real, widths = getattr(module, name), []
+    widths = []
 
-    def spy(df):
-        widths.append(len(df.lazy().collect_schema()))
-        return real(df)
+    def track(module):
+        real = getattr(module, name)
+        calls = []
 
-    monkeypatch.setattr(module, name, spy)
+        def spy(df):
+            calls.append(len(df.lazy().collect_schema()))
+            return real(df)
+
+        monkeypatch.setattr(module, name, spy)
+        return calls
+
+    # Patch each import site, including the extracted CFB team and rushing tables.
+    by_module = {module: track(module) for module in modules}
     proc = games[league]
     proc.create_box_score(proc.plays_frame)
+    for module, calls in by_module.items():
+        assert calls, f"no fills observed in {module.__name__}"
+        widths.extend(calls)
     assert len(widths) >= 10, "one fill for each table that asks for it"
     assert max(widths) <= _FILL_WIDTH
 
