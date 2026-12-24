@@ -6329,6 +6329,24 @@
   expected: kill
   note: a unit rated on all-situations RAPM carries its members' power-play time and predicts its 5v5 results half as well.
 
+- id: nhl-unit-ratings-real-lines
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '            if place is not None:'
+  mutant: '            if False:'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_with_positions_a_unit_is_a_real_line_with_all_of_its_xg
+  expected: kill
+  note: without the positions a trio holds defencemen and a tenth of the xG.
+- id: nhl-unit-ratings-four-forwards-are-no-line
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '                if len(ids) > size:'
+  mutant: '                if False:'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_four_forwards_together_are_no_line
+  expected: kill
+  note: four forwards and one defenceman belong to no line, as in nhl_line_games.
 - id: nhl-unit-ratings-time-at-the-unit-strength
   group: pwhl-impact-routing
   finding: ACC-0322

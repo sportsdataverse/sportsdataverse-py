@@ -109182,18 +109182,18 @@ nhl_team_ratings:
   off_rank: Ordinal rank of the team's adj_xgf among the rated teams, where 1 is the highest adjusted xG-for rate. Ties get
     distinct ranks.
 nhl_unit_ratings:
-  on_ice_xga: Expected goals against while the unit was on ice together, at 5v5 unless strength_states says otherwise. Each stint's xG is split evenly across every same-size
-    skater combination on the ice in that stint.
-  on_ice_xgf: Expected goals for while the unit was on ice together, at 5v5 unless strength_states says otherwise. Each stint's xG is split evenly across every same-size
-    skater combination on the ice in that stint.
+  on_ice_xga: 'Expected goals against while the unit was on ice together, at 5v5 unless strength_states says otherwise. With players given it is all of
+    it; without, each stint''s xG is split evenly across every same-size skater combination on the ice.'
+  on_ice_xgf: 'Expected goals for while the unit was on ice together, at 5v5 unless strength_states says otherwise. With players given it is all of
+    it; without, each stint''s xG is split evenly across every same-size skater combination on the ice.'
   on_ice_xgf_pct: 'Share of on-ice expected goals in the unit''s favor, as a 0-1 fraction: on_ice_xgf / (on_ice_xgf + on_ice_xga).
     It is 0.5 when both are zero.'
   summed_rapm: Sum of the unit members' individual xG-based RAPM ratings from the same strength states (5v5 by default), which are per 60 minutes and combine offense and defense.
     Players without a rating count as 0.
   unit_ids: Player ids of the skaters in the unit, sorted ascending and joined with hyphens in "id-id-id" form; three ids for
     forward lines, two for defense pairs.
-  unit_players: Identifier string for the unit's skaters. It is currently built the same way as unit_ids, as sorted player ids
-    joined with hyphens, not player names.
+  unit_players: Last names of the unit's players in the order of unit_ids, joined with hyphens, when players carries names; else the
+    same ids as unit_ids.
   unit_value: Shrinkage-blended unit rating that weights summed_rapm by toi_minutes / (toi_minutes + K) and the team's mean
     summed_rapm by the remainder, so units with little ice time are pulled toward the team average. The table is sorted by this
     value, descending.
