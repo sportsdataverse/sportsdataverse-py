@@ -13172,7 +13172,7 @@
   mutant: "for c in clauses[1:]:"
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py::test_runner_led_row_and_out_after_advance"
   expected: kill
-  note: "A row led by a runner's advance drops that runner from runners_advanced."
+  note: "A row led by a runner's advance counts no run or out for that runner."
 
 - id: bb-bare-initial-substitution
   group: bb-runner-clauses
