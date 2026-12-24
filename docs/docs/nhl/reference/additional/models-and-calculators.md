@@ -424,8 +424,9 @@ interval that set it (a penalty that expired with no event).
 
 Shift-chart id lists do not distinguish position: `home_goalie`/`away_goalie` come
 from the overlapping `scored` events' `home_goalie_id`/`away_goalie_id` (the modal
-value in the interval, or the carried one) and are removed from `home_ids`/`away_ids`.
-A null goalie leaves the id list as it is.
+value in the interval, or the carried one, or the one goalie the chart has on that side).
+No goalie the game's events name stays in `home_ids`/`away_ids`. The NHL play-by-play's own
+line-change rows (`event_type` `CHANGE`) are not read as events.
 
 **Parameters**
 
