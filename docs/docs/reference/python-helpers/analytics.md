@@ -994,7 +994,7 @@ curves.filter((pl.col("metric") == "cmp_pct_by_air_yards") & (pl.col("entity_typ
 
 ### nhl_chain_steps {#nhl_chain_steps}
 
-`nhl_chain_steps(pbp: 'pl.DataFrame', *, teammate_blocks: "Literal['legacy', 'shooter']" = 'legacy') -> 'pl.DataFrame'`
+`nhl_chain_steps(pbp: 'pl.DataFrame', *, teammate_blocks: "Literal['legacy', 'shooter']" = 'shooter') -> 'pl.DataFrame'`
 
 Steps between whistles for the NHL, seen from the team that won the faceoff.
 
@@ -1007,7 +1007,7 @@ Shootouts are left out (a shootout win adds one goal to a final score and none h
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_nhl_pbp_full` rows, in file order. Keep one season type and one attribution convention. |
-| `teammate_blocks` | `Literal['legacy', 'shooter']` | `'legacy'` | Use `"legacy"` for files that credit a teammate block to the opposing team. Pass `"shooter"` when the feed credits it to the shooter's team. Both use `reason="teammate-blocked"`, so the reason alone cannot identify the convention. |
+| `teammate_blocks` | `Literal['legacy', 'shooter']` | `'shooter'` | `"shooter"` (the default) reads files that credit a teammate block to the shooter's team, as the NHL and the release files published from 2026-12-24 on do. Pass `"legacy"` for an older copy, which credits it to the opposing team. Both use `reason="teammate-blocked"`, so the reason alone cannot identify the convention. |
 
 **Returns**
 
