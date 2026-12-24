@@ -1197,7 +1197,21 @@ def test_a_kickoff_is_a_kickoff_whatever_cbs_lists_first(first):
         kick["subplays"] = {"subplay": [{"type": first, "order": "0"}, *kick["subplays"]["subplay"]]}
     summary, _ = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
     row, same = _row(summary, kick["id"]), _row(usual, kick["id"])
-    assert (row["type"]["text"], row["start"]) == (same["type"]["text"], same["start"])
+    assert [row["type"]["text"], row["start"], row["statYardage"]] == [
+        same["type"]["text"],
+        same["start"],
+        same["statYardage"],
+    ]
+
+
+def test_a_flag_listed_before_a_kick_return_leaves_the_return_yards():
+    """CBS files A.Dulin's 27-yard return, with a Titans flag, as penalty, kickoff and return."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _stat_yardage, _subplays
+
+    listed = [("Penalty", "penalty", 5), ("Kickoff", "kickoff", 65), ("KickReturn", "kick_return", 27)]
+    row = {"subplays": {"subplay": [{"type": kind, body: {"yards_on_play": str(n)}} for kind, body, n in listed]}}
+    subplays = _subplays(row)
+    assert _stat_yardage([s["type"] for s in subplays], subplays, "406") == 27
 
 
 def test_a_fumbled_kickoff_run_in_by_the_kicking_club_scores_for_it():
