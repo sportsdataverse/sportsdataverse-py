@@ -32,6 +32,10 @@ and goalie, three `goalie_out_*` columns, and five id columns as integers. No ot
 | `pwhl_schedule_2025_slice.parquet` | `pwhl/schedules/parquet/pwhl_schedule_2025.parquet` | 5 | `game_json_url` dropped (an R `glue` extension column) |
 | `game_info_2025_slice.parquet` | `pwhl/game_info/parquet/game_info_2025.parquet` | 5 | all 24 columns |
 | `skater_box_2025_slice.parquet` | `pwhl/skater_box/parquet/skater_box_2025.parquet` | 189 | all 22 columns |
+| `goalie_box_2025_slice.parquet` | `load_pwhl_goalie_boxscores([2025])` | 24 | games 105-109 and 161, player names dropped; read 2026-12-24 |
+| `team_box_2025_slice.parquet` | `load_pwhl_team_boxscores([2025])` | 12 | games 105-109 and 161; read 2026-12-24 |
+| `penalty_shot_pbp.parquet` | `load_pwhl_pbp([2025])` | 186 | game 161, which has a penalty shot (event `penaltyshot`, 16:56 of the first) and overtime; all 107 columns, read 2026-12-24 |
+| `penalty_shot_shifts.parquet` | `load_pwhl_shifts([2025])` | 900 | game 161; all 14 columns, read 2026-12-24 |
 
 Facts the tests rely on, measured on these slices: shift `start_s` / `end_s` are seconds left on
 the period clock; the adapted pbp and shift chart both end at 3600 / 3900 / 3900 / 3600 / 3600 game seconds;

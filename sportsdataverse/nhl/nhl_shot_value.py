@@ -22,7 +22,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nhl.nhl_shot_quality import SHOT_OUTCOMES, _penalty_shot
-from sportsdataverse.nhl.nhl_xg import nhl_xg
+from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -60,8 +60,10 @@ SCORE_VENUE_WEIGHTS: dict[str, dict[str, tuple[float, ...]]] = {
 }
 
 #: Shooting-talent prior per position group: (expected goals of evidence it is worth, its mean).
-#: Fitted by ``tools/fit_nhl_shot_value.py talent`` on 2010-11 to 2024-25, scored on 2025-26.
-TALENT_PRIORS: dict[str, tuple[float, float]] = {"F": (62.0, 0.963), "D": (104.0, 1.008)}
+#: Fitted by ``tools/fit_nhl_shot_value.py talent`` on 2010-11 to 2024-25. On the three seasons held out in turn
+#: (each fit on the ones before it) forwards' own talent beat the average forward's clearly in 2023-24 and 2024-25 and
+#: not quite in 2025-26; defencemen's never did.
+TALENT_PRIORS: dict[str, tuple[float, float]] = {"F": (62.0, 0.965), "D": (109.0, 1.010)}
 
 #: Expected goals of the average rebound shot, what a chance of a rebound is worth to the player who made it.
 #: Fitted by ``tools/fit_nhl_shot_value.py rebounds`` on 2023-24 to 2025-26.
@@ -154,9 +156,10 @@ def _outcomes(p: pl.DataFrame) -> pl.DataFrame:
 def _flurries(p: pl.DataFrame) -> pl.DataFrame:
     """``rid``, ``flurry_id`` and ``unscored`` (chance the flurry had not scored yet) per scored shot.
 
-    A flurry is one team's run of unblocked shots with the puck alive and in the zone: it ends at a
-    whistle, a goal, a penalty shot, a shot by the other team, or any play located outside the attacking zone. It has
-    no time limit, because a team can hold the zone for a minute and still score only once.
+    A flurry is one team's run of unblocked shots with the puck alive and in the zone: it ends at a whistle, a goal, a
+    penalty shot, a shot by the other team, or any other play located outside the attacking zone. The team's own shot
+    from outside it carries on, since what follows is still one chance to score. It has no time limit, because a team
+    can hold the zone for a minute and still score only once.
     """
     g = ["game_id", "period"]
     is_shot = pl.col("event_type").is_in(_UNBLOCKED) & pl.col("xg").is_not_null()
@@ -261,6 +264,7 @@ def nhl_shot_value(
     p = p.with_columns(
         [pl.lit(None, dtype=pl.Utf8).alias(c) for c in ("reason", "secondary_type") if c not in p.columns]
     )
+    p = _named_goalies(p)
     p = p.with_columns([pl.lit(None, dtype=pl.Float64).alias(c) for c in _CHANCES if c not in p.columns])
     ids = ["game_id", "event_id", "season", "period", "game_seconds", "home_skaters", "away_skaters"]
     ids += ["event_player_1_id", "home_goalie_id", "away_goalie_id"]
@@ -290,7 +294,7 @@ def nhl_shot_value(
             is_unblocked=pl.col("event_type") != "BLOCKED_SHOT",
             is_on_goal=pl.col("event_type").is_in(["SHOT", "GOAL"]),
             is_goal=pl.col("event_type") == "GOAL",
-            _five=((pl.col("strength_state") == "5v5") & (pl.col("empty_net").cast(pl.Boolean).fill_null(False).not_())).fill_null(False),
+            _five=((pl.col("strength_state") == "5v5") & (pl.col("empty_net").cast(pl.Boolean).fill_null(False).not_()) & pl.col("_ps").not_()).fill_null(False),
         )
         .join(_flurries(p), on="rid", how="left")
         .join(_outcomes(p), on="rid", how="left")
@@ -357,7 +361,7 @@ def nhl_shot_value_summary(
         polars.DataFrame: one row per group, most xG first.
 
     Raises:
-        ValueError: a ``by`` column is not in ``shots``.
+        ValueError: a ``by`` column is not in ``shots``, or is one of the values summed.
 
     Example:
         Quick start::
@@ -370,6 +374,9 @@ def nhl_shot_value_summary(
     missing = [k for k in keys if k not in shots.columns]
     if not keys or missing:
         raise ValueError(f"by must name one or more columns of the shots frame, not {missing}")
+    summed = [k for k in keys if k in ("xg", "flurry_adjusted_xg", "score_venue_adjusted_xg", "flurry_score_venue_adjusted_xg", "created_xg", *_CHANCES)]  # fmt: skip
+    if summed:
+        raise ValueError(f"{summed} is what gets summed: group by who, where or when instead")
     xg, un = pl.col("xg"), pl.col("is_unblocked")
     bands = [e for d in ("low", "medium", "high") for e in _band(d)]
     outcomes = [
@@ -422,6 +429,17 @@ def _band(d: str) -> list[pl.Expr]:
     ]
 
 
+def _positions(positions: pl.DataFrame) -> pl.DataFrame:
+    """``player_id`` / ``pos`` (F, D or G), one row per player whose position is known."""
+    column = next((c for c in ("position", "position_code") if c in positions.columns), None)
+    if column is None or "player_id" not in positions.columns:
+        raise ValueError("positions needs player_id and position (or the roster loader's position_code)")
+    known = positions.select(pl.col("player_id").cast(pl.Int64), last=pl.col(column).cast(pl.Utf8).str.to_uppercase())
+    last = pl.col("last")
+    pos = pl.when(last == "G").then(pl.lit("G")).when(last.str.ends_with("D")).then(pl.lit("D")).otherwise(pl.lit("F"))
+    return known.drop_nulls().select("player_id", pos=pos).unique("player_id", keep="last", maintain_order=True)
+
+
 def nhl_shooting_talent(
     shots: pl.DataFrame,
     positions: "pl.DataFrame | None" = None,
@@ -433,19 +451,24 @@ def nhl_shooting_talent(
 
     Goals are treated as Poisson with mean ``talent * xg`` and talent as Gamma around the position
     average, so ``talent = (goals + k) / (xg + k / mean)``. ``k`` is how many expected goals of evidence
-    the average is worth (62 for forwards, 104 for defencemen): a season is a fraction of that, so
-    one hot year moves the number little. On 2025-26, a talent built from the seasons before it
-    predicted forwards' goals better than plain xG; for defencemen the gain was not significant.
+    the average is worth (62 for forwards, 109 for defencemen): a season is a fraction of that, so
+    one hot year moves the number little. Checked on seasons it had not seen, a forward's own talent predicted their
+    goals better than the average forward's did in 2023-24 and 2024-25 and about as well in 2025-26. A defenceman's
+    never did, so read theirs as the average.
 
     Args:
         shots: :func:`nhl_shot_value` output, ideally several seasons. Empty-net shots are left out.
-        positions: a frame with ``player_id`` and ``position`` (``"D"`` or ``"LD"`` / ``"RD"`` for defencemen; goalies
-            are dropped; anyone else, or everyone when ``None``, uses the forward average).
+        positions: a frame with ``player_id`` and ``position``, or ``position_code`` as ``load_nhl_rosters`` names it
+            (``"D"``, ``"LD"`` or ``"RD"`` for defencemen; goalies are dropped; anyone else, or everyone when
+            ``None``, uses the forward average).
         priors: ``{"F": (k, mean), "D": (k, mean)}`` to use instead of the fitted NHL ones.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
         polars.DataFrame: one row per shooter, best talent first. ``talent_adjusted_xg`` is ``xg * talent``.
+
+    Raises:
+        ValueError: ``positions`` lacks a column the calculation needs.
 
     Example:
         Quick start::
@@ -469,16 +492,9 @@ def nhl_shooting_talent(
     if positions is None:
         t = t.with_columns(position_group=pl.lit("F"))
     else:
-        who = positions.select(
-            shooter_id=pl.col("player_id").cast(pl.Int64), _pos=pl.col("position").cast(pl.Utf8).str.to_uppercase()
-        ).unique("shooter_id", keep="last")
-        t = (
-            t.join(who, on="shooter_id", how="left")
-            .filter((pl.col("_pos") == "G").fill_null(False).not_())
-            .with_columns(
-                position_group=pl.when(pl.col("_pos").is_in(["D", "LD", "RD"])).then(pl.lit("D")).otherwise(pl.lit("F"))
-            )
-        )
+        who = _positions(positions).rename({"player_id": "shooter_id", "pos": "position_group"})
+        t = t.join(who, on="shooter_id", how="left").with_columns(pl.col("position_group").fill_null("F"))
+        t = t.filter(pl.col("position_group") != "G")
     k = pl.col("position_group").replace_strict({p: v[0] for p, v in use.items()}, return_dtype=pl.Float64)
     mean = pl.col("position_group").replace_strict({p: v[1] for p, v in use.items()}, return_dtype=pl.Float64)
     evidence = pl.col("xg") + k / mean

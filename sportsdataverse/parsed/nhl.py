@@ -388,6 +388,7 @@ from sportsdataverse.nhl import nhl_expected_assists as nhl_expected_assists  # 
 from sportsdataverse.nhl import nhl_faceoff_value as nhl_faceoff_value  # noqa: F401
 from sportsdataverse.nhl import nhl_game_story as nhl_game_story  # noqa: F401
 from sportsdataverse.nhl import nhl_game_total as nhl_game_total  # noqa: F401
+from sportsdataverse.nhl import nhl_goalie_games as nhl_goalie_games  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_gsax as nhl_goalie_gsax  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_saves as nhl_goalie_saves  # noqa: F401
 from sportsdataverse.nhl import nhl_in_game_win_prob as nhl_in_game_win_prob  # noqa: F401
@@ -407,6 +408,7 @@ from sportsdataverse.nhl import nhl_score_distribution as nhl_score_distribution
 from sportsdataverse.nhl import nhl_shooting_talent as nhl_shooting_talent  # noqa: F401
 from sportsdataverse.nhl import nhl_shot_features as nhl_shot_features  # noqa: F401
 from sportsdataverse.nhl import nhl_shot_quality as nhl_shot_quality  # noqa: F401
+from sportsdataverse.nhl import nhl_shot_shift_context as nhl_shot_shift_context  # noqa: F401
 from sportsdataverse.nhl import nhl_shot_value as nhl_shot_value  # noqa: F401
 from sportsdataverse.nhl import nhl_shot_value_summary as nhl_shot_value_summary  # noqa: F401
 from sportsdataverse.nhl import nhl_skater_games as nhl_skater_games  # noqa: F401
@@ -418,6 +420,7 @@ from sportsdataverse.nhl import nhl_stats_rest_component_season as nhl_stats_res
 from sportsdataverse.nhl import nhl_stats_rest_config as nhl_stats_rest_config  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_content_module as nhl_stats_rest_content_module  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_ping as nhl_stats_rest_ping  # noqa: F401
+from sportsdataverse.nhl import nhl_team_games as nhl_team_games  # noqa: F401
 from sportsdataverse.nhl import nhl_team_ratings as nhl_team_ratings  # noqa: F401
 from sportsdataverse.nhl import nhl_team_ratings_history as nhl_team_ratings_history  # noqa: F401
 from sportsdataverse.nhl import nhl_total_goals_distribution as nhl_total_goals_distribution  # noqa: F401
@@ -741,6 +744,7 @@ __all__ = [
     "nhl_faceoff_value",
     "nhl_game_story",
     "nhl_game_total",
+    "nhl_goalie_games",
     "nhl_goalie_gsax",
     "nhl_goalie_leaders",
     "nhl_goalie_saves",
@@ -823,6 +827,7 @@ __all__ = [
     "nhl_shooting_talent",
     "nhl_shot_features",
     "nhl_shot_quality",
+    "nhl_shot_shift_context",
     "nhl_shot_value",
     "nhl_shot_value_summary",
     "nhl_skater_games",
@@ -855,6 +860,7 @@ __all__ = [
     "nhl_stats_rest_team",
     "nhl_stats_rest_team_by_id",
     "nhl_stats_rest_team_report",
+    "nhl_team_games",
     "nhl_team_prospects",
     "nhl_team_ratings",
     "nhl_team_ratings_history",

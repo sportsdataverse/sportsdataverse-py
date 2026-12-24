@@ -770,6 +770,100 @@ out = nhl_expected_assists(pbp)
 out_pwhl = nhl_expected_assists(pwhl_pbp, league="pwhl")
 ```
 
+### nhl_goalie_games {#nhl_goalie_games}
+
+`nhl_goalie_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+
+One row per goalie, game and situation: time in goal, shots and expected goals faced, goals saved.
+
+`situation` is read from the goalie's side: `5v4` means their own team has the power play. Shots into an
+empty net belong to nobody, and neither does a shot the plays name no goalie for.
+
+Every column of `nhl_shot_value_summary` counts what the goalie faced, by danger and by what came next.
+`goals_saved_above_expected` is `xg` less `goals`, unadjusted; `nhl_goalie_gsax` rates goalies from it.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
+| `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
+| `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+one row per goalie, game and situation played, plus `all`. `started` marks the goalie in net when the game began. Games without line changes are absent.
+
+| col_name | type | description |
+|---|---|---|
+| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
+| `game_id` | Int64 | Game id. |
+| `player_id` | Int64 | Player id of the goalie. |
+| `team_abbr` | String | The goalie's team. |
+| `opponent_abbr` | String | The other team. |
+| `is_home` | Boolean | True for the home team. |
+| `started` | Boolean | True for the goalie who was in goal first for the team. |
+| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
+| `ice_time` | Int64 | Seconds in goal. |
+| `goals_saved_above_expected` | Float64 | Expected goals faced less goals allowed. |
+| `saves` | Int64 | Shots on goal faced less goals allowed. |
+| `shot_attempts` | Int64 | Faced in goal: shot attempts, blocked ones included. |
+| `unblocked_attempts` | Int64 | Faced in goal: unblocked attempts: shots on goal, misses and goals. |
+| `shots_on_goal` | Int64 | Faced in goal: shots on goal, goals included. |
+| `goals` | Int64 | Faced in goal: goals. |
+| `xg` | Float64 | Faced in goal: expected goals. |
+| `flurry_adjusted_xg` | Float64 | Faced in goal: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
+| `score_venue_adjusted_xg` | Float64 | Faced in goal: expected goals weighted for the score and venue at 5v5. |
+| `flurry_score_venue_adjusted_xg` | Float64 | Faced in goal: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_attempts` | Float64 | Faced in goal: shot attempts weighted for the score and venue at 5v5. |
+| `score_venue_adjusted_unblocked` | Float64 | Faced in goal: unblocked attempts weighted for the score and venue at 5v5. |
+| `rebound_shots` | Int64 | Faced in goal: unblocked shots that were rebounds. |
+| `rebound_goals` | Int64 | Faced in goal: goals scored on rebounds. |
+| `rebound_xg` | Float64 | Faced in goal: expected goals of the rebound shots. |
+| `low_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg under 0.08. |
+| `low_danger_xg` | Float64 | Faced in goal: expected goals of the low-danger shots. |
+| `low_danger_goals` | Int64 | Faced in goal: goals on low-danger shots. |
+| `medium_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg from 0.08 up to 0.20. |
+| `medium_danger_xg` | Float64 | Faced in goal: expected goals of the medium-danger shots. |
+| `medium_danger_goals` | Int64 | Faced in goal: goals on medium-danger shots. |
+| `high_danger_shots` | Int64 | Faced in goal: unblocked shots with an xg of 0.20 and over. |
+| `high_danger_xg` | Float64 | Faced in goal: expected goals of the high-danger shots. |
+| `high_danger_goals` | Int64 | Faced in goal: goals on high-danger shots. |
+| `rebounds_generated` | Int64 | Faced in goal: shots the same team followed with a rebound shot. |
+| `shots_frozen` | Int64 | Faced in goal: shots the goalie covered within three seconds. |
+| `shots_play_stopped` | Int64 | Faced in goal: shots followed by another whistle within three seconds. |
+| `shots_continued_in_zone` | Int64 | Faced in goal: shots after which play went on in the attacking zone. |
+| `shots_continued_out_of_zone` | Int64 | Faced in goal: shots after which play went on outside the attacking zone. |
+| `x_rebound` | Float64 | Faced in goal: expected rebounds generated. Null when the plays were scored by nhl_xg. |
+| `x_frozen` | Float64 | Faced in goal: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
+| `x_stopped` | Float64 | Faced in goal: expected other whistles. Null when the plays were scored by nhl_xg. |
+| `x_in_zone` | Float64 | Faced in goal: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
+| `x_out_of_zone` | Float64 | Faced in goal: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
+| `x_on_goal` | Float64 | Faced in goal: expected shots on goal. Null when the plays were scored by nhl_xg. |
+| `created_xg` | Float64 | Faced in goal: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
+| `penalties_taken` | Int64 | Penalties the goalie took. |
+| `penalty_minutes` | Int64 | Penalty minutes of the goalie's own penalties. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `pbp` or `shifts` lacks a column the calculation needs. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import load_nhl_pbp_full, nhl_goalie_games, nhl_shot_value
+pbp = load_nhl_pbp_full([2026])
+goalies = nhl_goalie_games(pbp, nhl_shot_value(pbp, xg_scored=True))
+
+# Goals saved above expected this season
+
+whole = goalies.filter(pl.col("situation") == "all")
+whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort("goals_saved_above_expected")
+```
+
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
 `nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
@@ -949,16 +1043,17 @@ Each shooter's finishing talent: goals per expected goal, shrunk to their positi
 
 Goals are treated as Poisson with mean `talent * xg` and talent as Gamma around the position
 average, so `talent = (goals + k) / (xg + k / mean)`. `k` is how many expected goals of evidence
-the average is worth (62 for forwards, 104 for defencemen): a season is a fraction of that, so
-one hot year moves the number little. On 2025-26, a talent built from the seasons before it
-predicted forwards' goals better than plain xG; for defencemen the gain was not significant.
+the average is worth (62 for forwards, 109 for defencemen): a season is a fraction of that, so
+one hot year moves the number little. Checked on seasons it had not seen, a forward's own talent predicted their
+goals better than the average forward's did in 2023-24 and 2024-25 and about as well in 2025-26. A defenceman's
+never did, so read theirs as the average.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `shots` | `DataFrame` |  | `nhl_shot_value` output, ideally several seasons. Empty-net shots are left out. |
-| `positions` | `DataFrame \| None` | `None` | a frame with `player_id` and `position` (`"D"` or `"LD"` / `"RD"` for defencemen; goalies are dropped; anyone else, or everyone when `None`, uses the forward average). |
+| `positions` | `DataFrame \| None` | `None` | a frame with `player_id` and `position`, or `position_code` as `load_nhl_rosters` names it (`"D"`, `"LD"` or `"RD"` for defencemen; goalies are dropped; anyone else, or everyone when `None`, uses the forward average). |
 | `priors` | `dict[str, tuple[float, float]] \| None` | `None` | `{"F": (k, mean), "D": (k, mean)}` to use instead of the fitted NHL ones. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
@@ -977,6 +1072,12 @@ one row per shooter, best talent first. `talent_adjusted_xg` is `xg * talent`.
 | `talent` | Float64 | Goals per expected goal, shrunk toward the average of the position group; 1.1 scores 10% more than expected. |
 | `talent_se` | Float64 | Standard deviation of the talent estimate. |
 | `talent_adjusted_xg` | Float64 | xg times talent. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | `positions` lacks a column the calculation needs. |
 
 **Example**
 

@@ -34,10 +34,16 @@ from sportsdataverse.nhl.nhl_on_ice import nhl_line_games, nhl_skater_games
 from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
 from sportsdataverse.nhl.nhl_shot_value import nhl_shooting_talent, nhl_shot_value
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
+from sportsdataverse.nhl.nhl_team_goalie_games import nhl_goalie_games, nhl_shot_shift_context, nhl_team_games
 from sportsdataverse.nhl.nhl_unit_ratings import nhl_unit_ratings
 from sportsdataverse.nhl.nhl_war import nhl_skater_war
 from sportsdataverse.nhl.nhl_xg import nhl_xg
-from sportsdataverse.pwhl._impact_contract import adapt_pwhl_impact_inputs, adapt_pwhl_pbp, is_hockeytech_pbp
+from sportsdataverse.pwhl._impact_contract import (
+    adapt_pwhl_impact_inputs,
+    adapt_pwhl_pbp,
+    is_hockeytech_pbp,
+    pwhl_goalie_changes,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -53,6 +59,9 @@ __all__ = [
     "pwhl_shooting_talent",
     "pwhl_skater_games",
     "pwhl_line_games",
+    "pwhl_team_games",
+    "pwhl_goalie_games",
+    "pwhl_shot_shift_context",
 ]
 
 # Minimum shift-chart row count before a stint-dependent model is fit; it distinguishes
@@ -428,10 +437,9 @@ def pwhl_skater_games(
     """One row per PWHL skater, game and situation -- shim over :func:`nhl_skater_games`.
 
     Ice time, shifts, goals, assists, hits, blocks, faceoffs and penalty minutes match the league's own box
-    scores (2024-25 and 2025-26: ice time to the second in 98% of player games). The feed has no giveaways or
-    takeaways, so those columns are 0, and no missed shots. Its shift chart leaves goalies out, so six skaters
-    count as ``other`` but a net emptied for a skater the chart never names cannot be seen. The model's outcome
-    columns (``x_rebound`` and the rest) are null.
+    scores (2024-25 and 2025-26: ice time to the second in 96% of player games). The feed has no giveaways or
+    takeaways, so those columns are 0, and no missed shots. Its shift chart leaves goalies out; when a net is empty is
+    read from the play-by-play's goalie changes. The model's outcome columns (``x_rebound`` and the rest) are null.
 
     Args:
         pbp: a ``load_pwhl_pbp`` frame.
@@ -496,6 +504,116 @@ def pwhl_line_games(
     return nhl_line_games(plays, shots, positions, shifts=chart, return_as_pandas=return_as_pandas)
 
 
+def pwhl_team_games(
+    pbp: pl.DataFrame,
+    shifts: pl.DataFrame,
+    *,
+    xg_model: Any = None,
+    return_as_pandas: bool = False,
+) -> "pl.DataFrame | pd.DataFrame":
+    """One row per PWHL team, game and situation -- shim over :func:`nhl_team_games`.
+
+    The feed has no giveaways, takeaways or missed shots: the first two columns are 0, and attempts are shots on
+    goal and blocked shots.
+
+    Args:
+        pbp: a ``load_pwhl_pbp`` frame.
+        shifts: the ``load_pwhl_shifts`` frame of the same games.
+        xg_model: a fitted ``PwhlCoordXGModel``; ``None`` fits one on ``pbp``.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        polars.DataFrame: the schema of :func:`nhl_team_games`, five rows per team and game.
+
+    Raises:
+        ValueError: ``pbp`` is not a HockeyTech frame, or a column the calculation needs is missing.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_team_games
+            teams = pwhl_team_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+            teams.filter(pl.col("situation") == "5v5").group_by("team_abbr").agg(pl.col("for_xg", "against_xg").sum())
+    """
+    plays, chart, shots = _on_ice_inputs(pbp, shifts, xg_model, "pwhl_team_games")
+    return nhl_team_games(plays, shots, shifts=chart, return_as_pandas=return_as_pandas)
+
+
+def pwhl_goalie_games(
+    pbp: pl.DataFrame,
+    shifts: pl.DataFrame,
+    *,
+    xg_model: Any = None,
+    return_as_pandas: bool = False,
+) -> "pl.DataFrame | pd.DataFrame":
+    """One row per PWHL goalie, game and situation -- shim over :func:`nhl_goalie_games`.
+
+    Time in goal comes from the play-by-play's own goalie changes, pulled goalies included, since the league's shift
+    chart leaves goalies out. Goals against and starts match the league's box scores in every game of 2024-25 and
+    2025-26, and time in goal is within a second in 90%. It stops where a game's shift chart does: two of those 235
+    charts miss whole periods.
+
+    Args:
+        pbp: a ``load_pwhl_pbp`` frame.
+        shifts: the ``load_pwhl_shifts`` frame of the same games.
+        xg_model: a fitted ``PwhlCoordXGModel``; ``None`` fits one on ``pbp``.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        polars.DataFrame: the schema of :func:`nhl_goalie_games`.
+
+    Raises:
+        ValueError: ``pbp`` is not a HockeyTech frame, or a column the calculation needs is missing.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts, pwhl_goalie_games
+            goalies = pwhl_goalie_games(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+            goalies.filter(pl.col("situation") == "all").group_by("player_id").agg(pl.col("ice_time", "xg", "goals").sum())
+    """
+    plays, chart, shots = _on_ice_inputs(pbp, shifts, xg_model, "pwhl_goalie_games")
+    return nhl_goalie_games(plays, shots, shifts=chart, return_as_pandas=return_as_pandas)
+
+
+def pwhl_shot_shift_context(
+    pbp: pl.DataFrame,
+    shifts: pl.DataFrame,
+    positions: pl.DataFrame,
+    *,
+    xg_model: Any = None,
+    return_as_pandas: bool = False,
+) -> "pl.DataFrame | pd.DataFrame":
+    """How long both PWHL sides had been on the ice at each shot -- shim over :func:`nhl_shot_shift_context`.
+
+    A short-handed goal frees the penalised player here, the league's own rule. The league's chart has the shooter off
+    the ice at about one shot in nine (2024-25 and 2025-26), and ``shooter_time_on_ice`` is null there.
+
+    Args:
+        pbp: a ``load_pwhl_pbp`` frame.
+        shifts: the ``load_pwhl_shifts`` frame of the same games.
+        positions: a frame with ``player_id`` and ``position``, such as ``load_pwhl_rosters``.
+        xg_model: a fitted ``PwhlCoordXGModel``; ``None`` fits one on ``pbp``.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        polars.DataFrame: the schema of :func:`nhl_shot_shift_context`, one row per shot.
+
+    Raises:
+        ValueError: ``pbp`` is not a HockeyTech frame, or a column the calculation needs is missing.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts, pwhl_shot_shift_context
+            pwhl_shot_shift_context(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_rosters(2025))
+    """
+    plays, chart, shots = _on_ice_inputs(pbp, shifts, xg_model, "pwhl_shot_shift_context")
+    return nhl_shot_shift_context(
+        plays, shots, positions, shifts=chart, league="pwhl", return_as_pandas=return_as_pandas
+    )
+
+
 def _on_ice_inputs(
     pbp: pl.DataFrame, shifts: pl.DataFrame, xg_model: Any, fn_name: str
 ) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
@@ -503,6 +621,9 @@ def _on_ice_inputs(
     if not is_hockeytech_pbp(pbp):
         raise ValueError(f"{fn_name} reads load_pwhl_pbp frames; use the nhl_ function for NHL-shaped plays")
     plays, chart = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=xg_model)
+    chart = pl.concat([chart, pwhl_goalie_changes(pbp)], how="diagonal").sort(
+        "game_id", "game_seconds", maintain_order=True
+    )
     shots = nhl_shot_value(plays, xg_scored=True, league="pwhl")
     assert isinstance(shots, pl.DataFrame)
     return plays, chart, shots

@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_team"
-sidebar_label: "Models and calculators: nhl_shot–nhl_team"
+title: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater"
+sidebar_label: "Models and calculators: nhl_shot–nhl_skater"
 sidebar_position: 8
-description: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_team — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: nhl_shot–nhl_team
+# NHL — additional Python functions — Models and calculators: nhl_shot–nhl_skater
 
 ### nhl_shot_quality {#nhl_shot_quality}
 
@@ -147,6 +147,115 @@ shots = nhl_shot_quality(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
 # Pipeline next step (one line)
 
 shots.group_by("event_team_abbr").agg(pl.col("xg", "x_rebound").sum())
+```
+
+### nhl_shot_shift_context {#nhl_shot_shift_context}
+
+`nhl_shot_shift_context(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+
+How long both sides had been on the ice, and how long their penalties had left, when each shot was taken.
+
+Times are seconds since the player came on. The `*_since_faceoff` twin of each counts from the last faceoff when
+that is later: a player who took a breather through a whistle is fresher than their shift says.
+
+* `shooter_time_on_ice` is the shooter's own.
+* `for_*` / `against_*` are the average, longest and shortest of the shooting and the defending skaters, all
+  together and for `forwards` and `defence` apart.
+* `rest_difference` is the shooting side's average since the faceoff less the defending side's: below zero, the
+  defence is the more tired. `change_difference` compares the two sides' freshest skaters the same way.
+* `for_penalty_length` and `for_penalty_time_left` (and `against_*`) are the seconds of the penalty that side
+  is serving that ends first, 0 when it is serving none. A power-play goal ends a minor, equal penalties called
+  together cancel, and misconducts don't count.
+
+**Describe with these, don't predict with them.** The league edits its shift charts after goals, so who is listed
+at a goal, and since when, already depends on the goal. For that reason no expected-goals model here reads them.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp` | `DataFrame` |  | the `load_nhl_pbp_full`-shaped frame `shots` came from, line changes included. |
+| `shots` | `DataFrame` |  | `nhl_shot_value` output for the same games. |
+| `positions` | `DataFrame` |  | a frame with `player_id` and `position` or `position_code`, as in `nhl_line_games`. |
+| `shifts` | `DataFrame \| None` | `None` | line changes for plays that carry none, as in `nhl_skater_games`. |
+| `league` | `str` | `'nhl'` | `"pwhl"` ends a minor at a short-handed goal too, that league's own rule. |
+| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+one row per shot of `shots` in a game with line changes, keyed by `game_id` and `event_id`. Times are null where the chart names nobody.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | Int64 | Game id. |
+| `event_id` | Int64 | Event id of the shot. |
+| `shooter_time_on_ice` | Int64 | Seconds since the shooter came on; null when the shift chart lacks them. |
+| `time_since_faceoff` | Int64 | Seconds since the last faceoff. |
+| `for_forwards` | Int64 | Forwards the shooting side had on the ice. |
+| `for_defence` | Int64 | Defenders the shooting side had on the ice. |
+| `against_forwards` | Int64 | Forwards the defending side had on the ice. |
+| `against_defence` | Int64 | Defenders the defending side had on the ice. |
+| `for_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the shooting side's skaters. |
+| `for_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the shooting side's skaters. |
+| `for_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the shooting side's skaters. |
+| `for_forwards_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the shooting side's forwards. |
+| `for_forwards_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the shooting side's forwards. |
+| `for_forwards_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the shooting side's forwards. |
+| `for_defence_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the shooting side's defenders. |
+| `for_defence_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the shooting side's defenders. |
+| `for_defence_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the shooting side's defenders. |
+| `against_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the defending side's skaters. |
+| `against_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the defending side's skaters. |
+| `against_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the defending side's skaters. |
+| `against_forwards_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the defending side's forwards. |
+| `against_forwards_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the defending side's forwards. |
+| `against_forwards_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the defending side's forwards. |
+| `against_defence_average_time_on_ice` | Float64 | Average time on the ice, in seconds, of the defending side's defenders. |
+| `against_defence_max_time_on_ice` | Int64 | Longest time on the ice, in seconds, of the defending side's defenders. |
+| `against_defence_min_time_on_ice` | Int64 | Shortest time on the ice, in seconds, of the defending side's defenders. |
+| `shooter_time_on_ice_since_faceoff` | Int64 | Seconds since the shooter came on, or since the last faceoff when that is later. |
+| `for_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the shooting side's skaters, counted from the last faceoff when that is later. |
+| `for_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the shooting side's skaters, counted from the last faceoff when that is later. |
+| `for_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the shooting side's skaters, counted from the last faceoff when that is later. |
+| `for_forwards_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the shooting side's forwards, counted from the last faceoff when that is later. |
+| `for_forwards_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the shooting side's forwards, counted from the last faceoff when that is later. |
+| `for_forwards_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the shooting side's forwards, counted from the last faceoff when that is later. |
+| `for_defence_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the shooting side's defenders, counted from the last faceoff when that is later. |
+| `for_defence_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the shooting side's defenders, counted from the last faceoff when that is later. |
+| `for_defence_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the shooting side's defenders, counted from the last faceoff when that is later. |
+| `against_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the defending side's skaters, counted from the last faceoff when that is later. |
+| `against_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the defending side's skaters, counted from the last faceoff when that is later. |
+| `against_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the defending side's skaters, counted from the last faceoff when that is later. |
+| `against_forwards_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the defending side's forwards, counted from the last faceoff when that is later. |
+| `against_forwards_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the defending side's forwards, counted from the last faceoff when that is later. |
+| `against_forwards_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the defending side's forwards, counted from the last faceoff when that is later. |
+| `against_defence_average_time_on_ice_since_faceoff` | Float64 | Average time on the ice, in seconds, of the defending side's defenders, counted from the last faceoff when that is later. |
+| `against_defence_max_time_on_ice_since_faceoff` | Int64 | Longest time on the ice, in seconds, of the defending side's defenders, counted from the last faceoff when that is later. |
+| `against_defence_min_time_on_ice_since_faceoff` | Int64 | Shortest time on the ice, in seconds, of the defending side's defenders, counted from the last faceoff when that is later. |
+| `for_penalty_length` | Int64 | Seconds of the shooting side's penalty that ends first; 0 when it is serving none. |
+| `for_penalty_time_left` | Int64 | Seconds left of the shooting side's penalty that ends first; 0 when it is serving none. |
+| `against_penalty_length` | Int64 | Seconds of the defending side's penalty that ends first; 0 when it is serving none. |
+| `against_penalty_time_left` | Int64 | Seconds left of the defending side's penalty that ends first; 0 when it is serving none. |
+| `rest_difference` | Float64 | The shooting side's average time on the ice since the faceoff less the defending side's; below zero, the defence is the more tired. |
+| `change_difference` | Int64 | The time on the ice since the faceoff of the shooting side's freshest skater less that of the defending side's. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | A frame lacks a column the calculation needs. |
+
+**Example**
+
+```python
+from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_rosters, nhl_shot_shift_context, nhl_shot_value
+pbp = load_nhl_pbp_full([2026])
+shots = nhl_shot_value(pbp, xg_scored=True)
+context = nhl_shot_shift_context(pbp, shots, load_nhl_rosters([2026]))
+
+# Join it back to the shots
+
+shots.join(context, on=["game_id", "event_id"], how="left")
 ```
 
 ### nhl_shot_value {#nhl_shot_value}
@@ -302,7 +411,7 @@ one row per group, most xG first.
 
 | Exception | Description |
 |---|---|
-| `ValueError` | A `by` column is not in `shots`. |
+| `ValueError` | A `by` column is not in `shots`, or is one of the values summed. |
 
 **Example**
 
@@ -561,305 +670,4 @@ pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
 rapm = nhl_skater_rapm(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
 print(rapm.sort("xg_rapm", descending=True).head(10))
-```
-
-### nhl_skater_totals {#nhl_skater_totals}
-
-`nhl_skater_totals(games: 'pl.DataFrame', by: "'str | Sequence[str]'" = ('season', 'player_id', 'situation'), *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Sum `nhl_skater_games` over a season or any other grouping, and add the shares.
-
-`games_played` counts games, `ice_time_rank` becomes the average rank, and four pairs of shares say
-how much of the play belonged to the skater's team: `on_ice_*_share` with them on the ice,
-`bench_*_share` with them off it, for shot attempts, unblocked attempts, goals and expected goals.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `games` | `DataFrame` |  | `nhl_skater_games` output, filtered first for one season type if you want one. |
-| `by` | `str \| Sequence[str]` | `('season', 'player_id', 'situation')` | grouping columns. Keep `situation` among them: `all` already contains the other four. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-one row per group, most ice time first.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season as its two years, 20252026 for 2025-26. |
-| `player_id` | Int64 | Player id of the skater. |
-| `situation` | String | all, 5v5, 5v4 (own power play), 4v5 (own penalty kill) or other (any other strength, or an empty net). |
-| `games_played` | Int64 | Games with ice time in the situation. |
-| `ice_time` | Int64 | Seconds on the ice. |
-| `bench_time` | Int64 | Seconds the team played in this situation without the skater. |
-| `ice_time_rank` | Float64 | Average rank of the ice time within the team, 1 for the most. |
-| `game_score` | Float64 | Game Score added up over the games; null outside `all`. |
-| `on_ice_attempt_share` | Float64 | Share of both teams' shot attempts that were the skater's team's, with the skater on the ice. |
-| `on_ice_unblocked_share` | Float64 | Share of both teams' unblocked attempts that were the skater's team's, with the skater on the ice. |
-| `on_ice_goal_share` | Float64 | Share of both teams' goals that were the skater's team's, with the skater on the ice. |
-| `on_ice_xg_share` | Float64 | Share of both teams' expected goals that were the skater's team's, with the skater on the ice. |
-| `bench_attempt_share` | Float64 | Share of both teams' shot attempts that were the skater's team's, with the skater off the ice. |
-| `bench_unblocked_share` | Float64 | Share of both teams' unblocked attempts that were the skater's team's, with the skater off the ice. |
-| `bench_goal_share` | Float64 | Share of both teams' goals that were the skater's team's, with the skater off the ice. |
-| `bench_xg_share` | Float64 | Share of both teams' expected goals that were the skater's team's, with the skater off the ice. |
-| `shifts` | Int64 | Shifts begun. |
-| `shift_starts_offensive` | Int64 | Shifts begun on a faceoff in the attacking zone. |
-| `shift_starts_defensive` | Int64 | Shifts begun on a faceoff in the defensive zone. |
-| `shift_starts_neutral` | Int64 | Shifts begun on a faceoff in the neutral zone. |
-| `shift_starts_fly` | Int64 | Shifts begun on a change on the fly. |
-| `shift_ends_offensive` | Int64 | Shifts ended on a faceoff in the attacking zone. |
-| `shift_ends_defensive` | Int64 | Shifts ended on a faceoff in the defensive zone. |
-| `shift_ends_neutral` | Int64 | Shifts ended on a faceoff in the neutral zone. |
-| `shift_ends_fly` | Int64 | Shifts ended on a change on the fly. |
-| `hits` | Int64 | Hits given. |
-| `takeaways` | Int64 | Takeaways. |
-| `giveaways` | Int64 | Giveaways. |
-| `defensive_zone_giveaways` | Int64 | Giveaways in the own zone. |
-| `faceoffs_won` | Int64 | Faceoffs won. |
-| `faceoffs_lost` | Int64 | Faceoffs lost. |
-| `primary_assists` | Int64 | First assists. |
-| `secondary_assists` | Int64 | Second assists. |
-| `blocks` | Int64 | Opponent shots blocked. |
-| `penalties_taken` | Int64 | Penalties taken. |
-| `penalties_drawn` | Int64 | Penalties drawn. |
-| `penalty_minutes` | Int64 | Minutes of the penalties taken. |
-| `penalty_minutes_drawn` | Int64 | Minutes of the penalties drawn. |
-| `shot_attempts` | Int64 | The skater's own: shot attempts, blocked ones included. |
-| `unblocked_attempts` | Int64 | The skater's own: unblocked attempts: shots on goal, misses and goals. |
-| `shots_on_goal` | Int64 | The skater's own: shots on goal, goals included. |
-| `goals` | Int64 | The skater's own: goals. |
-| `xg` | Float64 | The skater's own: expected goals. |
-| `flurry_adjusted_xg` | Float64 | The skater's own: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
-| `score_venue_adjusted_xg` | Float64 | The skater's own: expected goals weighted for the score and venue at 5v5. |
-| `flurry_score_venue_adjusted_xg` | Float64 | The skater's own: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
-| `score_venue_adjusted_attempts` | Float64 | The skater's own: shot attempts weighted for the score and venue at 5v5. |
-| `score_venue_adjusted_unblocked` | Float64 | The skater's own: unblocked attempts weighted for the score and venue at 5v5. |
-| `rebound_shots` | Int64 | The skater's own: unblocked shots that were rebounds. |
-| `rebound_goals` | Int64 | The skater's own: goals scored on rebounds. |
-| `rebound_xg` | Float64 | The skater's own: expected goals of the rebound shots. |
-| `low_danger_shots` | Int64 | The skater's own: unblocked shots with an xg under 0.08. |
-| `low_danger_xg` | Float64 | The skater's own: expected goals of the low-danger shots. |
-| `low_danger_goals` | Int64 | The skater's own: goals on low-danger shots. |
-| `medium_danger_shots` | Int64 | The skater's own: unblocked shots with an xg from 0.08 up to 0.20. |
-| `medium_danger_xg` | Float64 | The skater's own: expected goals of the medium-danger shots. |
-| `medium_danger_goals` | Int64 | The skater's own: goals on medium-danger shots. |
-| `high_danger_shots` | Int64 | The skater's own: unblocked shots with an xg of 0.20 and over. |
-| `high_danger_xg` | Float64 | The skater's own: expected goals of the high-danger shots. |
-| `high_danger_goals` | Int64 | The skater's own: goals on high-danger shots. |
-| `rebounds_generated` | Int64 | The skater's own: shots the same team followed with a rebound shot. |
-| `shots_frozen` | Int64 | The skater's own: shots the goalie covered within three seconds. |
-| `shots_play_stopped` | Int64 | The skater's own: shots followed by another whistle within three seconds. |
-| `shots_continued_in_zone` | Int64 | The skater's own: shots after which play went on in the attacking zone. |
-| `shots_continued_out_of_zone` | Int64 | The skater's own: shots after which play went on outside the attacking zone. |
-| `x_rebound` | Float64 | The skater's own: expected rebounds generated. Null when the plays were scored by nhl_xg. |
-| `x_frozen` | Float64 | The skater's own: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
-| `x_stopped` | Float64 | The skater's own: expected other whistles. Null when the plays were scored by nhl_xg. |
-| `x_in_zone` | Float64 | The skater's own: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
-| `x_out_of_zone` | Float64 | The skater's own: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
-| `x_on_goal` | Float64 | The skater's own: expected shots on goal. Null when the plays were scored by nhl_xg. |
-| `created_xg` | Float64 | The skater's own: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
-| `on_for_shot_attempts` | Int64 | Skater on the ice, their team: shot attempts, blocked ones included. |
-| `on_for_unblocked_attempts` | Int64 | Skater on the ice, their team: unblocked attempts: shots on goal, misses and goals. |
-| `on_for_shots_on_goal` | Int64 | Skater on the ice, their team: shots on goal, goals included. |
-| `on_for_goals` | Int64 | Skater on the ice, their team: goals. |
-| `on_for_xg` | Float64 | Skater on the ice, their team: expected goals. |
-| `on_for_flurry_adjusted_xg` | Float64 | Skater on the ice, their team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
-| `on_for_score_venue_adjusted_xg` | Float64 | Skater on the ice, their team: expected goals weighted for the score and venue at 5v5. |
-| `on_for_flurry_score_venue_adjusted_xg` | Float64 | Skater on the ice, their team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
-| `on_for_score_venue_adjusted_attempts` | Float64 | Skater on the ice, their team: shot attempts weighted for the score and venue at 5v5. |
-| `on_for_score_venue_adjusted_unblocked` | Float64 | Skater on the ice, their team: unblocked attempts weighted for the score and venue at 5v5. |
-| `on_for_rebound_shots` | Int64 | Skater on the ice, their team: unblocked shots that were rebounds. |
-| `on_for_rebound_goals` | Int64 | Skater on the ice, their team: goals scored on rebounds. |
-| `on_for_rebound_xg` | Float64 | Skater on the ice, their team: expected goals of the rebound shots. |
-| `on_for_low_danger_shots` | Int64 | Skater on the ice, their team: unblocked shots with an xg under 0.08. |
-| `on_for_low_danger_xg` | Float64 | Skater on the ice, their team: expected goals of the low-danger shots. |
-| `on_for_low_danger_goals` | Int64 | Skater on the ice, their team: goals on low-danger shots. |
-| `on_for_medium_danger_shots` | Int64 | Skater on the ice, their team: unblocked shots with an xg from 0.08 up to 0.20. |
-| `on_for_medium_danger_xg` | Float64 | Skater on the ice, their team: expected goals of the medium-danger shots. |
-| `on_for_medium_danger_goals` | Int64 | Skater on the ice, their team: goals on medium-danger shots. |
-| `on_for_high_danger_shots` | Int64 | Skater on the ice, their team: unblocked shots with an xg of 0.20 and over. |
-| `on_for_high_danger_xg` | Float64 | Skater on the ice, their team: expected goals of the high-danger shots. |
-| `on_for_high_danger_goals` | Int64 | Skater on the ice, their team: goals on high-danger shots. |
-| `on_for_rebounds_generated` | Int64 | Skater on the ice, their team: shots the same team followed with a rebound shot. |
-| `on_for_shots_frozen` | Int64 | Skater on the ice, their team: shots the goalie covered within three seconds. |
-| `on_for_shots_play_stopped` | Int64 | Skater on the ice, their team: shots followed by another whistle within three seconds. |
-| `on_for_shots_continued_in_zone` | Int64 | Skater on the ice, their team: shots after which play went on in the attacking zone. |
-| `on_for_shots_continued_out_of_zone` | Int64 | Skater on the ice, their team: shots after which play went on outside the attacking zone. |
-| `on_for_x_rebound` | Float64 | Skater on the ice, their team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
-| `on_for_x_frozen` | Float64 | Skater on the ice, their team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
-| `on_for_x_stopped` | Float64 | Skater on the ice, their team: expected other whistles. Null when the plays were scored by nhl_xg. |
-| `on_for_x_in_zone` | Float64 | Skater on the ice, their team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
-| `on_for_x_out_of_zone` | Float64 | Skater on the ice, their team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
-| `on_for_x_on_goal` | Float64 | Skater on the ice, their team: expected shots on goal. Null when the plays were scored by nhl_xg. |
-| `on_for_created_xg` | Float64 | Skater on the ice, their team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
-| `on_against_shot_attempts` | Int64 | Skater on the ice, the other team: shot attempts, blocked ones included. |
-| `on_against_unblocked_attempts` | Int64 | Skater on the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
-| `on_against_shots_on_goal` | Int64 | Skater on the ice, the other team: shots on goal, goals included. |
-| `on_against_goals` | Int64 | Skater on the ice, the other team: goals. |
-| `on_against_xg` | Float64 | Skater on the ice, the other team: expected goals. |
-| `on_against_flurry_adjusted_xg` | Float64 | Skater on the ice, the other team: expected goals with each shot of a flurry counted only as far as the earlier ones had not scored. |
-| `on_against_score_venue_adjusted_xg` | Float64 | Skater on the ice, the other team: expected goals weighted for the score and venue at 5v5. |
-| `on_against_flurry_score_venue_adjusted_xg` | Float64 | Skater on the ice, the other team: flurry-adjusted expected goals weighted for the score and venue at 5v5. |
-| `on_against_score_venue_adjusted_attempts` | Float64 | Skater on the ice, the other team: shot attempts weighted for the score and venue at 5v5. |
-| `on_against_score_venue_adjusted_unblocked` | Float64 | Skater on the ice, the other team: unblocked attempts weighted for the score and venue at 5v5. |
-| `on_against_rebound_shots` | Int64 | Skater on the ice, the other team: unblocked shots that were rebounds. |
-| `on_against_rebound_goals` | Int64 | Skater on the ice, the other team: goals scored on rebounds. |
-| `on_against_rebound_xg` | Float64 | Skater on the ice, the other team: expected goals of the rebound shots. |
-| `on_against_low_danger_shots` | Int64 | Skater on the ice, the other team: unblocked shots with an xg under 0.08. |
-| `on_against_low_danger_xg` | Float64 | Skater on the ice, the other team: expected goals of the low-danger shots. |
-| `on_against_low_danger_goals` | Int64 | Skater on the ice, the other team: goals on low-danger shots. |
-| `on_against_medium_danger_shots` | Int64 | Skater on the ice, the other team: unblocked shots with an xg from 0.08 up to 0.20. |
-| `on_against_medium_danger_xg` | Float64 | Skater on the ice, the other team: expected goals of the medium-danger shots. |
-| `on_against_medium_danger_goals` | Int64 | Skater on the ice, the other team: goals on medium-danger shots. |
-| `on_against_high_danger_shots` | Int64 | Skater on the ice, the other team: unblocked shots with an xg of 0.20 and over. |
-| `on_against_high_danger_xg` | Float64 | Skater on the ice, the other team: expected goals of the high-danger shots. |
-| `on_against_high_danger_goals` | Int64 | Skater on the ice, the other team: goals on high-danger shots. |
-| `on_against_rebounds_generated` | Int64 | Skater on the ice, the other team: shots the same team followed with a rebound shot. |
-| `on_against_shots_frozen` | Int64 | Skater on the ice, the other team: shots the goalie covered within three seconds. |
-| `on_against_shots_play_stopped` | Int64 | Skater on the ice, the other team: shots followed by another whistle within three seconds. |
-| `on_against_shots_continued_in_zone` | Int64 | Skater on the ice, the other team: shots after which play went on in the attacking zone. |
-| `on_against_shots_continued_out_of_zone` | Int64 | Skater on the ice, the other team: shots after which play went on outside the attacking zone. |
-| `on_against_x_rebound` | Float64 | Skater on the ice, the other team: expected rebounds generated. Null when the plays were scored by nhl_xg. |
-| `on_against_x_frozen` | Float64 | Skater on the ice, the other team: expected shots covered by the goalie. Null when the plays were scored by nhl_xg. |
-| `on_against_x_stopped` | Float64 | Skater on the ice, the other team: expected other whistles. Null when the plays were scored by nhl_xg. |
-| `on_against_x_in_zone` | Float64 | Skater on the ice, the other team: expected shots after which play goes on in the attacking zone. Null when the plays were scored by nhl_xg. |
-| `on_against_x_out_of_zone` | Float64 | Skater on the ice, the other team: expected shots after which play goes on outside it. Null when the plays were scored by nhl_xg. |
-| `on_against_x_on_goal` | Float64 | Skater on the ice, the other team: expected shots on goal. Null when the plays were scored by nhl_xg. |
-| `on_against_created_xg` | Float64 | Skater on the ice, the other team: expected goals made: shots that were not rebounds, plus the expected goals of the rebounds expected from every shot. Null when the plays were scored by nhl_xg. |
-| `after_shift_for_shot_attempts` | Int64 | In the five seconds after the skater changed on the fly, their team: shot attempts, blocked ones included. |
-| `after_shift_for_unblocked_attempts` | Int64 | In the five seconds after the skater changed on the fly, their team: unblocked attempts: shots on goal, misses and goals. |
-| `after_shift_for_xg` | Float64 | In the five seconds after the skater changed on the fly, their team: expected goals. |
-| `after_shift_against_shot_attempts` | Int64 | In the five seconds after the skater changed on the fly, the other team: shot attempts, blocked ones included. |
-| `after_shift_against_unblocked_attempts` | Int64 | In the five seconds after the skater changed on the fly, the other team: unblocked attempts: shots on goal, misses and goals. |
-| `after_shift_against_xg` | Float64 | In the five seconds after the skater changed on the fly, the other team: expected goals. |
-| `bench_for_shot_attempts` | Int64 | Skater off the ice, their team: shot attempts, blocked ones included. |
-| `bench_for_unblocked_attempts` | Int64 | Skater off the ice, their team: unblocked attempts: shots on goal, misses and goals. |
-| `bench_for_goals` | Int64 | Skater off the ice, their team: goals. |
-| `bench_for_xg` | Float64 | Skater off the ice, their team: expected goals. |
-| `bench_against_shot_attempts` | Int64 | Skater off the ice, the other team: shot attempts, blocked ones included. |
-| `bench_against_unblocked_attempts` | Int64 | Skater off the ice, the other team: unblocked attempts: shots on goal, misses and goals. |
-| `bench_against_goals` | Int64 | Skater off the ice, the other team: goals. |
-| `bench_against_xg` | Float64 | Skater off the ice, the other team: expected goals. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | A `by` column is not in `games`, or `situation` is neither grouped nor constant. |
-
-**Example**
-
-```python
-from sportsdataverse.nhl import load_nhl_pbp_full, nhl_shot_value, nhl_skater_games, nhl_skater_totals
-pbp = load_nhl_pbp_full([2026])
-nhl_skater_totals(nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))).head()
-```
-
-### nhl_skater_war {#nhl_skater_war}
-
-`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
-
-Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
-| `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`/`nhl_skater_rapm`/ `nhl_special_teams_value`. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-| `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
-
-**Returns**
-
-`player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. `ev_off`/`ev_def` are `(5v5-only RAPM rate - replacement level) * EV TOI/60`, the replacement level on the RAPM scale (`ImpactConfig.replacement_rapm`), so a league-average skater earns positive EV GAR; `gar` sums every component; `war = gar / goals_per_win`. Empty input returns a zero-row frame with this schema.
-
-No returns table is published for this function: no capture: it runs longer than the capture allows even on 53 games (build_stints makes one eager filter per shift change).
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_war import nhl_skater_war
-pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
-shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
-war = nhl_skater_war(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
-print(war.sort("war", descending=True).head(10))
-```
-
-### nhl_team_ratings {#nhl_team_ratings}
-
-`nhl_team_ratings(seasons: 'Union[int, list[int]]', *, league: 'str' = 'nhl', as_of_date: '_dt.date | None' = None, pbp: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, schedule: 'Union[pl.DataFrame, pd.DataFrame, None]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
-
-Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings.
-
-Loads pbp + schedule for `seasons` (or takes them preloaded), restricts
-to even strength, applies the as-of-date leakage split if requested,
-opponent-adjusts + shrinks both the xG rate (primary) and the
-realized-goal rate (concurrent sanity rating) via
-`adjust_rate_opponent`, and derives off/def/net ranks.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `Union[int, list[int]]` |  | an int or iterable of seasons (end year, e.g. 2024 for 2023-24). Only played regular-season games of these seasons are rated (a scheduled game with no pbp, not yet played or postponed, is left out). Several seasons are pooled into one solve and every row is labeled with the first season; call once per season, or use `nhl_team_ratings_history`, for per-season ratings. |
-| `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- resolves HFA/avg/shrink_k via `sportsdataverse.nhl.nhl_prediction_constants.get_constants`. |
-| `as_of_date` | `date \| None` | `None` | if given, only games strictly before this date are used (the leakage boundary for a predictive backtest). |
-| `pbp` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_pbp_full(seasons)` frame; `None` loads it. Passing it skips the download, so many as-of calls can share one load. |
-| `schedule` | `Union[DataFrame, DataFrame, None]` | `None` | a preloaded `load_nhl_schedules(seasons)` frame; `None` loads it. |
-| `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons return a zero-row frame with the documented schema.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season year (echoed from arg). |
-| `team` | String | Team name. |
-| `adj_xgf` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-for rate of the team. It is the primary offensive rating, where higher is better. |
-| `adj_xga` | Float64 | Opponent-adjusted, shrunk even-strength expected-goals-against rate of the team. It is the primary defensive rating, where lower is better. |
-| `adj_xg_net` | Float64 | Net opponent-adjusted, shrunk even-strength expected-goals rating of the team, combining the for and against xG rates. Higher is better. |
-| `adj_gf` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals scored. It is computed alongside the xG rating as a realized-goal sanity check. |
-| `adj_ga` | Float64 | Opponent-adjusted, shrunk even-strength rate of actual goals allowed. It is computed alongside the xG rating as a realized-goal sanity check, where lower is better. |
-| `games` | Int64 | Games played. |
-| `off_rank` | Int64 | Ordinal rank of the team's adj_xgf among the rated teams, where 1 is the highest adjusted xG-for rate. Ties get distinct ranks. |
-| `def_rank` | Int64 | Ordinal rank of the team's adj_xga among the rated teams, where 1 is the lowest adjusted xG-against rate. Ties get distinct ranks. |
-| `net_rank` | Int64 | Ordinal rank of the team's adj_xg_net among the rated teams, where 1 is the best net xG rating. Ties get distinct ranks. |
-| `net_z` | Float64 | Z-score of the team's adj_xg_net relative to the mean and standard deviation across the rated teams. It is 0.0 when that spread is zero or undefined. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | `league` has no constants. |
-
-**Example**
-
-```python
-import polars as pl
-from sportsdataverse.nhl.nhl_team_ratings import nhl_team_ratings
-
-ratings = nhl_team_ratings(2023)
-print(ratings.sort("net_rank").head())
-
-# As-of-date leakage-safe rating
-
-import datetime as dt
-ratings = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1))
-
-# Several as-of dates from one download
-
-from sportsdataverse.nhl import load_nhl_pbp_full, load_nhl_schedules
-pbp, sched = load_nhl_pbp_full([2023]), load_nhl_schedules([2023])
-jan = nhl_team_ratings(2023, as_of_date=dt.date(2023, 1, 1), pbp=pbp, schedule=sched)
-feb = nhl_team_ratings(2023, as_of_date=dt.date(2023, 2, 1), pbp=pbp, schedule=sched)
-
-# Pipeline next step (one line)
-
-ratings.filter(pl.col("team") == "TOR")
 ```

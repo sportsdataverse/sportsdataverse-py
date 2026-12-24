@@ -69,3 +69,20 @@ def test_nhl_goalie_gsax_on_real_fixture_runs_and_telescopes_correctly():
     assert out.height > 0
     assert out.schema["player_id"] == pl.Int64
     assert abs(out["gsax"].sum() - (out["xga"].sum() - out["ga"].sum())) < 1e-6
+
+
+def test_a_goalie_the_shift_chart_lacks_is_named_by_the_shot():
+    """2025020528: Seattle's goalie has no shift for the last eight minutes, but the league names him on every shot."""
+    pbp = pl.read_parquet(FIX / "shot_value_pbp.parquet").filter(pl.col("game_id") == 2025020528)
+    pbp = pbp.with_columns(home_goalie=pl.lit(None, dtype=pl.Utf8), away_goalie=pl.lit(None, dtype=pl.Utf8))
+    faced = pl.col("event_type").is_in(["SHOT", "GOAL"]) & (pl.col("event_goalie_id") == 8475831)
+    named = pbp.filter(faced).height
+    charted = pbp.filter(faced & (pl.coalesce("home_goalie_id", "away_goalie_id").is_not_null())).filter(
+        (pl.col("home_goalie_id") == 8475831) | (pl.col("away_goalie_id") == 8475831)
+    )
+    assert named == 38 > charted.height
+    out = _attribute_goalie(pbp.filter(faced))
+    assert out["defending_goalie_id"].to_list() == [8475831] * named
+    # files from before the column existed still read the chart alone
+    old = _attribute_goalie(pbp.filter(faced).drop("event_goalie_id"))
+    assert old["defending_goalie_id"].null_count() == named - charted.height

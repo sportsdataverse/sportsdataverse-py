@@ -107,26 +107,29 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [mae](additional/models-and-calculators.md#mae) | Mean absolute error between two arrays. |
 | [nhl_deserve_to_win](additional/models-and-calculators.md#nhl_deserve_to_win) | How often each team would win a game if its shots were taken again, by exact calculation. |
 | [nhl_expected_assists](additional/models-and-calculators.md#nhl_expected_assists) | Per-player expected primary/secondary assists from xG-weighted goal credit. |
+| [nhl_goalie_games](additional/models-and-calculators.md#nhl_goalie_games) | One row per goalie, game and situation: time in goal, shots and expected goals faced, goals saved. |
 | [nhl_goalie_gsax](additional/models-and-calculators.md#nhl_goalie_gsax) | Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`. |
 | [nhl_line_games](additional/models-and-calculators.md#nhl_line_games) | Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game. |
 | [nhl_shooting_talent](additional/models-and-calculators.md#nhl_shooting_talent) | Each shooter's finishing talent: goals per expected goal, shrunk to their position's average. |
 | [nhl_shot_features](additional/models-and-calculators.md#nhl_shot_features) | Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick. |
 | [nhl_shot_quality](additional/models-and-calculators-2.md#nhl_shot_quality) | Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not. |
+| [nhl_shot_shift_context](additional/models-and-calculators-2.md#nhl_shot_shift_context) | How long both sides had been on the ice, and how long their penalties had left, when each shot was taken. |
 | [nhl_shot_value](additional/models-and-calculators-2.md#nhl_shot_value) | One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG. |
 | [nhl_shot_value_summary](additional/models-and-calculators-2.md#nhl_shot_value_summary) | Sum `nhl_shot_value` rows per shooter, team, goalie, game or any other of its columns. |
 | [nhl_skater_games](additional/models-and-calculators-2.md#nhl_skater_games) | One row per skater, game and situation: ice time, shifts, box counts, own and on-ice shot values. |
 | [nhl_skater_rapm](additional/models-and-calculators-2.md#nhl_skater_rapm) | Per-skater xG-based Regularized Adjusted Plus-Minus (RAPM), per 60 minutes. |
-| [nhl_skater_totals](additional/models-and-calculators-2.md#nhl_skater_totals) | Sum `nhl_skater_games` over a season or any other grouping, and add the shares. |
-| [nhl_skater_war](additional/models-and-calculators-2.md#nhl_skater_war) | Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties. |
-| [nhl_team_ratings](additional/models-and-calculators-2.md#nhl_team_ratings) | Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings. |
+| [nhl_skater_totals](additional/models-and-calculators-3.md#nhl_skater_totals) | Sum `nhl_skater_games` over a season or any other grouping, and add the shares. |
+| [nhl_skater_war](additional/models-and-calculators-3.md#nhl_skater_war) | Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties. |
+| [nhl_team_games](additional/models-and-calculators-3.md#nhl_team_games) | One row per team, game and situation: time played, shot values for and against, box counts both ways. |
+| [nhl_team_ratings](additional/models-and-calculators-3.md#nhl_team_ratings) | Opponent-adjusted, shrunk even-strength xG (+ goal) team ratings. |
 | [nhl_team_ratings_history](additional/models-and-calculators-3.md#nhl_team_ratings_history) | The as-of team ratings for every game date of a season, from one load. |
 | [nhl_unit_ratings](additional/models-and-calculators-3.md#nhl_unit_ratings) | Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM. |
 | [nhl_xg](additional/models-and-calculators-3.md#nhl_xg) | Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters. |
 | [prepare_xg_features](additional/models-and-calculators-3.md#prepare_xg_features) | Port of `helper_nhl_prepare_xg_data` -- one row per unblocked shot, model features. |
 | [spearman_corr](additional/models-and-calculators-3.md#spearman_corr) | Spearman rank correlation between two arrays. |
 | [team_fullname_to_abbr](additional/models-and-calculators-3.md#team_fullname_to_abbr) | Map an NHL full team display name to its abbreviation, or `None` if unknown. |
-| [team_game_xg_rates](additional/models-and-calculators-3.md#team_game_xg_rates) | Per-(game, team) even-strength xG-for/against + realized goals. |
-| [weighted_ridge](additional/models-and-calculators-3.md#weighted_ridge) | Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`. |
+| [team_game_xg_rates](additional/models-and-calculators-4.md#team_game_xg_rates) | Per-(game, team) even-strength xG-for/against + realized goals. |
+| [weighted_ridge](additional/models-and-calculators-4.md#weighted_ridge) | Solve the weighted ridge normal equations `(X'WX + lam*I)^-1 X'Wy`. |
 
 ## Analytics
 

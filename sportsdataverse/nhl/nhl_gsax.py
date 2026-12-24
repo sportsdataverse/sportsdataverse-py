@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_xg import nhl_xg
+from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -43,7 +43,8 @@ def _attribute_goalie(scored: pl.DataFrame) -> pl.DataFrame:
     Prefers ``load_nhl_pbp_full``'s own ``home_goalie_id``/``away_goalie_id`` columns
     (the on-ice goalie at that event) over deriving goalie identity from shift-chart
     personnel, per the design spec's Open Item ("prefer a pbp goalie column if
-    ``load_nhl_pbp`` carries one").
+    ``load_nhl_pbp`` carries one"). Where the chart misses the goalie, the one the league
+    names on the shot (``event_goalie_id``) is used.
 
     Args:
         scored: an ``nhl_xg``-scored frame carrying ``event_team_abbr``, ``home_abbr``,
@@ -61,7 +62,7 @@ def _attribute_goalie(scored: pl.DataFrame) -> pl.DataFrame:
             out = _attribute_goalie(scored)
     """
     is_home_shooting = pl.col("event_team_abbr") == pl.col("home_abbr")
-    return scored.with_columns(
+    return _named_goalies(scored).with_columns(
         defending_goalie_id=pl.when(is_home_shooting)
         .then(pl.col("away_goalie_id"))
         .otherwise(pl.col("home_goalie_id"))

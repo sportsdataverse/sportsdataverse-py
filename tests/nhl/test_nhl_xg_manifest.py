@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import sys
 from pathlib import Path
@@ -170,9 +171,7 @@ def test_a_write_that_fails_mid_commit_keeps_the_previous_set(release, monkeypat
 
 def test_the_shot_quality_models_have_their_own_manifest(release):
     """Both model generations share a release and a cache; loading one must never touch the other's files."""
-    from sportsdataverse.nhl import nhl_shot_quality as _  # noqa: F401  (loads the module)
-
-    shot_quality = sys.modules["sportsdataverse.nhl.nhl_shot_quality"]
+    shot_quality = importlib.import_module("sportsdataverse.nhl.nhl_shot_quality")
     with pytest.raises(NoDataError, match="xg_v2_meta.json"):
         shot_quality.load_shot_quality_models()  # not on the release yet: absent, not a failed fetch
     ensure_xg_models()
@@ -185,3 +184,12 @@ def test_the_shot_quality_models_have_their_own_manifest(release):
     assert release.calls == ["xg_v2_meta.json", *shot_quality._BOOSTERS]
     assert {p.name: p.read_bytes() for p in release.dir.iterdir() if p.name in first} == first
     assert {p.name for p in release.dir.iterdir()} == {*first, *files, "xg_v2_meta.json"}
+
+
+def test_a_model_directory_without_the_v2_manifest_says_so(tmp_path):
+    """The boosters alone are not a set: the manifest carries the penalty-shot value."""
+    shot_quality = importlib.import_module("sportsdataverse.nhl.nhl_shot_quality")
+    for fn in shot_quality._BOOSTERS:
+        (tmp_path / fn).write_bytes(b"booster")
+    with pytest.raises(FileNotFoundError, match="xg_v2_meta.json"):
+        shot_quality.load_shot_quality_models(tmp_path)

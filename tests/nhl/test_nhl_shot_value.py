@@ -189,6 +189,8 @@ def test_summary_adds_up_and_keeps_missing_chances_missing(shots: pl.DataFrame) 
     assert (by_team["rebounds_generated"] == by_team["rebound_shots"]).all()
     with pytest.raises(ValueError, match="nope"):
         nhl_shot_value_summary(shots, "nope")
+    with pytest.raises(ValueError, match="gets summed"):
+        nhl_shot_value_summary(shots, ["team_abbr", "created_xg"])
 
 
 def test_talent_is_the_shrunk_ratio(shots: pl.DataFrame) -> None:
@@ -199,6 +201,17 @@ def test_talent_is_the_shrunk_ratio(shots: pl.DataFrame) -> None:
     np.testing.assert_allclose(f["talent"], (f["goals"] + 10.0) / (f["xg"] + 10.0 / 0.9))
     assert t["goals"].sum() == shots.filter(~pl.col("empty_net") & pl.col("xg").is_not_null())["is_goal"].sum()
     assert set(nhl_shooting_talent(shots)["position_group"]) == {"F"}
+
+
+def test_talent_reads_either_name_of_the_position_column(shots: pl.DataFrame) -> None:
+    roster = pl.read_parquet(FIX / "shot_value_players.parquet")
+    named = nhl_shooting_talent(shots, roster.select("player_id", position="position_code"))
+    assert nhl_shooting_talent(shots, roster.select("player_id", "position_code")).equals(named)
+    # a player traded in the season is on two rosters, and is still one shooter
+    twice = pl.concat([roster, roster]).select("player_id", "position_code")
+    assert nhl_shooting_talent(shots, twice).equals(named)
+    with pytest.raises(ValueError, match="position_code"):
+        nhl_shooting_talent(shots, roster.select("player_id"))
 
 
 def test_deserve_to_win_matches_a_simulation(shots: pl.DataFrame) -> None:

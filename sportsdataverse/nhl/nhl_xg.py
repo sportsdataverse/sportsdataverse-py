@@ -192,6 +192,8 @@ def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boo
     if model_dir is not None:
         local = Path(model_dir)
         if all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in boosters):
+            if manifest_name != _XG_MANIFEST and not (local / manifest_name).is_file():
+                raise FileNotFoundError(f"{local} holds the boosters but not {manifest_name}, which goes with them")
             return local
     d = booster_cache_dir(model_dir)
     d.mkdir(parents=True, exist_ok=True)
@@ -560,3 +562,29 @@ def nhl_xg(
         out = out.sort("event_idx")
     out = add_shot_geometry(out, league=league)
     return out.to_pandas(use_pyarrow_extension_array=True) if return_as_pandas else out
+
+
+def _named_goalies(pbp: pl.DataFrame) -> pl.DataFrame:
+    """``home_goalie_id`` / ``away_goalie_id`` with the gaps filled from the goalie the league names on the shot.
+
+    The two columns come from the shift chart, which misses a goalie on up to one shot in a hundred.
+    ``event_goalie_id`` is the league's own answer for a shot on that net. The shootout is left alone: it has no
+    goalies on the ice.
+    """
+    if not {"event_goalie_id", "event_team_abbr", "home_abbr", "home_goalie_id", "away_goalie_id"} <= set(pbp.columns):
+        return pbp
+    faced = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
+    if "period_type" in pbp.columns:
+        faced &= (pl.col("period_type") != "SHOOTOUT").fill_null(True)
+    by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
+    named = pl.col("event_goalie_id").cast(pl.Int64)
+    out = [
+        pl.coalesce(pl.col(c).cast(pl.Int64), pl.when(faced & shot).then(named)).alias(c)
+        for c, shot in (("home_goalie_id", by_home.not_()), ("away_goalie_id", by_home))
+    ]
+    if {"event_goalie_name", "home_goalie", "away_goalie"} <= set(pbp.columns):
+        out += [
+            pl.coalesce(c, pl.when(faced & shot).then("event_goalie_name")).alias(c)
+            for c, shot in (("home_goalie", by_home.not_()), ("away_goalie", by_home))
+        ]
+    return pbp.with_columns(out)

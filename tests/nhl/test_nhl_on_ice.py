@@ -199,3 +199,14 @@ def test_pandas_keeps_whole_numbers(pbp: pl.DataFrame, shots: pl.DataFrame) -> N
     out = nhl_skater_games(pbp, shots, return_as_pandas=True)
     assert str(out["player_id"].dtype).lower().startswith("int")
     assert str(out["ice_time"].dtype).lower().startswith("int")
+
+
+def test_a_penalty_against_the_side_with_an_empty_net_was_not_a_delayed_call() -> None:
+    """2025020003: the Kings already had a sixth skater on when one of them went off. Nothing was pending against
+    the other side, so the call belongs to six on five and not to the five on five a delayed call would mean."""
+    pulled = pl.read_parquet(FIX / "pulled_net_penalty_pbp.parquet")
+    games = nhl_skater_games(pulled, nhl_shot_value(pulled, xg_scored=True))
+    mine = games.filter(pl.col("player_id") == 8482730).select("situation", "penalties_taken", "penalty_minutes")
+    assert {s: (n, m) for s, n, m in mine.iter_rows()} == {
+        "all": (1, 2), "5v5": (0, 0), "5v4": (0, 0), "4v5": (0, 0), "other": (1, 2),
+    }  # fmt: skip

@@ -338,6 +338,28 @@ def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFram
     return pl.DataFrame(keep, schema=work.schema)
 
 
+def pwhl_goalie_changes(pbp: pl.DataFrame) -> pl.DataFrame:
+    """The ``goalie_change`` plays as :data:`IMPACT_SHIFTS_CONTRACT` line changes: who went in goal, who came out.
+
+    ``is_goalie`` marks them, for a goalie who never faced a shot. Not part of :func:`adapt_pwhl_shifts`, whose readers want skaters only.
+    """
+    period, elapsed = _period_clock()
+    out = "goalie_out_id" if "goalie_out_id" in pbp.columns else None
+    return (
+        pbp.filter(pl.col("event") == "goalie_change")
+        .with_columns(_period=period)
+        .select(
+            pl.col("game_id").cast(pl.Int64),
+            period=pl.col("_period"),
+            game_seconds=(pl.col("_period") - 1) * _REGULATION_PERIOD_SECONDS + elapsed,
+            team_abbr=pl.when(pl.col("team_id") == pl.col("home_team_id")).then("home_team").otherwise("away_team"),
+            ids_on=pl.col("goalie_id").cast(pl.Int64).cast(pl.Utf8).fill_null(""),
+            is_goalie=pl.lit(True),
+            ids_off=(pl.lit(None) if out is None else pl.col(out)).cast(pl.Int64).cast(pl.Utf8).fill_null(""),
+        )
+    )
+
+
 def adapt_pwhl_shifts(shifts: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFrame:
     """Fold ``load_pwhl_shifts`` per-player rows into ``load_nhl_shifts``-style CHANGE events.
 
