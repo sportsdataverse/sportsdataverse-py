@@ -53,6 +53,45 @@ def test_rewriting_twice_changes_nothing():
         assert _nfl_wording(once, "TB", "KC", None) == once
 
 
+KEPT = [
+    # a return that ends in a fumble states no spot: the returner stays as Fox names him
+    (
+        "B.Mann punts 51 yards to BAL 13, Center-R.Lovato. T.Wallace returned punt from the BAL 13. T.Wallace FUMBLES, "
+        "forced by K.Ringo. ",
+        "B.Mann punts 51 yards to BAL 13, Center-R.Lovato. T.Wallace returned punt from the BAL 13. "
+        "T.Wallace FUMBLES (K.Ringo). ",
+    ),
+    (
+        "J.Moody kicks 65 yards from SF 35 to the SF End Zone. D.Samuel returns the kickoff. D.Samuel FUMBLES.",
+        "J.Moody kicks 65 yards from SF 35 to end zone. D.Samuel returns the kickoff. D.Samuel FUMBLES.",
+    ),
+    # a tackler with no initial
+    (
+        "B.Gillikin punts 48 yards to NO 4, Center-J.Weeks. R.Shaheed returned punt from the NO 4. Tackled by Finley "
+        "at NO 13.",
+        "B.Gillikin punts 48 yards to NO 4, Center-J.Weeks. R.Shaheed to NO 13 for 9 yards (Finley).",
+    ),
+    # a lower-case particle, a suffix that ends the sentence, a lane with no depth
+    (
+        "B.Purdy rushed left end for 4 yards. Tackled by J.van den Berg at SF 20.",
+        "B.Purdy left end to SF 20 for 4 yards (J.van den Berg).",
+    ),
+    (
+        "J.Bailey punts 40 yards to KC 20, Center-J.Cardona. Fair catch by M.Hardman Jr.",
+        "J.Bailey punts 40 yards to KC 20, Center-J.Cardona, fair catch by M.Hardman Jr.",
+    ),
+    (
+        "B.Purdy steps back to pass. Pass incomplete left intended for G.Kittle.",
+        "B.Purdy pass incomplete left to G.Kittle.",
+    ),
+]
+
+
+@pytest.mark.parametrize(("fox", "want"), KEPT, ids=[k[0][:40] for k in KEPT])
+def test_a_clause_with_nothing_to_restate_keeps_its_names(fox, want):
+    assert _nfl_wording(fox, "SF", "NO", None) == want
+
+
 OLDER = [
     # CBS, weeks 1 to 5 of 2021 (401326127 and others)
     (
@@ -75,6 +114,11 @@ OLDER = [
     (
         "T.Heinicke steps back to pass. T.Heinicke pass incomplete deep left intended for L.Thomas.",
         "T.Heinicke pass incomplete deep left to L.Thomas.",
+    ),
+    (
+        "TWO-POINT CONVERSION ATTEMPT. L.Jackson steps back to pass. Catch made by M.Brown at KC 2. Gain of yards. "
+        "ATTEMPT SUCCEEDS.",
+        "TWO-POINT CONVERSION ATTEMPT. L.Jackson pass to M.Brown is complete. ATTEMPT SUCCEEDS.",
     ),
     (
         "T.Heinicke steps back to pass. T.Heinicke sacked at WSH 14 for -16 yards (A.Ojulari)",

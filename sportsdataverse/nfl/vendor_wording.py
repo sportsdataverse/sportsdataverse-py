@@ -18,18 +18,19 @@ from typing import Any, Dict, Mapping, Match, Optional, Tuple
 
 #: "D.Swift", "A.St. Brown", "K.Van Noy", "T.Etienne Jr."
 _NAME = (
-    # a club code and the next sentence ("Downed by TB. PENALTY on") are not a name
-    r"[A-Z][\w'’-]*\.\s?(?!(?:PENALTY|TOUCHDOWN|SAFETY|FUMBLES|RECOVERED|TWO|Penalty|Tackled|Pushed|Fumble|Downed)\b)"
-    r"(?:(?:St\.|Van|Vander|Von|De|Del|Den|Di|La|Le|Mac) )*[A-Z][\w.'’-]*[\w'’]"
+    # the end of one sentence and the start of the next are not a name: "Downed by TB. PENALTY on",
+    # "Center-R.Lovato. T.Wallace returned", "to the SF End Zone. D.Samuel returns"
+    r"(?<![\w'’])(?<![A-Z]\.)(?!Zone\b)[A-Z][\w'’-]*\.\s?(?!(?:PENALTY|TOUCHDOWN|SAFETY|FUMBLES|RECOVERED|TWO|Penalty|Tackled|Pushed|Fumble|Downed)\b)"
+    r"(?:(?:St\.|[Vv]an|Vander|[Vv]on|[Dd]e|Del|[Dd]en|der|Di|[Ll]a|Le|Mac) )*[A-Z][\w.'’-]*[\w'’]"
     r"(?: (?:Jr|Sr)\b\.?| (?:II|III|IV|V)\b)?"
 )
 _SPOT = r"(?:[A-Z]{2,3} (?:-?\d+|End Zone)|50)"
 _YARDS = r"for (?:(?P<y>-?\d+) )?yards?"
 _GAP = r"(?:up the middle|(?:left|right) (?:end|tackle|guard))"
-_LANE = r"(?:short|deep) (?:left|middle|right)"
+_LANE = r"(?:(?:short|deep) )?(?:left|middle|right)"
 #: How the play ended, as Fox's own second sentence. The tacklers may be missing.
 _STOP = (
-    rf"(?: (?P<how>Tackled by|Pushed out of bounds by) (?:(?P<by>{_NAME}(?:[;,] {_NAME})*)|[A-Z]{{2,3}})? ?at (?P<spot>{_SPOT})\."
+    rf"(?: (?P<how>Tackled by|Pushed out of bounds by) (?:(?P<by>{_NAME}(?:[;,] {_NAME})*|[A-Z][a-z]+)|[A-Z]{{2,3}})? ?at (?P<spot>{_SPOT})\."
     rf"| {_NAME} (?P<ob>ran out of bounds)\.)?"
 )
 _SCORE = r"(?P<td> TOUCHDOWN\.)?"
@@ -86,6 +87,7 @@ _OLD_CATCH_RE = re.compile(
     rf"(?P<head>{_NAME} pass(?: {_LANE})? complete) to {_SPOT}\. "
     rf"Catch made by (?P<r>{_NAME}) at {_SPOT}\. Gain of (?P<y>-?\d+ )?yards?\."
 )
+_OLD_TRY_CATCH_RE = re.compile(rf"(?P<head>Catch made by {_NAME}) at {_SPOT}\. Gain of yards\.")
 _OLD_THROW_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. (?P=p) (?P<what>pass incomplete|sacked at)\b")
 _OLD_TACKLERS_RE = re.compile(rf"(?P<how>Tackled by |Pushed out of bounds by )(?P<by>{_NAME}(?:[;,]? {_NAME})+) at ")
 _OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'’-]*\.[A-Z])")
@@ -125,6 +127,8 @@ def _run_back(m: Match[str], start: str, club: str) -> str:
     if m.group("td"):
         return f" {name} for {100 - _from_own_goal(start, club)} yards, TOUCHDOWN."
     if not m.group("how"):
+        if m.re in (_KICK_RETURN_RE, _PUNT_RETURN_RE) and not where:
+            return m.group(0)  # it ended in a fumble or a lateral, with no spot: keep the returner as Fox names him
         return f" {name}{where}." if where else ""
     if not by and m.group("spot") == start and m.re not in (_KICK_RETURN_RE, _PUNT_RETURN_RE):
         return ""  # "Tackled by at NO 23" beside "RECOVERED ... at NO 23": nobody ran and nobody tackled
@@ -195,7 +199,9 @@ def _nfl_wording(text: str, offense: str, defense: str, stat_yardage: Any = None
     text = _INCOMPLETE_RE.sub(incomplete, text)
     text = _SACK_RE.sub(sack, text)
     text = _PICK_RE.sub(pick, text)
-    text = _LATERAL_RE.sub(lambda m: gain(m, f"Lateral to {m.group('r')} to {_spot(m.group('to'))}"), text)
+    text = _LATERAL_RE.sub(
+        lambda m: gain(m, f"Lateral to {m.group('r')}" + ("" if _stop(m)[0] else f" to {_spot(m.group('to'))}")), text
+    )
     if stat_yardage is not None:
         kneel = f"for {int(stat_yardage)} yards"
         text = _KNEEL_RE.sub(lambda m: f"{m.group('p')} kneels to {m.group('spot')} {kneel}.", text)
@@ -220,7 +226,7 @@ def _nfl_wording(text: str, offense: str, defense: str, stat_yardage: Any = None
         text = _PUNT_OUT_RE.sub(", out of bounds.", text, count=1)
     text = _FUMBLE_RE.sub(fumble, text)
     text = _MUFF_RE.sub(muff, text)
-    return _TRY_RESULT_RE.sub(r"ATTEMPT \1", text)
+    return _TRY_RESULT_RE.sub(r"ATTEMPT \1", text).replace("r..", "r.")  # "fair catch by M.Hardman Jr.."
 
 
 def _current_form(text: str) -> str:
@@ -233,6 +239,7 @@ def _current_form(text: str) -> str:
     text = _OLD_TD_RE.sub(" TOUCHDOWN.", text)
     text = _OLD_RUN_RE.sub(_old_run, text)
     text = _OLD_CATCH_RE.sub(r"\g<head>. Catch made by \g<r> for \g<y>yards.", text)
+    text = _OLD_TRY_CATCH_RE.sub(r"\g<head> for yards.", text)
     text = _OLD_THROW_RE.sub(lambda m: f"{m.group('p')} steps back to pass. {m.group('what').capitalize()}", text)
     return _OLD_TACKLERS_RE.sub(lambda m: m.group("how") + _OLD_NAMES_RE.sub("; ", m.group("by")) + " at ", text)
 
