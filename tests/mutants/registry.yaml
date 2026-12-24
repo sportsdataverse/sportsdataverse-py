@@ -6062,7 +6062,7 @@
   file: sportsdataverse/nhl/nhl_war.py
   snippet: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).drop_nulls("player_id").fill_null(0)'
   mutant: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).fill_null(0)'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
+  test: tests/pwhl/test_pwhl_player_impact_real.py::test_an_unnamed_faceoff_taker_is_not_a_player
   expected: kill
   note: an unnamed faceoff side groups under a null id that fill_null turned into a phantom player 0.
 

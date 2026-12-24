@@ -190,6 +190,18 @@ def test_skater_war_faceoffs_and_penalties_match_the_feed(pbp, shifts):
     ).is_empty()
 
 
+def test_an_unnamed_faceoff_taker_is_not_a_player(pbp, shifts):
+    """Plays parsed before the away taker was read have no ``player_two_id`` on a faceoff."""
+    old = pbp.with_columns(player_two_id=pl.when(pl.col("event") != "faceoff").then(pl.col("player_two_id")))
+    assert old.filter(pl.col("event") == "faceoff")["player_two_id"].is_null().all()
+
+    ids = pwhl_skater_war(old, shifts, model_dir=MODELS)["player_id"]
+
+    assert ids.len() > 0
+    assert ids.is_null().sum() == 0
+    assert 0 not in ids.to_list()
+
+
 def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
     gsax = pwhl_goalie_gsax(pbp, shifts, model_dir=MODELS)
 
