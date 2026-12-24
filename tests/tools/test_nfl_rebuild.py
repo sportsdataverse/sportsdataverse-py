@@ -77,3 +77,19 @@ def test_local_git_build_record_reconstructs_stamp_and_pins_punt_exception() -> 
         _stamp({**pins, "sdv_py": "3984a1be"})
     with pytest.raises(ValueError, match="606-play"):
         _stamp({key: value for key, value in pins.items() if key != "punt_sha256"})
+
+
+def test_replaced_candidate_does_not_get_credit_for_previous_rows(tmp_path, monkeypatch):
+    candidate = tmp_path / RELEASE.name
+    candidate.write_bytes(RELEASE.read_bytes())
+    read_parquet = pl.read_parquet
+
+    def replace_after_read(path):
+        rows = read_parquet(path)
+        if path == candidate:
+            candidate.write_bytes((FIXTURES / "nfl_model_pbp_2024.parquet").read_bytes())
+        return rows
+
+    monkeypatch.setattr(pl, "read_parquet", replace_after_read)
+    with pytest.raises(ValueError, match="changed during comparison"):
+        compare(RELEASE, candidate, STAMP)

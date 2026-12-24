@@ -105,6 +105,7 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
     """Compare one rebuilt season against its predecessor and reject stale or mixed inputs."""
     if not stamp:
         raise ValueError("A processing stamp is required")
+    digests = (_sha256(before), _sha256(after))
     left_meta, right_meta = (pl.read_parquet_metadata(p) for p in (before, after))
     if right_meta.get("processing_version") != stamp:
         raise ValueError(f"Candidate is not stamped {stamp}")
@@ -114,12 +115,14 @@ def compare(before: Path, after: Path, stamp: str) -> dict[str, Any]:
     left, right = pl.read_parquet(before), pl.read_parquet(after)
     if any(frame["season"].unique().to_list() != [int(season)] for frame in (left, right)):
         raise ValueError("Missing rows or season values inconsistent with the metadata")
+    if (_sha256(before), _sha256(after)) != digests:
+        raise ValueError("Season file changed during comparison")
     return {
         "after_stamp": stamp,
         "season": int(season),
         "before_stamp": left_meta["processing_version"],
-        "before_sha256": _sha256(before),
-        "after_sha256": _sha256(after),
+        "before_sha256": digests[0],
+        "after_sha256": digests[1],
         "row_counts": [left.height, right.height],
         "plays": play_differences(left, right),
     }
