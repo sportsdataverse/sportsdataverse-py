@@ -174,7 +174,7 @@ df.head()
 
 ### pwhl_unit_ratings {#pwhl_unit_ratings}
 
-`pwhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ⑤ PWHL line/pair ratings -- shim over `nhl_unit_ratings` with `league='pwhl'`.
 

@@ -6030,8 +6030,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: '        work.join(goalies, on=["game_id", "player_id"], how="anti")'
-  mutant: '        work'
+  snippet: '.join(goalies, on=["game_id", "player_id"], how="anti")'
+  mutant: '.join(goalies.head(0), on=["game_id", "player_id"], how="anti")'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_rapm_fits_shift_chart_skaters
   expected: kill
   note: HockeyTech shift charts carry the goalies; without the anti-join they are fit as skaters.

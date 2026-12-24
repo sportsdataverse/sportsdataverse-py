@@ -180,7 +180,7 @@ out["goals"].head()
 
 ### pwhl_goalie_games {#pwhl_goalie_games}
 
-`pwhl_goalie_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_goalie_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per PWHL goalie, game and situation -- shim over `nhl_goalie_games`.
 
@@ -268,7 +268,7 @@ goalies.filter(pl.col("situation") == "all").group_by("player_id").agg(pl.col("i
 
 ### pwhl_goalie_gsax {#pwhl_goalie_gsax}
 
-`pwhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ④ PWHL goalie GSAx -- shim over `nhl_goalie_gsax` with `league='pwhl'`.
 
@@ -376,7 +376,7 @@ df.filter(pl.col("type_formatted") == "Goals").head()
 
 ### pwhl_line_games {#pwhl_line_games}
 
-`pwhl_line_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', positions: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_line_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', positions: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL forward trios and defence pairs at 5v5, per game -- shim over `nhl_line_games`.
 

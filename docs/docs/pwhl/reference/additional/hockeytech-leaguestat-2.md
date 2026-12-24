@@ -110,7 +110,7 @@ print(df.shape)
 
 ### pwhl_shooting_talent {#pwhl_shooting_talent}
 
-`pwhl_shooting_talent(shots: 'pl.DataFrame', positions: "'pl.DataFrame | None'" = None, *, priors: "'dict[str, tuple[float, float]] | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_shooting_talent(shots: 'pl.DataFrame', positions: 'pl.DataFrame | None' = None, *, priors: 'dict[str, tuple[float, float]] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 `nhl_shooting_talent` with priors fitted on the PWHL's own shooters.
 
@@ -148,7 +148,7 @@ pwhl_shooting_talent(pwhl_shot_value(load_pwhl_pbp([2024, 2025, 2026]))).head(10
 
 ### pwhl_shot_shift_context {#pwhl_shot_shift_context}
 
-`pwhl_shot_shift_context(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', positions: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_shot_shift_context(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', positions: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 How long both PWHL sides had been on the ice at each shot -- shim over `nhl_shot_shift_context`.
 
@@ -238,7 +238,7 @@ pwhl_shot_shift_context(load_pwhl_pbp(2025), load_pwhl_shifts(2025), load_pwhl_r
 
 ### pwhl_shot_value {#pwhl_shot_value}
 
-`pwhl_shot_value(pbp: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_shot_value(pbp: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 PWHL shot rows with danger, rebound, outcome, flurry and score-adjusted xG -- shim over `nhl_shot_value`.
 
@@ -318,7 +318,7 @@ nhl_deserve_to_win(shots).head()
 
 ### pwhl_skater_games {#pwhl_skater_games}
 
-`pwhl_skater_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, positions: "'pl.DataFrame | None'" = None, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_skater_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, positions: 'pl.DataFrame | None' = None, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per PWHL skater, game and situation -- shim over `nhl_skater_games`.
 
@@ -514,7 +514,7 @@ nhl_skater_totals(games).head()
 
 ### pwhl_skater_rapm {#pwhl_skater_rapm}
 
-`pwhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_skater_rapm(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ② PWHL skater xG RAPM -- shim over `nhl_skater_rapm` with `league='pwhl'`.
 
@@ -553,7 +553,7 @@ rapm = pwhl_skater_rapm(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 
 ### pwhl_skater_war {#pwhl_skater_war}
 
-`pwhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ③ PWHL GAR/WAR composite -- shim over `nhl_skater_war` with `league='pwhl'`.
 
@@ -590,7 +590,7 @@ war = pwhl_skater_war(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
 
 ### pwhl_special_teams_value {#pwhl_special_teams_value}
 
-`pwhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, xg_model: 'Any' = None, **kwargs: 'Any') -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_special_teams_value(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, xg_model: 'Any' = None, **kwargs: 'Any') -> 'pl.DataFrame | pd.DataFrame'`
 
 ⑥ PWHL special-teams value -- shim over `nhl_special_teams_value` with `league='pwhl'`.
 
@@ -837,7 +837,7 @@ print(df.shape)
 
 ### pwhl_team_games {#pwhl_team_games}
 
-`pwhl_team_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`pwhl_team_games(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, xg_model: 'Any' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per PWHL team, game and situation -- shim over `nhl_team_games`.
 

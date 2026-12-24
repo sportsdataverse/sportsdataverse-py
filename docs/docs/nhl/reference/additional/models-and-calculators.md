@@ -666,7 +666,7 @@ mae(np.array([1.0, 2.0]), np.array([1.5, 2.5]))
 
 ### nhl_deserve_to_win {#nhl_deserve_to_win}
 
-`nhl_deserve_to_win(shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_deserve_to_win(shots: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 How often each team would win a game if its shots were taken again, by exact calculation.
 
@@ -772,7 +772,7 @@ out_pwhl = nhl_expected_assists(pwhl_pbp, league="pwhl")
 
 ### nhl_goalie_games {#nhl_goalie_games}
 
-`nhl_goalie_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_goalie_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per goalie, game and situation: time in goal, shots and expected goals faced, goals saved.
 
@@ -866,7 +866,7 @@ whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort
 
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
-`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
@@ -918,7 +918,7 @@ gsax.filter(pl.col("shots") >= 10).sort("gsax_per_60", descending=True).head()
 
 ### nhl_line_games {#nhl_line_games}
 
-`nhl_line_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_line_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game.
 
@@ -1037,7 +1037,7 @@ lines.group_by("unit_ids").agg(pl.col("ice_time").sum()).sort("ice_time").tail()
 
 ### nhl_shooting_talent {#nhl_shooting_talent}
 
-`nhl_shooting_talent(shots: 'pl.DataFrame', positions: "'pl.DataFrame | None'" = None, *, priors: "'dict[str, tuple[float, float]] | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shooting_talent(shots: 'pl.DataFrame', positions: 'pl.DataFrame | None' = None, *, priors: 'dict[str, tuple[float, float]] | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Each shooter's finishing talent: goals per expected goal, shrunk to their position's average.
 
@@ -1089,7 +1089,7 @@ nhl_shooting_talent(shots).head(10)
 
 ### nhl_shot_features {#nhl_shot_features}
 
-`nhl_shot_features(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shot_features(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick.
 

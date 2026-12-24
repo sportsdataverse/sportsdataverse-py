@@ -31,7 +31,7 @@ from sportsdataverse.nhl.nhl_xg import _ensure_release_models
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nhl_shot_features", "load_shot_quality_models", "nhl_shot_quality", "SHOT_FEATURES", "SHOT_OUTCOMES"]
+__all__ = ["SHOT_FEATURES", "SHOT_OUTCOMES", "load_shot_quality_models", "nhl_shot_features", "nhl_shot_quality"]
 
 _UNBLOCKED = ["SHOT", "MISSED_SHOT", "GOAL"]
 _PLAYS = ["FACEOFF", "GIVEAWAY", "TAKEAWAY", "BLOCKED_SHOT", "HIT", *_UNBLOCKED, "STOP", "PENALTY"]
@@ -82,7 +82,7 @@ def _penalty_shot() -> pl.Expr:
 
 def nhl_shot_features(
     pbp: pl.DataFrame, players: pl.DataFrame | None = None, *, return_as_pandas: bool = False
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Build the shot model's inputs: one row per unblocked shot, everything known before the puck left the stick.
 
     Shootout attempts and penalty shots are left out. Line changes, delayed-penalty rows and other rows that are
@@ -132,6 +132,29 @@ def nhl_shot_features(
             features = nhl_shot_features(load_nhl_pbp_full([2026]), load_nhl_rosters([2026]))
     """
     _require(pbp, _REQUIRED, "nhl_shot_features")
+    out = _features(pbp, players)
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def _shooters(players: pl.DataFrame | None) -> pl.DataFrame:
+    """One row per player: whether they play defence and shoot right, null where ``players`` doesn't say."""
+    if players is None:
+        return pl.DataFrame(schema={"_pid": pl.Int64, "shooter_is_defence": pl.Float64, "_right": pl.Float64})
+    _require(players, ("player_id", "position_code", "shoots_catches"), "nhl_shot_features(players=)")
+    position, side = pl.col("position_code").str.to_uppercase(), pl.col("shoots_catches").str.to_uppercase()
+    return (
+        players.group_by(_pid=pl.col("player_id").cast(pl.Int64))
+        .agg(position.drop_nulls().last(), side.drop_nulls().last())
+        .select(
+            "_pid",
+            shooter_is_defence=position.is_in(["D", "LD", "RD"]).cast(pl.Float64),
+            _right=pl.when(side.is_in(["L", "R"])).then((side == "R").cast(pl.Float64)),
+        )
+    )
+
+
+def _features(pbp: pl.DataFrame, players: pl.DataFrame | None) -> pl.DataFrame:
+    """:func:`nhl_shot_features` once its columns are checked."""
     grp = ["game_id", "period"]
     own = pl.when(pl.col("event_team_abbr") == pl.col("home_abbr")).then(1.0).otherwise(-1.0)
     plays = pbp.filter(
@@ -161,20 +184,7 @@ def nhl_shot_features(
     def flag(e: pl.Expr) -> pl.Expr:
         return e.fill_null(False).cast(pl.Float64)
 
-    if players is None:
-        shooters = pl.DataFrame(schema={"_pid": pl.Int64, "shooter_is_defence": pl.Float64, "_right": pl.Float64})
-    else:
-        _require(players, ("player_id", "position_code", "shoots_catches"), "nhl_shot_features(players=)")
-        position, side = pl.col("position_code").str.to_uppercase(), pl.col("shoots_catches").str.to_uppercase()
-        shooters = (
-            players.group_by(_pid=pl.col("player_id").cast(pl.Int64))
-            .agg(position.drop_nulls().last(), side.drop_nulls().last())
-            .select(
-                "_pid",
-                shooter_is_defence=position.is_in(["D", "LD", "RD"]).cast(pl.Float64),
-                _right=pl.when(side.is_in(["L", "R"])).then((side == "R").cast(pl.Float64)),
-            )
-        )
+    shooters = _shooters(players)
     out = (
         plays.filter(pl.col("event_type").is_in(_UNBLOCKED))
         .with_columns(_pid=pl.col("event_player_1_id").cast(pl.Int64, strict=False))
@@ -209,7 +219,7 @@ def nhl_shot_features(
             y_off_wing=pl.when(pl.col("_right") == 1).then(y).when(pl.col("_right") == 0).then(-y),
         )
     )
-    return _as_pandas(out) if return_as_pandas else out
+    return out
 
 
 def shot_feature_matrix(features: pl.DataFrame) -> tuple[np.ndarray, list[str]]:
@@ -257,7 +267,7 @@ def nhl_shot_quality(
     *,
     model_dir: str | Path | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not.
 
     ``xg`` plus the five outcome chances add to 1 on every shot. Hand the result to

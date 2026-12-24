@@ -290,17 +290,9 @@ def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFram
     """
     regulation = work.filter(pl.col("period") <= 3)
     lost = regulation.filter(pl.col("_off").is_null())
-    out = []
+    out: list[dict[str, Any]] = []
     if lost.height:
-        period, elapsed = _period_clock()
-        takers = [c for c in ("player_id", "player_two_id") if c in pbp.columns]
-        did = pbp.filter(pl.col("event").is_in(["shot", "hit", "blocked_shot", "faceoff"])).with_columns(
-            pl.col("game_id").cast(pl.Int64), _period=period, _at=(period - 1) * _REGULATION_PERIOD_SECONDS + elapsed
-        )
-        acts: dict[tuple[int, int, int], list[int]] = {}
-        for c in takers:
-            for g, p, who, at in did.select("game_id", "_period", pl.col(c).cast(pl.Int64), "_at").drop_nulls().rows():
-                acts.setdefault((g, p, who), []).append(at)
+        acts = _acts_by_player(pbp)
         closed: dict[tuple[int, int, str], list[tuple[int, int, int]]] = {}
         for g, p, team, who, on, off in (
             regulation.filter(pl.col("_on") < pl.col("_off"))
@@ -316,26 +308,48 @@ def _recovered_open_shifts(work: pl.DataFrame, pbp: pl.DataFrame) -> pl.DataFram
             if row["period"] <= 3:
                 opened.setdefault((row["game_id"], row["period"], row["team_abbr"]), []).append(row)
         for key, rows in opened.items():
-            chart = closed.get(key, [])
-            for row in rows:
-                mine = [on for who, on, _ in chart if who == row["player_id"] and on >= row["_on"]]
-                row["_until"] = min([*mine, row["_on"] + _OPEN_SHIFT_MAX, key[1] * _REGULATION_PERIOD_SECONDS])
-                seen = acts.get((key[0], key[1], row["player_id"]), [])
-                row["_acts"] = [at for at in seen if row["_on"] <= at <= row["_until"]]
-            stay = [r for r in rows if r["_until"] > r["_on"] and (r["_opens"] or r["_acts"])]
-            stay.sort(key=lambda r: (r["_until"], r["player_id"]))  # the first with a next shift left first
-            for at in range(min((r["_on"] for r in stay), default=0), max((r["_until"] for r in stay), default=0) + 1):
-                charted = sum(on <= at < off for _, on, off in chart)
-                on_now = [r for r in stay if r["_off"] is None and r["_on"] <= at]
-                for r in on_now:
-                    if at >= r["_until"] or charted + sum(x["_off"] is None for x in on_now) > 5:
-                        r["_off"] = at
-            for row in stay:
-                if not row["_opens"]:
-                    row["_off"] = max([at for at in row["_acts"] if at <= row["_off"]], default=row["_on"])
-            out += [r for r in stay if r["_on"] < r["_off"]]
+            out += _closed_by_play(rows, closed.get(key, []), acts, key)
     keep = [{k: r[k] for k in work.columns} for r in out]
     return pl.DataFrame(keep, schema=work.schema)
+
+
+def _acts_by_player(pbp: pl.DataFrame) -> dict[tuple[int, int, int], list[int]]:
+    """``(game, period, player)`` -> the seconds at which the player shot, hit, blocked or took a faceoff."""
+    period, elapsed = _period_clock()
+    did = pbp.filter(pl.col("event").is_in(["shot", "hit", "blocked_shot", "faceoff"])).with_columns(
+        pl.col("game_id").cast(pl.Int64), _period=period, _at=(period - 1) * _REGULATION_PERIOD_SECONDS + elapsed
+    )
+    acts: dict[tuple[int, int, int], list[int]] = {}
+    for c in [c for c in ("player_id", "player_two_id") if c in pbp.columns]:
+        for g, p, who, at in did.select("game_id", "_period", pl.col(c).cast(pl.Int64), "_at").drop_nulls().rows():
+            acts.setdefault((g, p, who), []).append(at)
+    return acts
+
+
+def _closed_by_play(
+    rows: list[dict[str, Any]],
+    chart: list[tuple[int, int, int]],
+    acts: dict[tuple[int, int, int], list[int]],
+    key: tuple[int, int, str],
+) -> list[dict[str, Any]]:
+    """One team's never-closed shifts in one period that were skated, each with its ``_off``."""
+    for row in rows:
+        mine = [on for who, on, _ in chart if who == row["player_id"] and on >= row["_on"]]
+        row["_until"] = min([*mine, row["_on"] + _OPEN_SHIFT_MAX, key[1] * _REGULATION_PERIOD_SECONDS])
+        seen = acts.get((key[0], key[1], row["player_id"]), [])
+        row["_acts"] = [at for at in seen if row["_on"] <= at <= row["_until"]]
+    stay = [r for r in rows if r["_until"] > r["_on"] and (r["_opens"] or r["_acts"])]
+    stay.sort(key=lambda r: (r["_until"], r["player_id"]))  # the first with a next shift left first
+    for at in range(min((r["_on"] for r in stay), default=0), max((r["_until"] for r in stay), default=0) + 1):
+        charted = sum(on <= at < off for _, on, off in chart)
+        on_now = [r for r in stay if r["_off"] is None and r["_on"] <= at]
+        for r in on_now:
+            if at >= r["_until"] or charted + sum(x["_off"] is None for x in on_now) > 5:
+                r["_off"] = at
+    for row in stay:
+        if not row["_opens"]:
+            row["_off"] = max([at for at in row["_acts"] if at <= row["_off"]], default=row["_on"])
+    return [r for r in stay if r["_on"] < r["_off"]]
 
 
 def pwhl_goalie_changes(pbp: pl.DataFrame) -> pl.DataFrame:

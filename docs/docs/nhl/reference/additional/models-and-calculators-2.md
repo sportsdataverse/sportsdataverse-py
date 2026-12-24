@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — Models and calculators: nh
 
 ### nhl_shot_quality {#nhl_shot_quality}
 
-`nhl_shot_quality(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, model_dir: 'str | Path | None' = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shot_quality(pbp: 'pl.DataFrame', players: 'pl.DataFrame | None' = None, *, model_dir: 'str | Path | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score every unblocked shot: the chance it scores, and the chance of each thing that happens if it does not.
 
@@ -151,7 +151,7 @@ shots.group_by("event_team_abbr").agg(pl.col("xg", "x_rebound").sum())
 
 ### nhl_shot_shift_context {#nhl_shot_shift_context}
 
-`nhl_shot_shift_context(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shot_shift_context(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', positions: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 How long both sides had been on the ice, and how long their penalties had left, when each shot was taken.
 
@@ -262,7 +262,7 @@ shots.join(context, on=["game_id", "event_id"], how="left")
 
 ### nhl_shot_value {#nhl_shot_value}
 
-`nhl_shot_value(pbp: 'pl.DataFrame', *, xg_scored: 'bool' = False, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shot_value(pbp: 'pl.DataFrame', *, xg_scored: 'bool' = False, model_dir: 'str | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG.
 
@@ -355,7 +355,7 @@ shots.group_by("team_abbr").agg(pl.col("flurry_adjusted_xg").sum()).sort("flurry
 
 ### nhl_shot_value_summary {#nhl_shot_value_summary}
 
-`nhl_shot_value_summary(shots: 'pl.DataFrame', by: "'str | Sequence[str]'" = 'shooter_id', *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_shot_value_summary(shots: 'pl.DataFrame', by: 'str | Sequence[str]' = 'shooter_id', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Sum `nhl_shot_value` rows per shooter, team, goalie, game or any other of its columns.
 
@@ -425,7 +425,7 @@ nhl_shot_value_summary(shots, ["season", "shooter_id"]).head()
 
 ### nhl_skater_games {#nhl_skater_games}
 
-`nhl_skater_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, positions: "'pl.DataFrame | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, positions: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per skater, game and situation: ice time, shifts, box counts, own and on-ice shot values.
 

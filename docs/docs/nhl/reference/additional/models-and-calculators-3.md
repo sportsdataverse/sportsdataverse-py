@@ -8,7 +8,7 @@ description: "NHL — additional Python functions — Models and calculators: nh
 
 ### nhl_skater_totals {#nhl_skater_totals}
 
-`nhl_skater_totals(games: 'pl.DataFrame', by: "'str | Sequence[str]'" = ('season', 'player_id', 'situation'), *, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_totals(games: 'pl.DataFrame', by: 'str | Sequence[str]' = ('season', 'player_id', 'situation'), *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Sum `nhl_skater_games` over a season or any other grouping, and add the shares.
 
@@ -235,7 +235,7 @@ print(war.sort("war", descending=True).head(10))
 
 ### nhl_team_games {#nhl_team_games}
 
-`nhl_team_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: "'pl.DataFrame | None'" = None, return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_team_games(pbp: 'pl.DataFrame', shots: 'pl.DataFrame', *, shifts: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 One row per team, game and situation: time played, shot values for and against, box counts both ways.
 
@@ -561,7 +561,7 @@ print(units.sort("unit_value", descending=True).head(10))
 
 ### nhl_xg {#nhl_xg}
 
-`nhl_xg(pbp: 'pl.DataFrame', *, model_dir: 'str | Path | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_xg(pbp: 'pl.DataFrame', *, model_dir: 'str | Path | None' = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Score every unblocked shot in `pbp` with the published `nhl_xg_models` boosters.
 

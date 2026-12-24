@@ -145,11 +145,11 @@ def nhl_goalie_gsax(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     xg_scored: bool = False,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Per-goalie goals-saved-above-expected (GSAx) for the games in ``pbp``.
 
     Scores every unblocked shot via ``nhl_xg``, attributes each shot to the defending

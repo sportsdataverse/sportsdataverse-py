@@ -38,7 +38,7 @@ from sportsdataverse.nhl.nhl_player_impact_constants import booster_cache_dir, g
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["load_xg_models", "ensure_xg_models", "prepare_xg_features", "add_shot_geometry", "nhl_xg"]
+__all__ = ["add_shot_geometry", "ensure_xg_models", "load_xg_models", "nhl_xg", "prepare_xg_features"]
 
 _PS_DEFAULT = 0.3202197
 _XG_RELEASE = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_xg_models"
@@ -185,16 +185,21 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
     return _ensure_release_models(model_dir, _XG_MANIFEST, _XG_BOOSTERS)
 
 
+def _has_models(local: Path, manifest_name: str, boosters: tuple[str, ...]) -> bool:
+    """Whether ``local`` holds every booster; one that does but lacks its v2 manifest raises."""
+    if not all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in boosters):
+        return False
+    if manifest_name != _XG_MANIFEST and not (local / manifest_name).is_file():
+        raise FileNotFoundError(f"{local} holds the boosters but not {manifest_name}, which goes with them")
+    return True
+
+
 def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boosters: tuple[str, ...]) -> Path:
     """``ensure_xg_models`` for one manifest and the boosters it pins."""
     import requests
 
-    if model_dir is not None:
-        local = Path(model_dir)
-        if all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in boosters):
-            if manifest_name != _XG_MANIFEST and not (local / manifest_name).is_file():
-                raise FileNotFoundError(f"{local} holds the boosters but not {manifest_name}, which goes with them")
-            return local
+    if model_dir is not None and _has_models(Path(model_dir), manifest_name, boosters):
+        return Path(model_dir)
     d = booster_cache_dir(model_dir)
     d.mkdir(parents=True, exist_ok=True)
 
@@ -451,7 +456,7 @@ def nhl_xg(
     model_dir: str | Path | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Score every unblocked shot in ``pbp`` with the published ``nhl_xg_models`` boosters.
 
     Ports fastRhockey's ``helper_nhl_calculate_xg`` -- routes 5v5 shots (including missing strength) to the 5v5

@@ -49,19 +49,19 @@ if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
-    "pwhl_xg",
-    "pwhl_goalie_gsax",
-    "pwhl_skater_rapm",
-    "pwhl_unit_ratings",
-    "pwhl_special_teams_value",
-    "pwhl_skater_war",
-    "pwhl_shot_value",
-    "pwhl_shooting_talent",
-    "pwhl_skater_games",
-    "pwhl_line_games",
-    "pwhl_team_games",
     "pwhl_goalie_games",
+    "pwhl_goalie_gsax",
+    "pwhl_line_games",
+    "pwhl_shooting_talent",
     "pwhl_shot_shift_context",
+    "pwhl_shot_value",
+    "pwhl_skater_games",
+    "pwhl_skater_rapm",
+    "pwhl_skater_war",
+    "pwhl_special_teams_value",
+    "pwhl_team_games",
+    "pwhl_unit_ratings",
+    "pwhl_xg",
 ]
 
 # Minimum shift-chart row count before a stint-dependent model is fit; it distinguishes
@@ -100,10 +100,10 @@ def pwhl_goalie_gsax(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     **kwargs: Any,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """④ PWHL goalie GSAx -- shim over :func:`nhl_goalie_gsax` with ``league='pwhl'``.
 
     A ``load_pwhl_pbp`` frame is adapted like the other shims (see the module docstring): each
@@ -165,10 +165,10 @@ def pwhl_skater_rapm(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     **kwargs: Any,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """② PWHL skater xG RAPM -- shim over :func:`nhl_skater_rapm` with ``league='pwhl'``.
 
     Guards on PWHL shift-chart coverage (see the module docstring); returns a documented
@@ -213,10 +213,10 @@ def pwhl_unit_ratings(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     **kwargs: Any,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """⑤ PWHL line/pair ratings -- shim over :func:`nhl_unit_ratings` with ``league='pwhl'``.
 
     Guards on PWHL shift-chart coverage (see the module docstring).
@@ -260,10 +260,10 @@ def pwhl_special_teams_value(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     **kwargs: Any,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """⑥ PWHL special-teams value -- shim over :func:`nhl_special_teams_value` with ``league='pwhl'``.
 
     Guards on PWHL shift-chart coverage (see the module docstring).
@@ -306,10 +306,10 @@ def pwhl_skater_war(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     **kwargs: Any,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """③ PWHL GAR/WAR composite -- shim over :func:`nhl_skater_war` with ``league='pwhl'``.
 
     Guards on PWHL shift-chart coverage (see the module docstring).
@@ -356,10 +356,10 @@ PWHL_TALENT_PRIORS: dict[str, tuple[float, float]] = {"F": (32.7, 0.941), "D": (
 def pwhl_shot_value(
     pbp: pl.DataFrame,
     *,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL shot rows with danger, rebound, outcome, flurry and score-adjusted xG -- shim over :func:`nhl_shot_value`.
 
     The rows feed ``nhl_shot_value_summary`` and ``nhl_deserve_to_win`` unchanged. Three things differ from the NHL.
@@ -400,11 +400,11 @@ def pwhl_shot_value(
 
 def pwhl_shooting_talent(
     shots: pl.DataFrame,
-    positions: "pl.DataFrame | None" = None,
+    positions: pl.DataFrame | None = None,
     *,
-    priors: "dict[str, tuple[float, float]] | None" = None,
+    priors: dict[str, tuple[float, float]] | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """:func:`nhl_shooting_talent` with priors fitted on the PWHL's own shooters.
 
     Args:
@@ -430,10 +430,10 @@ def pwhl_skater_games(
     pbp: pl.DataFrame,
     shifts: pl.DataFrame,
     *,
-    positions: "pl.DataFrame | None" = None,
+    positions: pl.DataFrame | None = None,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per PWHL skater, game and situation -- shim over :func:`nhl_skater_games`.
 
     Ice time, shifts, goals, assists, hits, blocks, faceoffs and penalty minutes match the league's own box
@@ -477,7 +477,7 @@ def pwhl_line_games(
     *,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """PWHL forward trios and defence pairs at 5v5, per game -- shim over :func:`nhl_line_games`.
 
     Args:
@@ -510,7 +510,7 @@ def pwhl_team_games(
     *,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per PWHL team, game and situation -- shim over :func:`nhl_team_games`.
 
     The feed has no giveaways, takeaways or missed shots: the first two columns are 0, and attempts are shots on
@@ -545,7 +545,7 @@ def pwhl_goalie_games(
     *,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per PWHL goalie, game and situation -- shim over :func:`nhl_goalie_games`.
 
     Time in goal comes from the play-by-play's own goalie changes, pulled goalies included, since the league's shift
@@ -583,7 +583,7 @@ def pwhl_shot_shift_context(
     *,
     xg_model: Any = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """How long both PWHL sides had been on the ice at each shot -- shim over :func:`nhl_shot_shift_context`.
 
     A short-handed goal frees the penalised player here, the league's own rule. The league's chart has the shooter off

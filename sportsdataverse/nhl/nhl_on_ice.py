@@ -15,7 +15,8 @@ column by column; the numbers are computed here from the league's play-by-play a
 from __future__ import annotations
 
 from itertools import groupby
-from typing import TYPE_CHECKING, Any, Sequence
+from typing import TYPE_CHECKING, Any
+from collections.abc import Iterable, Sequence
 
 import numpy as np
 import polars as pl
@@ -28,7 +29,7 @@ from sportsdataverse.nhl.nhl_xg import _named_goalies
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nhl_skater_games", "nhl_skater_totals", "nhl_line_games"]
+__all__ = ["nhl_line_games", "nhl_skater_games", "nhl_skater_totals"]
 
 #: Situations from the player's own side: skaters for, skaters against, with both goalies in.
 SITUATIONS = ("5v5", "5v4", "4v5", "other")
@@ -60,11 +61,11 @@ _ON_ICE = [(s, f"{s}_on_{i}_id") for s in ("home", "away") for i in range(1, 8)]
 _KEYS = ["game_id", "player_id", "situation"]
 
 
-def _ids(text: "str | None") -> list[int]:
+def _ids(text: str | None) -> list[int]:
     return [int(p) for p in (text or "").split(",") if p.strip().isdigit() and int(p) > 0]
 
 
-def _all_ids(texts: "pl.Series") -> list[int]:
+def _all_ids(texts: pl.Series) -> list[int]:
     return [i for text in texts for i in _ids(text)]
 
 
@@ -115,6 +116,19 @@ def _situation(own: Any, other: Any) -> pl.Expr:
     )
 
 
+def _changes_by_player(changes: list[tuple], sides: dict[int, bool]) -> dict[int, list[tuple[int, int]]]:
+    """Each player's ``(second, 1 on or 0 off)`` changes. ``sides`` gains the players only the changes place."""
+    events: dict[int, list[tuple[int, int]]] = {}
+    for t, on, off, home in changes:
+        for k, text in ((1, on), (0, off)):
+            for i in _ids(text):
+                if home is not None:
+                    sides.setdefault(i, home)
+                if i in sides:
+                    events.setdefault(i, []).append((t, k))
+    return events
+
+
 class _Chart:
     """The game's line changes as shifts: who was on the ice at every second."""
 
@@ -124,32 +138,16 @@ class _Chart:
         sides: dict[int, bool],
         goalies: set[int],
         end: int,
-        seen: "list[tuple[int, bool | None, bool | None]] | None" = None,
+        seen: list[tuple[int, bool | None, bool | None]] | None = None,
     ):
-        events: dict[int, list[tuple[int, int]]] = {}
-        for t, on, off, home in changes:
-            for k, text in ((1, on), (0, off)):
-                for i in _ids(text):
-                    if home is not None:
-                        sides.setdefault(i, home)
-                    if i in sides:
-                        events.setdefault(i, []).append((t, k))
+        events = _changes_by_player(changes, sides)
         self.players = sorted(events)
         self.home = np.array([sides[i] for i in self.players], dtype=bool)
         self.goalie = np.array([i in goalies for i in self.players], dtype=bool)
         self.on: np.ndarray = np.zeros((len(self.players), end + 1), dtype=bool)
         self.shifts: list[tuple[int, int, int]] = []
         for row, i in enumerate(self.players):
-            start = None
-            # off before on within a second: a player whose shifts meet there left before coming back
-            for t, k in sorted(events[i]):
-                if k:
-                    start = t if start is None else start
-                elif start is not None:
-                    self._add(row, start, t)
-                    start = None
-            if start is not None:
-                self._add(row, start, end)
+            self._add_shifts(row, events[i], end)
         skaters = self.on[~self.goalie]
         side = self.home[~self.goalie]
         self.count = {h: skaters[side == h].sum(0) for h in (True, False)}
@@ -160,20 +158,22 @@ class _Chart:
             self._uncharted_goalie(h, seen or [])
         # a chart without goalies can't show an empty net
         full = self.in_net[True] & self.in_net[False] if self.goalie.any() else np.ones(end + 1, dtype=bool)
-        self.masks: dict[bool, dict[str, np.ndarray]] = {}
-        for h in (True, False):
-            own, other = self.count[h], self.count[not h]
-            m = {
-                "5v5": full & (own == 5) & (other == 5),
-                "5v4": full & (own == 5) & (other == 4),
-                "4v5": full & (own == 4) & (other == 5),
-            }
-            m["other"] = ~(m["5v5"] | m["5v4"] | m["4v5"])
-            m["other"][end:] = False  # nobody plays the second the game ends on
-            m["other"][self.count[True] + self.count[False] == 0] = False  # a stretch the chart lacks
-            self.masks[h] = m
+        self.masks: dict[bool, dict[str, np.ndarray]] = {h: self._seconds(h, full, end) for h in (True, False)}
 
-    def _uncharted_goalie(self, home: bool, seen: "list[tuple[int, bool | None, bool | None]]") -> None:
+    def _seconds(self, home: bool, full: np.ndarray, end: int) -> dict[str, np.ndarray]:
+        """Which seconds belong to each situation, from one side."""
+        own, other = self.count[home], self.count[not home]
+        m = {
+            "5v5": full & (own == 5) & (other == 5),
+            "5v4": full & (own == 5) & (other == 4),
+            "4v5": full & (own == 4) & (other == 5),
+        }
+        m["other"] = ~(m["5v5"] | m["5v4"] | m["4v5"])
+        m["other"][end:] = False  # nobody plays the second the game ends on
+        m["other"][self.count[True] + self.count[False] == 0] = False  # a stretch the chart lacks
+        return m
+
+    def _uncharted_goalie(self, home: bool, seen: list[tuple[int, bool | None, bool | None]]) -> None:
         """Put a goalie the chart forgot back in the net where the plays say one was there.
 
         ``seen`` holds ``(second, home goalie in, away goalie in)`` per play, null where the play doesn't say (the
@@ -188,10 +188,23 @@ class _Chart:
                 self.in_net[home][start:stop] = True
                 self.filled.append((home, int(start), int(stop)))
 
-    def goalie_at(self, home: bool, t: int) -> "int | None":
+    def goalie_at(self, home: bool, t: int) -> int | None:
         """The id of the goalie charted on ``home``'s side at second ``t``."""
         found = np.flatnonzero(self.on[:, t] & self.goalie & (self.home == home))
         return self.players[found[0]] if len(found) else None
+
+    def _add_shifts(self, row: int, changes: list[tuple[int, int]], end: int) -> None:
+        """One player's ``(second, on or off)`` changes as shifts; one still open runs to the end."""
+        start = None
+        # off before on within a second: a player whose shifts meet there left before coming back
+        for t, k in sorted(changes):
+            if k:
+                start = t if start is None else start
+            elif start is not None:
+                self._add(row, start, t)
+                start = None
+        if start is not None:
+            self._add(row, start, end)
 
     def _add(self, row: int, start: int, stop: int) -> None:
         stop = min(stop, self.on.shape[1] - 1)
@@ -200,7 +213,7 @@ class _Chart:
             self.shifts.append((row, start, stop))
 
 
-def _prepare(pbp: pl.DataFrame, shifts: "pl.DataFrame | None") -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+def _prepare(pbp: pl.DataFrame, shifts: pl.DataFrame | None) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
     """Plays without the shootout, their line changes, and the goalies."""
     need = ["game_id", "event_type", "game_seconds", "period", "period_type", "event_team_abbr", "home_abbr"]
     need += ["away_abbr", "x_fixed", "home_skaters", "away_skaters", "home_goalie_id", "away_goalie_id"]
@@ -248,14 +261,14 @@ def _prepare(pbp: pl.DataFrame, shifts: "pl.DataFrame | None") -> tuple[pl.DataF
     return p, changes, goalies
 
 
-def _charts(p: pl.DataFrame, changes: pl.DataFrame, goalies: pl.DataFrame) -> "Any":
+def _charts(p: pl.DataFrame, changes: pl.DataFrame, goalies: pl.DataFrame) -> Any:
     """Yield ``(game_id, _Chart)`` for every game with line changes."""
     sides = _rosters(p)
     in_goal: dict[int, set[int]] = {}
     for g, i in goalies.iter_rows():
         in_goal.setdefault(g, set()).add(i)
     end = dict(p.group_by("game_id").agg(pl.col("game_seconds").max()).iter_rows())
-    seen: "dict[int, list[tuple[int, bool | None, bool | None]]]" = {}
+    seen: dict[int, list[tuple[int, bool | None, bool | None]]] = {}
     if {"home_goalie_in", "away_goalie_in"} <= set(p.columns):
         flags = p.filter(pl.col("event_type") != "CHANGE").select(
             "game_id", "game_seconds", *[pl.col(f"{s}_goalie_in").cast(pl.Int64) == 1 for s in ("home", "away")]
@@ -267,7 +280,7 @@ def _charts(p: pl.DataFrame, changes: pl.DataFrame, goalies: pl.DataFrame) -> "A
         yield g, _Chart([r[1:] for r in rows], sides.setdefault(g, {}), in_goal.get(g, set()), end[g], plays)
 
 
-def _charted_nets(p: pl.DataFrame, charts: "dict[int, _Chart]") -> pl.DataFrame:
+def _charted_nets(p: pl.DataFrame, charts: dict[int, _Chart]) -> pl.DataFrame:
     """Plays without on-ice columns, with who was in goal read off the chart: ``*_goalie_in`` and ``*_goalie_id``.
 
     The second before the play, as for the skaters. Plays that name the goalie themselves keep that name.
@@ -292,7 +305,7 @@ def _charted_nets(p: pl.DataFrame, charts: "dict[int, _Chart]") -> pl.DataFrame:
     ).drop(list(rows))  # fmt: skip
 
 
-def _attempts(p: pl.DataFrame, shots: pl.DataFrame, charts: "dict[int, _Chart] | None") -> pl.DataFrame:
+def _attempts(p: pl.DataFrame, shots: pl.DataFrame, charts: dict[int, _Chart] | None) -> pl.DataFrame:
     """``shots`` with each side's situation and the lists of who was on the ice (``ids_home`` / ``ids_away``)."""
     key = ["game_id", "event_id"]
     cols = [c for _, c in _ON_ICE if c in p.columns]
@@ -389,7 +402,7 @@ def _faceoffs(p: pl.DataFrame) -> dict[int, dict[int, float]]:
     return out
 
 
-def _zone(x: "float | None", home: bool) -> int:
+def _zone(x: float | None, home: bool) -> int:
     """Index in ``_ZONES`` of a faceoff at ``x`` for this side; no faceoff is a change on the fly."""
     if x is None:
         return 3
@@ -469,10 +482,10 @@ def nhl_skater_games(
     pbp: pl.DataFrame,
     shots: pl.DataFrame,
     *,
-    shifts: "pl.DataFrame | None" = None,
-    positions: "pl.DataFrame | None" = None,
+    shifts: pl.DataFrame | None = None,
+    positions: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per skater, game and situation: ice time, shifts, box counts, own and on-ice shot values.
 
     ``situation`` is ``all``, ``5v5``, ``5v4`` (the skater's team is on the power play), ``4v5`` or ``other``
@@ -532,11 +545,34 @@ def nhl_skater_games(
     if place is not None:
         keeper = place.filter(pl.col("pos") == "G").select("player_id")
         goalies = pl.concat([goalies, changes.select("game_id").unique().join(keeper, how="cross")]).unique()
-    faceoffs = _faceoffs(p)
+    charts, time, shift_rows = _chart_rows(_charts(p, changes, goalies), _faceoffs(p))
+    p = _charted_nets(p, charts)
+    out, sh = _ice_and_shifts(time, shift_rows)
+    a = _attempts(p, shots, charts)
+    own = a.with_columns(situation=pl.col("sit_for"), player_id=pl.col("shooter_id"))
+    out = out.join(_box(p), on=_KEYS, how="left")
+    out = out.join(_summed(_with_all(own), _KEYS, ""), on=_KEYS, how="left")
+    out = out.join(_on_ice(a, "ids"), on=_KEYS, how="left")
+    out = out.join(_after_shifts(sh, p, a), on=_KEYS, how="left")
+    out = out.join(_team_totals(a), on=["game_id", "home", "situation"], how="left")
+    out = out.with_columns([pl.lit(0, dtype=pl.Int64).alias(c) for c in _BOX if c not in out.columns])
+    model = [c for c in out.columns if c.removeprefix("on_for_").removeprefix("on_against_").startswith("x_") or c.endswith("created_xg")]  # fmt: skip
+    carried = {c: out[c].null_count() < out.height for c in model}
+    out = out.with_columns(
+        [pl.col(c).fill_null(0) for c in out.columns if out.schema[c].is_numeric() and carried.get(c, True)]
+    )
+    out = _finished_skaters(out, p, place)
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def _chart_rows(
+    found: Iterable[tuple[int, _Chart]], faceoffs: dict[int, dict]
+) -> tuple[dict[int, _Chart], list[tuple], list[tuple]]:
+    """The charts by game, each skater's seconds on the ice and the bench by situation, and every skater shift."""
     charts: dict[int, _Chart] = {}
     time: list[tuple] = []
     shift_rows: list[tuple] = []
-    for g, c in _charts(p, changes, goalies):
+    for g, c in found:
         charts[g] = c
         faced = faceoffs.get(g, {})
         label = {h: _labels(c, h) for h in (True, False)}
@@ -553,7 +589,11 @@ def nhl_skater_games(
             shift_rows.append(
                 (g, c.players[r], h, t0, t1, label[h][t0], label[h][t1 - 1], _zone(faced.get(t0), h), _zone(faced.get(t1), h))
             )  # fmt: skip
-    p = _charted_nets(p, charts)
+    return charts, time, shift_rows
+
+
+def _ice_and_shifts(time: list[tuple], shift_rows: list[tuple]) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """Ice time, bench time and shift counts per skater, game and situation; and the shifts themselves."""
     k = {"game_id": pl.Int64(), "player_id": pl.Int64(), "home": pl.Boolean()}
     ice = pl.DataFrame(
         time, schema={**k, "situation": pl.Utf8(), "ice_time": pl.Int64(), "bench_time": pl.Int64()}, orient="row"
@@ -571,19 +611,11 @@ def nhl_skater_games(
             *[(pl.col(f"z{end}") == i).sum().cast(pl.Int64).alias(f"shift_{t}_{z}") for i, z in enumerate(_ZONES)],
         )  # fmt: skip
         out = out.join(cnt, on=_KEYS, how="left")
-    a = _attempts(p, shots, charts)
-    own = a.with_columns(situation=pl.col("sit_for"), player_id=pl.col("shooter_id"))
-    out = out.join(_box(p), on=_KEYS, how="left")
-    out = out.join(_summed(_with_all(own), _KEYS, ""), on=_KEYS, how="left")
-    out = out.join(_on_ice(a, "ids"), on=_KEYS, how="left")
-    out = out.join(_after_shifts(sh, p, a), on=_KEYS, how="left")
-    out = out.join(_team_totals(a), on=["game_id", "home", "situation"], how="left")
-    out = out.with_columns([pl.lit(0, dtype=pl.Int64).alias(c) for c in _BOX if c not in out.columns])
-    model = [c for c in out.columns if c.removeprefix("on_for_").removeprefix("on_against_").startswith("x_") or c.endswith("created_xg")]  # fmt: skip
-    carried = {c: out[c].null_count() < out.height for c in model}
-    out = out.with_columns(
-        [pl.col(c).fill_null(0) for c in out.columns if out.schema[c].is_numeric() and carried.get(c, True)]
-    )
+    return out, sh
+
+
+def _finished_skaters(out: pl.DataFrame, p: pl.DataFrame, place: pl.DataFrame | None) -> pl.DataFrame:
+    """The table with positions, bench totals, game score and rank, in its published order."""
     if place is None:
         out = out.with_columns(pos=pl.lit(None, dtype=pl.Utf8))
     else:
@@ -628,7 +660,7 @@ def nhl_skater_games(
         .sort("game_id", "player_id", "_o")
         .select(*lead, *rest)
     )
-    return _as_pandas(out) if return_as_pandas else out
+    return out
 
 
 def _labels(c: _Chart, home: bool) -> list[str]:
@@ -657,7 +689,7 @@ def _after_shifts(sh: pl.DataFrame, p: pl.DataFrame, a: pl.DataFrame) -> pl.Data
     )
     hit = a.join(spread.select("game_id", "game_seconds", "player_id", "home", "_per"), on=["game_id", "game_seconds"])
     hit = hit.filter(pl.col("period") == pl.col("_per"))
-    out: "pl.DataFrame | None" = None
+    out: pl.DataFrame | None = None
     for d, mine in (("for", pl.col("home") == pl.col("is_home")), ("against", pl.col("home") != pl.col("is_home"))):
         f = _with_all(hit.filter(mine).with_columns(situation=pl.col(f"sit_{d}")))
         s = _summed(f, _KEYS, f"after_shift_{d}_").select(*_KEYS, *[f"after_shift_{d}_{m}" for m in _AFTER])
@@ -668,10 +700,10 @@ def _after_shifts(sh: pl.DataFrame, p: pl.DataFrame, a: pl.DataFrame) -> pl.Data
 
 def nhl_skater_totals(
     games: pl.DataFrame,
-    by: "str | Sequence[str]" = ("season", "player_id", "situation"),
+    by: str | Sequence[str] = ("season", "player_id", "situation"),
     *,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Sum :func:`nhl_skater_games` over a season or any other grouping, and add the shares.
 
     ``games_played`` counts games, ``ice_time_rank`` becomes the average rank, and four pairs of shares say
@@ -732,9 +764,9 @@ def nhl_line_games(
     shots: pl.DataFrame,
     positions: pl.DataFrame,
     *,
-    shifts: "pl.DataFrame | None" = None,
+    shifts: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Forward trios and defence pairs at 5v5: ice time together, and shots for and against, per game.
 
     A line is exactly three forwards (or two defencemen) on the ice together with both teams at five
@@ -793,7 +825,7 @@ def nhl_line_games(
     def lines(side: str) -> pl.Expr:
         """The trio and the pair in one on-ice list, as ``unit_ids`` strings."""
 
-        def one(who: "pl.Series | list[int]") -> list[str]:
+        def one(who: pl.Series | list[int]) -> list[str]:
             found = []
             for want, size in (("F", 3), ("D", 2)):
                 ids = sorted(i for i in who if pos.get(i, "F") == want)

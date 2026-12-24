@@ -13,6 +13,8 @@ The columns cover what MoneyPuck.com publishes per team, per goalie and per shot
 
 from __future__ import annotations
 
+import itertools
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -35,7 +37,7 @@ from sportsdataverse.nhl.nhl_on_ice import (
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nhl_team_games", "nhl_goalie_games", "nhl_shot_shift_context"]
+__all__ = ["nhl_goalie_games", "nhl_shot_shift_context", "nhl_team_games"]
 
 _ORDER = {"all": 0, **{s: i + 1 for i, s in enumerate(SITUATIONS)}}
 _MIRROR = {"5v4": "4v5", "4v5": "5v4"}
@@ -71,9 +73,9 @@ def nhl_team_games(
     pbp: pl.DataFrame,
     shots: pl.DataFrame,
     *,
-    shifts: "pl.DataFrame | None" = None,
+    shifts: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per team, game and situation: time played, shot values for and against, box counts both ways.
 
     ``situation`` is read from the team's side as in :func:`nhl_skater_games`: ``all``, ``5v5``, ``5v4`` (this team
@@ -142,7 +144,7 @@ def _goalie_runs(start: int, stop: int, who: list[tuple[int, int]]) -> list[tupl
     shot the first of them faced.
     """
     runs = []
-    for (last, i), (first, j) in zip(who, who[1:]):
+    for (last, i), (first, j) in itertools.pairwise(who):
         if i != j:
             whistle = -(-last // _PERIOD) * _PERIOD
             change = whistle if whistle < first else last
@@ -152,60 +154,121 @@ def _goalie_runs(start: int, stop: int, who: list[tuple[int, int]]) -> list[tupl
 
 
 def _goalie_time(
-    g: int, c: _Chart, named: "list[tuple[int, bool, int]]", faced: "list[tuple[int, bool, int]]"
+    g: int, c: _Chart, named: list[tuple[int, bool, int]], faced: list[tuple[int, bool, int]]
 ) -> tuple[list[tuple], list[tuple], list[tuple]]:
     """Seconds in goal per goalie and situation, each side's starter, and the stretches the chart had wrong.
 
     ``named`` is the goalie on each play, ``faced`` the one the league names on a shot. Where the chart lists somebody
     else than the shots do, or two goalies in one net, the shots decide.
     """
-    back: list[tuple] = []
     on: dict[tuple[bool, int], np.ndarray] = {
         (bool(c.home[r]), c.players[r]): c.on[r].copy() for r in np.flatnonzero(c.goalie)
     }
-    none = np.zeros(c.on.shape[1], dtype=bool)
-    for h, start, stop in c.filled:
-        # the chart forgot this goalie; the plays inside the stretch say who it was
-        who = [i for t, home, i in named if home == h and start < t < stop]
-        if who:
-            i = max(set(who), key=who.count)
-            on.setdefault((h, i), none.copy())[start:stop] = True
-            back.append((g, h, start, stop, i))
+    back = _restore_goalies(c, on, named)
     for h in (True, False):
-        charted = {i: sec for (home, i), sec in on.items() if home == h}
-        shots = sorted((t, i) for t, home, i in faced if home == h)
-        if not charted or not shots:
-            continue
-        lists = np.array(list(charted.values()))
-        edge: list[int] = (np.flatnonzero((lists[:, 1:] != lists[:, :-1]).any(0)) + 1).tolist()
-        for start, stop in zip([0, *edge], [*edge, lists.shape[1]]):
-            there = {i for i, here in zip(charted, lists[:, start]) if here}
-            # a shot belongs to the second before it, as for the skaters
-            by = [x for x in shots if start < x[0] <= stop]
-            if not there or (len(there) == 1 and {i for _, i in by} <= there):
-                continue
-            by = by or [max([x for x in shots if x[0] <= start], default=shots[0])]
-            for i in there:
-                on[h, i][start:stop] = False
-            for first, last, i in _goalie_runs(start, stop, by):
-                on.setdefault((h, i), none.copy())[first:last] = True
-                back.append((g, h, first, last, i))
+        back += _follow_shots(h, on, sorted((t, i) for t, home, i in faced if home == h))
     time = [(g, i, h, s, int(sec[c.masks[h][s]].sum())) for (h, i), sec in on.items() for s in SITUATIONS]
     first_in = []
     for h in (True, False):
         entered = [(int(np.argmax(sec)), i) for (home, i), sec in on.items() if home == h and sec.any()]
         if entered:
             first_in.append((g, min(entered)[1], True))
-    return time, first_in, back
+    return time, first_in, [(g, *stretch) for stretch in back]
+
+
+def _restore_goalies(c: _Chart, on: dict[tuple[bool, int], np.ndarray], named: list[tuple[int, bool, int]]) -> list:
+    """Give the stretches whose goalie the chart forgot to the goalie most plays inside them name."""
+    back = []
+    for h, start, stop in c.filled:
+        who = [i for t, home, i in named if home == h and start < t < stop]
+        if who:
+            i = max(set(who), key=who.count)
+            on.setdefault((h, i), np.zeros(c.on.shape[1], dtype=bool))[start:stop] = True
+            back.append((h, start, stop, i))
+    return back
+
+
+def _follow_shots(h: bool, on: dict[tuple[bool, int], np.ndarray], shots: list[tuple[int, int]]) -> list:
+    """Rewrite one net's chart wherever its shots, ``(second, goalie)``, say somebody else was in it."""
+    back: list[tuple] = []
+    charted = {i: sec for (home, i), sec in on.items() if home == h}
+    if not charted or not shots:
+        return back
+    lists = np.array(list(charted.values()))
+    edge: list[int] = (np.flatnonzero((lists[:, 1:] != lists[:, :-1]).any(0)) + 1).tolist()
+    for start, stop in zip([0, *edge], [*edge, lists.shape[1]]):
+        there = {i for i, here in zip(charted, lists[:, start]) if here}
+        # a shot belongs to the second before it, as for the skaters
+        by = [x for x in shots if start < x[0] <= stop]
+        if not there or (len(there) == 1 and {i for _, i in by} <= there):
+            continue
+        by = by or [max([x for x in shots if x[0] <= start], default=shots[0])]
+        for i in there:
+            on[h, i][start:stop] = False
+        for first, last, i in _goalie_runs(start, stop, by):
+            on.setdefault((h, i), np.zeros(lists.shape[1], dtype=bool))[first:last] = True
+            back.append((h, first, last, i))
+    return back
+
+
+def _goalies_seen(p: pl.DataFrame) -> tuple[dict[int, list], dict[int, list]]:
+    """``(second, home side, goalie)`` by game: who each play lists in either net, and who the league says faced a shot."""
+    named: dict[int, list[tuple[int, bool, int]]] = {}
+    for side, h in (("home", True), ("away", False)):
+        who = p.filter(pl.col("event_type") != "CHANGE").select(
+            "game_id", "game_seconds", pl.col(f"{side}_goalie_id").cast(pl.Int64)
+        )
+        for g, t, i in who.drop_nulls().iter_rows():
+            named.setdefault(g, []).append((t, h, i))
+    faced: dict[int, list[tuple[int, bool, int]]] = {}
+    if "event_goalie_id" in p.columns:
+        shot = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
+        by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
+        for g, *row in (
+            p.filter(shot)
+            .select("game_id", "game_seconds", by_home.not_(), pl.col("event_goalie_id").cast(pl.Int64))
+            .drop_nulls()
+            .iter_rows()
+        ):
+            faced.setdefault(g, []).append(tuple(row))
+    return named, faced
+
+
+def _faced_attempts(p: pl.DataFrame, shots: pl.DataFrame, charts: dict[int, _Chart], back: list[tuple]) -> pl.DataFrame:
+    """The attempts of ``shots`` with the goalie who faced each, from the goalie's side; none for an empty net."""
+    net = p.select("game_id", "event_id", "home_goalie_id", "away_goalie_id").unique(["game_id", "event_id"])
+    a = _attempts(p, shots, charts).filter(pl.col("game_id").is_in(list(charts)))
+    a = a.join(net, on=["game_id", "event_id"], how="left")
+    behind = pl.when("is_home").then("away_goalie_id").otherwise("home_goalie_id").cast(pl.Int64)
+    # a blocked shot names no goalie, so where the chart had the wrong one or none it takes the goalie put there
+    gaps = pl.DataFrame(back, schema={"game_id": pl.Int64(), "home": pl.Boolean(), "start": pl.Int64(), "stop": pl.Int64(), "_back": pl.Int64()}, orient="row")  # fmt: skip
+    lost = a.select("game_id", "event_id", "game_seconds", home=pl.col("is_home").not_()).join(
+        gaps, on=["game_id", "home"]
+    )
+    lost = lost.filter(pl.col("game_seconds").is_between("start", "stop", closed="right"))
+    a = a.join(
+        lost.select("game_id", "event_id", "_back").unique(["game_id", "event_id"]),
+        on=["game_id", "event_id"],
+        how="left",
+    )
+    a = a.with_columns(
+        player_id=pl.coalesce(
+            pl.when(pl.col("is_unblocked") == True).then("goalie_id"),
+            pl.when(pl.col("empty_net") == False).then(pl.coalesce("_back", "goalie_id", behind)),
+        ),
+        situation=pl.col("sit_against"),
+        home=pl.col("is_home").not_(),
+    ).filter(pl.col("player_id").is_not_null())
+    return a
 
 
 def nhl_goalie_games(
     pbp: pl.DataFrame,
     shots: pl.DataFrame,
     *,
-    shifts: "pl.DataFrame | None" = None,
+    shifts: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per goalie, game and situation: time in goal, shots and expected goals faced, goals saved.
 
     ``situation`` is read from the goalie's side: ``5v4`` means their own team has the power play. Shots into an
@@ -240,24 +303,7 @@ def nhl_goalie_games(
             whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort("goals_saved_above_expected")
     """
     p, changes, goalies = _prepare(pbp, shifts)
-    named: dict[int, list[tuple[int, bool, int]]] = {}
-    for side, h in (("home", True), ("away", False)):
-        who = p.filter(pl.col("event_type") != "CHANGE").select(
-            "game_id", "game_seconds", pl.col(f"{side}_goalie_id").cast(pl.Int64)
-        )
-        for g, t, i in who.drop_nulls().iter_rows():
-            named.setdefault(g, []).append((t, h, i))
-    faced: dict[int, list[tuple[int, bool, int]]] = {}
-    if "event_goalie_id" in p.columns:
-        shot = pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL"])
-        by_home = pl.col("event_team_abbr") == pl.col("home_abbr")
-        for g, *row in (
-            p.filter(shot)
-            .select("game_id", "game_seconds", by_home.not_(), pl.col("event_goalie_id").cast(pl.Int64))
-            .drop_nulls()
-            .iter_rows()
-        ):
-            faced.setdefault(g, []).append(tuple(row))
+    named, faced = _goalies_seen(p)
     charts: dict[int, _Chart] = {}
     time: list[tuple] = []
     first: list[tuple] = []
@@ -273,29 +319,7 @@ def nhl_goalie_games(
     schema = {**ids, "home": pl.Boolean(), "situation": pl.Utf8(), "ice_time": pl.Int64()}
     by = ["game_id", "player_id", "home", "situation"]
     out = _with_all(pl.DataFrame(time, schema=schema, orient="row")).group_by(by).agg(pl.col("ice_time").sum())
-    net = p.select("game_id", "event_id", "home_goalie_id", "away_goalie_id").unique(["game_id", "event_id"])
-    a = _attempts(p, shots, charts).filter(pl.col("game_id").is_in(list(charts)))
-    a = a.join(net, on=["game_id", "event_id"], how="left")
-    behind = pl.when("is_home").then("away_goalie_id").otherwise("home_goalie_id").cast(pl.Int64)
-    # a blocked shot names no goalie, so where the chart had the wrong one or none it takes the goalie put there
-    gaps = pl.DataFrame(back, schema={"game_id": pl.Int64(), "home": pl.Boolean(), "start": pl.Int64(), "stop": pl.Int64(), "_back": pl.Int64()}, orient="row")  # fmt: skip
-    lost = a.select("game_id", "event_id", "game_seconds", home=pl.col("is_home").not_()).join(
-        gaps, on=["game_id", "home"]
-    )
-    lost = lost.filter(pl.col("game_seconds").is_between("start", "stop", closed="right"))
-    a = a.join(
-        lost.select("game_id", "event_id", "_back").unique(["game_id", "event_id"]),
-        on=["game_id", "event_id"],
-        how="left",
-    )
-    a = a.with_columns(
-        player_id=pl.coalesce(
-            pl.when(pl.col("is_unblocked") == True).then("goalie_id"),
-            pl.when(pl.col("empty_net") == False).then(pl.coalesce("_back", "goalie_id", behind)),
-        ),
-        situation=pl.col("sit_against"),
-        home=pl.col("is_home").not_(),
-    ).filter(pl.col("player_id").is_not_null())
+    a = _faced_attempts(p, shots, charts, back)
     out = out.join(_summed(_with_all(a), by, ""), on=by, how="full", coalesce=True)
     box = _box(p)
     box = box.select("game_id", "player_id", "situation", *[c for c in _GOALIE_BOX if c in box.columns])
@@ -330,7 +354,7 @@ _GROUPS = (("", None), ("forwards_", "F"), ("defence_", "D"))
 _TIMES = ("average_time_on_ice", "max_time_on_ice", "min_time_on_ice")
 
 
-def _spread(v: np.ndarray) -> tuple["float | None", "int | None", "int | None"]:
+def _spread(v: np.ndarray) -> tuple[float | None, int | None, int | None]:
     return (float(v.mean()), int(v.max()), int(v.min())) if v.size else (None, None, None)
 
 
@@ -394,11 +418,9 @@ def _uneven(home: list[tuple[int, Any]], away: list[tuple[int, Any]]) -> tuple[l
     return left
 
 
-def _penalty_clock(p: pl.DataFrame, shots: dict[int, list[tuple]], jailbreak: bool) -> dict[tuple[int, int], tuple]:
-    """``(game, second)`` of a shot -> per side ``(length, seconds left)`` of the penalty that ends first."""
+def _penalties_and_goals(p: pl.DataFrame) -> dict[int, list[tuple]]:
+    """By game, ``(second, 1, (home scored, home skaters, away skaters))`` and ``(second, 2, (home's, away's terms))``."""
     events: dict[int, list[tuple]] = {}
-    if "penalty_minutes" not in p.columns:
-        return {}
     skaters = []
     for side in ("home", "away"):
         n = pl.col(f"{side}_skaters").cast(pl.Int64)
@@ -424,6 +446,36 @@ def _penalty_clock(p: pl.DataFrame, shots: dict[int, list[tuple]], jailbreak: bo
             called.setdefault((g, t), ([], []))[0 if home else 1].append((int(60 * length), player))
     for (g, t), both in called.items():
         events.setdefault(g, []).append((t, 2, both))
+    return events
+
+
+def _lone_minors(called: tuple[list, list], boxes: tuple[_Box, _Box]) -> bool:
+    """A lone minor each with nobody in either box: played four a side, and no goal ends those."""
+    lengths = [[length for length, _ in side] for side in called]
+    return lengths == [[120], [120]] and not any(box.serving for box in boxes)
+
+
+def _step(boxes: tuple[_Box, _Box], t: int, kind: int, what: Any, jailbreak: bool) -> None:
+    """Carry one goal (kind 1) or one second's penalties (kind 2) into the two boxes."""
+    if kind == 1:
+        home, own, other = what
+        if own is None or other is None or own == other:
+            return
+        short = 0 if own < other else 1
+        if jailbreak or (short == 0) != home:
+            boxes[short].scored_on(t)
+        return
+    even = _lone_minors(what, boxes)
+    for box, side in zip(boxes, what if even else _uneven(*what)):
+        for length, player in side:
+            box.add(t, length, player, not even)
+
+
+def _penalty_clock(p: pl.DataFrame, shots: dict[int, list[tuple]], jailbreak: bool) -> dict[tuple[int, int], tuple]:
+    """``(game, second)`` of a shot -> per side ``(length, seconds left)`` of the penalty that ends first."""
+    if "penalty_minutes" not in p.columns:
+        return {}
+    events = _penalties_and_goals(p)
     out: dict[tuple[int, int], tuple] = {}
     for g, taken in shots.items():
         times = {shot[1] for shot in taken if shot[1] is not None}
@@ -435,22 +487,46 @@ def _penalty_clock(p: pl.DataFrame, shots: dict[int, list[tuple]], jailbreak: bo
                 box.until(t)
             if kind == 0:
                 out[g, t] = (boxes[0].first(t), boxes[1].first(t))
-            elif kind == 1:
-                home, own, other = what
-                if own is None or other is None or own == other:
-                    continue
-                short = 0 if own < other else 1
-                if jailbreak or (short == 0) != home:
-                    boxes[short].scored_on(t)
             else:
-                # only a lone minor each, with nobody in the box, is played four a side, and no goal ends those
-                even = [[length for length, _ in side] for side in what] == [[120], [120]] and not any(
-                    box.serving for box in boxes
-                )
-                for box, side in zip(boxes, what if even else _uneven(*what)):
-                    for length, player in side:
-                        box.add(t, length, player, not even)
+                _step(boxes, t, kind, what, jailbreak)
     return out
+
+
+def _context_rows(
+    found: Iterable[tuple[int, _Chart]], taken: dict[int, list[tuple]], clock: dict[tuple[int, int], tuple], pos: dict
+) -> list[tuple]:
+    """One row per shot, in the column order of :func:`nhl_shot_shift_context`."""
+    rows: list[tuple] = []
+    for g, c in found:
+        since = np.full(c.on.shape, -1, dtype=np.int32)
+        for r, start, stop in c.shifts:
+            since[r, start:stop] = start
+        kind = np.array(["G" if k else pos.get(i, "F") for i, k in zip(c.players, c.goalie)])
+        row = {i: r for r, i in enumerate(c.players)}
+        for event, t, home, shooter, dropped in taken.get(g, []):
+            if t is None:
+                continue
+            # the chart's second before the shot, as for the on-ice lists
+            began = since[:, max(min(t, c.on.shape[1] - 1) - 1, 0)]
+            whistle = None if dropped is None else t - int(dropped)
+            at = row.get(shooter)
+            own = None if at is None or began[at] < 0 else t - int(began[at])
+            plain: list = []
+            fresh: list = []
+            counts: list = []
+            for h in (home, not home):
+                for _, want in _GROUPS:
+                    here = (c.home == h) & (began >= 0) & ((kind != "G") if want is None else (kind == want))
+                    toi = t - began[here]
+                    if want is not None:
+                        counts.append(int(here.sum()))
+                    plain += _spread(toi)
+                    fresh += _spread(toi if whistle is None else np.minimum(toi, whistle))
+            mine = own if own is None or whistle is None else min(own, whistle)
+            box = clock.get((g, t), ((None, None), (None, None)))
+            box = box if home else box[::-1]
+            rows.append((g, event, own, whistle, *counts, *plain, mine, *fresh, *box[0], *box[1]))
+    return rows
 
 
 def nhl_shot_shift_context(
@@ -458,10 +534,10 @@ def nhl_shot_shift_context(
     shots: pl.DataFrame,
     positions: pl.DataFrame,
     *,
-    shifts: "pl.DataFrame | None" = None,
+    shifts: pl.DataFrame | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """How long both sides had been on the ice, and how long their penalties had left, when each shot was taken.
 
     Times are seconds since the player came on. The ``*_since_faceoff`` twin of each counts from the last faceoff when
@@ -523,41 +599,12 @@ def nhl_shot_shift_context(
     ).iter_rows():
         taken.setdefault(g, []).append(tuple(shot))
     clock = _penalty_clock(p, taken, league == "pwhl")
+    rows = _context_rows(_charts(p, changes, goalies), taken, clock, pos)
     names = [f"{d}_{k}{t}" for d in ("for", "against") for k, _ in _GROUPS for t in _TIMES]
     columns = ["game_id", "event_id", "shooter_time_on_ice", "time_since_faceoff"]
     columns += [f"{d}_{k}" for d in ("for", "against") for k in ("forwards", "defence")] + names
     columns += ["shooter_time_on_ice_since_faceoff", *[f"{n}_since_faceoff" for n in names]]
     columns += [f"{d}_penalty_{k}" for d in ("for", "against") for k in ("length", "time_left")]
-    rows: list[tuple] = []
-    for g, c in _charts(p, changes, goalies):
-        since = np.full(c.on.shape, -1, dtype=np.int32)
-        for r, start, stop in c.shifts:
-            since[r, start:stop] = start
-        kind = np.array(["G" if k else pos.get(i, "F") for i, k in zip(c.players, c.goalie)])
-        row = {i: r for r, i in enumerate(c.players)}
-        for event, t, home, shooter, dropped in taken.get(g, []):
-            if t is None:
-                continue
-            # the chart's second before the shot, as for the on-ice lists
-            began = since[:, max(min(t, c.on.shape[1] - 1) - 1, 0)]
-            whistle = None if dropped is None else t - int(dropped)
-            r = row.get(shooter)
-            own = None if r is None or began[r] < 0 else t - int(began[r])
-            plain: list = []
-            fresh: list = []
-            counts: list = []
-            for h in (home, not home):
-                for _, want in _GROUPS:
-                    here = (c.home == h) & (began >= 0) & ((kind != "G") if want is None else (kind == want))
-                    toi = t - began[here]
-                    if want is not None:
-                        counts.append(int(here.sum()))
-                    plain += _spread(toi)
-                    fresh += _spread(toi if whistle is None else np.minimum(toi, whistle))
-            mine = own if own is None or whistle is None else min(own, whistle)
-            box = clock.get((g, t), ((None, None), (None, None)))
-            box = box if home else box[::-1]
-            rows.append((g, event, own, whistle, *counts, *plain, mine, *fresh, *box[0], *box[1]))
     schema: dict[str, Any] = {n: pl.Float64() if "average" in n else pl.Int64() for n in columns}
     out = pl.DataFrame(rows, schema=schema, orient="row").with_columns(
         rest_difference=pl.col("for_average_time_on_ice_since_faceoff")

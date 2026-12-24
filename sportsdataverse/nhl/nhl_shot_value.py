@@ -15,7 +15,8 @@ free season files. Every formula and every fitted number is ours, from our own p
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING
+from collections.abc import Sequence
 
 import numpy as np
 import polars as pl
@@ -27,7 +28,7 @@ from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
 if TYPE_CHECKING:
     import pandas as pd
 
-__all__ = ["nhl_shot_value", "nhl_shot_value_summary", "nhl_shooting_talent", "nhl_deserve_to_win"]
+__all__ = ["nhl_deserve_to_win", "nhl_shooting_talent", "nhl_shot_value", "nhl_shot_value_summary"]
 
 _UNBLOCKED = ["SHOT", "MISSED_SHOT", "GOAL"]
 _ATTEMPTS = [*_UNBLOCKED, "BLOCKED_SHOT"]
@@ -199,10 +200,10 @@ def nhl_shot_value(
     pbp: pl.DataFrame,
     *,
     xg_scored: bool = False,
-    model_dir: "str | None" = None,
+    model_dir: str | None = None,
     league: str = "nhl",
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """One row per shot attempt with danger, rebound, outcome, flurry-adjusted and score-adjusted xG.
 
     * ``flurry_adjusted_xg`` is the chance that this shot scores *and* nothing earlier in the same
@@ -264,7 +265,12 @@ def nhl_shot_value(
     p = p.with_columns(
         [pl.lit(None, dtype=pl.Utf8).alias(c) for c in ("reason", "secondary_type") if c not in p.columns]
     )
-    p = _named_goalies(p)
+    out = _values(*_attempt_rows(_named_goalies(p)))
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def _attempt_rows(p: pl.DataFrame) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The plays outside shootouts, numbered, and their shot attempts seen from the shooting side."""
     p = p.with_columns([pl.lit(None, dtype=pl.Float64).alias(c) for c in _CHANCES if c not in p.columns])
     ids = ["game_id", "event_id", "season", "period", "game_seconds", "home_skaters", "away_skaters"]
     ids += ["event_player_1_id", "home_goalie_id", "away_goalie_id"]
@@ -300,6 +306,11 @@ def nhl_shot_value(
         .join(_outcomes(p), on="rid", how="left")
         .sort("rid")
     )  # fmt: skip
+    return p, s
+
+
+def _values(p: pl.DataFrame, s: pl.DataFrame) -> pl.DataFrame:
+    """Danger, rebounds, weights and the adjusted expected goals of the attempts ``s`` in the plays ``p``."""
     prev = _previous_shot_seconds(p)
     s = s.join(prev, on="rid", how="left").with_columns(
         xg=pl.when("is_unblocked").then("xg"),
@@ -315,7 +326,7 @@ def nhl_shot_value(
         unblocked_weight=pl.when("is_unblocked").then(_weight("unblocked")),
         _xw=_weight("xg"),
     )
-    out = (
+    return (
         s.with_columns(flurry_adjusted_xg=pl.col("xg") * pl.col("unscored"))
         .with_columns(
             score_venue_adjusted_xg=pl.col("xg") * pl.col("_xw"),
@@ -325,7 +336,6 @@ def nhl_shot_value(
         .sort("rid")
         .select([pl.col(c).cast(t) for c, t in _SHOT_SCHEMA.items()])
     )
-    return _as_pandas(out) if return_as_pandas else out
 
 
 def _previous_shot_seconds(p: pl.DataFrame) -> pl.DataFrame:
@@ -344,10 +354,10 @@ def _previous_shot_seconds(p: pl.DataFrame) -> pl.DataFrame:
 
 def nhl_shot_value_summary(
     shots: pl.DataFrame,
-    by: "str | Sequence[str]" = "shooter_id",
+    by: str | Sequence[str] = "shooter_id",
     *,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Sum :func:`nhl_shot_value` rows per shooter, team, goalie, game or any other of its columns.
 
     Args:
@@ -442,11 +452,11 @@ def _positions(positions: pl.DataFrame) -> pl.DataFrame:
 
 def nhl_shooting_talent(
     shots: pl.DataFrame,
-    positions: "pl.DataFrame | None" = None,
+    positions: pl.DataFrame | None = None,
     *,
-    priors: "dict[str, tuple[float, float]] | None" = None,
+    priors: dict[str, tuple[float, float]] | None = None,
     return_as_pandas: bool = False,
-) -> "pl.DataFrame | pd.DataFrame":
+) -> pl.DataFrame | pd.DataFrame:
     """Each shooter's finishing talent: goals per expected goal, shrunk to their position's average.
 
     Goals are treated as Poisson with mean ``talent * xg`` and talent as Gamma around the position
@@ -531,7 +541,7 @@ _DTW_SCHEMA: dict[str, pl.DataType] = {
 }
 
 
-def _goal_distribution(chances: "list[float]") -> np.ndarray:
+def _goal_distribution(chances: list[float]) -> np.ndarray:
     """P(0, 1, 2, ... goals) from independent chances, one per flurry."""
     dist = np.ones(1)
     for c in chances:
@@ -539,7 +549,7 @@ def _goal_distribution(chances: "list[float]") -> np.ndarray:
     return dist
 
 
-def nhl_deserve_to_win(shots: pl.DataFrame, *, return_as_pandas: bool = False) -> "pl.DataFrame | pd.DataFrame":
+def nhl_deserve_to_win(shots: pl.DataFrame, *, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """How often each team would win a game if its shots were taken again, by exact calculation.
 
     Each flurry scores at most once, with the chance that any of its shots goes in. A team's goals are
