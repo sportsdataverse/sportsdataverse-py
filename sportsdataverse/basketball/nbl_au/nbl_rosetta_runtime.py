@@ -210,7 +210,7 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
     if route == "matches" and isinstance(data, list):
         others = set(ORGS) - {groups.get("org")}
         stray = [r for r in rows if _dig(r, f"season.{_SHORTCODE}") in others and r.get("match_type") == "preseason"]
-        if 0 < len(stray) <= max(2, len(rows) // 100) < len(rows):
+        if 0 < len(stray) <= max(2, len(rows) // 100) and len(stray) < len(rows):
             log.info("%s: %d exhibition(s) of another league dropped", where, len(stray))
             rows = [r for r in rows if not any(r is x for x in stray)]
     _scope(where, route, groups, rows)
@@ -272,7 +272,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     headers = {**GATE_HEADERS, **(kwargs.pop("headers", None) or {})}
     body = basketball_runtime._fetch_json(url, params, headers=headers, **kwargs)
     rows = _check(url, route, groups, body, sent_limit)
-    if isinstance(body["data"], list):
+    if isinstance(body["data"], list) and len(rows) < len(body["data"]):
+        stamp["dropped"] = [r for r in body["data"] if not any(r is x for x in rows)]  # raw callers can see them
         body["data"] = rows
     body[REQUEST_KEY] = stamp
     return body

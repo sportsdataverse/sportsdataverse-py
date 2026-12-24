@@ -410,6 +410,9 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "bib": "Jersey number as a string ('00' and '0' are distinct).",
     },
     "pbp": {
+        "clock": "Time left in the period as sent, an ISO 8601 duration (`PT8M58S`). Null on a body the server built before it sent the clock (seen without it on 2026-10-12, with it on every event of 11 games from 2023-24 to 2026-27 on 2026-12-23).",
+        "clock_seconds": "Whole seconds left in the period, from `clock` (538 for `PT8M58S`); null when `clock` is null.",
+        "event_time": "When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC with no zone marker. The game clock is in clock and clock_seconds.",
         "fixture_id": "DataCore fixture (game) UUID v1 from the request.",
         "team_id": "DataCore team UUID v1 of the acting team; null on events with no team.",
         "player_id": "DataCore person UUID v1 of the acting player; null for team events (team rebounds, timeouts).",

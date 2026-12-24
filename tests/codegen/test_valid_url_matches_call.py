@@ -147,6 +147,13 @@ def test_body_curl_examples_show_the_wire_season():
             assert '"season": "2025"' in v.curl_example or '"season": 2025' in v.curl_example, v.fn_name
 
 
+def test_cba_get_examples_show_the_wire_season():
+    """CBA takes the START year in the URL; ``season=2026`` in a wrapper call is ``season=2025`` there."""
+    fa = spec.load_flat_api(generate.ENDPOINTS / "cba.yaml", _PARAMS)
+    views = [v for v in generate._flat_views(fa, league_prefix="cba") if v.example_args.get("season") == 2026]
+    assert views and all("season=2025" in v.valid_url for v in views), [v.valid_url for v in views]
+
+
 def test_rst_normalisation_keeps_a_literal_that_starts_with_an_underscore():
     n = generate._normalize_rst
     assert n("plus ``_request`` (the id)") == "plus `_request` (the id)"

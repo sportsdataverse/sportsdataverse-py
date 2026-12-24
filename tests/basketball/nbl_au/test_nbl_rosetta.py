@@ -577,7 +577,15 @@ def test_a_cross_league_exhibition_is_dropped_from_a_season(transport):
     stray["season"]["competition"]["league"]["organisation"]["shortcode"] = "nbl1"
     stray["match_type"] = "preseason"
     _answer(transport, {**good, "data": [*good["data"], stray]})
-    assert R._get(url)["data"] == good["data"]
+    body = R._get(url)
+    assert body["data"] == good["data"] and body[R.REQUEST_KEY]["dropped"] == [stray]
+    _answer(transport, good)
+    assert "dropped" not in R._get(url)[R.REQUEST_KEY]
+    _answer(transport, {**good, "data": [good["data"][0], stray]})  # a page of two
+    assert R._get(url)["data"] == good["data"][:1]
+    _answer(transport, {**good, "data": [stray, stray]})  # nothing of the league asked for
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
     _answer(transport, {**good, "data": [*good["data"], stray, stray, stray]})  # more than a stray game or two
     with pytest.raises(AssetFetchError, match="out of scope"):
         R._get(url)

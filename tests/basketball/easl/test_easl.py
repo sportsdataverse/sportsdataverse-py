@@ -770,6 +770,7 @@ def test_pbp_clock_is_read_and_null_on_a_body_without_one():
     assert df["clock"].null_count() == 0 and df["clock_seconds"].null_count() == 0
     assert dict(zip(df["clock"], df["clock_seconds"]))["PT8M58S"] == 538
     assert df["clock_seconds"].is_between(0, 600).all()
+    assert P._clock_seconds("PT" + "9" * 5000 + "M") is None  # int() raises on that many digits
     old = json.loads((FIX / "full" / "matches__fixtureId__playbyplay@2025.json").read_text(encoding="utf-8"))
     before = P.parse_easl_pbp(old)
     assert before.height and before["clock"].null_count() == before["clock_seconds"].null_count() == before.height

@@ -296,8 +296,8 @@ def _derive(short: str, row: Dict[str, Any]) -> None:
     elif short in ("games", "games_by_team"):
         ext = row.get("external_id")
         played = row.get("game_date")
-        gone = bool(played) and str(played)[:10] < _SEGEV_FROM
-        row["segev_game_id"] = int(ext) if ext is not None and ext.isdigit() and not gone else None
+        current = played is not None and str(played)[:10] >= _SEGEV_FROM  # no date: the id may be an old one
+        row["segev_game_id"] = int(ext) if ext is not None and ext.isdigit() and current else None
         board = row.get("board_id")
         row["is_external"] = None if board is None else board >= 1001
 

@@ -392,6 +392,13 @@ def _split(url: str) -> Tuple[str, Optional[str]]:
     return path, None
 
 
+def _route_query(url: str, query: Dict[str, Any]) -> Dict[str, Any]:
+    """The query as sent: a season route takes the START year. The docs' example URLs are built with it too."""
+    if _split(url)[0] in _SEASON_ROUTES and query.get("season") is not None:
+        return {**query, "season": wire_season(query["season"])}
+    return dict(query)
+
+
 @_rt._no_content_is_empty
 def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     """GET a CBA route, decrypt it, refuse every wrong answer, return the JSON with the request stamped.
@@ -416,9 +423,7 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
     if kwargs:
         raise TypeError(f"unsupported argument(s) for a CBA request: {sorted(kwargs)}")
     route, path_id = _split(url)
-    q = {k: v for k, v in (params or {}).items() if v is not None}
-    if route in _SEASON_ROUTES and "season" in q:
-        q["season"] = wire_season(q["season"])
+    q = _route_query(url, {k: v for k, v in (params or {}).items() if v is not None})
     sid: Optional[int] = None
     if path_id is not None:
         sid = _int_arg(path_id, "schedule_id")

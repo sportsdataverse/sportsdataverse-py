@@ -637,7 +637,7 @@ def _shape_box(raw: Any) -> List[Dict[str, Any]]:
 
 
 _SHOT = re.compile(r"^(2pt|3pt)\b", re.IGNORECASE)
-_CLOCK = re.compile(r"^PT(?:(\d+)M)?(?:(\d+)(?:\.\d+)?S)?$")
+_CLOCK = re.compile(r"^PT(?:(\d{1,3})M)?(?:(\d{1,5})(?:\.\d+)?S)?$")
 
 
 def _clock_seconds(value: Any) -> Optional[int]:
