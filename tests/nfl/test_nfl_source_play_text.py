@@ -13,9 +13,11 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nfl import NFLPlayProcess
+from sportsdataverse.nfl.nfl_pbp import _NFL_REVERSED_RECEIVER_RE
 
 GAME = Path(__file__).parent / "fixtures" / "summary_401772921_trimmed.json.gz"
 RUSH, CATCH, SACK = ("5", "Rush"), ("24", "Pass Reception"), ("7", "Sack")
+INCOMPLETE = ("3", "Pass Incompletion")
 PENALTY, SAFETY, PUNT = ("8", "Penalty"), ("20", "Safety"), ("52", "Punt")
 RUSH_TD, PASS_TD = ("68", "Rushing Touchdown"), ("67", "Passing Touchdown")
 XP_GOOD, XP_MISSED = ("61", "Extra Point Good"), ("62", "Extra Point Missed")
@@ -175,6 +177,14 @@ PLAYS = [
     ),
     # ESPN's 2005 extra points carry a type and no text. 250908017
     (None, XP_GOOD, {"xp_attempt": True, "xp_made": True}),
+    # The receiver of the ruling that stands, not of the one reversed. 401873052, 2026
+    (
+        "(Shotgun) J.Daniels pass short left to T.Burks to NYG 14 for 14 yards (D.Smoot).New York Giants challenged the "
+        "pass completion ruling, and the play was REVERSED.(Shotgun) J.Daniels pass incomplete short left to S.Diggs "
+        "(D.Banks).",
+        INCOMPLETE,
+        {"passer_player_name": "J.Daniels", "receiver_player_name": "S.Diggs", "completion": False},
+    ),
 ]
 
 
@@ -201,3 +211,10 @@ def test_the_play_is_read_from_its_words(text, kind, want):
     row = _frame().filter(pl.col("text").eq_missing(text), pl.col("type.text") == kind[1] if text is None else True)
     assert row.height == 1
     assert row.select(list(want)).to_dicts()[0] == want
+
+
+def test_a_reversal_cut_off_inside_the_name_is_not_read():
+    """321209023 (2012): the text stops at 256 characters, so the first telling keeps the whole name."""
+    told = "and the play was REVERSED. (No Huddle, Shotgun) B.Roethlisberger pass incomplete deep middle to J.Cotche"
+    read = pl.Series([told, told + "ry (M.Gilchrist)."]).str.extract(_NFL_REVERSED_RECEIVER_RE, 1)
+    assert read.to_list() == [None, "J.Cotchery"]

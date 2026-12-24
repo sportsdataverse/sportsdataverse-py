@@ -405,6 +405,15 @@ _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
 _NFL_SPIKE_RE = r" spiked| spikes the ball"
 _NFL_RECEIVER_RE = r"(?:^|\s)(?:to|for) (" + _NFL_NAME + r")"
+#: The receiver of a pass told again after a reversal: "... to T.Burks ... REVERSED. J.Daniels pass incomplete short left
+#: to S.Diggs". Something must follow the name, since 2012 texts are cut off in the middle of it ("to J.Cotche").
+_NFL_REVERSED_RECEIVER_RE = (
+    r"REVERSED\.\s*(?:\([^)]*\)\s*)?"
+    + _NFL_NAME
+    + r" pass (?:incomplete )?(?:(?:short|deep) )?(?:(?:left|middle|right) )?to ("
+    + _NFL_NAME
+    + r")[ .]"
+)
 # "J.Goff pass deep left intended for A.St. Brown INTERCEPTED by C.Gonzalez": the intended
 # receiver of an interception, who is targeted on it (nflverse's receiver on the play). Only
 # before "INTERCEPTED": "Pass intended for A.Roberts, ball deflected & caught by S.Kelemete" is a
@@ -3460,6 +3469,7 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
         )
         .then(
             pl.coalesce(
+                pl.col("text").str.extract(_NFL_REVERSED_RECEIVER_RE, 1),
                 _abbreviated_name(_NFL_LEGACY_RECEIVER_RE3),
                 pl.col("text").str.replace(_NFL_DIRECT_SNAP_RE, "").str.extract(_NFL_RECEIVER_RE, 1),
                 _abbreviated_name(_NFL_LEGACY_RECEIVER_RE2),
