@@ -1275,3 +1275,119 @@ def test_every_kickoff_row_gives_its_drive_to_the_receiving_club(types):
     }
     other = {**kick, "drive_id": "0", "team_in_possession": "415"}
     assert _drive_teams([kick, other], None, 2020, lambda play: "406") == {"5": "415"}
+
+
+def _rows(summary):
+    return [p for d in summary["drives"]["previous"] for p in d["plays"]]
+
+
+def test_a_game_that_states_where_plays_ended_starts_them_a_gain_back():
+    """Four sampled games of 2018 do ("M.Ryan pass short left to M.Sanu to PHI 10 for 10 yards" at the 10, 401030710),
+    and the 10-yard catch read as a touchdown."""
+    plays, drives, scoreboard = _bodies(_load())
+    ended, plain = [], set()
+    for play in sorted(plays, key=lambda p: int(p["id"])):
+        listed = (play.get("subplays") or {}).get("subplay") or []
+        if len(listed) == 1 and listed[0]["type"] in ("Rush", "CompletePass", "IncompletePass"):
+            name = next(k for k, v in listed[0].items() if isinstance(v, dict))
+            body = listed[0][name]
+            left = int(body["yards_to_endzone"]) - int(body.get("yards_on_play") or 0)
+            play = {**play, "subplays": {"subplay": [{**listed[0], name: {**body, "yards_to_endzone": str(left)}}]}}
+            plain.add(CLE_JAX_ROW["espn_event_id"] + str(play["id"]))
+        ended.append(play)
+    usual, usual_notes = _cbs_nfl_to_espn_summary(plays, drives, scoreboard, CLE_JAX_ROW)
+    summary, notes = _cbs_nfl_to_espn_summary(ended, drives, scoreboard, CLE_JAX_ROW)
+    starts = [
+        {p["id"]: p["start"]["yardsToEndzone"] for p in _rows(s) if p["id"] in plain and "sacked" not in p["text"]}
+        for s in (usual, summary)
+    ]
+    assert len(starts[0]) > 60
+    assert starts[0] == starts[1]
+    assert any("where each play ended" in n for n in notes) and not any(
+        "where each play ended" in n for n in usual_notes
+    )
+
+
+def test_plays_that_count_1_2_3_are_numbered_apart():
+    """Eight sampled games of 2018-19 do, which left no number free for a touchdown's try or a timeout."""
+    plays, drives, scoreboard = _bodies(_load())
+    counted = [{**p, "id": str(i)} for i, p in enumerate(sorted(plays, key=lambda p: int(p["id"])), 1)]
+    summary, notes = _cbs_nfl_to_espn_summary(counted, drives, scoreboard, CLE_JAX_ROW)
+    ids = {int(p["id"]) for p in _rows(summary)}
+    assert any("count 1, 2, 3" in n for n in notes)
+    assert (
+        not {int(p["id"]) + 1 for p in _rows(summary) if (p.get("scoringType") or {}).get("abbreviation") == "TD"} & ids
+    )
+
+
+@pytest.mark.parametrize(
+    ("kind", "text", "made"),
+    [
+        ("IncompletePass", "11-C.Wentz incomplete. Intended for 17-A.Jeffery.", 0),  # 401127863
+        ("CompletePass", "M.Schaub complete to C.Ridley. C.Ridley to SEA End Zone for 2 yards. Conversion is good.", 2),
+    ],
+)
+def test_a_try_cbs_does_not_name_is_folded_into_its_touchdown(kind, text, made):
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    usual, _ = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    at = next(i for i, p in enumerate(ordered) if p["subplays"]["subplay"][0]["type"] == "PointAfterTouchdown")
+    kick = ordered[at]
+    bare = {
+        **kick,
+        "description": text,
+        "down": "0",
+        "distance": "0",
+        "yardline": "2",
+        "score_on_play": "No",
+        "subplays": {"subplay": [{"type": kind, "order": "1"}]},
+    }
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], bare, *ordered[at + 1 :]], drives, scoreboard, CLE_JAX_ROW)
+    rows, before = _rows(summary), _rows(usual)
+    assert len(rows) == len(before)
+    scored = next(p for p in rows if "TWO-POINT CONVERSION ATTEMPT" in p["text"])
+    was = next(p for p in before if p["id"] == scored["id"])
+    assert scored["type"] == was["type"]
+    assert scored["homeScore"] + scored["awayScore"] == was["homeScore"] + was["awayScore"] - 1 + made
+
+
+@pytest.mark.parametrize(
+    ("types", "yards", "text", "expected"),
+    [
+        # CBS files a third of its sacks as incomplete passes for no yards (4015474992612)
+        (["IncompletePass"], [0], "M.Trubisky sacked at PIT 27 for -9 yards (J.Allen).", -9),
+        (["IncompletePass", "Sack"], [0, 0], "J.Goff sacked at DET 45 for -5 yards (N.Bosa).", -5),
+        (["Sack"], [-4], "D.Jones sacked at NYG 30 for -4 yards (A.Hutchinson).", -4),
+        (
+            ["Sack", "FumbleReturn"],
+            [0, 0],
+            "D.Jones sacked at NYG 30 for -4 yards. FUMBLES, RECOVERED by DET-A.Hutchinson.",
+            0,
+        ),
+        (["IncompletePass"], [0], "J.Goff pass incomplete short right to A.St. Brown.", 0),
+        (
+            ["Interception", "InterceptionReturn"],
+            [0, 17],
+            "J.Goff pass INTERCEPTED by K.Byard at TEN 20. K.Byard to TEN 37 for 17 yards.",
+            17,
+        ),
+        (
+            ["Kickoff", "KickReturn"],
+            [65, 22],
+            "J.Myers kicks 65 yards from SEA 35 to ATL 0. A.Smith to ATL 22 for 22 yards.",
+            22,
+        ),
+        # the return that ended in a fumble is told, not booked
+        (
+            ["Kickoff", "FumbleReturn"],
+            [62, 0],
+            "J.Myers kicks 62 yards from SEA 35 to ATL 3. A.Smith to ATL 21 for 18 yards. FUMBLES, RECOVERED by SEA-B.Wagner.",
+            18,
+        ),
+    ],
+)
+def test_stat_yardage_is_what_espn_books(types, yards, text, expected):
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _stat_yardage
+
+    subplays = [{"type": kind, "body": {"yards_on_play": str(y)}} for kind, y in zip(types, yards)]
+    assert _stat_yardage(types, subplays, "1", text) == expected
