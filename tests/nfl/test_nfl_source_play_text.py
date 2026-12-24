@@ -121,7 +121,27 @@ PLAYS = [
         "J.Skelton pass incomplete short right [C.Ah You].PENALTY on ARI-J.Skelton, Intentional Grounding, 9 yards, "
         "enforced in End Zone, SAFETY.",
         SAFETY,
-        {"pass": True, "rush": False, "passer_player_name": "J.Skelton"},
+        {"pass": True, "rush": False, "passer_player_name": "J.Skelton", "completion": False},
+    ),
+    # 401220162, 2020: caught, fumbled, thrown back and lost in the end zone; the box counts the catch
+    (
+        "(Shotgun) B.Mayfield pass short middle to K.Hunt to CLE 27 for 2 yards. FUMBLES, recovered by CLE-R.Higgins "
+        "at CLE 27. R.Higgins to CLE 21 for -6 yards. Lateral to B.Mayfield to CLE 15 for -6 yards. FUMBLES, "
+        "recovered by CLE-J.Landry at CLE 0. J.Landry pushed ob in End Zone, SAFETY (M.Humphrey).",
+        SAFETY,
+        {"pass": True, "completion": True, "passer_player_name": "B.Mayfield", "receiver_player_name": "K.Hunt"},
+    ),
+    # A sack on the try is not a sack on the touchdown. 401030754, 2018, from NFL.com and from ESPN
+    (
+        "(No Huddle, Shotgun) M.Ryan pass short right to A.Hooper for 3 yards, TOUCHDOWN. TWO-POINT CONVERSION "
+        "ATTEMPT. M.Ryan is sacked. ATTEMPT FAILS.",
+        PASS_TD,
+        {"passer_player_name": "M.Ryan", "receiver_player_name": "A.Hooper", "sack": False},
+    ),
+    (
+        "Austin Hooper Pass From Matt Ryan for 3 Yrds TWO-POINT CONVERSION ATTEMPT. M.Ryan is sacked. ATTEMPT FAILS.",
+        PASS_TD,
+        {"passer_player_name": "M.Ryan", "receiver_player_name": "A.Hooper", "sack": False},
     ),
     # A play the penalty wiped out is still nobody's
     (

@@ -333,6 +333,7 @@ _NFL_RUSHER_RE = (
 _NFL_FUMBLE_ROW_RUSH_RE = _NFL_NAME + r" " + _NFL_RUSH_DIRECTION
 _NFL_FUMBLE_ROW_PASS_RE = _NFL_NAME + r" (?:pass|sacked)|[A-Z][a-z]+ [A-Z][A-Za-z'\-]+ Pass (?:Complete|Incomplete)"
 _NFL_SAFETY_PASS_RE = r"^(?:\([^)]*\)\s*)*" + _NFL_NAME + r" pass\b"
+_NFL_SAFETY_CATCH_RE = _NFL_NAME + r" pass (?:(?:short|deep) )?(?:(?:left|right|middle) )?to " + _NFL_NAME
 # A run ESPN typed by its fumble (or safety): an aborted snap, or the carrier first -- after any "(Shotgun)" /
 # "(2:11)" prefix -- with a direction or the spot the run ended ("K.Collins to TEN 35 for -3 yards. FUMBLES").
 # nflfastR scores all of these as runs. Kicks, punts and passes are excluded by _NFL_NOT_A_RUN_RE, which names
@@ -5547,6 +5548,14 @@ class NFLPlayProcess(object):
                 # The passer can fumble, pick the ball up and throw it away: "J.Love to CHI 33 for -5 yards. FUMBLES,
                 # and recovers at CHI 33. J.Love pass incomplete deep left." (4017729814853)
                 .when(fumble_typed_pass & (ruling.str.contains(r"\bINTERCEPTED\b|\bpass incomplete\b") == False))  # noqa: E712
+                .then(True)
+                # a catch whose last lateral or fumble ends in the passer's own end zone (401220162, 2020)
+                .when(
+                    (pl.col("type.text") == "Safety")
+                    & (pl.col("pass") == True)  # noqa: E712
+                    & ruling.str.contains(_NFL_SAFETY_CATCH_RE)
+                    & (ruling.str.contains("(?i)sacked|intercepted") == False),  # noqa: E712
+                )
                 .then(True)
                 .when(
                     (pl.col("type.text") == "Pass")
