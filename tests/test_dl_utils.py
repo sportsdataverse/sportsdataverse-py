@@ -1000,3 +1000,18 @@ def test_missing_keys_have_independent_array_fallbacks() -> None:
     assert key_check(payload, "boxscore").flags.writeable
     assert key_check(payload, "boxscore", None) is None
     assert key_check(payload, "boxscore", first) is first
+
+
+@pytest.mark.parametrize("error_type", [AttributeError, RuntimeError, KeyError])
+def test_transport_defect_is_not_retried(monkeypatch, error_type):
+    calls = []
+
+    def broken(self, url, **kwargs):
+        calls.append(url)
+        raise error_type("provider adapter failed")
+
+    monkeypatch.setattr(requests.Session, "get", broken)
+    monkeypatch.setattr("sportsdataverse.dl_utils._wait", lambda *args: pytest.fail("unexpected retry"))
+    with pytest.raises(error_type, match="provider adapter failed"):
+        download("https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams", num_retries=3)
+    assert len(calls) == 1
