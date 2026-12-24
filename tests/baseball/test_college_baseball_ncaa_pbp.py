@@ -977,10 +977,28 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
             " error by 3b, R. Missiti, unearned D. Walsh scored on an error by 3b, D. Walsh, unearned.",
             ["R. Missiti", "D. Walsh"],
         ),
+        # his name closes the batter's own advance, before the RBI tag (2022, 2017)
+        ("C. Lee doubled, advanced to third on an error by p, C. Lee, RBI; M. Manint scored.", ["M. Manint", "C. Lee"]),
+        (
+            "Jordan Patterson singled, advanced to second on an error by lf, Jordan Patterson, unearned, RBI Cam Esposito"
+            " scored, unearned.",
+            ["Cam Esposito", "Jordan Patterson"],
+        ),
+        # one RBI and two surnames: the page does not say which one scored (2017)
+        (
+            "DUBET singled to right field, advanced to third on a fielding error by rf, RBI (1-1 BK) MAHONEY REESER.",
+            [],
+        ),
+        # this page writes full names, so two words are one player (2015)
+        (
+            "VIMAEL MACHIN doubled to left center, 2 RBI MATT DAVIS advanced to third JIMMY KERRIGAN scored LOGAN FARRAR.",
+            ["JIMMY KERRIGAN", "LOGAN FARRAR"],
+        ),
         ("A. Vining singled, RBI3a K. Hanna stole second, K. Hanna.", ["K. Hanna"]),
         # made up: the fielder is not a runner, and a name that closes a counted run is not a second one
         ("Smith singled, RBI; Jones advanced to second on an error by de la Cruz.", []),
         ("Smith singled, RBI; Jones advanced to second on an error by De la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by Juan de la Cruz.", []),
         ("Smith doubled, 2 RBI; Jones advanced to home, Jones, unearned.", ["Jones"]),
         ("Bo singled, 2 RBI (0-0)3a A. Dy scored on an error by 3b, A. Dy, unearned.", ["A. Dy"]),
         # made up: two names without a verb and one RBI; the page does not say which one scored

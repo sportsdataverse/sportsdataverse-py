@@ -18255,7 +18255,7 @@
   group: bb-scorer-names
   finding: bb-scorer-names
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: 'if short > len(no_verb) == 1 and'
+  snippet: 'if surnames and len(no_verb) == 1 and'
   mutant: 'if False and'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill

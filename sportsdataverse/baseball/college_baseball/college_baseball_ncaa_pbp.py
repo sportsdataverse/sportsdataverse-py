@@ -224,7 +224,7 @@ _RUNNER_START_RE = re.compile(
     r"(?:scored|advanced (?:to|from)|out (?:at|on|caught)\b|stole|picked off|caught stealing|failed pickoff)"
     rf"|(?P<dbl>{_NAME}),?\s+(?P=dbl)(?=(?:,\s*unearned)?\s*(?:[.;]|3a|$)))"  # the name must END its clause
 )
-# stats.ncaa.org sometimes prints the runner's name where "scored" belongs, with the RBI count confirming the run:
+# stats.ncaa.org sometimes prints the runner's name where "scored" belongs:
 # a bare doubled name ("Verlin, Nate Verlin, Nate.", 2019) or the name closing its own advance
 # ("Kamrin Markwardt advanced to third on an error by rf, Kamrin Markwardt, unearned.", 2019). The page's own
 # score column misses these runs too.
@@ -250,7 +250,7 @@ _TAIL_NAME_RE = re.compile(
     rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
 )
 # "... on an error by de la Cruz": the name after "by" is the fielder's, its lower-case parts included.
-_BY_FIELDER_RE = re.compile(r"\bby\s+(?:[A-Z]\.\s*)?(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$")
+_BY_FIELDER_RE = re.compile(r"\bby\s+(?:[A-Z][\w.\-]*\s+)*(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$")
 # "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
 _NAME_WORD_RE = re.compile(
     r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
@@ -258,8 +258,8 @@ _NAME_WORD_RE = re.compile(
 
 
 def _name_closes(name: str, clause: str) -> bool:
-    """True when ``name`` repeats as the last item of its own clause (the "scored" slot)."""
-    return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?\.?\s*$", clause) is not None
+    """True when ``name`` repeats as the last item of its own clause (the "scored" slot), the RBI tag aside."""
+    return re.search(rf",\s*{re.escape(name)}(?:,\s*unearned)?(?:,\s*(?:\d+ )?RBI)?\.?\s*$", clause) is not None
 
 
 def _clauses(desc: str) -> "list[str]":
@@ -582,7 +582,9 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         out["scoring_runners"].append(out["batter"])
     # "2 RBI CURTIS,Steph CRUZ,J scored": the RBI count says the runner without a verb scored too
     short = out["rbi"] - out["runs_scored"]
-    if short > len(no_verb) == 1 and (two := _TWO_SURNAMES_RE.match(no_verb[0][1])):
+    surnames = " " not in (out["batter"] or "").split(",")[0]  # "DUBET", "FERGUSON, C."; not "MATT DAVIS"
+    if surnames and len(no_verb) == 1 and (two := _TWO_SURNAMES_RE.match(no_verb[0][1])):
+        # with one RBI the page does not say which of the two scored ("RBI (1-1 BK) MAHONEY REESER.", 2017)
         no_verb = [(no_verb[0][0], name) for name in two.groups()]
     if no_verb and short >= len(no_verb):
         for at, name in reversed(no_verb):
