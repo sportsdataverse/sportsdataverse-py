@@ -47622,7 +47622,7 @@ load_mlb_pbp:
   post_on_second_id: Person id on second base after the plate appearance; null when unoccupied.
   post_on_third_id: Person id on third base after the plate appearance; null when unoccupied.
   game_type: statsapi game-type code (`R` regular season, `F` wild card, `D` division series, `L` league championship
-    series, `W` World Series), from the season's `mlb_schedules` release; null when that release has no such game.
+    series, `W` World Series).
 load_mlb_pitches:
   game_pk: statsapi game identifier; the join key to every other MLB release.
   at_bat_index: Zero-based index of the plate appearance within the game; joins to mlb_pbp and mlb_runners.
@@ -47666,6 +47666,11 @@ load_mlb_pitches:
     only: ~20% populated in every season back to 1988, and present long before Statcast.'
   hardness: 'Scorer''s contact-quality grade (`soft`, `medium`, `hard`). Legacy scorer field, batted balls only: ~20% populated
     in every season back to 1988, and present long before Statcast.'
+  is_placeholder: 'True for each pitch of a plate appearance whose pitches look made up in MLB''s own feed, 1988 to 1999
+    only: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk, in a long run of such
+    plate appearances or through a 1999 game''s extra innings. Intentional walks and hit batters among them are marked
+    too. A SportsDataverse rule, not an MLB field; False means the rule did not find it. Leave these rows out of pitch
+    counts.'
 load_mlb_re24_matrix:
   base_state: Three-character pre-play base occupancy where each slot carries its base number when occupied and an underscore
     when empty, so ___ is bases empty and 123 is bases loaded.

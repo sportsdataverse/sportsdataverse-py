@@ -757,7 +757,7 @@ pitches, or whose pitches do not reach the logged result, is left out.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | `load_mlb_pbp` rows. Keep regular-season games (`game_type == "R"`). |
-| `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. |
+| `pitches` | `DataFrame` |  | the same games' `load_mlb_pitches` rows. For 1988-1999, drop the rows where `is_placeholder` is true first: those pitches look made up in MLB's own feed. |
 
 **Returns**
 
