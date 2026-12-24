@@ -246,7 +246,7 @@ PLAY_TYPE_MEANINGS: Dict[int, str] = {
     562: "Technical foul bench with accumulate double; WITH_ACCUMULATE: counts toward the head coach's technical-foul total (inferred)",
     563: "Technical foul bench, no free throws",
     599: "Starting lineup: one row per starter at 10:00 of period 1",
-    600: "Minute marker: one row per minute of a quarter, not an event (our name; the site has none)",
+    600: "Minute marker: usually one row per minute of a quarter, not an event (our name; the site has none)",
     748: "Coach's challenge won",
     749: "Coach's challenge lost",
     750: "Technical foul BD disqualifying, 1 free throw; BD: an abbreviation the bundle never expands (unverified)",

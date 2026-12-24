@@ -205,7 +205,7 @@ Play-by-play of one game, one array per quarter (FirstQuarter ... ForthQuarter, 
 | `points_b` | Int64 | Running score of team B (= the away side, measured on one game) after the event. |
 | `comment` | String | Free-text annotation of the play. |
 | `playinfo` | String | Play description. |
-| `clock` | String | Time left in the period (mm:ss), with the minute read from minute. Null where the feed does not settle it: rows without a time (BP, EP, EG, ND), a play on the exact minute that its neighbors do not place, and games recorded without seconds (every game sampled up to 2010-11). |
+| `clock` | String | Time left in the period (mm:ss), with the minute read from minute. Null where the feed does not settle it: rows without a time (BP, EP, EG, ND), a play on the exact minute that its neighbors do not place, and games recorded without seconds (every game sampled up to 2010-11). It is the time the scorer recorded: where that clock stood still or plays were entered late, many plays share one second. The box scores of 2011-12 to 2015-16 keep the misprinted minute, so time on court rebuilt from clock can differ from them. |
 | `clock_seconds` | Int64 | clock in seconds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` (`{}` when the live API answers its empty-body "no such game" sentinel, which the parser turns into a zero-row frame).

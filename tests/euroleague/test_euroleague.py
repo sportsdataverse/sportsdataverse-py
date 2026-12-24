@@ -727,6 +727,13 @@ def test_clock_keeps_an_exact_minute_the_feed_agrees_on() -> None:
     assert df["clock"].to_list() == [mark for _, _, mark in rows]
 
 
+def test_clock_needs_one_timed_play_in_the_game() -> None:
+    """No play with seconds means the game was recorded without them, so even an agreeing 07:00 says nothing."""
+    play = {"PLAYTYPE": "2FGM", "MINUTE": 3, "MARKERTIME": "07:00"}
+    df = parse_euroleague_pbp({"FirstQuarter": [play]})
+    assert df["clock"].to_list() == [None] and df["clock_seconds"].to_list() == [None]
+
+
 def test_clock_of_a_minute_outside_a_five_minute_overtime() -> None:
     df = parse_euroleague_pbp({"ExtraTime": [{"PLAYTYPE": "2FGM", "MINUTE": 38, "MARKERTIME": "07:10"}]})
     assert (df["quarter"][0], df["clock"][0]) == (5, None)

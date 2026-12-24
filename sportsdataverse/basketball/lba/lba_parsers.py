@@ -408,7 +408,7 @@ def parse_lba_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
     Returns:
         One row per action. Added columns: ``game_id``, ``season``, ``home_team_id`` / ``visitor_team_id``,
         ``team_side`` (``home`` / ``visitor`` / null for a clock action), ``home_score`` / ``visitor_score`` (parsed
-        from ``score``, 2021-22 on) and ``coord_frame``: ``half_court_px`` (2017-18 and 2018-19: image pixels, an
+        from ``score``, 2020-21 on) and ``coord_frame``: ``half_court_px`` (2017-18 and 2018-19: image pixels, an
         unlocated action at 0, 0) or ``court_pct`` (2019-20 on: 0-100 along the 28 m court). ``description`` is the
         action in Italian (``legend`` codes translate the qualifiers: :func:`parse_lba_pbp_legend`). ``side`` (as sent)
         changes meaning by era. Play-by-play exists from 2017-18 only. Zero rows

@@ -340,7 +340,9 @@ _LEAF: Dict[str, str] = {
     "(10:ss), and a play on the exact minute reads one minute too high up to 2015-16 and now and then since. Use clock.",
     "clock": "Time left in the period (mm:ss), with the minute read from minute. Null where the feed does "
     "not settle it: rows without a time (BP, EP, EG, ND), a play on the exact minute that its neighbors do not place, "
-    "and games recorded without seconds (every game sampled up to 2010-11).",
+    "and games recorded without seconds (every game sampled up to 2010-11). It is the time the scorer recorded: where "
+    "that clock stood still or plays were entered late, many plays share one second. The box scores of 2011-12 to "
+    "2015-16 keep the misprinted minute, so time on court rebuilt from clock can differ from them.",
     "clock_seconds": "clock in seconds.",
     "comment": "Free-text annotation of the play.",
     "playinfo": "Play description.",

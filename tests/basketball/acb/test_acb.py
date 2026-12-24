@@ -174,7 +174,8 @@ def test_pbp_clock_codes_and_running_stats():
     assert (last_score["score_home"], last_score["score_away"]) == (89, 86)
     marks = pbp.filter(pl.col("play_type") == 600)
     assert marks.height and set(marks["play_name"]) == {"MINUTE_MARKER"}
-    assert (marks["clock_seconds"] % 60 == 0).all() and marks["player_id"].null_count() == marks.height
+    assert marks["clock_seconds"].null_count() == 0 and (marks["clock_seconds"] % 60 == 0).all()
+    assert marks["player_id"].null_count() == marks.height
     assert pbp.schema["run_points"] == pl.Int64 and pbp.schema["player_id"] == pl.Int64
     # the running points of each player never go down
     grouped = pbp.filter(pl.col("player_id").is_not_null()).group_by("player_id", maintain_order=True)

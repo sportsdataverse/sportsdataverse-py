@@ -289,7 +289,7 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
     play on the exact minute one minute too high. ``MINUTE`` is right in both cases. A play on the exact minute can
     close its minute or open it, so it is timed only when the timed plays of that minute are all before it or all after
     it. Where the two fields agree the printed time stands, unless every timed play of that minute comes later. A game
-    recorded without seconds has no timed play, so all of it stays null.
+    without a single timed play was recorded without seconds, so all of it stays null.
     """
     parsed: List[Optional[Tuple[int, int, int, int]]] = []  # quarter, minutes left (floor), raw minutes, seconds
     for row in rows:
@@ -312,7 +312,7 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
             neighbors = timed.get((quarter, left))
             if seconds:
                 seconds_left = 60 * left + seconds
-            elif raw_minute == left:
+            elif raw_minute == left and timed:
                 seconds_left = None if neighbors and neighbors[0] > i else 60 * left
             elif neighbors and neighbors[-1] < i:
                 seconds_left = 60 * left
