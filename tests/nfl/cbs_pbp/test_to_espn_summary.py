@@ -804,3 +804,474 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
 
     larc = _norm_text("PENALTY on LARC-J.Smith False Start 5 yards enforced at LARC 30.", _TEXT_ABBR_FIXES)
     assert _gsis_penalty_commas(larc) == "PENALTY on LAC-J.Smith, False Start, 5 yards, enforced at LAC 30."
+
+
+def _row(summary, play_id):
+    """The emitted row of one CBS play id."""
+    return next(p for d in summary["drives"]["previous"] for p in d["plays"] if p["id"].endswith(str(play_id)))
+
+
+def test_play_ids_too_long_for_a_gsis_id_are_numbered_in_order():
+    """Weeks 1 to 5 of 2021 carry 13-digit ids (401326127's first is 1631838182155), too long for the processor."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    long = [{**p, "id": str(1631838182155 + 7 * i)} for i, p in enumerate(ordered)]
+    summary, notes = _cbs_nfl_to_espn_summary(long, drives, scoreboard, CLE_JAX_ROW)
+    usual, usual_notes = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    rows, kept = ([p for d in s["drives"]["previous"] for p in d["plays"]] for s in (summary, usual))
+    assert max(len(p["id"]) for p in rows) <= 18
+    # ESPN's own 401326127280 is another play, so no made-up id may look like a real one (at most 4 digits)
+    assert min(int(p["id"].removeprefix(CLE_JAX_ROW["espn_event_id"])) for p in rows) >= 100_000
+    assert [p["text"] for p in rows] == [p["text"] for p in kept]
+    assert any("numbered in order" in n for n in notes) and not any("numbered in order" in n for n in usual_notes)
+
+
+@pytest.mark.parametrize(
+    ("text", "made"),
+    [
+        # 401671789's fourth quarter: CBS files the failed try as a completed pass for 2 yards
+        ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is incomplete. ATTEMPT FAILS.", 0),
+        ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is complete. ATTEMPT SUCCEEDS.", 2),
+        # a try that a penalty wiped out leaves only its replay on the touchdown
+        (
+            "TWO-POINT CONVERSION ATTEMPT. G.Smith pass to D.Metcalf is complete. ATTEMPT SUCCEEDS. PENALTY on "
+            "SEA-D.Metcalf - Offensive Pass Interference - 10 yards - enforced at DET 2 - No Play.",
+            None,
+        ),
+    ],
+)
+def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, made):
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(
+        i for i, p in enumerate(ordered) if (p["subplays"]["subplay"] or [{}])[0].get("type") == "PointAfterTouchdown"
+    )
+    caught = {"yards_to_endzone": "2", "yards_on_play": "2", "team_in_possession": ordered[at]["team_in_possession"]}
+    tried = {
+        **ordered[at],
+        "description": text,
+        "score_on_play": "No",
+        "score_type": None,
+        "subplays": {"subplay": [{"type": "CompletePass", "order": "1", "complete_pass": caught}]},
+    }
+    rows_in = [*ordered[:at], tried, *ordered[at + 1 :]]
+    if made is None:
+        replay = "TWO-POINT CONVERSION ATTEMPT. G.Smith pass to J.Fant is incomplete. ATTEMPT FAILS."
+        rows_in.insert(at + 1, {**tried, "id": str(int(tried["id"]) + 1), "description": replay})
+    summary, _ = _cbs_nfl_to_espn_summary(rows_in, drives, scoreboard, CLE_JAX_ROW)
+    rows = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert not any(p["text"].startswith("TWO-POINT") for p in rows)
+    if made is None:
+        assert not any("ATTEMPT SUCCEEDS" in p["text"] for p in rows)
+        text, made = replay, 0
+    touchdown = next(i for i, p in enumerate(rows) if text[:75] in p["text"])
+    assert rows[touchdown]["type"]["abbreviation"] == "TD"
+    before = rows[touchdown - 1]["homeScore"] + rows[touchdown - 1]["awayScore"]
+    assert rows[touchdown]["homeScore"] + rows[touchdown]["awayScore"] == before + 6 + made
+
+
+@pytest.mark.parametrize("drive", ["99", "0"], ids=["its own drive", "no drive"])
+@pytest.mark.parametrize("season", [2020, 2026])
+def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive, season):
+    """Row and subplay both name the catcher's club through 2021 and the passer's in 2026, and no other play
+    outvotes the row (401127863, 2019)."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    snap = next(p for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "IncompletePass")
+    passer = str(snap["team_in_possession"])
+    other = next(c for c in clubs if c != passer)
+    named = other if season == 2020 else passer
+    row = {**CLE_JAX_ROW, "season": season}
+    picked = json.loads(json.dumps(snap))
+    picked.update(
+        description="J.Flacco pass deep right INTERCEPTED by J.Bates at BLT 37. J.Bates to BLT 16 for 21 yards.",
+        drive_id=drive,
+        team_in_possession=named,
+    )
+    picked["subplays"]["subplay"] = [
+        {"type": "IncompletePass", "order": "1", "incomplete_pass": {"yards_to_endzone": "60", "yards_on_play": "0"}},
+        {
+            "type": "InterceptionReturn",
+            "order": "2",
+            "interception_return": {"yards_to_endzone": "37", "yards_on_play": "21", "team_in_possession": named},
+        },
+    ]
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, row)
+    summary, _ = _cbs_nfl_to_espn_summary([picked if p is snap else p for p in ordered], None, scoreboard, row)
+    assert _row(summary, snap["id"])["start"]["team"] == _row(kept, snap["id"])["start"]["team"]
+    end = _row(summary, snap["id"])["end"]["team"]
+    assert end != _row(kept, snap["id"])["start"]["team"]
+
+
+def test_a_snap_filed_in_the_drive_before_it_keeps_its_own_offense():
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
+    at = next(
+        i
+        for i, p in enumerate(ordered)
+        if i > 20
+        and [s["type"] for s in p["subplays"]["subplay"]] == ["Rush"]
+        and p["down"] == "1"
+        and "PENALTY" not in p["description"]
+        and "FUMBLES" not in p["description"]
+    )
+    before = next(p for p in reversed(ordered[:at]) if p["drive_id"] != ordered[at]["drive_id"])
+    moved = [{**p, "drive_id": before["drive_id"]} if i == at else p for i, p in enumerate(ordered)]
+    summary, _ = _cbs_nfl_to_espn_summary(moved, None, scoreboard, CLE_JAX_ROW)
+    assert _row(summary, ordered[at]["id"])["start"] == _row(kept, ordered[at]["id"])["start"]
+
+
+def test_rows_with_no_drive_are_not_one_drive_between_them():
+    """CBS numbers a row with no drive 0: pooled, 401030714's kicks all went to whichever club had more of them."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def snap(drive, team):
+        return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": "Rush"}]}}
+
+    assert _drive_teams([snap("0", "1"), snap("0", "1"), snap("0", "2"), snap("4", "2")], None) == {"4": "2"}
+
+
+def test_a_row_with_no_club_is_not_the_other_club():
+    """401128091 (2019): club "0" on one row, and Dallas's drive of one interception went to club 0."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def row(drive, team, kind, body):
+        return {
+            "drive_id": drive,
+            "team_in_possession": team,
+            "subplays": {"subplay": [{"type": kind, "interception_return": body}]},
+        }
+
+    pick = row("1", "422", "InterceptionReturn", {"team_in_possession": "422"})
+    rows = [pick, row("2", "422", "Rush", {}), row("3", "411", "Rush", {}), row("3", "0", "Rush", {})]
+    assert _drive_teams(rows, None, 2019) == {"1": "411", "2": "422", "3": "411"}
+
+
+def test_a_kickoff_with_no_drive_goes_to_the_club_that_kicked():
+    """401030714: "S.Gostkowski kicks 66 yards from NE 35" was filed under Houston, with drive 0."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kicks = [p["id"] for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff"]
+    assert kicks
+    for club in clubs:
+        loose = [{**p, "drive_id": "0", "team_in_possession": club} if p["id"] in kicks else p for p in ordered]
+        summary, _ = _cbs_nfl_to_espn_summary(loose, None, scoreboard, CLE_JAX_ROW)
+        for kick in kicks:
+            assert _row(summary, kick)["start"]["team"] == _row(kept, kick)["start"]["team"]
+
+
+def test_the_kicks_settle_a_short_drive():
+    """401547427 (2023): a kickoff and an interception, and the row names the club that caught the ball."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def row(drive, team, kind):
+        return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": kind}]}}
+
+    rows = [row("8", "415", "Kickoff"), row("8", "415", "InterceptionReturn"), row("9", "406", "Rush")]
+    assert _drive_teams(rows, None, 2023, lambda play: str(play["team_in_possession"]))["8"] == "406"
+    # a kickoff that names neither club, such as an onside kick, has no vote
+    assert _drive_teams(rows, None, 2023)["8"] == "415"
+    # a punt's row names the club that punted
+    assert _drive_teams([row("3", "406", "Punt"), row("4", "415", "Rush")], None, 2023)["3"] == "406"
+
+
+def test_a_flag_with_no_drive_stays_with_the_club_that_had_the_ball():
+    """401220270 (2020): "PENALTY on HOU-B.Dunn, Neutral Zone Infraction" names Houston, which was on defense."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kinds = [[s.get("type") for s in p["subplays"]["subplay"] or []] for p in ordered]
+    at = next(i for i in range(1, len(ordered)) if kinds[i - 1] == ["Rush"] and kinds[i] == ["Rush"])
+    offense = str(ordered[at]["team_in_possession"])
+    flag = {
+        **ordered[at],
+        "description": "PENALTY on JAX-B.Dunn, Neutral Zone Infraction, 5 yards, enforced at JAX 40. No Play.",
+        "drive_id": "0",
+        "team_in_possession": next(c for c in clubs if c != offense),
+        "subplays": {"subplay": [{"type": "Penalty", "order": "1", "penalty": {"yards_to_endzone": "40"}}]},
+    }
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], flag, *ordered[at + 1 :]], None, scoreboard, CLE_JAX_ROW)
+    before = _row(summary, ordered[at - 1]["id"])
+    assert _row(summary, flag["id"])["start"]["team"] == before["start"]["team"]
+
+
+def test_an_interception_after_a_misfiled_snap_belongs_to_the_passer():
+    """401220190 (2020): P.Rivers' last two throws were filed in the Bengals' drive, the second one picked off."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kinds = [[s.get("type") for s in p["subplays"]["subplay"] or []] for p in ordered]
+    at = next(
+        i
+        for i in range(3, len(ordered))
+        if kinds[i] in (["Rush"], ["IncompletePass"], ["CompletePass"])
+        and str(ordered[i].get("down")) == "2"
+        and ordered[i - 1]["drive_id"] == ordered[i]["drive_id"]
+        and str(ordered[i - 1].get("down")) == "1"
+        and len(kinds[i - 1]) == 1
+    )
+    passer = str(ordered[at]["team_in_possession"])
+    other = next(c for c in clubs if c != passer)
+    owners = _drive_teams(ordered, None, 2020)
+    drive = max((d for d in owners if owners[d] == other), key=lambda d: sum(p["drive_id"] == d for p in ordered))
+    first = {**ordered[at - 1], "drive_id": drive}
+    picked = {
+        **ordered[at],
+        "description": "P.Rivers pass deep left INTERCEPTED by J.Bates at CIN 12. J.Bates to CIN 12 for no gain.",
+        "drive_id": drive,
+        "team_in_possession": other,
+        "subplays": {
+            "subplay": [
+                {"type": "Interception", "order": "1", "interception": {"yards_to_endzone": "60"}},
+                {"type": "InterceptionReturn", "order": "2", "interception_return": {"team_in_possession": other}},
+            ]
+        },
+    }
+    row = {**CLE_JAX_ROW, "season": 2020}
+    summary, _ = _cbs_nfl_to_espn_summary(
+        [*ordered[: at - 1], first, picked, *ordered[at + 1 :]], None, scoreboard, row
+    )
+    assert _row(summary, first["id"])["start"]["team"] == _row(summary, picked["id"])["start"]["team"]
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, row)
+    assert _row(summary, picked["id"])["start"]["team"] == _row(kept, ordered[at]["id"])["start"]["team"]
+
+
+#: Browns and Jaguars: ESPN's team ids by their code.
+_ESPN_ID = {"CLE": "5", "JAX": "30"}
+
+
+def _starts(*rows, drives=None):
+    """The ``start`` of each row of a made-up CBS game: (club, drive, down, subplay, yards to go, gained, text)."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import CBS_TEAMS
+
+    cbs_id = {code: next(k for k, v in CBS_TEAMS.items() if v[0] == espn) for code, espn in _ESPN_ID.items()}
+    plays, _, scoreboard = _bodies(_load())
+    made = []
+    for number, (club, drive, down, kind, to_go, gained, text) in enumerate(rows, 1):
+        body = {"team_in_possession": cbs_id[club], "yards_on_play": str(gained)}
+        body |= {} if to_go is None else {"yards_to_endzone": str(to_go)}
+        made.append(
+            {
+                **plays[0],
+                "id": str(20 * number),
+                "drive_id": drive,
+                "team_in_possession": cbs_id[club],
+                "down": down,
+                "distance": "10",
+                "score_on_play": "No",
+                "description": text,
+                "subplays": {"subplay": [{"type": kind, "order": "1", _BODY[kind]: body}]},
+            }
+        )
+    summary, _ = _cbs_nfl_to_espn_summary(made, drives, scoreboard, {**CLE_JAX_ROW, "season": 2020})
+    code = {v: k for k, v in _ESPN_ID.items()}
+    found = [_row(summary, play["id"])["start"] for play in made]
+    return [(code[str(start["team"]["id"])], start["yardsToEndzone"]) for start in found]
+
+
+_BODY = {
+    "Kickoff": "kickoff",
+    "Penalty": "penalty",
+    "Rush": "rush",
+    "Punt": "punt",
+    "IncompletePass": "incomplete_pass",
+    "MissedFieldGoal": "missed_fieldgoal",
+    "InterceptionReturn": "interception_return",
+}
+_FLAG = "PENALTY on JAX-B.Dunn, Neutral Zone Infraction, 5 yards, enforced at CLE 40."
+
+
+@pytest.mark.parametrize(
+    ("before", "club"),
+    [
+        (("CLE", "5", "1", "Rush", 65, 5, "N.Chubb left end to CLE 40 for 5 yards."), "CLE"),
+        # the other club has the ball next, so the row's own club stands (401437634, 401547476)
+        (("CLE", "5", "4", "IncompletePass", 60, 0, "B.Mayfield pass incomplete short left."), "JAX"),
+        (("CLE", "5", "2", "MissedFieldGoal", 30, 0, "C.Parkey 48 yard field goal is No Good."), "JAX"),
+        (("CLE", "5", "4", "Punt", 60, 40, "J.Gillan punts 40 yards to JAX 20."), "JAX"),
+    ],
+)
+def test_a_flag_with_no_drive_goes_by_the_row_after_the_ball_is_given_up(before, club):
+    assert _starts(before, ("JAX", "0", "1", "Penalty", 60, 0, _FLAG))[1][0] == club
+
+
+def test_an_interception_with_no_drive_starts_where_the_last_play_ended():
+    """401220150 (2020): the row gives the spot from the other end, and no drive says which end is right."""
+    run = ("CLE", "5", "1", "Rush", 65, 5, "N.Chubb left end to CLE 40 for 5 yards.")
+    pick = ("JAX", "0", "2", "InterceptionReturn", 40, 0, "B.Mayfield pass INTERCEPTED by J.Allen at JAX 40.")
+    assert _starts(run, pick)[1] == ("CLE", 60)
+    # nothing is known after a kickoff, even with a row in between that gives no spot
+    kick = ("CLE", "0", "0", "Kickoff", 65, 0, "C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback.")
+    blank = ("JAX", "0", "0", "Penalty", None, 0, "Timeout.")
+    pick = ("JAX", "0", "1", "InterceptionReturn", 30, 0, "B.Mayfield pass INTERCEPTED by J.Allen at JAX 30.")
+    assert _starts(kick, blank, pick)[2] == ("CLE", 30)
+
+
+@pytest.mark.parametrize("kind", ["Kickoff", "Penalty"])
+@pytest.mark.parametrize("filed", ["CLE", "JAX"])
+def test_a_kickoff_goes_to_the_club_its_text_names(kind, filed):
+    """A flag that wipes a kickoff out leaves CBS's row a penalty alone (401437762, 2022)."""
+    kick = "C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback."
+    row = (filed, "5", "0", kind, 35, 0, kick + (" PENALTY on CLE, Offside. No Play." if kind == "Penalty" else ""))
+    run = ("JAX", "5", "1", "Rush", 75, 5, "J.Robinson left end to JAX 30 for 5 yards.")
+    assert _starts(row, run, run)[0] == ("CLE", 65)
+
+
+@pytest.mark.parametrize(
+    ("kick", "club"),
+    [
+        ("C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback.", "JAX"),
+        ("C.Parkey kicks onside 12 yards from CLE 35 to CLE 47.", "CLE"),
+        (
+            "C.Parkey kicks 60 yards from CLE 35 to JAX 5. J.Agnew MUFFS catch, RECOVERED by CLE-J.Peoples at JAX 9.",
+            "CLE",
+        ),
+    ],
+)
+def test_a_kickoffs_vote_for_a_short_drive(kick, club):
+    """The receiver's drive, unless the kicking club kept the ball."""
+    other = ("JAX", "6", "1", "Rush", 75, 5, "J.Robinson left end to JAX 30 for 5 yards.")
+    snap = ("CLE", "5", "4", "IncompletePass", 9, 0, "B.Mayfield pass incomplete short left.")
+    assert _starts(("CLE", "5", "0", "Kickoff", 65, 0, kick), snap, other)[1][0] == club
+
+
+def test_a_misfiled_series_measures_its_spots_from_its_own_end():
+    """The Jaguars own the drive; the Browns' last two snaps were filed in it."""
+    owner = ("JAX", "5", "1", "Rush", 60, 5, "J.Robinson left end to JAX 45 for 5 yards.")
+    run = ("CLE", "5", "1", "Rush", 80, 5, "N.Chubb left end to CLE 25 for 5 yards.")
+    pick = ("JAX", "5", "2", "InterceptionReturn", 75, 0, "B.Mayfield pass INTERCEPTED by J.Allen at CLE 40.")
+    assert _starts(owner, owner, owner, run, pick)[3:] == [("CLE", 80), ("CLE", 75)]
+
+
+def test_a_flagged_kickoff_says_nothing_about_where_the_drive_starts():
+    """CBS files a kickoff that a flag wiped out as the penalty alone; the drive's first snap is intercepted."""
+    text = (
+        "C.York kicks 65 yards from CLE 35 to end zone - Touchback. PENALTY on CLE-H.Miller, Illegal Formation, "
+        "5 yards, enforced at CLE 35 - No Play."
+    )
+    flagged = ("CLE", "5", "0", "Penalty", 65, 0, text)
+    kick = ("CLE", "5", "0", "Kickoff", 70, 0, "C.York kicks 70 yards from CLE 30 to end zone, Touchback.")
+    # before 2022 an interception names the club that caught it
+    pick = ("CLE", "5", "1", "InterceptionReturn", 75, 0, "T.Lawrence pass INTERCEPTED by D.Ward at JAX 40.")
+    assert _starts(flagged, kick, pick)[2] == _starts(kick, pick)[1] == ("JAX", 75)
+    # with the drives on file the owner is stated, and only the spot the flagged kick left could mislead
+    drives = [{"id": "5", "team_id": "416", "starting_yardline": "JAC 25"}]
+    assert _starts(flagged, kick, pick, drives=drives)[2] == ("JAX", 75)
+
+
+def test_an_overturned_two_point_try_keeps_only_its_last_ruling():
+    """401326383, third quarter: the replay took the two points back, and the processor reads the folded text."""
+    good = "TWO-POINT CONVERSION ATTEMPT. D.Prescott pass to D.Schultz is complete. ATTEMPT SUCCEEDS."
+    review = "The Replay Official reviewed the runner broke the plane and the play was overturned."
+    failed = "TWO-POINT CONVERSION ATTEMPT. D.Prescott pass incomplete. ATTEMPT FAILS."
+    for text, made in ((good, 2), (f"{good} {review} {failed}", 0), (f"{failed} {review} {good}", 2)):
+        plays, drives, scoreboard = _bodies(_load())
+        ordered = sorted(plays, key=lambda p: int(p["id"]))
+        types = [(p["subplays"]["subplay"] or [{}])[0].get("type") for p in ordered]
+        at = types.index("PointAfterTouchdown")
+        tried = {**ordered[at], "description": text, "subplays": {"subplay": [{"type": "CompletePass", "order": "1"}]}}
+        summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], tried], drives, scoreboard, CLE_JAX_ROW)
+        rows = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+        touchdown = next(i for i, p in enumerate(rows) if "ATTEMPT" in p["text"])
+        assert rows[touchdown]["pointAfterAttempt"]["value"] == made
+        assert ("ATTEMPT SUCCEEDS" in rows[touchdown]["text"], "ATTEMPT FAILS" in rows[touchdown]["text"]) == (
+            made == 2,
+            made == 0,
+        )
+
+
+@pytest.mark.parametrize("first", ["FumbleReturn", "Penalty", None])
+def test_a_kickoff_is_a_kickoff_whatever_cbs_lists_first(first):
+    """401438003's Cowboys kickoff lists the Buccaneers' fumble before the kick."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    kick = next(p for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
+    usual, _ = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    if first:
+        kick["subplays"] = {"subplay": [{"type": first, "order": "0"}, *kick["subplays"]["subplay"]]}
+    summary, _ = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    row, same = _row(summary, kick["id"]), _row(usual, kick["id"])
+    assert [row["type"]["text"], row["start"], row["statYardage"]] == [
+        same["type"]["text"],
+        same["start"],
+        same["statYardage"],
+    ]
+
+
+def test_a_flag_listed_before_a_kick_return_leaves_the_return_yards():
+    """CBS files A.Dulin's 27-yard return, with a Titans flag, as penalty, kickoff and return."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _stat_yardage, _subplays
+
+    listed = [("Penalty", "penalty", 5), ("Kickoff", "kickoff", 65), ("KickReturn", "kick_return", 27)]
+    row = {"subplays": {"subplay": [{"type": kind, body: {"yards_on_play": str(n)}} for kind, body, n in listed]}}
+    subplays = _subplays(row)
+    assert _stat_yardage([s["type"] for s in subplays], subplays, "406") == 27
+
+
+def test_a_ruling_restated_without_the_try_is_still_a_two_point_try():
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _OVERTURNED_TRY_RE, _point_after
+
+    text = "TWO-POINT CONVERSION ATTEMPT. A.Bell rushes left end. ATTEMPT FAILS. The play was overturned. ATTEMPT SUCCEEDS."
+    points, after = _point_after({}, _OVERTURNED_TRY_RE.split(text)[-1])
+    assert (points, after["text"]) == (2, "Two Point Conversion Good")
+
+
+def test_a_fumbled_kickoff_run_in_by_the_kicking_club_scores_for_it():
+    """401547621, third quarter: CBS names Denver, who fumbled, on New England's recovery and touchdown."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(i for i, p in enumerate(ordered) if (p["subplays"]["subplay"] or [{}])[0].get("type") == "Kickoff")
+    fumble = {"team_in_possession": "416", "yards_to_endzone": "65", "yards_on_play": "1"}
+    kick = {"team_in_possession": "434", "yards_to_endzone": "65", "yards_on_play": "66"}
+    subplays = [{"type": "FumbleReturn", "fumble_return": fumble}, {"type": "Kickoff", "kickoff": kick}]
+    text = (
+        "C.Ryland kicks 66 yards from CLE 35 to JAX -1. M.Mims to JAX 9 for 10 yards (M.Mapu). FUMBLES (M.Mapu) - "
+        "RECOVERED by CLE-C.Davis at JAX 1. C.Davis for 1 yard - TOUCHDOWN."
+    )
+    scored = {"score_on_play": "Yes", "short_score": "TD - C. Davis", "team_in_possession": "416"}
+    ordered[at] = {**ordered[at], **scored, "description": text, "subplays": {"subplay": subplays}}
+    summary, _ = _cbs_nfl_to_espn_summary(ordered[: at + 1], drives, scoreboard, CLE_JAX_ROW)
+    row = _row(summary, ordered[at]["id"])
+    assert (row["type"]["text"], row["start"]["team"]["id"]) == ("Kickoff Return Touchdown", "5")
+    home_is_cle = scoreboard["hometeam"]["id"] == "434"
+    assert (row["homeScore"], row["awayScore"]) == ((6, 0) if home_is_cle else (0, 6))
+
+
+def test_a_period_end_and_a_timeout_in_one_gap_get_their_own_ids(cle_jax_summary):
+    """401326128 filed both under one id, and the processor dropped one; a touchdown's next id is its try's."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _synthesize_admin_rows
+
+    summary, _ = cle_jax_summary
+    event = CLE_JAX_ROW["espn_event_id"]
+    stoppages = ("Timeout", "End Period", "End of Half", "End of Regulation", "End of Game")
+    rows = [p for d in summary["drives"]["previous"] for p in d["plays"] if p["type"]["text"] not in stoppages]
+    second = next(i for i, p in enumerate(rows) if p["period"]["number"] == 2)
+    scored = next(i for i, p in enumerate(rows) if p["type"]["abbreviation"] == "TD")
+    rows[scored]["type"] = {**rows[scored]["type"], "abbreviation": "SFOP"}  # as a strip sack's touchdown has
+    drops = sorted((second, scored + 1))
+    left = [(3 - sum(i >= at for at in drops), 3) for i in range(len(rows))]
+    made = _synthesize_admin_rows(rows, left, "30", "5", {"30": "JAX", "5": "CLE"}, event, [])
+    ids = [int(p["id"]) for p in made]
+    assert ids == sorted(set(ids))
+    assert sum(p["type"]["text"] == "Timeout" for p in made) == 2
+    assert int(rows[scored]["id"]) + 1 not in ids
+
+
+@pytest.mark.parametrize("types", [["Kickoff"], ["Kickoff", "KickReturn"], ["Penalty"], ["FumbleReturn", "Kickoff"]])
+def test_every_kickoff_row_gives_its_drive_to_the_receiving_club(types):
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    kick = {
+        "drive_id": "5",
+        "team_in_possession": "406",
+        "description": "C.York kicks 65 yards from CLE 35.",
+        "subplays": {"subplay": [{"type": kind} for kind in types]},
+    }
+    other = {**kick, "drive_id": "0", "team_in_possession": "415"}
+    assert _drive_teams([kick, other], None, 2020, lambda play: "406") == {"5": "415"}

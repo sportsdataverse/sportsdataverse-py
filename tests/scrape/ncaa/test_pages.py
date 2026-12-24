@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from types import SimpleNamespace
 
+import polars as pl
 import pytest
 
 from sportsdataverse.errors import AssetFetchError, NoDataError
@@ -43,6 +44,10 @@ _REAL = {
     '<a class="nav-link" href="/teams/{0}/season_to_date_stats?year_stat_category_id=15769">Passing</a>',
     r"teams/(\d+)/season_to_date_stats\?year_stat_category_id=(\d+)": '<option selected="selected" value="{0}">2025-26'
     '</option><table id="stat_grid" class="small_font"><input type="hidden" name="year_stat_category_id" value="{1}"/>',
+    r"players/(\d+)": '<select onchange="change_player(this.value)" name="player[id]" id="player_id">'
+    '<option value="9337264">Southern California stats</option>'
+    '<option selected="selected" value="{0}">Goorin, Jonah #21 G</option></select>'
+    '<table width="100%" align="center" class="dataTable dataTable-bordered small_font" id="career_totals_{0}_player">',
     r"reports/.*": '<table width="100%" class="mytable" align="center" id="stat_grid">',
     r"selection_rankings/season_divisions/.*": "<th>Thru Games</th>",
     rf"{_NIT}/\d+/teams/\d+/team_sheet": '<div id="team_sheet_609469">',
@@ -209,6 +214,82 @@ def test_schedule_pages_give_schools_and_season_stats_with_their_year(tmp_path):
     assert P._schedule_links(tmp_path, "MBB") == (["3", "4"], stats)
 
 
+def _player(player_id: int, *career: int) -> str:
+    """A player's page; *career* lists the id of every season on it, as copied from players/9323683 (2026-12-21)."""
+    rows = "".join(
+        f'<td nowrap>\n   <a href="/players/{i}">20{24 - n}-{25 - n}</a>\n </td><td> <a href="/teams/7">USC </a></td>'
+        for n, i in enumerate(career)
+    )
+    return _page(f"players/{player_id}", f"{rows}</table>")
+
+
+def test_one_page_a_career_and_the_newest_season_first(tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "_OUTAGE", 1)
+    players = {"players/1": 2024, "players/2": 2024, "players/11": 2025, "players/21": 2026, "players/22": 2026}
+    assert P.player_page_paths(tmp_path, players) == ["players/21", "players/22"]
+    P._store(P.page_file(tmp_path, "players/21"), _player(21, 21, 11, 1))
+    assert P.player_page_paths(tmp_path, players) == ["players/22"]  # 1 and 11 may still be this one's
+    P._store(P.page_file(tmp_path, "players/22"), "")  # the site has no page of this one
+    assert P.player_page_paths(tmp_path, players) == ["players/2"]
+    P._store(P.page_file(tmp_path, "players/2"), _player(2, 2))
+    assert P.player_page_paths(tmp_path, players) == []
+
+
+def test_a_few_players_the_site_never_serves_do_not_hold_up_the_older_seasons(tmp_path):
+    new = {f"players/{i}": 2026 for i in range(100, 110)}
+    assert P.player_page_paths(tmp_path, {**new, "players/1": 2025}) == list(new)
+    P._store(P.page_file(tmp_path, "players/100"), _player(100, 100))
+    assert P.player_page_paths(tmp_path, {**new, "players/1": 2025}) == [*list(new)[1:], "players/1"]
+    football = {f"players/{i}": 2026 for i in range(1000, 3000)}  # 20 of 2,000 are 1%, one less is not
+    for path in list(football)[20:]:
+        P._store(P.page_file(tmp_path, path), "")
+    assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == list(football)[:20]
+    P._store(P.page_file(tmp_path, list(football)[19]), "")
+    assert P.player_page_paths(tmp_path, {**football, "players/1": 2025}) == [*list(football)[:19], "players/1"]
+
+
+def test_only_the_career_table_names_the_seasons_of_a_career(tmp_path):
+    page = _player(21, 21).replace("</table>", '</table><a href="/players/11">2024-25</a>', 1)
+    assert "/players/11" in page
+    P._store(P.page_file(tmp_path, "players/21"), page)
+    assert P.player_page_paths(tmp_path, {"players/21": 2026, "players/11": 2025}) == ["players/11"]
+
+
+def test_a_bad_player_id_reaches_no_file(tmp_path):
+    outside = tmp_path / "x.html.gz"
+    outside.write_bytes(b"not gzip")  # read as a damaged page, it would be deleted
+    (tmp_path / "out/pages/stats.ncaa.org/players").mkdir(parents=True)
+    path = "players/../../../../x"
+    assert P.page_file(tmp_path / "out", path).resolve() == outside
+    with pytest.raises(ValueError, match="no page kind"):
+        P.player_page_paths(tmp_path / "out", {path: 2026})
+    assert outside.exists()
+
+
+def test_a_career_that_came_with_an_older_season_is_not_asked_for_again(tmp_path):
+    players = {"players/21": 2026, "players/11": 2025}  # 21 failed, then 11 brought the same career
+    P._store(P.page_file(tmp_path, "players/11"), _player(11, 21, 11))
+    assert P.player_page_paths(tmp_path, players) == []
+
+
+def test_second_ids_of_stored_careers_do_not_hold_up_the_older_seasons(tmp_path):
+    second = {f"players/{i}": 2026 for i in range(100, 110)}  # the season's other page has all ten careers
+    P._store(P.page_file(tmp_path, "players/200"), _player(200, *range(100, 110)))
+    assert P.player_page_paths(tmp_path, {**second, "players/200": 2026, "players/1": 2025}) == ["players/1"]
+
+
+@pytest.mark.parametrize("games", [{"games_played": [3, 3, 1, 2, 0]}, {"gp": ["3", "3", "1", "2", "0"]}])
+def test_players_come_from_the_rosters_of_the_sports_own_teams(tmp_path, games):
+    # Team 99 is not one of the sport's; player 7 had no game.
+    rows = {"team_id": [13, 13, 13, 99, 13], "player_id": [5, 5, None, 6, 7], **games}
+    pl.DataFrame(rows).write_parquet(tmp_path / "2026.parquet")
+    assert P._roster_players(tmp_path, [2026], ["13"]) == {"players/5": 2026}
+    with pytest.raises(SystemExit, match="2025.parquet"):  # not "nothing left to do"
+        P._roster_players(tmp_path, [2025, 2026], ["13"])
+    with pytest.raises(SystemExit, match="no players"):
+        P._roster_players(tmp_path, [2026], ["14"])
+
+
 #: A page of every kind, and the same page of another season, sport, division, period, list, school, team or category.
 _SAMPLES = [
     *{**_season(), **_teams()},
@@ -217,6 +298,7 @@ _SAMPLES = [
     *("teams/history/WBB/657", "teams/history/MBB/404", "teams/coaches_summary/MBB/404", _LIST.replace("MBB", "WBB")),
     *(f"people/44632?sport_code={sport}" for sport in ("WBB", "MBA", "MFB")),
     *(path.replace("605989", "62686") for path in (_STATS, _PASSING)),
+    *("players/9323683", "players/9040723"),
 ]
 
 
@@ -491,6 +573,26 @@ def test_the_cli_captures_the_team_set(cli, capsys, tmp_path):
     P._main([*args, "--set", "teams"])
     assert sorted(site.asked) == sorted(site.pages)
     assert capsys.readouterr().out.rstrip().endswith("sport=MBB orgs=1 remaining=0")
+
+
+def test_the_cli_captures_one_page_a_player(cli, capsys, tmp_path, monkeypatch):
+    monkeypatch.setattr(P, "_OUTAGE", 1)
+    site, args = cli
+    page = tmp_path / "html" / "2026" / "609469.html"
+    page.write_text(f'{page.read_text()}<option value="1">2024-25</option><option value="2">2025-26</option>')
+    for year, team, ids in ((2025, "1", ["11", "12"]), (2026, "2", ["21"])):
+        pl.DataFrame({"team_id": [team] * len(ids), "player_id": ids, "gp": ["1"] * len(ids)}).write_parquet(
+            tmp_path / f"{year}.parquet"
+        )
+    site.pages = {"players/21": _player(21, 21, 11), "players/12": _player(12, 12)}
+    P._main([*args, "--set", "players", "--rosters", str(tmp_path), "--years", "2025-2026"])
+    assert site.asked == ["players/21", "players/12"]  # 11 is on the page of 21
+    assert capsys.readouterr().out.rstrip().endswith("sport=MBB orgs=1 remaining=0")
+
+
+def test_the_cli_needs_rosters_for_the_player_set(cli):
+    with pytest.raises(SystemExit):
+        P._main([*cli[1], "--set", "players"])
 
 
 def test_one_process_of_several_gets_every_page_the_others_lead_to(cli):

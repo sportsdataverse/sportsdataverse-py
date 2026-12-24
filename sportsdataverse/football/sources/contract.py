@@ -133,9 +133,6 @@ KNOWN_LOSSY: dict[tuple[str, str], tuple[str, ...]] = {
     ("nfl", "fox"): (
         "shotgun",
         "no_huddle",
-        "rusher_player_name",
-        "receiver_player_name",
-        "sack_player_name",
         "air_yards",
         "cp",
         "cpoe",

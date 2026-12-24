@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1240,
+      "value": 1241,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1195,
+      "value": 1196,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1256,6 +1256,7 @@
       "sportsdataverse/nfl/shield_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/sleeper_parsers.py",
       "sportsdataverse/nfl/utils_date.py",
+      "sportsdataverse/nfl/vendor_wording.py",
       "sportsdataverse/nfl/yahoo_pbp/__init__.py",
       "sportsdataverse/nfl/yahoo_pbp/fetch.py",
       "sportsdataverse/nfl/yahoo_pbp/to_espn_summary.py",
@@ -1645,7 +1646,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,240 explicit mypy targets, including 1,195 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,241 explicit mypy targets, including 1,196 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [
