@@ -38,8 +38,9 @@ def yahoo_mbb_pbp(
     Yahoo leaves earlier versions of a play in its list, mostly fouls and turnovers. They are kept and
     marked ``is_repeat``: filter them out before counting anything.
 
-    From 2022-23 on, 88% to 99% of team totals match the box score. Before that Yahoo names no assists or blocks,
-    leaves many players as ids and its score can run out of order, so 62% to 75% match. Many games have no plays.
+    From 2022-23 on, 88% to 99% of team totals match the box score, against 62% to 75% in earlier
+    seasons. Through November 2022 Yahoo names no assists or blocks, leaves many players as ids, and its score can
+    run out of order. Many games have no plays.
 
     Args:
         game_id: Dotted Yahoo game id (e.g. ``"ncaab.g.202511150610"``). ``load_mbb_schedule_crosswalk`` has it by ESPN id.

@@ -49753,7 +49753,7 @@ load_ncaa_mbb_pbp:
     rebound defensive`.
   contest_id: Game identifier issued by stats.ncaa.org.
 load_ncaa_mbb_player_box:
-  pf: Personal fouls, added up from the plays. Before 2018-19 the NCAA writes a technical as a plain foul, so technicals are counted too.
+  pf: Personal fouls, added up from the plays. Through 2017-18, in most 2018-19 games and in a few later ones the NCAA writes a technical as a plain foul, so technicals are counted too.
   ast_half: Assists in halfcourt possessions.
   ast_trans: Assists in transition possessions.
   away_ncaa_team_id: stats.ncaa.org team identifier for the away team.
@@ -50471,7 +50471,7 @@ load_ncaa_wbb_pbp:
     Aadland, 3pt jumpshot missed.
   contest_id: Game identifier issued by stats.ncaa.org.
 load_ncaa_wbb_player_box:
-  pf: Personal fouls, added up from the plays. Before 2018-19 the NCAA writes a technical as a plain foul, so technicals are counted too.
+  pf: Personal fouls, added up from the plays. Through 2017-18, in most 2018-19 games and in a few later ones the NCAA writes a technical as a plain foul, so technicals are counted too.
   ast_half: Assists in halfcourt possessions.
   ast_trans: Assists in transition possessions.
   away_ncaa_team_id: stats.ncaa.org team identifier for the away team.

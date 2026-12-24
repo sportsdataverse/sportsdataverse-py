@@ -39,7 +39,8 @@ def yahoo_nba_pbp(
     marked ``is_repeat``: filter them out before counting anything.
 
     Against the NBA's own box score, 98% of team totals match over 140 games from 2013-14 to 2026-27, and at
-    least 92% in every season. The usual miss is one or two fouls or turnovers in 2020-21 and 2025-26 games.
+    least 92% in every season. 2025-26 is the season to watch: 12 of 20 team foul totals and 14 of 20 turnover totals
+    match, and the rest are off by one or two.
 
     Args:
         game_id: Dotted Yahoo game id (e.g. ``"nba.g.2026031816"``). ``load_nba_schedule_crosswalk`` has it by ESPN id.

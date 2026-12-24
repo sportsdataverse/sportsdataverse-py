@@ -122,7 +122,8 @@ def test_two_players_whistled_together_are_two_fouls() -> None:
 def test_the_same_words_on_one_clock_reading_are_one_play() -> None:
     first = _shot(1002, "[nba.p.1] misses the first free throw", 1, made=False)
     again = _shot(1004, "[nba.p.1] misses the first free throw", 1, made=False)
-    assert _repeats(_foul(1001, "5:00", 8), first, _foul(1003, "5:00", 8), again) == [False, False, True, True]
+    trip = _foul(1001, "5:00", 8, text="Personal foul on [nba.p.8]. [nba.p.1] to shoot 2 free throws")
+    assert _repeats(trip, first, _foul(1003, "5:00", 8), again) == [False, False, True, True]
     made = "[nba.p.1] makes a 26-foot three-pointer"
     assert _repeats(_shot(1001, made, 3), _shot(1002, made, 3)) == [False, True]
 
@@ -145,6 +146,23 @@ def test_a_foul_listed_again_between_its_free_throws_is_one_foul() -> None:
     full = _foul(3124, "1:46", text="Personal foul on [nba.p.1]. [nba.p.8] to shoot 2 free throws")
     throw = _shot(3125, "[nba.p.8] makes the first free throw", 1)
     assert _repeats(full, throw, _foul(3126, "1:46")) == [False, False, True]
+
+
+def test_one_player_can_foul_twice_on_one_clock_reading() -> None:
+    # nba.g.2016022620, 3:47 of the 3rd (two personal fouls); nba.g.2014051811, 9:22 (a shooting foul and a flagrant)
+    assert _repeats(_foul(294, "3:47"), _foul(295, "3:47")) == [False, False]
+    assert _repeats(_foul(319, "9:22", kind="SHOOTING"), _foul(320, "9:22", kind="FLAGRANT_TYPE_1")) == [False, False]
+    # from 2022-23 the same rows are versions of one foul
+    assert _repeats(_foul(50_000_001, "3:47"), _foul(50_000_002, "3:47")).count(True) == 1
+
+
+def test_a_row_already_marked_still_shows_the_unnamed_one_is_the_same_play() -> None:
+    """nba.g.2025122326, rows 501 to 503."""
+    lost = {"playTypeId": "TURNOVER", "gameClock": "3:45", "playInfo": {}}
+    unnamed = {**lost, "playId": 122_086_001, "text": "Turnover: Turnover"}
+    named = {**lost, "playId": 122_086_002, "text": "Turnover: Turnover on [nba.p.1]"}
+    shot = _shot(122_087_000, "[nba.p.8] misses a layup", 2, made=False)
+    assert _repeats(unnamed, named, shot, {**named, "playId": 122_090_000}) == [True, True, False, False]
 
 
 @pytest.mark.parametrize("kind", ["SHOT", "REBOUND", "JUMPBALL", "PERIOD"])

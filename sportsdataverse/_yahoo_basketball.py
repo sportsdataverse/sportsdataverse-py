@@ -69,6 +69,8 @@ _NUMBERED_THROW = re.compile(r"\b(?:first|second|third) free throw\b")
 _TURNOVER_KIND = re.compile(r"^Turnover: (?P<kind>.+?)(?: on \[[^\]]+\])?$")
 #: Fouls the box score does not charge as personal fouls.
 _TECHNICAL = {"technical", "double_technical", "delay_technical", "taunting_technical", "defensive_3_seconds"}
+#: Ids from here on belong to the seasons that keep versions entered live (pro games since 2022-23).
+_DRAFT_IDS = 1_000_000
 #: How far apart a live version and the final version of one play can be on the clock.
 _VERSION_SECONDS = 4.0
 #: Play types that say the ball was in play again, which ends a run of versions of one whistle.
@@ -118,7 +120,7 @@ def _turnover_kind(text: str) -> str | None:
 
 
 def _once_key(row: Mapping[str, Any]) -> tuple[Any, ...] | None:
-    """What a play that cannot happen twice on one clock reading is known by, or None when it can.
+    """What a play listed twice on one clock reading is known by, or None when two such plays are likely real.
 
     A foul listed again between its free throws loses the words about them, so a foul or turnover goes by its
     player and kind; a shot goes by its text.
@@ -133,7 +135,20 @@ def _once_key(row: Mapping[str, Any]) -> tuple[Any, ...] | None:
 
 def _is_draft(play_id: int | None) -> bool:
     """True for a version entered live, before the play got its final id (final ids end in 0)."""
-    return play_id is not None and play_id >= 1_000_000 and play_id % 10 != 0
+    return play_id is not None and play_id >= _DRAFT_IDS and play_id % 10 != 0
+
+
+def _two_fouls(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
+    """Two rows of one player on one clock reading that are two fouls, not one listed twice.
+
+    Only where every id is final (through 2021-22, and college). There a foul listed again keeps its type and the
+    first row tells of the free throws; two plain personal fouls, or two types, are both in the box score.
+    """
+    if a["play_type"] != "FOUL" or b["play_type"] != "FOUL" or a["play_id"] is None or a["play_id"] >= _DRAFT_IDS:
+        return False
+    if a["player_id"] is None or a["player_id"] != b["player_id"]:
+        return False
+    return a["foul_type"] != b["foul_type"] or (a["foul_type"] == "personal" and "free throw" not in a["_raw"])
 
 
 def _mark_listed_again(rows: list[dict[str, Any]]) -> None:
@@ -144,25 +159,28 @@ def _mark_listed_again(rows: list[dict[str, Any]]) -> None:
         if key is None:
             continue
         first = seen.setdefault(key, r)
-        if first is not r:
+        if first is not r and not _two_fouls(first, r):
             final_came_later = _is_draft(first["play_id"]) and not _is_draft(r["play_id"])
             (first if final_came_later else r)["is_repeat"] = True
             seen[key] = r if final_came_later else first
 
 
 def _mark_versions(same: list[dict[str, Any]]) -> None:
-    """Mark the earlier versions among the fouls, or the turnovers, of one stoppage."""
+    """Mark the earlier versions among the fouls, or the turnovers, of one stoppage.
+
+    A row marked already still counts as evidence: it can show that an unnamed row beside it is the same play.
+    """
     final = [r for r in same if not _is_draft(r["play_id"])]
     for r in same:
-        if _is_draft(r["play_id"]):
+        if _is_draft(r["play_id"]) and not r["is_repeat"]:
             r["is_repeat"] = any(_near(r, f) and r["is_technical"] == f["is_technical"] for f in final)
     kept: list[dict[str, Any]] = []
     for r in same:
-        if r["is_repeat"]:
-            continue
         old = next((k for k in kept if _same_whistle(k, r)), None)
         if old is None:
             kept.append(r)
+        elif r["is_repeat"] and old["player_id"] is not None:
+            continue
         elif r["player_id"] is None:  # the vaguer version came second
             r["is_repeat"] = True
         else:
@@ -179,7 +197,7 @@ def _mark_repeats(rows: list[dict[str, Any]]) -> None:
             for same in stoppage.values():
                 _mark_versions(same)
                 same.clear()
-        elif r["_kind"] and not r["is_repeat"]:
+        elif r["_kind"]:
             stoppage[r["_kind"]].append(r)
 
 
@@ -212,7 +230,7 @@ def _near(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
 
 def _same_whistle(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
     """Two rows of one run about the same foul or turnover."""
-    if a["is_technical"] != b["is_technical"]:
+    if a["is_technical"] != b["is_technical"] or _two_fouls(a, b):
         return False
     if not _is_draft(a["play_id"]) and a["clock"] != b["clock"]:
         return False
