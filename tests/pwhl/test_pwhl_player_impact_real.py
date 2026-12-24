@@ -55,6 +55,20 @@ def _skaters(pbp: pl.DataFrame, shifts: pl.DataFrame) -> set[int]:
 
 def test_skater_rapm_fits_shift_chart_skaters(pbp, shifts):
     events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
+    # Check the adapter before the NHL engine independently excludes goalies.
+    # A player belongs to the chart only in games where they skated.
+    participants = set(shifts.select("game_id", "player_id").iter_rows())
+    goalies = set(pbp.select("game_id", "goalie_id").drop_nulls().iter_rows())
+    assert len(participants & goalies) == 10
+    for column in ("ids_on", "ids_off"):
+        observed = {
+            (game, int(player))
+            for game, players in chart.select("game_id", column).iter_rows()
+            for player in players.split(", ")
+            if player
+        }
+        assert observed == participants - goalies, column
+
     # every typed HockeyTech shot carries its NHL shot type; the feed's "Default" stays null
     shots = pbp.filter(pl.col("event") == "shot")
     typed = shots.filter(pl.col("event_type").is_not_null() & (pl.col("event_type") != "Default")).height
