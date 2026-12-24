@@ -32,4 +32,6 @@ The unit counts in the test are what the module gave on the day; the NBA count i
 read on 2026-12-23, in event order. The NHL lists Florida (13) at home
 and Chicago (16) away. The shooter and blocker team IDs come from
 `rosterSpots` for the two player IDs in each event. The owner is
-`details.eventOwnerTeamId`. The existing parquet preserves the legacy feed.
+`details.eventOwnerTeamId`. The parquet holds both games as the release files
+have them from 2026-12-24 on, with the same owner; in earlier files the other
+team owned these six blocks.
