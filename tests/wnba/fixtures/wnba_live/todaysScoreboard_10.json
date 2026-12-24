@@ -1,0 +1,14 @@
+{
+  "meta": {
+    "version": 1,
+    "request": "https://nba-prod-us-east-1-mediaops-stats.s3.amazonaws.com/WNBA/liveData/scoreboard/todaysScoreboard_10.json",
+    "time": "2026-12-24 02:25:48.2548",
+    "code": 200
+  },
+  "scoreboard": {
+    "gameDate": "2026-12-23",
+    "leagueId": "10",
+    "leagueName": "Women's National Basketball Association",
+    "games": []
+  }
+}

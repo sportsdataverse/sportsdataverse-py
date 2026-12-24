@@ -414,7 +414,9 @@ from sportsdataverse.nba import nba_la_rapm as nba_la_rapm  # noqa: F401
 from sportsdataverse.nba import nba_lineup_count_rows as nba_lineup_count_rows  # noqa: F401
 from sportsdataverse.nba import nba_lineup_seasons as nba_lineup_seasons  # noqa: F401
 from sportsdataverse.nba import nba_live_boxscore as nba_live_boxscore  # noqa: F401
+from sportsdataverse.nba import nba_live_odds as nba_live_odds  # noqa: F401
 from sportsdataverse.nba import nba_live_pbp as nba_live_pbp  # noqa: F401
+from sportsdataverse.nba import nba_live_scoreboard as nba_live_scoreboard  # noqa: F401
 from sportsdataverse.nba import nba_matchup_drapm as nba_matchup_drapm  # noqa: F401
 from sportsdataverse.nba import nba_matchup_stints as nba_matchup_stints  # noqa: F401
 from sportsdataverse.nba import nba_multiseason_rapm as nba_multiseason_rapm  # noqa: F401
@@ -497,7 +499,9 @@ from sportsdataverse.nba import parse_nba_injury_report as parse_nba_injury_repo
 from sportsdataverse.nba import parse_nba_l2m as parse_nba_l2m  # noqa: F401
 from sportsdataverse.nba import parse_nba_l2m_games as parse_nba_l2m_games  # noqa: F401
 from sportsdataverse.nba import parse_nba_live_boxscore as parse_nba_live_boxscore  # noqa: F401
+from sportsdataverse.nba import parse_nba_live_odds as parse_nba_live_odds  # noqa: F401
 from sportsdataverse.nba import parse_nba_live_pbp as parse_nba_live_pbp  # noqa: F401
+from sportsdataverse.nba import parse_nba_live_scoreboard as parse_nba_live_scoreboard  # noqa: F401
 from sportsdataverse.nba import parse_nba_referee_assignments as parse_nba_referee_assignments  # noqa: F401
 from sportsdataverse.nba import parse_nba_stats_result_sets as parse_nba_stats_result_sets  # noqa: F401
 from sportsdataverse.nba import place_espn_by_v3 as place_espn_by_v3  # noqa: F401
@@ -959,7 +963,9 @@ __all__ = [
     "nba_lineup_count_rows",
     "nba_lineup_seasons",
     "nba_live_boxscore",
+    "nba_live_odds",
     "nba_live_pbp",
+    "nba_live_scoreboard",
     "nba_matchup_drapm",
     "nba_matchup_stints",
     "nba_multiseason_rapm",
@@ -1043,7 +1049,9 @@ __all__ = [
     "parse_nba_l2m",
     "parse_nba_l2m_games",
     "parse_nba_live_boxscore",
+    "parse_nba_live_odds",
     "parse_nba_live_pbp",
+    "parse_nba_live_scoreboard",
     "parse_nba_referee_assignments",
     "parse_nba_stats_result_sets",
     "place_espn_by_v3",

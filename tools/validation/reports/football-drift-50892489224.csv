@@ -1,0 +1,46 @@
+dataset,rule_or_column,violations,sample_game,sample_play,season_counts,disposition
+nfl_model_pbp,passer_iff_pass_attempt,169,1999_01_DAL_WAS,266,1999=169,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_iff_rush_attempt,101,1999_01_DAL_WAS,309,1999=101,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,receiver_populated_on_completion,142,1999_01_DAL_WAS,78,1999=142,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,td_player_iff_touchdown,19,1999_01_DAL_WAS,465,1999=19,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_player_id_format,13,1999_08_CLE_NO,607,1999=13,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,kick_distance_requires_kick_play,28,1999_15_ATL_TEN,205,1999=28,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_name_id_populated_together,1,2000_16_OAK_SEA,3875,2000=1,audit source credit against official play
+nfl_model_pbp,rusher_iff_rush_attempt,1,2000_16_OAK_SEA,3875,2000=1,audit source credit against official play
+nfl_model_pbp,rusher_player_id_format,1,2000_16_OAK_SEA,3875,2000=1,audit source credit against official play
+nfl_model_pbp,kick_distance_requires_kick_play,1093,2000_01_ARI_NYG,824,2000=1093,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,passer_iff_pass_attempt,2,2001_11_MIA_BUF,394,2001=2,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_iff_rush_attempt,1,2001_16_PIT_CIN,1465,2001=1,audit source credit against official play
+nfl_model_pbp,passer_name_appears_in_desc,2217,2001_01_CHI_BAL,78,2001=2217,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_name_appears_in_desc,1762,2001_01_CHI_BAL,57,2001=1762,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,receiver_name_appears_in_desc,2003,2001_01_CHI_BAL,78,2001=2003,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,td_name_appears_in_desc,138,2001_01_OAK_KC,117,2001=138,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,kick_distance_requires_kick_play,1063,2001_01_ATL_SF,739,2001=1063,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,passer_name_appears_in_desc,2685,2002_01_KC_CLE,95,2002=2685,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_name_appears_in_desc,2072,2002_01_KC_CLE,53,2002=2072,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,receiver_name_appears_in_desc,2377,2002_01_KC_CLE,217,2002=2377,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,td_name_appears_in_desc,199,2002_01_KC_CLE,1175,2002=199,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,kick_distance_requires_kick_play,1042,2002_01_ARI_WAS,797,2002=1042,"producer replay passed, awaiting rebuild"
+nfl_model_pbp,rusher_name_id_populated_together,1,2003_04_IND_NO,3718,2003=1,audit source credit against official play
+nfl_model_pbp,rush_pass_mutually_exclusive,2,2004_08_NYG_MIN,3977,2004=2,review dual rush and pass classification
+nfl_model_pbp,rush_pass_mutually_exclusive,3,2005_02_BUF_TB,3294,2005=3,review dual rush and pass classification
+nfl_model_pbp,td_player_id_format,1,2005_01_STL_SF,1378,2005=1,audit source credit against official play
+nfl_model_pbp,passer_name_appears_in_desc,20,2010_01_ARI_STL,2049,2010=20,review description or review placeholder
+nfl_model_pbp,rusher_name_appears_in_desc,8,2010_04_SEA_STL,814,2010=8,review description or review placeholder
+nfl_model_pbp,receiver_name_appears_in_desc,19,2010_01_ARI_STL,2049,2010=19,review description or review placeholder
+nfl_model_pbp,penalty_implies_desc_mention,3,2010_09_IND_PHI,2993,2010=3,review description or review placeholder
+nfl_model_pbp,passer_name_appears_in_desc,56,2011_01_SEA_SF,320,2011=56,review description or review placeholder
+nfl_model_pbp,rusher_name_appears_in_desc,29,2011_01_SEA_SF,299,2011=29,review description or review placeholder
+nfl_model_pbp,receiver_name_appears_in_desc,52,2011_02_STL_NYG,2986,2011=52,review description or review placeholder
+nfl_model_pbp,td_name_appears_in_desc,4,2011_14_OAK_GB,236,2011=4,review description or review placeholder
+nfl_model_pbp,penalty_implies_desc_mention,15,2011_03_JAX_CAR,1443,2011=15,review description or review placeholder
+nfl_model_pbp,receiver_name_appears_in_desc,1,2014_09_NO_CAR,1995,2014=1,review description or review placeholder
+cfb_model_pbp,completion_requires_pass,1,401420807,401420807103854608,2022=1,"current parser replay passed, awaiting release"
+cfb_model_pbp,scrimmage_down_in_1_4,6,302542097,302542097001,"2010=1,2011=1,2012=1,2013=2,2016=1","current parser replay passed, awaiting release"
+cfb_model_pbp,distance_non_negative,8,302542097,302542097001,"2010=1,2011=1,2012=4,2013=2","current parser replay passed, awaiting release"
+cfb_model_pbp,scrimmage_yards_to_endzone_1_99,4,302892534,302892534163,"2010=1,2011=1,2015=1,2016=1","current parser replay passed, awaiting release"
+cfb_model_pbp,passer_populated_on_pass,62,252440202,252440202107,"2005=1,2007=3,2008=1,2009=3,2010=1,2011=4,2012=1,2015=32,2016=1,2017=5,2018=4,2020=6","36 named on replay, 22 unnamed, 4 unmatched"
+nfl_espn_adv_team,first_downs,,,,,contract now accepts the published column
+nfl_espn_adv_team,passing_first_downs,,,,,contract now accepts the published column
+nfl_espn_adv_team,penalty_first_downs,,,,,contract now accepts the published column
+nfl_espn_adv_team,rushing_first_downs,,,,,contract now accepts the published column

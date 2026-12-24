@@ -181,3 +181,49 @@ def test_legacy_player_reports_derive_their_documented_columns_from_their_own_ca
     assert schema["columns"]
     for col in schema["columns"]:
         assert generate.column_description(col, "nfl", "", schema["schema"]), col["name"]
+
+
+# Keep the broader schema comparisons strict xfails until representative captures
+# support every column. Independently fail on any new difference in these payloads.
+_GAPS = json.loads(Path(__file__).with_name("native_gaps.json").read_bytes())
+
+
+def test_all_known_gaps_have_an_independent_replay():
+    assert {tuple(key.split("/")[:2]) for key in _GAPS} == set(_STALE)
+
+
+@pytest.mark.parametrize("projection", sorted(_GAPS))
+def test_known_gap_has_exact_captured_shape(projection):
+    stem, short, view = projection.split("/")
+    record = _GAPS[projection]
+    api = _api(stem)
+    ep = next(e for e in api.endpoints if e.short == short)
+    parse = getattr(importlib.import_module(f"sportsdataverse.{api.parser_module}"), ep.parser)
+    payload = _load(FIX / stem / f"{short}.json")
+    if view == "exit_velocity":
+        # The two batted-ball records in the same real response are the fallback
+        # when pitch arrays are absent. Never mix these into the four pitch rows.
+        payload = {view: payload[view]}
+    frame = parse(payload)
+    assert frame.height == record["rows"]
+    assert frame.columns == list(record["columns"])
+    assert {key: str(dtype) for key, dtype in frame.schema.items()} == record["columns"]
+    doc = yaml.safe_load((NATIVE / stem / f"{short}.yaml").read_text(encoding="utf-8"))
+    if doc.get("frames_by"):
+        assert payload[doc["frames_by"]] == record["section"]
+    documented = [c["name"] for c in _want(doc)[record["section"]]]
+    assert [c for c in documented if c not in frame.columns] == record["missing"]
+    assert [c for c in frame.columns if c not in documented] == record["extra"]
+    pandas_frame = parse(payload, return_as_pandas=True)
+    # Preserve nullable integers in the pandas API. The default Polars conversion
+    # represents integer nulls as float NaNs, so compare via the typed Arrow frame.
+    import polars as pl
+
+    # Pandas cannot represent a Polars Null dtype. The captured PFF season
+    # column must still be entirely missing on both paths.
+    nulls = {key: pl.Null for key, dtype in frame.schema.items() if dtype == pl.Null}
+    for key in nulls:
+        assert pandas_frame[key].isna().all()
+    converted = pl.from_pandas(pandas_frame, schema_overrides=nulls)
+    assert converted.schema == frame.schema
+    assert converted.equals(frame)

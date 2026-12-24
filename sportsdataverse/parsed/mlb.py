@@ -331,6 +331,33 @@ from sportsdataverse.mlb import load_mlb_expected_stats as load_mlb_expected_sta
 from sportsdataverse.mlb import load_mlb_group_aliases as load_mlb_group_aliases  # noqa: F401
 from sportsdataverse.mlb import load_mlb_group_seasons as load_mlb_group_seasons  # noqa: F401
 from sportsdataverse.mlb import load_mlb_groups as load_mlb_groups  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_all_star as load_mlb_lahman_all_star  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_appearances as load_mlb_lahman_appearances  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_awards_managers as load_mlb_lahman_awards_managers  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_awards_players as load_mlb_lahman_awards_players  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_awards_share_managers as load_mlb_lahman_awards_share_managers  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_awards_share_players as load_mlb_lahman_awards_share_players  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_batting as load_mlb_lahman_batting  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_batting_post as load_mlb_lahman_batting_post  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_college_playing as load_mlb_lahman_college_playing  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_fielding as load_mlb_lahman_fielding  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_fielding_of as load_mlb_lahman_fielding_of  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_fielding_of_split as load_mlb_lahman_fielding_of_split  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_fielding_post as load_mlb_lahman_fielding_post  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_hall_of_fame as load_mlb_lahman_hall_of_fame  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_home_games as load_mlb_lahman_home_games  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_managers as load_mlb_lahman_managers  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_managers_half as load_mlb_lahman_managers_half  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_parks as load_mlb_lahman_parks  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_people as load_mlb_lahman_people  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_pitching as load_mlb_lahman_pitching  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_pitching_post as load_mlb_lahman_pitching_post  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_salaries as load_mlb_lahman_salaries  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_schools as load_mlb_lahman_schools  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_series_post as load_mlb_lahman_series_post  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_teams as load_mlb_lahman_teams  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_teams_franchises as load_mlb_lahman_teams_franchises  # noqa: F401
+from sportsdataverse.mlb import load_mlb_lahman_teams_half as load_mlb_lahman_teams_half  # noqa: F401
 from sportsdataverse.mlb import load_mlb_leverage_index as load_mlb_leverage_index  # noqa: F401
 from sportsdataverse.mlb import load_mlb_oaa as load_mlb_oaa  # noqa: F401
 from sportsdataverse.mlb import load_mlb_oaa_direction as load_mlb_oaa_direction  # noqa: F401
@@ -650,6 +677,33 @@ __all__ = [
     "load_mlb_group_aliases",
     "load_mlb_group_seasons",
     "load_mlb_groups",
+    "load_mlb_lahman_all_star",
+    "load_mlb_lahman_appearances",
+    "load_mlb_lahman_awards_managers",
+    "load_mlb_lahman_awards_players",
+    "load_mlb_lahman_awards_share_managers",
+    "load_mlb_lahman_awards_share_players",
+    "load_mlb_lahman_batting",
+    "load_mlb_lahman_batting_post",
+    "load_mlb_lahman_college_playing",
+    "load_mlb_lahman_fielding",
+    "load_mlb_lahman_fielding_of",
+    "load_mlb_lahman_fielding_of_split",
+    "load_mlb_lahman_fielding_post",
+    "load_mlb_lahman_hall_of_fame",
+    "load_mlb_lahman_home_games",
+    "load_mlb_lahman_managers",
+    "load_mlb_lahman_managers_half",
+    "load_mlb_lahman_parks",
+    "load_mlb_lahman_people",
+    "load_mlb_lahman_pitching",
+    "load_mlb_lahman_pitching_post",
+    "load_mlb_lahman_salaries",
+    "load_mlb_lahman_schools",
+    "load_mlb_lahman_series_post",
+    "load_mlb_lahman_teams",
+    "load_mlb_lahman_teams_franchises",
+    "load_mlb_lahman_teams_half",
     "load_mlb_leverage_index",
     "load_mlb_oaa",
     "load_mlb_oaa_direction",

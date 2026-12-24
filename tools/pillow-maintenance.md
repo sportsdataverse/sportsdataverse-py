@@ -39,6 +39,12 @@ uv tree --frozen --invert --package pillow --all-groups --depth 3
 uv tree --frozen --python 3.10 --invert --package pillow --all-groups --depth 3
 ```
 
+When GitHub names the first fixed release, the report checks that version on
+PyPI. It lists non-yanked CPython wheels compatible with the initial release of
+each minor from 3.10 through 3.15 on x86-64 Windows and manylinux through glibc
+2.39. This preflight cannot verify a downstream lock or replace install tests.
+Check later fixes and backports separately if any lane lacks a wheel.
+
 After a compatible fix is listed, review the isolated Pillow lock update for
 Python 3.10 and newer separately. Verify the frozen all-extras install, installed
 3.10 wheel, real captured PDF extraction, plotting smoke tests, and both offline

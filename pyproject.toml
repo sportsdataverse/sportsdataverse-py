@@ -481,6 +481,7 @@ files = [
     "tools/codegen/output_plan.py",
     "tools/codegen/request_examples.py",
     "tools/build_soccer_world_cup.py",
+    "tools/build_lahman.py",
     "tools/build_retrosheet.py",
     "tools/maintainer_inventory.py",
     "tools/benchmark_import.py",
