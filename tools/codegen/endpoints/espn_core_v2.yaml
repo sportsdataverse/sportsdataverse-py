@@ -1747,6 +1747,10 @@ endpoints:
     query_key: limit
     type: int
     default: 1000
+  - name: page
+    query_key: page
+    type: int
+    default: 1
   parser: parse_event_plays
   example_args:
     event_id: '401584793'

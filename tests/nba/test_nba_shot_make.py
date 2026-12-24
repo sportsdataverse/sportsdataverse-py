@@ -190,6 +190,21 @@ def test_an_unlocated_chart_shot_takes_the_zone_value():
     assert not loc.tail(4).equals(zone.tail(4))
 
 
+def test_a_chart_rim_two_with_no_recorded_location_is_scored_from_two_feet():
+    shots, la = _chart()
+    row = shots.filter(pl.col("shot_type").str.starts_with("2")).head(1)
+    old = row.with_columns(
+        loc_x=pl.lit(0), loc_y=pl.lit(0), action_type=pl.lit("Layup Shot"), game_id=pl.lit("0020900001")
+    )
+    two_feet = old.with_columns(loc_y=pl.lit(20), game_id=pl.lit("0022200001"))
+    assert score_shot_xpoints(old, la)["base_fg_pct"].equals(score_shot_xpoints(two_feet, la)["base_fg_pct"])
+    # a jumper filed there has no location: the zone value
+    jumper = old.with_columns(action_type=pl.lit("Jump Shot"))
+    assert score_shot_xpoints(jumper, la)["base_fg_pct"].equals(
+        score_shot_xpoints(jumper, la, model="zone")["base_fg_pct"]
+    )
+
+
 @pytest.mark.parametrize("league_id", ["10", "20"])
 def test_location_refused_without_a_booster(league_id):
     shots, la = _chart()
@@ -205,7 +220,7 @@ def test_bad_model_or_missing_location_raises():
         score_shot_xpoints(shots.head(5).drop("loc_x"), la, model="location")
 
 
-def test_a_shot_with_no_recorded_location_gets_no_probability():
+def test_a_shot_with_no_recorded_location_is_scored_only_at_the_rim():
     # 2009-10 (the README of bb_shot_zones): 1,543 attempts of these 40 games sit at (0, 0), location not recorded
     shots = pl.read_parquet(_FIX / "bb_shot_zones" / "nba_stats_shots_2010.parquet")
     pbp = shots.with_columns(
@@ -213,7 +228,21 @@ def test_a_shot_with_no_recorded_location_gets_no_probability():
     )
     scored = add_shot_make_prob(pbp)
     origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
-    assert scored.filter(origin)["xfg"].null_count() == 1543
+    rim = pl.col("sub_type").str.contains("(?i)dunk|layup|tip")
+    placed = scored.filter(origin)
+    assert placed.height == 1543
+    assert placed.filter(rim.not_())["xfg"].null_count() == placed.filter(rim.not_()).height == 1
+    assert placed.filter(rim)["xfg"].null_count() == 0
+    # read 2 ft out, not at the center of the hoop (0.79 a shot, where 0.6 of them went in); observed gap 0.039
+    made = (placed.filter(rim)["shot_result"] == "Made").mean()
+    assert abs(placed.filter(rim)["xfg"].mean() - made) < 0.05
+    assert placed["y_legacy"].unique().to_list() == [0]  # the input columns come back as they were
     assert scored.filter(origin.not_())["xfg"].null_count() == 0
+    # the same shots called jumpers, or threes, were never at the rim
+    for other in (pl.lit("Jump Shot").alias("sub_type"), pl.lit(3).alias("shot_value")):
+        assert add_shot_make_prob(pbp.filter(origin).with_columns(other))["xfg"].null_count() == 1543
+    # a text shot_value is cast
+    text = add_shot_make_prob(pbp.with_columns(pl.col("shot_value").cast(pl.Utf8)))
+    assert text["xfg"].equals(scored["xfg"])
     # without the game id the season is unknown, so (0, 0) is taken as a spot (as the docstring says)
     assert add_shot_make_prob(pbp.drop("game_id")).filter(origin)["xfg"].null_count() == 0

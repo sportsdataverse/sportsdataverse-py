@@ -4414,6 +4414,7 @@ def espn_nbasl_lv_game_plays(
     event_id: Union[int, str],
     cid: Optional[Union[int, str]] = None,
     limit: Optional[int] = 1000,
+    page: Optional[int] = 1,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -4424,12 +4425,13 @@ def espn_nbasl_lv_game_plays(
     Bound to sport='basketball', league='nba-summer-las-vegas'.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays``
-    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-las-vegas/events/401584793/competitions/401584793/plays?limit=1000
+    Example URL: https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba-summer-las-vegas/events/401584793/competitions/401584793/plays?limit=1000&page=1
 
     Args:
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
+        page: page query parameter.
         return_parsed: parse the payload through parse_event_plays -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -4451,6 +4453,7 @@ def espn_nbasl_lv_game_plays(
     _check_kwargs("espn_nbasl_lv_game_plays", kwargs)
     _params = {
         "limit": limit,
+        "page": page,
     }
     _params.update(_caller_params)
     cid = cid if cid is not None else event_id

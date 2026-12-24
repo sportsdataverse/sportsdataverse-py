@@ -7309,7 +7309,7 @@ def _credit_pass_and_rush(play_df: pl.DataFrame) -> pl.DataFrame:
             pass_player=pl.when(pl.col("pass") == True)
             .then(
                 # the readers above leave "" or "TEAM" where they find nobody
-                pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)  # noqa: E712
+                pl.when(pl.col("pass_player").str.strip_chars().is_in(["", "TEAM"]) == False)
                 .then(pl.col("pass_player"))
                 .otherwise(pl.coalesce(pl.col("text").str.extract(_VENDOR_PASSER_RE), "pass_player"))
             )

@@ -1,0 +1,910 @@
+[
+ {
+  "league": "usa.1",
+  "season": 2026,
+  "event": "761622",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "185",
+         "displayName": "FC Dallas",
+         "shortDisplayName": "Dallas",
+         "name": "FC Dallas",
+         "location": "FC Dallas",
+         "nickname": "FC Dallas",
+         "abbreviation": "DAL"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "9727",
+         "displayName": "Vancouver Whitecaps",
+         "shortDisplayName": "Vancouver",
+         "name": "Vancouver Whitecaps",
+         "location": "Vancouver Whitecaps",
+         "nickname": "Whitecaps",
+         "abbreviation": "VAN"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "268731",
+        "displayName": "Osaze Urhoghide"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "249490",
+        "displayName": "Brian White"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Own Goal by Osaze Urhoghide, FC Dallas. FC Dallas 1, Vancouver Whitecaps FC 2.",
+     "play": {
+      "id": "47695405",
+      "type": {
+       "id": "97",
+       "text": "Own Goal",
+       "type": "own-goal"
+      },
+      "team": {
+       "displayName": "Vancouver Whitecaps"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Osaze Urhoghide"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "fifa.world",
+  "season": 2026,
+  "event": "760488",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "449",
+         "displayName": "Netherlands",
+         "shortDisplayName": "Netherlands",
+         "name": "Netherlands",
+         "location": "Netherlands",
+         "abbreviation": "NED"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2869",
+         "displayName": "Morocco",
+         "shortDisplayName": "Morocco",
+         "name": "Morocco",
+         "location": "Morocco",
+         "abbreviation": "MAR"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": []
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "323807",
+        "displayName": "Neil El Aynaoui"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Penalty missed! Still Netherlands 1(1), Morocco 1. Neil El Aynaoui (Morocco) hits the bar with a right footed shot.",
+     "play": {
+      "id": "49665203",
+      "type": {
+       "id": "115",
+       "text": "Penalty - Missed",
+       "type": "penalty---missed"
+      },
+      "team": {
+       "displayName": "Morocco"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Neil El Aynaoui"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "fifa.world",
+  "season": 2026,
+  "event": "760499",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "628",
+         "displayName": "Australia",
+         "shortDisplayName": "Australia",
+         "name": "Australia",
+         "location": "Australia",
+         "abbreviation": "AUS"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2620",
+         "displayName": "Egypt",
+         "shortDisplayName": "Egypt",
+         "name": "Egypt",
+         "location": "Egypt",
+         "abbreviation": "EGY"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": []
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "173896",
+        "displayName": "Mohamed Salah"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Mohamed Salah (Egypt) wins a free kick in the attacking half.",
+     "play": {
+      "id": "49686923",
+      "type": {
+       "id": "118",
+       "text": "Pass",
+       "type": "pass"
+      },
+      "team": {
+       "displayName": "Egypt"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Mohamed Salah"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "fifa.world",
+  "season": 2014,
+  "event": "383254",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "205",
+         "displayName": "Brazil",
+         "shortDisplayName": "Brazil",
+         "name": "Brazil",
+         "location": "Brazil",
+         "abbreviation": "BRA"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "207",
+         "displayName": "Chile",
+         "shortDisplayName": "Chile",
+         "name": "Chile",
+         "location": "Chile",
+         "abbreviation": "CHI"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "178487",
+        "displayName": "Willian"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "68420",
+        "displayName": "Mauricio Pinilla"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Penalty saved. Mauricio Pinilla (Chile) right footed shot saved in the centre of the goal by Julio César (Brazil)."
+    },
+    {
+     "text": "Penalty missed. Willian (Brazil) right footed shot is close, but misses to the left."
+    }
+   ]
+  }
+ },
+ {
+  "league": "usa.1",
+  "season": 2013,
+  "event": "359663",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "187",
+         "displayName": "LA Galaxy",
+         "shortDisplayName": "LA Galaxy",
+         "name": "LA Galaxy",
+         "location": "LA Galaxy",
+         "nickname": "Galaxy",
+         "abbreviation": "LA"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "6077",
+         "displayName": "Houston Dynamo FC",
+         "shortDisplayName": "Houston",
+         "name": "Houston Dynamo FC",
+         "location": "Houston Dynamo FC",
+         "nickname": "Dynamo",
+         "abbreviation": "HOU"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "165212",
+        "displayName": "Marcelo Sarvas"
+       }
+      },
+      {
+       "athlete": {
+        "id": "171637",
+        "displayName": "Rafael García"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "122552",
+        "displayName": "Boniek García"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Hand ball by Oscar Boniek García (Houston Dynamo).",
+     "play": {
+      "id": "18117023",
+      "type": {
+       "id": "135",
+       "text": "Shot Blocked",
+       "type": "shot-blocked"
+      },
+      "team": {
+       "displayName": "LA Galaxy"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Marcelo Sarvas"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "ger.1",
+  "season": 2013,
+  "event": "369822",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "3067",
+         "displayName": "TSV Eintracht Braunschweig",
+         "shortDisplayName": "E Braunschweig",
+         "name": "TSV Eintracht Braunschweig",
+         "location": "TSV Eintracht Braunschweig",
+         "abbreviation": "EBS"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "133",
+         "displayName": "Schalke 04",
+         "shortDisplayName": "Schalke",
+         "name": "Schalke 04",
+         "location": "Schalke 04",
+         "abbreviation": "S04"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "137134",
+        "displayName": "Matthias Henn"
+       }
+      },
+      {
+       "athlete": {
+        "id": "128824",
+        "displayName": "Orhan Ademi"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "122282",
+        "displayName": "Roman Neustädter"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Goal!  Eintracht Braunschweig 1, FC Schalke 04 0. Orhan Ademi (Eintracht Braunschweig) right footed shot from the right side of the box to the bottom right corner. Assisted by Matthias Henn.",
+     "play": {
+      "id": "18986828",
+      "type": {
+       "id": "68",
+       "text": "Offside",
+       "type": "offside"
+      },
+      "team": {
+       "displayName": "Schalke 04"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Roman Neustädter"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "usa.1",
+  "season": 2012,
+  "event": "336157",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "187",
+         "displayName": "LA Galaxy",
+         "shortDisplayName": "LA Galaxy",
+         "name": "LA Galaxy",
+         "location": "LA Galaxy",
+         "nickname": "Galaxy",
+         "abbreviation": "LA"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "190",
+         "displayName": "Red Bull New York",
+         "shortDisplayName": "Red Bull NY",
+         "name": "Red Bull New York",
+         "location": "Red Bull New York",
+         "nickname": "Red Bulls",
+         "abbreviation": "RBNY"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": []
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "26190",
+        "displayName": "Joel Lindpere"
+       }
+      },
+      {
+       "athlete": {
+        "id": "110280",
+        "displayName": "Jan Solli"
+       }
+      },
+      {
+       "athlete": {
+        "id": "76580",
+        "displayName": "Kenny Cooper"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Foul by Jan Gunnar Solli (New York Red Bulls).",
+     "play": {
+      "id": "15976811",
+      "type": {
+       "id": "135",
+       "text": "Shot Blocked",
+       "type": "shot-blocked"
+      },
+      "team": {
+       "displayName": "Red Bull New York"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Joel Lindpere"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Kenny Cooper"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "ita.1",
+  "season": 2012,
+  "event": "351996",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "2925",
+         "displayName": "Cagliari",
+         "shortDisplayName": "Cagliari",
+         "name": "Cagliari",
+         "location": "Cagliari",
+         "abbreviation": "CAG"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2735",
+         "displayName": "Siena",
+         "shortDisplayName": "Siena",
+         "name": "Siena",
+         "location": "Siena",
+         "abbreviation": "SNA"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "50431",
+        "displayName": "Daniele Dessena"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "165101",
+        "displayName": "Luís Neto"
+       }
+      },
+      {
+       "athlete": {
+        "id": "68260",
+        "displayName": "Cristiano Del Grosso"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Second yellow card to Neto (Siena) for a bad foul.",
+     "play": {
+      "id": "16783864",
+      "type": {
+       "id": "66",
+       "text": "Foul",
+       "type": "foul"
+      },
+      "team": {
+       "displayName": "Siena"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Cristiano Del Grosso"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Daniele Dessena"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "fifa.wwc",
+  "season": 2011,
+  "event": "315155",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "2765",
+         "displayName": "United States",
+         "shortDisplayName": "USA",
+         "name": "United States",
+         "location": "United States",
+         "abbreviation": "USA"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "2759",
+         "displayName": "North Korea",
+         "shortDisplayName": "North Korea",
+         "name": "North Korea",
+         "location": "North Korea",
+         "abbreviation": "PRK"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": []
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "159628",
+        "displayName": "Kim Su-Gyong"
+       }
+      },
+      {
+       "athlete": {
+        "id": "159633",
+        "displayName": "Yun Hyon-Hi"
+       }
+      },
+      {
+       "athlete": {
+        "id": "108995",
+        "displayName": "Hyon Hi Yun"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Attempt saved. Y. Hyon Hui (North Korea) left footed shot from the centre of the box is saved in the centre of the goal. Assisted by K. Su Gyong with a cross.",
+     "play": {
+      "id": "13941662",
+      "type": {
+       "id": "106",
+       "text": "Shot On Target",
+       "type": "shot-on-target"
+      },
+      "team": {
+       "displayName": "North Korea"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "displayName": "Yun Hyon-Hi"
+        }
+       },
+       {
+        "athlete": {
+         "displayName": "Kim Su-Gyong"
+        }
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "league": "eng.1",
+  "season": 2010,
+  "event": "293007",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "368",
+         "displayName": "Everton",
+         "shortDisplayName": "Everton",
+         "name": "Everton",
+         "location": "Everton",
+         "nickname": "Toffees",
+         "abbreviation": "EVE"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "336",
+         "displayName": "Stoke City",
+         "shortDisplayName": "Stoke",
+         "name": "Stoke City",
+         "location": "Stoke City",
+         "nickname": "Potters",
+         "abbreviation": "STK"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": []
+    },
+    {
+     "homeAway": "away",
+     "roster": [
+      {
+       "athlete": {
+        "id": "6485",
+        "displayName": "Dean Whitehead"
+       }
+      },
+      {
+       "athlete": {
+        "id": "8157",
+        "displayName": "Matthew Etherington"
+       }
+      }
+     ]
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Attempt missed. Matthew Etherington (Stoke City) left footed shot from outside the box is too high. Assisted by Dean Whitehead from a direct free kick."
+    }
+   ]
+  }
+ },
+ {
+  "league": "ger.1",
+  "season": 2009,
+  "event": "273104",
+  "summary": {
+   "header": {
+    "competitions": [
+     {
+      "competitors": [
+       {
+        "homeAway": "home",
+        "team": {
+         "id": "124",
+         "displayName": "Borussia Dortmund",
+         "shortDisplayName": "Dortmund",
+         "name": "Borussia Dortmund",
+         "location": "Borussia Dortmund",
+         "abbreviation": "DOR"
+        }
+       },
+       {
+        "homeAway": "away",
+        "team": {
+         "id": "121",
+         "displayName": "VfL Bochum",
+         "shortDisplayName": "Bochum",
+         "name": "VfL Bochum",
+         "location": "VfL Bochum",
+         "abbreviation": "BOC"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "rosters": [
+    {
+     "homeAway": "home",
+     "roster": [
+      {
+       "athlete": {
+        "id": "102200",
+        "displayName": "Jakub Blaszczykowski"
+       }
+      },
+      {
+       "athlete": {
+        "id": "137655",
+        "displayName": "Lucas Barrios"
+       }
+      }
+     ]
+    },
+    {
+     "homeAway": "away",
+     "roster": []
+    }
+   ],
+   "commentary": [
+    {
+     "text": "Goal!  Borussia Dortmund 1, VfL Bochum 1848 0. Lucas Barrios (Borussia Dortmund) right footed shot from the centre of the box to the bottom left corner. Assisted by Jakub Blaszczykowski with a cross."
+    }
+   ]
+  }
+ }
+]

@@ -179,7 +179,7 @@ A game's play-by-play: one row per logged play (clock, play type, shot value, th
 | `seconds_passed` | Int64 | Game seconds elapsed at the play, cumulative across periods (720 per quarter). |
 | `team_id` | String | Team code (e.g. WAT). |
 | `description` | String | Game description (round labels on Championship Series games; null on most), or the play text. |
-| `shot_type` | String | Shot value: 1_PT, 2_PT (MU on some man-up rows; null when not a shot). |
+| `shot_type` | String | Shot value: 1_PT, 2_PT (MU or MU_2_PT on some man-up rows; null when not a shot). |
 | `home_score` | Int64 | Home team points (a 2-point goal counts 2). The score after the play on shot and goal rows; other rows carry the final score in the 2026 logs (the running score in 2021), so forward-fill from shot rows. |
 | `away_score` | Int64 | Away team points (the API's visitorScore). The score after the play on shot and goal rows; other rows carry the final score in the 2026 logs (the running score in 2021), so forward-fill from shot rows. |
 | `home_win_probability` | Float64 | Home team's win probability after the play (0-1; null on some rows). |
