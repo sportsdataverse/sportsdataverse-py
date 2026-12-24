@@ -1,4 +1,4 @@
-"""Contract tests for the 11 MLB model dataset loaders.
+"""Contract tests for the MLB model, play and pitch dataset loaders.
 
 The declared returns-schemas were INTROSPECTED from the published parquet
 footers (2026-07-17) rather than transcribed from module constants -- the
@@ -32,6 +32,9 @@ _STEMS = {
     "mlb_xera": ("mlb_pitching_models", 2015, True, ["pitcher", "x_era"]),
     "mlb_stuff_plus": ("mlb_pitching_models", 2015, True, ["pitcher", "pitch_type", "stuff_plus"]),
     "mlb_command_plus": ("mlb_pitching_models", 2015, True, ["pitcher", "command_plus"]),
+    # no model: the flags that tell postseason plays and made-up pitches apart must stay in the files' schema
+    "mlb_pbp": ("mlb_pbp", 1988, False, ["game_pk", "at_bat_index", "game_type"]),
+    "mlb_pitches": ("mlb_pitches", 1988, False, ["game_pk", "at_bat_index", "is_placeholder"]),
 }
 
 
@@ -44,7 +47,7 @@ def _schemas() -> dict:
     return yaml.safe_load(_SCHEMAS.read_text(encoding="utf-8"))
 
 
-def test_all_eleven_entries_point_at_their_tags_and_floors() -> None:
+def test_all_entries_point_at_their_tags_and_floors() -> None:
     loaders = _loaders()
     for stem, (tag, floor, _, _cols) in _STEMS.items():
         e = loaders[f"load_{stem}"]
