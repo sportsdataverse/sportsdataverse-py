@@ -107,7 +107,8 @@ class _Ice:
                 before = sum(term[4] for term in box.serving)
                 box.until(min(over))
                 if self.lines:
-                    self.lines[side] = min(5, self.lines[side] + before - sum(term[4] for term in box.serving))
+                    back = max(0, before - sum(term[4] for term in box.serving))
+                    self.lines[side] = min(5, self.lines[side] + back)
             self._note(min(over))
 
     def apply(self, change: _Change) -> None:
@@ -208,6 +209,14 @@ def _minutes(plays: pl.DataFrame) -> pl.Expr:
         return pl.lit(None, dtype=pl.Float64)
     minutes = pl.col("penalty_length").cast(pl.Float64, strict=False)
     return pl.when(minutes == 15).then(5.0).otherwise(minutes)
+
+
+def _not_served() -> pl.Expr:
+    """The minors a penalty shot took the place of: the feed lists some of them, and nobody goes to the box."""
+    at = ["game_id", "_t"]
+    shot, home = pl.col("event") == "penaltyshot", pl.col("_home")
+    against = pl.when(home).then((shot & home.not_()).any().over(at)).otherwise((shot & home).any().over(at))
+    return (pl.col("event") == "penalty") & against & (pl.col("power_play").cast(pl.Utf8) != "1").fill_null(True)
 
 
 def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
@@ -315,7 +324,8 @@ def game_strength(
     """Replay the penalties and goalie changes of :func:`with_clock` plays.
 
     Args:
-        plays: :func:`with_clock` output, one or more games in feed order.
+        plays: :func:`with_clock` output, one or more games in feed order. ``goalie_out_id`` and ``power_play`` may
+            be absent.
         overtime_seconds: the length of the league's regular-season overtime.
         jailbreak: the PWHL's rule: a short-handed goal ends the scoring team's own minor.
 
@@ -324,6 +334,9 @@ def game_strength(
         attacker included) and ``_home_net`` / ``_away_net`` (goalie ids, null for an empty net), as they were when the
         play happened, each goalie's shots under one id; and the line changes of stand-ins.
     """
+    absent = [c for c in ("goalie_out_id", "power_play") if c not in plays.columns]
+    given = plays
+    plays = plays.with_columns(pl.lit(None, dtype=pl.Utf8).alias(c) for c in absent)
     five = _five_a_side(plays, overtime_seconds)
     ends = dict(game_ends(plays, overtime_seconds).iter_rows())
     wanted = plays.select(
@@ -337,7 +350,7 @@ def game_strength(
         "_home",
         # a goal on a penalty shot lets nobody out of the box
         ((pl.col("event") == "shot") & (pl.col("goal") == True)).alias("_scored"),
-        _minutes(plays).alias("_minutes"),
+        pl.when(_not_served().not_()).then(_minutes(plays)).alias("_minutes"),
         pl.col("player_two_id").cast(pl.Int64, strict=False).alias("_who"),
         pl.col("goalie_id").cast(pl.Int64, strict=False).alias("_goalie"),
         pl.col("goalie_out_id").cast(pl.Int64, strict=False).alias("_leaving"),
@@ -359,5 +372,5 @@ def game_strength(
         ice.until(end)
         chart += _as_line_changes(int(str(game)), ice, (rows["home_team"][0], rows["away_team"][0]))
     found = pl.DataFrame(states, schema=_STATE, orient="row")
-    plays = plays.join(found, on="_row", how="left", maintain_order="left")
+    plays = given.join(found, on="_row", how="left", maintain_order="left")
     return _one_id_per_goalie(plays), pl.DataFrame(chart, schema=_CHART, orient="row")

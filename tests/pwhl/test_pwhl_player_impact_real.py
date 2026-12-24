@@ -5,8 +5,8 @@ the shim tests only ever fed them NHL-shaped fixtures. The slices are five 2025 
 fastRhockey-pwhl-data (see ``tests/fixtures/pwhl_player_impact/README.md``): 296 on-net shots, so
 ``pwhl_shot_xg`` fits its coordinate logistic rather than the under-200-shot constant fallback.
 
-xG level gate (R846-1, measured 2026-10-12 on these five games): sum(xg) = 24.998 for 25 goals,
-xG / goals = 0.9999 (an in-sample fit; the full 2025 season gives 499.01 / 499 = 1.00). The NHL
+xG level gate (R846-1, measured 2026-12-24 on these five games): sum(xg) = 25.000 for 25 goals,
+xG / goals = 1.0000 (an in-sample fit without its second step by strength; see the test). The NHL
 boosters on the same PWHL shots read 0.66-0.74 of goals. The band below is derived from that
 measurement; never lower the gate.
 """
@@ -89,10 +89,10 @@ def test_unit_ratings_label_units_with_pwhl_teams(pbp, shifts):
     teams = set(pbp["home_team"].to_list()) | set(pbp["away_team"].to_list())
     assert set(units["team"].to_list()) <= teams
     assert (units["on_ice_xgf"] + units["on_ice_xga"]).sum() > 0
-    # the engine keeps the adapter's (PWHL) xG: measured 24.725 on-ice xGF over all units vs 24.998
-    # adapter shot xG, ratio 0.989 (a stint shared by several unit combos splits its xG between
-    # them); the floor 0.95 is set from that observation, the ceiling 1.0 holds by construction
-    # (units only split the stints' xG). The NHL boosters re-scoring the adapted frame gave
+    # the engine keeps the adapter's (PWHL) xG: measured 22.825 on-ice xGF over all units vs 23.331
+    # adapter shot xG, ratio 0.978 (a stint shared by several unit combos splits its xG between
+    # them); the floor 0.95 dates from 24.725 vs 24.998, before the strength was replayed, and the ceiling
+    # 1.0 holds by construction (units only split the stints' xG). The NHL boosters re-scoring the adapted frame gave
     # 68.162 (review R846-9). Never lower the gate.
     events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
     shot_xg = events.filter(pl.col("event_type").is_in(["SHOT", "GOAL"]))["xg"].sum()

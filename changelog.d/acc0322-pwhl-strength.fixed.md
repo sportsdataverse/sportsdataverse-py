@@ -4,3 +4,6 @@
 - **PWHL:** `fit_pwhl_coord_xg` is clearly better for it: on 2025-26, unseen, AUC goes from 0.717 to 0.746. (#0000)
 - **PWHL:** the league expected-goals rates and the replacement level are fitted on 2024-25 and 2025-26, no longer
   rough guesses, so special-teams value and WAR change. (#0000)
+- **PWHL:** `pwhl_team_game_xg_rates` picks its even-strength shots by that count, so the team rates, ratings and game
+  predictions built on them move: 80% of shots are kept, not 73%, and those with an extra attacker on no longer are.
+  (#0000)

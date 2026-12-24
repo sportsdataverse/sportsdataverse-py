@@ -333,7 +333,9 @@ def pwhl_skater_war(
     Returns:
         Same schema as :func:`nhl_skater_war`: ``player_id:Int64, ev_off:Float64,
         ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64,
-        gar:Float64, war:Float64``. A zero-row frame with this schema (+ a
+        gar:Float64, war:Float64``. The feed never names who drew a penalty, so ``pens`` only
+        takes away and the league's ``war`` adds up to less than zero (about -13 wins in 2024-25):
+        compare players with one another, not with zero. A zero-row frame with this schema (+ a
         ``cli_warn``) when PWHL shift coverage is insufficient.
 
     Raises:

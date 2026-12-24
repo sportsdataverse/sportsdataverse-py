@@ -102,3 +102,10 @@ def test_the_shot_model_counts_the_replayed_skaters(pbp) -> None:
         for plays in (pbp, replay_strength(pbp)[0].drop(["home_team"]))
     )
     assert from_feed.tolist() == from_replay.tolist()
+
+
+def test_plays_without_the_goalie_who_left_replay_the_same(pbp) -> None:
+    """Older files lack ``goalie_out_id``; it only settles which of two goalies of one second stays."""
+    whole, short = (replay_strength(plays)[0] for plays in (pbp, pbp.drop("goalie_out_id")))
+    assert short.select("strength_state").equals(whole.select("strength_state"))
+    assert adapt_pwhl_impact_inputs(pbp.drop("goalie_out_id"), _read("shifts_2025_slice"))[0].height > pbp.height / 2

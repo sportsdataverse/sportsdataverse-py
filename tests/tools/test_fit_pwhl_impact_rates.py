@@ -26,7 +26,7 @@ def games(monkeypatch) -> None:
 def test_a_power_play_scores_more_than_twice_as_often(games) -> None:
     rates = fit.season_rates(fit.load_pwhl_pbp([2025]), fit.load_pwhl_shifts([2025]))
     assert (rates["games"], rates["teams"]) == (5, 6)
-    # 10.05 and 1.69 on these games, 5.89 and 1.92 over two seasons. With the strength of the shift chart the
+    # 10.05 and 1.69 on these games, 5.90 and 1.92 over two seasons. With the strength of the shift chart the
     # seasons' power play came out at 2.97
     assert rates["pp"] > 2 * rates["ev"] > 0
 

@@ -6218,6 +6218,87 @@
   test: tests/pwhl/test_pwhl_strength.py::test_a_short_handed_goal_ends_the_minor_in_the_pwhl_alone
   expected: kill
   note: the PWHL lets the player out of the box when the short side scores.
+- id: hockeytech-strength-a-minor-turned-penalty-shot
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '    return (pl.col("event") == "penalty") & against &'
+  mutant: '    return pl.lit(False) & against &'
+  test: tests/hockeytech/test_strength.py::test_a_minor_that_became_a_penalty_shot_leaves_nobody_short
+  expected: kill
+  note: the feed lists some minors a penalty shot replaced; the side plays on at five.
+- id: hockeytech-strength-a-playoff-overtime
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: '    return {*found["game_id"], *theirs["game_id"]}'
+  mutant: '    return set()'
+  test: tests/hockeytech/test_strength.py::test_one_playoff_game_tells_of_its_whole_season_id
+  expected: kill
+  note: a playoff overtime is five a side, a regular-season one three.
+- id: hockeytech-strength-a-match-penalty
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'pl.when(minutes == 15).then(5.0)'
+  mutant: 'pl.when(minutes == 15).then(15.0)'
+  test: tests/hockeytech/test_strength.py::test_a_match_penalty_is_five_minutes_short
+  expected: kill
+  note: listed as 15 minutes, five of them short-handed.
+- id: hockeytech-strength-the-overtime-whistle
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'self.lines and change.kind in ("whistle", "penalties")'
+  mutant: 'self.lines and change.kind in ("penalties",)'
+  test: tests/hockeytech/test_strength.py::test_a_man_back_in_overtime_stays_on_until_a_whistle
+  expected: kill
+  note: a returned skater leaves at the next stoppage.
+- id: hockeytech-strength-a-minor-that-waits
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'back = max(0, before'
+  mutant: 'back = (before'
+  test: tests/hockeytech/test_strength.py::test_a_minor_that_waits_its_turn_takes_nobody_off_before_a_whistle
+  expected: kill
+  note: a queued term that starts takes nobody off in open play.
+- id: hockeytech-strength-a-goalie-swap
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'out + _taking_turns(nets)'
+  mutant: 'out + [n[0] for n in nets]'
+  test: tests/hockeytech/test_strength.py::test_a_swap_whose_new_goalie_comes_first_leaves_nobody_out
+  expected: kill
+  note: the old goalie's row after the new one's empties no net.
+- id: hockeytech-strength-a-goalie-who-starts-a-period
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'step + (not starts)'
+  mutant: 'step + 1'
+  test: tests/hockeytech/test_strength.py::test_a_goalie_who_starts_a_period_is_in_the_net_for_its_first_play
+  expected: kill
+  note: the change at 0:00 can follow a play of that second.
+- id: hockeytech-strength-the-faceoff-after-a-penalty
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/hockeytech/_strength.py
+  snippet: 'step + 1 + after'
+  mutant: 'step + 1'
+  test: tests/hockeytech/test_strength.py::test_the_faceoff_after_a_penalty_has_its_lines
+  expected: kill
+  note: penalty and faceoff share the stoppage's second.
+- id: nhl-war-reuses-the-ratings-given
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    ev_rapm = _rapm'
+  mutant: '    ev_rapm = None'
+  test: tests/nhl/test_nhl_war.py::test_a_rating_fitted_before_gives_the_same_war
+  expected: kill
+  note: the table builder fits one 5v5 RAPM for the ratings, the lines and WAR.
 - id: pwhl-strength-ice-time-by-the-replayed-count
   group: pwhl-impact-routing
   finding: ACC-0322
@@ -6265,7 +6346,7 @@
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_unit_ratings_label_units_with_pwhl_teams
   expected: kill
   note: >-
-    Review R846-9: with the unconditional re-score, on-ice xGF over all units moves 24.725 -> 68.162
+    Review R846-9: with the unconditional re-score, on-ice xGF over all units moves about threefold
     on the fixture while every other test stays green; the level band kills it.
 
 - id: pwhl-props-skips-season-without-game-info

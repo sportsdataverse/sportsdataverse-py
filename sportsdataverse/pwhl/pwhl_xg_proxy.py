@@ -389,7 +389,7 @@ def _add_preshot_context(pbp: pl.DataFrame) -> pl.DataFrame:
 
     A ``load_pwhl_pbp`` frame of whole games also gets the skaters each side's penalties leave
     (:func:`~sportsdataverse.pwhl._impact_contract.replay_strength`) in place of the shift chart's count, which
-    has the next line on at the second of a goal. Fitted on 2024-25 and scored on 2025-26 (7,438 shots), that takes
+    has the next line on at the second of a goal. A frame without the columns that takes keeps the count it has. Fitted on 2024-25 and scored on 2025-26 (7,438 shots), that takes
     log loss from 0.2589 to 0.2468 (difference 0.0121, standard error 0.0023) and AUC from 0.717 to 0.746.
     """
     if set(_XG_MOVE_FEATURES).issubset(pbp.columns) or not set(_MOVE_CONTEXT_INPUTS).issubset(pbp.columns):
@@ -822,12 +822,12 @@ def pwhl_team_game_xg_rates(
             as-is regardless of method. Shot rows with null coordinates
             contribute :class:`PwhlCoordXGModel`'s fallback rate (handled
             inside its ``predict``, not here).
-        even_strength_only: Best-effort even-strength filter. When the pbp carries
-            the R4 shift-derived ``strength_state`` / ``strength_state_valid``
-            columns it drops only CONFIDENTLY non-even shots (a valid state outside
-            ``5v5`` / ``4v4`` / ``3v3``); rows whose strength is null or invalid are
-            kept, so a shift-tracking gap never silently deletes a shot. A pre-R4
-            frame falls back to the legacy penalty-window-inferred ``power_play == 1``
+        even_strength_only: Even-strength filter. It drops the shots whose skaters
+            differ in number, counted from the penalties and the goalie changes
+            (:func:`~sportsdataverse.pwhl._impact_contract.replay_strength`), so a
+            shot with an extra attacker on goes too. A frame without the columns that
+            count needs keeps its own ``strength_state`` (rows without a valid one
+            stay in); one without that either falls back to the legacy penalty-window-inferred ``power_play == 1``
             exclusion (see the module docstring's coverage caveat).
 
     Raises:
@@ -873,10 +873,9 @@ def pwhl_team_game_xg_rates(
     # event sequence, which a shots-only frame no longer has.
     shots = _add_preshot_context(pbp).filter(pl.col("event") == "shot")
     if even_strength_only and {"strength_state", "strength_state_valid"}.issubset(shots.columns):
-        # R4 shift-derived strength: drop only CONFIDENTLY non-even shots (a valid
-        # state with unequal skater counts). Null / invalid strength keeps the row,
-        # same best-effort philosophy as the legacy power_play path below -- a
-        # shift-tracking gap shouldn't silently delete a shot.
+        # Drop only the shots known to be uneven: `_add_preshot_context` replayed the
+        # strength from the penalties where it could, and a null or invalid state on
+        # any other frame keeps its row, like the legacy power_play path below.
         non_even = (
             (pl.col("strength_state_valid") == True) & (pl.col("strength_state").is_in(_EV_STRENGTH_STATES) == False)
         ).fill_null(False)

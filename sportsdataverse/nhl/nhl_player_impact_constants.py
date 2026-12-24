@@ -81,9 +81,9 @@ class ImpactConfig:
     league_xg_rate_pp: float
     league_xg_rate_pk: float
     # Whole-game 5-fold CV picks from this grid. NHL 5v5 (the WAR and line-rating fits), 2023-2026: 40000 every
-    # season; all situations (2024): 1000. PWHL 5v5, 2025 and 2026: 40000; all situations: 20000. The old top, 5000, was the grid's edge at 5v5:
-    # against the following season's 5v5 results its ratings were twice too spread out (slope 0.42-0.49; 0.81-0.88 at
-    # 40000). The two replacement rates are fitted at the selected penalty: refit them after a grid change.
+    # season; all situations (2024): 1000. PWHL 5v5, 2025 and 2026: 40000; all situations: 20000. The old top, 5000,
+    # was the grid's edge at 5v5: against the following season's 5v5 results its ratings were twice too spread out
+    # (slope 0.42-0.49; 0.81-0.88 at 40000). The two replacement rates are fitted at the selected penalty: refit them after a grid change.
     rapm_lambda_grid: list[float] = field(
         default_factory=lambda: [100.0, 1000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
     )
@@ -164,14 +164,14 @@ LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
         goals_per_win=6.0,  # a seed
         # Fitted by `tools/fit_pwhl_impact_rates.py` (2026-12-24) on 2024-25 and 2025-26 (102 and 133 games), each
         # season on its own fitted xG and the strength replayed from the penalties: 5v5 xGF/60 per team 1.982 /
-        # 1.853, mean 1.918; PP xGF/60 6.158 / 5.618, mean 5.888; the pool (25 of 139 skaters, 37 of 189) has RAPM off
-        # -0.020 / 0.003 and def -0.064 / -0.025 (penalty 40000 both times), means -0.0085 / -0.0443. The seeds were
+        # 1.856, mean 1.919; PP xGF/60 6.158 / 5.639, mean 5.899; the pool (25 of 139 skaters, 37 of 189) has RAPM off
+        # -0.020 / 0.002 and def -0.064 / -0.025 (penalty 40000 both times), means -0.0087 / -0.0442. The seeds were
         # 2.1, 5.4 and 1.6 / 2.2 (-0.100 / -0.020).
         replacement_ev_off=1.88,
         replacement_ev_def=2.14,
         league_xg_rate_ev=1.92,
-        league_xg_rate_pp=5.89,
-        league_xg_rate_pk=5.89,
+        league_xg_rate_pp=5.90,
+        league_xg_rate_pk=5.90,
         xg_booster_league="nhl",  # PWHL has no PWHL-trained xG model -- borrows NHL boosters.
     ),
 }

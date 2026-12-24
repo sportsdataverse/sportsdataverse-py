@@ -210,7 +210,7 @@ nhl_skater_totals(nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))).he
 
 ### nhl_skater_war {#nhl_skater_war}
 
-`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
@@ -227,10 +227,11 @@ Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 | `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. With `xg_scored=True` it names the model the `xg` came from. |
 | `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
 | `_stints` | `DataFrame \| None` | `None` | `build_stints` output to reuse (not part of the public contract). |
+| `_rapm` | `DataFrame \| None` | `None` | `nhl_skater_rapm` output to reuse with `_stints`; it must come from the same stints, `league` and `xg_model`, at `strength_states=["5v5"]` (not part of the public contract). |
 
 **Returns**
 
-`player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. `ev_off`/`ev_def` are `(5v5-only RAPM rate - replacement level) * EV TOI/60`, the replacement level on the RAPM scale (`ImpactConfig.replacement_rapm`), so a league-average skater earns positive EV GAR; `gar` sums every component; `war = gar / goals_per_win`. Empty input returns a zero-row frame with this schema.
+`player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. `ev_off`/`ev_def` are `(5v5-only RAPM rate - replacement level) * EV TOI/60`, the replacement level on the RAPM scale (`ImpactConfig.replacement_rapm`), so a league-average skater earns positive EV GAR from the two together. `ev_def` alone adds up to less than zero over a league: the ridge pulls defence so far in that the average skater and the replacement pool are within 0.01 xG per 60 of each other, and the average is the lower. Read the two parts as a sum; `gar` sums every component; `war = gar / goals_per_win`. Empty input returns a zero-row frame with this schema.
 
 No returns table is published for this function: no capture: it runs longer than the capture allows even on 53 games (build_stints makes one eager filter per shift change).
 

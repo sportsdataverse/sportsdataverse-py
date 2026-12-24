@@ -92,11 +92,11 @@ IMPACT_SHIFTS_CONTRACT: dict[str, pl.DataType] = {
 _PBP_SOURCE = (
     "game_id", "event", "event_type", "team_id", "period_of_game", "time_of_period", "x_coord", "y_coord",
     "x_coord_fixed", "y_coord_fixed", "player_id", "player_two_id", "goal", "goalie_id", "home_win", "empty_net",
-    "game_season", "home_team", "home_team_id", "away_team", "away_team_id", "penalty_length", "goalie_out_id",
+    "game_season", "home_team", "home_team_id", "away_team", "away_team_id", "penalty_length",
 )  # fmt: skip
 #: Columns :func:`replay_strength` reads.
 STRENGTH_SOURCE = (
-    "game_id", "event", "team_id", "period_of_game", "time_of_period", "goal", "goalie_id", "goalie_out_id",
+    "game_id", "event", "team_id", "period_of_game", "time_of_period", "goal", "goalie_id",
     "player_two_id", "penalty_length", "home_team", "home_team_id", "away_team",
 )  # fmt: skip
 _SHIFTS_SOURCE = ("game_id", "player_id", "home", "period", "start_s", "end_s")

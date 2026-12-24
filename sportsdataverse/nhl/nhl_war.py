@@ -121,6 +121,7 @@ def nhl_skater_war(
     xg_model: str = "v1",
     players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
+    _rapm: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
     """Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
@@ -137,6 +138,8 @@ def nhl_skater_war(
             With ``xg_scored=True`` it names the model the ``xg`` came from.
         players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
         _stints: ``build_stints`` output to reuse (not part of the public contract).
+        _rapm: ``nhl_skater_rapm`` output to reuse with ``_stints``; it must come from the same stints, ``league``
+            and ``xg_model``, at ``strength_states=["5v5"]`` (not part of the public contract).
 
     Returns:
         polars.DataFrame: ``player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64,
@@ -144,7 +147,9 @@ def nhl_skater_war(
         ``ev_off``/``ev_def`` are ``(5v5-only RAPM rate - replacement level) * EV
         TOI/60``, the replacement level on the RAPM scale
         (``ImpactConfig.replacement_rapm``), so a league-average skater earns positive EV
-        GAR; ``gar`` sums every component; ``war = gar / goals_per_win``. Empty
+        GAR from the two together. ``ev_def`` alone adds up to less than zero over a league: the
+        ridge pulls defence so far in that the average skater and the replacement pool are within
+        0.01 xG per 60 of each other, and the average is the lower. Read the two parts as a sum; ``gar`` sums every component; ``war = gar / goals_per_win``. Empty
         input returns a zero-row frame with this schema.
 
     Example:
@@ -173,7 +178,11 @@ def nhl_skater_war(
             pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
         )
         _stints = build_stints(shifts, scored)
-    ev_rapm = nhl_skater_rapm(pbp, shifts, league=league, strength_states=["5v5"], xg_model=xg_model, _stints=_stints)
+    ev_rapm = _rapm
+    if ev_rapm is None:
+        ev_rapm = nhl_skater_rapm(
+            pbp, shifts, league=league, strength_states=["5v5"], xg_model=xg_model, _stints=_stints
+        )
     st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)
     fp = _faceoff_penalty_components(pbp, league=league)
 

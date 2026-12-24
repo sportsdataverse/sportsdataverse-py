@@ -8,7 +8,9 @@ import polars as pl
 import pytest
 
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
+from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_war import _faceoff_penalty_components, nhl_skater_war
+from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 MODELS = FIX / "xg_models"
@@ -187,3 +189,15 @@ def test_nhl_skater_war_empty_input_returns_documented_schema():
         "gar",
         "war",
     }
+
+
+def test_a_rating_fitted_before_gives_the_same_war():
+    """A caller with the stints and their 5v5 ratings at hand need not fit them again."""
+    pbp = nhl_xg(pl.read_parquet(FIX / "pbp_sample.parquet"), model_dir=MODELS)
+    shifts = pl.read_parquet(FIX / "shifts_sample.parquet")
+    stints = build_stints(shifts, pbp)
+    rapm = nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints)
+    fitted = nhl_skater_war(pbp, shifts, xg_scored=True)
+    assert nhl_skater_war(pbp, shifts, _stints=stints, _rapm=rapm).equals(fitted)
+    nobody = rapm.with_columns(xg_rapm_off=pl.lit(0.0), xg_rapm_def=pl.lit(0.0))
+    assert not nhl_skater_war(pbp, shifts, _stints=stints, _rapm=nobody).equals(fitted)
