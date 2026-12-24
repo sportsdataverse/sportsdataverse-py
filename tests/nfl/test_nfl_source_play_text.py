@@ -264,6 +264,7 @@ def test_a_reversal_cut_off_inside_the_name_is_not_read():
         ("OAK", "KC", "LV", "away"),
         ("SL", "LAR", "SD", "home"),
         ("SD", "LAR", "LAC", "away"),
+        ("ST", "NYG", "STL", "away"),
     ],
 )
 def test_a_moved_clubs_old_code_is_that_club(code, home, away, side):
