@@ -23,6 +23,7 @@ import hashlib
 import importlib.util
 import json
 import time
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -76,6 +77,14 @@ def game_plays(raw: Any, game: dict[str, Any], league: str) -> pl.DataFrame:
     return enrich_pbp(plays, league, game["game_id"], meta_payload={"GC": {"Gamesummary": summary}}, shifts_payload={})
 
 
+def _saved(path: Path) -> Any:
+    """The feed's answer saved at ``path``, or ``None`` when there is none or it cannot be read."""
+    try:
+        return json.loads(gzip.decompress(path.read_bytes()))
+    except (FileNotFoundError, EOFError, zlib.error, gzip.BadGzipFile, ValueError):
+        return None
+
+
 def fetch(args: argparse.Namespace) -> None:
     for league in SHOT_LEAGUES:
         for season in args.seasons:
@@ -85,14 +94,18 @@ def fetch(args: argparse.Namespace) -> None:
             frames = []
             for game in games.filter(pl.col("game_status").str.starts_with("Final")).iter_rows(named=True):
                 saved = raw_dir / f"{game['game_id']}.json.gz"
-                if not saved.exists():
+                answer = _saved(saved)
+                if answer is None:
                     time.sleep(1)
                     query = {"game_id": game["game_id"], "league_id": ""}
                     answer = hockeytech_api(league, "statviewfeed", "gameCenterPlayByPlay", query)
                     part = saved.with_suffix(".part")  # a write cut short must not pass for a saved game
                     part.write_bytes(gzip.compress(json.dumps(answer).encode()))
                     part.replace(saved)
-                plays = game_plays(json.loads(gzip.decompress(saved.read_bytes())), game, league)
+                plays = game_plays(answer, game, league)
+                if not plays.height:  # a final without plays: ask again next time
+                    saved.unlink()
+                    print(league, season, "no plays for game", game["game_id"], flush=True)
                 if plays.height:
                     frames.append(plays)
             out = pl.concat(frames, how="diagonal_relaxed")
