@@ -116,8 +116,8 @@ def _rows_by_season(
 
 
 def _once(plays: pl.DataFrame) -> pl.DataFrame:
-    """Each play once: NYA190810020 and ANA201904040 are in Retrosheet's files twice, and its box scores count the
-    later copy."""
+    """Each play once: NYA190810020 and ANA201904040 are in Retrosheet's files twice. The later copy is kept, because
+    for the first of them it has the account (``pbp``) that the game table names."""
     return plays.unique(subset=["gid", "pn"], keep="last", maintain_order=True)
 
 
@@ -135,8 +135,8 @@ def load_mlb_retrosheet_games(
 
     Teams, park, date, start time, attendance, weather, umpires, score, pitchers of record, and which kinds of account
     Retrosheet holds for the game. The regular season, postseason, All-Star games, Negro leagues and exhibitions between
-    major-league teams are all here; ``gametype`` tells them apart. For 1876 to 1894 Retrosheet has only game logs
-    (``load_mlb_retrosheet_game_logs``), schedules and rosters.
+    major-league teams are all here; ``gametype`` tells them apart. For 1876 to 1894 the results are in
+    ``load_mlb_retrosheet_game_logs``.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org". Show that notice (``RETROSHEET_NOTICE``) with anything you publish
@@ -237,7 +237,7 @@ def load_mlb_retrosheet_players(
         return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
 
     Returns:
-        pl.DataFrame: One row per player, team and season. ``id`` is the Retrosheet player id, which is ``key_retro``
+        pl.DataFrame: One row per player, team and season (three players of 1933 and 1934 are listed twice). ``id`` is the Retrosheet player id, which is ``key_retro``
         in ``load_mlb_chadwick_register`` (that table gives the MLBAM, FanGraphs and Baseball-Reference ids).
 
         | col_name | type | description |

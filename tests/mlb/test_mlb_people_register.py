@@ -135,6 +135,13 @@ def test_the_other_register_files(monkeypatch, table, text_ids):
     assert df.height == 5 and all(df.schema[c] == pl.String for c in text_ids)
 
 
+def test_a_miscased_link_source_is_lowered(monkeypatch):
+    # The header and a verbatim row of links.csv, one of eight spelled this way.
+    body = (FIX / "links.csv").read_bytes().split(b"\n", 1)[0] + b"\n04f6a63a,tsncardS,15561\n"
+    monkeypatch.setattr("sportsdataverse._codegen_runtime.download", lambda *a, **k: _Resp(body))
+    assert mlb.load_mlb_chadwick_links().row(0) == ("04f6a63a", "tsncards", "15561")
+
+
 def test_a_failed_register_file_raises(monkeypatch):
     monkeypatch.setattr("sportsdataverse._codegen_runtime.download", lambda *a, **k: _Resp(b"", 503))
     with pytest.raises(AssetFetchError):

@@ -94820,7 +94820,7 @@ load_mlb_retrosheet_ballparks:
   notes: Notes on the park and its use.
 load_mlb_retrosheet_teams:
   team: Retrosheet team code (three characters).
-  league: League code (AL, NL, NNL, NAL and so on); null for independent and all-star teams.
+  league: League code (AL, NL, NN1, NAL and so on), several joined by semicolons; null for independent and all-star teams.
   city: City, or the first part of the name.
   nickname: Nickname the team used.
   first: First season of the team code.
@@ -94835,7 +94835,7 @@ load_mlb_retrosheet_ejections:
   job: P player, M manager, C coach, T trainer or N for anyone else.
   umpire: Retrosheet id of the umpire.
   umpirename: Name of the umpire.
-  inning: Inning of the ejection; -1 where not known.
+  inning: Inning of the ejection; null where not known.
   reason: Reason for the ejection.
 load_mlb_retrosheet_transactions:
   primary_date: Date as YYYYMMDD text; 00 for a day not known, 0000 for a month and day not known, some time before the season began.
@@ -94856,7 +94856,7 @@ load_mlb_retrosheet_transactions:
   info: Cash, conditions and other notes, as Retrosheet writes them.
 load_mlb_retrosheet_discrepancies:
   id: Retrosheet's number for the discrepancy (1895N0001).
-  player: Retrosheet id of the player; null for a team figure.
+  player: Retrosheet id of the player.
   year: Season of the discrepancy.
   team: Retrosheet team code (three characters).
   type: O offense, P pitching or D defense.
@@ -94879,7 +94879,7 @@ load_mlb_retrosheet_rosters:
   bats: 'Bats: L, R, B for both, or ? where not known.'
   throws: 'Throws: L, R, B for both, or ? where not known.'
   team: Retrosheet code of the player's team.
-  position: 'Main position: P, C, 1B, 2B, 3B, SS, LF, CF, RF, OF, IF, DH, PH, PR or X where not known.'
+  position: 'Main position: P, C, 1B, 2B, 3B, SS, CF, OF, DH, PH, PR, or X, B or null where not known.'
 load_mlb_retrosheet_schedules:
   season: Season of the schedule.
   date: Date the game was scheduled for.

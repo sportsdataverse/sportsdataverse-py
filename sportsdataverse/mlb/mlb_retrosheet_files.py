@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 import polars as pl
 
 from sportsdataverse import _codegen_runtime as _rt
-from sportsdataverse.errors import NoDataError
+from sportsdataverse.errors import AssetFetchError, NoDataError
 from sportsdataverse.mlb import mlb_retrosheet_runtime as _rs
 from sportsdataverse.mlb.mlb_retrosheet import Seasons, _output, _warn_missing
 
@@ -53,7 +53,7 @@ _FILES: dict[str, _rs.Table] = {
     "relatives": _rs.Table(),
     "ballparks": _rs.Table(dates=("start", "end"), date_format=_US_DATE),
     "teams": _rs.Table(ints=("first", "last")),
-    "ejections": _rs.Table(ints=("dh", "inning"), dates=("date",), date_format=_US_DATE),
+    "ejections": _rs.Table(ints=("dh", "inning"), dates=("date",), date_format=_US_DATE, unknown=-1),
     "transactions": _rs.Table(ints=_rs._cols("time transaction_id draft_round pick_number"), padded=("type",)),
     "discrepancies": _rs.Table(ints=("year",)),
     "schedule": _rs.Table(ints=_rs._cols("number visitor_game home_game"), dates=("date",), lower=("day_night",)),
@@ -105,13 +105,13 @@ _SPECIAL_LOGS = {
 
 #: Where each kind of event file is, and which of the archive's members it is.
 _EVENT_FILES = {
-    "regular": ("events/{season}eve.zip", r"{season}.*\.E[VD].$"),
-    "box": ("events/{season}box.zip", r"{season}.*\.EB.$"),
-    "all_star": ("events/{season}as.zip", r"{season}.*\.EV.$"),
-    "postseason": ("events/{season}post.zip", r"{season}.*\.EV.$"),
-    "postseason_box": ("events/allebe.zip", r"{season}\.EBE$"),
-    "negro_leagues": ("events/allevr.zip", r"{season}\.EVR$"),
-    "negro_leagues_box": ("events/allebr.zip", r"{season}\.EBR$"),
+    "regular": ("events/{season}eve.zip", r"(?P<season>\d{4}).*\.E[VD]."),
+    "box": ("events/{season}box.zip", r"(?P<season>\d{4}).*\.EB."),
+    "all_star": ("events/{season}as.zip", r"(?P<season>\d{4}).*\.EV."),
+    "postseason": ("events/{season}post.zip", r"(?P<season>\d{4}).*\.EV."),
+    "postseason_box": ("events/allebe.zip", r"(?P<season>\d{4})\.EBE"),
+    "negro_leagues": ("events/allevr.zip", r"(?P<season>\d{4})\.EVR"),
+    "negro_leagues_box": ("events/allebr.zip", r"(?P<season>\d{4})\.EBR"),
 }
 
 #: The Women's Pro Baseball League archive: its season tables, then its reference files.
@@ -131,13 +131,15 @@ def _whole(table: str, path: str, member: str, fn: str, names: tuple[str, ...] |
     return _rs._typed(data, _FILES[table], fn, list(names) if names else None)
 
 
-def _years(archive: zipfile.ZipFile, pattern: str) -> dict[int, list[str]]:
-    """The archive's members whose name matches, by the season in the name."""
+def _years(archive: zipfile.ZipFile, pattern: str, path: str) -> dict[int, list[str]]:
+    """The archive's members whose name matches, by the season in the name. None at all is a moved file, not a gap."""
     found: dict[int, list[str]] = {}
     for name in sorted(i.filename for i in archive.infolist()):
         m = re.fullmatch(pattern, name.rsplit("/", 1)[-1], re.IGNORECASE)
         if m:
             found.setdefault(int(m["season"]), []).append(name)
+    if not found:
+        raise NoDataError(f"{_rs.RETROSHEET}/{path} no longer holds the files expected in it")
     return found
 
 
@@ -233,7 +235,7 @@ def load_mlb_retrosheet_coaches(return_as_pandas: bool = False) -> pl.DataFrame 
         return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
 
     Returns:
-        pl.DataFrame: One row per coach, team, season and role.
+        pl.DataFrame: One row per coach, team, season, role and stint.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -278,7 +280,7 @@ def load_mlb_retrosheet_managers(return_as_pandas: bool = False) -> pl.DataFrame
         return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
 
     Returns:
-        pl.DataFrame: One row per manager. The dates cover the seasons with box scores (1871 to 1875 and 1895 on);
+        pl.DataFrame: One row per manager of 1895 on, with dates from the box scores;
         ``debut_m`` and ``last_m`` in ``load_mlb_retrosheet_people`` cover a whole career.
 
         | col_name | type | description |
@@ -318,9 +320,8 @@ def load_mlb_retrosheet_managers(return_as_pandas: bool = False) -> pl.DataFrame
 def load_mlb_retrosheet_umpires(return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """Load Retrosheet's umpires, with their first and last games.
 
-    A third of them worked only games outside the American and National Leagues and are not in
-    ``load_mlb_retrosheet_people``. A game's own crew is in ``load_mlb_retrosheet_games``, and changes during it
-    in the umpire columns of ``load_mlb_retrosheet_plays``.
+    A game's own crew is in ``load_mlb_retrosheet_games``, and changes during it in the umpire columns of
+    ``load_mlb_retrosheet_plays``.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org".
@@ -329,7 +330,8 @@ def load_mlb_retrosheet_umpires(return_as_pandas: bool = False) -> pl.DataFrame 
         return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
 
     Returns:
-        pl.DataFrame: One row per umpire. The dates cover the seasons with box scores (1871 to 1875 and 1895 on).
+        pl.DataFrame: One row per umpire of 1895 on. Those who worked only from 1871 to 1894 are in
+        ``load_mlb_retrosheet_people`` alone.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -469,7 +471,7 @@ def load_mlb_retrosheet_teams(return_as_pandas: bool = False) -> pl.DataFrame | 
         | col_name | type | description |
         |:---|:---|:---|
         | team | Utf8 | Retrosheet team code (three characters). |
-        | league | Utf8 | League code (AL, NL, NNL, NAL and so on); null for independent and all-star teams. |
+        | league | Utf8 | League code (AL, NL, NN1, NAL and so on), several joined by semicolons; null for independent and all-star teams. |
         | city | Utf8 | City, or the first part of the name. |
         | nickname | Utf8 | Nickname the team used. |
         | first | Int64 | First season of the team code. |
@@ -485,10 +487,10 @@ def load_mlb_retrosheet_teams(return_as_pandas: bool = False) -> pl.DataFrame | 
             from sportsdataverse.mlb import load_mlb_retrosheet_teams
             teams = load_mlb_retrosheet_teams()
 
-        Negro National League clubs::
+        Clubs of the first Negro National League, some of which joined other leagues::
 
             import polars as pl
-            teams.filter(pl.col("league") == "NNL")
+            teams.filter(pl.col("league").str.contains("NN1"))
 
     See Also:
         * `Retrosheet`_ -- the source
@@ -522,7 +524,7 @@ def load_mlb_retrosheet_ejections(return_as_pandas: bool = False) -> pl.DataFram
         | job | Utf8 | P player, M manager, C coach, T trainer or N for anyone else. |
         | umpire | Utf8 | Retrosheet id of the umpire. |
         | umpirename | Utf8 | Name of the umpire. |
-        | inning | Int64 | Inning of the ejection; -1 where not known. |
+        | inning | Int64 | Inning of the ejection; null where not known. |
         | reason | Utf8 | Reason for the ejection. |
 
     Raises:
@@ -622,7 +624,7 @@ def load_mlb_retrosheet_discrepancies(return_as_pandas: bool = False) -> pl.Data
         | col_name | type | description |
         |:---|:---|:---|
         | id | Utf8 | Retrosheet's number for the discrepancy (1895N0001). |
-        | player | Utf8 | Retrosheet id of the player; null for a team figure. |
+        | player | Utf8 | Retrosheet id of the player. |
         | year | Int64 | Season of the discrepancy. |
         | team | Utf8 | Retrosheet team code (three characters). |
         | type | Utf8 | O offense, P pitching or D defense. |
@@ -683,7 +685,7 @@ def load_mlb_retrosheet_rosters(
 
     Returns:
         pl.DataFrame: One row per player on a roster. An All-Star roster (``roster`` ``ALS`` or ``NLS``) lists players
-        again under their own ``team``: filter ``roster == team`` to count each team's players once.
+        again: leave those two rosters out to count each team's players once.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -695,7 +697,7 @@ def load_mlb_retrosheet_rosters(
         | bats | Utf8 | Bats: L, R, B for both, or ? where not known. |
         | throws | Utf8 | Throws: L, R, B for both, or ? where not known. |
         | team | Utf8 | Retrosheet code of the player's team. |
-        | position | Utf8 | Main position: P, C, 1B, 2B, 3B, SS, LF, CF, RF, OF, IF, DH, PH, PR or X where not known. |
+        | position | Utf8 | Main position: P, C, 1B, 2B, 3B, SS, CF, OF, DH, PH, PR, or X, B or null where not known. |
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
@@ -720,7 +722,7 @@ def load_mlb_retrosheet_rosters(
     """
     fn = "load_mlb_retrosheet_rosters"
     archive = _rs._archive("rosters.zip")
-    held = _years(archive, r"\w{3}(?P<season>\d{4})\.ROS")
+    held = _years(archive, r"\w{3}(?P<season>\d{4})\.ROS", "rosters.zip")
     rows = []
     for season in _seasons_wanted(seasons, held, fn):
         for name in held[season]:
@@ -807,12 +809,11 @@ def load_mlb_retrosheet_schedules(
     .. _Retrosheet: https://www.retrosheet.org/schedule/index.html
     """
     fn = "load_mlb_retrosheet_schedules"
-    archive = _rs._archive("schedule/schedule.zip")
-    held = _years(archive, r"(?P<season>\d{4})schedule\.csv")
+    path = "schedule/schedule.zip"
+    archive = _rs._archive(path)
+    held = _years(archive, r"(?P<season>\d{4})schedule\.csv", path)
     if original_2020:
-        held[2020] = _years(archive, r"(?P<season>2020)sched-orig\.csv").get(2020, [])
-        if not held[2020]:
-            raise NoDataError(f"{_rs.RETROSHEET}/schedule/schedule.zip holds no original 2020 schedule")
+        held |= _years(archive, r"(?P<season>2020)sched-orig\.csv", path)
     frames = [_schedule(_rs._bytes(archive, held[s][0]), s, fn) for s in _seasons_wanted(seasons, held, fn)]
     if not frames:
         return _output(_rt._empty_from_schema("autodoc/mlb/load_mlb_retrosheet_schedules"), return_as_pandas)
@@ -820,7 +821,11 @@ def load_mlb_retrosheet_schedules(
 
 
 def _game_log(path: str, fn: str) -> pl.DataFrame:
-    return _rs._typed(_rs._fetch(f"{_rs.CHADWICK_RETROSHEET}/{path}"), _LOGS, fn, _LOG_COLUMNS)
+    url = f"{_rs.CHADWICK_RETROSHEET}/{path}"
+    data = _rs._fetch(url)
+    if data[: data.find(b"\n")].count(b",") < len(_LOG_COLUMNS) - 1:
+        raise AssetFetchError(f"{url} answered with something other than a game log")
+    return _rs._typed(data, _LOGS, fn, _LOG_COLUMNS)
 
 
 def _season_log(season: int, fn: str) -> pl.DataFrame:
@@ -940,12 +945,13 @@ _EVENT_SCHEMA: dict[str, Any] = {
 }
 
 
-def _event_frame(archive: zipfile.ZipFile, pattern: str, season: int) -> pl.DataFrame:
+def _event_frame(archive: zipfile.ZipFile, pattern: str, season: int, path: str) -> pl.DataFrame:
+    # A season's own archive, like one that holds every season, has files of some season or it is not what it was.
+    held = _years(archive, pattern, path)
     rows = []
-    for name in sorted(i.filename for i in archive.infolist()):
+    for name in held.get(season, []):
         file = name.rsplit("/", 1)[-1]
-        if re.match(pattern.format(season=season), file, re.IGNORECASE):
-            rows += [(season, file, *record) for record in _records(_rs._bytes(archive, name))]
+        rows += [(season, file, *record) for record in _records(_rs._bytes(archive, name))]
     return pl.DataFrame(rows, schema=_EVENT_SCHEMA, orient="row")
 
 
@@ -982,7 +988,8 @@ def load_mlb_retrosheet_events(
 
     Raises:
         ValueError: an unknown ``kind``, no season, a season that is not a whole year, or HTTP 400 / 422.
-        NoDataError: the one archive of ``postseason_box`` or the Negro leagues is no longer where it was (404).
+        NoDataError: the one archive of ``postseason_box`` or the Negro leagues is no longer where it was (404), or an
+            archive no longer holds its files.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -1015,7 +1022,7 @@ def load_mlb_retrosheet_events(
                 raise
             missing.append(season)
             continue
-        frame = _event_frame(archive, pattern, season)
+        frame = _event_frame(archive, pattern, season, path.format(season=season))
         frames.append(frame)
         if frame.is_empty():
             missing.append(season)
@@ -1070,13 +1077,13 @@ def load_mlb_retrosheet_wpbl(return_as_pandas: bool = False) -> dict[str, pl.Dat
     for name, member in _rs.MEMBERS.items():
         table = _rs._keep_text(_rs.TABLES[name], "season")
         tables[name] = _rs._typed(_rs._required(archive, f"WPBL{member}", _WPBL_ARCHIVE), table, f"{fn}: {name}")
-    held = _years(archive, r"(?P<season>\d{4})schedule\.csv")
-    if not held:
-        raise NoDataError(f"{_rs.RETROSHEET}/{_WPBL_ARCHIVE} holds no schedule")
+    held = _years(archive, r"(?P<season>\d{4})schedule\.csv", _WPBL_ARCHIVE)
     tables["schedule"] = pl.concat(
         _schedule(_rs._bytes(archive, held[s][0]), s, f"{fn}: schedule") for s in sorted(held)
     )
     for name, (member, table) in _WPBL_FILES.items():
         tables[name] = _rs._typed(_rs._required(archive, member, _WPBL_ARCHIVE), table, f"{fn}: {name}")
-    tables["events"] = pl.concat(_event_frame(archive, r"{season}.*\.E[VB].$", s) for s in sorted(held))
+    tables["events"] = pl.concat(
+        _event_frame(archive, r"(?P<season>\d{4}).*\.E[VB].", s, _WPBL_ARCHIVE) for s in sorted(held)
+    )
     return {name: _output(frame, return_as_pandas) for name, frame in tables.items()}

@@ -159,7 +159,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per coach, team, season and role.
+One row per coach, team, season, role and stint.
 
 | col_name | type | description |
 |---|---|---|
@@ -211,7 +211,7 @@ One row per statistic of a player's game or season that Retrosheet and the leagu
 | col_name | type | description |
 |---|---|---|
 | `id` | String | Retrosheet's number for the discrepancy (1895N0001). |
-| `player` | String | Retrosheet id of the player; null for a team figure. |
+| `player` | String | Retrosheet id of the player. |
 | `year` | Int64 | Season of the discrepancy. |
 | `team` | String | Retrosheet team code (three characters). |
 | `type` | String | O offense, P pitching or D defense. |
@@ -275,7 +275,7 @@ One row per person ejected from a game.
 | `job` | String | P player, M manager, C coach, T trainer or N for anyone else. |
 | `umpire` | String | Retrosheet id of the umpire. |
 | `umpirename` | String | Name of the umpire. |
-| `inning` | Int64 | Inning of the ejection; -1 where not known. |
+| `inning` | Int64 | Inning of the ejection; null where not known. |
 | `reason` | String | Reason for the ejection. |
 
 **Raises**
@@ -335,7 +335,7 @@ One row per record, in file order.
 | Exception | Description |
 |---|---|
 | `ValueError` | An unknown `kind`, no season, a season that is not a whole year, or HTTP 400 / 422. |
-| `NoDataError` | The one archive of `postseason_box` or the Negro leagues is no longer where it was (404). |
+| `NoDataError` | The one archive of `postseason_box` or the Negro leagues is no longer where it was (404), or an archive no longer holds its files. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -642,8 +642,8 @@ Load Retrosheet's game information: one row per major-league game, 1871 to 1875 
 
 Teams, park, date, start time, attendance, weather, umpires, score, pitchers of record, and which kinds of account
 Retrosheet holds for the game. The regular season, postseason, All-Star games, Negro leagues and exhibitions between
-major-league teams are all here; `gametype` tells them apart. For 1876 to 1894 Retrosheet has only game logs
-(`load_mlb_retrosheet_game_logs`), schedules and rosters.
+major-league teams are all here; `gametype` tells them apart. For 1876 to 1894 the results are in
+`load_mlb_retrosheet_game_logs`.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org". Show that notice (`RETROSHEET_NOTICE`) with anything you publish
@@ -745,7 +745,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per manager. The dates cover the seasons with box scores (1871 to 1875 and 1895 on); `debut_m` and `last_m` in `load_mlb_retrosheet_people` cover a whole career.
+One row per manager of 1895 on, with dates from the box scores; `debut_m` and `last_m` in `load_mlb_retrosheet_people` cover a whole career.
 
 | col_name | type | description |
 |---|---|---|
@@ -958,7 +958,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per player, team and season. `id` is the Retrosheet player id, which is `key_retro` in `load_mlb_chadwick_register` (that table gives the MLBAM, FanGraphs and Baseball-Reference ids).
+One row per player, team and season (three players of 1933 and 1934 are listed twice). `id` is the Retrosheet player id, which is `key_retro` in `load_mlb_chadwick_register` (that table gives the MLBAM, FanGraphs and Baseball-Reference ids).
 
 | col_name | type | description |
 |---|---|---|

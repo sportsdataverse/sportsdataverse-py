@@ -24,7 +24,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per player on a roster. An All-Star roster (`roster` `ALS` or `NLS`) lists players again under their own `team`: filter `roster == team` to count each team's players once.
+One row per player on a roster. An All-Star roster (`roster` `ALS` or `NLS`) lists players again: leave those two rosters out to count each team's players once.
 
 | col_name | type | description |
 |---|---|---|
@@ -36,7 +36,7 @@ One row per player on a roster. An All-Star roster (`roster` `ALS` or `NLS`) lis
 | `bats` | String | Bats: L, R, B for both, or ? where not known. |
 | `throws` | String | Throws: L, R, B for both, or ? where not known. |
 | `team` | String | Retrosheet code of the player's team. |
-| `position` | String | Main position: P, C, 1B, 2B, 3B, SS, LF, CF, RF, OF, IF, DH, PH, PR or X where not known. |
+| `position` | String | Main position: P, C, 1B, 2B, 3B, SS, CF, OF, DH, PH, PR, or X, B or null where not known. |
 
 **Raises**
 
@@ -853,7 +853,7 @@ One row per team code, as used in every Retrosheet table.
 | col_name | type | description |
 |---|---|---|
 | `team` | String | Retrosheet team code (three characters). |
-| `league` | String | League code (AL, NL, NNL, NAL and so on); null for independent and all-star teams. |
+| `league` | String | League code (AL, NL, NN1, NAL and so on), several joined by semicolons; null for independent and all-star teams. |
 | `city` | String | City, or the first part of the name. |
 | `nickname` | String | Nickname the team used. |
 | `first` | Int64 | First season of the team code. |
@@ -872,10 +872,10 @@ One row per team code, as used in every Retrosheet table.
 from sportsdataverse.mlb import load_mlb_retrosheet_teams
 teams = load_mlb_retrosheet_teams()
 
-# Negro National League clubs
+# Clubs of the first Negro National League, some of which joined other leagues
 
 import polars as pl
-teams.filter(pl.col("league") == "NNL")
+teams.filter(pl.col("league").str.contains("NN1"))
 ```
 
 ### load_mlb_retrosheet_transactions {#load_mlb_retrosheet_transactions}

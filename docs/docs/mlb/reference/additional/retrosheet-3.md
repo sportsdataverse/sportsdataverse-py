@@ -12,9 +12,8 @@ description: "MLB — additional Python functions — Retrosheet: umpires–wpbl
 
 Load Retrosheet's umpires, with their first and last games.
 
-A third of them worked only games outside the American and National Leagues and are not in
-`load_mlb_retrosheet_people`. A game's own crew is in `load_mlb_retrosheet_games`, and changes during it
-in the umpire columns of `load_mlb_retrosheet_plays`.
+A game's own crew is in `load_mlb_retrosheet_games`, and changes during it in the umpire columns of
+`load_mlb_retrosheet_plays`.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
@@ -27,7 +26,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per umpire. The dates cover the seasons with box scores (1871 to 1875 and 1895 on).
+One row per umpire of 1895 on. Those who worked only from 1871 to 1894 are in `load_mlb_retrosheet_people` alone.
 
 | col_name | type | description |
 |---|---|---|
@@ -646,7 +645,7 @@ may contact Retrosheet at "www.retrosheet.org".
 | `job` | String | P player, M manager, C coach, T trainer or N for anyone else. |
 | `umpire` | String | Retrosheet id of the umpire. |
 | `umpirename` | String | Name of the umpire. |
-| `inning` | Int64 | Inning of the ejection; -1 where not known. |
+| `inning` | Int64 | Inning of the ejection; null where not known. |
 | `reason` | String | Reason for the ejection. |
 
 `teams`:
@@ -654,7 +653,7 @@ may contact Retrosheet at "www.retrosheet.org".
 | col_name | type | description |
 |---|---|---|
 | `team` | String | Retrosheet team code (three characters). |
-| `league` | String | League code (AL, NL, NNL, NAL and so on); null for independent and all-star teams. |
+| `league` | String | League code (AL, NL, NN1, NAL and so on), several joined by semicolons; null for independent and all-star teams. |
 | `city` | String | City, or the first part of the name. |
 | `nickname` | String | Nickname the team used. |
 | `first` | Int64 | First season of the team code. |

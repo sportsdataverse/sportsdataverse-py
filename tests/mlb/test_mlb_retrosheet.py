@@ -217,6 +217,12 @@ def test_people_and_transactions_values(served):
     assert trades["player"][0] == "aardd001" and trades["type"][:3].to_list() == ["Da", "Fg", "F"]
 
 
+def test_an_unknown_inning_is_null(served):
+    ejections = mlb.load_mlb_retrosheet_ejections()
+    assert ejections["gameid"][0] == "CL6188905250" and ejections["inning"][0] is None  # -1 in the file
+    assert (ejections["inning"].drop_nulls() > 0).all()
+
+
 def test_rosters_by_season(served):
     rosters = mlb.load_mlb_retrosheet_rosters(2019)
     assert set(rosters["roster"]) == {"ANA", "ALS"} and set(rosters["season"]) == {2019}
@@ -237,6 +243,16 @@ def test_schedules_with_no_header_and_with_a_location(served):
     played = mlb.load_mlb_retrosheet_schedules(2020)
     planned = mlb.load_mlb_retrosheet_schedules(2020, original_2020=True)
     assert planned["date"].min() == dt.date(2020, 3, 26) and played["date"].min() == dt.date(2020, 7, 23)
+
+
+def test_a_schedule_without_a_time_of_day_or_the_original_2020_file(served, monkeypatch):
+    # A verbatim row of the 2024 file, one of five whose time of day is 0.
+    row = b"20240901,0,Sunday,PIT,NL,136,CLE,AL,137,0,CLE08,,\r\n"
+    head = b"Date,Num,Day,Visitor,League,Game,Home,League,Game,Day/Night,Location,Postponed,Makeup\r\n"
+    _archive(monkeypatch, "schedule", **{"2024schedule.csv": head + row})
+    assert mlb.load_mlb_retrosheet_schedules(2024)["day_night"].to_list() == [None]
+    with pytest.raises(NoDataError, match="no longer holds"):
+        mlb.load_mlb_retrosheet_schedules(2020, original_2020=True)
 
 
 def test_game_logs(served):
@@ -331,6 +347,7 @@ def test_a_failed_fetch_is_never_an_empty_season(served, monkeypatch, answer, er
 
 
 def test_a_damaged_archive_is_a_failed_fetch(served, monkeypatch):
+    fixtures = rs.download
     body = bytearray((FIX / "downloads/2019/2019csvs.zip").read_bytes())
     with zipfile.ZipFile(io.BytesIO(body)) as z:
         info = next(i for i in z.infolist() if i.filename.endswith("batting.csv"))
@@ -339,6 +356,41 @@ def test_a_damaged_archive_is_a_failed_fetch(served, monkeypatch):
     monkeypatch.setattr(rs, "download", lambda url, *a, **k: _Resp(bytes(body)))
     with pytest.raises(AssetFetchError, match="batting.csv in a Retrosheet archive is damaged"):
         mlb.load_mlb_retrosheet_batting(2019)
+    # The damaged copy is not kept: the next call downloads the file again.
+    monkeypatch.setattr(rs, "download", fixtures)
+    assert mlb.load_mlb_retrosheet_batting(2019).height
+    # A wrong checksum is damage too, and so is a broken list of files.
+    good = (FIX / "downloads/2019/2019csvs.zip").read_bytes()
+    for bad in (_flip(good, info.CRC.to_bytes(4, "little")), _flip(good, b"PK\x01\x02")):
+        monkeypatch.setattr(rs, "_kept", None)
+        monkeypatch.setattr(rs, "download", lambda url, *a, bad=bad, **k: _Resp(bad))
+        with pytest.raises(AssetFetchError):
+            mlb.load_mlb_retrosheet_batting(2019)
+
+
+def _flip(body: bytes, found: bytes) -> bytes:
+    """``body`` with every copy of ``found`` changed."""
+    assert found in body
+    return body.replace(found, bytes(b ^ 0xFF for b in found))
+
+
+@pytest.mark.parametrize(
+    ("table", "args"),
+    [("rosters", ()), ("schedules", (2019,)), ("events", (1925,)), ("events", (1910, "postseason_box"))],
+)
+def test_an_archive_with_other_files_in_it_is_not_an_empty_season(served, monkeypatch, table, args):
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as z:
+        z.writestr("readme.txt", "The files have moved.")
+    monkeypatch.setattr(rs, "download", lambda url, *a, **k: _Resp(buffer.getvalue()))
+    with pytest.raises(NoDataError, match="no longer holds the files expected in it"):
+        getattr(mlb, f"load_mlb_retrosheet_{table}")(*args)
+
+
+def test_a_message_in_place_of_a_game_log_is_a_failed_fetch(served, monkeypatch):
+    monkeypatch.setattr(rs, "download", lambda url, *a, **k: _Resp(b"Too many requests"))
+    with pytest.raises(AssetFetchError, match="other than a game log"):
+        mlb.load_mlb_retrosheet_game_logs(1871)
 
 
 def test_a_shared_archive_that_is_gone_is_not_a_missing_season(served, monkeypatch):

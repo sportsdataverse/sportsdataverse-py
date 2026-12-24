@@ -1,8 +1,8 @@
 """Reader for Retrosheet's downloads (retrosheet.org): zip archives of CSV tables, event files and rosters.
 
 Retrosheet publishes files, not a query API. An archive is downloaded when a loader asks for it, a second apart, and
-the last one is kept in memory and read again for a quarter of an hour, so the seven tables of one season cost one
-download.
+the last one is kept in memory and read again for a quarter of an hour, so a season's batting, pitching, fielding and
+team statistics, which share an archive, cost one download.
 """
 
 from __future__ import annotations
@@ -142,10 +142,12 @@ def _archive(path: str) -> zipfile.ZipFile:
     if kept and kept[0] == url and time.monotonic() - kept[1] < KEEP_SECONDS:
         return zipfile.ZipFile(io.BytesIO(kept[2]))
     content = _fetch(url)
-    if not zipfile.is_zipfile(io.BytesIO(content)):
-        raise AssetFetchError(f"{_rt._where(url)} answered with something other than a zip archive")
+    try:
+        archive = zipfile.ZipFile(io.BytesIO(content))
+    except zipfile.BadZipFile as error:
+        raise AssetFetchError(f"{_rt._where(url)} answered with something other than a zip archive") from error
     _kept = (url, time.monotonic(), content) if len(content) <= KEEP_BYTES else None
-    return zipfile.ZipFile(io.BytesIO(content))
+    return archive
 
 
 def _season_list(seasons: Any) -> list[int]:
@@ -154,10 +156,12 @@ def _season_list(seasons: Any) -> list[int]:
 
 
 def _bytes(archive: zipfile.ZipFile, name: str) -> bytes:
-    """One file of an archive. A damaged one is a failed download, not an absent file."""
+    """One file of an archive. A damaged one is a failed download, not an absent file, and is not kept for a retry."""
+    global _kept
     try:
         return archive.read(name)
-    except (zipfile.BadZipFile, zlib.error, EOFError) as error:
+    except (zipfile.BadZipFile, zlib.error, EOFError, NotImplementedError, RuntimeError) as error:
+        _kept = None
         raise AssetFetchError(f"{name} in a Retrosheet archive is damaged: {error}") from error
 
 
