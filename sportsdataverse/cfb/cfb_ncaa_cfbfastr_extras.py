@@ -70,6 +70,9 @@ def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "
     if teams and any(_norm_team(name) == _norm_team(t) for t in teams):
         return "TEAM"
     m = _LAST_SUFFIX_FIRST_RE.match(name)
+    # "Pace, JR" is a man called JR; only a shouted surname's "KILLINS, JR." is a suffix
+    if m and not m.group("first") and m.group("suffix")[:2] in ("JR", "SR") and not m.group("last").isupper():
+        m = None
     if m:
         parts = [m.group("first"), m.group("last"), m.group("suffix")]
     elif "," in name:

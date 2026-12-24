@@ -608,6 +608,10 @@ def test_a_bare_suffix_is_not_a_first_name() -> None:
     assert _first_last("MUÑOZ,Richie") == "Richie Muñoz"
     assert _first_last("DEESE, JR, Derr") == "Derr Deese JR"
     assert _first_last("King, Don III") == "Don King III"
+    # a man called JR, though a shouted surname's JR is a suffix
+    assert _first_last("Pace, JR") == "JR Pace"
+    assert _first_last("Wilson,JR") == "JR Wilson"
+    assert _first_last("GILLIAM, JR.") == "Gilliam JR."
 
 
 def test_a_suffix_keeps_no_sentence_period() -> None:

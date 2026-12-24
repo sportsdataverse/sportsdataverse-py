@@ -208,6 +208,8 @@ FUMBLES = [
      "1 yard, to the ArzSt 41.", "Whitney Mercilus", "Ian Thomas"),
     ("Steven Montez sacked by Bradlee Anae for a loss of 8 yards to the Utah 33 Steven Montez fumbled, recovered by Utah "
      "Cody Barton , return for 0 yards , return for 13 yds to the Utah 33", "Bradlee Anae", "Cody Barton"),
+    ("Jack Coan sacked by A.J. Epenesa to the Wisc 16 Jack Coan fumbled, recovered by Wisc Jack Coan , return for 0 yards",
+     "A.J. Epenesa", "Jack Coan"),
     # the first recoverer, though the ball came loose again
     ("Anthony Brown sacked by Darian Roseboro for a loss of 6 yards to the BC 23 John Fadule fumbled, recovered by NCSt "
      "Eurndraus Bryant  , return for 14 yds to the NCSt 9 Eurndraus Bryant fumbled, recovered by BC Thadd Smith",
@@ -230,6 +232,31 @@ def test_a_sack_fumble_names_both_men(text, sacker, recoverer):
 @pytest.mark.parametrize(
     "text, name",
     [
+        # printed twice, the second time surname first
+        ("Cameron Ward fumbled, recovered by WSU Sam Lockett III No Huddle to the WSU 24 Ward,C fumbled, recovered by WSU "
+         "Lockett III,Sam at the WSU 24", None),
+        ("Rocco Becht run to the IowSt 30 fumbled, recovered by IowSt Ben Brahmer", "Ben Brahmer"),
+    ],
+)  # fmt: skip
+def test_a_recoverer_is_read_at_the_first_recovery(text, name):
+    assert pl.DataFrame({"text": [text]}).select(cfb_pbp._recoverer_after_team()).item() == name
+
+
+@pytest.mark.parametrize(
+    "text, team_only",
+    [
+        ("fumbled, recovered by IowSt IOWA ST Penalty, Unnecessary Roughness", True),
+        ("fumbled, recovered by IowSt Ben Brahmer IOWA ST Penalty, Unnecessary Roughness", False),
+        ("fumbled, recovered by IowSt Ben Brahmer", False),
+    ],
+)
+def test_a_flagged_team_recovers_no_players_name(text, team_only):
+    assert pl.Series([text]).str.contains(cfb_pbp._RECOVERED_BY_TEAM_ONLY_RE).item() is team_only
+
+
+@pytest.mark.parametrize(
+    "text, name",
+    [
         ("Cesar Ramon kickoff for 56 yards returned by Roderick Rook-Chungong for 22 yards to the GTech 31",
          "Roderick Rook-Chungong"),
         ("Jonathan Wright punt 39 yards to the GSU43, fair catch by Jayson Foster, PENALTY GSU personal foul",
@@ -239,6 +266,7 @@ def test_a_sack_fumble_names_both_men(text, sacker, recoverer):
         ("Peter Mortell punt for 43 yards, returned by Macgarrett Kings Jr. for 29 yards to the MchSt 46.",
          "Macgarrett Kings Jr."),
         ("Punt by Tom Malone (USC) no return by Hokies.", None),
+        ("Trenton Gill punt for 41 yds , returned by Sean Brown for a TD, (Christopher Dunn KICK)", "Sean Brown"),
     ],
 )  # fmt: skip
 def test_a_returner_is_never_cut_or_run_on(text, name):

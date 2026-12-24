@@ -7198,7 +7198,8 @@ def _sack_names() -> pl.Expr:
             pl.coalesce(
                 pl.col("text")
                 # "sacked by Mario Reese, fumbled at the MSU 48, recovered by Steve Davis": the sacker ends at the fumble
-                .str.replace(r"(?i)(sacked\s+by .+?),? fumbled?\b.*", "$1")
+                # (or at the spot before it: "sacked by A.J. Epenesa to the Wisc 16 Jack Coan fumbled")
+                .str.replace(r"(?i)(sacked\s+by .+?)(?:(?:,| to the | at the | for ).*?)? fumbled?\b.*", "$1")
                 .str.extract(r"(?i)sacked\s+by(.+)")
                 .str.replace(r"for (.+)", "")
                 .str.replace(r"(.+) by ", "")
@@ -7393,7 +7394,7 @@ _SHORT_FUMBLE_RE = "(?i)" + _SHORT_RETURN.replace("{}", "fumble return|fumble re
 #: (USC) no return by Hokies.", "Trojans kickoff, touchback by Hokies.", "Aggies punt blocked, recovered by ...". A player
 #: carries his team in parentheses; a bare name is a TEAM and is nobody's kick, punt or return.
 _PUNT_BY_RE = r"^(?:\(\d{1,2}:\d{2}\) )?Punt by ([^()]{2,40}?) (?:\(|at the |no return)"
-_RETURNED_BY_TAGGED_RE = r"returned (?:-?\d+ yards? )?by ([^()]{2,40}?) \("
+_RETURNED_BY_TAGGED_RE = r"returned (?:-?\d+ yards? )?by ([^(),]{2,40}?) \("
 _TEAM_KICKOFF_RE = r"^[^,()\d]+ kickoff, (?:touchback|no return) by [^,()]+\.$"
 _NO_RETURN_BY_TEAM_RE = r"no return by [^,()]+\.$"
 _TEAM_PUNT_BLOCKED_RE = r"^[^,()\d]+ punt blocked, recovered"
@@ -7401,23 +7402,26 @@ _TEAM_PUNT_BLOCKED_RE = r"^[^,()\d]+ punt blocked, recovered"
 #: The whole name in "returned by Roderick Rook-Chungong for 22 yards" or "fair catch by Jayson Foster, PENALTY GSU":
 #: a fixed 25-character window cuts into the next word or stops short.
 _NAME_WORDS = r"\p{Lu}[\w.'’\-]*(?: (?:\p{Lu}[\w.'’\-]*|de|la|van|von)){1,3}?"
-_RETURNED_BY_RE = rf"(?:returned|fair catch) by ({_NAME_WORDS})(?: at the | for (?:a loss|no gain|-?\d)| to the |, PENALTY|, tackled|\.?$)"
+_RETURNED_BY_RE = rf"(?:returned|fair catch) by ({_NAME_WORDS})(?: at the | for (?:a loss|a TD|no gain|-?\d)| to the |, PENALTY|, tackled|\.?$)"
 
 #: 2008-24 text puts the recovering team's short name before the player: "recovered by KntSt Aaron Hull at the KntSt 39",
 #: "recovered by UMass Steve Casali , return for 0 yards". The team is one the game's own spots use ("to the KntSt 39").
-_RECOVERED_BY_TEAM_PLAYER_RE = rf"recovered by ([A-Z][\w&'.\-]*) ({_NAME_WORDS})(?:\s*,|\s{{2}}| at the | in the | for | to the | out-of| return| \p{{Lu}}\. | \[|\.?$)"
+_RECOVERED_BY_TEAM_PLAYER_RE = rf"^([A-Z][\w&'.\-]*) ({_NAME_WORDS})(?:\s*,|\s{{2}}| at the | in the | for | to the | out-of| return| \p{{Lu}}\. | \[|\.?$)"
+_RECOVERED_BY_TEAM_ONLY_RE = r"recovered by [A-Z][\w&'.\-]* (?:[A-Z][A-Z&.'\-]* )+(?-i:Penalty|PENALTY)\b"
 _SPOT_TEAM_RE = r"\b(?:to|at) the ([A-Z][\w&'.\-]*) \d{1,2}\b"
 
 
 def _recoverer_after_team() -> pl.Expr:
     """The player in "recovered by <team> <player>", null when the first word is not a team of this game."""
-    team = pl.col("text").str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 1)
+    # the first recovery only: a play printed twice names him again as "Lockett III,Sam"
+    named = pl.col("text").str.extract(r"(?s)recovered by (.+)", 1)
+    team = named.str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 1)
     spots = pl.col("text").str.extract_all(_SPOT_TEAM_RE).list.join("|").str.join("|")
     return pl.when(
         pl.concat_str([pl.lit("|"), spots, pl.lit(" ")]).str.contains(
             pl.concat_str([pl.lit(" the "), team, pl.lit(" ")]), literal=True
         )
-    ).then(pl.col("text").str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 2))
+    ).then(named.str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 2))
 
 
 def _short_return_yards(pattern: str) -> pl.Expr:
@@ -7804,7 +7808,10 @@ def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
             # ALL-CAPS team token ("recovered by SAC Noah St-Juste") -- the
             # abbr previously stayed glued to the name and the roster
             # attach failed. Legacy chain remains the fallback.
-            fumble_recovered_player=pl.when(pl.col("type.text") == "Penalty")
+            fumble_recovered_player=pl.when(
+                # "recovered by IowSt IOWA ST Penalty, Unnecessary Roughness" names the team twice and no player
+                (pl.col("type.text") == "Penalty") | pl.col("text").str.contains(_RECOVERED_BY_TEAM_ONLY_RE)
+            )
             .then(None)
             .otherwise(
                 pl.coalesce(
