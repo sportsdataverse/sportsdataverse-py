@@ -94003,7 +94003,8 @@ add_shot_make_prob:
   def_player_4: NBA Stats player id of defensive on-court player 4 of 5 during the event.
   def_player_5: NBA Stats player id of defensive on-court player 5 of 5 during the event.
   xfg: Make chance of a located two- or three-point attempt from the bundled location model; null on every other row (free
-    throws, non-shots, an attempt without a location).
+    throws, non-shots, an attempt without a location). A dunk, layup or tip-in filed at (0, 0) through 2009-10 is scored
+    from 2 ft.
 kalshi_book_quotes:
   side: 'Contract side: yes (pays $1 if the event happens) or no.'
   quote: 'bid (the side''s own resting bids) or ask (the opposite side''s bids at 1 - price: a NO bid at p is a YES offer
