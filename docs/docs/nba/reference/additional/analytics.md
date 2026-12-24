@@ -337,13 +337,13 @@ goes in about 95% of the time).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. With `game_id`, an attempt filed at the feed's `(0, 0)` "location not recorded" spot (through 2009-10) is unlocated. |
+| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. `game_id`, when present, tells an attempt filed at the feed's `(0, 0)` "location not recorded" spot (through 2009-10) from a real shot there. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (the only league with a booster). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Through 2009-10, in a frame with `game_id`, the `(0, 0)` attempts are null even at the rim: read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55% to 63% of the time. A `(0, 0)` attempt from 2010-11 on, or in a frame without `game_id`, is scored as a shot from there. Empty input returns the input with the null column.
+The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Through 2009-10, in a frame with `game_id`, a `(0, 0)` dunk, layup or tip-in is scored as a shot from 2 ft (from the center of the hoop it was given 78% to 79% a season, and went in 56% to 63% of the time), and any other `(0, 0)` attempt is unlocated. A `(0, 0)` attempt from 2010-11 on, or in a frame without `game_id`, is scored as a shot from there. Empty input returns the input with the null column.
 
 | col_name | type | description |
 |---|---|---|
@@ -396,7 +396,7 @@ The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 o
 | `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
 | `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
 | `season` | Int64 | Season year. |
-| `xfg` | Float64 | Make chance of a located two- or three-point attempt from the bundled location model; null on every other row (free throws, non-shots, an attempt without a location). |
+| `xfg` | Float64 | Make chance of a located two- or three-point attempt from the bundled location model; null on every other row (free throws, non-shots, an attempt without a location). A dunk, layup or tip-in filed at (0, 0) through 2009-10 is scored from 2 ft. |
 
 **Raises**
 

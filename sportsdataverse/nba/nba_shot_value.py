@@ -31,6 +31,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._common.shot_rim import is_placeholder as _is_placeholder
+from sportsdataverse._common.shot_rim import is_unlocated as _is_unlocated
 from sportsdataverse.nba.nba_shot_value_constants import ZONE_COLLAPSE, get_shrinkage_k
 
 if TYPE_CHECKING:
@@ -49,6 +50,14 @@ SHOT_MAKE_INPUTS: list[str] = ["x_legacy", "y_legacy", "shot_value", "sub_type"]
 #: all shots) and codes many corner threes at 0 ft, so neither source's column is read. One indicator
 #: per level in the booster's ``shot_types`` attribute follows.
 SHOT_MAKE_NUMERIC: list[str] = ["distance_ft", "x_legacy", "y_legacy", "shot_value"]
+#: Where the model puts a rim attempt filed at the feed's (0, 0) "location not recorded" spot: 2 ft out, in
+#: tenths of a foot. Of 0, 1, 1.5, 2, 2.5 and 3 ft it had the lowest log loss, or was within 0.0033 of it, in
+#: every season 1997-98 to 2009-10 (0.64 to 0.65, against 0.70 to 0.76 at the center of the hoop), and its mean
+#: make chance sits 0.01 under to 0.04 over the make rate; for located rim shots that is 0.03 to 0.08 over.
+#: 1996-97 fits worse: 0.06 over, log loss 0.667 (0.661 at 2.5 ft). By shot type it is off by up to 0.33 (a
+#: "Slam Dunk Shot", a label the booster never saw, reads 0.65 and went in 98%). The located shots of those
+#: seasons are off by type too, but less (a located "Slam Dunk Shot" reads 0.75 and went in 97%).
+_PLACEHOLDER_RIM_Y: float = 20.0
 
 _ZONE_KEYS = ["shot_zone_basic", "shot_zone_area", "shot_zone_range"]
 _BASELINE_SCHEMA = {
@@ -162,18 +171,19 @@ def add_shot_make_prob(
 
     Args:
         shots: Play-by-play rows (``nba_stats_pbp`` release shape) with ``x_legacy``,
-            ``y_legacy``, ``shot_value`` and ``sub_type``. Other rows may be present. With ``game_id``, an
-            attempt filed at the feed's ``(0, 0)`` "location not recorded" spot (through 2009-10) is unlocated.
+            ``y_legacy``, ``shot_value`` and ``sub_type``. Other rows may be present. ``game_id``, when present,
+            tells an attempt filed at the feed's ``(0, 0)`` "location not recorded" spot (through 2009-10) from a
+            real shot there.
         league_id: ``"00"`` NBA (the only league with a booster).
         return_as_pandas: Return a pandas DataFrame instead of polars.
 
     Returns:
         The input plus ``xfg:Float64``: the make chance of every row with ``shot_value`` 2 or 3
         and a location; null on every other row (free throws, non-shots, an unlocated attempt).
-        Through 2009-10, in a frame with ``game_id``, the ``(0, 0)`` attempts are null even at the rim:
-        read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55%
-        to 63% of the time. A ``(0, 0)`` attempt from 2010-11 on, or in a frame without ``game_id``, is
-        scored as a shot from there.
+        Through 2009-10, in a frame with ``game_id``, a ``(0, 0)`` dunk, layup or tip-in is scored as a shot
+        from 2 ft (from the center of the hoop it was given 78% to 79% a season, and went in 56% to 63% of
+        the time), and any other ``(0, 0)`` attempt is unlocated. A ``(0, 0)`` attempt from 2010-11 on, or
+        in a frame without ``game_id``, is scored as a shot from there.
         Empty input returns the input with the null column.
 
     Raises:
@@ -203,10 +213,19 @@ def add_shot_make_prob(
         pl.col("shot_value").cast(pl.Float64).is_in([2.0, 3.0]).fill_null(False)
         & _located("x_legacy").is_not_null()
         & _located("y_legacy").is_not_null()
-        & _is_placeholder(shots.columns).not_()
+        & _is_unlocated(shots.columns).not_()
     )
     row = "__shot_make_row"
-    idx = shots.with_row_index(row).filter(scorable)
+    idx = (
+        shots.with_row_index(row)
+        .filter(scorable)
+        .with_columns(
+            pl.when(_is_placeholder(shots.columns))
+            .then(_PLACEHOLDER_RIM_Y)
+            .otherwise(_located("y_legacy"))
+            .alias("y_legacy")
+        )
+    )
     xfg = np.full(shots.height, np.nan)
     if idx.height:
         xfg[idx[row].to_numpy()] = booster.inplace_predict(_shot_make_design(idx, _shot_make_levels(booster)))
@@ -257,7 +276,8 @@ def score_shot_xpoints(
 
     ``base_fg_pct`` is the make chance: ``model="location"`` (NBA default) is :func:`add_shot_make_prob`
     on ``loc_x`` / ``loc_y`` / ``action_type`` / ``shot_type`` for twos, the zone value for threes and
-    unlocated shots; ``model="zone"`` (WNBA / G League default, no booster) is the ``LeagueAverages``
+    unlocated shots (a ``(0, 0)`` rim two through 2009-10 is scored from 2 ft, see
+    :func:`add_shot_make_prob`); ``model="zone"`` (WNBA / G League default, no booster) is the ``LeagueAverages``
     zone-triple FG% (unmatched: the ``shot_zone_range`` mean). Adds ``shot_value`` (3 for ``3PT`` else
     2), ``xpoints = base_fg_pct * shot_value``, ``actual_points = shot_made_flag * shot_value``.
 

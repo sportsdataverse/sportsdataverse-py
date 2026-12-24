@@ -137,7 +137,7 @@ def is_unlocated(columns: Collection[str]) -> pl.Expr:
     if "sub_type" in columns:
         away = away | pl.col("sub_type").cast(pl.Utf8).str.contains(_RIM_TYPE).fill_null(False).not_()
     if "shot_value" in columns:
-        away = away | (pl.col("shot_value") == 3).fill_null(False)
+        away = away | (pl.col("shot_value").cast(pl.Float64) == 3).fill_null(False)
     return is_placeholder(columns) & away
 
 
