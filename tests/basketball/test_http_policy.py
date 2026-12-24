@@ -86,5 +86,5 @@ def test_cba_backs_off_and_honours_retry_after(monkeypatch):
     ]
     monkeypatch.setattr(cba.SESSION, "request", lambda *a, **k: answers.pop(0))
     with pytest.raises(AssetFetchError, match="503"):
-        cba._fetch("x/y", {}, None)
+        cba._fetch("x/y", {})
     assert sleeps == [2.0, 11.0]  # attempt 0: 2 s backoff; attempt 1: Retry-After beats the 4 s backoff

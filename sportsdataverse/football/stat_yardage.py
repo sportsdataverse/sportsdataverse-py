@@ -111,11 +111,12 @@ def repair_stat_yardage(plays: pl.DataFrame) -> pl.DataFrame:
         pl.col("start.yardsToEndzone").cast(pl.Float64, strict=False).alias("spot"),
         *(pl.col(f"start.{c}").alias(c) for c in end_columns),
     )
+    # shift leaves two chunks, and polars 2.0.0 panics on a second read of a two-chunk struct's fields: rechunk
     out = plays.with_columns(
         _bad=bad,
         _raw=yards,
         _next=pl.when(is_play).then(state).backward_fill().shift(-1),
-    )
+    ).rechunk()
     following = pl.col("_next").struct
     scored = kind.str.contains(_OFFENSE_TD_RE)
     has_next = (

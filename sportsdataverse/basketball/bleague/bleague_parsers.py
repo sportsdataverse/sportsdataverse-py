@@ -40,7 +40,7 @@ import json
 import re
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
-from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
 import pandas as pd
 import polars as pl
@@ -1122,6 +1122,21 @@ def _season_date(year: int, mon: int, day: int) -> str:
     return date(year if mon >= 7 else year + 1, mon, day).isoformat()
 
 
+def _club(name: Optional[str], by_name: Mapping[str, str]) -> Optional[str]:
+    """The club id of a game card's team name.
+
+    Older seasons print another short form than the club select (2020-21: ``横浜BC`` and ``千葉J`` for ``横浜`` and
+    ``千葉``), so a name that is not listed matches the one club whose name it extends or shortens. None or several
+    is no match.
+    """
+    if not name:
+        return None
+    if name in by_name:
+        return by_name[name]
+    near = {i for n, i in by_name.items() if n.startswith(name) or name.startswith(n)}
+    return near.pop() if len(near) == 1 else None
+
+
 def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: int) -> Dict[str, Any]:
     """One game day of one competition and division, as the capture record banks it. Fails closed on any scope drift.
 
@@ -1154,6 +1169,10 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
         key = _i(li.attrs.get("id"))
         link = li.find("a", cls="data-game")
         href = link.attrs.get("href", "") if link else ""
+        state = li.find("div", cls="info-scorestate")
+        if li.find("a") is None:  # a canceled game: no link at all, and a dead button that says 試合中止
+            dead = next((n for n in li.findall("span", cls="btn") if "disabled" in n.classes() and n.text()), None)
+            state, href = dead, href if dead is None else f"ScheduleKey={key}&"
         if key is None or f"ScheduleKey={key}&" not in href + "&":
             raise _NotParsed(f"game item {li.attrs.get('id')!r} without a matching game_detail link")
         teams = {}
@@ -1161,16 +1180,16 @@ def _schedule_record(html: str, tab: int, year: int, event: int, mon: int, day: 
             span = next((s for s in li.findall("span", cls="team") if side in s.classes()), None)
             name_node = span.find("span", cls="team-name") if span is not None else None
             name = name_node.text() if name_node is not None else None
-            if not name or name not in by_name:
+            club = _club(name, by_name)
+            if club is None:
                 raise _NotParsed(f"game {key}: {side} team {name!r} not in the club select")
             score = li.find("span", cls=f"{side}-score")
-            teams[side] = (by_name[name], name, _i(score.text()) if score is not None else None)
+            teams[side] = (club, name, _i(score.text()) if score is not None else None)
         arena = li.find("div", cls="info-arena")
         spans = [s.text() for s in arena.findall("span")] if arena is not None else []
         if len(spans) < 2:
             raise _NotParsed(f"game {key}: info-arena drift {spans!r}")
         place = spans[1].split("|")
-        state = li.find("div", cls="info-scorestate")
         rnd = _ROUND.fullmatch(spans[0])
         games.append(
             {

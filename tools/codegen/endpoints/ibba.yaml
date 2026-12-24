@@ -2,24 +2,23 @@ api: ibba
 docstring:
   example_import: true
   notes:
-  - 'Access: unofficial and reverse-engineered,
-    keyless, for internal use. The wrappers read basket.co.il''s ASP.NET web service
-    (the ops its own site calls) and space requests at least one second apart; keep
-    crawls slow and incremental. Payloads are not redistributed as release assets.
-    Contact details (e-mail, phone, fax) and coaches'' dates of birth are dropped
-    by the parsers.'
+  - 'Access: unofficial and reverse-engineered, keyless, for internal use. The wrappers
+    read basket.co.il''s ASP.NET web service (the ops its own site calls) and space
+    requests at least one second apart; keep crawls slow and incremental. Payloads
+    are not redistributed as release assets. Contact details (e-mail, phone, fax)
+    and coaches'' dates of birth are dropped by the parsers.'
   - 'Season and ids. ``season`` is the END year and the host''s own ``cYear`` (2026
     = 2025-26): no mapping. ``team_id`` and ``player_id`` are per-SEASON registrations
     (Maccabi Tel Aviv = team 1109 in 2025-26, 2111 in 2026-27; the ASMX host has no
     cross-season person id: the stable key is the Segev player id in ``ibba_segev_*``).
     ``team_uid`` is the stable club id (Maccabi = 10). ``ibba_games.segev_game_id``
-    joins ``ibba_segev_*`` ``game_id`` from 2025-26.'
-  - 'Coverage: league box scores from 2004-05 (``season=2005``); ``external_id`` /
-    ``segev_game_id`` only from 2025-26; the women''s league and Liga Leumit are NOT
-    on this host (they are on Genius Sports org IBBA and in Segev). Every ASMX value
-    is a string and Hebrew text is HTML-entity encoded; the parsers cast ids, counts
-    and dates and unescape text. An unknown id answers an empty body (NoDataError);
-    box scores of unfinished games are refused.'
+    joins ``ibba_segev_*`` ``game_id`` from 2020-21.'
+  - 'Coverage: league box scores from 2004-05 (``season=2005``); ``segev_game_id``
+    only from 2020-21 (Segev has given the ids of older games to new ones); the women''s
+    league and Liga Leumit are NOT on this host (they are on Genius Sports org IBBA
+    and in Segev). Every ASMX value is a string and Hebrew text is HTML-entity encoded;
+    the parsers cast ids, counts and dates and unescape text. An unknown id answers
+    an empty body (NoDataError); box scores of unfinished games are refused.'
   raises:
   - 'sportsdataverse.errors.NoDataError: the host has nothing for the request (HTTP
     404, an empty body for an unknown id, an empty list).'

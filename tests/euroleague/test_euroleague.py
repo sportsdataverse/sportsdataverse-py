@@ -587,3 +587,14 @@ def test_round_int64_across_generations():
     assert header["round"].to_list() == [1]
     assert parse_euroleague_header({}).schema["round"] == pl.Int64
     assert pl.concat([header.select("round"), games.select("round")])["round"].to_list() == [1, 47, 46, 46]
+
+
+def test_each_overtime_is_its_own_period_and_the_end_game_row_stays_in_the_last() -> None:
+    """EuroLeague 2025-26 game 168 went to three overtimes (plays trimmed to each period's edges)."""
+    raw = _load("full/PlayByPlay__2026_168")
+    df = parse_euroleague_pbp(raw)
+    extra = df.filter(pl.col("quarter") > 4)
+    assert extra["quarter"].to_list() == [5, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7]
+    assert extra.filter(pl.col("playtype").str.strip_chars() == "EP")["quarter"].to_list() == [5, 6, 7]
+    assert extra["playtype"].str.strip_chars().to_list()[-1] == "EG"
+    assert df.filter(pl.col("quarter") <= 4)["quarter"].unique().sort().to_list() == [1, 2, 3, 4]

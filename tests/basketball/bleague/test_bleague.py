@@ -487,3 +487,39 @@ def test_standings_mapping_and_refusals(site):
     site(lambda r: (200, {"content-type": "application/json"}, "{}"))
     with pytest.raises(AssetFetchError, match="not HTML"):
         R._get(f"{SITE}/standings/", {"season": 2026, "tab": 1})
+
+
+def test_older_schedule_pages_with_other_short_names_and_canceled_games_parse():
+    sch = P._schedule_record(_html("schedule_2020_1010.html.gz"), 1, 2020, 2, 10, 10)  # prints 横浜BC and 千葉J
+    df = P.parse_bleague_schedule(sch)
+    assert df.height and df["home_team_id"].null_count() == df["away_team_id"].null_count() == 0
+    named = {**dict(zip(df["home_team"], df["home_team_id"])), **dict(zip(df["away_team"], df["away_team_id"]))}
+    assert {"横浜BC", "千葉J"} <= set(named) and named["横浜BC"] != named["千葉J"]
+    sch = P._schedule_record(_html("schedule_2020_0410.html.gz"), 1, 2020, 2, 4, 10)
+    off = [g for g in sch["games"] if g["state"] == "試合中止"]
+    assert len(off) == 3 and all(g["home_score"] is None and g["away_score"] is None and g["schedule_key"] for g in off)
+
+
+def test_a_club_name_matches_only_when_one_club_fits():
+    clubs = {"横浜": "694", "千葉": "704", "A東京": "706", "A東京Z": "1"}
+    assert [P._club(n, clubs) for n in ("横浜", "横浜BC", "千葉J", "大阪", "", None)] == [
+        "694",
+        "694",
+        "704",
+        None,
+        None,
+        None,
+    ]
+    assert P._club("A東京ZZ", clubs) is None  # two clubs fit
+
+
+def test_the_rarer_foul_codes_have_names():
+    names = [C.action_name(c) for c in (20, 21, 91, 93, 94)]
+    assert names == [
+        "foul_coach_technical",
+        "foul_bench_technical",
+        "foul_technical_category_1",
+        "foul_flagrant",
+        "foul_disruptive",
+    ]
+    assert C.action_name(92) is None  # never seen in a game
