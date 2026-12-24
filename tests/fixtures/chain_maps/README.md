@@ -26,3 +26,10 @@ Two real games per league, one from an early season and one from a late one, cut
 Where the final comes from: the team box or schedule release for the NHL and MLB; the feed's own scoreboard for the rest.
 The unit counts in the test are what the module gave on the day; the NBA count is also checked against
 `count_as_possession`, and shots, threes, turnovers, punts and field goals against the raw rows.
+
+`nhl_teammate_blocks.csv` contains all six teammate blocks from the
+[official 2025020001 play-by-play](https://api-web.nhle.com/v1/gamecenter/2025020001/play-by-play)
+read on 2026-12-23, in event order. The NHL lists Florida (13) at home
+and Chicago (16) away. The shooter and blocker team IDs come from
+`rosterSpots` for the two player IDs in each event. The owner is
+`details.eventOwnerTeamId`. The existing parquet preserves the legacy feed.
