@@ -50,6 +50,9 @@ _FIRST_ROWS = {
     "10 playoffs": (10, 0),  # WNBA playoffs: from mid-September
     "00 allstar": (3, 1),  # NBA All-Star: mid-February of the season's second year
     "10 allstar": (8, 0),  # WNBA All-Star: mid-to-late July
+    # Games not played yet: the season to ask for is the coming one, not the latest one with results.
+    "playernextngames": (8, 0),  # NBA and G League: the finished season has none left
+    "10 playernextngames": (1, 0),  # WNBA: its season is the calendar year
 }
 
 
@@ -71,8 +74,8 @@ def _latest_season(
     elif endpoint.startswith("draftcombine"):
         endpoint = "draftcombine"
     month, lag = (
-        _FIRST_ROWS.get(endpoint)
-        or _FIRST_ROWS.get(f"{league_id} {endpoint}")
+        _FIRST_ROWS.get(f"{league_id} {endpoint}")
+        or _FIRST_ROWS.get(endpoint)
         or _FIRST_ROWS.get(league_id, _FIRST_ROWS["00"])
     )
     start = today.year - lag - (today.month < month)
@@ -98,6 +101,8 @@ def season_latest_with_data(season: Optional[str]) -> str:
       endpoint), NBA and G League: from May of the season's second year, once they have started.
     * ``SeasonType`` ``"All Star"``, NBA: from March of the season's second year, after the
       mid-February game. The G League has no All-Star rows and keeps its regular rule.
+    * ``playernextngames`` lists games not played yet, so it asks for the coming season: from August for
+      the NBA and the G League, from January for the WNBA.
 
     Until a rollover the previous season is returned. It has data, but for a few weeks after the
     newest season's first games it is not the newest: late October for the NBA, late December for
