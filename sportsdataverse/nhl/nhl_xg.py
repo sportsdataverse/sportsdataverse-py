@@ -425,12 +425,13 @@ def add_shot_geometry(df: pl.DataFrame, *, league: str = "nhl") -> pl.DataFrame:
 
 
 def _feature_matrix(sub: pl.DataFrame, feats: list[str]) -> np.ndarray:
-    """The booster's feature matrix in ``feats`` order; a feature the frame lacks is zero."""
-    arr = np.zeros((sub.height, len(feats)), dtype=np.float32)
-    present = set(sub.columns)
+    """Preserve the producer's row-level null encoding, but require the trained schema."""
+    missing = sorted(set(feats) - set(sub.columns))
+    if missing:
+        raise ValueError(f"Missing required xG booster features: {', '.join(missing)}")
+    arr = np.empty((sub.height, len(feats)), dtype=np.float32)
     for j, f in enumerate(feats):
-        if f in present:
-            arr[:, j] = sub[f].cast(pl.Float64).fill_null(0).to_numpy()
+        arr[:, j] = sub[f].cast(pl.Float64).fill_null(0).to_numpy()
     return arr
 
 
@@ -476,8 +477,13 @@ def nhl_xg(
 
     Returns:
         ``pbp`` with ``xg:Float64``, ``distance_to_net:Float64``, ``shot_angle:Float64``,
-        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). Empty/malformed
-        input returns the input frame with a null ``xg`` column -- never raises.
+        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). Empty input
+        returns the input frame with a null ``xg`` column.
+
+    Raises:
+        ValueError: A shot frame lacks a required booster feature such as
+            ``shot_distance`` or ``shot_angle``. Supply the producer geometry before
+            scoring. For HockeyTech play-by-play use ``pwhl_shot_xg``.
 
     Example:
         Quick start::

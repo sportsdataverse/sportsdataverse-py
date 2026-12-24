@@ -63,6 +63,12 @@ def espn_nhl_pbp(game_id: int, raw: bool = False, **kwargs: object) -> Dict:
         Pick the surface that matches your ID space + downstream join
         keys. The two cannot be cross-referenced by ``game_id``.
 
+    Remaining-time columns assume three 20-minute regulation periods.
+    They support regular-season and playoff formats (ESPN season types 2
+    and 3). For exhibitions with shorter periods or halves, including
+    three-on-three All-Star games, the derived clock may never reach zero.
+    Read ``period.number`` and the elapsed ``clock.displayValue`` for those events.
+
     Args:
         game_id (int): Unique ESPN event id (NOT the NHL native game
             id), can be obtained from nhl_schedule().

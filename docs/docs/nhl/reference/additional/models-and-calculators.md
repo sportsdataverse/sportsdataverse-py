@@ -1041,7 +1041,7 @@ saved aggregates from the corrected play-by-play if they used the old fit.
 
 **Returns**
 
-`pbp` with `xg:Float64`, `distance_to_net:Float64`, `shot_angle:Float64`, `shot_danger:Utf8` appended (null/absent for non-shot rows). Empty/malformed input returns the input frame with a null `xg` column -- never raises.
+`pbp` with `xg:Float64`, `distance_to_net:Float64`, `shot_angle:Float64`, `shot_danger:Utf8` appended (null/absent for non-shot rows). Empty input returns the input frame with a null `xg` column.
 
 | col_name | type | description |
 |---|---|---|
@@ -1141,6 +1141,12 @@ saved aggregates from the corrected play-by-play if they used the old fit.
 | `xg` | Float64 | Expected goals value for the shot event. |
 | `distance_to_net` | Float64 | Distance in feet from the event location (x_fixed, y) to the center of the nearer goal, using the league's goal-line x coordinate. Computed for every row that has coordinates, not only shots; null when x_fixed or y is missing. |
 | `shot_danger` | String | Danger-zone label for the shot, assigned from league-specific rink geometry bands based on shot location; null for non-shot rows. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `ValueError` | A shot frame lacks a required booster feature such as `shot_distance` or `shot_angle`. Supply the producer geometry before scoring. For HockeyTech play-by-play use `pwhl_shot_xg`. |
 
 **Example**
 
