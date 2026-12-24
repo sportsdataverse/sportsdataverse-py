@@ -33,8 +33,8 @@ One row per team and season; no rows when nothing matches.
 
 | col_name | type | description |
 |---|---|---|
-| `year_id` | Int64 | Season |
-| `lg_id` | String | League |
+| `year_id` | Int64 | Season the row describes |
+| `lg_id` | String | League the team played in that season |
 | `team_id` | String | Lahman team id that season |
 | `franch_id` | String | Lahman franchise id, the same through moves and renames |
 | `name` | String | Team name that season |

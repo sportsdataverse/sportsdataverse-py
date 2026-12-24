@@ -82,7 +82,7 @@ One row per pitcher, the closest measured directions first.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | Int64 | Season |
+| `season` | Int64 | Season the comparison covers |
 | `player_id` | Int64 | Pitcher's MLB id |
 | `player_name` | String | Pitcher, last name first |
 | `pitch_hand` | String | Throwing hand, R or L |

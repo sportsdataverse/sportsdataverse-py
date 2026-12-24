@@ -270,17 +270,17 @@ One row per matching player; no rows when nobody matches.
 | col_name | type | description |
 |---|---|---|
 | `name_first` | String | First name (as commonly used) |
-| `name_last` | String | Last name |
+| `name_last` | String | Last name, suffix not included |
 | `name_given` | String | Given (full first and middle) name |
 | `name_suffix` | String | Name suffix (Jr., III, ...) |
-| `name_nick` | String | Nickname |
-| `birth_year` | Int64 | Birth year |
+| `name_nick` | String | Nickname, where the register has one |
+| `birth_year` | Int64 | Year the person was born |
 | `mlb_played_first` | Int64 | First season played in the major leagues |
 | `mlb_played_last` | Int64 | Last season played in the major leagues |
 | `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
-| `key_retro` | String | Retrosheet person id |
+| `key_retro` | String | Retrosheet person id, such as troum001 |
 | `key_bbref` | String | Baseball-Reference major-league player id |
-| `key_fangraphs` | Int64 | FanGraphs player id |
+| `key_fangraphs` | Int64 | FanGraphs player id, a whole number |
 
 **Raises**
 
@@ -329,17 +329,17 @@ One row per person found, in register order; an unknown id adds no row.
 | col_name | type | description |
 |---|---|---|
 | `name_first` | String | First name (as commonly used) |
-| `name_last` | String | Last name |
+| `name_last` | String | Last name, suffix not included |
 | `name_given` | String | Given (full first and middle) name |
 | `name_suffix` | String | Name suffix (Jr., III, ...) |
-| `name_nick` | String | Nickname |
-| `birth_year` | Int64 | Birth year |
+| `name_nick` | String | Nickname, where the register has one |
+| `birth_year` | Int64 | Year the person was born |
 | `mlb_played_first` | Int64 | First season played in the major leagues |
 | `mlb_played_last` | Int64 | Last season played in the major leagues |
 | `key_mlbam` | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
-| `key_retro` | String | Retrosheet person id |
+| `key_retro` | String | Retrosheet person id, such as troum001 |
 | `key_bbref` | String | Baseball-Reference major-league player id |
-| `key_fangraphs` | Int64 | FanGraphs player id |
+| `key_fangraphs` | Int64 | FanGraphs player id, a whole number |
 
 **Raises**
 

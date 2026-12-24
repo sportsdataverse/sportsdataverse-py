@@ -95107,33 +95107,33 @@ load_mlb_chadwick_countries:
   name_full_en: Country's name in English.
 mlb_playerid_lookup:
   name_first: First name (as commonly used)
-  name_last: Last name
+  name_last: Last name, suffix not included
   name_given: Given (full first and middle) name
   name_suffix: Name suffix (Jr., III, ...)
-  name_nick: Nickname
-  birth_year: Birth year
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
   mlb_played_first: First season played in the major leagues
   mlb_played_last: Last season played in the major leagues
   key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
-  key_retro: Retrosheet person id
+  key_retro: Retrosheet person id, such as troum001
   key_bbref: Baseball-Reference major-league player id
-  key_fangraphs: FanGraphs player id
+  key_fangraphs: FanGraphs player id, a whole number
 mlb_playerid_reverse_lookup:
   name_first: First name (as commonly used)
-  name_last: Last name
+  name_last: Last name, suffix not included
   name_given: Given (full first and middle) name
   name_suffix: Name suffix (Jr., III, ...)
-  name_nick: Nickname
-  birth_year: Birth year
+  name_nick: Nickname, where the register has one
+  birth_year: Year the person was born
   mlb_played_first: First season played in the major leagues
   mlb_played_last: Last season played in the major leagues
   key_mlbam: MLB Advanced Media (MLB Stats API / Statcast) person id
-  key_retro: Retrosheet person id
+  key_retro: Retrosheet person id, such as troum001
   key_bbref: Baseball-Reference major-league player id
-  key_fangraphs: FanGraphs player id
+  key_fangraphs: FanGraphs player id, a whole number
 load_mlb_team_ids:
-  year_id: Season
-  lg_id: League
+  year_id: Season the row describes
+  lg_id: League the team played in that season
   team_id: Lahman team id that season
   franch_id: Lahman franchise id, the same through moves and renames
   name: Team name that season
@@ -95142,7 +95142,7 @@ load_mlb_team_ids:
   mlb_team_id: MLB Stats API and Statcast id of the club the franchise is today
   espn_team_id: ESPN id of the club the franchise is today
 mlb_spin_direction_comparison:
-  season: Season
+  season: Season the comparison covers
   player_id: Pitcher's MLB id
   player_name: Pitcher, last name first
   pitch_hand: Throwing hand, R or L
