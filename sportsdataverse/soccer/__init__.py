@@ -24,6 +24,9 @@ from sportsdataverse.soccer.soccer_reep_crosswalk import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_transfermarkt import *  # noqa: F401,F403
 from sportsdataverse.soccer.soccer_game_story import *  # noqa: F401,F403
 
+# Generated release loaders of ``sportsdataverse.soccer``.
+from sportsdataverse.soccer.soccer_loaders import *
+
 # Sub-league packages — imported so ``sportsdataverse.soccer.<leaf>`` is reachable
 # as an attribute on this container module (0.0.65+).
 from sportsdataverse.soccer import bundesliga, epl, laliga, ligamx  # noqa: F401,E402
