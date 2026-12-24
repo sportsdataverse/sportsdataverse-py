@@ -18169,7 +18169,7 @@
   group: bb-scorer-names
   finding: bb-scorer-names
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: 'if no_verb and out["rbi"] - out["runs_scored"] >= len(no_verb):'
+  snippet: 'if no_verb and short >= len(no_verb):'
   mutant: 'if no_verb:'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill
