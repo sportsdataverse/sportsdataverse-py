@@ -48,6 +48,13 @@ from urllib.error import HTTPError, URLError
 
 import pytest
 
+# A developer's machine may export the NFL loaders' cache settings (a filesystem cache, a shared
+# directory). A test would then read whatever that cache holds, and write its own stubbed season
+# where real code reads it back. Dropped here, before anything imports ``sportsdataverse.nfl``
+# (``config`` reads them once, on import), so tests start from the same defaults as CI.
+for _name in ("SDV_PY_NFL_CACHE", "SDV_PY_NFL_CACHE_DIR", "SDV_PY_NFL_CACHE_DURATION"):
+    os.environ.pop(_name, None)
+
 LIVE: bool = os.environ.get("SDV_PY_LIVE_TESTS") == "1"
 
 _LIVE_REASON = "Set SDV_PY_LIVE_TESTS=1 to run tests that hit live external APIs"

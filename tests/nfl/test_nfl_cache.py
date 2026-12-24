@@ -21,6 +21,8 @@ needing a real download.
 from __future__ import annotations
 
 import os
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -226,6 +228,19 @@ def test_clear_cache_empties_both_modes(tmp_path, fake_loader):
 # ---------------------------------------------------------------------------
 # Env-var initialization
 # ---------------------------------------------------------------------------
+
+
+def test_the_test_run_ignores_the_developers_cache_settings():
+    """``tests/conftest.py`` drops them: a stubbed season must never reach a shared cache."""
+    root = Path(__file__).resolve().parents[2]
+    env = {**os.environ, "SDV_PY_NFL_CACHE": "filesystem", "SDV_PY_NFL_CACHE_DIR": "shared"}
+    code = (
+        "import tests.conftest\n"
+        "from sportsdataverse.nfl.config import NflConfig, get_config\n"
+        "assert (get_config().cache_mode, get_config().cache_dir) == ('memory', NflConfig().cache_dir)\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
 
 
 def test_env_var_initialization_cache_mode(monkeypatch):
