@@ -340,6 +340,55 @@ def _sack_to_endzone(text: str, offense_abbrs: frozenset) -> Optional[int]:
     return max(min(to_endzone + gained, 100), 0)
 
 
+#: Where a run or a catch ended and what it gained: "to CHI 34 for 2 yards".
+_TOLD_END_RE = re.compile(r"\b(?:to|at) (?:[A-Z]{2,3} )?(\d{1,2}) for (-?[1-9]\d*) yards?\b")
+
+
+def _with_start_spots(ordered: Sequence[Dict[str, Any]]) -> Tuple[List[Dict[str, Any]], bool]:
+    """The plays with the spot each was snapped from, and whether CBS stated where they ended instead.
+
+    A few 2018 games state the end: "M.Ryan pass short left to M.Sanu to PHI 10 for 10 yards" has
+    ``yards_to_endzone`` 10, and a 10-yard catch from there read as a touchdown. In such a game a
+    plain play starts its own gain back from where it ended, and any other play where the one before
+    it in the drive ended.
+    """
+    ended = started = 0
+    for play in ordered:
+        subplays, text = _subplays(play), str(play.get("description") or "")
+        told = _TOLD_END_RE.search(text)
+        spot = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
+        if told is None or spot is None or re.search(r"FUMBLES|PENALTY|REVERSED|[Ll]ateral|kicks|punts", text):
+            continue
+        at, gained = int(told[1]), int(told[2])
+        ended += spot in (at, 100 - at)
+        started += (spot - gained) in (at, 100 - at)
+    if ended < 10 or ended < 4 * started:
+        return list(ordered), False
+    plays: List[Dict[str, Any]] = []
+    left_at: Dict[Tuple[str, str], int] = {}
+    for play in ordered:
+        subplays = _subplays(play)
+        body = _subplay_body(subplays[0]) if subplays else {}
+        spot = _int(body.get("yards_to_endzone"), None)
+        if spot is None:
+            plays.append(play)
+            continue
+        club = (str(play.get("drive_id") or ""), str(body.get("team_in_possession") or ""))
+        kind, start = str(subplays[0].get("type") or ""), left_at.get(club)
+        if kind in ("Rush", "CompletePass", "IncompletePass") and len(subplays) == 1:
+            start = max(min(spot + (_int(body.get("yards_on_play")) or 0), 99), 1)
+        left_at[club] = spot
+        if start is None:
+            plays.append(play)
+            continue
+        first = {
+            **subplays[0],
+            next(k for k, v in subplays[0].items() if v is body): {**body, "yards_to_endzone": start},
+        }
+        plays.append({**play, "subplays": {"subplay": [first, *subplays[1:]]}})
+    return plays, True
+
+
 def _choose_frame(candidate: int, expected: Optional[int]) -> int:
     """``candidate`` or ``100 - candidate``, whichever continues the drive.
 
@@ -409,6 +458,17 @@ def _subplays(play: Mapping[str, Any]) -> List[Mapping[str, Any]]:
         return list(listed)
     order = {"Kickoff": 0, "KickReturn": 1, "Penalty": 3}
     return sorted(listed, key=lambda subplay: order.get(str(subplay.get("type")), 2))
+
+
+def _is_bare_try(play: Mapping[str, Any], types: Sequence[str]) -> bool:
+    """A two-point try CBS doesn't call one: a snap on no down, from the 2 ("C.Wentz incomplete. Intended for
+    A.Jeffery."). A few games of 2019-20 tell theirs like that."""
+    return (
+        bool(types)
+        and types[0] in ("Rush", "CompletePass", "IncompletePass", "Sack")
+        and str(play.get("down")) == "0"
+        and _int(play.get("yardline"), None) in (1, 2)
+    )
 
 
 def _drive_teams(
@@ -968,14 +1028,19 @@ def _cbs_nfl_to_espn_summary(
     }
 
     ordered = sorted((p for p in plays if p.get("id") is not None), key=lambda p: _int(p.get("id")) or 0)
+    ordered, ends_stated = _with_start_spots(ordered)
+    if ends_stated:
+        notes.append("CBS states where each play ended, not where it started: starts worked out from the gains")
     renumbered = any(len(f"{event_id}{p['id']}") > _MAX_PLAY_ID_DIGITS for p in ordered)
-    if renumbered:
-        # weeks 1-5 of 2021 carry 13-digit ids, not GSIS play ids: number those plays in order instead,
-        # as far apart as GSIS does, so the timeout and period rows made below fit between them
+    counted = len(ordered) >= 20 and (_int(ordered[-1]["id"]) or 0) < 2 * len(ordered)
+    if renumbered or counted:
+        # weeks 1-5 of 2021 carry 13-digit ids and a few games of 2018-19 count 1, 2, 3, neither of them GSIS
+        # play ids: number those plays in order instead, as far apart as GSIS does, so the timeout and period
+        # rows made below, and a touchdown's try, fit between them
         ordered = [{**p, "id": _MADE_UP_PLAY_IDS_FROM + 20 * number} for number, p in enumerate(ordered, 1)]
         notes.append(
-            "CBS play ids are too long to be GSIS play ids: plays numbered in order from 100000, "
-            "so the ids match no other source's"
+            f"CBS play ids {'count 1, 2, 3' if counted else 'are too long to be GSIS play ids'}: plays numbered "
+            "in order from 100000, so the ids match no other source's"
         )
     receiver_framed = _receiver_framed(ordered)
     season = _int(idmap_row.get("season"), None)
@@ -1029,6 +1094,12 @@ def _cbs_nfl_to_espn_summary(
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
         offense = _snapping_club(play, (home_cbs_id, away_cbs_id), season)
         score_type = _score_type(play, types, text)
+        after_touchdown = last_touchdown is not None and not any(
+            later["type"]["text"].startswith("Kickoff") for later in emitted[last_touchdown + 1 :]
+        )
+        if after_touchdown and _is_bare_try(play, types) and not _TWO_POINT_TRY_RE.search(text):
+            good = "conversion is good" in text.lower() or play.get("score_on_play") == "Yes"
+            text = f"TWO-POINT CONVERSION ATTEMPT. {text} ATTEMPT {'SUCCEEDS' if good else 'FAILS'}."
         if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The
             # try is NOT always the row right before it -- a timeout or a penalty on the try
@@ -1263,7 +1334,7 @@ def _cbs_nfl_to_espn_summary(
         "videos": [],
         "standings": {},
     }
-    if renumbered:
+    if renumbered or counted:
         # the same five weeks tell their plays in Fox's vendor's sentences, not the league's
         _reword_summary(summary, older=True)
     return summary, notes
