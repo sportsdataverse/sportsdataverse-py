@@ -982,8 +982,8 @@ Forward trios and defence pairs at 5v5: ice time together, and shots for and aga
 
 A line is exactly three forwards (or two defencemen) on the ice together with both teams at five
 skaters and both goalies in; seconds with four forwards and one defenceman belong to no line. Sum
-over `game_id` for a season. Unlike `nhl_unit_ratings`, which rates trios of any position, nothing
-is shared out or shrunk here: these are the plain totals.
+over `game_id` for a season. `nhl_unit_ratings(players=...)` rates the same lines from their players'
+ratings; these are the plain totals.
 
 **Parameters**
 

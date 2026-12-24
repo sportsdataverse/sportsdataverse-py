@@ -235,8 +235,10 @@ def pwhl_unit_ratings(
             ``pbp`` (see :func:`sportsdataverse.pwhl.pwhl_xg_proxy.pwhl_shot_xg`). That default is
             an in-sample fit: the goals in ``pbp`` shape the xG the ratings are fit to. For a
             backtest, pass a model fit on prior seasons only.
-        **kwargs: forwarded to :func:`nhl_unit_ratings` (e.g. ``unit_type``, ``min_toi``,
-            ``return_as_pandas``, or ``strength_states``: 5v5 unless given).
+        **kwargs: forwarded to :func:`nhl_unit_ratings`. ``players`` (``load_pwhl_rosters``) makes a unit the
+            three forwards or the two defenders on the ice, with their names; without it a unit is any three
+            (or two) skaters. Also ``unit_type``, ``min_toi``, ``return_as_pandas`` and ``strength_states``
+            (5v5 unless given).
 
     Returns:
         Same schema as :func:`nhl_unit_ratings`: ``team:Utf8, unit_ids:Utf8,
@@ -251,9 +253,9 @@ def pwhl_unit_ratings(
     Example:
         Quick start::
 
-            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_shifts
+            from sportsdataverse.pwhl import load_pwhl_pbp, load_pwhl_rosters, load_pwhl_shifts
             from sportsdataverse.pwhl.pwhl_player_impact import pwhl_unit_ratings
-            units = pwhl_unit_ratings(load_pwhl_pbp(2025), load_pwhl_shifts(2025))
+            units = pwhl_unit_ratings(load_pwhl_pbp(2025), load_pwhl_shifts(2025), players=load_pwhl_rosters(2025))
     """
     if _insufficient_pwhl_shifts(shifts, fn_name="pwhl_unit_ratings"):
         return nhl_unit_ratings(pl.DataFrame(), pl.DataFrame())

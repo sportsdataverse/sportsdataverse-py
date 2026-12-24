@@ -877,8 +877,8 @@ def nhl_line_games(
 
     A line is exactly three forwards (or two defencemen) on the ice together with both teams at five
     skaters and both goalies in; seconds with four forwards and one defenceman belong to no line. Sum
-    over ``game_id`` for a season. Unlike ``nhl_unit_ratings``, which rates trios of any position, nothing
-    is shared out or shrunk here: these are the plain totals.
+    over ``game_id`` for a season. ``nhl_unit_ratings(players=...)`` rates the same lines from their players'
+    ratings; these are the plain totals.
 
     Args:
         pbp: the ``load_nhl_pbp_full``-shaped frame ``shots`` came from, line changes included.
