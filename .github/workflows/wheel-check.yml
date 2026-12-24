@@ -38,6 +38,12 @@ jobs:
           version: "latest"
           enable-cache: true
           cache-dependency-glob: candidate/uv.lock
+      - name: Install only base dependencies
+        working-directory: candidate
+        run: uv sync --no-default-groups --frozen --python 3.13.2 --no-install-project
+      - name: Check installed base wheel and missing PDF extra
+        working-directory: candidate
+        run: uv run --no-sync python tools/check_installed.py --minimal
       - name: Install locked dependencies without the checkout
         working-directory: candidate
         run: uv sync --all-extras --all-groups --frozen --python 3.13.2 --no-install-project
