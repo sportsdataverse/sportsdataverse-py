@@ -44,7 +44,8 @@ fastRhockey  —  https://fastRhockey.sportsdataverse.org
   sportsdataverse/nhl/nhl_xg.py, reusing the published ``nhl_xg_models``
   boosters verbatim (no retrain). The player-impact spine's RAPM / GSAx /
   GAR-WAR modules (nhl_rapm.py, nhl_gsax.py, nhl_unit_ratings.py,
-  nhl_special_teams.py, nhl_war.py) follow published methodology
+  nhl_special_teams.py, nhl_war.py) and the shot modules (nhl_shot_quality.py,
+  nhl_shot_value.py, nhl_on_ice.py) follow published methodology
   (EvolvingHockey, MoneyPuck) rather than ported source code and carry no
   license obligation beyond the docstring citations.
 

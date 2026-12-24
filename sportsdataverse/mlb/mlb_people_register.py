@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import unicodedata
 import warnings
-from typing import TYPE_CHECKING
+from collections.abc import Iterable
+from difflib import get_close_matches
+from typing import TYPE_CHECKING, cast
 
 import polars as pl
 
@@ -11,6 +14,8 @@ from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64, _fetch
 from sportsdataverse.errors import SchemaDriftWarning
 
 if TYPE_CHECKING:  # pragma: no cover
+    from collections.abc import Sequence
+
     import pandas as pd
 
 __all__ = [
@@ -18,6 +23,8 @@ __all__ = [
     "load_mlb_chadwick_links",
     "load_mlb_chadwick_names",
     "load_mlb_chadwick_register",
+    "mlb_playerid_lookup",
+    "mlb_playerid_reverse_lookup",
 ]
 
 CHADWICK_REGISTER_URL = "https://raw.githubusercontent.com/chadwickbureau/register/master/data/{name}.csv"
@@ -311,4 +318,211 @@ def load_mlb_chadwick_names(return_as_pandas: bool = False) -> pl.DataFrame | pd
     .. _Chadwick register: https://github.com/chadwickbureau/register
     """
     out = _register_table("names", ("birth_year", "birth_month", "birth_day"))
+    return _as_pandas(out) if return_as_pandas else out
+
+
+_LOOKUP_COLUMNS = (
+    "name_first",
+    "name_last",
+    "name_given",
+    "name_suffix",
+    "name_nick",
+    "birth_year",
+    "mlb_played_first",
+    "mlb_played_last",
+    "key_mlbam",
+    "key_retro",
+    "key_bbref",
+    "key_fangraphs",
+)
+# A person with any of these has a major league record; the register's other half million do not.
+_MLB_COLUMNS = ("key_retro", "key_bbref", "key_fangraphs", "mlb_played_first", "mlb_played_last")
+_KEY_TYPES = ("mlbam", "retro", "bbref", "fangraphs")
+
+
+def _people(register: pl.DataFrame | None, mlb_only: bool) -> pl.DataFrame:
+    """The register reduced to the lookup columns, reading it when the caller has none."""
+    people = load_mlb_chadwick_register() if register is None else register
+    assert isinstance(people, pl.DataFrame)
+    people = people.select(_LOOKUP_COLUMNS)
+    return people.filter(pl.any_horizontal(pl.col(_MLB_COLUMNS).is_not_null())) if mlb_only else people
+
+
+def _folded(name: str | None, ignore_accents: bool) -> str:
+    """A name in the form names are compared in: lower case, without accents when asked."""
+    text = (name or "").strip().lower()
+    if ignore_accents:
+        text = "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+    return text
+
+
+def mlb_playerid_lookup(
+    last: str | None = None,
+    first: str | None = None,
+    *,
+    players: Sequence[tuple[str, str | None]] | None = None,
+    fuzzy: bool = False,
+    ignore_accents: bool = False,
+    mlb_only: bool = True,
+    register: pl.DataFrame | None = None,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Find players' ids (MLBAM, Retrosheet, Baseball-Reference, FanGraphs) from their names.
+
+    Names are matched whole and without regard to case, against the Chadwick Baseball Bureau
+    register. baseballr's ``playerid_lookup()`` matches part of a name (``"Trout"`` also finds
+    ``"Troutman"``); this one does not.
+
+    Args:
+        last (str): Last name. Leave it out when ``players`` is given.
+        first (str): First name as commonly used (``"Mike"``, not ``"Michael"``). Without it, every
+            player with the last name is returned.
+        players (Sequence[tuple[str, str | None]]): Several ``(last, first)`` pairs to look up in one
+            call, in place of ``last`` and ``first``. Rows come back in the order of the pairs.
+        fuzzy (bool): When a name matches nobody, return the 5 most similar names instead.
+        ignore_accents (bool): Treat accented letters as plain ones, so ``"Acuna"`` finds ``"Acuña"``.
+        mlb_only (bool): Search only people with a major league record (default). False searches the
+            whole register: minor leaguers, foreign leagues, umpires and college players too.
+        register (pl.DataFrame): A register from ``load_mlb_chadwick_register`` to search. Without
+            it the register is downloaded on every call, so pass one when making many lookups.
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per matching player; no rows when nobody matches.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | name_first | Utf8 | First name (as commonly used) |
+        | name_last | Utf8 | Last name |
+        | name_given | Utf8 | Given (full first and middle) name |
+        | name_suffix | Utf8 | Name suffix (Jr., III, ...) |
+        | name_nick | Utf8 | Nickname |
+        | birth_year | Int64 | Birth year |
+        | mlb_played_first | Int64 | First season played in the major leagues |
+        | mlb_played_last | Int64 | Last season played in the major leagues |
+        | key_mlbam | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
+        | key_retro | Utf8 | Retrosheet person id |
+        | key_bbref | Utf8 | Baseball-Reference major-league player id |
+        | key_fangraphs | Int64 | FanGraphs player id |
+
+    Raises:
+        ValueError: neither or both of ``last`` and ``players`` were given.
+        NoDataError: the register moved or renamed its files.
+        AssetFetchError: the register could not be read.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_playerid_lookup
+            mlb_playerid_lookup("Trout", "Mike")
+
+        Several players from one download::
+
+            from sportsdataverse.mlb import load_mlb_chadwick_register
+            people = load_mlb_chadwick_register()
+            mlb_playerid_lookup(players=[("Trout", "Mike"), ("Judge", "Aaron")], register=people)
+
+        A misspelled name::
+
+            mlb_playerid_lookup("Yastremski", "Carl", fuzzy=True)
+
+    See Also:
+        * `baseballr`_ -- the R package's ``playerid_lookup()``
+        * `Chadwick register`_ -- the source, ODC-By 1.0
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    .. _Chadwick register: https://github.com/chadwickbureau/register
+    """
+    if (last is None) == (players is None):
+        raise ValueError("Give either last (and first) or players, not both and not neither.")
+    wanted = list(players) if players is not None else [(str(last), first)]
+    people = _people(register, mlb_only)
+    folded = people.select("name_last", "name_first")
+    lasts = [_folded(name, ignore_accents) for name in folded["name_last"]]
+    firsts = [_folded(name, ignore_accents) for name in folded["name_first"]]
+
+    rows: list[int] = []
+    for want_last, want_first in wanted:
+        by_last, by_first = _folded(want_last, ignore_accents), _folded(want_first, ignore_accents)
+        found = [i for i, name in enumerate(lasts) if name == by_last and (want_first is None or firsts[i] == by_first)]
+        if not found and fuzzy:
+            full = [f"{f} {n}".strip() for f, n in zip(firsts, lasts)]
+            closest = get_close_matches(f"{by_first} {by_last}".strip(), sorted(set(full)), n=5, cutoff=0)
+            found = [i for name in closest for i, candidate in enumerate(full) if candidate == name]
+        rows.extend(found)
+    out = people[rows] if rows else people.clear()
+    return _as_pandas(out) if return_as_pandas else out
+
+
+def mlb_playerid_reverse_lookup(
+    player_ids: Iterable[int | str] | int | str,
+    key_type: str = "mlbam",
+    *,
+    register: pl.DataFrame | None = None,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Find players' names and other ids from one provider's ids.
+
+    Args:
+        player_ids (Iterable[int | str] | int | str): One id or several.
+        key_type (str): Whose ids they are: ``"mlbam"`` (MLB Stats API and Statcast, the default),
+            ``"retro"``, ``"bbref"``, ``"fangraphs"``, or ``"any"`` to look in all four. An MLBAM and
+            a FanGraphs id can be the same number, so ``"any"`` can return two people for one id.
+        register (pl.DataFrame): A register from ``load_mlb_chadwick_register`` to search. Without
+            it the register is downloaded on every call, so pass one when making many lookups.
+        return_as_pandas (bool): If True, returns a pandas dataframe, else polars (default).
+
+    Returns:
+        pl.DataFrame: One row per person found, in register order; an unknown id adds no row.
+
+        | col_name | type | description |
+        |:---|:---|:---|
+        | name_first | Utf8 | First name (as commonly used) |
+        | name_last | Utf8 | Last name |
+        | name_given | Utf8 | Given (full first and middle) name |
+        | name_suffix | Utf8 | Name suffix (Jr., III, ...) |
+        | name_nick | Utf8 | Nickname |
+        | birth_year | Int64 | Birth year |
+        | mlb_played_first | Int64 | First season played in the major leagues |
+        | mlb_played_last | Int64 | Last season played in the major leagues |
+        | key_mlbam | Int64 | MLB Advanced Media (MLB Stats API / Statcast) person id |
+        | key_retro | Utf8 | Retrosheet person id |
+        | key_bbref | Utf8 | Baseball-Reference major-league player id |
+        | key_fangraphs | Int64 | FanGraphs player id |
+
+    Raises:
+        ValueError: ``key_type`` is not one of the names above.
+        NoDataError: the register moved or renamed its files.
+        AssetFetchError: the register could not be read.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.mlb import mlb_playerid_reverse_lookup
+            mlb_playerid_reverse_lookup([545361, 592450])
+
+        From Retrosheet ids::
+
+            mlb_playerid_reverse_lookup(["troum001", "judga001"], key_type="retro")
+
+    See Also:
+        * `baseballr`_ -- the R package's ``playername_lookup()``
+        * `Chadwick register`_ -- the source, ODC-By 1.0
+
+    .. _baseballr: https://baseballr.sportsdataverse.org
+    .. _Chadwick register: https://github.com/chadwickbureau/register
+    """
+    if key_type not in (*_KEY_TYPES, "any"):
+        raise ValueError(f"key_type must be one of {(*_KEY_TYPES, 'any')}, not {key_type!r}")
+    # Compared as text, so an id works as a number or a string whatever the column's type. pandas turns an
+    # id column with a gap into floats: 545361.0 is 545361.
+    # One id can also be a numpy scalar, so anything that is not a collection is a single id.
+    several = isinstance(player_ids, Iterable) and not isinstance(player_ids, str)
+    ids = [
+        str(int(i)) if isinstance(i, float) and i.is_integer() else str(i)
+        for i in (cast("Iterable[int | str]", player_ids) if several else [player_ids])
+    ]
+    people = _people(register, mlb_only=False)
+    keys = [f"key_{k}" for k in (_KEY_TYPES if key_type == "any" else (key_type,))]
+    out = people.filter(pl.any_horizontal(pl.col(k).cast(pl.Utf8).is_in(ids) for k in keys))
     return _as_pandas(out) if return_as_pandas else out
