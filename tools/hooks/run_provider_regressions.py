@@ -21,6 +21,7 @@ FOOTBALL = ("tests/football/test_box_column_reads.py",)
 ARCHIVE = ("tests/scrape/test_scrape_persist_markers.py", "tests/scrape/test_espn_archive_writes.py")
 PWHL = ("tests/pwhl/test_pwhl_player_impact_real.py",)
 TOOL_TESTS = {
+    "tools/validation/nfl_rebuild.py": "tests/tools/test_nfl_rebuild.py",
     "tools/compare_exports.py": "tests/tools/test_compare_exports.py",
     "tools/changed_quality.py": "tests/tools/test_changed_quality.py",
     "tools/worktree_audit.py": "tests/tools/test_worktree_audit.py",
