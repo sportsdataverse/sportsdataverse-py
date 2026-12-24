@@ -37,6 +37,11 @@ The two generated runtime modules now use the captured Liiga and EuroLeague
 schemas. All 69 fields in three legacy PFF player reports match the corresponding
 API names and primitive types. Five strict expected failures still document
 where a single response would give an incomplete schema.
+[The capture inventory](../../../tests/codegen/native_gaps.json) records the
+exact missing and extra fields. The native sweep checks row counts, column order,
+types, nulls and both return backends independently of those expected failures.
+Use the pitch and exit velocity arrays separately for Statcast. These are two
+views of one game, so neither establishes the full schema of a neighboring game.
 
 | Capture | Decision |
 |---|---|
