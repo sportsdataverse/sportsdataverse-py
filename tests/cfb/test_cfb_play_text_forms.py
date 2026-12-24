@@ -14,6 +14,7 @@ from pathlib import Path
 import polars as pl
 import pytest
 
+from sportsdataverse.cfb import cfb_pbp
 from sportsdataverse.cfb.cfb_pbp import CFBPlayProcess
 
 pytestmark = [
@@ -194,6 +195,54 @@ def test_other_short_return_scores(game_id, needle, want):
     rows = _plays(game_id).filter(pl.col("text").str.contains(needle, literal=True))
     assert rows.height >= 1
     assert rows.select(list(want)).unique().to_dicts() == [want]
+
+
+FUMBLES = [
+    # the sacker ends at the fumble; the man who recovered it is not the sacker
+    ("Kyle Wright sacked by Adamm Oliver, fumbled at the Miami 35, recovered by Kamichael Hall, returned by Kamichael "
+     "Hall for 8 yards at the Miami 27", "Adamm Oliver", "Kamichael Hall"),
+    ("Kellen Clemens sacked by Mike Murphy, fumbled at the Mont 45, recovered by Max Unger at the Mont 45, tackled by "
+     "Mike Murphy.", "Mike Murphy", "Max Unger"),
+    # 2008-24 prints the team before the man
+    ("Brock Osweiler sacked by Whitney Mercilus, fumbled, recovered by Illin Ian Thomas at the ArzSt 42, Ian Thomas for "
+     "1 yard, to the ArzSt 41.", "Whitney Mercilus", "Ian Thomas"),
+    ("Steven Montez sacked by Bradlee Anae for a loss of 8 yards to the Utah 33 Steven Montez fumbled, recovered by Utah "
+     "Cody Barton , return for 0 yards , return for 13 yds to the Utah 33", "Bradlee Anae", "Cody Barton"),
+    # the first recoverer, though the ball came loose again
+    ("Anthony Brown sacked by Darian Roseboro for a loss of 6 yards to the BC 23 John Fadule fumbled, recovered by NCSt "
+     "Eurndraus Bryant  , return for 14 yds to the NCSt 9 Eurndraus Bryant fumbled, recovered by BC Thadd Smith",
+     "Darian Roseboro", "Eurndraus Bryant"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("text, sacker, recoverer", FUMBLES)
+def test_a_sack_fumble_names_both_men(text, sacker, recoverer):
+    game = pl.DataFrame(
+        {"text": [text, "A run for 2 yds to the Illin 44"], "sack": True, "fumble_vec": True, "pass": True}
+    )
+    got = game.select(sacker=cfb_pbp._sack_names(), team_then_man=cfb_pbp._recoverer_after_team()).row(0, named=True)
+    assert got["sacker"].strip() == sacker
+    assert got["team_then_man"] in (recoverer, None)
+    # a first word the game's spots never use is the man's own first name
+    assert (got["team_then_man"] is None) == ("recovered by " + recoverer in text)
+
+
+@pytest.mark.parametrize(
+    "text, name",
+    [
+        ("Cesar Ramon kickoff for 56 yards returned by Roderick Rook-Chungong for 22 yards to the GTech 31",
+         "Roderick Rook-Chungong"),
+        ("Jonathan Wright punt 39 yards to the GSU43, fair catch by Jayson Foster, PENALTY GSU personal foul",
+         "Jayson Foster"),
+        ("Donnie Carona kickoff for 61 yards returned by Courtney Robinson, tackled by Jared Flannel for 8 yards",
+         "Courtney Robinson"),
+        ("Peter Mortell punt for 43 yards, returned by Macgarrett Kings Jr. for 29 yards to the MchSt 46.",
+         "Macgarrett Kings Jr."),
+        ("Punt by Tom Malone (USC) no return by Hokies.", None),
+    ],
+)  # fmt: skip
+def test_a_returner_is_never_cut_or_run_on(text, name):
+    assert pl.DataFrame({"text": [text]}).select(pl.col("text").str.extract(cfb_pbp._RETURNED_BY_RE, 1)).item() == name
 
 
 def test_a_2004_team_is_nobodys_kick_or_return():

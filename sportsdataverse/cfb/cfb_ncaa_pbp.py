@@ -45,7 +45,7 @@ __all__ = ["DRIVE_TITLES_SCHEMA", "PBP_SCHEMA", "parse_cfb_ncaa_drive_titles", "
 # "Brown V,Samuel", "Didio, Jr.,Mark" and (with no first name at all) "GILLIAM, Jr.".
 _SUFFIX = r"(?:,?\s(?:Jr|JR|Sr|SR|II|III|IV|V)\.?)?"
 # Accented letters are letters: an ASCII class read "Mu\u00f1oz,Richie" as "Richie". \u02bb is the Hawaiian okina.
-_UP = r"A-Z\u00c0-\u00d6\u00d8-\u00de"
+_UP = r"A-Z\u00c0-\u00d6\u00d8-\u00de" + "".join(c for c in map(chr, range(0x100, 0x180)) if c.isupper())
 _LET = r"A-Za-z\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u017f\u02bb"
 _TOKEN = rf"[{_UP}][{_LET}.'\u2019\-]*"
 _LAST = (
@@ -231,6 +231,11 @@ _RECOVERED_BY_RE = re.compile(r"recovered by (\S+) ")
 _FORMATION_RE = re.compile(
     r"^(Shotgun, No Huddle|No Huddle, Shotgun|No Huddle(?:-Shotgun)?|Shotgun|Wildcat|Pistol|(?:SHOT|SGUN|NHSG|PSTL|SG|SH|NH),),?\s+"
 )
+# A timeout noted on the play before it (2013-20): "... to the FAU32, timeout WKU, clock 00:22."
+_TIMEOUT_NOTE_RE = re.compile(r",?\s*\btimeout [^,]+, clock \d{1,2}:\d{2}", re.IGNORECASE)
+_SNAP_VERB_RE = re.compile(r"\s(?:rush|pass|punt|kickoff|sacked|field goal attempt)\b")
+# A run or pass out of punt formation: "PUNT, Trevor Spence rush for 4 yards".
+_FAKE_PUNT_RE = re.compile(r"^PUNT,\s(?=[^,]+(?:,[^,]+)? (?:rush|pass) )")
 # The play's yardage is its FIRST "for ..." clause: "for 7 yards gain" / "for 5 yards
 # loss" (2025), "for loss of 4 yards" / "for 13 yards" (2019-era), "for no gain".
 # Leftmost wins, so a later fumble-advance clause ("..., recovered by VU Smith at
@@ -496,7 +501,7 @@ def _decompose_play_text(text: str) -> "dict":
     # a replay review appends its note and, when overturned, reprints the ORIGINAL call
     # ("... PLAY OVERTURNED. (Original Play: ... TOUCHDOWN ...)"); only the ruling before
     # the note is the play (play_text keeps the whole string)
-    text = _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0])
+    text = _FAKE_PUNT_RE.sub("", _NICKNAME_RE.sub("", _REVIEW_RE.split(text, 1)[0]))
     tl = text.lower()
 
     # non-play markers -- classify + return early (no per-play fields apply)
@@ -507,8 +512,11 @@ def _decompose_play_text(text: str) -> "dict":
         out["play_type"] = "period_marker"
         return out
     if "timeout" in tl:
-        out["play_type"] = "timeout"
-        return out
+        play = _TIMEOUT_NOTE_RE.sub("", text)
+        if play == text or not _SNAP_VERB_RE.search(play):
+            out["play_type"] = "timeout"
+            return out
+        text, tl = play, play.lower()
     if "will receive" in tl or "will defend" in tl or "won the toss" in tl:
         out["play_type"] = "coin_toss"
         return out

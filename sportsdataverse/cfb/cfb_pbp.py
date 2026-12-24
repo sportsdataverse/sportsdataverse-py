@@ -7197,6 +7197,8 @@ def _sack_names() -> pl.Expr:
         .then(
             pl.coalesce(
                 pl.col("text")
+                # "sacked by Mario Reese, fumbled at the MSU 48, recovered by Steve Davis": the sacker ends at the fumble
+                .str.replace(r"(?i)(sacked\s+by .+?),? fumbled?\b.*", "$1")
                 .str.extract(r"(?i)sacked\s+by(.+)")
                 .str.replace(r"for (.+)", "")
                 .str.replace(r"(.+) by ", "")
@@ -7380,7 +7382,7 @@ def _interceptor_from_text() -> pl.Expr:
 #: ESPN's short scoring line names the player who RETURNED the ball: "Barion Brown 99 Yd Kickoff Return (Alex Raynor
 #: Kick)", "Ian Garcia punt for 31 yds, Jordan Watkins 70 Yd Punt Return (Caden Costa Kick)", "Keye Thompson 71 Yd
 #: Fumble Return (Gianni Spetic Kick)". ``{}`` is the kind of return; group 1 is the name, group 2 the yards.
-_SHORT_RETURN = r"(?:^|[,)]\s*|\byds\s+)((?-i:\p{Lu})[^,()\d]{1,39}?) (-?\d+) (?:yd|yard)s? (?:{})"
+_SHORT_RETURN = r"(?:^|[,)]\s*|\byds\s+)((?-i:\p{Lu})[^,()\d]{1,39}?(?:, (?:Jr|Sr)\.?)?) (-?\d+) (?:yd|yard)s? (?:{})"
 _SHORT_KICKOFF_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "kickoff return")
 _SHORT_PUNT_RETURN_RE = "(?i)" + _SHORT_RETURN.replace("{}", "punt return")
 _SHORT_BLOCKED_PUNT_RE = "(?i)" + _SHORT_RETURN.replace("{}", "return of blocked punt")
@@ -7395,6 +7397,27 @@ _RETURNED_BY_TAGGED_RE = r"returned (?:-?\d+ yards? )?by ([^()]{2,40}?) \("
 _TEAM_KICKOFF_RE = r"^[^,()\d]+ kickoff, (?:touchback|no return) by [^,()]+\.$"
 _NO_RETURN_BY_TEAM_RE = r"no return by [^,()]+\.$"
 _TEAM_PUNT_BLOCKED_RE = r"^[^,()\d]+ punt blocked, recovered"
+
+#: The whole name in "returned by Roderick Rook-Chungong for 22 yards" or "fair catch by Jayson Foster, PENALTY GSU":
+#: a fixed 25-character window cuts into the next word or stops short.
+_NAME_WORDS = r"\p{Lu}[\w.'’\-]*(?: (?:\p{Lu}[\w.'’\-]*|de|la|van|von)){1,3}?"
+_RETURNED_BY_RE = rf"(?:returned|fair catch) by ({_NAME_WORDS})(?: at the | for (?:a loss|no gain|-?\d)| to the |, PENALTY|, tackled|\.?$)"
+
+#: 2008-24 text puts the recovering team's short name before the player: "recovered by KntSt Aaron Hull at the KntSt 39",
+#: "recovered by UMass Steve Casali , return for 0 yards". The team is one the game's own spots use ("to the KntSt 39").
+_RECOVERED_BY_TEAM_PLAYER_RE = rf"recovered by ([A-Z][\w&'.\-]*) ({_NAME_WORDS})(?:\s*,|\s{{2}}| at the | in the | for | to the | out-of| return| \p{{Lu}}\. | \[|\.?$)"
+_SPOT_TEAM_RE = r"\b(?:to|at) the ([A-Z][\w&'.\-]*) \d{1,2}\b"
+
+
+def _recoverer_after_team() -> pl.Expr:
+    """The player in "recovered by <team> <player>", null when the first word is not a team of this game."""
+    team = pl.col("text").str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 1)
+    spots = pl.col("text").str.extract_all(_SPOT_TEAM_RE).list.join("|").str.join("|")
+    return pl.when(
+        pl.concat_str([pl.lit("|"), spots, pl.lit(" ")]).str.contains(
+            pl.concat_str([pl.lit(" the "), team, pl.lit(" ")]), literal=True
+        )
+    ).then(pl.col("text").str.extract(_RECOVERED_BY_TEAM_PLAYER_RE, 2))
 
 
 def _short_return_yards(pattern: str) -> pl.Expr:
@@ -7460,6 +7483,7 @@ def _credit_defenders_and_punts(play_df: pl.DataFrame) -> pl.DataFrame:
             pl.coalesce(
                 pl.col("text").str.extract(_SHORT_PUNT_RETURN_RE, 1),
                 pl.col("text").str.extract(_RETURNED_BY_TAGGED_RE, 1),
+                pl.col("text").str.extract(_RETURNED_BY_RE, 1),
                 # "#0 B.Inniss return 16 yards" / "fair catch by #21 R.Niblett"
                 _espn_text.jersey_returner(),
                 # the same clause with a name of any other shape: "#2 R.Vander Zee",
@@ -7557,6 +7581,7 @@ def _kickoff_returner() -> pl.Expr:
         .then(
             pl.coalesce(
                 pl.col("text").str.extract(_SHORT_KICKOFF_RETURN_RE, 1),
+                pl.col("text").str.extract(_RETURNED_BY_RE, 1),
                 _espn_text.jersey_returner(),
                 # The same clause when the name is not "X.Surname" ("#10 J.Malau’ulu",
                 # "#21 J.Washington lll", "#9 J.Ruffin, Jr.") or is stats.ncaa.org's
@@ -7701,7 +7726,8 @@ def _fumble_recovery_name_expr() -> pl.Expr:
             .str.replace(r"(?i)for a 1ST down", "")
             .str.replace(r"(?i) at the.*", ""),
         )
-        .otherwise(pl.col("text").str.extract(_SHORT_FUMBLE_RE, 1))
+        # "Shawn Robinson fumble Davon Hamilton 0 Yd Fumble Return": the second man has the ball
+        .otherwise(pl.col("text").str.extract(_SHORT_FUMBLE_RE, 1).str.replace(r"^.*\bfumbled? ", ""))
     )
 
 
@@ -7785,6 +7811,7 @@ def _credit_fumbles(play_df: pl.DataFrame) -> pl.DataFrame:
                     # the jersey-anchored capture first (a two-token team is never the player, a full name is never
                     # cut to one token), main's team-or-name capture only where the text has no jersey
                     pl.col("text").str.extract(_RECOVERED_BY_JERSEY_RE, 1),
+                    _recoverer_after_team(),
                     pl.col("text").str.extract(_RECOVERED_BY_NAME_RE, 1),
                     pl.col("fumble_recovered_player"),
                 )
@@ -10205,7 +10232,14 @@ class CFBPlayProcess(object):
                 .when(_fumble_return_by_spots().is_not_null())
                 .then(_fumble_return_by_spots())
                 .when(pl.col("text").str.contains("(?i)fumbl"))
-                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))
+                .then(
+                    _signed_yards(
+                        pl.col("text")
+                        # "recovered by Utah Cody Barton , return for 0 yards , return for 13 yds": the second is the return
+                        .str.replace_all(r"(?i)return for 0 yards ,\s+(return for)", "$1")
+                        .str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")
+                    )
+                )
                 .otherwise(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))
             )
             .otherwise(None),

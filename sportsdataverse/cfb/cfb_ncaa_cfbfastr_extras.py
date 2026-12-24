@@ -33,7 +33,7 @@ _SUFFIX_TOKENS = frozenset({"jr", "jr.", "sr", "sr.", "ii", "ii.", "iii", "iii."
 #: with no first name at all ("GILLIAM, Jr."). "V" is a suffix only when a first name
 #: follows it: alone after the comma it is an initial ("LEE,V" is V. Lee).
 _LAST_SUFFIX_FIRST_RE = re.compile(
-    r"^(?P<last>[^,]+),\s*(?P<suffix>Jr\.?|Sr\.?|II|III|IV|V(?=,))(?:,\s*(?P<first>.+))?$"
+    r"^(?P<last>[^,]+),\s*(?P<suffix>J[Rr]\.?|S[Rr]\.?|II|III|IV|V(?=,))(?:,\s*(?P<first>.+))?$"
 )
 
 
@@ -74,7 +74,10 @@ def _first_last(name: "str | None", *, teams: "Optional[list[str]]" = None) -> "
         parts = [m.group("first"), m.group("last"), m.group("suffix")]
     elif "," in name:
         last, first = name.split(",", 1)
-        parts = [first, last]
+        # "King, Don III": the suffix still goes last
+        words = first.split()
+        tail = [words.pop()] if len(words) > 1 and words[-1].lower() in _SUFFIX_TOKENS - {"v."} else []
+        parts = [" ".join(words), last, *tail]
     else:
         parts = [name]
     return " ".join(_title_token(tok) for part in parts if part for tok in part.split())
