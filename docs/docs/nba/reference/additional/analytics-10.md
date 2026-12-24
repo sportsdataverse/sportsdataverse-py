@@ -384,7 +384,8 @@ Score each shot with its make chance and expected points.
 
 `base_fg_pct` is the make chance: `model="location"` (NBA default) is `add_shot_make_prob`
 on `loc_x` / `loc_y` / `action_type` / `shot_type` for twos, the zone value for threes and
-unlocated shots; `model="zone"` (WNBA / G League default, no booster) is the `LeagueAverages`
+unlocated shots (a `(0, 0)` rim two through 2009-10 is scored from 2 ft, see
+`add_shot_make_prob`); `model="zone"` (WNBA / G League default, no booster) is the `LeagueAverages`
 zone-triple FG% (unmatched: the `shot_zone_range` mean). Adds `shot_value` (3 for `3PT` else
 2), `xpoints = base_fg_pct * shot_value`, `actual_points = shot_made_flag * shot_value`.
 
