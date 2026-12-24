@@ -39,6 +39,24 @@ RELEASES = {
 }
 
 
+def _description_sources(rule_name: str, frame: pl.DataFrame) -> dict[str, int]:
+    """Explain #415 historical name mismatches without changing the verdict."""
+    role = rule_name.removesuffix("_name_appears_in_desc")
+    if role not in {"passer", "receiver", "rusher", "td"} or role == rule_name:
+        return {}
+    rule = next(rule for rule in definitional.RULES["nfl_model_pbp"] if rule.name == rule_name)
+    name = pl.col(f"{role}_player_name")
+    compact = name.str.replace(r"^([A-Z]\.) +", "$1")
+    desc = pl.col("desc")
+    review = desc == "*** play under review ***"
+    spacing = (compact != name) & desc.str.contains(compact, literal=True)
+    return (
+        frame.filter(rule.violation)
+        .select(initial_spacing=spacing.sum(), review_placeholder=review.sum(), other=(~(spacing | review)).sum())
+        .row(0, named=True)
+    )
+
+
 def replay(root: Path) -> Iterator[dict]:
     """Report even clean files and retain the exact keys for each sampled violation."""
     for dataset, (tag, stem) in RELEASES.items():
@@ -52,7 +70,12 @@ def replay(root: Path) -> Iterator[dict]:
             yield {**evidence, "rows": frame.height}
             for check in (schema_contract, definitional):
                 for finding in check.run(dataset, frame, ctx):
-                    yield {**evidence, **finding.to_dict()}
+                    detail = finding.to_dict()
+                    if dataset == "nfl_model_pbp" and check is definitional:
+                        counts = _description_sources(finding.locator["rule"], frame)
+                        if counts:
+                            detail["description_sources"] = counts
+                    yield {**evidence, **detail}
 
 
 def _identity_rows(dataset: str, frame: pl.DataFrame) -> Iterator[dict]:
