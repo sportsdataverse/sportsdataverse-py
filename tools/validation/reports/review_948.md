@@ -4,6 +4,7 @@
 
 - [October quality review follow-ups](#october-quality-review-follow-ups)
   - [Subsequent reports](#subsequent-reports)
+  - [Native schema checks](#native-schema-checks)
 
 <!-- END doctoc generated TOC please keep comment here to allow auto update -->
 
@@ -29,3 +30,18 @@ A production release requires a separate check against published assets.
 | 971 | Both adjacent snaps must have second-quarter drive anchors, compatible neighbors and descending clocks. All 22 corrected snaps matched the Shield and nflverse clocks and quarters in a scan of 3,216 summaries. Do not sort every legacy game by event ID. |
 | R974 | The rejected 2018 layout is already identified. The [basketball tests](../../../tests/mbb/test_mbb_ncaa_game_pbp.py) now pin retry count and final status. Both new mutations were killed. The broken-parser fixture only applies to the two tests that request it. |
 | R973 and R975 | Trailing stoppages no longer prevent settlement on the last real snap in games 400791625 and 401326436. The safety in 401671697 has a capture-backed regression. The repair does not reinterpret all field goals. |
+
+## Native schema checks
+
+The two generated runtime modules now use the captured Liiga and EuroLeague
+schemas. All 69 fields in three legacy PFF player reports match the corresponding
+API names and primitive types. Five strict expected failures still document
+where a single response would give an incomplete schema.
+
+| Capture | Decision |
+|---|---|
+| Kalshi series | Keep `product_metadata_scope`. None of the three records supplies it. Require a populated example before changing its type. |
+| NFL game by slug | Keep `replays`. The one game in this response omits it. |
+| MLB Statcast gamefeed | Keep the two projections distinct. The four pitch rows add 39 keys and lack nine batted-ball keys found in the same response's `exit_velocity` records. Validate both projections before revising the public schema. |
+| PFF offense pass blocking | One row omits 20 fields in the combined NFL and NCAA schema. Require representative responses from both leagues before pruning fields. |
+| PFF receiving leaders | Keep the eight WAR and WAA fields added in #1256. This three-row capture predates them. |

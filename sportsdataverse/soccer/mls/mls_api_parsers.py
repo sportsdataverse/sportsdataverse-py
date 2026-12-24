@@ -239,6 +239,10 @@ def _match_side_rows(match: Dict[str, Any]) -> Dict[str, List[Dict[str, Any]]]:
             for k, v in block.items()
             if k not in ("players", "trainer_staff", "official_staff") and not isinstance(v, (list, dict))
         }
+        # A null official_staff is a documented teams column. Populated
+        # collections belong to staff, and malformed scalars must stay out.
+        if "official_staff" in block and block["official_staff"] is None:
+            scalars["official_staff"] = None
         teams.append({"side": side, **scalars})
         keys = {"side": side, "team_id": block.get("team_id"), "team_name": block.get("team_name")}
         for person in _object_rows(block.get("players"), f"parse_mls_match: {side}.players", stacklevel=4) or []:
