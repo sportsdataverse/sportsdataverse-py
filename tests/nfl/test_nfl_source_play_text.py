@@ -276,6 +276,19 @@ PLAYS = [
         PENALTY,
         {"type.text": "Penalty", "penalty_no_play": True, "completion": False},
     ),
+    # A kick a flag wiped out is kicked again. Fox 401772883, 2025
+    (
+        "Y.Koo extra point is good. PENALTY on NYG-A.Schlottmann, Chop Block, 15 yards, accepted. No Play.",
+        PENALTY,
+        {"xp_attempt": False, "xp_made": False},
+    ),
+    # A pass to no one names no one. ESPN 400874717, 2016
+    (
+        "(Shotgun) D.Brees to NO 23 for -4 yards. FUMBLES, and recovers at NO 11. D.Brees pass incomplete left. PENALTY "
+        "on NO-D.Brees, Intentional Grounding, 20 yards, enforced at NO 27.",
+        INCOMPLETE,
+        {"receiver_player_name": None},
+    ),
     # A passer past the line is a runner, whatever he throws. CBS 401128063, 2019
     (
         "G.Minshew II scrambles up the middle to JAX 24 for 4 yards. G.Minshew II pass incomplete short right to "

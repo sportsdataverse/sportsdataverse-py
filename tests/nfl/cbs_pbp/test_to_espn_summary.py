@@ -1365,6 +1365,8 @@ def test_a_try_cbs_does_not_name_is_folded_into_its_touchdown(kind, text, made):
             0,
         ),
         (["IncompletePass"], [0], "J.Goff pass incomplete short right to A.St. Brown.", 0),
+        # a blocked punt run back (401671719002487)
+        (["BlockedPunt", "BlockedPuntReturn"], [0, 21], "R.Stonehouse punt is BLOCKED by D.Hardy.", 21),
         # a sack a replay took back
         (
             ["IncompletePass"],
@@ -1531,9 +1533,24 @@ def test_a_try_the_defense_ran_back_is_its_two_points():
 
 
 def test_a_touchdown_takes_one_good_try():
-    """The second is of a touchdown CBS lost (401030787, 401220301)."""
+    """CBS lists some tries twice (401030787)."""
     assert _told(TOUCHDOWN, TRY, TRY)[1] == [(7, 0)]
-    assert _told(TOUCHDOWN, KICKOFF, TRY)[1][0] == (6, 0)
+
+
+@pytest.mark.parametrize("scorer", ["offense", "defense"])
+def test_a_good_try_after_another_snap_is_of_a_touchdown_cbs_lost(scorer):
+    """The club that kicks off next scored it (401326412, 401030931)."""
+    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {})
+    kickoff = (KICKOFF[0].replace("offense", scorer), ["Kickoff"], [scorer], {})
+    points = _told(TOUCHDOWN, TRY, KICKOFF, snap, (*TRY[:2], [scorer], {}), kickoff, snap)[1]
+    assert points[:3] == [(7, 0)] * 3
+    assert points[3:] == ([(14, 0)] * 2 if scorer == "offense" else [(7, 7)] * 2)
+
+
+def test_a_kickoff_after_halftime_says_nothing_about_a_safety():
+    sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    third = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {"quarter": "3"})
+    assert _told(sack, third)[1][0] == (0, 2)
 
 
 def test_a_touchdown_a_flag_took_back_is_no_score():
@@ -1579,3 +1596,12 @@ def test_a_game_numbered_1_2_3_keeps_the_leagues_wording():
     kick["description"] = text
     summary, _ = _cbs_nfl_to_espn_summary(counted, drives, scoreboard, CLE_JAX_ROW)
     assert any((p.get("text") or "").startswith(text.rstrip(".")) for p in _rows(summary))
+
+
+def test_a_fouls_yards_go_by_the_club_the_sentence_names():
+    """A third of 2021's penalty rows name a player where the club goes (401326442001566)."""
+    for club, yards in (("offense", -10), ("defense", 10)):
+        text = "PENALTY on {%s}-T.Smith, Offensive Holding, 10 yards, enforced at 50 - No Play." % club
+        foul = {"type": "Penalty", "body": {"yards_on_play": "10", "team_penalized": "2184437"}}
+        told, _ = _told((text, ["Penalty"], ["offense"], {"subplays": {"subplay": [foul]}}))
+        assert told[0]["statYardage"] == yards

@@ -3765,7 +3765,10 @@ def _publish_player_names(play_df: pl.DataFrame) -> pl.DataFrame:
         ## Extract player names
         passer_player_name=pl.col("pass_player").str.strip_chars(),
         rusher_player_name=_aborted_snap_carrier().str.strip_chars(),
-        receiver_player_name=pl.col("receiver_player").str.strip_chars(),
+        # "Aborted. D.Brees FUMBLES at NO 23 ... pass incomplete left" (400874717109) leaves a club's code
+        receiver_player_name=pl.when(~pl.col("receiver_player").str.contains(r"^\s*[A-Z]{2,3}\s*$")).then(
+            pl.col("receiver_player").str.strip_chars()
+        ),
         sack_player_name=pl.col("sack_player1").str.strip_chars(),
         sack_player_name2=pl.col("sack_player2").str.strip_chars(),
         pass_breakup_player_name=pl.col("pass_breakup_player").str.strip_chars(),
@@ -6022,7 +6025,8 @@ class NFLPlayProcess(object):
                 | pl.col("type.text").is_in(["Extra Point Good", "Extra Point Missed"])
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ (?:Kick|PAT)(?: [A-Za-z]+)?\)")
                 | (pl.col("type.text").str.contains("Touchdown") & (pl.col("text") == "Extra Point Missed"))
-            ).fill_null(False),
+            ).fill_null(False)
+            & ~pl.col("penalty_no_play"),  # a kick a flag wiped out is kicked again (4017728830079)
             xp_made=(
                 pl.col("text").str.contains(r"(?i)extra point (?:by .{3,40}? is |is )?good\b")
                 | (
@@ -6031,7 +6035,8 @@ class NFLPlayProcess(object):
                 )
                 | pl.col("text").str.contains(r"\([A-Za-z' .-]+ Kick\)")
                 | pl.col("text").str.contains(r"(?i)\([A-Za-z' .-]+ PAT good\)")
-            ).fill_null(False),
+            ).fill_null(False)
+            & ~pl.col("penalty_no_play"),
             # ... and so is the two-point try: "TOUCHDOWN. TWO-POINT CONVERSION
             # ATTEMPT. C.Wentz pass to J.Jefferson is complete. ATTEMPT SUCCEEDS."
             two_point_attempt=pl.col("text").str.contains("TWO-POINT CONVERSION ATTEMPT").fill_null(False),
