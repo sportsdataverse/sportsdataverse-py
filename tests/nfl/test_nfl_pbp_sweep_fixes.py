@@ -631,6 +631,15 @@ def test_a_penalty_that_ends_the_half_is_not_on_the_kickoff() -> None:
     assert penalty["home_wp_after"] == pytest.approx(kick["home_wp_before"], abs=1e-6)
 
 
+@pytest.mark.parametrize("game, play", [(251031023, 2510310230404), (321014021, 3210140213726)])
+def test_standing_pat_keeps_its_value_through_a_dead_ball_foul(game, play):
+    row = _row(_process(game), play)
+    assert row["penalty_in_text"] and not row["end_of_half"]
+    assert row["type.text"] == "Extra Point Good"
+    assert row["EPA"] == pytest.approx(1 - row["EP_start"])
+    assert row["EPA"] == pytest.approx(0.08)
+
+
 def test_a_field_goal_waits_for_its_own_play() -> None:
     """2005_08_BAL_PIT, nflverse 3517 and 3804. Both teams hit their finals on Stover's kick in ESPN."""
     plays = _process(251031023)

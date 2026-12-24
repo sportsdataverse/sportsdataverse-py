@@ -766,6 +766,56 @@
   expected: kill
   note: the QBR one-hots and FD_ERA_BOUNDS read the constant; the bundled cards' era.cuts pin it
 
+- id: cfb-era-operator-low
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_lo"
+  mutant: "_qbr_season < _era_lo"
+  test: tests/cfb/test_cfb_era_operators.py -k "263150197"
+  expected: kill
+  note: 263150197 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-mid
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_mid"
+  mutant: "_qbr_season < _era_mid"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-high
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_hi"
+  mutant: "_qbr_season < _era_hi"
+  test: tests/cfb/test_cfb_era_operators.py -k "401234597"
+  expected: kill
+  note: 401234597 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-defense
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "pl.col(\"pos_score_diff_end\") - 0.92"
+  mutant: "pl.col(\"pos_score_diff_end\") + 0.92"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-offense
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") + 0.92)"
+  mutant: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") - 0.92)"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
 - id: cfb-try-on-td-row-from-2014
   group: cfb-era-literals
   finding: C-T3

@@ -2831,7 +2831,12 @@ def _scoring_play_types(plays: pl.DataFrame) -> pl.DataFrame:
     """Correct conversion labels and replayed kicks before normalizing other outcomes."""
     if "scoringType.displayName" in plays.columns:
         plays = plays.with_columns(
-            pl.when(pl.col("scoringType.displayName") == "Field Goal")
+            # 4016716971348 is explicitly a Safety, and "Team Safety" in
+            # the text, despite a field-goal scoringType. Keep the play type.
+            pl.when(
+                (pl.col("scoringType.displayName") == "Field Goal")
+                & ~((pl.col("type.text") == "Safety") & (pl.col("text") == "Team Safety")).fill_null(False)
+            )
             .then(pl.lit("Field Goal Good"))
             .otherwise(pl.col("type.text"))
             .alias("type.text"),
@@ -2840,6 +2845,28 @@ def _scoring_play_types(plays: pl.DataFrame) -> pl.DataFrame:
             .then(pl.lit("Extra Point Good"))
             .otherwise(pl.col("type.text"))
             .alias("type.text"),
+        )
+    # 4007917071455 is a scoring summary filed as an unscored reception.
+    # The raw score increases by seven and holds through the ensuing kickoff.
+    # Require both the touchdown wording and the PAT before trusting the delta.
+    if {"start.pos_team.id", "homeTeamId", "awayTeamId", "homeScore", "awayScore", "scoringPlay", "text"} <= set(
+        plays.columns
+    ):
+        home, away, offense = pl.col("homeScore"), pl.col("awayScore"), pl.col("start.pos_team.id")
+        home_points = (offense == pl.col("homeTeamId")) & (home.diff() == 7) & (away.diff() == 0)
+        away_points = (offense == pl.col("awayTeamId")) & (away.diff() == 7) & (home.diff() == 0)
+        scored = (
+            (pl.col("type.text") == "Pass Reception")
+            & ~pl.col("scoringPlay")
+            & pl.col("text").str.contains(r" Pass From .+ for \d+ Yrds? .+ extra point is GOOD\b")
+            & (home_points | away_points)
+            & (home == home.shift(-1))
+            & (away == away.shift(-1))
+            & pl.col("type.text").shift(-1).is_in(kickoff_vec)
+        ).fill_null(False)
+        plays = plays.with_columns(
+            pl.when(scored).then(pl.lit("Passing Touchdown")).otherwise(pl.col("type.text")).alias("type.text"),
+            scoringPlay=pl.col("scoringPlay") | scored,
         )
     return plays
 
@@ -6210,7 +6237,11 @@ class NFLPlayProcess(object):
         """
         if "wp" not in play_df.columns:
             return play_df
-        last_play = pl.col("game_play_number") == pl.col("game_play_number").max()
+        # Late timeout and warning rows can follow the final snap (400791625,
+        # 401326436). They keep zero WPA while the last real play settles.
+        stoppage = pl.col("type.text").is_in(clock_stoppage_vec).fill_null(False)
+        number = pl.col("game_play_number")
+        last_play = number == number.filter(~stoppage).max().over("game_id")
         completed = pl.col("status_type_completed") == True  # noqa: E712
         # nflfastR home_wpa = lead(home_wp) - home_wp, marker rows filled up from the next play: every
         # real play hands over to the next real play past any clock stoppage, flipped when that play is
@@ -6219,7 +6250,7 @@ class NFLPlayProcess(object):
         # a play before a Timeout read the Timeout's own wp, flipped when ESPN filed it to the other
         # team (2.27). Where no Timeout follows, change_of_pos_team is exactly "the next play is the
         # other team's", so those rows do not move.
-        team, stoppage = pl.col("start.pos_team.id"), pl.col("type.text").is_in(clock_stoppage_vec)
+        team = pl.col("start.pos_team.id")
         naive_next_team, naive_next_wb = _next_play(team, stoppage), _next_play(pl.col("wp_before_naive"), stoppage)
         return (
             play_df.with_columns(wp_before_naive=pl.col("wp").cast(pl.Float64))
