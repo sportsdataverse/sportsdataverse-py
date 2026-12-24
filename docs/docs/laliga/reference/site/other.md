@@ -215,7 +215,7 @@ Summary.
 | `clock` | String | Match clock of the linked play as display text in minutes, with stoppage time shown after a plus sign. |
 | `clock_value` | Float64 | Match clock of the linked play in seconds elapsed, held at 2700 for first-half stoppage time and 5400 for second-half stoppage time. |
 | `scoring_play` | Boolean | Whether the event was a scoring play, i.e. a goal or a converted penalty; null on commentary rows. |
-| `event_slug` | String | What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled where ESPN sends no play (most seasons before 2013), and it is 'free-kick-won' on the row for the player who was fouled, which shares its play_id with the foul. |
+| `event_slug` | String | What happened, from the row's text or, when we do not know the wording, from ESPN's play, in ESPN's play-type slugs. Unlike play_type_slug it is filled from the text where ESPN sends no play (many rows before 2013), and it is 'free-kick-won' on the row for the player who was fouled, which shares its play_id with the foul. |
 | `team_id` | String | ESPN id of the team in team_name. |
 | `team_name` | String | Team the row is about. The side awarded the corner, the side given the free kick, and on an own goal the side that gains it. |
 | `athlete_id` | String | ESPN id of the player in athlete_name; null when ESPN's play and lineups do not settle who that is. |

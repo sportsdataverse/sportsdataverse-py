@@ -566,7 +566,7 @@ def _other_halves(items: list[dict], n: int) -> list[int]:
         if not 0 <= m < len(items):
             continue
         other_play, then = moment(m)
-        if other_play is None or not isinstance(then, (int, float)):
+        if not isinstance(then, (int, float)):
             continue
         if then != when and (other_play != play_id or abs(then - when) > 3):
             continue
@@ -623,7 +623,7 @@ def _read_commentary(text: Any, play: dict, teams: list, lineups: _Lineups, pair
     if said:
         fits = (slug or "").startswith((form.split("---")[0], *_SHARED_PLAYS.get(form, ())))
         team = _match_team(said["t"], teams) or {"displayName": said["t"]}
-        other = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
+        other: dict = next((t for t, _ in teams if t.get("id") != team.get("id")), {}) if team.get("id") else {}
 
         def player(name: Optional[str], i: Optional[int], club: Any) -> dict:
             if not name:
