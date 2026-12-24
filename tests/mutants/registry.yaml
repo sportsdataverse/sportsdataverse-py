@@ -6163,8 +6163,8 @@
   group: pwhl-impact-routing
   finding: WB-hockey-1
   file: sportsdataverse/nhl/nhl_rapm.py
-  snippet: '(pl.col("game_seconds") > xg_lo) & (pl.col("game_seconds") <= end_s)'
-  mutant: '(pl.col("game_seconds") >= start_s) & (pl.col("game_seconds") < end_s)'
+  snippet: 'xg_window = events.span(xg_lo, end_s, after=True)'
+  mutant: 'xg_window = events.span(start_s, end_s)'
   test: tests/nhl/test_nhl_stints_goal_credit.py
   expected: kill
   note: task 2.27 -- a goal at a change second credits the line on the ice before the change (pre-fix 11/25 PWHL, 1/14 NHL scorers on ice).
@@ -18154,3 +18154,13 @@
   test: tests/baseball/test_college_baseball_ncaa_pbp.py -k real_rows
   expected: kill
   note: 'The batter''s or base stealer''s own extra bases are missing from runners_advanced.'
+
+- id: nhl-stints-reads-line-change-rows
+  group: nhl-stints-line-changes
+  finding: nhl-stints-line-changes
+  file: sportsdataverse/nhl/nhl_rapm.py
+  snippet: 'scored = scored.filter(pl.col("event_type").ne_missing("CHANGE"))'
+  mutant: 'scored = scored.filter(pl.col("event_type").ne_missing("UNUSED"))'
+  test: tests/nhl/test_nhl_rapm.py::test_build_stints_ignores_line_change_rows
+  expected: kill
+  note: 'The NHL play-by-play''s own line-change rows relabel a stint''s goalie and strength, so extra-attacker time counts as 5v5.'

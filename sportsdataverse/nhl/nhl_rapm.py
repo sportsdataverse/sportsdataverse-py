@@ -161,9 +161,9 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
 
     Shift-chart id lists do not distinguish position: ``home_goalie``/``away_goalie`` come
     from the overlapping ``scored`` events' ``home_goalie_id``/``away_goalie_id`` (the modal
-    value in the interval, or the carried one) and are removed from ``home_ids``/``away_ids``.
-    A null goalie leaves the id list as it is. The NHL play-by-play's own line-change rows
-    (``event_type`` ``CHANGE``) are not read as events.
+    value in the interval, or the carried one, or the one goalie the chart has on that side).
+    No goalie the game's events name stays in ``home_ids``/``away_ids``. The NHL play-by-play's own
+    line-change rows (``event_type`` ``CHANGE``) are not read as events.
 
     Args:
         shifts: a ``load_nhl_shifts``-shaped frame. A ``team_abbr`` column, when present,
@@ -196,6 +196,13 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
     if shifts.height == 0:
         return pl.DataFrame(schema=_STINTS_SCHEMA)
 
+    game_teams = (
+        scored.filter(pl.col("home_abbr").is_not_null())
+        .group_by("game_id")
+        .agg(home_abbr=pl.col("home_abbr").first(), away_abbr=pl.col("away_abbr").first())
+    )
+    game_teams_map = {row["game_id"]: (row["home_abbr"], row["away_abbr"]) for row in game_teams.to_dicts()}
+
     if "event_type" in scored.columns and "team_abbr" not in shifts.columns:
         # The NHL play-by-play's line-change rows are not events: their goalie and strength describe a
         # moment mid-change, and they outnumber every other event together. Read as events they labelled
@@ -215,13 +222,6 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         # every interval's xG sum reflects only games_seconds < as_of, regardless of
         # where its end_s falls.
         scored = scored.filter(pl.col("game_seconds") < as_of) if scored.height > 0 else scored
-
-    game_teams = (
-        scored.filter(pl.col("home_abbr").is_not_null())
-        .group_by("game_id")
-        .agg(home_abbr=pl.col("home_abbr").first(), away_abbr=pl.col("away_abbr").first())
-    )
-    game_teams_map = {row["game_id"]: (row["home_abbr"], row["away_abbr"]) for row in game_teams.to_dicts()}
 
     # Vectorized dict lookup over the static crosswalk -- avoids a per-row Python UDF
     # call for what is otherwise a pure static-dict remap. (replace_strict, not replace:
@@ -293,7 +293,7 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
             # An interval with no event (most are seconds-long line-change transients) keeps the latest
             # event's goalies and strength; left null it fell out of every strength filter (~23% of NHL
             # game time) and its goalies stayed in the id lists as skaters. A goalie coming on or off at the
-            # boundary (a pull, a substitution) makes the carry stale until the next event: leave it null.
+            # boundary (a pull, a substitution) makes the carry stale until the next event: drop it.
             goalies_on = (home_at_start | away_at_start) & game_goalies
             if last_goalies_on is not None and goalies_on != last_goalies_on:
                 last_state = (None, None, None)
@@ -308,6 +308,13 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
                 f"{counts[1]}v{counts[0]}",
             ):
                 strength_state = None  # skaters changed without an event (an expired penalty): label unknown
+            # A goalie the interval's events do not name (a pull or substitution before the next event) is
+            # the one goalie the chart has on that side, and is never one of its skaters.
+            home_on, away_on = home_at_start & game_goalies, away_at_start & game_goalies
+            if home_goalie is None and len(home_on) == 1:
+                (home_goalie,) = home_on
+            if away_goalie is None and len(away_on) == 1:
+                (away_goalie,) = away_on
             rows.append(
                 {
                     "game_id": gid,
@@ -315,8 +322,8 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
                     "start_s": start_s,
                     "end_s": end_s,
                     "duration": end_s - start_s,
-                    "home_ids": sorted(home_at_start - ({home_goalie} if home_goalie else set())),
-                    "away_ids": sorted(away_at_start - ({away_goalie} if away_goalie else set())),
+                    "home_ids": sorted(home_at_start - game_goalies),
+                    "away_ids": sorted(away_at_start - game_goalies),
                     "home_goalie": home_goalie,
                     "away_goalie": away_goalie,
                     "strength_state": strength_state,
