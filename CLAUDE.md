@@ -1012,7 +1012,7 @@ warns once per artifact and nulls its columns; `SDV_PY_MODELS_STRICT=1` (or
 
 ### Polars version
 
-Constrained to `polars>=2.0,<3`; the lock resolves **2.0** on every supported Python. polars 1.x
+Constrained to `polars>=2.0,<3`; the lock resolves **2.2** on Python 3.11+ and **2.0** on 3.10. polars 1.x
 is no longer supported, so code may use 2.x-only API. All seven `*_pbp.py` modules were migrated
 from the 0.18 surface to 1.x in May 2026 (about 165 call sites) and made 2.0-safe in #719. A
 0.18-style API in this codebase is a bug, not a style preference.
@@ -1148,8 +1148,8 @@ The release loaders (`load_pwhl_*`, `load_<lg>_rosters`, `load_<lg>_game_rosters
 files were published with. A String id (`athlete_id` in the ESPN rosters, `game_id` in most game rosters, the
 PWHL schedule / pbp ids) must be cast with `.cast(pl.Int64)` before joining live parser output, or the join
 raises `SchemaError`; an Int32 id joins an Int64 one as it is.
-Producers that store or republish parser frames follow the migration notes and deploy order in
-`changelog.d/ids-int64.breaking.md`: producers first, ids cast to Int64 (not String) with the stored history
+Producers that store or republish parser frames follow the id notes in `CHANGELOG.md` (0.2.0b1, "Breaking
+changes") and this deploy order: producers first, ids cast to Int64 (not String) with the stored history
 rewritten in one pass, and for the `pyreadr` RDS write only the id columns cast to nullable Int32 when every id
 fits in 32 bits (R integer, NA kept), otherwise float64 (R double) (`_rds.write_rds` handles flat frames only, not
 the nested ESPN schedule columns).
