@@ -1749,6 +1749,13 @@ def _listed(*subplays):
             ("Pass Reception", 19),
         ),
         ("J.Conner up the middle to 50 for no gain.", [("Penalty", "10")], ("Rush", 0)),
+        # 401873003003284: the flag comes after the return
+        (
+            "M.Haack punt is BLOCKED by J.Smith, RECOVERED by {defense}-J.Smith at {offense} 14. J.Smith to {offense} 2 "
+            "for 12 yards. PENALTY on {offense}-X.Jones, Offensive Holding, 10 yards, declined.",
+            [("Penalty", "10"), ("BlockedPunt", "0"), ("BlockedPuntReturn", "12")],
+            ("Blocked Punt", 12),
+        ),
         # 4013264381804: grounding is an incompletion for the penalty's yards
         (
             "J.Allen pass incomplete short middle. PENALTY on {offense}-J.Allen, Intentional Grounding, 15 yards, "
@@ -1767,6 +1774,16 @@ def _listed(*subplays):
 def test_a_flagged_rows_yards_are_the_plays(text, subplays, expected):
     (play,), _ = _told((text, [], [], _listed(*subplays)))
     assert (play["type"]["text"], play["statYardage"]) == expected
+
+
+def test_a_play_whose_flag_was_taken_back_starts_where_it_was_snapped():
+    """401128079001968: CBS's penalty subplay states where the play ended."""
+    text = "K.Cousins pass deep right to L.Treadwell to {defense} 24 for 19 yards (J.Thornhill)."
+    body = {"yards_to_endzone": "24", "yards_on_play": "10"}
+    run = ("J.Conner up the middle for 1 yard.", ["Rush"], ["offense"], _listed(("Rush", "-1")))
+    flag = {"subplays": {"subplay": [{"type": "Penalty", "body": body}]}}
+    assert _told((text, [], [], flag))[0][0]["start"]["yardsToEndzone"] == 43
+    assert _told(run, (text, [], [], flag))[0][1]["start"]["yardsToEndzone"] == 43
 
 
 def test_only_a_no_play_keeps_a_penalty_row_from_its_sentence():

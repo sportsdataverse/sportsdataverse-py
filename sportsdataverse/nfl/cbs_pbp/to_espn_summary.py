@@ -1111,6 +1111,11 @@ def _cbs_nfl_to_espn_summary(
             final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # a sentence naming no club (401128042100340)
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
+        if to_endzone is not None and told_type in ("Rush", "CompletePass") and set(types) == {"Penalty"}:
+            if not re.search(
+                r"(?i)\bpenalty\b", text
+            ):  # a flag taken back states where the play ended (401128079001968)
+                to_endzone += _stat_yardage(types, subplays, offense, text)
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
         expected = drive_spot.get(str(play.get("drive_id") or ""))
         if expected is not None and drive_owner and offense != drive_owner:

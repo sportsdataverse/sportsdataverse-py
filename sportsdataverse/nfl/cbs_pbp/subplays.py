@@ -25,7 +25,7 @@ def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
 
     In 2021-24 it lists some returns before the snap (401671727001496). A strip sack's stays first when it gained
     yards: ESPN books the return there (401547475002660). On a play that counted, a flag CBS lists first goes last:
-    ESPN types and measures the play (some 120 rows, mostly 2021, 2023 and 2024, such as 4016716712216).
+    ESPN types the play (127 rows, mostly 2021, 2023 and 2024, such as 4016716712216).
     """
     listed = (play.get("subplays") or {}).get("subplay") or []
     if not _NO_PLAY_RE.search(str(play.get("description") or "")):
@@ -185,8 +185,9 @@ def _stat_yardage(
         if len(subplays) > 1 and "Return" in types[1]:
             returned = _int(_subplay_body(subplays[1]).get("yards_on_play")) or 0
         return returned or (_told_yardage(_TOLD_RETURN_RE, text) if "FumbleReturn" in types else 0)
-    if first.startswith("Blocked") and str(types[-1]).endswith("Return"):
-        return _int(_subplay_body(subplays[-1]).get("yards_on_play")) or 0
+    settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
+    if first.startswith("Blocked") and str(settled[-1].get("type")).endswith("Return"):
+        return _int(_subplay_body(settled[-1]).get("yards_on_play")) or 0
     if "InterceptionReturn" in types:
         return _int(_subplay_body(subplays[list(types).index("InterceptionReturn")]).get("yards_on_play")) or 0
     if first in ("Sack", "IncompletePass") and not head and not re.search(r"\b(?:FUMBLES|PENALTY)\b", text):
