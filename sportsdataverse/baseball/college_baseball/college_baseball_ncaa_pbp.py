@@ -92,7 +92,7 @@ _NOT_NAME = (
     r"(?:singled|doubled|tripled|homered|walked|intentionally|struck|hit|grounded|flied|lined|popped|fouled|reached|out|advanced"
     r"|scored|stole|picked|caught|failed|placed|pinch|sacrifice|infield|ground|to|for|at|on|in|of|by|and|the|an?|is|was|has|had"
     r"|then|who|with|after|before|from|batter|runner|play|call|called|pitcher|ball|pitch|ruled|safe|not|no|just|also|never|near"
-    r"|nearly|almost|thrown|as|but|or|up|over|into|interference|unearned)\b"
+    r"|nearly|almost|thrown|as|but|or|up|over|into)\b"
 )
 # "M. john", "C. handel", "L. sicklen": the page lower-cases some last names.
 _PARTICLE = r"(?:van|von|ten|ter|den|der|del?|della|d[aiou]|dos|l[ae]|el|[js]r\.?|ii|iii|iv)"
@@ -226,14 +226,24 @@ _RUNNER_START_RE = re.compile(
 _DOUBLED_RE = re.compile(rf"^(?P<n>{_NAME}),?\s+(?P=n)(?:,\s*unearned)?\.?$")
 
 
-# Two runners before one "scored": the page dropped what came between them. A doubled first name is that runner's own
-# run ("D. Palmer D. Palmer Z. Seder scored", 2017); otherwise both are full names in one style ("CURTIS,Steph CRUZ,J
-# scored", "J. Selden Mi. Nickles scored"). "May, Jr., D." and "BLANC,JR.,Er" have one word between commas: one name.
+# Two runners before one "scored": the page dropped what came between them. A doubled full name is that runner's own
+# run ("D. Palmer D. Palmer Z. Seder scored", 2017); "Dai Dai Otaka" doubles one word, so it is one name. Otherwise both
+# are full names in one style ("CURTIS,Steph CRUZ,J scored", "J. Selden Mi. Nickles scored", "M Stoots W Jackson scored").
+# "May, Jr., D." and "BLANC,JR.,Er" have one word between commas: one name.
+_LAST_FIRST = rf"{_WORD}(?:\s+{_WORD})*,\s*{_WORD}"
+_INITIAL = r"(?!(?:St|Jr|Sr)\.)[A-Z](?:[a-z]?\.\s*|\s+)"
 _STUCK_NAME_RE = re.compile(
-    rf"^(?:(?P<n>{_NAME}),?\s+(?P=n)|{_WORD}(?:\s+{_WORD})*,\s*{_WORD}(?=\s+{_WORD}(?:\s+{_WORD})*,\s*{_WORD})"
-    r"|[A-Z][a-z]?\.\s*[A-Z][\w'\u2019\-]+(?=\s+[A-Z][a-z]?\.\s*[A-Z]))\s+(?=[A-Z])"
+    rf"^(?:(?P<n>{_LAST_FIRST}|{_WORD}(?:\s+{_WORD})+),?\s+(?P=n)|{_LAST_FIRST}(?=\s+{_LAST_FIRST})"
+    rf"|{_INITIAL}[A-Z][\w'\u2019\-]+(?:\s+(?:[A-Z][\w'\u2019\-]+|[JS]r\.))*?(?=\s+{_INITIAL}[A-Z][\w'\u2019\-]))\s+(?=[A-Z])"
 )
+# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018). The period after an initial ("Mallison, R.") is the
+# name's own; after a full word, or doubled ("Fry, D.."), it ends the sentence.
 _NAME_ONLY_RE = re.compile(rf"^{_RUNNER}$")
+_SENTENCE_END_RE = re.compile(r"(?<=\.)\.$|(?<=[^\W\d_]{3})\.$")
+# "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
+_NAME_WORD_RE = re.compile(
+    r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on)|stole|failed pickoff)\b)"
+)
 
 
 def _name_closes(name: str, clause: str) -> bool:
@@ -377,7 +387,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
     }
     # "A. Williams Failed pickoff attempt", "Trey Gossett Scored": the capital made it part of the name
     text = re.sub(r"(?<=\S )(?:Failed pickoff|Scored)\b", lambda m: m.group(0).lower(), _APOSTROPHE_RE.sub("'", desc))
-    clauses = _clauses(text)
+    clauses = _clauses(_NAME_WORD_RE.sub(r"\g<n>", text))
     if not clauses:
         return out
     primary = clauses[0]
@@ -478,7 +488,7 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             out["scoring_runners"].append(sc.group(1))
             continue
         if _NAME_ONLY_RE.match(c):
-            no_verb.append((len(out["scoring_runners"]), c))
+            no_verb.append((len(out["scoring_runners"]), _SENTENCE_END_RE.sub("", c)))
             continue
         ac = _ADVANCED_RE.match(c)
         if ac:

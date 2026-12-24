@@ -18183,3 +18183,21 @@
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill
   note: "'E9DF, McColl,Patrick advanced' names the runner 'DF, McColl,Patrick'."
+- id: bb-scorer-word-after-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '_clauses(_NAME_WORD_RE.sub(r"\g<n>", text))'
+  mutant: '_clauses(text)'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k scorers_word"
+  expected: kill
+  note: "'Bender, D. interference, out at second' loses the out, and the row loses its play type."
+- id: bb-scorer-sentence-period-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: '_SENTENCE_END_RE.sub("", c)'
+  mutant: 'c'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI3a G. Smith.' names the scorer 'G. Smith.', which matches no box score name."

@@ -850,7 +850,7 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
 
 
 # Real rows whose scorer had another name or a stray word stuck to it. Two names before one "scored" are both runs only
-# when the RBI count says so: the page's running score moves by the same number.
+# when the RBI count says so. A doubled name is a run the page's own score column misses.
 @pytest.mark.parametrize(
     ("description", "scorers"),
     [
@@ -912,6 +912,22 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
         ("Czinege, T. singled through the left side, RBI May, Jr., D. scored.", ["May, Jr., D."]),
         ("RUSS,Ty advanced to third on a wild pitch BLANC,JR.,Er scored on a wild pitch.", ["BLANC,JR.,Er"]),
         ("Hampson,Ju singled to left field, RBI (3-2)3a Tripoli,T advanced to second3a Bunt,C scored.", ["Bunt,C"]),
+        ("Tim DeGraw singled to right field, RBI Dai Dai Otaka scored.", ["Dai Dai Otaka"]),  # 2017
+        # one style with bare initials (2018)
+        ("B Eisler doubled, out at third lf to ss to 3b, 2 RBI M Stoots W Jackson scored.", ["M Stoots", "W Jackson"]),
+        # a runner with no verb at all, whom the RBI count scores (2018, 2022)
+        ("T. Bolden doubled down the rf line, RBI (1-1 BF)3a G. Smith.", ["G. Smith"]),
+        ("Dickson singled to right field, RBI (1-1)3a Hill advanced to second3a Hammit.", ["Hammit"]),
+        ("Rushing homered to left field, 2 RBI (2-1 KBB)3a J. Payton.", ["J. Payton", "Rushing"]),
+        (
+            "Moore,C singled through the right side, RBI (1-2 KFB)3a Schnurbusch advanced to second3a Chrisman,M.",
+            ["Chrisman,M."],
+        ),
+        (
+            "Kunert, L. reached on a fielders choice, RBI (0-1 K)3a Smith, T. out at second 2b to ss3a Fry, D..",
+            ["Fry, D."],
+        ),
+        ("Dickson singled to right field (1-1)3a Hill advanced to second3a Hammit.", []),  # no RBI, no run
         # the runner, not the pitcher, leads a failed pickoff (2015, 2017)
         ("Davis,J. advanced to third Pierson failed pickoff attempt, scored on an error by p.", ["Pierson"]),
     ],
@@ -922,10 +938,38 @@ def test_scorers_are_single_names(description: str, scorers: list) -> None:
     assert out["runs_scored"] == len(scorers)
 
 
-def test_interference_is_not_part_of_the_batters_name() -> None:
-    assert _decompose("SORRELS interference, scored.")["batter"] == "SORRELS"
-    assert _decompose("Owens interference, out at first 1b unassisted.")["batter"] == "Owens"
-    assert (
-        _decompose("Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.")["batter"]
-        == "Sean Maki"
-    )
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        ("SORRELS interference, scored.", {"batter": "SORRELS", "runs_scored": 1}),
+        (
+            "Owens interference, out at first 1b unassisted.",
+            {"batter": "Owens", "play_type": "groundout", "outs_on_play": 1},
+        ),
+        ("Hurwitz, M. interference, advanced to second.", {"batter": "Hurwitz, M.", "play_type": "runner_advance"}),
+        ("C Putz interference, advanced to second3a S Myers stole third.", {"play_type": "stolen_base"}),
+        (
+            "Garrison, T. struck out swinging (3-2 BBKBFS): Bender, D. interference, out at second 2b unassisted.",
+            {"play_type": "strikeout", "outs_on_play": 2, "fielded_position": None},
+        ),
+        (
+            "Martorelli,V singled Welsh, J. advanced to second Nethaway, J. interference, out at second 2b unassisted.",
+            {"runners_advanced": ["Welsh, J.->second"], "outs_on_play": 1},
+        ),
+        (
+            "Smiciklas, M reached on a fielders choice, advanced to second (0-1) Labosky, J. interference, advanced to "
+            "third.",
+            {"runners_advanced": ["Smiciklas, M->second", "Labosky, J.->third"]},
+        ),
+        # the run stays unearned, and the batter's own interference keeps its play
+        ("KIRKENDOLL singled up the middle, RBI (0-1 K)3a SHERIDAN, C. unearned, scored.", {"unearned": True}),
+        # RBI with no verb for the batter: the runner's clause is his own
+        (
+            "Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.",
+            {"batter": "Sean Maki", "scoring_runners": ["Noah Milliard"]},
+        ),
+    ],
+)
+def test_a_scorers_word_after_a_name_changes_nothing_else(description: str, expected: dict) -> None:
+    out = _decompose(description)
+    assert {k: out[k] for k in expected} == expected
