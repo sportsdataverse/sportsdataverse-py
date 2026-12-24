@@ -5145,6 +5145,7 @@ class NFLPlayProcess(object):
                     (pl.col("pass") == True)
                     .and_(pl.col("type.text").is_in(["Pass Reception", "Pass Completion", "Pass"]))
                     .and_(pl.col("statYardage") == pl.col("start.yardsToEndzone"))
+                    .and_(pl.col("statYardage") > 0)  # ESPN leaves both at 0 on a play it lost (3209200290119)
                     .and_(pl.col("fumble_vec") == False)
                     .and_(pl.col("type.text").is_in(int_vec) == False),
                 )

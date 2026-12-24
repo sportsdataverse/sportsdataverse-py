@@ -386,3 +386,26 @@ def test_a_moved_club_is_credited_with_its_recovery():
     )
     assert play["recovery_team"] is not None
     assert play["recovery_team"] == play["start.pos_team.id"]
+
+
+def test_a_completion_espn_gives_no_yards_or_spot_is_no_touchdown():
+    """ESPN files 3209200290119 as an interception, 0 yards from a spot 0 yards out, on a 12-yard completion."""
+    summary = json.loads(gzip.decompress(GAME.read_bytes()))
+    plays = [p for d in summary["drives"]["previous"] for p in d["plays"][1:-1]]
+    row = next(p for p in plays if p["type"]["text"] == "Rush" and not p.get("scoringPlay"))
+    row["text"] = (
+        "Newton, Cam pass short right complete to Tolbert, Mike for 12 yards to the CAROLINA32 (Webster, Corey)."
+    )
+    row["type"] = {**row["type"], "id": "6", "text": "Pass Interception"}
+    row["statYardage"] = 0
+    row["start"] = {**row["start"], "yardsToEndzone": 0, "yardLine": 0}
+    proc = NFLPlayProcess(gameId=401772921)
+    proc.espn_nfl_pbp(summary=summary)
+    proc.run_processing_pipeline()
+    play = next(p for p in proc.plays_json if str(p["id"]) == str(row["id"]))
+    assert (play["type.text"], play["pass_td"], play["int"], play["completion"]) == (
+        "Pass Completion",
+        False,
+        False,
+        True,
+    )
