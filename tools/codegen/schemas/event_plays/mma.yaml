@@ -37,3 +37,12 @@ columns:
 - name: wallclock
   type: character
   description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete2_id
+  type: integer
+  description: ''

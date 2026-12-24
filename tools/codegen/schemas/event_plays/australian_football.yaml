@@ -73,3 +73,12 @@ columns:
 - name: coordinate_y
   type: numeric
   description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete2_id
+  type: integer
+  description: ''

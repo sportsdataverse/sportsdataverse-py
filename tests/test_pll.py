@@ -21,7 +21,7 @@ CASES = [
     ("schedule", "wll_schedule_2026.json", P.SCHEDULE_SCHEMA, 10),
     ("game", "game_2026-ev-4.json", P.GAME_DETAIL_SCHEMA, 1),
     ("play_by_play", "play_by_play_2026-ev-4.json", P.PLAY_BY_PLAY_SCHEMA, 200),
-    ("play_by_play", "play_by_play_cannons-redwoods-2021-6-04.json", P.PLAY_BY_PLAY_SCHEMA, 300),
+    ("play_by_play", "play_by_play_cannons-redwoods-2021-6-04.json", P.PLAY_BY_PLAY_SCHEMA, 282),
     ("player_box", "player_box_2026-ev-4.json", P.PLAYER_BOX_SCHEMA, 36),
     ("team_box", "team_box_2026-ev-4.json", P.TEAM_BOX_SCHEMA, 2),
     ("game_insights", "game_insights_2026-ev-4.json", P.GAME_INSIGHTS_SCHEMA, 5),
@@ -112,6 +112,20 @@ def test_play_by_play_order_and_shot_details():
     assert shots["shot_on_goal"].null_count() < shots.height  # the 2026 log fills its shot details
     old = P.parse_pll_play_by_play(_load("play_by_play_cannons-redwoods-2021-6-04.json"))
     assert old["shot_on_goal"].null_count() == old.height  # 2021: details are empty objects
+    # the 2021 log writes each of its 23 goals twice ("5" and "5-G"): 305 rows sent, 282 plays
+    assert old.height == 282 and not old["marker_id"].str.ends_with("-G").any()
+
+
+def test_play_by_play_log_faults():
+    """Real rows: 2021 two-pointers sent as 1_PT, and a 2024 log that writes each faceoff a second time."""
+    faults = _load("play_by_play_log_faults.json")
+    sent = faults["two"]["payload"]
+    assert {r["shotType"] for r in sent["items"]} == {"1_PT"}
+    assert set(P.parse_pll_play_by_play(sent)["shot_type"]) == {"2_PT"}
+    log = faults["faceoff"]["payload"]
+    faceoffs = P.parse_pll_play_by_play(log)
+    assert faceoffs.height == len(log["items"]) / 2
+    assert not faceoffs["marker_id"].str.starts_with("faceoff-").any()
 
 
 def test_leaders_are_long_and_ranked():

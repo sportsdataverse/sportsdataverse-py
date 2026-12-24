@@ -89,6 +89,51 @@ frames:
   - name: subbed_out
     type: logical
     description: ''
+  - name: appearances
+    type: integer
+    description: ''
+  - name: sub_ins
+    type: integer
+    description: ''
+  - name: total_goals
+    type: integer
+    description: ''
+  - name: goal_assists
+    type: integer
+    description: ''
+  - name: own_goals
+    type: integer
+    description: ''
+  - name: total_shots
+    type: integer
+    description: ''
+  - name: shots_on_target
+    type: integer
+    description: ''
+  - name: offsides
+    type: integer
+    description: ''
+  - name: fouls_committed
+    type: integer
+    description: ''
+  - name: fouls_suffered
+    type: integer
+    description: ''
+  - name: yellow_cards
+    type: integer
+    description: ''
+  - name: red_cards
+    type: integer
+    description: ''
+  - name: saves
+    type: integer
+    description: ''
+  - name: shots_faced
+    type: integer
+    description: ''
+  - name: goals_conceded
+    type: integer
+    description: ''
 - section: key_events
   columns:
   - name: id
@@ -155,6 +200,12 @@ frames:
     type: character
     description: ''
   - name: athlete_name
+    type: character
+    description: ''
+  - name: athlete2_id
+    type: character
+    description: ''
+  - name: athlete2_name
     type: character
     description: ''
   - name: wallclock
@@ -302,6 +353,12 @@ frames:
   - name: scoring_play
     type: logical
     description: ''
+  - name: event_slug
+    type: character
+    description: ''
+  - name: team_id
+    type: character
+    description: ''
   - name: team_name
     type: character
     description: ''
@@ -309,6 +366,12 @@ frames:
     type: character
     description: ''
   - name: athlete_name
+    type: character
+    description: ''
+  - name: athlete2_id
+    type: character
+    description: ''
+  - name: athlete2_name
     type: character
     description: ''
   - name: field_position_x

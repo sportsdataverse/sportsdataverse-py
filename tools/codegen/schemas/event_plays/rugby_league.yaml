@@ -52,3 +52,12 @@ columns:
 - name: added_clock_display_value
   type: character
   description: ''
+- name: team_id
+  type: integer
+  description: ''
+- name: athlete_id
+  type: integer
+  description: ''
+- name: athlete2_id
+  type: integer
+  description: ''

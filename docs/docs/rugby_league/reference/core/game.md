@@ -353,7 +353,7 @@ Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/rugby-league/leagues/3/events/{event_id}/competitions/{cid}/plays`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/rugby-league/leagues/3/events/604844/competitions/604844/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/rugby-league/leagues/3/events/604844/competitions/604844/plays?limit=1000)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/rugby-league/leagues/3/events/604844/competitions/604844/plays?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/rugby-league/leagues/3/events/604844/competitions/604844/plays?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -361,6 +361,7 @@ Event plays.
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_rugby_league_game_plays-returns}
 
@@ -385,6 +386,9 @@ Event plays.
 | `team_$ref` | String | URL of the ESPN Core API resource for the team the play is attributed to, for the season. |
 | `added_clock_value` | Float64 | Stoppage time in seconds. |
 | `added_clock_display_value` | String | Match minute as ESPN shows it, stoppage time included. |
+| `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
+| `athlete_id` | Int64 | ESPN id of the first player ESPN lists on the play. The order is ESPN's and differs by sport and play type. First come the passer, rusher or kicker (football), the shooter or the player coming in (basketball), the shooter or faceoff winner (hockey), the pitcher (baseball), the scorer, fouler or player coming on (soccer). |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the player who assisted, was fouled or went off (soccer). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
