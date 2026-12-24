@@ -129,7 +129,7 @@ def test_generator_names_each_route_missing_its_union_capture(tmp_path, monkeypa
 
     paths = {
         "/v1/player/kickoff/summary": op("player-kickoff-summary", "kicking_summary", "PlayerReportSummary"),
-        "/v1/player/seasons": op("player-seasons", "seasons", "Seasons"),  # legacy schema is empty
+        "/v1/player/seasons": op("player-seasons", "seasons", "Seasons"),  # legacy snapshot cannot replace a union
     }
     spec = {"paths": {}, "components": {"schemas": {}, "parameters": {}}}
     for path, item in paths.items():

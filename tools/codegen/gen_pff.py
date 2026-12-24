@@ -27,6 +27,7 @@ Run: ``python tools/codegen/gen_pff.py``
 
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -153,8 +154,14 @@ def _report_schema(schemas: dict, ref: str, env_keys: List[str], is_player_detai
 
 
 # These reports have separate routes but the same row definitions as the Developer API.
-# Derive the legacy fields from their own captures before sharing a description key.
+# Derive the legacy fields from their own captures before copying the curated definitions.
 _CAPTURED_PLAYER_REPORTS = ("player_passing_summary", "player_position_pivot", "player_seasons")
+
+
+@lru_cache(maxsize=1)
+def _column_descriptions() -> dict:
+    path = _INPUTS / "tools/codegen/manual_column_descriptions.yaml"
+    return yaml.load(path.read_text(encoding="utf-8"), Loader=getattr(yaml, "CSafeLoader", yaml.SafeLoader))
 
 
 def captured_player_schema(short: str) -> dict:
@@ -170,7 +177,10 @@ def captured_player_schema(short: str) -> dict:
         (c["name"], c["type"]) for c in official["columns"]
     ]:
         raise ValueError(f"pff: {short} no longer matches the Developer API table; review its descriptions")
-    return {"schema": official["schema"], "kind": "dataframe", "columns": columns}
+    descriptions = _column_descriptions()[official["schema"]]
+    for column in columns:
+        column["description"] = descriptions[column["name"]]
+    return {"schema": f"pff_legacy_{short}", "kind": "dataframe", "columns": columns}
 
 
 def build() -> tuple[dict, Dict[str, dict]]:

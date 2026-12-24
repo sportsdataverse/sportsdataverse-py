@@ -222,11 +222,12 @@ def _v1_schema(s1: dict, short: str, target: str, shape: Dict[str, str]) -> Dict
     }
 
 
-def _legacy_empty(rs: str) -> bool:
-    """True when the LEGACY returns-schema ``rs`` documents no columns (its premium.pff.com
-    capture predates role-appropriate players / nested bodies), so pff_api mints its own."""
+def _legacy_reusable(rs: str) -> bool:
+    """Only reuse shared wire schemas. A single legacy player capture cannot replace a /v1 union."""
     doc = yaml.safe_load((ROOT / "tools/codegen/schemas" / f"{rs}.yaml").read_text(encoding="utf-8")) or {}
-    return not (doc.get("frames") if doc.get("kind") == "frames" else doc.get("columns"))
+    if str(doc.get("schema", "")).startswith("pff_legacy_"):
+        return False
+    return bool(doc.get("frames") if doc.get("kind") == "frames" else doc.get("columns"))
 
 
 def _union_bodies(s1: dict, target: str) -> List[dict]:
@@ -337,7 +338,7 @@ def build() -> tuple[dict, Dict[str, dict]]:
             # (player/passing/depth == facet passing_depth rows): reuse that schema
             legacy_rs = f"native/pff/{env}" if (LEGACY_SCHEMAS / f"{env}.yaml").exists() else None
         bodies = _union_bodies(s1, short) if parser and path.startswith("/v1") else []
-        if legacy_rs and not _legacy_empty(legacy_rs):
+        if legacy_rs and _legacy_reusable(legacy_rs):
             ep["returns_schema"] = legacy_rs  # identical wire format / rows -> legacy schema
         elif bodies:
             # Deliberate: ANY parsed /v1 route with a captured union body (and no non-empty legacy
@@ -354,7 +355,7 @@ def build() -> tuple[dict, Dict[str, dict]]:
         elif legacy_rs:
             ep["returns_schema"] = legacy_rs
             if parser:
-                missing.append(short)  # empty legacy schema and no union body to derive one from
+                missing.append(short)  # no reusable legacy schema or union body
         elif path.startswith("/v2"):
             variants, by = None, ""
             if short in ("team_report", "position_report"):

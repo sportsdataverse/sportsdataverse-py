@@ -1,6 +1,6 @@
 columns:
-- description: ''
+- description: A season (starting year) PFF has data for the player in, newest first.
   name: value
   type: integer
 kind: dataframe
-schema: pff_api_player_seasons
+schema: pff_legacy_player_seasons

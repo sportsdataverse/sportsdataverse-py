@@ -1,12 +1,14 @@
 columns:
-- description: ''
+- description: Display position group (e.g. "QB", "WR"); one row per group.
   name: group
   type: character
-- description: ''
+- description: Sort order of the group on PFF's page (0 = first).
   name: group_order
   type: integer
-- description: ''
+- description: 'JSON-encoded list of the group''s alignments, each with its per-week
+    snap counts by snap type (PFF has no group rollup row: group totals are summed
+    from these weeks).'
   name: positions
   type: character
 kind: dataframe
-schema: pff_api_player_position_pivot
+schema: pff_legacy_player_position_pivot

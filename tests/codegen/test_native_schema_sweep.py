@@ -176,6 +176,7 @@ def test_legacy_player_reports_derive_their_documented_columns_from_their_own_ca
     from tools.codegen.gen_pff import captured_player_schema
 
     schema = captured_player_schema(short)
+    assert schema["schema"] == f"pff_legacy_{short}"
     assert schema == yaml.safe_load((NATIVE / "pff" / f"{short}.yaml").read_text(encoding="utf-8"))
     assert schema["columns"]
     for col in schema["columns"]:
