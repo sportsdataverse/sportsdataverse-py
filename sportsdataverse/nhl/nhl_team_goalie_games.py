@@ -31,6 +31,7 @@ from sportsdataverse.nhl.nhl_on_ice import (
     _positions,
     _prepare,
     _summed,
+    _TEAM_BOX,
     _with_all,
 )
 
@@ -41,7 +42,6 @@ __all__ = ["nhl_goalie_games", "nhl_shot_shift_context", "nhl_team_games"]
 
 _ORDER = {"all": 0, **{s: i + 1 for i, s in enumerate(SITUATIONS)}}
 _MIRROR = {"5v4": "4v5", "4v5": "5v4"}
-_TEAM_BOX = ("hits", "takeaways", "giveaways", "defensive_zone_giveaways", "faceoffs_won", "blocks", "penalties_taken", "penalty_minutes")  # fmt: skip
 _GOALIE_BOX = ("penalties_taken", "penalty_minutes")
 #: Seconds in a period, regulation and playoff overtime alike.
 _PERIOD = 1200

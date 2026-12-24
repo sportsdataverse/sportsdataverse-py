@@ -40,7 +40,8 @@ def _shot(shots: pl.DataFrame, game_id: int, event_id: int) -> dict:
 
 
 def _reference(pbp: pl.DataFrame) -> dict[tuple[int, int], tuple]:
-    """Outcome, rebound flag and flurry-adjusted xG of every unblocked shot, one row at a time."""
+    """Every unblocked shot, one row at a time: how it ended, whether it was a rebound, its flurry-adjusted xG, the
+    seconds to the next play and the xG of the rebound it left."""
     out = {}
     for (_, _), g in pbp.filter(pl.col("period_type") != "SHOOTOUT").group_by(["game_id", "period"]):
         rows = g.to_dicts()
@@ -86,17 +87,18 @@ def _reference(pbp: pl.DataFrame) -> dict[tuple[int, int], tuple]:
                 )
                 here = place is not None and place * r["side"] > 25 and not changed
                 outcome = "in_zone" if here else "out_of_zone"
+            left = after["xg"] if outcome == "rebound" else 0
             if r["xg"] is None:  # the published xG skips a few shots: not in a flurry, but can end one
                 if r["x_fixed"] is not None and flurry_side is not None and r["x_fixed"] * flurry_side < 25:
                     flurry_side = None
-                out[(r["game_id"], r["event_id"])] = (outcome, rebound, None)
+                out[(r["game_id"], r["event_id"])] = (outcome, rebound, None, gap, left)
                 continue
             if flurry_side != r["side"] or r["ps"]:
                 alive = 1.0
             value = r["xg"] * alive
             alive *= 1 - r["xg"]
             flurry_side = None if r["event_type"] == "GOAL" or r["ps"] else r["side"]
-            out[(r["game_id"], r["event_id"])] = (outcome, rebound, value)
+            out[(r["game_id"], r["event_id"])] = (outcome, rebound, value, gap, left)
     return out
 
 
@@ -105,9 +107,11 @@ def test_every_shot_matches_the_row_by_row_reference(pbp: pl.DataFrame, shots: p
     got = shots.filter("is_unblocked")
     assert got.height == len(want) == 393
     for r in got.iter_rows(named=True):
-        outcome, rebound, value = want[(r["game_id"], r["event_id"])]
+        outcome, rebound, value, gap, left = want[(r["game_id"], r["event_id"])]
         assert (r["outcome"], r["is_rebound"]) == (outcome, rebound), r
         assert r["flurry_adjusted_xg"] == (None if value is None else pytest.approx(value)), r
+        assert (r["seconds_until_next_event"], r["rebound_xg_generated"]) == (gap, left), r
+    assert got["rebound_xg_generated"].sum() > 1
     # every kind of ending is in these games
     assert set(got["outcome"]) == {"goal", "rebound", "frozen", "stopped", "in_zone", "out_of_zone"}
 
@@ -175,6 +179,15 @@ def test_created_xg_moves_credit_to_the_shot_that_made_the_rebound(pbp: pl.DataF
     made = nhl_shot_value(pbp.with_columns(x_rebound=pl.lit(0.1)), xg_scored=True).filter("is_unblocked")
     want = pl.when("is_rebound").then(0.0).otherwise(pl.col("xg")) + 0.1 * REBOUND_XG
     np.testing.assert_allclose(made["created_xg"], made.select(want).to_series())
+    # the adjusted versions are weighted as xG itself is, and a shot late in a flurry counts for less
+    scored = made.filter(pl.col("xg") > 0)
+    weight = scored["score_venue_adjusted_xg"] / scored["xg"]
+    np.testing.assert_allclose(scored["score_venue_adjusted_created_xg"], scored["created_xg"] * weight)
+    late = scored["flurry_adjusted_xg"] / scored["xg"]
+    np.testing.assert_allclose(
+        scored["flurry_score_venue_adjusted_created_xg"], scored["score_venue_adjusted_created_xg"] * late
+    )
+    assert weight.n_unique() > 3 and late.min() < 0.95
 
 
 def test_summary_adds_up_and_keeps_missing_chances_missing(shots: pl.DataFrame) -> None:

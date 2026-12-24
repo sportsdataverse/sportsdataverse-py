@@ -69,6 +69,7 @@ from sportsdataverse.nhl.nhl_player_impact_constants import (
 from sportsdataverse.nhl.nhl_xg import *
 from sportsdataverse.nhl.nhl_shot_quality import *
 from sportsdataverse.nhl.nhl_shot_value import *
+from sportsdataverse.nhl.nhl_arena import *
 from sportsdataverse.nhl.nhl_on_ice import *
 from sportsdataverse.nhl.nhl_team_goalie_games import *
 from sportsdataverse.nhl.nhl_gsax import *

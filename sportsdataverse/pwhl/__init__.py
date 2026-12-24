@@ -8,6 +8,7 @@ from sportsdataverse.pwhl.pwhl_analytics import pwhl_game_corsi, pwhl_game_shift
 from sportsdataverse.pwhl.pwhl_loaders import *
 from sportsdataverse.pwhl.pwhl_loaders_extra import *
 from sportsdataverse.pwhl.pwhl_player_impact import (
+    pwhl_arena_adjusted_shots,
     pwhl_goalie_games,
     pwhl_goalie_gsax,
     pwhl_line_games,
@@ -77,6 +78,7 @@ __all__ = [
     "pwhl_skater_war",
     "pwhl_shot_value",
     "pwhl_shooting_talent",
+    "pwhl_arena_adjusted_shots",
     "pwhl_skater_games",
     "pwhl_line_games",
     "pwhl_team_games",

@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any
 import polars as pl
 
 from sportsdataverse._codegen_runtime import cli_warn
+from sportsdataverse.nhl.nhl_arena import nhl_arena_adjusted_shots
 from sportsdataverse.nhl.nhl_gsax import nhl_goalie_gsax
 from sportsdataverse.nhl.nhl_on_ice import nhl_line_games, nhl_skater_games
 from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
@@ -49,6 +50,7 @@ if TYPE_CHECKING:
     import pandas as pd
 
 __all__ = [
+    "pwhl_arena_adjusted_shots",
     "pwhl_goalie_games",
     "pwhl_goalie_gsax",
     "pwhl_line_games",
@@ -396,6 +398,39 @@ def pwhl_shot_value(
     return nhl_shot_value(
         plays, xg_scored=adapted, model_dir=model_dir, league="pwhl", return_as_pandas=return_as_pandas
     )
+
+
+def pwhl_arena_adjusted_shots(
+    pbp: pl.DataFrame, *, xg_model: Any = None, return_as_pandas: bool = False
+) -> pl.DataFrame | pd.DataFrame:
+    """PWHL shot locations with each arena's recording habit taken out -- shim over :func:`nhl_arena_adjusted_shots`.
+
+    In 2024-25 some rinks recorded shots 3.5 feet nearer the net, or farther from it, than the same teams' road games.
+    In 2025-26 the rinks agree to within chance, and nothing is changed.
+
+    Args:
+        pbp: a ``load_pwhl_pbp`` frame, whole seasons.
+        xg_model: a fitted ``PwhlCoordXGModel``; it doesn't change the locations, only saves fitting one on ``pbp``.
+        return_as_pandas: return a pandas DataFrame instead of polars.
+
+    Returns:
+        polars.DataFrame: the schema of :func:`nhl_arena_adjusted_shots`, one row per shot on goal. ``event_id`` is
+        the one :func:`pwhl_shot_value` gives the same plays.
+
+    Raises:
+        ValueError: ``pbp`` is not a HockeyTech frame, or a column the calculation needs is missing.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.pwhl import load_pwhl_pbp, pwhl_arena_adjusted_shots
+            shots = pwhl_arena_adjusted_shots(load_pwhl_pbp(2025))
+
+        Pipeline next step (one line)::
+
+            shots.with_columns(moved=pl.col("arena_adjusted_distance") - pl.col("distance")).describe()
+    """
+    return nhl_arena_adjusted_shots(adapt_pwhl_pbp(pbp, xg_model=xg_model), return_as_pandas=return_as_pandas)
 
 
 def pwhl_shooting_talent(

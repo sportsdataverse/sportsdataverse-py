@@ -167,6 +167,37 @@ def test_line_time_is_the_seconds_its_players_share(games: pl.DataFrame, pbp, sh
     assert j["ice_time"].sum() / j["ice_time_5v5"].sum() > 0.9
 
 
+def test_line_counts_match_a_recount_from_the_players_on_each_play(pbp, shots, positions) -> None:
+    """Hits, giveaways and faceoffs won at 5v5, counted from the skaters the plays themselves list."""
+    lines = nhl_line_games(pbp, shots, positions)
+    pos = {i: "D" if "D" in p else p for i, p in positions.iter_rows()}
+    kinds = {"HIT": "hits", "TAKEAWAY": "takeaways", "GIVEAWAY": "giveaways", "FACEOFF": "faceoffs_won"}
+    plays = pbp.filter(pl.col("event_type").is_in(list(kinds)) & (pl.col("strength_state") == "5v5"))
+    want: dict[tuple, int] = {}
+    for r in plays.iter_rows(named=True):
+        for side in ("home", "away"):
+            on = sorted({r[f"{side}_on_{i}_id"] for i in range(1, 8)} - {None})
+            skaters = [i for i in on if pos.get(i) != "G"]
+            back = [i for i in skaters if pos.get(i) == "D"]
+            front = [i for i in skaters if i not in back]
+            way = "for" if r["event_team_abbr"] == r[f"{side}_abbr"] else "against"
+            for unit, size in ((front, 3), (back, 2)):
+                if len(unit) == size:
+                    key = (r["game_id"], "-".join(map(str, unit)), f"on_{way}_{kinds[r['event_type']]}")
+                    want[key] = want.get(key, 0) + 1
+    columns = [f"on_{w}_{k}" for w in ("for", "against") for k in kinds.values()]
+    got = {(g, u, c): n for g, u, c, n in lines.unpivot(columns, index=["game_id", "unit_ids"]).iter_rows() if n}
+    assert len(want) > 500
+    assert got == want
+
+
+def test_the_ice_time_rank_restarts_for_each_teams_lines_and_pairs(pbp, shots, positions) -> None:
+    lines = nhl_line_games(pbp, shots, positions)
+    for _, g in lines.group_by("game_id", "team_abbr", "line_type"):
+        times = g["ice_time"].to_list()
+        assert g["ice_time_rank"].to_list() == [1 + sum(t > mine for t in times) for mine in times]
+
+
 def test_totals_sum_games_and_take_shares(games: pl.DataFrame) -> None:
     tot = nhl_skater_totals(games)
     who = tot.filter(pl.col("situation") == "5v5").row(0, named=True)

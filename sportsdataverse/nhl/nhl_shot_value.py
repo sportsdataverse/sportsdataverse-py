@@ -96,6 +96,7 @@ _SHOT_SCHEMA: dict[str, pl.DataType] = {
     "danger": pl.Utf8(),
     "is_rebound": pl.Boolean(),
     "outcome": pl.Utf8(),
+    "seconds_until_next_event": pl.Int64(),
     "flurry_id": pl.Int64(),
     "flurry_adjusted_xg": pl.Float64(),
     "attempt_weight": pl.Float64(),
@@ -104,7 +105,12 @@ _SHOT_SCHEMA: dict[str, pl.DataType] = {
     "flurry_score_venue_adjusted_xg": pl.Float64(),
     **{c: pl.Float64() for c in _CHANCES},
     "created_xg": pl.Float64(),
+    "score_venue_adjusted_created_xg": pl.Float64(),
+    "flurry_score_venue_adjusted_created_xg": pl.Float64(),
+    "rebound_xg_generated": pl.Float64(),
 }
+#: Credit for making rebounds instead of finishing them. Null when the plays carry no rebound chances.
+_CREATED = ("created_xg", "score_venue_adjusted_created_xg", "flurry_score_venue_adjusted_created_xg")
 _REQUIRED = (
     "game_id", "event_id", "season", "period", "period_type", "game_seconds", "event_type", "event_team_abbr",
     "home_abbr", "away_abbr", "x_fixed", "home_skaters", "away_skaters", "strength_state", "empty_net",
@@ -118,7 +124,10 @@ def _as_play() -> pl.Expr:
 
 
 def _outcomes(p: pl.DataFrame) -> pl.DataFrame:
-    """``rid`` and ``outcome`` of every unblocked shot: what the next play says happened to the puck."""
+    """What the next play says happened to the puck, per unblocked shot.
+
+    ``rid``, ``outcome``, ``seconds_until_next_event`` and ``rebound_xg_generated`` (the xG of the rebound it left).
+    """
     g = ["game_id", "period"]
     own = pl.when(pl.col("event_team_abbr") == pl.col("home_abbr")).then(1.0).otherwise(-1.0)
     plays = p.with_columns(_chg=(pl.col("event_type") == "CHANGE").cum_sum().over("game_id")).filter(
@@ -127,6 +136,7 @@ def _outcomes(p: pl.DataFrame) -> pl.DataFrame:
     plays = plays.with_columns(
         _nt=_as_play().shift(-1).over(g),
         _nteam=pl.col("event_team_abbr").shift(-1).over(g),
+        _nxg=pl.col("xg").shift(-1).over(g),
         _ndt=(pl.col("game_seconds").shift(-1).over(g) - pl.col("game_seconds")),
         _nr=pl.col("reason").shift(-1).over(g).fill_null(""),
         _nchg=pl.col("_chg").shift(-1).over(g) - pl.col("_chg"),
@@ -151,7 +161,11 @@ def _outcomes(p: pl.DataFrame) -> pl.DataFrame:
         .then(pl.lit("in_zone"))
         .otherwise(pl.lit("out_of_zone"))
     )
-    return plays.filter(pl.col("event_type").is_in(_UNBLOCKED)).select("rid", outcome=outcome)
+    shots = plays.filter(pl.col("event_type").is_in(_UNBLOCKED))
+    return shots.select("rid", "_nxg", outcome=outcome, seconds_until_next_event="_ndt").select(
+        pl.all().exclude("_nxg"),
+        rebound_xg_generated=pl.when(pl.col("outcome") == "rebound").then("_nxg").otherwise(0.0),
+    )
 
 
 def _flurries(p: pl.DataFrame) -> pl.DataFrame:
@@ -218,7 +232,10 @@ def nhl_shot_value(
     * ``x_rebound`` to ``x_on_goal`` are the chances of those outcomes before the shot, carried over from
       ``nhl_shot_quality``. ``created_xg`` uses them to credit the player who earns a rebound instead of the
       one who taps it in: a rebound shot counts 0, and every shot adds its chance of a rebound times what the
-      average rebound is worth. All seven are null when ``pbp`` was scored any other way.
+      average rebound is worth. All of them, and the two adjusted versions of ``created_xg``, are null when
+      ``pbp`` was scored any other way.
+    * ``rebound_xg_generated`` is the xG of the rebound the shot really left, 0 when it left none.
+    * ``seconds_until_next_event`` runs to the next play; line changes and delayed-penalty signals don't count.
 
     Shootouts are left out. A penalty shot is its own flurry and never a rebound. A blocked shot has no xG and only the
     attempt columns.
@@ -333,6 +350,10 @@ def _values(p: pl.DataFrame, s: pl.DataFrame) -> pl.DataFrame:
             flurry_score_venue_adjusted_xg=pl.col("flurry_adjusted_xg") * pl.col("_xw"),
             created_xg=pl.when("is_rebound").then(0.0).otherwise(pl.col("xg")) + pl.col("x_rebound") * REBOUND_XG,
         )
+        .with_columns(score_venue_adjusted_created_xg=pl.col("created_xg") * pl.col("_xw"))
+        .with_columns(
+            flurry_score_venue_adjusted_created_xg=pl.col("score_venue_adjusted_created_xg") * pl.col("unscored")
+        )
         .sort("rid")
         .select([pl.col(c).cast(t) for c, t in _SHOT_SCHEMA.items()])
     )
@@ -384,7 +405,7 @@ def nhl_shot_value_summary(
     missing = [k for k in keys if k not in shots.columns]
     if not keys or missing:
         raise ValueError(f"by must name one or more columns of the shots frame, not {missing}")
-    summed = [k for k in keys if k in ("xg", "flurry_adjusted_xg", "score_venue_adjusted_xg", "flurry_score_venue_adjusted_xg", "created_xg", *_CHANCES)]  # fmt: skip
+    summed = [k for k in keys if k in ("xg", "flurry_adjusted_xg", "score_venue_adjusted_xg", "flurry_score_venue_adjusted_xg", "rebound_xg_generated", *_CREATED, *_CHANCES)]  # fmt: skip
     if summed:
         raise ValueError(f"{summed} is what gets summed: group by who, where or when instead")
     xg, un = pl.col("xg"), pl.col("is_unblocked")
@@ -416,10 +437,11 @@ def nhl_shot_value_summary(
             _count(pl.col("is_rebound")).alias("rebound_shots"),
             _count(pl.col("is_rebound") & pl.col("is_goal")).alias("rebound_goals"),
             xg.filter(pl.col("is_rebound")).sum().alias("rebound_xg"),
+            pl.col("rebound_xg_generated").sum(),
             *bands,
             *outcomes,
             # all null means the plays carry no chances; a sum of nulls would read as 0
-            *[pl.when(pl.col(c).count() > 0).then(pl.col(c).sum()).alias(c) for c in (*_CHANCES, "created_xg")],
+            *[pl.when(pl.col(c).count() > 0).then(pl.col(c).sum()).alias(c) for c in (*_CHANCES, *_CREATED)],
         )
         .sort("xg", *keys, descending=[True, *[False] * len(keys)])
     )

@@ -14,7 +14,7 @@ column by column; the numbers are computed here from the league's play-by-play a
 
 from __future__ import annotations
 
-from itertools import groupby
+from itertools import groupby, product
 from typing import TYPE_CHECKING, Any
 from collections.abc import Iterable, Sequence
 
@@ -305,32 +305,35 @@ def _charted_nets(p: pl.DataFrame, charts: dict[int, _Chart]) -> pl.DataFrame:
     ).drop(list(rows))  # fmt: skip
 
 
+def _present(here: pl.DataFrame, charts: dict[int, _Chart] | None) -> pl.DataFrame:
+    """``ids_home`` / ``ids_away``: the skaters on the ice at each play of ``here``, in its row order.
+
+    The play's own columns say so. Without them it is the chart's second before the play, since a line change logged at
+    the play's own second came after it; a faceoff is the other way round, taken by the players who just came on.
+    """
+    if any(c in here.columns for _, c in _ON_ICE):
+        lists = {
+            f"ids_{s}": pl.concat_list([pl.col(c).cast(pl.Int64) for t, c in _ON_ICE if t == s and c in here.columns])
+            for s in ("home", "away")
+        }
+        return here.select(**{n: e.list.drop_nulls() for n, e in lists.items()})
+    found: list[dict[str, list[int]]] = []
+    for g, t, kind in here.select("game_id", "game_seconds", "event_type").iter_rows():
+        c = (charts or {}).get(g)
+        if c is None or t is None:
+            found.append({"ids_home": [], "ids_away": []})
+        else:
+            last = c.on.shape[1] - 1
+            found.append(_second(c, min(t, last - 1) if kind == "FACEOFF" else max(min(t, last) - 1, 0)))
+    return pl.DataFrame(found, schema={"ids_home": pl.List(pl.Int64()), "ids_away": pl.List(pl.Int64())})
+
+
 def _attempts(p: pl.DataFrame, shots: pl.DataFrame, charts: dict[int, _Chart] | None) -> pl.DataFrame:
     """``shots`` with each side's situation and the lists of who was on the ice (``ids_home`` / ``ids_away``)."""
     key = ["game_id", "event_id"]
-    cols = [c for _, c in _ON_ICE if c in p.columns]
     here = p.filter(pl.col("event_type").is_in(["SHOT", "MISSED_SHOT", "GOAL", "BLOCKED_SHOT"]))
     here = here.unique(key, keep="first", maintain_order=True)
-    if cols:
-        lists = {
-            f"ids_{s}": pl.concat_list([pl.col(c).cast(pl.Int64) for t, c in _ON_ICE if t == s and c in cols]).list.drop_nulls()
-            for s in ("home", "away")
-        }  # fmt: skip
-        on = here.select(*key, "home_skaters", "away_skaters", _nets=_both_nets(p), **lists)
-    else:
-        # the chart's second before the shot: a line change logged at the shot's own second came after it
-        found: list[dict[str, Any]] = []
-        for g, e, t in here.select("game_id", "event_id", "game_seconds").iter_rows():
-            c = (charts or {}).get(g)
-            who = {"ids_home": [], "ids_away": []} if c is None else _second(c, max(min(t, c.on.shape[1] - 1) - 1, 0))
-            found.append({"game_id": g, "event_id": e, **who})
-        ids = pl.List(pl.Int64())
-        on = here.select(*key, "home_skaters", "away_skaters", _nets=_both_nets(p)).join(
-            pl.DataFrame(
-                found, schema={"game_id": pl.Int64(), "event_id": pl.Int64(), "ids_home": ids, "ids_away": ids}
-            ),
-            on=key,
-        )
+    on = here.select(*key, "home_skaters", "away_skaters", _nets=_both_nets(p)).hstack(_present(here, charts))
     # a penalty shot is the shooter against the goalie, whatever strength the feed names around it
     named = [pl.lit(None, dtype=pl.Utf8).alias("secondary_type")] if "secondary_type" not in here.columns else []
     alone = here.with_columns(named).filter(_penalty_shot()).select(*key, _ps=pl.lit(True))
@@ -410,8 +413,11 @@ def _zone(x: float | None, home: bool) -> int:
     return 0 if x > _BLUE_LINE_X else 1 if x < -_BLUE_LINE_X else 2
 
 
-def _box(p: pl.DataFrame, by: str = "player_id") -> pl.DataFrame:
-    """Per player (or, with ``by="home"``, side), game and situation: the counts that come from the play itself."""
+def _box_events(p: pl.DataFrame) -> tuple[list[str], pl.DataFrame]:
+    """The names of the counts that come from the play itself, and one row for every time a play adds to one.
+
+    ``_row`` is the play's place in ``p``, ``home`` the side the count belongs to and ``situation`` that side's.
+    """
     has = p.columns
     one, two, three = (pl.col(f"event_player_{i}_id") for i in (1, 2, 3))
     kind, minutes = pl.col("event_type"), pl.col("penalty_minutes")
@@ -451,7 +457,7 @@ def _box(p: pl.DataFrame, by: str = "player_id") -> pl.DataFrame:
         for s in ("home", "away")
     }
     nets = nets | delayed["home"] | delayed["away"]
-    p = p.with_columns(
+    p = p.with_row_index("_row").with_columns(
         _nets=nets, **{f"_{s}": pl.when(d).then(5).otherwise(f"{s}_skaters") for s, d in delayed.items()}
     )
     rows = []
@@ -460,6 +466,7 @@ def _box(p: pl.DataFrame, by: str = "player_id") -> pl.DataFrame:
         own, other = pl.when(home).then("_home").otherwise("_away"), pl.when(home).then("_away").otherwise("_home")
         rows.append(
             p.filter(keep).select(
+                "_row",
                 "game_id",
                 player_id=who.cast(pl.Int64),
                 home=home,
@@ -468,14 +475,23 @@ def _box(p: pl.DataFrame, by: str = "player_id") -> pl.DataFrame:
                 n=amount.cast(pl.Int64, strict=False),
             )
         )
-    long = _with_all(pl.concat(rows).filter(pl.col(by).is_not_null()))
-    names = [n for n, *_ in parts]
-    return long.group_by(["game_id", by, "situation"]).agg(
-        [pl.col("n").filter(pl.col("stat") == n).sum().cast(pl.Int64).alias(n) for n in names]
-    )
+    return [n for n, *_ in parts], pl.concat(rows)
+
+
+def _counted(names: Sequence[str], prefix: str = "") -> list[pl.Expr]:
+    return [pl.col("n").filter(pl.col("stat") == n).sum().cast(pl.Int64).alias(prefix + n) for n in names]
+
+
+def _box(p: pl.DataFrame, by: str = "player_id") -> pl.DataFrame:
+    """Per player (or, with ``by="home"``, side), game and situation: the counts that come from the play itself."""
+    names, events = _box_events(p)
+    long = _with_all(events.filter(pl.col(by).is_not_null()))
+    return long.group_by(["game_id", by, "situation"]).agg(_counted(names))
 
 
 _BOX = ("hits", "takeaways", "giveaways", "defensive_zone_giveaways", "faceoffs_won", "faceoffs_lost", "primary_assists", "secondary_assists", "blocks", "penalties_taken", "penalties_drawn", "penalty_minutes", "penalty_minutes_drawn")  # fmt: skip
+#: The counts a side has as a side: the ones about the other team's half of the same play say nothing new.
+_TEAM_BOX = ("hits", "takeaways", "giveaways", "defensive_zone_giveaways", "faceoffs_won", "blocks", "penalties_taken", "penalty_minutes")  # fmt: skip
 
 
 def nhl_skater_games(
@@ -759,6 +775,58 @@ def nhl_skater_totals(
     return _as_pandas(out) if return_as_pandas else out
 
 
+_LINES = (("F", 3, "line"), ("D", 2, "pair"))
+
+
+def _line_ice(charts: Any, pos: dict[int, str]) -> tuple[pl.DataFrame, dict[int, _Chart]]:
+    """Seconds every trio and pair played together at 5v5 per game, and the charts they came from."""
+    kept: dict[int, _Chart] = {}
+    rows: list[tuple] = []
+    for g, c in charts:
+        kept[g] = c
+        ids = np.array(c.players, dtype=np.int64)
+        kind = np.array([pos.get(i, "F") for i in c.players])
+        for h, (want, size, name) in product((True, False), _LINES):
+            who = np.flatnonzero((c.home == h) & ~c.goalie & (kind == want))
+            on = c.on[who][:, c.masks[h]["5v5"]]
+            on = on[:, on.sum(0) == size]
+            if not on.shape[1]:
+                continue
+            sets, seconds = np.unique(on, axis=1, return_counts=True)
+            rows += [(g, "-".join(map(str, ids[who[u]])), name, h, int(n)) for u, n in zip(sets.T, seconds)]
+    schema = {"game_id": pl.Int64(), "unit_ids": pl.Utf8(), "line_type": pl.Utf8(), "home": pl.Boolean(), "ice_time": pl.Int64()}  # fmt: skip
+    return pl.DataFrame(rows, schema=schema, orient="row"), kept
+
+
+def _units(column: str, pos: dict[int, str]) -> pl.Expr:
+    """The trio and the pair in one on-ice list, as ``unit_ids`` strings."""
+
+    def one(who: pl.Series | list[int]) -> list[str]:
+        found = []
+        for want, size, _ in _LINES:
+            ids = sorted(i for i in who if pos.get(i, "F") == want)
+            if len(ids) == size:
+                found.append("-".join(map(str, ids)))
+        return found
+
+    return pl.col(column).map_elements(one, return_dtype=pl.List(pl.Utf8))
+
+
+def _line_box(p: pl.DataFrame, charts: dict[int, _Chart], pos: dict[int, str]) -> pl.DataFrame:
+    """Hits, giveaways, faceoffs won and the like by and against every trio and pair on the ice at 5v5, per game."""
+    events = _box_events(p)[1].filter((pl.col("situation") == "5v5") & pl.col("stat").is_in(_TEAM_BOX))
+    plays = p.with_row_index("_row").join(events.select("_row").unique(), on="_row", how="semi")
+    who = plays.select("_row").hstack(_present(plays, charts))
+    who = who.with_columns(home_units=_units("ids_home", pos), away_units=_units("ids_away", pos))
+    events = events.join(who.select("_row", "home_units", "away_units"), on="_row")
+    sides = []
+    for d, mine in (("for", pl.col("home")), ("against", pl.col("home").not_())):
+        f = events.with_columns(unit_ids=pl.when(mine).then("home_units").otherwise("away_units"))
+        f = f.explode("unit_ids", empty_as_null=True).filter(pl.col("unit_ids").is_not_null())
+        sides.append(f.group_by("game_id", "unit_ids").agg(_counted(_TEAM_BOX, f"on_{d}_")))
+    return sides[0].join(sides[1], on=["game_id", "unit_ids"], how="full", coalesce=True)
+
+
 def nhl_line_games(
     pbp: pl.DataFrame,
     shots: pl.DataFrame,
@@ -784,7 +852,12 @@ def nhl_line_games(
 
     Returns:
         polars.DataFrame: one row per line and game, most ice time first. ``unit_ids`` is the players' ids in
-        ascending order joined by ``-``; ``line_type`` is ``line`` or ``pair``.
+        ascending order joined by ``-``; ``line_type`` is ``line`` or ``pair``. ``ice_time_rank`` is 1 for the
+        team's most used line (or pair) of the game. Every line that shared a second has a row; MoneyPuck
+        counts and ranks only those with about 15 seconds, so filter ``ice_time >= 15`` first to compare
+        with its lines. ``on_for_*`` / ``on_against_*`` hold every column of
+        :func:`nhl_shot_value_summary` plus each side's hits, takeaways, giveaways, faceoffs won, blocks and
+        penalties while the line was on.
 
     Raises:
         ValueError: ``pbp`` or ``shifts`` lacks a column the calculation needs.
@@ -802,42 +875,12 @@ def nhl_line_games(
     keeper = place.filter(pl.col("pos") == "G").select("player_id")
     goalies = pl.concat([goalies, changes.select("game_id").unique().join(keeper, how="cross")]).unique()
     pos = dict(place.iter_rows())
-    charts: dict[int, _Chart] = {}
-    rows: list[tuple] = []
-    for g, c in _charts(p, changes, goalies):
-        charts[g] = c
-        ids = np.array(c.players, dtype=np.int64)
-        kind = np.array([pos.get(i, "F") for i in c.players])
-        for h in (True, False):
-            for want, size, name in (("F", 3, "line"), ("D", 2, "pair")):
-                who = np.flatnonzero((c.home == h) & ~c.goalie & (kind == want))
-                on = c.on[who][:, c.masks[h]["5v5"]]
-                on = on[:, on.sum(0) == size]
-                if not on.shape[1]:
-                    continue
-                sets, seconds = np.unique(on, axis=1, return_counts=True)
-                rows += [
-                    (g, "-".join(map(str, ids[who[u]])), name, h, int(n)) for u, n in zip(sets.T, seconds)
-                ]  # fmt: skip
-    schema = {"game_id": pl.Int64(), "unit_ids": pl.Utf8(), "line_type": pl.Utf8(), "home": pl.Boolean(), "ice_time": pl.Int64()}  # fmt: skip
-    out = pl.DataFrame(rows, schema=schema, orient="row")
-
-    def lines(side: str) -> pl.Expr:
-        """The trio and the pair in one on-ice list, as ``unit_ids`` strings."""
-
-        def one(who: pl.Series | list[int]) -> list[str]:
-            found = []
-            for want, size in (("F", 3), ("D", 2)):
-                ids = sorted(i for i in who if pos.get(i, "F") == want)
-                if len(ids) == size:
-                    found.append("-".join(map(str, ids)))
-            return found
-
-        return pl.col(f"ids_{side}").map_elements(one, return_dtype=pl.List(pl.Utf8))
-
-    a = _attempts(_charted_nets(p, charts), shots, charts).filter(pl.col("sit_for") == "5v5")
-    a = a.with_columns(line_for=lines("for"), line_against=lines("against"))
+    out, charts = _line_ice(_charts(p, changes, goalies), pos)
+    p = _charted_nets(p, charts)
+    a = _attempts(p, shots, charts).filter(pl.col("sit_for") == "5v5")
+    a = a.with_columns(line_for=_units("ids_for", pos), line_against=_units("ids_against", pos))
     on = _on_ice(a, "line").filter(pl.col("situation") == "5v5").drop("situation")
+    on = on.join(_line_box(p, charts, pos), on=["game_id", "unit_ids"], how="full", coalesce=True)
     info = p.group_by("game_id").agg(pl.col("season", "home_abbr", "away_abbr").drop_nulls().first())
     out = (
         out.join(on, on=["game_id", "unit_ids"], how="left")
@@ -846,11 +889,16 @@ def nhl_line_games(
             team_abbr=pl.when("home").then("home_abbr").otherwise("away_abbr"),
             opponent_abbr=pl.when("home").then("away_abbr").otherwise("home_abbr"),
             is_home=pl.col("home"),
+            ice_time_rank=pl.col("ice_time")
+            .rank("min", descending=True)
+            .over("game_id", "home", "line_type")
+            .cast(pl.Int64),
         )
     )
     value = [c for c in out.columns if c.startswith("on_")]
     carried = {c: out[c].null_count() < out.height for c in value if "_x_" in c or c.endswith("created_xg")}
     out = out.with_columns([pl.col(c).fill_null(0) for c in value if carried.get(c, True)])
-    lead = ["season", "game_id", "team_abbr", "opponent_abbr", "is_home", "line_type", "unit_ids", "ice_time"]
+    lead = ["season", "game_id", "team_abbr", "opponent_abbr", "is_home", "line_type", "unit_ids"]
+    lead += ["ice_time", "ice_time_rank"]
     out = out.select(*lead, *value).sort("ice_time", "game_id", "unit_ids", descending=[True, False, False])
     return _as_pandas(out) if return_as_pandas else out

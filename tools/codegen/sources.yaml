@@ -1225,6 +1225,7 @@ categories:
       - sportsdataverse.nhl.nhl_team_goalie_games
       - sportsdataverse.nhl.nhl_shot_quality
       - sportsdataverse.nhl.nhl_shot_value
+      - sportsdataverse.nhl.nhl_arena
       - sportsdataverse.mbb.mbb_shot_quality
       - sportsdataverse.mbb.mbb_shooter_talent
       - sportsdataverse.cfb.cfb_roster_talent
