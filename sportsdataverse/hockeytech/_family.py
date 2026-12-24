@@ -88,7 +88,8 @@ def _table_docs(league: str, name: str) -> dict[str, str]:
         ),
         "shooter_games": (
             f"What each {name} shooter did in each game, from the shots of ``{league}_shot_value``.\n\n"
-            "A skater without a shot on goal has no row, and there is no ice time: the feed has no shift charts.",
+            "A skater without a shot on goal or a penalty shot has no row, and there is no ice time: the feed has no\n"
+            "shift charts.",
             f"One row per shooter and game: {_VALUE}.",
             "group_by('player_id').agg(pl.col('goals', 'xg').sum())",
         ),

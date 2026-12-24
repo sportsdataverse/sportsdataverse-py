@@ -89,7 +89,9 @@ def fetch(args: argparse.Namespace) -> None:
                     time.sleep(1)
                     query = {"game_id": game["game_id"], "league_id": ""}
                     answer = hockeytech_api(league, "statviewfeed", "gameCenterPlayByPlay", query)
-                    saved.write_bytes(gzip.compress(json.dumps(answer).encode()))
+                    part = saved.with_suffix(".part")  # a write cut short must not pass for a saved game
+                    part.write_bytes(gzip.compress(json.dumps(answer).encode()))
+                    part.replace(saved)
                 plays = game_plays(json.loads(gzip.decompress(saved.read_bytes())), game, league)
                 if plays.height:
                     frames.append(plays)

@@ -424,7 +424,8 @@ One row per game: `game_id`, `game_date`, `game_status`, `home_team` / `home_tea
 
 What each QMJHL shooter did in each game, from the shots of `qmjhl_shot_value`.
 
-A skater without a shot on goal has no row, and there is no ice time: the feed has no shift charts.
+A skater without a shot on goal or a penalty shot has no row, and there is no ice time: the feed has no
+shift charts.
 
 **Parameters**
 
