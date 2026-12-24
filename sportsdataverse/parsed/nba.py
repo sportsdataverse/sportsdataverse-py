@@ -203,6 +203,7 @@ from sportsdataverse.nba import calculate_nba_team_stats as calculate_nba_team_s
 from sportsdataverse.nba import calibrate_pts_per_win as calibrate_pts_per_win  # noqa: F401
 from sportsdataverse.nba import calibrate_replacement_level as calibrate_replacement_level  # noqa: F401
 from sportsdataverse.nba import career_rapm_target as career_rapm_target  # noqa: F401
+from sportsdataverse.nba import center_current_impact as center_current_impact  # noqa: F401
 from sportsdataverse.nba import clutch_delta as clutch_delta  # noqa: F401
 from sportsdataverse.nba import compile_nba_season as compile_nba_season  # noqa: F401
 from sportsdataverse.nba import current_impact_prior as current_impact_prior  # noqa: F401
@@ -621,6 +622,7 @@ __all__ = [
     "calibrate_pts_per_win",
     "calibrate_replacement_level",
     "career_rapm_target",
+    "center_current_impact",
     "clutch_delta",
     "compile_nba_season",
     "current_impact_prior",
