@@ -1,0 +1,25 @@
+league,metric,published,candidate,holdout_r,decision
+nba,o_rapm,1700,,,unsupported
+nba,d_rapm,1600,,,unsupported
+nba,rapm,3100,,,unsupported
+nba,ospm,1700,480,0.5937495371715261,review
+nba,dspm,1600,500,0.7075241613063422,review
+nba,spm,3100,1100,0.5828351977100154,review
+nba,obpm,1700,740,0.51006616484459,review
+nba,dbpm,1600,370,0.5557948430286915,review
+nba,bpm,3100,1400,0.5449355974725366,review
+nba,o_adj_rapm,1700,1600,0.5662659536292649,review
+nba,d_adj_rapm,1600,,,unsupported
+nba,adj_rapm,3100,3400,0.5807086481726911,review
+wnba,o_rapm,610,,,unsupported
+wnba,d_rapm,1200,,,unsupported
+wnba,rapm,1600,,,unsupported
+wnba,ospm,610,490,0.5768285564061431,review
+wnba,dspm,1200,700,0.6563410365926796,review
+wnba,spm,1600,1000,0.5255133017000222,review
+wnba,obpm,610,490,0.4330743464616258,below half signal
+wnba,dbpm,1200,430,0.6038553315937779,review
+wnba,bpm,1600,1100,0.5265080945636117,review
+wnba,o_adj_rapm,610,620,0.3755304799027621,below half signal
+wnba,d_adj_rapm,1200,,,unsupported
+wnba,adj_rapm,1600,1400,0.46025508322729225,below half signal

@@ -16,6 +16,7 @@ def espn_nfl_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
 
     Args:
         return_as_pandas (bool): If True, returns a pandas dataframe. If False, returns a polars dataframe.
+        **kwargs: Additional download options such as headers and timeout.
 
     Returns:
         pl.DataFrame | pd.DataFrame: One row per team for the NFL teams, with the columns in the
@@ -24,6 +25,7 @@ def espn_nfl_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
         cache, ``sportsdataverse.cache``, when it is on).
 
     Raises:
+        ValueError: ESPN rejected the request with HTTP 400 or 422.
         NoDataError: ESPN answered 404 for the teams resource.
         AssetFetchError: the fetch failed (403, 429, 5xx, a dropped connection); never returned
             as an empty frame.
@@ -44,6 +46,9 @@ def espn_nfl_teams(return_as_pandas: bool = False, **kwargs: object) -> pl.DataF
 
             abbr_map = dict(zip(teams["team_id"], teams["team_abbreviation"]))
 
+
+    See Also:
+        * :func:`espn_nfl_game_rosters` for the players listed for one game.
     """
     url = "http://site.api.espn.com/apis/site/v2/sports/football/nfl/teams"
     params = {"limit": 1000}

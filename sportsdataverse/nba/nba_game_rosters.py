@@ -43,7 +43,8 @@ def espn_nba_game_rosters(
         'team_alternate_color', 'is_active', 'is_all_star',
         'logo_href', 'logo_dark_href', 'game_id'
         plus the athlete's ``position_id``, ``position_name``, ``position_display_name``,
-        ``position_abbreviation`` and ``position_leaf``. With ``raw=True``, the competitors
+        ``position_abbreviation`` and ``position_leaf``. Leaf positions can also include
+        ``position_parent_href``. With ``raw=True``, the competitors
         payload (dict).
 
     Raises:

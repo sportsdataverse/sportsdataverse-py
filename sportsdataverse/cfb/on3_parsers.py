@@ -24,7 +24,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import _error_envelope_code
+from sportsdataverse.errors import _error_envelope_code, _is_null
 
 __all__ = [
     "parse_on3_rankings",
@@ -43,7 +43,7 @@ def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     or mixed-type (``highSchoolRating``) — those are JSON/str-encoded so the
     pandas→polars handoff never rejects the frame.
     """
-    rows = [r for r in rows if r != {}]  # an empty record is no row (A-L17)
+    rows = [r for r in rows if not _is_null(r) and r != {}]  # an empty record is no row (A-L17)
     if not rows:
         return pl.DataFrame()
     # a bare scalar array (e.g. filters/status -> list of strings) has no keys to
@@ -67,9 +67,7 @@ def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     for c in df.columns:
         if df[c].dtype == object:
             df[c] = df[c].map(
-                lambda v: (
-                    json.dumps(v) if isinstance(v, (list, dict)) else (v if v is None or isinstance(v, str) else str(v))
-                ),
+                lambda v: json.dumps(v) if isinstance(v, (list, dict)) else (None if _is_null(v) else str(v)),
             )
     return pl.from_pandas(df)
 

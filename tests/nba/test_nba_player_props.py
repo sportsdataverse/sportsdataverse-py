@@ -254,3 +254,9 @@ def test_load_player_logs_with_game_date_returns_the_logs(monkeypatch, league_id
     assert logs.schema["game_date"] == pl.Date
     assert logs.height == box.height
     assert logs["game_date"].to_list() == box["game_date"].to_list()
+
+
+@pytest.mark.parametrize("league_id", ["20", "99"])
+def test_props_reject_leagues_without_a_box_loader(league_id):
+    with pytest.raises(ValueError, match="box logs only support NBA"):
+        nba_player_props(2024, "401656363", "6", "2", league_id=league_id)

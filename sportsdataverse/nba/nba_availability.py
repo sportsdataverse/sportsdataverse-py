@@ -121,6 +121,10 @@ def availability_features(
 
 
 def _load_artifact(league: str) -> dict:
+    if league == "gleague":
+        raise ValueError(
+            "No G League availability model is bundled. Use gleague_bridge=True for NBA or WNBA projections."
+        )
     prefix = get_constants(league).artifact_prefix
     path = resources.files("sportsdataverse.nba") / "models" / f"{prefix}_availability.json"
     return dict(json.loads(path.read_text(encoding="utf-8")))
@@ -162,8 +166,8 @@ def nba_availability(
 
     Args:
         seasons: A season (end year, e.g. ``2020``) or list of seasons.
-        league: ``"nba"``, ``"wnba"``, or ``"gleague"``.
-        gleague_bridge: When ``True`` (and ``league != "gleague"``), also
+        league: ``"nba"`` or ``"wnba"``.
+        gleague_bridge: When ``True``, also
             pulls each season's G-League (``league_id="20"``) bulk GP as a
             development-outcome bridge feature before scoring. Best-effort:
             gracefully absent (never raises) when the G-League bulk call
@@ -175,6 +179,9 @@ def nba_availability(
     Returns:
         Frame ``player_id:Utf8, season:Int64, avail_pct:Float64`` (clipped to
         ``[0, 1]``). Empty ``seasons`` -> zero-row schema.
+
+    Raises:
+        ValueError: G League projections have no bundled availability model.
 
     Example:
         Quick start::
@@ -191,6 +198,7 @@ def nba_availability(
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
+    artifact = _load_artifact(league)
     earliest = min(season_list) - _LOOKBACK_SEASONS
     latest = max(season_list)
     frames = []
@@ -207,8 +215,6 @@ def nba_availability(
             from sportsdataverse.wnba.wnba_stats import wnba_stats_leaguedashplayerstats
 
             bulk = wnba_stats_leaguedashplayerstats(season=str(end_year))
-        elif league == "gleague":
-            bulk = nba_stats_leaguedashplayerstats(season=season_str, league_id="20")
         else:
             bulk = nba_stats_leaguedashplayerstats(season=season_str)
         if bulk.is_empty():
@@ -232,7 +238,7 @@ def nba_availability(
         out = pl.DataFrame(schema=_SCHEMA)
         return out.to_pandas() if return_as_pandas else out
 
-    if gleague_bridge and league != "gleague":
+    if gleague_bridge:
         bridge_frames = []
         for end_year in range(earliest, latest + 1):
             start_year = end_year - 1
@@ -257,7 +263,7 @@ def nba_availability(
 
     # Impute with the artifact's stored train-season medians: medians taken from `career` here would
     # include the scored seasons' own GP (the label) in their own features (C-L35).
-    feats = availability_features(career, league=league, median_ref=_load_artifact(league).get("median_ref"))
+    feats = availability_features(career, league=league, median_ref=artifact.get("median_ref"))
     scored = score_availability(feats, league=league)
     out = scored.filter(pl.col("season").is_in(season_list))
     return out.to_pandas() if return_as_pandas else out

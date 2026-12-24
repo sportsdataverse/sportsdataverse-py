@@ -1,4 +1,219 @@
-columns: []
+columns:
+- description: PFF overall offense grade (0-100).
+  name: grades_offense
+  type: numeric
+- description: Turnover-worthy-play rate.
+  name: twp_rate
+  type: numeric
+- description: PFF game id of the game (integer join key).
+  name: game_id
+  type: integer
+- description: Big-time-throw rate.
+  name: btt_rate
+  type: numeric
+- description: Clock-stopping spike plays.
+  name: spikes
+  type: integer
+- description: Total quarterback dropbacks.
+  name: dropbacks
+  type: integer
+- description: All pass attempts on the player's passing snaps; attempts counts a
+    subset of these.
+  name: all_attempts
+  type: integer
+- description: Passes intentionally thrown away.
+  name: thrown_aways
+  type: integer
+- description: Week number of the game, as PFF numbers weeks.
+  name: week
+  type: integer
+- description: '"S" when the player started the game; PFF owns the value set.'
+  name: status
+  type: character
+- description: All dropbacks, equal to passing_snaps; dropbacks counts a subset of
+    these.
+  name: all_dropbacks
+  type: integer
+- description: PFF passing grade (0-100).
+  name: grades_pass
+  type: numeric
+- description: Time to throw summed over the passer's dropbacks, in seconds (avg_time_to_throw
+    = ttt_total_time / dropbacks).
+  name: ttt_total_time
+  type: numeric
+- description: Plays where the quarterback was hit as they threw.
+  name: hit_as_threw
+  type: integer
+- description: Passing first downs.
+  name: first_downs
+  type: integer
+- description: Jersey number the player wore in the game (string; zero-padded, e.g.
+    "09").
+  name: jersey_number
+  type: character
+- description: Sack rate (sacks per dropback).
+  name: sack_percent
+  type: numeric
+- description: Passes batted at the line.
+  name: bats
+  type: integer
+- description: Abbreviation of the away team (e.g. "LV").
+  name: away_team_name
+  type: character
+- description: Times the passer was sacked.
+  name: sacks
+  type: integer
+- description: Completed passes by the passer.
+  name: completions
+  type: integer
+- description: Total passing yards gained.
+  name: yards
+  type: integer
+- description: PFF franchise id of the team the player played for in the game.
+  name: player_franchise_id
+  type: integer
+- description: Charted accuracy percentage.
+  name: accuracy_percent
+  type: numeric
+- description: Scramble plays.
+  name: scrambles
+  type: integer
+- description: Interceptions thrown.
+  name: interceptions
+  type: integer
+- description: Plays with positive expected points added (positive_epa_percent = positive_epa_plays
+    / plays_with_epa x 100).
+  name: positive_epa_plays
+  type: integer
+- description: Receiver drop rate on the quarterback's throws.
+  name: drop_rate
+  type: numeric
+- description: PFF rushing grade (0-100).
+  name: grades_run
+  type: numeric
+- description: NFL passer rating.
+  name: qb_rating
+  type: numeric
+- description: Completion percentage.
+  name: completion_percent
+  type: numeric
+- description: Plays with an expected-points-added value, the denominator of positive_epa_percent.
+  name: plays_with_epa
+  type: integer
+- description: Penalties charged.
+  name: penalties
+  type: integer
+- description: Pass attempts thrown by the passer.
+  name: attempts
+  type: integer
+- description: Declined penalties.
+  name: declined_penalties
+  type: integer
+- description: Number of passing snaps played.
+  name: passing_snaps
+  type: integer
+- description: Percentage of pressured dropbacks that ended in a sack.
+  name: pressure_to_sack_rate
+  type: numeric
+- description: Yards gained per pass attempt.
+  name: ypa
+  type: numeric
+- description: Passes dropped by the passer's receivers.
+  name: drops
+  type: integer
+- description: PFF position code the player was charted at in the game (e.g. QB, HB,
+    WR, T, LB, K).
+  name: position
+  type: character
+- description: PFF hands (fumble) grade for the player, reflecting ball security (0-100).
+  name: grades_hands_fumble
+  type: numeric
+- description: Average time to throw per dropback, in seconds from snap to release
+    (ttt_total_time / dropbacks).
+  name: avg_time_to_throw
+  type: numeric
+- description: PFF franchise id of the away team.
+  name: away_franchise_id
+  type: integer
+- description: Number of big-time throws, per PFF's highest-value, highest-difficulty
+    throw designation.
+  name: big_time_throws
+  type: integer
+- description: Percentage of dropbacks with positive expected points added.
+  name: positive_epa_percent
+  type: numeric
+- description: PFF franchise id of the home team.
+  name: home_franchise_id
+  type: integer
+- description: Abbreviation of the home team (e.g. "NE").
+  name: home_team_name
+  type: character
+- description: Average depth of target in air yards.
+  name: avg_depth_of_target
+  type: numeric
+- description: Number of turnover-worthy plays, plays PFF charts as deserving of a
+    turnover.
+  name: turnover_worthy_plays
+  type: integer
+- description: Expected points added per play on the passer's dropbacks, as computed
+    by PFF (an average such as 0.14, not a total).
+  name: epa
+  type: numeric
+- description: 'Aimed passes: attempts excluding throwaways, spikes, batted passes
+    and throws made while hit (the accuracy_percent denominator).'
+  name: aimed_passes
+  type: integer
+- description: PFF player id (integer join key) of the player the report is about.
+  name: player_id
+  type: integer
+- description: Number of passing touchdowns thrown.
+  name: touchdowns
+  type: integer
+- description: Number of defense-generated pressures on the player's dropbacks, as
+    charted by PFF.
+  name: def_gen_pressures
+  type: integer
+- description: 'Repeats away_franchise_id from the row''s nested game object: PFF
+    franchise id of the away team.'
+  name: game_away_franchise_id
+  type: integer
+- description: 'Repeats away_team_name from the row''s nested game object: Abbreviation
+    of the away team (e.g. "LV").'
+  name: game_away_team_name
+  type: character
+- description: 'Repeats game_id from the row''s nested game object: PFF game id of
+    the game (integer join key).'
+  name: game_game_id
+  type: integer
+- description: 'Repeats home_franchise_id from the row''s nested game object: PFF
+    franchise id of the home team.'
+  name: game_home_franchise_id
+  type: integer
+- description: 'Repeats home_team_name from the row''s nested game object: Abbreviation
+    of the home team (e.g. "NE").'
+  name: game_home_team_name
+  type: character
+- description: 'Repeats player_franchise_id from the row''s nested game object: PFF
+    franchise id of the team the player played for in the game.'
+  name: game_player_franchise_id
+  type: integer
+- description: 'Repeats position from the row''s nested game object: PFF position
+    code the player was charted at in the game (e.g. QB, HB, WR, T, LB, K).'
+  name: game_position
+  type: character
+- description: 'Repeats status from the row''s nested game object: "S" when the player
+    started the game; PFF owns the value set.'
+  name: game_status
+  type: character
+- description: 'Repeats week from the row''s nested game object: Week number of the
+    game, as PFF numbers weeks.'
+  name: game_week
+  type: integer
+- description: PFF league id (1 = NFL, 2 = NCAA), filled from the report's subject.
+  name: league_id
+  type: integer
+- description: Season (starting year) of the report, filled from the report's subject.
+  name: season
+  type: integer
 kind: dataframe
-note: player_detail
-schema: PlayerDetailEnvelope
+schema: pff_legacy_player_passing_summary

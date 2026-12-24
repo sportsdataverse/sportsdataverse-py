@@ -327,7 +327,7 @@ def _stats_team_tricodes(season: int, **kwargs: Any) -> Dict[str, str]:
     return out
 
 
-def _stats_team_directory(season: int, **kwargs: Any) -> pl.DataFrame:
+def _stats_team_directory(season: int, espn: pl.DataFrame, **kwargs: Any) -> pl.DataFrame:
     """NBA Stats team directory joined to ESPN ids (hoopR ``nba_teams()`` recipe).
 
     Follows ``hoopR::nba_teams()``: ``leaguestandingsv3`` carries the city /
@@ -358,10 +358,9 @@ def _stats_team_directory(season: int, **kwargs: Any) -> pl.DataFrame:
     if standings.height == 0:
         return pl.DataFrame(schema=_STATS_SCHEMA)
     tricode = _stats_team_tricodes(season, **kwargs)
-    espn = espn_team_directory("nba", **kwargs)
     espn_by_short = {
         normalize_team(name): tid
-        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].to_list())
+        for name, tid in zip(espn["short_name"].to_list(), espn["team_id"].cast(pl.Int32).to_list())
         if name is not None
     }
     names = standings.select(pl.col("team_name")).to_series().to_list()
@@ -375,15 +374,8 @@ def _stats_team_directory(season: int, **kwargs: Any) -> pl.DataFrame:
         pl.col("conference").cast(pl.Utf8).alias("nba_conference"),
         pl.col("division").cast(pl.Utf8).alias("nba_division"),
     ).with_columns(
-        # espn_team_directory ships team_id as Utf8 for every league, so build the
-        # series at that dtype and let polars cast -- a direct dtype=pl.Int32
-        # construction from those strings raises TypeError, which is what blocked
-        # every NBA team/player crosswalk. Matches the wnba_crosswalk cast.
-        pl.Series(
-            "espn_team_id",
-            [espn_by_short.get(normalize_team(n)) for n in names],
-            dtype=pl.Utf8,
-        ).cast(pl.Int32)
+        # Normalize the live integer IDs and older string captures to the join key above.
+        pl.Series("espn_team_id", [espn_by_short.get(normalize_team(n)) for n in names], dtype=pl.Int32)
     )
 
 
@@ -457,7 +449,7 @@ def nba_team_crosswalk(
     season = int(season) if season is not None else most_recent_nba_season()
     espn = espn_team_directory("nba", season=season, **kwargs)
     if stats is None:
-        stats = _stats_team_directory(season, **kwargs)
+        stats = _stats_team_directory(season, espn, **kwargs)
     if fox is None:
 
         def _fox() -> Any:

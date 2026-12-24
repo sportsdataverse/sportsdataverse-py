@@ -474,7 +474,7 @@ jobs:
         run: |
           set -o pipefail
           SHARD="$(( ${SHARD%/*} + 1 ))/${SHARD#*/}"
-          uv run --frozen python tools/run_mutants.py --shard "$SHARD" --outcomes mutation-results.json | tee -a "$GITHUB_STEP_SUMMARY"
+          uv run --frozen python tools/run_mutants.py --shard "$SHARD" --diagnose-selectors --outcomes mutation-results.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save mutation evidence
         if: ${{ !cancelled() && hashFiles('mutation-results.json') != '' }}
         uses: actions/upload-artifact@v7

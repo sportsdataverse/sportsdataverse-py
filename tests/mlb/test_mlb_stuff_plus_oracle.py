@@ -2,7 +2,7 @@
 
 Validates the bundled Stuff+ model against REAL committed Savant captures:
 (a) internal calibration (pitcher-population arsenal mean ``stuff_plus`` = 100
-±0.5), and (b) concurrent validity — Spearman(``stuff_plus``, Savant arsenal
+±0.5), and (b) legacy regression — Spearman(``stuff_plus``, negated Savant arsenal
 run value) — both computed on
 ``tests/fixtures/mlb_pitching/pitcher_holdout_season_2024.parquet`` (15 real
 pitchers, full 2024 season, explicitly excluded from the Stuff+ training
@@ -24,8 +24,8 @@ training corpus is workhorse-selection-biased and centering on its own mean
 shifted this population's average to ~97.6. Recentering to the holdout
 population's own mean makes leg (a) close to exact by construction; leg (b)
 (Spearman) is unaffected by centering (rank correlation is invariant to any
-linear recentering with ``sd_rv > 0``), so it remains a genuine external
-concurrent-validity check.
+linear recentering with ``sd_rv > 0``), so it measures rank compatibility with the
+legacy negated reference. See the signed comparison in refit.md.
 
 **Third oracle leg deferred**: a hand-entered "published Stuff+ leaderboard"
 rank-correlation check was in the plan, but no scriptable, non-JS-gated public
@@ -115,5 +115,8 @@ def test_stuff_plus_spearman_vs_savant_arsenal_run_value():
     )
     assert joined.height >= 20  # observed: 42 rows on the qualified holdout population
 
+    # Legacy compatibility check. This expression negates Savant's pitcher-side
+    # rate, so a positive correlation here rewards alignment with batting value.
+    # See tools/models/mlb_pitching/evaluate.py for the signed skill comparison.
     corr = spearman_corr(joined["stuff_plus"].to_numpy(), (-joined["run_value_per_100"]).to_numpy())
     assert corr >= FLOOR_RV

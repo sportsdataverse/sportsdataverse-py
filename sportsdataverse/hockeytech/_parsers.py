@@ -966,8 +966,10 @@ GAME_INFO_SCHEMA: dict[str, Any] = {
     "has_shootout": pl.Int64,
     "game_report_url": pl.String,
     "boxscore_url": pl.String,
+    "game_season": pl.Int64,
+    "game_type": pl.String,
 }
-"""``parse_game_info`` columns: the published ``load_pwhl_game_info`` schema."""
+"""Published PWHL game-info fields plus the two fastRhockey season labels."""
 
 _BOX_HEAD: dict[str, Any] = {
     "player_id": pl.Int64,
@@ -1077,7 +1079,7 @@ def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
 
     The reply is a bare JSON object (``details``, ``homeTeam``, ``visitingTeam``, ...), not a
     ``SiteKit`` envelope. Columns are :data:`GAME_INFO_SCHEMA`, the published
-    ``load_pwhl_game_info`` schema.
+    ``load_pwhl_game_info`` schema plus season and game type from the PWHL season table.
 
     Args:
         payload: The parsed ``statviewfeed/gameSummary`` reply.
@@ -1087,11 +1089,15 @@ def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
         polars.DataFrame: One row; zero rows with the same schema for an empty, ``None`` or
             malformed payload (no ``details.id``), never raises.
     """
+    from sportsdataverse.hockeytech._leagues import _PWHL_SEASON_FALLBACK
+
     details = _obj(payload, "details")
     game_id = _as_int(details.get("id"))
     if game_id is None:
         return _frame([], GAME_INFO_SCHEMA, return_as_pandas)
     home, away = _obj(payload, "homeTeam"), _obj(payload, "visitingTeam")
+    season_id = _as_int(details.get("seasonId"))
+    season = next((r for r in _PWHL_SEASON_FALLBACK if r["season_id"] == season_id), None)
     row: dict[str, Any] = {
         "game_id": game_id,
         "game_number": details.get("gameNumber"),
@@ -1103,7 +1109,9 @@ def parse_game_info(payload: Any, return_as_pandas: bool = False) -> Any:
         "game_venue": details.get("venue"),
         "attendance": _as_int(details.get("attendance")),
         "game_status": details.get("status"),
-        "game_season_id": _as_int(details.get("seasonId")),
+        "game_season_id": season_id,
+        "game_season": season["season_yr"] if season else None,
+        "game_type": season["game_type_label"] if season else None,
         "started": _as_int(details.get("started")),
         "final": _as_int(details.get("final")),
         "has_shootout": _as_int(payload.get("hasShootout") if isinstance(payload, dict) else None),

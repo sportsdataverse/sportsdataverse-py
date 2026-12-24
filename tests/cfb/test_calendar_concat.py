@@ -100,6 +100,7 @@ def test_calendar_reads_the_real_payload(module, fn_name, fixture, leagues):
     df = getattr(module, fn_name)(season=2024)
     assert isinstance(df, pl.DataFrame)
     assert df.height > 0
+    assert getattr(module, fn_name)(season=2024, ondays=False).equals(df)
     assert {"week", "season_type", "season"}.issubset(df.columns)
 
 

@@ -23,7 +23,7 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
-from sportsdataverse.errors import _data_only, _object_rows
+from sportsdataverse.errors import _data_only, _is_null, _object_rows
 
 __all__ = [
     "parse_sports247_result_set",
@@ -41,13 +41,16 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     # Scalar-array payloads (e.g. ``sports/{k}/year`` -> [2007, 2008, ...]) carry
     # no keys; surface them under a single ``value`` column. Every scalar, not just a leading
     # one: pandas 3 raises on a scalar after a dict, pandas 2 reads it as an empty row (WB-providers-2).
-    rows = [r if isinstance(r, dict) else {"value": r} for r in rows if r is not None]  # a null row is no row
+    rows = _object_rows([r if isinstance(r, dict) or _is_null(r) else {"value": r} for r in rows])
+    rows = [r for r in rows if r]
+    if not rows:
+        return pl.DataFrame()
     df = _json_normalize(rows, sep="_")
     df.columns = [underscore(str(c)) for c in df.columns]
     for c in df.columns:
         if df[c].dtype == object:
             # a gap is NaN on pandas 2, None on pandas 3: keep it null, never the string "nan"
-            df[c] = df[c].map(lambda v: v if v is None or isinstance(v, str) else None if v != v else str(v))
+            df[c] = df[c].map(lambda v: None if _is_null(v) else str(v))
     return pl.from_pandas(df)
 
 

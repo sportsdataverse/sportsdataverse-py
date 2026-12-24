@@ -15,8 +15,12 @@ from __future__ import annotations
 
 import json
 import os
+import stat
+import time
+from contextlib import suppress
 from pathlib import Path
 from typing import Any
+from uuid import uuid4
 
 # Key sets that only ever appear in a provider ERROR body, never in a data
 # payload. Matched as subsets so extra keys in the error body still match.
@@ -65,17 +69,49 @@ def write_payload(path: Path | str, payload: dict, *, indent: int | None = None)
         True when written, False when refused. Refusing leaves any existing
         capture at ``path`` untouched -- a later error must never truncate an
         earlier success, which is the failure that turns a working season into
-        a silent gap. The write goes through ``<name>.tmp`` and ``os.replace``, so
-        a crash mid-write leaves the ``.tmp`` (which no capture listing counts),
-        never a truncated ``.json`` that reads as captured and is never re-fetched.
+        a silent gap. Each writer owns a unique sibling temporary file.
+        A successful ``os.replace`` publishes a complete capture. An ordinary
+        failure removes that writer's temporary file. A hard process kill
+        can still leave a ``.tmp`` file, outside the JSON capture glob.
     """
     if is_error_payload(payload):
         return False
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(payload, indent=indent), encoding="utf-8")
-    os.replace(tmp, path)
+    text = json.dumps(payload, indent=indent)
+    try:
+        mode = stat.S_IMODE(path.stat().st_mode)
+    except FileNotFoundError:
+        mode = None
+    # Exclusive creation honors the archive umask on first write. Never clean up
+    # a name we failed to create, even in the event of a collision.
+    tmp = path.with_name(f".{uuid4().hex}.tmp")
+    stream = tmp.open("x", encoding="utf-8")
+    try:
+        with stream:
+            if mode is not None:
+                tmp.chmod(mode)
+            stream.write(text)
+        # On Windows two simultaneous renames onto the same destination can
+        # briefly deny one another access. Retry that rename only, with the
+        # original closed temporary file. Propagate permanent errors.
+        for attempt in range(5):
+            try:
+                os.replace(tmp, path)
+                break
+            except PermissionError as exc:
+                if getattr(exc, "winerror", None) not in (5, 32, 33) or attempt == 4:
+                    raise
+                time.sleep(0.01 * 2**attempt)
+    except BaseException:
+        # A cleanup error must not hide the original disk or replacement error.
+        if os.name == "nt" and mode is not None and not mode & stat.S_IWRITE:
+            # A copied read-only flag would also block removal of our own file.
+            with suppress(OSError):
+                tmp.chmod(stat.S_IWRITE)
+        with suppress(OSError):
+            tmp.unlink()
+        raise
     return True
 
 

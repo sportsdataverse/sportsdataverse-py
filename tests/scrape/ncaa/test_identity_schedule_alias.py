@@ -149,3 +149,14 @@ def test_never_both_sides_on_one_team(tmp_path: Path) -> None:
     out = identity.enrich_parsed(parsed, root=tmp_path, league="mbb", season=2019)
     assert out["shots"][0]["espn_team_id"] is None
     assert [t.get("ncaa_team_id") for t in out["teams"]] == [None, "450468"]
+
+
+def test_nullable_and_numpy_team_ids() -> None:
+    import numpy as np
+    import pandas as pd
+
+    assert identity._utf8_id(np.float32(2015)) == "2015"
+    assert identity._utf8_id(np.float32(1.5)) is None
+    assert identity._utf8_id(np.int64(9007199254740993)) == "9007199254740993"
+    assert identity._utf8_id(pd.NA) is None
+    assert identity._utf8_id("00") == "00"

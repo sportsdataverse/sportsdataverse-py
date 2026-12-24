@@ -442,6 +442,8 @@ def _load_player_logs(season: int, league_id: str) -> pl.DataFrame:
     The five extra stats, ``starter`` and ``season_type`` come back null when the release
     frame lacks them (an older or trimmed capture), so the four core stats still project.
     """
+    if league_id not in ("00", "10"):
+        raise ValueError(f"nba_player_props: box logs only support NBA ('00') and WNBA ('10'), got {league_id!r}")
     if league_id == "10":
         from sportsdataverse.wnba.wnba_loaders import load_wnba_player_boxscore
 
@@ -625,7 +627,7 @@ def nba_player_props(
             default call never sees the game's own or any later line.
         home_team_id: Home team id.
         away_team_id: Away team id.
-        league_id: ``"00"`` NBA / ``"10"`` WNBA / ``"20"`` G-League.
+        league_id: ``"00"`` NBA or ``"10"`` WNBA. G League box logs are unavailable.
         as_of_date: Only box lines and ratings games with ``game_date <
             as_of_date`` (strict) are used. ``None`` = the target game's date
             from the box logs, else from the schedule (one extra schedule read,
@@ -643,7 +645,7 @@ def nba_player_props(
         no game before the cut has no rows and the season's average pace; empty input gives that schema.
 
     Raises:
-        ValueError: The box logs carry no ``game_date`` (the as-of cut cannot be applied), or
+        ValueError: The league is unsupported, the box logs carry no ``game_date`` (the as-of cut cannot be applied), or
             (NBA) the previous regular season is empty or has no ``starter`` values.
 
     Warns:

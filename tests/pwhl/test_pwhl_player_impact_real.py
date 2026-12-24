@@ -196,3 +196,15 @@ def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
     assert gsax.filter((pl.col("gsax") - (pl.col("xga") - pl.col("ga"))).abs() > 1e-9).is_empty()
     assert gsax["goalie"].is_null().sum() == 0
     assert gsax["gsax_per_60"].is_not_null().all()
+
+
+def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
+    from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
+    from sportsdataverse.pwhl.pwhl_player_impact import pwhl_xg
+
+    events = adapt_pwhl_pbp(pbp)
+    # The adapter provides its own calibrated PWHL probabilities. Replacing
+    # both absent NHL geometry fields with zero silently destroys those levels.
+    assert events["xg"].sum() == pytest.approx(24.99813979606228)
+    with pytest.raises(ValueError, match="shot_angle, shot_distance"):
+        pwhl_xg(events, model_dir=MODELS)

@@ -259,3 +259,18 @@ def test_outcome_point_dtype_is_float64_on_every_market():
         assert toap.parse_toa_odds(events, return_as_pandas=True)["outcome_point"].dtype == "float64"
     assert toap.parse_toa_odds([spec])["outcome_point"].to_list() == [-23.0, -22.5, -22.0, 23.0, 22.5, 22.0]
     assert toap.parse_toa_odds([whole])["outcome_point"].to_list() == [-22.0]
+
+
+@pytest.mark.parametrize("bad", [42, "invalid", {"message": "not a list"}, [None, 1]])
+def test_nested_shape_errors_preserve_valid_parents_and_siblings(bad):
+    book = _ODDS_EVENT["bookmakers"][0]
+    event = dict(_ODDS_EVENT, bookmakers=bad)
+    assert toap.parse_toa_odds([event])["event_id"].to_list() == [_ODDS_EVENT["id"]]
+    assert toap.parse_toa_event_markets(event).is_empty()
+    event = dict(_ODDS_EVENT, bookmakers=[None, dict(book, markets=bad), book])
+    assert toap.parse_toa_event_markets(event)["market_key"].to_list() == ["h2h"]
+    assert toap.parse_toa_odds([event])["market_key"].to_list() == [None, "h2h", "h2h"]
+    market = dict(book["markets"][0], outcomes=bad)
+    assert toap.parse_toa_odds([dict(event, bookmakers=[dict(book, markets=[market])])])["market_key"].to_list() == [
+        "h2h"
+    ]

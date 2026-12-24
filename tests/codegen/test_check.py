@@ -221,7 +221,7 @@ def test_main_check_rc_is_one_when_any_single_gate_is_red(monkeypatch, capsys, r
 
 
 # --------------------------------------------------------------------------------------
-# open gate holes (A-L3, A-N6, A-L9), and the per-run temp dirs (A-L2)
+# Orphans and runtime schemas (A-L3, A-N6, A-L9) and the per-run temp dirs (A-L2)
 # --------------------------------------------------------------------------------------
 
 _ORPHANS = {
@@ -232,33 +232,49 @@ _ORPHANS = {
 }
 
 
-def _red(gate: str) -> bool:
-    return bool(_GATES[gate][0]())
-
-
 @pytest.mark.parametrize("gate", sorted(_ORPHANS))
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="A-L3: only _docs_stale reports an orphaned generated module; task 3.9"
-)
 def test_red_path_stale_gate_reports_an_orphaned_generated_module(in_tree, gate):
     orphan, model = (in_tree / p for p in _ORPHANS[gate])
     try:
         orphan.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(model, orphan)
-        assert _red(gate)
+        assert _GATES[gate][0]() == [str(orphan.relative_to(in_tree))]
+        assert orphan.read_bytes() == model.read_bytes()
+        # A hand-written module at the retired path is the maintainer's to keep.
+        orphan.write_bytes((in_tree / "sportsdataverse" / "nba" / "nba_crosswalk.py").read_bytes())
+        assert str(orphan.relative_to(in_tree)) not in generate._orphaned_modules(gate, set())
     finally:
         orphan.unlink(missing_ok=True)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=AssertionError,
-    reason="A-N6: _euroleague_schemas.py (gen_euroleague.py) is owned by no --check gate; task 3.9",
+@pytest.mark.parametrize(
+    "rel",
+    ["sportsdataverse/basketball/euroleague/_euroleague_schemas.py", "sportsdataverse/hockey/liiga/liiga_dtypes.py"],
 )
-def test_red_path_flat_stale_owns_euroleague_schemas(in_tree):
-    with _restored(in_tree / "sportsdataverse/basketball/euroleague/_euroleague_schemas.py") as f:
+def test_red_path_flat_stale_owns_runtime_schemas(in_tree, rel):
+    with _restored(in_tree / rel) as f:
         f.write_text(f.read_text(encoding="utf-8") + "\nX = 1\n", encoding="utf-8", newline="\n")
-        assert generate._flat_stale()
+        assert generate._flat_stale() == [_rel(rel)]
+        f.unlink()
+        assert generate._flat_stale() == [_rel(rel)]
+
+
+def test_flat_regeneration_can_start_without_the_generated_runtime_schemas():
+    # The copy used above still imports the real checkout. Use a fresh process
+    # to exercise the parser imports when neither helper is available.
+    code = """
+import sys
+from tools.codegen import generate
+sys.modules["sportsdataverse.basketball.euroleague._euroleague_schemas"] = None
+sys.modules["sportsdataverse.hockey.liiga.liiga_dtypes"] = None
+generate.FLAT_APIS = [("liiga", "liiga"), ("euroleague", "euroleague")]
+outputs = generate._flat_outputs()
+assert {p.name for p in outputs} == {"liiga.py", "euroleague.py", "_euroleague_schemas.py", "liiga_dtypes.py"}
+for path, source in outputs.items():
+    if path.stem in {"liiga_dtypes", "_euroleague_schemas"}:
+        assert source == path.read_text(encoding="utf-8")
+"""
+    subprocess.run([sys.executable, "-c", code], cwd=ROOT, check=True)
 
 
 def test_red_path_ruff_failure_is_raised(tmp_path):

@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pandas as pd
 import polars as pl
+import pytest
 
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import SchemaDriftWarning
 from sportsdataverse.nfl.pff_parsers import parse_pff_player_detail, parse_pff_report, parse_pff_v2_table
 
 FIX = Path(__file__).resolve().parents[1] / "fixtures" / "pff_api"
@@ -53,7 +55,8 @@ def test_v2_empty_body_keeps_declared_schema():
 
 def test_v2_malformed_and_pandas():
     assert parse_pff_v2_table(None).height == 0
-    assert parse_pff_v2_table({"rows": "x"}).height == 0
+    with pytest.warns(SchemaDriftWarning, match="parse_pff_v2_table: rows"):
+        assert parse_pff_v2_table({"rows": "x"}).height == 0
     assert isinstance(parse_pff_v2_table(load("position_report"), return_as_pandas=True), pd.DataFrame)
 
 

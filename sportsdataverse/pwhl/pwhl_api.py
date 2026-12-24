@@ -601,7 +601,9 @@ def pwhl_game_info(game_id: int, return_as_pandas: bool = False) -> Any:
             ``game_status``, ``game_season_id``, ``started`` / ``final`` flags, ``home_team_id`` /
             ``home_team`` / ``home_team_abbr`` / ``home_score``, the same ``away_*`` columns,
             ``has_shootout`` and the official report / text box score URLs (ids, scores and flags
-            Int64): the published ``load_pwhl_game_info`` schema. A zero-row frame of that schema
+            Int64). The published ``load_pwhl_game_info`` fields are followed by
+            ``game_season`` (ending year) and ``game_type`` (preseason, regular or playoffs).
+            Both are null for IDs outside the local PWHL season table. A zero-row frame of that schema
             when the reply carries no game. A pandas DataFrame when ``return_as_pandas`` is True.
 
     Raises:

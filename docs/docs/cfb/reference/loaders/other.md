@@ -404,7 +404,10 @@ Release: [espn_cfb_betting](https://github.com/sportsdataverse/sportsdataverse-d
 | `home_favorite` | Boolean | `TRUE` if the home team is the favorite. |
 | `home_team_spread` | Float64 | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
 | `game_spread_available` | Boolean | True when a point spread was available for the game from an odds source. |
+| `over_under_available` | Boolean | True for a market total and false for a defaulted or missing total. |
 | `odds_source` | String | Provenance of the spread and over/under used for the game: summary_pickcenter when ESPN's own pickcenter carried them, core_odds_api when they came from the live odds endpoint, default when neither resolved, injected when supplied by an offline rebuild. |
+| `odds_provider` | String | Pregame book selected from ESPN core odds. Older releases may omit this column. |
+| `odds_line_type` | String | Selected core quote period (close, current or open). Older releases may omit this column. |
 
 ```python
 load_cfb_betting(seasons=2024)

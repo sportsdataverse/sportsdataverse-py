@@ -29,6 +29,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import _object_rows, _warn_schema_drift
 
 if TYPE_CHECKING:  # pragma: no cover -- annotation-only import
     import pandas as pd
@@ -348,13 +349,17 @@ def parse_pff_v2_table(
         .. _nflverse: https://nflverse.nflverse.com
     """
     body = raw if isinstance(raw, dict) else {}
-    declared = [
-        c for c in body.get(_V2_TABLES.get(table, f"{table}Columns")) or [] if isinstance(c, dict) and c.get("key")
-    ]
+    columns = _V2_TABLES.get(table, f"{table}Columns")
+    declared = _object_rows(body.get(columns), f"parse_pff_v2_table: {columns}")
+    if declared is None:
+        return _maybe_pandas(pl.DataFrame(), return_as_pandas)
+    if any(not isinstance(c.get("key"), str) or not c["key"] for c in declared):
+        _warn_schema_drift(f"parse_pff_v2_table: {columns}[].key", TypeError("expected a nonempty string"))
+        return _maybe_pandas(pl.DataFrame(), return_as_pandas)
     schema = {underscore(c["key"]): _V2_DTYPES.get(str(c.get("type")), pl.Utf8) for c in declared}
     # ids are join keys: Int64 whatever the declaration says (an empty answer declares them string)
     schema = {c: (pl.Int64 if c == "id" or c.endswith("_id") else t) for c, t in schema.items()}
-    rows = [r for r in body.get(table) or [] if isinstance(r, dict)]
+    rows = [r for r in _object_rows(body.get(table), f"parse_pff_v2_table: {table}") or [] if r]
     if not rows:
         # PFF declares an all-null column -- and EVERY column of an empty answer -- "string": that
         # carries no type, so it is Null (which unions with any week's real dtype)

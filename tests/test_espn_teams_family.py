@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Dict
 
+import pandas as pd
 import polars as pl
 import pytest
 import requests
@@ -85,7 +86,9 @@ def test_teams_no_teams_is_schemad_empty(league, payload, monkeypatch):
     assert df.height == 0
     assert df.columns == _documented(league, "teams")
     assert df.schema == pl.Schema(_espn_teams.TEAMS_SCHEMA)
-    assert list(_fn(league)(return_as_pandas=True).columns) == df.columns
+    pdf = _fn(league)(return_as_pandas=True)
+    assert isinstance(pdf, pd.DataFrame) and pdf.empty
+    assert list(pdf.columns) == df.columns
 
 
 @pytest.mark.parametrize("league", LEAGUES)
@@ -93,6 +96,17 @@ def test_teams_schema_matches_a_real_capture(league, monkeypatch):
     """The empty frame's dtypes are the ones the real capture produces, so the two concat."""
     _serve(monkeypatch, _body(league))
     assert dict(_fn(league)().schema) == _espn_teams.TEAMS_SCHEMA
+
+
+def test_full_team_page_warns_without_discarding_teams(monkeypatch):
+    body = _body("nba")
+    count = len(body["sports"][0]["leagues"][0]["teams"])
+    _serve(monkeypatch, body)
+    with pytest.warns(UserWarning, match=f"team limit of {count}"):
+        out = _espn_teams.teams_frame(
+            "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams", {"limit": count}, False
+        )
+    assert out.height == count
 
 
 def test_teams_payload_not_mutated(monkeypatch):

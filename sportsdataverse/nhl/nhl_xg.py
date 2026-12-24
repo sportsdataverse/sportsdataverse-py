@@ -313,7 +313,10 @@ def prepare_xg_features(pbp: pl.DataFrame) -> pl.DataFrame:
     if df.height == 0:
         return df
 
-    df = df.with_columns(secondary_type=_norm_secondary_type())
+    # The producer scored 342 shots missing strength with its default 5v5 booster.
+    df = df.with_columns(
+        secondary_type=_norm_secondary_type(), strength_state=pl.col("strength_state").fill_null("5v5")
+    )
     df = df.filter(
         (pl.col("period_type") != "SHOOTOUT")
         & ((pl.col("secondary_type") != "Penalty Shot") | pl.col("secondary_type").is_null())
@@ -422,12 +425,13 @@ def add_shot_geometry(df: pl.DataFrame, *, league: str = "nhl") -> pl.DataFrame:
 
 
 def _feature_matrix(sub: pl.DataFrame, feats: list[str]) -> np.ndarray:
-    """The booster's feature matrix in ``feats`` order; a feature the frame lacks is zero."""
-    arr = np.zeros((sub.height, len(feats)), dtype=np.float32)
-    present = set(sub.columns)
+    """Preserve the producer's row-level null encoding, but require the trained schema."""
+    missing = sorted(set(feats) - set(sub.columns))
+    if missing:
+        raise ValueError(f"Missing required xG booster features: {', '.join(missing)}")
+    arr = np.empty((sub.height, len(feats)), dtype=np.float32)
     for j, f in enumerate(feats):
-        if f in present:
-            arr[:, j] = sub[f].cast(pl.Float64).fill_null(0).to_numpy()
+        arr[:, j] = sub[f].cast(pl.Float64).fill_null(0).to_numpy()
     return arr
 
 
@@ -440,44 +444,28 @@ def nhl_xg(
 ) -> "pl.DataFrame | pd.DataFrame":
     """Score every unblocked shot in ``pbp`` with the published ``nhl_xg_models`` boosters.
 
-    Ports fastRhockey's ``helper_nhl_calculate_xg`` -- routes 5v5 shots to the 5v5
+    Ports fastRhockey's ``helper_nhl_calculate_xg`` -- routes 5v5 shots (including missing strength) to the 5v5
     booster and every other strength state to the special-teams booster, overrides
     penalty shots with the constant ``xg_model_ps``, then left-joins ``xg`` back onto
-    ``pbp`` by ``event_id``. Attaches the danger/distance/angle expansion
+    ``pbp`` by ``(game_id, event_id)``. Attaches the danger/distance/angle expansion
     (``add_shot_geometry``) after scoring.
 
-    **Known issue -- the published boosters over-predict for seasons through 2023-24.**
-    Measured 2026-09-02 against the 2026-04 boosters currently in the ``nhl_xg_models``
-    release: observed goals / sum(``xg``) is **0.771** at 5v5 (n=1,724,290 shots) and
-    **0.768** on special teams (n=349,232), where a correctly-leveled model gives 1.0 --
-    i.e. ``xg`` is inflated by roughly 25-30% for every season from 2009-10 through
-    2023-24. At 5v5 the two most recent seasons are much closer (2024-25 **0.949**,
-    2025-26 **0.913**). The cause is **not identified**. It is not a defect in the
-    feature frame this function builds, and it is not the missing-``MISSED_SHOT``
-    training corpus recorded here previously: every season carries missed shots
-    (27.7-34.8% of Fenwick events), the trainer's Fenwick selector takes
-    ``MISSED_SHOT`` alongside ``SHOT`` and ``GOAL``, and the published artifacts'
-    ``base_score`` (0.07368 / 0.10533) matches the Fenwick goal rate (0.0695) rather
-    than the shots-on-goal rate (0.0977). Leave-one-season-out refits land at
-    goals / sum(``xg``) of 0.95-1.05 per season, so the miscalibration is a property
-    of the published artifact rather than of the data it was trained on.
-    Shot RANKING is far less affected (rank AUC 0.778 / 0.760), so ``xg`` is still usable
-    for ordering chances -- but any SUM of ``xg`` (per game, per player, team totals,
-    goals-above-expected, and ``nhl_gsax`` downstream) is inflated for pre-2024-25
-    seasons. Tracking:
-    `sportsdataverse-py#444 <https://github.com/sportsdataverse/sportsdataverse-py/issues/444>`_;
-    evidence:
-    `fastRhockey-nhl-data#11 <https://github.com/sportsdataverse/fastRhockey-nhl-data/pull/11>`_.
-    To check whether this still applies to the boosters you have, restrict to the rows
-    this function actually scored -- ``xg`` non-null, i.e. unblocked shots only -- and
-    compare ``sum(xg)`` against the goals **on those same rows**, separately for
-    ``strength_state == "5v5"`` and for the rest, since the two come from different
-    boosters and are quoted separately above; a corrected booster gives a ratio near 1.0
-    for each. Comparing against a season's full goal total instead would fold in
-    shootout and penalty-shot goals and every unscored row, and would not validate the
-    numbers above. The same measurement is packaged as
-    ``nhl_data_build.xg_parity.artifact_calibration(pbp, booster, variant=...)``
-    (``variant`` is ``"5v5"`` or ``"st"``) in ``fastRhockey-nhl-data``.
+    **Historical calibration.** The 2026-11-13 release replaced the April
+    boosters after the producer corrected rink orientation and restricted the
+    5v5 fit to 5v5 shots. Replaying this scorer on the 17 completed seasons
+    from 2009-10 through 2025-26 reproduced the published shot probabilities.
+    Observed goals divided by summed xG on scored unblocked shots were 1.002
+    at 5v5 (1,431,744 shots) and 0.997 at other strengths (405,228 shots),
+    excluding shootouts and penalty shots. These are descriptive checks on
+    the historical corpus. See the
+    `producer holdout <https://github.com/sportsdataverse/fastRhockey-nhl-data/pull/27>`_
+    for independent evaluation.
+
+    Explicit local directories and offline caches can still contain the old
+    boosters, which inflated historical totals through 2023-24 by roughly
+    25-30% (`issue 444 <https://github.com/sportsdataverse/sportsdataverse-py/issues/444>`_).
+    Use the default online cache to refresh from the release manifest. Recompute
+    saved aggregates from the corrected play-by-play if they used the old fit.
 
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
@@ -489,8 +477,13 @@ def nhl_xg(
 
     Returns:
         ``pbp`` with ``xg:Float64``, ``distance_to_net:Float64``, ``shot_angle:Float64``,
-        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). Empty/malformed
-        input returns the input frame with a null ``xg`` column -- never raises.
+        ``shot_danger:Utf8`` appended (null/absent for non-shot rows). Empty input
+        returns the input frame with a null ``xg`` column.
+
+    Raises:
+        ValueError: A shot frame lacks a required booster feature such as
+            ``shot_distance`` or ``shot_angle``. Supply the producer geometry before
+            scoring. For HockeyTech play-by-play use ``pwhl_shot_xg``.
 
     Example:
         Quick start::

@@ -14,7 +14,7 @@ corner-painted pitch scores a higher ``command_plus`` than a middle-middle
 pitch of the same type. This is the cleanest, most direct validation of the
 model's core behavior (unambiguous ground truth, no proxy-oracle noise).
 
-(c) concurrent validity — Spearman(``command_plus``, Savant arsenal
+(c) legacy regression — Spearman(``command_plus``, negated Savant arsenal
 ``run_value_per_100``) on qualified (>=10-pitch) arsenals. **This leg is weak
 (observed 0.059) and is disclosed as such, not hidden**: see the debugging
 note below.
@@ -24,8 +24,8 @@ without investigation)**: a mid-build categorical-encoding bug (fixed --
 :data:`sportsdataverse.mlb.mlb_command_plus._CATEGORICAL_CODE_MAPS`, see its
 docstring) made this correlation FLAKY across runs (observed swinging between
 -0.069 and +0.14 depending on incidental row-order-driven code assignment).
-After the fix, the correlation is **stable and reproducible** every run; on
-Savant's rate metric ``run_value_per_100`` it is 0.059 (vs 0.036 on the raw
+After the fix, the correlation is **stable and reproducible** every run. On
+the negated rate metric ``run_value_per_100`` it is 0.059 (vs 0.036 on the raw
 counting ``run_value`` -- the counting stat carries a usage/volume dimension
 orthogonal to location quality, so the rate metric is the correct, less-diluted
 oracle). Debugging performed before setting the floor at this low but honest
@@ -115,5 +115,8 @@ def test_command_plus_spearman_vs_savant_arsenal_run_value_proxy():
     )
     assert joined.height >= 20  # observed: 42 rows on the qualified holdout population
 
+    # Legacy compatibility check. This expression negates Savant's pitcher-side
+    # rate, so a positive correlation here rewards alignment with batting value.
+    # See tools/models/mlb_pitching/evaluate.py for the signed skill comparison.
     corr = spearman_corr(joined["command_plus"].to_numpy(), (-joined["run_value_per_100"]).to_numpy())
     assert corr >= FLOOR_RV

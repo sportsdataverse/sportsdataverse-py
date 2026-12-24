@@ -18,6 +18,7 @@ columns in every league); the teams family tests assert the two agree.
 
 from __future__ import annotations
 
+import warnings
 from typing import Any, Callable, TypeVar
 
 import pandas as pd
@@ -71,9 +72,17 @@ def teams_frame(
     """
     payload = _download_json(download, url, params=params, **kwargs)
     league = _first(_first(payload.get("sports") if isinstance(payload, dict) else None).get("leagues"))
+    entries = league.get("teams") or []
+    limit = params.get("limit")
+    if isinstance(limit, int) and limit > 0 and len(entries) >= limit:
+        warnings.warn(
+            f"ESPN returned the team limit of {limit}. The directory may be incomplete.",
+            UserWarning,
+            stacklevel=3,
+        )
     teams = [
         {"team": {k: v for k, v in t["team"].items() if k not in _DROPPED}}
-        for t in league.get("teams") or []
+        for t in entries
         if isinstance(t, dict) and isinstance(t.get("team"), dict)
     ]
     if not teams:

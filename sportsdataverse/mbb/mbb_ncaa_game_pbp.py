@@ -830,7 +830,7 @@ def parse_ncaa_bb_game_pbp(
 
     Warns:
         UnsupportedPageFormatWarning: The page has tables but no line score
-            where this layout puts it (the 2018 format, named when detected);
+            where this layout puts it (including the 2018 format, named when detected),
             the zero-row frame is returned instead of a silent empty parse.
 
     Example:
@@ -1453,7 +1453,7 @@ def ncaa_mbb_play_by_play(
 
     Warns:
         UnsupportedPageFormatWarning: Once per game whose page is in a layout
-            the parser does not read (the 2018 format); that game is not
+            the parser does not read, including the 2018 format. That game is not
             re-fetched. Escalated to an error, it propagates instead.
 
     Example:

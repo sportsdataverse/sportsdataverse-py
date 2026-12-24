@@ -732,6 +732,7 @@ pl.DataFrame | pd.DataFrame: One row per team for the NFL teams, with the column
 
 | Exception | Description |
 |---|---|
+| `ValueError` | ESPN rejected the request with HTTP 400 or 422. |
 | `NoDataError` | ESPN answered 404 for the teams resource. |
 | `AssetFetchError` | The fetch failed (403, 429, 5xx, a dropped connection); never returned as an empty frame. |
 

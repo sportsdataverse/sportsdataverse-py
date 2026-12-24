@@ -117,7 +117,7 @@ _VOCAB_GETTERS = frozenset(
         "sportsdataverse.odds.kalshi_runtime",
     }
 )
-# (error name, aliases a YAML ``raises:`` line may already use for it, line to add)
+# (aliases a YAML ``raises:`` line may already use for the error, line to add)
 # Errors a getter raises beyond the vocabulary, named in ``Raises:`` the same way (skipped when the YAML
 # ``raises:`` already names them). R901-7: the stats.nba.com / stats.wnba.com runtime imports curl_cffi lazily.
 _GETTER_RAISES: dict[str, tuple] = {

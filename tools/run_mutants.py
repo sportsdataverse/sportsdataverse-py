@@ -53,6 +53,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -263,6 +264,14 @@ def _pytest(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
             )
         except subprocess.TimeoutExpired:
             return {"rc": None, "tail": f"timed out after {ROW_TIMEOUT}s"}
+    # A skip-only selection exits zero even if no assertion ran. Treat it like
+    # an empty selection on both sides of the mutation. Mixed runs still count.
+    if (
+        proc.returncode == 0
+        and re.search(r"\b\d+ skipped\b", proc.stdout)
+        and not re.search(r"\b[1-9]\d* passed\b", proc.stdout)
+    ):
+        return {"rc": 5, "tail": "all selected tests skipped or no passes"}
     tail = (proc.stdout + proc.stderr).strip().splitlines()[-1:]
     return {"rc": proc.returncode, "tail": tail[0] if tail else ""}
 
@@ -299,6 +308,27 @@ def run_row(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
     else:
         status, detail = "error", run["tail"]
     return {"status": status, "rc": rc, "seconds": time.monotonic() - t0, "detail": detail}
+
+
+def diagnose_selector(row: Dict[str, Any], root: Path, pycache: Optional[Path]) -> str:
+    """Check whether a narrower selection missed a killing test in the same file.
+
+    This is diagnostic only. A broader kill never excuses the registered survival.
+    Only widen a single node or a single file with a keyword filter. Preserve
+    other command forms since removing options can change how tests run.
+    """
+    parts = shlex.split(row["test"])
+    if not (len(parts) == 1 and "::" in parts[0] or len(parts) == 3 and parts[1] == "-k"):
+        return ""
+    path = test_file_of(row)
+    if not path.endswith(".py"):
+        return ""
+    full = run_row({**row, "test": shlex.quote(path)}, root, pycache)
+    if full["status"] == "killed" and full["rc"] == 1:
+        return f"SELECTOR: {row['id']} survives its filter but fails in {path}. Review the excluded tests."
+    if full["status"] == "error" or full.get("rc") != 0:
+        return f"SELECTOR: {row['id']} full-file check inconclusive (rc={full.get('rc')}): {full['detail']}"
+    return f"SELECTOR: {row['id']} also survives {path}"
 
 
 def prioritize(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -371,6 +401,11 @@ def write_outcomes(
 
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument(
+        "--diagnose-selectors",
+        action="store_true",
+        help="retry unexpected filtered survivals on the full test file, without changing the verdict",
+    )
     ap.add_argument("--outcomes", type=Path, help="write JSON outcomes including deferred IDs")
     ap.add_argument("--registry", type=Path, default=REGISTRY)
     ap.add_argument("--root", type=Path, default=ROOT, help="source tree the rows' paths are relative to")
@@ -469,6 +504,10 @@ def main(argv: Optional[List[str]] = None) -> int:
                 verdict = "OK" if res["status"] == "killed" else "FAIL"
             else:
                 verdict = "killed early" if res["status"] == "killed" else f"expected (until {until})"
+            if args.diagnose_selectors and verdict == "FAIL" and res["status"] == "survived":
+                diagnosis = diagnose_selector(r, args.root, pycache)
+                if diagnosis:
+                    print(diagnosis)
             results.append((r, res, verdict))
             rc = f" rc={res['rc']}" if res.get("rc") is not None else ""
             detail = f"  {res['detail']}" if res.get("detail") else ""

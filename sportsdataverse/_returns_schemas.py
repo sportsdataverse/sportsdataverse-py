@@ -4410,7 +4410,10 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
         "home_favorite": pl.Boolean,
         "home_team_spread": pl.Float64,
         "game_spread_available": pl.Boolean,
+        "over_under_available": pl.Boolean,
         "odds_source": pl.String,
+        "odds_provider": pl.String,
+        "odds_line_type": pl.String,
     },
     "loader_schemas:load_cfb_coach_careers": {
         "coach": pl.String,

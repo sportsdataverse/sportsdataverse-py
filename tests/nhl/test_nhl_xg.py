@@ -60,3 +60,11 @@ def test_add_shot_geometry_point_shot_is_low_danger():
     )
     out = add_shot_geometry(df, league="nhl")
     assert out["shot_danger"][0] == "low"
+
+
+def test_missing_booster_features_rejected_on_real_shots():
+    import pytest
+
+    for name in ("shot_distance", "shot_angle"):
+        with pytest.raises(ValueError, match=name):
+            nhl_xg(_pbp().drop(name), model_dir=MODELS)
