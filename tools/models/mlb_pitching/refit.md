@@ -120,3 +120,35 @@ correlations are −0.006 and −0.136. Only one transition is available
 and these seasons already informed model review. Require new independent
 evidence and resolution of the calibration and signed reference issues
 before considering any rescore or publication.
+
+The held-out pitcher-side replay uses the 2025 and 2026 Savant reference
+tables in `tests/fixtures/mlb_pitching`. Run
+`python -m tools.models.mlb_pitching.forward_review DOWNLOADS CANDIDATES OUTPUT`
+on a registered pair of UBJs and their cards. The command validates the
+UBJs, feature order, partition and eligible counts, compares the predicted
+raw RMSE with the recorded values, and exits 1 on a calibration or rank
+failure. Use a fresh output directory. No weights are installed or published.
+
+A second 2015–24 fit on December 24 used the same release digests, software
+versions, training counts, parameters and season assignments. Its model bytes
+and prediction summaries differ. Keep both sets of cards, in `candidates/`
+and `candidates/replay/`. Exact retraining reproducibility is unresolved.
+The `forward/original` and `forward/replay` fixture directories preserve both
+sets of scores, full hashes and decisions. These comparisons reuse holdouts,
+so they cannot demonstrate performance on a new season.
+
+| Candidate | 2025 signed rank | 2026 signed rank | 2024 mean + | Forward change, 95% interval |
+|---|---:|---:|---:|---:|
+| Stuff+ original | 0.060 | 0.013 | 100.702 | +0.083 [−0.047, +0.206] |
+| Stuff+ replay | 0.058 | 0.016 | 100.756 | +0.089 [−0.044, +0.218] |
+| Command+ original | 0.131 | 0.195 | 100.733 | +0.031 [−0.070, +0.128] |
+| Command+ replay | 0.132 | 0.196 | 100.731 | +0.033 [−0.069, +0.128] |
+
+Signed ranks compare each year's scores against unmodified Savant pitcher
+rates on 495 and 514 matched arsenals respectively. The larger all-type
+sample above measures a different target on the model's own complete pitches.
+For the forward intervals, resample the same 324 returning pitchers in
+2,000 paired bootstrap draws, always using 2025 scores against 2026 run
+prevention. Each interval includes zero. Neither run clears the original
+calibration checks, and both Stuff+ fits miss the signed rank floor. Leave
+the packaged models and releases unchanged.
