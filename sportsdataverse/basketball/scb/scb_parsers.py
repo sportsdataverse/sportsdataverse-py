@@ -310,12 +310,18 @@ def _fix_field_goals(row: Dict[str, Any]) -> Dict[str, Any]:
     ``fieldGoals*`` the rest (8 of 12 plus 10 of 23 for 18 of 35). The points say when that is so, and the two are
     added up. Then field goals are recomputed from the 2- and 3-point parts when the totals disagree (also 2005-06).
     """
-    two, three, fg, ft, pts = (
-        _i(row.get(k))
-        for k in ("two_point_shots_made", "three_point_shots_made", "field_goals_made", "free_throws_made", "points")
+    keys = (
+        "two_point_shots_made",
+        "three_point_shots_made",
+        "field_goals_made",
+        "free_throws_made",
+        "points",
+        "two_point_shots_attempted",
+        "field_goals_attempted",
     )
-    two_a, fg_a = _i(row.get("two_point_shots_attempted")), _i(row.get("field_goals_attempted"))
-    if None not in (two, three, fg, ft, pts, two_a, fg_a):
+    sent = [v for v in (_i(row.get(k)) for k in keys) if v is not None]
+    if len(sent) == len(keys):
+        two, three, fg, ft, pts, two_a, fg_a = sent
         rest = pts - 3 * three - ft
         if (two or fg) and rest == 2 * (two + fg):  # a true total holds the twos, so it never adds up this way
             att = two_a + fg_a
