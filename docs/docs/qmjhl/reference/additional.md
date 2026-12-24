@@ -525,7 +525,7 @@ One row per shot on goal, shootouts left out: who, where in the game, `strength_
 | `is_goal` | Boolean | True for a goal. |
 | `xg` | Float64 | Expected goals: the chance the shot scores. |
 | `danger` | String | low (xg under 0.08), medium (0.08 up to 0.20) or high (0.20 and over). |
-| `is_rebound` | Boolean | True when the same team's previous shot on goal was at most three seconds earlier. |
+| `is_rebound` | Boolean | True when the play just before, at most three seconds earlier in the same period, was a shot on goal of the same team that did not score. A penalty shot is never a rebound. |
 | `seconds_until_next_event` | Int64 | Seconds to the next play; line changes and delayed-penalty signals don't count, the end of the period does. Null for a period's last play when the feed has no end-of-period row, and when the next play is timed earlier. |
 | `flurry_id` | Int64 | Number of the flurry within its game: the shots on goal of one team in one stretch of pressure. |
 | `flurry_adjusted_xg` | Float64 | xg times the chance that none of the earlier shots of the flurry scored. |

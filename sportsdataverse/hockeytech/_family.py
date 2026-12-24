@@ -159,8 +159,8 @@ def build_family(league: str) -> dict[str, Any]:
     Returns
     -------
     dict[str, callable]
-        Keys are the public function names (e.g. ``"ahl_schedule"``). The leagues of
-        ``_shot_model.SHOT_LEAGUES`` get five shot tables on top of the thirteen every league has.
+        Keys are the public function names (e.g. ``"ahl_schedule"``). The AHL, OHL, QMJHL and ECHL get five shot tables
+        on top of the thirteen every league has.
     """
     from sportsdataverse.hockeytech._leagues import LEAGUES  # lazy to avoid circulars
 

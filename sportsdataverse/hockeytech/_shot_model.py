@@ -45,9 +45,9 @@ FEATURE_NAMES = (*SHOT_FEATURES, *(f"league_{lg}" for lg in SHOT_LEAGUES))
 
 #: Goals per penalty shot, 2024-25 and 2025-26 in the four leagues: 93 of 347.
 PENALTY_SHOT_XG = 0.268
-#: Goals per shot on goal at an empty net in a game's last four minutes, same seasons: 2,269 of 2,304. The feed marks
-#: only the goals, so the 35 stops keep the model's value.
-EMPTY_NET_XG = 0.985
+#: Goals per shot on goal at an empty net in a game's last four minutes, same seasons: 2,269 of 2,294. The feed marks
+#: only the goals, so the 25 stops keep the model's value.
+EMPTY_NET_XG = 0.989
 _NET_X = 89.0
 
 
@@ -76,11 +76,9 @@ def shot_inputs(plays: pl.DataFrame) -> pl.DataFrame:
         .with_columns(
             _last=pl.col("event").shift().over(at),
             _since=(pl.col("_t") - pl.col("_t").shift().over(at)).cast(pl.Float64),
-            _turn=pl.when(pl.col("_same")).then(1.0).otherwise(-1.0),
-        )
-        .with_columns(
-            last_x=pl.col("_x").shift().over(at) * pl.col("_turn"),
-            last_y=pl.col("_y").shift().over(at) * pl.col("_turn"),
+            # the last play as this shooting team sees the rink, whoever made it
+            last_x=pl.col("x_coord_fixed").shift().over(at) * way,
+            last_y=pl.col("y_coord_fixed").shift().over(at) * way,
         )
     )
     pulled = pl.when(home).then("_home_net").otherwise("_away_net").is_null().cast(pl.Int64)

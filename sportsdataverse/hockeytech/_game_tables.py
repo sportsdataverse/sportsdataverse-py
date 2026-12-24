@@ -15,13 +15,12 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.hockeytech._leagues import LEAGUES
 from sportsdataverse.hockeytech._shot_model import with_xg
-from sportsdataverse.hockeytech._strength import game_strength, with_clock
+from sportsdataverse.hockeytech._strength import ALIVE, game_ends, game_strength, with_clock
 from sportsdataverse.nhl.nhl_arena import nhl_arena_adjusted_shots
 from sportsdataverse.nhl.nhl_shot_value import nhl_shot_value, nhl_shot_value_summary
 from sportsdataverse.nhl.nhl_team_goalie_games import nhl_goalie_games, nhl_team_games
 from sportsdataverse.pwhl._impact_contract import IMPACT_PBP_CONTRACT, _assert_rink_feet, _require, hockeytech_contract
 
-_REGULATION = 3600
 #: What a ``{league}_pbp`` frame must have for the tables.
 _NEEDS = (
     "game_id",
@@ -51,27 +50,12 @@ _AT_TIMES = {"empty_net": pl.Utf8(), "player_two_id": pl.Int64()}
 _OF_THE_GAME = ("game_id", "season", "home_abbr", "away_abbr")
 
 
-def _with_ends(plays: pl.DataFrame, shootouts: pl.DataFrame, overtime_seconds: int) -> pl.DataFrame:
-    """The contract plays with a closing row per game, since the feed's last play can come minutes before the end.
-
-    A game ends at 60:00 when regulation decided it, at the overtime goal, or when the overtime runs out.
-    """
-    goal = pl.col("event_type") == "GOAL"
+def _with_ends(plays: pl.DataFrame, over: pl.DataFrame) -> pl.DataFrame:
+    """The contract plays with a closing row per game at its :func:`game_ends` second."""
     ends = (
         plays.group_by("game_id", maintain_order=True)
-        .agg(
-            *(pl.col(c).first() for c in _OF_THE_GAME[1:]),
-            pl.col("game_seconds").max().alias("_last"),
-            (goal & (pl.col("event_team_abbr") == pl.col("home_abbr"))).sum().alias("_home"),
-            (goal & (pl.col("event_team_abbr") == pl.col("away_abbr"))).sum().alias("_away"),
-        )
-        .join(shootouts.with_columns(_shootout=True), on="game_id", how="left", maintain_order="left")
-        .with_columns(_level=(pl.col("_home") == pl.col("_away")) | pl.col("_shootout").fill_null(False))
-        .with_columns(
-            game_seconds=pl.when("_level")
-            .then(pl.max_horizontal("_last", pl.lit(_REGULATION + overtime_seconds)))
-            .otherwise(pl.max_horizontal("_last", pl.lit(_REGULATION)))
-        )
+        .agg(pl.col(c).first() for c in _OF_THE_GAME[1:])
+        .join(over.select("game_id", game_seconds="_end"), on="game_id", how="left", maintain_order="left")
         .with_columns(period=pl.max_horizontal(pl.lit(3), (pl.col("game_seconds") - 1) // 1200 + 1))
         .with_columns(
             period_type=pl.when(pl.col("period") <= 3).then(pl.lit("REGULAR")).otherwise(pl.lit("OVERTIME")),
@@ -111,50 +95,50 @@ _MADE = re.compile("created_xg$|score_venue_adjusted")
 _CLOSING = ("game_seconds", "period", "period_type", "event_type", "empty_net")
 
 
-#: Seconds between two shots of one team after which a whistle in between is likelier than not, when the first did not
-#: score. In 2024-26 a faceoff came between 48% of the pairs 25 to 30 seconds apart and 52% of those 30 to 35 apart, in
-#: the OHL and the QMJHL alike.
-_ALIVE = 30
-
-
 def _with_whistles(plays: pl.DataFrame) -> pl.DataFrame:
-    """The plays of a feed that has no faceoffs, with a stoppage ``_ALIVE`` seconds after a play nothing follows by then.
+    """The plays of a feed that has no faceoffs, with a stoppage ``ALIVE`` seconds after a play nothing follows by then.
 
     A flurry ends at a whistle. Without any, the AHL's and ECHL's ran on for minutes, up to fifteen.
     """
     at = ["game_id", "period"]
     seen = plays.filter(pl.col("event_type") != "GOALIE_CHANGE")
     quiet = seen.with_columns(_next=pl.col("game_seconds").shift(-1).over(at), _order=2 * pl.col("event_idx")).filter(
-        pl.col("_next") - pl.col("game_seconds") > _ALIVE
+        pl.col("_next") - pl.col("game_seconds") > ALIVE
     )
     kept = (*_OF_THE_GAME, "period", "period_type", "event_idx", "event_id")
     stops = quiet.select(
         *(pl.col(c) if c in kept else pl.lit(None, dtype=t).alias(c) for c, t in plays.schema.items()),
         pl.col("_order") + 1,
     ).with_columns(
-        game_seconds=(quiet["game_seconds"] + _ALIVE).cast(plays.schema["game_seconds"]),
+        game_seconds=(quiet["game_seconds"] + ALIVE).cast(plays.schema["game_seconds"]),
         event_type=pl.lit("STOP"),
         empty_net=pl.lit(False),
     )
     return pl.concat([plays.with_columns(_order=2 * pl.col("event_idx")), stops]).sort("_order").drop("_order")
 
 
-def _inputs(pbp: pl.DataFrame, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
-    """The contract plays, the stand-in line changes and the shot values of ``{league}_pbp`` frames."""
+def _contract(pbp: pl.DataFrame, league: str, *, valued: bool = True) -> tuple[pl.DataFrame, pl.DataFrame]:
+    """The contract plays, with the shots' xG if ``valued``, and the stand-in line changes of ``{league}_pbp`` frames."""
     if not isinstance(pbp, pl.DataFrame):
         pbp = pl.from_pandas(pbp)
     _require(pbp, _NEEDS, f"{league}_pbp")
     pbp = pbp.with_columns(pl.lit(None, dtype=t).alias(c) for c, t in _AT_TIMES.items() if c not in pbp.columns)
     _assert_rink_feet(pbp)
     overtime = LEAGUES[league].ot_period_length
-    plays, chart = game_strength(with_clock(pbp.drop("_row", strict=False)), overtime)
-    plays = with_xg(plays, league).with_columns(
+    timed = with_clock(pbp.drop("_row", strict=False))
+    plays, chart = game_strength(timed, overtime)
+    plays = with_xg(plays, league) if valued else plays.with_columns(_xg=pl.lit(None, dtype=pl.Float64))
+    plays = plays.with_columns(
         pl.format("{}v{}", "skaters_home", "skaters_away").alias("strength_state"),
         pl.lit(True).alias("strength_state_valid"),
         *([] if "home_win" in plays.columns else [pl.lit(None, dtype=pl.Utf8).alias("home_win")]),
     )
-    shootouts = pbp.filter(pl.col("event") == "shootout").select(pl.col("game_id").cast(pl.Int64)).unique()
-    contract = _with_ends(hockeytech_contract(plays, f"{league}_pbp"), shootouts, overtime)
+    return _with_ends(hockeytech_contract(plays, f"{league}_pbp"), game_ends(timed, overtime)), chart
+
+
+def _inputs(pbp: pl.DataFrame, league: str) -> tuple[pl.DataFrame, pl.DataFrame, pl.DataFrame]:
+    """The contract plays, the stand-in line changes and the shot values of ``{league}_pbp`` frames."""
+    contract, chart = _contract(pbp, league)
     shots = nhl_shot_value(contract, xg_scored=True)
     if league not in _ONLY_IN["faceoffs_won"]:  # the made-up whistles may end a flurry and tell nothing else
         whistled = nhl_shot_value(_with_whistles(contract), xg_scored=True)
@@ -188,7 +172,7 @@ def league_shot_value(pbp: pl.DataFrame, league: str, return_as_pandas: bool = F
 
 def league_arena_adjusted_shots(pbp: pl.DataFrame, league: str, return_as_pandas: bool = False) -> Any:
     """:func:`~sportsdataverse.nhl.nhl_arena_adjusted_shots` for the plays of one of the four leagues."""
-    return nhl_arena_adjusted_shots(_inputs(pbp, league)[0], return_as_pandas=return_as_pandas)
+    return nhl_arena_adjusted_shots(_contract(pbp, league, valued=False)[0], return_as_pandas=return_as_pandas)
 
 
 def league_shooter_games(pbp: pl.DataFrame, league: str, return_as_pandas: bool = False) -> Any:

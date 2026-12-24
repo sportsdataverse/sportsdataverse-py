@@ -9,7 +9,9 @@ The checks behind the rules, on 2024-25 and 2025-26 (6,944 games of the AHL, OHL
 
 * The plus and minus lists of a goal count the skaters. A ten-minute ``penalty_length`` costs a player, not a
   skater; fifteen is a match penalty, five of it a skater short.
-* Regular-season overtime is three a side, and the team with a power play adds a fourth skater.
+* Regular-season overtime is three a side, and the team with a power play adds a fourth skater. A player whose penalty
+  ends comes back on at once, and the next whistle takes the extra skaters off. The AHL and the ECHL record no faceoffs,
+  so there a whistle is inferred (:data:`ALIVE`). 934 of the 967 overtime goals then have the skaters the lists name.
 * One minor each at one second is played four a side, as at 444 of the 523 regulation goals that followed within two
   minutes in the other leagues. The QMJHL's lists name five a side at 81 of 143, and nothing in its feed tells which.
 * An overtime longer than the league's regular-season one is a playoff overtime, played five a side.
@@ -31,6 +33,10 @@ STAND_IN = 9_000_000_000
 _PERIOD = 1200
 _REGULATION = 3600
 _MINOR = 120
+#: Seconds between two shots of one team after which a whistle in between is likelier than not, when the first did not
+#: score. In 2024-26 a faceoff came between 48% of the pairs 25 to 30 seconds apart and 52% of those 30 to 35 apart, in
+#: the OHL and the QMJHL alike.
+ALIVE = 30
 _PLUS, _MINUS = (
     [f"{sign}_player_{n}_id" for n in ("one", "two", "three", "four", "five")] for sign in ("plus", "minus")
 )
@@ -56,9 +62,9 @@ class _Change(NamedTuple):
     """Something that happens at second ``t``; at one second they run in ``order``, then in the feed's own order."""
 
     t: int
-    order: int
+    order: int  # three steps to a period: nets at its start, plays, penalties; so 20:00 comes before the next 0:00
     row: int  # the play that shows it, -1 for none
-    kind: str  # "play", "goal", "net" or "penalties"
+    kind: str  # "play", "goal", "net", "penalties", "whistle" or "overtime"
     what: Any = None
 
 
@@ -69,20 +75,22 @@ class _Ice:
         self.boxes = (_Box(), _Box())
         self.nets: list[int | None] = [None, None]
         self.overtime = overtime
+        self.lines: list[int] = []  # skaters without the extra attacker in three-a-side overtime, empty before it
         self.log: list[tuple[int, tuple[int, int], tuple[int | None, int | None]]] = []
 
-    def skaters(self, t: int) -> tuple[int, int]:
+    def skaters(self) -> tuple[int, int]:
         """The skaters of each side, an extra attacker included."""
-        home, away = (len(box.serving) for box in self.boxes)
-        if t > _REGULATION and self.overtime == 3:  # short-handed is a man more for the others, not a man less
-            both = min(home, away)
-            men = (3 + away - both, 3 + home - both)
-        else:
-            men = (max(5 - home, 3), max(5 - away, 3))
+        men = self.lines or [max(5 - len(box.serving), 3) for box in self.boxes]
         return men[0] + (self.nets[0] is None), men[1] + (self.nets[1] is None)
 
+    def _line_up(self) -> None:
+        """Three a side after a whistle, and a man more, not a man less, for the team with the power play."""
+        home, away = (len(box.serving) for box in self.boxes)
+        both = min(home, away)
+        self.lines = [3 + away - both, 3 + home - both]
+
     def _note(self, t: int) -> None:
-        state = (self.skaters(t), (self.nets[0], self.nets[1]))
+        state = (self.skaters(), (self.nets[0], self.nets[1]))
         if self.log and self.log[-1][0] == t:
             self.log[-1] = (t, *state)
         elif not self.log or self.log[-1][1:] != state:
@@ -91,8 +99,13 @@ class _Ice:
     def until(self, t: int) -> None:
         """Let every term that is over by ``t`` run out at its own second."""
         while over := [end for box in self.boxes for _, end, *_ in box.serving if end <= t]:
-            for box in self.boxes:
+            for side, box in enumerate(self.boxes):
+                # in overtime a man comes back on before the next whistle takes one off, but for coincident minors,
+                # which took nobody off
+                before = sum(term[4] for term in box.serving)
                 box.until(min(over))
+                if self.lines:
+                    self.lines[side] = min(5, self.lines[side] + before - sum(term[4] for term in box.serving))
             self._note(min(over))
 
     def apply(self, change: _Change) -> None:
@@ -105,6 +118,10 @@ class _Ice:
             scored_on = self.boxes[1 if change.what else 0]
             if len(scored_on.serving) > len(self.boxes[0 if change.what else 1].serving):
                 scored_on.scored_on(change.t)
+        if (self.lines and change.kind in ("whistle", "penalties")) or (
+            change.kind == "overtime" and self.overtime == 3
+        ):
+            self._line_up()
         self._note(change.t)
 
 
@@ -124,23 +141,39 @@ def _taking_turns(nets: list[tuple[_Change, int | None]]) -> list[_Change]:
     return out
 
 
-def _changes(plays: list[tuple]) -> list[_Change]:
-    """One game's plays as changes, in the order they take effect."""
+def _whistles(plays: list[tuple], end: int) -> list[_Change]:
+    """The stoppages of an overtime: its faceoffs or, in a feed without any, :data:`ALIVE` seconds after a last play."""
+    late = [(period, t) for _, period, t, event, *_ in plays if period > 3 and event != "goalie_change"]
+    if any(event == "faceoff" for _, _, _, event, *_ in plays):
+        return []  # each one is a play
+    after = [*late[1:], (late[-1][0], end)] if late else []
+    return [
+        _Change(t + ALIVE, 3 * period + 1, -1, "whistle")
+        for (period, t), (then, following) in zip(late, after)
+        if period == then and following - t > ALIVE
+    ]
+
+
+def _changes(plays: list[tuple], end: int) -> list[_Change]:
+    """The plays of one game that is over at second ``end`` as changes, in the order they take effect."""
     out: list[_Change] = []
     nets: list[tuple[_Change, int | None]] = []
-    called: dict[int, tuple[list, list]] = {}
-    for row, t, event, home, scored, minutes, player, goalie, leaving in plays:
+    called: dict[tuple[int, int], tuple[list, list]] = {}
+    for row, period, t, event, home, scored, minutes, player, goalie, leaving in plays:
+        step = 3 * period
         if event == "goalie_change" and home is not None:
             # a goalie who starts a period was in the net for its first play
-            change = _Change(t, 0 if t % _PERIOD == 0 else 1, row, "net", (0 if home else 1, goalie))
-            nets.append((change, leaving))
+            starts = t == (period - 1) * _PERIOD
+            nets.append((_Change(t, step + (not starts), row, "net", (0 if home else 1, goalie)), leaving))
         elif scored:
-            out.append(_Change(t, 1, row, "goal", home))
+            out.append(_Change(t, step + 1, row, "goal", home))
         else:
-            out.append(_Change(t, 1, row, "play"))
+            out.append(_Change(t, step + 1, row, "whistle" if event == "faceoff" else "play"))
             if event == "penalty" and home is not None and minutes and minutes <= 5:
-                called.setdefault(t, ([], []))[0 if home else 1].append((int(60 * minutes), player))
-    out += [_Change(t, 2, -1, "penalties", both) for t, both in called.items()]
+                called.setdefault((t, step), ([], []))[0 if home else 1].append((int(60 * minutes), player))
+    out += [_Change(t, step + 2, -1, "penalties", both) for (t, step), both in called.items()]
+    if end > _REGULATION:
+        out += [_Change(_REGULATION, 12, -1, "overtime"), *_whistles(plays, end)]
     return sorted(out + _taking_turns(nets), key=lambda c: c[:3])
 
 
@@ -174,6 +207,8 @@ def _minutes(plays: pl.DataFrame) -> pl.Expr:
 def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
     """The games whose overtime was a playoff one: longer than the regular season's, or a goal at five a side.
 
+    Playoff games have a season id of their own, so one such game tells of all that share its ``game_season_id``.
+
     Five against three is a regular-season power play, and so is five against four once the first of the two overlapping
     minors behind it has run out: the player comes back on before the next whistle takes one off.
     """
@@ -186,7 +221,8 @@ def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
     second = called.filter((pl.col("_t") - pl.col("_t").shift().over(side)).is_between(0, _MINOR - 1))
     late = (
         plays.filter(pl.col("_period") > 3)
-        .with_columns(_in=pl.col("_t") - (pl.col("_period") - 1) * _PERIOD, _short=~pl.col("_home"))
+        .with_columns(_in=pl.col("_t") - (pl.col("_period") - 1) * _PERIOD, _for=named(_PLUS), _against=named(_MINUS))
+        .with_columns(_short=pl.col("_home") == (pl.col("_for") < pl.col("_against")))  # whether home is a man short
         .sort("_t", maintain_order=True)
         .join_asof(
             second.select("game_id", _short="_home", _t="_t", _second="_t").sort("_t"),
@@ -196,20 +232,43 @@ def _five_a_side(plays: pl.DataFrame, overtime_seconds: int) -> set[int]:
             check_sortedness=False,  # polars cannot check it within groups and warns
         )
     )
-    against = named(_MINUS)
-    full = (named(_PLUS) >= 5) & ((against >= 5) | ((against == 4) & pl.col("_second").is_null()))
+    fewer, more = pl.min_horizontal("_for", "_against"), pl.max_horizontal("_for", "_against")
+    full = (more >= 5) & ((fewer >= 5) | ((fewer == 4) & pl.col("_second").is_null()))
     long = (pl.col("_period") > 4) | (pl.col("_in") > overtime_seconds) | full
-    return set(late.filter(long)["game_id"].to_list())
+    found = late.filter(long)["game_id"].unique()
+    if "game_season_id" in plays.columns:
+        season = pl.col("game_season_id")
+        playoffs = plays.filter(pl.col("game_id").is_in(found.implode()) & season.is_not_null())["game_season_id"]
+        found = pl.concat([found, plays.filter(season.is_in(playoffs.unique().implode()))["game_id"]])
+    return set(found.to_list())
+
+
+def game_ends(plays: pl.DataFrame, overtime_seconds: int) -> pl.DataFrame:
+    """``game_id`` and ``_end``, the second each game of :func:`with_clock` plays was over.
+
+    The feed's last play can come minutes before that. A game ends at 60:00 when regulation decided it, at the overtime
+    goal, or when the overtime runs out.
+    """
+    scored = pl.col("event").is_in(["shot", "penaltyshot"]) & (pl.col("goal") == True)
+    level = (scored & pl.col("_home")).sum() == (scored & ~pl.col("_home")).sum()
+    full = pl.when(level | pl.col("_shootout").first()).then(_REGULATION + overtime_seconds).otherwise(_REGULATION)
+    return plays.group_by("game_id", maintain_order=True).agg(
+        _end=pl.max_horizontal(pl.col("_t").max(), full).cast(pl.Int64)
+    )
 
 
 def with_clock(pbp: pl.DataFrame) -> pl.DataFrame:
-    """The plays with ``_row``, ``_period``, ``_t`` (game seconds) and ``_home`` (the play's side)."""
+    """The plays but the shootout's, which leaves a ``_shootout`` mark on its game.
+
+    ``_row``, ``_period``, ``_t`` (game seconds) and ``_home`` (the play's side) are added.
+    """
     period, elapsed = _period_clock()
     return (
         pbp.with_columns(pl.col("game_id").cast(pl.Int64), _period=period)
         .with_columns(
             _t=(pl.col("_period") - 1) * _PERIOD + elapsed,
             _home=pl.col("team_id").cast(pl.Int64) == pl.col("home_team_id").cast(pl.Int64),
+            _shootout=(pl.col("event") == "shootout").any().over("game_id"),
         )
         .filter((pl.col("event") != "shootout") & pl.col("_t").is_not_null())
         .with_row_index("_row")
@@ -248,15 +307,18 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
         play happened, each goalie's shots under one id; and the line changes of stand-ins.
     """
     five = _five_a_side(plays, overtime_seconds)
+    ends = dict(game_ends(plays, overtime_seconds).iter_rows())
     wanted = plays.select(
         "game_id",
         "home_team",
         "away_team",
         "_row",
+        "_period",
         "_t",
         "event",
         "_home",
-        (pl.col("event").is_in(["shot", "penaltyshot"]) & (pl.col("goal") == True)).alias("_scored"),
+        # a goal on a penalty shot lets nobody out of the box
+        ((pl.col("event") == "shot") & (pl.col("goal") == True)).alias("_scored"),
         _minutes(plays).alias("_minutes"),
         pl.col("player_two_id").cast(pl.Int64, strict=False).alias("_who"),
         pl.col("goalie_id").cast(pl.Int64, strict=False).alias("_goalie"),
@@ -266,14 +328,17 @@ def game_strength(plays: pl.DataFrame, overtime_seconds: int) -> tuple[pl.DataFr
     chart: list[tuple] = []
     for (game,), rows in wanted.group_by(["game_id"], maintain_order=True):
         ice = _Ice(5 if game in five else 3)
-        for change in _changes([r[3:] for r in rows.rows()]):
+        end = ends[int(str(game))]
+        for change in _changes([r[3:] for r in rows.rows()], end):
             ice.until(change.t)
-            if change.kind == "net":  # the play that shows a new goalie already has the goalie in the net
+            shows = change.kind in ("net", "whistle")  # a new goalie is in the net, and a faceoff has the new lines
+            if shows:
                 ice.apply(change)
             if change.row >= 0:
-                states.append((change.row, *ice.skaters(change.t), *ice.nets))
-            if change.kind != "net":
+                states.append((change.row, *ice.skaters(), *ice.nets))
+            if not shows:
                 ice.apply(change)
+        ice.until(end)
         chart += _as_line_changes(int(str(game)), ice, (rows["home_team"][0], rows["away_team"][0]))
     found = pl.DataFrame(states, schema=_STATE, orient="row")
     plays = plays.join(found, on="_row", how="left", maintain_order="left")

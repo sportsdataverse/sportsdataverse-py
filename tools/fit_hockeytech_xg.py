@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import gzip
 import hashlib
+import importlib.util
 import json
 import time
 from pathlib import Path
@@ -34,6 +35,12 @@ from sportsdataverse.hockeytech._family import build_family
 from sportsdataverse.hockeytech._parsers import parse_pbp
 from sportsdataverse.hockeytech._shot_model import FEATURE_NAMES, SHOT_LEAGUES, as_matrix, shot_inputs
 from sportsdataverse.hockeytech._strength import game_strength, with_clock
+
+# the CR1 SE of tools/models/lifecycle/retire.py: tools/models is not a package
+_spec = importlib.util.spec_from_file_location("lifecycle_retire", Path(__file__).parent / "models/lifecycle/retire.py")
+assert _spec is not None and _spec.loader is not None
+retire = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(retire)
 
 MODEL = Path(__file__).parents[1] / "sportsdataverse" / "hockeytech" / "models" / "hockeytech_xg.ubj"
 PARAMS = {
@@ -131,9 +138,8 @@ def beats_baseline(league: str, model: xgb.Booster, before: pl.DataFrame, last: 
     baseline = plain.predict_proba(last["distance", "angle"].to_numpy())[:, 1]
     ours = model.predict(xgb.DMatrix(as_matrix(last, league), feature_names=list(FEATURE_NAMES)))
     goal = last["goal"].cast(pl.Float64).to_numpy()
-    gain = pl.DataFrame({"game": last["game_id"], "gain": log_loss(ours, goal) - log_loss(baseline, goal)})
-    by_game = gain.group_by("game").agg(pl.col("gain").sum())["gain"].to_numpy()
-    mean, se = by_game.sum() / len(goal), np.sqrt(((by_game - by_game.mean()) ** 2).sum()) / len(goal)
+    gain = log_loss(ours, goal) - log_loss(baseline, goal)
+    mean, se = gain.mean(), retire.cr1_se(gain, last["game_id"].to_numpy())
     print(
         f"{league}: {len(goal)} shots, log loss {log_loss(ours, goal).mean():.5f}, against distance and angle "
         f"{mean:+.5f} (se {se:.5f}), AUC {roc_auc_score(goal, ours):.4f}, xG per goal {ours.sum() / goal.sum():.3f}"

@@ -22,8 +22,8 @@
     "league_qmjhl",
     "league_echl"
   ],
-  "num_boost_round": 427,
-  "sha256": "3caaa7b8fd0faea9a092caca7b15839efb99e3ac8de46424f4842d8a98277167",
+  "num_boost_round": 428,
+  "sha256": "c3707e03c45c09cb3775384951d433760341179457a92d5b1aef9a2831e31459",
   "training_seasons": [
     2025,
     2026
