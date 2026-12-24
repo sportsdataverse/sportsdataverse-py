@@ -132,7 +132,7 @@
     "trainer": "tools/models/nfl_ot_wp/build_ot_wp_tables.py"
   },
   "nfl/models/punt_data.parquet": {
-    "sha256": "28c8db5d5a4b618d02943c7c0757978367f9b5445ed6039ff5a5922f6bdf9b29",
+    "sha256": "1325157d400287936768171243565cbf4d00aa084511e5ad17f1c3248d75bb3c",
     "frozen_legacy": "External punt table without a retained local fit"
   },
   "nhl/models/nhl_in_game_wp.json": {

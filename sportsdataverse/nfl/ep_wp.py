@@ -3201,6 +3201,12 @@ def _lead_kickoff_expr(df: pl.DataFrame) -> pl.Expr:
     return lead_ko
 
 
+def _has_team_play_expr(df: pl.DataFrame) -> pl.Expr:
+    """Boolean expr: a real play (:func:`_is_real_play_expr`) with a possession team, where the frame has one."""
+    real = _is_real_play_expr(df)
+    return real & pl.col("posteam").is_not_null() if "posteam" in df.columns else real
+
+
 def _wp_valued_expr(df: pl.DataFrame) -> pl.Expr:
     """Boolean expr: row keeps its own ``wp`` (the rows ``add_wp_variables`` values) rather than the next play's.
 
@@ -3209,13 +3215,15 @@ def _wp_valued_expr(df: pl.DataFrame) -> pl.Expr:
     tries known only from their formation or text, such as a ``(Pass formation)`` false start before a
     two point try, whose value :func:`_apply_try_kickoff_wp_overlay` sets and nflfastR keeps. A kickoff
     without a quarter is not one (nflfastR's kickoff fix needs ``qtr <= 4``, its overtime model
-    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA.
+    ``qtr > 4``), so it takes the next play's value like any other row nflfastR leaves NA. Nor is a note
+    with a down but no possession team (a turnover on downs): nobody has the ball to score. A notice right
+    before a kickoff keeps its value, as nflfastR's kickoff fix gives it one.
     """
     ko, pat, two = _ot_wp._try_kind_exprs(df)
     kick = ko | _lead_kickoff_expr(df)
     if "qtr" in df.columns:
         kick = kick & pl.col("qtr").is_not_null()
-    return _is_real_play_expr(df).fill_null(False) | kick | pat | two
+    return _has_team_play_expr(df).fill_null(False) | kick | pat | two
 
 
 def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...], *, is_play: Optional[pl.Expr] = None) -> pl.DataFrame:
@@ -3227,10 +3235,10 @@ def _fill_up_nonplay(df: pl.DataFrame, cols: tuple[str, ...], *, is_play: Option
     garbage value (e.g. ``wp`` ~ 0.002 on a timeout), which then poisons the
     ``lead(home_ep)`` / ``lead(home_wp)`` of the *preceding* real play and
     wrecks ``epa`` / ``wpa`` parity.  ``is_play`` overrides which rows keep
-    their value (default :func:`_is_real_play_expr`).
+    their value (default :func:`_has_team_play_expr`).
     """
     if is_play is None:
-        is_play = _is_real_play_expr(df)
+        is_play = _has_team_play_expr(df)
     present = [c for c in cols if c in df.columns]
     if not present:
         return df

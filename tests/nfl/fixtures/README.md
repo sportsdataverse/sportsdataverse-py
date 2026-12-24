@@ -269,7 +269,7 @@ pbp.filter(pl.col("game_id") == "2022_01_BUF_LA").write_parquet(
 Read by `tests/nfl/test_nfl_fourth_down.py::test_nfl4th_oracle_replay_2022` through
 `tests/nfl/_booster_replay.py`, so the nfl4th oracle runs in CI without the two download-on-demand boosters
 (review PR-774 R774-1). It holds the raw outputs of `fd_model.ubj` (605 distinct feature rows, 76 class
-probabilities each) and `wp_model.ubj` (60,291 rows, one probability each) for every feature row
+probabilities each) and `wp_model.ubj` (57,489 rows, one probability each) for every feature row
 `get_4th_down_probs` handed them on every 7th play of `nfl4th_2022_slice.parquet` (606 plays), keyed by the
 row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])`.
 
@@ -280,7 +280,7 @@ row's exact float32 bytes. Columns: `model, key, x (list[f32]), pred (list[f32])
   `nfl_4th_down_models` pair, `74020522…` and `56444fc0…`.) The local-only test
   `test_nfl4th_replay_was_recorded_from_the_cached_boosters_local_only` fails when the cached boosters
   change; re-record then.
-- **Recorded** 2026-12-03 (xgboost 3.3.0, polars 2.2, Python 3.13) from the sdv-py root with
+- **Recorded** 2026-12-23, for the punt table of #1837 (xgboost 3.3.0, polars 2.2, Python 3.13) from the sdv-py root with
   `PYTHONPATH=. uv run --frozen --all-extras python tests/nfl/fixtures/record_nfl4th_replay.py`. That
   needs the boosters in the local model cache and never downloads them. The replayed scores equal the
   live scores on all 606 plays.
