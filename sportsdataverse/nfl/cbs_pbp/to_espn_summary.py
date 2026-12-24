@@ -199,6 +199,8 @@ _MAX_PLAY_ID_DIGITS = 18
 #: Subplay types that mean the pass was intercepted. CBS emits ``Interception`` on its own in
 #: 2019-2025 and ``InterceptionReturn`` from 2026; a game can carry either or both.
 _INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
+#: Before this season an interception's row names the club that caught the ball.
+_PASSER_NAMED_FROM = 2022
 
 _TOUCHDOWN_RE = re.compile(r"(?i)\bTOUCHDOWN\b")
 _TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?|SAFETY)\b")
@@ -381,7 +383,12 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
     """
     team = str(play.get("team_in_possession") or "")
     settled = [s for s in (play.get("subplays") or {}).get("subplay") or [] if s.get("type") != "Penalty"]
-    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS and season is not None and season < 2022:
+    if (
+        settled
+        and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS
+        and season is not None
+        and season < _PASSER_NAMED_FROM
+    ):
         if str(_subplay_body(settled[-1]).get("team_in_possession") or "") == team:
             return next((other for other in clubs if other != team), "")
     return team
