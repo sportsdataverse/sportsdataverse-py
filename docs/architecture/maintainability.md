@@ -125,6 +125,9 @@ The [quality scoreboard](../../tools/quality_scoreboard.py) measures file and fu
 Its extra Ruff families are diagnostic counts. For example, a syntax modernization finding carries a different
 maintenance cost from an unused variable or a branch that can silently change scoring.
 
+Use the [function complexity review](../../tools/complexity-review.md) to compare two commits,
+see which functions crossed each threshold and prioritize them by recent module edits.
+
 ## What the first refactor changed
 
 ### Make discovery and documentation agree
