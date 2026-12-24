@@ -7308,7 +7308,7 @@ SCHEMAS: dict[str, dict[str, pl.DataType]] = {
     "loader_schemas:load_cfb_pbp_r": {
         "year": pl.Int32,
         "week": pl.Int32,
-        "id_play": pl.Float64,
+        "id_play": pl.Int64,
         "game_id": pl.Int32,
         "game_play_number": pl.Float64,
         "half_play_number": pl.Float64,

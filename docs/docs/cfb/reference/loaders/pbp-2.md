@@ -16,7 +16,7 @@ Release: [cfbfastR_cfb_pbp](https://github.com/sportsdataverse/sportsdataverse-d
 |---|---|---|
 | `year` | Int32 | Four-digit season year (e.g. 2019). |
 | `week` | Int32 | Game week of the season. |
-| `id_play` | Float64 | Unique CFBD play identifier (concatenates game_id and play index). |
+| `id_play` | Int64 | Unique CFBD play identifier (concatenates game_id and play index). |
 | `game_id` | Int32 | ESPN game identifier. |
 | `game_play_number` | Float64 | Sequential play number within the game (excludes timeouts/end markers). |
 | `half_play_number` | Float64 | Sequential play number within the current half. |

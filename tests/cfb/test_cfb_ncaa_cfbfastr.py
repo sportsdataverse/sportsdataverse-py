@@ -141,6 +141,8 @@ def test_structure_and_columns() -> None:
 def test_first_last_suffixes() -> None:
     assert _first_last("Wilborn Jr.,James") == "James Wilborn Jr."
     assert _first_last("Jordan III,Tre") == "Tre Jordan III"
+    assert _first_last("McNAIR, JR.") == "McNAIR JR."
+    assert _first_last("Pace, JR") == "JR Pace"
     assert _first_last("Anthony,Malakai") == "Malakai Anthony"
     assert _first_last(None) is None
 
@@ -600,9 +602,18 @@ def test_a_bare_suffix_is_not_a_first_name() -> None:
     """
     assert _first_last("Brown V,Samuel") == "Samuel Brown V"
     assert _first_last("GILLIAM, Jr.") == "Gilliam Jr."
-    # a one-letter first initial is written with a period, a roman-numeral
-    # suffix never is -- which is what keeps them apart
+    # "V" is the fifth only when a first name follows it; alone after the comma it is an initial
     assert _first_last("Smith,V.") == "V. Smith"
+    assert _first_last("LEE,V") == "V Lee"
+    assert _first_last("Adams Jr., V.") == "V. Adams Jr."
+    assert _first_last("GILLIAM, III") == "Gilliam III"
+    assert _first_last("MUÑOZ,Richie") == "Richie Muñoz"
+    assert _first_last("DEESE, JR, Derr") == "Derr Deese JR"
+    assert _first_last("King, Don III") == "Don King III"
+    # a man called JR, though a shouted surname's JR is a suffix
+    assert _first_last("Pace, JR") == "JR Pace"
+    assert _first_last("Wilson,JR") == "JR Wilson"
+    assert _first_last("GILLIAM, JR.") == "Gilliam JR."
 
 
 def test_a_suffix_keeps_no_sentence_period() -> None:

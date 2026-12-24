@@ -784,6 +784,36 @@ def test_a_penalty_notes_bracketed_player_is_not_a_named_defender() -> None:
             "rush for 4 yards loss to the UCA17 fumbled by at recovered by MSU Shelley,Jason at UCA17, End Of Play.",
             {"play_type": "rush", "rusher": None, "yards_gained": -4},
         ),
+        # a lone V is an initial, and an accented letter is a letter
+        (
+            "Driskel,J. middle pass complete to Showers,V. for 5 yards to the UF41 (EMILIEN, V.).",
+            {"receiver": "Showers,V.", "tackler_1": "EMILIEN, V."},
+        ),
+        ("Lee, V. pass incomplete to Summers, M..", {"passer": "Lee, V.", "receiver": "Summers, M."}),
+        (
+            "(02:11) No Huddle-Shotgun Muñoz,Richie pass complete short left to Bennee,Noah caught at WSU31, for 9 "
+            "yards to the WSU41 (Vedder,Zelmar), 1ST DOWN.",
+            {"passer": "Muñoz,Richie", "receiver": "Bennee,Noah"},
+        ),
+        ("\u0160imi\u0107,Ana rush for 5 yards to the UF41.", {"play_type": "rush", "rusher": "\u0160imi\u0107,Ana"}),
+        # a timeout noted on a play is not the play; a bare one still is
+        (
+            "SMITH, Alonzo rush for 2 yards to the MIAMI12 (DILL, DAndre), timeout Central Michigan, clock 05:59.",
+            {"play_type": "rush", "rusher": "SMITH, Alonzo", "yards_gained": 2},
+        ),
+        (
+            "1st and 10, timeout USF, clock 10:02, FLOWERS, Quinto rush for 17 yards to the SU2, 1ST DOWN USF "
+            "(Scissum, C.).",
+            {"play_type": "rush", "rusher": "FLOWERS, Quinto", "yards_gained": 17},
+        ),
+        ("1st and 10, timeout UAB, clock 01:12.", {"play_type": "timeout"}),
+        ("Timeout South Alabama, clock 02:00.", {"play_type": "timeout"}),
+        # a run out of punt formation
+        (
+            "PUNT, Trevor Spence rush for 4 yards to the ISU38, 1ST DOWN ISU (Feeney, Travis).",
+            {"play_type": "rush", "rusher": "Trevor Spence", "yards_gained": 4},
+        ),
+        ("PUNT, Case Cookus punt 26 yards to the ASU3, downed.", {"play_type": "punt", "punter": "Case Cookus"}),
     ],
 )
 def test_names_of_several_words_and_kneels_name_the_player(text, actors):
