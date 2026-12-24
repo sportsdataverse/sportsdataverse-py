@@ -29,6 +29,11 @@ TOOL_TESTS = {
     "tools/run_mutants.py": "tests/tools/test_run_mutants.py",
     "tools/pr_data_diff.py": "tests/tools/test_pr_data_diff.py",
     "tools/benchmark_import.py": "tests/tools/test_benchmark_import.py",
+    "tools/pillow_status.py": "tests/tools/test_pillow_status.py",
+    "tools/live_status.py": "tests/tools/test_live_status.py",
+    "tools/nightly_status.py": "tests/tools/test_nightly_status.py",
+    "tools/validation/box_history.py": "tests/contracts/test_box_history.py",
+    "tools/validation/football_snapshot.py": "tests/tools/test_football_snapshot.py",
     "tools/maintainer_inventory.py": "tests/tools/test_maintainer_inventory.py",
 }
 BROADCAST = ("tests/test_espn_scoreboard_broadcast.py", "tests/test_espn_tennis_parsers.py")
