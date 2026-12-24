@@ -18205,6 +18205,88 @@
   expected: kill
   note: 'The batter''s or base stealer''s own extra bases are missing from runners_advanced.'
 
+# --- NCAA college baseball pbp: one name per run (2026-12-23) --------------------------------------
+- id: bb-scorer-stuck-names-not-split
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]'
+  mutant: 'return out'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "Two runners before one 'scored' become one garbled scorer and lose a run."
+- id: bb-scorer-no-verb-always-counted
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if no_verb and short >= len(no_verb):'
+  mutant: 'if no_verb:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "A runner named without a verb scores even when the page credits one RBI."
+- id: bb-scorer-digit-glued-tag
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: "(?<![A-Za-z0-9'.\\-])"
+  mutant: "(?<![A-Za-z'.\\-])"
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'E9DF, McColl,Patrick advanced' names the runner 'DF, McColl,Patrick'."
+- id: bb-scorer-word-after-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'text = _NAME_WORD_RE.sub(r"\g<n>", text)'
+  mutant: 'pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k scorers_word"
+  expected: kill
+  note: "'GROGG interference, out at second' loses the out, and 'Hurwitz, M. interference' becomes the batter's name."
+- id: bb-scorer-sentence-period-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'ends_row = c is clauses[-1] and not nameless.group(2)'
+  mutant: 'ends_row = False'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI3a G. Smith.' names the scorer 'G. Smith.', which matches no box score name."
+- id: bb-scorer-two-surnames-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if surnames and len(no_verb) == 1 and'
+  mutant: 'if False and'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI (0-2 KS) SMALL MALLOY.' credits two runners as one and loses a run."
+- id: bb-scorer-fielder-read-as-runner
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if _BY_FIELDER_RE.search(clause[: tail.start("n")]):'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'an error by de la Cruz' credits the fielder with a run."
+- id: bb-scorer-closing-name-detached
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if clause.startswith(name) and _name_closes(name, clause) and not stole:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI ... R. Missiti advanced to second on an error by 3b, R. Missiti, unearned' loses his run, and another play counts one twice."
+- id: bb-scorer-tail-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'out = [part for c in out for part in _split_tail_name(c)]'
+  mutant: 'pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI (0-0) CHRISTMAN.' loses its run."
 - id: nhl-stints-reads-line-change-rows
   group: nhl-stints-line-changes
   finding: nhl-stints-line-changes

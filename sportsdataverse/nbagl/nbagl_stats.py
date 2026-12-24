@@ -5209,7 +5209,7 @@ def nbagl_stats_playergamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        oppteamid: OppTeamID query parameter.
+        oppteamid: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -5249,7 +5249,7 @@ def nbagl_stats_playergamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": oppteamid,
+        "OpponentTeamID": oppteamid,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,
@@ -7184,7 +7184,7 @@ def nbagl_stats_teamgamelogs(
     """Team game logs.
 
     Endpoint: ``GET https://stats.nba.com/stats/teamgamelogs``
-    Example URL: https://stats.nba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=20&Location=&MeasureType=Base&Month=0&OppTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
+    Example URL: https://stats.nba.com/stats/teamgamelogs?DateFrom=&DateTo=&GameSegment=&LastNGames=0&LeagueID=20&Location=&MeasureType=Base&Month=0&OpponentTeamID=0&Outcome=&PORound=&PerMode=Totals&Period=0&PlayerID=&Season=2024-25&SeasonSegment=&SeasonType=Regular+Season&TeamID=0&VsConference=&VsDivision=
 
     Args:
         date_from_nullable: DateFrom query parameter.
@@ -7195,7 +7195,7 @@ def nbagl_stats_teamgamelogs(
         location_nullable: Location query parameter.
         measure_type_player_game_logs_nullable: MeasureType query parameter.
         month_nullable: Month query parameter.
-        opp_team_id_nullable: OppTeamID query parameter.
+        opp_team_id_nullable: OpponentTeamID query parameter.
         outcome_nullable: Outcome query parameter.
         po_round_nullable: PORound query parameter.
         per_mode_simple_nullable: PerMode query parameter.
@@ -7235,7 +7235,7 @@ def nbagl_stats_teamgamelogs(
         "Location": location_nullable,
         "MeasureType": measure_type_player_game_logs_nullable,
         "Month": month_nullable,
-        "OppTeamID": opp_team_id_nullable,
+        "OpponentTeamID": opp_team_id_nullable,
         "Outcome": outcome_nullable,
         "PORound": po_round_nullable,
         "PerMode": per_mode_simple_nullable,

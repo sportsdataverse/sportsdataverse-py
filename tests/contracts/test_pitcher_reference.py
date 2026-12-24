@@ -1,0 +1,45 @@
+"""Pitcher-side references independent of the legacy sign regression checks."""
+
+import polars as pl
+import pytest
+
+from tools.models.mlb_pitching.pitcher_reference import FIX, audit, report
+
+
+def test_real_pitches_show_batting_orientation():
+    raw = pl.read_parquet(FIX / "pitcher_holdout_season_2024.parquet")
+    for game, pa, pitch, event, delta in (
+        (744810, 19, 5, "home_run", 1.679),
+        (744798, 11, 3, "strikeout", -0.163),
+        (744798, 1, 7, "walk", 0.371),
+    ):
+        row = raw.filter(game_pk=game, at_bat_number=pa, pitch_number=pitch)
+        assert row.select("pitcher", "events", "delta_run_exp").row(0) == (663623, event, delta)
+
+
+def test_incumbent_signed_rank_decisions():
+    result = audit()
+    assert result["passed"] is False
+    for year, n, stuff, command in [
+        (2024, 42, -0.22113207, -0.06024977),
+        (2025, 495, 0.02665573, 0.07224361),
+        (2026, 514, 0.03439426, 0.17072996),
+    ]:
+        year_result = result["years"][year]
+        assert year_result["batting_rho"] < -0.98
+        for name, value, floor in (("mlb_stuff_plus", stuff, 0.20), ("mlb_command_plus", command, 0.04)):
+            row = year_result["models"][name]
+            assert row["arsenals"] == n
+            assert row["rho"] == pytest.approx(value, abs=1e-7)
+            assert row["floor"] == floor
+            assert row["passes"] is (value >= floor)
+
+
+def test_reference_rejects_a_reversed_or_repeated_arsenal():
+    rows = pl.read_parquet(FIX / "incumbent_arsenals_2026.parquet")
+    with pytest.raises(ValueError, match="does not oppose"):
+        report(rows.with_columns(-pl.col("run_value_per_100")))
+    with pytest.raises(ValueError, match="duplicate"):
+        report(pl.concat([rows, rows.head(1)]))
+    with pytest.raises(ValueError, match="Too few"):
+        report(rows.head(19))

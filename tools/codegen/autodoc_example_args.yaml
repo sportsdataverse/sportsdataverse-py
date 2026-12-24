@@ -189,6 +189,8 @@ nba:
   # cdn.nba.com liveData (nba_live_boxscore is dict-of-frame -> hand_authored).
   nba_live_pbp: {game_id: "0022500001"}
   nba_live_boxscore: {game_id: "0022500001"}
+  nba_live_scoreboard: {}
+  nba_live_odds: {}
   # www.nba.com Inside the Game blueprint (dict-of-frame -> hand_authored).
   nba_game_report: {game_id: "0022600300"}
   bref_player_game_log: {player_id: jokicni01, season: 2024}  # 82 rows x 36 cols
@@ -361,6 +363,7 @@ wnba:
   # cdn.wnba.com liveData (wnba_live_boxscore is dict-of-frame -> hand_authored).
   wnba_live_pbp: {game_id: "1022600097"}
   wnba_live_boxscore: {game_id: "1022600097"}
+  wnba_live_scoreboard: {}
   fox_wnba_boxscore: {game_id: "2278"}  # 392 rows x 7 cols
   fox_wnba_odds: {game_id: "2278"}  # 2 rows x 5 cols
   fox_wnba_pbp: {game_id: "2278"}  # 374 rows x 12 cols

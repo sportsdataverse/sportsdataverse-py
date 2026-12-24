@@ -242,7 +242,7 @@ For deeper dev-environment detail (lint, mypy, dep-bumping workflow), see
   `SDV_PY_NFL_CACHE=off` to disable. See
   `sportsdataverse.nfl.config.update_config()` for runtime control.
 - **stats.nba.com / stats.wnba.com surface (`nba_stats_*` / `wnba_stats_*` / `nbagl_stats_*`):**
-  135 NBA (+ Summer League via `league_id`), 113 WNBA wrappers and 94 G League
+  136 NBA (+ Summer League via `league_id`), 113 WNBA wrappers and 94 G League
   wrappers (`sportsdataverse.nbagl.nbagl_stats`, `LeagueID=20` by default) are
   available: the endpoints a capture sweep confirmed **live and not deprecated**.
   The generic parser also handles the family's non-uniform shapes, such as the

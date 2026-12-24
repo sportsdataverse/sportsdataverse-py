@@ -1,0 +1,1057 @@
+{
+ "date": "2026-12-24",
+ "complete": true,
+ "sources": {
+  "NBA.com": {
+   "season": 2027,
+   "newest": 2027,
+   "levels": {
+    "team": {
+     "games": 437,
+     "games_without_plays": 1,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "example_kind": "different value",
+     "misses": {
+      "points": 2,
+      "ftm": 2,
+      "oreb": 2,
+      "dreb": 2,
+      "ast": 2,
+      "stl": 2,
+      "blk": 2,
+      "pf": 2
+     },
+     "example": {
+      "stat": "ast",
+      "game_id": "0022600265",
+      "team_id": 1610612737,
+      "official": 32,
+      "rebuilt": 0
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.86923831317424,
+     "nonzero_exact_pct": 99.86914206264824,
+     "stats": {
+      "points": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "fgm": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "fga": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3m": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3a": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "ftm": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "fta": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "oreb": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "dreb": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "ast": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "stl": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      },
+      "blk": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 865,
+       "nonzero_exact_pct": 99.76878612716763
+      },
+      "tov": {
+       "n": 874,
+       "exact_pct": 100.0,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 100.0
+      },
+      "pf": {
+       "n": 874,
+       "exact_pct": 99.77116704805492,
+       "nonzero_n": 874,
+       "nonzero_exact_pct": 99.77116704805492
+      }
+     }
+    },
+    "player": {
+     "games": 437,
+     "games_without_plays": 1,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "example_kind": "missing rebuilt row",
+     "misses": {
+      "points": 6,
+      "ftm": 6,
+      "oreb": 4,
+      "dreb": 4,
+      "ast": 36,
+      "stl": 10,
+      "blk": 9
+     },
+     "example": {
+      "stat": "ast",
+      "game_id": "0022600003",
+      "team_id": 1610612759,
+      "player_id": 1643576,
+      "official": 1,
+      "rebuilt": 0
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.94426609595149,
+     "nonzero_exact_pct": 99.91782352876724,
+     "stats": {
+      "points": {
+       "n": 9612,
+       "exact_pct": 99.93757802746566,
+       "nonzero_n": 8484,
+       "nonzero_exact_pct": 99.92927864214994
+      },
+      "fgm": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 8226,
+       "nonzero_exact_pct": 100.0
+      },
+      "fga": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 9078,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3m": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 5427,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3a": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 7650,
+       "nonzero_exact_pct": 100.0
+      },
+      "ftm": {
+       "n": 9612,
+       "exact_pct": 99.93757802746566,
+       "nonzero_n": 5122,
+       "nonzero_exact_pct": 99.88285825849277
+      },
+      "fta": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 5402,
+       "nonzero_exact_pct": 100.0
+      },
+      "oreb": {
+       "n": 9612,
+       "exact_pct": 99.95838535164377,
+       "nonzero_n": 5331,
+       "nonzero_exact_pct": 99.92496717313824
+      },
+      "dreb": {
+       "n": 9612,
+       "exact_pct": 99.95838535164377,
+       "nonzero_n": 7965,
+       "nonzero_exact_pct": 99.94978028876334
+      },
+      "ast": {
+       "n": 9612,
+       "exact_pct": 99.625468164794,
+       "nonzero_n": 7103,
+       "nonzero_exact_pct": 99.49317189919752
+      },
+      "stl": {
+       "n": 9612,
+       "exact_pct": 99.89596337910945,
+       "nonzero_n": 4601,
+       "nonzero_exact_pct": 99.78265594435992
+      },
+      "blk": {
+       "n": 9612,
+       "exact_pct": 99.90636704119851,
+       "nonzero_n": 2997,
+       "nonzero_exact_pct": 99.69969969969969
+      },
+      "tov": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 6124,
+       "nonzero_exact_pct": 100.0
+      },
+      "pf": {
+       "n": 9612,
+       "exact_pct": 100.0,
+       "nonzero_n": 7757,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    }
+   }
+  },
+  "WNBA.com": {
+   "season": 2026,
+   "newest": 2026,
+   "levels": {
+    "team": {
+     "games": 353,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "misses": {},
+     "example": null,
+     "stats_without_numbers": [],
+     "exact_pct": 100.0,
+     "nonzero_exact_pct": 100.0,
+     "stats": {
+      "points": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "fgm": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "fga": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3m": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3a": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "ftm": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "fta": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "oreb": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "dreb": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "ast": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "stl": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "blk": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 690,
+       "nonzero_exact_pct": 100.0
+      },
+      "tov": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      },
+      "pf": {
+       "n": 706,
+       "exact_pct": 100.0,
+       "nonzero_n": 706,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    },
+    "player": {
+     "games": 353,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "example_kind": "different value",
+     "misses": {
+      "ast": 35
+     },
+     "example": {
+      "stat": "ast",
+      "game_id": "1022600001",
+      "team_id": 1611661313,
+      "player_id": 1629566,
+      "official": 1,
+      "rebuilt": 0
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.96439760751923,
+     "nonzero_exact_pct": 99.94509201010307,
+     "stats": {
+      "points": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 5966,
+       "nonzero_exact_pct": 100.0
+      },
+      "fgm": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 5677,
+       "nonzero_exact_pct": 100.0
+      },
+      "fga": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 6561,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3m": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 3287,
+       "nonzero_exact_pct": 100.0
+      },
+      "fg3a": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 5304,
+       "nonzero_exact_pct": 100.0
+      },
+      "ftm": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 3690,
+       "nonzero_exact_pct": 100.0
+      },
+      "fta": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 3897,
+       "nonzero_exact_pct": 100.0
+      },
+      "oreb": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 3345,
+       "nonzero_exact_pct": 100.0
+      },
+      "dreb": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 5508,
+       "nonzero_exact_pct": 100.0
+      },
+      "ast": {
+       "n": 7022,
+       "exact_pct": 99.50156650526915,
+       "nonzero_n": 4979,
+       "nonzero_exact_pct": 99.29704759991967
+      },
+      "stl": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 3304,
+       "nonzero_exact_pct": 100.0
+      },
+      "blk": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 1950,
+       "nonzero_exact_pct": 100.0
+      },
+      "tov": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 4579,
+       "nonzero_exact_pct": 100.0
+      },
+      "pf": {
+       "n": 7022,
+       "exact_pct": 100.0,
+       "nonzero_n": 5696,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    }
+   }
+  },
+  "NHL.com": {
+   "season": 2027,
+   "newest": 2027,
+   "levels": {
+    "team": {
+     "games": 600,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "example_kind": "different value",
+     "misses": {
+      "goals": 47
+     },
+     "example": {
+      "stat": "goals",
+      "game_id": 2026020065,
+      "team_id": "VGK",
+      "official": 4,
+      "rebuilt": 3
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.44047619047619,
+     "nonzero_exact_pct": 99.43523191540496,
+     "stats": {
+      "goals": {
+       "n": 1200,
+       "exact_pct": 96.08333333333333,
+       "nonzero_n": 1149,
+       "nonzero_exact_pct": 95.9094865100087
+      },
+      "shots_on_goal": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1200,
+       "nonzero_exact_pct": 100.0
+      },
+      "hits": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1200,
+       "nonzero_exact_pct": 100.0
+      },
+      "blocked_shots": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1200,
+       "nonzero_exact_pct": 100.0
+      },
+      "giveaways": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1200,
+       "nonzero_exact_pct": 100.0
+      },
+      "takeaways": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1191,
+       "nonzero_exact_pct": 100.0
+      },
+      "pim": {
+       "n": 1200,
+       "exact_pct": 100.0,
+       "nonzero_n": 1182,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    },
+    "player": {
+     "games": 600,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 32,
+     "misses": {},
+     "example": null,
+     "stats_without_numbers": [],
+     "exact_pct": 100.0,
+     "nonzero_exact_pct": 100.0,
+     "stats": {
+      "goals": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 3316,
+       "nonzero_exact_pct": 100.0
+      },
+      "assists": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 5298,
+       "nonzero_exact_pct": 100.0
+      },
+      "shots_on_goal": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 15697,
+       "nonzero_exact_pct": 100.0
+      },
+      "hits": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 12822,
+       "nonzero_exact_pct": 100.0
+      },
+      "blocked_shots": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 10389,
+       "nonzero_exact_pct": 100.0
+      },
+      "giveaways": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 11867,
+       "nonzero_exact_pct": 100.0
+      },
+      "takeaways": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 4208,
+       "nonzero_exact_pct": 100.0
+      },
+      "pim": {
+       "n": 21600,
+       "exact_pct": 100.0,
+       "nonzero_n": 3786,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    }
+   }
+  },
+  "PWHL": {
+   "season": 2027,
+   "newest": 2027,
+   "levels": {
+    "team": {
+     "games": 29,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 0,
+     "example_kind": "different value",
+     "misses": {
+      "goals": 4,
+      "shots": 2
+     },
+     "example": {
+      "stat": "goals",
+      "game_id": 374,
+      "team_id": 5,
+      "official": 3,
+      "rebuilt": 2
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 97.93103448275862,
+     "nonzero_exact_pct": 97.82608695652173,
+     "stats": {
+      "goals": {
+       "n": 58,
+       "exact_pct": 93.10344827586206,
+       "nonzero_n": 52,
+       "nonzero_exact_pct": 92.3076923076923
+      },
+      "assists": {
+       "n": 58,
+       "exact_pct": 100.0,
+       "nonzero_n": 51,
+       "nonzero_exact_pct": 100.0
+      },
+      "shots": {
+       "n": 58,
+       "exact_pct": 96.55172413793103,
+       "nonzero_n": 58,
+       "nonzero_exact_pct": 96.55172413793103
+      },
+      "hits": {
+       "n": 58,
+       "exact_pct": 100.0,
+       "nonzero_n": 58,
+       "nonzero_exact_pct": 100.0
+      },
+      "penalty_minutes": {
+       "n": 58,
+       "exact_pct": 100.0,
+       "nonzero_n": 57,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    },
+    "player": {
+     "games": 29,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 2,
+     "example_kind": "different value",
+     "misses": {
+      "blocked_shots": 2
+     },
+     "example": {
+      "stat": "blocked_shots",
+      "game_id": 384,
+      "team_id": 11,
+      "player_id": 286,
+      "official": 2,
+      "rebuilt": 1
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.96966939642098,
+     "nonzero_exact_pct": 99.91142604074402,
+     "stats": {
+      "goals": {
+       "n": 1099,
+       "exact_pct": 100.0,
+       "nonzero_n": 125,
+       "nonzero_exact_pct": 100.0
+      },
+      "assists": {
+       "n": 1099,
+       "exact_pct": 100.0,
+       "nonzero_n": 190,
+       "nonzero_exact_pct": 100.0
+      },
+      "shots": {
+       "n": 1099,
+       "exact_pct": 100.0,
+       "nonzero_n": 754,
+       "nonzero_exact_pct": 100.0
+      },
+      "hits": {
+       "n": 1099,
+       "exact_pct": 100.0,
+       "nonzero_n": 584,
+       "nonzero_exact_pct": 100.0
+      },
+      "blocked_shots": {
+       "n": 1099,
+       "exact_pct": 99.81801637852593,
+       "nonzero_n": 446,
+       "nonzero_exact_pct": 99.55156950672645
+      },
+      "penalty_minutes": {
+       "n": 1099,
+       "exact_pct": 100.0,
+       "nonzero_n": 159,
+       "nonzero_exact_pct": 100.0
+      }
+     }
+    }
+   }
+  },
+  "NCAA baseball": {
+   "season": 2026,
+   "newest": 2026,
+   "levels": {
+    "team": {
+     "games": 8515,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 513,
+     "example_kind": "different value",
+     "misses": {
+      "ab": 157,
+      "r": 73,
+      "h": 63,
+      "2b": 44,
+      "3b": 6,
+      "hr": 36,
+      "rbi": 54,
+      "bb": 60,
+      "hbp": 38,
+      "k": 61,
+      "sf": 78,
+      "sh": 58,
+      "sb": 61,
+      "cs": 47
+     },
+     "example": {
+      "stat": "ab",
+      "game_id": "6483552",
+      "team_id": "Troy",
+      "official": 29,
+      "rebuilt": 30
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 99.64935827531248,
+     "nonzero_exact_pct": 99.49467474219949,
+     "stats": {
+      "ab": {
+       "n": 17030,
+       "exact_pct": 99.07809747504403,
+       "nonzero_n": 17030,
+       "nonzero_exact_pct": 99.07809747504403
+      },
+      "r": {
+       "n": 17030,
+       "exact_pct": 99.5713446858485,
+       "nonzero_n": 16376,
+       "nonzero_exact_pct": 99.55422569614069
+      },
+      "h": {
+       "n": 17030,
+       "exact_pct": 99.63006459189666,
+       "nonzero_n": 17012,
+       "nonzero_exact_pct": 99.62967317187868
+      },
+      "2b": {
+       "n": 17030,
+       "exact_pct": 99.74163241338813,
+       "nonzero_n": 13759,
+       "nonzero_exact_pct": 99.68020931753762
+      },
+      "3b": {
+       "n": 17030,
+       "exact_pct": 99.96476805637111,
+       "nonzero_n": 2886,
+       "nonzero_exact_pct": 99.7920997920998
+      },
+      "hr": {
+       "n": 17030,
+       "exact_pct": 99.78860833822665,
+       "nonzero_n": 9971,
+       "nonzero_exact_pct": 99.63895296359443
+      },
+      "rbi": {
+       "n": 17030,
+       "exact_pct": 99.68291250733999,
+       "nonzero_n": 16247,
+       "nonzero_exact_pct": 99.6676309472518
+      },
+      "bb": {
+       "n": 17030,
+       "exact_pct": 99.64768056371109,
+       "nonzero_n": 16511,
+       "nonzero_exact_pct": 99.63660589909757
+      },
+      "hbp": {
+       "n": 17030,
+       "exact_pct": 99.77686435701702,
+       "nonzero_n": 11960,
+       "nonzero_exact_pct": 99.68227424749165
+      },
+      "k": {
+       "n": 17030,
+       "exact_pct": 99.64180857310629,
+       "nonzero_n": 17003,
+       "nonzero_exact_pct": 99.64123978121509
+      },
+      "sf": {
+       "n": 17030,
+       "exact_pct": 99.54198473282443,
+       "nonzero_n": 5765,
+       "nonzero_exact_pct": 98.6470078057242
+      },
+      "sh": {
+       "n": 17030,
+       "exact_pct": 99.65942454492072,
+       "nonzero_n": 5622,
+       "nonzero_exact_pct": 98.96833866951263
+      },
+      "sb": {
+       "n": 17030,
+       "exact_pct": 99.64180857310629,
+       "nonzero_n": 10179,
+       "nonzero_exact_pct": 99.40072698693389
+      },
+      "cs": {
+       "n": 17030,
+       "exact_pct": 99.7240164415737,
+       "nonzero_n": 5117,
+       "nonzero_exact_pct": 99.08149306234122
+      }
+     }
+    },
+    "player": {
+     "games": 8515,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 28732,
+     "example_kind": "missing rebuilt row",
+     "misses": {
+      "ab": 5762,
+      "r": 2456,
+      "h": 3311,
+      "2b": 849,
+      "3b": 78,
+      "hr": 501,
+      "rbi": 1929,
+      "bb": 2019,
+      "hbp": 670,
+      "k": 3332,
+      "sf": 272,
+      "sh": 225,
+      "sb": 3459,
+      "cs": 688
+     },
+     "example": {
+      "stat": "ab",
+      "game_id": "6437824",
+      "team_id": "Sacramento St.",
+      "player_id": "pimentelguerrero",
+      "official": 3,
+      "rebuilt": 0
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 98.99604958024334,
+     "nonzero_exact_pct": 96.2248567570203,
+     "stats": {
+      "ab": {
+       "n": 181789,
+       "exact_pct": 96.83039127780009,
+       "nonzero_n": 169774,
+       "nonzero_exact_pct": 96.60607631321639
+      },
+      "r": {
+       "n": 181789,
+       "exact_pct": 98.64898316179746,
+       "nonzero_n": 79776,
+       "nonzero_exact_pct": 96.92137986361813
+      },
+      "h": {
+       "n": 181789,
+       "exact_pct": 98.17865767455677,
+       "nonzero_n": 103055,
+       "nonzero_exact_pct": 96.7871524913881
+      },
+      "2b": {
+       "n": 181789,
+       "exact_pct": 99.53297504249431,
+       "nonzero_n": 27490,
+       "nonzero_exact_pct": 96.91160421971627
+      },
+      "3b": {
+       "n": 181789,
+       "exact_pct": 99.9570931134447,
+       "nonzero_n": 3188,
+       "nonzero_exact_pct": 97.55332496863237
+      },
+      "hr": {
+       "n": 181789,
+       "exact_pct": 99.72440576712562,
+       "nonzero_n": 16249,
+       "nonzero_exact_pct": 96.91673333743614
+      },
+      "rbi": {
+       "n": 181789,
+       "exact_pct": 98.93887969019028,
+       "nonzero_n": 61303,
+       "nonzero_exact_pct": 96.8533350733243
+      },
+      "bb": {
+       "n": 181789,
+       "exact_pct": 98.88937174416493,
+       "nonzero_n": 60567,
+       "nonzero_exact_pct": 96.66650156025558
+      },
+      "hbp": {
+       "n": 181789,
+       "exact_pct": 99.63144084625583,
+       "nonzero_n": 21600,
+       "nonzero_exact_pct": 96.89814814814814
+      },
+      "k": {
+       "n": 181789,
+       "exact_pct": 98.1671058204842,
+       "nonzero_n": 94833,
+       "nonzero_exact_pct": 96.4864551369249
+      },
+      "sf": {
+       "n": 181789,
+       "exact_pct": 99.85037598534565,
+       "nonzero_n": 7028,
+       "nonzero_exact_pct": 96.12976664769494
+      },
+      "sh": {
+       "n": 181789,
+       "exact_pct": 99.87623013493666,
+       "nonzero_n": 7053,
+       "nonzero_exact_pct": 96.8098681412165
+      },
+      "sb": {
+       "n": 181789,
+       "exact_pct": 98.09724460775955,
+       "nonzero_n": 19028,
+       "nonzero_exact_pct": 81.82152617195712
+      },
+      "cs": {
+       "n": 181789,
+       "exact_pct": 99.62153925705076,
+       "nonzero_n": 5878,
+       "nonzero_exact_pct": 88.29533855052739
+      }
+     }
+    }
+   }
+  },
+  "ESPN NFL players": {
+   "season": 2026,
+   "newest": 2026,
+   "levels": {
+    "player": {
+     "games": 273,
+     "games_without_plays": 0,
+     "games_without_box": 0,
+     "repeated_rows": 0,
+     "ours_only": 878,
+     "example_kind": "different value",
+     "misses": {
+      "completions": 24,
+      "pass_attempts": 13,
+      "pass_yards": 64,
+      "pass_tds": 3,
+      "interceptions": 6,
+      "carries": 27,
+      "rush_yards": 112,
+      "receptions": 21,
+      "rec_yards": 100,
+      "targets": 17
+     },
+     "example": {
+      "stat": "rush_yards",
+      "game_id": 401872657,
+      "team_id": 25,
+      "player_id": 4696044,
+      "official": 65,
+      "rebuilt": 66
+     },
+     "stats_without_numbers": [],
+     "exact_pct": 98.39359096758126,
+     "nonzero_exact_pct": 98.09977413335952,
+     "stats": {
+      "completions": {
+       "n": 530,
+       "exact_pct": 95.47169811320755,
+       "nonzero_n": 506,
+       "nonzero_exact_pct": 95.25691699604744
+      },
+      "pass_attempts": {
+       "n": 530,
+       "exact_pct": 97.54716981132076,
+       "nonzero_n": 527,
+       "nonzero_exact_pct": 97.53320683111954
+      },
+      "pass_yards": {
+       "n": 530,
+       "exact_pct": 87.9245283018868,
+       "nonzero_n": 501,
+       "nonzero_exact_pct": 87.2255489021956
+      },
+      "pass_tds": {
+       "n": 530,
+       "exact_pct": 99.43396226415095,
+       "nonzero_n": 354,
+       "nonzero_exact_pct": 99.15254237288136
+      },
+      "interceptions": {
+       "n": 530,
+       "exact_pct": 98.86792452830188,
+       "nonzero_n": 248,
+       "nonzero_exact_pct": 97.58064516129032
+      },
+      "carries": {
+       "n": 2365,
+       "exact_pct": 98.8583509513742,
+       "nonzero_n": 2365,
+       "nonzero_exact_pct": 98.8583509513742
+      },
+      "rush_yards": {
+       "n": 2365,
+       "exact_pct": 95.26427061310783,
+       "nonzero_n": 2299,
+       "nonzero_exact_pct": 95.12831665941714
+      },
+      "rush_tds": {
+       "n": 2365,
+       "exact_pct": 100.0,
+       "nonzero_n": 432,
+       "nonzero_exact_pct": 100.0
+      },
+      "receptions": {
+       "n": 4782,
+       "exact_pct": 99.56085319949813,
+       "nonzero_n": 4192,
+       "nonzero_exact_pct": 99.49904580152672
+      },
+      "rec_yards": {
+       "n": 4782,
+       "exact_pct": 97.90882475951484,
+       "nonzero_n": 4165,
+       "nonzero_exact_pct": 97.59903961584634
+      },
+      "targets": {
+       "n": 4782,
+       "exact_pct": 99.64450020911752,
+       "nonzero_n": 4777,
+       "nonzero_exact_pct": 99.644128113879
+      }
+     }
+    }
+   }
+  }
+ }
+}

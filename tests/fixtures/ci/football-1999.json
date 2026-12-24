@@ -1,0 +1,176 @@
+{
+  "nfl_model_pbp/model_pbp_1999.parquet": {
+    "sha256": "694119d8cf48b83e6c39c2ca3ad938b669037021a28c6293e3f009e8df817703",
+    "rows": 44330,
+    "errors": {
+      "definitional/passer_iff_pass_attempt": {
+        "violations": 169.0,
+        "sample": [
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 266,
+            "pass_attempt": 1,
+            "passer_player_name": null,
+            "desc": "(10:26) [8] sacked at DAL 13 for -7 yards ([99])."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 285,
+            "pass_attempt": 1,
+            "passer_player_name": null,
+            "desc": "(10:26) [8] pass to M.Irvin to DAL 47 for 34 yards ([24], L.Evans)."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 351,
+            "pass_attempt": 1,
+            "passer_player_name": null,
+            "desc": "(10:26) [8] pass to [81] to WAS 31 for 4 yards (F.Strickland)."
+          }
+        ],
+        "message": "passer_iff_pass_attempt: passer_player_name must be populated exactly on pass attempts (incl. sacks) (169 violating row(s)); 169 with a numeric role token"
+      },
+      "definitional/rusher_iff_rush_attempt": {
+        "violations": 101.0,
+        "sample": [
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 309,
+            "rush_attempt": 1,
+            "rusher_player_name": null,
+            "desc": "(10:26) [22] left end pushed ob at WAS 39 for 14 yards ([50])."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 330,
+            "rush_attempt": 1,
+            "rusher_player_name": null,
+            "desc": "(10:26) [22] left tackle to WAS 35 for 4 yards ([50])."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 421,
+            "rush_attempt": 1,
+            "rusher_player_name": null,
+            "desc": "(10:26) [22] left end to WAS 20 for -1 yards ([54])."
+          }
+        ],
+        "message": "rusher_iff_rush_attempt: rusher_player_name must be populated exactly on rush attempts (101 violating row(s)); 101 with a numeric role token"
+      },
+      "definitional/receiver_populated_on_completion": {
+        "violations": 142.0,
+        "sample": [
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 78,
+            "complete_pass": 1,
+            "receiver_player_name": null,
+            "desc": "(15:00) B.Johnson pass to [83] to WAS 42 for 6 yards (K.Pittman)."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 123,
+            "complete_pass": 1,
+            "receiver_player_name": null,
+            "desc": "(15:00) B.Johnson pass to [82] to DAL 44 for 1 yard (R.Godfrey)."
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 225,
+            "complete_pass": 1,
+            "receiver_player_name": null,
+            "desc": "(15:00) B.Johnson pass to [86] to DAL 45 for 4 yards (R.Godfrey)."
+          }
+        ],
+        "message": "receiver_populated_on_completion: a completed pass must carry receiver_player_name (142 violating row(s)); 142 with a numeric role token"
+      },
+      "definitional/td_player_iff_touchdown": {
+        "violations": 19.0,
+        "sample": [
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 465,
+            "touchdown": 1,
+            "td_player_name": null
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 905,
+            "touchdown": 1,
+            "td_player_name": null
+          },
+          {
+            "game_id": "1999_01_DAL_WAS",
+            "play_id": 1058,
+            "touchdown": 1,
+            "td_player_name": null
+          }
+        ],
+        "message": "td_player_iff_touchdown: td_player_name must be populated exactly on touchdowns (19 violating row(s))"
+      },
+      "definitional/rusher_player_id_format": {
+        "violations": 13.0,
+        "sample": [
+          {
+            "game_id": "1999_08_CLE_NO",
+            "play_id": 607,
+            "rusher_player_id": "XX-0000001"
+          },
+          {
+            "game_id": "1999_08_CLE_NO",
+            "play_id": 659,
+            "rusher_player_id": "XX-0000001"
+          },
+          {
+            "game_id": "1999_08_CLE_NO",
+            "play_id": 2066,
+            "rusher_player_id": "XX-0000001"
+          }
+        ],
+        "message": "rusher_player_id_format: rusher_player_id must match the GSIS id format (13 violating row(s))"
+      },
+      "definitional/kick_distance_requires_kick_play": {
+        "violations": 28.0,
+        "sample": [
+          {
+            "game_id": "1999_15_ATL_TEN",
+            "play_id": 205,
+            "kick_distance": 20,
+            "punt_attempt": 0,
+            "kickoff_attempt": 0,
+            "field_goal_attempt": 0,
+            "extra_point_attempt": 1,
+            "play_type": "extra_point",
+            "penalty": 0,
+            "desc": "A.Del Greco extra point is GOOD, Center-B.Matthews, Holder-C.Hentrich."
+          },
+          {
+            "game_id": "1999_15_ATL_TEN",
+            "play_id": 548,
+            "kick_distance": 20,
+            "punt_attempt": 0,
+            "kickoff_attempt": 0,
+            "field_goal_attempt": 0,
+            "extra_point_attempt": 1,
+            "play_type": "extra_point",
+            "penalty": 0,
+            "desc": "M.Andersen extra point is GOOD, Center-W.Marshall, Holder-D.Stryzinski."
+          },
+          {
+            "game_id": "1999_15_ATL_TEN",
+            "play_id": 859,
+            "kick_distance": 20,
+            "punt_attempt": 0,
+            "kickoff_attempt": 0,
+            "field_goal_attempt": 0,
+            "extra_point_attempt": 1,
+            "play_type": "extra_point",
+            "penalty": 0,
+            "desc": "A.Del Greco extra point is GOOD, Center-B.Matthews, Holder-C.Hentrich."
+          }
+        ],
+        "message": "kick_distance_requires_kick_play: kick_distance requires a punt, kickoff, or field goal attempt (28 violating row(s))"
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ toc_max_heading_level: 2
 Release: [ncaa_baseball_pbp](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/ncaa_baseball_pbp) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/ncaa_baseball_pbp/ncaa_baseball_pbp_{season}.parquet`
 
 :::caution[Coverage]
-The published files were classified by an earlier parser: most 2026 sacrifices have play_type unknown, sacrifice flies before 2026 have is_sacrifice false, and a runner caught stealing or picked off is a plain out. decompose_college_baseball_plays on one game's rows re-classifies them from the description.
+All seasons were classified again from the play text on 2026-12-23. That was before a fix to scoring_runners and runs_scored in a few hundred plays. The 1,687 games with no play text (1,641 in 2019, 46 in 2017) have one row each and no plays. In 2023, more than 1,000 games appear twice, under two contest_id values. To parse them again with the installed version, pass one game's rows at a time to decompose_college_baseball_plays: it judges the page's tense from the whole list.
 :::
 
 ### Returns {#load_ncaa_baseball_pbp-returns}

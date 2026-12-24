@@ -211,12 +211,28 @@ The scripts use released inputs plus the 2025 and 2026 captures. Draft, transfer
 and recruiting depend on the shipped scoring recipes. Their historical diagnostics
 are conditional on those fits, so they do not establish an independent holdout.
 
-On the captured player seasons and ratings, archetype centers and recruiting
-and transfer coefficients agreed within 6e-12 for both leagues. Replaying box
-BPM with current game boxes moved coefficients by up to 0.057. The men's draft
-fit differed by up to 0.060, with different archetype shares under the runtime
-minute floor. The women's draft fit differed by under 6e-7. Retain the shipped
-artifacts and recover the original inputs before claiming exact reproduction.
+Run `python -m pytest -q -s tests/contracts/test_frozen_college_fits.py` to
+replay both 2025 and 2026 cohorts against the July 7 fits. The frozen player
+seasons, team ratings, rosters, recruits and draft outcomes come from
+`e44f3e42bca`. The four game-box captures retain only the trainer's ten
+`_GAME_COLS`, in order, from `{league}/player_box/parquet/player_box_{year}.parquet`.
+
+| League | Producer snapshot | 2025 rows | 2026 rows | Matched team games | Draft entrants / picks |
+|---|---|---:|---:|---:|---:|
+| Men | [hoopR-mbb-data](https://github.com/sportsdataverse/hoopR-mbb-data/tree/3c6b6dd508e96d360e76c14a6a09b266b0778a8e/mbb/player_box/parquet) | 207,623 | 196,876 | 22,996 | 7,356 / 98 |
+| Women | [wehoop-wbb-data](https://github.com/sportsdataverse/wehoop-wbb-data/tree/142a9afdc533d033508aa37d809f769bcac628bb/wbb/player_box/parquet) | 164,618 | 168,228 | 21,736 | 7,241 / 65 |
+
+Current boxes shifted BPM coefficients by up to 0.057. The dated boxes
+reproduce game-level predictions to within 1e-8. The men's draft artifact
+used center assignments for its 150-minute training universe. Scoring only
+today's 300-minute role table lost 1,177 assignments. The historical replay
+isolates this difference and leaves public eligibility intact. The women's
+draft design uses position and team strength. Each draft trainer holds out
+one year at a time, then fits both years. On the final design, log picks
+agree to within 1e-8 and numerical logistic optimization reproduces
+probabilities to within 1e-5. No independent performance claim follows from
+these reconstruction checks. Archetype centers, recruiting and transfer
+coefficients previously agreed within 6e-12 for both leagues.
 
 ## Known gaps
 
