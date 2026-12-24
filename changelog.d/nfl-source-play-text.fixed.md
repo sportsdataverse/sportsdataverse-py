@@ -7,5 +7,5 @@
   scoring lines, full names in the league's wording, "rush over left end" runs, extra points in 2001-05, sacks for no
   gain, punt yards on a muff, and a run, pass or sack that stood under an added penalty are read. (#0)
 - **NFL (every source):** after a replay reversal the receiver and the punt distance come from the ruling that stands. (#0)
-- **NFL (NFL.com and Yahoo):** in older Chargers, Raiders and Rams games, filed under LAC, LV and LAR, a spot written
+- **NFL (NFL.com):** in older Chargers, Raiders and Rams games, filed under LAC, LV and LAR, a spot written
   "SD 35", "OAK 35" or "STL 35" is on that club's side of the field. (#0)
