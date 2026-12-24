@@ -1015,3 +1015,12 @@ def test_transport_defect_is_not_retried(monkeypatch, error_type):
     with pytest.raises(error_type, match="provider adapter failed"):
         download("https://site.api.espn.com/apis/site/v2/sports/basketball/wnba/teams", num_retries=3)
     assert len(calls) == 1
+
+
+def test_adapter_error_on_twin_propagates_without_replaying_primary(monkeypatch):
+    calls, sleeps = _by_host(
+        monkeypatch, {"site.api.espn.com": 403, "site.web.api.espn.com": AttributeError("adapter error")}
+    )
+    with pytest.raises(AttributeError, match="adapter error"):
+        download(_SITE, num_retries=3)
+    assert (calls, sleeps) == ([_SITE, _WEB], [])

@@ -597,6 +597,11 @@ def download(
         rather than raising -- this runs on every request, so a typo must not take
         the process down.
 
+        Transport failures (``OSError``, including requests connection errors)
+        use the retry budget. An unexpected adapter failure such as an
+        ``AttributeError`` propagates immediately, including on a fallback
+        host. The adapter never gets another attempt for that error.
+
         The waits between retries share one budget of
         :data:`_MAX_TOTAL_RETRY_WAIT` seconds per call (``SDV_PY_HTTP_MAX_WAIT``,
         whole seconds, overrides it; a single ``Retry-After`` is capped at :data:`_MAX_RETRY_AFTER`);
@@ -823,7 +828,7 @@ def download(
             if isinstance(e, TypeError) and json_body is None:
                 raise
             raise ValueError(f"the request body is not valid JSON: {e}") from e
-        except Exception as e:  # noqa: BLE001 -- redact even unexpected exceptions before propagating them
+        except Exception as e:
             # Before anything logs or re-raises it: requests quotes the URL, key and all.
             _redact_exception(e)
             # requests.RequestException inherits OSError. Do not replay implementation
