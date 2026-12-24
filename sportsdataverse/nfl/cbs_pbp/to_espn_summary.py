@@ -181,12 +181,20 @@ _CLOCK_STOPPAGE = frozenset(
 
 #: Subplay types that are a point-after try, not a play of their own (ESPN folds them).
 _PAT_SUBPLAYS = frozenset({"PointAfterTouchdown", "MissedPointAfterTouchdown"})
+#: A two-point try is a point-after row too, but CBS types it as the ``CompletePass`` or ``Rush``
+#: it was run as (even when the pass fell incomplete), so only the text says so.
+_TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CONVERSION ATTEMPT\b")
+_DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
+
+#: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
+_MAX_PLAY_ID_DIGITS = 18
 
 #: Subplay types that mean the pass was intercepted. CBS emits ``Interception`` on its own in
 #: 2019-2025 and ``InterceptionReturn`` from 2026; a game can carry either or both.
 _INTERCEPTION_SUBPLAYS = frozenset({"Interception", "InterceptionReturn"})
 
 _TOUCHDOWN_RE = re.compile(r"(?i)\bTOUCHDOWN\b")
+_TURNOVER_OR_FLAG_RE = re.compile(r"(?i)\b(?:INTERCEPTED|FUMBLES?|PENALTY|MUFFS?)\b")
 _SAFETY_RE = re.compile(r"(?i)\bSAFETY\b")
 _NO_PLAY_RE = re.compile(r"(?i)-\s*No Play\b")
 #: GSIS writes every sack as "... sacked at XXX 20 for -7 yards". CBS types a sack as a plain
@@ -368,16 +376,40 @@ def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[M
     if stated:
         return stated
     votes: Dict[str, Dict[str, int]] = {}
+    clubs = sorted({str(p.get("team_in_possession")) for p in plays if p.get("team_in_possession")})
     for play in plays:
         subplays = (play.get("subplays") or {}).get("subplay") or []
         types = [str(s.get("type") or "") for s in subplays]
-        if types and types[0] in ("Kickoff", "Punt"):
-            continue
+        if str(play.get("drive_id") or "0") == "0" or (types and types[0] in ("Kickoff", "Punt")):
+            continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         team = str(play.get("team_in_possession") or "")
+        settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
+        # an interception that ended there: after a lateral or a fumble the passer's club can have it back
+        caught = _subplay_body(settled[-1]) if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS else None
+        if caught is not None and str(caught.get("team_in_possession") or "") == team:
+            # The row names the club that caught the ball, so the drive belongs to the other one.
+            # A drive that is only an interception has no other play to outvote it.
+            team = next((other for other in clubs if other != team), "")
         if team:
             votes.setdefault(str(play.get("drive_id") or ""), {}).setdefault(team, 0)
             votes[str(play.get("drive_id") or "")][team] += 1
     return {drive: max(counts, key=lambda team: counts[team]) for drive, counts in votes.items() if counts}
+
+
+def _misfiled_snap(play: Mapping[str, Any], types: Sequence[str], text: str, drive_owner: str) -> Optional[str]:
+    """The club that snapped a play CBS filed in the other club's drive, else None.
+
+    CBS leaves the first snaps after some changes of possession in the drive that just ended. The
+    row's own ``team_in_possession`` can name the club that had the ball *after* the play, so it is
+    believed only where the two are the same: a run or a pass, before fourth down, with no
+    penalty, turnover or fumble on it.
+    """
+    stated = str(play.get("team_in_possession") or "")
+    if not stated or stated == drive_owner or not types or set(types) - {"Rush", "CompletePass", "IncompletePass"}:
+        return None
+    if str(play.get("down")) not in {"1", "2", "3"} or _TURNOVER_OR_FLAG_RE.search(text):
+        return None
+    return stated
 
 
 def _espn_type_id(types: Sequence[str], score_type: Optional[str], poss_changed: bool, text: str) -> str:
@@ -459,7 +491,7 @@ def _point_after(pat: Optional[Mapping[str, Any]], text: str) -> Tuple[int, Opti
     """``(points, ESPN pointAfterAttempt)`` for a folded CBS PAT row."""
     if pat is None:
         return 0, None
-    lower = text.lower()
+    lower = _DEFENSIVE_TRY_RE.split(text)[0].lower()
     good = "is good" in lower or "attempt succeeds" in lower
     if "two-point" in lower or "two point" in lower:
         return (2 if good else 0), {
@@ -845,6 +877,11 @@ def _cbs_nfl_to_espn_summary(
     }
 
     ordered = sorted((p for p in plays if p.get("id") is not None), key=lambda p: _int(p.get("id")) or 0)
+    if any(len(f"{event_id}{p['id']}") > _MAX_PLAY_ID_DIGITS for p in ordered):
+        # weeks 1-5 of 2021 carry 13-digit ids, not GSIS play ids: number those plays in order instead,
+        # as far apart as GSIS does, so the timeout and period rows made below fit between them
+        ordered = [{**p, "id": 20 * number} for number, p in enumerate(ordered, 1)]
+        notes.append("CBS play ids are too long to be GSIS play ids: plays numbered in order")
     receiver_framed = _receiver_framed(ordered)
     drive_teams = _drive_teams(ordered, drives)
     #: Where the previous play of each drive left the ball, in the drive owner's frame --
@@ -871,7 +908,7 @@ def _cbs_nfl_to_espn_summary(
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
         offense = str(play.get("team_in_possession") or "")
         score_type = _score_type(play, types, text)
-        if types and types[0] in _PAT_SUBPLAYS:
+        if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The
             # try is NOT always the row right before it -- a timeout or a penalty on the try
             # itself sits between them -- so anchor on the newest touchdown and carry the
@@ -882,12 +919,16 @@ def _cbs_nfl_to_espn_summary(
             target = emitted[last_touchdown]
             points, after = _point_after(play, text)
             target["text"] = f"{target['text'].rstrip('.')}. {text}".strip()
-            if after is not None:
+            replayed = _NO_PLAY_RE.search(text) is not None
+            if after is not None and not replayed:
                 target["pointAfterAttempt"] = after
-            if str(scoring_teams.get(target["id"], "")) == home_id:
-                home_points += points
-            else:
-                away_points += points
+            returned = _DEFENSIVE_TRY_RE.split(text)[1:]
+            answered = 2 if returned and "attempt succeeds" in returned[-1].lower() else 0
+            if replayed:
+                points = answered = 0  # a penalty wiped the try out; its replay is the next row
+            home_scored = str(scoring_teams.get(target["id"], "")) == home_id
+            home_points += points if home_scored else answered
+            away_points += answered if home_scored else points
             for later in emitted[last_touchdown:]:
                 later["homeScore"], later["awayScore"] = home_points, away_points
             continue
@@ -900,6 +941,8 @@ def _cbs_nfl_to_espn_summary(
             # ESPN credits a kickoff to the KICKING team; CBS files it under the receiving
             # team's drive, so the kickoff row is the one place the drive's owner is wrong.
             offense = _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
+            if stated := _misfiled_snap(play, types, text, drive_owner):
+                offense = stated
         # The LAST NON-PENALTY subplay says who ended the play with the ball. Reading the last
         # subplay outright calls every flagged snap a change of possession -- a CBS penalty
         # subplay states the penalized club -- which flipped the spot 100 yards on 20+ rows a
@@ -990,8 +1033,10 @@ def _cbs_nfl_to_espn_summary(
         if scored and _SCORING.get(str(score_type), (0, None))[1] and credited is not None:
             row["scoringType"] = _SCORING[str(score_type)][1]
             scoring_teams[row["id"]] = credited
-        if to_endzone is not None and not kickoff:
-            drive_spot[str(play.get("drive_id") or "")] = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+        if to_endzone is not None and not kickoff and str(play.get("drive_id") or "0") != "0":
+            spot = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
+            # the drive's spots are its owner's, and a misfiled snap is the other club's
+            drive_spot[str(play.get("drive_id") or "")] = 100 - spot if drive_owner and offense != drive_owner else spot
         emitted.append(row)
         timeouts.append(
             (_int(play.get("home_timeouts_remaining"), None), _int(play.get("away_timeouts_remaining"), None))

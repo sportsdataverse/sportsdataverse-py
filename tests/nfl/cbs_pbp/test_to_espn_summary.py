@@ -804,3 +804,113 @@ def test_a_cbs_foul_keeps_its_type_without_espns_commas(cle_jax_pair):
 
     larc = _norm_text("PENALTY on LARC-J.Smith False Start 5 yards enforced at LARC 30.", _TEXT_ABBR_FIXES)
     assert _gsis_penalty_commas(larc) == "PENALTY on LAC-J.Smith, False Start, 5 yards, enforced at LAC 30."
+
+
+def _row(summary, play_id):
+    """The emitted row of one CBS play id."""
+    return next(p for d in summary["drives"]["previous"] for p in d["plays"] if p["id"].endswith(str(play_id)))
+
+
+def test_play_ids_too_long_for_a_gsis_id_are_numbered_in_order():
+    """Weeks 1 to 5 of 2021 carry 13-digit ids (401326127's first is 1631838182155), too long for the processor."""
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    long = [{**p, "id": str(1631838182155 + 7 * i)} for i, p in enumerate(ordered)]
+    summary, notes = _cbs_nfl_to_espn_summary(long, drives, scoreboard, CLE_JAX_ROW)
+    usual, usual_notes = _cbs_nfl_to_espn_summary(ordered, drives, scoreboard, CLE_JAX_ROW)
+    rows, kept = ([p for d in s["drives"]["previous"] for p in d["plays"]] for s in (summary, usual))
+    assert max(len(p["id"]) for p in rows) <= 18
+    assert [p["text"] for p in rows] == [p["text"] for p in kept]
+    assert any("numbered in order" in n for n in notes) and not any("numbered in order" in n for n in usual_notes)
+
+
+@pytest.mark.parametrize(
+    ("text", "made"),
+    [
+        # 401671789's fourth quarter: CBS files the failed try as a completed pass for 2 yards
+        ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is incomplete. ATTEMPT FAILS.", 0),
+        ("TWO-POINT CONVERSION ATTEMPT. C.Williams pass to D.Moore is complete. ATTEMPT SUCCEEDS.", 2),
+        (
+            "TWO-POINT CONVERSION ATTEMPT. G.Smith pass to D.Metcalf is complete. ATTEMPT SUCCEEDS. PENALTY on "
+            "SEA-D.Metcalf - Offensive Pass Interference - 10 yards - enforced at DET 2 - No Play.",
+            0,
+        ),
+    ],
+)
+def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, made):
+    plays, drives, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    at = next(
+        i for i, p in enumerate(ordered) if (p["subplays"]["subplay"] or [{}])[0].get("type") == "PointAfterTouchdown"
+    )
+    caught = {"yards_to_endzone": "2", "yards_on_play": "2", "team_in_possession": ordered[at]["team_in_possession"]}
+    tried = {
+        **ordered[at],
+        "description": text,
+        "score_on_play": "No",
+        "score_type": None,
+        "subplays": {"subplay": [{"type": "CompletePass", "order": "1", "complete_pass": caught}]},
+    }
+    summary, _ = _cbs_nfl_to_espn_summary(ordered[:at] + [tried] + ordered[at + 1 :], drives, scoreboard, CLE_JAX_ROW)
+    rows = [p for d in summary["drives"]["previous"] for p in d["plays"]]
+    assert not any(p["text"].startswith("TWO-POINT") for p in rows)
+    touchdown = next(i for i, p in enumerate(rows) if text[:75] in p["text"])
+    assert rows[touchdown]["type"]["abbreviation"] == "TD"
+    before = rows[touchdown - 1]["homeScore"] + rows[touchdown - 1]["awayScore"]
+    assert rows[touchdown]["homeScore"] + rows[touchdown]["awayScore"] == before + 6 + made
+
+
+def test_a_drive_that_is_only_an_interception_belongs_to_the_passer():
+    """401127863-style: CBS names the club that caught it, and no other play outvotes the row."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    snap = next(p for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "IncompletePass")
+    passer = str(snap["team_in_possession"])
+    other = next(c for c in clubs if c != passer)
+    picked = json.loads(json.dumps(snap))
+    picked.update(
+        description="J.Flacco pass deep right INTERCEPTED by J.Bates at BLT 37. J.Bates to BLT 16 for 21 yards.",
+        drive_id="99",
+        team_in_possession=other,
+    )
+    picked["subplays"]["subplay"] = [
+        {"type": "IncompletePass", "order": "1", "incomplete_pass": {"yards_to_endzone": "60", "yards_on_play": "0"}},
+        {
+            "type": "InterceptionReturn",
+            "order": "2",
+            "interception_return": {"yards_to_endzone": "37", "yards_on_play": "21", "team_in_possession": other},
+        },
+    ]
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
+    summary, _ = _cbs_nfl_to_espn_summary([picked if p is snap else p for p in ordered], None, scoreboard, CLE_JAX_ROW)
+    assert _row(summary, snap["id"])["start"]["team"] == _row(kept, snap["id"])["start"]["team"]
+
+
+def test_a_snap_filed_in_the_drive_before_it_keeps_its_own_offense():
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
+    at = next(
+        i
+        for i, p in enumerate(ordered)
+        if i > 20
+        and [s["type"] for s in p["subplays"]["subplay"]] == ["Rush"]
+        and p["down"] == "1"
+        and "PENALTY" not in p["description"]
+        and "FUMBLES" not in p["description"]
+    )
+    before = next(p for p in reversed(ordered[:at]) if p["drive_id"] != ordered[at]["drive_id"])
+    moved = [{**p, "drive_id": before["drive_id"]} if i == at else p for i, p in enumerate(ordered)]
+    summary, _ = _cbs_nfl_to_espn_summary(moved, None, scoreboard, CLE_JAX_ROW)
+    assert _row(summary, ordered[at]["id"])["start"] == _row(kept, ordered[at]["id"])["start"]
+
+
+def test_rows_with_no_drive_are_not_one_drive_between_them():
+    """CBS numbers a row with no drive 0: pooled, 401030714's kicks all went to whichever club had more of them."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def snap(drive, team):
+        return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": "Rush"}]}}
+
+    assert _drive_teams([snap("0", "1"), snap("0", "1"), snap("0", "2"), snap("4", "2")], None) == {"4": "2"}
