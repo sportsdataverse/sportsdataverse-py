@@ -155,6 +155,12 @@ PLAYS = [
         PENALTY,
         {"rush": False, "pass": False},
     ),
+    # A middle initial is not the start of a short name, so the name stays as ESPN spells it. 260917025, 2006
+    (
+        "Alex D. Smith pass complete to Antonio Bryant for a 72 yard Touchdown.",
+        PASS_TD,
+        {"passer_player_name": "Alex D. Smith", "receiver_player_name": "Antonio Bryant"},
+    ),
 ]
 
 

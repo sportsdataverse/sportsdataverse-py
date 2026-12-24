@@ -398,6 +398,8 @@ _NFL_FUMBLE_OUT_RE = _NFL_FUMBLES + r", (?:touched|ball out of bounds) at " + _N
 # The passer's own fumble before the throw: "R.Wilson to MIN 44 for -5 yards. FUMBLES, and recovers at SEA 45. R.Wilson
 # pass deep right to T.Lockett".
 _NFL_FUMBLE_BEFORE_PASS_RE = r"(?s)^.*\bFUMBLES\b.*?\. (?:\([^)]*\) )*" + _NFL_NAME + r" pass "
+#: ESPN's 2006-07 "Alex D. Smith pass complete to ...": the D. is his middle initial, not the start of "D. Smith".
+_NFL_MIDDLE_INITIAL_RE = r"^([A-Z][a-z'\-]+) [A-Z]\. "
 _NFL_PASSER_RE = r"(" + _NFL_NAME + r") (?:pass|sacked|spiked|spikes the ball)"
 #: nflfastR's " spiked" (GSIS, CBS, Yahoo) plus Fox's "X spikes the ball." -- never a bare "spikes": T.Spikes is a name.
 _NFL_SPIKE_RE = r" spiked| spikes the ball"
@@ -3422,7 +3424,7 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
                 # touchdown's passer; a two-point clause after it may name
                 # another "Q pass to", so the anchored shape is read first
                 _abbreviated_name(_NFL_LEGACY_PASSER_RE3),
-                pl.col("text").str.extract(_NFL_PASSER_RE, 1),
+                pl.col("text").str.replace(_NFL_MIDDLE_INITIAL_RE, "$1 ").str.extract(_NFL_PASSER_RE, 1),
                 _abbreviated_name(_NFL_LEGACY_PASSER_RE),
                 # "X Pass From Y": X caught it, so he is never read as the passer
                 pl.when(~pl.col("text").str.contains(" Pass From ", literal=True)).then(
