@@ -1,7 +1,7 @@
 ---
 title: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–ncaa_wbb"
 sidebar_label: "Analytics: ConcurrentClump–ncaa_wbb"
-sidebar_position: 13
+sidebar_position: 14
 description: "Women's college basketball — additional Python functions — Analytics: ConcurrentClump–ncaa_wbb — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # Women's college basketball — additional Python functions — Analytics: ConcurrentClump–ncaa_wbb

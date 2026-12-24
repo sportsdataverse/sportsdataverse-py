@@ -188,6 +188,12 @@ generated API-endpoint wrappers (those have their own reference pages).
 |---|---|
 | [torvik_ratings_daily](additional/bart-torvik-t-rank.md#torvik_ratings_daily) | Bart Torvik's men's T-Rank ratings for each day the host archived, or as they stood on one date. |
 
+## Yahoo Sports Shangrila
+
+| Function | Summary |
+|---|---|
+| [yahoo_mbb_pbp](additional/yahoo-sports-shangrila.md#yahoo_mbb_pbp) | Yahoo men's college basketball play-by-play, one row per play, oldest first. |
+
 ## Fox Sports API
 
 | Function | Summary |

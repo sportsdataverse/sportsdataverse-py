@@ -277,6 +277,11 @@
           "href": "https://barttorvik.com/ncaaw"
         },
         {
+          "key": "yahoo",
+          "label": "Yahoo Sports Shangrila",
+          "href": "https://graphite-secure.sports.yahoo.com"
+        },
+        {
           "key": "fox",
           "label": "Fox Sports API",
           "href": "https://api.foxsports.com"
