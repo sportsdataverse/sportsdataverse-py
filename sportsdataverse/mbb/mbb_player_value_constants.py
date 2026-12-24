@@ -205,9 +205,8 @@ def player_per100_features(season_stats: pl.DataFrame) -> pl.DataFrame:
     fga = pl.col("field_goals_attempted")
     fta = pl.col("free_throws_attempted")
     # The pro weight, not the college 0.475: the box-BPM model was fit on these features. Its artifacts
-    # (mbb/models/{mbb,wbb}_box_bpm.json, #186) were fit by dev/mbb_player_value/fit_box_bpm.py, which is
-    # untracked, so no fitting script is in the repo (docs/docs/architecture/model-lineage.md, Known gaps);
-    # nor is the script the 2026-11-26 refit ran. A box-BPM refit at 0.475 (2026-11-26, pre-registered gate:
+    # The July trainer is preserved in tools/models/mbb_player_value/fit_box_bpm.py.
+    # A box-BPM refit at 0.475 (2026-11-26, pre-registered gate:
     # Spearman / MAE vs the 2025 external BPM within 2 team-clustered SEs of the shipped model) passed for men
     # (0.8809 -> 0.8819, MAE 1.425 -> 1.414) and failed for women (0.9070 -> 0.9055, MAE 1.638 -> 1.650; a
     # 0.44 refit on the same releases does worse, 0.9047 / 1.660).

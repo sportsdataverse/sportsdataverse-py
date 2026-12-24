@@ -81,3 +81,44 @@ def test_sdv_py_scripts_the_page_names_are_tracked():
     assert named, "the page names no sdv-py script"
     missing = sorted(named - _tracked())
     assert not missing, f"model-lineage cites sdv-py scripts that are not tracked: {missing}"
+
+
+def test_every_bundled_booster_has_a_tracked_card():
+    tracked = _tracked()
+    for name in tracked:
+        if name.startswith("sportsdataverse/") and name.endswith(".ubj"):
+            card = Path(name).with_suffix(".card.json")
+            assert card.as_posix() in tracked and (ROOT / card).is_file(), name
+
+
+def test_non_booster_evidence_is_tracked():
+    from tools.models.audit_boosters import table_inventory
+
+    rows = table_inventory()
+    assert len(rows) == 36
+    for row in rows:
+        if row["trainer"]:
+            assert row["trainer"] in _tracked()
+        else:
+            assert row["artifact"] in {"cfb/models/punt_distribution.parquet", "nfl/models/punt_data.parquet"}
+
+
+def test_table_audit_detects_drift(tmp_path):
+    import json
+    from tools.models.audit_boosters import table_inventory
+
+    row = table_inventory()[0]
+    path = Path("sportsdataverse") / row["artifact"]
+    (tmp_path / path).parent.mkdir(parents=True)
+    (tmp_path / path).write_bytes((ROOT / path).read_bytes())
+    registry = tmp_path / "tools/models/table_lineage.json"
+    registry.parent.mkdir(parents=True)
+    registry.write_text(json.dumps({row["artifact"]: row}))
+    with pytest.raises(ValueError, match="trainer"):
+        table_inventory(tmp_path)
+    (tmp_path / path).write_bytes((ROOT / path).read_bytes()[:-1])
+    with pytest.raises(ValueError, match="digest"):
+        table_inventory(tmp_path)
+    registry.write_text("{}")
+    with pytest.raises(ValueError, match="drift"):
+        table_inventory(tmp_path)

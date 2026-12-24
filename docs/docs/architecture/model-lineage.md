@@ -73,7 +73,7 @@ choosing between arms.
 
 The trainers live in [`nfl-data`](https://github.com/sportsdataverse/nfl-data)
 under `python/model_training/` (read at `98cfb72`); its `models/REGISTRY.md` holds
-the gates and cadence. No NFL booster ships a card in sdv-py.
+the gates and cadence. All NFL boosters ship cards. Ten lack a retained local training script and split.
 
 | artifact | fitting script | bundled in | release byte-identical |
 |---|---|---|---|
@@ -136,7 +136,7 @@ The four in-game WP boosters each ship a `.card.json` beside them, built from th
 scoring and the booster: NBA and WNBA by sdv-py `tools/models/nba_prediction/wp_model_cards.py`
 (`tests/nba/test_nba_wp_model_cards.py`), MBB and WBB by `tools/models/mbb_prediction/wp_model_cards.py`
 (`tests/mbb/test_mbb_wp_model_cards.py`, which also holds the college holdout gate). Each test fails on a stale
-card. The other five ship none.
+card. The four EPV models and shot-making model also ship cards checked against their retained reports.
 
 The college refit (#1104; possession refit #1459) has a pre-registered confirmation season, 2027 (owner decision, 2026-11-09): once
 it is complete, the 2026 holdout gate (the same rule, blocks and fixed replaced booster) is run on it once,
@@ -188,6 +188,32 @@ compared paired); the owner chose "as is" over a signed paired difference. Both 
 | Play-style centers: `nba/models/nba_play_style_{offense,defense}_player.json`, `nba_play_style_defense_team.json`, `mbb/models/{mbb,wbb}_play_style_player.json`, `nba/models/wnba_play_style_player.json` (the frozen k-means centers, labels and k-sweep each `*_play_styles` assigns against) | `tools/models/play_style/fit_play_style.py [--rebuild] [--only <key>]` | tracked; each artifact names its corpus, the corpus sha256 and the script, and the league's test refits the centers from the committed corpus |
 | `nfl_player_war.QB_PLAY_SHARE` (0.10) and `nfl_player_war.REPLACEMENT_DEPTH` (RB / WR / TE targets 3 / 4 / 2, RB rushes 3, WR+TE rushes 1, per team) | none: the published nflWAR constants (Yurko, Ventura and Horowitz 2019, the `qb_perc` replacement rule in `ryurko/nflWAR` `3bbaad6`), not fitted here | tracked as method constants. The four varying-intercept models are refit per season at call time by `football.varying_intercepts` (REML); `tests/nfl/test_nfl_player_war.py` holds the port to nflWAR's own output on 2017 weeks 1-6 (counts, players and replacement flags exact; per-play intercepts within 1e-6). No release yet: publishing a table asks the owner first |
 
+## Recovered trainers and frozen legacy fits
+
+All 33 bundled UBJs have cards. Run `python -m tools.models.audit_boosters --check`
+for their feature, digest and evidence checks. A card can record missing history.
+The four basketball WP trainers and holdouts are already listed above.
+Use `--tables --check` for the 36 other model files. The digest registry
+`tools/models/table_lineage.json` names the local recipe for each, except the two
+external punt tables, frozen legacy fits. Gate, importance, metadata and card
+sidecars are excluded. The seven lost scripts below also denote frozen legacy
+constants. Keep these values fixed until replacement fits pass independent review.
+
+The five historical college player-value trainers now live in
+`tools/models/mbb_player_value/`. The embedded paths below identify their original
+locations. Run, for example, `python -m tools.models.mbb_player_value.fit_draft OUTPUT`
+with `PRED_LEAGUE=mens` or `womens`. Each writes a new candidate outside the package.
+The scripts use released inputs plus the 2025 and 2026 captures. Draft, transfer
+and recruiting depend on the shipped scoring recipes. Their historical diagnostics
+are conditional on those fits, so they do not establish an independent holdout.
+
+On the captured player seasons and ratings, archetype centers and recruiting
+and transfer coefficients agreed within 6e-12 for both leagues. Replaying box
+BPM with current game boxes moved coefficients by up to 0.057. The men's draft
+fit differed by up to 0.060, with different archetype shares under the runtime
+minute floor. The women's draft fit differed by under 6e-7. Retain the shipped
+artifacts and recover the original inputs before claiming exact reproduction.
+
 ## Known gaps
 
 Cited from package source but not tracked. **Lost** means the script is in no
@@ -208,11 +234,11 @@ scripts) closes the gap.
 | `dev/nfl_projection/fit_shrinkage.py` | lost | `nfl/nfl_projection_constants.py` |
 | `dev/nhl_player_impact/fit_goals_per_win.py` | lost | `nhl/nhl_player_impact_constants.py` |
 | `dev/mlb_pitching/fit_era_siera.py` | lost | `mlb/mlb_pitching_constants.py` |
-| `dev/mbb_player_value/fit_archetypes.py` | untracked | `mbb/models/{mbb,wbb}_archetypes.json` |
-| `dev/mbb_player_value/fit_box_bpm.py` | untracked | `mbb/models/{mbb,wbb}_box_bpm.json` |
-| `dev/mbb_player_value/fit_draft.py` | untracked | `mbb/models/{mbb,wbb}_draft.json` |
-| `dev/mbb_player_value/fit_recruiting.py` | untracked | `mbb/models/{mbb,wbb}_recruiting.json` |
-| `dev/mbb_player_value/fit_transfer.py` | untracked | `mbb/models/{mbb,wbb}_transfer.json` |
+| `dev/mbb_player_value/fit_archetypes.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_archetypes.json` |
+| `dev/mbb_player_value/fit_box_bpm.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_box_bpm.json` |
+| `dev/mbb_player_value/fit_draft.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_draft.json` |
+| `dev/mbb_player_value/fit_recruiting.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_recruiting.json` |
+| `dev/mbb_player_value/fit_transfer.py` | recovered under `tools/models/mbb_player_value/` | `mbb/models/{mbb,wbb}_transfer.json` |
 | `dev/ncaa_rapm/build_name_changes.py` | untracked | `mbb/mbb_ncaa_rapm_input.py` |
 | `dev/ncaa_proxy.py` | untracked | `mbb/mbb_ncaa_fetch.py` |
 | `dev/t5_xg_reevaluation/xg_model_ideas.py` | untracked | `pwhl/pwhl_xg_proxy.py` |
@@ -221,7 +247,6 @@ scripts) closes the gap.
 
 Not cited from package source, so outside the test, but still gaps:
 
-- No NFL or MLB booster ships a card; of the basketball boosters, the four in-game WP models and `wnba_epv.ubj` do (`nba_epv.ubj` and the college EPV boosters ship none).
 - `nfl-data`'s registry lists the NFL QBR fitting script as TODO; the trainer
   named above (`cfb_qbr/qbr_xgb.R`) is the one the 2.7 feature-order fix traced
   the artifact to, not an NFL-trained replacement.

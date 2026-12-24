@@ -186,16 +186,46 @@ def problems(rows: list[dict[str, str]]) -> list[str]:
     return issues + [f"{name}: missing artifact" for name in sorted(COMPLETE - {row["artifact"] for row in rows})]
 
 
+def table_inventory(root: Path = ROOT) -> list[dict[str, str]]:
+    """Verify non-UBJ model files against an explicit, digest-bound local trainer or legacy record."""
+    registry = json.loads((root / "tools/models/table_lineage.json").read_bytes())
+    package = root / "sportsdataverse"
+    paths = {
+        path.relative_to(package).as_posix(): path
+        for path in package.glob("*/models/*")
+        if path.is_file()
+        and not path.name.endswith((".ubj", ".card.json", ".importance.json", ".gate.json", ".meta.json"))
+    }
+    if set(registry) != set(paths):
+        raise ValueError(f"Table registry drift: {sorted(set(registry) ^ set(paths))}")
+    rows = []
+    for name, path in sorted(paths.items()):
+        entry = registry[name]
+        trainer = entry.get("trainer", "")
+        legacy = entry.get("frozen_legacy", "")
+        source = (root / trainer).resolve()
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        if digest != entry["sha256"]:
+            raise ValueError(f"Table digest mismatch: {name}")
+        if bool(trainer) == bool(legacy) or (
+            trainer and (not source.is_relative_to(root.resolve()) or not source.is_file())
+        ):
+            raise ValueError(f"Expected a trainer or frozen legacy entry: {name}")
+        rows.append({"artifact": name, "sha256": digest, "trainer": trainer, "frozen_legacy": legacy})
+    return rows
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--tables", action="store_true", help="Verify and display non-UBJ models instead of boosters")
     args = parser.parse_args()
-    rows = audit()
+    rows = table_inventory() if args.tables else audit()
     if rows:
         writer = csv.DictWriter(sys.stdout, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    if args.check and (issues := problems(rows)):
+    if args.check and not args.tables and (issues := problems(rows)):
         raise SystemExit("\n".join(issues))
 
 
