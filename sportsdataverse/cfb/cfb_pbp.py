@@ -12232,7 +12232,11 @@ class CFBPlayProcess(object):
 
         box = (getattr(self, "json", None) or {}).get("boxscore")  # step 5: it settles a first name that contradicts
         play_df = _drop_contradicted_ids(play_df, given, self._PLAYER_ID_TEAM_MAP, records, box, _norm_player_name)
-        return _fill_sole_passer(self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster), box)
+        return _fill_sole_passer(
+            self.__attach_jersey_ids(play_df.drop("__fumbler_team", strict=False), roster),
+            box,
+            self.__roster_rows(roster),
+        )
 
     def __attach_jersey_ids(self, play_df: pl.DataFrame, roster: dict | list | pl.DataFrame | None) -> pl.DataFrame:
         """Step 6 of ``__attach_player_ids``: a player the text names by jersey ("#94 B.Mohr") gets the

@@ -320,12 +320,56 @@ def _recover_box_passer_names(play_df: pl.DataFrame, passers: dict[str, list[dic
     return play_df
 
 
-def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None) -> pl.DataFrame:
+def _numeric_box_passer(
+    plays: pl.DataFrame, team: str, box: dict, roster: Sequence[dict], attempt: pl.Expr
+) -> pl.Expr | None:
+    """Require the same game, offense, unique jersey, player and complete passing line.
+
+    ESPN's numeric token can disagree with the only passer's jersey (283342348),
+    or represent extra plays beyond a complete passing line (400950579).
+    """
+    needed = {"game_id", "id", "completion", "statYardage"}
+    if not roster or not needed <= set(plays.columns):
+        return None
+    token = pl.col("text").str.extract(r"^-\s*(\d{1,2}) pass (?:complete|incomplete)\b", 1)
+    missing = pl.col("passer_player_name").is_null() & pl.col("passer_player_id").is_null()
+    throws = plays.filter(attempt & (pl.col("pos_team").cast(pl.String) == team))
+    candidates = throws.filter(missing & token.is_not_null())
+    if candidates.is_empty() or throws["game_id"].n_unique() != 1 or throws["id"].n_unique() != throws.height:
+        return None
+    game = str(throws["game_id"][0])
+    jerseys = candidates.select(token).to_series().unique().to_list()
+    if len(jerseys) != 1:
+        return None
+    matches = [
+        row
+        for row in roster
+        if str(row.get("game_id")) == game
+        and str(row.get("team_id")) == team
+        and str(row.get("jersey")).strip() == jerseys[0]
+    ]
+    if len(matches) != 1 or str(matches[0].get("athlete_id")) != str(box["athlete_id"]):
+        return None
+    if matches[0].get("full_name") != box["athlete"]:
+        return None
+    known = (pl.col("passer_player_id") == _athlete_id(box)) & (pl.col("passer_player_name") == box["athlete"])
+    if throws.filter(known).height + candidates.height != throws.height or throws["completion"].null_count():
+        return None
+    yards = throws.filter(pl.col("completion"))["statYardage"]
+    if yards.null_count() or yards.sum() != box.get("passingYards"):
+        return None
+    if f"{len(yards)}/{throws.height}" != box.get("completions/passingAttempts"):
+        return None
+    return attempt & missing & (token == jerseys[0])
+
+
+def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None, roster: Sequence[dict] = ()) -> pl.DataFrame:
     """Use a sole box passer for nameless throws and check malformed named throws against the passing box.
 
     Args:
         play_df: The plays, after the id match.
         boxscore: ESPN's ``boxscore`` payload.
+        roster: Captured game roster for corroborating numeric tokens.
 
     Returns:
         ``play_df`` with ``passer_player_name`` / ``passer_player_id`` filled on a team's nameless throws when its box
@@ -353,8 +397,10 @@ def _fill_sole_passer(play_df: pl.DataFrame, boxscore: dict | None) -> pl.DataFr
         throws = play_df.select((team & ((attempt & named) | nameless)).sum()).item()
         if throws > official.get((athlete_id, "passing"), 0):
             continue
+        numeric = _numeric_box_passer(play_df, team_id, rows[0], roster, attempt)
+        eligible = nameless if numeric is None else nameless | numeric
         play_df = play_df.with_columns(
-            pl.when(nameless & team).then(pl.lit(value)).otherwise(pl.col(c)).cast(play_df.schema[c]).alias(c)
+            pl.when(eligible & team).then(pl.lit(value)).otherwise(pl.col(c)).cast(play_df.schema[c]).alias(c)
             for c, value in (("passer_player_name", name), ("passer_player_id", athlete_id))
         )
     return _recover_box_passer_names(play_df, passers) if passers else play_df

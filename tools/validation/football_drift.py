@@ -13,9 +13,13 @@ The December 2026 audit found the four unmatched keys in the raw drives of
 400869336 and 401249031. Each had a numeric role token and no passing box
 match for the recorded ID. The same held for seven of the 24 still unnamed
 passers. The other 17 had no usable participant. The remaining 34 of 62
-release findings already had a name on replay. The 1999 NFL descriptions
+release findings already had a name on replay. Including game_rosters/json
+now corroborates two additional throws by Brandon Summers in 292480221.
+His unique game jersey, passing line and yards agree. With these rosters,
+36 passers are named and 22 remain unnamed on the 58 matched keys.
+The 1999 NFL descriptions
 used bracketed numbers for all 169 passers, 101 rushers and 142 receivers.
-These are diagnostic counts. No participant or release record is edited.
+These are diagnostic counts. No capture or release record is edited.
 """
 
 from __future__ import annotations
@@ -155,7 +159,11 @@ def _reparse(folder: Path, game: int) -> dict[str, list[dict]]:
     raw = json.loads((folder / "json" / "raw" / f"{game}.json").read_bytes())
     path = folder / "play_participants" / "json" / f"{game}.json"
     captures = json.loads(path.read_bytes()) if path.exists() else None
-    processor = CFBPlayProcess(gameId=game, join_participants=False, participants=captures)
+    roster_path = folder / "game_rosters" / "json" / f"{game}.json"
+    roster = json.loads(roster_path.read_bytes()) if roster_path.exists() else None
+    if roster is not None and str(roster["game_id"]) != str(game):
+        raise ValueError(f"Wrong roster capture for {game}")
+    processor = CFBPlayProcess(gameId=game, join_participants=False, participants=captures, game_roster=roster)
     processor.espn_cfb_pbp(summary=raw)
     processor.run_processing_pipeline()
     current: dict[str, list[dict]] = {}
