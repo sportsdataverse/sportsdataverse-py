@@ -431,7 +431,7 @@ projects each line onto mean minutes and the pace factor `exp_poss / avg_pace`, 
 | `game_id` | `str` |  | The game id. When `as_of_date` is `None` and this game is in the season's box logs or schedule, its date becomes the cut, so the default call never sees the game's own or any later line. |
 | `home_team_id` | `str` |  | Home team id. |
 | `away_team_id` | `str` |  | Away team id. |
-| `league_id` | `str` | `'00'` | `"00"` NBA / `"10"` WNBA / `"20"` G-League. |
+| `league_id` | `str` | `'00'` | `"00"` NBA or `"10"` WNBA. G League box logs are unavailable. |
 | `as_of_date` | `Union[date, None]` | `None` | Only box lines and ratings games with `game_date < as_of_date` (strict) are used. `None` = the target game's date from the box logs, else from the schedule (one extra schedule read, only when the game is missing from the logs); a game in neither gets no cut and an `~sportsdataverse.errors.AsOfCutWarning`. |
 | `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
 
@@ -469,7 +469,7 @@ One row per player on either team: `player_id, team_id`, `stat_<stat>_exp` and `
 
 | Exception | Description |
 |---|---|
-| `ValueError` | The box logs carry no `game_date` (the as-of cut cannot be applied), or (NBA) the previous regular season is empty or has no `starter` values. |
+| `ValueError` | The league is unsupported, the box logs carry no `game_date` (the as-of cut cannot be applied), or (NBA) the previous regular season is empty or has no `starter` values. |
 
 **Example**
 

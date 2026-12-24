@@ -1,4 +1,4 @@
-"""Every module under ``sportsdataverse/`` imports, and none of them reaches a removed dependency.
+"""Every module in the library and documentation server imports, and none of them reaches a removed dependency.
 
 ``matplotlib``, ``pyjanitor``, ``inflection`` and ``attrs`` were runtime dependencies that nothing
 imported (A-L73, A-L74); they are gone from ``pyproject.toml``. The dev environment may still have
@@ -9,9 +9,8 @@ one fails the sweep whether or not the package happens to be present.
 The same subprocess is what CI's ``floor-import`` job runs on the 3.10 floor, so a 3.11+-only
 construct anywhere in the package (not only the three modules that tripped before) cannot ship.
 
-A ``ModuleNotFoundError`` for one of the OPTIONAL extras (``kloppy``, ``playwright``, ...) is not a
-failure: those modules are documented as needing ``sportsdataverse[<extra>]`` and the floor job
-installs no extras. Anything else that fails to import is.
+The floor job installs all extras. Minimal local environments may omit documented
+optional dependencies such as ``kloppy`` and ``playwright``. Other import failures fail the sweep.
 """
 
 from __future__ import annotations
@@ -42,10 +41,11 @@ _PROGRAM = textwrap.dedent(
 
     # Locate the package without importing it: a failure inside sportsdataverse/__init__.py
     # must be reported as a finding, not crash the sweep before it prints anything.
-    root = Path(importlib.util.find_spec("sportsdataverse").origin).parent
     only = os.environ.get("SDV_SWEEP_ONLY")
     names = [only] if only else sorted(
-        ("sportsdataverse." + ".".join(p.relative_to(root).with_suffix("").parts)).removesuffix(".__init__")
+        (package + "." + ".".join(p.relative_to(root).with_suffix("").parts)).removesuffix(".__init__")
+        for package in ("sportsdataverse", "sdv_docs")
+        for root in [Path(importlib.util.find_spec(package).origin).parent]
         for p in root.rglob("*.py")
     )
     imported, optional, failed = 0, [], []

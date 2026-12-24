@@ -1122,7 +1122,9 @@ def _cbs_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         )
         cbs_id_source = "week_scoreboard"
         if not cbs_game_id:
-            raise SourceUnavailable(f"nfl {espn_id}: no CBS game id on the week scoreboard page")
+            raise SourceUnavailable(
+                f"nfl {espn_id}: no CBS game id resolved (scoreboard unavailable or no matching card)"
+            )
 
     if payload is None:
         # a line the caller already supplies makes CBS's odds unneeded, so a failed odds fetch must

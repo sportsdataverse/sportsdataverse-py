@@ -441,3 +441,15 @@ def test_capped_order_interleaves_scoring_and_storage_without_losing_rows():
     assert "scor" in ordered[0]["id"] or ordered[0]["file"].endswith("/_scores.py")
     assert ordered[1]["file"].endswith(("/ncaa/pages.py", "/ncaa/capture.py"))
     assert rm.prioritize(ordered) == ordered
+
+
+def test_all_skipped_is_an_error_but_a_partial_skip_can_kill(tree, capsys):
+    root, run = tree
+    module = root / "test_mod.py"
+    module.write_text('import pytest\ndef test_skip():\n    pytest.skip("missing capture")\n', encoding="utf-8")
+    assert run([row("empty", "test_mod.py")]) == 1
+    output = capsys.readouterr().out
+    assert "ERROR" in output and "all selected tests skipped" in output
+    module.write_text(module.read_text(encoding="utf-8") + TESTS.split("def test_red")[0], encoding="utf-8")
+    assert run([row("mixed", "test_mod.py")]) == 0
+    assert "KILLED" in capsys.readouterr().out

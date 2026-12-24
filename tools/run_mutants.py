@@ -53,6 +53,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import subprocess
 import sys
@@ -263,6 +264,14 @@ def _pytest(row: Dict[str, Any], root: Path, pycache: Optional[Path] = None) -> 
             )
         except subprocess.TimeoutExpired:
             return {"rc": None, "tail": f"timed out after {ROW_TIMEOUT}s"}
+    # A skip-only selection exits zero even if no assertion ran. Treat it like
+    # an empty selection on both sides of the mutation. Mixed runs still count.
+    if (
+        proc.returncode == 0
+        and re.search(r"\b\d+ skipped\b", proc.stdout)
+        and not re.search(r"\b[1-9]\d* passed\b", proc.stdout)
+    ):
+        return {"rc": 5, "tail": "all selected tests skipped or no passes"}
     tail = (proc.stdout + proc.stderr).strip().splitlines()[-1:]
     return {"rc": proc.returncode, "tail": tail[0] if tail else ""}
 

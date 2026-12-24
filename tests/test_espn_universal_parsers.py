@@ -1694,6 +1694,7 @@ def test_rankings_wrapper_routes_through_parse_rankings(monkeypatch):
 # swept with no edit here. The parser contract: the error envelope may raise the vocabulary's
 # failed-fetch errors (NoDataError / AssetFetchError) or return zero rows; the other four shapes must
 # return zero rows. The envelope is ESPN's own (tests/fixtures/runtime_errors/espn_site_roster_400.json).
+# This snapshot detects changes in our own output. It cannot establish the correct upstream dtype.
 # Every committed top-level ESPN capture is parsed by its endpoint's parser and its (column, dtype)
 # set compared with tests/espn_parser_dtype_snapshot.json; regenerate that file with
 # ``python -m tests.test_espn_universal_parsers`` only for a deliberate dtype change.
