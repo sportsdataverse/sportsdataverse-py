@@ -83,13 +83,11 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
           # `faster` renders pages in one worker thread per CPU, each holding its own copy of
           # the server bundle (every built version) plus up to 1 GB before it is recycled.
-          # A single thread disables Docusaurus worker recycling. Keep
-          # both workers, with fewer simultaneous page renders per worker.
+          # A single thread disables Docusaurus worker recycling. Keep the pair
+          # and recycle between larger batches to amortize bundle loading.
           DOCUSAURUS_SSG_WORKER_THREAD_COUNT: 2
-          DOCUSAURUS_SSR_CONCURRENCY: 4
-          # Bound the native tools' thread and glibc arena counts on Linux.
-          RAYON_NUM_THREADS: 2
-          MALLOC_ARENA_MAX: 2
+          DOCUSAURUS_SSG_WORKER_THREAD_TASK_SIZE: 40
+          DOCUSAURUS_SSR_CONCURRENCY: 10
 
       - name: Publish to gh-pages
         # workflow_dispatch from a branch is a build-only check; only main publishes.
