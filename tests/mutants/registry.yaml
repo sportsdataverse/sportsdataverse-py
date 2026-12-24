@@ -6062,7 +6062,7 @@
   file: sportsdataverse/nhl/nhl_war.py
   snippet: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).drop_nulls("player_id").fill_null(0)'
   mutant: '    fo_tab = won.join(lost, on="player_id", how="full", coalesce=True).fill_null(0)'
-  test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
+  test: tests/nhl/test_nhl_war.py::test_a_faceoff_or_penalty_side_with_no_named_player_makes_no_player
   expected: kill
   note: an unnamed faceoff side groups under a null id that fill_null turned into a phantom player 0.
 
@@ -6208,6 +6208,26 @@
   test: tests/pwhl/test_pwhl_prediction_model_shims.py::test_pwhl_team_ratings_league_keyword_is_deprecated_and_ignored
   expected: kill
   note: R846-2 -- 0.1.5 callers passing league= get a DeprecationWarning, not a TypeError or silence.
+
+- id: nhl-unit-ratings-rapm-at-the-unit-strength
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '            pbp, shifts, league=league, strength_states=strength_states, xg_model=xg_model, _stints=_stints'
+  mutant: '            pbp, shifts, league=league, strength_states=None, xg_model=xg_model, _stints=_stints'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_units_are_rated_at_five_on_five_by_default
+  expected: kill
+  note: a unit rated on all-situations RAPM carries its members' power-play time and predicts its 5v5 results half as well.
+
+- id: nhl-unit-ratings-time-at-the-unit-strength
+  group: pwhl-impact-routing
+  finding: ACC-0322
+  file: sportsdataverse/nhl/nhl_unit_ratings.py
+  snippet: '        stints = stints.filter(pl.col("strength_state").is_in(strength_states))'
+  mutant: '        stints = stints'
+  test: tests/nhl/test_nhl_unit_ratings.py::test_units_are_rated_at_five_on_five_by_default
+  expected: kill
+  note: without the filter a unit's minutes and xG include special teams.
 
 - id: nhl-unit-ratings-honours-xg-scored
   group: pwhl-impact-routing

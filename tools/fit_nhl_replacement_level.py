@@ -36,7 +36,13 @@ import polars as pl
 from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
+from sportsdataverse.nhl.nhl_rapm import (
+    _cv_select_lambda,
+    _design_groups,
+    build_design,
+    build_stints,
+    nhl_skater_rapm,
+)
 
 REGULARS_PER_TEAM = 18  # 12 F + 6 D dress each game
 
@@ -86,7 +92,10 @@ def main(argv: list[str] | None = None) -> int:
         if not league > 0:  # 5v5 time but no scored shot: a feature/schema break, not a zero-xG season
             print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did the shot model score any shot?)", file=sys.stderr)
             return 1
-        rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), strength_states=["5v5"], _stints=stints)
+        # the penalty nhl_skater_rapm would select, chosen here so the log records it
+        x, y, w, _ = build_design(ev := stints.filter(pl.col("strength_state") == "5v5"))
+        lam = _cv_select_lambda(x, y, w, get_constants("nhl").rapm_lambda_grid, groups=_design_groups(ev))
+        rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), lam=lam, strength_states=["5v5"], _stints=stints)
         n_teams = scored["home_abbr"].drop_nulls().n_unique()
         n_reg = REGULARS_PER_TEAM * n_teams
         off, dfn, n_pool = replacement_pool(rapm, n_reg)
@@ -98,7 +107,7 @@ def main(argv: list[str] | None = None) -> int:
         # (off - seed_off + def - seed_def) xG per pool skater-hour
         print(
             f"{season}: league EV xGF/60 {league:.3f} over {secs / 3600:.0f} h; {n_teams} teams, "
-            f"pool {n_pool} of {rapm.height} skaters; pool RAPM off {off:+.4f} def {dfn:+.4f} "
+            f"lambda {lam:g}, pool {n_pool} of {rapm.height} skaters; pool RAPM off {off:+.4f} def {dfn:+.4f} "
             f"(current {seed_off:+.4f} / {seed_def:+.4f}) -> rep_off {league + 5 * off:.3f} "
             f"rep_def {league - 5 * dfn:.3f} ({time.time() - t0:.0f}s)",
             flush=True,

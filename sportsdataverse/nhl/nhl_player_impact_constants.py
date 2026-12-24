@@ -80,10 +80,13 @@ class ImpactConfig:
     league_xg_rate_ev: float
     league_xg_rate_pp: float
     league_xg_rate_pk: float
-    # 2024 NHL all-situations design (1,119,562 rows x 2,018 columns): game-grouped 5-fold CV selects
-    # 1000, inside the grid, with either ridge solver; the earlier row-level random folds selected 100.
-    # The 5v5 (nhl_skater_war) and PWHL fits share this grid unmeasured.
-    rapm_lambda_grid: list[float] = field(default_factory=lambda: [10.0, 100.0, 1000.0, 5000.0])
+    # Whole-game 5-fold CV picks from this grid. NHL 5v5 (the WAR and line-rating fits), 2023-2026: 40000 every
+    # season. All situations (2024): 1000. PWHL 2024-2026: 20000 for both. The old top, 5000, was the grid's edge at 5v5:
+    # against the following season's 5v5 results its ratings were twice too spread out (slope 0.42-0.49; 0.81-0.88 at
+    # 40000). The two replacement rates are fitted at the selected penalty: refit them after a grid change.
+    rapm_lambda_grid: list[float] = field(
+        default_factory=lambda: [100.0, 1000.0, 5000.0, 10000.0, 20000.0, 40000.0, 80000.0]
+    )
     penalty_goal_weight: float = 0.18
     faceoff_goal_weight: float = 0.02
     rink_x_goal_line: float = 89.0

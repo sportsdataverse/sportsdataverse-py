@@ -88,6 +88,16 @@ def test_faceoff_penalty_components_exact_on_synthetic_events():
     assert abs(row["pens_goals"][0] - expected_pens) < 1e-9
 
 
+def test_a_faceoff_or_penalty_side_with_no_named_player_makes_no_player():
+    pbp = _synthetic_faceoff_penalty_pbp()
+    named = _faceoff_penalty_components(pbp).sort("player_id")
+    unnamed = pbp.unique(subset="event_type", keep="first").with_columns(
+        event_player_1_id=pl.lit(None, pl.Int64), event_player_2_id=pl.lit(None, pl.Int64)
+    )
+    assert unnamed["event_type"].sort().to_list() == ["FACEOFF", "PENALTY"]
+    assert _faceoff_penalty_components(pl.concat([pbp, unnamed])).sort("player_id").equals(named)
+
+
 def test_faceoff_penalty_components_empty_input_returns_zero_row_frame():
     out = _faceoff_penalty_components(pl.DataFrame())
     assert out.height == 0

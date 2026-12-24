@@ -145,6 +145,8 @@ def pwhl_goalie_gsax(
 
 def _adapted(pbp: pl.DataFrame, shifts: pl.DataFrame, xg_model: Any) -> tuple[pl.DataFrame, pl.DataFrame, bool]:
     """HockeyTech input -> NHL contract scored with the PWHL xG model; NHL-shaped input as given."""
+    if isinstance(xg_model, str):  # the NHL functions' "v1" / "v2": not a PWHL choice, so never dropped silently
+        raise ValueError(f"xg_model={xg_model!r}: the PWHL functions take a fitted PwhlCoordXGModel or None")
     if not is_hockeytech_pbp(pbp):
         return pbp, shifts, False
     pbp, shifts = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=xg_model)
