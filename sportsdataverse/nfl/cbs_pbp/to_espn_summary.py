@@ -363,6 +363,20 @@ def _other_team(cbs_team_id: str, home_cbs_id: str, away_cbs_id: str) -> str:
     return away_cbs_id if str(cbs_team_id) == str(home_cbs_id) else home_cbs_id
 
 
+def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str]) -> str:
+    """The CBS team id that snapped the ball, from the row alone.
+
+    An interception's row names the club that caught the ball, so the snap belongs to the other one. Only an
+    interception that ended there counts: after a lateral or a fumble the passer's club can have the ball back.
+    """
+    team = str(play.get("team_in_possession") or "")
+    settled = [s for s in (play.get("subplays") or {}).get("subplay") or [] if s.get("type") != "Penalty"]
+    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
+        if str(_subplay_body(settled[-1]).get("team_in_possession") or "") == team:
+            return next((other for other in clubs if other != team), "")
+    return team
+
+
 def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[Mapping[str, Any]]]) -> Dict[str, str]:
     """CBS drive id -> the CBS team id that had the ball on that drive.
 
@@ -383,14 +397,8 @@ def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[M
         types = [str(s.get("type") or "") for s in subplays]
         if str(play.get("drive_id") or "0") == "0" or (types and types[0] in ("Kickoff", "Punt")):
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
-        team = str(play.get("team_in_possession") or "")
-        settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
-        # an interception that ended there: after a lateral or a fumble the passer's club can have it back
-        caught = _subplay_body(settled[-1]) if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS else None
-        if caught is not None and str(caught.get("team_in_possession") or "") == team:
-            # The row names the club that caught the ball, so the drive belongs to the other one.
-            # A drive that is only an interception has no other play to outvote it.
-            team = next((other for other in clubs if other != team), "")
+        # A drive that is only an interception has no other play to outvote it.
+        team = _snapping_club(play, clubs)
         if team:
             votes.setdefault(str(play.get("drive_id") or ""), {}).setdefault(team, 0)
             votes[str(play.get("drive_id") or "")][team] += 1
@@ -908,7 +916,7 @@ def _cbs_nfl_to_espn_summary(
         types = [str(s.get("type") or "") for s in subplays]
         text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
-        offense = str(play.get("team_in_possession") or "")
+        offense = _snapping_club(play, (home_cbs_id, away_cbs_id))
         score_type = _score_type(play, types, text)
         if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The

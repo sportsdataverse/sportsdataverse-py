@@ -860,7 +860,8 @@ def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, 
     assert rows[touchdown]["homeScore"] + rows[touchdown]["awayScore"] == before + 6 + made
 
 
-def test_a_drive_that_is_only_an_interception_belongs_to_the_passer():
+@pytest.mark.parametrize("drive", ["99", "0"], ids=["its own drive", "no drive"])
+def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive):
     """401127863-style: CBS names the club that caught it, and no other play outvotes the row."""
     plays, _, scoreboard = _bodies(_load())
     ordered = sorted(plays, key=lambda p: int(p["id"]))
@@ -871,7 +872,7 @@ def test_a_drive_that_is_only_an_interception_belongs_to_the_passer():
     picked = json.loads(json.dumps(snap))
     picked.update(
         description="J.Flacco pass deep right INTERCEPTED by J.Bates at BLT 37. J.Bates to BLT 16 for 21 yards.",
-        drive_id="99",
+        drive_id=drive,
         team_in_possession=other,
     )
     picked["subplays"]["subplay"] = [
