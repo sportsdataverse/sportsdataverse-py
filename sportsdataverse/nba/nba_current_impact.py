@@ -34,6 +34,11 @@ season". The current rating answers "what do we expect from him on this date", f
 
 With no drift and no shocks, one season and a fixed prior, the filter's mean is the prior-informed ridge
 of :func:`~sportsdataverse.nba.nba_reml_rapm.fit_reml_prior_ridge` at the penalty ``noise_var / entry_sd^2``.
+
+* **Where zero is.** Raising every player's offense by the same amount and lowering the league level to match
+  predicts the same points, so the games do not pin the ratings' zero: it is wherever the box prior and the
+  deviations carried across seasons leave it, which is not the league average. Gaps and ranks between players
+  on a date are unaffected. :func:`center_current_impact` moves zero to the average of the trailing window.
 """
 
 from __future__ import annotations
@@ -539,7 +544,8 @@ def nba_current_impact(
         player's last game date, and the prior weights ``o_prior_weight`` / ``d_prior_weight`` /
         ``prior_weight`` (0-1: posterior over no-update variance, the module docstring's prior weight), and
         the posterior SDs ``o_current_impact_sd`` / ``d_current_impact_sd`` / ``current_impact_sd`` (per 100;
-        the model's own, a floor on the error). ``season`` is that of the last game before the date.
+        the model's own, a floor on the error). ``season`` is that of the last game before the date. Zero is not
+        the league average until :func:`center_current_impact` has run on the result.
 
     Raises:
         ValueError: If ``as_of`` holds no date, or the possessions are not NBA games and ``params`` is not
@@ -566,4 +572,76 @@ def nba_current_impact(
         for p, (o, dd, po, pd_, op, dp, last, *w) in r.items()
     ]
     out = pl.DataFrame(rows, schema=CURRENT_IMPACT_SCHEMA, orient="row").sort("as_of", "player_id")
+    return out.to_pandas() if return_as_pandas else out
+
+
+def center_current_impact(
+    ratings: pl.DataFrame,
+    possessions: pl.DataFrame,
+    *,
+    window_days: int = CURRENT_IMPACT_PRIOR_WINDOW_DAYS,
+    return_as_pandas: bool = False,
+) -> pl.DataFrame | pd.DataFrame:
+    """Shift current impact so 0 is the league average on each date.
+
+    On each ``as_of``, the average offense rating (weighted by offensive possessions) and the average defense
+    rating (weighted by defensive possessions) of the games in the ``window_days`` before the date are subtracted
+    from every player on that date. The window, not the season so far, sets the weights, so opening night is
+    centered too and the shift moves slowly. Every player on a date moves by the same amount: ranks and gaps on a
+    date do not change, and only games before the date are read. ``o_prior`` / ``d_prior`` move with the ratings,
+    so ``o_current_impact - o_prior`` is still the filter's deviation.
+
+    Args:
+        ratings: :func:`nba_current_impact` rows, or a table with its ``as_of``, ``player_id``,
+            ``o_current_impact``, ``d_current_impact``, ``current_impact``, ``o_prior`` and ``d_prior``.
+        possessions: The possessions the ratings were built from, covering ``window_days`` before every date.
+            Pass the same season type as the filter read.
+        window_days: Days of games before each date that set the average (default
+            :data:`CURRENT_IMPACT_PRIOR_WINDOW_DAYS`).
+        return_as_pandas: Return a ``pandas.DataFrame`` instead of polars.
+
+    Returns:
+        ``ratings`` with the five rating columns shifted; same rows, order and columns.
+
+    Raises:
+        ValueError: If a date has no possessions by its rated players in the window, so has no average.
+
+    Example:
+        Ratings whose zero is the average player over the last year::
+
+            from sportsdataverse.nba import center_current_impact, nba_current_impact
+            cur = center_current_impact(nba_current_impact(possessions, priors, "2025-03-01"), possessions)
+            print(cur.sort("current_impact", descending=True).head())
+    """
+    games = _games(possessions)
+    seen = {
+        side: games.select("game_date", pl.concat_list(cols).alias("player_id"))
+        .explode("player_id", empty_as_null=False)
+        .group_by("game_date", pl.col("player_id").cast(pl.Int64))
+        .agg(pl.len().alias("n"))
+        for side, cols in (("o", _OFF), ("d", _DEF))
+    }
+    shift: dict[str, list] = {"as_of": [], "_o": [], "_d": []}
+    for (day,), rated in ratings.group_by("as_of", maintain_order=True):
+        end = _date(day)
+        window = pl.col("game_date").is_between(end - dt.timedelta(days=window_days), end, closed="left")
+        shift["as_of"].append(day)
+        for side, counts in seen.items():
+            weights = counts.filter(window).group_by("player_id").agg(pl.col("n").sum())
+            rates = rated.select(pl.col("player_id").cast(pl.Int64), r=f"{side}_current_impact")
+            # the ratings' own order, so the float sum (and a republished file) is the same on every run
+            on = rates.join(weights, on="player_id", maintain_order="left")
+            if on.height == 0:
+                raise ValueError(f"no possessions by the players rated on {end} in the {window_days} days before it")
+            shift[f"_{side}"].append(float((on["r"] * on["n"]).sum()) / float(on["n"].sum()))
+    by_day = pl.DataFrame(shift, schema={"as_of": ratings.schema["as_of"], "_o": pl.Float64, "_d": pl.Float64})
+    out = (
+        ratings.join(by_day, on="as_of", how="left", maintain_order="left")
+        .with_columns(
+            *[pl.col(c) - pl.col("_o") for c in ("o_current_impact", "o_prior")],
+            *[pl.col(c) - pl.col("_d") for c in ("d_current_impact", "d_prior")],
+        )
+        .with_columns(current_impact=pl.col("o_current_impact") + pl.col("d_current_impact"))
+        .select(ratings.columns)
+    )
     return out.to_pandas() if return_as_pandas else out

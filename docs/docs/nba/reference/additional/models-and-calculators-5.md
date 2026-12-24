@@ -26,7 +26,7 @@ dropped with a UserWarning.
 
 **Returns**
 
-`pbp` (less its rows without a `game_id`) plus these columns (null on a play before its period's first play that names an offense, as a possession ends with its period; `sc_play_pts` is 0 there): |col_name |type |description | |:---------------------------|:-------|:------------------------------------------------------------| |possession_number |Int64 |The play's possession, 1-based within the game. | |offense_team_id |Int32 |The possession's offense (ESPN team id). | |chance_number |Int64 |1 + the possession's offensive rebounds before this play. | |is_second_chance_possession |Boolean |The possession has an offensive rebound. | |is_second_chance_play |Boolean |The play is after the possession's first offensive rebound (`chance_number >= 2`). | |sc_play_pts |Int64 |The offense's points on a counted second-chance make (2, 3 or 1), else 0. |
+`pbp` (less its rows without a `game_id`) plus these columns (null on a play before its period's first play that names an offense, as a possession ends with its period; `sc_play_pts` is 0 there):
 
 | col_name | type | description |
 |---|---|---|
@@ -261,7 +261,7 @@ a `game_id` are dropped with a UserWarning.
 
 **Returns**
 
-Two rows per game with a play that names an offense (an empty frame with these columns otherwise): |col_name |type |description | |:-------------------|:-------|:-----------------------------------------------------------------| |game_id |Int32 |ESPN game id. | |team_id |Int32 |ESPN team id. | |opp_team_id |Int32 |The opponent's ESPN team id. | |sc_poss |Int64 |Possessions with an offensive rebound (`team_game_splits`' `second_chance_poss`). | |sc_fga |Int64 |Second-chance field-goal attempts (a missed end-of-period heave left out). | |sc_fgm |Int64 |Second-chance field goals made. | |sc_fg3a |Int64 |Second-chance three-point attempts. | |sc_fg3m |Int64 |Second-chance threes made. | |sc_fta |Int64 |Second-chance free-throw attempts (technical free throws included). | |sc_ftm |Int64 |Second-chance free throws made. | |sc_fg_pts |Int64 |`2 * sc_fgm + sc_fg3m`. | |sc_ft_pts |Int64 |`sc_ftm`. | |sc_pts |Int64 |Second-chance points from the running score (the game story's `second_chance_points`). | |sc_ast |Int64 |Assisted second-chance field goals. | |sc_pts_unattributed |Int64 |`sc_pts - sc_fg_pts - sc_ft_pts`: 0 unless the feed's score and its plays disagree. | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` (null without an attempt). | |sc_fg3_pct |Float64 |`sc_fg3m / sc_fg3a`. | |sc_ft_pct |Float64 |`sc_ftm / sc_fta`. | |sc_ppp |Float64 |`sc_pts / sc_poss`. | |opp_sc_poss |Int64 |The opponent's `sc_poss` (and `opp_sc_fga` ... `opp_sc_ast` likewise for every count above but `sc_pts_unattributed`). | |opp_sc_fg_pct |Float64 |The opponent's `sc_fg_pct`. | |opp_sc_ppp |Float64 |The opponent's `sc_ppp`. |
+Two rows per game with a play that names an offense (an empty frame with these columns otherwise):
 
 | col_name | type | description |
 |---|---|---|
@@ -336,7 +336,7 @@ UserWarning.
 
 **Returns**
 
-One row per `(season, season_type, team_id)` (an empty frame with these columns when there is none): |col_name |type |description | |:---------------|:-------|:--------------------------------------------------------------------| |season |Int64 |Season. | |season_type |Int64 |ESPN season type (2 regular season, 3 postseason). | |team_id |Int32 |ESPN team id. | |games |Int64 |Games counted. | |sc_poss |Int64 |The season's sum of `team_second_chance_box`'s `sc_poss` (every count likewise, `sc_fga` ... `sc_pts_unattributed` and `opp_sc_poss` ... `opp_sc_ast`). | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` over the season (`sc_fg3_pct`, `sc_ft_pct`, `sc_ppp`, `opp_sc_fg_pct` and `opp_sc_ppp` likewise). | |sc_pts_per_game |Float64 |`sc_pts / games`. | |sc_pts_share |Float64 |`sc_pts / points` (null when the input carries no `points` or a game lacks it). |
+One row per `(season, season_type, team_id)` (an empty frame with these columns when there is none):
 
 | col_name | type | description |
 |---|---|---|

@@ -1,7 +1,7 @@
 ---
 title: "MLB — additional Python functions — Dates and seasons"
 sidebar_label: "Dates and seasons"
-sidebar_position: 11
+sidebar_position: 14
 description: "MLB — additional Python functions — Dates and seasons — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # MLB — additional Python functions — Dates and seasons

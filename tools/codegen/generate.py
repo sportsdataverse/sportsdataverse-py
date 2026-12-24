@@ -632,14 +632,32 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
 }
 
+# A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.
+# Each section reads the columns described once under the function that returns it alone.
+_RETROSHEET_TABLES = ("games", "players", "team_stats", "batting", "pitching", "fielding", "plays")
+_DESC_SECTIONS: dict[str, dict[str, str]] = {
+    "mlb/load_mlb_retrosheet_subset": {s: f"load_mlb_retrosheet_{s}" for s in _RETROSHEET_TABLES},
+    "mlb/load_mlb_retrosheet_wpbl": {
+        **{
+            s: f"load_mlb_retrosheet_{s}"
+            for s in (*_RETROSHEET_TABLES, "ballparks", "people", "coaches", "ejections", "teams", "events")
+        },
+        "schedule": "load_mlb_retrosheet_schedules",
+    },
+}
+
 
 def _manual_col_desc(schema: str | None, col: str, league: str | None = None) -> str:
     """Hand-curated description for ``col``: the league's own ``schema/league`` key, then schema-keyed,
     then each schema up its :data:`_DESC_INHERITS` chain (league-scoped), then the league-wide ``*/league`` key
+    (a ``section.col`` of a :data:`_DESC_SECTIONS` function reads the function that returns the section alone)
     (names a provider uses in its own sense across its tables), then ``_global``."""
     if not col:
         return ""
     d = _manual_col_descs()
+    section, _, name = col.partition(".")
+    if name and (source := _DESC_SECTIONS.get(f"{league}/{schema}", {}).get(section)):
+        return (d.get(schema or "") or {}).get(col) or (d.get(source) or {}).get(name, "") or ""
     for _ in range(len(_DESC_INHERITS) + 1):  # bounded: a cyclic entry cannot hang the build
         if not schema:
             break
@@ -4178,6 +4196,10 @@ def _autodoc_names(league: str | None, corpus: str) -> list[str]:
     return sorted(out)
 
 
+#: A docstring's own column table at the end of its Returns, which the docs replace with the schema's.
+_RETURNS_TABLE_RE = re.compile(r"\s*\| *col_name *\| *type *\|.*\|\s*\Z", re.DOTALL)
+
+
 def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
     """``[{family, functions:[{name, signature, short, long, params, returns, example}]}]``.
 
@@ -4225,6 +4247,8 @@ def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
             c["description"] = column_description(c, league, section, getattr(obj, "__sdv_base__", n))
             c["name"] = raw_name.replace("|", "\\|")
             c["type"] = _doc_dtype(c.get("type", "")).replace("|", "\\|")
+        if return_columns or return_frames:
+            view["returns"] = _RETURNS_TABLE_RE.sub("", view["returns"])
         by_family.setdefault(_autodoc_family(n, highlighted, module=getattr(obj, "__module__", "")), []).append(
             {
                 "name": n,

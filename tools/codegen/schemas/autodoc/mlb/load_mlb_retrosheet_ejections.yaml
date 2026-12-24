@@ -1,0 +1,36 @@
+schema: load_mlb_retrosheet_ejections
+kind: dataframe
+columns:
+- name: gameid
+  type: character
+  description: ''
+- name: date
+  type: date
+  description: ''
+- name: dh
+  type: integer
+  description: ''
+- name: ejectee
+  type: character
+  description: ''
+- name: ejecteename
+  type: character
+  description: ''
+- name: team
+  type: character
+  description: ''
+- name: job
+  type: character
+  description: ''
+- name: umpire
+  type: character
+  description: ''
+- name: umpirename
+  type: character
+  description: ''
+- name: inning
+  type: integer
+  description: ''
+- name: reason
+  type: character
+  description: ''

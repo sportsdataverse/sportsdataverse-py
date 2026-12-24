@@ -1,0 +1,21 @@
+schema: load_mlb_retrosheet_teams
+kind: dataframe
+columns:
+- name: team
+  type: character
+  description: ''
+- name: league
+  type: character
+  description: ''
+- name: city
+  type: character
+  description: ''
+- name: nickname
+  type: character
+  description: ''
+- name: first
+  type: integer
+  description: ''
+- name: last
+  type: integer
+  description: ''

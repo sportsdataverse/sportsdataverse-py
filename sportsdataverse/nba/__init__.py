@@ -75,6 +75,7 @@ from sportsdataverse.nba.nba_reml_rapm import RemlFit, fit_reml_prior_ridge, nba
 from sportsdataverse.nba.nba_current_impact import (  # noqa: F401
     CurrentImpactFilter,
     CurrentImpactParams,
+    center_current_impact,
     current_impact_prior,
     nba_current_impact,
     run_current_impact,

@@ -19,7 +19,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 | [Basketball-Reference](#basketball-reference) | `www.basketball-reference.com` | 9 | none (slow, owner agreement) |
 | [RealGM](#realgm) | `basketball.realgm.com` | 18 | none |
 | [Public model datasets](#public-model-datasets) | `dunksandthrees.com` | 7 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 316 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 317 | — |
 
 ## ESPN {#espn}
 
@@ -123,6 +123,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`calibrate_pts_per_win`](reference/additional/models-and-calculators#calibrate_pts_per_win)
 - [`calibrate_replacement_level`](reference/additional/models-and-calculators#calibrate_replacement_level)
 - [`career_rapm_target`](reference/additional/models-and-calculators#career_rapm_target)
+- [`center_current_impact`](reference/additional/models-and-calculators#center_current_impact)
 - [`current_impact_prior`](reference/additional/models-and-calculators#current_impact_prior)
 - [`darko_forecast_accuracy`](reference/additional/models-and-calculators#darko_forecast_accuracy)
 - [`decay_weights`](reference/additional/models-and-calculators#decay_weights)
@@ -130,7 +131,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`external_validity`](reference/additional/models-and-calculators#external_validity)
 - [`fit_aging_curve`](reference/additional/models-and-calculators#fit_aging_curve)
 - [`fit_reml_prior_ridge`](reference/additional/models-and-calculators#fit_reml_prior_ridge)
-- [`game_excitement`](reference/additional/models-and-calculators#game_excitement)
+- [`game_excitement`](reference/additional/models-and-calculators-2#game_excitement)
 - [`game_lines`](reference/additional/models-and-calculators-2#game_lines)
 - [`game_minutes`](reference/additional/models-and-calculators-2#game_minutes)
 - [`game_page_frames`](reference/additional/models-and-calculators-2#game_page_frames)
@@ -151,7 +152,7 @@ description: "sdv-py NBA: endpoint references, dataset loaders and parsers for N
 - [`nba_darko`](reference/additional/models-and-calculators-2#nba_darko)
 - [`nba_decay_rapm`](reference/additional/models-and-calculators-2#nba_decay_rapm)
 - [`nba_draft_model`](reference/additional/models-and-calculators-2#nba_draft_model)
-- [`nba_expected_turnovers`](reference/additional/models-and-calculators-2#nba_expected_turnovers)
+- [`nba_expected_turnovers`](reference/additional/models-and-calculators-3#nba_expected_turnovers)
 - [`nba_four_factor_rapm`](reference/additional/models-and-calculators-3#nba_four_factor_rapm)
 - [`nba_in_game_win_prob`](reference/additional/models-and-calculators-3#nba_in_game_win_prob)
 - [`nba_la_rapm`](reference/additional/models-and-calculators-3#nba_la_rapm)

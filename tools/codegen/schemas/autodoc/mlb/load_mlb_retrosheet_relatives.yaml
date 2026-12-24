@@ -1,0 +1,12 @@
+schema: load_mlb_retrosheet_relatives
+kind: dataframe
+columns:
+- name: id1
+  type: character
+  description: ''
+- name: relation
+  type: character
+  description: ''
+- name: id2
+  type: character
+  description: ''
