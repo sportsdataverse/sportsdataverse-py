@@ -354,6 +354,13 @@ def test_nrl_field_goal_listed_twice_is_one_row():
     assert out["event_number"].to_list() == [1, 2, 3, 4, 5]
 
 
+def test_nrl_malformed_field_goal_is_a_warning_not_a_crash():
+    goal = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 5, "playerId": [1]}
+    with pytest.warns(SchemaDriftWarning):
+        out = _nrl_timeline(goal, {**goal, "homeScore": {}})
+    assert out["player_id"].to_list() == [None, None]
+
+
 def test_nrl_before_2013_has_no_event_times_and_no_repeated_field_goal():
     # roosters-v-raiders, 2000 round 12: every event between kick-off and full time is at second 0
     kick_off = {"title": "KICK OFF", "type": "GameTime", "gameSeconds": 0, "teamId": 0}

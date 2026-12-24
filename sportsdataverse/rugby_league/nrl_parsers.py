@@ -280,13 +280,13 @@ def _timeline_events(raw: Any) -> list[dict]:
     as the time of every event between kick-off and full time.
     """
     events: list[dict] = []
-    field_goals = set()
+    field_goals: list[list] = []
     for event in nodes(raw, "timeline"):
         if event.get("type") in ("OnePointFieldGoal", "TwoPointFieldGoal"):
-            goal = tuple(event.get(k) for k in ("gameSeconds", "teamId", "playerId", "homeScore", "awayScore"))
+            goal = [event.get(k) for k in ("gameSeconds", "teamId", "playerId", "homeScore", "awayScore")]
             if goal in field_goals:
                 continue
-            field_goals.add(goal)
+            field_goals.append(goal)
         if not event.get("gameSeconds") and event.get("title") != "KICK OFF":
             event = {**event, "gameSeconds": None}
         events.append(event)

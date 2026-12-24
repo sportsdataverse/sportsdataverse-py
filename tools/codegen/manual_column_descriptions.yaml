@@ -73079,7 +73079,7 @@ summary:
   standings.ties: Number of tied games in the team's record.
   standings.wins: Number of wins in the team's record.
   at_vs: Home/away marker for the game, "vs" when the team was at home and "@" when it was on the road.
-  athlete_id: ESPN identifier of the athlete; null on a soccer commentary row whose player ESPN does not settle.
+  athlete_id: ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give.
   athlete_name: Display name of the athlete.
   away_team_id: ESPN identifier of the away team.
   event_id: ESPN identifier of the game (event).
@@ -110054,7 +110054,7 @@ nrl_match_lineups:
   captain: True for the captain; null otherwise.
 nrl_match_timeline:
   match_id: NRL id of the match.
-  event_number: Order of the event in the match, from 1.
+  event_number: Place of the event in NRL.com's list, from 1; events of one second are not always in order.
   game_seconds: Match clock in seconds; before 2013 null for every event but kick-off and full time.
   type: Kind of event, such as Try, Penalty or Interchange.
   title: Headline of the event.
@@ -110087,7 +110087,7 @@ nrl_match_player_stats:
   all_runs: Runs with the ball.
   bomb_kicks: High kicks (bombs) put up.
   cross_field_kicks: Kicks across the field.
-  conversions: Conversions kicked.
+  conversions: Conversions kicked; before 2013 penalty goals are counted here too.
   conversion_attempts: Conversions tried.
   dummy_half_runs: Runs from dummy half.
   dummy_half_run_metres: Metres run from dummy half.
@@ -110098,7 +110098,7 @@ nrl_match_player_stats:
   forced_drop_out_kicks: Kicks that forced a goal-line drop-out.
   forty_thirty_kicks: 40/30 kicks made.
   forty_twenty_kicks: 40/20 kicks made.
-  goals: Goals as the NRL publishes them; 0 even for kickers, so use conversions and penalty_goals.
+  goals: NRL.com sends 0 for every player; use tries, conversions and penalty_goals.
   goal_conversion_rate: Percentage of kicks at goal made.
   grubber_kicks: Grubber kicks along the ground.
   handling_errors: Errors in handling the ball.
@@ -110128,7 +110128,7 @@ nrl_match_player_stats:
   play_the_ball_average_speed: Average play-the-ball time in seconds.
   penalties: Penalties conceded by the player.
   points: Points scored by the player.
-  penalty_goals: Penalty goals kicked.
+  penalty_goals: Penalty goals kicked; 0 before 2013, when NRL.com counts them in conversions.
   post_contact_metres: Metres made after first contact.
   receipts: Times the player received the ball.
   ruck_infringements: Ruck infringements conceded.
