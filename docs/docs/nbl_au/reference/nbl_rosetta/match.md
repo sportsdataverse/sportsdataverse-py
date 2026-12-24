@@ -347,7 +347,7 @@ One match's play-by-play with shot x/y, oldest first (NBL 2025-26 included, whic
 | `match_id` | String | DataCore fixture id of the match (UUID v1): the {match_id} route key and fixtureId in play-by-play. Join on it. |
 | `rosetta_match_id` | String | Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it. Join on match_id. |
 | `match_status` | String | Status of the match in Rosetta's words (complete for a finished game): box score and play-by-play of any other status are partial. |
-| `action_id` | Int64 | Event sequence number within the match (ascending in feed time) |
+| `action_id` | Int64 | Event number in the order the scorer entered it, within a period (a possession change can come just before the basket that caused it); some numbers repeat, NBL1 2020-21 and 2021-22 have none, and on backfilled seasons it does not follow the periods |
 | `period` | Int64 | Period number, an INTEGER here (1-4 = quarters) |
 | `period_type` | String | Period type: regular (overtime unobserved) |
 | `clock` | String | Game clock at the event, MM:SS remaining in the period; null on some feed-control events. |
@@ -364,7 +364,8 @@ One match's play-by-play with shot x/y, oldest first (NBL 2025-26 included, whic
 | `team_code` | String | Team code, e.g. PER (the {team_code} path value) |
 | `team_name` | String | Name of the team as Rosetta spells it, e.g. Perth Wildcats. |
 | `is_home` | Boolean | True when the event's team is the match's home team; null when the event has no team. |
-| `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. |
+| `player_id` | String | DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. Null on events no player owns, and on NBL1 2021 to 2024 plays, which carry only rosetta_player_id. |
+| `rosetta_player_id` | String | The only player id on NBL1 2021 to 2024 plays (UUID v4 or v5). It separates the players of one game but is not in that game's box score; null on every other play. |
 | `player_name` | String | Full name of the player the event belongs to; null for events no player owns (team rebounds, period starts). |
 | `jersey_number` | String | Jersey number of the player at the event, as text (a WNBL backfill writes 6.0). |
 | `x` | Float64 | Shot or event position along the court length, percent 0-100, in game orientation (each team's shots sit at x > 50 for two periods and x < 50 for the others). Unverified: which end is x = 0; DataCore-era free-throw, foul and turnover coordinates are not at the free-throw line. Null where none was recorded. |

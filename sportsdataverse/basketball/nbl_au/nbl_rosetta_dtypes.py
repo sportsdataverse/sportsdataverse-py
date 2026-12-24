@@ -85,6 +85,7 @@ DTYPES: Dict[str, Dict[str, str]] = {
         "team_name": "s",
         "is_home": "b",
         "player_id": "s",
+        "rosetta_player_id": "s",
         "player_name": "s",
         "jersey_number": "s",
         "x": "f",

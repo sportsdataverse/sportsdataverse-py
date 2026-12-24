@@ -62,6 +62,7 @@ come from these, not from the 3-row samples:
 | `gameday__boxscore__c4hh5nig6t.json` | `https://www.basketligaen.dk/api/gameday/boxscore/c4hh5nig6t` |
 | `gameday__team-stats__c4hh5nig6t.json` | `https://www.basketligaen.dk/api/gameday/team-stats/c4hh5nig6t` (the 3-row sample keeps 3 of the 7 stat keys) |
 | `sports-v2__game-schedule__qzw34da6jg.json` | `https://www.basketligaen.dk/api/sports-v2/game-schedule?seasonUuid=ggp2aapun2&seriesUuid=m1ay3mpa4t&gameTypeUuid=aprlbjgxlp` (192 games, 2025/26 regular season) |
+| `sports-v2__game-schedule__undated_2019.json` | `https://www.basketligaen.dk/api/sports-v2/game-schedule` for the 2019/20 regular season (saved 2026-12-23), cut to three dated games and two of the 12 never-played fixtures, whose `rawStartDateTime` is null |
 | `statistics-v2__stats-info__players_summary__qzw34da6jg.json` | `https://www.basketligaen.dk/api/statistics-v2/stats-info/players_summary?ssgtUuid=qzw34da6jg&count=1000` (208 rows, 206 players) |
 | `statistics-v2__stats-info__teams_summary__qzw34da6jg.json` | `.../stats-info/teams_summary?ssgtUuid=qzw34da6jg&count=1000` (12 teams) |
 | `statistics-v2__stats-info__games_games__qzw34da6jg.json` | `.../stats-info/games_games?ssgtUuid=qzw34da6jg&count=1000` (192 games) |

@@ -18,7 +18,7 @@ The teams of one season as a select list: team id and the season's display name.
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/com-code-tables/getTeam`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2026](https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2026)
+**Valid URL:** [https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2025](https://data-server.cbaleague.com/api/com-code-tables/getTeam?type=2&season=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -94,7 +94,7 @@ Team counts of one season, keyed by match type.
 
 **Endpoint URL:** `GET https://data-server.cbaleague.com/api/team-count/season`
 
-**Valid URL:** [https://data-server.cbaleague.com/api/team-count/season?season=2026](https://data-server.cbaleague.com/api/team-count/season?season=2026)
+**Valid URL:** [https://data-server.cbaleague.com/api/team-count/season?season=2025](https://data-server.cbaleague.com/api/team-count/season?season=2025)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -129,16 +129,16 @@ cba_team_counts(season=2026)
 
 A team's per-game averages or totals, one row per season of the team.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/teams/basic-data`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/teams/basic-data`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/teams/basic-data' -H 'Content-Type: application/json' -d '{"targetId": 29128, "matchTypeId": 1, "statisticalDimension": 1, "selfOrOther": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/teams/basic-data?targetId=29128&matchTypeId=1&statisticalDimension=1&selfOrOther=1](https://data-server.cbaleague.com/api/teams/basic-data?targetId=29128&matchTypeId=1&statisticalDimension=1&selfOrOther=1)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `targetId` | `team_id` | body |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `statisticalDimension` | `statistical_dimension` | body |  |  | `Y` | How counting columns are formatted: 1 per game (default), 2 season total, 3 and 4 per 100 possessions. |
-| `selfOrOther` | `self_or_other` | body |  |  | `Y` | Whose statistics: 1 the team's own (default), 2 its opponents'. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `targetId` | `team_id` |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `statisticalDimension` | `statistical_dimension` |  |  | `Y` | How counting columns are formatted: 1 per game (default), 2 season total, 3 and 4 per 100 possessions. |
+| `selfOrOther` | `self_or_other` |  |  | `Y` | Whose statistics: 1 the team's own (default), 2 its opponents'. |
 
 ### Returns {#cba_team_basic-returns}
 
@@ -197,14 +197,14 @@ cba_team_basic(team_id=29128)
 
 A team's four-factors table, one row per season of the team.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/teams/four-elements`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/teams/four-elements`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/teams/four-elements' -H 'Content-Type: application/json' -d '{"targetId": 29128, "matchTypeId": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/teams/four-elements?targetId=29128&matchTypeId=1](https://data-server.cbaleague.com/api/teams/four-elements?targetId=29128&matchTypeId=1)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `targetId` | `team_id` | body |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `targetId` | `team_id` |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
 
 ### Returns {#cba_team_four-returns}
 
@@ -305,16 +305,16 @@ cba_team_four(team_id=29128)
 
 A team's overview table (record, pace, per-100 ratings), one row per season of the team.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/team-match-datas/team-entirety-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/team-match-datas/team-entirety-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/team-match-datas/team-entirety-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"teamId": 29128, "matchTypeId": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/team-match-datas/team-entirety-list?teamId=29128&matchTypeId=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/team-match-datas/team-entirety-list?teamId=29128&matchTypeId=1&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `teamId` | `team_id` | body |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `teamId` | `team_id` |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_team_overview-returns}
 
@@ -362,16 +362,16 @@ cba_team_overview(team_id=29128)
 
 A team's shot-zone profile, one row per season of the team (zone splits from 2017-18).
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/team-match-datas/team-shoot-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/team-match-datas/team-shoot-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/team-match-datas/team-shoot-list?pageNumber=1&pageSize=100' -H 'Content-Type: application/json' -d '{"teamId": 29128, "matchTypeId": 1}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/team-match-datas/team-shoot-list?teamId=29128&matchTypeId=1&pageNumber=1&pageSize=100](https://data-server.cbaleague.com/api/team-match-datas/team-shoot-list?teamId=29128&matchTypeId=1&pageNumber=1&pageSize=100)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `teamId` | `team_id` | body |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
-| `matchTypeId` | `match_type_id` | body |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
-| `pageNumber` | `page_number` | query |  |  | `Y` | Page number of the paged list, from 1. |
-| `pageSize` | `page_size` | query |  |  | `Y` | Rows per page (the site uses 100). |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `teamId` | `team_id` |  | `Y` |  | Required. CBA team id (clubs, stable across seasons and renames). |
+| `matchTypeId` | `match_type_id` |  |  | `Y` | Match type id: 1 regular season (default), 2 playoffs, 3 preseason, 4 all-star, 9 relegation play-off (cba_match_types). |
+| `pageNumber` | `page_number` |  |  | `Y` | Page number of the paged list, from 1. |
+| `pageSize` | `page_size` |  |  | `Y` | Rows per page (the site uses 100). |
 
 ### Returns {#cba_team_shots-returns}
 

@@ -612,7 +612,7 @@ League table of a competition season (live standings, or the final classificatio
 | `season` | Int64 | Season END year (2027 = 2026-27), the site's START-year key plus one. |
 | `competition` | String | Competition name on the page header ('PRIMERA FEB'). |
 | `comp_id` | Int64 | Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210). |
-| `table` | String | live = the in-season league table; final = the final classification once the season is over. |
+| `table` | String | live = the in-season table with statistics; final = the final classification (position and team only). A page can show both. |
 | `position` | Int64 | Rank in the table (Po). |
 | `team_id` | Int64 | Team-season id (new every season; joins the schedule and game wrappers). |
 | `team` | String | Team name as printed in the table (sponsor name, uppercase). |
@@ -621,8 +621,9 @@ League table of a competition season (live standings, or the final classificatio
 | `lost` | Int64 | Games lost (PP); null in the final classification. |
 | `points_for` | Int64 | Points scored (PF); null in the final classification. |
 | `points_against` | Int64 | Points conceded (PC); null in the final classification. |
-| `point_diff` | Int64 | Point difference (DIF), signed; null in the final classification. |
-| `win_pct` | Float64 | Win percentage, 0-100 (the page's '100,0%', decimal comma converted). |
+| `point_diff` | Int64 | Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification. |
+| `win_pct` | Float64 | Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead. |
+| `league_points` | Int64 | Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere. |
 | `streak` | Int64 | Current streak as a signed integer: +3 = three wins in a row, -2 = two losses. |
 | `streak_text` | String | The streak cell verbatim ('+3'). |
 

@@ -510,7 +510,7 @@ COMMON: Dict[str, str] = {
     "shirt_number": "Jersey number as sent (a string: it can be `00`).",
     "display_type": "Which games the table covers, echoed from the request (MAIN_ROUND, PLAYOFFS, PLAYOFFS_TOTAL, MAIN_ROUND_AND_PLAY_OFFS or CUP).",
     "scheduled_time": "Scheduled tip-off, ISO 8601 UTC string.",
-    "field_goals_recomputed": "True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts.",
+    "field_goals_recomputed": "True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts.",
 }
 
 #: Wrapper-specific descriptions, for columns this parser builds or renames.

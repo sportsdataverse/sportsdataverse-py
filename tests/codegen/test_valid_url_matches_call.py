@@ -133,8 +133,8 @@ def test_a_league_whose_allowlist_drops_summary_has_no_summary_wrapper():
 
 
 def test_body_curl_examples_show_the_wire_season():
-    """CBA / HockeyAllsvenskan send ``season - 1``; the documented curl request must show that value."""
-    for stem in ("cba", "ha"):
+    """HockeyAllsvenskan sends ``season - 1``; the documented curl request must show that value."""
+    for stem in ("ha",):
         prefix = dict(generate.FLAT_APIS)[stem]
         fa = spec.load_flat_api(generate.ENDPOINTS / f"{stem}.yaml", _PARAMS)
         views = [
@@ -145,6 +145,13 @@ def test_body_curl_examples_show_the_wire_season():
         assert views, stem
         for v in views:
             assert '"season": "2025"' in v.curl_example or '"season": 2025' in v.curl_example, v.fn_name
+
+
+def test_cba_get_examples_show_the_wire_season():
+    """CBA takes the START year in the URL; ``season=2026`` in a wrapper call is ``season=2025`` there."""
+    fa = spec.load_flat_api(generate.ENDPOINTS / "cba.yaml", _PARAMS)
+    views = [v for v in generate._flat_views(fa, league_prefix="cba") if v.example_args.get("season") == 2026]
+    assert views and all("season=2025" in v.valid_url for v in views), [v.valid_url for v in views]
 
 
 def test_rst_normalisation_keeps_a_literal_that_starts_with_an_underscore():

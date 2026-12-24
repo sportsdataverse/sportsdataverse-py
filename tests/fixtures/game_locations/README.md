@@ -14,3 +14,8 @@ dropped or changed; only the columns (or JSON keys) `tools/build_game_locations.
 | `mlb_schedule_2019.parquet` | `mlb_schedules` | 3,010 rows, spring training and postponements included |
 | `nhl_scoreboard_{2012,2016,2020}.json.gz` | `site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=YYYYMM&limit=1000`, one request per month, events joined | 1,425, 1,431 and 1,513 events |
 | `nfl_scoreboard_2020.json.gz` | the same endpoint for `football/nfl` | every event of September 2020 to February 2021 |
+
+`misplaced_home_games.parquet` (downloaded 2026-12-23) is a selection of 1,286 games: the home games of the 40 teams in
+`WRONG_ARENAS`, in the seasons that table names, and the college games in `PLAYED_AT`. They come from `cfb_schedules`,
+`espn_mens_college_basketball_schedules` and `espn_womens_college_basketball_schedules`; `league` was added, and ids are
+whole numbers.

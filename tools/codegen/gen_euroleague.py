@@ -325,7 +325,7 @@ _LEAF: Dict[str, str] = {
     "points_a": "Running score of team A (= the home side, measured on one game) after the event.",
     "points_b": "Running score of team B (= the away side, measured on one game) after the event.",
     "utc": "UTC timestamp of the event (yyyymmddHHMMSS).",
-    "quarter": "Period of the play: 1-4, or 5 for every overtime period.",
+    "quarter": "Period of the play: 1-4, then 5, 6, ... for each overtime period.",
     "team_a": "Display name of team A (= the home side, measured on one game).",
     "team_b": "Display name of team B (= the away side, measured on one game).",
     "code_team_a": "EuroLeague club code of team A (= the home side, measured on one game); Utf8 join key.",

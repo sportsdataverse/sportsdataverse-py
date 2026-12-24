@@ -463,7 +463,7 @@ PBP: Dict[str, str] = {
     "action_code": "ActionCD1, the primary action code: 1 / 2 3PT made / missed, 3 / 5 2PT outside the paint made / "
     "missed, 4 / 6 inside the paint, 7 / 8 free throw, 9 / 10 defensive / offensive rebound, 11 block, 12 assist, "
     "13 turnover, 14 steal, 15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between "
-    "feeds), 22-25 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).",
+    "feeds), 20-25 and 91-94 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).",
     "action": "English slug for action_code (fg3_made, ft_missed, rebound_def, foul_personal, player_in, ...). The "
     "team-rebound codes 18 / 19 follow the feed column; null for a code no sample contains.",
     "qualifier_code2": "ActionCD2, a secondary qualifier (shot type, free throws awarded on a fouls, scoring context, "
@@ -575,7 +575,7 @@ SCHED: Dict[str, str] = {
     "prefecture": "Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none.",
     "venue": "Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).",
     "tip_time": "Tip-off time 'HH:MM' in JST (no offset on the page); null when absent.",
-    "state": "Score-state label on the page (FINAL for a finished game); null when absent.",
+    "state": "Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled one); null when absent.",
     "team_id": TEAM_ID,
     "name": "Club short name in Japanese as the schedule page prints it (北海道 = Hokkaido).",
     "event_id": "Competition type code (see event); the page's event filter value.",
