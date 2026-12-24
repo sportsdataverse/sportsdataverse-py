@@ -244,13 +244,18 @@ _STUCK_NAME_RE = re.compile(
 # A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018), "3a Bianco, unearned" (2025).
 _NAME_ONLY_RE = re.compile(rf"^({_RUNNER})(,\s*unearned)?\.*$")
 # Two surnames in one, which only the RBI count shows: "2 RBI (0-2 KS) SMALL MALLOY." (2016).
-_TWO_SURNAMES_RE = re.compile(r"^([A-Z]{3,}) ([A-Z]{3,}(?:, [A-Z]\.?)?)$")
+# "VAN HORN, J." is one.
+_TWO_SURNAMES_RE = re.compile(
+    r"^(?!(?:VAN|VON|DER|DEL|DELA|DOS|LOS|LAS|SAN|SANTA|SAINT|MAC)\b)([A-Z]{3,}) ([A-Z]{3,}(?:, [A-Z]\.?)?)$"
+)
 # The same name run on to the clause before it: "RBI (0-0) CHRISTMAN.", "2 RBI: KING: GARELLA scored" (2017).
 _TAIL_NAME_RE = re.compile(
     rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
 )
 # "... on an error by de la Cruz": the name after "by" is the fielder's, its lower-case parts included.
-_BY_FIELDER_RE = re.compile(r"\bby\s+(?:[A-Z][\w.\-]*\s+)*(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$")
+_BY_FIELDER_RE = re.compile(
+    r"\bby\s+(?:(?:shortstop|pitcher|catcher|(?:first|second|third) base\w*|(?:left|right|center) field\w*)\s+$|(?:[A-Z][\w.\-]*\s+)*(?:(?i:van|von|ten|ter|de[lr]?|dela|d[aiou]s?|la|le)\s+)+$)"
+)
 # "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
 _NAME_WORD_RE = re.compile(
     r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
@@ -282,7 +287,8 @@ def _split_tail_name(clause: str) -> "list[str]":
         # A name that also opens the clause is a run already, whatever the RBI count: "D. Wilson advanced to second on a
         # throwing error by ss, D. Wilson" (2022; the official score has it). After a steal only the RBI count says so:
         # "RBI3a K. Hanna stole second, K. Hanna.".
-        name = _NAME_ONLY_RE.sub(r"\1", tail.group("n")).rstrip(".")
+        full = _NAME_ONLY_RE.sub(r"\1", tail.group("n"))
+        name = full if _name_closes(full, clause) else full.rstrip(".")  # "Jones, A." keeps his initial's period
         stole = clause.startswith((f"{name} stole second", f"{name} stole third"))
         if clause.startswith(name) and _name_closes(name, clause) and not stole:
             break
@@ -522,6 +528,8 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         if sc:
             out["runs_scored"] += 1
             out["scoring_runners"].append(sc.group(1))
+            continue
+        if _COMMENT_RE.search(c.lower()) and _NAME_ONLY_RE.match(c):  # "Review." names nobody
             continue
         if nameless := _NAME_ONLY_RE.match(c):
             # the row's own last period is not the name's: "McCabe, G.." ends in two (2013), "Schultz,A." in one (2016)

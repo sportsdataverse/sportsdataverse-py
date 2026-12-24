@@ -999,6 +999,10 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
         ("Smith singled, RBI; Jones advanced to second on an error by de la Cruz.", []),
         ("Smith singled, RBI; Jones advanced to second on an error by De la Cruz.", []),
         ("Smith singled, RBI; Jones advanced to second on an error by Juan de la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by shortstop Brown.", []),
+        ("Smith doubled, 2 RBI; Jones, A. advanced to home, Jones, A., unearned.", ["Jones, A."]),
+        ("Smith singled, RBI; Review.", []),
+        ("SMITH singled, RBI (0-0) VAN HORN, J..", ["VAN HORN, J."]),
         ("Smith doubled, 2 RBI; Jones advanced to home, Jones, unearned.", ["Jones"]),
         ("Bo singled, 2 RBI (0-0)3a A. Dy scored on an error by 3b, A. Dy, unearned.", ["A. Dy"]),
         # made up: two names without a verb and one RBI; the page does not say which one scored
