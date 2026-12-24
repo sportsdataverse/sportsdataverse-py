@@ -70,6 +70,9 @@ def fox_mbb_pbp(
 ) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
     """MBB play-by-play (one row per play; period-based).
 
+    Many games have no plays. In most games checked from 2017-18 to 2019-20 the score stays 0-0, and some steals
+    and rebounds are missing.
+
     Args:
         game_id: Fox Bifrost event id.
         return_parsed: If ``True`` (default) flatten the pbp layout to a

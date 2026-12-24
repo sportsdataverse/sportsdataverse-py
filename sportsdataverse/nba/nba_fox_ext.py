@@ -71,6 +71,8 @@ def fox_nba_pbp(
 ) -> Union[pl.DataFrame, "pd.DataFrame", Dict[str, Any]]:
     """NBA play-by-play (one row per play; period-based).
 
+    Fox has plays from 2017-18 on. In 2018-19 it files some fouls, blocks and steals under the other team.
+
     Args:
         game_id: Fox Bifrost event id.
         return_parsed: If ``True`` (default) flatten the pbp layout to a
