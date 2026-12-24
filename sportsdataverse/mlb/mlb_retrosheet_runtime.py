@@ -1,7 +1,8 @@
 """Reader for Retrosheet's downloads (retrosheet.org): zip archives of CSV tables, event files and rosters.
 
 Retrosheet publishes files, not a query API. An archive is downloaded when a loader asks for it, a second apart, and
-the last one is kept for a quarter of an hour, so the seven tables of one season cost one download.
+the last one is kept in memory and read again for a quarter of an hour, so the seven tables of one season cost one
+download.
 """
 
 from __future__ import annotations
@@ -10,6 +11,7 @@ import io
 import time
 import warnings
 import zipfile
+import zlib
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -53,6 +55,8 @@ class Table:
     #: Codes padded with spaces to one width.
     padded: tuple[str, ...] = ()
     date_format: str = "%Y%m%d"
+    #: The number the file writes in an integer column for one that is not known.
+    unknown: int | None = None
 
 
 _B = "b_pa b_ab b_r b_h b_d b_t b_hr b_rbi b_sh b_sf b_hbp b_w b_iw b_k b_sb b_cs b_gdp b_xi b_roe"
@@ -71,6 +75,7 @@ TABLES: dict[str, Table] = {
         dates=("date", "suspend"),
         bools=("usedh", "htbf"),
         lower=_cols("forfeit line batteries lineups box pbp"),
+        unknown=-1,
     ),
     "players": Table(
         ints=_cols("g g_p g_sp g_rp g_c g_1b g_2b g_3b g_ss g_lf g_cf g_rf g_of g_dh g_ph g_pr season"),
@@ -124,6 +129,8 @@ def _fetch(url: str) -> bytes:
     _rt._check_no_content(getattr(resp, "status_code", None))
     _rt._check_response(resp, url)
     content: bytes = resp.content
+    if content.lstrip()[:1] in (b"", b"<"):
+        raise AssetFetchError(f"{_rt._where(url)} answered with an empty body or a web page, not the file")
     return content
 
 
@@ -141,11 +148,24 @@ def _archive(path: str) -> zipfile.ZipFile:
     return zipfile.ZipFile(io.BytesIO(content))
 
 
+def _season_list(seasons: Any) -> list[int]:
+    """The seasons asked for, each once."""
+    return list(dict.fromkeys(_rt._as_season_list(seasons)))
+
+
+def _bytes(archive: zipfile.ZipFile, name: str) -> bytes:
+    """One file of an archive. A damaged one is a failed download, not an absent file."""
+    try:
+        return archive.read(name)
+    except (zipfile.BadZipFile, zlib.error, EOFError) as error:
+        raise AssetFetchError(f"{name} in a Retrosheet archive is damaged: {error}") from error
+
+
 def _member(archive: zipfile.ZipFile, name: str) -> bytes | None:
     """The file of that name, in any folder of the archive (one season's files are in a folder), or None."""
     for info in archive.infolist():
         if info.filename.rsplit("/", 1)[-1].lower() == name.lower():
-            return archive.read(info)
+            return _bytes(archive, info.filename)
     return None
 
 
@@ -154,6 +174,14 @@ def _required(archive: zipfile.ZipFile, name: str, path: str) -> bytes:
     if data is None:
         raise NoDataError(f"{RETROSHEET}/{path} holds no {name}")
     return data
+
+
+def _text(data: bytes) -> str:
+    """Decode a file. Nearly all are ASCII and the rest UTF-8, but Retrosheet's older ones have been cp1252."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data.decode("cp1252", errors="replace")
 
 
 def _text_frame(data: bytes, names: list[str] | None = None) -> pl.DataFrame:
@@ -184,7 +212,7 @@ def _typed(data: bytes, table: Table, where: str, names: list[str] | None = None
             pl.read_csv(data, has_header=names is None, new_columns=names, infer_schema_length=0, schema_overrides=ints)
         )
     except pl.exceptions.ComputeError:
-        frame = _text_frame(data, names)
+        frame = _text_frame(_text(data).encode(), names)
     return _cast(frame, table, where)
 
 
@@ -193,6 +221,9 @@ def _cast(frame: pl.DataFrame, table: Table, where: str) -> pl.DataFrame:
     ints = [c for c in table.ints if c in text]
     frame = frame.with_columns(pl.when(~pl.col(ints).is_in(STRAYS)).then(pl.col(ints)).name.keep()) if ints else frame
     frame = _rt._cast_ids_int64(frame, ints)
+    if table.unknown is not None:
+        known = [c for c in table.ints if frame.schema.get(c) == pl.Int64]
+        frame = frame.with_columns(pl.when(pl.col(known) != table.unknown).then(pl.col(known)).name.keep())
     refused = [c for c in ints if frame.schema[c] != pl.Int64]
     for kind, columns in ((pl.Date, table.dates), (pl.Float64, table.floats)):
         for c in [c for c in columns if c in text]:

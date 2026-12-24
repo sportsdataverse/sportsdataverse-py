@@ -254,7 +254,8 @@ def load_mlb_chadwick_links(return_as_pandas: bool = False) -> pl.DataFrame | pd
 
     .. _Chadwick register: https://github.com/chadwickbureau/register
     """
-    out = _register_table("links")
+    # Eight rows name the site tsncardS.
+    out = _register_table("links").with_columns(pl.col("source").str.to_lowercase())
     return _as_pandas(out) if return_as_pandas else out
 
 

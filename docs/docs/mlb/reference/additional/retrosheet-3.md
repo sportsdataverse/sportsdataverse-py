@@ -41,7 +41,7 @@ One row per umpire. The dates cover the seasons with box scores (1871 to 1875 an
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -61,7 +61,7 @@ games.join(umpires, left_on="umphome", right_on="id").group_by("lastname", "firs
 
 `load_mlb_retrosheet_wpbl(return_as_pandas: 'bool' = False) -> 'dict[str, pl.DataFrame | pd.DataFrame]'`
 
-Load Retrosheet's Women's Pro Baseball League data, every table at once: the 2026 season so far.
+Load Retrosheet's Women's Pro Baseball League data, every table at once: the 2026 season, playoffs included.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
@@ -74,7 +74,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-`games`, `players`, `team_stats`, `batting`, `pitching`, `fielding` and `plays`, with the columns of `load_mlb_retrosheet_games`, `load_mlb_retrosheet_plays` and the rest, except that the box scores give the result as `wl` and `season` is the text `WPBL`; then `schedule`, `ballparks`, `people`, `coaches`, `ejections`, `teams` and `events` (the event and box score files, as in `load_mlb_retrosheet_events`). The dates in `people` are text, because this file writes them year, day, month (`20260208` is 2 August 2026).
+`games`, `players`, `team_stats`, `batting`, `pitching`, `fielding` and `plays`, as in `load_mlb_retrosheet_games`, `load_mlb_retrosheet_plays` and the rest, but: the box scores give the result as `wl` and have no `vishome` or `pbp`, `players` has no `season`, and `season` elsewhere is the text `WPBL`. Then `schedule`, `ballparks`, `ejections`, `teams`, `people` and `coaches` (these two with columns of their own) and `events` (the event and box score files, as in `load_mlb_retrosheet_events`). The dates in `people` are text, because this file writes them year, day, month (`20260208` is 2 August 2026).
 
 `games`:
 
@@ -92,16 +92,16 @@ may contact Retrosheet at "www.retrosheet.org".
 | `tiebreaker` | Int64 | Base a runner was placed on to start extra innings (2); null where none was. |
 | `usedh` | Boolean | True if the game used a designated hitter. |
 | `htbf` | Boolean | True if the home team batted first. |
-| `timeofgame` | Int64 | Length of the game in minutes; -1 or 0 where not known. |
-| `attendance` | Int64 | Paid attendance; -1 or 0 where not known. |
+| `timeofgame` | Int64 | Length of the game in minutes; null or 0 where not known. |
+| `attendance` | Int64 | Paid attendance; null or 0 where not known. |
 | `fieldcond` | String | Condition of the field (dry, wet, soaked, damp, unknown). |
 | `precip` | String | Precipitation (none, drizzle, showers, rain, snow, unknown). |
 | `sky` | String | Sky (sunny, cloudy, overcast, night, dome, unknown). |
 | `temp` | Int64 | Temperature at game time in degrees Fahrenheit; 0 where not known. |
 | `winddir` | String | Wind direction (tolf, fromcf, ltor and so on, or unknown). |
-| `windspeed` | Int64 | Wind speed in miles per hour; -1 where not known. |
+| `windspeed` | Int64 | Wind speed in miles per hour; null where not known. |
 | `oscorer` | String | Retrosheet id of the official scorer. |
-| `forfeit` | String | Side a forfeited game was awarded to; null for a game that was not forfeited. |
+| `forfeit` | String | y where the game was forfeited (wteam has the winner), else null. |
 | `suspend` | Date | Date a suspended game was finished; null where the game was not suspended. |
 | `umphome` | String | Retrosheet id of the home plate umpire. |
 | `ump1b` | String | Retrosheet id of the first base umpire. |
@@ -121,7 +121,7 @@ may contact Retrosheet at "www.retrosheet.org".
 | `batteries` | String | Batteries known: p for the pitchers, both for pitchers and catchers, else null. |
 | `lineups` | String | y where the lineups are known, else null. |
 | `box` | String | y where Retrosheet has a box score of the game, else null. |
-| `pbp` | String | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+| `pbp` | String | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 | `season` | String | Season the game belongs to. |
 
 `players`:

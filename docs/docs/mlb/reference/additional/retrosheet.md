@@ -41,7 +41,7 @@ One row per park; `parkid` is `site` in the game tables.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -119,13 +119,14 @@ Keep `stattype == "value"` for one row per player, game and lineup turn. The oth
 | `tie` | Int64 | 1 if the game was a tie, else 0. |
 | `gametype` | String | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
 | `box` | String | y where Retrosheet has a box score of the game, else null. |
-| `pbp` | String | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+| `pbp` | String | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
 | `ValueError` | A season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -173,7 +174,7 @@ One row per coach, team, season and role.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -229,7 +230,7 @@ One row per statistic of a player's game or season that Retrosheet and the leagu
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -281,7 +282,7 @@ One row per person ejected from a game.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -334,6 +335,7 @@ One row per record, in file order.
 | Exception | Description |
 |---|---|
 | `ValueError` | An unknown `kind`, no season, a season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | The one archive of `postseason_box` or the Negro leagues is no longer where it was (404). |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -401,13 +403,14 @@ Keep `stattype == "value"` for one row per player, game and position. The other 
 | `tie` | Int64 | 1 if the game was a tie, else 0. |
 | `gametype` | String | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
 | `box` | String | y where Retrosheet has a box score of the game, else null. |
-| `pbp` | String | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+| `pbp` | String | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
 | `ValueError` | A season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -427,10 +430,10 @@ regular.filter(pl.col("d_pos") == 6).group_by("id").agg(pl.col("d_ifouts").sum()
 
 `load_mlb_retrosheet_game_logs(seasons: 'Seasons | None' = None, kind: 'str' = 'regular', return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Load Retrosheet's game logs: 161 fields for every major-league game since 1871, with both starting lineups.
+Load Retrosheet's game logs: 161 fields per major-league game since 1871, with both starting lineups.
 
-The logs are the one Retrosheet table with the seasons from 1876 to 1894. They are read from the Chadwick Baseball
-Bureau's copy of Retrosheet's files.
+The logs are the only Retrosheet table with the results of games from 1876 to 1894. They are read from the Chadwick
+Baseball Bureau's copy of Retrosheet's files. A season's log holds its regular season; `kind` has the rest.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org".
@@ -445,7 +448,7 @@ may contact Retrosheet at "www.retrosheet.org".
 
 **Returns**
 
-One row per game. A statistic nobody recorded is null. Related columns share a row here; the reference page and `load_field_descriptions` describe each one.
+One row per game. A statistic nobody recorded is null. `load_field_descriptions(function="load_mlb_retrosheet_game_logs")` describes every column.
 
 | col_name | type | description |
 |---|---|---|
@@ -466,7 +469,7 @@ One row per game. A statistic nobody recorded is null. Related columns share a r
 | `forfeit` | String | V or H for a forfeit to the visitor or home team, T for no decision. |
 | `protest` | String | P, V, H, X or Y for a game played under protest, by who protested and the outcome. |
 | `park_id` | String | Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks). |
-| `attendance` | Int64 | Attendance; null where not known. |
+| `attendance` | Int64 | Attendance; null or 0 where not known. |
 | `duration` | Int64 | Length of the game in minutes; null where not known. |
 | `visitor_line_score` | String | Visiting team's runs by inning, two digits in parentheses (010(10)0000x). |
 | `home_line_score` | String | Home team's runs by inning, two digits in parentheses; x where it did not bat. |
@@ -616,7 +619,8 @@ One row per game. A statistic nobody recorded is null. Related columns share a r
 | Exception | Description |
 |---|---|
 | `ValueError` | An unknown `kind`, no season for `regular`, a season that is not a whole year, or HTTP 400 / 422. |
-| `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection). |
+| `NoDataError` | The one file of a `kind` other than `regular` is no longer where it was (404). |
+| `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection), or a web page came back. |
 
 **Example**
 
@@ -634,11 +638,12 @@ series.group_by(series["date"].dt.year()).len()
 
 `load_mlb_retrosheet_games(seasons: 'Seasons | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
-Load Retrosheet's game information: one row per major-league game since 1871.
+Load Retrosheet's game information: one row per major-league game, 1871 to 1875 and 1895 on.
 
 Teams, park, date, start time, attendance, weather, umpires, score, pitchers of record, and which kinds of account
 Retrosheet holds for the game. The regular season, postseason, All-Star games, Negro leagues and exhibitions between
-major-league teams are all here; `gametype` tells them apart.
+major-league teams are all here; `gametype` tells them apart. For 1876 to 1894 Retrosheet has only game logs
+(`load_mlb_retrosheet_game_logs`), schedules and rosters.
 
 The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
 may contact Retrosheet at "www.retrosheet.org". Show that notice (`RETROSHEET_NOTICE`) with anything you publish
@@ -653,7 +658,7 @@ from this data.
 
 **Returns**
 
-One row per game; `gid` is unique and joins every other Retrosheet table. `season` differs from the year of `date` in a few winter games. A number Retrosheet does not have is null, 0 or -1.
+One row per game; `gid` is unique and joins every other Retrosheet table. `season` differs from the year of `date` in a few winter games. A number Retrosheet does not have is null or 0.
 
 | col_name | type | description |
 |---|---|---|
@@ -669,16 +674,16 @@ One row per game; `gid` is unique and joins every other Retrosheet table. `seaso
 | `tiebreaker` | Int64 | Base a runner was placed on to start extra innings (2); null where none was. |
 | `usedh` | Boolean | True if the game used a designated hitter. |
 | `htbf` | Boolean | True if the home team batted first. |
-| `timeofgame` | Int64 | Length of the game in minutes; -1 or 0 where not known. |
-| `attendance` | Int64 | Paid attendance; -1 or 0 where not known. |
+| `timeofgame` | Int64 | Length of the game in minutes; null or 0 where not known. |
+| `attendance` | Int64 | Paid attendance; null or 0 where not known. |
 | `fieldcond` | String | Condition of the field (dry, wet, soaked, damp, unknown). |
 | `precip` | String | Precipitation (none, drizzle, showers, rain, snow, unknown). |
 | `sky` | String | Sky (sunny, cloudy, overcast, night, dome, unknown). |
 | `temp` | Int64 | Temperature at game time in degrees Fahrenheit; 0 where not known. |
 | `winddir` | String | Wind direction (tolf, fromcf, ltor and so on, or unknown). |
-| `windspeed` | Int64 | Wind speed in miles per hour; -1 where not known. |
+| `windspeed` | Int64 | Wind speed in miles per hour; null where not known. |
 | `oscorer` | String | Retrosheet id of the official scorer. |
-| `forfeit` | String | Side a forfeited game was awarded to; null for a game that was not forfeited. |
+| `forfeit` | String | y where the game was forfeited (wteam has the winner), else null. |
 | `suspend` | Date | Date a suspended game was finished; null where the game was not suspended. |
 | `umphome` | String | Retrosheet id of the home plate umpire. |
 | `ump1b` | String | Retrosheet id of the first base umpire. |
@@ -698,7 +703,7 @@ One row per game; `gid` is unique and joins every other Retrosheet table. `seaso
 | `batteries` | String | Batteries known: p for the pitchers, both for pitchers and catchers, else null. |
 | `lineups` | String | y where the lineups are known, else null. |
 | `box` | String | y where Retrosheet has a box score of the game, else null. |
-| `pbp` | String | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+| `pbp` | String | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 | `season` | Int64 | Season the game belongs to. |
 
 **Raises**
@@ -706,6 +711,7 @@ One row per game; `gid` is unique and joins every other Retrosheet table. `seaso
 | Exception | Description |
 |---|---|
 | `ValueError` | A season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -753,7 +759,7 @@ One row per manager. The dates cover the seasons with box scores (1871 to 1875 a
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -766,7 +772,7 @@ managers = load_mlb_retrosheet_managers()
 
 import polars as pl
 from sportsdataverse.mlb import load_mlb_retrosheet_team_stats
-teams = load_mlb_retrosheet_team_stats(1995)
+teams = load_mlb_retrosheet_team_stats(1995).filter(pl.col("stattype") == "value")
 teams.join(managers, left_on="mgr", right_on="id").group_by("lastname").agg(pl.col("win").sum())
 ```
 
@@ -830,7 +836,7 @@ One row per person; `id` is `key_retro` in `load_mlb_chadwick_register`.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -911,13 +917,14 @@ Keep `stattype == "value"` for one row per pitcher and game. The other rows are 
 | `tie` | Int64 | 1 if the game was a tie, else 0. |
 | `gametype` | String | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
 | `box` | String | y where Retrosheet has a box score of the game, else null. |
-| `pbp` | String | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+| `pbp` | String | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
 | `ValueError` | A season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -986,6 +993,7 @@ One row per player, team and season. `id` is the Retrosheet player id, which is 
 | Exception | Description |
 |---|---|
 | `ValueError` | A season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -1023,7 +1031,7 @@ from this data.
 
 **Returns**
 
-One row per play, in game order within `gid`. Counting columns (`pa`, `hr`, `runs` ...) are 0 or 1 (or a count) and add up to the box score. `pbp` is `deduced` where the plays were worked out from newspaper box scores and stories, and `full` where a full account survives. `gid` and `pn` are unique together: Retrosheet's files hold two games twice (NYA190810020, ANA201904040), returned once here. Related columns share a row here; the reference page and `load_field_descriptions` describe each one.
+One row per play, in game order within `gid`. Counting columns (`pa`, `hr`, `runs` ...) are 0 or 1 (or a count) and add up to the box score. `pbp` is `deduced` where the plays were worked out from newspaper box scores and stories, and `full` where a full account survives. `gid` and `pn` are unique together: Retrosheet's files hold two games twice (NYA190810020, ANA201904040), returned once here. `load_field_descriptions(function="load_mlb_retrosheet_plays")` describes every column.
 
 | col_name | type | description |
 |---|---|---|
@@ -1216,6 +1224,7 @@ One row per play, in game order within `gid`. Counting columns (`pa`, `hr`, `run
 | Exception | Description |
 |---|---|
 | `ValueError` | No season, a season that is not a whole year, or HTTP 400 / 422. |
+| `NoDataError` | A file is no longer where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | A file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**
@@ -1259,7 +1268,7 @@ One row per tie: `id1` is the `relation` of `id2`.
 
 | Exception | Description |
 |---|---|
-| `NoDataError` | Retrosheet no longer has the file where it was (404). |
+| `NoDataError` | Retrosheet no longer has the file where it was (404), or its archive does not hold the table. |
 | `AssetFetchError` | The file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive. |
 
 **Example**

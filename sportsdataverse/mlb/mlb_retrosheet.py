@@ -84,7 +84,7 @@ def _read(path: str, member: str, table: str, fn: str) -> pl.DataFrame:
 
 def _rows_with_season(table: str, seasons: Seasons | None, fn: str) -> pl.DataFrame:
     """Rows of a table whose all-season file is small and names each row's season."""
-    wanted = None if seasons is None else _rt._as_season_list(seasons)
+    wanted = None if seasons is None else _rs._season_list(seasons)
     paths = []
     if wanted is None or any(s < _FIRST_ALL_SEASON for s in wanted):
         paths.append(_NATIONAL_ASSOCIATION)
@@ -103,13 +103,22 @@ def _rows_by_season(
 ) -> pl.DataFrame:
     """Rows of a table read one season's archive at a time. A season Retrosheet has no archive for is skipped."""
     frames, missing = [], []
-    for season in _rt._as_season_list(seasons):
+    for season in _rs._season_list(seasons):
         try:
-            frames.append(_read(path.format(season=season), f"{season}{_rs.MEMBERS[table]}", table, fn))
+            archive = _rs._archive(path.format(season=season))
         except NoDataError:
             missing.append(season)
+            continue
+        member = f"{season}{_rs.MEMBERS[table]}"
+        frames.append(_rs._typed(_rs._required(archive, member, path.format(season=season)), _rs.TABLES[table], fn))
     _warn_missing(fn, missing)
     return pl.concat(frames, how="diagonal_relaxed") if frames else empty()
+
+
+def _once(plays: pl.DataFrame) -> pl.DataFrame:
+    """Each play once: NYA190810020 and ANA201904040 are in Retrosheet's files twice, and its box scores count the
+    later copy."""
+    return plays.unique(subset=["gid", "pn"], keep="last", maintain_order=True)
 
 
 def _box(table: str, seasons: Seasons | None, fn: str, empty: Callable[[], pl.DataFrame]) -> pl.DataFrame:
@@ -122,11 +131,12 @@ def _box(table: str, seasons: Seasons | None, fn: str, empty: Callable[[], pl.Da
 def load_mlb_retrosheet_games(
     seasons: Seasons | None = None, return_as_pandas: bool = False
 ) -> pl.DataFrame | pd.DataFrame:
-    """Load Retrosheet's game information: one row per major-league game since 1871.
+    """Load Retrosheet's game information: one row per major-league game, 1871 to 1875 and 1895 on.
 
     Teams, park, date, start time, attendance, weather, umpires, score, pitchers of record, and which kinds of account
     Retrosheet holds for the game. The regular season, postseason, All-Star games, Negro leagues and exhibitions between
-    major-league teams are all here; ``gametype`` tells them apart.
+    major-league teams are all here; ``gametype`` tells them apart. For 1876 to 1894 Retrosheet has only game logs
+    (``load_mlb_retrosheet_game_logs``), schedules and rosters.
 
     The information used here was obtained free of charge from and is copyrighted by Retrosheet.  Interested parties
     may contact Retrosheet at "www.retrosheet.org". Show that notice (``RETROSHEET_NOTICE``) with anything you publish
@@ -138,7 +148,7 @@ def load_mlb_retrosheet_games(
 
     Returns:
         pl.DataFrame: One row per game; ``gid`` is unique and joins every other Retrosheet table. ``season`` differs
-        from the year of ``date`` in a few winter games. A number Retrosheet does not have is null, 0 or -1.
+        from the year of ``date`` in a few winter games. A number Retrosheet does not have is null or 0.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -154,16 +164,16 @@ def load_mlb_retrosheet_games(
         | tiebreaker | Int64 | Base a runner was placed on to start extra innings (2); null where none was. |
         | usedh | Boolean | True if the game used a designated hitter. |
         | htbf | Boolean | True if the home team batted first. |
-        | timeofgame | Int64 | Length of the game in minutes; -1 or 0 where not known. |
-        | attendance | Int64 | Paid attendance; -1 or 0 where not known. |
+        | timeofgame | Int64 | Length of the game in minutes; null or 0 where not known. |
+        | attendance | Int64 | Paid attendance; null or 0 where not known. |
         | fieldcond | Utf8 | Condition of the field (dry, wet, soaked, damp, unknown). |
         | precip | Utf8 | Precipitation (none, drizzle, showers, rain, snow, unknown). |
         | sky | Utf8 | Sky (sunny, cloudy, overcast, night, dome, unknown). |
         | temp | Int64 | Temperature at game time in degrees Fahrenheit; 0 where not known. |
         | winddir | Utf8 | Wind direction (tolf, fromcf, ltor and so on, or unknown). |
-        | windspeed | Int64 | Wind speed in miles per hour; -1 where not known. |
+        | windspeed | Int64 | Wind speed in miles per hour; null where not known. |
         | oscorer | Utf8 | Retrosheet id of the official scorer. |
-        | forfeit | Utf8 | Side a forfeited game was awarded to; null for a game that was not forfeited. |
+        | forfeit | Utf8 | y where the game was forfeited (wteam has the winner), else null. |
         | suspend | Date | Date a suspended game was finished; null where the game was not suspended. |
         | umphome | Utf8 | Retrosheet id of the home plate umpire. |
         | ump1b | Utf8 | Retrosheet id of the first base umpire. |
@@ -183,11 +193,12 @@ def load_mlb_retrosheet_games(
         | batteries | Utf8 | Batteries known: p for the pitchers, both for pitchers and catchers, else null. |
         | lineups | Utf8 | y where the lineups are known, else null. |
         | box | Utf8 | y where Retrosheet has a box score of the game, else null. |
-        | pbp | Utf8 | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+        | pbp | Utf8 | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
         | season | Int64 | Season the game belongs to. |
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -259,6 +270,7 @@ def load_mlb_retrosheet_players(
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -302,7 +314,7 @@ def load_mlb_retrosheet_plays(seasons: Seasons, return_as_pandas: bool = False) 
         from newspaper box scores and stories, and ``full`` where a full account survives. ``gid`` and ``pn`` are unique
         together: Retrosheet's files hold two games twice (NYA190810020, ANA201904040), returned once here.
 
-        Related columns share a row here; the reference page and ``load_field_descriptions`` describe each one.
+        ``load_field_descriptions(function="load_mlb_retrosheet_plays")`` describes every column.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -341,6 +353,7 @@ def load_mlb_retrosheet_plays(seasons: Seasons, return_as_pandas: bool = False) 
 
     Raises:
         ValueError: no season, a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -369,9 +382,7 @@ def load_mlb_retrosheet_plays(seasons: Seasons, return_as_pandas: bool = False) 
         "downloads/plays/{season}plays.zip",
         lambda: _rt._empty_from_schema("autodoc/mlb/load_mlb_retrosheet_plays"),
     )
-    # NYA190810020 and ANA201904040 are in Retrosheet's files twice; the later copy is the one its box scores count.
-    frame = frame.unique(subset=["gid", "pn"], keep="last", maintain_order=True)
-    return _output(frame, return_as_pandas)
+    return _output(_once(frame), return_as_pandas)
 
 
 def load_mlb_retrosheet_batting(
@@ -435,10 +446,11 @@ def load_mlb_retrosheet_batting(
         | tie | Int64 | 1 if the game was a tie, else 0. |
         | gametype | Utf8 | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
         | box | Utf8 | y where Retrosheet has a box score of the game, else null. |
-        | pbp | Utf8 | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+        | pbp | Utf8 | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -531,10 +543,11 @@ def load_mlb_retrosheet_pitching(
         | tie | Int64 | 1 if the game was a tie, else 0. |
         | gametype | Utf8 | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
         | box | Utf8 | y where Retrosheet has a box score of the game, else null. |
-        | pbp | Utf8 | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+        | pbp | Utf8 | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -613,10 +626,11 @@ def load_mlb_retrosheet_fielding(
         | tie | Int64 | 1 if the game was a tie, else 0. |
         | gametype | Utf8 | Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries. |
         | box | Utf8 | y where Retrosheet has a box score of the game, else null. |
-        | pbp | Utf8 | Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null. |
+        | pbp | Utf8 | Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null. |
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -667,7 +681,7 @@ def load_mlb_retrosheet_team_stats(
         ``lower`` and ``upper`` where only a range is known. A null count is unknown, not zero.
         An inning not played (the home ninth of a game already won) is null.
 
-        Related columns share a row here; the reference page and ``load_field_descriptions`` describe each one.
+        ``load_field_descriptions(function="load_mlb_retrosheet_team_stats")`` describes every column.
 
         | col_name | type | description |
         |:---|:---|:---|
@@ -685,6 +699,7 @@ def load_mlb_retrosheet_team_stats(
 
     Raises:
         ValueError: a season that is not a whole year, or HTTP 400 / 422.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:
@@ -721,6 +736,8 @@ def _set_of_games(archive: zipfile.ZipFile, path: str, fn: str) -> dict[str, pl.
             tables[name] = _rs._typed(data, _rs.TABLES[name], f"{fn}: {name}")
     if not tables:
         raise NoDataError(f"{_rs.RETROSHEET}/{path} holds none of the tables")
+    if "plays" in tables:
+        tables["plays"] = _once(tables["plays"])
     return tables
 
 
@@ -750,6 +767,7 @@ def load_mlb_retrosheet_subset(subset: str, return_as_pandas: bool = False) -> d
 
     Raises:
         ValueError: ``subset`` is not one of the names above.
+        NoDataError: a file is no longer where it was (404), or its archive does not hold the table.
         AssetFetchError: a file could not be fetched (429, 5xx, a dropped connection) or was not a zip archive.
 
     Example:

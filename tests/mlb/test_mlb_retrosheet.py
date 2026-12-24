@@ -103,6 +103,20 @@ def test_a_game_listed_twice_in_the_plays_file_comes_back_once(served):
     assert [sum(r.startswith(g) for r in rows) for g in (TWICE, ONCE)] == [180, 78]
 
 
+def test_a_game_listed_twice_in_a_subset_comes_back_once(served, monkeypatch):
+    raw = zipfile.ZipFile(FIX / "downloads/plays/2019plays.zip").read("2019plays.csv")
+    _archive(monkeypatch, "cycles.zip", **{"plays.csv": raw})
+    plays = mlb.load_mlb_retrosheet_subset("cycles")["plays"]
+    assert plays.equals(_plays_once(raw))
+
+
+def _plays_once(raw: bytes) -> pl.DataFrame:
+    """The later copy of each play of a plays file."""
+    frame = rs._typed(raw, rs.TABLES["plays"], "test")
+    later = {(g, n): i for i, (g, n) in enumerate(frame.select("gid", "pn").iter_rows())}
+    return frame[sorted(later.values())]
+
+
 def test_plays_add_up_to_the_score_and_the_box_score(served):
     games = mlb.load_mlb_retrosheet_games(2019)
     plays = mlb.load_mlb_retrosheet_plays(2019)
@@ -158,6 +172,10 @@ def test_values_retrosheet_types_by_hand(served):
     assert games["DET202205101"]["htbf"] is True and games["SLA195009160"]["htbf"] is False
     assert games["IN9194805022"]["htbf"] is False  # left blank
     assert games["ATL202606160"]["suspend"] == dt.date(2026, 6, 17)
+    raw = zipfile.ZipFile(FIX / "downloads/gameinfo.zip").read("gameinfo.csv").decode().splitlines()
+    header = raw[0].split(",")
+    unknown = [r.split(",")[0] for r in raw[1:] if r.split(",")[header.index("windspeed")] == "-1"]
+    assert unknown and all(games[g]["windspeed"] is None for g in unknown)
 
 
 def test_an_unknown_value_leaves_the_column_as_text_with_a_warning(served, monkeypatch):
@@ -215,6 +233,7 @@ def test_schedules_with_no_header_and_with_a_location(served):
     assert schedules.filter(pl.col("season") == 1904).height == 5
     assert schedules.filter(pl.col("season") == 2024)["location"].null_count() < 4
     assert schedules["date"].dt.year().equals(schedules["season"].cast(pl.Int32))
+    assert schedules["day"].is_in(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]).all()  # 2024 has "Wednesday"
     played = mlb.load_mlb_retrosheet_schedules(2020)
     planned = mlb.load_mlb_retrosheet_schedules(2020, original_2020=True)
     assert planned["date"].min() == dt.date(2020, 3, 26) and played["date"].min() == dt.date(2020, 7, 23)
@@ -225,6 +244,10 @@ def test_game_logs(served):
     assert logs.shape == (3, 161)
     assert dict(logs.schema) == _documented("game_logs")
     assert logs.select("visitor", "home", "visitor_score", "home_score").row(0) == ("CL1", "FW1", 0, 2)
+    # The file has -1 for a statistic nobody counted in 1871.
+    first = logs.row(0, named=True)
+    assert [first[f"{side}_{c}"] for side in ("visitor", "home") for c in ("ibb", "cs", "gidp", "ci")] == [None] * 8
+    assert not logs.select((pl.col(pl.Int64) < 0).any()).row(0).count(True)
     series = mlb.load_mlb_retrosheet_game_logs(2019, kind="world_series")
     assert series.height == 7 and set(series["home"]) == {"HOU", "WAS"}
     with pytest.warns(UserWarning, match="1994"):
@@ -278,6 +301,13 @@ def test_a_missing_season_does_not_drop_the_others(served):
     assert both["date"].dt.year().unique().sort().to_list() == [1949, 2019]
 
 
+@pytest.mark.parametrize("table", ["games", "batting", "plays", "rosters", "schedules", "game_logs", "events"])
+def test_a_season_asked_for_twice_is_loaded_once(served, table):
+    season = {"game_logs": 1871, "events": 1925}.get(table, 2019 if table != "schedules" else 2020)
+    load = getattr(mlb, f"load_mlb_retrosheet_{table}")
+    assert load([season, season]).equals(load(season))
+
+
 @pytest.mark.parametrize("table", ["games", "rosters", "schedules"])
 def test_a_missing_season_of_a_whole_file(served, table):
     with pytest.warns(UserWarning, match="1700"):
@@ -286,7 +316,8 @@ def test_a_missing_season_of_a_whole_file(served, table):
 
 @pytest.mark.parametrize(
     ("answer", "error"),
-    [(_Resp(b"<html>busy</html>"), AssetFetchError), (_Resp(status_code=503), AssetFetchError)]
+    [(_Resp(b"<html>busy</html>"), AssetFetchError), (_Resp(b""), AssetFetchError)]
+    + [(_Resp(status_code=503), AssetFetchError)]
     + [(_Resp(status_code=422), ValueError)],
 )
 def test_a_failed_fetch_is_never_an_empty_season(served, monkeypatch, answer, error):
@@ -295,12 +326,50 @@ def test_a_failed_fetch_is_never_an_empty_season(served, monkeypatch, answer, er
         mlb.load_mlb_retrosheet_batting(2019)
     with pytest.raises(error):
         mlb.load_mlb_retrosheet_teams()
+    with pytest.raises(error):
+        mlb.load_mlb_retrosheet_game_logs(1871)
+
+
+def test_a_damaged_archive_is_a_failed_fetch(served, monkeypatch):
+    body = bytearray((FIX / "downloads/2019/2019csvs.zip").read_bytes())
+    with zipfile.ZipFile(io.BytesIO(body)) as z:
+        info = next(i for i in z.infolist() if i.filename.endswith("batting.csv"))
+    middle = info.header_offset + 30 + len(info.filename) + info.compress_size // 2
+    body[middle : middle + 40] = bytes(40)
+    monkeypatch.setattr(rs, "download", lambda url, *a, **k: _Resp(bytes(body)))
+    with pytest.raises(AssetFetchError, match="batting.csv in a Retrosheet archive is damaged"):
+        mlb.load_mlb_retrosheet_batting(2019)
+
+
+def test_a_shared_archive_that_is_gone_is_not_a_missing_season(served, monkeypatch):
+    def gone(url, *a, **k):
+        raise NoDataError(url)
+
+    monkeypatch.setattr(rs, "download", gone)
+    with pytest.raises(NoDataError):
+        mlb.load_mlb_retrosheet_events(1910, "postseason_box")
+
+
+def test_older_encoding_and_a_stray_quote(served, monkeypatch):
+    # Real rows, with the bytes and the quote that a hand-edited file could have.
+    teams = zipfile.ZipFile(FIX / "teams.zip").read("teams.csv")
+    first = teams.splitlines()[1].split(b",")
+    _archive(monkeypatch, "teams.zip", **{"teams.csv": teams.replace(first[2], b"Montr\xe9al", 1)})
+    assert "Montréal" in mlb.load_mlb_retrosheet_teams().row(0)
+    archive = zipfile.ZipFile(FIX / "events/1925eve.zip")
+    whole = mlb.mlb_retrosheet_files._records(archive.read("1925.EDA"))
+    torn = archive.read("1925.EDA").replace(b"\r\n", b'\r\ncom,"left open\r\n', 1)
+    records = list(mlb.mlb_retrosheet_files._records(torn))
+    assert len(records) == len(list(whole)) + 1 and records[1][2:] == ("com", ["left open"])
 
 
 def test_an_archive_without_its_table(served, monkeypatch):
     _archive(monkeypatch, "teams.zip", **{"readme.txt": b"moved"})
     with pytest.raises(NoDataError, match="holds no teams.csv"):
         mlb.load_mlb_retrosheet_teams()
+    _archive(monkeypatch, "2019csvs.zip", **{"readme.txt": b"moved"})
+    with pytest.raises(NoDataError, match="holds no 2019batting.csv"):
+        mlb.load_mlb_retrosheet_batting(2019)
 
 
 def test_one_season_is_downloaded_once(served):

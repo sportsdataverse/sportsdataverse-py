@@ -94186,7 +94186,7 @@ load_mlb_retrosheet_batting:
   tie: 1 if the game was a tie, else 0.
   gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
   box: y where Retrosheet has a box score of the game, else null.
-  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  pbp: 'Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null.'
 load_mlb_retrosheet_pitching:
   gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
   id: Retrosheet person id (key_retro in the Chadwick register).
@@ -94229,7 +94229,7 @@ load_mlb_retrosheet_pitching:
   tie: 1 if the game was a tie, else 0.
   gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
   box: y where Retrosheet has a box score of the game, else null.
-  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  pbp: 'Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null.'
 load_mlb_retrosheet_fielding:
   gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
   id: Retrosheet person id (key_retro in the Chadwick register).
@@ -94258,7 +94258,7 @@ load_mlb_retrosheet_fielding:
   tie: 1 if the game was a tie, else 0.
   gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
   box: y where Retrosheet has a box score of the game, else null.
-  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  pbp: 'Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null.'
 load_mlb_retrosheet_team_stats:
   gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
   team: Retrosheet team code (three characters).
@@ -94370,7 +94370,7 @@ load_mlb_retrosheet_team_stats:
   tie: 1 if the game was a tie, else 0.
   gametype: 'Kind of game: regular, exhibition, allstar, playoff (a tiebreaker), wildcard, divisionseries, lcs, championship or worldseries.'
   box: y where Retrosheet has a box score of the game, else null.
-  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  pbp: 'Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null.'
 load_mlb_retrosheet_plays:
   gid: 'Retrosheet game id: home team, date and game number (BOS202304010). Joins every table.'
   event: The play as Retrosheet's event file writes it (S8/L78, K, 643/GDP).
@@ -94568,16 +94568,16 @@ load_mlb_retrosheet_games:
   tiebreaker: Base a runner was placed on to start extra innings (2); null where none was.
   usedh: True if the game used a designated hitter.
   htbf: True if the home team batted first.
-  timeofgame: Length of the game in minutes; -1 or 0 where not known.
-  attendance: Paid attendance; -1 or 0 where not known.
+  timeofgame: Length of the game in minutes; null or 0 where not known.
+  attendance: Paid attendance; null or 0 where not known.
   fieldcond: Condition of the field (dry, wet, soaked, damp, unknown).
   precip: Precipitation (none, drizzle, showers, rain, snow, unknown).
   sky: Sky (sunny, cloudy, overcast, night, dome, unknown).
   temp: Temperature at game time in degrees Fahrenheit; 0 where not known.
   winddir: Wind direction (tolf, fromcf, ltor and so on, or unknown).
-  windspeed: Wind speed in miles per hour; -1 where not known.
+  windspeed: Wind speed in miles per hour; null where not known.
   oscorer: Retrosheet id of the official scorer.
-  forfeit: Side a forfeited game was awarded to; null for a game that was not forfeited.
+  forfeit: y where the game was forfeited (wteam has the winner), else null.
   suspend: Date a suspended game was finished; null where the game was not suspended.
   umphome: Retrosheet id of the home plate umpire.
   ump1b: Retrosheet id of the first base umpire.
@@ -94597,7 +94597,7 @@ load_mlb_retrosheet_games:
   batteries: 'Batteries known: p for the pitchers, both for pitchers and catchers, else null.'
   lineups: y where the lineups are known, else null.
   box: y where Retrosheet has a box score of the game, else null.
-  pbp: 'Play-by-play held for the game: y (Y in six games) for a full account, d for one deduced from newspaper accounts, else null.'
+  pbp: 'Play-by-play held for the game: y for a full account, d for one deduced from newspaper accounts, else null.'
   season: Season the game belongs to.
 load_mlb_retrosheet_players:
   id: Retrosheet person id (key_retro in the Chadwick register).
@@ -94786,7 +94786,7 @@ load_mlb_retrosheet_game_logs:
   forfeit: V or H for a forfeit to the visitor or home team, T for no decision.
   protest: P, V, H, X or Y for a game played under protest, by who protested and the outcome.
   park_id: Retrosheet ballpark id (parkid in load_mlb_retrosheet_ballparks).
-  attendance: Attendance; null where not known.
+  attendance: Attendance; null or 0 where not known.
   duration: Length of the game in minutes; null where not known.
   visitor_line_score: Visiting team's runs by inning, two digits in parentheses (010(10)0000x).
   home_line_score: Home team's runs by inning, two digits in parentheses; x where it did not bat.
