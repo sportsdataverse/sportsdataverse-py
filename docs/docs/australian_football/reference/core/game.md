@@ -370,7 +370,7 @@ Event plays.
 
 **Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/{event_id}/competitions/{cid}/plays`
 
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133711/competitions/1133711/plays?limit=1000](https://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133711/competitions/1133711/plays?limit=1000)
+**Valid URL:** [https://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133711/competitions/1133711/plays?limit=1000&page=1](https://sports.core.api.espn.com/v2/sports/australian-football/leagues/afl/events/1133711/competitions/1133711/plays?limit=1000&page=1)
 
 | API Parameter | Python | Pattern | Required | Nullable | Description |
 |---|---|:---:|:---:|:---:|---|
@@ -378,6 +378,7 @@ Event plays.
 | `event_id` | `event_id` |  | `Y` |  | event_id path parameter. |
 | `cid` | `cid` |  |  | `Y` | cid path parameter. |
 | `limit` | `limit` |  |  | `Y` | Maximum number of items to return. |
+| `page` | `page` |  |  | `Y` | page query parameter. |
 
 ### Returns {#espn_australian_football_game_plays-returns}
 
@@ -386,7 +387,7 @@ Event plays.
 | col_name | type | description |
 |---|---|---|
 | `$ref` | String | URL of the ESPN Core API resource for this individual play within the event's plays collection. |
-| `id` | Int64 | ESPN identifier for the play, built from the event id plus a play sequence suffix. |
+| `id` | Int64 | ESPN id of the play. From 2023 ESPN lists 2 to 3% of plays twice, under a second id: same type_text, athlete_id, period_number and clock_value. |
 | `sequence_number` | String | Sequence number ordering the plays within the event, stored as text (e.g., "4"). |
 | `type_id` | Int64 | ESPN identifier of the play type (e.g., 615 for a jump ball). |
 | `type_text` | String | Name of the play type (e.g., "Jumpball"). |
@@ -409,6 +410,9 @@ Event plays.
 | `away_behinds` | Float64 | Behinds the away team has after the play. |
 | `coordinate_x` | Float64 | X coordinate of the play on the court shot-chart grid. Very large negative placeholder values (around -214748340) appear when no location is recorded. |
 | `coordinate_y` | Float64 | Y coordinate of the play on the court shot-chart grid. Very large negative placeholder values (around -214748365) appear when no location is recorded. |
+| `team_id` | Int64 | ESPN id of the team making the play, read from the play's team link. |
+| `athlete_id` | Int64 | ESPN id of the player who made the play. |
+| `athlete2_id` | Int64 | ESPN id of the second player ESPN lists on the play, if any. For example the receiver or tackler (football), the player who assisted, blocked or went out (basketball), the goalkeeper on a save (hockey), the batter (baseball), the player who assisted, was fouled or went off (soccer). |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -2039,11 +2039,16 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     Returns:
         pl.DataFrame: Tidy frame; zero rows if payload is empty.
 
+    Warns:
+        UserWarning: the payload is one page of several (``pageCount > 1``), so plays are missing; the
+            wrapper's ``page`` fetches the others. An Australian football game has about 1,600 plays; the
+            wrapper asks for 1,000 a page.
+
     Note:
-        The ``participants[]``, ``probability``, and ``start``/``end``
-        sub-objects are flattened one level deep. Deeply nested structures
-        (``athletesInvolved[]``) are kept as string representations to avoid
-        column-count explosion.
+        ``probability`` and ``start``/``end`` are flattened. ``team_id``, ``athlete_id`` and
+        ``athlete2_id`` are read from the ESPN links: the team, and the first two entries of
+        ``participants[]`` in ESPN's order, which differs by sport (shooter then assister in basketball,
+        pitcher then batter in baseball). They come last, null when ESPN names nobody; a payload with an id column of its own keeps that one. Any further participants and ``athletesInvolved[]`` are left out.
     """
     if not payload:
         return _empty_frame(return_as_pandas)
@@ -2055,10 +2060,20 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     if items is None:
         return _empty_frame(return_as_pandas)
 
+    pages = payload.get("pageCount")
+    if type(pages) is int and pages > 1:
+        warnings.warn(
+            f"ESPN returned page {payload.get('pageIndex', '?')} of {pages} ({len(items)} of "
+            f"{payload.get('count', '?')} plays); pass the wrapper's page= to fetch the rest",
+            UserWarning,
+            stacklevel=4,  # past the two wrappers to the parser's caller
+        )
+
     # Drop keys that are too deeply nested or too large for a flat frame
     _skip = {"participants", "athletesInvolved", "drive"}
 
     rows: List[dict] = []
+    links: Dict[str, list] = {"team_id": [], "athlete_id": [], "athlete2_id": []}
     for play in items:
         row: dict = {}
         for k, v in play.items():
@@ -2076,10 +2091,17 @@ def parse_event_plays(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
                                 row[f"{k}_{k2}_{k3}"] = v3
             elif isinstance(v, list):
                 row[k] = str(v)
+        people = play.get("participants")
+        people = [p.get("athlete") for p in people if isinstance(p, dict)] if isinstance(people, list) else []
+        links["team_id"].append(_ref_id(play.get("team"), "teams"))
+        for i, col in enumerate(("athlete_id", "athlete2_id")):
+            links[col].append(_ref_id(people[i], "athletes") if len(people) > i else None)
         rows.append(row)
 
-    df = _rows_frame(rows)
-    df = _snake_columns(df)
+    df = _snake_columns(_rows_frame(rows))
+    for col, ids in links.items():
+        if rows and col not in df.columns:  # a payload that carries the id itself keeps its own column
+            df[col] = pd.array([n if n is not None and n < 2**63 else None for n in ids], dtype="Int64")
     return _to_output(df, return_as_pandas)
 
 

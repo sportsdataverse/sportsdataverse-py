@@ -1448,6 +1448,7 @@ def espn_rugby_game_plays(
     event_id: Union[int, str],
     cid: Optional[Union[int, str]] = None,
     limit: Optional[int] = 1000,
+    page: Optional[int] = 1,
     *,
     return_parsed: bool = True,
     return_as_pandas: bool = False,
@@ -1458,13 +1459,14 @@ def espn_rugby_game_plays(
     Bound to sport='rugby'; ``league`` is a required argument.
 
     Endpoint: ``GET https://sports.core.api.espn.com/v2/sports/{sport}/leagues/{league}/events/{event_id}/competitions/{cid}/plays``
-    Example URL: https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000
+    Example URL: https://sports.core.api.espn.com/v2/sports/rugby/leagues/180659/events/602514/competitions/602514/plays?limit=1000&page=1
 
     Args:
         league: ESPN league slug, e.g. '180659' (required; no default). ESPN's league number, as text: ``180659`` Six Nations, ``271937`` Champions Cup, ``289262`` Major League Rugby, ``164205`` Rugby World Cup, ``242041`` Super Rugby Pacific, ``267979`` Premiership, ``270557`` United Rugby Championship, ``270559`` Top 14, ``244293`` Rugby Championship. https://sports.core.api.espn.com/v2/sports/rugby/leagues lists all 25.
         event_id: event_id path parameter.
         cid: cid path parameter.
         limit: Maximum number of items to return.
+        page: page query parameter.
         return_parsed: parse the payload through parse_event_plays -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
 
@@ -1486,6 +1488,7 @@ def espn_rugby_game_plays(
     _check_kwargs("espn_rugby_game_plays", kwargs)
     _params = {
         "limit": limit,
+        "page": page,
     }
     _params.update(_caller_params)
     cid = cid if cid is not None else event_id
