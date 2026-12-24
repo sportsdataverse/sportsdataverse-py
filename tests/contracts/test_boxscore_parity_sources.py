@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import gzip
+import json
+from pathlib import Path
+
 import polars as pl
 import pytest
 
@@ -273,21 +277,43 @@ def test_mlb_box_counts_plate_appearances_steals_and_inherited_runs() -> None:
         ("single", 1, 0, [_move(1, "single", "1B")]),
         ("sac_fly", 2, 1, [_move(2, "sac_fly", out=True), _move(1, "sac_fly", "score", responsiblePitcher={"id": 98})]),
         ("walk", 3, 0, [_move(3, "walk", "1B")]),
-        ("caught_stealing_2b", 4, 0, [_move(3, "caught_stealing_2b", out=True)]),  # batter 4 gets no appearance
+        (
+            "caught_stealing_2b",
+            4,
+            0,
+            [_move(3, "caught_stealing_2b", out=True, movementReason="r_caught_stealing_2b")],
+        ),  # batter 4 gets no appearance
         (
             "strikeout",
             5,
             0,
-            [_move(5, "strikeout", out=True), _move(6, "caught_stealing_2b", "2B")],
-        ),  # safe on an error
+            [
+                _move(5, "strikeout", out=True),
+                _move(6, "caught_stealing_2b", "2B", movementReason="r_caught_stealing_2b"),  # safe on an error
+                _move(7, "caught_stealing_2b", "3B", movementReason="r_adv_play"),  # moved up on the same throw
+            ],
+        ),
     ]
     bat, arm = src.mlb_box(_payload(plays))
     assert _row(bat, player_id=1)["r"] == 1
     assert (_row(bat, player_id=2)["pa"], _row(bat, player_id=2)["ab"], _row(bat, player_id=2)["rbi"]) == (1, 0, 1)
     assert _row(bat, player_id=3)["cs"] == 1
-    assert _row(bat, player_id=6)["cs"] == 0
+    assert (_row(bat, player_id=6)["cs"], _row(bat, player_id=7)["cs"]) == (1, 0)
     assert bat.filter(pl.col("player_id") == 4)["pa"].sum() == 0
     assert (_row(arm, player_id=99)["outs"], _row(arm, player_id=98)["r"]) == (3, 1)
+
+
+@pytest.mark.parametrize(
+    ("play", "runner"),
+    [
+        ("ordinary_caught_stealing", 120891),  # Tim Raines, 1989: thrown out at second
+        ("safe_on_error", 119432),  # Lloyd Moseby, 1988: the shortstop dropped the throw
+    ],
+)
+def test_mlb_box_charges_a_real_caught_stealing_out_or_safe(play: str, runner: int) -> None:
+    fixture = Path(__file__).resolve().parents[1] / "fixtures" / "mlb_release" / "mlb_feed_plays_charged.json.gz"
+    bat, _ = src.mlb_box(json.loads(gzip.decompress(fixture.read_bytes()))[play])
+    assert bat.filter(pl.col("cs") > 0).select("player_id", "cs").rows() == [(runner, 1)]
 
 
 def test_mlb_box_charges_the_bottom_half_and_counts_a_split_steal_once() -> None:

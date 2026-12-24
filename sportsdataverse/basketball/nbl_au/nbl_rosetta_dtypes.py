@@ -85,6 +85,7 @@ DTYPES: Dict[str, Dict[str, str]] = {
         "team_name": "s",
         "is_home": "b",
         "player_id": "s",
+        "rosetta_player_id": "s",
         "player_name": "s",
         "jersey_number": "s",
         "x": "f",
@@ -432,6 +433,8 @@ DTYPES: Dict[str, Dict[str, str]] = {
         "sc_double_figure_count": "i",
         "sc_season_total": "i",
         "season_end_year": "i",
+        "sc_breakdown_double_double_value": "i",
+        "sc_breakdown_double_double_points": "i",
     },
     "parse_nbl_rosetta_player_season_stats": {
         "org": "s",

@@ -245,7 +245,7 @@ Common team roster.
 | `coach_name` | String | Full name of a coach or staff member listed for the team, for example a head coach, assistant coach, or trainer. |
 | `is_assistant` | Int64 | Integer staff-role code that accompanies coach_type. It is not a simple yes/no flag; for example, 3 appears alongside a "Trainer" entry. |
 | `coach_type` | String | Text label for the staff member's role on the team's staff (e.g., "Head Coach" or "Trainer"). |
-| `sort_sequence` | Int64 |  |
+| `sort_sequence` | Int64 | Primary sort position of the staff member within the team's coaching-staff list, with `sub_sort_sequence` as the secondary sort position. |
 | `sub_sort_sequence` | Int64 | Secondary sort position of the staff member within the team's coaching-staff list. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

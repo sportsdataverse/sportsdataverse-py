@@ -1,10 +1,54 @@
 ---
-title: "NFL — additional Python functions — Models and calculators: get_4th"
-sidebar_label: "Models and calculators: get_4th"
+title: "NFL — additional Python functions — Models and calculators: get_2pt–get_4th"
+sidebar_label: "Models and calculators: get_2pt–get_4th"
 sidebar_position: 26
-description: "NFL — additional Python functions — Models and calculators: get_4th — function reference in sdv-py, the SportsDataverse Python package."
+description: "NFL — additional Python functions — Models and calculators: get_2pt–get_4th — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NFL — additional Python functions — Models and calculators: get_4th
+# NFL — additional Python functions — Models and calculators: get_2pt–get_4th
+
+### get_2pt_wp {#get_2pt_wp}
+
+`get_2pt_wp(pbp_df: "Union[pl.DataFrame, 'pd.DataFrame']") -> 'pd.DataFrame'`
+
+Win probability of the PAT-vs-2pt choice after a touchdown (nfl4th `get_2pt_wp`).
+
+For each row, scores the post-touchdown state under three scoring outcomes
+(0 / 1 / 2 added points) from the kicking-off team's ensuing-drive WP, and
+combines them with the 2-pt conversion probability (`two_pt_model`) and the
+PAT make probability (the FG model at `yardline_100 = 15`) into `wp_td` —
+the better of go-for-2 and kick-the-PAT.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `pbp_df` | `Union[DataFrame, 'DataFrame']` |  | Play-by-play frame (polars or pandas) of post-touchdown states in nflverse column space (`score_differential` is the scoring team's lead after the six points); a prepared frame is accepted as-is. `go_index` defaults to the row number. |
+
+**Returns**
+
+A pandas frame with `go_index`, `yardline_100` (always 0) and `wp_td`. `wp_td` is NaN when the WP / 2-pt models are unavailable. In overtime (`qtr > 4`) the three outcome WPs are the scoring team's from nflfastR's overtime model under the game's overtime rule, not the kicking-off team's ensuing-drive WP (see `get_2pt_probs`).
+
+| col_name | type | description |
+|---|---|---|
+| `go_index` | Int64 | Row key carried over from the input, or the 0-based row number when the input has none. |
+| `yardline_100` | Int64 | Numeric distance in the number of yards from the opponent's endzone for the posteam. |
+| `wp_td` | Float64 | Scoring team's win probability after the touchdown under the better of a two-point try and an extra-point kick; null when the win probability or two-point model is unavailable, or for an overtime try without a usable possession number. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `FileNotFoundError` | `SDV_PY_MODELS_STRICT=1` and an nfl4th model cannot be obtained. |
+| `XGBoostError` | A cached nfl4th booster is corrupt. |
+| `ValueError` | A model card beside a booster disagrees with the applier's fitted constants. |
+
+**Example**
+
+```python
+from sportsdataverse.nfl.nfl_fourth_down import get_2pt_wp
+out = get_2pt_wp(touchdown_states)
+print(out[["go_index", "wp_td"]].head())
+```
 
 ### get_4th_down_probs {#get_4th_down_probs}
 
@@ -44,7 +88,7 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `defteam` | String | String abbreviation for the team on defense. |
 | `home_team` | String | The home team. Note that this contains the designated home team for games which no team is playing at home such as Super Bowls or NFL International games. |
 | `away_team` | String | String abbreviation for the away team. |
-| `home` | Int64 |  |
+| `home` | Int64 | Binary indicator for whether or not the team with possession is the home team. |
 | `qtr` | Int64 | Quarter of the game (5 is overtime). |
 | `game_half` | String | String indicating which half the play is in, either Half1, Half2, or Overtime. |
 | `down` | Float64 | The down for the given play. |
@@ -57,8 +101,8 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `play_type` | String | String indicating the type of play: pass (includes sacks), run (includes scrambles), punt, field_goal, kickoff, extra_point, qb_kneel, qb_spike, no_play (timeouts and penalties), and missing for rows indicating end of play. |
 | `yards_gained` | Float64 | Numeric yards gained (or lost) by the possessing team, excluding yards gained via fumble recoveries and laterals. |
 | `desc` | String | Detailed string description for the given play. |
-| `shield_play_type` | String |  |
-| `special_teams_play_type` | String |  |
+| `shield_play_type` | String | Play type label from the NFL Shield feed, kept alongside the nflverse `play_type`. |
+| `special_teams_play_type` | String | Type of special teams play as labeled by the NFL Shield play-by-play feed. |
 | `sp` | Int64 | Binary indicator for whether or not a score occurred on the play. |
 | `pass_attempt` | Int64 | Binary indicator for if the play was a pass attempt (includes sacks). |
 | `complete_pass` | Int64 | Binary indicator for if the pass was completed. |
@@ -71,9 +115,9 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `rush_touchdown` | Int64 | Binary indicator for if the play resulted in a rushing TD. |
 | `return_touchdown` | Int64 | Binary indicator for if the play resulted in a return TD. Returns may occur on any of: interception, fumble, kickoff, punt, or blocked kicks. |
 | `field_goal_attempt` | Int64 | Binary indicator for field goal attempt. |
-| `field_goal_made` | Int64 |  |
-| `field_goal_missed` | Int64 |  |
-| `field_goal_blocked` | Int64 |  |
+| `field_goal_made` | Int64 | Binary indicator for if a field goal attempt was made. |
+| `field_goal_missed` | Int64 | Binary indicator for if a field goal attempt was missed. |
+| `field_goal_blocked` | Int64 | Binary indicator for if a field goal attempt was blocked. |
 | `extra_point_attempt` | Int64 | Binary indicator for extra point attempt. |
 | `two_point_attempt` | Int64 | Binary indicator for two point conversion attempt. |
 | `punt_attempt` | Int64 | Binary indicator for punts. |
@@ -99,26 +143,26 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `punt_out_of_bounds` | Int64 | Binary indicator for if the punt went out of bounds. |
 | `kickoff_fair_catch` | Int64 | Binary indicator for if the kickoff was caught with a fair catch. |
 | `kickoff_out_of_bounds` | Int64 | Binary indicator for if the kickoff went out of bounds. |
-| `extra_point_good` | Int64 |  |
-| `extra_point_failed` | Int64 |  |
-| `extra_point_blocked` | Int64 |  |
-| `extra_point_safety` | Int64 |  |
-| `extra_point_aborted` | Int64 |  |
-| `two_point_rush_good` | Int64 |  |
-| `two_point_rush_failed` | Int64 |  |
-| `two_point_rush_safety` | Int64 |  |
-| `two_point_pass_good` | Int64 |  |
-| `two_point_pass_failed` | Int64 |  |
-| `two_point_pass_safety` | Int64 |  |
-| `two_point_pass_reception_good` | Int64 |  |
-| `two_point_pass_reception_failed` | Int64 |  |
+| `extra_point_good` | Int64 | Binary indicator for if an extra point attempt was good. |
+| `extra_point_failed` | Int64 | Binary indicator for if an extra point attempt failed, with blocked and aborted attempts flagged separately. |
+| `extra_point_blocked` | Int64 | Binary indicator for if an extra point attempt was blocked. |
+| `extra_point_safety` | Int64 | Binary indicator for if an extra point attempt resulted in a safety. |
+| `extra_point_aborted` | Int64 | Binary indicator for if an extra point attempt was aborted. |
+| `two_point_rush_good` | Int64 | Binary indicator for if a two point conversion attempt by rush was successful. |
+| `two_point_rush_failed` | Int64 | Binary indicator for if a two point conversion attempt by rush failed. |
+| `two_point_rush_safety` | Int64 | Binary indicator for if a two point conversion attempt by rush resulted in a safety. |
+| `two_point_pass_good` | Int64 | Binary indicator for if a two point conversion attempt by pass was successful. |
+| `two_point_pass_failed` | Int64 | Binary indicator for if a two point conversion attempt by pass failed. |
+| `two_point_pass_safety` | Int64 | Binary indicator for if a two point conversion attempt by pass resulted in a safety. |
+| `two_point_pass_reception_good` | Int64 | Binary indicator for if a successful pass reception was recorded on a two point conversion attempt. |
+| `two_point_pass_reception_failed` | Int64 | Binary indicator for if a failed pass reception was recorded on a two point conversion attempt. |
 | `two_point_return` | Int64 |  |
 | `def_tackles_for_loss` | Int64 | Number of tackles for loss (TFL) for this player |
 | `def_tackles_for_loss_yards` | Int64 | Yards lost from TFLs involving this player |
-| `td_ids_touchdown` | Int64 |  |
-| `misc_yards` | Int64 |  |
-| `fumble_recovery_own_lateral_yards` | Int64 |  |
-| `fumble_recovery_opp_lateral_yards` | Int64 |  |
+| `td_ids_touchdown` | Int64 | Count of touchdown stat ids credited on the play, used to work out defensive touchdowns. |
+| `misc_yards` | Int64 | Miscellaneous yards on the play, summed from the entries for NFL stat ids 63 and 64. |
+| `fumble_recovery_own_lateral_yards` | Int64 | Yards gained on laterals after a team recovered its own fumble, summed over the play. |
+| `fumble_recovery_opp_lateral_yards` | Int64 | Yards gained on laterals after a team recovered an opponent's fumble, summed over the play. |
 | `air_yards` | Float64 | Numeric value for distance in yards perpendicular to the line of scrimmage at where the targeted receiver either caught or didn't catch the ball. |
 | `yards_after_catch` | Float64 | Numeric value for distance in yards perpendicular to the yard line where the receiver made the reception to where the play ended. |
 | `passing_yards` | Float64 | Numeric yards by the passer_player_name, including yards gained in pass plays with laterals. This should equal official passing statistics. |
@@ -267,9 +311,9 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `series` | Int64 | Starts at 1, each new first down increments, numbers shared across both teams NA: kickoffs, extra point/two point conversion attempts, non-plays, no posteam |
 | `series_result` | String | Possible values: First down, Touchdown, Opp touchdown, Field goal, Missed field goal, Safety, Turnover, Punt, Turnover on downs, QB kneel, End of half |
 | `series_success` | Int64 | 1: scored touchdown, gained enough yards for first down. |
-| `live_phase` | String |  |
-| `is_play` | Int64 |  |
-| `provisional` | Int64 |  |
+| `live_phase` | String | Game phase reported by the live feed: `PREGAME`, `INGAME`, `HALFTIME`, `FINAL` or `FINAL_OVERTIME`. |
+| `is_play` | Int64 | Binary indicator for a real play, with 0 for game start, end of quarter and end of game markers and the current-situation row. |
+| `provisional` | Int64 | Equals 1 when the live feed has not closed the play and it is in the trailing run of such plays in a game that is not final. |
 | `ep` | Float64 | Using the scoring event probabilities, the estimated expected points with respect to the possession team for the given play. |
 | `td_prob` | Float64 | Predicted probability of the posteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
 | `opp_td_prob` | Float64 | Predicted probability of the defteam scoring a TD next. 'Next' in this context means the next score in the same game half. |
@@ -298,7 +342,7 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `total_away_raw_air_epa` | Float64 | Cumulative total raw air EPA for the away team in the game so far. |
 | `total_home_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the home team in the game so far. |
 | `total_away_raw_yac_epa` | Float64 | Cumulative total raw yac EPA for the away team in the game so far. |
-| `receive_2h_ko` | Int64 |  |
+| `receive_2h_ko` | Int64 | Binary indicator for whether, in the first half, the team with possession is due to receive the second-half kickoff. |
 | `posteam_spread` | Float64 | Pregame point spread from the possession team's perspective. It is the spread line when the possession team is home and the negated spread line when it is away. |
 | `elapsed_share` | Float64 | Share of regulation time elapsed, computed as (3600 - game_seconds_remaining) / 3600, from 0 at kickoff to 1 at the end of regulation. |
 | `spread_time` | Float64 | Pregame point spread decayed over the game as spread × exp(-4 × elapsed_share); this is a time-weighted spread input to the win-probability model. |
@@ -336,26 +380,26 @@ A pandas copy of `pbp_df` with the decision columns added. Empty input returns t
 | `xyac_median_yardage` | Float64 | Median expected yards after the catch based on where the ball was caught. |
 | `xyac_success` | Float64 | Probability play earns positive EPA (relative to where play started) based on where ball was caught. |
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
-| `qbr_epa` | Float64 |  |
+| `qbr_epa` | Float64 | Quarterback expected points added (`qb_epa`) adjusted for the QBR calculation: floored at -5.0, and otherwise set to -3.5 on fumble plays. |
 | `weight` | Float64 | Official weight, in pounds |
-| `non_fumble_sack` | Boolean |  |
-| `sack_epa` | Float64 |  |
-| `pass_epa` | Float64 |  |
-| `rush_epa` | Float64 |  |
-| `pen_epa` | Float64 |  |
-| `sack_weight` | Float64 |  |
-| `pass_weight` | Float64 |  |
-| `rush_weight` | Float64 |  |
-| `pen_weight` | Float64 |  |
-| `action_play` | String |  |
+| `non_fumble_sack` | Boolean | True when the play was a sack without a fumble. |
+| `sack_epa` | Float64 | Adjusted quarterback expected points added (`qbr_epa`) on sacks without a fumble, null on all other plays. |
+| `pass_epa` | Float64 | Clamped quarterback expected points added (`qbr_epa`) assigned to the pass play family. |
+| `rush_epa` | Float64 | Clamped quarterback expected points added (`qbr_epa`) assigned to the rush play family. |
+| `pen_epa` | Float64 | Clamped quarterback expected points added (`qbr_epa`) assigned to the penalty play family. |
+| `sack_weight` | Float64 | Win probability leverage weight for sacks without a fumble, lower in low-leverage blowout situations and null on all other plays. |
+| `pass_weight` | Float64 | Win-probability leverage weight for the pass play family, used to average `pass_epa`, with blowout plays weighted lower. |
+| `rush_weight` | Float64 | Win-probability leverage weight for the rush play family, used to average `rush_epa`, with blowout plays weighted lower. |
+| `pen_weight` | Float64 | Win-probability leverage weight for the penalty play family, used to average `pen_epa`, with blowout plays weighted lower. |
+| `action_play` | String | True when the play's `qb_epa` is not zero. |
 | `home_opening_kickoff` | Float64 | 1 if the home team received the opening kickoff, 0 otherwise. |
 | `go_wp` | Float64 | Expected win probability (0-1) of going for it on fourth down. It is the probability-weighted win probability over the modeled yards-gained outcomes, and is NaN when the fourth-down or WP model is unavailable. |
 | `first_down_prob` | Float64 | Modeled probability (0-1) that going for it converts the fourth down. It is the total probability mass of gains that reach the line to gain. |
 | `wp_succeed` | Float64 | Mean win probability (0-1) over the conversion outcomes of going for it, weighted by each outcome's probability. |
 | `wp_fail` | Float64 | Mean win probability (0-1) over the failed-conversion (turnover on downs) outcomes of going for it, weighted by each outcome's probability. |
 | `fg_make_prob` | Float64 | Modeled probability (0-1) that a field goal attempted from this spot is good. |
-| `make_fg_wp` | Float64 |  |
-| `miss_fg_wp` | Float64 |  |
+| `make_fg_wp` | Float64 | Win probability for the kicking team if it attempts a field goal on the fourth down and makes it, with the opponent then receiving a kickoff. |
+| `miss_fg_wp` | Float64 | Win probability for the kicking team if it attempts a field goal on the fourth down and misses it, with the opponent then taking over at the spot. |
 | `fg_wp` | Float64 | Expected win probability (0-1) of attempting a field goal, combining the make and miss outcomes; NaN when the option is unavailable. |
 | `punt_wp` | Float64 | Expected win probability (0-1) of punting; NaN when the option is unavailable. |
 | `go_boost` | Float64 | Gain in win probability from going for it, in percentage points: 100 × (go_wp − max(fg_wp, punt_wp)), with a missing punt_wp treated as 0. |

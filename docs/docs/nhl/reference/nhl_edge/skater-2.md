@@ -74,7 +74,7 @@ Pull the EDGE top-10 skaters by skating distance.
 | `player_team_slug` | String | Player team URL-friendly slug. |
 | `player_team_team_logo_dark` | String | Player team dark-mode logo URL. |
 | `player_team_team_logo_light` | String | Player team light-mode logo URL. |
-| `distance_max_per_game_overlay_game_outcome_ot_periods` | Float64 | Number of overtime periods in the max-per-game game. |
+| `distance_max_per_game_overlay_game_outcome_ot_periods` | Int64 | Number of overtime periods in the max-per-game game. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

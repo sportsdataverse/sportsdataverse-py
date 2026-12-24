@@ -200,8 +200,8 @@ Summary.
 | `strength_id` | Int64 | Strength situation id (e.g. even strength, PP, SH). |
 | `strength_text` | String | Strength situation (e.g. "Even Strength", "Power Play"). |
 | `strength_abbreviation` | String | Abbreviated label for the strength-of-play situation at the time of the scoring event (e.g., even strength, power play). |
-| `coordinate_x` | Float64 | Coordinate x. |
-| `coordinate_y` | Float64 | Coordinate y. |
+| `coordinate_x` | Int64 | Coordinate x. |
+| `coordinate_y` | Int64 | Coordinate y. |
 | `shot_info_id` | Int64 | Shot type identifier. |
 | `shot_info_text` | String | Shot type text (e.g. "Wrist Shot"). |
 | `shot_info_abbreviation` | String | Abbreviated description of the shot type associated with a scoring event in the box score. |
@@ -611,10 +611,10 @@ Conferences.
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String | Short game name. |
-| `is_conference` | Boolean | Whether this group is a conference (vs. division). |
+| `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 |  |
-| `depth` | Int64 |  |
-| `children_count` | Int64 |  |
+| `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |
+| `children_count` | Int64 | Number of groups directly beneath this one in the hierarchy, with 0 when there are none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

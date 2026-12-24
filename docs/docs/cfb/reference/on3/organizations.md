@@ -283,7 +283,7 @@ Organizations roster.
 | `rpm` | String | Nested On3 Recruiting Prediction Machine (RPM) data for the player (stringified). |
 | `industry_comparison` | String | Nested comparison of the player's On3 rating against the industry-consensus rating (stringified). |
 | `player_key` | Int64 | On3 numeric key of the player. |
-| `player_recruitment_key` | Float64 | On3 key of the player's active recruitment record. |
+| `player_recruitment_key` | Int64 | On3 key of the player's active recruitment record. |
 | `player_first_name` | String | First name of the player. |
 | `player_last_name` | String | Last name of the player. |
 | `player_full_name` | String | Full name of the player. |
@@ -416,31 +416,31 @@ Organizations roster.
 | `rating_sport_key` | Int64 | On3 numeric key of the sport the On3 rating is in. |
 | `rating_sport_name` | String | Name of the sport the On3 rating is in (e.g. Football). |
 | `rating_sport_abbr` | String | Abbreviation of the sport the On3 rating is in. |
-| `roster_rating_key` | Float64 | On3 key of the On3 roster rating record. |
-| `roster_rating_rating` | Float64 | Numeric value of the On3 roster rating (0-100 scale). |
-| `roster_rating_stars` | Float64 | Star rating of the On3 roster rating (2-5). |
+| `roster_rating_key` | Int64 | On3 key of the On3 roster rating record. |
+| `roster_rating_rating` | Int64 | Numeric value of the On3 roster rating (0-100 scale). |
+| `roster_rating_stars` | Int64 | Star rating of the On3 roster rating (2-5). |
 | `roster_rating_national_rank` | String | National rank of the On3 roster rating. |
-| `roster_rating_position_rank` | Float64 | Position rank of the On3 roster rating. |
+| `roster_rating_position_rank` | Int64 | Position rank of the On3 roster rating. |
 | `roster_rating_state_rank` | String | State rank of the On3 roster rating. |
 | `roster_rating_position_abbr` | String | Position abbreviation the On3 roster rating was assigned at. |
 | `roster_rating_state_abbr` | String | State abbreviation the On3 roster rating was assigned in. |
 | `roster_rating_five_star_plus` | String | Five-star-plus flag on the On3 roster rating. |
 | `roster_rating_nearly_five_star_plus` | String | Near-five-star-plus flag on the On3 roster rating. |
 | `roster_rating_consensus_rating` | String | Industry-consensus numeric rating paired with the On3 roster rating (0-100 scale). |
-| `roster_rating_consensus_stars` | Float64 | Industry-consensus star rating paired with the On3 roster rating (2-5). |
+| `roster_rating_consensus_stars` | Int64 | Industry-consensus star rating paired with the On3 roster rating (2-5). |
 | `roster_rating_consensus_national_rank` | String | Industry-consensus national rank paired with the On3 roster rating. |
 | `roster_rating_consensus_position_rank` | String | Industry-consensus position rank paired with the On3 roster rating. |
 | `roster_rating_consensus_state_rank` | String | Industry-consensus state rank paired with the On3 roster rating. |
-| `roster_rating_year` | Float64 | Ranking cycle year of the On3 roster rating. |
-| `roster_rating_sport_key` | Float64 | On3 numeric key of the sport the On3 roster rating is in. |
+| `roster_rating_year` | Int64 | Ranking cycle year of the On3 roster rating. |
+| `roster_rating_sport_key` | Int64 | On3 numeric key of the sport the On3 roster rating is in. |
 | `roster_rating_sport_name` | String | Name of the sport the On3 roster rating is in (e.g. Football). |
 | `roster_rating_sport_abbr` | String | Abbreviation of the sport the On3 roster rating is in. |
 | `roster_rating` | String | Nested On3 roster rating object for the player (stringified). |
-| `nil_value_key` | Float64 | On3 key of the player's NIL valuation record. |
+| `nil_value_key` | Int64 | On3 key of the player's NIL valuation record. |
 | `nil_value_nil_status` | String | Status of the NIL valuation (e.g. Normal). |
-| `nil_value_total_value` | Float64 | The NIL valuation in US dollars. |
-| `nil_value_rank` | Float64 | Overall rank of the NIL valuation across On3's NIL 100. |
-| `nil_value_group_rank` | Float64 | Rank of the NIL valuation within its group (sport or position). |
+| `nil_value_total_value` | Int64 | The NIL valuation in US dollars. |
+| `nil_value_rank` | Int64 | Overall rank of the NIL valuation across On3's NIL 100. |
+| `nil_value_group_rank` | Int64 | Rank of the NIL valuation within its group (sport or position). |
 | `nil_value_whisper` | String | On3 whisper valuation (reported deal value) behind the NIL valuation, in US dollars. |
 | `status_type` | String | Type of the recruiting status (e.g. Committed, Signed, Enrolled, None). |
 | `status_date` | String | Date the recruiting status took effect (ISO timestamp string). |
@@ -449,7 +449,7 @@ Organizations roster.
 | `status_decommitted_asset` | String | Nested asset of the program decommitted from (the recruiting status; usually null). |
 | `status_transfer_entered` | String | Date the player entered the transfer portal (the recruiting status; null when never entered). |
 | `status_transfer_withdrawn` | String | Date the player withdrew from the transfer portal (the recruiting status; null when never withdrawn). |
-| `status_recruitment_year` | Float64 | Recruiting-cycle year the recruiting status belongs to. |
+| `status_recruitment_year` | Int64 | Recruiting-cycle year the recruiting status belongs to. |
 | `status_short_term_signee` | String | Short-term-signee flag of the recruiting status (null when not applicable). |
 | `status_transfer` | String | Transfer flag of the recruiting status (null when not applicable). |
 | `status_draft` | String | Draft flag of the recruiting status (null when not applicable). |

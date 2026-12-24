@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1230,
+      "value": 1235,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1187,
+      "value": 1192,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -422,6 +422,7 @@
       "sportsdataverse/_common/__init__.py",
       "sportsdataverse/_common/basketball_season_stats.py",
       "sportsdataverse/_common/coach_seasons.py",
+      "sportsdataverse/_common/espn_college_shots.py",
       "sportsdataverse/_common/espn_scoreboard.py",
       "sportsdataverse/_common/factor_points.py",
       "sportsdataverse/_common/factor_rapm.py",
@@ -640,6 +641,7 @@
       "sportsdataverse/cfb/_end_state.py",
       "sportsdataverse/cfb/_epa.py",
       "sportsdataverse/cfb/_ncaa_game.py",
+      "sportsdataverse/cfb/_play_labels.py",
       "sportsdataverse/cfb/_play_prep.py",
       "sportsdataverse/cfb/_refiled_plays.py",
       "sportsdataverse/cfb/_scores.py",
@@ -750,6 +752,7 @@
       "sportsdataverse/find.py",
       "sportsdataverse/football/__init__.py",
       "sportsdataverse/football/_nfl_usage_yards.py",
+      "sportsdataverse/football/_play_categories.py",
       "sportsdataverse/football/_qbr.py",
       "sportsdataverse/football/_usage_split.py",
       "sportsdataverse/football/aaf/__init__.py",
@@ -989,6 +992,7 @@
       "sportsdataverse/mbb/torvik_runtime.py",
       "sportsdataverse/mbb/torvik_timemachine.py",
       "sportsdataverse/mlb/__init__.py",
+      "sportsdataverse/mlb/_game_type.py",
       "sportsdataverse/mlb/_savant_eras.py",
       "sportsdataverse/mlb/_win_expectancy_model.py",
       "sportsdataverse/mlb/mlb_api_extra.py",
@@ -1318,6 +1322,7 @@
       "sportsdataverse/providers/yahoo/__init__.py",
       "sportsdataverse/providers/yahoo/yahoo_shangrila_parsers.py",
       "sportsdataverse/providers/yahoo/yahoo_shangrila_runtime.py",
+      "sportsdataverse/providers/yahoo/yahoo_tennis_parsers.py",
       "sportsdataverse/pwhl/__init__.py",
       "sportsdataverse/pwhl/_impact_contract.py",
       "sportsdataverse/pwhl/pwhl_analytics.py",
@@ -1635,7 +1640,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,230 explicit mypy targets, including 1,187 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,235 explicit mypy targets, including 1,192 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

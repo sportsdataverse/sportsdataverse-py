@@ -134,7 +134,7 @@ columns:
   type: character
   description: ''
 - name: matchup_post_on_first_id
-  type: double
+  type: integer
   description: ''
 - name: matchup_post_on_first_full_name
   type: character
@@ -164,7 +164,7 @@ columns:
   type: double
   description: ''
 - name: matchup_post_on_second_id
-  type: double
+  type: integer
   description: ''
 - name: matchup_post_on_second_full_name
   type: character
@@ -173,7 +173,7 @@ columns:
   type: character
   description: ''
 - name: matchup_post_on_third_id
-  type: double
+  type: integer
   description: ''
 - name: matchup_post_on_third_full_name
   type: character
@@ -191,5 +191,5 @@ columns:
   type: character
   description: ''
 - name: review_details_challenge_team_id
-  type: double
+  type: integer
   description: ''

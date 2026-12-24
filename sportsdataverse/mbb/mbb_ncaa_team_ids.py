@@ -30,6 +30,8 @@ from typing import TYPE_CHECKING, Dict, Iterable, Optional, Sequence, Union
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+
 if TYPE_CHECKING:  # pragma: no cover
     import pandas as pd
 
@@ -104,7 +106,7 @@ def ncaa_mbb_team_ids(*, return_as_pandas: bool = False) -> Union[pl.DataFrame, 
     .. _hoopR: https://hoopR.sportsdataverse.org
     """
     df = _ncaa_bb_team_ids("mbb")
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def resolve_ncaa_team_id(team: str, season: str, league: str = "mbb") -> Optional[int]:

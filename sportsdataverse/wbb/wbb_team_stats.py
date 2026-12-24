@@ -33,7 +33,7 @@ from typing import Any, Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download
 from sportsdataverse import errors as _errors
 
@@ -282,7 +282,7 @@ def _espn_basketball_team_stats(
             out["Other"] = pl.concat(leftovers, how="vertical")
 
     if return_as_pandas:
-        return {k: v.to_pandas() for k, v in out.items()}
+        return {k: _as_pandas(v) for k, v in out.items()}
     return out
 
 

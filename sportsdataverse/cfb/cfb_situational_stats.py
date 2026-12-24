@@ -115,6 +115,82 @@ def _points(df: pl.DataFrame) -> int:
     return int(df["pos_score_pts"].fill_null(0).sum()) if df.height else 0
 
 
+# fail-open contract: every column this module touches must be present
+# up front, so a partially-enriched frame returns None instead of raising
+# ColumnNotFoundError deep inside a section
+_REQUIRED_COLUMNS = {
+    "EPA",
+    "EPA_explosive",
+    "EPA_penalty",
+    "EPA_success",
+    "TFL",
+    "air_yards",
+    "completion",
+    "cpoe",
+    "distance",
+    "down",
+    "drive.id",
+    "fg_attempt",
+    "fg_made",
+    "firstD_by_penalty",
+    "first_down_created",
+    "fourth_down_recommendation",
+    "fumble_lost",
+    "fumble_vec",
+    "game_play_number",
+    "go_boost",
+    "goal_to_go",
+    "havoc",
+    "int",
+    "int_turnover",
+    "is_def_pos_team_turnover",
+    "is_pos_team_turnover",
+    "is_st_turnover",
+    "is_turnover",
+    "kicking_team",
+    "kickoff_play",
+    "line_yards",
+    "middle_8",
+    "open_field_yards",
+    "opportunity_run",
+    "pass",
+    "pass_breakup",
+    "pass_oe",
+    "penalty_1st_conv",
+    "penalty_declined",
+    "penalty_flag",
+    "penalty_offset",
+    "penalty_team_id",
+    "period",
+    "pos_score_diff",
+    "pos_score_pts",
+    "pos_team",
+    "power_rush_attempt",
+    "power_rush_success",
+    "punt_play",
+    "rush",
+    "rz_play",
+    "sack",
+    "scoring_opp",
+    "scrimmage_play",
+    "second_level_yards",
+    "short_rush_attempt",
+    "short_rush_success",
+    "start.adj_TimeSecsRem",
+    "start.yardsToEndzone.touchback",
+    "statYardage",
+    "stuffed_run",
+    "text",
+    "touchdown",
+    "turnover_team",
+    "under_2",
+    "xp_attempt",
+    "yards_after_catch",
+    "yds_penalty",
+    "def_fumble_lost",
+}
+
+
 def create_situational_stats(
     frame: pl.DataFrame,
     home_id: str | int,
@@ -151,81 +227,7 @@ def create_situational_stats(
     """
     if not isinstance(frame, pl.DataFrame) or frame.height == 0:
         return None
-    # fail-open contract: every column this module touches must be present
-    # up front, so a partially-enriched frame returns None instead of raising
-    # ColumnNotFoundError deep inside a section
-    needed = {
-        "EPA",
-        "EPA_explosive",
-        "EPA_penalty",
-        "EPA_success",
-        "TFL",
-        "air_yards",
-        "completion",
-        "cpoe",
-        "distance",
-        "down",
-        "drive.id",
-        "fg_attempt",
-        "fg_made",
-        "firstD_by_penalty",
-        "first_down_created",
-        "fourth_down_recommendation",
-        "fumble_lost",
-        "fumble_vec",
-        "game_play_number",
-        "go_boost",
-        "goal_to_go",
-        "havoc",
-        "int",
-        "int_turnover",
-        "is_def_pos_team_turnover",
-        "is_pos_team_turnover",
-        "is_st_turnover",
-        "is_turnover",
-        "kicking_team",
-        "kickoff_play",
-        "line_yards",
-        "middle_8",
-        "open_field_yards",
-        "opportunity_run",
-        "pass",
-        "pass_breakup",
-        "pass_oe",
-        "penalty_1st_conv",
-        "penalty_declined",
-        "penalty_flag",
-        "penalty_offset",
-        "penalty_team_id",
-        "period",
-        "pos_score_diff",
-        "pos_score_pts",
-        "pos_team",
-        "power_rush_attempt",
-        "power_rush_success",
-        "punt_play",
-        "rush",
-        "rz_play",
-        "sack",
-        "scoring_opp",
-        "scrimmage_play",
-        "second_level_yards",
-        "short_rush_attempt",
-        "short_rush_success",
-        "start.adj_TimeSecsRem",
-        "start.yardsToEndzone.touchback",
-        "statYardage",
-        "stuffed_run",
-        "text",
-        "touchdown",
-        "turnover_team",
-        "under_2",
-        "xp_attempt",
-        "yards_after_catch",
-        "yds_penalty",
-        "def_fumble_lost",
-    }
-    if not needed.issubset(set(frame.columns)):
+    if not _REQUIRED_COLUMNS.issubset(set(frame.columns)):
         return None
 
     # read before the window cut: the rule compares each penalty with the next row
@@ -268,317 +270,328 @@ def create_situational_stats(
             m8 = mine.filter(_TRUE("middle_8"))
             t["middle_8"] = {**_grp(m8), "points": _points(m8)}
 
-        # --- red zone / finishing drives (trips need drive identity; plays
-        # are already attributed by pos_team, so drive.id is safe HERE) ------
-        rz = mine.filter(_TRUE("rz_play"))
-        rz_trips = rz["drive.id"].n_unique() if rz.height else 0
-        rz_tds = rz.filter(_TRUE("touchdown"))["drive.id"].n_unique() if rz.height else 0
-        rz_fgs = rz.filter(_TRUE("fg_made"))["drive.id"].n_unique() if rz.height else 0
-        t["red_zone"] = {
-            **_grp(rz),
-            "trips": rz_trips,
-            "td_trips": rz_tds,
-            "fg_trips": rz_fgs,
-            "points": _points(rz),
-            "points_per_trip": _num(_points(rz) / rz_trips, 2) if rz_trips else None,
-        }
-        g2g = mine.filter(_TRUE("goal_to_go"))
-        t["goal_to_go"] = {
-            **_grp(g2g),
-            "tds": int(g2g.filter(_TRUE("touchdown")).height),
-        }
-        so = mine.filter(_TRUE("scoring_opp"))
-        so_trips = so["drive.id"].n_unique() if so.height else 0
-        t["finishing_drives"] = {
-            **_grp(so),
-            "trips": so_trips,
-            "points": _points(so),
-            "points_per_trip": _num(_points(so) / so_trips, 2) if so_trips else None,
-        }
-
-        # --- down-by-down with distance tendencies --------------------------
-        downs = {}
-        for down in (1, 2, 3, 4):
-            dd = mine.filter(pl.col("down") == down)
-            d_rush = dd.filter(_TRUE("rush"))
-            d_pass = dd.filter(_TRUE("pass") & (_TRUE("sack") == False))  # noqa: E712
-            entry = {
-                **_grp(dd),
-                "avg_distance": _num(dd["distance"].mean(), 1) if dd.height else None,
-                "yards_per_play": _num(dd["statYardage"].mean(), 1) if dd.height else None,
-                "rush": {
-                    "att": d_rush.height,
-                    "yards": int(d_rush["statYardage"].fill_null(0).sum()),
-                },
-                "pass": {
-                    "att": d_pass.height,
-                    "comp": d_pass.filter(_TRUE("completion")).height,
-                    "yards": int(d_pass["statYardage"].fill_null(0).sum()),
-                },
-                "pass_rate": _num(dd.select(_TRUE("pass").mean()).item()) if dd.height else None,
-                "pass_rate_over_expected": _num(dd["pass_oe"].mean()) if dd.height else None,
-            }
-            if down in (3, 4):
-                conv_df = dd.filter(_TRUE("first_down_created") | _TRUE("touchdown"))
-                entry["conversions"] = {"made": conv_df.height, "att": dd.height}
-                # how conversions happened: through the air, on the ground,
-                # or gifted by penalty (the game-book attribution)
-                entry["conversions_by"] = {
-                    "rush": conv_df.filter(_TRUE("rush")).height,
-                    "pass": conv_df.filter(_TRUE("pass")).height,
-                    "penalty": dd.filter(_TRUE("firstD_by_penalty")).height,
-                }
-                buckets = {}
-                for name, lo, hi in (
-                    ("short", 0, 3),
-                    ("medium", 4, 6),
-                    ("long", 7, 99),
-                ):
-                    bb = dd.filter(pl.col("distance").is_between(lo, hi))
-                    made = bb.filter(_TRUE("first_down_created") | _TRUE("touchdown")).height
-                    buckets[name] = {"made": made, "att": bb.height}
-                entry["by_distance"] = buckets
-            downs[f"down_{down}"] = entry
-        t["downs"] = downs
-
-        # --- rushing quality ------------------------------------------------
-        rushes = mine.filter(_TRUE("rush"))
-        opp_att = int(rushes.select(_TRUE("opportunity_run").sum()).item()) if rushes.height else 0
+        t["red_zone"] = _drive_summary(mine.filter(_TRUE("rz_play")), red_zone=True)
+        goal = mine.filter(_TRUE("goal_to_go"))
+        t["goal_to_go"] = {**_grp(goal), "tds": goal.filter(_TRUE("touchdown")).height}
+        t["finishing_drives"] = _drive_summary(mine.filter(_TRUE("scoring_opp")))
+        t["downs"] = _downs(mine)
         sacks = mine.filter(_TRUE("sack"))
         sack_yds = int(sacks["statYardage"].fill_null(0).sum())
-        rush_yds = int(rushes["statYardage"].fill_null(0).sum())
-        t["rushing_quality"] = {
-            **_grp(rushes),
-            "attempts": rushes.height,
-            "yards": rush_yds,
-            # sack-adjusted by construction: the rush flag never covers sacks
-            "yards_per_rush": _num(rushes["statYardage"].mean(), 1),
-            # official NCAA team rushing folds sacks in
-            "yards_per_rush_with_sacks": _num((rush_yds + sack_yds) / (rushes.height + sacks.height), 1)
-            if rushes.height + sacks.height
-            else None,
-            "line_yards_per_rush": _num(rushes["line_yards"].mean(), 2),
-            "second_level_per_rush": _num(rushes["second_level_yards"].mean(), 2),
-            "open_field_per_rush": _num(rushes["open_field_yards"].mean(), 2),
-            "stuff_rate": _num(rushes.select(_TRUE("stuffed_run").mean()).item()) if rushes.height else None,
-            "opportunity_rate": _num(opp_att / rushes.height) if rushes.height else None,
-            "power": {
-                "made": int(mine.select(_TRUE("power_rush_success").sum()).item()),
-                "att": int(mine.select(_TRUE("power_rush_attempt").sum()).item()),
-            },
-            "short_yardage": {
-                "made": int(mine.select(_TRUE("short_rush_success").sum()).item()),
-                "att": int(mine.select(_TRUE("short_rush_attempt").sum()).item()),
-            },
-        }
-
-        # --- passing profile (air_yards buckets; pass_depth is empty before 2025 Week 9) ----
-        passes = mine.filter(_TRUE("pass") & (_TRUE("sack") == False))  # noqa: E712
-        comps = passes.filter(_TRUE("completion"))
-        depth = {}
-        for name, lo, hi in (
-            ("behind_los", -99, -1),
-            ("short", 0, 9),
-            ("medium", 10, 19),
-            ("deep", 20, 99),
-        ):
-            bb = passes.filter(pl.col("air_yards").is_between(lo, hi))
-            depth[name] = {
-                **_grp(bb),
-                "completions": bb.filter(_TRUE("completion")).height,
-            }
-        t["passing_profile"] = {
-            "attempts": passes.height,
-            "dropbacks": int(mine.select(_TRUE("pass").sum()).item()),
-            "sacks_taken": {"count": sacks.height, "yards_lost": -sack_yds},
-            "yards_per_attempt": _num(passes["statYardage"].mean(), 1),
-            "yards_per_completion": _num(comps["statYardage"].mean(), 1),
-            "air_yards_per_att": _num(passes["air_yards"].mean(), 2),
-            "yac_per_completion": _num(comps["yards_after_catch"].mean(), 2),
-            "cpoe": _num(passes["cpoe"].mean()),
-            "by_depth": depth,
-        }
-
-        # --- big plays: pass of 15+ / rush of 10+ ---------------------------
-        bp_pass = mine.filter(_TRUE("pass") & (pl.col("statYardage") >= 15))
-        bp_rush = mine.filter(_TRUE("rush") & (pl.col("statYardage") >= 10))
-
-        def _bp(df: pl.DataFrame) -> dict:
-            return {
-                **_grp(df),
-                "yards": int(df["statYardage"].fill_null(0).sum()),
-                "long": int(df["statYardage"].max()) if df.height else None,
-                "touchdowns": df.filter(_TRUE("touchdown")).height,
-            }
-
-        t["big_plays"] = {
-            **_grp(pl.concat([bp_pass, bp_rush], how="vertical_relaxed")),
-            "yards": int(bp_pass["statYardage"].fill_null(0).sum() + bp_rush["statYardage"].fill_null(0).sum()),
-            "touchdowns": bp_pass.filter(_TRUE("touchdown")).height + bp_rush.filter(_TRUE("touchdown")).height,
-            "pass": _bp(bp_pass),
-            "rush": _bp(bp_rush),
-        }
-
-        # --- 4th-down decision report ---------------------------------------
-        fourth = mine.filter((pl.col("down") == 4) & pl.col("fourth_down_recommendation").is_not_null())
-        went = fourth.filter(
-            _TRUE("scrimmage_play")
-            & (_TRUE("punt_play") == False)
-            & (_TRUE("fg_attempt") == False)
-            & (_TRUE("xp_attempt") == False)
-        )  # noqa: E712
-        agree = 0
-        forgone = 0.0
-        for r in fourth.select(["fourth_down_recommendation", "punt_play", "fg_attempt", "go_boost"]).to_dicts():
-            actual = "punt" if r.get("punt_play") else "field_goal" if r.get("fg_attempt") else "go"
-            if actual == r["fourth_down_recommendation"]:
-                agree += 1
-            elif r["fourth_down_recommendation"] == "go" and (r.get("go_boost") or 0) > 0:
-                forgone += r["go_boost"]
-        t["fourth_down_decisions"] = {
-            "decisions": fourth.height,
-            "went_for_it": went.height,
-            "agreed_with_model": agree,
-            "agreement_rate": _num(agree / fourth.height) if fourth.height else None,
-            "go_wp_forgone": _num(forgone, 2),
-        }
-
-        # --- score-state splits ---------------------------------------------
-        states = {}
-        for name, expr in (
-            ("leading", pl.col("_snap_score_diff") > 0),
-            ("tied", pl.col("_snap_score_diff") == 0),
-            ("trailing", pl.col("_snap_score_diff") < 0),
-        ):
-            ss = mine.filter(expr)
-            states[name] = {
-                **_grp(ss),
-                "pass_rate": _num(ss.select(_TRUE("pass").mean()).item()) if ss.height else None,
-            }
-        t["score_state"] = states
-
-        # --- penalties, situational -----------------------------------------
-        my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
-
-        def _pen_leaf(df: pl.DataFrame) -> dict:
-            return {
-                "n": df.height,
-                "yards": int(df["yds_penalty"].cast(pl.Float64, strict=False).fill_null(0).abs().sum())
-                if df.height
-                else 0,
-                "auto_first": int(df.select(_TRUE("penalty_1st_conv").sum()).item()) if df.height else 0,
-                "epa_swing": _num(df["EPA_penalty"].fill_null(0).sum(), 2) if df.height else 0.0,
-            }
-
-        t["penalties_situational"] = {
-            "accepted": my_pens.height,
-            "drive_extending_committed": int(my_pens.select(_TRUE("penalty_1st_conv").sum()).item()),
-            "epa_swing": _num(my_pens["EPA_penalty"].fill_null(0).sum(), 2),
-            "by_quarter": {int(k): int(v) for k, v in my_pens.group_by("period").len().iter_rows() if k is not None},
-            "by_unit": _by_unit(_unit_of(my_pens, tid), _pen_leaf),
-        }
-
-        # --- havoc created (defense = opponent offensive snaps) -------------
-        faced = opp_off
-        t["havoc_created"] = {
-            "rate": _num(faced.select(_TRUE("havoc").mean()).item()) if faced.height else None,
-            "front_seven": int(faced.select(_TRUE("TFL").sum()).item()),
-            "secondary": int(faced.select((_TRUE("pass_breakup") | _TRUE("int")).sum()).item()),
-        }
-
-        # --- turnovers -------------------------------------------------------
-        my_tos = mine.filter(_TRUE("is_pos_team_turnover"))
-        my_fumbles = mine.filter(_TRUE("fumble_vec"))
-        # every turnover this team is charged with, whichever unit lost it:
-        # a giveaway on offense, a fumble back after a takeaway, or a muff on
-        # a return. `turnover_team` is the pipeline's single answer to "who".
-        all_tos = frame.filter(_TRUE("is_turnover") & (pl.col("turnover_team").cast(pl.Utf8) == tid))
-
-        def _to_leaf(df: pl.DataFrame) -> dict:
-            return {
-                "n": df.height,
-                "interceptions": int(df.select(_TRUE("int_turnover").sum()).item()) if df.height else 0,
-                "fumbles_lost": int(df.select((_TRUE("fumble_lost") | _TRUE("def_fumble_lost")).sum()).item())
-                if df.height
-                else 0,
-                "epa_swing": _num(df["EPA"].fill_null(0).sum(), 2) if df.height else 0.0,
-            }
-
-        t["turnovers"] = {
-            "committed": my_tos.height,
-            "epa_swing": _num(my_tos["EPA"].fill_null(0).sum(), 2),
-            "fumbles": my_fumbles.height,
-            # fumble_lost is "either side lost it"; the offense's own losses exclude the defense's
-            "fumbles_lost": int(mine.select((_TRUE("fumble_lost") & ~_TRUE("def_fumble_lost")).sum()).item()),
-            "by_unit": _by_unit(_unit_of(all_tos, tid), _to_leaf),
-        }
-
-        # --- field-zone success ---------------------------------------------
-        zones = {}
-        for name, lo, hi in (
-            ("backed_up", 81, 100),
-            ("own_side", 51, 80),
-            ("plus_territory", 21, 50),
-            ("red_zone", 0, 20),
-        ):
-            zz = (
-                mine.filter(pl.col("start.yardsToEndzone.touchback").is_between(lo, hi))
-                if "start.yardsToEndzone.touchback" in mine.columns
-                else mine.head(0)
-            )
-            zones[name] = _grp(zz)
-        t["field_zones"] = zones
-
-        # --- pace (derived): within-drive clock deltas ----------------------
-        secs = []
-        if mine.height > 1:
-            ordered = (
-                mine.sort("game_play_number")
-                .select(["drive.id", "period", "start.adj_TimeSecsRem", "_snap_score_diff"])
-                .to_dicts()
-            )
-            for i in range(len(ordered) - 1):
-                a, b = ordered[i], ordered[i + 1]
-                if a["drive.id"] == b["drive.id"] and a["period"] == b["period"]:
-                    dt = (a["start.adj_TimeSecsRem"] or 0) - (b["start.adj_TimeSecsRem"] or 0)
-                    if 0 < dt <= 60:
-                        secs.append((dt, a["period"], a["_snap_score_diff"] or 0))
-
-        def pace(rows: list[tuple]) -> float | None:
-            return _num(sum(r[0] for r in rows) / len(rows), 1) if rows else None
-
-        t["pace"] = {
-            "seconds_per_play": pace(secs),
-            "first_half": pace([r for r in secs if r[1] <= 2]),
-            "second_half": pace([r for r in secs if r[1] > 2]),
-            "leading": pace([r for r in secs if r[2] > 0]),
-            "trailing": pace([r for r in secs if r[2] < 0]),
-        }
-        # The half split is only a split when the window straddles halftime. On
-        # a single-quarter window one side IS the window and the other is empty,
-        # so drop both rather than ship a permanently-null pair. The full-game
-        # build keeps both keys whatever the data, so its shape never moves.
-        if window_expr is not None and not _spans_halves:
-            t["pace"].pop("first_half", None)
-            t["pace"].pop("second_half", None)
-
-        # --- garbage-time filter (derived): the spice-level heuristic -------
-        margin = pl.col("_snap_score_diff").fill_null(0).abs()
-        garbage = (
-            ((pl.col("period") == 2) & (margin > 38))
-            | ((pl.col("period") == 3) & (margin > 28))
-            | ((pl.col("period") >= 4) & (margin > 22))
-        )
-        t["non_garbage"] = _grp(mine.filter(~garbage))
-
-        # pace, non_garbage and fourth_down_decisions all read `mine`, which the
-        # window already filtered at the top of this function, and none of them
-        # reaches outside the slice: pace only measures deltas WITHIN a drive and
-        # period, the garbage mask is a per-play test on period and margin, and
-        # the fourth-down columns are per-play model output. They are therefore
-        # correct per window and ship on a windowed build too. Only two_minute
-        # and middle_8 stay full-game-only (skipped above): both intersect a
-        # window rather than describing one, and middle-8-inside-Q1 is empty.
-
+        t["rushing_quality"] = _rushing_quality(mine, sacks.height, sack_yds)
+        t["passing_profile"] = _passing_profile(mine, sacks.height, sack_yds)
+        t["big_plays"] = _big_plays(mine)
+        t["fourth_down_decisions"] = _fourth_down_decisions(mine)
+        t["score_state"] = _score_state(mine)
+        t["penalties_situational"] = _penalties_situational(pens, tid)
+        t["havoc_created"] = _havoc_created(opp_off)
+        t["turnovers"] = _turnovers(mine, frame, tid)
+        t["field_zones"] = _field_zones(mine)
+        t["pace"] = _pace(mine, split_halves=window_expr is None or _spans_halves)
+        t["non_garbage"] = _non_garbage(mine)
         out[tid] = t
     return {"teams": out}
+
+
+def _drive_summary(plays: pl.DataFrame, *, red_zone: bool = False) -> dict:
+    """One trip per distinct drive on qualifying scrimmage plays within this team's window.
+
+    Several qualifying plays on the same drive contribute points but only
+    one trip. With no trips the rate is undefined, even when points are zero.
+    """
+    trips = plays["drive.id"].n_unique()
+    points = _points(plays)
+    summary = {**_grp(plays), "trips": trips}
+    if red_zone:
+        summary["td_trips"] = plays.filter(_TRUE("touchdown"))["drive.id"].n_unique()
+        summary["fg_trips"] = plays.filter(_TRUE("fg_made"))["drive.id"].n_unique()
+    summary["points"] = points
+    summary["points_per_trip"] = _num(points / trips, 2) if trips else None
+    return summary
+
+
+def _downs(mine: pl.DataFrame) -> dict:
+    """Count conversion attempts on all scrimmage snaps of the stated down, including sacks."""
+    downs = {}
+    for down in (1, 2, 3, 4):
+        dd = mine.filter(pl.col("down") == down)
+        d_rush = dd.filter(_TRUE("rush"))
+        d_pass = dd.filter(_TRUE("pass") & (_TRUE("sack") == False))  # noqa: E712
+        entry = {
+            **_grp(dd),
+            "avg_distance": _num(dd["distance"].mean(), 1) if dd.height else None,
+            "yards_per_play": _num(dd["statYardage"].mean(), 1) if dd.height else None,
+            "rush": {
+                "att": d_rush.height,
+                "yards": int(d_rush["statYardage"].fill_null(0).sum()),
+            },
+            "pass": {
+                "att": d_pass.height,
+                "comp": d_pass.filter(_TRUE("completion")).height,
+                "yards": int(d_pass["statYardage"].fill_null(0).sum()),
+            },
+            "pass_rate": _num(dd.select(_TRUE("pass").mean()).item()) if dd.height else None,
+            "pass_rate_over_expected": _num(dd["pass_oe"].mean()) if dd.height else None,
+        }
+        if down in (3, 4):
+            conv_df = dd.filter(_TRUE("first_down_created") | _TRUE("touchdown"))
+            entry["conversions"] = {"made": conv_df.height, "att": dd.height}
+            # how conversions happened: through the air, on the ground,
+            # or gifted by penalty (the game-book attribution)
+            entry["conversions_by"] = {
+                "rush": conv_df.filter(_TRUE("rush")).height,
+                "pass": conv_df.filter(_TRUE("pass")).height,
+                "penalty": dd.filter(_TRUE("firstD_by_penalty")).height,
+            }
+            buckets = {}
+            for name, lo, hi in (
+                ("short", 0, 3),
+                ("medium", 4, 6),
+                ("long", 7, 99),
+            ):
+                bb = dd.filter(pl.col("distance").is_between(lo, hi))
+                made = bb.filter(_TRUE("first_down_created") | _TRUE("touchdown")).height
+                buckets[name] = {"made": made, "att": bb.height}
+            entry["by_distance"] = buckets
+        downs[f"down_{down}"] = entry
+    return downs
+
+
+def _rushing_quality(mine: pl.DataFrame, sack_count: int, sack_yds: int) -> dict:
+    rushes = mine.filter(_TRUE("rush"))
+    opp_att = int(rushes.select(_TRUE("opportunity_run").sum()).item()) if rushes.height else 0
+    rush_yds = int(rushes["statYardage"].fill_null(0).sum())
+    return {
+        **_grp(rushes),
+        "attempts": rushes.height,
+        "yards": rush_yds,
+        # sack-adjusted by construction: the rush flag never covers sacks
+        "yards_per_rush": _num(rushes["statYardage"].mean(), 1),
+        # official NCAA team rushing folds sacks in
+        "yards_per_rush_with_sacks": _num((rush_yds + sack_yds) / (rushes.height + sack_count), 1)
+        if rushes.height + sack_count
+        else None,
+        "line_yards_per_rush": _num(rushes["line_yards"].mean(), 2),
+        "second_level_per_rush": _num(rushes["second_level_yards"].mean(), 2),
+        "open_field_per_rush": _num(rushes["open_field_yards"].mean(), 2),
+        "stuff_rate": _num(rushes.select(_TRUE("stuffed_run").mean()).item()) if rushes.height else None,
+        "opportunity_rate": _num(opp_att / rushes.height) if rushes.height else None,
+        "power": {
+            "made": int(mine.select(_TRUE("power_rush_success").sum()).item()),
+            "att": int(mine.select(_TRUE("power_rush_attempt").sum()).item()),
+        },
+        "short_yardage": {
+            "made": int(mine.select(_TRUE("short_rush_success").sum()).item()),
+            "att": int(mine.select(_TRUE("short_rush_attempt").sum()).item()),
+        },
+    }
+
+
+def _passing_profile(mine: pl.DataFrame, sack_count: int, sack_yds: int) -> dict:
+    # --- passing profile (air_yards buckets; pass_depth is empty before 2025 Week 9) ----
+    passes = mine.filter(_TRUE("pass") & (_TRUE("sack") == False))  # noqa: E712
+    comps = passes.filter(_TRUE("completion"))
+    depth = {}
+    for name, lo, hi in (
+        ("behind_los", -99, -1),
+        ("short", 0, 9),
+        ("medium", 10, 19),
+        ("deep", 20, 99),
+    ):
+        bb = passes.filter(pl.col("air_yards").is_between(lo, hi))
+        depth[name] = {
+            **_grp(bb),
+            "completions": bb.filter(_TRUE("completion")).height,
+        }
+    return {
+        "attempts": passes.height,
+        "dropbacks": int(mine.select(_TRUE("pass").sum()).item()),
+        "sacks_taken": {"count": sack_count, "yards_lost": -sack_yds},
+        "yards_per_attempt": _num(passes["statYardage"].mean(), 1),
+        "yards_per_completion": _num(comps["statYardage"].mean(), 1),
+        "air_yards_per_att": _num(passes["air_yards"].mean(), 2),
+        "yac_per_completion": _num(comps["yards_after_catch"].mean(), 2),
+        "cpoe": _num(passes["cpoe"].mean()),
+        "by_depth": depth,
+    }
+
+
+def _big_plays(mine: pl.DataFrame) -> dict:
+    # --- big plays: pass of 15+ / rush of 10+ ---------------------------
+    bp_pass = mine.filter(_TRUE("pass") & (pl.col("statYardage") >= 15))
+    bp_rush = mine.filter(_TRUE("rush") & (pl.col("statYardage") >= 10))
+
+    def _bp(df: pl.DataFrame) -> dict:
+        return {
+            **_grp(df),
+            "yards": int(df["statYardage"].fill_null(0).sum()),
+            "long": int(df["statYardage"].max()) if df.height else None,
+            "touchdowns": df.filter(_TRUE("touchdown")).height,
+        }
+
+    return {
+        **_grp(pl.concat([bp_pass, bp_rush], how="vertical_relaxed")),
+        "yards": int(bp_pass["statYardage"].fill_null(0).sum() + bp_rush["statYardage"].fill_null(0).sum()),
+        "touchdowns": bp_pass.filter(_TRUE("touchdown")).height + bp_rush.filter(_TRUE("touchdown")).height,
+        "pass": _bp(bp_pass),
+        "rush": _bp(bp_rush),
+    }
+
+
+def _fourth_down_decisions(mine: pl.DataFrame) -> dict:
+    fourth = mine.filter((pl.col("down") == 4) & pl.col("fourth_down_recommendation").is_not_null())
+    went = fourth.filter(
+        _TRUE("scrimmage_play")
+        & (_TRUE("punt_play") == False)
+        & (_TRUE("fg_attempt") == False)
+        & (_TRUE("xp_attempt") == False)
+    )  # noqa: E712
+    agree = 0
+    forgone = 0.0
+    for r in fourth.select(["fourth_down_recommendation", "punt_play", "fg_attempt", "go_boost"]).to_dicts():
+        actual = "punt" if r.get("punt_play") else "field_goal" if r.get("fg_attempt") else "go"
+        if actual == r["fourth_down_recommendation"]:
+            agree += 1
+        elif r["fourth_down_recommendation"] == "go" and (r.get("go_boost") or 0) > 0:
+            forgone += r["go_boost"]
+    return {
+        "decisions": fourth.height,
+        "went_for_it": went.height,
+        "agreed_with_model": agree,
+        "agreement_rate": _num(agree / fourth.height) if fourth.height else None,
+        "go_wp_forgone": _num(forgone, 2),
+    }
+
+
+def _score_state(mine: pl.DataFrame) -> dict:
+    states = {}
+    for name, expr in (
+        ("leading", pl.col("_snap_score_diff") > 0),
+        ("tied", pl.col("_snap_score_diff") == 0),
+        ("trailing", pl.col("_snap_score_diff") < 0),
+    ):
+        ss = mine.filter(expr)
+        states[name] = {
+            **_grp(ss),
+            "pass_rate": _num(ss.select(_TRUE("pass").mean()).item()) if ss.height else None,
+        }
+    return states
+
+
+def _penalties_situational(pens: pl.DataFrame, tid: str) -> dict:
+    my_pens = pens.filter(pl.col("penalty_team_id").cast(pl.Utf8) == tid)
+
+    def _pen_leaf(df: pl.DataFrame) -> dict:
+        return {
+            "n": df.height,
+            "yards": int(df["yds_penalty"].cast(pl.Float64, strict=False).fill_null(0).abs().sum()) if df.height else 0,
+            "auto_first": int(df.select(_TRUE("penalty_1st_conv").sum()).item()) if df.height else 0,
+            "epa_swing": _num(df["EPA_penalty"].fill_null(0).sum(), 2) if df.height else 0.0,
+        }
+
+    return {
+        "accepted": my_pens.height,
+        "drive_extending_committed": int(my_pens.select(_TRUE("penalty_1st_conv").sum()).item()),
+        "epa_swing": _num(my_pens["EPA_penalty"].fill_null(0).sum(), 2),
+        "by_quarter": {int(k): int(v) for k, v in my_pens.group_by("period").len().iter_rows() if k is not None},
+        "by_unit": _by_unit(_unit_of(my_pens, tid), _pen_leaf),
+    }
+
+
+def _havoc_created(faced: pl.DataFrame) -> dict:
+    return {
+        "rate": _num(faced.select(_TRUE("havoc").mean()).item()) if faced.height else None,
+        "front_seven": int(faced.select(_TRUE("TFL").sum()).item()),
+        "secondary": int(faced.select((_TRUE("pass_breakup") | _TRUE("int")).sum()).item()),
+    }
+
+
+def _turnovers(mine: pl.DataFrame, frame: pl.DataFrame, tid: str) -> dict:
+    my_tos = mine.filter(_TRUE("is_pos_team_turnover"))
+    my_fumbles = mine.filter(_TRUE("fumble_vec"))
+    # every turnover this team is charged with, whichever unit lost it:
+    # a giveaway on offense, a fumble back after a takeaway, or a muff on
+    # a return. `turnover_team` is the pipeline's single answer to "who".
+    all_tos = frame.filter(_TRUE("is_turnover") & (pl.col("turnover_team").cast(pl.Utf8) == tid))
+
+    def _to_leaf(df: pl.DataFrame) -> dict:
+        return {
+            "n": df.height,
+            "interceptions": int(df.select(_TRUE("int_turnover").sum()).item()) if df.height else 0,
+            "fumbles_lost": int(df.select((_TRUE("fumble_lost") | _TRUE("def_fumble_lost")).sum()).item())
+            if df.height
+            else 0,
+            "epa_swing": _num(df["EPA"].fill_null(0).sum(), 2) if df.height else 0.0,
+        }
+
+    return {
+        "committed": my_tos.height,
+        "epa_swing": _num(my_tos["EPA"].fill_null(0).sum(), 2),
+        "fumbles": my_fumbles.height,
+        # fumble_lost is "either side lost it"; the offense's own losses exclude the defense's
+        "fumbles_lost": int(mine.select((_TRUE("fumble_lost") & ~_TRUE("def_fumble_lost")).sum()).item()),
+        "by_unit": _by_unit(_unit_of(all_tos, tid), _to_leaf),
+    }
+
+
+def _field_zones(mine: pl.DataFrame) -> dict:
+    zones = {}
+    for name, lo, hi in (
+        ("backed_up", 81, 100),
+        ("own_side", 51, 80),
+        ("plus_territory", 21, 50),
+        ("red_zone", 0, 20),
+    ):
+        zz = (
+            mine.filter(pl.col("start.yardsToEndzone.touchback").is_between(lo, hi))
+            if "start.yardsToEndzone.touchback" in mine.columns
+            else mine.head(0)
+        )
+        zones[name] = _grp(zz)
+    return zones
+
+
+def _pace(mine: pl.DataFrame, *, split_halves: bool) -> dict:
+    # --- pace (derived): within-drive clock deltas ----------------------
+    secs = []
+    if mine.height > 1:
+        ordered = (
+            mine.sort("game_play_number")
+            .select(["drive.id", "period", "start.adj_TimeSecsRem", "_snap_score_diff"])
+            .to_dicts()
+        )
+        for i in range(len(ordered) - 1):
+            a, b = ordered[i], ordered[i + 1]
+            if a["drive.id"] == b["drive.id"] and a["period"] == b["period"]:
+                dt = (a["start.adj_TimeSecsRem"] or 0) - (b["start.adj_TimeSecsRem"] or 0)
+                if 0 < dt <= 60:
+                    secs.append((dt, a["period"], a["_snap_score_diff"] or 0))
+
+    def pace(rows: list[tuple]) -> float | None:
+        return _num(sum(r[0] for r in rows) / len(rows), 1) if rows else None
+
+    result = {
+        "seconds_per_play": pace(secs),
+        "first_half": pace([r for r in secs if r[1] <= 2]),
+        "second_half": pace([r for r in secs if r[1] > 2]),
+        "leading": pace([r for r in secs if r[2] > 0]),
+        "trailing": pace([r for r in secs if r[2] < 0]),
+    }
+    # The half split is only a split when the window straddles halftime. On
+    # a single-quarter window one side IS the window and the other is empty,
+    # so drop both rather than ship a permanently-null pair. The full-game
+    # build keeps both keys whatever the data, so its shape never moves.
+    if not split_halves:
+        result.pop("first_half", None)
+        result.pop("second_half", None)
+    return result
+
+
+def _non_garbage(mine: pl.DataFrame) -> dict:
+    # --- garbage-time filter (derived): the spice-level heuristic -------
+    margin = pl.col("_snap_score_diff").fill_null(0).abs()
+    garbage = (
+        ((pl.col("period") == 2) & (margin > 38))
+        | ((pl.col("period") == 3) & (margin > 28))
+        | ((pl.col("period") >= 4) & (margin > 22))
+    )
+    return _grp(mine.filter(~garbage))

@@ -51,7 +51,7 @@ League dash lineups.
 | col_name | type | description |
 |---|---|---|
 | `group_set` | String | Name of the grouping family used for this dashboard or split row. |
-| `group_id` | String |  |
+| `group_id` | String | Lineup identifier made of the five players' NBA Stats player ids, joined by hyphens with a leading and trailing hyphen. |
 | `group_name` | String | The lineup's five players as a ' - ' separated string of abbreviated names (e.g. 'K. Caldwell-Pope - A. Gordon - N. Jokic - ...'). |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
@@ -178,25 +178,25 @@ League dash player bio stats.
 | `player_name` | String | Player's full name. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `age` | Float64 |  |
+| `age` | Float64 | Player's age in years. |
 | `player_height` | String | Player height as a feet-inches string (e.g. '6-4'). |
 | `player_height_inches` | Int64 | NBA or WNBA Stats value for player height inches in the leaguedashplayerbiostats result set. |
 | `player_weight` | String | Player weight in pounds, as a string. |
-| `college` | String |  |
+| `college` | String | College the player attended, such as Duke. |
 | `country` | String |  |
-| `draft_year` | String |  |
-| `draft_round` | String |  |
+| `draft_year` | String | Year the player was drafted, as a string; 'Undrafted' when never drafted. |
+| `draft_round` | String | Draft round the player was selected in, as a string; 'Undrafted' when never drafted. |
 | `draft_number` | String | Overall pick the player was selected with, as a string; 'Undrafted' when never drafted. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `pts` | Float64 | Points scored, in the unit `per_mode_simple` selects. |
 | `reb` | Float64 | Total rebounds, in the unit `per_mode_simple` selects. |
 | `ast` | Float64 | Assists, in the unit `per_mode_simple` selects. |
-| `net_rating` | Float64 |  |
+| `net_rating` | Float64 | Net rating, offensive rating minus defensive rating, in points per 100 possessions; higher is better. |
 | `oreb_pct` | Float64 | Percentage or rate for offensive rebounds percentage in the requested NBA or WNBA Stats split. |
 | `dreb_pct` | Float64 | Percentage or rate for defensive rebounds percentage in the requested NBA or WNBA Stats split. |
 | `usg_pct` | Float64 | Percentage or rate for usage percentage in the requested NBA or WNBA Stats split. |
-| `ts_pct` | Float64 |  |
-| `ast_pct` | Float64 |  |
+| `ts_pct` | Float64 | True shooting percentage, scoring efficiency across field goals, threes and free throws, as a fraction where 0.555 means 55.5%. |
+| `ast_pct` | Float64 | Assist percentage, the share of teammates' made field goals the player assisted while on the court, as a 0 to 1 fraction. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -276,7 +276,7 @@ League dash player clutch.
 | `nickname` | String | First name the player goes by, such as AJ. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `age` | Float64 |  |
+| `age` | Float64 | Player's age in years. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `w` | Int64 | Games won, out of the games the row covers. |
 | `l` | Int64 | Games lost, out of the games the row covers. |
@@ -413,7 +413,7 @@ League dash player shot locations.
 | `player_name` | String | Player's full name. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `age` | Float64 |  |
+| `age` | Float64 | Player's age in years. |
 | `nickname` | String | First name the player goes by, such as AJ. |
 | `less_than_5_ft_fgm` | Float64 | Field goals made from less than 5 feet. |
 | `less_than_5_ft_fga` | Float64 | Field goals attempted from less than 5 feet. |
@@ -518,7 +518,7 @@ League dash player stats.
 | `nickname` | String | First name the player goes by, such as AJ. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `age` | Float64 |  |
+| `age` | Float64 | Player's age in years. |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `w` | Int64 | Games won, out of the games the row covers. |
 | `l` | Int64 | Games lost, out of the games the row covers. |

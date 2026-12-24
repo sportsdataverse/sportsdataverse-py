@@ -1,0 +1,288 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "playerProspects": [
+     {
+      "url": "/ncaaf/players/313674/",
+      "playerId": "nflprospects.p.26903",
+      "firstName": "Jalen",
+      "lastName": "Carter",
+      "height": 75,
+      "weight": 314,
+      "collegeName": "Georgia",
+      "playerUniqueId": null,
+      "team": {
+       "displayName": "Georgia",
+       "abbreviation": "UGA",
+       "primaryColor": "ba0c2f",
+       "secondaryColor": "000000",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/WOhLjJ8dBNSgSaG4wgo58g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Georgia.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/XFWyTfa4DjCoGJ06MgS33Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/Georgia_wbg.png"
+       }
+      },
+      "position": {
+       "name": "Defensive Tackle",
+       "abbreviation": "DT"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/J_GFnD_f7xF1H2.I6KzkbQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26903.png.cf.webp"
+      },
+      "playerHeadshotMobile": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/PqmQVKl5Lv31xa.0gKSS_Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26903.png.cf.webp"
+      },
+      "draftRanking": [
+       {
+        "rank": "1",
+        "draftRankingTypeId": "nfl.rank_type.2",
+        "draftRankingType": {
+         "code": "OVERALL",
+         "displayName": "Overall",
+         "shortName": "Overall"
+        }
+       },
+       {
+        "rank": "1",
+        "draftRankingTypeId": "nfl.rank_type.13",
+        "draftRankingType": {
+         "code": "12",
+         "displayName": "Defensive Line",
+         "shortName": "DL"
+        }
+       }
+      ]
+     },
+     {
+      "url": null,
+      "playerId": "nflprospects.p.26904",
+      "firstName": "Will",
+      "lastName": "Anderson",
+      "height": 75,
+      "weight": 253,
+      "collegeName": "Alabama",
+      "playerUniqueId": null,
+      "team": {
+       "displayName": "Alabama",
+       "abbreviation": "ALA",
+       "primaryColor": "9e1b32",
+       "secondaryColor": "828a8f",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/frHE8ZQidx4SQo4nVXYc4Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/20260701/__Alabama_Crimson_Tide_500.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/CS_oHICErfnncKgAd7G_1w--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/20260701/__Alabama_Crimson_Tide_500_wbg.png"
+       }
+      },
+      "position": {
+       "name": "Edge",
+       "abbreviation": "EDGE"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/u8oClSkR05f6Goe5VTfdQA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26904.png.cf.webp"
+      },
+      "playerHeadshotMobile": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/6B8ZfusMnLi6dui9wQ.0dg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26904.png.cf.webp"
+      },
+      "draftRanking": [
+       {
+        "rank": "2",
+        "draftRankingTypeId": "nfl.rank_type.2",
+        "draftRankingType": {
+         "code": "OVERALL",
+         "displayName": "Overall",
+         "shortName": "Overall"
+        }
+       }
+      ]
+     },
+     {
+      "url": "/ncaaf/players/302023/",
+      "playerId": "nflprospects.p.26905",
+      "firstName": "Darnell",
+      "lastName": "Wright",
+      "height": 77,
+      "weight": 333,
+      "collegeName": "Tennessee",
+      "playerUniqueId": null,
+      "team": {
+       "displayName": "Tennessee",
+       "abbreviation": "TENN",
+       "primaryColor": "ffffff",
+       "secondaryColor": "58595b",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/nVbHUaxfxBeAHzc5MZxQvQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/tennesee_s.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/cWtS5DDVIdxWDVMp5zScmg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181205/500x500/tennesee_wbgs.png"
+       }
+      },
+      "position": {
+       "name": "Offensive Tackle",
+       "abbreviation": "OT"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/INBw_VNi9v4FfBbwp9Ys3g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26905.png.cf.webp"
+      },
+      "playerHeadshotMobile": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/BhvlsDF4kE8v0llEO0nV4A--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26905.png.cf.webp"
+      },
+      "draftRanking": [
+       {
+        "rank": "1",
+        "draftRankingTypeId": "nfl.rank_type.6",
+        "draftRankingType": {
+         "code": "35",
+         "displayName": "Offensive Tackle",
+         "shortName": "OT"
+        }
+       },
+       {
+        "rank": "3",
+        "draftRankingTypeId": "nfl.rank_type.2",
+        "draftRankingType": {
+         "code": "OVERALL",
+         "displayName": "Overall",
+         "shortName": "Overall"
+        }
+       }
+      ]
+     },
+     {
+      "url": "/ncaaf/players/404553/",
+      "playerId": "nflprospects.p.26914",
+      "firstName": "Quentin",
+      "lastName": "Johnston",
+      "height": 75,
+      "weight": 208,
+      "collegeName": "TCU",
+      "playerUniqueId": null,
+      "team": {
+       "displayName": "TCU",
+       "abbreviation": "TCU",
+       "primaryColor": "4d1979",
+       "secondaryColor": "a3a9ac",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bl8osnqyOK.vRzkXrSe66Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/tcu2_s.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/.B2hhhG9zywQjGao5BliEw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/tcu2_wbgs.png"
+       }
+      },
+      "position": {
+       "name": "Wide Receiver",
+       "abbreviation": "WR"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": null,
+      "playerHeadshotMobile": null,
+      "draftRanking": [
+       {
+        "rank": "3",
+        "draftRankingTypeId": "nfl.rank_type.8",
+        "draftRankingType": {
+         "code": "9",
+         "displayName": "Wide Receiver",
+         "shortName": "WR"
+        }
+       },
+       {
+        "rank": "29",
+        "draftRankingTypeId": "nfl.rank_type.2",
+        "draftRankingType": {
+         "code": "OVERALL",
+         "displayName": "Overall",
+         "shortName": "Overall"
+        }
+       }
+      ]
+     },
+     {
+      "url": "/ncaaf/players/288199/",
+      "playerId": "nflprospects.p.26931",
+      "firstName": "Steve",
+      "lastName": "Avila",
+      "height": 75,
+      "weight": 332,
+      "collegeName": "TCU",
+      "playerUniqueId": "ncaaf.p.3743295",
+      "team": {
+       "displayName": "TCU",
+       "abbreviation": "TCU",
+       "primaryColor": "4d1979",
+       "secondaryColor": "a3a9ac",
+       "teamLogo": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/bl8osnqyOK.vRzkXrSe66Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/tcu2_s.png"
+       },
+       "teamLogoWhite": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/.B2hhhG9zywQjGao5BliEw--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyMDt3PTEyMA--/https://s.yimg.com/cv/apiv2/default/ncaaf/20181214/500x500/tcu2_wbgs.png"
+       }
+      },
+      "position": {
+       "name": "Offensive Guard",
+       "abbreviation": "OG"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/1PMzC9jxN2vkJvwXBHB40g--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTYwMDt3PTYwMA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26931.png.cf.webp"
+      },
+      "playerHeadshotMobile": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/riAxRSkdUk1kv3VzsYJh5Q--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTM4Njt3PTY2OA--/https://s.yimg.com/xe/i/us/sp/v/nfl_draft/players_l/20230423/26931.png.cf.webp"
+      },
+      "draftRanking": [
+       {
+        "rank": "2",
+        "draftRankingTypeId": "nfl.rank_type.7",
+        "draftRankingType": {
+         "code": "36",
+         "displayName": "Offensive Line",
+         "shortName": "OL"
+        }
+       },
+       {
+        "rank": "28",
+        "draftRankingTypeId": "nfl.rank_type.2",
+        "draftRankingType": {
+         "code": "OVERALL",
+         "displayName": "Overall",
+         "shortName": "Overall"
+        }
+       }
+      ]
+     },
+     {
+      "url": null,
+      "playerId": "nflprospects.p.27229",
+      "firstName": "BJ",
+      "lastName": "Thompson",
+      "height": 78,
+      "weight": 240,
+      "collegeName": "Stephen F. Austin State",
+      "playerUniqueId": null,
+      "team": null,
+      "position": {
+       "name": "Edge",
+       "abbreviation": "EDGE"
+      },
+      "playerImage": null,
+      "playerImageMobile": null,
+      "playerHeadshot": null,
+      "playerHeadshotMobile": null,
+      "draftRanking": []
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

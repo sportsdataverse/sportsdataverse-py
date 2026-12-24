@@ -304,7 +304,7 @@ columns:
     `opta:...`).'
   name: match_set_provider_id
   type: character
-- description: 'Match day (round): stage display name.'
+- description: Name of the match day or round, e.g. Final.
   name: match_set_name
   type: character
 - description: 'Match day (round): Composite Season id (Utf8 join key).'
@@ -322,7 +322,7 @@ columns:
 - description: 'Match day (round): ordinal position of the match day within the season.'
   name: match_set_index
   type: character
-- description: 'Match day (round): short team name.'
+- description: Short name of the match day or round, e.g. Final.
   name: match_set_short_name
   type: character
 - description: 'Match day (round): identifier of the match-day format.'

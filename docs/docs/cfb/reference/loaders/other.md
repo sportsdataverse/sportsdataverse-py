@@ -399,11 +399,11 @@ Release: [espn_cfb_betting](https://github.com/sportsdataverse/sportsdataverse-d
 | `game_id` | Int64 | ESPN game identifier. |
 | `season` | Int64 | Season (4-digit year). |
 | `week` | Int64 | Game week of the season. |
-| `game_spread` | Float64 |  |
+| `game_spread` | Float64 | Point spread for the game in points, signed from the home team's side, so a positive value means the home team is the underdog. |
 | `over_under` | Float64 | Pre-game over/under total from the selected provider. |
 | `home_favorite` | Boolean | `TRUE` if the home team is the favorite. |
 | `home_team_spread` | Float64 | Point spread for the game expressed from the home team's side, in points (e.g., -13.5). |
-| `game_spread_available` | Boolean |  |
+| `game_spread_available` | Boolean | True when a point spread was available for the game from an odds source. |
 | `odds_source` | String | Provenance of the spread and over/under used for the game: summary_pickcenter when ESPN's own pickcenter carried them, core_odds_api when they came from the live odds endpoint, default when neither resolved, injected when supplied by an offline rebuild. |
 
 ```python
@@ -547,7 +547,7 @@ ESPN restarts the week number at 1 for the postseason, so week <= N alone pulls 
 | `wp_after` | Float64 | Win probability for the possession team after the play (0-1). |
 | `wpa` | Float64 | Win Probability Added on the play (cfbfastR WP model output). |
 | `completion_prob` | Float64 | Modeled probability the pass is completed. |
-| `cpoe` | Float64 |  |
+| `cpoe` | Float64 | Completion percentage over expected on the pass, the completion result (1 or 0) minus the modeled completion probability, as a fraction where higher is better. |
 | `model_pbp_version` | String | Version of the model-scored play-by-play build. |
 | `cp_model_version` | String | Version of the completion-probability model that scored the play. |
 | `ep_model_version` | String | Version of the expected-points model that scored the play. |

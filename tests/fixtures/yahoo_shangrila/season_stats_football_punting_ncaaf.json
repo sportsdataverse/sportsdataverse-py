@@ -1,0 +1,157 @@
+{
+ "data": {
+  "statTypes": [
+   {
+    "statId": "GAMES_PUNTING",
+    "displayName": "Games",
+    "abbreviation": "G",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PUNTS",
+    "displayName": "Punts",
+    "abbreviation": "Punt",
+    "sortOrder": "DESCENDING"
+   },
+   {
+    "statId": "PUNT_YARDS",
+    "displayName": "Punting Yards",
+    "abbreviation": "Yds",
+    "sortOrder": "DESCENDING"
+   }
+  ],
+  "leagues": [
+   {
+    "leaders": [
+     {
+      "player": {
+       "displayName": "Emile Sebafundi",
+       "playerId": "ncaaf.p.461736",
+       "team": {
+        "displayName": "Coastal Car.",
+        "abbreviation": "CCU"
+       },
+       "positions": [
+        {
+         "name": "Punter",
+         "abbreviation": "P",
+         "positionId": "PUNTER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/461736/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "13"
+       },
+       {
+        "statId": "PUNTS",
+        "value": "72"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Bronson Long",
+       "playerId": "ncaaf.p.451242",
+       "team": {
+        "displayName": "Charlotte",
+        "abbreviation": "CHAR"
+       },
+       "positions": [
+        {
+         "name": "Punter",
+         "abbreviation": "P",
+         "positionId": "PUNTER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/451242/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "12"
+       },
+       {
+        "statId": "PUNTS",
+        "value": "71"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Adam Saul",
+       "playerId": "ncaaf.p.449071",
+       "team": {
+        "displayName": "Ball St.",
+        "abbreviation": "BALL"
+       },
+       "positions": [
+        {
+         "name": "Punter",
+         "abbreviation": "P",
+         "positionId": "PUNTER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/449071/"
+       },
+       "playerCutout": null
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "12"
+       },
+       {
+        "statId": "PUNTS",
+        "value": "69"
+       }
+      ]
+     },
+     {
+      "player": {
+       "displayName": "Tom Weston",
+       "playerId": "ncaaf.p.471693",
+       "team": {
+        "displayName": "Minnesota",
+        "abbreviation": "MINN"
+       },
+       "positions": [
+        {
+         "name": "Punter",
+         "abbreviation": "P",
+         "positionId": "PUNTER"
+        }
+       ],
+       "alias": {
+        "url": "https://sports.yahoo.com/ncaaf/players/471693/"
+       },
+       "playerCutout": {
+        "url": "https://s.yimg.com/iu/api/res/1.2/_sJbGY1O5xALIeRz0_xfwg--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTEyODt3PTEyOA--/https://s.yimg.com/xe/i/us/sp/v/ncaaf_cutout/players_l/08042026/471693.1.png"
+       }
+      },
+      "stats": [
+       {
+        "statId": "GAMES_PUNTING",
+        "value": "13"
+       },
+       {
+        "statId": "PUNTS",
+        "value": "65"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

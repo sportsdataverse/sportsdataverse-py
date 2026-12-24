@@ -79,10 +79,10 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `scoringType.name` | String | ESPN's name for the scoring type (e.g. touchdown, field goal). |
 | `scoringType.displayName` | String | ESPN's display label for the scoring type. |
 | `scoringType.abbreviation` | String | ESPN's abbreviation for the scoring type. |
-| `pointAfterAttempt.id` | Float64 | ESPN identifier for the point-after attempt type on the scoring play. |
+| `pointAfterAttempt.id` | Int64 | ESPN identifier for the point-after attempt type on the scoring play. |
 | `pointAfterAttempt.text` | String | ESPN description of the point-after attempt and its result. |
 | `pointAfterAttempt.abbreviation` | String | ESPN abbreviation of the point-after attempt type; drives the extra-point / two-point result derivation. |
-| `pointAfterAttempt.value` | Float64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
+| `pointAfterAttempt.value` | Int64 | Points ESPN credits for the point-after attempt (1.0 made extra point, 2.0 made two-point try). |
 | `drive.id` | String | ESPN's `id` field for the drive containing this play. |
 | `drive.displayResult` | String | ESPN's `displayResult` field for the drive containing this play. |
 | `drive.isScore` | Boolean | ESPN's `isScore` field for the drive containing this play. |
@@ -599,11 +599,11 @@ The rows of `plays` in their original order, each folded try right after its tou
 | `penalty.status.text` | String | ESPN's status of the play's penalty, as display text (Accepted, Declined, ...); null when ESPN attaches no penalty object. |
 | `penalty.type.slug` | String | ESPN's penalty type, as a slug (false-start, defensive-holding, kickoff-out-of-bounds, ...); null when ESPN attaches no penalty object. |
 | `penalty.type.text` | String | ESPN's penalty type, as display text (False Start, Defensive Holding, ...); null when ESPN attaches no penalty object. |
-| `penalty.yards` | Float64 | ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent seasons only. |
+| `penalty.yards` | Int64 | ESPN's structured yardage for the play's penalty; null when ESPN attaches no penalty object. Present on recent seasons only. |
 | `review.team.$ref` | String | ESPN Core API link to the team that challenged the ruling; null for a booth review or an unreviewed play. |
 | `review.type` | String | ESPN's review type (CHALLENGE for a coach's challenge, OFFICIAL TD for an automatic touchdown review); null when the play was not reviewed or ESPN attaches no review object. |
 | `review.upheld` | Boolean | True when ESPN records the reviewed ruling as upheld, False when reversed; null when the play was not reviewed or ESPN attaches no review object. |
-| `yardsAfterCatch` | Float64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
+| `yardsAfterCatch` | Int64 | ESPN's yards after catch on a completed pass; null otherwise and on seasons ESPN does not carry it. |
 | `out_of_bounds` | Int8 | Binary indicator (1/0) that the play text says the ball carrier went out of bounds (ran ob, pushed ob or sacked ob), nflfastR's rule; a kick out of bounds is 0. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0. Null on a try row that split_pat_rows adds. |
 | `replay_or_challenge` | Int8 | Binary indicator (1/0) that the play text mentions a review (a booth review or a coach's challenge), nflfastR's rule; 0 means no review is in the text, not that the play was not reviewed. ESPN's text carries the wording from week 8 of 2008 on, so earlier games read 0, and from 2025 ESPN records some reviews the text never mentions (an automatic touchdown review) only in review.type / review.upheld. Null on a try row that split_pat_rows adds. |
 | `replay_or_challenge_result` | String | Result of the review read from the play text (upheld, reversed, confirmed, else denied), nflfastR's rule; null when the text mentions no review, which includes a review recorded only in review.type / review.upheld, and on a try row that split_pat_rows adds. |

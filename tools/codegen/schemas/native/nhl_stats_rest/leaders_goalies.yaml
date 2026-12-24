@@ -23,7 +23,7 @@ columns:
   type: character
   description: ''
 - name: player_sweater_number
-  type: double
+  type: integer
   description: ''
 - name: team_id
   type: integer

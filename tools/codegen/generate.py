@@ -635,7 +635,8 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
 
 def _manual_col_desc(schema: str | None, col: str, league: str | None = None) -> str:
     """Hand-curated description for ``col``: the league's own ``schema/league`` key, then schema-keyed,
-    then each schema up its :data:`_DESC_INHERITS` chain (league-scoped), then ``_global``."""
+    then each schema up its :data:`_DESC_INHERITS` chain (league-scoped), then the league-wide ``*/league`` key
+    (names a provider uses in its own sense across its tables), then ``_global``."""
     if not col:
         return ""
     d = _manual_col_descs()
@@ -649,7 +650,7 @@ def _manual_col_desc(schema: str | None, col: str, league: str | None = None) ->
         if not src or col in src[1]:
             break
         schema = src[0]
-    return (d.get("_global") or {}).get(col, "") or ""
+    return (d.get(f"*/{league}") or {}).get(col) or (d.get("_global") or {}).get(col, "") or ""
 
 
 def table_cell_description(
@@ -2461,7 +2462,7 @@ def refresh_loader_schemas() -> int:
                     + [{"name": n, "type": kinds.get(n) or kinds[o]} for n, o in live.items()]
                     + [{"name": o, "type": kinds.get(o) or kinds[n]} for n, o in live.items()]
                 )
-            # post_hook columns are added after read; document them when the footer lacks them.
+            # post_hook and season_hook columns are added after read; document them when the footer lacks them.
             have = {e["name"] for e in got}
             got += [{"name": n, "type": t} for n, t in ld.post_hook_columns.items() if n not in have]
             # play_id_from_id: the loader derives play_id from id, so a footer without it still documents it

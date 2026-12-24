@@ -15,6 +15,7 @@ Two real games per league, one from an early season and one from a late one, cut
 |---|---|---|---|
 | `nba_pbp`, `nba_poss` | `nba_stats_pbp`, `nba_stats_possessions` | 0029600001 (1996-97), 0022500001 (2025-26) | 205, 249 |
 | `wnba_pbp`, `wnba_poss` | `wnba_stats_pbp`, `wnba_stats_possessions` | 1029700001 (1997), 1022600001 (2026) | 124, 181 |
+| `wnba_unlocated_pbp`, `wnba_unlocated_poss` | the same two, fetched 2026-12-23 | 1029700012 (1997), the game with the most shots filed at `(0, 0)` that were not at the rim (48 of 69); its play-by-play also keeps `x_legacy`, `y_legacy` and `sub_type` | not checked |
 | `mbb_pbp` | `ncaa_mbb_pbp` | 1733866 (2011-12), 6388769 (2025-26) | 113, 164 |
 | `wbb_pbp` | `ncaa_wbb_pbp` | 805021 (2011-12), 6387146 (2025-26) | 142, 133 |
 | `nfl_pbp` | `espn_nfl_pbp` | 230904028 (2003), 401772510 (2025) | 29, 44 |
@@ -25,3 +26,10 @@ Two real games per league, one from an early season and one from a late one, cut
 Where the final comes from: the team box or schedule release for the NHL and MLB; the feed's own scoreboard for the rest.
 The unit counts in the test are what the module gave on the day; the NBA count is also checked against
 `count_as_possession`, and shots, threes, turnovers, punts and field goals against the raw rows.
+
+`nhl_teammate_blocks.csv` contains all six teammate blocks from the
+[official 2025020001 play-by-play](https://api-web.nhle.com/v1/gamecenter/2025020001/play-by-play)
+read on 2026-12-23, in event order. The NHL lists Florida (13) at home
+and Chicago (16) away. The shooter and blocker team IDs come from
+`rosterSpots` for the two player IDs in each event. The owner is
+`details.eventOwnerTeamId`. The existing parquet preserves the legacy feed.

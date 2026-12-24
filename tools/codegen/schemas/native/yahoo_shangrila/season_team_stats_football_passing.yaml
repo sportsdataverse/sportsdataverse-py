@@ -15,26 +15,40 @@ frames:
   section: stat_types
 - columns:
   - description: ''
-    name: player_display_name
+    name: cut_type_id
     type: character
   - description: ''
-    name: player_player_id
+    name: display_name
     type: character
-  - description: ''
-    name: player_team
-    type: character
-  - description: ''
-    name: player_positions
-    type: character
-  - description: ''
-    name: player_alias
-    type: character
-  - description: ''
-    name: player_player_cutout
-    type: character
+  section: cut_types
+- columns:
   - description: ''
     name: stats
     type: character
+  - description: ''
+    name: team_abbreviation
+    type: character
+  - description: ''
+    name: team_display_name
+    type: character
+  - description: ''
+    name: team_location
+    type: character
+  - description: ''
+    name: team_nickname
+    type: character
+  - description: ''
+    name: team_alias_url
+    type: character
+  - description: ''
+    name: team_team_logo_url
+    type: character
+  - description: ''
+    name: team_team_logo_height
+    type: integer
+  - description: ''
+    name: team_team_logo_width
+    type: integer
   section: leagues
 kind: frames
 schema: season_team_stats_football_passing

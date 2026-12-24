@@ -1,0 +1,92 @@
+{
+ "data": {
+  "teams": [
+   {
+    "teamId": "nfl.t.21",
+    "nickname": "Eagles",
+    "fullName": "Philadelphia Eagles",
+    "location": "Philadelphia",
+    "displayName": "Philadelphia",
+    "primaryColor": "004851",
+    "abbreviation": "PHI",
+    "alias": {
+     "path": "/nfl/teams/philadelphia/",
+     "url": "https://sports.yahoo.com/nfl/teams/philadelphia/"
+    },
+    "teamLogoWhite": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/CcYLsg_HiKH2mS4MFsgMQQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI_wbg.png"
+    },
+    "teamLogo": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/SztqKu4P79RBoj22GcLlWQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcwO3c9NzA-/https://s.yimg.com/cv/apiv2/default/nfl/20190724/500x500/2019_PHI.png"
+    },
+    "players": [
+     {
+      "playerId": "nfl.p.29875",
+      "firstName": "Jonathan",
+      "lastName": "Jones",
+      "displayName": "Jonathan Jones",
+      "alias": {
+       "path": "/nfl/players/29875/",
+       "url": "https://sports.yahoo.com/nfl/players/29875/"
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/g.zNBCKLulKJib_IwHPkXA--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08262026/29875.1.png"
+      },
+      "positions": [
+       {
+        "positionId": "CORNERBACK",
+        "name": "Cornerback",
+        "abbreviation": "CB"
+       },
+       {
+        "positionId": "LEFT_CORNERBACK",
+        "name": "Left Cornerback",
+        "abbreviation": "LC"
+       }
+      ],
+      "injury": {
+       "typeName": "Questionable",
+       "description": "Ankle",
+       "typeId": "Q",
+       "typeAbbr": "Q",
+       "startDate": "2026-12-17-06:00"
+      }
+     },
+     {
+      "playerId": "nfl.p.34109",
+      "firstName": "Riq",
+      "lastName": "Woolen",
+      "displayName": "Riq Woolen",
+      "alias": {
+       "path": "/nfl/players/34109/",
+       "url": "https://sports.yahoo.com/nfl/players/34109/"
+      },
+      "suggestedHeadshot": {
+       "url": "https://s.yimg.com/iu/api/res/1.2/QP31JmVAAaK1KyyjuS3FIQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTcyO3c9NzI-/https://s.yimg.com/xe/i/us/sp/v/nfl_cutout/players_l/08212026/34109.1.png"
+      },
+      "positions": [
+       {
+        "positionId": "CORNERBACK",
+        "name": "Cornerback",
+        "abbreviation": "CB"
+       },
+       {
+        "positionId": "LEFT_CORNERBACK",
+        "name": "Left Cornerback",
+        "abbreviation": "LC"
+       }
+      ],
+      "injury": {
+       "typeName": "Questionable",
+       "description": "Quad",
+       "typeId": "Q",
+       "typeAbbr": "Q",
+       "startDate": "2026-12-17-06:00"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

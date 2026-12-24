@@ -124,6 +124,7 @@ import numpy as np
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nba.nba_pbp_constants import LINEUPS_SCHEMA
 
 logger = logging.getLogger(__name__)
@@ -958,7 +959,9 @@ def parse_rotation_resultsets(raw_rotation: dict) -> dict[str, list[dict]]:
         row_set: list[list] = rs.get("rowSet") or []
         if not headers or not row_set:
             continue
-        records = [dict(zip(headers, row)) for row in row_set]
+        # Preserve only named, supplied cells. Missing trailing provider
+        # fields remain absent rather than acquiring a fabricated value.
+        records = [dict(zip(headers, row, strict=False)) for row in row_set]
         out[name] = records
     return out
 
@@ -2144,7 +2147,7 @@ def nba_on_court(
 
     df = _on_court_rotation_else_pbp(enh, rot, raw_box, home_team_id=home, away_team_id=away, league_id=league_id)
     if return_as_pandas:
-        return df.to_pandas()
+        return _as_pandas(df)
     return df
 
 

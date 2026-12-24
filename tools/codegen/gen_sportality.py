@@ -98,7 +98,7 @@ _FULL: Dict[str, List[str]] = {
     "pbp": ["gameday__play-by-play__c4hh5nig6t.json"],
     "boxscore": ["gameday__boxscore__c4hh5nig6t.json"],
     "team_stats": ["gameday__team-stats__c4hh5nig6t.json"],
-    "player_box": ["gameday__boxscore__c4hh5nig6t.json"],
+    "player_box": ["../player_box.json", "gameday__boxscore__c4hh5nig6t.json"],
     "schedule": ["sports-v2__game-schedule__qzw34da6jg.json"],
     "stats_info": [
         "statistics-v2__stats-info__players_summary__qzw34da6jg.json",

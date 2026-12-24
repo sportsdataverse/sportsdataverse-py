@@ -71,7 +71,7 @@ columns:
   type: integer
   description: ''
 - name: playoff_round
-  type: double
+  type: integer
   description: ''
 - name: points
   type: integer

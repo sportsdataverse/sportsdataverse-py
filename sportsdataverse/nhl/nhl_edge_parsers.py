@@ -63,13 +63,19 @@ Usage
 from __future__ import annotations
 
 from collections.abc import Callable as _Callable
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 
 import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_id_columns, _pandas_ids, _str_or_null
-from sportsdataverse._parser_common import _FROM_PANDAS_ERRORS, _empty_frame, _snake_columns
+from sportsdataverse._parser_common import (
+    _FROM_PANDAS_ERRORS,
+    _empty_frame,
+    _json_normalize,
+    _snake_columns,
+    _whole_numbers,
+)
 from sportsdataverse.errors import _SHAPE_ERRORS, _error_envelope_code, _first_row, _object_rows, _warn_schema_drift
 
 # ---------------------------------------------------------------------------
@@ -152,7 +158,7 @@ def parse_edge_top10(payload: Dict, return_as_pandas: bool = False) -> pl.DataFr
     if not rows:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(rows), sep="_")
+        df = _json_normalize(_object_rows(rows), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_edge_top10: rows", exc)
         return _empty_frame(return_as_pandas)
@@ -187,7 +193,7 @@ def parse_edge_detail(payload: Dict, return_as_pandas: bool = False) -> pl.DataF
     """
     if not payload or not isinstance(payload, dict) or _error_envelope_code(payload) is not None:
         return _empty_frame(return_as_pandas)
-    df = pd.json_normalize(payload, sep="_")
+    df = _json_normalize(payload, sep="_")
     # Stringify any leftover list columns so polars can consume the frame.
     for col in df.columns:
         if df[col].apply(lambda v: isinstance(v, list)).any():
@@ -259,7 +265,7 @@ def parse_edge_shot_location(payload: Dict, return_as_pandas: bool = False) -> p
         zones = payload.get(key)
         if isinstance(zones, list) and zones:
             try:
-                df = pd.json_normalize(_object_rows(zones), sep="_")
+                df = _json_normalize(_object_rows(zones), sep="_")
             except _SHAPE_ERRORS as exc:
                 _warn_schema_drift(f"parse_edge_shot_location: {key}", exc)
                 return _empty_frame(return_as_pandas)
@@ -269,6 +275,7 @@ def parse_edge_shot_location(payload: Dict, return_as_pandas: bool = False) -> p
 
     # Nested shape: dict-of-sections, each containing one of _SHOT_LOCATION_KEYS.
     parts = []
+    records: list[Any] = []
     for section, contents in payload.items():
         if not isinstance(contents, dict):
             continue
@@ -276,17 +283,20 @@ def parse_edge_shot_location(payload: Dict, return_as_pandas: bool = False) -> p
             zones = contents.get(key)
             if isinstance(zones, list) and zones:
                 try:
-                    sub = pd.json_normalize(_object_rows(zones), sep="_")
+                    rows = _object_rows(zones)
+                    sub = _json_normalize(rows, sep="_")
                 except _SHAPE_ERRORS as exc:
                     _warn_schema_drift(f"parse_edge_shot_location: {section}.{key}", exc)
                     continue
                 else:
+                    records.extend(rows)
                     sub.insert(0, "section", section)
                     parts.append(sub)
                 break
     if not parts:
         return _empty_frame(return_as_pandas)
-    df = pd.concat(parts, ignore_index=True, sort=False)
+    # after the concat: a column one section lacks is a gap too
+    df = _whole_numbers(pd.concat(parts, ignore_index=True, sort=False), records, "_")
     df = _snake_columns(df)
     return _to_output(df, return_as_pandas)
 
@@ -342,7 +352,7 @@ def parse_edge_zone_time(payload: Dict, return_as_pandas: bool = False) -> pl.Da
             # Multi-row case: strength-state splits (e.g. zoneTimeDetails on
             # skater-zone-time returns 4 rows keyed by ``strengthCode``).
             try:
-                df = pd.json_normalize(_object_rows(candidate), sep="_")
+                df = _json_normalize(_object_rows(candidate), sep="_")
             except _SHAPE_ERRORS as exc:
                 _warn_schema_drift(f"parse_edge_zone_time: {key}", exc)
                 continue
@@ -354,7 +364,7 @@ def parse_edge_zone_time(payload: Dict, return_as_pandas: bool = False) -> pl.Da
             # skater-detail is a flat dict of offensiveZonePctg,
             # offensiveZonePercentile, offensiveZoneLeagueAvg, etc.;
             # zoneStarts on skater-zone-time is the same shape). A dict always normalizes.
-            df = pd.json_normalize(candidate, sep="_")
+            df = _json_normalize(candidate, sep="_")
             return _to_output(_snake_columns(df), return_as_pandas)
 
     # No zone-shaped key found — fall back to a single-row flatten.
@@ -393,7 +403,7 @@ def parse_edge_sog_details(payload: Dict, return_as_pandas: bool = False) -> pl.
         rows = payload.get(key)
         if isinstance(rows, list) and rows:
             try:
-                df = pd.json_normalize(_object_rows(rows), sep="_")
+                df = _json_normalize(_object_rows(rows), sep="_")
             except _SHAPE_ERRORS as exc:
                 _warn_schema_drift(f"parse_edge_sog_details: {key}", exc)
                 return _empty_frame(return_as_pandas)
@@ -424,7 +434,7 @@ def parse_edge_sog_summary(payload: Dict, return_as_pandas: bool = False) -> pl.
         rows = payload.get(key)
         if isinstance(rows, list) and rows:
             try:
-                df = pd.json_normalize(_object_rows(rows), sep="_")
+                df = _json_normalize(_object_rows(rows), sep="_")
             except _SHAPE_ERRORS as exc:
                 _warn_schema_drift(f"parse_edge_sog_summary: {key}", exc)
                 return _empty_frame(return_as_pandas)
@@ -455,7 +465,7 @@ def parse_edge_hardest_shots(payload: Dict, return_as_pandas: bool = False) -> p
     if not isinstance(shots, list) or not shots:
         return _empty_frame(return_as_pandas)
     try:
-        df = pd.json_normalize(_object_rows(shots), sep="_")
+        df = _json_normalize(_object_rows(shots), sep="_")
     except _SHAPE_ERRORS as exc:
         _warn_schema_drift("parse_edge_hardest_shots: hardestShots", exc)
         return _empty_frame(return_as_pandas)
@@ -496,7 +506,7 @@ def parse_edge_payload(payload: Dict, return_as_pandas: bool = False) -> pl.Data
 
     if best_key is not None:
         try:
-            df = pd.json_normalize(_object_rows(payload[best_key]), sep="_")
+            df = _json_normalize(_object_rows(payload[best_key]), sep="_")
         except _SHAPE_ERRORS as exc:
             _warn_schema_drift(f"parse_edge_payload: {best_key}", exc)
         else:

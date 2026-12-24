@@ -52,28 +52,28 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `l` | Int64 | Losses. |
 | `w_pct` | Float64 | Wins percentage (0-1 decimal). |
 | `min` | Float64 | Minutes played. |
-| `e_off_rating` | Float64 |  |
-| `off_rating` | Float64 |  |
+| `e_off_rating` | Float64 | Estimated offensive rating, in points scored per 100 possessions. |
+| `off_rating` | Float64 | Offensive rating, in points scored per 100 possessions. |
 | `sp_work_off_rating` | Float64 |  |
-| `e_def_rating` | Float64 |  |
-| `def_rating` | Float64 |  |
+| `e_def_rating` | Float64 | Estimated defensive rating, in points allowed per 100 possessions (lower is better). |
+| `def_rating` | Float64 | Defensive rating, in points allowed per 100 possessions (lower is better). |
 | `sp_work_def_rating` | Float64 |  |
-| `e_net_rating` | Float64 |  |
+| `e_net_rating` | Float64 | Estimated net rating per 100 possessions (`e_off_rating` - `e_def_rating`), where positive means outscoring opponents. |
 | `net_rating` | Float64 | Net rating (off rating - def rating). |
 | `sp_work_net_rating` | Float64 |  |
 | `ast_pct` | Float64 | Assist percentage. |
-| `ast_to` | Float64 |  |
-| `ast_ratio` | Float64 |  |
-| `oreb_pct` | Float64 |  |
-| `dreb_pct` | Float64 |  |
-| `reb_pct` | Float64 |  |
-| `tm_tov_pct` | Float64 |  |
-| `e_tov_pct` | Float64 |  |
-| `efg_pct` | Float64 |  |
+| `ast_to` | Float64 | Assist-to-turnover ratio (assists divided by turnovers). |
+| `ast_ratio` | Float64 | Assist ratio, the number of assists per 100 possessions used. |
+| `oreb_pct` | Float64 | Offensive rebound percentage, the share of available offensive rebounds grabbed (0-1). |
+| `dreb_pct` | Float64 | Defensive rebound percentage, the share of available defensive rebounds grabbed (0-1). |
+| `reb_pct` | Float64 | Total rebound percentage, the share of available rebounds grabbed by the row's player, team or lineup while on the court (0-1). |
+| `tm_tov_pct` | Float64 | Turnover percentage, the share of possessions ending in a turnover, stored as a 0-1 decimal in some rows, including lineups, and on a 0-100 scale in others. |
+| `e_tov_pct` | Float64 | Estimated turnover percentage, the share of possessions ending in a turnover (0-100). |
+| `efg_pct` | Float64 | Effective field goal percentage, which counts a made three-pointer as 1.5 field goals (decimal, so 0.5 is 50 percent). |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
-| `usg_pct` | Float64 |  |
-| `e_usg_pct` | Float64 |  |
-| `e_pace` | Float64 |  |
+| `usg_pct` | Float64 | Usage percentage, the share of team plays used by the player while on the court (0-1). |
+| `e_usg_pct` | Float64 | Estimated usage percentage, the share of team plays used by the player while on the court (0-1). |
+| `e_pace` | Float64 | Estimated pace, in possessions per 48 minutes. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `pace_per40` | Float64 | Pace per40. |
 | `sp_work_pace` | Float64 |  |
@@ -81,49 +81,49 @@ Polars dataframe with one row per player / team / lineup per requested season fo
 | `poss` | Int64 | Poss. |
 | `fgm` | Int64 | Field goals made. |
 | `fga` | Int64 | Field goal attempts. |
-| `fgm_pg` | Float64 |  |
-| `fga_pg` | Float64 |  |
+| `fgm_pg` | Float64 | Field goals made per game. |
+| `fga_pg` | Float64 | Field goal attempts per game. |
 | `fg_pct` | Float64 | Field goal percentage (0-1). |
-| `gp_rank` | Int64 |  |
-| `w_rank` | Int64 |  |
-| `l_rank` | Int64 |  |
-| `w_pct_rank` | Int64 |  |
-| `min_rank` | Int64 |  |
+| `gp_rank` | Int64 | Rank by games played (`gp`). |
+| `w_rank` | Int64 | Rank by wins (`w`), with more wins ranking closer to 1. |
+| `l_rank` | Int64 | Rank by losses (`l`), with fewer losses ranking closer to 1. |
+| `w_pct_rank` | Int64 | Rank by wins percentage (`w_pct`), with higher percentages ranking closer to 1. |
+| `min_rank` | Int64 | Rank by minutes played (`min`), where 1 is the most minutes. |
 | `e_off_rating_rank` | Int64 |  |
-| `off_rating_rank` | Int64 |  |
+| `off_rating_rank` | Int64 | Rank by offensive rating (`off_rating`), with higher ratings ranking closer to 1. |
 | `sp_work_off_rating_rank` | Int64 |  |
 | `e_def_rating_rank` | Int64 |  |
-| `def_rating_rank` | Int64 |  |
+| `def_rating_rank` | Int64 | Rank by defensive rating (`def_rating`), with lower ratings ranking closer to 1. |
 | `sp_work_def_rating_rank` | Int64 |  |
 | `e_net_rating_rank` | Int64 |  |
-| `net_rating_rank` | Int64 |  |
+| `net_rating_rank` | Int64 | Rank by net rating (`net_rating`), with higher ratings ranking closer to 1. |
 | `sp_work_net_rating_rank` | Int64 |  |
-| `ast_pct_rank` | Int64 |  |
-| `ast_to_rank` | Int64 |  |
-| `ast_ratio_rank` | Int64 |  |
-| `oreb_pct_rank` | Int64 |  |
-| `dreb_pct_rank` | Int64 |  |
-| `reb_pct_rank` | Int64 |  |
-| `tm_tov_pct_rank` | Int64 |  |
-| `e_tov_pct_rank` | Int64 |  |
-| `efg_pct_rank` | Int64 |  |
-| `ts_pct_rank` | Int64 |  |
-| `usg_pct_rank` | Int64 |  |
-| `e_usg_pct_rank` | Int64 |  |
-| `e_pace_rank` | Int64 |  |
-| `pace_rank` | Int64 |  |
+| `ast_pct_rank` | Int64 | Rank by assist percentage (`ast_pct`), with higher percentages ranking closer to 1. |
+| `ast_to_rank` | Int64 | Rank by assist-to-turnover ratio (`ast_to`), with higher ratios ranking closer to 1. |
+| `ast_ratio_rank` | Int64 | Rank by assist ratio (`ast_ratio`), with higher ratios ranking closer to 1. |
+| `oreb_pct_rank` | Int64 | Rank by offensive rebound percentage (`oreb_pct`), with higher percentages ranking closer to 1. |
+| `dreb_pct_rank` | Int64 | Rank of the row's player, team or lineup by defensive rebound percentage, with 1 the highest. |
+| `reb_pct_rank` | Int64 | Rank of the row's player, team or lineup by total rebound percentage, with 1 the highest. |
+| `tm_tov_pct_rank` | Int64 | Rank of the row's player, team or lineup by team turnover percentage, with 1 the lowest turnover rate. |
+| `e_tov_pct_rank` | Int64 | Rank of the player by estimated turnover percentage. |
+| `efg_pct_rank` | Int64 | Rank of the row's player, team or lineup by effective field goal percentage, with 1 the highest. |
+| `ts_pct_rank` | Int64 | Rank of the row's player, team or lineup by true shooting percentage, with 1 the highest. |
+| `usg_pct_rank` | Int64 | Rank of the player by usage percentage. |
+| `e_usg_pct_rank` | Int64 | Rank of the player by estimated usage percentage. |
+| `e_pace_rank` | Int64 | Rank of the player by estimated pace (possessions per 48 minutes). |
+| `pace_rank` | Int64 | Rank of the row's player, team or lineup by pace (possessions per 48 minutes). |
 | `sp_work_pace_rank` | Int64 |  |
-| `pie_rank` | Int64 |  |
-| `fgm_rank` | Int64 |  |
-| `fga_rank` | Int64 |  |
-| `fgm_pg_rank` | Int64 |  |
-| `fga_pg_rank` | Int64 |  |
-| `fg_pct_rank` | Int64 |  |
-| `team_count` | Int64 |  |
+| `pie_rank` | Int64 | Rank of the row's player, team or lineup by Player Impact Estimate. |
+| `fgm_rank` | Int64 | Rank of the row's player, team or lineup by field goals made. |
+| `fga_rank` | Int64 | Rank of the row's player, team or lineup by field goal attempts. |
+| `fgm_pg_rank` | Int64 | Rank of the player by field goals made per game. |
+| `fga_pg_rank` | Int64 | Rank of the player by field goal attempts per game. |
+| `fg_pct_rank` | Int64 | Rank of the row's player, team or lineup by field goal percentage. |
+| `team_count` | Int64 | Number of teams the player played for in the season. |
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `per_mode` | String |  |
+| `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |
 
 **Raises**
 
@@ -180,7 +180,7 @@ A polars (or pandas) DataFrame, one row per lineup-season-measure_type, stacked 
 
 | col_name | type | description |
 |---|---|---|
-| `group_set` | String |  |
+| `group_set` | String | Label for the type of grouping the row belongs to, such as Lineups. |
 | `group_id` | String | ESPN group id. |
 | `group_name` | String | Display name of the lineup, listing the players in the group. |
 | `team_id` | Int64 | Unique team identifier. |
@@ -237,11 +237,11 @@ A polars (or pandas) DataFrame, one row per lineup-season-measure_type, stacked 
 | `pfd_rank` | Int64 | Rank of the lineup by personal fouls drawn among lineups in the source result set (1 = first). |
 | `pts_rank` | Int64 | Rank of the lineup by points scored among lineups in the source result set (1 = first). |
 | `plus_minus_rank` | Int64 | Rank of the lineup by plus-minus among lineups in the source result set (1 = first). |
-| `sum_time_played` | Int64 |  |
+| `sum_time_played` | Int64 | Total time the lineup played, on a finer scale than `min`, with roughly 3,000 units per minute played. |
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `per_mode` | String |  |
+| `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |
 | `group_quantity` | Int64 | Number of players in the lineup group; always 5 in this table, because the loader keeps only five-player lineups. |
 | `measure_type` | String | Measure-type label for the stacked asset the row came from: Base box-score totals or Advanced efficiency metrics. Columns belonging to the other measure type are null on that row. |
 | `e_off_rating` | Float64 | Estimated offensive rating of the lineup, in points scored per 100 estimated possessions. |
@@ -256,7 +256,7 @@ A polars (or pandas) DataFrame, one row per lineup-season-measure_type, stacked 
 | `oreb_pct` | Float64 | Offensive rebound percentage of the lineup: the share of available offensive rebounds it secured, as a fraction. |
 | `dreb_pct` | Float64 | Defensive rebound percentage of the lineup: the share of available defensive rebounds it secured, as a fraction. |
 | `reb_pct` | Float64 | Total rebound percentage of the lineup: the share of all available rebounds it secured, as a fraction. |
-| `tm_tov_pct` | Float64 |  |
+| `tm_tov_pct` | Float64 | Team turnover percentage while the lineup was on court, the share of possessions ending in a turnover (0-1). |
 | `efg_pct` | Float64 | Effective field-goal percentage of the lineup, weighting made threes at 1.5 field goals, as a fraction. |
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
 | `e_pace` | Float64 | Estimated pace of the lineup, in possessions per 48 minutes. |
@@ -374,7 +374,7 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `dd2_rank` | Int64 | Player's league-wide rank in double-doubles. |
 | `td3_rank` | Int64 | Player's league-wide rank in triple-doubles. |
 | `wnba_fantasy_pts_rank` | Int64 | Player's league-wide rank in WNBA fantasy points. |
-| `team_count` | Int64 |  |
+| `team_count` | Int64 | Number of teams the player played for during the season. |
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
@@ -401,7 +401,7 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `ts_pct` | Float64 | True shooting percentage (0-1). |
 | `usg_pct` | Float64 | Usage percentage: share of team plays the player used while on the floor. |
 | `e_usg_pct` | Float64 | Estimated usage percentage, as computed by the provider. |
-| `e_pace` | Float64 |  |
+| `e_pace` | Float64 | Estimated pace, a possession-based measure of how fast the game is played while the player is on court. |
 | `pace` | Float64 | Possessions per 48 minutes. |
 | `pace_per40` | Float64 | Pace per40. |
 | `sp_work_pace` | Float64 |  |
@@ -498,27 +498,27 @@ A polars (or pandas) DataFrame, one row per player-season-measure_type, stacked 
 | `pct_blka` | Float64 | Share of the team's blocked shot attempts that were the player's while on the floor. |
 | `pct_pf` | Float64 | Share of the team's personal fouls that the player committed while on the floor. |
 | `pct_pfd` | Float64 | Share of the team's fouls drawn that the player drew while on the floor. |
-| `pct_pts` | Float64 |  |
-| `pct_fgm_rank` | Int64 |  |
-| `pct_fga_rank` | Int64 |  |
-| `pct_fg3_m_rank` | Int64 |  |
-| `pct_fg3_a_rank` | Int64 |  |
-| `pct_ftm_rank` | Int64 |  |
-| `pct_fta_rank` | Int64 |  |
-| `pct_oreb_rank` | Int64 |  |
-| `pct_dreb_rank` | Int64 |  |
-| `pct_reb_rank` | Int64 |  |
-| `pct_ast_rank` | Int64 |  |
-| `pct_tov_rank` | Int64 |  |
-| `pct_stl_rank` | Int64 |  |
-| `pct_blk_rank` | Int64 |  |
-| `pct_blka_rank` | Int64 |  |
-| `pct_pf_rank` | Int64 |  |
-| `pct_pfd_rank` | Int64 |  |
-| `pct_pts_rank` | Int64 |  |
-| `def_ws` | Float64 |  |
-| `def_ws_raw` | Float64 |  |
-| `def_ws_rank` | Int64 |  |
+| `pct_pts` | Float64 | Share of the team's points scored by the player while on court (0-1). |
+| `pct_fgm_rank` | Int64 | Player's league-wide rank in share of the team's field goals made while on court. |
+| `pct_fga_rank` | Int64 | Player's league-wide rank in share of the team's field goal attempts while on court. |
+| `pct_fg3_m_rank` | Int64 | Player's league-wide rank in share of the team's three-point field goals made while on court. |
+| `pct_fg3_a_rank` | Int64 | Player's league-wide rank in share of the team's three-point field goal attempts while on court. |
+| `pct_ftm_rank` | Int64 | Player's league-wide rank in share of the team's free throws made while on court. |
+| `pct_fta_rank` | Int64 | Player's league-wide rank in share of the team's free throw attempts while on court. |
+| `pct_oreb_rank` | Int64 | Player's league-wide rank in share of the team's offensive rebounds while on court. |
+| `pct_dreb_rank` | Int64 | Player's league-wide rank in share of the team's defensive rebounds while on court. |
+| `pct_reb_rank` | Int64 | Player's league-wide rank in share of the team's total rebounds while on court. |
+| `pct_ast_rank` | Int64 | Player's league-wide rank in share of the team's assists while on court. |
+| `pct_tov_rank` | Int64 | Player's league-wide rank in share of the team's turnovers while on court. |
+| `pct_stl_rank` | Int64 | Player's league-wide rank in share of the team's steals while on court. |
+| `pct_blk_rank` | Int64 | Player's league-wide rank in share of the team's blocks while on court. |
+| `pct_blka_rank` | Int64 | Player's league-wide rank in share of the team's blocked field goal attempts (shots blocked by an opponent) while on court. |
+| `pct_pf_rank` | Int64 | Player's league-wide rank in share of the team's personal fouls while on court. |
+| `pct_pfd_rank` | Int64 | Player's league-wide rank in share of the team's personal fouls drawn while on court. |
+| `pct_pts_rank` | Int64 | Player's league-wide rank in share of the team's points while on court. |
+| `def_ws` | Float64 | Defensive win shares credited to the player, rounded to two decimals; values can be negative. |
+| `def_ws_raw` | Float64 | Unrounded defensive win shares credited to the player, the full-precision version of `def_ws`. |
+| `def_ws_rank` | Int64 | Player's league-wide rank in defensive win shares. |
 
 **Example**
 
@@ -565,8 +565,8 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `playoff_rank` | Int64 | League/season rank for playoff. |
 | `clinch_indicator` | String | Playoff clinch indicator (e.g. 'x' clinched playoff, 'e' eliminated). |
 | `division` | String | Team division. |
-| `division_record` | String |  |
-| `division_rank` | Int64 |  |
+| `division_record` | String | Win-loss record in games against division opponents. |
+| `division_rank` | Int64 | Team's rank within its division. |
 | `wins` | Int64 | Total wins. |
 | `losses` | Int64 | Total losses. |
 | `win_pct` | Float64 | Win percentage (0-1 decimal). |
@@ -575,74 +575,74 @@ A polars (or pandas) DataFrame, one row per team-season, read from the `wnba_sta
 | `home` | String | Home. |
 | `road` | String | Road. |
 | `l10` | String | L10. |
-| `last10_home` | String |  |
-| `last10_road` | String |  |
+| `last10_home` | String | Win-loss record over the team's last 10 home games. |
+| `last10_road` | String | Win-loss record over the team's last 10 road games. |
 | `ot` | String | Ot. |
-| `three_pts_or_less` | String |  |
-| `ten_pts_or_more` | String |  |
-| `long_home_streak` | Int64 |  |
-| `str_long_home_streak` | String |  |
-| `long_road_streak` | Int64 |  |
-| `str_long_road_streak` | String |  |
-| `long_win_streak` | Int64 |  |
-| `long_loss_streak` | Int64 |  |
-| `current_home_streak` | Int64 |  |
-| `str_current_home_streak` | String |  |
-| `current_road_streak` | Int64 |  |
-| `str_current_road_streak` | String |  |
-| `current_streak` | Int64 |  |
-| `str_current_streak` | String |  |
-| `conference_games_back` | Float64 |  |
-| `division_games_back` | Float64 |  |
-| `clinched_conference_title` | Int64 |  |
-| `clinched_division_title` | Int64 |  |
-| `clinched_playoff_birth` | Int64 |  |
-| `clinched_play_in` | Int64 |  |
+| `three_pts_or_less` | String | Win-loss record in games decided by three points or fewer. |
+| `ten_pts_or_more` | String | Win-loss record in games decided by ten points or more. |
+| `long_home_streak` | Int64 | Longest home streak of the season in games, positive for wins and negative for losses. |
+| `str_long_home_streak` | String | Longest home streak of the season as text, with W for wins or L for losses followed by the number of games, such as W 14. |
+| `long_road_streak` | Int64 | Longest road streak of the season in games, positive for wins and negative for losses. |
+| `str_long_road_streak` | String | Longest road streak of the season as text, with W for wins or L for losses followed by the number of games, such as W 8. |
+| `long_win_streak` | Int64 | Longest winning streak of the season, in games. |
+| `long_loss_streak` | Int64 | Longest losing streak of the season, in games, given as a positive number. |
+| `current_home_streak` | Int64 | Current streak in home games, positive for consecutive wins and negative for consecutive losses. |
+| `str_current_home_streak` | String | Current streak in home games as text, with W for wins or L for losses followed by the number of games, such as W 10. |
+| `current_road_streak` | Int64 | Current streak in road games, positive for consecutive wins and negative for consecutive losses. |
+| `str_current_road_streak` | String | Current streak in road games as text, with W for wins or L for losses followed by the number of games, such as L 1. |
+| `current_streak` | Int64 | Current streak across all games, positive for consecutive wins and negative for consecutive losses. |
+| `str_current_streak` | String | Current streak across all games as text, with W for wins or L for losses followed by the number of games, such as W 16. |
+| `conference_games_back` | Float64 | Games the team trails the conference leader by, with 0.0 for the leader. |
+| `division_games_back` | Float64 | Games the team is behind the leader of its division. |
+| `clinched_conference_title` | Int64 | Flag equal to 1 when the team has clinched its conference title, otherwise 0. |
+| `clinched_division_title` | Int64 | Flag equal to 1 when the team has clinched its division title, otherwise 0. |
+| `clinched_playoff_birth` | Int64 | Flag equal to 1 when the team has clinched a playoff berth, otherwise 0. |
+| `clinched_play_in` | Int64 | Flag equal to 1 when the team has clinched a play-in spot, otherwise 0. |
 | `eliminated_conference` | Int64 |  |
 | `eliminated_division` | Int64 |  |
-| `ahead_at_half` | String |  |
-| `behind_at_half` | String |  |
-| `tied_at_half` | String |  |
-| `ahead_at_third` | String |  |
-| `behind_at_third` | String |  |
-| `tied_at_third` | String |  |
-| `score100_pts` | String |  |
-| `opp_score100_pts` | String |  |
-| `opp_over500` | String |  |
-| `lead_in_fgpct` | String |  |
-| `lead_in_reb` | String |  |
-| `fewer_turnovers` | String |  |
+| `ahead_at_half` | String | Win-loss record in games the team led at halftime. |
+| `behind_at_half` | String | Win-loss record in games the team trailed at halftime. |
+| `tied_at_half` | String | Win-loss record in games that were tied at halftime. |
+| `ahead_at_third` | String | Win-loss record in games the team led at the end of the third quarter. |
+| `behind_at_third` | String | Win-loss record in games the team trailed at the end of the third quarter. |
+| `tied_at_third` | String | Win-loss record in games that were tied at the end of the third quarter. |
+| `score100_pts` | String | Win-loss record in games where the team scored 100 or more points. |
+| `opp_score100_pts` | String | Win-loss record in games where the opponent scored 100 or more points. |
+| `opp_over500` | String | Win-loss record against opponents with a win percentage over .500. |
+| `lead_in_fgpct` | String | Win-loss record in games where the team had a higher field goal percentage than its opponent. |
+| `lead_in_reb` | String | Win-loss record in games where the team had more rebounds than its opponent. |
+| `fewer_turnovers` | String | Win-loss record in games where the team committed fewer turnovers than its opponent. |
 | `points_pg` | Float64 | Points pg. |
 | `opp_points_pg` | Float64 | Opponent points pg. |
 | `diff_points_pg` | Float64 | Diff points pg. |
-| `vs_east` | String |  |
-| `vs_atlantic` | String |  |
-| `vs_central` | String |  |
-| `vs_southeast` | String |  |
-| `vs_west` | String |  |
-| `vs_northwest` | String |  |
-| `vs_pacific` | String |  |
-| `vs_southwest` | String |  |
-| `jan` | String |  |
-| `feb` | String |  |
-| `mar` | String |  |
-| `apr` | String |  |
-| `may` | String |  |
-| `jun` | String |  |
-| `jul` | String |  |
-| `aug` | String |  |
-| `sep` | String |  |
-| `oct` | String |  |
-| `nov` | String |  |
-| `dec` | String |  |
-| `score_80_plus` | String |  |
-| `opp_score_80_plus` | String |  |
-| `score_below_80` | String |  |
-| `opp_score_below_80` | String |  |
-| `total_points` | Int64 |  |
-| `opp_total_points` | Int64 |  |
-| `diff_total_points` | Int64 |  |
-| `league_games_back` | Float64 |  |
+| `vs_east` | String | Win-loss record against Eastern Conference teams. |
+| `vs_atlantic` | String | Win-loss record against Atlantic Division teams, as wins-losses. |
+| `vs_central` | String | Win-loss record against Central Division teams, as wins-losses. |
+| `vs_southeast` | String | Win-loss record against Southeast Division teams, as wins-losses. |
+| `vs_west` | String | Win-loss record against Western Conference teams, as wins-losses, such as 20-4. |
+| `vs_northwest` | String | Win-loss record against Northwest Division teams, as wins-losses. |
+| `vs_pacific` | String | Win-loss record against Pacific Division teams, as wins-losses. |
+| `vs_southwest` | String | Win-loss record against Southwest Division teams, as wins-losses. |
+| `jan` | String | Win-loss record in January games, as wins-losses. |
+| `feb` | String | Win-loss record in February games, as wins-losses. |
+| `mar` | String | Win-loss record in March games, as wins-losses. |
+| `apr` | String | Win-loss record in April games, as wins-losses. |
+| `may` | String | Win-loss record in May games, as wins-losses, such as 6-0. |
+| `jun` | String | Win-loss record in June games, as wins-losses, such as 8-2. |
+| `jul` | String | Win-loss record in July games, as wins-losses, such as 9-3. |
+| `aug` | String | Win-loss record in August games, as wins-losses, such as 12-1. |
+| `sep` | String | Win-loss record in September games, as wins-losses, such as 4-0. |
+| `oct` | String | Win-loss record in October games, as wins-losses. |
+| `nov` | String | Win-loss record in November games, as wins-losses. |
+| `dec` | String | Win-loss record in December games, as wins-losses. |
+| `score_80_plus` | String | Win-loss record in games where the team scored 80 or more points, as wins-losses, such as 28-4. |
+| `opp_score_80_plus` | String | Team's win-loss record in games where the opponent scored 80 or more points, such as 9-7. |
+| `score_below_80` | String | Team's win-loss record in games where it scored fewer than 80 points, such as 6-6. |
+| `opp_score_below_80` | String | Team's win-loss record in games where the opponent scored fewer than 80 points, such as 25-3. |
+| `total_points` | Int64 | Total points the team scored over the season. |
+| `opp_total_points` | Int64 | Total points opponents scored against the team over the season. |
+| `diff_total_points` | Int64 | Season point differential, `total_points` minus `opp_total_points`, positive when the team outscored its opponents. |
+| `league_games_back` | Float64 | Games the team trails the team with the best record in the league, with 0.0 for the leader. |
 | `playoff_seeding` | String |  |
 | `clinched_post_season` | Int64 |  |
 | `neutral` | String | Neutral. |
@@ -721,13 +721,13 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `fta_rank` | Int64 | Team's league rank in free throw attempts among teams in the same season and measure type. |
 | `ft_pct_rank` | Int64 | Team's league rank in free throw percentage among teams in the same season and measure type. |
 | `oreb_rank` | Int64 | Team's league rank in offensive rebounds among teams in the same season and measure type. |
-| `dreb_rank` | Int64 |  |
+| `dreb_rank` | Int64 | Team's league rank in defensive rebounds among teams in the same season and measure type (1 is the most). |
 | `reb_rank` | Int64 | Team's league rank in total rebounds among teams in the same season and measure type. |
-| `ast_rank` | Int64 |  |
+| `ast_rank` | Int64 | Team's league rank in assists among teams in the same season and measure type (1 is the most). |
 | `tov_rank` | Int64 | Team's league rank in turnovers among teams in the same season and measure type. |
 | `stl_rank` | Int64 | Team's league rank in steals among teams in the same season and measure type. |
-| `blk_rank` | Int64 |  |
-| `blka_rank` | Int64 |  |
+| `blk_rank` | Int64 | Team's league rank in blocks among teams in the same season and measure type (1 is the most). |
+| `blka_rank` | Int64 | Team's league rank in its own field-goal attempts blocked by opponents among teams in the same season and measure type (1 is the fewest). |
 | `pf_rank` | Int64 | Team's league rank in personal fouls committed among teams in the same season and measure type. |
 | `pfd_rank` | Int64 | Team's league rank in personal fouls drawn among teams in the same season and measure type. |
 | `pts_rank` | Int64 | Team's league rank in points scored among teams in the same season and measure type. |
@@ -735,7 +735,7 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `season` | Int64 | Season identifier (4-digit year or 'YYYY-YY' string). |
 | `league_id` | String | League identifier ('10' = WNBA). |
 | `season_type` | String | Season type (1=pre-season, 2=regular season, 3=postseason, 4=off-season for ESPN; or string label for WNBA Stats). |
-| `per_mode` | String |  |
+| `per_mode` | String | Basis on which the statistics are reported, such as `Totals` for season totals. |
 | `measure_type` | String | Label of the measure-type asset the row was stacked from (Base, Advanced, Misc, Scoring, Defense or Opponent). Columns specific to other measure types are null on the row. |
 | `e_off_rating` | Float64 | Estimated offensive rating: points scored per 100 estimated possessions. |
 | `off_rating` | Float64 | Offensive rating: points the team scored per 100 possessions. |
@@ -758,13 +758,13 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `poss` | Int64 | Poss. |
 | `pie` | Float64 | Player Impact Estimate (0-1). |
 | `off_rating_rank` | Int64 | Team's league rank in offensive rating among teams in the same season and measure type. |
-| `def_rating_rank` | Int64 |  |
+| `def_rating_rank` | Int64 | Team's league rank in defensive rating among teams in the same season and measure type. |
 | `net_rating_rank` | Int64 | Team's league rank in net rating among teams in the same season and measure type. |
-| `ast_pct_rank` | Int64 |  |
-| `ast_to_rank` | Int64 |  |
-| `ast_ratio_rank` | Int64 |  |
+| `ast_pct_rank` | Int64 | Team's league rank in assist percentage among teams in the same season and measure type. |
+| `ast_to_rank` | Int64 | Team's league rank in assist-to-turnover ratio among teams in the same season and measure type. |
+| `ast_ratio_rank` | Int64 | Team's league rank in assist ratio among teams in the same season and measure type. |
 | `oreb_pct_rank` | Int64 | Team's league rank in offensive rebound percentage among teams in the same season and measure type. |
-| `dreb_pct_rank` | Int64 |  |
+| `dreb_pct_rank` | Int64 | Team's league rank in defensive rebound percentage among teams in the same season and measure type. |
 | `reb_pct_rank` | Int64 | Team's league rank in total rebound percentage among teams in the same season and measure type. |
 | `tm_tov_pct_rank` | Int64 | Team's league rank in turnover percentage among teams in the same season and measure type. |
 | `efg_pct_rank` | Int64 | Team's league rank in effective field goal percentage among teams in the same season and measure type. |
@@ -832,8 +832,8 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `opp_ast` | Float64 | Assists recorded by the team's opponents. |
 | `opp_tov` | Float64 | Turnovers committed by the team's opponents. |
 | `opp_stl` | Float64 | Steals recorded by the team's opponents. |
-| `opp_blk` | Float64 |  |
-| `opp_blka` | Float64 |  |
+| `opp_blk` | Float64 | Blocks made by opponents against the team. |
+| `opp_blka` | Float64 | Opponent field-goal attempts that the team blocked. |
 | `opp_pf` | Float64 | Personal fouls committed by the team's opponents. |
 | `opp_pfd` | Float64 | Personal fouls drawn by the team's opponents. |
 | `opp_pts` | Float64 | Opponent points. |
@@ -852,8 +852,8 @@ A polars (or pandas) DataFrame, one row per team-season-measure_type, stacked fr
 | `opp_ast_rank` | Int64 | Team's league rank in opponent assists among teams in the same season and measure type. |
 | `opp_tov_rank` | Int64 | Team's league rank in opponent turnovers among teams in the same season and measure type. |
 | `opp_stl_rank` | Int64 | Team's league rank in opponent steals among teams in the same season and measure type. |
-| `opp_blk_rank` | Int64 |  |
-| `opp_blka_rank` | Int64 |  |
+| `opp_blk_rank` | Int64 | Team's league rank in blocks made by opponents against it among teams in the same season and measure type (1 is the fewest). |
+| `opp_blka_rank` | Int64 | Team's league rank in opponent field-goal attempts it blocked among teams in the same season and measure type (1 is the most). |
 | `opp_pf_rank` | Int64 | Team's league rank in opponent personal fouls among teams in the same season and measure type. |
 | `opp_pfd_rank` | Int64 | Team's league rank in opponent fouls drawn among teams in the same season and measure type. |
 | `opp_pts_rank` | Int64 | Team's league rank in points allowed to opponents among teams in the same season and measure type. |

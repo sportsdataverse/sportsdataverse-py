@@ -1,11 +1,5 @@
 columns:
 - description: ''
-  name: alias_url
-  type: character
-- description: ''
-  name: alias_path
-  type: character
-- description: ''
   name: event_group_id
   type: character
 - description: ''
@@ -39,6 +33,18 @@ columns:
   name: major
   type: logical
 - description: ''
+  name: par
+  type: integer
+- description: ''
+  name: yardage
+  type: integer
+- description: ''
+  name: alias_url
+  type: character
+- description: ''
+  name: alias_path
+  type: character
+- description: ''
   name: venue_display_name
   type: character
 - description: ''
@@ -50,11 +56,5 @@ columns:
 - description: ''
   name: venue_state
   type: character
-- description: ''
-  name: par
-  type: integer
-- description: ''
-  name: yardage
-  type: integer
 kind: dataframe
 schema: golf_tournaments

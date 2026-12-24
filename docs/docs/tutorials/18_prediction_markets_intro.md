@@ -32,8 +32,8 @@ pip install sportsdataverse matplotlib
 | Who is waiting to buy and sell | [`kalshi_orderbook`](../odds/reference/kalshi.md#kalshi_orderbook), [`kalshi_book_quotes`](../odds/reference/additional.md#kalshi_book_quotes) |
 | What a bigger order would really cost | [`kalshi_fill_price`](../odds/reference/additional.md#kalshi_fill_price) |
 | Trades | [`kalshi_trades`](../odds/reference/kalshi.md#kalshi_trades) |
-| Polymarket's events and markets | [`polymarket_gamma_events`](../odds/reference/polymarket.md#polymarket_gamma_events), [`polymarket_gamma_markets`](../odds/reference/polymarket.md#polymarket_gamma_markets) |
-| Polymarket's current price | [`polymarket_clob_midpoint`](../odds/reference/polymarket.md#polymarket_clob_midpoint) |
+| Polymarket's events and markets | [`polymarket_gamma_events`](../odds/reference/polymarket/gamma.md#polymarket_gamma_events), [`polymarket_gamma_markets`](../odds/reference/polymarket/gamma.md#polymarket_gamma_markets) |
+| Polymarket's current price | [`polymarket_clob_midpoint`](../odds/reference/polymarket/clob.md#polymarket_clob_midpoint) |
 
 
 ```python

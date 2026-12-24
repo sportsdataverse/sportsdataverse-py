@@ -44,6 +44,7 @@ from sportsdataverse.cfb.yahoo_pbp.participants import _unassigned_placeholders,
 from sportsdataverse.football.yahoo_common import (
     _clock,
     _down_distance_text,
+    _provider_drives,
     _lineups,
     _odds_from_game,
     _pickcenter,
@@ -535,7 +536,7 @@ def _drive_chart(
     event_id, home_id, away_id = ids
     # drives: Yahoo's own playList, with any row it lists nowhere (a PAT's neighbors, a
     # between-drives administrative row) attached to the drive that precedes it.
-    drives_raw = [d for d in (game.get("drives") or []) if isinstance(d, dict)]
+    drives_raw = _provider_drives(game)
     owner: dict[Any, Any] = {}
     for drive in drives_raw:
         for pid in drive.get("playList") or []:

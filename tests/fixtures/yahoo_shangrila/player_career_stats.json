@@ -1,0 +1,621 @@
+{
+ "data": {
+  "players": [
+   {
+    "positions": [
+     {
+      "abbreviation": "RF",
+      "positionId": "RIGHT_FIELD"
+     },
+     {
+      "abbreviation": "DH",
+      "positionId": "DESIGNATED_HITTER"
+     }
+    ],
+    "statsBySeason": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2018,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2018",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "RUNS_ALLOWED",
+        "statType": {
+         "statId": "RUNS_ALLOWED",
+         "displayName": "Runs",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "R",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "PITCHES_THROWN",
+        "statType": {
+         "statId": "PITCHES_THROWN",
+         "displayName": "Pitches",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "PC",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       }
+      ],
+      "cutType": "TOTAL"
+     },
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2019,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2019",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "RUNS_ALLOWED",
+        "statType": {
+         "statId": "RUNS_ALLOWED",
+         "displayName": "Runs",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "R",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "PITCHES_THROWN",
+        "statType": {
+         "statId": "PITCHES_THROWN",
+         "displayName": "Pitches",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "PC",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       }
+      ],
+      "cutType": "TOTAL"
+     }
+    ],
+    "totalStats": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": null,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": null,
+      "team": null,
+      "stats": [
+       {
+        "statId": "RUNS_ALLOWED",
+        "statType": {
+         "statId": "RUNS_ALLOWED",
+         "displayName": "Runs",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "R",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "PITCHES_THROWN",
+        "statType": {
+         "statId": "PITCHES_THROWN",
+         "displayName": "Pitches",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "PC",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       }
+      ],
+      "cutType": "TOTAL"
+     },
+     {
+      "seasonPhase": "POSTSEASON",
+      "season": 2021,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2021",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "RUNS_ALLOWED",
+        "statType": {
+         "statId": "RUNS_ALLOWED",
+         "displayName": "Runs",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "R",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       },
+       {
+        "statId": "PITCHES_THROWN",
+        "statType": {
+         "statId": "PITCHES_THROWN",
+         "displayName": "Pitches",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "PC",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": null
+       }
+      ],
+      "cutType": "TOTAL"
+     }
+    ],
+    "careerStats": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "leagueId": null,
+      "league": null,
+      "stats": [
+       {
+        "statId": "RUNS_ALLOWED",
+        "statType": {
+         "statId": "RUNS_ALLOWED",
+         "displayName": "Runs",
+         "sortOrder": "ASCENDING",
+         "abbreviation": "R",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "PITCHES_THROWN",
+        "statType": {
+         "statId": "PITCHES_THROWN",
+         "displayName": "Pitches",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "PC",
+         "statTypeGroup": {
+          "statTypeGroupId": "PITCHING",
+          "displayName": "Pitching"
+         }
+        },
+        "value": "0"
+       }
+      ]
+     }
+    ],
+    "statsBySeasonFielding": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2018,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2018",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "3"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "CENTER_FIELD",
+       "name": "Center Field",
+       "abbreviation": "CF"
+      }
+     },
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2018,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2018",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "24"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "RIGHT_FIELD",
+       "name": "Right Field",
+       "abbreviation": "RF"
+      }
+     }
+    ],
+    "totalStatsFielding": [
+     {
+      "seasonPhase": "POSTSEASON",
+      "season": 2021,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "2021",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "1"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "LEFT_FIELD",
+       "name": "Left Field",
+       "abbreviation": "LF"
+      }
+     },
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": null,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": null,
+      "team": {
+       "teamId": "mlb.t.24",
+       "abbreviation": "STL"
+      },
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "40"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "CENTER_FIELD",
+       "name": "Center Field",
+       "abbreviation": "CF"
+      }
+     }
+    ],
+    "careerStatsFielding": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 0,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "0",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": null,
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "1"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "442"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "LEFT_FIELD",
+       "name": "Left Field",
+       "abbreviation": "LF"
+      }
+     },
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 0,
+      "leagueId": 5,
+      "league": {
+       "fullName": "mlb",
+       "displayAbbr": "MLB",
+       "name": "Major League Baseball",
+       "shortName": "MLB"
+      },
+      "leagueSeason": {
+       "name": "0",
+       "league": {
+        "fullName": "mlb",
+        "displayAbbr": "MLB",
+        "name": "Major League Baseball",
+        "shortName": "MLB"
+       }
+      },
+      "team": null,
+      "stats": [
+       {
+        "statId": "DOUBLE_PLAYS_FIELDED",
+        "statType": {
+         "statId": "DOUBLE_PLAYS_FIELDED",
+         "displayName": "Double Plays",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "DP",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "0"
+       },
+       {
+        "statId": "GAMES_FIELDING",
+        "statType": {
+         "statId": "GAMES_FIELDING",
+         "displayName": "Games",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "G",
+         "statTypeGroup": {
+          "statTypeGroupId": "FIELDING",
+          "displayName": "Fielding"
+         }
+        },
+        "value": "40"
+       }
+      ],
+      "cutType": "TOTAL",
+      "position": {
+       "positionId": "CENTER_FIELD",
+       "name": "Center Field",
+       "abbreviation": "CF"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "extensions": {}
+}

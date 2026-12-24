@@ -29,6 +29,7 @@ from typing import TYPE_CHECKING, Any, Union
 import polars as pl
 from bs4 import BeautifulSoup
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.scrape.ncaa._box_html import _cells, _cid, _finish, _int, _rows  # B-L28: one body each
 
 if TYPE_CHECKING:
@@ -252,7 +253,7 @@ def parse_cfb_ncaa_scoring_summary(
             )
     df = pl.DataFrame(rows, schema=SCORING_SUMMARY_SCHEMA) if rows else pl.DataFrame(schema=SCORING_SUMMARY_SCHEMA)
     df = df.unique(maintain_order=True)  # the tr-concatenation duplicates rows
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 # --- officials ------------------------------------------------------------
@@ -421,7 +422,7 @@ def parse_cfb_ncaa_player_stats(
     out: "dict" = {}
     for cat, rows in buckets.items():
         df = pl.DataFrame(rows, infer_schema_length=None)
-        out[cat] = df.to_pandas() if return_as_pandas else df
+        out[cat] = _as_pandas(df) if return_as_pandas else df
     return out
 
 

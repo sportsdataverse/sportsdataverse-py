@@ -96,7 +96,7 @@ AFL games: goals, behinds, score, venue, start time, percent complete and winner
 | `winner_team_id` | Int64 | Squiggle team id of the winner. |
 | `percent_complete` | Int64 | How much of the game is played, 0 to 100. |
 | `clock` | String | State of the game in words, such as Full Time. |
-| `is_final` | Boolean | True for a finals game. |
+| `is_final` | Int64 | Code of the final, 0 for a home-and-away game. In 2026, 7 is a wildcard final, 3 a qualifying final, 2 an elimination final, 4 a semi-final, 5 a preliminary final and 6 the Grand Final. |
 | `is_grand_final` | Boolean | True for the Grand Final. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.

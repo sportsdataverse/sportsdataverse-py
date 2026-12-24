@@ -32,7 +32,7 @@ columns:
   type: character
   description: ''
 - name: hardest_shot_overlay_game_outcome_ot_periods
-  type: double
+  type: integer
   description: ''
 - name: hardest_shot_overlay_game_type
   type: integer

@@ -202,8 +202,8 @@ Transfers best available.
 | `valuation_key` | Int64 | On3 key of the NIL valuation record. |
 | `valuation_nil_status` | String | Status of the NIL valuation (e.g. Normal). |
 | `valuation_total_value` | Int64 | The NIL valuation in US dollars. |
-| `valuation_rank` | Float64 | Overall rank of the NIL valuation across On3's NIL 100. |
-| `valuation_group_rank` | Float64 | Rank of the NIL valuation within its group (sport or position). |
+| `valuation_rank` | Int64 | Overall rank of the NIL valuation across On3's NIL 100. |
+| `valuation_group_rank` | Int64 | Rank of the NIL valuation within its group (sport or position). |
 | `valuation_whisper` | Float64 | On3 whisper valuation (reported deal value) behind the NIL valuation, in US dollars. |
 | `last_team_asset_url_key` | Int64 | On3 asset key behind the previous program's logo link. |
 | `last_team_asset_url_url` | String | Full CDN URL of the previous program's logo link. |
@@ -235,7 +235,7 @@ Transfers best available.
 | `last_team_asset_mime_type` | String | MIME type of the previous program's logo asset. |
 | `last_team_slug` | String | URL slug of the previous program on On3. |
 | `last_team_primary_color` | String | Primary hex color of the previous program. |
-| `committed_article_key` | Float64 | On3 article key of the commitment article. |
+| `committed_article_key` | Int64 | On3 article key of the commitment article. |
 | `committed_article_slug` | String | URL slug of the commitment article. |
 | `committed_article_full_url` | String | Site-relative URL of the commitment article. |
 | `committed_article_title` | String | Headline of the commitment article. |
@@ -409,13 +409,13 @@ Transfers latest.
 | `default_asset_duration` | Int64 | Duration of the default asset when it is a video (usually null or 0). |
 | `default_asset_mime_type` | String | MIME type of the default asset. |
 | `rating_consensus_rating` | String | Industry-consensus numeric rating paired with the On3 rating (0-100 scale). |
-| `rating_consensus_stars` | Float64 | Industry-consensus star rating paired with the On3 rating (2-5). |
+| `rating_consensus_stars` | Int64 | Industry-consensus star rating paired with the On3 rating (2-5). |
 | `rating_consensus_national_rank` | String | Industry-consensus national rank paired with the On3 rating. |
 | `rating_consensus_position_rank` | String | Industry-consensus position rank paired with the On3 rating. |
 | `rating_consensus_state_rank` | String | Industry-consensus state rank paired with the On3 rating. |
-| `rating_key` | Float64 | On3 key of the On3 rating record. |
+| `rating_key` | Int64 | On3 key of the On3 rating record. |
 | `rating_rating` | Float64 | Numeric value of the On3 rating (0-100 scale). |
-| `rating_stars` | Float64 | Star rating of the On3 rating (2-5). |
+| `rating_stars` | Int64 | Star rating of the On3 rating (2-5). |
 | `rating_national_rank` | Int64 | National rank of the On3 rating. |
 | `rating_position_rank` | Int64 | Position rank of the On3 rating. |
 | `rating_state_rank` | Int64 | State rank of the On3 rating. |
@@ -523,7 +523,7 @@ Transfers latest.
 | `last_team_asset_mime_type` | String | MIME type of the previous program's logo asset. |
 | `last_team_slug` | String | URL slug of the previous program on On3. |
 | `last_team_primary_color` | String | Primary hex color of the previous program. |
-| `committed_article_key` | Float64 | On3 article key of the commitment article. |
+| `committed_article_key` | Int64 | On3 article key of the commitment article. |
 | `committed_article_slug` | String | URL slug of the commitment article. |
 | `committed_article_full_url` | String | Site-relative URL of the commitment article. |
 | `committed_article_title` | String | Headline of the commitment article. |

@@ -1,0 +1,32 @@
+{
+ "data": {
+  "pageMetaData": {
+   "pageType": "entity_home",
+   "leagueShortName": "top",
+   "leagueDisplayName": "top",
+   "entityType": "LEAGUE",
+   "subpageTranslation": null,
+   "entityAlias": "/",
+   "subpageAlias": null,
+   "hotlistData": {
+    "desktopSpaceId": "25664825",
+    "tabletSpaceId": "959520853",
+    "mobileSpaceId": "980771291"
+   },
+   "entityListId": {
+    "desktopListId": null,
+    "mobileListId": null,
+    "tabletListId": null
+   },
+   "game": null,
+   "match": null,
+   "race": null,
+   "league": null,
+   "team": null,
+   "golfTournament": null,
+   "tennisTournament": [],
+   "player": null
+  }
+ },
+ "extensions": {}
+}

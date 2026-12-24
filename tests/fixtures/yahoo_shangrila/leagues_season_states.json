@@ -1,0 +1,300 @@
+{
+ "data": {
+  "leagues": [
+   {
+    "name": "College Football",
+    "shortName": "NCAAF",
+    "fullName": "ncaaf",
+    "displayShort": "NCAAF",
+    "currentSeasonPhase": "POSTSEASON",
+    "currentWeek": 17,
+    "currentSeason": 2026,
+    "statsSeason": [
+     {
+      "name": "2026",
+      "season": 2026
+     }
+    ],
+    "sport": {
+     "name": "Football"
+    },
+    "leagueWeeks": [
+     {
+      "week": 1,
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2026,
+      "displayName": "Week 1"
+     },
+     {
+      "week": 2,
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2026,
+      "displayName": "Week 2"
+     }
+    ],
+    "alias": {
+     "url": "https://sports.yahoo.com/college-football/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/college-football/schedule/"
+      },
+      {
+       "type": "scoreboard",
+       "url": "https://sports.yahoo.com/college-football/scoreboard/"
+      }
+     ]
+    },
+    "leagueSeasons": [
+     {
+      "name": "1996",
+      "season": 1996
+     },
+     {
+      "name": "1999",
+      "season": 1999
+     }
+    ],
+    "byeWeeks": [],
+    "divisions": [
+     {
+      "name": "FBS",
+      "divisionId": 1
+     },
+     {
+      "name": "FCS",
+      "divisionId": 2
+     }
+    ]
+   },
+   {
+    "name": "National Football League",
+    "shortName": "NFL",
+    "fullName": "nfl",
+    "displayShort": "NFL",
+    "currentSeasonPhase": "REGULAR_SEASON",
+    "currentWeek": 15,
+    "currentSeason": 2026,
+    "statsSeason": [
+     {
+      "name": "2026",
+      "season": 2026
+     }
+    ],
+    "sport": {
+     "name": "Football"
+    },
+    "leagueWeeks": [
+     {
+      "week": 1,
+      "seasonPhase": "PRESEASON",
+      "season": 2026,
+      "displayName": "Hall of Fame"
+     },
+     {
+      "week": 2,
+      "seasonPhase": "PRESEASON",
+      "season": 2026,
+      "displayName": "Pre Week 1"
+     }
+    ],
+    "alias": {
+     "url": "https://sports.yahoo.com/nfl/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/nfl/schedule/"
+      },
+      {
+       "type": "scoreboard",
+       "url": "https://sports.yahoo.com/nfl/scoreboard/"
+      }
+     ]
+    },
+    "leagueSeasons": [
+     {
+      "name": "2013",
+      "season": 2013
+     },
+     {
+      "name": "2014",
+      "season": 2014
+     }
+    ],
+    "byeWeeks": []
+   },
+   {
+    "name": "National Basketball Association",
+    "shortName": "NBA",
+    "fullName": "nba",
+    "displayShort": "NBA",
+    "currentSeasonPhase": "REGULAR_SEASON",
+    "currentWeek": null,
+    "currentSeason": 2026,
+    "statsSeason": [
+     {
+      "name": "2026-27",
+      "season": 2026
+     }
+    ],
+    "sport": {
+     "name": "Basketball"
+    },
+    "leagueWeeks": [],
+    "alias": {
+     "url": "https://sports.yahoo.com/nba/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/nba/schedule/"
+      },
+      {
+       "type": "scoreboard",
+       "url": "https://sports.yahoo.com/nba/scoreboard/"
+      }
+     ]
+    },
+    "leagueSeasons": [
+     {
+      "name": "2003-04",
+      "season": 2003
+     },
+     {
+      "name": "2004-05",
+      "season": 2004
+     }
+    ]
+   },
+   {
+    "name": null,
+    "shortName": "CFL",
+    "fullName": "cfl",
+    "displayShort": "CFL",
+    "currentSeasonPhase": "OFFSEASON",
+    "currentWeek": 24,
+    "currentSeason": 2026,
+    "statsSeason": [
+     {
+      "name": "2026",
+      "season": 2026
+     }
+    ],
+    "sport": {
+     "name": "Football"
+    },
+    "leagueWeeks": [],
+    "alias": {
+     "url": "https://sports.yahoo.com/cfl/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/cfl/schedule/"
+      },
+      {
+       "type": "scoreboard",
+       "url": "https://sports.yahoo.com/cfl/scoreboard/"
+      }
+     ]
+    },
+    "leagueSeasons": [
+     {
+      "name": "2021",
+      "season": 2021
+     },
+     {
+      "name": "2022",
+      "season": 2022
+     }
+    ],
+    "byeWeeks": []
+   },
+   {
+    "name": "Golf",
+    "shortName": "GOLF",
+    "fullName": "golf",
+    "displayShort": "Golf",
+    "currentSeasonPhase": null,
+    "currentWeek": null,
+    "currentSeason": 2027,
+    "statsSeason": [],
+    "sport": {
+     "name": "Golf"
+    },
+    "leagueWeeks": [],
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/",
+     "subpages": [
+      {
+       "type": "schedule",
+       "url": "https://sports.yahoo.com/golf/schedule/"
+      }
+     ]
+    },
+    "leagueSeasons": []
+   },
+   {
+    "name": null,
+    "shortName": "OLYMPICS",
+    "fullName": "olympics",
+    "displayShort": "Olympics",
+    "currentSeasonPhase": null,
+    "currentWeek": null,
+    "currentSeason": -1,
+    "statsSeason": [],
+    "sport": {
+     "name": "Olympics"
+    },
+    "leagueWeeks": [],
+    "alias": null,
+    "leagueSeasons": []
+   },
+   {
+    "name": "CPBL",
+    "shortName": "CPBL",
+    "fullName": "cpbl",
+    "displayShort": null,
+    "currentSeasonPhase": "OFFSEASON",
+    "currentWeek": null,
+    "currentSeason": 2026,
+    "statsSeason": [
+     {
+      "name": "2026",
+      "season": 2026
+     }
+    ],
+    "sport": {
+     "name": "Baseball"
+    },
+    "leagueWeeks": [],
+    "alias": null,
+    "leagueSeasons": [
+     {
+      "name": "2024",
+      "season": 2024
+     },
+     {
+      "name": "2025",
+      "season": 2025
+     }
+    ]
+   },
+   {
+    "name": null,
+    "shortName": "NCAABB",
+    "fullName": "ncaabb",
+    "displayShort": null,
+    "currentSeasonPhase": null,
+    "currentWeek": null,
+    "currentSeason": null,
+    "statsSeason": [],
+    "sport": {
+     "name": "Baseball"
+    },
+    "leagueWeeks": [],
+    "alias": null,
+    "leagueSeasons": []
+   }
+  ]
+ },
+ "extensions": {}
+}

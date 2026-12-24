@@ -9,6 +9,7 @@ spread_line / total_line that come from a schedules join).
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -98,6 +99,18 @@ def _fold_relocations(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(pl.col(c).replace(_RELOCATED) for c in cols)
 
 
+def _unwrap_game(detail: object) -> dict[str, Any]:
+    """Only a null data field denotes an unknown Shield uuid."""
+    if not isinstance(detail, Mapping):
+        raise ValueError("Shield game detail must be a mapping")
+    game = detail["data"] if "driveChart" not in detail and "data" in detail else detail
+    if game is None:
+        return {}
+    if not isinstance(game, Mapping):
+        raise ValueError("Shield game detail data must be a mapping or null")
+    return game if isinstance(game, dict) else dict(game)
+
+
 def shield_nfl_pbp(
     game_detail: Optional[Dict[str, Any]] = None,
     shield_game_id: Optional[str] = None,
@@ -154,7 +167,7 @@ def shield_nfl_pbp(
         check ``df.is_empty()`` before selecting anything else.
 
     Raises:
-        ValueError: Neither *game_detail* nor *shield_game_id* was given.
+        ValueError: Neither input was given, or the Shield payload has an invalid envelope.
         NoDataError: Shield has no game for *shield_game_id* (HTTP 404).
         AssetFetchError: The Shield fetch failed or exhausted its retries (HTTP 403 and up).
 
@@ -173,10 +186,7 @@ def shield_nfl_pbp(
         from sportsdataverse.nfl.nfl_api import nfl_game_details_v2
 
         game_detail = nfl_game_details_v2(shield_game_id, include_drive_chart=True, return_parsed=False)
-    # ``or {}``: the fetch returns a ``{"data": null}`` envelope for a uuid Shield does
-    # not know, and an unguarded ``None`` here is an AttributeError three calls deeper
-    # instead of the documented empty frame.
-    game = (game_detail.get("data") if "driveChart" not in game_detail and "data" in game_detail else game_detail) or {}
+    game = _unwrap_game(game_detail)
 
     resolved_id = game_id or _game_id_of(game)
     roof, spread_line, total_line = resolve_context(game, context, game_id=resolved_id)

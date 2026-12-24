@@ -646,6 +646,22 @@ def test_the_season_end_year_is_mapped_to_the_sites_start_year(site, waits):
     assert len(waits.urls) == 2
 
 
+def test_an_older_standings_table_with_league_points(site):
+    """Primera FEB 2019-20 prints PT where later seasons print DIF and %."""
+    site(_page_site(_html("resultados_g1_t2019.html"), "https://baloncestoenvivo.feb.es/resultados/1/2019"))
+    top = feb_pkg.feb_standings(group=1, season=2020).row(0, named=True)
+    assert (top["team"], top["won"], top["lost"], top["league_points"]) == ("CARRAMIMBRE CBC VALLADOLID", 18, 6, 42)
+    assert (top["points_for"], top["points_against"], top["point_diff"]) == (1917, 1802, 115)
+    assert top["win_pct"] is None and top["streak"] == -1
+
+
+def test_point_diff_is_the_same_number_on_both_standings_tables(site):
+    site(_page_site(_html("resultados_g1_t2026.html"), "https://baloncestoenvivo.feb.es/resultados/1/2026"))
+    df = feb_pkg.feb_standings(group=1, season=2027)
+    assert df.height > 0 and df["league_points"].null_count() == df.height
+    assert (df["points_for"] - df["points_against"]).to_list() == df["point_diff"].to_list()
+
+
 def test_results_and_raw_record(site):
     site(_page_site(_html("resultados_g1_t2026.html"), "https://baloncestoenvivo.feb.es/resultados/1/2026"))
     rec = feb_pkg.feb_results(group=1, season=2027, return_parsed=False)

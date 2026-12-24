@@ -149,7 +149,8 @@ def test_season_series_scores_are_integers_before_and_after_the_games(fixture, p
         col = f"{side}_team_score"
         want = [game[f"{side}Team"].get("score") for game in payload["seasonSeries"]]
         assert [v is not None for v in want] == played
-        assert (series.schema[col], str(pandas[col].dtype)) == (pl.Int64, "Int64")
+        # pandas: numpy int64 with every game played, nullable Int64 (not float64) with a game to play
+        assert (series.schema[col], str(pandas[col].dtype)) == (pl.Int64, "int64" if all(played) else "Int64")
         assert series[col].to_list() == want
 
 

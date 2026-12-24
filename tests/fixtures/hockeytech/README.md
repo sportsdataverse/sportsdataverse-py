@@ -43,6 +43,7 @@ to pin `hockeytech_api`'s error vocabulary:
 | file | league | endpoint | provenance |
 |------|--------|----------|------------|
 | mjhl_gamesummary_7301_access_denied.txt | mjhl | gc/gamesummary, game 7301 | live 2026-10-05 (sdv-js T22a, `analytics/live-2026-10-05/mjhl_summary_7301.txt`); plain text, the key has no gamecenter access |
+| pwhl_second_players.json | pwhl | gameCenterPlayByPlay, one faceoff, hit, goalie change, bench minor and served penalty a season | games already saved in `sportsdataverse/fastRhockey-pwhl-raw`, ids in `game_id`; same file as fastRhockey's |
 | pwhl_streaks_undefined_tab.json | pwhl | modulekit/streaks | live 2026-07-12, maintainers' capture archive, key redacted |
 | pwhl_svf_streaks_invalidview.json | pwhl | statviewfeed/streaks | live 2026-07-12, maintainers' capture archive |
 

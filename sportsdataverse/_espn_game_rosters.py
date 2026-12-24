@@ -21,10 +21,10 @@ from __future__ import annotations
 import warnings
 from typing import Any
 
-import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, normalize_team_roster_columns, underscore
 from sportsdataverse.errors import NoDataError
 
@@ -126,7 +126,7 @@ def game_items(summary: dict[str, Any]) -> pl.DataFrame:
     See Also:
         * :func:`sportsdataverse.nba.espn_nba_game_rosters` -- the public entry point that chains these steps
     """
-    items = pl.from_pandas(pd.json_normalize(summary, record_path="items", sep="_"))
+    items = pl.from_pandas(_json_normalize(summary, record_path="items", sep="_"))
     items.columns = [col.replace("$ref", "href") for col in items.columns]
 
     items.columns = [underscore(c) for c in items.columns]
@@ -184,7 +184,7 @@ def roster_items(items: pl.DataFrame, summary_url: str, **kwargs: Any) -> pl.Dat
             continue
         if not entries:
             continue
-        team_roster = pl.from_pandas(pd.json_normalize(entries, sep="_"))
+        team_roster = pl.from_pandas(_json_normalize(entries, sep="_"))
         team_roster.columns = [col.replace("$ref", "href") for col in team_roster.columns]
         team_roster.columns = [underscore(c) for c in team_roster.columns]
         team_roster = team_roster.with_columns(team_id=pl.lit(tm).cast(pl.Int32))
@@ -233,7 +233,7 @@ def team_items(items: pl.DataFrame, **kwargs: Any) -> pl.DataFrame:
         team = _download_json(download, href, **kwargs)
         for k in TEAM_POP_COLS:
             team.pop(k, None)
-        teams_df = pl.concat([teams_df, pl.from_pandas(pd.json_normalize(team, sep="_"))], how="diagonal")
+        teams_df = pl.concat([teams_df, pl.from_pandas(_json_normalize(team, sep="_"))], how="diagonal")
     teams_df = _logo_columns(normalize_team_roster_columns(teams_df))
     return teams_df.with_columns(team_id=pl.col("team_id").cast(pl.Int32))
 
@@ -296,7 +296,7 @@ def athlete_items(teams_rosters: pl.DataFrame, **kwargs: Any) -> pl.DataFrame:
         if position:
             athlete["position"] = position
         # flatten with a separator no ESPN key holds, so each column's nesting depth is known
-        frame = _snake_flattened(pl.from_pandas(pd.json_normalize(athlete, sep=_NEST)))
+        frame = _snake_flattened(pl.from_pandas(_json_normalize(athlete, sep=_NEST)))
         game_athletes = pl.concat([game_athletes, frame], how="diagonal")
     if game_athletes.is_empty():
         raise NoDataError("NoDataError: no athlete resource found for any rostered player")

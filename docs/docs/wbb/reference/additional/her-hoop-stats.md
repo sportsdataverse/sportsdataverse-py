@@ -101,8 +101,8 @@ One row per player. A zero-row frame with the roster columns when the page carri
 | `blk` | Float64 | Blocks. |
 | `fg_pct` | String | Field goal percentage (0-1). |
 | `ft_pct` | String | Free throw percentage (0-1). |
-| `2_p_pct` | String |  |
-| `3_p_pct` | String |  |
+| `2_p_pct` | String | Two-point field goal percentage, stored as text. |
+| `3_p_pct` | String | Three-point field goal percentage, stored as text. |
 
 **Raises**
 

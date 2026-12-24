@@ -822,7 +822,7 @@ frames:
     type: character
     description: ''
   - name: point_after_attempt_value
-    type: double
+    type: integer
     description: ''
   - name: media_id
     type: integer

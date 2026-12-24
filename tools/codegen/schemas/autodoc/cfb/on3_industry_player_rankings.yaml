@@ -476,7 +476,7 @@ columns:
   type: integer
   description: ''
 - name: person_age
-  type: double
+  type: integer
   description: ''
 - name: college_team_key
   type: integer

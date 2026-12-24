@@ -1,10 +1,10 @@
 ---
-title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats"
-sidebar_label: "HockeyTech / LeagueStat: game_corsi–stats"
+title: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings"
+sidebar_label: "HockeyTech / LeagueStat: game_corsi–standings"
 sidebar_position: 2
-description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats — function reference in sdv-py, the SportsDataverse Python package."
+description: "PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–stats
+# PWHL — additional Python functions — HockeyTech / LeagueStat: game_corsi–standings
 
 ### pwhl_game_corsi {#pwhl_game_corsi}
 
@@ -313,6 +313,9 @@ deduplicated event stream. See `sportsdataverse.hockeytech._parsers.parse_pbp`.
 Shooters and blockers: `player_*` is the shooter on a `shot`, `blocked_shot`, `penaltyshot` and
 `shootout` row, and `player_two_*` the blocker on a `blocked_shot` row (its team is the other side; `team_id`
 stays the shooter's). A scored penalty shot has its own `goal` row, so it is a goal twin; a shootout goal has none.
+On a `faceoff` row `player_*` is the home taker and `player_two_*` the visiting one (`home_win` says who won);
+on a `hit` row `player_two_*` was hit; on a `penalty` row `player_two_*` took it and `player_*` served it (a
+bench minor has no taker). A `goalie_change` row names the goalie coming in (`goalie_*`) or out (`goalie_out_*`).
 
 The three network fetches (PBP payload, game summary meta, and shift data)
 all go through the module-level `hockeytech_api` reference so tests can
@@ -348,6 +351,9 @@ One row per event (shot, goal, penalty, faceoff, hit, goalie change ...): `game_
 | `goalie_id` | Int64 | Goalie identifier on the play. |
 | `goalie_first` | String | Goalie first name. |
 | `goalie_last` | String | Goalie last name. |
+| `goalie_out_id` | Int64 | Identifier of the goalie leaving the ice on a goalie change; the goalie coming in is `goalie_id`. |
+| `goalie_out_first` | String | First name of the goalie leaving the ice on a goalie change. |
+| `goalie_out_last` | String | Last name of the goalie leaving the ice on a goalie change. |
 | `home_win` | String | Whether the home player won the faceoff. |
 | `player_team_id` | Int64 | Unique team identifier of the primary player. |
 | `event_type` | String | Standardized event type code. |
@@ -1182,132 +1188,4 @@ df = pwhl_standings(season=2025)
 # Next step
 
 df.sort("team_rank").head()
-```
-
-### pwhl_stats {#pwhl_stats}
-
-`pwhl_stats(season: 'Optional[int]' = None, season_id: 'Optional[int]' = None, position: 'str' = 'skaters', return_as_pandas: 'bool' = False) -> 'Any'`
-
-PWHL aggregate stats by season and position.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `season` | `Optional[int]` | `None` | Season as an END year (2026 = the 2025-26 season). Defaults to the newest regular season when neither `season` nor `season_id` is given. |
-| `season_id` | `Optional[int]` | `None` | The HockeyTech season id, when it is already known. |
-| `position` | `str` | `'skaters'` | `"skaters"` (default) or `"goalies"`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
-
-**Returns**
-
-One row per player for that season and position, as the feed ships it (~90 columns; the `*_id` columns Int64, the others typed as the returns table lists): `player_id`, `name`, `team_id` / `team_name` / `team_code`, `position`, `games_played`, and the counting, per-game and ice-time stats of that position (skaters: `goals`, `assists`, `points`, `plus_minus`, `shots`, `hits`, `penalty_minutes` ...). A pandas DataFrame when `return_as_pandas` is True.
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | Unique player identifier. |
-| `shortname` | String | Player short name. |
-| `first_name` | String | Player first name. |
-| `last_name` | String | Player last name. |
-| `name` | String | Player full name (e.g. 'Jessie Eldridge'). |
-| `phonetic_name` | String | Phonetic spelling of the player name. |
-| `active` | String | Whether athlete is currently active. |
-| `height` | String | Player height as feet-and-inches text (e.g. 5'11), not a number of inches. |
-| `weight` | String | Player weight in pounds. |
-| `last_years_club` | String | Player's club in the previous season. |
-| `age` | String | Player age. |
-| `shoots` | String | Shooting hand. |
-| `position` | String | Player position. |
-| `suspension_games_remaining` | String | Suspension games remaining. |
-| `suspension_indefinite` | String | Whether the suspension is indefinite. |
-| `rookie` | String | Whether the player is a rookie. |
-| `veteran` | String | HockeyTech veteran-status code as text ('1' or '2' in the captured rows; the feed does not document the codes), not a boolean. |
-| `draft_eligible` | String | Whether the player is draft eligible. |
-| `jersey_number` | String | Jersey number. |
-| `team_name` | String | Team name. |
-| `team_code` | String | Team abbreviation. |
-| `team_id` | Int64 | Unique team identifier. |
-| `division` | String | Division name as text (e.g. 'PWHL'), not an identifier. |
-| `birthdate` | String | Date of birth. |
-| `birthdate_year` | String | Player birth year. |
-| `hometown` | String | Player hometown as city and province, state or country abbreviation (e.g. 'Barrie, ON'). |
-| `homeprov` | String | Player home province/state. |
-| `homecntry` | String | Player home country. |
-| `birthtown` | String | Player birth town. |
-| `birthprov` | String | Player birth province/state. |
-| `birthcntry` | String | Player birth country. |
-| `hometownprov` | String | Player hometown and province/state. |
-| `homeplace` | String | Player home place description. |
-| `games_played` | String | Games played. |
-| `game_winning_goals` | String | Game-winning goals. |
-| `game_tieing_goals` | String | Game-tying goals. |
-| `first_goals` | String | First goals of a game. |
-| `insurance_goals` | String | Insurance goals. |
-| `unassisted_goals` | String | Unassisted goals. |
-| `empty_net_goals` | String | Empty-net goals. |
-| `overtime_goals` | String | Overtime goals. |
-| `ice_time` | String | Total ice time. |
-| `ice_time_avg` | String | Average ice time. |
-| `goals` | String | Goals scored. |
-| `shots` | String | Shots on goal. |
-| `loose_ball_recoveries` | String | Loose ball recoveries. |
-| `caused_turnovers` | String | Turnovers caused. |
-| `turnovers` | String | Turnovers committed. |
-| `hits` | String | Hits. |
-| `shots_blocked_by_player` | String | Shots blocked by the player. |
-| `ice_time_minutes_seconds` | String | Ice time in minutes and seconds. |
-| `shooting_percentage` | String | Shooting percentage. |
-| `assists` | String | Assists. |
-| `points` | String | Total points (goals + assists). |
-| `points_per_game` | String | Points per game. |
-| `plus_minus` | String | Plus/minus rating. |
-| `penalty_minutes` | String | Penalty minutes. |
-| `penalty_minutes_per_game` | String | Penalty minutes per game. |
-| `ice_time_per_game_avg` | String | Average ice time per game. |
-| `hits_per_game_avg` | String | Average hits per game. |
-| `minor_penalties` | String | Minor penalties. |
-| `major_penalties` | String | Major penalties. |
-| `power_play_goals` | String | Power-play goals. |
-| `power_play_assists` | String | Power-play assists. |
-| `power_play_points` | String | Power play points. |
-| `short_handed_goals` | String | Short-handed goals. |
-| `short_handed_assists` | String | Short-handed assists. |
-| `short_handed_points` | String | Short-handed points. |
-| `shootout_goals` | String | Shootout goals. |
-| `shootout_attempts` | String | Shootout attempts. |
-| `shootout_winning_goals` | String | Shootout game-winning goals. |
-| `shootout_games_played` | String | Games played that went to a shootout. |
-| `faceoff_attempts` | String | Faceoff attempts. |
-| `faceoff_wins` | String | Faceoff wins. |
-| `faceoff_pct` | String | Faceoff win percentage. |
-| `faceoff_wa` | String | Faceoff wins-to-attempts metric. |
-| `shots_on` | String | Shots on goal count. |
-| `shootout_percentage` | String | Shootout scoring percentage. |
-| `latest_team_id` | Int64 | Most recent team identifier. |
-| `num_teams` | String | Number of teams the player has played for. |
-| `logo` | String | URL to the team logo. |
-| `rank` | Int64 | 1-based position of the player in the feed's sorted stat table. |
-| `player_page_link` | String | URL to the player page. |
-| `player_image` | String | URL to the player's headshot image as served by the HockeyTech/PWHL data feed. |
-| `namelink` | String | Player name as plain text (the text of the feed's player link; equals name in the captures), not HTML. |
-| `teamlink` | String | HTML link for the team. |
-| `team_breakdown` | List | Per-team statistical breakdown. |
-| `is_total` | Float64 | Whether the row is a season total. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The feed answered 404. |
-| `AssetFetchError` | The fetch failed: a non-2xx status, an empty or unparseable body, or an `Undefined Tab` / `InvalidView` sentinel. |
-
-**Example**
-
-```python
-from sportsdataverse.pwhl import pwhl_stats
-df = pwhl_stats(season=2025)
-
-# Next step
-
-print(df.shape)
 ```

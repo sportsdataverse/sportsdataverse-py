@@ -1,0 +1,27 @@
+{
+  "model_type": "xpass_model",
+  "features": [
+    "down",
+    "ydstogo",
+    "yardline_100",
+    "qtr",
+    "wp",
+    "vegas_wp",
+    "era0",
+    "era1",
+    "era2",
+    "era3",
+    "era4",
+    "score_differential",
+    "home",
+    "half_seconds_remaining",
+    "posteam_timeouts_remaining",
+    "defteam_timeouts_remaining",
+    "outdoors",
+    "retractable",
+    "dome"
+  ],
+  "num_boost_round": 1121,
+  "sha256": "3f593454c8f7a63f0b0ddb0e896b59e83528b7f4a3cc90f1c3e7d54a2b7f1047",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

@@ -167,20 +167,61 @@ def _table_key(node: Any, index: int, used: set[str]) -> str:
     return key
 
 
-def _restore_text(frame: Any, node: Any, positions: Any) -> Any:
-    """``frame`` with the columns at ``positions`` put back as their cell text (A-M18, R48b-7).
-
-    Every other column keeps ``read_html``'s typing.
+def _cell_text(node: Any, frame: Any) -> Any:
+    """The table of ``frame`` read again as text.
 
     ``read_html`` takes no ``dtype=``, so this is a SECOND parse of the same table with a
     ``str`` converter per column position: the same rows and columns, only the typing differs.
     """
+    import copy
+
     import pandas as pd
 
+    # only the outer table: read_html would apply the converters to a table nested in a cell too, and
+    # fail on one with fewer columns
+    outer = copy.copy(node)
+    outer["data-sdv-outer"] = "1"
     converters = dict.fromkeys(range(frame.shape[1]), str)
-    text = pd.read_html(io.StringIO(str(node)), flavor="lxml", converters=converters)[0]
+    text = pd.read_html(io.StringIO(str(outer)), flavor="lxml", converters=converters, attrs={"data-sdv-outer": "1"})[0]
     if text.shape != frame.shape:  # cannot happen for one table read twice; never swap misaligned columns
         raise ValueError(f"the text read of a table is {text.shape}, its typed read {frame.shape}")
+    return text
+
+
+def _keep_whole_numbers(frame: Any, node: Any) -> Any:
+    """``frame`` with a whole-number column that has an empty cell as nullable ``Int64``, not ``float64``.
+
+    The cell text decides: every number in the column is written without a decimal point (``183``). A
+    column with one ``183.0`` stays float64. The integers are read from that text too, so a long id is exact.
+    """
+    import pandas as pd
+
+    gapped = []
+    for j in range(frame.shape[1]):
+        col = frame.iloc[:, j]
+        if col.dtype == "float64" and col.isna().any() and col.notna().any() and (col.dropna() % 1 == 0).all():
+            gapped.append(j)
+    if not gapped:
+        return frame
+    text = _cell_text(node, frame)
+    frame = frame.copy()
+    for j in gapped:
+        filled = frame.iloc[:, j].notna()
+        cells = text.iloc[:, j]
+        if not cells[filled].str.fullmatch(r"\s*[+-]?\d[\d,]*\s*").all():
+            continue
+        numbers = [int(cell.replace(",", "")) if has else None for cell, has in zip(cells, filled)]
+        if all(n is None or -(2**63) <= n < 2**63 for n in numbers):
+            frame.isetitem(j, pd.array(numbers, dtype="Int64"))
+    return frame
+
+
+def _restore_text(frame: Any, node: Any, positions: Any) -> Any:
+    """``frame`` with the columns at ``positions`` put back as their cell text (A-M18, R48b-7).
+
+    Every other column keeps ``read_html``'s typing.
+    """
+    text = _cell_text(node, frame)
     frame = frame.copy()
     for j in positions:
         col = text.iloc[:, j]
@@ -252,6 +293,7 @@ def html_tables(
         frame = frames[0]
         if len(frame) < min_rows:
             continue
+        frame = _keep_whole_numbers(frame, node)
         labels = text_columns(node) if text_columns else {}
         if labels:
             frame = _restore_text(frame, node, labels)

@@ -59,11 +59,11 @@ GET /api/v1/awards — list award IDs (call with no params to enumerate).
 | `id` | String | Id. |
 | `name` | String | Display name. |
 | `description` | String | Long-form description text. |
-| `sort_order` | Float64 | Display sort order for the sport. |
+| `sort_order` | Int64 | Display sort order for the sport. |
 | `active` | Boolean | Whether the player is currently active. |
-| `sport_id` | Float64 | Sport MLBAM ID. |
+| `sport_id` | Int64 | Sport MLBAM ID. |
 | `sport_link` | String | API link to the sport. |
-| `league_id` | Float64 | League MLBAM ID. |
+| `league_id` | Int64 | League MLBAM ID. |
 | `league_link` | String | API link to the league. |
 | `notes` | String | Notes. |
 
@@ -117,7 +117,7 @@ GET /api/v1/awards/{awardId}/recipients — historical winners of one award.
 | `player_primary_position_type` | String | Participant primary position type (e.g. 'Hitter'). |
 | `player_primary_position_abbreviation` | String | Participant primary position abbreviation (e.g. 'DH'). |
 | `player_name_first_last` | String | Participant name in first-last order. |
-| `votes` | Float64 | Number of votes received. |
+| `votes` | Int64 | Number of votes received. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -201,7 +201,7 @@ View all PCL conferences.
 | `link` | String | API link to the game feed. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `has_wildcard` | Boolean | Whether the season has a wild card round. |
-| `name_short` | String |  |
+| `name_short` | String | Short name of the conference, such as PCL American. |
 | `league_id` | Int64 | League MLBAM ID. |
 | `league_link` | String | API link to the league. |
 | `sport_id` | Int64 | Sport MLBAM ID. |
@@ -248,7 +248,7 @@ View PCL conferences by conferenceId.
 | `link` | String | API link to the game feed. |
 | `abbreviation` | String | Short abbreviation. |
 | `has_wildcard` | Boolean | Whether the season has a wild card round. |
-| `name_short` | String |  |
+| `name_short` | String | Short name of the conference, such as PCL American. |
 | `league_id` | Int64 | League MLBAM ID. |
 | `league_link` | String | API link to the league. |
 | `sport_id` | Int64 | Sport MLBAM ID. |
@@ -438,7 +438,7 @@ View biographical information and stats for Free Agents.
 | `player_id` | Int64 | stats.ncaa.org player identifier. |
 | `player_full_name` | String | Player full name. |
 | `player_link` | String | API relative link to the player. |
-| `original_team_id` | Float64 | Team id the player left. |
+| `original_team_id` | Int64 | Team id the player left. |
 | `original_team_name` | String | Name of the team the player left. |
 | `original_team_link` | String | API relative link to the original team. |
 | `new_team_link` | String | API relative link to the new team. |
@@ -447,9 +447,9 @@ View biographical information and stats for Free Agents.
 | `position_type` | String | Position category (e.g. 'Pitcher', 'Infielder'). |
 | `position_abbreviation` | String | Position abbreviation. |
 | `date_signed` | String | Date the player signed a new contract (YYYY-MM-DD). |
-| `new_team_id` | Float64 | Team id the player signed with. |
+| `new_team_id` | Int64 | Team id the player signed with. |
 | `new_team_name` | String | Name of the team the player signed with. |
-| `sort_order` | Float64 | Display sort order for the sport. |
+| `sort_order` | Int64 | Display sort order for the sport. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

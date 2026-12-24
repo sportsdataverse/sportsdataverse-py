@@ -21,6 +21,8 @@ from typing import Any, Dict, List, Optional, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _error_envelope_code
 
@@ -50,7 +52,7 @@ def _rows_to_frame(rows: List[Dict[str, Any]]) -> pl.DataFrame:
     if not any(isinstance(r, dict) for r in rows):
         return pl.DataFrame({"value": [str(r) for r in rows]})
     rows = [r if isinstance(r, dict) else {"value": r} for r in rows]
-    df = pd.json_normalize(rows, sep="_")
+    df = _json_normalize(rows, sep="_")
     seen: Dict[str, int] = {}
     cols: List[str] = []
     for c in df.columns:
@@ -114,7 +116,7 @@ def parse_on3_rankings(
     .. _recruitR: https://github.com/sportsdataverse/recruitR
     """
     df = _rows_to_frame(_list_at(raw, "playerData"))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_on3_team_rankings(
@@ -147,7 +149,7 @@ def parse_on3_team_rankings(
     .. _recruitR: https://github.com/sportsdataverse/recruitR
     """
     df = _rows_to_frame(_list_at(raw, "teamData"))
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_on3_rdb(
@@ -202,4 +204,4 @@ def parse_on3_rdb(
     else:
         rows = []
     df = _rows_to_frame(rows)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df

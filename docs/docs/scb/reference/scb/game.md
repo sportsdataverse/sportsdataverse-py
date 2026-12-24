@@ -204,7 +204,7 @@ Box score of a finished game: one row per player line of both teams (2002-03 on)
 | `triple_double` | Int64 | The player's triple-doubles in the game. |
 | `fouls_received` | Int64 | The player's fouls drawn in the game. |
 | `opponent_team_name` | String | Opponent's name. |
-| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts. |
+| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -303,7 +303,7 @@ Box score of a finished game: one row per team, with the head coach and the team
 | `team_line_fouls_committed` | Int64 | Team-line fouls committed (not credited to a player). |
 | `team_line_efficiency` | Int64 | Team-line efficiency (EFF = PTS + REB + AST + STL + BLK - missed FG - missed FT - TO; checked on a 2026 box score) (not credited to a player). |
 | `team_line_plus_minus` | Int64 | Team-line plus-minus: the team line has no court time, so this is not a margin. |
-| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores) and were recomputed from the parts. |
+| `field_goals_recomputed` | Boolean | True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box scores, and team rows up to 2016-17) and were recomputed from the parts. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -355,7 +355,7 @@ Play-by-play of a finished game with shot x/y (BBL 2008-09 on, DBBL 2024-25 on).
 | `season_team_id` | String | Season-team id; equal to the club `teamId` in every sample (BBL 2005-2026, DBBL 2024-2026). |
 | `side` | String | `home` or `guest` (the away side), for the team the row belongs to. |
 | `season_player_id` | String | Season-player id: one player's engagement with one club (kept across seasons while they stay, new after a move; see README). Joins to box-score `seasonPlayer.id`, action `seasonPlayerId` and /season-players/{seasonPlayerId}. Null on team and period rows. |
-| `assisting_season_player_id` | String | Season-player id of the assisting player; only on assisted made shots. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`. |
+| `assisting_season_player_id` | String | Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2008-09 to 2016-17 and 2023-24 on; null between) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and action `seasonPlayerId`. |
 | `shot_x` | Int64 | Shot x on the site's half-court chart (0-280 across, 140 through the rim); null without a location. Scale and orientation unverified. |
 | `shot_y` | Int64 | Shot y along the court from behind the baseline (rim near 45, arc top near 147); null without a location. Scale and orientation unverified. |
 | `home_team_points` | Int64 | Home score after this action; only on scoring actions. |

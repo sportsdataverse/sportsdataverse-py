@@ -25,6 +25,7 @@ import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _download_json, _pandas_ids
 from sportsdataverse._deprecation import warn_deprecated
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, underscore
 
 _F = TypeVar("_F", bound=Callable[..., Any])
@@ -78,7 +79,7 @@ def teams_frame(
     if not teams:
         empty = pl.DataFrame(schema=TEAMS_SCHEMA)
         return _pandas_ids(empty) if return_as_pandas else empty
-    frame = pd.json_normalize(teams, sep="_")
+    frame = _json_normalize(teams, sep="_")
     frame.columns = [underscore(c) for c in frame.columns.tolist()]
     out = _cast_ids_int64(pl.from_pandas(frame), ["team_id"])
     return _pandas_ids(out) if return_as_pandas else out

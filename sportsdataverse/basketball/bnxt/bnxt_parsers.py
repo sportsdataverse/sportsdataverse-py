@@ -45,6 +45,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Tupl
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
 #: column name -> (dtype, dotted path into the item the extractor built)
@@ -117,7 +118,7 @@ def _frame(items: Iterable[Dict[str, Any]], cols: Cols, columns: Optional[Sequen
             schema[extra] = S
             data[extra] = [None] * len(rows)
     df = pl.DataFrame(data, schema=schema)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 # ----------------------------------------------------------------------------------------- body access
@@ -1404,8 +1405,8 @@ def parse_sportpress_game_box(
         columns: documented columns to guarantee (added as null strings when missing).
 
     Returns:
-        One row per player line and team. Present for 2021-22, 2024-25, 2025-26 and 2026-27; 2022-23 and
-        2023-24 games answer empty (``NoDataError``). 15 of 14,142 sampled lines have a null player. A
+        One row per player line and team. Every season from 2021-22 answers (2022-23 and
+        2023-24 were empty until late 2026). 15 of 14,142 sampled lines have a null player. A
         team's box total can differ from the schedule final score on about 18 of 1,246 sampled team
         boxes (documented, not refused).
         A malformed or empty body parses to a zero-row frame with the documented columns.
@@ -1468,8 +1469,8 @@ def parse_sportpress_game_film(
         columns: documented columns to guarantee (added as null strings when missing).
 
     Returns:
-        One row per event, in order. Populated for 2021-22 and 2026-27 only; 2022-23 to 2025-26 answer
-        empty (``NoDataError``): use Genius play-by-play (``genius_id``). ``minute`` / ``second`` count
+        One row per event, in order. Every season from 2021-22 answers (2022-23 to 2025-26
+        were empty until late 2026). On a period marker ``team_side`` can disagree with the team. ``minute`` / ``second`` count
         ELAPSED time in the period. ``event_code`` is the provider's code: 1000 made shot, 1001 missed
         shot (``event_subcode`` 1, 2, 5 two-point, 3 three-point, 4 free throw), 1002 defensive rebound,
         1003 offensive rebound, 1004 steal, 1005 turnover, 1006 foul drawn, 1007 foul committed, 1008

@@ -322,7 +322,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `pct` | String |  |
 | `gb` | String | Average exit velocity on ground balls (mph). |
 | `home` | String | Home. |
-| `away` | String |  |
+| `away` | String | Team's win-loss record in away games, as a string. |
 | `rs` | String | Runs scored (RS column), as a string (e.g., '688'); null on SPRING TRAINING rows, whose tables carry no RS column. |
 | `ra` | String | Runs allowed (RA column), as a string (e.g., '617'); null on SPRING TRAINING rows, whose tables carry no RA column. |
 | `diff` | String |  |
@@ -361,9 +361,9 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `category` | String | Category label. |
-| `stat` | String |  |
+| `stat` | String | Fox's title for the statistic the leader is ranked on, the longer counterpart to `stat_abbreviation`. |
 | `stat_abbreviation` | String | Fox's short label for the leader's stat (e.g., 'HR', 'ERA', 'ISO'). |
-| `player` | String |  |
+| `player` | String | Name of the player listed as the leader for the stat, as given by Fox Sports. |
 | `value` | String | Numeric value. |
 
 **Example**
@@ -395,8 +395,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 |---|---|---|
 | `game_id` | String | Unique ESPN game/event identifier. |
 | `team` | String | Team. |
-| `run_line` | String |  |
-| `to_win` | String |  |
+| `run_line` | String | Run line for the team, baseball's version of the point spread, stored as text. |
+| `to_win` | String | Moneyline odds for the team to win the game outright, stored as text. |
 | `total` | String | Total. |
 
 **Example**

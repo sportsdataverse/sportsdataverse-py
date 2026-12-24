@@ -15,6 +15,12 @@ columns:
   name: period_label
   type: character
 - description: ''
+  name: clock
+  type: character
+- description: ''
+  name: clock_seconds
+  type: integer
+- description: ''
   name: event_time
   type: character
 - description: ''

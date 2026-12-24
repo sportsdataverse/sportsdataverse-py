@@ -1233,7 +1233,7 @@ One row per game — see the MBB sibling for the full `SCOREBOARD_SCHEMA` column
 | col_name | type | description |
 |---|---|---|
 | `date` | String | Date in YYYY-MM-DD format. |
-| `start_time` | String |  |
+| `start_time` | String | Scheduled start time of the game, stored as text. |
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `box_id` | String |  |

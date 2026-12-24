@@ -2,7 +2,7 @@ schema: person_game_stats
 kind: dataframe
 columns:
 - name: total_splits
-  type: double
+  type: integer
   description: ''
 - name: exemptions
   type: character

@@ -12,7 +12,11 @@ import pandas as pd  # noqa: F401
 import polars as pl  # noqa: F401
 
 from sportsdataverse.providers.yahoo.yahoo_shangrila_runtime import _get
-from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import parse_yahoo_shangrila, parse_yahoo_shangrila_tables
+from sportsdataverse.providers.yahoo.yahoo_shangrila_parsers import (
+    parse_yahoo_shangrila,
+    parse_yahoo_shangrila_tables,
+    parse_yahoo_tennis_matches,
+)
 
 __all__ = [
     "yahoo_oly_medal_count",
@@ -1430,15 +1434,10 @@ def yahoo_game_stats_leaders(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_game_stats_leaders
             yahoo_game_stats_leaders()
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the sport. The table below is from a baseball response (2026-12-23); a football one has other columns, among them ``league_football_team_season_stats0`` to ``league_football_team_season_stats11``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -1728,7 +1727,7 @@ def yahoo_golf_tournament_seasons(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `golfTournamentSeasons` (response body not captured; shape unknown)
+    """Yahoo shangrila persisted query `golfTournamentSeasons` -> one row per `golfTournaments` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/golfTournamentSeasons``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/golfTournamentSeasons
@@ -2775,7 +2774,7 @@ def yahoo_league_stats_overview(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `leagueStatsOverview` (response body not captured; shape unknown)
+    """Yahoo shangrila persisted query `leagueStatsOverview` -> one row per `leagues` entry
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueStatsOverview``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/leagueStatsOverview
@@ -3116,15 +3115,10 @@ def yahoo_module_game(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_module_game
             yahoo_module_game()
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the sport. The table below is from a baseball response (2026-12-23); a football one has other columns, among them ``field_position``, ``home_timeouts_remaining`` and ``team_possessing_ball``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3457,7 +3451,7 @@ def yahoo_playbook_boxscore_poll(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """Yahoo shangrila persisted query `playbookBoxscorePoll` -> tables: football_positions, football_stat_types, games
+    """Yahoo shangrila persisted query `playbookBoxscorePoll` -> tables: games, football_positions, football_stat_types
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookBoxscorePoll``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookBoxscorePoll
@@ -3488,6 +3482,9 @@ def yahoo_playbook_boxscore_poll(
         Quick start::
 
             yahoo_playbook_boxscore_poll()
+
+    Notes:
+        * The columns depend on the sport. The table below is from a baseball response (2026-12-23); a football one has other columns, among them ``down``, ``distance`` and ``drives``. It also has two more tables, ``football_positions`` and ``football_stat_types``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3665,15 +3662,10 @@ def yahoo_playbook_game(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_game
             yahoo_playbook_game()
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the sport. The table below is from a baseball response (2026-12-23); a football one has other columns, among them ``field_position``, ``home_timeouts_remaining`` and ``team_possessing_ball``.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3759,8 +3751,8 @@ def yahoo_playbook_golf_tournament(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `playbookGolfTournament` (response body not captured; shape unknown)
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
+    """Yahoo shangrila persisted query `playbookGolfTournament` -> tables: stat_types, events
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookGolfTournament``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookGolfTournament
@@ -3771,12 +3763,12 @@ def yahoo_playbook_golf_tournament(
         count: count query parameter.
         stat_ids: statIds query parameter.
         show_hole_results: showHoleResults query parameter.
-        return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_yahoo_shangrila_tables -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames keyed by the payload's ``data`` collections by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         NoDataError: The host answered 404 -- the requested resource does not exist.
@@ -3786,15 +3778,7 @@ def yahoo_playbook_golf_tournament(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_golf_tournament
             yahoo_playbook_golf_tournament()
-
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -3811,7 +3795,7 @@ def yahoo_playbook_golf_tournament(
         **kwargs,
     )
     if return_parsed:
-        return parse_yahoo_shangrila(raw, return_as_pandas=return_as_pandas)
+        return parse_yahoo_shangrila_tables(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -3915,15 +3899,10 @@ def yahoo_playbook_player(
     Example:
         Quick start::
 
-            from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_player
             yahoo_playbook_player()
 
-        See Also:
-            * `cfbfastR`_ - R sister package for college football
-            * `Yahoo Sports`_ - data origin (unofficial, undocumented endpoints)
-
-        .. _cfbfastR: https://cfbfastR.sportsdataverse.org
-        .. _Yahoo Sports: https://sports.yahoo.com
+    Notes:
+        * The columns depend on the sport. The table below is from a baseball response (2026-12-23); a football one has other columns, among them ``header_stats_passing``, ``season_stats_passing`` and the same pair for rushing, receiving, defense, kicking and punting.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4095,6 +4074,9 @@ def yahoo_playbook_team(
         Quick start::
 
             yahoo_playbook_team()
+
+    Notes:
+        * Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no ``leagues`` table.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -4237,13 +4219,13 @@ def yahoo_playbook_tennis_match(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `playbookTennisMatch` -> one row per `events` entry
+    """One tennis match: players, seeds, set scores, round, venue and surface -> one row. Yahoo sends no point-by-point and no match statistics
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/playbookTennisMatch?gameId=ten.g.15753055
 
     Args:
-        game_id: gameId query parameter.
+        game_id: Yahoo match id (e.g. ``ten.g.15753055``), the ``match_id`` column of the match rows.
         return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -4260,7 +4242,7 @@ def yahoo_playbook_tennis_match(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_playbook_tennis_match
-            yahoo_playbook_tennis_match()
+            yahoo_playbook_tennis_match(game_id='ten.g.15753055')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -5797,6 +5779,9 @@ def yahoo_season_team_stats_football_punting(
         Quick start::
 
             yahoo_season_team_stats_football_punting()
+
+    Notes:
+        * Yahoo returned no teams for this query on 2026-12-23 (NFL, 2025 season), so the ``leagues`` columns below are those of the kicking, kickoff and return queries, which have the same form.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -6410,7 +6395,7 @@ def yahoo_team_stats_leaders_v2(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
-    """Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: leagues, teams
+    """Yahoo shangrila persisted query `teamStatsLeadersV2` -> tables: teams, leagues
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamStatsLeadersV2``
     Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/teamStatsLeadersV2
@@ -6441,6 +6426,9 @@ def yahoo_team_stats_leaders_v2(
         Quick start::
 
             yahoo_team_stats_leaders_v2()
+
+    Notes:
+        * Yahoo's response on 2026-12-23 (NFL) held ``teams`` only, so the dict has no ``leagues`` table.
     """
     _caller_params = kwargs.pop("params", None) or {}
     _params = {
@@ -6588,16 +6576,16 @@ def yahoo_tennis_matches_by_date(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `tennisMatchesByDate` -> one row per `tennisTournaments` entry
+    """One tennis tournament's matches on one day -> one row per match
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisMatchesByDate``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisMatchesByDate
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisMatchesByDate?tournamentId=65&season=2026&date=2026-07-01
 
     Args:
-        tournament_id: tournamentId query parameter.
-        season: season query parameter.
-        date: date query parameter.
-        return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        tournament_id: Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_id`` column of the match rows. Without it there are no matches.
+        season: Season year (e.g. ``2026``).
+        date: Day to read (``YYYY-MM-DD``). Without it there are no matches.
+        return_parsed: parse the payload through parse_yahoo_tennis_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -6613,7 +6601,7 @@ def yahoo_tennis_matches_by_date(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_tennis_matches_by_date
-            yahoo_tennis_matches_by_date()
+            yahoo_tennis_matches_by_date(date='2026-07-01', season='2026', tournament_id='65')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -6635,7 +6623,7 @@ def yahoo_tennis_matches_by_date(
         **kwargs,
     )
     if return_parsed:
-        return parse_yahoo_shangrila(raw, return_as_pandas=return_as_pandas)
+        return parse_yahoo_tennis_matches(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -6647,15 +6635,15 @@ def yahoo_tennis_tournament(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `tennisTournament` -> one row per `tennisTournaments` entry
+    """One tennis tournament's draws, men's, women's and mixed -> one row per match
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournament``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournament
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournament?tournamentId=65&season=2026
 
     Args:
-        tournament_id: tournamentId query parameter.
-        season: season query parameter.
-        return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        tournament_id: Yahoo tournament id (e.g. ``65`` for Wimbledon), the ``tournament_id`` column of the match rows.
+        season: Season year (e.g. ``2026``). Pass it: without one Yahoo picks an edition itself, not always the latest. Full Wimbledon draws were there from 2021, none for 2020 or before.
+        return_parsed: parse the payload through parse_yahoo_tennis_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -6671,7 +6659,7 @@ def yahoo_tennis_tournament(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_tennis_tournament
-            yahoo_tennis_tournament()
+            yahoo_tennis_tournament(season='2026', tournament_id='65')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -6692,7 +6680,7 @@ def yahoo_tennis_tournament(
         **kwargs,
     )
     if return_parsed:
-        return parse_yahoo_shangrila(raw, return_as_pandas=return_as_pandas)
+        return parse_yahoo_tennis_matches(raw, return_as_pandas=return_as_pandas)
     return raw
 
 
@@ -6705,15 +6693,15 @@ def yahoo_tennis_tournaments(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `tennisTournaments` -> one row per `tennisTournaments` entry
+    """The season's tennis tournaments -> one row per event (a tournament's singles and doubles are two)
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournaments``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournaments
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournaments?leagueId=atp&season=2026
 
     Args:
-        league_id: leagueId query parameter.
-        match_type: matchType query parameter.
-        season: season query parameter.
+        league_id: ``atp`` (men's and mixed) or ``wta``, in lower case (``ATP`` answers no rows). Pass one: the list without a league leaves out events that the two leagues' own lists hold.
+        match_type: ``SINGLES`` or ``DOUBLES``; both by default.
+        season: Season year (e.g. ``2026``). The lists start after 2016.
         return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
@@ -6730,7 +6718,7 @@ def yahoo_tennis_tournaments(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_tennis_tournaments
-            yahoo_tennis_tournaments()
+            yahoo_tennis_tournaments(league_id='atp', season='2026')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -6764,15 +6752,15 @@ def yahoo_tennis_tournaments_by_date(
     return_as_pandas: bool = False,
     **kwargs,
 ) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
-    """Yahoo shangrila persisted query `tennisTournamentsByDate` -> one row per `tennisTournaments` entry
+    """Every tennis match Yahoo lists on one day, all tournaments -> one row per match
 
     Endpoint: ``GET https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournamentsByDate``
-    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournamentsByDate
+    Example URL: https://graphite-secure.sports.yahoo.com/v1/query/shangrila/tennisTournamentsByDate?date=2026-07-01
 
     Args:
-        season: season query parameter.
-        date: date query parameter.
-        return_parsed: parse the payload through parse_yahoo_shangrila -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
+        season: Season year (e.g. ``2026``). Optional; one that is not the date's own year answers nothing.
+        date: Day to read (``YYYY-MM-DD``). Without it there are no matches.
+        return_parsed: parse the payload through parse_yahoo_tennis_matches -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
         return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
@@ -6788,7 +6776,7 @@ def yahoo_tennis_tournaments_by_date(
         Quick start::
 
             from sportsdataverse.providers.yahoo.yahoo_shangrila import yahoo_tennis_tournaments_by_date
-            yahoo_tennis_tournaments_by_date()
+            yahoo_tennis_tournaments_by_date(date='2026-07-01')
 
         See Also:
             * `cfbfastR`_ - R sister package for college football
@@ -6809,7 +6797,7 @@ def yahoo_tennis_tournaments_by_date(
         **kwargs,
     )
     if return_parsed:
-        return parse_yahoo_shangrila(raw, return_as_pandas=return_as_pandas)
+        return parse_yahoo_tennis_matches(raw, return_as_pandas=return_as_pandas)
     return raw
 
 

@@ -36,8 +36,22 @@ and get separate approval before any deletion.
 Refresh origin/main, authenticate the GitHub CLI with Actions read access and run
 
 ```sh
-python tools/weekly_checks.py > weekly.json
+python tools/weekly_checks.py --cache ../ci-job-pages > weekly.json
 ```
+
+A partial collection exits 2 and lists unavailable requests. Re-run with the same
+private cache to resume. Only completed job pages for the same run, attempt and
+commit are reused. The seven-day window, artifact lists and runs refresh on each
+invocation. Never use a partial report as a passing check.
+
+Inspect `mutation_coverage` by run head and attempt. The artifact reports its
+checkout separately because PR runs test a merge commit. Older artifacts have
+unknown checkout identities and may use a combined error status. An empty
+report records a selection of zero. No artifact leaves the selection unknown. A null
+`missing` list means the matrix could not be established. An empty list
+means the expected artifacts were read. Review their individual outcomes
+even on successful workflows. Deferred rows stay open until a later
+scheduled descendant kills the same definition.
 
 The summary reports the latest verified main lag in commits, each main push,
 and the oldest deferred mutation without a subsequent matching kill. Workflow startup and the first required job start are measured

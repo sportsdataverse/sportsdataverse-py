@@ -48,9 +48,9 @@ View a home run derby object based on gamePk.
 | `gender` | String | Player gender. |
 | `is_player` | Boolean | Whether the person is a player. |
 | `is_verified` | Boolean | Whether the player profile is verified. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat blocks, each labeled with a stat type and stat group, such as metric averages for hitting. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -62,7 +62,7 @@ View a home run derby object based on gamePk.
 | `full_lfm_name` | String | Full name (last-first-middle). |
 | `strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
 | `strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
-| `current_team_spring_league_id` | Float64 | The MLB Stats API numeric identifier for the spring training league of the player's current team. |
+| `current_team_spring_league_id` | Int64 | The MLB Stats API numeric identifier for the spring training league of the player's current team. |
 | `current_team_spring_league_name` | String | The full name of the spring training league (e.g., 'Cactus League') for the player's current team. |
 | `current_team_spring_league_link` | String | The MLB Stats API relative URL linking to the spring training league resource for the player's current team. |
 | `current_team_spring_league_abbreviation` | String | The abbreviation for the Cactus League or Grapefruit League in which the player's current team participates during spring training. |
@@ -74,7 +74,7 @@ View a home run derby object based on gamePk.
 | `current_team_venue_id` | Int64 | The MLB Stats API numeric identifier for the regular-season home ballpark of the player's current team. |
 | `current_team_venue_name` | String | The official name of the regular-season home ballpark for the player's current team. |
 | `current_team_venue_link` | String | The MLB Stats API relative URL linking to the regular-season venue resource for the player's current team. |
-| `current_team_spring_venue_id` | Float64 | The MLB Stats API numeric identifier for the spring training ballpark used by the player's current team. |
+| `current_team_spring_venue_id` | Int64 | The MLB Stats API numeric identifier for the spring training ballpark used by the player's current team. |
 | `current_team_spring_venue_link` | String | The MLB Stats API relative URL linking to the spring training venue resource for the player's current team. |
 | `current_team_team_code` | String | The three-letter internal team code used by MLB in legacy data systems and some API references. |
 | `current_team_file_code` | String | The lowercase alphabetic file code used by MLB for identifying the team in media and data assets. |
@@ -85,7 +85,7 @@ View a home run derby object based on gamePk.
 | `current_team_league_id` | Int64 | The MLB Stats API numeric identifier for the league (American League or National League) of the player's current team. |
 | `current_team_league_name` | String | The full name of the league (e.g., 'American League') in which the player's current team competes. |
 | `current_team_league_link` | String | The MLB Stats API relative URL linking to the league resource for the player's current team. |
-| `current_team_division_id` | Float64 | The MLB Stats API numeric identifier for the division in which the player's current team competes. |
+| `current_team_division_id` | Int64 | The MLB Stats API numeric identifier for the division in which the player's current team competes. |
 | `current_team_division_name` | String | The full name of the division in which the player's current team competes (e.g., 'American League East'). |
 | `current_team_division_link` | String | The MLB Stats API relative URL linking to the division resource for the player's current team. |
 | `current_team_sport_id` | Int64 | The MLB Stats API numeric identifier for the sport classification (e.g., 1 for MLB) of the player's current team. |
@@ -106,7 +106,7 @@ View a home run derby object based on gamePk.
 | `last_played_date` | String | Date of last MLB game played. |
 | `name_matrilineal` | String | Maternal family name. |
 | `current_team_parent_org_name` | String | The name of the parent major-league organization for the player's current team. |
-| `current_team_parent_org_id` | Float64 | The MLB Stats API numeric identifier for the parent organization (major-league affiliate) of the player's current team. |
+| `current_team_parent_org_id` | Int64 | The MLB Stats API numeric identifier for the parent organization (major-league affiliate) of the player's current team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -165,9 +165,9 @@ View a home run derby object based on bracket.
 | `gender` | String | Player gender. |
 | `is_player` | Boolean | Whether the person is a player. |
 | `is_verified` | Boolean | Whether the player profile is verified. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat entries, labeled by stat type and stat group, such as type `metricAverages` in group `hitting`. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -179,7 +179,7 @@ View a home run derby object based on bracket.
 | `full_lfm_name` | String | Full name (last-first-middle). |
 | `strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
 | `strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
-| `current_team_spring_league_id` | Float64 | MLB Stats API identifier for the spring training league of the participant's current team. |
+| `current_team_spring_league_id` | Int64 | MLB Stats API identifier for the spring training league of the participant's current team. |
 | `current_team_spring_league_name` | String | Full name of the spring training league the participant's team belongs to. |
 | `current_team_spring_league_link` | String | Relative URL path to the spring training league resource in the MLB Stats API. |
 | `current_team_spring_league_abbreviation` | String | Abbreviation for the spring training league the participant's team belongs to (e.g., Cactus, Grapefruit). |
@@ -191,7 +191,7 @@ View a home run derby object based on bracket.
 | `current_team_venue_id` | Int64 | MLB Stats API identifier for the participant's current team's regular-season home ballpark. |
 | `current_team_venue_name` | String | Name of the participant's current team's regular-season home ballpark. |
 | `current_team_venue_link` | String | Relative URL path to the current team's home venue resource in the MLB Stats API. |
-| `current_team_spring_venue_id` | Float64 | MLB Stats API identifier for the spring training ballpark used by the participant's team. |
+| `current_team_spring_venue_id` | Int64 | MLB Stats API identifier for the spring training ballpark used by the participant's team. |
 | `current_team_spring_venue_link` | String | Relative URL path to the spring training venue resource in the MLB Stats API. |
 | `current_team_team_code` | String | Short internal code used by MLB to identify the participant's current team in system contexts. |
 | `current_team_file_code` | String | Lowercase file-system-safe code used by MLB to identify the participant's current team. |
@@ -202,7 +202,7 @@ View a home run derby object based on bracket.
 | `current_team_league_id` | Int64 | MLB Stats API identifier for the league (American or National) of the participant's current team. |
 | `current_team_league_name` | String | Full name of the league the participant's current team belongs to (e.g., National League). |
 | `current_team_league_link` | String | Relative URL path to the league resource for the participant's current team in the MLB Stats API. |
-| `current_team_division_id` | Float64 | MLB Stats API identifier for the division the participant's current team belongs to. |
+| `current_team_division_id` | Int64 | MLB Stats API identifier for the division the participant's current team belongs to. |
 | `current_team_division_name` | String | Full name of the division the participant's current team belongs to (e.g., AL East). |
 | `current_team_division_link` | String | Relative URL path to the participant's current team's division resource in the MLB Stats API. |
 | `current_team_sport_id` | Int64 | MLB Stats API identifier for the sport classification of the participant's current team (MLB = 1). |
@@ -223,7 +223,7 @@ View a home run derby object based on bracket.
 | `last_played_date` | String | Date of last MLB game played. |
 | `name_matrilineal` | String | Maternal family name. |
 | `current_team_parent_org_name` | String | Name of the parent MLB organization for the participant's current team. |
-| `current_team_parent_org_id` | Float64 | MLB Stats API identifier for the parent MLB organization of the participant's current team, relevant for minor league affiliates. |
+| `current_team_parent_org_id` | Int64 | MLB Stats API identifier for the parent MLB organization of the participant's current team, relevant for minor league affiliates. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -282,9 +282,9 @@ View a home run derby object based on pool.
 | `gender` | String | Player gender. |
 | `is_player` | Boolean | Whether the person is a player. |
 | `is_verified` | Boolean | Whether the player profile is verified. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `pronunciation` | String | Phonetic name pronunciation. |
-| `stats` | String |  |
+| `stats` | String | Nested list of the player's stat entries, each labeled with a stat type such as `metricAverages` and a stat group such as `hitting`. |
 | `mlb_debut_date` | String | MLB debut date (YYYY-MM-DD). |
 | `name_first_last` | String | Name in first-last order. |
 | `name_slug` | String | URL-friendly name slug. |
@@ -296,7 +296,7 @@ View a home run derby object based on pool.
 | `full_lfm_name` | String | Full name (last-first-middle). |
 | `strike_zone_top` | Float64 | Top of the player's strike zone (feet). |
 | `strike_zone_bottom` | Float64 | Bottom of the player's strike zone (feet). |
-| `current_team_spring_league_id` | Float64 | The MLB Stats API numeric identifier for the spring training league of the pool participant's current team. |
+| `current_team_spring_league_id` | Int64 | The MLB Stats API numeric identifier for the spring training league of the pool participant's current team. |
 | `current_team_spring_league_name` | String | The full name of the spring training league for the pool participant's current team. |
 | `current_team_spring_league_link` | String | The MLB Stats API relative URL linking to the spring training league resource for the pool participant's current team. |
 | `current_team_spring_league_abbreviation` | String | The abbreviation for the spring training league in which the pool participant's current team plays during spring training. |
@@ -308,7 +308,7 @@ View a home run derby object based on pool.
 | `current_team_venue_id` | Int64 | The MLB Stats API numeric identifier for the regular-season home ballpark of the pool participant's current team. |
 | `current_team_venue_name` | String | The official name of the regular-season home ballpark for the pool participant's current team. |
 | `current_team_venue_link` | String | The MLB Stats API relative URL linking to the regular-season venue resource for the pool participant's current team. |
-| `current_team_spring_venue_id` | Float64 | The MLB Stats API numeric identifier for the spring training ballpark used by the pool participant's current team. |
+| `current_team_spring_venue_id` | Int64 | The MLB Stats API numeric identifier for the spring training ballpark used by the pool participant's current team. |
 | `current_team_spring_venue_link` | String | The MLB Stats API relative URL linking to the spring training venue resource for the pool participant's current team. |
 | `current_team_team_code` | String | The three-letter internal team code used by MLB for the pool participant's team in legacy data systems. |
 | `current_team_file_code` | String | The lowercase alphabetic file code used by MLB for identifying the pool participant's team in media and data assets. |
@@ -319,7 +319,7 @@ View a home run derby object based on pool.
 | `current_team_league_id` | Int64 | The MLB Stats API numeric identifier for the league of the pool participant's current team. |
 | `current_team_league_name` | String | The full name of the league (e.g., 'National League') in which the pool participant's current team competes. |
 | `current_team_league_link` | String | The MLB Stats API relative URL linking to the league resource for the pool participant's current team. |
-| `current_team_division_id` | Float64 | The MLB Stats API numeric identifier for the division in which the pool participant's current team competes. |
+| `current_team_division_id` | Int64 | The MLB Stats API numeric identifier for the division in which the pool participant's current team competes. |
 | `current_team_division_name` | String | The full name of the division in which the pool participant's current team competes (e.g., 'National League West'). |
 | `current_team_division_link` | String | The MLB Stats API relative URL linking to the division resource for the pool participant's current team. |
 | `current_team_sport_id` | Int64 | The MLB Stats API numeric identifier for the sport classification of the pool participant's current team. |
@@ -340,7 +340,7 @@ View a home run derby object based on pool.
 | `last_played_date` | String | Date of last MLB game played. |
 | `name_matrilineal` | String | Maternal family name. |
 | `current_team_parent_org_name` | String | The name of the parent major-league organization for the pool participant's current team. |
-| `current_team_parent_org_id` | Float64 | The MLB Stats API numeric identifier for the parent organization of the pool participant's current team. |
+| `current_team_parent_org_id` | Int64 | The MLB Stats API numeric identifier for the parent organization of the pool participant's current team. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

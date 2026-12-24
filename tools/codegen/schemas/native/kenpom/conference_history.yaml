@@ -4,7 +4,7 @@ frames:
 - section: player_table
   columns:
   - name: year
-    type: double
+    type: integer
     description: ''
   - name: rank
     type: integer

@@ -51,6 +51,7 @@ from typing import Any, Dict, Iterable, List, Optional, Union
 
 import pandas as pd
 import polars as pl
+from sportsdataverse._codegen_runtime import _as_pandas
 
 __all__ = [
     "ELH_LEAGUE_ID",
@@ -281,7 +282,7 @@ def _period(seconds: Optional[int]) -> Optional[int]:
 
 def _frame(rows: List[Dict[str, Any]], schema: Dict[str, Any], return_as_pandas: bool) -> Frame:
     df = pl.DataFrame(rows, schema=schema, orient="row") if rows else pl.DataFrame(schema=schema)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _numbered(node: Dict[str, Any], stem: str) -> List[tuple]:

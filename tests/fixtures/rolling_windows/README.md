@@ -119,3 +119,8 @@ Real ESPN college shots, for `college_shot_events()`, with the team box score of
 | `mbb_2015` | 400585684 | team 2823 is not in Division I, so only team 197 counts | 197: 63 (35) |
 | `mbb_2013` | 323140002 | 24 missed threes carry `score_value` 0 | 2: 54 (22), 2870: 52 (15) |
 | `wbb_2008` | 273130043 | 27 missed threes carry `score_value` 0 | 24: 65 (37), 43: 66 (14) |
+
+`mbb_player_box_2013_slice.parquet` is the player box of game 323140002 (27 rows, 21 columns, release
+`espn_mens_college_basketball_player_boxscores`, downloaded 2026-12-23). It is the oracle for attempts per player
+before 2014. Every player with minutes matches the shots file but one: 62414 has three attempts in the box and none
+in the plays, where they are credited to 57256, who has no box line.

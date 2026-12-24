@@ -94,7 +94,7 @@ def nwsl_match_lineups(
     return_parsed: bool = True,
     return_as_pandas: bool = False,
     **kwargs,
-) -> Union[pl.DataFrame, pd.DataFrame, Dict]:
+) -> Union[Dict[str, pl.DataFrame], Dict[str, pd.DataFrame], Dict]:
     """Team lineups (starting XI + bench + staff) for a match.
 
     Endpoint: ``GET https://api-sdp.nwslsoccer.com/v1/nwsl/football/seasons/{season_id}/matches/{match_id}/lineups``
@@ -104,12 +104,12 @@ def nwsl_match_lineups(
         season_id: season_id path parameter.
         match_id: match_id path parameter.
         locale: UI locale, always `en-US`.
-        return_parsed: parse the payload through parse_nwsl_lineups -> polars DataFrame (default True). Pass return_parsed=False for the raw JSON Dict.
-        return_as_pandas: with return_parsed, return a pandas DataFrame instead of polars.
+        return_parsed: parse the payload through parse_nwsl_lineups -> dict of polars DataFrames (default True). Pass return_parsed=False for the raw JSON Dict.
+        return_as_pandas: with return_parsed, return a dict of pandas DataFrames (same keys) instead of polars.
         **kwargs: Forwarded to the underlying HTTP getter.
 
     Returns:
-        A polars/pandas DataFrame by default; the raw JSON ``Dict`` when ``return_parsed=False``.
+        A dict of polars/pandas DataFrames by default; the raw JSON ``Dict`` when ``return_parsed=False``.
 
     Raises:
         sportsdataverse.errors.NoESPNDataError: The host answered 404 -- the requested resource does not exist. The SDP host returned 404 (unknown composite id, or an unmapped match sub-resource).

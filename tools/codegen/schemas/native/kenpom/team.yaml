@@ -33,7 +33,7 @@ frames:
     type: character
     description: ''
   - name: '5'
-    type: double
+    type: integer
     description: ''
   - name: '6'
     type: character
@@ -62,16 +62,16 @@ frames:
     type: character
     description: ''
   - name: wt
-    type: double
+    type: integer
     description: ''
   - name: yr
     type: character
     description: ''
   - name: g
-    type: double
+    type: integer
     description: ''
   - name: s
-    type: double
+    type: integer
     description: ''
   - name: pct_min
     type: double

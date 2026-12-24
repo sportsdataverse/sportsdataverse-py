@@ -56,6 +56,7 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_dtypes import DTYPES
 from sportsdataverse.basketball.nbl_au.nbl_rosetta_runtime import REQUEST_KEY, end_year
 from sportsdataverse.dl_utils import underscore
@@ -229,7 +230,7 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
                 df = df.with_columns(missing)
             # documented columns first, in documented order (so frames stack), then any column the body added
             df = df.select([*columns, *[c for c in df.columns if c not in set(columns)]])
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _entity(name: str, value: Mapping[str, Any]) -> Dict[str, Any]:
@@ -261,6 +262,8 @@ def _flatten(obj: Mapping[str, Any], prefix: str = "", base: str = "") -> Dict[s
             continue
         elif key == "match" and isinstance(value, str):
             out["rosetta_match_id"] = value
+        elif key in ("team", "player") and isinstance(value, str):  # not expanded: the bare DataCore id
+            out[f"{name}_id"] = value or None
         elif isinstance(value, dict):
             out.update(_flatten(value, name + "_", base=leaf))
         elif isinstance(value, list):
@@ -923,6 +926,17 @@ def _sub_type_key(value: Any) -> Optional[str]:
     return re.sub(r"[\s\-]+", "_", _CAMEL.sub("_", value.strip())).lower()
 
 
+#: Ids stamped on events no player owns (clock, period and team events, and unattributed shots and fouls in 2011-12 to
+#: 2013-14):
+#: one for the NBL (2011-12 to 2024-25) and one for the WNBL (2014-15 to 2024-25). Neither is in any box score.
+_NO_PLAYER = frozenset({"c13c4279-57d9-11f0-b2f6-6fca221d4a9e", "5dc94621-58b5-11f0-997a-5ba51ae39533"})
+
+
+def _is_datacore(uid: str) -> bool:
+    """DataCore ids are UUID v1; Rosetta's own are v4 or v5."""
+    return uid[14:15] == "1"
+
+
 def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     player = _dict(e.get("player"))
     team = _dict(e.get("team"))
@@ -930,6 +944,15 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
     home = (match.get("home_team") or {}).get("external_id") or (match.get("home_team") or {}).get("id")
     team_id = team.get("external_id") or team.get("id") or None
     person = e.get("personId") or player.get("external_id") or None
+    rosetta = None
+    bare = e.get("player")
+    if isinstance(bare, str) and bare:  # not expanded: the id alone, no name
+        if bare == person or _is_datacore(bare):
+            person = bare
+        else:
+            rosetta = bare  # NBL1 2021 to 2024: not a DataCore id, and in no other block of the match
+    if person in _NO_PLAYER:
+        person = None
     return {
         "match_id": e.get("fixtureId") or _match_id(match),
         "rosetta_match_id": e.get("match") if isinstance(e.get("match"), str) else None,
@@ -952,6 +975,7 @@ def _event(e: Dict[str, Any], match: Mapping[str, Any]) -> Dict[str, Any]:
         "team_name": team.get("name"),
         "is_home": (team_id == home) if team_id and home else None,
         "player_id": person,
+        "rosetta_player_id": rosetta,
         "player_name": player.get("full_name") or None,
         "jersey_number": None if player.get("jersey_number") is None else str(player["jersey_number"]),
         "x": coords.get("x"),
@@ -976,7 +1000,8 @@ def parse_nbl_rosetta_match_pbp(
     ``fixtureId``, arrive newest first, Title Case ``sub_type`` such as "Driving Layup", a real shot clock)
     and ``backfill`` (older seasons and NBL1 2025: no ``fixtureId``, oldest first, camelCase, and a shot clock
     that repeats the game clock; ``success`` is true on every non-shot event). ``sub_type_key`` folds both
-    spellings to snake_case; rows are sorted on ``action_id``.
+    spellings to snake_case; rows are sorted on ``period`` and ``action_id``. Some 2016-17 backfills send whole periods twice: an
+    event repeated with every field alike is kept once.
 
     ``x`` / ``y`` are percent of the court, 0-100, x along the length and y across the width, in game
     orientation (each team's shots sit at x > 50 for two periods and x < 50 for the others). Unverified: which
@@ -992,7 +1017,8 @@ def parse_nbl_rosetta_match_pbp(
         columns: documented columns (see the module docstring).
 
     Returns:
-        One row per event, sorted on ``action_id``; zero rows for an empty or malformed body.
+        One row per event, sorted on ``period`` and ``action_id`` (the scorer's entry order: a possession change can
+        come a second or two before the basket that caused it); zero rows for an empty or malformed body.
 
     Raises:
         This parser never raises: a malformed body parses to a zero-row frame.
@@ -1007,7 +1033,14 @@ def parse_nbl_rosetta_match_pbp(
 
     def shape(body: Any) -> List[Dict[str, Any]]:
         match, _ = _match_of(body)
-        events = [_event(e, match) for e in match.get("play_by_play") or [] if isinstance(e, dict)]
-        return sorted(events, key=lambda r: (r["action_id"] is None, r["action_id"] or 0))
+        events: Dict[Any, Dict[str, Any]] = {}
+        for n, e in enumerate(match.get("play_by_play") or []):
+            if isinstance(e, dict):
+                row = _event(e, match)
+                # some 2016-17 backfills list whole periods twice, every field alike: keep one copy
+                events.setdefault(n if row["action_id"] is None else tuple(map(str, row.values())), row)
+        # a backfill's action_id does not follow the periods, so the period sorts first
+        nulls_last = [("period", 0), ("action_id", 0)]
+        return sorted(events.values(), key=lambda r: [(r[k] is None, r[k] or z) for k, z in nulls_last])
 
     return _parse(raw, "parse_nbl_rosetta_match_pbp", columns, return_as_pandas, shape)

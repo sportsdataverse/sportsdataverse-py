@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — Analytics: calculate_nba–nba_epv"
-sidebar_label: "Analytics: calculate_nba–nba_epv"
+title: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft"
+sidebar_label: "Analytics: calculate_nba–nba_draft"
 sidebar_position: 19
-description: "NBA — additional Python functions — Analytics: calculate_nba–nba_epv — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Analytics: calculate_nba–nba_draft — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Analytics: calculate_nba–nba_epv
+# NBA — additional Python functions — Analytics: calculate_nba–nba_draft
 
 ### calculate_nba_team_stats {#calculate_nba_team_stats}
 
@@ -174,18 +174,18 @@ CTG-exact.
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
+| `defense_team_id` | Int64 | Unique identifier for the team on defense during the possession. |
 | `start_order_index` | Int64 | Play-by-play order_index of the event that opens the possession; the running score at this event sets the margin used for the garbage-time test. |
-| `end_order_index` | Int64 |  |
+| `end_order_index` | Int64 | Play-by-play `order_index` of the event that closes the possession. |
 | `start_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession begins; the garbage-time minute bands are checked against this value. |
-| `end_seconds_remaining` | Float64 |  |
+| `end_seconds_remaining` | Float64 | Game-clock seconds left in the period when the possession ends. |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
+| `is_second_chance` | Boolean | True when the possession included an offensive rebound. |
+| `number_in_period` | Int64 | Sequence number of the possession within its period, with 1 for the period's opening possession. |
+| `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
 | `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `fg2a` | Int64 | Two-point field goal attempts. |
+| `fg2m` | Int64 | Two-point field goals made. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -234,18 +234,18 @@ late Q4 possession is a real possession.
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `possession_number` | Int64 | Possession number. |
 | `offense_team_id` | Int64 | Unique identifier for offense team. |
-| `defense_team_id` | Int64 |  |
-| `start_order_index` | Int64 |  |
-| `end_order_index` | Int64 |  |
+| `defense_team_id` | Int64 | Unique identifier for the team on defense during the possession. |
+| `start_order_index` | Int64 | Play-by-play order index at which the possession starts, the lower bound of its event window. |
+| `end_order_index` | Int64 | Play-by-play order index at which the possession ends, the upper bound of its event window. |
 | `start_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession began. |
-| `end_seconds_remaining` | Float64 |  |
+| `end_seconds_remaining` | Float64 | Seconds left on the period's game clock when the possession ended. |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean |  |
-| `number_in_period` | Int64 |  |
-| `possession_start_type` | String |  |
+| `number_in_period` | Int64 | Sequence number of the possession within its period, with 1 for the period's opening possession. |
+| `possession_start_type` | String | How the possession started: `OffDeadball`, `OffTimeout`, `OffMadeShot`, `OffMissedShot` or `OffLiveBallTurnover`. |
 | `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `fg2a` | Int64 | Two-point field goal attempts. |
+| `fg2m` | Int64 | Two-point field goals made. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |
@@ -253,17 +253,17 @@ late Q4 possession is a real possession.
 | `oreb` | Int64 | Offensive rebounds. |
 | `dreb` | Int64 | Defensive rebounds. |
 | `tov` | Int64 | Turnovers. |
-| `off_player_1` | Int64 |  |
-| `off_player_2` | Int64 |  |
-| `off_player_3` | Int64 |  |
-| `off_player_4` | Int64 |  |
-| `off_player_5` | Int64 |  |
-| `def_player_1` | Int64 |  |
-| `def_player_2` | Int64 |  |
-| `def_player_3` | Int64 |  |
-| `def_player_4` | Int64 |  |
-| `def_player_5` | Int64 |  |
-| `lineup_source` | String |  |
+| `off_player_1` | Int64 | Player ID of the first of the five players listed on offense for the possession. |
+| `off_player_2` | Int64 | Player ID of the second of the five players listed on offense for the possession. |
+| `off_player_3` | Int64 | Player ID of the third of the five players listed on offense for the possession. |
+| `off_player_4` | Int64 | Player ID of the fourth of the five players listed on offense for the possession. |
+| `off_player_5` | Int64 | Player ID of the fifth of the five players listed on offense for the possession. |
+| `def_player_1` | Int64 | Player ID of the first of the five players listed on defense for the possession. |
+| `def_player_2` | Int64 | Player ID of the second of the five players listed on defense for the possession. |
+| `def_player_3` | Int64 | Player ID of the third of the five players listed on defense for the possession. |
+| `def_player_4` | Int64 | Player ID of the fourth of the five players listed on defense for the possession. |
+| `def_player_5` | Int64 | Player ID of the fifth of the five players listed on defense for the possession. |
+| `lineup_source` | String | Which producer supplied the on-court lineups for the returned table, one of `rotation`, `quarter_box` or `pbp`, constant across all rows. |
 | `is_heave_possession` | Boolean | True when the possession starts with 4 or fewer seconds left on the clock in one of the first three quarters (Cleaning the Glass's projected heave possessions). Fourth-quarter and overtime possessions are always False, and rows with a missing period or clock value are False. |
 
 **Example**
@@ -1047,46 +1047,4 @@ odds.filter(pl.col("lottery_slot") == 1)
 # A WNBA lottery with its own chances
 
 nba_draft_lottery_odds(league_id="10", chances=[442, 276, 178, 104])
-```
-
-### nba_epv_lineup_games {#nba_epv_lineup_games}
-
-`nba_epv_lineup_games(seasons: 'int | list[int]', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
-
-Per five-man unit and game: the EPV added with the unit on the floor.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `seasons` | `int \| list[int]` |  | A season or list of seasons, named by the year it ends (`2026` is 2025-26), from the booster's first training season (2022) on. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
-
-**Returns**
-
-`epv_lineup_games` of the seasons' plays (preseason excluded), on-court from the `nba_stats_game_lineups` release: one row per `(season, game_id, team_id, lineup_id)` with `off_epv`, `def_epv`, `net_epv` and `plays`.
-
-| col_name | type | description |
-|---|---|---|
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `game_id` | String | stats.nba.com game id (e.g. 0022500101). |
-| `team_id` | Int64 | stats.nba.com team id. |
-| `lineup_id` | String | The five player ids, sorted and joined with '-'. |
-| `off_epv` | Float64 | EPV added by the unit's team with the ball while the unit was on. |
-| `def_epv` | Float64 | EPV added by the opponent with the ball while the unit was on. |
-| `net_epv` | Float64 | off_epv - def_epv. |
-| `plays` | Int64 | Play-by-play events with the unit on the floor. |
-
-**Raises**
-
-| Exception | Description |
-|---|---|
-| `ValueError` | If a season is before the first one served. |
-
-**Example**
-
-```python
-from sportsdataverse.nba.nba_epv import nba_epv_lineup_games
-units = nba_epv_lineup_games(2026)
-units.filter(game_id="0022500101")
 ```

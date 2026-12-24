@@ -100,7 +100,7 @@ espn_mlb_pbp - pull the full ESPN game-summary payload for one MLB game.
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `game_id` | `int` |  | ESPN game id (the "event id"). Obtainable from `espn_mlb_schedule`. |
-| `raw` | `bool` | `False` | When True, returns the full nested payload unchanged. When False (default), the same payload is returned for now — full parsing into a tidy plays / boxscore dict is **not yet implemented**; see the TODO below. |
+| `raw` | `bool` | `False` | No effect: the full nested payload is returned either way. For tidy frames call `espn_mlb_summary`, whose `plays` frame has one row per pitch, play result and other ESPN line. |
 
 **Returns**
 
@@ -419,13 +419,13 @@ Polars dataframe containing the schedule. A day with no games returns a zero-row
 | `home_abbreviation` | String | Short abbreviation of the home team (e.g., "NYY"). |
 | `home_display_name` | String | Home team's full display name, location plus nickname (e.g., "New York Yankees"). |
 | `home_score` | String | Home team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
-| `home_winner` | Boolean |  |
+| `home_winner` | Boolean | True when ESPN marks the home team as the winner of the game. |
 | `away_id` | Int64 | ESPN team id of the away team. |
 | `away_name` | String | Away team's nickname without the location (e.g., "Red Sox"). |
 | `away_abbreviation` | String | Short abbreviation of the away team (e.g., "BOS"). |
 | `away_display_name` | String | Away team's full display name, location plus nickname (e.g., "Boston Red Sox"). |
 | `away_score` | String | Away team score from the ESPN scoreboard: the final score for a completed game, the live score for one in progress (string). |
-| `away_winner` | Boolean |  |
+| `away_winner` | Boolean | True when ESPN marks the away team as the winner of the game. |
 
 **Example**
 

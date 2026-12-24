@@ -1,7 +1,7 @@
 columns:
 - description: ''
   name: league_id
-  type: integer
+  type: character
 - description: ''
   name: short_name
   type: character

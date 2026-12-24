@@ -1,0 +1,146 @@
+{
+ "data": {
+  "golfTournaments": [
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/bmw-australian-pga-championship/",
+     "path": "/golf/european-tour/2027/bmw-australian-pga-championship/"
+    },
+    "eventGroupId": "golf.e.792",
+    "name": "BMW Australian PGA Championship",
+    "displayName": null,
+    "startTime": "2026-11-25T13:55:00-06:00",
+    "startDate": "2026-11-26-08:00",
+    "endDate": "2026-11-29-08:00",
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "playerTournamentStats": [
+     {
+      "player": {
+       "displayName": "Nicolai Von Dellingshausen"
+      },
+      "rank": "1"
+     },
+     {
+      "player": {
+       "displayName": "Nicolai Højgaard"
+      },
+      "rank": "T2"
+     }
+    ],
+    "purse": "1511638.00",
+    "major": false,
+    "venue": {
+     "displayName": "The Lakes",
+     "country": "Australia",
+     "city": "Sydney",
+     "state": null
+    },
+    "par": 288,
+    "yardage": 27640
+   },
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/nedbank-golf-challenge-in-honour-of-gary-player/",
+     "path": "/golf/european-tour/2027/nedbank-golf-challenge-in-honour-of-gary-player/"
+    },
+    "eventGroupId": "golf.e.824",
+    "name": "Nedbank Golf Challenge in honour of Gary Player",
+    "displayName": null,
+    "startTime": "2026-12-03T01:22:00-06:00",
+    "startDate": "2026-12-03-08:00",
+    "endDate": "2026-12-06-08:00",
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "playerTournamentStats": [
+     {
+      "player": {
+       "displayName": "David Puig"
+      },
+      "rank": "1"
+     },
+     {
+      "player": {
+       "displayName": "Justin Rose"
+      },
+      "rank": "2"
+     }
+    ],
+    "purse": "6000000.00",
+    "major": false,
+    "venue": {
+     "displayName": "Gary Player Country Club",
+     "country": "South Africa",
+     "city": "Sun City",
+     "state": null
+    },
+    "par": 288,
+    "yardage": 32872
+   },
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/capitalcom-australian-open/",
+     "path": "/golf/european-tour/2027/capitalcom-australian-open/"
+    },
+    "eventGroupId": "golf.e.853",
+    "name": "Capital.com Australian Open",
+    "displayName": null,
+    "startTime": "2026-12-02T13:45:00-06:00",
+    "startDate": "2026-12-03-08:00",
+    "endDate": "2026-12-06-08:00",
+    "status": "FINAL",
+    "statusDisplayName": "Final",
+    "playerTournamentStats": [
+     {
+      "player": {
+       "displayName": "Joaquin Niemann"
+      },
+      "rank": "1"
+     },
+     {
+      "player": {
+       "displayName": "Ryo Hisatsune"
+      },
+      "rank": "2"
+     }
+    ],
+    "purse": "1210950.00",
+    "major": false,
+    "venue": {
+     "displayName": "Kingston Heath GC",
+     "country": "Australia",
+     "city": "Melbourne",
+     "state": null
+    },
+    "par": 284,
+    "yardage": 29264
+   },
+   {
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/champions-tour/2027/sony-championship-hawaii/",
+     "path": "/golf/champions-tour/2027/sony-championship-hawaii/"
+    },
+    "eventGroupId": "golf.e.850",
+    "name": "Sony Championship Hawaii",
+    "displayName": null,
+    "startTime": null,
+    "startDate": "2027-01-14-08:00",
+    "endDate": "2027-01-16-08:00",
+    "status": "PREGAME",
+    "statusDisplayName": "Jan 14",
+    "playerTournamentStats": [],
+    "purse": "3000000.00",
+    "major": false,
+    "venue": {
+     "displayName": "Waialae Country Club",
+     "country": "United States",
+     "city": "Honolulu",
+     "state": "Hawaii"
+    },
+    "par": 0,
+    "yardage": 0
+   }
+  ]
+ },
+ "extensions": {}
+}

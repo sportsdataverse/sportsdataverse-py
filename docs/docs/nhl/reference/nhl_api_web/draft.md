@@ -100,8 +100,8 @@ Pull NHL Central Scouting rankings for a draft year.
 | `birth_city` | String | Birth city. |
 | `birth_state_province` | String | Birth state or province of the player. |
 | `birth_country` | String | Player birth country. |
-| `midterm_rank` | Float64 | Prospect's midterm draft ranking. |
-| `final_rank` | Float64 | Prospect's final draft ranking. |
+| `midterm_rank` | Int64 | Prospect's midterm draft ranking. |
+| `final_rank` | Int64 | Prospect's final draft ranking. |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 
@@ -207,8 +207,8 @@ Pull the current Central Scouting rankings.
 | `birth_city` | String | Birth city. |
 | `birth_state_province` | String | Birth state or province of the player. |
 | `birth_country` | String | Player birth country. |
-| `midterm_rank` | Float64 | Prospect's midterm draft ranking. |
-| `final_rank` | Float64 | Prospect's final draft ranking. |
+| `midterm_rank` | Int64 | Prospect's midterm draft ranking. |
+| `final_rank` | Int64 | Prospect's final draft ranking. |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).
 

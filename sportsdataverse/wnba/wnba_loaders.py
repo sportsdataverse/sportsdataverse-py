@@ -2422,6 +2422,9 @@ def load_wnba_stats_possessions(seasons, return_as_pandas: bool = False):
         |def_player_5            |Int64   |
         |season                  |Int64   |
 
+    Note:
+        Read possessions from here, not from the wehoop-wnba-stats-data repository: the files committed there are older than this release.
+
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.
 
@@ -2919,6 +2922,9 @@ def load_wnba_stats_shots(seasons, return_as_pandas: bool = False):
         |description   |String |
         |score_home    |String |
         |score_away    |String |
+
+    Note:
+        Through 2010 the feed files a shot whose location was not recorded at x_legacy = y_legacy = 0 with shot_distance 0 (19 to 30% of a season's shots; none in the seasons just after). By sub_type 95 to 99.8% of a season's were at the rim; the others are jumpers, hooks, threes and a few untyped shots with no known spot. add_shot_zones and the shot-zone profiles handle both; a model on distance should drop them.
 
     Raises:
         SeasonNotFoundError: if a requested season is below 1997.

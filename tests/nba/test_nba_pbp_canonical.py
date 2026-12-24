@@ -161,7 +161,12 @@ def test_assisters(out: pl.DataFrame) -> None:
 def test_paint_is_a_two_in_the_lane(out: pl.DataFrame) -> None:
     at = pl.col("action_type").str.strip_chars()
     paint = out.filter(pl.col("is_paint") == True)
-    assert paint.height == 711 and set(paint.select(at).to_series()) == {"Made Shot", "Missed Shot"}
+    # two hooks of game 0029600879 sit at (0, 0) because 1997 recorded no location: not known to be in the lane
+    hooks = out.filter(
+        (pl.col("game_id") == "0029600879") & (pl.col("sub_type") == "Hook Shot") & (pl.col("x_legacy") == 0)
+    )
+    assert hooks.height == 2 and not hooks["is_paint"].any()
+    assert paint.height == 709 and set(paint.select(at).to_series()) == {"Made Shot", "Missed Shot"}
     assert (paint["shot_value"] == 2).all()
     assert paint.select((pl.col("x_legacy").abs() <= 80) & (pl.col("y_legacy") <= 137)).to_series().all()
     # a two just outside the lane, and every three, are not

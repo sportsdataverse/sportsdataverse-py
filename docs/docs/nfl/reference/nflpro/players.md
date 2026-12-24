@@ -167,8 +167,8 @@ GET /api/secured/stats/players-offense/passing/week — one row per passer per w
 | `epa` | Float64 | Total expected points added on the passer's dropbacks. |
 | `epa_db` | Float64 | Expected points added per dropback (epa / db). |
 | `avg_ttt` | Float64 | Average time to throw in seconds, snap to release, per Next Gen Stats (nflverse `avg_time_to_throw`). |
-| `avg_ttp` | Float64 |  |
-| `avg_tts` | Float64 |  |
+| `avg_ttp` | Float64 | Average time to pressure in seconds on the passer's pressured dropbacks in the game. |
+| `avg_tts` | Float64 | Average time to sack in seconds on the plays where the passer was sacked in the game. |
 | `qbp` | Int64 | Dropbacks on which the passer was pressured in the game. |
 | `qbp_r` | Float64 | Pressure rate: share of dropbacks on which the passer was pressured (qbp / db). |
 | `blitz_r` | Float64 | Blitz rate: share of the passer's dropbacks on which the defense blitzed, per Next Gen Stats. |

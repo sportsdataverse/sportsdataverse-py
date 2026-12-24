@@ -405,10 +405,10 @@ A pandas copy of `pbp_df` plus `fg_make_prob`, `make_fg_wp`, `miss_fg_wp` and `f
 | `xyac_fd` | Float64 | Probability play earns a first down based on where the ball was caught. |
 | `xpass` | Float64 | Probability of dropback scaled from 0 to 1. |
 | `pass_oe` | Float64 | Dropback percent over expected on a given play scaled from 0 to 100. |
-| `fg_make_prob` | Float64 |  |
-| `make_fg_wp` | Float64 |  |
-| `miss_fg_wp` | Float64 |  |
-| `fg_wp` | Float64 |  |
+| `fg_make_prob` | Float64 | Modeled probability (0 to 1) that the field goal attempt is made, set to 0 when `yardline_100` is 45 or more. |
+| `make_fg_wp` | Float64 | Expected win probability (0 to 1) for the kicking team if the field goal is made. |
+| `miss_fg_wp` | Float64 | Expected win probability (0 to 1) for the kicking team if the field goal is missed. |
+| `fg_wp` | Float64 | Expected win probability (0 to 1) for the kicking team from attempting a field goal, weighting `make_fg_wp` and `miss_fg_wp` by `fg_make_prob`. |
 
 **Raises**
 

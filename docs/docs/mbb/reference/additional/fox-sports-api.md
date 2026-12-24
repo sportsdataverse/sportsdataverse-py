@@ -271,7 +271,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `away` | String | Away record. |
 | `neutral` | String | Neutral. |
 | `team` | String | Team-side label or team identifier. |
-| `rank_change` | Int64 |  |
+| `rank_change` | Int64 | Number of places the team moved in the poll, taken from Fox's rank-change cell. |
 
 **Example**
 
@@ -448,6 +448,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team-side label or team identifier. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
+| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
+| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, and in 2017-18 with missed and blocked shots too. Other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null, because Fox says 0-0 after every basket in many 2017-18 to 2019-20 games. |
 | `play_text` | String | Play description text. |
 
 **Example**
@@ -555,7 +557,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `pf` | String | Personal fouls. |
-| `pa` | String |  |
+| `pa` | String | Points against, meaning points scored by the team's opponents, kept as text. |
 | `strk` | String | Current streak. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 

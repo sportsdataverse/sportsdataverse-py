@@ -16,7 +16,8 @@ from typing import Any, Literal, overload
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import download, underscore
 
 _LEAGUE_SLUG: str = "womens-college-basketball"
@@ -194,9 +195,9 @@ def _espn_basketball_team_roster(
         empty_schema["team_id"] = pl.Int64
         empty_schema["season"] = pl.Int32
         empty = pl.DataFrame(schema=empty_schema)
-        return empty.to_pandas() if return_as_pandas else empty
+        return _as_pandas(empty) if return_as_pandas else empty
 
-    flat = pd.json_normalize(athletes, sep="_")
+    flat = _json_normalize(athletes, sep="_")
     df = pl.from_pandas(flat)
     df = df.rename({c: underscore(c) for c in df.columns})
 
@@ -235,7 +236,7 @@ def _espn_basketball_team_roster(
         pl.lit(season).cast(pl.Int32).alias("season"),
     )
 
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _extract_athletes(summary: dict[str, Any]) -> list[dict[str, Any]]:

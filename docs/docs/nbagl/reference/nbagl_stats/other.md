@@ -1,11 +1,11 @@
 ---
-title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles"
-sidebar_label: "Other: alltimeleadersgrids–leaderstiles"
+title: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–infographicfanduelplayer"
+sidebar_label: "Other: alltimeleadersgrids–infographicfanduelplayer"
 sidebar_position: 25
-description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–infographicfanduelplayer — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–leaderstiles
+# NBA G League — G League Stats API (stats.nba.com, LeagueID=20) — Other: alltimeleadersgrids–infographicfanduelplayer
 
 ## nbagl_stats_alltimeleadersgrids
 
@@ -261,7 +261,7 @@ Assist leaders.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `ast` | Float64 | Assists, in the unit `per_mode_simple` selects. |
 
@@ -370,7 +370,7 @@ Cume stats team.
 
 | col_name | type | description |
 |---|---|---|
-| `jersey_num` | String |  |
+| `jersey_num` | String | Jersey number the player wears. |
 | `player` | String | Player's full name. |
 | `person_id` | String | NBA Stats id of the player. |
 | `team_id` | String | NBA Stats id of the team. |
@@ -394,7 +394,7 @@ Cume stats team.
 | `pf` | String | Personal fouls committed over the games requested. |
 | `dq` | String | Disqualifications (fouled out) over the aggregated games. |
 | `stl` | String | Steals over the games requested. |
-| `turnovers` | String |  |
+| `turnovers` | String | Turnovers committed over the aggregated games. |
 | `blk` | String | Blocked shots over the games requested. |
 | `pts` | String | Points scored over the games requested. |
 | `max_actual_minutes` | String | Most whole minutes played in any single aggregated game. |
@@ -424,7 +424,7 @@ Cume stats team.
 
 | col_name | type | description |
 |---|---|---|
-| `city` | String |  |
+| `city` | String | Team's city, or OPPONENTS on the row that holds the combined totals of the team's opponents. |
 | `nickname` | String | Team's name without the city; blank on the row whose `city` is OPPONENTS. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `w` | Int64 | Games won, out of the games the row covers. |
@@ -433,7 +433,7 @@ Cume stats team.
 | `l_home` | Int64 | Losses in home games over the aggregated games. |
 | `w_road` | Int64 | Wins in road (away) games over the aggregated games. |
 | `l_road` | Int64 | Losses in road (away) games over the aggregated games. |
-| `team_turnovers` | Int64 |  |
+| `team_turnovers` | Int64 | Team turnovers (turnovers credited to the team rather than a player) over the aggregated games. |
 | `team_rebounds` | Int64 | Team rebounds (rebounds credited to the team rather than a player). |
 | `gp` | Int64 | Games played over the span the row covers. |
 | `gs` | Int64 | Games started, summed over the team's players (five a game). |
@@ -454,7 +454,7 @@ Cume stats team.
 | `ast` | Int64 | Assists over the games requested. |
 | `pf` | Int64 | Personal fouls committed over the games requested. |
 | `stl` | Int64 | Steals over the games requested. |
-| `total_turnovers` | Int64 |  |
+| `total_turnovers` | Int64 | Total turnovers committed over the aggregated games. |
 | `blk` | Int64 | Blocked shots over the games requested. |
 | `pts` | Int64 | Points scored over the games requested. |
 | `avg_reb` | Float64 | Average rebounds per game over the aggregated games. |
@@ -465,21 +465,21 @@ Cume stats team.
 
 | col_name | type | description |
 |---|---|---|
-| `city` | String |  |
+| `city` | String | Team's city, or OPPONENTS on the row that holds the opponents' combined free throws. |
 | `nickname` | String | Team's name without the city; blank on the row whose `city` is OPPONENTS. |
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `ft` | Int64 | Free throws made over the aggregated games. |
 | `fta` | Int64 | Free throws attempted over the games requested. |
 | `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
-| `ft_1_pt` | Float64 |  |
-| `fta_1_pt` | Float64 |  |
-| `ft_pct_1_pt` | Float64 |  |
-| `ft_2_pt` | Float64 |  |
-| `fta_2_pt` | Float64 |  |
-| `ft_pct_2_pt` | Float64 |  |
-| `ft_3_pt` | Float64 |  |
-| `fta_3_pt` | Float64 |  |
-| `ft_pct_3_pt` | Float64 |  |
+| `ft_1_pt` | Float64 | Free throws worth one point made over the aggregated games, counted as shots rather than points. |
+| `fta_1_pt` | Float64 | Free throws worth one point attempted over the aggregated games. |
+| `ft_pct_1_pt` | Float64 | Share of free throws worth one point that were made, 0 to 1. |
+| `ft_2_pt` | Float64 | Free throws worth two points made over the aggregated games, counted as shots rather than points. |
+| `fta_2_pt` | Float64 | Free throws worth two points attempted over the aggregated games. |
+| `ft_pct_2_pt` | Float64 | Share of free throws worth two points that were made, 0 to 1. |
+| `ft_3_pt` | Float64 | Free throws worth three points made over the aggregated games, counted as shots rather than points. |
+| `fta_3_pt` | Float64 | Free throws worth three points attempted over the aggregated games. |
+| `ft_pct_3_pt` | Float64 | Share of free throws worth three points that were made, 0 to 1; 0 when none were attempted. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -517,17 +517,17 @@ Draft combine stats.
 
 | col_name | type | description |
 |---|---|---|
-| `season` | String |  |
+| `season` | String | Season of the draft combine, given as a four-digit year such as 2023. |
 | `player_id` | Int64 | NBA Stats id of the player. |
 | `first_name` | String | Player's first name. |
 | `last_name` | String | Player's last name. |
 | `player_name` | String | Player's full name. |
-| `position` | String |  |
+| `position` | String | Player's position as an abbreviation, such as PG for point guard or C for center. |
 | `height_wo_shoes` | Float64 | Height measured without shoes, in inches. |
 | `height_wo_shoes_ft_in` | String | Height without shoes formatted as feet and inches. |
 | `height_w_shoes` | String | Height measured with shoes, in inches. |
 | `height_w_shoes_ft_in` | String | Height with shoes formatted as feet and inches. |
-| `weight` | String |  |
+| `weight` | String | Weight measured at the combine, in pounds. |
 | `wingspan` | Float64 | Wingspan measured at the combine, in inches. |
 | `wingspan_ft_in` | String | Wingspan formatted as feet and inches. |
 | `standing_reach` | Float64 | Standing reach measured at the combine, in inches. |
@@ -756,7 +756,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text, such as 11. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `pts` | Float64 | Points scored, the stat the players are ranked on. |
 
@@ -770,7 +770,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `reb` | Float64 | Total rebounds, the stat the players are ranked on. |
 
@@ -784,7 +784,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text, such as 21. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `ast` | Float64 | Assists, the stat the players are ranked on. |
 
@@ -798,7 +798,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Jersey number the player wears, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `stl` | Float64 | Steals, the stat the players are ranked on. |
 
@@ -812,7 +812,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `fg_pct` | Float64 | Share of field goals made, 0 to 1. |
 
@@ -826,7 +826,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Jersey number the player wears, stored as text, such as 45. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `ft_pct` | Float64 | Share of free throws made, 0 to 1. |
 
@@ -840,7 +840,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `fg3_pct` | Float64 | Share of three-point field goals made, 0 to 1. |
 
@@ -854,7 +854,7 @@ Homepage v2.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Jersey number the player wears, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
 | `blk` | Float64 | Blocked shots, the stat the players are ranked on. |
 
@@ -912,12 +912,12 @@ Hustle stats box score.
 | `comment` | String | Why the player did not play, such as DNP - Coach's Decision; blank for a player who did. |
 | `minutes` | Int64 | Minutes played in the game. |
 | `pts` | Int64 | Points scored in the game. |
-| `contested_shots` | Int64 |  |
+| `contested_shots` | Int64 | Total opponent shot attempts the player contested, two-point and three-point. |
 | `contested_shots_2_pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots_3_pt` | Int64 | Opponent three-point attempts contested. |
-| `deflections` | Int64 |  |
-| `charges_drawn` | Int64 |  |
-| `screen_assists` | Int64 |  |
+| `deflections` | Int64 | Opponent passes, dribbles or other live balls the player deflected while on defense. |
+| `charges_drawn` | Int64 | Offensive charging fouls the player drew on opponents. |
+| `screen_assists` | Int64 | Screens the player set that led directly to a made basket by a teammate. |
 | `screen_ast_pts` | Int64 | Points teammates scored directly off the row's screen assists. |
 | `off_loose_balls_recovered` | Int64 | Loose balls recovered while on offense. |
 | `def_loose_balls_recovered` | Int64 | Loose balls recovered while on defense. |
@@ -926,7 +926,7 @@ Hustle stats box score.
 | `def_boxouts` | Int64 | Box-outs recorded on the defensive glass. |
 | `box_out_player_team_rebs` | Int64 | Team rebounds secured following the row's box-outs. |
 | `box_out_player_rebs` | Int64 | Rebounds the player secured directly off their own box-outs. |
-| `box_outs` | Int64 |  |
+| `box_outs` | Int64 | Total box-outs the player recorded, on the offensive and defensive glass. |
 
 **TeamStats**
 
@@ -939,12 +939,12 @@ Hustle stats box score.
 | `team_city` | String | City or region in the team's name, such as College Park. |
 | `minutes` | Int64 | Minutes played by the team's players together in the game. |
 | `pts` | Int64 | Points scored in the game. |
-| `contested_shots` | Int64 |  |
+| `contested_shots` | Int64 | Opponent shot attempts contested, two-pointers and three-pointers together. |
 | `contested_shots_2_pt` | Int64 | Opponent two-point attempts contested. |
 | `contested_shots_3_pt` | Int64 | Opponent three-point attempts contested. |
-| `deflections` | Int64 |  |
-| `charges_drawn` | Int64 |  |
-| `screen_assists` | Int64 |  |
+| `deflections` | Int64 | Opponent passes, dribbles or other live balls the team got a hand on and deflected. |
+| `charges_drawn` | Int64 | Offensive charging fouls the team's defenders drew on opponents. |
+| `screen_assists` | Int64 | Screens set by the team's players that led directly to a made basket by a teammate. |
 | `screen_ast_pts` | Int64 | Points teammates scored directly off the row's screen assists. |
 | `off_loose_balls_recovered` | Int64 | Loose balls recovered while on offense. |
 | `def_loose_balls_recovered` | Int64 | Loose balls recovered while on defense. |
@@ -953,7 +953,7 @@ Hustle stats box score.
 | `def_boxouts` | Int64 | Box-outs recorded on the defensive glass. |
 | `box_out_player_team_rebs` | Int64 | Team rebounds secured following the row's box-outs. |
 | `box_out_player_rebs` | Int64 | Rebounds the player secured directly off their own box-outs. |
-| `box_outs` | Int64 |  |
+| `box_outs` | Int64 | Total box-outs recorded, on the offensive and defensive glass. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -995,9 +995,9 @@ Infographic fanduel player.
 | `team_id` | Int64 | NBA Stats id of the team. |
 | `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
 | `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `jersey_num` | String |  |
+| `jersey_num` | String | Player's jersey number, stored as text. |
 | `player_position` | String | Player's position abbreviation as stats.nba.com lists it (e.g. 'G', 'F-G', 'C'). |
-| `location` | String |  |
+| `location` | String | Location of the game for the player's team, such as `Home`. |
 | `fan_duel_pts` | Float64 | Scoring or score-margin metric for fan duel points in the requested NBA or WNBA Stats split. |
 | `nba_fantasy_pts` | Float64 | Nba fantasy points for the requested NBA or WNBA Stats split. |
 | `usg_pct` | Float64 | Percentage or rate for usage percentage in the requested NBA or WNBA Stats split. |
@@ -1039,91 +1039,4 @@ Infographic fanduel player.
 
 ```python
 nbagl_stats_infographicfanduelplayer()
-```
-
-## nbagl_stats_leaderstiles
-
-Leaders tiles.
-
-**Endpoint URL:** `GET https://stats.nba.com/stats/leaderstiles`
-
-**Valid URL:** [https://stats.nba.com/stats/leaderstiles?GameScope=Season&LeagueID=20&PlayerOrTeam=Team&PlayerScope=All+Players&Season=2024-25&SeasonType=Regular+Season&Stat=PTS](https://stats.nba.com/stats/leaderstiles?GameScope=Season&LeagueID=20&PlayerOrTeam=Team&PlayerScope=All+Players&Season=2024-25&SeasonType=Regular+Season&Stat=PTS)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `GameScope` | `game_scope_detailed` |  |  | `Y` |  |
-| `LeagueID` | `league_id` |  |  | `Y` |  |
-| `PlayerOrTeam` | `player_or_team` |  |  | `Y` |  |
-| `PlayerScope` | `player_scope` |  |  | `Y` |  |
-| `Season` | `season` |  |  | `Y` | Season label, e.g. ``2024-25``. Defaults at call time by a calendar cutoff, the month after a season's first games, so it can lag the newest rows by a few weeks. A G League regular season starts in late December and becomes the default in January (``2025-26`` from January 2026); a draft combine (May) in June. With season type ``Playoffs`` (or ``commonplayoffseries``) it rolls over in May, after the late-March playoffs start; the G League has no All-Star rows. A month table cannot follow a lockout or pandemic calendar: pass a season then. Without one stats.nba.com answers an empty HTTP 500 or every season summed. |
-| `SeasonType` | `season_type_playoffs` |  |  | `Y` | Season type, a label: ``Regular Season``, ``Pre Season`` or ``Playoffs`` (each endpoint takes a subset; the G League has no ``All Star`` rows). Not ESPN's numeric code: ``3`` is HTTP 400. A default season follows it: ``Playoffs`` rolls over in May. |
-| `Stat` | `stat` |  |  | `Y` |  |
-
-### Returns {#nbagl_stats_leaderstiles-returns}
-
-**`return_parsed=True`** (default) — A dict of DataFrames keyed by result-set name (`LeadersTiles`, `AllTimeSeasonHigh`, `LastSeasonHigh`, `LowSeasonHigh`) (one table per documented key below); pass `return_as_pandas=True` for a dict of `pandas.DataFrame`s (same keys).
-
-**LeadersTiles**
-
-| col_name | type | description |
-|---|---|---|
-| `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 | NBA Stats id of the player. |
-| `player` | String | Player's full name. |
-| `team_id` | Int64 | NBA Stats id of the team. |
-| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `pts` | Float64 | Points scored, the stat the players are ranked on. |
-
-**AllTimeSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA Stats id of the player. |
-| `player_name` | String | Player's full name. |
-| `pts` | Float64 | Points scored, the stat the players are ranked on. |
-| `season_year` | String | Season as start year and two-digit end year, such as 2024-25. |
-| `team_id` | Int64 | NBA Stats id of the team. |
-| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `team_name` | String | Team's name without the city, such as Skyhawks. |
-
-**LastSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `rank` | Int64 | Rank of the row within the returned leaderboard (1 = best) for the stat the endpoint sorts by. |
-| `player_id` | Int64 | NBA Stats id of the player. |
-| `player` | String | Player's full name. |
-| `team_id` | Int64 | NBA Stats id of the team. |
-| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `team_name` | String | Team's full name, city included, such as College Park Skyhawks. |
-| `pts` | Float64 | Points scored, the stat the players are ranked on. |
-
-**LowSeasonHigh**
-
-| col_name | type | description |
-|---|---|---|
-| `player_id` | Int64 | NBA Stats id of the player. |
-| `player_name` | String | Player's full name. |
-| `pts` | Float64 | Points scored, the stat the players are ranked on. |
-| `season_year` | String | Season as start year and two-digit end year, such as 2024-25. |
-| `team_id` | Int64 | NBA Stats id of the team. |
-| `team_abbreviation` | String | Team's three-letter abbreviation, such as OSC. |
-| `team_name` | String | Team's name without the city, such as Skyhawks. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#nbagl_stats_leaderstiles-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-| `ImportError` | `curl_cffi` is not installed -- stats.nba.com / stats.wnba.com block plain `requests`, so the transport needs it (`pip install curl_cffi` or `sportsdataverse[all]`). |
-
-### Example {#nbagl_stats_leaderstiles-example}
-
-```python
-nbagl_stats_leaderstiles(league_id='20', season='2024-25')
 ```

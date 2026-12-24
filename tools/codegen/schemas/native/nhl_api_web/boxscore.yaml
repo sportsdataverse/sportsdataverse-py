@@ -17,28 +17,28 @@ columns:
   type: character
   description: ''
 - name: goals
-  type: double
+  type: integer
   description: ''
 - name: assists
-  type: double
+  type: integer
   description: ''
 - name: points
-  type: double
+  type: integer
   description: ''
 - name: plus_minus
-  type: double
+  type: integer
   description: ''
 - name: pim
   type: integer
   description: ''
 - name: hits
-  type: double
+  type: integer
   description: ''
 - name: power_play_goals
-  type: double
+  type: integer
   description: ''
 - name: sog
-  type: double
+  type: integer
   description: ''
 - name: faceoff_winning_pctg
   type: double
@@ -47,16 +47,16 @@ columns:
   type: character
   description: ''
 - name: blocked_shots
-  type: double
+  type: integer
   description: ''
 - name: shifts
-  type: double
+  type: integer
   description: ''
 - name: giveaways
-  type: double
+  type: integer
   description: ''
 - name: takeaways
-  type: double
+  type: integer
   description: ''
 - name: name_default
   type: character
@@ -74,25 +74,25 @@ columns:
   type: character
   description: ''
 - name: even_strength_goals_against
-  type: double
+  type: integer
   description: ''
 - name: power_play_goals_against
-  type: double
+  type: integer
   description: ''
 - name: shorthanded_goals_against
-  type: double
+  type: integer
   description: ''
 - name: goals_against
-  type: double
+  type: integer
   description: ''
 - name: starter
   type: logical
   description: ''
 - name: shots_against
-  type: double
+  type: integer
   description: ''
 - name: saves
-  type: double
+  type: integer
   description: ''
 - name: save_pctg
   type: double

@@ -131,7 +131,7 @@ columns:
   type: character
   description: Designation for the bench-press result (OFFICIAL or UNOFFICIAL).
 - name: bench_press_repetitions
-  type: numeric
+  type: integer
   description: Number of 225 lb bench-press repetitions.
 - name: broad_jump_designation
   type: character

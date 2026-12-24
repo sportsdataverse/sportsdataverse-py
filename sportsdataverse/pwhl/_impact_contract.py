@@ -12,9 +12,11 @@ What the HockeyTech feed cannot supply, and how the adapter handles it:
   shots (the PWHL coordinate model ``pwhl_team_ratings`` uses), never the NHL boosters, which run
   ~1/3 low on PWHL shots (goals / sum(xg) on full 2025: 0.74 overall, 0.65 at 5v5). Penalty shots
   take ``nhl_xg``'s published penalty-shot constant. The engines are called with ``xg_scored=True``.
-- Faceoffs name only the home taker (``player_id`` + ``home_win``); the away taker is absent, so the
-  WAR faceoff component counts home takers only.
-- Penalties name the taker; the drawer is absent (``player_two_id`` is the server), so the WAR
+- Faceoffs: ``player_id`` is the home taker, ``player_two_id`` the away taker, ``home_win`` the result.
+  Plays parsed before sportsdataverse-py read the away taker have it null; there the WAR faceoff
+  component counts home takers only.
+- Penalties: ``player_two_id`` took it and ``player_id`` served it (a teammate served 89 of 2,196 in
+  2023-24 to 2026-27, 42 of them bench minors, which nobody took). The drawer is absent, so the WAR
   penalty component counts penalties taken only.
 - Strength comes from the feed's shift-derived ``strength_state`` (home v away) where
   ``strength_state_valid``. Elsewhere (430 of the 5,671 on-net shot rows of 2025, 7.6%, are flagged invalid) the
@@ -82,7 +84,7 @@ IMPACT_SHIFTS_CONTRACT: dict[str, pl.DataType] = {
 
 _PBP_SOURCE = (
     "game_id", "event", "event_type", "team_id", "period_of_game", "time_of_period", "x_coord", "y_coord",
-    "x_coord_fixed", "player_id", "goal", "goalie_id", "home_win", "empty_net", "game_season", "home_team",
+    "x_coord_fixed", "player_id", "player_two_id", "goal", "goalie_id", "home_win", "empty_net", "game_season", "home_team",
     "home_team_id", "away_team", "away_team_id", "strength_state", "strength_state_valid", "skaters_home",
     "skaters_away",
 )  # fmt: skip
@@ -162,6 +164,9 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
     valid = pl.col("strength_state_valid") == True
     next_is_goal = pl.col("event").shift(-1).over("game_id") == "goal"
     home_won = pl.col("home_win") == "1"
+    second = pl.when(pl.col("player_two_id").cast(pl.Int64, strict=False) != 0).then(
+        pl.col("player_two_id")
+    )  # 0: nobody
     goalie_name = (
         pl.concat_str([pl.col("goalie_first"), pl.col("goalie_last")], separator=" ")
         if {"goalie_first", "goalie_last"} <= set(pbp.columns)
@@ -187,7 +192,7 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             .when(shot)
             .then(pl.col("event_type").replace_strict(_SHOT_TYPE, default=None)),
             event_team_abbr=pl.when(pl.col("event") == "faceoff")
-            .then(pl.when(home_won).then(pl.col("home_team")).otherwise(pl.col("away_team")))
+            .then(pl.when(home_won).then(pl.col("home_team")).when(home_won.not_()).then(pl.col("away_team")))
             .when(pl.col("team_id").is_not_null())
             .then(side_abbr),
             home_abbr=pl.col("home_team"),
@@ -201,13 +206,15 @@ def adapt_pwhl_pbp(pbp: pl.DataFrame, *, xg_model: Any = None) -> pl.DataFrame:
             strength_state=pl.when(valid).then(pl.col("strength_state")),
             home_skaters=pl.when(valid).then(pl.col("skaters_home").cast(pl.Int64)),
             away_skaters=pl.when(valid).then(pl.col("skaters_away").cast(pl.Int64)),
-            # FACEOFF: winner / loser (only the home taker is named); PENALTY: taker / (drawer absent).
+            # FACEOFF: winner / loser (nobody when the feed gives no result); PENALTY: taker / (drawer absent).
             event_player_1_id=pl.when(pl.col("event") == "faceoff")
-            .then(pl.when(home_won).then(pl.col("player_id")))
+            .then(pl.when(home_won).then(pl.col("player_id")).when(home_won.not_()).then(second))
+            .when(pl.col("event") == "penalty")
+            .then(second)
             .otherwise(pl.col("player_id"))
             .cast(pl.Int64),
-            event_player_2_id=pl.when((pl.col("event") == "faceoff") & (home_won == False))
-            .then(pl.col("player_id"))
+            event_player_2_id=pl.when(pl.col("event") == "faceoff")
+            .then(pl.when(home_won).then(second).when(home_won.not_()).then(pl.col("player_id")))
             .cast(pl.Int64),
         )
         .with_columns(

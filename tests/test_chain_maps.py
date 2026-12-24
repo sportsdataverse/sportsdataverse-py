@@ -286,10 +286,35 @@ def test_college_overtime_is_off_the_chain(steps):
     assert got["points"].sum() == want["points"].sum()
 
 
+def test_teammate_blocks_match_the_official_shooting_team():
+    legacy = _read("nhl_pbp")
+    mask = (pl.col("event_type") == "BLOCKED_SHOT") & (pl.col("reason") == "teammate-blocked")
+    blocks = legacy.filter(mask)
+    official = pl.read_csv(FIX / "nhl_teammate_blocks.csv")
+    assert official.height == blocks.height == 6
+    assert blocks["game_id"].cast(pl.String).unique().to_list() == ["2025020001"]
+    assert blocks["x_fixed"].abs().to_list() == official["x"].abs().to_list()
+    assert official["shooter_team"].equals(official["blocker_team"])
+    assert official["shooter_team"].equals(official["owner"])
+    owners = ["home" if team == 13 else "away" for team in official["owner"]]
+    assert all(a != b for a, b in zip(owners, blocks["event_team_type"], strict=True))
+    # Keep the real legacy file intact and substitute only the six NHL owner labels.
+    labels = legacy["event_team_type"].to_list()
+    for index, owner in zip(legacy.with_row_index().filter(mask)["index"], owners, strict=True):
+        labels[index] = owner
+    corrected = legacy.with_columns(pl.Series("event_team_type", labels))
+    expected = cm.nhl_chain_steps(legacy)
+    assert cm.nhl_chain_steps(corrected, teammate_blocks="shooter").equals(expected)
+    assert not cm.nhl_chain_steps(corrected).equals(expected)
+    with pytest.raises(ValueError, match="teammate_blocks"):
+        cm.nhl_chain_steps(legacy, teammate_blocks="unknown")
+
+
 def test_hockey_rows_logged_to_the_other_team():
     rows = [
         ("FACEOFF", "home", None),
-        ("BLOCKED_SHOT", "away", None),  # logged to the blocker
+        ("BLOCKED_SHOT", "away", "blocked"),  # logged to the blocker
+        ("BLOCKED_SHOT", "home", "teammate-blocked"),  # the blocker is a teammate, so ours either way
         ("GIVEAWAY", "home", None),  # logged to the team that lost the puck
         ("HIT", "home", None),  # logged to the hitter
         ("SHOT", "away", None),
@@ -298,7 +323,8 @@ def test_hockey_rows_logged_to_the_other_team():
     game = pl.DataFrame(rows, schema=["event_type", "event_team_type", "reason"], orient="row").with_columns(
         game_id=1, period_type=pl.lit("REGULAR"), x_fixed=69.0, home_skaters=5, away_skaters=5
     )
-    assert cm.nhl_chain_steps(game)["next_node"].to_list() == [
+    assert cm.nhl_chain_steps(game, teammate_blocks="shooter")["next_node"].to_list() == [
+        "Our shot missed or blocked",
         "Our shot missed or blocked",
         "They win the puck",
         "They take a hit",
@@ -487,3 +513,16 @@ def test_broken_units_and_bad_arguments_raise():
         cm.football_chain_steps(_read("nfl_pbp"), "ufl")
     with pytest.raises(ValueError, match="nodes must be"):
         cm.football_chain_steps(_read("nfl_pbp"), "nfl", nodes="yards")
+
+
+def test_a_jumper_with_no_recorded_location_is_not_a_rim_shot():
+    # 1997 files it at (0, 0) with shot_distance 0; 48 of this game's shots are jumpers, hooks or untyped there
+    p, q = _read("wnba_unlocated_pbp"), _read("wnba_unlocated_poss")
+    zones = cm.nba_chain_steps(p, q)["node"]
+    twos = p.filter(pl.col("event_type").is_in(["made_shot", "missed_shot"]) & (pl.col("shot_value") == 2))
+    rim_type = pl.col("sub_type").str.contains("(?i)dunk|layup|tip")
+    at_origin = (pl.col("x_legacy") == 0) & (pl.col("y_legacy") == 0)
+    assert twos.filter(at_origin & rim_type.not_()).height == 48
+    assert (zones == "Rim shot").sum() == twos.filter(
+        (pl.col("shot_distance") <= 4) & (at_origin & rim_type.not_()).not_()
+    ).height

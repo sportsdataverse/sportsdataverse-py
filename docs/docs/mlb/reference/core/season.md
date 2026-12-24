@@ -1,11 +1,11 @@
 ---
-title: "MLB — ESPN core API (v2) — Season: pointer–powerindex"
-sidebar_label: "Season: pointer–powerindex"
+title: "MLB — ESPN core API (v2) — Season: pointer–freeagents"
+sidebar_label: "Season: pointer–freeagents"
 sidebar_position: 5
-description: "MLB — ESPN core API (v2) — Season: pointer–powerindex — function reference in sdv-py, the SportsDataverse Python package."
+description: "MLB — ESPN core API (v2) — Season: pointer–freeagents — function reference in sdv-py, the SportsDataverse Python package."
 toc_max_heading_level: 2
 ---
-# MLB — ESPN core API (v2) — Season: pointer–powerindex
+# MLB — ESPN core API (v2) — Season: pointer–freeagents
 
 ## espn_mlb_season_pointer
 
@@ -1106,50 +1106,3 @@ espn_mlb_season_freeagents(season=2024)
 ### See Also {#espn_mlb_season_freeagents-see-also}
 
 - [`espn_mlb_transactions`](../site/other.md#espn_mlb_transactions) — its replacement; this wrapper is deprecated.
-
-## espn_mlb_season_powerindex
-
-Season power index.
-
-**Endpoint URL:** `GET https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/{season}/powerindex[/{team_id}]`
-
-**Valid URL:** [https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/powerindex](https://sports.core.api.espn.com/v2/sports/baseball/leagues/mlb/seasons/2024/powerindex)
-
-| API Parameter | Python | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|---|
-| `season` | `season` |  | `Y` |  | season path parameter. |
-| `team_id` | `team_id` |  |  | `Y` | team_id path parameter. |
-
-### Returns {#espn_mlb_season_powerindex-returns}
-
-**`return_parsed=True`** (default) — a tidy `polars.DataFrame` with the columns below; pass `return_as_pandas=True` for a `pandas.DataFrame`.
-
-| col_name | type | description |
-|---|---|---|
-| `last_updated` | String | Last-updated timestamp. |
-| `max_game_date` | String | Timestamp of the latest game included in this power-index run, as an ISO-8601 UTC string (e.g., "2024-06-18T05:51Z"). |
-| `run_cutoff_date` | String | Cutoff timestamp for the data feeding this power-index model run, as an ISO-8601 UTC string (e.g., "2024-06-21T10:00Z"). |
-| `run_date_time_key` | Int64 | Numeric key identifying the model run, formatted as YYYYMMDDHHMMSS digits (e.g., 20240621222237). |
-| `season` | Int64 | Season year. |
-| `season_type` | Int64 | Season-type id. |
-| `stats` | String |  |
-| `league_$ref` | String | URL of the ESPN Core API league resource for the league this power-index row belongs to. |
-| `team_$ref` | String | URL of the ESPN Core API team resource for the team this power-index row describes. |
-| `count` | Int64 | Total items in the ESPN collection across every page (the page envelope's count), the same on every row; more than the row count means this is one page of several (pass the wrapper's limit= or page=). |
-| `page_count` | Int64 | Pages the collection spans at the requested limit (the page envelope's pageCount), the same on every row; above 1 means rows are missing from this frame. |
-
-**`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
-
-### Raises {#espn_mlb_season_powerindex-raises}
-
-| Exception | Description |
-|---|---|
-| `NoDataError` | The host answered 404 -- the requested resource does not exist. |
-| `ValueError` | The host answered 400 / 422 -- the request is wrong; retrying cannot help. |
-| `AssetFetchError` | The fetch failed (a non-2xx answer or a connection failure after retries, e.g. 401/403/429/5xx, or an empty or unreadable 200 body) -- the answer is unknown, not empty. |
-
-### Example {#espn_mlb_season_powerindex-example}
-
-```python
-espn_mlb_season_powerindex(season=2024)
-```

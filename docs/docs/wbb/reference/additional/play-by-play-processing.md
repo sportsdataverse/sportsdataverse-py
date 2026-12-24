@@ -111,9 +111,12 @@ classify_zone_type("DunkShot")
 ESPN `load_mbb_shots` frame -> the canonical shot frame.
 
 Field-goal attempts only (free throws and sentinel-coordinate rows are
-dropped). `point_value` comes from `score_value` -- the release
-populates it on misses too, and its `type_text` carries NO three-point
-marker, so `arc3` is value-derived. Coordinates are re-based to the
+dropped). `point_value` comes from `score_value`, or from the play
+type through 2013, when a miss has no `score_value`
+(`~sportsdataverse._common.espn_college_shots.college_shot_value`);
+`type_text` stops marking threes in 2020, so `arc3` is
+value-derived. Those older seasons carry no coordinates, so they return
+zero rows. Coordinates are re-based to the
 fitted basket origin and scaled to feet.
 
 **Parameters**
@@ -246,33 +249,33 @@ The 108-column play-by-play frame (zero rows when the game is not found).
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
 | `game_time` | String | Game start time. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Cumulative game clock at the event, in seconds elapsed since the start of the game. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
-| `player_1` | String |  |
-| `player_2` | String |  |
+| `event_team` | String | Team the event is credited to, such as the side taking the shot or free throw, getting the rebound or committing the turnover. |
+| `event_description` | String | Play-by-play text of the event from stats.ncaa.org, including any LiveStats qualifiers. |
+| `player_1` | String | Primary player on the event, such as the player entering or leaving on a substitution row; can be a TEAM label on team events. |
+| `player_2` | String | Second player on the event; on a made field goal, the player credited with the assist, null when it was unassisted. |
 | `event_type` | String | Event / play type code (V2 PBP). |
-| `event_result` | String |  |
+| `event_result` | String | Result of a shot attempt: `made` or `missed`. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `event_length` | Int64 |  |
-| `poss_num` | Int64 |  |
-| `poss_team` | String |  |
-| `poss_length` | Int64 |  |
-| `is_transition` | Boolean |  |
-| `home_1` | String |  |
-| `home_2` | String |  |
-| `home_3` | String |  |
-| `home_4` | String |  |
-| `home_5` | String |  |
-| `away_1` | String |  |
-| `away_2` | String |  |
-| `away_3` | String |  |
-| `away_4` | String |  |
-| `away_5` | String |  |
+| `event_length` | Int64 | Game time attributed to the event, in seconds; summed over a lineup's events to give its minutes. |
+| `poss_num` | Int64 | Number identifying the possession the event belongs to within the game. |
+| `poss_team` | String | Team in possession of the ball for the possession the event belongs to. |
+| `poss_length` | Int64 | Time elapsed in the possession as of the event, in seconds. |
+| `is_transition` | Boolean | True when the row belongs to a transition possession: its first event is a shot, a steal or a foul by the defense within 10 seconds of the previous event, and the possession before it ended normally. Adapted from bigballR. |
+| `home_1` | String | First of the five home players on the floor at the event. |
+| `home_2` | String | Second of the five home players on the floor at the event. |
+| `home_3` | String | Third of the five home players on the floor at the event. |
+| `home_4` | String | Fourth of the five home players on the floor at the event. |
+| `home_5` | String | Fifth of the five home players on the floor at the event. |
+| `away_1` | String | First of the five away players on the floor at the event. |
+| `away_2` | String | Second of the five away players on the floor at the event. |
+| `away_3` | String | Third of the five away players on the floor at the event. |
+| `away_4` | String | Fourth of the five away players on the floor at the event. |
+| `away_5` | String | Name of the fifth of the five away team players on the court at the time of the play. |
 | `status` | String | Status label. |
-| `is_garbage_time` | Boolean |  |
+| `is_garbage_time` | Boolean | True when the play took place in garbage time, when the outcome of the game is effectively decided. |
 | `sub_deviate` | Int64 |  |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |
@@ -400,33 +403,33 @@ Row-bound play-by-play for every game that scraped successfully (zero-row contra
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
 | `clock` | String | Game clock value. |
 | `game_time` | String | Game start time. |
-| `game_seconds` | Int64 |  |
+| `game_seconds` | Int64 | Cumulative game clock at the event, in seconds elapsed since the start of the game. |
 | `home_score` | Int64 | Home team score at the time of the play. |
 | `away_score` | Int64 | Away team score at the time of the play. |
-| `event_team` | String |  |
-| `event_description` | String |  |
-| `player_1` | String |  |
-| `player_2` | String |  |
+| `event_team` | String | Team the event is credited to. |
+| `event_description` | String | Play-by-play text of the event from stats.ncaa.org, including any LiveStats qualifiers the page carries. |
+| `player_1` | String | Main player on the event, such as the shooter or the player entering or leaving the game; can be a team entry instead of a player. |
+| `player_2` | String | Player credited with the assist on a made field goal; null when the made shot was unassisted. |
 | `event_type` | String | Event / play type code (V2 PBP). |
-| `event_result` | String |  |
+| `event_result` | String | Outcome of a shot attempt: `made` or `missed`. |
 | `shot_value` | Int64 | Point value of the shot (2 or 3). |
-| `event_length` | Int64 |  |
-| `poss_num` | Int64 |  |
-| `poss_team` | String |  |
-| `poss_length` | Int64 |  |
-| `is_transition` | Boolean |  |
-| `home_1` | String |  |
-| `home_2` | String |  |
-| `home_3` | String |  |
-| `home_4` | String |  |
-| `home_5` | String |  |
-| `away_1` | String |  |
-| `away_2` | String |  |
-| `away_3` | String |  |
-| `away_4` | String |  |
-| `away_5` | String |  |
+| `event_length` | Int64 | Game time attributed to the event, in seconds. |
+| `poss_num` | Int64 | Number of the possession the event belongs to, shared by all events in that possession. |
+| `poss_team` | String | Team in possession of the ball for the possession the event belongs to. |
+| `poss_length` | Int64 | Seconds elapsed in the possession at the time of the event. |
+| `is_transition` | Boolean | True when the row belongs to a transition possession: its first event is a shot, a steal or a foul by the defense within 10 seconds of the previous event, and the possession before it ended normally. Adapted from bigballR. |
+| `home_1` | String | First listed of the five home team players on the floor at the event. |
+| `home_2` | String | Second listed of the five home team players on the floor at the event. |
+| `home_3` | String | Third listed of the five home team players on the floor at the event. |
+| `home_4` | String | Fourth listed of the five home team players on the floor at the event. |
+| `home_5` | String | Fifth listed of the five home team players on the floor at the event. |
+| `away_1` | String | First listed of the five away team players on the floor at the event. |
+| `away_2` | String | Second listed of the five away team players on the floor at the event. |
+| `away_3` | String | Third listed of the five away team players on the floor at the event. |
+| `away_4` | String | Fourth listed of the five away team players on the floor at the event. |
+| `away_5` | String | Fifth of the five away-team players listed as on the court for the play. |
 | `status` | String | Status label. |
-| `is_garbage_time` | Boolean |  |
+| `is_garbage_time` | Boolean | True when the play came in garbage time, the late stretch of a game whose outcome is effectively decided. |
 | `sub_deviate` | Int64 |  |
 | `points_in_paint` | Int8 | 1 when the event's stats.ncaa.org (LiveStats) description carries the pointsinthepaint qualifier, else 0; null on a pre-LiveStats (V1) page, which has no qualifiers. Same flag as the NBA / WNBA CDN qualifier of that name. |
 | `from_turnover` | Int8 | 1 when the description carries the fromturnover qualifier (the shot or free throw came off a turnover), else 0; null on a V1 page. |

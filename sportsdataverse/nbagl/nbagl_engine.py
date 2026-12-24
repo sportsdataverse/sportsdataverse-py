@@ -23,6 +23,7 @@ from typing import Sequence, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nba.nba_enhanced_pbp import enhanced_pbp_from_payload
 from sportsdataverse.nba.nba_lineups import (
     _on_court_rotation_else_pbp,
@@ -130,7 +131,7 @@ def nbagl_enhanced_pbp(
         .. _nba_enhanced_pbp: sportsdataverse.nba.nba_enhanced_pbp.nba_enhanced_pbp
     """
     df = _enhanced(game_id)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def nbagl_on_court(
@@ -202,7 +203,7 @@ def nbagl_on_court(
         away_team_id=away,
         league_id=_GLEAGUE_LEAGUE_ID,
     )
-    return oc.to_pandas() if return_as_pandas else oc
+    return _as_pandas(oc) if return_as_pandas else oc
 
 
 def nbagl_possessions(
@@ -273,7 +274,7 @@ def nbagl_possessions(
         league_id=_GLEAGUE_LEAGUE_ID,
     )
     poss = attach_possession_lineups(build_possessions(enh), oc, enh, home_team_id=home)
-    return poss.to_pandas() if return_as_pandas else poss
+    return _as_pandas(poss) if return_as_pandas else poss
 
 
 def _fetch_possessions(game_id: str) -> pl.DataFrame:
@@ -340,6 +341,6 @@ def nbagl_rapm_from_games(
             frames.append(p)
     if not frames:
         out = nba_rapm(pl.DataFrame())
-        return out.to_pandas() if return_as_pandas else out
+        return _as_pandas(out) if return_as_pandas else out
     out = nba_rapm(pl.concat(frames, how="diagonal_relaxed"), league_id="20")
-    return out.to_pandas() if return_as_pandas else out
+    return _as_pandas(out) if return_as_pandas else out

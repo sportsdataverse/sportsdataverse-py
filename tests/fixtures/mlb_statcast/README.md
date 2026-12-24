@@ -41,15 +41,20 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `leaderboard_catcher_blocking.csv` | `mlb_statcast_leaderboard_catcher_blocking()` |
 | `leaderboard_catcher_framing.csv` | `mlb_statcast_leaderboard_catcher_framing()` |
 | `leaderboard_catcher_throwing.csv` | `mlb_statcast_leaderboard_catcher_throwing()` |
+| `leaderboard_custom.csv` | `mlb_statcast_leaderboard_custom()` |
 | `leaderboard_exit_velocity_barrels.csv` | `mlb_statcast_leaderboard_exit_velocity_barrels()` |
 | `leaderboard_expected_stats.csv` | `mlb_statcast_leaderboard_expected_stats()` |
+| `leaderboard_fielding_run_value.html` | `mlb_statcast_leaderboard_fielding_run_value()` |
 | `leaderboard_home_runs.csv` | `mlb_statcast_leaderboard_home_runs()` |
 | `leaderboard_outfield_directional_oaa.csv` | `mlb_statcast_leaderboard_outfield_directional_oaa()` |
 | `leaderboard_outfield_jump.csv` | `mlb_statcast_leaderboard_outfield_jump()` |
 | `leaderboard_outs_above_average.csv` | `mlb_statcast_leaderboard_outs_above_average()` |
+| `leaderboard_park_factors.html` | `mlb_statcast_leaderboard_park_factors()` |
 | `leaderboard_percentile_rankings.csv` | `mlb_statcast_leaderboard_percentile_rankings()` |
 | `leaderboard_pitch_arsenal_stats.csv` | `mlb_statcast_leaderboard_pitch_arsenal_stats()` |
+| `leaderboard_pitch_arsenals.csv` | `mlb_statcast_leaderboard_pitch_arsenals()` |
 | `leaderboard_pitch_movement.csv` | `mlb_statcast_leaderboard_pitch_movement()` |
+| `leaderboard_pitch_tempo.csv` | `mlb_statcast_leaderboard_pitch_tempo()` |
 | `leaderboard_pitcher_running_game.csv` | `mlb_statcast_leaderboard_pitcher_running_game()` |
 | `leaderboard_poptime.csv` | `mlb_statcast_leaderboard_poptime()` |
 | `leaderboard_running_splits.csv` | `mlb_statcast_leaderboard_running_splits()` |
@@ -60,3 +65,5 @@ Each parses to the same columns and types as the full response. Do not hand-edit
 | `leaderboard_swing_timing.csv` | `mlb_statcast_leaderboard_swing_timing()` |
 | `leaderboard_timer_infractions.csv` | `mlb_statcast_leaderboard_timer_infractions()` |
 | `leaderboard_year_to_year.csv` | `mlb_statcast_leaderboard_year_to_year()` |
+
+The two `.html` files keep only the page's `<script>` block, with the first rows of its real `const data` array.

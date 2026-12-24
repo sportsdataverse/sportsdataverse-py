@@ -1,7 +1,7 @@
 """Fit, gate and bundle the NBA, WNBA and college EPV boosters (BB-D24).
 
 Run (the ``{nba,wnba}_stats_pbp`` / ``_possessions`` and ``ncaa_{mbb,wbb}_pbp`` releases;
-``--data-root`` reads a producer checkout's parquet instead, the same files)::
+``--data-root`` reads a producer checkout's parquet instead, which can be older than the release)::
 
     uv run python tools/models/nba_epv/train_epv.py --league-id 00
     uv run python tools/models/nba_epv/train_epv.py --league-id 10

@@ -1,0 +1,248 @@
+{
+ "data": {
+  "golfTournaments": [
+   {
+    "eventGroupId": "golf.e.792",
+    "startTime": "2026-11-25T13:55:00-06:00",
+    "startDate": "2026-11-26-08:00",
+    "endDate": "2026-11-29-08:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "The Lakes GC",
+      "country": {
+       "name": "Australia"
+      },
+      "city": "Sydney",
+      "state": null
+     }
+    ],
+    "courses": [
+     {
+      "par": 72,
+      "yardage": 6910
+     }
+    ],
+    "name": "BMW Australian PGA Championship",
+    "status": "FINAL",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/bmw-australian-pga-championship/",
+     "path": "/golf/european-tour/2027/bmw-australian-pga-championship/"
+    },
+    "association": "EUROPEAN",
+    "league": {
+     "shortName": "EURO",
+     "fullName": "golf.l.euro",
+     "alias": {
+      "path": "/golf/euro/"
+     }
+    },
+    "purse": "1511638.00",
+    "scoringSystem": "STROKE"
+   },
+   {
+    "eventGroupId": "golf.e.824",
+    "startTime": "2026-12-03T01:22:00-06:00",
+    "startDate": "2026-12-03-08:00",
+    "endDate": "2026-12-06-08:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "Gary Player Country Club",
+      "country": {
+       "name": "South Africa"
+      },
+      "city": "Sun City",
+      "state": null
+     }
+    ],
+    "courses": [
+     {
+      "par": 72,
+      "yardage": 8218
+     }
+    ],
+    "name": "Nedbank Golf Challenge in honour of Gary Player",
+    "status": "FINAL",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/nedbank-golf-challenge-in-honour-of-gary-player/",
+     "path": "/golf/european-tour/2027/nedbank-golf-challenge-in-honour-of-gary-player/"
+    },
+    "association": "EUROPEAN",
+    "league": {
+     "shortName": "EURO",
+     "fullName": "golf.l.euro",
+     "alias": {
+      "path": "/golf/euro/"
+     }
+    },
+    "purse": "6000000.00",
+    "scoringSystem": "STROKE"
+   },
+   {
+    "eventGroupId": "golf.e.853",
+    "startTime": "2026-12-02T13:45:00-06:00",
+    "startDate": "2026-12-03-08:00",
+    "endDate": "2026-12-06-08:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "Kingston Heath GC",
+      "country": {
+       "name": "Australia"
+      },
+      "city": "Melbourne",
+      "state": null
+     }
+    ],
+    "courses": [
+     {
+      "par": 71,
+      "yardage": 7316
+     }
+    ],
+    "name": "Capital.com Australian Open",
+    "status": "FINAL",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/european-tour/2027/capitalcom-australian-open/",
+     "path": "/golf/european-tour/2027/capitalcom-australian-open/"
+    },
+    "association": "EUROPEAN",
+    "league": {
+     "shortName": "EURO",
+     "fullName": "golf.l.euro",
+     "alias": {
+      "path": "/golf/euro/"
+     }
+    },
+    "purse": "1210950.00",
+    "scoringSystem": "STROKE"
+   },
+   {
+    "eventGroupId": "golf.e.850",
+    "startTime": null,
+    "startDate": "2027-01-14-08:00",
+    "endDate": "2027-01-16-08:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "Waialae CC",
+      "country": {
+       "name": "United States"
+      },
+      "city": "Honolulu",
+      "state": {
+       "name": "Hawaii",
+       "abbreviation": "HI"
+      }
+     }
+    ],
+    "courses": [
+     {
+      "par": 70,
+      "yardage": 7044
+     }
+    ],
+    "name": "Sony Championship Hawaii",
+    "status": "PREGAME",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/champions-tour/2027/sony-championship-hawaii/",
+     "path": "/golf/champions-tour/2027/sony-championship-hawaii/"
+    },
+    "association": "CHAMPIONS",
+    "league": {
+     "shortName": "CHAMP",
+     "fullName": "golf.l.champ",
+     "alias": {
+      "path": "/golf/champ/"
+     }
+    },
+    "purse": "3000000.00",
+    "scoringSystem": "STROKE"
+   },
+   {
+    "eventGroupId": "golf.e.15",
+    "startTime": null,
+    "startDate": "2027-04-08-07:00",
+    "endDate": "2027-04-11-07:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "Augusta National Golf Club",
+      "country": {
+       "name": "United States"
+      },
+      "city": "Augusta",
+      "state": {
+       "name": "Georgia",
+       "abbreviation": "GA"
+      }
+     }
+    ],
+    "courses": [
+     {
+      "par": 72,
+      "yardage": 7545
+     }
+    ],
+    "name": "Masters Tournament",
+    "status": "PREGAME",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/pga-european-tours/2027/masters-tournament/",
+     "path": "/golf/pga-european-tours/2027/masters-tournament/"
+    },
+    "association": "PGA_EURO",
+    "league": {
+     "shortName": "PE",
+     "fullName": "golf.l.pe",
+     "alias": null
+    },
+    "purse": "0.00",
+    "scoringSystem": "STROKE"
+   },
+   {
+    "eventGroupId": "golf.e.12",
+    "startTime": null,
+    "startDate": "2027-04-22-07:00",
+    "endDate": "2027-04-25-07:00",
+    "season": 2027,
+    "clubs": [
+     {
+      "name": "TPC Louisiana",
+      "country": {
+       "name": "United States"
+      },
+      "city": "New Orleans",
+      "state": {
+       "name": "Louisiana",
+       "abbreviation": "LA"
+      }
+     }
+    ],
+    "courses": [
+     {
+      "par": 72,
+      "yardage": 7425
+     }
+    ],
+    "name": "Zurich Classic of New Orleans",
+    "status": "PREGAME",
+    "alias": {
+     "url": "https://sports.yahoo.com/golf/pga-tour/2027/zurich-classic-of-new-orleans/",
+     "path": "/golf/pga-tour/2027/zurich-classic-of-new-orleans/"
+    },
+    "association": "PGA",
+    "league": {
+     "shortName": "PGA",
+     "fullName": "golf.l.pga",
+     "alias": {
+      "path": "/golf/pga/"
+     }
+    },
+    "purse": "9900000.00",
+    "scoringSystem": null
+   }
+  ]
+ },
+ "extensions": {}
+}

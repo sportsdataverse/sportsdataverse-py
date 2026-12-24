@@ -19,6 +19,7 @@ import os
 from typing import TYPE_CHECKING, Any, Dict, Union
 from urllib.parse import quote
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import AssetFetchError
 
@@ -179,7 +180,7 @@ def soccer_events_to_frame(dataset: Any, *, return_as_pandas: bool = False) -> U
     renames = {c: underscore(c) for c in df.columns if underscore(c) != c}
     if renames:
         df = df.rename(renames)
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def soccer_open_dataset(provider: str, match_id: Union[int, str], **kwargs: Any) -> Any:

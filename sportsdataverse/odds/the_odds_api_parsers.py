@@ -60,13 +60,14 @@ def _to_frame(records: List, return_as_pandas: bool) -> DataFrameT:
     import pandas as pd
     import polars as pl
 
+    from sportsdataverse._parser_common import _json_normalize
     from sportsdataverse.dl_utils import underscore
 
     records = [r for r in records if _is_record(r)]
     if not records:
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     try:
-        df = pd.json_normalize(records, sep="_")
+        df = _json_normalize(records, sep="_")
     except Exception:  # noqa: BLE001 -- malformed payload -> zero-row frame, never raise
         return pd.DataFrame() if return_as_pandas else pl.DataFrame()
     for col in df.columns:

@@ -15,25 +15,34 @@ frames:
   section: stat_types
 - columns:
   - description: ''
+    name: stats
+    type: character
+  - description: ''
     name: player_display_name
     type: character
   - description: ''
     name: player_player_id
     type: character
   - description: ''
-    name: player_team
+    name: player_team_display_name
+    type: character
+  - description: ''
+    name: player_team_abbreviation
+    type: character
+  - description: ''
+    name: player_team_team_logo_url
     type: character
   - description: ''
     name: player_positions
     type: character
   - description: ''
-    name: player_alias
+    name: player_alias_url
     type: character
   - description: ''
     name: player_player_cutout
     type: character
   - description: ''
-    name: stats
+    name: player_player_cutout_url
     type: character
   section: leagues
 kind: frames

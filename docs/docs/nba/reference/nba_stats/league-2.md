@@ -64,7 +64,7 @@ League standings.
 | `current_road_streak` | Int64 | NBA or WNBA Stats value for currentroadstreak in the leaguestandings result set. |
 | `str_current_road_streak` | String | NBA or WNBA Stats value for strcurrentroadstreak in the leaguestandings result set. |
 | `current_streak` | Int64 | NBA or WNBA Stats value for currentstreak in the leaguestandings result set. |
-| `str_current_streak` | String |  |
+| `str_current_streak` | String | Team's current winning or losing streak as text, with W for wins or L for losses followed by the number of games, such as `W 2`. |
 | `conference_games_back` | Float64 | NBA or WNBA Stats value for conferencegamesback in the leaguestandings result set. |
 | `division_games_back` | Float64 | NBA or WNBA Stats value for divisiongamesback in the leaguestandings result set. |
 | `clinched_conference_title` | Int64 | Flag indicating clinchedconferencetitle for the requested NBA or WNBA Stats context. |

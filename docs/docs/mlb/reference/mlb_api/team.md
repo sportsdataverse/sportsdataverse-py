@@ -193,7 +193,7 @@ GET /api/v1/teams/{teamId}/alumni — players who played for this team in a seas
 | `pitch_hand_code` | String | Throwing hand code (L/R). |
 | `pitch_hand_description` | String | Throwing hand description. |
 | `birth_state_province` | String | State or province of birth. |
-| `draft_year` | Float64 | Year the player was drafted. |
+| `draft_year` | Int64 | Year the player was drafted. |
 | `last_played_date` | String | Date of last MLB game played. |
 | `name_matrilineal` | String | Maternal family name. |
 
@@ -249,26 +249,26 @@ GET /api/v1/teams/affiliates — org affiliates (MLB parent → minor league cha
 | `franchise_name` | String | Franchise name. |
 | `club_name` | String | Club name. |
 | `active` | Boolean | Whether the player is currently active. |
-| `spring_league_id` | Float64 | Spring league MLBAM ID. |
+| `spring_league_id` | Int64 | Spring league MLBAM ID. |
 | `spring_league_name` | String | Spring league name. |
 | `spring_league_link` | String | API link to the spring league. |
 | `spring_league_abbreviation` | String | Spring league abbreviation. |
 | `venue_id` | Int64 | MLBAM venue ID. |
 | `venue_name` | String | Venue name. |
 | `venue_link` | String | API link to the venue. |
-| `spring_venue_id` | Float64 | Spring training venue MLBAM ID. |
+| `spring_venue_id` | Int64 | Spring training venue MLBAM ID. |
 | `spring_venue_link` | String | API link to the spring venue. |
-| `league_id` | Float64 | League MLBAM ID. |
+| `league_id` | Int64 | League MLBAM ID. |
 | `league_name` | String | League name. |
 | `league_link` | String | API link to the league. |
-| `division_id` | Float64 | Division MLBAM ID. |
+| `division_id` | Int64 | Division MLBAM ID. |
 | `division_name` | String | Division name. |
 | `division_link` | String | API link to the division. |
 | `sport_id` | Int64 | Sport MLBAM ID. |
 | `sport_link` | String | API link to the sport. |
 | `sport_name` | String | Sport name (e.g., Major League Baseball). |
 | `parent_org_name` | String | Parent organization name. |
-| `parent_org_id` | Float64 | Parent organization MLBAM ID. |
+| `parent_org_id` | Int64 | Parent organization MLBAM ID. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 
@@ -325,7 +325,7 @@ View historical records for a list of teams.
 | `venue_id` | Int64 | MLBAM venue ID. |
 | `venue_name` | String | Venue name. |
 | `venue_link` | String | API link to the venue. |
-| `spring_venue_id` | Float64 | Spring training venue MLBAM ID. |
+| `spring_venue_id` | Int64 | Spring training venue MLBAM ID. |
 | `spring_venue_link` | String | API link to the spring venue. |
 | `league_id` | Int64 | League MLBAM ID. |
 | `league_name` | String | League name. |

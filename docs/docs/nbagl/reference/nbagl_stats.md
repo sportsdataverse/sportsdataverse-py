@@ -83,7 +83,7 @@ toc_max_heading_level: 2
 | [nbagl_stats_playerfantasyprofilebargraph](nbagl_stats/player.md#nbagl_stats_playerfantasyprofilebargraph) | Player fantasy profile bar graph. |
 | [nbagl_stats_playergamelog](nbagl_stats/player.md#nbagl_stats_playergamelog) | Player game log. |
 | [nbagl_stats_playergamelogs](nbagl_stats/player.md#nbagl_stats_playergamelogs) | Player game logs. |
-| [nbagl_stats_playerindex](nbagl_stats/player.md#nbagl_stats_playerindex) | Player index. |
+| [nbagl_stats_playerindex](nbagl_stats/player-2.md#nbagl_stats_playerindex) | Player index. |
 | [nbagl_stats_playerprofilev2](nbagl_stats/player-2.md#nbagl_stats_playerprofilev2) | Player profile v2. |
 | [nbagl_stats_playervsplayer](nbagl_stats/player-2.md#nbagl_stats_playervsplayer) | Player vs player. |
 
@@ -163,7 +163,7 @@ toc_max_heading_level: 2
 | [nbagl_stats_homepagev2](nbagl_stats/other.md#nbagl_stats_homepagev2) | Homepage v2. |
 | [nbagl_stats_hustlestatsboxscore](nbagl_stats/other.md#nbagl_stats_hustlestatsboxscore) | Hustle stats box score. |
 | [nbagl_stats_infographicfanduelplayer](nbagl_stats/other.md#nbagl_stats_infographicfanduelplayer) | Infographic fanduel player. |
-| [nbagl_stats_leaderstiles](nbagl_stats/other.md#nbagl_stats_leaderstiles) | Leaders tiles. |
+| [nbagl_stats_leaderstiles](nbagl_stats/other-2.md#nbagl_stats_leaderstiles) | Leaders tiles. |
 | [nbagl_stats_playbyplayv2](nbagl_stats/other-2.md#nbagl_stats_playbyplayv2) | Play by play v2. |
 | [nbagl_stats_playbyplayv3](nbagl_stats/other-2.md#nbagl_stats_playbyplayv3) | Play by play v3. |
 | [nbagl_stats_scoreboardv3](nbagl_stats/other-2.md#nbagl_stats_scoreboardv3) | Scoreboard v3. |

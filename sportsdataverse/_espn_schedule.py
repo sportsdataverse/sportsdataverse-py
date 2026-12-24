@@ -27,6 +27,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse._codegen_runtime import _cast_ids_int64, _pandas_ids
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
 
 _LINESCORES = pl.List(pl.Struct({"value": pl.Float64, "displayValue": pl.String, "period": pl.Int64}))
@@ -268,7 +269,7 @@ def _schedule_frame(
     rows = [r for r in (_competition(e, parse_event, league, week) for e in events or []) if r is not None]
     if not rows:
         return _empty_schedule(league, return_as_pandas)
-    df = pl.from_pandas(pd.json_normalize(rows, sep="_"))
+    df = pl.from_pandas(_json_normalize(rows, sep="_"))
     df = df.rename({c: underscore(c) for c in df.columns})
     masked = pl.col("status_type_description").is_in(["Postponed", "Canceled"])
     df = _schedule_ids(df).with_columns(
@@ -286,7 +287,7 @@ def _schedule_frame(
         if name not in df.columns or df[name].null_count() == df.height:  # all-null: documented dtype
             fixed.append(pl.lit(None, dtype=dtype).alias(name))
         elif dtype == pl.Int64 and df.schema[name].is_float():
-            # a documented integer that a missing value turned Float64 on the pandas hop
+            # a documented integer the feed sent as a JSON decimal (17845.0)
             fixed.append(pl.col(name).cast(pl.Int64))
         else:
             fixed.append(pl.col(name))

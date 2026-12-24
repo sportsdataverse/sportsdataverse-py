@@ -1,0 +1,109 @@
+{
+ "data": {
+  "tennisTournaments": [
+   {
+    "gender": "MEN",
+    "eventGroupId": "ten.e.2042",
+    "displayName": "Brisbane International presented by Evie",
+    "matchType": "SINGLES",
+    "surface": "Hard",
+    "startTime": "2026-01-03T18:00:00-06:00",
+    "endTime": "2026-01-11T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Daniil Medvedev",
+      "playerId": "ten.p.19603"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/brisbane-international-presented-by-evie/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/brisbane-international-presented-by-evie/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Jiri Lehecka",
+      "playerId": "ten.p.33068"
+     }
+    ],
+    "venue": {
+     "country": "Australia",
+     "city": "Brisbane",
+     "state": null
+    }
+   },
+   {
+    "gender": "MEN",
+    "eventGroupId": "ten.e.2046",
+    "displayName": "BANK OF CHINA HONG KONG TENNIS OPEN",
+    "matchType": "DOUBLES",
+    "surface": "Hard",
+    "startTime": "2026-01-04T18:00:00-06:00",
+    "endTime": "2026-01-11T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Lorenzo Musetti",
+      "playerId": "ten.p.33940"
+     },
+     {
+      "displayName": "Lorenzo Sonego",
+      "playerId": "ten.p.21641"
+     }
+    ],
+    "alias": {
+     "path": "/tennis/2026/bank-of-china-hong-kong-tennis-open/",
+     "lang": "en-US",
+     "url": "https://sports.yahoo.com/tennis/2026/bank-of-china-hong-kong-tennis-open/",
+     "domain": "https://sports.yahoo.com"
+    },
+    "previousChampions": [
+     {
+      "displayName": "Sander Arends",
+      "playerId": "ten.p.21872"
+     },
+     {
+      "displayName": "Luke Johnson",
+      "playerId": "ten.p.34628"
+     }
+    ],
+    "venue": {
+     "country": "Hong Kong",
+     "city": "Hong Kong",
+     "state": null
+    }
+   },
+   {
+    "gender": "MEN",
+    "eventGroupId": "ten.e.2048",
+    "displayName": "BANK OF CHINA HONG KONG TENNIS OPEN",
+    "matchType": "SINGLES",
+    "surface": "Hard",
+    "startTime": "2026-01-04T18:00:00-06:00",
+    "endTime": "2026-01-11T06:00:00-06:00",
+    "tournamentStatus": "FINAL",
+    "champions": [
+     {
+      "displayName": "Alexander Bublik",
+      "playerId": "ten.p.22096"
+     }
+    ],
+    "alias": null,
+    "previousChampions": [
+     {
+      "displayName": "Alexandre Muller",
+      "playerId": "ten.p.32683"
+     }
+    ],
+    "venue": {
+     "country": "Hong Kong",
+     "city": "Hong Kong",
+     "state": null
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

@@ -36,6 +36,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
 
@@ -171,7 +172,7 @@ def _frame(short: str, raw: Any, as_pandas: bool, columns: Optional[Sequence[str
             spec.setdefault(c, "s")
     data = {c: [_cast(r.get(c), code) for r in rows] for c, code in spec.items()}
     df = pl.DataFrame(data, schema={c: _CODES[code] for c, code in spec.items()}, strict=False)
-    return df.to_pandas() if as_pandas else df
+    return _as_pandas(df) if as_pandas else df
 
 
 @_data_only

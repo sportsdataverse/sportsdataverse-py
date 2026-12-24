@@ -649,9 +649,9 @@ Playoff picture.
 |---|---|---|
 | `team` | String | Team-side label or team identifier. |
 | `team_id` | Int64 | Unique team identifier. |
-| `remaining_g` | Int64 |  |
-| `remaining_home_g` | Int64 |  |
-| `remaining_away_g` | Int64 |  |
+| `remaining_g` | Int64 | Games the team has left to play, with 0 when none remain. |
+| `remaining_home_g` | Int64 | Home games the team has left to play, with 0 when none remain. |
+| `remaining_away_g` | Int64 | Away games the team has left to play, with 0 when none remain. |
 
 **WestConfRemainingGames**
 
@@ -659,9 +659,9 @@ Playoff picture.
 |---|---|---|
 | `team` | String | Team-side label or team identifier. |
 | `team_id` | Int64 | Unique team identifier. |
-| `remaining_g` | Int64 |  |
-| `remaining_home_g` | Int64 |  |
-| `remaining_away_g` | Int64 |  |
+| `remaining_g` | Int64 | Games the team has left to play. |
+| `remaining_home_g` | Int64 | Games the team has left to play at home. |
+| `remaining_away_g` | Int64 | Games the team has left to play on the road. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

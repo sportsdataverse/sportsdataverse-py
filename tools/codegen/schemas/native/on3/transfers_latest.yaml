@@ -253,7 +253,7 @@ columns:
   type: character
 - description: ''
   name: rating_consensus_stars
-  type: numeric
+  type: integer
 - description: ''
   name: rating_consensus_national_rank
   type: character
@@ -265,13 +265,13 @@ columns:
   type: character
 - description: ''
   name: rating_key
-  type: numeric
+  type: integer
 - description: ''
   name: rating_rating
   type: numeric
 - description: ''
   name: rating_stars
-  type: numeric
+  type: integer
 - description: ''
   name: rating_national_rank
   type: integer
@@ -595,7 +595,7 @@ columns:
   type: character
 - description: ''
   name: committed_article_key
-  type: numeric
+  type: integer
 - description: ''
   name: committed_article_slug
   type: character

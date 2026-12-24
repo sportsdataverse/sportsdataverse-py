@@ -26,16 +26,16 @@ columns:
   type: logical
   description: ''
 - name: num_games
-  type: double
+  type: integer
   description: ''
 - name: has_playoff_points
   type: logical
   description: ''
 - name: num_teams
-  type: double
+  type: integer
   description: ''
 - name: num_wildcard_teams
-  type: double
+  type: integer
   description: ''
 - name: season
   type: character
@@ -116,7 +116,7 @@ columns:
   type: double
   description: ''
 - name: sport_id
-  type: double
+  type: integer
   description: ''
 - name: sport_link
   type: character

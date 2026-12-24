@@ -33,6 +33,12 @@ columns:
   name: pos
   type: character
 - description: ''
+  name: team_number
+  type: integer
+- description: ''
+  name: pno
+  type: integer
+- description: ''
   name: mins
   type: character
 - description: ''
@@ -94,12 +100,6 @@ columns:
   type: integer
 - description: ''
   name: plus_minus
-  type: integer
-- description: ''
-  name: team_number
-  type: integer
-- description: ''
-  name: pno
   type: integer
 kind: dataframe
 schema: sportality_player_box

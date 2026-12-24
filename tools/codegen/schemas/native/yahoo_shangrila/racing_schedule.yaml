@@ -5,5 +5,23 @@ columns:
 - description: ''
   name: current_season
   type: integer
+- description: ''
+  name: short_name
+  type: character
+- description: ''
+  name: league_id
+  type: character
+- description: ''
+  name: races
+  type: character
+- description: ''
+  name: prev_races
+  type: character
+- description: ''
+  name: next_races
+  type: character
+- description: ''
+  name: today_race
+  type: character
 kind: dataframe
 schema: racing_schedule

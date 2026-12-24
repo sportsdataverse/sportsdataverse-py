@@ -68,7 +68,7 @@ columns:
   type: logical
   description: ''
 - name: draft_year
-  type: double
+  type: integer
   description: ''
 - name: pronunciation
   type: character
@@ -110,7 +110,7 @@ columns:
   type: double
   description: ''
 - name: current_team_spring_league_id
-  type: double
+  type: integer
   description: ''
 - name: current_team_spring_league_name
   type: character
@@ -146,7 +146,7 @@ columns:
   type: character
   description: ''
 - name: current_team_spring_venue_id
-  type: double
+  type: integer
   description: ''
 - name: current_team_spring_venue_link
   type: character
@@ -179,7 +179,7 @@ columns:
   type: character
   description: ''
 - name: current_team_division_id
-  type: double
+  type: integer
   description: ''
 - name: current_team_division_name
   type: character
@@ -242,5 +242,5 @@ columns:
   type: character
   description: ''
 - name: current_team_parent_org_id
-  type: double
+  type: integer
   description: ''

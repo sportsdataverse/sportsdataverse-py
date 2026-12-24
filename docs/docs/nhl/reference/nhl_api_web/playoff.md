@@ -36,7 +36,7 @@ Pull a single playoff series payload.
 | `season` | Int64 | Season year (echoed from arg). |
 | `game_type` | Int64 | Game type the row belongs to. |
 | `game_number` | Int64 | Game number within the schedule. |
-| `if_necessary` | Boolean |  |
+| `if_necessary` | Boolean | True when the game is an if-necessary playoff game, played only if the series has not already been decided. |
 | `neutral_site` | Boolean | Whether the game is at a neutral site. |
 | `start_time_utc` | String | Scheduled start time in UTC. |
 | `eastern_utc_offset` | String | Eastern time UTC offset. |
@@ -68,7 +68,7 @@ Pull a single playoff series payload.
 | `series_status_top_seed_wins` | Int64 | Number of wins accumulated by the higher-seeded team in this NHL playoff series to date. |
 | `series_status_bottom_seed_wins` | Int64 | Number of wins accumulated by the lower-seeded team in this NHL playoff series to date. |
 | `game_outcome_last_period_type` | String | Period type in which the game ended. |
-| `game_outcome_ot_periods` | Float64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
+| `game_outcome_ot_periods` | Int64 | Number of overtime periods played in the game that concluded this series or scheduled game, where applicable. |
 | `away_team_place_name_fr` | String | Away team place name (French). |
 
 **`return_parsed=False`** — the raw JSON payload: a `dict`, or a `list` for the endpoints that answer an array (`nhl_postal_lookup`, `nhl_smartlinks`).

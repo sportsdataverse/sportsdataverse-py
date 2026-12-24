@@ -55,6 +55,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.basketball.kbl import kbl_codes as codes
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
@@ -598,7 +599,7 @@ def _frame(name: str, rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
 
 
 def _finish(df: pl.DataFrame, return_as_pandas: bool) -> Frame:
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def _json(value: Any) -> Optional[str]:

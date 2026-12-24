@@ -503,6 +503,84 @@ def _box_players(team: Mapping[str, Any], team_obj: dict, ids: _Ids) -> dict:
     return {"team": team_obj, "statistics": [{"keys": list(_PLAYER_KEYS), "athletes": athletes}]}
 
 
+def _objects(record: Mapping, key: str) -> list[Mapping]:
+    """Optional arrays of CDN objects may be absent or null, but never scalars."""
+    values = record.get(key)
+    if values is None:
+        return []
+    if not isinstance(values, list) or any(not isinstance(value, Mapping) for value in values):
+        raise ValueError(f"liveData {key} must be an array of objects")
+    return values
+
+
+def _statistics(record: Mapping) -> Mapping:
+    values = record.get("statistics")
+    if values is None:
+        return {}
+    if not isinstance(values, Mapping):
+        raise ValueError("liveData statistics must be an object")
+    return values
+
+
+def _validate_projection_inputs(game: Mapping, box: Mapping, home: Mapping, away: Mapping) -> None:
+    """Validate the JSON values we index, order or do arithmetic on before projecting them."""
+    for action in _objects(game, "actions"):
+        qualifiers = action.get("qualifiers")
+        if qualifiers is not None and (
+            not isinstance(qualifiers, list) or not all(isinstance(q, str) for q in qualifiers)
+        ):
+            raise ValueError("liveData qualifiers must be an array of strings")
+        for key in ("orderNumber", "xLegacy", "yLegacy"):
+            if action.get(key) is not None and not isinstance(action[key], (int, float)):
+                raise ValueError(f"liveData {key} must be numeric")
+        for key in ("actionType", "clock", "timeActual"):
+            if action.get(key) is not None and not isinstance(action[key], str):
+                raise ValueError(f"liveData {key} must be a string")
+        for key in (
+            "teamId",
+            "period",
+            "scoreHome",
+            "scoreAway",
+            "possession",
+            "personId",
+            "assistPersonId",
+            "blockPersonId",
+            "stealPersonId",
+            "foulDrawnPersonId",
+            "jumpBallWonPersonId",
+            "jumpBallLostPersonId",
+            "jumpBallRecoverdPersonId",
+        ):
+            if isinstance(action.get(key), (list, Mapping)):
+                raise ValueError(f"liveData {key} must be scalar")
+    if isinstance(box.get("regulationPeriods"), (list, Mapping)):
+        raise ValueError("liveData regulationPeriods must be scalar")
+    for team in (home, away):
+        _objects(team, "periods")
+        if isinstance(team.get("score"), (list, Mapping)):
+            raise ValueError("liveData score must be scalar")
+        if isinstance(team.get("teamId"), (list, Mapping)):
+            raise ValueError("liveData teamId must be scalar")
+        stats = _statistics(team)
+        for key in (
+            "fieldGoalsMade",
+            "fieldGoalsAttempted",
+            "threePointersMade",
+            "threePointersAttempted",
+            "freeThrowsMade",
+            "freeThrowsAttempted",
+            "foulsTechnical",
+            "foulsTeamTechnical",
+        ):
+            if stats.get(key) is not None and not isinstance(stats[key], (int, float)):
+                raise ValueError(f"liveData {key} must be numeric")
+        for player in _objects(team, "players"):
+            if isinstance(player.get("personId"), (list, Mapping)) or isinstance(
+                _statistics(player).get("plusMinusPoints"), (list, Mapping)
+            ):
+                raise ValueError("liveData personId and plusMinusPoints must be scalar")
+
+
 def _live_to_espn_summary(
     pbp: Mapping[str, Any],
     box: Mapping[str, Any],
@@ -534,6 +612,7 @@ def _live_to_espn_summary(
     home, away = bgame.get("homeTeam"), bgame.get("awayTeam")
     if not isinstance(home, Mapping) or not isinstance(away, Mapping):
         raise ValueError("liveData boxscore carries no home / away team")
+    _validate_projection_inputs(game, bgame, home, away)
     ids, notes, eid = _Ids(lookup), [], str(espn_id)
     regulation = int(bgame.get("regulationPeriods") or 4)
     final = bgame.get("gameStatus") == 3
@@ -634,7 +713,7 @@ def _header(
             "linescores": [{"displayValue": str(p.get("score"))} for p in t.get("periods") or []],
         }
         if final:
-            comp["winner"] = (t.get("score") or 0) > (other.get("score") or 0)
+            comp["winner"] = int(t.get("score") or 0) > int(other.get("score") or 0)
         competitors.append(comp)
     status: Any = bgame.get("gameStatus")
     return {
@@ -815,14 +894,14 @@ def _live_adapter(league: str, espn_id: int, ctx: Any) -> Any:
             project (no game object, a team the id map does not know).
     """
     from sportsdataverse.basketball.sources.dispatch import AdaptedGame
-    from sportsdataverse.football.sources.dispatch import SourceUnavailable
+    from sportsdataverse._common.source_budget import SOURCE_FAILURES, SourceUnavailable
     from sportsdataverse.nba.nba_live import _fetch_live
 
     payload = dict(ctx.payload or {})
     try:
         lookup = _idmap_lookup(league, payload.get("idmap"))
         row = _resolve_game(league, espn_id, payload.get("idmap"))
-    except Exception as exc:  # an id-map miss or Data API error hands over to the next source
+    except SOURCE_FAILURES as exc:
         raise SourceUnavailable(f"{league} {espn_id}: {type(exc).__name__}: {exc}") from exc
     if not row or not row.get("source_id"):
         raise SourceUnavailable(f"{league} {espn_id}: ESPN game not in the id map (no liveData game id)")
@@ -832,11 +911,13 @@ def _live_adapter(league: str, espn_id: int, ctx: Any) -> Any:
         box = payload.get("boxscore") or _fetch_live("boxscore", game_id, league=league)
         # an injected payload of another game would be served under this ESPN id (dispatch checks header.id only)
         for name, body in (("playbyplay", pbp), ("boxscore", box)):
-            got = str(((body or {}).get("game") or {}).get("gameId") or "")
+            if not isinstance(body, Mapping) or not isinstance(body.get("game"), Mapping):
+                raise ValueError(f"{name} payload is missing a game object")
+            got = str(body["game"].get("gameId") or "")
             if got != game_id:
                 raise ValueError(f"{name} payload is game {got!r}, the id map says {game_id}")
         summary, notes = _live_to_espn_summary(pbp, box, espn_id=espn_id, season=int(row["season"]), lookup=lookup)
-    except Exception as exc:  # network / NoDataError / projection -> the next source
+    except (ImportError, *SOURCE_FAILURES) as exc:
         raise SourceUnavailable(f"{league} {espn_id}: liveData {game_id}: {type(exc).__name__}: {exc}") from exc
     return AdaptedGame(
         summary=summary, native_ids={"espn_event_id": str(espn_id), "live_game_id": game_id}, notes=notes

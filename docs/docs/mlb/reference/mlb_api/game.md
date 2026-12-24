@@ -146,8 +146,8 @@ View corrected non Statcast information for games
 | `scheduled_innings` | Int64 | Scheduled number of innings. |
 | `reverse_home_away_status` | Boolean | Whether home/away teams are reversed. |
 | `inning_break_length` | Int64 | Length of inning breaks in seconds. |
-| `games_in_series` | Float64 | Number of games in the series. |
-| `series_game_number` | Float64 | Game number within the series. |
+| `games_in_series` | Int64 | Number of games in the series. |
+| `series_game_number` | Int64 | Game number within the series. |
 | `series_description` | String | Description of the series. |
 | `record_source` | String | Source of the schedule record. |
 | `if_necessary` | String | Whether the game is played only if necessary. |
@@ -168,7 +168,7 @@ View corrected non Statcast information for games
 | `teams_away_score` | Int64 | Away team score. |
 | `teams_away_is_winner` | Boolean | Whether the away team won. |
 | `teams_away_split_squad` | Boolean | Whether the away team is a split squad. |
-| `teams_away_series_number` | Float64 | Away team's series number. |
+| `teams_away_series_number` | Int64 | Away team's series number. |
 | `teams_home_team_id` | Int64 | Home team MLBAM ID. |
 | `teams_home_team_name` | String | Home team name. |
 | `teams_home_team_link` | String | API link to the home team. |
@@ -179,7 +179,7 @@ View corrected non Statcast information for games
 | `teams_home_score` | Int64 | Home team score. |
 | `teams_home_is_winner` | Boolean | Whether the home team won. |
 | `teams_home_split_squad` | Boolean | Whether the home team is a split squad. |
-| `teams_home_series_number` | Float64 | Home team's series number. |
+| `teams_home_series_number` | Int64 | Home team's series number. |
 | `venue_id` | Int64 | MLBAM venue ID. |
 | `venue_name` | String | Venue name. |
 | `venue_link` | String | API link to the venue. |
@@ -403,7 +403,7 @@ View time of game info.
 | `total_pitches` | Int64 | Total pitches thrown. |
 | `total_games` | Int64 | Total games on the date. |
 | `total7_inn_games` | Int64 | Total number of seven-inning games played (including doubleheader games). |
-| `total9_inn_games` | Float64 | Total number of nine-inning games played in the sample period. |
+| `total9_inn_games` | Int64 | Total number of nine-inning games played in the sample period. |
 | `total_extra_inn_games` | Int64 | Total extra-inning games. |
 | `time_per_game` | String | Average time per game (HH:MM:SS). |
 | `time_per_pitch` | String | Average time per pitch (HH:MM:SS). |
@@ -415,7 +415,7 @@ View time of game info.
 | `total_extra_inn_time` | String | Total extra-inning time (HHH:MM:SS). |
 | `time_per7_inn_game_without_extra_inn` | String | Average elapsed clock time per seven-inning game excluding games that went to extra innings. |
 | `total9_inn_games_completed_early` | Int64 | Number of nine-inning games that were called or suspended before completing nine full innings. |
-| `total9_inn_games_without_extra_inn` | Float64 | Number of nine-inning games completed without requiring extra innings. |
+| `total9_inn_games_without_extra_inn` | Int64 | Number of nine-inning games completed without requiring extra innings. |
 | `total9_inn_games_scheduled` | Int64 | Total number of nine-inning games that were scheduled in the sample period. |
 | `hits_per_run` | Float64 | Hits per run. |
 | `pitches_per_pitcher` | Float64 | Pitches per pitcher. |
@@ -424,15 +424,15 @@ View time of game info.
 | `sport_code` | String | Short sport code (e.g. 'mlb', 'aaa'). |
 | `sport_link` | String | API link to the sport. |
 | `pr_portal_calculated_fields_total7_inn_games` | Int64 | Calculated total count of seven-inning games as tallied by the MLB Stats API pace portal. |
-| `pr_portal_calculated_fields_total9_inn_games` | Float64 | Calculated total count of nine-inning games as tallied by the MLB Stats API pace portal. |
+| `pr_portal_calculated_fields_total9_inn_games` | Int64 | Calculated total count of nine-inning games as tallied by the MLB Stats API pace portal. |
 | `pr_portal_calculated_fields_total_extra_inn_games` | Int64 | Portal-calculated total extra-inning games. |
 | `pr_portal_calculated_fields_time_per7_inn_game` | String | Calculated average game time per seven-inning game as produced by the MLB Stats API pace portal. |
 | `pr_portal_calculated_fields_time_per9_inn_game` | String | Calculated average game time per nine-inning game as produced by the MLB Stats API pace portal. |
 | `pr_portal_calculated_fields_time_per_extra_inn_game` | String | Portal-calculated time per extra-inning game. |
 | `time_per7_inn_game` | String | Average elapsed clock time per seven-inning game formatted as hours and minutes. |
-| `total7_inn_games_scheduled` | Float64 | Total number of seven-inning games that were scheduled in the sample period. |
-| `total7_inn_games_without_extra_inn` | Float64 | Number of seven-inning games completed without requiring extra innings. |
-| `total7_inn_games_completed_early` | Float64 | Number of seven-inning games that were called or completed before the full seven innings were played. |
+| `total7_inn_games_scheduled` | Int64 | Total number of seven-inning games that were scheduled in the sample period. |
+| `total7_inn_games_without_extra_inn` | Int64 | Number of seven-inning games completed without requiring extra innings. |
+| `total7_inn_games_completed_early` | Int64 | Number of seven-inning games that were called or completed before the full seven innings were played. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

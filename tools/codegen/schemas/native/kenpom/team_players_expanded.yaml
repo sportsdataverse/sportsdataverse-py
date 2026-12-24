@@ -13,13 +13,13 @@ frames:
     type: character
     description: ''
   - name: wt
-    type: double
+    type: integer
     description: ''
   - name: yr
     type: character
     description: ''
   - name: g
-    type: double
+    type: integer
     description: ''
   - name: pct_min
     type: double
@@ -96,13 +96,13 @@ frames:
     type: character
     description: ''
   - name: wt
-    type: double
+    type: integer
     description: ''
   - name: yr
     type: character
     description: ''
   - name: g
-    type: double
+    type: integer
     description: ''
   - name: pct_min
     type: character
@@ -185,10 +185,10 @@ frames:
     type: integer
     description: ''
   - name: darren_harris
-    type: double
+    type: integer
     description: ''
   - name: isaiah_evans
-    type: double
+    type: integer
     description: ''
   - name: mason_gillis
     type: integer

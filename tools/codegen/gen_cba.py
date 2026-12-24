@@ -8,8 +8,8 @@ emits:
 * ``sportsdataverse/basketball/cba/cba_dtypes.py`` -- the column dtypes of every parser, from the refs' ``presence``
   sidecars (the type set of every column over the FULL bodies the committed samples were cut from; a 3-row cut mistypes
   rates). The parsers import it.
-* ``tools/codegen/endpoints/cba.yaml`` -- 27 wrappers over the spec's 27 operations (12 GET, 15 POST). The POST
-  wrappers set ``method: post`` (as the KHL / HA families do); ``cba_runtime._get`` sends the body fields as JSON.
+* ``tools/codegen/endpoints/cba.yaml`` -- 27 wrappers over the spec's 27 operations. The spec
+  has 15 of them as POST, but the host has taken only GET since autumn 2026, so every wrapper is a GET.
   ``season`` parameters are the END year and the runtime sends ``season - 1``.
 * ``tools/codegen/schemas/native/cba/<short>.yaml`` -- one returns-schema per wrapper (descriptions blank).
 * ``tools/codegen/notes/cba_descriptions.yaml`` -- ``{cba_<short>: {column: text}}``, the block for
@@ -512,8 +512,8 @@ NOTES_DOC = [
     "Seasons: the API's season is the START year; every ``season`` argument here is the END year (2026 = 2025-26) and "
     "the runtime sends season - 1. Columns named ``season`` keep the wire value (the START year, so sdv END = season + 1). "
     "The season list reaches 1995-96; box data before 2009-10 is unverified.",
-    "Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Play-by-play is "
-    "verified on 2017-18 and 2025-26 only and is absent for 2009-10 (NoDataError). There are NO shot x/y coordinates in "
+    "Coverage: game wrappers serve FINISHED games only (an unfinished game raises AssetFetchError). Play-by-play "
+    "exists from 2017-18 on (every season since answers; 2009-10 to 2016-17 raise NoDataError). There are NO shot x/y coordinates in "
     "this API: shot location exists only as team and player zone splits. Play-by-play has no player or team ids (Chinese "
     "sentence text plus surnames). Box data has 12-minute quarters in 2009-10 and 2017-18 and 10-minute quarters in "
     "2025-26; the women's CBA is not covered (no official source).",
@@ -848,7 +848,7 @@ def _describe(short: str, col: str, md_rows: Dict[str, Dict[str, str]], tables: 
 
 # ------------------------------------------------------------------------------ endpoints
 def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
-    _sp, path, method, _sample, _pre, _md_h, summary, fields = entry
+    _sp, path, _method, _sample, _pre, _md_h, summary, fields = entry
     names = [p["name"] for p in fields.get("path_params", [])]
     assert not {"league", "sport"} & set(names), path
     assert set(re.findall(r"\{([^}]+)\}", path)) == set(names), path
@@ -860,13 +860,6 @@ def _endpoint(short: str, entry: Entry) -> Dict[str, Any]:
         "returns_schema": f"native/cba/{short}",
         **copy.deepcopy(fields),
     }
-    if method == "post":
-        doc["method"] = "post"
-        doc["body"] = "json"  # paging keys stay in the query string, every other field is the JSON body
-        doc["fixed_in_query"] = [k for k in doc.get("fixed_params", {}) if k in ("pageNumber", "pageSize", "startNum")]
-        for p in doc.get("extra_params", []):
-            if p["query_key"] in ("pageNumber", "pageSize", "startNum"):
-                p["in"] = "query"
     return doc
 
 

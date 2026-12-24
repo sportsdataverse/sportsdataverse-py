@@ -57,6 +57,9 @@ def fox_get(path: str, params: Optional[dict] = None, **kwargs: Any) -> Dict[str
 ODDS_COLUMNS = ("game_id", "team", "spread", "to_win", "total")
 
 
+_INT_COLUMNS = ("rank_change", "left_score", "right_score")  # whole numbers that can be null on every row
+
+
 def frame(
     rows: List[Dict[str, Any]], return_as_pandas: bool, columns: Optional[Sequence[str]] = None
 ) -> Union[pl.DataFrame, "pd.DataFrame"]:
@@ -70,8 +73,9 @@ def frame(
 
     Returns:
         A ``polars.DataFrame`` (default) or ``pandas.DataFrame``. Dtypes are
-        inferred over every row, and ``rank_change`` (league polls) is always
-        a nullable Int64, even when a pull has no movement at all.
+        inferred over every row, and ``rank_change`` (league polls),
+        ``left_score`` and ``right_score`` (play-by-play) are always a nullable
+        Int64, even when a pull has no movement or no score at all.
     """
     keys = {k for r in rows for k in r}
     mixed = sorted(k for k in keys if len({isinstance(r.get(k), str) for r in rows if r.get(k) is not None}) > 1)
@@ -82,11 +86,13 @@ def frame(
     if return_as_pandas:
         import pandas as pd
 
-        pdf = pd.DataFrame(rows, columns=list(columns) if columns and not rows else None)
-        return pdf.astype({"rank_change": "Int64"}) if "rank_change" in pdf.columns else pdf
+        from sportsdataverse._parser_common import _rows_frame
+
+        pdf = _rows_frame(rows) if rows else pd.DataFrame(columns=list(columns) if columns else None)
+        return pdf.astype({c: "Int64" for c in _INT_COLUMNS if c in pdf.columns})
     if columns and not rows:
         return pl.DataFrame(schema=dict.fromkeys(columns, pl.Utf8))
-    return pl.DataFrame(rows, infer_schema_length=None, schema_overrides={"rank_change": pl.Int64})
+    return pl.DataFrame(rows, infer_schema_length=None, schema_overrides=dict.fromkeys(_INT_COLUMNS, pl.Int64))
 
 
 def _cells(columns: Any) -> List[Optional[str]]:
@@ -98,6 +104,11 @@ def _uri_id(uri: Optional[str]) -> Optional[str]:
         return None
     m = re.search(r"(\d+)$", uri)
     return m.group(1) if m else None
+
+
+def _whole(value: Any) -> Optional[int]:
+    """``"12"`` or ``12`` as an int, else None (Fox sends a score as text)."""
+    return int(value) if str(value).isdecimal() else None
 
 
 def _clean(name: Any) -> str:
@@ -432,7 +443,11 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
     """event/{id}/data pbp for period sports (nba/mbb/nhl): one row per play.
 
     Structure: ``pbp.sections[0].groups[]`` are periods (1ST QUARTER / 1ST HALF /
-    1ST PERIOD) each with ``plays[]``.
+    1ST PERIOD) each with ``plays[]``. ``left_score`` / ``right_score`` are the running
+    score, which Fox sends with scoring plays (in 2017-18 with missed and blocked shots too) and are
+    null on the rest. A 0-0 score is null: many 2017-18 to 2019-20 college games say 0-0 after every
+    basket. So is the score on a missed shootout attempt, which is the shootout's own count. The left team is the away team in
+    the NBA, WNBA and NHL; in college it can be either team at a neutral site.
     """
     rows: List[Dict] = []
     for sec in (raw.get("pbp", {}) or {}).get("sections", []) or []:
@@ -440,6 +455,8 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
             period = grp.get("title")
             left, right = grp.get("leftTeamAbbr"), grp.get("rightTeamAbbr")
             for p in grp.get("plays", []) or []:
+                changed = p.get("leftTeamScoreChange") or p.get("rightTeamScoreChange")
+                score = (_whole(p.get("leftTeamScore")), _whole(p.get("rightTeamScore"))) if changed else (None, None)
                 rows.append(
                     {
                         "game_id": str(game_id),
@@ -451,6 +468,8 @@ def parse_period_pbp(raw: Dict, game_id: Union[int, str]) -> List[Dict]:
                         "team": (p.get("entityLink") or {}).get("title") or p.get("imageAltText"),
                         "left_score_change": p.get("leftTeamScoreChange"),
                         "right_score_change": p.get("rightTeamScoreChange"),
+                        "left_score": score[0] if any(score) else None,
+                        "right_score": score[1] if any(score) else None,
                         "play_text": p.get("playDescription"),
                     }
                 )

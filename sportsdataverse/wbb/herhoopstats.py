@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse._subscription_http import (
     SubscriptionSite,
     get_html,
@@ -253,7 +254,7 @@ def herhoopstats_teams(
     )
     frame = _largest(html_tables(html, min_rows=1))
     if len(frame) == 0:
-        return frame.to_pandas() if return_as_pandas else frame
+        return _as_pandas(frame) if return_as_pandas else frame
     links = _team_links(html, len(frame))
     if links is not None:
         frame = frame.with_columns(pl.Series("team_link", links, dtype=pl.Utf8))
@@ -262,7 +263,7 @@ def herhoopstats_teams(
         pl.lit(int(max_season), dtype=pl.Int64).alias("max_season"),
         pl.lit(int(division), dtype=pl.Int64).alias("division"),
     )
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 def herhoopstats_team_stats(
@@ -352,4 +353,4 @@ def herhoopstats_team_roster(
     )
     # B-GB-24: no player column means no roster on this page; the tallest table is something else.
     frame = pl.DataFrame(schema=_ROSTER_SCHEMA) if roster is None else roster
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame

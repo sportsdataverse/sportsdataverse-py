@@ -11,5 +11,14 @@ columns:
 - description: ''
   name: career_stats
   type: character
+- description: ''
+  name: stats_by_season_fielding
+  type: character
+- description: ''
+  name: total_stats_fielding
+  type: character
+- description: ''
+  name: career_stats_fielding
+  type: character
 kind: dataframe
 schema: player_career_stats

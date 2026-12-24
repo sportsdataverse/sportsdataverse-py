@@ -24,6 +24,11 @@ midrange at the free-throw-line distance rather than at the paint boundary.
   `y_legacy <= 87.5`).
 * `arc_3` — any other three (CTG's "non-corner three").
 
+A shot with no location is `long_mid`, or `arc_3` for a three. With `game_id` in the
+frame, that includes a jumper, hook or three the feed filed at `(0, 0)` through 2009-10 (the WNBA: 2010;
+`~sportsdataverse._common.shot_rim.is_unlocated`). Without it the season is unknown, and such a two
+is `at_rim`.
+
 **Parameters**
 
 | Parameter | Type | Default | Description |
@@ -37,7 +42,7 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 
 | col_name | type | description |
 |---|---|---|
-| `order_index` | Int64 |  |
+| `order_index` | Int64 | Position of the event in the play-by-play order; sort ascending to put the rows in sequence. |
 | `action_number` | Int64 | Sequential action number within a game (V3 PBP). |
 | `clock` | String | Game clock value. |
 | `period` | Int64 | Period of the game (1-4 quarters; 5+ for OT). |
@@ -64,16 +69,16 @@ The input frame with a `ctg_shot_zone` Utf8 column appended (null on non-field-g
 | `game_id` | String | Unique game identifier. |
 | `seconds_remaining` | Float64 | Seconds remaining in the period. |
 | `event_type` | String | Event / play type code (V2 PBP). |
-| `is_made_shot` | Boolean |  |
-| `is_missed_shot` | Boolean |  |
-| `is_free_throw` | Boolean |  |
-| `is_rebound` | Boolean |  |
-| `is_turnover` | Boolean |  |
-| `is_foul` | Boolean |  |
-| `is_substitution` | Boolean |  |
-| `is_jump_ball` | Boolean |  |
-| `is_timeout` | Boolean |  |
-| `is_period` | Boolean |  |
+| `is_made_shot` | Boolean | True when the event is a made shot; False otherwise. |
+| `is_missed_shot` | Boolean | True when the event is a missed shot; False otherwise. |
+| `is_free_throw` | Boolean | True when the event is a free throw attempt; False otherwise. |
+| `is_rebound` | Boolean | True when the event is a rebound; False otherwise. |
+| `is_turnover` | Boolean | True when the event is a turnover; False otherwise. |
+| `is_foul` | Boolean | True when the event is a foul; False otherwise. |
+| `is_substitution` | Boolean | True when the event is a substitution; False otherwise. |
+| `is_jump_ball` | Boolean | True when the event is a jump ball; False otherwise. |
+| `is_timeout` | Boolean | True when the event is a timeout; False otherwise. |
+| `is_period` | Boolean | True when the event is a period marker row rather than a play; False otherwise. |
 | `ctg_shot_zone` | String | CTG shot-location zone of a field-goal attempt: at_rim (under 4 ft), short_mid (4 to under 14 ft), long_mid (14 ft or more inside the arc), corner_3 (a three with \|x_legacy\| >= 220 and y_legacy <= 87.5) or arc_3 (any other three). Distance is computed exactly from x_legacy/y_legacy, falling back to the rounded shot_distance, and the value is null on non-field-goal rows. |
 | `order_repair` | String | The event-order repair that moved this row, when one did: sub_before_last_ft, putback_reb_before_make, reb_after_its_miss, replay_at_typed_position, period_row_at_typed_position, ft_in_typed_order, ft_in_trip_order or own_sub_after_own_events; null on a row left in its period, clock and action_id order. |
 | `is_steal` | Boolean | True on a v3 steal row (an empty `action_type`, `X STEAL (n STL)`); the turnover just before it is is_live_ball_turnover. False otherwise. |
@@ -170,7 +175,7 @@ The possession frame (`POSSESSIONS_SCHEMA`) plus every column in `PLAY_CONTEXT_P
 | `start_order_index` | Int64 | order_index of the enhanced play-by-play row where the possession begins. It is used to look up the running score margin at the possession's start. |
 | `end_order_index` | Int64 | order_index of the enhanced play-by-play row that ends the possession: a made field goal, turnover, defensive rebound, made last free throw of a trip, or end of period. |
 | `start_seconds_remaining` | Float64 | Seconds left on the period clock when the possession begins. The heave and garbage-time flags are computed from this value. |
-| `end_seconds_remaining` | Float64 |  |
+| `end_seconds_remaining` | Float64 | Seconds left on the period clock when the possession ends. |
 | `points` | Int64 | Points scored. |
 | `is_second_chance` | Boolean | True when an offensive rebound extended the possession, giving the offense a second chance. |
 | `number_in_period` | Int64 | Possession counter that restarts at 1 at the start of each period; it matches pbpstats' number, while possession_number runs flat across the game. |
@@ -187,11 +192,11 @@ The possession frame (`POSSESSIONS_SCHEMA`) plus every column in `PLAY_CONTEXT_P
 | `tov` | Int64 | Turnovers. |
 | `possession_start_type_detail` | String | Zone-split pbpstats start type, e.g. "OffAtRimMake", "OffCorner3Miss", "OffFTMake", "OffLiveBallTurnover", "OffTimeout" or "OffDeadball". A team rebound counts as a dead-ball start, and a timeout outranks a made basket. |
 | `possession_start_type_ctg` | String | Coarse Cleaning the Glass start bucket: "off_made", "off_live_rebound", "off_steal", "off_deadball" or "off_timeout". |
-| `seconds_to_first_play` | Float64 |  |
+| `seconds_to_first_play` | Float64 | Seconds from the possession's start to its initial play (first shot, free-throw trip or turnover); null when the possession had no play. |
 | `is_transition_ctg` | Boolean | Cleaning the Glass-style transition (renamed from is_transition), true when the possession's initial play (first shot, free-throw trip or turnover) lands within transition_seconds (default 6) of its start, under the chosen variant; never on a period's first possession or after a timeout. Not the possessions table's is_transition (add_possession_flags), which uses an 8-second first-shot window. |
 | `is_transition` | Boolean | Deprecated copy of is_transition_ctg under its old name; read is_transition_ctg (removed in 0.4.0). Not the possessions table's is_transition (add_possession_flags). |
-| `transition_source` | String |  |
-| `possession_context` | String |  |
+| `transition_source` | String | How a transition possession began: `steal`, `live_rebound`, `made` or `deadball`; null when the possession is not transition. |
+| `possession_context` | String | Play-context label for the possession: `transition`, `halfcourt` or `misc`. |
 | `is_heave_possession` | Boolean | Cleaning the Glass projected-heave flag: true when the possession starts with 4 or fewer seconds left in one of the first three quarters. Fourth-quarter and overtime possessions are exempt. This is a flag only; no rows are dropped. |
 | `is_garbage_time_ctg` | Boolean | Cleaning the Glass garbage time (renamed from is_garbage_time), true in the 4th quarter with a margin at the possession's start of 25+ in minutes 12-9, 20+ in 9-6 or 10+ after, and, when starters_on_court is given, two or fewer starters on the floor (garbage_time_basis says which). Not the possessions table's is_garbage_time (add_possession_flags, bigballR's rule). |
 | `is_garbage_time` | Boolean | Deprecated copy of is_garbage_time_ctg under its old name; read is_garbage_time_ctg (removed in 0.4.0). Not the possessions table's is_garbage_time (add_possession_flags). |
@@ -332,13 +337,13 @@ goes in about 95% of the time).
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. |
+| `shots` | `DataFrame` |  | Play-by-play rows (`nba_stats_pbp` release shape) with `x_legacy`, `y_legacy`, `shot_value` and `sub_type`. Other rows may be present. With `game_id`, an attempt filed at the feed's `(0, 0)` "location not recorded" spot (through 2009-10) is unlocated. |
 | `league_id` | `str` | `'00'` | `"00"` NBA (the only league with a booster). |
 | `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
 
 **Returns**
 
-The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Empty input returns the input with the null column.
+The input plus `xfg:Float64`: the make chance of every row with `shot_value` 2 or 3 and a location; null on every other row (free throws, non-shots, an unlocated attempt). Through 2009-10, in a frame with `game_id`, the `(0, 0)` attempts are null even at the rim: read as shots from the center of the hoop, they were given 78% to 79% a season and went in 55% to 63% of the time. A `(0, 0)` attempt from 2010-11 on, or in a frame without `game_id`, is scored as a shot from there. Empty input returns the input with the null column.
 
 | col_name | type | description |
 |---|---|---|
@@ -532,12 +537,12 @@ variant.
 | `start_seconds_remaining` | Float64 | Seconds left on the period clock at the possession's first play-by-play row. This can be later than the moment the ball changed hands, for example when that first row is the shot itself. |
 | `end_seconds_remaining` | Float64 | Seconds left on the period clock at the event that ended the possession, which is the moment the ball changed hands for the next possession. |
 | `points` | Int64 | Points scored. |
-| `is_second_chance` | Boolean |  |
+| `is_second_chance` | Boolean | True when the possession included an offensive rebound. |
 | `number_in_period` | Int64 | Ordinal of the possession within its period. A value of 1 marks the period's opening possession, which is always a dead-ball start and never transition. |
 | `possession_start_type` | String | Coarse start type assigned by the possession engine, from a five-value vocabulary that includes "OffMadeShot", "OffMissedShot", live-ball turnover, timeout and dead-ball starts. |
 | `count_as_possession` | Boolean |  |
-| `fg2a` | Int64 |  |
-| `fg2m` | Int64 |  |
+| `fg2a` | Int64 | Two-point field goal attempts by the team within the possession. |
+| `fg2m` | Int64 | Two-point field goals made by the team within the possession. |
 | `fg3a` | Int64 | Three-point field goal attempts. |
 | `fg3m` | Int64 | Three-point field goals made. |
 | `fta` | Int64 | Free throw attempts. |

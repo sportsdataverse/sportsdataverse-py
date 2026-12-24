@@ -38,11 +38,15 @@ from typing import Any, Dict, List, Union
 import pandas as pd
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
+from sportsdataverse._parser_common import _json_normalize
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.providers.yahoo.yahoo_tennis_parsers import parse_yahoo_tennis_matches
 
 __all__ = [
     "parse_yahoo_shangrila",
     "parse_yahoo_shangrila_tables",
+    "parse_yahoo_tennis_matches",
 ]
 
 Frame = Union[pl.DataFrame, pd.DataFrame]
@@ -101,7 +105,7 @@ def _rows_to_frame(rows: List[Any]) -> pl.DataFrame:
     if not any(isinstance(r, dict) for r in rows):
         return pl.DataFrame({"value": [None if r is None else str(r) for r in rows]})
     normalized = [r if isinstance(r, dict) else {"value": r} for r in rows]
-    df = pd.json_normalize(normalized, sep="_")
+    df = _json_normalize(normalized, sep="_")
     seen: Dict[str, int] = {}
     cols: List[str] = []
     for c in df.columns:
@@ -216,7 +220,7 @@ def parse_yahoo_shangrila(
     """
     tables = _tables(raw)
     df = next(iter(tables.values()), pl.DataFrame())
-    return df.to_pandas() if return_as_pandas else df
+    return _as_pandas(df) if return_as_pandas else df
 
 
 def parse_yahoo_shangrila_tables(
@@ -226,7 +230,7 @@ def parse_yahoo_shangrila_tables(
 ) -> Dict[str, Frame]:
     """Parse a multi-collection shangrila payload into one frame per collection.
 
-    Used by the 25 queries whose ``data`` object carries more than one collection
+    Used by the 26 queries whose ``data`` object carries more than one collection
     -- e.g. the legacy ``seasonStats*`` leaders queries return ``statTypes``
     (the stat dictionary) alongside ``leagues`` (the leaders themselves).
 
@@ -257,4 +261,4 @@ def parse_yahoo_shangrila_tables(
     .. _cfbfastR: https://cfbfastR.sportsdataverse.org
     """
     tables = _tables(raw)
-    return {k: v.to_pandas() for k, v in tables.items()} if return_as_pandas else dict(tables)
+    return {k: _as_pandas(v) for k, v in tables.items()} if return_as_pandas else dict(tables)

@@ -23,6 +23,19 @@ def test_manual_col_desc_prefers_the_leagues_own_wording(monkeypatch):
     assert gen._manual_col_desc("standings", "wins", "nhl") == "all"
 
 
+def test_manual_col_desc_reads_the_league_wide_block_before_global(monkeypatch):
+    fake = {
+        "*/yahoo": {"name": "Yahoo's league name", "week": "Yahoo's week"},
+        "events": {"name": "event name"},
+        "_global": {"name": "shared name", "week": "shared week"},
+    }
+    monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
+    assert gen._manual_col_desc("league_info", "name", "yahoo") == "Yahoo's league name"
+    assert gen._manual_col_desc("events", "name", "yahoo") == "event name"  # the table's own text wins
+    assert gen._manual_col_desc("league_info", "name", "nfl") == "shared name"  # another league never reads it
+    assert gen._manual_col_desc("league_info", "week") == "shared week"
+
+
 def test_table_cell_desc_priority(monkeypatch):
     fake = {"nfl_load_pbp": {"cpoe": "manual cpoe"}, "_global": {}}
     monkeypatch.setattr(gen, "_manual_col_descs", lambda: fake)
@@ -134,7 +147,9 @@ def test_no_orphan_manual_entries():
         (r["schema"], f"{r['section']}.{r['col']}") for r in rows if r.get("section")
     }
     valid_cols = {r["col"] for r in extract.iter_schema_columns()}
+    by_league = {(r["league"], c) for r in rows for c in (r["col"], f"{r.get('section')}.{r['col']}")}
     leagues = {lg.prefix for lg in spec.load_leagues(gen.ENDPOINTS / "leagues.yaml").leagues}
+    leagues |= {prefix for _, prefix in gen.FLAT_APIS}
     orphans = []
     for schema, col, _ in _all_manual_entries():
         if schema.startswith("fox_api_"):
@@ -148,7 +163,9 @@ def test_no_orphan_manual_entries():
         elif (schema, col) not in valid:
             # ``standings/pwhl``: one league's wording for a column of the shared ``standings`` table.
             base, _, league = schema.rpartition("/")
-            if league not in leagues or (base, col) not in valid:
+            # ``*/yahoo``: one league's wording for that column in any of its tables.
+            known = (league, col) in by_league if base == "*" else (base, col) in valid
+            if league not in leagues or not known:
                 orphans.append(f"{schema}.{col}")
     assert not orphans, f"manual dict has stale keys (no matching column): {orphans[:10]}"
 

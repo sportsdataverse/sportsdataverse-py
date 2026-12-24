@@ -25,7 +25,9 @@ measured against the live API (2026-10-12):
 * **Scope.** Every row of a scoped route must prove it answers the request, type-strictly
   (a row without the field is refused): the org shortcode, ``season.year``, the match id, the
   team, player or season id. A body for another org, season or entity is an
-  :class:`AssetFetchError`, never an empty frame (:data:`SCOPES`).
+  :class:`AssetFetchError`, never an empty frame (:data:`SCOPES`). One exception: a season's
+  ``matches`` can hold a cross-league exhibition (an NBL club against an NBL1 select side, filed
+  under the NBL preseason); up to 2 such preseason rows, or 1%, are dropped and logged.
 * **Truncated pages.** Rosetta caches a body per path for ``ttlRemaining`` seconds and serves it
   whatever the query string, so a request can receive a page cut by an earlier caller's
   ``limit``. When the runtime supplied the limit (the caller sent none), a row count equal to
@@ -41,6 +43,7 @@ and the parsers turn the stamp into ``org`` / ``season`` columns. The raw body
 
 from __future__ import annotations
 
+import logging
 import re
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 from urllib.parse import urlsplit, urlunsplit
@@ -48,6 +51,8 @@ from urllib.parse import urlsplit, urlunsplit
 from sportsdataverse import _codegen_runtime as _rt
 from sportsdataverse.basketball import basketball_runtime
 from sportsdataverse.errors import AssetFetchError, NoDataError
+
+log = logging.getLogger(__name__)
 
 __all__: list = []
 
@@ -202,12 +207,18 @@ def _check(url: str, route: str, groups: Mapping[str, str], body: Any, sent_limi
         raise NoDataError(f"{where}: Rosetta answered data: [] (an unknown id, org or type, or nothing yet)")
     if not all(isinstance(r, dict) for r in rows):
         raise AssetFetchError(f"{where}: data rows are not objects")
+    if route == "matches" and isinstance(data, list):
+        others = set(ORGS) - {groups.get("org")}
+        stray = [r for r in rows if _dig(r, f"season.{_SHORTCODE}") in others and r.get("match_type") == "preseason"]
+        if 0 < len(stray) <= max(2, len(rows) // 100) and len(stray) < len(rows):
+            log.info("%s: %d exhibition(s) of another league dropped", where, len(stray))
+            rows = [r for r in rows if not any(r is x for x in stray)]
     _scope(where, route, groups, rows)
     if route in PAGING and sent_limit is not None and isinstance(data, list):
         sizes = PAGING[route][1] | {sent_limit}
-        if len(rows) in sizes:
+        if len(data) in sizes:
             raise AssetFetchError(
-                f"{where}: {len(rows)} rows is a page size {sorted(sizes)}: a page cut by a cached request; "
+                f"{where}: {len(data)} rows is a page size {sorted(sizes)}: a page cut by a cached request; "
                 f"retry after the cache entry expires (ttlRemaining={body.get('ttlRemaining')!r}s)"
             )
     return rows
@@ -226,7 +237,8 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
 
     Returns:
         The envelope ``{type, fetched, ttlRemaining, count, source, data}`` with the request
-        stamped under :data:`REQUEST_KEY`.
+        stamped under :data:`REQUEST_KEY`. Exhibitions of another league that were taken out of ``data`` are in the
+        stamp's ``dropped`` list.
 
     Raises:
         NoDataError: the host answered 404 or ``data: []``.
@@ -260,6 +272,9 @@ def _get(url: str, params: Optional[dict] = None, **kwargs: Any) -> Any:
             params["limit"] = sent_limit = PAGING[route][0]
     headers = {**GATE_HEADERS, **(kwargs.pop("headers", None) or {})}
     body = basketball_runtime._fetch_json(url, params, headers=headers, **kwargs)
-    _check(url, route, groups, body, sent_limit)
+    rows = _check(url, route, groups, body, sent_limit)
+    if isinstance(body["data"], list) and len(rows) < len(body["data"]):
+        stamp["dropped"] = [r for r in body["data"] if not any(r is x for x in rows)]  # raw callers can see them
+        body["data"] = rows
     body[REQUEST_KEY] = stamp
     return body

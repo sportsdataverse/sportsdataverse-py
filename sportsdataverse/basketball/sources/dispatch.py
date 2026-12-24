@@ -30,6 +30,7 @@ from typing import Any
 
 from sportsdataverse.basketball.sources.contract import KNOWN_LOSSY, LEAGUES, ContractReport, _validate_summary
 from sportsdataverse._common.source_budget import (
+    SOURCE_FAILURES,
     AllSourcesFailed,
     Attempt,
     SourceUnavailable,
@@ -150,7 +151,7 @@ def _espn_adapter(league: str, espn_id: int, ctx: SourceContext) -> AdaptedGame:
         fetch, _ = league_pbp_functions(league)
         try:
             summary = fetch(espn_id, raw=True)
-        except Exception as exc:  # network / JSON / NoDataError -> the next source
+        except SOURCE_FAILURES as exc:
             raise SourceUnavailable(f"espn summary fetch failed: {type(exc).__name__}: {exc}") from exc
     return AdaptedGame(summary=summary, native_ids={"espn_event_id": str(espn_id)})
 
@@ -284,7 +285,7 @@ def _run_source(
         adapted = adapter(league, espn_id, SourceContext(payload=payload))
         if not isinstance(adapted, AdaptedGame):
             raise SourceUnavailable(f"adapter returned {type(adapted).__name__}, expected AdaptedGame")
-    except Exception as exc:  # any adapter failure hands over to the next source
+    except SOURCE_FAILURES as exc:
         raise _SourceFailed(f"{type(exc).__name__}: {exc}") from exc
     report = _validate_summary(adapted.summary, league)
     if not report.ok:
@@ -297,7 +298,7 @@ def _run_source(
     try:
         final = parse(espn_id, adapted.summary)
         frames = game_page_frames(final, league=league)
-    except Exception as exc:  # a parser failure on one source is not the game's end
+    except SOURCE_FAILURES as exc:
         raise _SourceFailed(f"parser: {type(exc).__name__}: {exc}") from exc
     return adapted, report, final, frames
 

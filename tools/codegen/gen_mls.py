@@ -31,13 +31,12 @@ from typing import Any, Dict, List, Optional
 
 from gen_soccer_common import (
     ROOT,
-    columns_from_frame,
     get_ops,
     load_spec,
     markdown_descriptions,
-    parse_capture,
     refs_dir,
     rewrite_schema_dir,
+    schema_doc,
     spec_descriptions,
     write_yaml,
 )
@@ -55,71 +54,67 @@ STATS_API = "https://stats-api.mlssoccer.com"
 SPORT_API = "https://sportapi.mlssoccer.com"
 DAPI = "https://dapi.mlssoccer.com"
 
+# Live captures (2026-12-22) committed here, newer than the reference checkout's: MLS has added columns since.
+FIXTURES = ROOT / "tests/fixtures/mls_api"
+_LIVE = ("content_season", "sportapi_matches_by_sportec_ids")
+
 _TOKEN = re.compile(r"\{([^}]+)\}")
 
 # Curated per-route metadata. Twelve routes across three hosts with no shared
 # naming convention -- a slug algorithm would only produce worse names than this
 # table (``matches_seasons_season_id`` for the season schedule, say).
-#   path -> (short, host override, parser, primary sub-frame, capture file)
+#   path -> (short, host override, parser, capture file)
 _ROUTES: Dict[str, tuple] = {
-    "/competitions": ("competitions", None, "parse_mls_api", None, "statsapi_competitions.json"),
+    "/competitions": ("competitions", None, "parse_mls_api", "statsapi_competitions.json"),
     "/competitions/{competitionId}/seasons": (
         "competition_seasons",
         None,
         "parse_mls_api",
-        None,
         "statsapi_competitions_seasons.json",
     ),
     "/competitions/{competitionId}/seasons/{seasonId}/standings": (
         "standings",
         None,
         "parse_mls_standings",
-        "entries",
         "statsapi_standings_conference.json",
     ),
     "/matches/seasons/{seasonId}": (
         "season_matches",
         None,
         "parse_mls_api",
-        None,
         "statsapi_matches_by_season.json",
     ),
-    "/matches/{matchId}": ("match", None, "parse_mls_match", "match_information", "statsapi_match_single.json"),
-    "/clubs/{clubId}": ("club", None, "parse_mls_entity", None, "statsapi_club_single.json"),
+    "/matches/{matchId}": ("match", None, "parse_mls_match", "statsapi_match_single.json"),
+    "/clubs/{clubId}": ("club", None, "parse_mls_entity", "statsapi_club_single.json"),
     "/api/matches/{matchId}": (
         "sportapi_match",
         SPORT_API,
         "parse_mls_entity",
-        None,
         "sportapi_match_single.json",
     ),
     "/api/matches/bySportecIds/{ids}": (
         "sportapi_matches_by_sportec_ids",
         SPORT_API,
         "parse_mls_api",
-        None,
         "sportapi_matches_bysportecids.json",
     ),
     "/api/clubs/bySportecIds/{ids}": (
         "sportapi_clubs_by_sportec_ids",
         SPORT_API,
         "parse_mls_api",
-        None,
         "sportapi_clubs_bysportecids.json",
     ),
     "/api/players/byClub/{clubId}": (
         "sportapi_club_players",
         SPORT_API,
         "parse_mls_api",
-        None,
         "sportapi_players_byclub.json",
     ),
-    "/v2/content/en-us/seasons": ("content_seasons", DAPI, "parse_mls_api", None, "dapi_seasons_query.json"),
+    "/v2/content/en-us/seasons": ("content_seasons", DAPI, "parse_mls_api", "dapi_seasons_query.json"),
     "/v2/content/en-us/seasons/{slug}": (
         "content_season",
         DAPI,
         "parse_mls_entity",
-        None,
         "dapi_season_content.json",
     ),
 }
@@ -157,6 +152,66 @@ _EXAMPLE: Dict[str, Any] = {
     "slug": "mls-regular-season-2026",
 }
 
+# Text for columns neither the spec nor ``mls-returns.md`` describes. Consulted last.
+_EXTRA: Dict[str, str] = {
+    "air_humidity": "Relative humidity at the stadium, in percent.",
+    "air_pressure": "Air pressure at the stadium, in hPa.",
+    "floodlight": "Whether the floodlights were on (on or off).",
+    "pitch_erosion": "Reported wear of the pitch, e.g. none.",
+    "pitch_x": "Pitch length in meters.",
+    "pitch_y": "Pitch width in meters.",
+    "precipitation": "Rain or snow during the match, e.g. none.",
+    "roof": "State of the stadium roof, e.g. open.",
+    "sold_out": "Whether the match was sold out.",
+    "temperature": "Air temperature at the stadium, in degrees Celsius.",
+    "number_of_spectators": "Attendance.",
+    "house_number": "Street number of the stadium's address.",
+    "street": "Street of the stadium's address.",
+    "side": "home or away.",
+    "official_staff": "Officials listed with the team, stringified; null when the feed sends none.",
+    "person_id": "Sportec id of the person (MLS-OBJ-...).",
+    "playing_position": "Position code in the lineup, e.g. CDM.",
+    "shirt_number": "Shirt number.",
+    "starting": "Whether the player started, as the text true or false.",
+    "team_leader": "Whether the player is the captain.",
+    "is_on_field": "Whether the player is on the field, as the text true or false.",
+    "staff_group": "Group the staff member belongs to, e.g. trainer_staff.",
+    "competition": "Name of the competition.",
+    "leagues_cup_group": "Leagues Cup group; empty outside that competition.",
+    "category": "Kind of table, e.g. conference.",
+    "time_scope": "Whether the table is live or a past match day's, e.g. live.",
+    "fields_third_block_clubs": "Number of clubs in the standings' third highlighted block.",
+    "fields_third_block_clubs_legend": "Legend for the standings' third highlighted block.",
+    "round_number": "Round number; 0 for a regular-season match.",
+    "hide_promotional_sponsor_branded_image_on_match_hub": "Site display flag: hide the sponsor's image on the match page.",
+    "home_abbreviation": "Home club abbreviation, e.g. MTL.",
+    "away_abbreviation": "Away club abbreviation, e.g. TOR.",
+}
+
+# Columns whose name means something else in one table of a payload, read before the maps above.
+_BY_SECTION: Dict[str, Dict[str, Dict[str, str]]] = {
+    "match": {
+        "staff": {"role": "Job of the staff member, e.g. headcoach."},
+        "referees": {"role": "Job of the official, e.g. videoRefereeAssistant."},
+        "last_matches": {"match_date": "Date of the match (YYYY-MM-DD)."},
+        "match_information": {
+            "total_time_first_half": "Elapsed time of the first half, in milliseconds.",
+            "total_time_second_half": "Elapsed time of the second half, in milliseconds.",
+            "playing_time_first_half": "Time the ball was in play in the first half, in milliseconds.",
+            "playing_time_second_half": "Time the ball was in play in the second half, in milliseconds.",
+            # Only zeros in the capture, so the unit is not proven for these four.
+            "total_time_first_half_extra": "Stoppage time of the first half.",
+            "total_time_second_half_extra": "Stoppage time of the second half.",
+            "total_time_penalty": "Elapsed time of the penalty shootout.",
+            "playing_time_penalty": "Playing time of the penalty shootout.",
+        },
+    },
+    "standings": {
+        "tables": {"group": "Conference or group the table ranks, e.g. EASTERN CONFERENCE."},
+        "entries": {"group": "Conference or group the club is ranked in, e.g. EASTERN CONFERENCE."},
+    },
+}
+
 
 def _snake_token(token: str) -> str:
     return underscore(token)
@@ -171,7 +226,7 @@ def _path_params(path: str) -> List[Dict[str, Any]]:
 
 
 def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
-    short, host, parser, _primary, _capture = _ROUTES[path]
+    short, host, parser, _capture = _ROUTES[path]
     pps = _path_params(path)
     entry: Dict[str, Any] = {
         "short": short,
@@ -196,7 +251,9 @@ def _endpoint_entry(path: str, op: dict) -> Dict[str, Any]:
     return entry
 
 
-def _capture_path(refs: Path, filename: Optional[str]) -> Optional[Path]:
+def _capture_path(refs: Path, short: str, filename: Optional[str]) -> Optional[Path]:
+    if short in _LIVE:
+        return FIXTURES / f"{short}.json"
     return (refs / "captures" / filename) if filename else None
 
 
@@ -241,15 +298,16 @@ def main() -> None:
     }
     write_yaml(ROOT / "tools/codegen/endpoints/mls_api.yaml", doc)
 
-    descriptions = [spec_descriptions(spec), markdown_descriptions(refs / "mls-returns.md")]
+    descriptions = [spec_descriptions(spec), markdown_descriptions(refs / "mls-returns.md"), _EXTRA]
     schema_dir = ROOT / "tools/codegen/schemas/native/mls_api"
     rewrite_schema_dir(schema_dir)
     for path, _op in ops:
-        short, _host, parser, primary, capture = _ROUTES[path]
-        frame = parse_capture(_capture_path(refs, capture), _PARSERS[parser], primary=primary)
+        short, _host, parser, capture = _ROUTES[path]
         write_yaml(
             schema_dir / f"{short}.yaml",
-            {"schema": short, "kind": "dataframe", "columns": columns_from_frame(frame, descriptions)},
+            schema_doc(
+                short, _capture_path(refs, short, capture), _PARSERS[parser], descriptions, _BY_SECTION.get(short)
+            ),
         )
     print(f"mls_api: {len(ops)} endpoints")
 

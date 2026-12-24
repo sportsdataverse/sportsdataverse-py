@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 
 import polars as pl
 
+from sportsdataverse._codegen_runtime import _as_pandas
 from sportsdataverse.nfl.cache import cache_get, cache_put
 
 if TYPE_CHECKING:
@@ -64,7 +65,8 @@ if TYPE_CHECKING:
 # 14 -> a sack read in any case ("Sacked in End Zone", Fox's "Sacked at") is a pass play on the fumble and safety rows
 #      (2015_16_IND_MIA: the only ESPN row 2002-2026 that changes; nflverse has pass 1).
 # 15 -> settle confirmed ties at 0.5 and keep return TDs on the starting team's WP scale.
-PIPELINE_VERSION: int = 15
+# 16 -> pointAfterAttempt.id / .value, penalty.yards and yardsAfterCatch are Int64 (they were Float64).
+PIPELINE_VERSION: int = 16
 
 logger = logging.getLogger("sdv.nfl_build")
 logger.addHandler(logging.NullHandler())
@@ -346,7 +348,7 @@ def build_nfl_season(
         season_frames = [f for f in season_frames if f.height]
         frame = pl.concat(season_frames, how="diagonal_relaxed") if season_frames else pl.DataFrame()
         if return_as_pandas:
-            return frame.to_pandas()
+            return _as_pandas(frame)
         return frame
 
     if source == "nflverse":
@@ -360,7 +362,7 @@ def build_nfl_season(
 
         frame = load_nfl_pbp(seasons=seasons, return_as_pandas=False)
         if return_as_pandas:
-            return frame.to_pandas()
+            return _as_pandas(frame)
         return frame
 
     # ---- source == "espn" ------------------------------------------------
@@ -404,5 +406,5 @@ def build_nfl_season(
     result = pl.concat(frames, how="diagonal_relaxed")
 
     if return_as_pandas:
-        return result.to_pandas()
+        return _as_pandas(result)
     return result

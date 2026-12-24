@@ -341,7 +341,7 @@ Team dash lineups.
 | `pfd_rank` | Int64 | Rank for personal fouls drawn within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `pts_rank` | Int64 | Rank for points within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
 | `plus_minus_rank` | Int64 | Rank for plus-minus within the requested NBA or WNBA Stats leaderboard or split, where 1 is the leader. |
-| `sum_time_played` | Int64 |  |
+| `sum_time_played` | Int64 | Total time the lineup played, as a raw count in which 3,000 equals one minute of `min` for five-player lineups. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

@@ -139,3 +139,33 @@ def test_every_play_carries_play_id_the_espn_id(game_id: int, monkeypatch: pytes
     assert keys.index("play_id") == keys.index("id") + 1
     assert [p["play_id"] for p in plays] == [p["id"] for p in plays] == [int(p["id"]) for p in summary["plays"]]
     assert pl.DataFrame(plays, infer_schema_length=None).schema["play_id"] == pl.Int64
+
+
+# One regular-season game an era ESPN writes differently: goals and penalties only, playByPlaySource "none" (2002-04);
+# sequence numbers past Int32 (2009-10 to 2015-16).
+ERAS = [221121014, 231121002, 291120002, 400442646, 400815181]
+
+
+@pytest.mark.parametrize("game_id", ERAS)
+@pytest.mark.parametrize("saved", [False, True])
+def test_every_play_of_the_older_seasons_is_read(game_id: int, saved: bool, monkeypatch: pytest.MonkeyPatch) -> None:
+    folder = FIXTURES / "nhl_espn_pbp"
+    raw = json.loads((folder / f"summary_{game_id}.json").read_text(encoding="utf-8"))["plays"]
+    if saved:  # the path nhl_pbp_disk documents
+        plays = nhl_pbp.helper_nhl_pbp(game_id, nhl_pbp.nhl_pbp_disk(f"summary_{game_id}", str(folder)))["plays"]
+    else:
+        summary = json.loads((folder / f"summary_{game_id}.json").read_text(encoding="utf-8"))
+        monkeypatch.setattr(nhl_pbp, "_download_json", lambda *a, **k: summary)
+        plays = nhl_pbp.espn_nhl_pbp(game_id)["plays"]
+    assert [p["sequenceNumber"] for p in plays] == [int(p["sequenceNumber"]) for p in raw]
+    assert [(p["type.text"], p["period.number"], p["clock.displayValue"]) for p in plays] == [
+        (p["type"]["text"], p["period"]["number"], p["clock"]["displayValue"]) for p in raw
+    ]
+
+
+@pytest.mark.parametrize("count", [0, 1, 2])
+def test_a_game_with_a_play_or_two_is_read(count: int) -> None:
+    path = FIXTURES / "nhl_espn_pbp" / "summary_221121014.json"  # 2002-03 lists goals and penalties only
+    summary = json.loads(path.read_text(encoding="utf-8"))
+    summary["plays"] = summary["plays"][:count]
+    assert len(nhl_pbp.helper_nhl_pbp(221121014, summary)["plays"]) == count

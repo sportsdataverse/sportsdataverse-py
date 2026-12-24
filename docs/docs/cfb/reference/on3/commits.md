@@ -53,7 +53,7 @@ Commits latest.
 | `high_school_mascot` | String | High-school mascot. |
 | `high_school_abbreviation` | String | High-school abbreviation. |
 | `high_school_asset_url` | String | Convenience CDN URL of the high-school logo. |
-| `high_school_default_asset_key` | Float64 | On3 asset key of the high school's logo asset. |
+| `high_school_default_asset_key` | Int64 | On3 asset key of the high school's logo asset. |
 | `high_school_default_asset_domain_override` | String | CDN domain override for the high school's logo asset (usually null). |
 | `high_school_default_asset_domain` | String | CDN domain serving the high school's logo asset. |
 | `high_school_default_asset_source_override` | String | Source-path override for the high school's logo asset (usually null). |
@@ -63,14 +63,14 @@ Commits latest.
 | `high_school_default_asset_caption` | String | Editorial caption attached to the high school's logo asset (usually null). |
 | `high_school_default_asset_category` | String | Editorial category label of the high school's logo asset (usually null). |
 | `high_school_default_asset_alt_text` | String | Accessibility alt text of the high school's logo asset (usually null). |
-| `high_school_default_asset_height` | Float64 | Pixel height of the high school's logo asset. |
-| `high_school_default_asset_width` | Float64 | Pixel width of the high school's logo asset. |
+| `high_school_default_asset_height` | Int64 | Pixel height of the high school's logo asset. |
+| `high_school_default_asset_width` | Int64 | Pixel width of the high school's logo asset. |
 | `high_school_default_asset_asset_type` | String | On3 asset-type discriminator of the high school's logo asset (e.g. Image). |
 | `high_school_default_asset_file_system` | String | Storage file-system flag of the high school's logo asset. |
 | `high_school_default_asset_path` | String | Storage path of the high school's logo asset. |
 | `high_school_default_asset_type` | String | Media type field of the high school's logo asset (file extension, e.g. png). |
 | `high_school_default_asset_thumbnail` | String | Thumbnail variant of the high school's logo asset (video assets; usually null). |
-| `high_school_default_asset_duration` | Float64 | Duration of the high school's logo asset when it is a video (usually null or 0). |
+| `high_school_default_asset_duration` | Int64 | Duration of the high school's logo asset when it is a video (usually null or 0). |
 | `high_school_default_asset_mime_type` | String | MIME type of the high school's logo asset. |
 | `high_school_slug` | String | URL slug of the high school on On3. |
 | `high_school_primary_color` | String | Primary hex color of the high school. |
@@ -98,12 +98,12 @@ Commits latest.
 | `default_asset_thumbnail` | String | Thumbnail variant of the default asset (video assets; usually null). |
 | `default_asset_duration` | Int64 | Duration of the default asset when it is a video (usually null or 0). |
 | `default_asset_mime_type` | String | MIME type of the default asset. |
-| `rating_key` | Float64 | On3 key of the On3 rating record. |
-| `rating_rating` | Float64 | Numeric value of the On3 rating (0-100 scale). |
-| `rating_stars` | Float64 | Star rating of the On3 rating (2-5). |
-| `rating_national_rank` | Float64 | National rank of the On3 rating. |
-| `rating_position_rank` | Float64 | Position rank of the On3 rating. |
-| `rating_state_rank` | Float64 | State rank of the On3 rating. |
+| `rating_key` | Int64 | On3 key of the On3 rating record. |
+| `rating_rating` | Int64 | Numeric value of the On3 rating (0-100 scale). |
+| `rating_stars` | Int64 | Star rating of the On3 rating (2-5). |
+| `rating_national_rank` | Int64 | National rank of the On3 rating. |
+| `rating_position_rank` | Int64 | Position rank of the On3 rating. |
+| `rating_state_rank` | Int64 | State rank of the On3 rating. |
 | `rating_position_abbr` | String | Position abbreviation the On3 rating was assigned at. |
 | `rating_state_abbr` | String | State abbreviation the On3 rating was assigned in. |
 | `rating_five_star_plus` | String | Five-star-plus flag on the On3 rating. |

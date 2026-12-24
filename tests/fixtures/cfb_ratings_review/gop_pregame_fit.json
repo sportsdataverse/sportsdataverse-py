@@ -1,0 +1,25 @@
+{
+  "holdout_seasons": [
+    2024,
+    2025
+  ],
+  "gop_net_adj_epa": {
+    "net_points_scale": 40.666699278913704,
+    "hfa_points": 2.7610039067236762,
+    "margin_sd": 17.162345005794233,
+    "n_train": 5674,
+    "seasons": [
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023
+    ]
+  },
+  "gop_frame_sha256": "e19d0b4866be1b52aa7e3d5da7bbb0c089766ef1de9a6bc4fe87e3609124e937"
+}

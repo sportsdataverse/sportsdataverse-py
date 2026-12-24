@@ -1,0 +1,15 @@
+{
+  "model_type": "fg_model",
+  "features": [
+    "yardline_100",
+    "fg_roof",
+    "era0",
+    "era1",
+    "era2",
+    "era3",
+    "era4"
+  ],
+  "num_boost_round": 3000,
+  "sha256": "82a46f4888b84348b352c76d3096286ed429a8b13013cab8f8d8eabba8b3855a",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

@@ -39,7 +39,7 @@ columns:
   name: team_logo_url
   type: character
 - description: ''
-  name: team_standings_team_record
+  name: team_standings_team_record_display_name
   type: character
 - description: ''
   name: alias_url

@@ -285,7 +285,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `away` | String | Away record. |
 | `neutral` | String | Neutral. |
 | `team` | String | Team-side label or team identifier. |
-| `rank_change` | Int64 |  |
+| `rank_change` | Int64 | Number of places the team's position changed in the ranking named in `section`, as a nullable integer. |
 
 **Example**
 
@@ -485,6 +485,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team-side label or team identifier. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
+| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team, except at some neutral sites. A 0-0 score is null. |
+| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team, except at some neutral sites. A 0-0 score is null. |
 | `play_text` | String | Play description text. |
 
 **Raises**
@@ -592,14 +594,14 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `section` | String | Title of the Fox standings section the row was listed under, taken from the section's title field. |
 | `big_east` | String |  |
-| `v1` | String |  |
+| `v1` | String | Team name as displayed in the standings row. |
 | `conf` | String | character. |
 | `w_l` | String | W l. |
 | `top_25` | String |  |
 | `home` | String | Home. |
 | `away` | String | Away record. |
 | `pf` | String | Personal fouls. |
-| `pa` | String |  |
+| `pa` | String | Points against, meaning points scored by opponents against the team, stored as text. |
 | `strk` | String | Current streak. |
 | `entity_id` | String | Composite Yahoo id this editorial row was keyed under, surfaced from the collection map key (e.g., "ncaaf.g.202509200023" for a game, "ncaaf.t.29" for a team); always carried as Utf8. |
 

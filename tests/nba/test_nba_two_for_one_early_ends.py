@@ -9,10 +9,11 @@ mutants that must turn these red are in ``tests/mutants/registry.yaml`` (group `
 
 from __future__ import annotations
 
+import subprocess
 import sys
+from collections.abc import Callable
 from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Callable
 from math import ceil, floor, sqrt
 from pathlib import Path
 from types import ModuleType
@@ -56,21 +57,28 @@ def _flagged(league: str, year: int) -> pl.DataFrame:
     return joined
 
 
-def _release(root: Path, league: str, year: int, poss: pl.DataFrame) -> Path:
-    """The frames on disk as the releases lay them out."""
+def _season_frame(ends: ModuleType, league: str, year: int, poss: pl.DataFrame) -> pl.DataFrame:
+    """``season_frame`` with the release loaders answering from the captures (NBA loaders take the START year)."""
     sched = pl.read_parquet(FIX / "bb_team_season_rates" / f"{league}_schedule_{year}.parquet")
-    for folder, name, frame in (("possessions", "possessions", poss), ("schedules", "schedule", sched)):
-        out = root / league / folder / "parquet"
-        out.mkdir(parents=True)
-        frame.write_parquet(out / f"{league}_{name}_{year}.parquet")
-    return root
+    asked = [year - 1] if league == "nba" else [year]
+
+    def answer(frame: pl.DataFrame) -> Callable[[list[int]], pl.DataFrame]:
+        def load(seasons: list[int]) -> pl.DataFrame:
+            assert seasons == asked
+            return frame
+
+        return load
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(ends, f"load_{league}_stats_possessions", answer(poss))
+        patch.setattr(ends, f"load_{league}_stats_schedules", answer(sched))
+        return ends.season_frame(league, year)
 
 
 @pytest.fixture(scope="module")
-def season(scripts: tuple[ModuleType, ModuleType], tmp_path_factory: pytest.TempPathFactory) -> pl.DataFrame:
-    """``season_frame`` on the captures, laid out as the releases are."""
-    root = _release(tmp_path_factory.mktemp("releases"), "nba", 2024, _flagged("nba", 2024))
-    return scripts[0].season_frame(root, "nba", 2024)
+def season(scripts: tuple[ModuleType, ModuleType]) -> pl.DataFrame:
+    """``season_frame`` on the captures."""
+    return _season_frame(scripts[0], "nba", 2024, _flagged("nba", 2024))
 
 
 @pytest.fixture(scope="module")
@@ -121,7 +129,7 @@ def test_groups_row_by_row(window: pl.DataFrame) -> None:
     assert window.filter(pl.col("group").is_in(EARLY)).height > 600
 
 
-def test_season_frame_keeps_the_summarys_possessions(scripts: tuple[ModuleType, ModuleType], tmp_path: Path) -> None:
+def test_season_frame_keeps_the_summarys_possessions(scripts: tuple[ModuleType, ModuleType]) -> None:
     """Regular season, outside garbage time, late only within 10: each filter alone drops real rows here.
 
     The 2025 WNBA capture, because it holds playoff games too.
@@ -129,7 +137,7 @@ def test_season_frame_keeps_the_summarys_possessions(scripts: tuple[ModuleType, 
     poss = _flagged("wnba", 2025)
     sched = pl.read_parquet(FIX / "bb_team_season_rates" / "wnba_schedule_2025.parquet")
     kinds = dict(sched.select("game_id", "season_type").iter_rows())
-    got = scripts[0].season_frame(_release(tmp_path, "wnba", 2025, poss), "wnba", 2025)
+    got = _season_frame(scripts[0], "wnba", 2025, poss)
     kept = {(r["game_id"], r["possession_number"]) for r in got.filter(pl.col("group").is_not_null()).to_dicts()}
     want, dropped = set(), dict.fromkeys(("playoffs", "garbage", "margin"), 0)
     for r in poss.filter(pl.col("two_for_one").is_not_null()).to_dicts():
@@ -147,11 +155,42 @@ def test_season_frame_keeps_the_summarys_possessions(scripts: tuple[ModuleType, 
     assert {kinds[g] for g in got["game_id"].unique()} == {"regular-season"}
 
 
-def test_an_early_end_of_neither_kind_raises(scripts: tuple[ModuleType, ModuleType], tmp_path: Path) -> None:
+def test_an_early_end_of_neither_kind_raises(scripts: tuple[ModuleType, ModuleType]) -> None:
     """No season has one; a feed that did would be miscounted as a foul trip, so it stops instead."""
     poss = _flagged("wnba", 2025).with_columns(pl.lit(0, dtype=pl.Int64).alias(c) for c in ("fta", "tov"))
     with pytest.raises(ValueError, match="neither a turnover nor a foul trip"):
-        scripts[0].season_frame(_release(tmp_path, "wnba", 2025, poss), "wnba", 2025)
+        _season_frame(scripts[0], "wnba", 2025, poss)
+
+
+def test_a_season_the_release_lacks_stops_the_tool(scripts: tuple[ModuleType, ModuleType]) -> None:
+    """The loaders only warn about a missing season; pooling the rest would write a partial table under the usual name."""
+    with pytest.raises(ValueError, match="returned no rows"):
+        _season_frame(scripts[0], "wnba", 2025, _flagged("wnba", 2025).clear())
+
+
+@pytest.mark.parametrize(
+    ("tool", "folders"),
+    [
+        ("nba_two_for_one_early_ends", 1),
+        ("nba_two_for_one_league", 1),
+        ("nba_two_for_one_window", 1),
+        ("nba_two_for_one_parity", 2),
+    ],
+)
+def test_the_retired_folder_arguments_are_refused(tool: str, folders: int, tmp_path: Path) -> None:
+    """They used to pick the files read; ignoring them would rewrite the tables from other inputs than the ones named."""
+    script = Path(__file__).parents[2] / "tools" / "models" / f"{tool}.py"
+    run = subprocess.run([sys.executable, str(script), *[str(tmp_path)] * folders], capture_output=True, text=True)
+    assert run.returncode == 2
+    assert "unrecognized arguments" in run.stderr
+
+
+def test_the_parity_tool_does_not_read_a_folder_as_its_table(tmp_path: Path) -> None:
+    """The old command could name the producer folder alone."""
+    script = Path(__file__).parents[2] / "tools" / "models" / "nba_two_for_one_parity.py"
+    run = subprocess.run([sys.executable, str(script), str(tmp_path)], capture_output=True, text=True)
+    assert run.returncode == 1
+    assert "reference table not found" in run.stderr
 
 
 def test_relabel_moves_only_its_rows(scripts: tuple[ModuleType, ModuleType], season: pl.DataFrame) -> None:

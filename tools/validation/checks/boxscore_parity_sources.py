@@ -499,11 +499,17 @@ def mlb_box(payload: dict[str, Any]) -> tuple[pl.DataFrame, pl.DataFrame]:
                 allow("er", bool(d.get("earned")), who=charged)
             if m["movement"]["isOut"]:
                 allow("outs")
-        # One steal can be split over several movement rows of the same runner. A runner safe on an error is not caught.
-        out = {m["details"]["runner"]["id"] for m in moves if m["movement"]["isOut"]}
+        # One steal can be split over several movement rows of the same runner.
         for runner, event in {(m["details"]["runner"]["id"], m["details"]["eventType"] or "") for m in moves}:
             hit("sb", event.startswith("stolen_base"), who=runner)
-            hit("cs", event.startswith(("caught_stealing", "pickoff_caught_stealing")) and runner in out, who=runner)
+        # The box charges a runner who is safe only because of an error. ``movementReason`` names him; a
+        # runner who moves up on the same event has the event type but another reason.
+        for _, runner in {
+            (m["details"].get("playIndex"), m["details"]["runner"]["id"])
+            for m in moves
+            if "caught_stealing" in (m["details"].get("movementReason") or "")
+        }:
+            hit("cs", who=runner)
     return _long(bat, MLB_BATTING), _long(arm, MLB_PITCHING)
 
 

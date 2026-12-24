@@ -1,0 +1,17 @@
+{
+  "model_type": "two_pt_model",
+  "features": [
+    "era2",
+    "era3",
+    "era4",
+    "outdoors",
+    "retractable",
+    "dome",
+    "posteam_spread",
+    "total_line",
+    "posteam_total"
+  ],
+  "num_boost_round": 21,
+  "sha256": "22f0057822e7308b3262f9274b7dc4591a50e2d1d55fa48b2523f6880ca9c6b6",
+  "source": "Shipped UBJ only. Original fitting script, training window and independent holdout unverified."
+}

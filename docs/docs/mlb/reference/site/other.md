@@ -188,22 +188,22 @@ Summary.
 | `result_count_balls` | Int64 | Balls in the count after the pitch. |
 | `result_count_strikes` | Int64 | Strikes in the count after the pitch. |
 | `participants` | String | Participants. |
-| `bat_order` | Float64 | Spot in the batting order (1-9; NA if not applicable). |
+| `bat_order` | Int64 | Spot in the batting order (1-9; NA if not applicable). |
 | `type_alternative_text` | String | Alternative play type text. |
 | `bats_type` | String | Bats type. |
 | `bats_abbreviation` | String | Bats abbreviation. |
 | `bats_display_value` | String | Bats display value. |
-| `at_bat_pitch_number` | Float64 | Pitch number within the at-bat. |
-| `pitch_velocity` | Float64 | Pitch velocity (mph). |
+| `at_bat_pitch_number` | Int64 | Pitch number within the at-bat. |
+| `pitch_velocity` | Int64 | Pitch velocity (mph). |
 | `trajectory` | String | Batted-ball trajectory. |
 | `type_abbreviation` | String | Play type abbreviation. |
-| `pitch_coordinate_x` | Float64 | Pitch location x-coordinate. |
-| `pitch_coordinate_y` | Float64 | Pitch location y-coordinate. |
+| `pitch_coordinate_x` | Int64 | Pitch location x-coordinate. |
+| `pitch_coordinate_y` | Int64 | Pitch location y-coordinate. |
 | `pitch_type_id` | Int64 | Pitch type identifier. |
 | `pitch_type_text` | String | Pitch type description (e.g. 'Four-seam FB'). |
 | `pitch_type_abbreviation` | String | Pitch type abbreviation. |
-| `hit_coordinate_x` | Float64 | Batted-ball location x-coordinate. |
-| `hit_coordinate_y` | Float64 | Batted-ball location y-coordinate. |
+| `hit_coordinate_x` | Int64 | Batted-ball location x-coordinate. |
+| `hit_coordinate_y` | Int64 | Batted-ball location y-coordinate. |
 | `alternative_play` | String | Alternative play flag. |
 | `alternative_type_id` | Int64 | Alternative play type id. |
 | `alternative_type_text` | String | Alternative play type text. |
@@ -616,10 +616,10 @@ Conferences.
 | `name` | String | Name of the conference or division group. |
 | `abbreviation` | String | Short abbreviation of the conference or division group. |
 | `short_name` | String | Short display name. |
-| `is_conference` | Boolean | Whether this group is a conference. |
+| `is_conference` | Boolean | True when the group is a conference, false when it is a division within one. |
 | `parent_group_id` | Int64 | Unique identifier for parent group. |
-| `depth` | Int64 |  |
-| `children_count` | Int64 |  |
+| `depth` | Int64 | Level of the group in the conference hierarchy, with 0 for a top-level conference and 1 for a division beneath it. |
+| `children_count` | Int64 | Number of groups directly beneath this one in the hierarchy, with 0 when there are none. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

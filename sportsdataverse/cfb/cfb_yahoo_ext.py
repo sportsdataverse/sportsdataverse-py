@@ -25,7 +25,7 @@ import polars as pl
 if TYPE_CHECKING:
     import pandas as pd
 
-from sportsdataverse._codegen_runtime import _get
+from sportsdataverse._codegen_runtime import _as_pandas, _get
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 __all__ = [
@@ -112,9 +112,9 @@ def _frame(rows: List[Dict[str, Any]], return_as_pandas: bool) -> Union[pl.DataF
     raises ``unexpected value while building Series`` on such a mix.
     """
     if return_as_pandas:
-        import pandas as pd
+        from sportsdataverse._parser_common import _rows_frame
 
-        return pd.DataFrame(rows)
+        return _rows_frame(rows)
     return pl.DataFrame(rows, strict=False, infer_schema_length=None)
 
 
@@ -782,7 +782,7 @@ def yahoo_cfb_scoreboard(
     if not return_parsed:
         return {"data": {"games": games}}
     frame = pl.DataFrame([_scoreboard_row(g) for g in games], schema=_SCOREBOARD_SCHEMA, strict=False)
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 _TEAMS_SCHEMA: Dict[str, Any] = {
@@ -908,7 +908,7 @@ def yahoo_cfb_teams(
     leagues = ((raw or {}).get("data") or {}).get("leagues") or [{}]
     teams = [t for t in (leagues[0] or {}).get("teams") or [] if isinstance(t, dict)]
     frame = pl.DataFrame([_team_row(t) for t in teams], schema=_TEAMS_SCHEMA)
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame
 
 
 _BOXSCORE_SCHEMA: Dict[str, Any] = {
@@ -1062,4 +1062,4 @@ def yahoo_cfb_boxscore(
     if not return_parsed:
         return raw
     frame = pl.DataFrame(_boxscore_rows(raw), schema=_BOXSCORE_SCHEMA)
-    return frame.to_pandas() if return_as_pandas else frame
+    return _as_pandas(frame) if return_as_pandas else frame

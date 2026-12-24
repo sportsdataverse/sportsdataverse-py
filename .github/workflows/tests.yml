@@ -156,3 +156,8 @@ jobs:
       # pandas-2 coverage; they need no network and run in about a minute.
       - name: Parser tests on 3.10 (pandas 2)
         run: uv run --python 3.10 --frozen pytest tests/test_*parsers.py -n auto -q -p no:cacheprovider
+      # 3.10 also resolves polars 2.0.0, the declared floor and the version nfl-data and Game on Paper
+      # lock; the other jobs resolve 2.2. The impossible-yardage repair panicked on 2.0.0 only, and
+      # a Rust panic is no Exception, so one such game would have ended a season's build.
+      - name: Football yardage-repair tests on 3.10 (polars 2.0)
+        run: uv run --python 3.10 --frozen pytest tests/nfl/test_nfl_stat_yardage.py tests/cfb/test_cfb_stat_yardage.py -n auto -q -p no:cacheprovider

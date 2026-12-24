@@ -181,7 +181,7 @@ sportsdataverse/
   mlb/        # MLB (Statcast / Baseball Savant + stats API)
   nba/        # NBA
   nfl/        # NFL — nflreadpy-parity surface
-    nfl_loaders.py    # 45 canonical load_nfl_* (the 11 per-type aliases are removed in 0.2.0)
+    nfl_loaders.py    # canonical load_nfl_* (the 11 per-type aliases are removed in 0.2.0)
     nfl_pbp.py, nfl_schedule.py, nfl_teams.py, nfl_games.py, nfl_game_rosters.py
     cache.py          # @cached_loader, memory/filesystem/off, clear_cache()
     config.py         # NflConfig dataclass + get_config / update_config / reset_config
@@ -331,9 +331,16 @@ basketball and European hockey families under `basketball/` and `hockey/`.
   raising — callers can chain without null-checks.
 - Output columns are snake-cased via
   `sportsdataverse.dl_utils.underscore`.
-- Use `pandas.json_normalize` for nested flattening, then convert
+- Flatten nested JSON with `_parser_common._json_normalize` (rows that are already
+  flat: `_rows_frame`), never `pd.json_normalize` / `pd.DataFrame(rows)`, then convert
   to polars at the end. List-valued cells are stringified so polars
   accepts the frame.
+- **A missing value never changes a column's dtype.** pandas stores an integer column
+  with a gap as float64; those helpers keep it Int64 when every value present is a JSON
+  integer. Hand a polars frame to pandas with `_codegen_runtime._as_pandas(df)` (nullable
+  `Int64` where there is a gap), never a bare `df.to_pandas()`.
+  `tests/test_whole_number_columns.py` checks the parser modules and its `SOURCE_READERS`
+  list; add a new hand-written reader there.
 
 ### `return_parsed` parameter
 
@@ -369,7 +376,7 @@ cover the long tail:
   per game).
 
 Three regression tests in `tests/test_espn_universal_parsers.py`
-lock in the 127/127 coverage invariant + the shim invariant. Any
+lock in that full-coverage invariant + the shim invariant. Any
 new wrapper short name added without a matching `ENDPOINT_PARSERS`
 entry fails CI.
 
@@ -460,7 +467,7 @@ The canonical sdv-py names use the `load_nfl_*` prefix (cross-sport
 disambiguation under the umbrella `sportsdataverse` package); inside
 `sportsdataverse.nfl` itself we additionally export 24 nflreadpy-style
 aliases without the prefix. `load_nfl_espn_qbr` (0.0.68) loads ESPN Total
-QBR (nflreadpy `load_espn_qbr` parity). There are **45 canonical load_nfl_*** functions,
+QBR (nflreadpy `load_espn_qbr` parity). `sportsdataverse.nfl` also holds the canonical `load_nfl_*` functions,
 plus 2 date aliases (`get_current_season` / `get_current_week`):
 
 ```python
@@ -506,7 +513,7 @@ codebase prefers `kind` internally.
 | `filesystem` | parquet under `cache_dir` | `cache_duration` seconds |
 | `off` | no caching | n/a |
 
-All 45 canonical loaders are wrapped with
+The loaders in `nfl_loaders.py` (all but `load_nfl_model_pbp`) are wrapped with
 `@cached_loader`. The cache key hashes `(qualified_name, args, sorted_kwargs)`
 and **excludes** `return_as_pandas` so a single stored polars frame serves
 both polars and pandas callers (the conversion happens on read).
@@ -940,10 +947,8 @@ publish/download helpers plus a pure-Python **byte-parity RDS writer**
 
 All **payload HTTP** goes through `sportsdataverse.dl_utils.download()` — the
 JSON-fetching wrapper layer (ESPN, MLB, NHL, NFL.com, HockeyTech, stats.ncaa.org)
-and every hand-rolled `requests` call. As of May 2026 it's type-hinted, iterative
-(no recursion), initializes `response = None` defensively, and re-raises the most
-recent exception when the retry budget is exhausted (instead of returning an
-unbound variable). It raises `NoDataError` on a 404 (and ESPN's 200-with-`code:404`)
+and every hand-rolled `requests` call. It is iterative and re-raises the most recent
+exception when the retry budget is exhausted. It raises `NoDataError` on a 404 (and ESPN's 200-with-`code:404`)
 and re-raises a connection error, but after the status-retry budget for
 403/408/429/5xx it **returns the last response** — so never call `.json()` on its
 result directly. Read JSON through `_codegen_runtime._download_json(download, url)`
@@ -1017,7 +1022,7 @@ polars 2.0 behavior rules:
 - Never `.cast(pl.Date/pl.Datetime)` a String column (2.0 raises). Use `str.to_date()` / `str.to_datetime()`,
   or `sportsdataverse._temporal.as_date()` when the column's dtype depends on the loader.
 - `is_in` needs compatible dtypes: an Int column against a float list (or the reverse) raises in 2.0. Fix the
-  dtype at the boundary. pandas `json_normalize` -> `from_pandas` turns an int column with a gap into Float64.
+  dtype at the boundary. pandas `json_normalize` -> `from_pandas` turns an int column with a gap into Float64 (use `_json_normalize`).
 - `pl.concat(how="horizontal")` requires equal heights (`how="horizontal_extend"` pads).
 - `pl.DataFrame()` has height 0 in 2.0, so `pl.DataFrame().with_columns(x=pl.lit(1))` is empty. Build the frame
   from its data instead.
@@ -1141,11 +1146,10 @@ The release loaders (`load_pwhl_*`, `load_<lg>_rosters`, `load_<lg>_game_rosters
 files were published with. A String id (`athlete_id` in the ESPN rosters, `game_id` in most game rosters, the
 PWHL schedule / pbp ids) must be cast with `.cast(pl.Int64)` before joining live parser output, or the join
 raises `SchemaError`; an Int32 id joins an Int64 one as it is.
-Producers that store or republish parser frames follow the migration notes and deploy order in
-`changelog.d/ids-int64.breaking.md`: producers first, ids cast to Int64 (not String) with the stored history
-rewritten in one pass, and for the `pyreadr` RDS write only the id columns cast to nullable Int32 when every id
-fits in 32 bits (R integer, NA kept), otherwise float64 (R double) (`_rds.write_rds` handles flat frames only, not
-the nested ESPN schedule columns).
+Producers that store or republish parser frames deploy before their consumers. They cast ids to Int64 (not String)
+and rewrite the stored history in one pass. For the `pyreadr` RDS write, only the id columns are cast: to nullable
+Int32 when every id fits in 32 bits (R integer, NA kept), otherwise to float64 (R double) (`_rds.write_rds` handles
+flat frames only, not the nested ESPN schedule columns).
 
 ### Lint and format
 

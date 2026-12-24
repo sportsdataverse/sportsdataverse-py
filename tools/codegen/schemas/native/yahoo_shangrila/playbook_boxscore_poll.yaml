@@ -1,37 +1,6 @@
 frames:
 - columns:
   - description: ''
-    name: position_id
-    type: character
-  - description: ''
-    name: name
-    type: character
-  - description: ''
-    name: abbreviation
-    type: character
-  section: football_positions
-- columns:
-  - description: ''
-    name: stat_id
-    type: character
-  - description: ''
-    name: abbreviation
-    type: character
-  - description: ''
-    name: display_name
-    type: character
-  - description: ''
-    name: short_name
-    type: character
-  - description: ''
-    name: context_agnostic_abbreviation
-    type: character
-  - description: ''
-    name: sort_order
-    type: character
-  section: football_stat_types
-- columns:
-  - description: ''
     name: game_id
     type: character
   - description: ''
@@ -40,6 +9,105 @@ frames:
   - description: ''
     name: season
     type: integer
+  - description: ''
+    name: season_phase
+    type: character
+  - description: ''
+    name: away_score
+    type: integer
+  - description: ''
+    name: away_team_record
+    type: character
+  - description: ''
+    name: away_team_id
+    type: character
+  - description: ''
+    name: bets
+    type: character
+  - description: ''
+    name: partial_game_bets
+    type: character
+  - description: ''
+    name: brief
+    type: character
+  - description: ''
+    name: broadcast_channels
+    type: character
+  - description: ''
+    name: home_score
+    type: integer
+  - description: ''
+    name: home_team_record
+    type: character
+  - description: ''
+    name: home_team_id
+    type: character
+  - description: ''
+    name: start_date
+    type: character
+  - description: ''
+    name: start_time
+    type: character
+  - description: ''
+    name: status
+    type: character
+  - description: ''
+    name: status_display_name
+    type: character
+  - description: ''
+    name: full_status_display_name
+    type: character
+  - description: ''
+    name: time_left
+    type: character
+  - description: ''
+    name: is_halftime
+    type: logical
+  - description: ''
+    name: regulation_periods
+    type: character
+  - description: ''
+    name: away_team_lineup
+    type: character
+  - description: ''
+    name: home_team_lineup
+    type: character
+  - description: ''
+    name: winning_team_id
+    type: character
+  - description: ''
+    name: at_bat_pitches
+    type: character
+  - description: ''
+    name: away_line_score
+    type: character
+  - description: ''
+    name: due_up_players
+    type: character
+  - description: ''
+    name: home_line_score
+    type: character
+  - description: ''
+    name: play_by_play
+    type: character
+  - description: ''
+    name: runner_on_first_base_id
+    type: character
+  - description: ''
+    name: runner_on_second_base_id
+    type: character
+  - description: ''
+    name: runner_on_third_base_id
+    type: character
+  - description: ''
+    name: balls
+    type: character
+  - description: ''
+    name: strikes
+    type: character
+  - description: ''
+    name: outs
+    type: character
   - description: ''
     name: league_name
     type: character
@@ -53,9 +121,6 @@ frames:
     name: alias_url
     type: character
   - description: ''
-    name: away_score
-    type: integer
-  - description: ''
     name: basic_away_team_abbreviation
     type: character
   - description: ''
@@ -65,10 +130,10 @@ frames:
     name: basic_away_team_team_id
     type: character
   - description: ''
-    name: basic_away_team_team_logo_white
+    name: basic_away_team_team_logo_white_url
     type: character
   - description: ''
-    name: basic_away_team_team_logo
+    name: basic_away_team_team_logo_url
     type: character
   - description: ''
     name: basic_away_team_playoff_seeds
@@ -104,53 +169,68 @@ frames:
     name: away_team_location
     type: character
   - description: ''
-    name: away_team_alias
+    name: away_team_alias_url
     type: character
   - description: ''
     name: away_team_nickname
     type: character
   - description: ''
-    name: away_team_team_logo_white
+    name: away_team_team_logo_white_url
     type: character
   - description: ''
-    name: away_team_team_logo
+    name: away_team_team_logo_url
     type: character
   - description: ''
-    name: away_team_team_logo_white_large
+    name: away_team_team_logo_white_large_url
     type: character
   - description: ''
-    name: away_team_team_logo_large
+    name: away_team_team_logo_large_url
     type: character
   - description: ''
-    name: away_team_team_standings
+    name: away_team_team_standings_team_record_wins
+    type: integer
+  - description: ''
+    name: away_team_team_standings_team_record_games_played
+    type: integer
+  - description: ''
+    name: away_team_team_standings_team_record_ties
     type: character
   - description: ''
-    name: away_team_rank_polls
+    name: away_team_team_standings_team_record_display_name
+    type: character
+  - description: ''
+    name: away_team_team_standings_team_record_league_id
+    type: character
+  - description: ''
+    name: away_team_team_standings_team_record_team_id
+    type: character
+  - description: ''
+    name: away_team_team_standings_team_record_season
+    type: integer
+  - description: ''
+    name: away_team_team_standings_team_record_losses
+    type: integer
+  - description: ''
+    name: away_team_team_standings_team_record_played
+    type: integer
+  - description: ''
+    name: away_team_team_standings_team_record_win_pct
     type: character
   - description: ''
     name: away_team_playoff_seeds
     type: character
   - description: ''
-    name: away_team_record
+    name: game_odds_summary_pregame_odds_display
     type: character
   - description: ''
-    name: away_team_id
+    name: game_odds_summary_favorite_id
     type: character
   - description: ''
-    name: bets
+    name: game_odds_summary_underdog_team_predicted_score
     type: character
   - description: ''
-    name: partial_game_bets
+    name: game_odds_summary_favorite_team_predicted_score
     type: character
-  - description: ''
-    name: brief
-    type: character
-  - description: ''
-    name: broadcast_channels
-    type: character
-  - description: ''
-    name: home_score
-    type: integer
   - description: ''
     name: home_team_full_name
     type: character
@@ -173,37 +253,55 @@ frames:
     name: home_team_location
     type: character
   - description: ''
-    name: home_team_alias
+    name: home_team_alias_url
     type: character
   - description: ''
     name: home_team_nickname
     type: character
   - description: ''
-    name: home_team_team_logo_white
+    name: home_team_team_logo_white_url
     type: character
   - description: ''
-    name: home_team_team_logo
+    name: home_team_team_logo_url
     type: character
   - description: ''
-    name: home_team_team_logo_white_large
+    name: home_team_team_logo_white_large_url
     type: character
   - description: ''
-    name: home_team_team_logo_large
+    name: home_team_team_logo_large_url
     type: character
   - description: ''
-    name: home_team_team_standings
+    name: home_team_team_standings_team_record_wins
+    type: integer
+  - description: ''
+    name: home_team_team_standings_team_record_games_played
+    type: integer
+  - description: ''
+    name: home_team_team_standings_team_record_ties
     type: character
   - description: ''
-    name: home_team_rank_polls
+    name: home_team_team_standings_team_record_display_name
+    type: character
+  - description: ''
+    name: home_team_team_standings_team_record_league_id
+    type: character
+  - description: ''
+    name: home_team_team_standings_team_record_team_id
+    type: character
+  - description: ''
+    name: home_team_team_standings_team_record_season
+    type: integer
+  - description: ''
+    name: home_team_team_standings_team_record_losses
+    type: integer
+  - description: ''
+    name: home_team_team_standings_team_record_played
+    type: integer
+  - description: ''
+    name: home_team_team_standings_team_record_win_pct
     type: character
   - description: ''
     name: home_team_playoff_seeds
-    type: character
-  - description: ''
-    name: home_team_record
-    type: character
-  - description: ''
-    name: home_team_id
     type: character
   - description: ''
     name: basic_home_team_abbreviation
@@ -215,10 +313,10 @@ frames:
     name: basic_home_team_team_id
     type: character
   - description: ''
-    name: basic_home_team_team_logo_white
+    name: basic_home_team_team_logo_white_url
     type: character
   - description: ''
-    name: basic_home_team_team_logo
+    name: basic_home_team_team_logo_url
     type: character
   - description: ''
     name: basic_home_team_playoff_seeds
@@ -231,24 +329,6 @@ frames:
     type: character
   - description: ''
     name: basic_home_team_secondary_color
-    type: character
-  - description: ''
-    name: start_date
-    type: character
-  - description: ''
-    name: start_time
-    type: character
-  - description: ''
-    name: status
-    type: character
-  - description: ''
-    name: status_display_name
-    type: character
-  - description: ''
-    name: full_status_display_name
-    type: character
-  - description: ''
-    name: time_left
     type: character
   - description: ''
     name: venue_display_name
@@ -269,86 +349,140 @@ frames:
     name: venue_country
     type: character
   - description: ''
-    name: weather
+    name: weather_event_id
     type: character
+  - description: ''
+    name: weather_last_updated
+    type: character
+  - description: ''
+    name: weather_high_temperature
+    type: integer
+  - description: ''
+    name: weather_temperature
+    type: integer
+  - description: ''
+    name: weather_condition_code
+    type: integer
   - description: ''
     name: game_win_probability_time_line_win_probability_timeline
     type: character
   - description: ''
-    name: playoff_series
+    name: xm_station_home_station_url
     type: character
   - description: ''
-    name: regular_season_series_games
+    name: xm_station_away_station_url
     type: character
   - description: ''
-    name: is_halftime
+    name: xm_station_should_show
     type: logical
   - description: ''
-    name: regulation_periods
+    name: xm_station_show_at
+    type: character
+  - description: ''
+    name: playoff_series_games
+    type: character
+  - description: ''
+    name: playoff_series_high_seed_team_id
+    type: character
+  - description: ''
+    name: playoff_series_low_seed_team_id
+    type: character
+  - description: ''
+    name: playoff_series_high_seed_wins
+    type: integer
+  - description: ''
+    name: playoff_series_low_seed_wins
+    type: integer
+  - description: ''
+    name: playoff_series_high_seed
+    type: integer
+  - description: ''
+    name: playoff_series_low_seed
+    type: integer
+  - description: ''
+    name: regular_season_series_games
     type: character
   - description: ''
     name: current_period_short_display_name
     type: character
   - description: ''
     name: current_period_period
-    type: character
+    type: integer
   - description: ''
     name: current_period_display_name
     type: character
   - description: ''
     name: current_period_overtime
+    type: logical
+  - description: ''
+    name: current_period_inning_stage
     type: character
   - description: ''
-    name: away_team_lineup
+    name: baseball_game_notes_umpires
     type: character
   - description: ''
-    name: home_team_lineup
+    name: baseball_game_notes_wind
     type: character
   - description: ''
-    name: winning_team_id
+    name: baseball_game_notes_duration
     type: character
   - description: ''
-    name: game_coverage
+    name: baseball_game_notes_weather
     type: character
   - description: ''
-    name: away_line_score
+    name: baseball_game_notes_home_running
     type: character
   - description: ''
-    name: away_timeouts_remaining
-    type: integer
-  - description: ''
-    name: down
+    name: baseball_game_notes_home_batting
     type: character
   - description: ''
-    name: distance
+    name: baseball_game_notes_home_fielding
     type: character
   - description: ''
-    name: field_position_display_name
+    name: baseball_game_notes_home_pitching
     type: character
   - description: ''
-    name: field_position
+    name: baseball_game_notes_away_running
     type: character
   - description: ''
-    name: home_line_score
+    name: baseball_game_notes_away_batting
     type: character
   - description: ''
-    name: home_timeouts_remaining
-    type: integer
-  - description: ''
-    name: team_possessing_ball
+    name: baseball_game_notes_away_fielding
     type: character
   - description: ''
-    name: drives
+    name: baseball_game_notes_away_pitching
     type: character
   - description: ''
-    name: first_play
+    name: away_team_game_stats_team_id
     type: character
   - description: ''
-    name: play_by_play
+    name: away_team_game_stats_stats
     type: character
   - description: ''
-    name: timeouts_granted
-    type: integer
+    name: home_team_game_stats_team_id
+    type: character
+  - description: ''
+    name: home_team_game_stats_stats
+    type: character
+  - description: ''
+    name: challenges_home_abs_remaining
+    type: character
+  - description: ''
+    name: challenges_away_abs_remaining
+    type: character
+  - description: ''
+    name: challenges_away_abs_used_successful
+    type: character
+  - description: ''
+    name: challenges_home_abs_used_successful
+    type: character
+  - description: ''
+    name: challenges_away_abs_used_failed
+    type: character
+  - description: ''
+    name: challenges_home_abs_used_failed
+    type: character
   section: games
 kind: frames
 schema: playbook_boxscore_poll

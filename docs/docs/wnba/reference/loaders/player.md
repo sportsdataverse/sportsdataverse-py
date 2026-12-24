@@ -175,7 +175,7 @@ Release: [espn_wnba_player_core](https://github.com/sportsdataverse/sportsdatave
 | `position_abbreviation` | String | Position abbreviation ('G' / 'F' / 'C'). |
 | `position_display_name` | String | Position display name. |
 | `college_id` | Int32 | Unique identifier for college. |
-| `current_team_id` | Int32 |  |
+| `current_team_id` | Int32 | Unique ESPN identifier of the player's current WNBA team. |
 | `headshot_href` | String | Headshot image URL. |
 | `experience_years` | Int32 | Experience years. |
 | `status_id` | Int32 | Status identifier. |

@@ -68,7 +68,7 @@ columns:
   type: integer
   description: ''
 - name: overtime_time_on_ice
-  type: double
+  type: integer
   description: ''
 - name: overtime_wins
   type: integer

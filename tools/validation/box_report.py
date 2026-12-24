@@ -7,11 +7,18 @@ source that cannot be read is a row that says so. Pass marks can be set once a m
 Run it by hand (needs ``gh``)::
 
     python -m tools.validation.box_report --out box_report.json
+
+Download each box-report-* artifact to its own directory. Review the last month
+offline (supply one JSON file per week). Missing weeks break the run, as do old
+reports without per-stat miss counts. No threshold is inferred automatically::
+
+    python -m tools.validation.box_report --history week*/box_report.json --out trend.json
 """
 
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import math
 import re
@@ -133,6 +140,17 @@ SOURCES: dict[str, tuple[list[str], Callable[..., dict[str, Pair]]]] = {
 }
 
 
+def _misses(ours: pl.DataFrame, official: pl.DataFrame, key: list[str], rates: pl.DataFrame) -> dict[str, Any]:
+    """Save one reproducible example for the most frequent difference, with compare's zero rule."""
+    counts = {r["stat"]: r["n"] - r["exact"] for r in rates.iter_rows(named=True) if r["n"] > r["exact"]}
+    if not counts:
+        return {"misses": {}, "example": None}
+    stat = min(counts, key=lambda s: (-counts[s], s))
+    examples = src.misses(ours, official, key, [stat]).select(*key, "official", rebuilt=c("ours"))
+    example = examples.sort(key).row(0, named=True)
+    return {"misses": counts, "example": {"stat": stat, **example}}
+
+
 def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
     """Rate each level over the games both sides have: a game not published yet on one side is not a miss.
 
@@ -174,6 +192,7 @@ def grade(pairs: dict[str, Pair]) -> dict[str, Any]:
         nonzero = rates.filter(c("nonzero_n") > 0)
         out[level] = {
             **gaps,
+            **_misses(ours, graded, key, rates),
             "stats_without_numbers": [s for s in stats if s not in set(rates["stat"])],
             "exact_pct": 100.0 * rates["exact"].sum() / rates["n"].sum(),
             "nonzero_exact_pct": (nonzero["nonzero_exact_pct"] * nonzero["nonzero_n"]).sum()
@@ -289,6 +308,86 @@ def _write(report: dict[str, Any], out: Path) -> None:
         part.replace(path)
 
 
+def trend(paths: list[Path]) -> dict[str, Any]:
+    """Keep errors visible and count only consecutive, comparable weekly observations.
+
+    The report ranks observed misses, not unique missed games. A new season,
+    incomplete report, missing week or changed set of stats starts a new run.
+    Four weeks permit a stability review, never an automatic floor.
+    """
+    reports: dict[date, dict] = {}
+    for path in paths:
+        report = json.loads(path.read_bytes())
+        day = date.fromisoformat(report["date"])
+        if day in reports:
+            raise ValueError(f"Multiple reports dated {day}")
+        reports[day] = report
+    result = {}
+    for name in SOURCES:
+        observations = []
+        weeks = 0
+        last = None
+        signature = None
+        misses: Counter[str] = Counter()
+        for day, report in sorted(reports.items()):
+            source = report["sources"].get(name, {"error": "missing source"})
+            levels = source.get("levels", {})
+            observation: dict[str, Any] = {
+                "date": day.isoformat(),
+                "season": source.get("season"),
+                "complete": report["complete"],
+            }
+            observation["levels"] = {
+                k: {
+                    col: v.get(col)
+                    for col in (
+                        "games",
+                        "games_without_box",
+                        "games_without_plays",
+                        "nonzero_exact_pct",
+                        "misses",
+                        "example",
+                        "error",
+                    )
+                }
+                for k, v in levels.items()
+            }
+            if "error" in source:
+                observation["error"] = source["error"]
+            observations.append(observation)
+            valid = (
+                report["complete"]
+                and not source.get("error")
+                and source.get("season") is not None
+                and source["season"] == source.get("newest")
+                and set(levels) == ({"player"} if name == "ESPN NFL players" else {"player", "team"})
+                and all(
+                    not v.get("error")
+                    and v.get("games")
+                    and v.get("stats")
+                    and v.get("nonzero_exact_pct") is not None
+                    and "misses" in v
+                    for v in levels.values()
+                )
+            )
+            current = (source.get("season"), {k: sorted(v.get("stats", {})) for k, v in levels.items()})
+            if not valid or current != signature or last is None or (day - last).days != 7:
+                weeks = 0
+                misses.clear()
+            if valid:
+                weeks += 1
+                for level, v in levels.items():
+                    misses.update({f"{level}.{stat}": count for stat, count in v["misses"].items()})
+            last, signature = day, current
+        result[name] = {
+            "reports": observations,
+            "comparable_weeks": weeks,
+            "review_eligible": weeks >= 4,
+            "frequent_misses": dict(misses.most_common(5)),
+        }
+    return result
+
+
 def main(argv: list[str] | None = None) -> int:
     """Grade every source and print the table. Always returns 0.
 
@@ -297,7 +396,15 @@ def main(argv: list[str] | None = None) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, required=True, help="where to write the JSON report")
+    parser.add_argument(
+        "--history", type=Path, nargs="+", help="Summarize weekly report files offline instead of downloading"
+    )
     args = parser.parse_args(argv)
+    if args.history:
+        if args.out.resolve() in {p.resolve() for p in args.history}:
+            parser.error("use a separate output file")
+        args.out.write_text(json.dumps(trend(args.history), indent=2, allow_nan=False) + "\n", encoding="utf8")
+        return 0
     waiting = {name: {"error": "not reached before the run stopped"} for name in SOURCES}
     report: dict[str, Any] = {"date": date.today().isoformat(), "complete": False, "sources": waiting}
     _write(report, args.out)

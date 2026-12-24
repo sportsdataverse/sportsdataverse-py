@@ -157,7 +157,12 @@ def test_skater_war_faceoffs_and_penalties_match_the_feed(pbp, shifts):
         .group_by("player_id")
         .agg(won=(pl.col("home_win") == "1").sum().cast(pl.Int64), total=pl.len().cast(pl.Int64))
     )
-    taken = pbp.filter(pl.col("event") == "penalty").group_by("player_id").agg(taken=pl.len().cast(pl.Int64))
+    # player_two_id took the penalty; player_id served it
+    taken = (
+        pbp.filter((pl.col("event") == "penalty") & (pl.col("player_two_id") != 0))
+        .group_by(player_id="player_two_id")
+        .agg(taken=pl.len().cast(pl.Int64))
+    )
     expected = (
         fo.join(taken, on="player_id", how="full", coalesce=True)
         .fill_null(0)

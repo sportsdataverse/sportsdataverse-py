@@ -1,25 +1,10 @@
 columns:
 - description: ''
-  name: sport_sport_id
-  type: character
-- description: ''
-  name: sport_name
-  type: character
-- description: ''
-  name: league_name
-  type: character
-- description: ''
-  name: league_short_name
-  type: character
-- description: ''
-  name: league_current_season_phase
-  type: character
-- description: ''
   name: team_id
   type: character
 - description: ''
   name: conference_id
-  type: integer
+  type: character
 - description: ''
   name: full_name
   type: character
@@ -39,6 +24,27 @@ columns:
   name: secondary_color
   type: character
 - description: ''
+  name: last_games
+  type: character
+- description: ''
+  name: next_games
+  type: character
+- description: ''
+  name: sport_sport_id
+  type: character
+- description: ''
+  name: sport_name
+  type: character
+- description: ''
+  name: league_name
+  type: character
+- description: ''
+  name: league_short_name
+  type: character
+- description: ''
+  name: league_current_season_phase
+  type: character
+- description: ''
   name: team_logo_white_url
   type: character
 - description: ''
@@ -48,16 +54,13 @@ columns:
   name: alias_navigation_links
   type: character
 - description: ''
+  name: alias_subpages
+  type: character
+- description: ''
   name: alias_url
   type: character
 - description: ''
   name: alias_path
-  type: character
-- description: ''
-  name: last_games
-  type: character
-- description: ''
-  name: next_games
   type: character
 - description: ''
   name: division_name
@@ -75,13 +78,37 @@ columns:
   name: conference_abbreviation
   type: character
 - description: ''
-  name: team_standings_team
+  name: team_standings_team_full_name
+  type: character
+- description: ''
+  name: team_standings_team_abbreviation
+  type: character
+- description: ''
+  name: team_standings_team_team_id
+  type: character
+- description: ''
+  name: team_standings_team_alias_url
+  type: character
+- description: ''
+  name: team_standings_team_team_logo_url
+  type: character
+- description: ''
+  name: team_standings_team_team_logo_white_url
+  type: character
+- description: ''
+  name: team_standings_team_team_record
+  type: character
+- description: ''
+  name: team_standings_team_rank_polls
   type: character
 - description: ''
   name: team_standings_conference_id
   type: character
 - description: ''
-  name: team_standings_conference
+  name: team_standings_conference_name
+  type: character
+- description: ''
+  name: team_standings_conference_short_name
   type: character
 - description: ''
   name: team_standings_display_name
@@ -91,28 +118,37 @@ columns:
   type: character
 - description: ''
   name: team_standings_position
-  type: character
+  type: integer
 - description: ''
   name: team_standings_sequence
+  type: integer
+- description: ''
+  name: team_standings_team_record_display_name
   type: character
 - description: ''
-  name: team_standings_team_record
+  name: team_standings_team_record_wins
+  type: integer
+- description: ''
+  name: team_standings_team_record_ties
+  type: integer
+- description: ''
+  name: team_standings_team_record_losses
+  type: integer
+- description: ''
+  name: team_standings_team_record_win_pct
   type: character
 - description: ''
   name: team_standings_conference_position
-  type: character
-- description: ''
-  name: team_standings_points_for
-  type: character
-- description: ''
-  name: team_standings_points_against
-  type: character
+  type: integer
 - description: ''
   name: team_standings_clinched_playoff
-  type: character
+  type: logical
 - description: ''
   name: team_standings_clinched_division
-  type: character
+  type: logical
+- description: ''
+  name: team_standings_clinched_home
+  type: logical
 - description: ''
   name: team_standings_streak_display
   type: character

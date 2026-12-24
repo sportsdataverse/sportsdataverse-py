@@ -383,6 +383,8 @@ SCHEMAS: Dict[str, Dict[str, str]] = {
         "last_name": "str",
         "nr": "int",
         "pos": "str",
+        "team_number": "int",
+        "pno": "int",
         "mins": "str",
         "pts": "int",
         "fg": "str",
@@ -404,8 +406,6 @@ SCHEMAS: Dict[str, Dict[str, str]] = {
         "pf": "int",
         "f_on": "int",
         "plus_minus": "int",
-        "team_number": "int",
-        "pno": "int",
     },
     "player_h2h": {
         "uuid": "str",

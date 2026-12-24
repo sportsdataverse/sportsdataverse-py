@@ -28,7 +28,7 @@ from typing import Any
 import pandas as pd
 import polars as pl
 
-from sportsdataverse._codegen_runtime import _download_json
+from sportsdataverse._codegen_runtime import _as_pandas, _download_json
 from sportsdataverse.dl_utils import download, underscore
 
 logger = logging.getLogger("sdv.football.play_participants")
@@ -154,14 +154,14 @@ def espn_play_participants(
 
     if long.is_empty():
         empty = pl.DataFrame(schema=_EMPTY_SCHEMA)
-        return empty.to_pandas() if return_as_pandas else empty
+        return _as_pandas(empty) if return_as_pandas else empty
 
     if resolve_missing:
         long = _resolve_missing_athletes(long, max_fetches=resolve_missing_max, **kwargs)
 
     wide = _pivot_wide(long)
 
-    return wide.to_pandas() if return_as_pandas else wide
+    return _as_pandas(wide) if return_as_pandas else wide
 
 
 def play_participants_from_items(
@@ -203,9 +203,9 @@ def play_participants_from_items(
     long = _build_long_frame(plays_raw, athlete_lookup or {}, game_id)
     if long.is_empty():
         empty = pl.DataFrame(schema=_EMPTY_SCHEMA)
-        return empty.to_pandas() if return_as_pandas else empty
+        return _as_pandas(empty) if return_as_pandas else empty
     wide = _pivot_wide(long)
-    return wide.to_pandas() if return_as_pandas else wide
+    return _as_pandas(wide) if return_as_pandas else wide
 
 
 def athlete_lookup_from_summary(summary: dict[str, Any]) -> dict[str, str]:

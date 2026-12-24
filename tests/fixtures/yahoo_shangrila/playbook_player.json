@@ -1,0 +1,257 @@
+{
+ "data": {
+  "players": [
+   {
+    "playerId": "mlb.p.10215",
+    "alias": {
+     "url": "https://sports.yahoo.com/mlb/players/10215/",
+     "subpages": [
+      {
+       "url": "https://sports.yahoo.com/mlb/players/10215/splits/",
+       "type": "splits"
+      },
+      {
+       "url": "https://sports.yahoo.com/mlb/players/10215/gamelog/",
+       "type": "gamelog"
+      }
+     ]
+    },
+    "sport": {
+     "name": "Baseball"
+    },
+    "firstName": "Tyler",
+    "lastName": "O'Neill",
+    "displayName": "Tyler O'Neill",
+    "college": null,
+    "birthState": "British Columbia",
+    "birthCity": "Burnaby",
+    "birthCountry": "Canada",
+    "birthDate": "1995-06-22",
+    "height": 69,
+    "displayHeight": "5'9\"",
+    "weight": 200,
+    "playerAward": [
+     {
+      "season": 2020,
+      "award": {
+       "awardId": "mlb.award.122",
+       "awardName": "Gold Glove Award - LF"
+      }
+     },
+     {
+      "season": 2021,
+      "award": {
+       "awardId": "mlb.award.122",
+       "awardName": "Gold Glove Award - LF"
+      }
+     }
+    ],
+    "status": {
+     "playerStatusId": "ACTIVE",
+     "displayAbbreviation": "ACT"
+    },
+    "throwingHand": "RIGHT",
+    "battingSide": "RIGHT",
+    "active": true,
+    "suggestedHeadshot": {
+     "url": "https://s.yimg.com/iu/api/res/1.2/Oxb1WzAnLmUvFtDr5C3cAQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/xe/i/us/sp/v/mlb_cutout/players_l/03142026/10215.png"
+    },
+    "uniformNumber": "9",
+    "positions": [
+     {
+      "positionId": "RIGHT_FIELD",
+      "name": "Right Field",
+      "abbreviation": "RF",
+      "positionGroup": {
+       "positionGroupId": "OUTFIELDERS",
+       "displayName": "Outfielders"
+      }
+     },
+     {
+      "positionId": "DESIGNATED_HITTER",
+      "name": "Designated Hitter",
+      "abbreviation": "DH",
+      "positionGroup": {
+       "positionGroupId": "DESIGNATED_HITTERS",
+       "displayName": "Designated Hitters"
+      }
+     }
+    ],
+    "teamId": "mlb.t.1",
+    "team": {
+     "teamId": "mlb.t.1",
+     "displayName": "Baltimore",
+     "fullName": "Baltimore Orioles",
+     "alias": {
+      "url": "https://sports.yahoo.com/mlb/teams/baltimore/"
+     },
+     "teamLogo": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/qwrrOlX5YzxWEFeF4zHOmQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles.png"
+     },
+     "teamLogoWhite": {
+      "url": "https://s.yimg.com/iu/api/res/1.2/m3hBa.SWpt9z5QKpkFcGpQ--~B/YXBwaWQ9c2hhcmVkO2ZpPWZpbGw7cT03NTtoPTE2MDt3PTE2MA--/https://s.yimg.com/cv/apiv2/default/mlb/20190314/500x500/orioles_wbg.png"
+     },
+     "primaryColor": "df4601",
+     "secondaryColor": "000000"
+    },
+    "draftPosition": {
+     "draftPick": null,
+     "draftRound": 3,
+     "yearDrafted": 2013,
+     "draftTeam": {
+      "fullName": "Seattle Mariners",
+      "alias": {
+       "url": "https://sports.yahoo.com/mlb/teams/seattle/"
+      }
+     }
+    },
+    "playerSeasons": [
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2026,
+      "leagueSeason": {
+       "name": "2026"
+      }
+     },
+     {
+      "seasonPhase": "REGULAR_SEASON",
+      "season": 2025,
+      "leagueSeason": {
+       "name": "2025"
+      }
+     }
+    ],
+    "headerStatsBatting": [
+     {
+      "season": 2026,
+      "stats": [
+       {
+        "statId": "BATTING_AVERAGE",
+        "statType": {
+         "statId": "BATTING_AVERAGE",
+         "displayName": "Batting Avg",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "AVG",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": ".212"
+       },
+       {
+        "statId": "HOME_RUNS",
+        "statType": {
+         "statId": "HOME_RUNS",
+         "displayName": "Home Runs",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "HR",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "10"
+       }
+      ]
+     }
+    ],
+    "seasonStatsBatting": [
+     {
+      "season": 2024,
+      "stats": [
+       {
+        "statId": "BATTING_AVERAGE",
+        "statType": {
+         "statId": "BATTING_AVERAGE",
+         "displayName": "Batting Avg",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "AVG",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": ".241"
+       },
+       {
+        "statId": "HOME_RUNS",
+        "statType": {
+         "statId": "HOME_RUNS",
+         "displayName": "Home Runs",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "HR",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "31"
+       }
+      ]
+     },
+     {
+      "season": 2025,
+      "stats": [
+       {
+        "statId": "BATTING_AVERAGE",
+        "statType": {
+         "statId": "BATTING_AVERAGE",
+         "displayName": "Batting Avg",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "AVG",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": ".199"
+       },
+       {
+        "statId": "HOME_RUNS",
+        "statType": {
+         "statId": "HOME_RUNS",
+         "displayName": "Home Runs",
+         "sortOrder": "DESCENDING",
+         "abbreviation": "HR",
+         "statTypeGroup": {
+          "statTypeGroupId": "BATTING",
+          "displayName": "Batting"
+         }
+        },
+        "value": "9"
+       }
+      ]
+     }
+    ],
+    "headerStatsPitching": [],
+    "seasonStatsPitching": [],
+    "earnings": [
+     {
+      "amount": "545000.00",
+      "season": 2018,
+      "currencySymbol": "$"
+     },
+     {
+      "amount": "564000.00",
+      "season": 2019,
+      "currencySymbol": "$"
+     }
+    ],
+    "firstYear": 2018,
+    "lastYear": 2027,
+    "injury": {
+     "lastUpdated": null,
+     "reportDate": "2026-10-30-05:00",
+     "endDate": null,
+     "typeName": "60-day IL",
+     "description": "Shoulder",
+     "typeId": "IL60",
+     "typeAbbr": "IL60",
+     "startDate": "2026-10-30-05:00"
+    }
+   }
+  ]
+ },
+ "extensions": {}
+}

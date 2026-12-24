@@ -385,7 +385,7 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | col_name | type | description |
 |---|---|---|
 | `category` | String | Stat leader category. |
-| `stat` | String |  |
+| `stat` | String | Fox's title for the statistic the player leads, the longer counterpart to `stat_abbreviation`. |
 | `stat_abbreviation` | String | Fox's short label for the leader's stat (e.g., 'G', 'GAA', 'TOI/G'). |
 | `player` | String | Penalized player name. |
 | `value` | String | Leader stat numeric value. |
@@ -459,6 +459,8 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team` | String | Team name. |
 | `left_score_change` | Boolean |  |
 | `right_score_change` | Boolean |  |
+| `left_score` | Int64 | Running score of the left team (left_team) after the play. Fox sends it with scoring plays, so most other rows are null. The left team is the away team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score. |
+| `right_score` | Int64 | Running score of the right team (right_team) after the play. Fox sends it with scoring plays, so most other rows are null. The right team is the home team. A 0-0 score is null. In a shootout only goals carry it, and it stays at the tied score. |
 | `play_text` | String | Free-text description of the play as written in the play-by-play feed. |
 
 **Example**
@@ -666,11 +668,11 @@ A polars DataFrame (default), a pandas DataFrame when `return_as_pandas=True`, o
 | `team_id` | String | Unique team identifier. |
 | `position_group` | String | Position group name (e.g. Centers). |
 | `player` | String | Penalized player name. |
-| `pos` | String |  |
+| `pos` | String | Player's listed position, given as an abbreviation. |
 | `age` | String | Player age. |
 | `ht` | String | Hits (skaters). |
-| `wt` | String |  |
-| `college` | String |  |
+| `wt` | String | Player's listed weight in pounds, stored as text with a `lbs` suffix. |
+| `college` | String | Name of the college or university listed for the player. |
 | `athlete_id` | String | ESPN athlete identifier (echoed from arg). |
 
 **Example**

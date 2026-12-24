@@ -5,5 +5,11 @@ columns:
 - description: ''
   name: league
   type: character
+- description: ''
+  name: display_short
+  type: character
+- description: ''
+  name: name
+  type: character
 kind: dataframe
 schema: league_future_odds
