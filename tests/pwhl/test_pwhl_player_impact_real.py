@@ -205,6 +205,8 @@ def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
     events = adapt_pwhl_pbp(pbp)
     # The adapter provides its own calibrated PWHL probabilities. Replacing
     # both absent NHL geometry fields with zero silently destroys those levels.
-    assert events["xg"].sum() == pytest.approx(24.99813979606228)
+    # The xG model is fitted on the slice, so its total depends a little on the platform's solver:
+    # 24.9981 on Windows and 24.9920 on Linux CI, for 25 goals. Zeroed geometry reads far outside 1%.
+    assert events["xg"].sum() == pytest.approx(25, rel=0.01)
     with pytest.raises(ValueError, match="shot_angle, shot_distance"):
         pwhl_xg(events, model_dir=MODELS)
