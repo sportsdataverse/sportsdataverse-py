@@ -5,6 +5,7 @@
 - **CBS NFL scores:** returns, safeties, blocked kicks and unnamed tries count for the club that scored. 71 of 2,406
   games of 2018-26 now end with the right score. 17 still don't, where CBS left out scoring plays. (#1928)
 - **CBS NFL plays:** `statYardage` is ESPN's on sacks, interceptions and fumbled kick returns, plays listed without a
-  snap are typed from their sentence, and games that state where a play ended start it where it began. (#1928)
+  snap are typed from their sentence, and games that state where a play ended start it where it began. A play that
+  counted is no longer typed as a penalty because CBS lists the flag first (some 140 plays of 2020-26). (#1928)
 - **NFL extra points** that a penalty wiped out no longer count as tried or made, and a club's code is no longer read as
   a receiver. (#1928)

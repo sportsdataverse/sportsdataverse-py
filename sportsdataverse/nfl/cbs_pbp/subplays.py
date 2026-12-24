@@ -24,9 +24,12 @@ def _subplays(play: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The row's subplays; on a kickoff the kick, its return, a fumble, then a flag, which CBS can list in any order.
 
     In 2021-24 it lists some returns before the snap (401671727001496). A strip sack's stays first when it gained
-    yards: ESPN books the return there (401547475002660).
+    yards: ESPN books the return there (401547475002660). On a play that counted, a flag CBS lists first goes last:
+    ESPN types and measures the play (some 120 rows, mostly 2021, 2023 and 2024, such as 4016716712216).
     """
     listed = (play.get("subplays") or {}).get("subplay") or []
+    if not _NO_PLAY_RE.search(str(play.get("description") or "")):
+        listed = sorted(listed, key=lambda subplay: subplay.get("type") == "Penalty")
     if not any(subplay.get("type") == "Kickoff" for subplay in listed):
         stripped = any(subplay.get("type") == "Sack" for subplay in listed)
         if not listed or not str(listed[0].get("type")).endswith("Return"):
@@ -60,16 +63,16 @@ def _told_types(types: Sequence[str], text: str) -> Sequence[str]:
     CBS files some onside kicks, fakes and challenged plays with no subplay or only a ``Penalty`` one
     (4010307383464, 4010307662472), in 2021-23 some kicks with only their return (40132641350) or that and a flag
     (4013263941715), and in 2022-23 some touchbacks as ``Undefined`` (401547353662). Every one of the 61 such rows
-    without a flag in 605 games counted in the league's file, so a sentence that tells no foul isn't a wiped-out play.
+    without a flag in 605 games counted in the league's file, and so did a flagged one that isn't a "No Play" (seven
+    of 2021, mostly grounding throws such as 4013264381804).
     """
-    unflagged = not re.search(r"(?i)\bpenalty\b|\bno play\b", text)
     # a return can come before its kick (401326413259), and a foul no sentence tells before the snap (401547353662)
-    order = {"KickReturn": 1, "PuntReturn": 1, "Penalty": 2 if unflagged else 0}
+    order = {"KickReturn": 1, "PuntReturn": 1, "Penalty": 2}
     named = (t for t in types if t not in ("", "Undefined", "Touchback"))
     listed = sorted(named, key=lambda t: order.get(t, 0))
     returns = {"KickReturn", "PuntReturn"}
     returned = bool(returns & set(listed)) and set(listed) <= returns | {"Penalty"}
-    if returned or (unflagged and set(listed) <= {"Penalty"}):
+    if returned or (set(listed) <= {"Penalty"} and not re.search(r"(?i)\bno play\b", text)):
         return next((told for pattern, told in _TOLD_TYPES if pattern.search(text)), listed)
     return listed
 
@@ -128,6 +131,7 @@ def _espn_type_id(types: Sequence[str], score_type: str | None, poss_changed: bo
 
 
 _TOLD_SACK_RE = re.compile(r"\bsacked\b.*? for (-?\d+) yards?\b", re.S)
+_TOLD_GAIN_RE = re.compile(r" for (-?\d+) yards?\b")
 _TOLD_RETURN_RE = re.compile(r"\b(?:kicks|punts) (?:onside )?-?\d+ yards?\b.*? for (-?\d+) yards?\b", re.S)
 
 
@@ -171,6 +175,10 @@ def _stat_yardage(
     feeds the ``downs_turnover`` test and the ``qb_epa`` re-spot.
     """
     first = types[0] if types else ""
+    if set(types) <= {"Penalty"} and not _NO_PLAY_RE.search(text):
+        told = _told_yardage(_TOLD_GAIN_RE, text)  # no subplay has the play's yards (401128079001968)
+        if told or not re.search(r"(?i)\bpenalty\b", text):
+            return told
     head = _int(_subplay_body(subplays[0]).get("yards_on_play")) if subplays else 0
     if first in ("Kickoff", "Punt"):
         returned = 0

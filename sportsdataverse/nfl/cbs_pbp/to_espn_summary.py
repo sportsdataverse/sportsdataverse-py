@@ -323,6 +323,8 @@ def _kickoff_to_endzone(text: str, kicker_abbrs: frozenset) -> Optional[int]:
     per-game or per-era rule is wrong on the other half. The GSIS text states the spot
     unambiguously and in every era, so a kickoff reads it instead of guessing.
     """
+    if re.search(r"\bkicks\b[^.]*?\bfrom 50\b", text or ""):
+        return 50
     match = _KICKOFF_FROM_RE.search(text or "")
     if not match:
         return None
@@ -512,8 +514,8 @@ def _drive_teams(
     # a row with no club names club 0, which is never "the other one"
     clubs = sorted({str(p.get("team_in_possession") or "0") for p in plays} - {"0"})
     for play in plays:
-        subplays = _subplays(play)
-        types = [str(s.get("type") or "") for s in subplays]
+        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
+        types = list(_told_types([str(s.get("type") or "") for s in _subplays(play)], text))
         if str(play.get("drive_id") or "0") == "0":
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         # a kickoff that a flag wiped out is typed as the penalty alone
