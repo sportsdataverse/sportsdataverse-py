@@ -13,9 +13,10 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 | [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 43 | none |
 | [MLB Stats API](#mlb-stats-api) | `statsapi.mlb.com` | 80 | none |
 | [Baseball Savant (Statcast)](#baseball-savant-statcast) | `baseballsavant.mlb.com` | 43 | none |
-| [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 1 | none |
+| [Chadwick Baseball Bureau register](#chadwick-baseball-bureau-register) | `github.com` | 4 | none |
+| [Retrosheet](#retrosheet) | `www.retrosheet.org` | 23 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 23 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 113 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 139 | — |
 
 ## ESPN {#espn}
 
@@ -53,7 +54,13 @@ description: "sdv-py MLB: endpoint references, dataset loaders and parsers for M
 
 | Reference | Functions |
 |---|---:|
-| [Hand-written wrappers](reference/additional/chadwick-baseball-bureau-register) | 1 |
+| [Hand-written wrappers](reference/additional/chadwick-baseball-bureau-register) | 4 |
+
+## Retrosheet {#retrosheet}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/retrosheet) | 23 |
 
 ## Fox Sports API {#fox-sports-api}
 

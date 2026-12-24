@@ -8,9 +8,10 @@ dispatch registration.
 
 Fox is **last** in both failover orders (``...sources.dispatch.SOURCE_ORDER``). Its value is
 that it shares an upstream with neither GSIS nor ESPN, plus a closing line; its cost is that
-its play text is a Stats-Perform grammar, not GSIS, so most player-name columns degrade
-(:data:`...contract.KNOWN_LOSSY`). **Team-level fidelity is the bar** -- game state, EP, EPA,
-WP, drives and the team box -- not player attribution.
+its play text is a Stats-Perform grammar, not GSIS, so player-name columns can degrade
+(:data:`...contract.KNOWN_LOSSY`); the NFL adapter rewrites it in the league's wording
+(``nfl.vendor_wording``). **Team-level fidelity is the bar** -- game state, EP, EPA, WP,
+drives and the team box.
 
 What this module owns, and why each piece is not optional:
 
@@ -51,8 +52,7 @@ Documented divergences from a real ESPN summary:
 * **No ESPN or GSIS play ids.** ``modalPlay.play.id`` is Fox's own 1..N numbering, so the
   emitted id is ``{espn_event_id}{fox play id:04d}``: stable, unique and increasing, joining
   nothing ESPN-sourced. Parity has to join on game state.
-* **No air yards / YAC**, so ``cp`` / ``cpoe`` are null, and the play text is a different
-  grammar, so rusher / receiver / sacker / returner names are mostly null.
+* **No air yards / YAC**, so ``cp`` / ``cpoe`` are null.
 * ``boxscore`` is empty: ESPN's box is the only source of ESPN athlete ids.
 * **Coverage floors**: NFL play-by-play from the **2024** season, CFB **2022** full (2021
   early-season only), and **zero** FCS-hosted games in any era. Fox answers HTTP 200 with **no

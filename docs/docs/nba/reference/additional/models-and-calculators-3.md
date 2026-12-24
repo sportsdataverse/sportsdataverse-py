@@ -1,10 +1,64 @@
 ---
-title: "NBA — additional Python functions — Models and calculators: nba_four–nba_predict"
-sidebar_label: "Models and calculators: nba_four–nba_predict"
+title: "NBA — additional Python functions — Models and calculators: nba_expected–nba_predict"
+sidebar_label: "Models and calculators: nba_expected–nba_predict"
 sidebar_position: 15
-description: "NBA — additional Python functions — Models and calculators: nba_four–nba_predict — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — Models and calculators: nba_expected–nba_predict — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — Models and calculators: nba_four–nba_predict
+# NBA — additional Python functions — Models and calculators: nba_expected–nba_predict
+
+### nba_expected_turnovers {#nba_expected_turnovers}
+
+`nba_expected_turnovers(season: 'str', *, league_id: 'str' = '00', base: 'Optional[pl.DataFrame]' = None, player_mix: 'Optional[pl.DataFrame]' = None, return_as_pandas: 'bool' = False) -> 'Union[pl.DataFrame, pd.DataFrame]'`
+
+Expected TOV + residual ball-security skill from Synergy play-type mix.
+
+`lg_to_rate_t` = poss-weighted league mean of `turnover_freq` for play
+type `t`; `expected_tov = scale · Σ_t poss_t · lg_to_rate_t`;
+`ball_security_skill = 100·(expected_tov − tov)/poss` (fewer turnovers
+than expected ⇒ positive skill -- sign flipped vs. the foul-drawing model).
+
+`scale = Σ actual tov / Σ raw type-mix estimate` is derived from the
+fetched season itself (covers players below Synergy's per-type
+classification threshold) so `Σ expected_tov ≡ Σ tov` holds exactly.
+Swapping each player's own `turnover_freq` in for the league rate
+reconstructs their real season TOV almost exactly (slope ~1.03, Spearman
+~0.97 on the 2023-24 oracle corpus) -- confirming the column semantics are
+correct. The *expected* (league-rate) version necessarily explains less
+variance than *actual* (turnover-avoidance is a more individual,
+less play-type-bound skill than foul-drawing), so its calibration slope
+runs lower than model (3)'s -- see the oracle gate for the observed floor.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `season` | `str` |  | Season string, e.g. `"2023-24"`. |
+| `league_id` | `str` | `'00'` | `"00"` NBA (default), `"10"` WNBA, `"20"` G-League. |
+| `base` | `Optional[DataFrame]` | `None` | Injected `nba_stats_leaguedashplayerstats` (`Base` measure) frame: `player_id`, `tov`, `poss` (bypasses the live fetch). |
+| `player_mix` | `Optional[DataFrame]` | `None` | Injected Synergy player-level offensive mix: `player_id`, `play_type`, `poss`, `turnover_freq`. |
+| `return_as_pandas` | `bool` | `False` | Return a pandas DataFrame instead of polars. |
+
+**Returns**
+
+One row per player: `player_id` (Int64), `poss`/`tov`/ `expected_tov`/`ball_security_skill` (Float64). Zero-row frame with this schema when the inputs are empty (sparse-coverage leagues never raise).
+
+No returns table is published for this function: no capture: it reads stats.nba.com, which answers HTTP 403 to the datacenter IP the docs are built on; the function works from a residential IP.
+
+**Example**
+
+```python
+from sportsdataverse.nba import nba_expected_turnovers
+t = nba_expected_turnovers("2023-24")
+print(t.sort("ball_security_skill", descending=True).head(10))
+
+# Injected offline (oracle / test) path
+
+t = nba_expected_turnovers("2023-24", base=base_df, player_mix=mix_df)
+
+# Pipeline next step
+
+t.filter(pl.col("poss") >= 200).sort("ball_security_skill", descending=True)
+```
 
 ### nba_four_factor_rapm {#nba_four_factor_rapm}
 

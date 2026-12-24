@@ -632,14 +632,32 @@ _DESC_INHERITS: dict[str, tuple[str, frozenset[str]]] = {
     "college_baseball/espn_college_baseball_player_box": ("espn_mlb_player_box", frozenset()),
 }
 
+# A function that returns another function's tables as named frames: ``league/schema`` -> ``{section: schema}``.
+# Each section reads the columns described once under the function that returns it alone.
+_RETROSHEET_TABLES = ("games", "players", "team_stats", "batting", "pitching", "fielding", "plays")
+_DESC_SECTIONS: dict[str, dict[str, str]] = {
+    "mlb/load_mlb_retrosheet_subset": {s: f"load_mlb_retrosheet_{s}" for s in _RETROSHEET_TABLES},
+    "mlb/load_mlb_retrosheet_wpbl": {
+        **{
+            s: f"load_mlb_retrosheet_{s}"
+            for s in (*_RETROSHEET_TABLES, "ballparks", "people", "coaches", "ejections", "teams", "events")
+        },
+        "schedule": "load_mlb_retrosheet_schedules",
+    },
+}
+
 
 def _manual_col_desc(schema: str | None, col: str, league: str | None = None) -> str:
     """Hand-curated description for ``col``: the league's own ``schema/league`` key, then schema-keyed,
     then each schema up its :data:`_DESC_INHERITS` chain (league-scoped), then the league-wide ``*/league`` key
+    (a ``section.col`` of a :data:`_DESC_SECTIONS` function reads the function that returns the section alone)
     (names a provider uses in its own sense across its tables), then ``_global``."""
     if not col:
         return ""
     d = _manual_col_descs()
+    section, _, name = col.partition(".")
+    if name and (source := _DESC_SECTIONS.get(f"{league}/{schema}", {}).get(section)):
+        return (d.get(schema or "") or {}).get(col) or (d.get(source) or {}).get(name, "") or ""
     for _ in range(len(_DESC_INHERITS) + 1):  # bounded: a cyclic entry cannot hang the build
         if not schema:
             break
@@ -1843,7 +1861,7 @@ def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict) -
 # loaders are generated; season-less loaders + module helpers that the loader template
 # can't express are preserved hand-written in {league}_loaders_extra.py residuals
 # (cfb: load_cfb_betting_lines + get_cfb_teams; nhl: nhl_teams).
-_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nhl", "pwhl", "wbb", "wnba"}
+_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nhl", "pwhl", "soccer", "wbb", "wnba"}
 
 
 def _render_loaders_all() -> dict[str, str]:
@@ -2903,6 +2921,11 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
         lines.append(f"# Hand-written modules homed directly at ``sportsdataverse.{group}``.")
         for module in handwritten:
             lines.append(f"from sportsdataverse.{group}.{module} import *  # noqa: F401,F403")
+        lines.append("")
+    if group in _GENERATED_LOADER_LEAGUES:
+        # The exact line ``build_loaders_live`` looks for, so it finds its import already here.
+        lines.append(f"# Generated release loaders of ``sportsdataverse.{group}``.")
+        lines.append(f"from sportsdataverse.{group}.{group}_loaders import *")
         lines.append("")
     lines.append(f"# Sub-league packages — imported so ``sportsdataverse.{group}.<leaf>`` is reachable")
     lines.append("# as an attribute on this container module (0.0.65+).")
@@ -4173,6 +4196,10 @@ def _autodoc_names(league: str | None, corpus: str) -> list[str]:
     return sorted(out)
 
 
+#: A docstring's own column table at the end of its Returns, which the docs replace with the schema's.
+_RETURNS_TABLE_RE = re.compile(r"\s*\| *col_name *\| *type *\|.*\|\s*\Z", re.DOTALL)
+
+
 def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
     """``[{family, functions:[{name, signature, short, long, params, returns, example}]}]``.
 
@@ -4220,6 +4247,8 @@ def _autodoc_groups(league: str | None, names: list[str]) -> list[dict]:
             c["description"] = column_description(c, league, section, getattr(obj, "__sdv_base__", n))
             c["name"] = raw_name.replace("|", "\\|")
             c["type"] = _doc_dtype(c.get("type", "")).replace("|", "\\|")
+        if return_columns or return_frames:
+            view["returns"] = _RETURNS_TABLE_RE.sub("", view["returns"])
         by_family.setdefault(_autodoc_family(n, highlighted, module=getattr(obj, "__module__", "")), []).append(
             {
                 "name": n,

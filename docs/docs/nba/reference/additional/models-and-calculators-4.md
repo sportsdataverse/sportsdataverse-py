@@ -554,7 +554,7 @@ the offense. Join it to the player box on `game_id`, `athlete_id` and `team_id`.
 
 **Returns**
 
-One row per game, player and team (an empty frame with these columns when there is none): |col_name |type |description | |:----------|:-------|:------------------------------------------------------------------------| |game_id |Int32 |ESPN game id. | |athlete_id |Int32 |ESPN athlete id. | |team_id |Int32 |ESPN team id of the player's team. | |sc_fga |Int64 |Second-chance field-goal attempts the player took. | |sc_fgm |Int64 |Second-chance field goals the player made. | |sc_fg3a |Int64 |Second-chance three-point attempts the player took. | |sc_fg3m |Int64 |Second-chance threes the player made. | |sc_fta |Int64 |Second-chance free-throw attempts the player took. | |sc_ftm |Int64 |Second-chance free throws the player made. | |sc_fg_pts |Int64 |`2 * sc_fgm + sc_fg3m`. | |sc_ft_pts |Int64 |`sc_ftm`. | |sc_pts |Int64 |`sc_fg_pts + sc_ft_pts`. | |sc_ast |Int64 |Assists on second-chance field goals, credited to the passer. | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` (null without an attempt). |
+One row per game, player and team (an empty frame with these columns when there is none):
 
 | col_name | type | description |
 |---|---|---|
@@ -608,7 +608,7 @@ UserWarning.
 
 **Returns**
 
-One row per `(season, season_type, athlete_id, team_id)` (an empty frame with these columns when there is none): |col_name |type |description | |:---------------|:-------|:------------------------------------------------------------------------| |season |Int64 |Season. | |season_type |Int64 |ESPN season type (2 regular season, 3 postseason). | |athlete_id |Int32 |ESPN athlete id. | |team_id |Int32 |ESPN team id. | |games |Int64 |Games with a box row. | |sc_fga |Int64 |The season's sum of `player_second_chance_box`'s `sc_fga` (every count likewise, through `sc_ast`). | |sc_fg_pct |Float64 |`sc_fgm / sc_fga` over the season. | |sc_pts_per_game |Float64 |`sc_pts / games`. |
+One row per `(season, season_type, athlete_id, team_id)` (an empty frame with these columns when there is none):
 
 | col_name | type | description |
 |---|---|---|

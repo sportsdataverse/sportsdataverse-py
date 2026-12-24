@@ -1,5 +1,5 @@
 {
-  "total": 109,
+  "total": 110,
   "sports": [
     {
       "label": "Football",
@@ -440,6 +440,11 @@
           "href": "https://github.com/chadwickbureau/register"
         },
         {
+          "key": "retrosheet",
+          "label": "Retrosheet",
+          "href": "https://www.retrosheet.org"
+        },
+        {
           "key": "fox",
           "label": "Fox Sports API",
           "href": "https://api.foxsports.com"
@@ -454,6 +459,11 @@
           "label": "ESPN",
           "href": "https://www.espn.com",
           "featured": true
+        },
+        {
+          "key": "sdv_releases",
+          "label": "sportsdataverse-data releases",
+          "href": "https://github.com/sportsdataverse/sportsdataverse-data"
         },
         {
           "key": "asa",

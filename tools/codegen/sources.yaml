@@ -519,6 +519,15 @@ providers:
     modules:
       - sportsdataverse.mlb.mlb_people_register
 
+  retrosheet:
+    label: Retrosheet
+    home: https://www.retrosheet.org
+    auth: none
+    modules:
+      - sportsdataverse.mlb.mlb_retrosheet
+      - sportsdataverse.mlb.mlb_retrosheet_files
+      - sportsdataverse.mlb.mlb_retrosheet_runtime
+
   nhl_api_web:
     label: NHL Web API
     featured: true

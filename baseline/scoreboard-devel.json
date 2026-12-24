@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1235,
+      "value": 1240,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1192,
+      "value": 1196,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -1023,6 +1023,9 @@
       "sportsdataverse/mlb/mlb_pitching_constants.py",
       "sportsdataverse/mlb/mlb_player_stats.py",
       "sportsdataverse/mlb/mlb_prop_projection.py",
+      "sportsdataverse/mlb/mlb_retrosheet.py",
+      "sportsdataverse/mlb/mlb_retrosheet_files.py",
+      "sportsdataverse/mlb/mlb_retrosheet_runtime.py",
       "sportsdataverse/mlb/mlb_run_expectancy.py",
       "sportsdataverse/mlb/mlb_run_values.py",
       "sportsdataverse/mlb/mlb_schedule.py",
@@ -1253,6 +1256,7 @@
       "sportsdataverse/nfl/shield_pbp/to_espn_summary.py",
       "sportsdataverse/nfl/sleeper_parsers.py",
       "sportsdataverse/nfl/utils_date.py",
+      "sportsdataverse/nfl/vendor_wording.py",
       "sportsdataverse/nfl/yahoo_pbp/__init__.py",
       "sportsdataverse/nfl/yahoo_pbp/fetch.py",
       "sportsdataverse/nfl/yahoo_pbp/to_espn_summary.py",
@@ -1607,6 +1611,7 @@
       "sportsdataverse/wnba/wnba_win_prob.py",
       "sportsdataverse/yahoo_snapshots.py",
       "tools/benchmark_import.py",
+      "tools/build_soccer_world_cup.py",
       "tools/codegen/autodoc.py",
       "tools/codegen/build_docs_index.py",
       "tools/codegen/call_timeout.py",
@@ -1640,7 +1645,7 @@
       "tools/validation/oracles.py",
       "tools/validation/registry.py"
     ],
-    "mypy_provenance": "Protect all 1,235 explicit mypy targets, including 1,192 handwritten library modules.",
+    "mypy_provenance": "Protect all 1,240 explicit mypy targets, including 1,196 handwritten library modules.",
     "ratchet_provenance": {
       "commit": "667e9847f55",
       "metrics": [

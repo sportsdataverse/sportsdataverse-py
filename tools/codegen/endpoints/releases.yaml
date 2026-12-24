@@ -4362,3 +4362,56 @@ loaders:
     team id (team_id_source espn on every row), mapped from USCHO''s team slug by sdv-reference-data''s curated/ncaa_hockey_espn_teams.csv; usually the school id, but some newer programs have one id per
     gender (LIU: women 2341, men 110133). season is the ENDING year (2026 = the 2025-26 season); seasons 1999-2027 (1999 and 2000, before the 2001 start of the NCAA women''s championship, are the top level
     the builder treats as D-I), and 2021 (2020-21) holds only the 30 teams USCHO''s standings list that season.'
+- fn: load_soccer_world_cup_matches
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/matches.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every men''s World Cup match, 1930 to 2026 (1,068), one row per match with ESPN''s game_id and team ids, half-time, 90-minute and final scores, shootouts, stage and stadium.
+    From openfootball (CC0); nothing but the ids comes from ESPN.'
+- fn: load_soccer_world_cup_goals
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/goals.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every goal in play at the men''s World Cup, 1930 to 2026 (3,028), with the official minute, scorer, penalty and own-goal flags. Shootout kicks are in load_soccer_world_cup_shootouts.
+    From openfootball (CC0).'
+- fn: load_soccer_world_cup_lineups
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/lineups.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every player who took the field at the men''s World Cup, 1930 to 2026, with the minutes they came on and went off. Known gaps in the source: 10 South Korea starters against
+    Turkey in 1954, and no row for Pierre Littbarski against Colombia in 1990; about a third of 1994 substitution minutes run a minute or two low. From openfootball (CC0).'
+- fn: load_soccer_world_cup_bookings
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/bookings.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every card at the men''s World Cup, 1930 to 2026, one row per card. Known gap in the source: Josip Šimunić (Croatia v Australia, 2006) has one yellow, not his three
+    and the dismissal. From openfootball (CC0).'
+- fn: load_soccer_world_cup_shootouts
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/shootouts.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every penalty shootout kick at the men''s World Cup, 1982 to 2026, in order, with the running score. From openfootball (CC0).'
+- fn: load_soccer_world_cup_referees
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/referees.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: the officials of every men''s World Cup match, 1930 to 2026 (one per match in 2026). From openfootball (CC0).'
+- fn: load_soccer_world_cup_squads
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/squads.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: every men''s World Cup squad and head coach, 1930 to 2026, with shirt number, position, birth date, club and caps where the source has them. Two North Korea players of
+    2010 share the name PAK Nam Chol: tell them apart by shirt_number. From openfootball (CC0).'
+- fn: load_soccer_world_cup_stadiums
+  league: soccer
+  base: sdv_releases
+  url: soccer_world_cup/stadiums.parquet
+  tag: soccer_world_cup
+  notes: 'One season-less file: the stadiums of every men''s World Cup, 1930 to 2026, one row per stadium and tournament, with capacity and coordinates from 2014 on. From openfootball (CC0).'

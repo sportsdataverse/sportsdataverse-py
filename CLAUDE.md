@@ -1413,7 +1413,10 @@ generated table in `docs/docs/intro.md`.
 Providers beyond ESPN and the release loaders: NFL.com Shield (`nfl_api`), NFL Pro
 (`nflpro`), Sleeper (`sleeper`), PFF Developer (`pff_api`) and PFF Premium
 (LEGACY), MLB Stats API (`mlb_api`), Baseball Savant (`mlb_statcast`) and the Chadwick
-Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk), the four
+Baseball Bureau register (`chadwick_register`, the baseball person-id crosswalk, plus its names, countries and links),
+Retrosheet (`retrosheet`, `load_mlb_retrosheet_*`: every data file set but its daily player, manager and umpire
+logs; 1876-1894 have no box scores or plays, only game logs; its notice goes on anything built from it; never
+fetch its `/boxesetc/` or `/gamelogs/` pages, which robots.txt closes), the four
 NHL APIs (`nhl_api_web`, `nhl_edge`, `nhl_stats_rest`, `nhl_records`), `nba_stats` /
 `wnba_stats` / `nbagl_stats`, `kenpom`, `torvik`, `bart_wbb`, Her Hoop Stats, Basketball-Reference, the official NBA and WNBA injury reports (`nba_official`, `wnba_official`), NBA.com Inside the Game blueprint reports (`nba_inside_the_game`),
 RealGM, public model datasets (DARKO / EPM / LEBRON), On3 and 247Sports (`on3`,
@@ -1422,7 +1425,8 @@ event data, the reep football id register (`reep`, the bundled ESPN soccer team-
 (`transfermarkt_datasets`: clubs, players, market values, transfers; snapshot to 2026-07-06, read from the
 `soccer_transfermarkt` release mirror with the original files as fallback, plus bundled ESPN team and athlete
 bridges to Transfermarkt ids), Football-Data.co.uk (`football_data`), OpenLigaDB (`openligadb`),
-TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
+openfootball's World Cup files (CC0, read from the `soccer_world_cup` release that `tools/build_soccer_world_cup.py`
+builds), TheSportsDB (`thesportsdb`), `euroleague`, SIHF (`sihf`), Jolpica (`f1`), the venue weather sources (Iowa Environmental
 Mesonet `iem`, NOAA's `ncei_ghcnh` station list, ERA5 reanalysis `arco_era5`), the PGA TOUR
 GraphQL API (`pgatour`), the Premier Lacrosse League stats API (`pll`), the leagues' own feeds (NASCAR `nascar`,
 IndyCar `indycar`, MotoGP `motogp`, UFC `ufc`, World Rugby `world_rugby`, NRL `nrl`, AFL `afl`, FIVB `fivb`, NCAA.com `ncaa_gql`,

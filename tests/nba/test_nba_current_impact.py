@@ -20,6 +20,7 @@ from sportsdataverse.nba.nba_current_impact import (
     CURRENT_IMPACT_SCHEMA,
     CurrentImpactFilter,
     CurrentImpactParams,
+    center_current_impact,
     current_impact_prior,
     nba_current_impact,
     run_current_impact,
@@ -324,3 +325,74 @@ def test_the_net_sd_subtracts_the_covariance() -> None:
     """``current_impact = o + d`` and the state's defense has the RAPM sign, so var(net) = vo + vd - 2 cov."""
     assert _sds(1e-4, 1e-4, 0.5e-4) == pytest.approx((1.0, 1.0, 1.0))
     assert _sds(1e-4, 1e-4, -0.5e-4)[2] == pytest.approx(3.0**0.5)
+
+
+# --- center_current_impact: where zero is ---
+
+_RATED = ["o_current_impact", "d_current_impact"]
+_OPENING = dt.date(2014, 10, 28)  # 2014-15's first game day in the fixture
+
+
+@pytest.fixture(scope="module")
+def two_dates(poss, priors) -> pl.DataFrame:
+    return nba_current_impact(poss, priors, [_OPENING, _ASOF])
+
+
+def _average_lineup(ratings: pl.DataFrame, poss: pl.DataFrame, day: dt.date) -> tuple[float, float]:
+    """The mean offense / defense lineup sum over the possessions before ``day``, read possession by possession."""
+    on = ratings.filter(pl.col("as_of") == day)
+    before = poss.filter(pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date() < day)
+    out = []
+    for side in ("off", "def"):
+        col = dict(zip(on["player_id"].to_list(), on[f"{side[0]}_current_impact"].to_list(), strict=True))
+        lineups = before.select(f"{side}_player_{i}" for i in range(1, 6)).drop_nulls().rows()
+        out.append(float(np.mean([sum(col[p] for p in five) for five in lineups])))
+    return out[0], out[1]
+
+
+def test_centering_makes_the_average_lineup_zero_on_each_date(two_dates, poss) -> None:
+    """The fixture spans under 365 days, so the window is every game before the date. Uncentered on 2014-11-05
+    the average lineup sums to well over 0.5 per 100 on a side; centered, both sides are 0, opening night too."""
+    centered = center_current_impact(two_dates, poss)
+    assert max(abs(v) for v in _average_lineup(two_dates, poss, _ASOF)) > 0.5
+    for day in (_OPENING, _ASOF):
+        assert _average_lineup(centered, poss, day) == pytest.approx((0.0, 0.0), abs=1e-9)
+
+
+def test_centering_moves_every_player_on_a_date_alike(two_dates, poss) -> None:
+    centered = center_current_impact(two_dates, poss)
+    assert centered.columns == two_dates.columns
+    keep = [c for c in two_dates.columns if c not in (*_RATED, "current_impact", "o_prior", "d_prior")]
+    assert centered.select(keep).equals(two_dates.select(keep))
+    gap = two_dates.select("as_of", *[pl.col(c) - centered[c] for c in (*_RATED, "o_prior", "d_prior")])
+    spread = gap.group_by("as_of").agg(pl.exclude("as_of").max() - pl.exclude("as_of").min())
+    assert spread.drop("as_of").to_numpy().max() < 1e-12
+    one = gap.filter(pl.col("as_of") == _ASOF).row(0, named=True)
+    assert one["o_current_impact"] == pytest.approx(one["o_prior"], abs=1e-12)  # the deviation is untouched
+    assert one["d_current_impact"] == pytest.approx(one["d_prior"], abs=1e-12)
+    net = centered["o_current_impact"] + centered["d_current_impact"]
+    assert (centered["current_impact"] - net).abs().max() < 1e-12
+
+
+def test_centering_reads_only_games_before_the_date(two_dates, poss) -> None:
+    """The opening-night rows are the same with that night's and later games in the input or out of it."""
+    day = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
+    opening = two_dates.filter(pl.col("as_of") == _OPENING)
+    assert poss.filter(day == _OPENING).height > 0  # so an inclusive cut would show
+    assert center_current_impact(opening, poss).equals(center_current_impact(opening, poss.filter(day < _OPENING)))
+
+
+def test_centering_reads_only_the_window(two_dates, poss) -> None:
+    """8 days before 2014-11-05 is this season's games alone, and a window with no games raises."""
+    day = pl.col("game_date").cast(pl.Utf8).str.slice(0, 10).str.to_date()
+    now = two_dates.filter(pl.col("as_of") == _ASOF)
+    short = center_current_impact(now, poss, window_days=8)
+    assert short.equals(center_current_impact(now, poss.filter(day >= _OPENING)))
+    assert not short.equals(center_current_impact(now, poss))
+    with pytest.raises(ValueError, match="2014-10-28 in the 30 days before it"):
+        center_current_impact(two_dates, poss, window_days=30)
+
+
+def test_centering_returns_pandas_on_request(two_dates, poss) -> None:
+    out = center_current_impact(two_dates, poss, return_as_pandas=True)
+    assert list(out.columns) == two_dates.columns and len(out) == two_dates.height

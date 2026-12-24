@@ -424,8 +424,9 @@ interval that set it (a penalty that expired with no event).
 
 Shift-chart id lists do not distinguish position: `home_goalie`/`away_goalie` come
 from the overlapping `scored` events' `home_goalie_id`/`away_goalie_id` (the modal
-value in the interval, or the carried one) and are removed from `home_ids`/`away_ids`.
-A null goalie leaves the id list as it is.
+value in the interval, or the carried one, or the one goalie the chart has on that side).
+No goalie the game's events name stays in `home_ids`/`away_ids`. The NHL play-by-play's own
+line-change rows (`event_type` `CHANGE`) are not read as events.
 
 **Parameters**
 
@@ -843,7 +844,7 @@ realized-goal rate (concurrent sanity rating) via
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons return a zero-row frame with the documented schema. |col_name |type | |:----------|:------| |season |Int64 | |team |String | |adj_xgf |Float64| |adj_xga |Float64| |adj_xg_net |Float64| |adj_gf |Float64| |adj_ga |Float64| |games |Int64 | |off_rank |Int64 | |def_rank |Int64 | |net_rank |Int64 | |net_z |Float64|
+A polars (or pandas) DataFrame, one row per (season, team). Empty input seasons return a zero-row frame with the documented schema.
 
 | col_name | type | description |
 |---|---|---|
@@ -919,7 +920,7 @@ on its own, as a per-season `nhl_team_ratings(season, ...)` call is.
 
 **Returns**
 
-A polars (or pandas) DataFrame, one row per (season, as_of_date, team), ordered by season, then as_of_date, then team. No rated date returns a zero-row frame with this schema. |col_name |type | |:----------|:------| |season |Int64 | |as_of_date |Date | |team |String | |adj_xgf |Float64| |adj_xga |Float64| |adj_xg_net |Float64| |adj_gf |Float64| |adj_ga |Float64| |games |Int64 | |off_rank |Int64 | |def_rank |Int64 | |net_rank |Int64 | |net_z |Float64|
+A polars (or pandas) DataFrame, one row per (season, as_of_date, team), ordered by season, then as_of_date, then team. No rated date returns a zero-row frame with this schema.
 
 | col_name | type | description |
 |---|---|---|
