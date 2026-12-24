@@ -30,7 +30,7 @@ def test_provider_regressions_follow_inputs_and_callers():
     assert selected_tests(["tests/fixtures/bb_coach_seasons/ncaa_tree/mbb/rosters/html/2018/110938.html"]) == NCAA
     assert selected_tests(["tests/football/test_box_column_reads.py"]) == FOOTBALL
     assert selected_tests(["sportsdataverse/scrape/espn/persist.py"]) == NCAA + ARCHIVE
-    assert selected_tests(["tests/fixtures/pwhl_player_impact/coord_fit_2025_slice.json"]) == PWHL
+    assert selected_tests(["tests/fixtures/pwhl_player_impact/play_by_play_2025_slice.parquet"]) == PWHL
     assert selected_tests(["sportsdataverse/pwhl/_impact_contract.py"]) == PWHL
     for tool, test in TOOL_TESTS.items():
         assert selected_tests([tool, test]) == (test,)

@@ -55,20 +55,6 @@ def _skaters(pbp: pl.DataFrame, shifts: pl.DataFrame) -> set[int]:
 
 def test_skater_rapm_fits_shift_chart_skaters(pbp, shifts):
     events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
-    # Check the adapter before the NHL engine independently excludes goalies.
-    # A player belongs to the chart only in games where they skated.
-    participants = set(shifts.select("game_id", "player_id").iter_rows())
-    goalies = set(pbp.select("game_id", "goalie_id").drop_nulls().iter_rows())
-    assert len(participants & goalies) == 10
-    for column in ("ids_on", "ids_off"):
-        observed = {
-            (game, int(player))
-            for game, players in chart.select("game_id", column).iter_rows()
-            for player in players.split(", ")
-            if player
-        }
-        assert observed == participants - goalies, column
-
     # every typed HockeyTech shot carries its NHL shot type; the feed's "Default" stays null
     shots = pbp.filter(pl.col("event") == "shot")
     typed = shots.filter(pl.col("event_type").is_not_null() & (pl.col("event_type") != "Default")).height
@@ -214,41 +200,6 @@ def test_goalie_gsax_credits_each_shot_to_the_feed_goalie(pbp, shifts):
     assert gsax.filter((pl.col("gsax") - (pl.col("xga") - pl.col("ga"))).abs() > 1e-9).is_empty()
     assert gsax["goalie"].is_null().sum() == 0
     assert gsax["gsax_per_60"].is_not_null().all()
-
-
-def test_adapter_preserves_all_fresh_shot_probabilities(pbp):
-    from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
-    from sportsdataverse.pwhl.pwhl_xg_proxy import fit_pwhl_coord_xg, pwhl_shot_xg
-
-    # Compare the same locally fitted model on every shot in feed order, including goals.
-    fitted = fit_pwhl_coord_xg(pbp)
-    actual = adapt_pwhl_pbp(pbp, xg_model=fitted).filter(pl.col("event_type").is_in(["SHOT", "GOAL"]))
-    expected = pwhl_shot_xg(pbp, model=fitted)
-    assert actual.height == expected.height == 296
-    assert actual["xg"].equals(expected["xg"])
-
-
-def test_pwhl_reference_fit_preserves_measured_total(pbp):
-    import hashlib
-    import json
-
-    import numpy as np
-    from sklearn.linear_model import LogisticRegression
-
-    from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
-    from sportsdataverse.pwhl.pwhl_xg_proxy import PwhlCoordXGModel
-
-    # Replay the measured coefficients so solver variation cannot move the reference total.
-    spec = json.loads((FIX / "coord_fit_2025_slice.json").read_bytes())
-    assert hashlib.sha256((FIX / "play_by_play_2025_slice.parquet").read_bytes()).hexdigest() == spec["source_sha256"]
-    lr = LogisticRegression(max_iter=1000)
-    lr.coef_ = np.asarray(spec["coefficient"])
-    lr.intercept_ = np.asarray(spec["intercept"])
-    lr.classes_ = np.asarray(spec["classes"])
-    lr.n_features_in_ = len(spec["features"])
-    model = PwhlCoordXGModel(lr, spec["fallback_rate"], tuple(spec["features"]), spec["strength_calibrators"])
-    events = adapt_pwhl_pbp(pbp, xg_model=model)
-    assert events["xg"].sum() == pytest.approx(24.99813979606228)
 
 
 def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):

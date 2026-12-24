@@ -36,12 +36,3 @@ its coordinate logistic (under 200 it falls back to a constant rate): sum(xg) = 
 xG / goals = 0.9999. 122 of the 296 shots are typed `Default` by the feed (28.6% over all of 2025)
 and keep a null `secondary_type`. 2025 flags 430 of 5,671 on-net shot rows (7.6%) as invalid
 strength; they carry the last valid strength of their game.
-
-`coord_fit_2025_slice.json` records the reference fit behind the 24.99813979606228
-total. Fit `fit_pwhl_coord_xg` on the full unmodified slice above with its default
-arguments (scikit-learn 1.9.0, Python 3.13, Windows). The file holds the input
-digest, feature order, fitted logistic coefficients, intercept, class order,
-fallback and calibration settings. Refit totals can differ by numerical backend.
-The test replays this fit for the original numeric check and separately compares
-all 296 fresh probabilities to the shot scorer in feed order. This fixture is
-only for the five-game test.
