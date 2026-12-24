@@ -2594,7 +2594,10 @@ def load_cfb_betting(seasons, return_as_pandas: bool = False):
         |home_favorite         |Boolean |
         |home_team_spread      |Float64 |
         |game_spread_available |Boolean |
+        |over_under_available  |Boolean |
         |odds_source           |String  |
+        |odds_provider         |String  |
+        |odds_line_type        |String  |
 
     Raises:
         SeasonNotFoundError: if a requested season is below 2004.
