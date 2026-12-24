@@ -1030,3 +1030,102 @@ def test_an_interception_after_a_misfiled_snap_belongs_to_the_passer():
     assert _row(summary, first["id"])["start"]["team"] == _row(summary, picked["id"])["start"]["team"]
     kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, row)
     assert _row(summary, picked["id"])["start"]["team"] == _row(kept, ordered[at]["id"])["start"]["team"]
+
+
+#: Browns and Jaguars: ESPN's team ids by their code.
+_ESPN_ID = {"CLE": "5", "JAX": "30"}
+
+
+def _starts(*rows):
+    """The ``start`` of each row of a made-up CBS game: (club, drive, down, subplay, yards to go, gained, text)."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import CBS_TEAMS
+
+    cbs_id = {code: next(k for k, v in CBS_TEAMS.items() if v[0] == espn) for code, espn in _ESPN_ID.items()}
+    plays, _, scoreboard = _bodies(_load())
+    made = []
+    for number, (club, drive, down, kind, to_go, gained, text) in enumerate(rows, 1):
+        body = {"team_in_possession": cbs_id[club], "yards_on_play": str(gained)}
+        body |= {} if to_go is None else {"yards_to_endzone": str(to_go)}
+        made.append(
+            {
+                **plays[0],
+                "id": str(20 * number),
+                "drive_id": drive,
+                "team_in_possession": cbs_id[club],
+                "down": down,
+                "distance": "10",
+                "score_on_play": "No",
+                "description": text,
+                "subplays": {"subplay": [{"type": kind, "order": "1", _BODY[kind]: body}]},
+            }
+        )
+    summary, _ = _cbs_nfl_to_espn_summary(made, None, scoreboard, {**CLE_JAX_ROW, "season": 2020})
+    code = {v: k for k, v in _ESPN_ID.items()}
+    found = [_row(summary, play["id"])["start"] for play in made]
+    return [(code[str(start["team"]["id"])], start["yardsToEndzone"]) for start in found]
+
+
+_BODY = {
+    "Kickoff": "kickoff",
+    "Penalty": "penalty",
+    "Rush": "rush",
+    "Punt": "punt",
+    "IncompletePass": "incomplete_pass",
+    "MissedFieldGoal": "missed_fieldgoal",
+    "InterceptionReturn": "interception_return",
+}
+_FLAG = "PENALTY on JAX-B.Dunn, Neutral Zone Infraction, 5 yards, enforced at CLE 40."
+
+
+@pytest.mark.parametrize(
+    ("before", "club"),
+    [
+        (("CLE", "5", "1", "Rush", 65, 5, "N.Chubb left end to CLE 40 for 5 yards."), "CLE"),
+        # the other club has the ball next, so the row's own club stands (401437634, 401547476)
+        (("CLE", "5", "4", "IncompletePass", 60, 0, "B.Mayfield pass incomplete short left."), "JAX"),
+        (("CLE", "5", "2", "MissedFieldGoal", 30, 0, "C.Parkey 48 yard field goal is No Good."), "JAX"),
+        (("CLE", "5", "4", "Punt", 60, 40, "J.Gillan punts 40 yards to JAX 20."), "JAX"),
+    ],
+)
+def test_a_flag_with_no_drive_goes_by_the_row_after_the_ball_is_given_up(before, club):
+    assert _starts(before, ("JAX", "0", "1", "Penalty", 60, 0, _FLAG))[1][0] == club
+
+
+def test_an_interception_with_no_drive_starts_where_the_last_play_ended():
+    """401220150 (2020): the row gives the spot from the other end, and no drive says which end is right."""
+    run = ("CLE", "5", "1", "Rush", 65, 5, "N.Chubb left end to CLE 40 for 5 yards.")
+    pick = ("JAX", "0", "2", "InterceptionReturn", 40, 0, "B.Mayfield pass INTERCEPTED by J.Allen at JAX 40.")
+    assert _starts(run, pick)[1] == ("CLE", 60)
+    # nothing is known after a kickoff, even with a row in between that gives no spot
+    kick = ("CLE", "0", "0", "Kickoff", 65, 0, "C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback.")
+    blank = ("JAX", "0", "0", "Penalty", None, 0, "Timeout.")
+    pick = ("JAX", "0", "1", "InterceptionReturn", 30, 0, "B.Mayfield pass INTERCEPTED by J.Allen at JAX 30.")
+    assert _starts(kick, blank, pick)[2] == ("CLE", 30)
+
+
+@pytest.mark.parametrize("kind", ["Kickoff", "Penalty"])
+@pytest.mark.parametrize("filed", ["CLE", "JAX"])
+def test_a_kickoff_goes_to_the_club_its_text_names(kind, filed):
+    """A flag that wipes a kickoff out leaves CBS's row a penalty alone (401437762, 2022)."""
+    kick = "C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback."
+    row = (filed, "5", "0", kind, 35, 0, kick + (" PENALTY on CLE, Offside. No Play." if kind == "Penalty" else ""))
+    run = ("JAX", "5", "1", "Rush", 75, 5, "J.Robinson left end to JAX 30 for 5 yards.")
+    assert _starts(row, run, run)[0] == ("CLE", 65)
+
+
+@pytest.mark.parametrize(
+    ("kick", "club"),
+    [
+        ("C.Parkey kicks 65 yards from CLE 35 to end zone, Touchback.", "JAX"),
+        ("C.Parkey kicks onside 12 yards from CLE 35 to CLE 47.", "CLE"),
+        (
+            "C.Parkey kicks 60 yards from CLE 35 to JAX 5. J.Agnew MUFFS catch, RECOVERED by CLE-J.Peoples at JAX 9.",
+            "CLE",
+        ),
+    ],
+)
+def test_a_kickoffs_vote_for_a_short_drive(kick, club):
+    """The receiver's drive, unless the kicking club kept the ball."""
+    other = ("JAX", "6", "1", "Rush", 75, 5, "J.Robinson left end to JAX 30 for 5 yards.")
+    snap = ("CLE", "5", "4", "IncompletePass", 9, 0, "B.Mayfield pass incomplete short left.")
+    assert _starts(("CLE", "5", "0", "Kickoff", 65, 0, kick), snap, other)[1][0] == club

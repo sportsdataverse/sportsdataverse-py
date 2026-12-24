@@ -266,6 +266,7 @@ def _receiver_framed(plays: Sequence[Mapping[str, Any]]) -> bool:
 
 
 #: The kickoff spot as GSIS writes it: ``"C.Little kicks 62 yards from JAC 35 to CLE 3."``
+_RECOVERED_BY_RE = re.compile(r"(?i:recovered by) ([A-Z]{2,3})-")
 _KICKOFF_FROM_RE = re.compile(r"\bkicks\b[^.]*?\bfrom\s+([A-Z]{2,3})\s+(\d{1,2})")
 
 #: Club codes a GSIS play description may use for one ESPN franchise: CBS's own spellings
@@ -426,6 +427,14 @@ def _drive_teams(
             votes.setdefault(str(play.get("drive_id") or ""), {}).setdefault(team, 0)
             votes[str(play.get("drive_id") or "")][team] += 1
     return {drive: max(counts, key=lambda team: counts[team]) for drive, counts in votes.items() if counts}
+
+
+def _gave_the_ball_up(types: Sequence[str], down: Any, distance: int | None, gained: Any) -> bool:
+    """A missed or blocked field goal, or a fourth-down snap short of the line: the other club has the ball next."""
+    if any(kind in {"MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"} for kind in types):
+        return True
+    snapped = bool(set(types) - {"Penalty"})
+    return snapped and str(down) == "4" and int(gained or 0) < (distance or 0)
 
 
 def _misfiled_snap(play: Mapping[str, Any], types: Sequence[str], text: str, drive_owner: str) -> Optional[str]:
@@ -918,15 +927,24 @@ def _cbs_nfl_to_espn_summary(
     receiver_framed = _receiver_framed(ordered)
     season = _int(idmap_row.get("season"), None)
 
-    def kicking_club(play: Mapping[str, Any]) -> Optional[str]:
-        """The club a kickoff was taken by: from its own side of the field. An onside kick can stay with it."""
-        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
-        kicked = _KICKOFF_FROM_RE.search(text)
-        for cbs_id in (home_cbs_id, away_cbs_id) if kicked and "onside" not in text else ():
-            team = espn_team_of.get(cbs_id, "")
-            if kicked and kicked.group(1) in _text_abbrs(team, abbrs.get(team, "")):
+    def club_of(code: str | None) -> str | None:
+        """The CBS team id a play-text code names, else None."""
+        for cbs_id, team in espn_team_of.items():
+            if code and code in _text_abbrs(team, abbrs.get(team, "")):
                 return cbs_id
         return None
+
+    def kicker_of(text: str) -> str | None:
+        """The club that took a kickoff: it kicks from its own side of the field."""
+        kicked = _KICKOFF_FROM_RE.search(text)
+        return club_of(kicked.group(1)) if kicked else None
+
+    def kicking_club(play: Mapping[str, Any]) -> str | None:
+        """The club that kicked off and gave the ball away: not after an onside kick, or its own recovery."""
+        text = _norm_text(play.get("description"), _TEXT_ABBR_FIXES)
+        kicker, recovered = kicker_of(text), _RECOVERED_BY_RE.findall(text)
+        kept = "onside" in text or (kicker is not None and bool(recovered) and club_of(recovered[-1]) == kicker)
+        return None if kept else kicker
 
     drive_teams = _drive_teams(ordered, drives, season, kicking_club)
     #: Where the previous play of each drive left the ball, in the drive owner's frame --
@@ -986,8 +1004,14 @@ def _cbs_nfl_to_espn_summary(
         stale_goal = False
         kickoff = bool(types) and types[0] == "Kickoff"
         kick = bool(types) and types[0] in ("Kickoff", "Punt")
+        # a kickoff that a flag wiped out is typed as the penalty alone
+        kicked_off = kickoff or set(types) == {"Penalty"}
+        kicker = kicker_of(text) if kicked_off else None
         drive_owner = drive_teams.get(str(play.get("drive_id") or ""))
-        if drive_owner:
+        if kicker:
+            # The text says whose kickoff it was, whichever club or drive CBS files it under.
+            offense, misfiled = kicker, None
+        elif drive_owner:
             # ESPN credits a kickoff to the KICKING team; CBS files it under the receiving
             # team's drive, so the kickoff row is the one place the drive's owner is wrong.
             snapped, offense = offense, _other_team(drive_owner, home_cbs_id, away_cbs_id) if kickoff else drive_owner
@@ -997,12 +1021,6 @@ def _cbs_nfl_to_espn_summary(
             misfiled = (str(play.get("drive_id")), stated) if stated else None
             if stated:
                 offense = stated
-        elif kickoff and (kicked := _KICKOFF_FROM_RE.search(text)):
-            # With no drive to go by the row can name either club, but a kickoff is taken from the kicker's own side.
-            for cbs_id in (home_cbs_id, away_cbs_id):
-                team = espn_team_of.get(cbs_id, "")
-                if kicked.group(1) in _text_abbrs(team, abbrs.get(team, "")):
-                    offense = cbs_id
         elif types and set(types) == {"Penalty"} and last_club and str(play.get("drive_id") or "0") == "0":
             offense = last_club  # the row names the penalized club, often the defense
         # The LAST NON-PENALTY subplay says who ended the play with the ball. Reading the last
@@ -1016,7 +1034,7 @@ def _cbs_nfl_to_espn_summary(
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
-        if kickoff:
+        if kickoff or kicker:
             to_endzone = _kickoff_to_endzone(text, own_abbrs) or (
                 (100 - to_endzone) if (to_endzone is not None and receiver_framed) else to_endzone
             )
@@ -1041,6 +1059,7 @@ def _cbs_nfl_to_espn_summary(
         espn_offense = espn_team_of.get(offense)
         is_home = espn_offense == home_id
         yard_line = None if to_endzone is None else ((100 - to_endzone) if is_home else to_endzone)
+        spot_stated = yard_line is not None
         if yard_line is None:
             # A row that states no spot (a CBS aborted/administrative row) carries the ball's
             # last known spot instead of a null. Keeping the column an integer is load-bearing:
@@ -1104,10 +1123,11 @@ def _cbs_nfl_to_espn_summary(
             spot = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
             # the drive's spots are its owner's, and a misfiled snap is the other club's
             drive_spot[str(play.get("drive_id") or "")] = 100 - spot if drive_owner and offense != drive_owner else spot
-        last_club = None if scored else final_team
-        if to_endzone is None or kick or possession_changed:
+        gave_up = kicker or kick or _gave_the_ball_up(types, play.get("down"), distance, row["statYardage"])
+        last_club = final_team if final_team in espn_team_of and not scored and not gave_up else None
+        if kick or possession_changed or gave_up:
             last_spot = None
-        else:
+        elif spot_stated and to_endzone is not None:
             left_at = max(min(to_endzone - int(row["statYardage"] or 0), 100), 0)
             last_spot = (100 - left_at) if is_home else left_at
         emitted.append(row)

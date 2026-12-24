@@ -58,6 +58,10 @@ def test_rewriting_twice_changes_nothing():
 KEPT = [
     # a surname alone in a list of tacklers
     (
+        "L.Havrisik kicks 60 yards from NO 35 to the SF 5. K.Turpin returns the kickoff. Tackled by J.Ross; Finley at SF 37.",
+        "L.Havrisik kicks 60 yards from NO 35 to SF 5. K.Turpin to SF 37 for 32 yards (J.Ross; Finley).",
+    ),
+    (
         "L.Havrisik kicks 60 yards from NO 35 to the SF 5. K.Turpin returns the kickoff. Tackled by Finley; J.Ross at SF 37.",
         "L.Havrisik kicks 60 yards from NO 35 to SF 5. K.Turpin to SF 37 for 32 yards (Finley; J.Ross).",
     ),
