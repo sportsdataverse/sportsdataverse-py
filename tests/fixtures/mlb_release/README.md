@@ -16,10 +16,6 @@ table's release tag on sportsdataverse-data). It is the R parity contract: sdv-p
 file. Written by hand from the producer's stem layout (baseballr-data `python/mlb_model_publish`), not
 captured from the network; edit both copies together.
 
-`mlb_pbp_2025_three_games.parquet`, `mlb_schedule_2025_two_games.parquet`: real rows of the `mlb_pbp` and `mlb_schedules`
-releases (2025). The plays are the first four plate appearances of games 778563 (regular season), 813047 (division
-series) and 813027 (World Series); the schedule leaves the World Series game out on purpose.
-
 `company_boxes_718399.json.gz`: game 718399 (Pirates at Nationals, 2023-04-29) as MLB.com's `feed/live`, ESPN's `summary`,
 Yahoo's `playbookBoxscore` and Baseball Savant wrote it, captured 2026-12-23 and cut to the fields
 `tools/validation/checks/boxscore_parity_mlb_milb.py` reads. Values are unchanged.

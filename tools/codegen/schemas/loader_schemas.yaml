@@ -14907,6 +14907,8 @@ load_mlb_pitches:
   type: String
 - name: hardness
   type: String
+- name: is_placeholder
+  type: Boolean
 load_mlb_re24_matrix:
 - name: base_state
   type: String

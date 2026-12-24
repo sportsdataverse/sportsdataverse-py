@@ -433,7 +433,6 @@ files = [
     "sportsdataverse/mbb/mbb_adjustment_ledger.py",
     "sportsdataverse/mbb/mbb_pbp.py",
     "sportsdataverse/mbb/mbb_schedule.py",
-    "sportsdataverse/mlb/_game_type.py",
     "sportsdataverse/mlb/mlb_api_extra.py",
     "sportsdataverse/mlb/mlb_api_parsers.py",
     "sportsdataverse/mlb/mlb_game_rosters.py",

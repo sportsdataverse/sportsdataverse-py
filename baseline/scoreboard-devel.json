@@ -998,7 +998,6 @@
       "sportsdataverse/mbb/torvik_runtime.py",
       "sportsdataverse/mbb/torvik_timemachine.py",
       "sportsdataverse/mlb/__init__.py",
-      "sportsdataverse/mlb/_game_type.py",
       "sportsdataverse/mlb/_savant_eras.py",
       "sportsdataverse/mlb/_win_expectancy_model.py",
       "sportsdataverse/mlb/mlb_api_extra.py",
