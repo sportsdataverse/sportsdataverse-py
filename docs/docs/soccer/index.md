@@ -10,6 +10,7 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | Source | APIs / hosts | Functions | Auth |
 |---|---|---:|---|
 | [ESPN](#espn) | `site.api.espn.com`, `site.web.api.espn.com`, `sports.core.api.espn.com` | 114 | none |
+| [sportsdataverse-data releases](#sportsdataverse-data-releases) | `github.com` | 8 | none |
 | [American Soccer Analysis](#american-soccer-analysis) | `app.americansocceranalysis.com` | 16 | none |
 | [FotMob](#fotmob) | `www.fotmob.com` | 14 | none (unofficial) |
 | [UEFA](#uefa) | `comp.uefa.com`, `match.uefa.com`, `matchstats.uefa.com` +1 more | 7 | none |
@@ -29,6 +30,12 @@ description: "sdv-py Soccer (all): endpoint references, dataset loaders and pars
 | [ESPN web API (v3)](reference/web) | 6 |
 | [ESPN core API (v2)](reference/core) | 84 |
 | [ESPN FPI API (fitt v3)](reference/fitt) | 1 |
+
+## sportsdataverse-data releases {#sportsdataverse-data-releases}
+
+| Reference | Functions |
+|---|---:|
+| [sportsdataverse-data releases](reference/loaders) | 8 |
 
 ## American Soccer Analysis {#american-soccer-analysis}
 

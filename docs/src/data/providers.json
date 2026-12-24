@@ -461,6 +461,11 @@
           "featured": true
         },
         {
+          "key": "sdv_releases",
+          "label": "sportsdataverse-data releases",
+          "href": "https://github.com/sportsdataverse/sportsdataverse-data"
+        },
+        {
           "key": "asa",
           "label": "American Soccer Analysis",
           "href": "https://app.americansocceranalysis.com"

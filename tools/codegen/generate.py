@@ -1861,7 +1861,7 @@ def render_loader_module(league: str, loaders: list[spec.Loader], bases: dict) -
 # loaders are generated; season-less loaders + module helpers that the loader template
 # can't express are preserved hand-written in {league}_loaders_extra.py residuals
 # (cfb: load_cfb_betting_lines + get_cfb_teams; nhl: nhl_teams).
-_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nhl", "pwhl", "wbb", "wnba"}
+_GENERATED_LOADER_LEAGUES = {"cfb", "mbb", "mlb", "nba", "nhl", "pwhl", "soccer", "wbb", "wnba"}
 
 
 def _render_loaders_all() -> dict[str, str]:
@@ -2921,6 +2921,11 @@ def _container_init_body(group: str, members: list[str], has_ext: bool) -> str:
         lines.append(f"# Hand-written modules homed directly at ``sportsdataverse.{group}``.")
         for module in handwritten:
             lines.append(f"from sportsdataverse.{group}.{module} import *  # noqa: F401,F403")
+        lines.append("")
+    if group in _GENERATED_LOADER_LEAGUES:
+        # The exact line ``build_loaders_live`` looks for, so it finds its import already here.
+        lines.append(f"# Generated release loaders of ``sportsdataverse.{group}``.")
+        lines.append(f"from sportsdataverse.{group}.{group}_loaders import *")
         lines.append("")
     lines.append(f"# Sub-league packages — imported so ``sportsdataverse.{group}.<leaf>`` is reachable")
     lines.append("# as an attribute on this container module (0.0.65+).")
