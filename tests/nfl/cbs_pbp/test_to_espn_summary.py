@@ -952,3 +952,38 @@ def test_a_kickoff_with_no_drive_goes_to_the_club_that_kicked():
         summary, _ = _cbs_nfl_to_espn_summary(loose, None, scoreboard, CLE_JAX_ROW)
         for kick in kicks:
             assert _row(summary, kick)["start"]["team"] == _row(kept, kick)["start"]["team"]
+
+
+def test_the_kicks_settle_a_short_drive():
+    """401547427 (2023): a kickoff and an interception, and the row names the club that caught the ball."""
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _drive_teams
+
+    def row(drive, team, kind):
+        return {"drive_id": drive, "team_in_possession": team, "subplays": {"subplay": [{"type": kind}]}}
+
+    rows = [row("8", "415", "Kickoff"), row("8", "415", "InterceptionReturn"), row("9", "406", "Rush")]
+    assert _drive_teams(rows, None, 2023, lambda play: "415")["8"] == "406"
+    # a kickoff that names neither club, such as an onside kick, has no vote
+    assert _drive_teams(rows, None, 2023)["8"] == "415"
+    # a punt's row names the club that punted
+    assert _drive_teams([row("3", "406", "Punt"), row("4", "415", "Rush")], None, 2023)["3"] == "406"
+
+
+def test_a_flag_with_no_drive_stays_with_the_club_that_had_the_ball():
+    """401220270 (2020): "PENALTY on HOU-B.Dunn, Neutral Zone Infraction" names Houston, which was on defense."""
+    plays, _, scoreboard = _bodies(_load())
+    ordered = sorted(plays, key=lambda p: int(p["id"]))
+    clubs = sorted({str(p["team_in_possession"]) for p in ordered if p.get("team_in_possession")})
+    kinds = [[s.get("type") for s in p["subplays"]["subplay"] or []] for p in ordered]
+    at = next(i for i in range(1, len(ordered)) if kinds[i - 1] == ["Rush"] and kinds[i] == ["Rush"])
+    offense = str(ordered[at]["team_in_possession"])
+    flag = {
+        **ordered[at],
+        "description": "PENALTY on JAX-B.Dunn, Neutral Zone Infraction, 5 yards, enforced at JAX 40. No Play.",
+        "drive_id": "0",
+        "team_in_possession": next(c for c in clubs if c != offense),
+        "subplays": {"subplay": [{"type": "Penalty", "order": "1", "penalty": {"yards_to_endzone": "40"}}]},
+    }
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], flag, *ordered[at + 1 :]], None, scoreboard, CLE_JAX_ROW)
+    before = _row(summary, ordered[at - 1]["id"])
+    assert _row(summary, flag["id"])["start"]["team"] == before["start"]["team"]
