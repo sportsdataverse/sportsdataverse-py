@@ -32,7 +32,7 @@ import warnings
 from collections.abc import Callable, Iterable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 import polars as pl
 
@@ -110,7 +110,11 @@ def _stop(message: str) -> None:
     raise CheckError(f"{message}; nothing published")
 
 
-def cached_fetch(fetch: Callable[[str], bytes], cache: Path) -> Callable[[str], bytes]:
+class Fetch(Protocol):
+    def __call__(self, url: str) -> bytes: ...
+
+
+def cached_fetch(fetch: Fetch, cache: Path) -> Fetch:
     """``fetch`` that keeps each file under ``cache`` and reads it back from there."""
 
     def read(url: str) -> bytes:
