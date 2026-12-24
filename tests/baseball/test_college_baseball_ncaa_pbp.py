@@ -847,3 +847,217 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
     start = time.perf_counter()
     decompose_college_baseball_plays([{"contest_id": "1", "inning": 1, "description": "D. de " * 40 + "x"}])
     assert time.perf_counter() - start < 2
+
+
+# Real rows whose scorer had another name or a stray word stuck to it. Two names before one "scored" are both runs only
+# when the RBI count says so. A doubled name is a run the page's own score column misses.
+@pytest.mark.parametrize(
+    ("description", "scorers"),
+    [
+        # 2012, one RBI: the first name lost its verb, only the last one scored
+        ("Drake,T. singled, RBI Sullivan,M. Granger,S. scored.", ["Granger,S."]),
+        ("WALKER,Glenn doubled, RBI KNOWLES,A BRIGHT,Ethan scored.", ["BRIGHT,Ethan"]),
+        ("W. Hass singled to center field, RBI J. Selden Mi. Nickles E. Iannuzzi scored.", ["E. Iannuzzi"]),  # 2021
+        # 2012 and 2016, two and three RBI: both scored
+        (
+            "WALKER,Glenn tripled to left center, 2 RBI CURTIS,Steph CRUZ,J scored, unearned.",
+            ["CURTIS,Steph", "CRUZ,J"],
+        ),
+        (
+            "GERMAINE, J. doubled, 2 RBI BRUMFIELD, L CHEEK, A. scored, unearned.",
+            ["BRUMFIELD, L", "CHEEK, A."],
+        ),
+        (
+            "RIVERA,M. homered to right center, 3 RBI (0-0) RORIE,James KING,Jason scored.",
+            ["RORIE,James", "KING,Jason", "RIVERA,M."],
+        ),
+        (  # 2018: the third runner has his own clause
+            "Nelson, P. doubled to left field, 3 RBI (2-2 BSBFFF) Glover, M. Cohen, S. scored Robinson, L. scored.",
+            ["Glover, M.", "Cohen, S.", "Robinson, L."],
+        ),
+        # a doubled name is that runner's own run (2017, 2018, 2020)
+        (
+            "R. Ross singled down the rf line, 2 RBI J. Heller advanced to third D. Palmer D. Palmer Z. Seder scored.",
+            ["D. Palmer", "Z. Seder"],
+        ),
+        (
+            "Justin Banks doubled down the lf line, 3 RBI Christopher Tran scored Andrew DiRito Andrew DiRito "
+            "Mitchell Walsh scored.",
+            ["Christopher Tran", "Andrew DiRito", "Mitchell Walsh"],
+        ),
+        (
+            "CASTRONOVO, Vincenzo tripled to left center, 2 RBI DITULLIO, Tommy DITULLIO, Tommy CILIENTO, James scored.",
+            ["DITULLIO, Tommy", "CILIENTO, James"],
+        ),
+        # a scorer's tag or word next to the name (2013, 2016, 2018, 2019, 2022, 2025)
+        (
+            "WILKERSON,Br reached on an error by p, advanced to second, BUNT, SAC NALES,Mark scored, unearned.",
+            ["NALES,Mark"],
+        ),
+        (
+            "Dropped foul ball, E9DF, McColl,Patrick advanced to third, scored on the error, unearned Klug,Mitch advanced "
+            "to third, scored on the error, unearned.",
+            ["McColl,Patrick", "Klug,Mitch"],
+        ),
+        ("Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.", ["Noah Milliard"]),
+        ("SORRELS interference, scored.", ["SORRELS"]),
+        (
+            "Sievers, J. singled, advanced to second on an error by cf, interference3a Olejnik, D. interference, scored, "
+            "unearned.",
+            ["Olejnik, D."],
+        ),
+        ("KIRKENDOLL singled up the middle, RBI (0-1 K)3a SHERIDAN, C. unearned, scored.", ["SHERIDAN, C."]),
+        # names that only look like two, or like a tag, stay whole (2014, 2015, 2017, 2019)
+        ("HARISIS, Greg singled through the left side, RBI VIZCAINO, JR, Jose scored.", ["VIZCAINO, JR, Jose"]),
+        ("Czinege, T. singled through the left side, RBI May, Jr., D. scored.", ["May, Jr., D."]),
+        ("RUSS,Ty advanced to third on a wild pitch BLANC,JR.,Er scored on a wild pitch.", ["BLANC,JR.,Er"]),
+        ("Hampson,Ju singled to left field, RBI (3-2)3a Tripoli,T advanced to second3a Bunt,C scored.", ["Bunt,C"]),
+        ("Tim DeGraw singled to right field, RBI Dai Dai Otaka scored.", ["Dai Dai Otaka"]),  # 2017
+        # one style with bare initials (2018)
+        ("B Eisler doubled, out at third lf to ss to 3b, 2 RBI M Stoots W Jackson scored.", ["M Stoots", "W Jackson"]),
+        # a runner with no verb at all, whom the RBI count scores (2018, 2022)
+        ("T. Bolden doubled down the rf line, RBI (1-1 BF)3a G. Smith.", ["G. Smith"]),
+        ("Dickson singled to right field, RBI (1-1)3a Hill advanced to second3a Hammit.", ["Hammit"]),
+        ("Rushing homered to left field, 2 RBI (2-1 KBB)3a J. Payton.", ["J. Payton", "Rushing"]),
+        (
+            "Moore,C singled through the right side, RBI (1-2 KFB)3a Schnurbusch advanced to second3a Chrisman,M.",
+            ["Chrisman,M"],
+        ),
+        (
+            "Kunert, L. reached on a fielders choice, RBI (0-1 K)3a Smith, T. out at second 2b to ss3a Fry, D..",
+            ["Fry, D."],
+        ),
+        (
+            "Metzinger singled to right field, advanced to second on the throw, RBI3a Knapczyk advanced to third3a Bianco, unearned.",
+            ["Bianco"],
+        ),  # 2025
+        # the same name run on to the clause before it (2012, 2013, 2017)
+        ("DALL doubled to left center, RBI (0-0) CHRISTMAN.", ["CHRISTMAN"]),
+        ("Munger, R. singled through the left side, advanced to second, RBI (0-1) McCabe, G..", ["McCabe, G."]),
+        ("V.Haddox singled to right field, 2 RBI: Y.Hughes scored: Adams.", ["Y.Hughes", "Adams"]),
+        ("LEIMKUEHLER doubled to right center, 2 RBI (3-2 FSBBBF): KING: GARELLA scored.", ["KING", "GARELLA"]),
+        ("DIROMA homered to right field, 2 RBI, unearned (1-0 B) NELSON, unearned.", ["NELSON", "DIROMA"]),
+        ("Taylor,C homered to right field, 3 RBI Gruber,C Schultz,A.", ["Gruber,C", "Schultz,A", "Taylor,C"]),  # 2016
+        (
+            "MAHONEY singled up the middle, 2 RBI (1-1 FB): SNIATYNSKI, unearned: REESER.",
+            ["SNIATYNSKI", "REESER"],
+        ),  # 2017
+        # two surnames in one: the RBI count says two scored (2015, 2016)
+        ("MARANTO doubled down the rf line, 2 RBI (0-2 KS) SMALL MALLOY.", ["SMALL", "MALLOY"]),
+        ("MARTINEZ doubled to left center, 2 RBI (2-2 KKBB) HENSON PHILLIPS, unearned.", ["HENSON", "PHILLIPS"]),
+        (
+            "FERGUSON, C. doubled to center field, 2 RBI (1-0 B) LENNINGTON RIPPEE, R..",
+            ["LENNINGTON", "RIPPEE, R."],
+        ),
+        ("Dilley,J. lined out to rf, SF, RBI (2-1 BBS)3a Ogden,J., unearned.", ["Ogden,J."]),  # 2024
+        # a name with a lower-case end (2017, 2018, 2024)
+        (
+            "Easton G singled to left field, out at second lf to 2b, 2 RBI (2-0 BB): Joseph C scored: Luis o scored.",
+            ["Joseph C", "Luis o"],
+        ),
+        ("Zac Duval doubled down the lf line, RBI Mac Daniel singleton scored.", ["Mac Daniel singleton"]),
+        ("M. Goudeau singled to left field, RBI3a J. Lazo advanced to third3a N. Burns ll scored.", ["N. Burns ll"]),
+        # a scorer's comment about a run is not one more run (2022, 2026)
+        ("Wild Pitch that scored Fabian came on first pitch of at bat to Langford.", []),
+        ("Hartmann's run scored eighth was all one sequence.", []),
+        # a name that opens and closes his advance is a run even past the RBI count: the official scores (13, 18 and 6
+        # runs) have it, the page's running score does not (2021, 2022, 2018)
+        (
+            "M. Stary reached first on a fielding error by rf, RBI, advanced to third D. Rodriguez advanced to third on"
+            " a throwing error by rf, D. Rodriguez, unearned M. Castro scored, unearned.",
+            ["D. Rodriguez", "M. Castro"],
+        ),
+        (
+            "A. Ludwick singled, RBI; D. Wilson advanced to second on a throwing error by ss, D. Wilson; V. Capolupo"
+            " scored.",
+            ["D. Wilson", "V. Capolupo"],
+        ),
+        (
+            "J. Cartagena reached first on an error by 3b, advanced to third, 2 RBI R. Missiti advanced to second on an"
+            " error by 3b, R. Missiti, unearned D. Walsh scored on an error by 3b, D. Walsh, unearned.",
+            ["R. Missiti", "D. Walsh"],
+        ),
+        # his name closes the batter's own advance, before the RBI tag (2022, 2017)
+        ("C. Lee doubled, advanced to third on an error by p, C. Lee, RBI; M. Manint scored.", ["M. Manint", "C. Lee"]),
+        (
+            "Jordan Patterson singled, advanced to second on an error by lf, Jordan Patterson, unearned, RBI Cam Esposito"
+            " scored, unearned.",
+            ["Cam Esposito", "Jordan Patterson"],
+        ),
+        # one RBI and two surnames: the page does not say which one scored (2017)
+        (
+            "DUBET singled to right field, advanced to third on a fielding error by rf, RBI (1-1 BK) MAHONEY REESER.",
+            [],
+        ),
+        # this page writes full names, so two words are one player (2015)
+        (
+            "VIMAEL MACHIN doubled to left center, 2 RBI MATT DAVIS advanced to third JIMMY KERRIGAN scored LOGAN FARRAR.",
+            ["JIMMY KERRIGAN", "LOGAN FARRAR"],
+        ),
+        ("A. Vining singled, RBI3a K. Hanna stole second, K. Hanna.", ["K. Hanna"]),
+        # made up: the fielder is not a runner, and a name that closes a counted run is not a second one
+        ("Smith singled, RBI; Jones advanced to second on an error by de la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by De la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by Juan de la Cruz.", []),
+        ("Smith singled, RBI; Jones advanced to second on an error by shortstop Brown.", []),
+        ("Smith doubled, 2 RBI; Jones, A. advanced to home, Jones, A., unearned.", ["Jones, A."]),
+        ("Smith singled, RBI; Review.", []),
+        ("SMITH singled, RBI (0-0) VAN HORN, J..", ["VAN HORN, J."]),
+        ("Smith doubled, 2 RBI; Jones advanced to home, Jones, unearned.", ["Jones"]),
+        ("Bo singled, 2 RBI (0-0)3a A. Dy scored on an error by 3b, A. Dy, unearned.", ["A. Dy"]),
+        # made up: two names without a verb and one RBI; the page does not say which one scored
+        ("Bo singled, RBI (0-0)3a C. Dy3a E. Fox.", []),
+        ("Dickson singled to right field (1-1)3a Hill advanced to second3a Hammit.", []),  # no RBI, no run
+        # the runner, not the pitcher, leads a failed pickoff (2015, 2017)
+        ("Davis,J. advanced to third Pierson failed pickoff attempt, scored on an error by p.", ["Pierson"]),
+    ],
+)
+def test_scorers_are_single_names(description: str, scorers: list) -> None:
+    out = _decompose(description)
+    assert out["scoring_runners"] == scorers
+    assert out["runs_scored"] == len(scorers)
+
+
+@pytest.mark.parametrize(
+    ("description", "expected"),
+    [
+        ("SORRELS interference, scored.", {"batter": "SORRELS", "runs_scored": 1}),
+        (
+            "Owens interference, out at first 1b unassisted.",
+            {"batter": "Owens", "play_type": "groundout", "outs_on_play": 1},
+        ),
+        ("Hurwitz, M. interference, advanced to second.", {"batter": "Hurwitz, M.", "play_type": "runner_advance"}),
+        (
+            "Scott, S. interference, advanced to second3a Kennelly, J. advanced to third.",
+            {"batter": "Scott, S.", "play_type": "runner_advance"},
+        ),
+        ("C Putz interference, advanced to second3a S Myers stole third.", {"play_type": "stolen_base"}),
+        (
+            "Garrison, T. struck out swinging (3-2 BBKBFS): Bender, D. interference, out at second 2b unassisted.",
+            {"play_type": "strikeout", "outs_on_play": 2, "fielded_position": None},
+        ),
+        (  # with no separator, the out was lost
+            "CORFMAN struck out swinging (0-2) GROGG interference, out at second ss unassisted.",
+            {"play_type": "strikeout", "outs_on_play": 2},
+        ),
+        (
+            "Martorelli,V singled Welsh, J. advanced to second Nethaway, J. interference, out at second 2b unassisted.",
+            {"runners_advanced": ["Welsh, J.->second"], "outs_on_play": 1},
+        ),
+        (
+            "Smiciklas, M reached on a fielders choice, advanced to second (0-1) Labosky, J. interference, advanced to "
+            "third.",
+            {"runners_advanced": ["Smiciklas, M->second", "Labosky, J.->third"]},
+        ),
+        # the run stays unearned, and the batter's own interference keeps its play
+        ("KIRKENDOLL singled up the middle, RBI (0-1 K)3a SHERIDAN, C. unearned, scored.", {"unearned": True}),
+        # RBI with no verb for the batter: the runner's clause is his own
+        (
+            "Sean Maki , RBI Noah Milliard scored, advanced on an error by 3b, unearned.",
+            {"batter": "Sean Maki", "scoring_runners": ["Noah Milliard"]},
+        ),
+    ],
+)
+def test_a_scorers_word_after_a_name_changes_nothing_else(description: str, expected: dict) -> None:
+    out = _decompose(description)
+    assert {k: out[k] for k in expected} == expected

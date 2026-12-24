@@ -1,10 +1,10 @@
 ---
-title: "NBA — additional Python functions — NBA Stats API: live_boxscore–pbp_canonical"
-sidebar_label: "NBA Stats API: live_boxscore–pbp_canonical"
+title: "NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard"
+sidebar_label: "NBA Stats API: live_boxscore–live_scoreboard"
 sidebar_position: 4
-description: "NBA — additional Python functions — NBA Stats API: live_boxscore–pbp_canonical — function reference in sdv-py, the SportsDataverse Python package."
+description: "NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NBA — additional Python functions — NBA Stats API: live_boxscore–pbp_canonical
+# NBA — additional Python functions — NBA Stats API: live_boxscore–live_scoreboard
 
 ### nba_live_boxscore {#nba_live_boxscore}
 
@@ -340,6 +340,70 @@ officials = result["officials"]
 print(officials.select("person_id", "name", "assignment"))
 ```
 
+### nba_live_odds {#nba_live_odds}
+
+`nba_live_odds(*, raw: 'bool' = False, return_as_pandas: 'bool' = False, proxy: 'dict[str, str] | None' = None) -> 'Any'`
+
+Fetch and parse the NBA betting lines file from cdn.nba.com.
+
+Retrieves `https://cdn.nba.com/static/json/liveData/odds/odds_todaysGames.json`
+and parses it via `parse_nba_live_odds`. Despite the file's name it is
+not one day's games: earlier and finished games can remain and later ones can be
+listed, so join `game_id` to `nba_live_scoreboard` for a game's date and
+status. The league publishes no such file for the WNBA.
+
+**Parameters**
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `raw` | `bool` | `False` | If True, return the raw JSON payload (dict) instead of a DataFrame. |
+| `return_as_pandas` | `bool` | `False` | If True, return a pandas DataFrame instead of polars. |
+| `proxy` | `dict[str, str] \| None` | `None` | Optional proxy dict passed through to the HTTP layer. |
+
+**Returns**
+
+If `raw=True`, the raw JSON dict. Otherwise a DataFrame with one row per game, market (`2way` moneyline or `spread`), sportsbook, sportsbook country and outcome, with the current and the opening price in decimal odds.
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | 10-digit NBA game id, zero-padded. |
+| `home_team_id` | Int64 | Home team's NBA team id. |
+| `away_team_id` | Int64 | Away team's NBA team id. |
+| `sr_id` | String | Sportradar match id with its prefix, e.g. sr:match:73720022. |
+| `sr_match_id` | Int64 | Sportradar match id as a number. |
+| `market_name` | String | Betting market: 2way (moneyline) or spread. |
+| `market_odds_type_id` | Int64 | Id of the market type: 1 for 2way, 4 for spread. |
+| `market_group_name` | String | Part of the game the market covers; regular in every row captured. |
+| `book_id` | String | Sportradar id of the sportsbook, e.g. sr:book:391. |
+| `book_name` | String | Name of the sportsbook. |
+| `book_country_code` | String | Two-letter country code of the sportsbook's site, e.g. US for FanDuel. |
+| `book_url` | String | The sportsbook's link as the feed gives it. |
+| `odds_field_id` | Int64 | Id of the outcome: 1 home and 2 away on 2way, 10 home and 12 away on spread. |
+| `type` | String | Side the price is on: home or away. |
+| `odds` | Float64 | Current price in decimal odds, the total returned per unit staked. |
+| `opening_odds` | Float64 | First price the sportsbook posted, in decimal odds. |
+| `odds_trend` | String | Direction of the latest price move, up or down; null when the feed gives none. |
+| `spread` | Float64 | Current point spread for the side; null on the 2way market. |
+| `opening_spread` | Float64 | First point spread the sportsbook posted for the side; null on the 2way market. |
+
+**Raises**
+
+| Exception | Description |
+|---|---|
+| `NoDataError` | The CDN has no odds file. |
+| `AssetFetchError` | The fetch failed (network error, rate limit, or a bot-check block), or the 200 body is not a JSON object carrying the `games` list -- checked with `raw=True` too. |
+| `ImportError` | Curl_cffi is not installed -- required for the live transport (`pip install curl_cffi` / `sportsdataverse[all]`). |
+
+**Example**
+
+```python
+import polars as pl
+from sportsdataverse.nba.nba_live import nba_live_odds
+odds = nba_live_odds()
+print(odds.filter(pl.col("market_name") == "spread")
+          .select("game_id", "book_name", "type", "spread", "odds"))
+```
+
 ### nba_live_pbp {#nba_live_pbp}
 
 `nba_live_pbp(game_id: 'str | int', *, raw: 'bool' = False, return_as_pandas: 'bool' = False, proxy: 'dict[str, str] | None' = None) -> 'Any'`
@@ -446,128 +510,120 @@ print(pbp.filter(pbp["action_type"] == "foul").height)
 fouls = pbp.filter(pbp["action_type"] == "foul").select("official_id", "time_actual")
 ```
 
-### nba_pbp_canonical {#nba_pbp_canonical}
+### nba_live_scoreboard {#nba_live_scoreboard}
 
-`nba_pbp_canonical(pbp: 'pl.DataFrame', *, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nba_live_scoreboard(*, raw: 'bool' = False, return_as_pandas: 'bool' = False, proxy: 'dict[str, str] | None' = None) -> 'Any'`
 
-Add the canonical cross-league columns to `nba_stats_pbp` / `wnba_stats_pbp` rows.
+Fetch and parse today's NBA scoreboard from cdn.nba.com.
 
-The returns table describes each column; the module docstring
-(`sportsdataverse.nba.nba_pbp_canonical`) gives the rules and the mapping from `sub_type` to the
-NCAA values. Existing columns are kept and rows keep their order; a column of the same name is replaced,
-so the function can run twice (the nine shared event-detail columns are kept when all nine arrive, typed).
+Retrieves `https://cdn.nba.com/static/json/liveData/scoreboard/todaysScoreboard_00.json`
+and parses it via `parse_nba_live_scoreboard`. The file holds one day only,
+named by `game_date`; the league moves it to the next day in the morning,
+Eastern time, so late at night it still shows the evening's games. For another
+date use `nba_stats_scoreboardv3`.
 
 **Parameters**
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `pbp` | `DataFrame` |  | `load_nba_stats_pbp` / `load_wnba_stats_pbp` rows, whole games; `order_index` orders the score carry-forward within each `game_id`. |
-| `return_as_pandas` | `bool` | `False` | Return a pandas frame instead of polars. |
+| `raw` | `bool` | `False` | If True, return the raw JSON payload (dict) instead of parsed DataFrames. |
+| `return_as_pandas` | `bool` | `False` | If True, return pandas DataFrames instead of polars. |
+| `proxy` | `dict[str, str] \| None` | `None` | Optional proxy dict passed through to the HTTP layer. |
 
 **Returns**
 
-`pbp` with the canonical columns appended. Empty input gives zero rows with them. When `pbp` has the NBA release's `off_player_n` / `def_player_n` slots, the on-floor ten follow in both orientations under the NCAA names: `off_player_n_id` / `def_player_n_id` and `home_n_player_id` / `away_n_player_id`.
+If `raw=True`, the raw JSON dict. Otherwise a dict of two DataFrames: `games` (one row per game: status, clock, both teams with record and score, each side's leading player) and `periods` (one row per game, team and period). A day with no games gives zero-row frames with every core column.
+
+`games`:
 
 | col_name | type | description |
 |---|---|---|
-| `order_index` | Int64 | Stable within-game ordering index for events after pbpstats-style reordering of the raw feed. |
-| `action_number` | Int64 | Stats API action number of the event within the game; gaps mark actions the feed removed. |
-| `clock` | String | Game clock remaining in the period as an ISO-8601 duration (e.g. PT11M42.00S). |
-| `period` | Int64 | Period of the action (1-4 regulation, 5+ overtime). |
-| `team_id` | Int64 | Stats API team id of the action's team; 0 for neutral actions. |
-| `team_tricode` | String | Three-letter code of the action's team (e.g. GSW); empty for neutral actions. |
-| `person_id` | Int64 | Stats API id on the action: the player's id on a player action, and the team's id on a team rebound, turnover or timeout (where `team_id` is 0). |
-| `player_name` | String | Last name of the action's primary player; empty for team and neutral actions. |
-| `player_name_i` | String | Initial-and-last-name form of the primary player (e.g. "S. Curry"). |
-| `x_legacy` | Int64 | Shot x coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
-| `y_legacy` | Int64 | Shot y coordinate on the legacy stats court grid (tenths of a foot from the basket); 0 off shots. |
-| `shot_distance` | Int64 | Shot distance in feet; 0 on non-shot actions. |
-| `shot_result` | String | Made or Missed on a shot; empty otherwise. |
-| `is_field_goal` | Int64 | 1 when the action is a field-goal attempt, else 0. |
-| `score_home` | String | Home score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `home_score` carries the running score. |
-| `score_away` | String | Visitor score after the action, as text. Blank on non-scoring rows; through 2017 most of them post `"0"` instead. `away_score` carries the running score. |
-| `points_total` | Int64 | Combined home + visitor score after the action (running game total). |
-| `location` | String | Side of the action: `h` (home) or `v` (visitor); blank (`""` or `" "`) on period, Instant Replay and ejection rows and on some foul and timeout rows. |
-| `description` | String | Text description of the action (e.g. "Curry 26' 3PT Jump Shot (3 PTS)"). |
-| `action_type` | String | Action family (e.g. Made Shot, Missed Shot, Free Throw, Rebound, Turnover, Foul, Substitution, period). |
-| `sub_type` | String | Action subtype (e.g. Jump Shot, Driving Layup, Personal, Bad Pass, start, end). |
-| `video_available` | Int64 | 1 when the stats site has video of the action, else 0. |
-| `shot_value` | Int64 | Points a field-goal attempt was worth (2 or 3); 0 on free throws and non-shot actions. |
-| `action_id` | Int64 | Sequential id of the action in the feed's order (1-based); unlike action_number it has no gaps. |
-| `game_id` | String | Ten-character stats API game id (e.g. "0022500100"), shared by every action in the game. |
-| `seconds_remaining` | Float64 | State: seconds left in the period after the event. |
-| `event_type` | String | The release's event type (made_shot, missed_shot, rebound, foul, free_throw, turnover, ...). |
-| `is_made_shot` | Boolean | Whether the event is a made field goal. |
-| `is_missed_shot` | Boolean | Whether the event is a missed field goal. |
-| `is_free_throw` | Boolean | Whether the event is a free throw attempt. |
-| `is_rebound` | Boolean | Whether the event is a rebound. |
-| `is_turnover` | Boolean | Whether the event is a turnover. |
-| `is_foul` | Boolean | Whether the event is a foul. |
-| `is_substitution` | Boolean | Whether the event is a substitution. |
-| `is_jump_ball` | Boolean | Whether the event is a jump ball. |
-| `is_timeout` | Boolean | Whether the event is a timeout. |
-| `is_period` | Boolean | Whether the event is a period start or end marker. |
-| `possession_number` | Int64 | The possession's number in the game (the possessions release's). |
-| `off_player_1` | Int64 | NBA Stats player id of offensive on-court player 1 of 5 during the event. |
-| `off_player_2` | Int64 | NBA Stats player id of offensive on-court player 2 of 5 during the event. |
-| `off_player_3` | Int64 | NBA Stats player id of offensive on-court player 3 of 5 during the event. |
-| `off_player_4` | Int64 | NBA Stats player id of offensive on-court player 4 of 5 during the event. |
-| `off_player_5` | Int64 | NBA Stats player id of offensive on-court player 5 of 5 during the event. |
-| `def_player_1` | Int64 | NBA Stats player id of defensive on-court player 1 of 5 during the event. |
-| `def_player_2` | Int64 | NBA Stats player id of defensive on-court player 2 of 5 during the event. |
-| `def_player_3` | Int64 | NBA Stats player id of defensive on-court player 3 of 5 during the event. |
-| `def_player_4` | Int64 | NBA Stats player id of defensive on-court player 4 of 5 during the event. |
-| `def_player_5` | Int64 | NBA Stats player id of defensive on-court player 5 of 5 during the event. |
-| `season` | Int64 | Season, named by the year it ends (the WNBA season is its calendar year). |
-| `home_team_id` | Int64 | Home team id: the team the game's `location` `h` rows most often carry. |
-| `away_team_id` | Int64 | Away team id: the team the game's `location` `v` rows most often carry. |
-| `home_score` | Int64 | Home team's running score (Int64): the last posted `score_home` in `order_index` order, 0 before the first score. A `"0"`/`"0"` row (most non-scoring rows through 2017) is not read; a period row is read unless it lowers the score. |
-| `away_score` | Int64 | Away team's running score (Int64), carried forward like `home_score`. |
-| `ft_number` | Int32 | Which free throw of the trip this attempt is (the 1 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null on technical and other free throws without an `n of m`, and off free throws. |
-| `ft_attempts` | Int32 | Free throws in the trip (the 2 of `Free Throw 1 of 2`; 1 on the G League's one-shot `Free Throw 2PT`), Int32; null where `ft_number` is. |
-| `foul_class` | String | Foul class, the shared vocabulary of the v3 descriptors and the NCAA release: `personal`, `shooting`, `shooting_block`, `blocking`, `offensive`, `charge`, `loose_ball`, `take`, `transition_take`, `away_from_play`, `clear_path`, `inbound`, `double_personal`, `technical`, `double_technical`, `defensive_three_seconds`, `flagrant_1` or `flagrant_2`, from `sub_type`. A release that already carries it keeps its own. Null on non-foul rows and on a foul whose `sub_type` is blank or names no class. |
-| `is_shooting_foul` | Boolean | True on a shooting foul (`foul_class` `shooting` or `shooting_block`). |
-| `is_looseball_foul` | Boolean | True on a `Loose Ball` foul. |
-| `is_flagrant` | Boolean | True on a flagrant foul (`Flagrant Type 1` / `Flagrant Type 2`). |
-| `turnover_type` | String | Turnover kind under the NCAA words (`badpass`, `lostball`, `travel`, `offensive`, `shotclock`, `outofbounds`, ...), from `sub_type` including the pre-2018 names; `other` for a kind the NCAA has no word for. Null on non-turnover rows and on a turnover with a blank `sub_type`. |
-| `is_team_turnover` | Boolean | True on a turnover charged to the team: a `person_id` set and either equal to `team_id` or with `team_id` 0 (the team's id is in `person_id`). |
-| `timeout_type` | String | Timeout kind: `full` (`Regular`), `short`, `official` (`Official` and `Official TV`) or `challenge`. Null on other rows and on a kind not mapped (the WNBA's `Reset`, blank). |
-| `challenge_outcome` | String | Replay-review ruling, the v3 descriptors' vocabulary: `overturned` (`Overturn` / `Changed`), `stands` or `supported`, on every Instant Replay row with a ruling (a coach's challenge or the referees' own review, which `is_ref_review` on the v3 rows tells apart); null otherwise. |
-| `assist_player_name` | String | The assister as the description writes them (`Brunson` in `(Brunson 5 AST)`); null on unassisted rows. |
-| `assist_player_id` | Int64 | The assister's `person_id` (Int64): the shooter's teammate in the game whose name, accents, commas and case folded, is the assist name. Null when no teammate or two teammates carry it. |
-| `is_paint` | Boolean | True on a two-point attempt in the lane: 16 ft wide (`\|x_legacy\| <= 80`) out to the free-throw line (`y_legacy <= 137`), what the NCAA scorer's "points in the paint" tag marks. The release writes rim shots, and a few twos with no location, at (0, 0); those count. |
-| `off_player_1_id` | Int64 | Offense on-floor player 1 of 5: `off_player_1` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `off_player_2_id` | Int64 | Offense on-floor player 2 of 5: `off_player_2` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `off_player_3_id` | Int64 | Offense on-floor player 3 of 5: `off_player_3` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `off_player_4_id` | Int64 | Offense on-floor player 4 of 5: `off_player_4` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `off_player_5_id` | Int64 | Offense on-floor player 5 of 5: `off_player_5` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `def_player_1_id` | Int64 | Defense on-floor player 1 of 5: `def_player_1` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `def_player_2_id` | Int64 | Defense on-floor player 2 of 5: `def_player_2` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `def_player_3_id` | Int64 | Defense on-floor player 3 of 5: `def_player_3` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `def_player_4_id` | Int64 | Defense on-floor player 4 of 5: `def_player_4` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `def_player_5_id` | Int64 | Defense on-floor player 5 of 5: `def_player_5` under the NCAA canonical name (Int64; null where the release has no lineup). Only when the pbp has the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `home_1_player_id` | Int64 | Home on-floor player 1 of 5, the NCAA release's name: the offense's slot 1 when the home side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `home_2_player_id` | Int64 | Home on-floor player 2 of 5, the NCAA release's name: the offense's slot 2 when the home side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `home_3_player_id` | Int64 | Home on-floor player 3 of 5, the NCAA release's name: the offense's slot 3 when the home side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `home_4_player_id` | Int64 | Home on-floor player 4 of 5, the NCAA release's name: the offense's slot 4 when the home side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `home_5_player_id` | Int64 | Home on-floor player 5 of 5, the NCAA release's name: the offense's slot 5 when the home side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `away_1_player_id` | Int64 | Away on-floor player 1 of 5, the NCAA release's name: the offense's slot 1 when the away side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `away_2_player_id` | Int64 | Away on-floor player 2 of 5, the NCAA release's name: the offense's slot 2 when the away side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `away_3_player_id` | Int64 | Away on-floor player 3 of 5, the NCAA release's name: the offense's slot 3 when the away side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `away_4_player_id` | Int64 | Away on-floor player 4 of 5, the NCAA release's name: the offense's slot 4 when the away side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
-| `away_5_player_id` | Int64 | Away on-floor player 5 of 5, the NCAA release's name: the offense's slot 5 when the away side has the ball, the defense's otherwise; null where the offense's team is unknown. The offense's side is the team that the first of its five with rows of their own in the game acts for, or the side opposite the first such defender. Only when the pbp carries the NBA release's `off_player_n` / `def_player_n` slots (the WNBA release has none). |
+| `game_id` | String | 10-digit NBA game id, zero-padded. |
+| `game_date` | String | Eastern-time date the scoreboard file covers, YYYY-MM-DD; the same on every row. |
+| `game_code` | String | Game code as YYYYMMDD/AWAYHOME with team tricodes, e.g. 20261223/DETATL. |
+| `game_status` | Int64 | Game state: 1 scheduled, 2 in progress, 3 final. |
+| `game_status_text` | String | Game state as shown on the league's site: tip-off time, period and clock, or Final. |
+| `period` | Int64 | Current period number, 5 and up for overtime; the last period played once the game is final. |
+| `game_clock` | String | Time left in the period, as the feed writes it; empty once the game is final. |
+| `game_time_utc` | String | Scheduled tip-off in UTC, ISO-8601. |
+| `game_et` | String | Scheduled tip-off in Eastern time; the feed writes a trailing Z, but the time is not UTC. |
+| `regulation_periods` | Int64 | Number of periods in regulation (4). |
+| `if_necessary` | Boolean | True for a playoff game played only if the series is still undecided. |
+| `series_game_number` | String | Game number within a playoff series, as text, e.g. Game 3; empty outside a series. |
+| `game_label` | String | Event the game belongs to, e.g. Emirates NBA Cup or East - First Round; empty for an ordinary game. |
+| `game_sub_label` | String | Second line of the event label, e.g. the group or game number; empty for an ordinary game. |
+| `series_text` | String | Playoff series standing as text, e.g. BOS leads 1-0; Preseason in the preseason, empty for an ordinary game. |
+| `series_conference` | String | Conference of the playoff series; empty outside a series. |
+| `po_round_desc` | String | Playoff round name; empty outside the playoffs. |
+| `game_subtype` | String | Special game type set by the league, e.g. in-season or in-season-knockout; empty for an ordinary game. |
+| `is_neutral` | Boolean | True when the game is played at a neutral site. |
+| `home_team_id` | Int64 | Home team's NBA team id. |
+| `home_team_name` | String | Home team's nickname, without the city. |
+| `home_team_city` | String | Home team's city or market name. |
+| `home_team_tricode` | String | Home team's three-letter abbreviation. |
+| `home_wins` | Int64 | Home team's season wins; includes this game once it is final. |
+| `home_losses` | Int64 | Home team's season losses; includes this game once it is final. |
+| `home_score` | Int64 | Home team's points so far, or the final score. |
+| `home_seed` | Int64 | Home team's playoff seed; null in the regular season. |
+| `home_in_bonus` | String | The feed's bonus flag for the home team while the game is on, as text; null once the game is final. |
+| `home_timeouts_remaining` | Int64 | Timeouts the home team has left. |
+| `away_team_id` | Int64 | Away team's NBA team id. |
+| `away_team_name` | String | Away team's nickname, without the city. |
+| `away_team_city` | String | Away team's city or market name. |
+| `away_team_tricode` | String | Away team's three-letter abbreviation. |
+| `away_wins` | Int64 | Away team's season wins; includes this game once it is final. |
+| `away_losses` | Int64 | Away team's season losses; includes this game once it is final. |
+| `away_score` | Int64 | Away team's points so far, or the final score. |
+| `away_seed` | Int64 | Away team's playoff seed; null in the regular season. |
+| `away_in_bonus` | String | The feed's bonus flag for the away team while the game is on, as text; null once the game is final. |
+| `away_timeouts_remaining` | Int64 | Timeouts the away team has left. |
+| `home_leader_person_id` | Int64 | NBA person id of the home team's leading player. |
+| `home_leader_name` | String | Name of the home team's leading player. |
+| `home_leader_jersey_num` | String | Jersey number of the home team's leading player, as text. |
+| `home_leader_position` | String | Listed position of the home team's leading player, e.g. G or G-F. |
+| `home_leader_team_tricode` | String | Team abbreviation of the home team's leading player. |
+| `home_leader_player_slug` | String | URL slug of the home team's leading player; null when the feed leaves it out. |
+| `home_leader_points` | Int64 | Points by the home team's leading player. |
+| `home_leader_rebounds` | Int64 | Rebounds by the home team's leading player. |
+| `home_leader_assists` | Int64 | Assists by the home team's leading player. |
+| `away_leader_person_id` | Int64 | NBA person id of the away team's leading player. |
+| `away_leader_name` | String | Name of the away team's leading player. |
+| `away_leader_jersey_num` | String | Jersey number of the away team's leading player, as text. |
+| `away_leader_position` | String | Listed position of the away team's leading player, e.g. G or G-F. |
+| `away_leader_team_tricode` | String | Team abbreviation of the away team's leading player. |
+| `away_leader_player_slug` | String | URL slug of the away team's leading player; null when the feed leaves it out. |
+| `away_leader_points` | Int64 | Points by the away team's leading player. |
+| `away_leader_rebounds` | Int64 | Rebounds by the away team's leading player. |
+| `away_leader_assists` | Int64 | Assists by the away team's leading player. |
+| `pb_odds_team` | String | Team tricode in the feed's own odds slot; null when the feed carries no price there. |
+| `pb_odds_odds` | Float64 | Price in the feed's own odds slot; 0.0 when the feed carries none. |
+| `pb_odds_suspended` | Int64 | 1 when the price in the feed's own odds slot is suspended, else 0. |
+
+`periods`:
+
+| col_name | type | description |
+|---|---|---|
+| `game_id` | String | 10-digit NBA game id, zero-padded. |
+| `team_id` | Int64 | NBA team id of the team the row is about. |
+| `team_tricode` | String | Three-letter abbreviation of the team the row is about. |
+| `home_away` | String | home or away: which side the team is on. |
+| `period` | Int64 | Period number, 5 and up for overtime. |
+| `period_type` | String | REGULAR or OVERTIME. |
+| `score` | Int64 | Points the team scored in the period. |
 
 **Raises**
 
 | Exception | Description |
 |---|---|
-| `ValueError` | If a column the function reads is missing, or `team_id` is not an integer column. |
+| `NoDataError` | The CDN has no scoreboard file. |
+| `AssetFetchError` | The fetch failed (network error, rate limit, or a bot-check block), or the 200 body is not a JSON object carrying the `scoreboard` object -- checked with `raw=True` too. |
+| `ImportError` | Curl_cffi is not installed -- required for the live transport (`pip install curl_cffi` / `sportsdataverse[all]`). |
 
 **Example**
 
 ```python
-import polars as pl
-from sportsdataverse.nba import load_nba_stats_pbp, nba_pbp_canonical
-pbp = nba_pbp_canonical(load_nba_stats_pbp(2025))
-pbp.filter(pl.col("turnover_type") == "badpass").group_by("team_id").len()
+from sportsdataverse.nba.nba_live import nba_live_scoreboard
+board = nba_live_scoreboard()
+print(board["games"].select("game_status_text", "away_team_tricode", "away_score",
+                            "home_team_tricode", "home_score"))
 ```

@@ -1,0 +1,306 @@
+{
+  "nfl_model_pbp/model_pbp_1999.parquet": {
+    "sha256": "694119d8cf48b83e6c39c2ca3ad938b669037021a28c6293e3f009e8df817703",
+    "rows": 44330
+  },
+  "nfl_model_pbp/model_pbp_2000.parquet": {
+    "sha256": "5c7b8f42feea7bc4e1b0f60892f17718a9230ee377d510da47a4c4b9375e206f",
+    "rows": 43058
+  },
+  "nfl_model_pbp/model_pbp_2001.parquet": {
+    "sha256": "4fd698242a8e6a56e781257815787e64ca9212e0b308f3c63a700cb51d9c8799",
+    "rows": 43187
+  },
+  "nfl_model_pbp/model_pbp_2002.parquet": {
+    "sha256": "2b74c53dfe75ee8cb0317f3c51ba6d9807d1d675e8ea691e08eea352df225e36",
+    "rows": 45504
+  },
+  "nfl_model_pbp/model_pbp_2003.parquet": {
+    "sha256": "135d16670898ff044f96e6205a8d28f14e65b9badef207b19f25dd64a5162672",
+    "rows": 44962
+  },
+  "nfl_model_pbp/model_pbp_2004.parquet": {
+    "sha256": "31ac1f2ad36c54537f130fff898b86c3071ff785f914d8000c5c469dbb248284",
+    "rows": 44891
+  },
+  "nfl_model_pbp/model_pbp_2005.parquet": {
+    "sha256": "92d0baaa0d753a6c54d1ab1a8540faf7b9105ba62dcc3a9a5de36d052db72afd",
+    "rows": 44977
+  },
+  "nfl_model_pbp/model_pbp_2006.parquet": {
+    "sha256": "eff57f1b99e56dd9f9f6209b4c46726e4bf0a9c21de74006b7462a5c9b1508d9",
+    "rows": 44428
+  },
+  "nfl_model_pbp/model_pbp_2007.parquet": {
+    "sha256": "54df9c2f3e6a3d94f298334ddadc1ba4cb1f400a3c1dd3e531ed4de6234f1fc8",
+    "rows": 44458
+  },
+  "nfl_model_pbp/model_pbp_2008.parquet": {
+    "sha256": "eacdb9a30e8e44cf861b9f3c4c031d90fb68429c61323f06b2bbe1efe5386dc7",
+    "rows": 44097
+  },
+  "nfl_model_pbp/model_pbp_2009.parquet": {
+    "sha256": "f43528c8775adf9bf9e7134a36a575263386b5e6c4b1b87b31edad676a851208",
+    "rows": 44708
+  },
+  "nfl_model_pbp/model_pbp_2010.parquet": {
+    "sha256": "687803eb4d297300fd41ae3d7c178f5bcc75ce978b6927d77cecf26ff8485c37",
+    "rows": 45042
+  },
+  "nfl_model_pbp/model_pbp_2011.parquet": {
+    "sha256": "191c71dee41a6e763da1f79dae15223173dd8e54eb5baa680e5a658299472a68",
+    "rows": 45612
+  },
+  "nfl_model_pbp/model_pbp_2012.parquet": {
+    "sha256": "52e88864d7deb280773983e292c48d848251ef4e7e83491b6a84452c7dd3ba71",
+    "rows": 45962
+  },
+  "nfl_model_pbp/model_pbp_2013.parquet": {
+    "sha256": "ac4c1d5706eef260bb8594577b155e5a8f41b8c02514378c3440404bbb448170",
+    "rows": 46260
+  },
+  "nfl_model_pbp/model_pbp_2014.parquet": {
+    "sha256": "bbfbf1e0ea326364d9f809353c3e09902bf3a7aaa3d9e9c6bea3d8326c6117ed",
+    "rows": 45808
+  },
+  "nfl_model_pbp/model_pbp_2015.parquet": {
+    "sha256": "c868a0c3bea4604aa8be5e45ac68c8e9345033ef237adaa645dc3ddddea4f8fe",
+    "rows": 46215
+  },
+  "nfl_model_pbp/model_pbp_2016.parquet": {
+    "sha256": "b3f6bc9e9735b8945785fb455c79c1b0ef7a654360beda1e6d605dc438d6af97",
+    "rows": 45784
+  },
+  "nfl_model_pbp/model_pbp_2017.parquet": {
+    "sha256": "60901bfdab5de7533f3763917686cdc2319c566f0440bc1ea87205560f956fff",
+    "rows": 45337
+  },
+  "nfl_model_pbp/model_pbp_2018.parquet": {
+    "sha256": "7f117cbf321563887f84ce4479b785bc9190ac36d25745f2df59e62ffd1db5d6",
+    "rows": 45117
+  },
+  "nfl_model_pbp/model_pbp_2019.parquet": {
+    "sha256": "df5880d7fe9711af6a3df5341a19ee2e3e2ed85f2740353eda6164e0043fbea3",
+    "rows": 45367
+  },
+  "nfl_model_pbp/model_pbp_2020.parquet": {
+    "sha256": "1e01ccce5e69990604164140e31dc316c81247ecfbd72dd07803eb9bb2b45b6e",
+    "rows": 45723
+  },
+  "nfl_model_pbp/model_pbp_2021.parquet": {
+    "sha256": "b8b36d59c618120a1b0f8d6a41e398c177966f98e23bc19a0ee2200bc5639a7c",
+    "rows": 47780
+  },
+  "nfl_model_pbp/model_pbp_2022.parquet": {
+    "sha256": "b0db6f8abad02c248c98036d50f18b5d3cf2c24665bdb0b7149e9a7bd96622aa",
+    "rows": 47302
+  },
+  "nfl_model_pbp/model_pbp_2023.parquet": {
+    "sha256": "ba0e6de6a8afed76577402926700bd749dabdf6a222797e40ca68acbcfe188bc",
+    "rows": 47612
+  },
+  "nfl_model_pbp/model_pbp_2024.parquet": {
+    "sha256": "977d150455096743fec2d63c82953ebdbf5360d93c4993ec38789c45da543085",
+    "rows": 47366
+  },
+  "nfl_model_pbp/model_pbp_2025.parquet": {
+    "sha256": "a0993efda726810e88f778aa13e6e4590cfa5dc6afd72ca6bad03344f18ad1ac",
+    "rows": 46631
+  },
+  "nfl_model_pbp/model_pbp_2026.parquet": {
+    "sha256": "e6e78a9ccdcf86d20990555793108b8844d38c9d52a4c66420f84f6a273285e3",
+    "rows": 37327
+  },
+  "cfb_model_pbp/model_pbp_2004.parquet": {
+    "sha256": "c1e50950030953c5cdf57e7281bad407570c09ed938b973dd082003d8ba511ba",
+    "rows": 87214
+  },
+  "cfb_model_pbp/model_pbp_2005.parquet": {
+    "sha256": "7987d2f0983fb36212c9907e9ec83fcc4968d96f577d6330559b8826b761b176",
+    "rows": 110629
+  },
+  "cfb_model_pbp/model_pbp_2006.parquet": {
+    "sha256": "5d26a24d472e65b295f409b904a296217347b695b98031fdead849ba71359f03",
+    "rows": 114837
+  },
+  "cfb_model_pbp/model_pbp_2007.parquet": {
+    "sha256": "703abddb97ce5dafe1b7ea1095d413ee0e11035fefddf8a912607ede03dd4e79",
+    "rows": 133643
+  },
+  "cfb_model_pbp/model_pbp_2008.parquet": {
+    "sha256": "dcd77cd01aaf2b5a00c1739a2ea136531cd794b2da2b98c7df89a02e19c1cd12",
+    "rows": 143391
+  },
+  "cfb_model_pbp/model_pbp_2009.parquet": {
+    "sha256": "620f6701a92500bf75e4bf56ac1ed8ccedda435e01d44799e501a8d84e17692a",
+    "rows": 149703
+  },
+  "cfb_model_pbp/model_pbp_2010.parquet": {
+    "sha256": "5870be6236e77f3b756e68fa00930a02fbd98747cf59354d51459ae2786b5cea",
+    "rows": 151771
+  },
+  "cfb_model_pbp/model_pbp_2011.parquet": {
+    "sha256": "a49646722c4ba8134e395cc9c42795ac35bd301871a20a1de6bfdba62c178835",
+    "rows": 157292
+  },
+  "cfb_model_pbp/model_pbp_2012.parquet": {
+    "sha256": "b944358a09a0ba200a5fa703909536241315357f1a143020c8c5cfde60fa2e99",
+    "rows": 162723
+  },
+  "cfb_model_pbp/model_pbp_2013.parquet": {
+    "sha256": "b3da31e162d9e6ffe4b43b552279198ac6301e066422e85f64472bc1b0b32ad5",
+    "rows": 169864
+  },
+  "cfb_model_pbp/model_pbp_2014.parquet": {
+    "sha256": "02eec55d8df50f7bad33700b0b8ac4f42c78aafaab34404fe5232dd686d67577",
+    "rows": 164662
+  },
+  "cfb_model_pbp/model_pbp_2015.parquet": {
+    "sha256": "85ca1da558cd8bbb82393c1e708d0f419f088755ca84e8f4fd25a77c6303ef22",
+    "rows": 165343
+  },
+  "cfb_model_pbp/model_pbp_2016.parquet": {
+    "sha256": "b9214a4fe54ea15408f7d78833d17005133131408c5eb13faa1eb43dc9a34953",
+    "rows": 162916
+  },
+  "cfb_model_pbp/model_pbp_2017.parquet": {
+    "sha256": "3f1d53de9f11a92f775c4acd36f72b5d04b49b05b3ea4943518564f82cab0bb4",
+    "rows": 163089
+  },
+  "cfb_model_pbp/model_pbp_2018.parquet": {
+    "sha256": "61a13ef6f3de101fe33125ce0643891723f7b142347ea2d1b87f4f023b3cf911",
+    "rows": 165330
+  },
+  "cfb_model_pbp/model_pbp_2019.parquet": {
+    "sha256": "59d44b08c449aac79945eeab6d60d11605fdbf8896066f16a2fff811553d86ad",
+    "rows": 164081
+  },
+  "cfb_model_pbp/model_pbp_2020.parquet": {
+    "sha256": "7c848a9aa6d4a85ea3810e4fde6eab9d4ac00ea5aa6a8c2a9a572490370ed0aa",
+    "rows": 108654
+  },
+  "cfb_model_pbp/model_pbp_2021.parquet": {
+    "sha256": "9cbab7eaf1c03e77081c2ba2151be9cdd4da35695766eb1e826a591823471ec6",
+    "rows": 151194
+  },
+  "cfb_model_pbp/model_pbp_2022.parquet": {
+    "sha256": "a9986b9883595bdd8bc7dd295d03502429f585e3a88a14581083a17cf79ae9f4",
+    "rows": 154425
+  },
+  "cfb_model_pbp/model_pbp_2023.parquet": {
+    "sha256": "257375554132ad9818231e719f6960a9b6cebcccdc2fcd16cd4ca22fbc87f04b",
+    "rows": 157553
+  },
+  "cfb_model_pbp/model_pbp_2024.parquet": {
+    "sha256": "41df122829e1166f0e5e5d66ab48a257bc002faa59ccb72f1f5cb34bbbd077f5",
+    "rows": 163523
+  },
+  "cfb_model_pbp/model_pbp_2025.parquet": {
+    "sha256": "9045b4701ccf1637e16867a68c317b09c447a07127d621ad7733b9ad95414bb2",
+    "rows": 166352
+  },
+  "cfb_model_pbp/model_pbp_2026.parquet": {
+    "sha256": "8b0f77e6e1eb22b8f0e99d7704c24967f17280aca772104b90064b9114ca1798",
+    "rows": 162314
+  },
+  "nfl_espn_adv_team/adv_team_2002.parquet": {
+    "sha256": "ac0d8701e610062167000823e66d72e6b1c5929ab1752d37274bbb43171605f9",
+    "rows": 530
+  },
+  "nfl_espn_adv_team/adv_team_2003.parquet": {
+    "sha256": "3b19a05431ba1150001d9203e24e14c427782b74c8f2e7cd4e6440a8f55354e7",
+    "rows": 508
+  },
+  "nfl_espn_adv_team/adv_team_2004.parquet": {
+    "sha256": "5789deb9ebf6b018dc37d5011a55309a68b127bbf3d49dc640a90fde63f6baff",
+    "rows": 522
+  },
+  "nfl_espn_adv_team/adv_team_2005.parquet": {
+    "sha256": "6c28d832c629abf3177fec8d0f0c64141986c9cb88afc4bc92b48809369781b6",
+    "rows": 532
+  },
+  "nfl_espn_adv_team/adv_team_2006.parquet": {
+    "sha256": "42d6e97ff77d410def9869f4e0fac10edbba83de7e0ada8d7f35a9b7b0a449ec",
+    "rows": 534
+  },
+  "nfl_espn_adv_team/adv_team_2007.parquet": {
+    "sha256": "32a0d2a957b41a483318c980dae603200ebb67febd38ef268d742edf7b1eb689",
+    "rows": 534
+  },
+  "nfl_espn_adv_team/adv_team_2008.parquet": {
+    "sha256": "df97daee84dce6c2e88ed44d208dcb73f91d025d732a70723719f104744fac4c",
+    "rows": 534
+  },
+  "nfl_espn_adv_team/adv_team_2009.parquet": {
+    "sha256": "527cf35678200ce571ad555f5ea39d2b1c1f5547a8dc5a6f40828ba983bb226f",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2010.parquet": {
+    "sha256": "6d8665acaf19ba982fcc95a183bb698a4a68665d513eeecde40aa5660675a72a",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2011.parquet": {
+    "sha256": "6b628d3a5cbf0511b0a025148c4c254bfa0e8d8fbc915cb3ca90cb9f08eb31b2",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2012.parquet": {
+    "sha256": "e366f6ec4af1df686cd2bf7c2d5b02e8be9019cfc826c48d65345fb0d45ef10c",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2013.parquet": {
+    "sha256": "0e9bfac63597ae441455eb04484e29d2248ae6015deb918b5f55d38b1bb283da",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2014.parquet": {
+    "sha256": "d5b427017da51f1b9183b6a279bd83d68cd01ea1c43c8fe9a2d4355327fd9d71",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2015.parquet": {
+    "sha256": "0711b52653a5f883f71da620b9c3e0afa6cac746c7e5a0d132314c7739c26055",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2016.parquet": {
+    "sha256": "9e0e0c95534a7e81758ac6127f503640ca01f69a8e2ae38f2f23f6b0f9441a99",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2017.parquet": {
+    "sha256": "c9c56430757f3b417336a61df4b35685f963ca74c078fcd81994826de607446a",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2018.parquet": {
+    "sha256": "365d29eaa4bd4a1999a3275d2439ebbe5e118cb637311cb91ee69f8ad5407a21",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2019.parquet": {
+    "sha256": "7230084a787c8393d063c6b2294cadb5a548497f90dc5f6c8c641ab51ddd087a",
+    "rows": 536
+  },
+  "nfl_espn_adv_team/adv_team_2020.parquet": {
+    "sha256": "1a865d33e5f0de02b98eab3e1d0f124accd77453e71b6abfce9d1865ebf650b7",
+    "rows": 538
+  },
+  "nfl_espn_adv_team/adv_team_2021.parquet": {
+    "sha256": "51c51ccbf49b66d1e6b96138b396823c212bd903878ae33d49137da3eb99db1a",
+    "rows": 572
+  },
+  "nfl_espn_adv_team/adv_team_2022.parquet": {
+    "sha256": "6db90686248adbe67bc61a5ce24f96905270304f1d9e80e71f66f6b6c9bad0de",
+    "rows": 568
+  },
+  "nfl_espn_adv_team/adv_team_2023.parquet": {
+    "sha256": "b6f5b279b2104020e551d50ebaf2af31e7ad1a61d55c6e9584ed092bdd348deb",
+    "rows": 570
+  },
+  "nfl_espn_adv_team/adv_team_2024.parquet": {
+    "sha256": "6f4f99437977750bfa1c8df9e95341569e3094ebd937554b0e3950092eb98a36",
+    "rows": 570
+  },
+  "nfl_espn_adv_team/adv_team_2025.parquet": {
+    "sha256": "da91943e96ccbfac7e73ead0d6a5402a5078fc8d614f06766a8b992c0c1c00d1",
+    "rows": 570
+  },
+  "nfl_espn_adv_team/adv_team_2026.parquet": {
+    "sha256": "0e32569f43dc6ca15ebaf935de0ea79f1495c127bbf5f96403d9d36553464987",
+    "rows": 546
+  }
+}

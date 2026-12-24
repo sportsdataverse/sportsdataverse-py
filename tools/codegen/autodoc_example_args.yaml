@@ -189,6 +189,8 @@ nba:
   # cdn.nba.com liveData (nba_live_boxscore is dict-of-frame -> hand_authored).
   nba_live_pbp: {game_id: "0022500001"}
   nba_live_boxscore: {game_id: "0022500001"}
+  nba_live_scoreboard: {}
+  nba_live_odds: {}
   # www.nba.com Inside the Game blueprint (dict-of-frame -> hand_authored).
   nba_game_report: {game_id: "0022600300"}
   bref_player_game_log: {player_id: jokicni01, season: 2024}  # 82 rows x 36 cols
@@ -362,6 +364,7 @@ wnba:
   # cdn.wnba.com liveData (wnba_live_boxscore is dict-of-frame -> hand_authored).
   wnba_live_pbp: {game_id: "1022600097"}
   wnba_live_boxscore: {game_id: "1022600097"}
+  wnba_live_scoreboard: {}
   fox_wnba_boxscore: {game_id: "2278"}  # 392 rows x 7 cols
   fox_wnba_odds: {game_id: "2278"}  # 2 rows x 5 cols
   fox_wnba_pbp: {game_id: "2278"}  # 374 rows x 12 cols
@@ -684,6 +687,9 @@ mlb:
   load_mlb_rosters: {seasons: 2024}
   load_mlb_schedule: {seasons: 2024}
   load_mlb_team_boxscore: {seasons: 2024}
+  mlb_spin_direction_comparison: {season: 2026}
+  mlb_playerid_lookup: {last: Trout, first: Mike}
+  mlb_playerid_reverse_lookup: {player_ids: [545361, 592450]}
   # Retrosheet: without a season, batting / pitching / fielding / team_stats download every season.
   load_mlb_retrosheet_batting: {seasons: 2023}
   load_mlb_retrosheet_fielding: {seasons: 2023}
@@ -761,6 +767,19 @@ nhl:
   nhl_goalie_gsax: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2025}}}  # 103 rows x 7 cols
   nhl_special_teams_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 572 rows x 5 cols
   nhl_unit_ratings: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 215 rows x 9 cols
+  nhl_arena_adjusted_shots: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2010}}}
+  nhl_shot_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}
+  nhl_shot_value_summary: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_shooting_talent: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_deserve_to_win: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_shot_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, players: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
+  nhl_shot_quality: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, players: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
+  nhl_skater_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_skater_totals: {games: {$call: nhl.nhl_skater_games, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}}}
+  nhl_line_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}, positions: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
+  nhl_team_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_goalie_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_shot_shift_context: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}, positions: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
 
 # --- HockeyTech / PWHL (hand-written API wrappers) ---
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
@@ -772,6 +791,14 @@ pwhl:
   load_pwhl_player_box: {seasons: 2025}
   load_pwhl_goalie_box: {seasons: 2025}
   pwhl_goalie_gsax: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_arena_adjusted_shots: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}
+  pwhl_shot_value: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}
+  pwhl_shooting_talent: {shots: {$call: pwhl.pwhl_shot_value, args: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}}}
+  pwhl_skater_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_line_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}, positions: {$call: pwhl.load_pwhl_rosters, args: {seasons: 2025}}}
+  pwhl_team_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_goalie_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_shot_shift_context: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}, positions: {$call: pwhl.load_pwhl_rosters, args: {seasons: 2025}}}
   pwhl_game_story: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2026}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2026}}, skater_box: {$call: pwhl.load_pwhl_skater_boxscores, args: {seasons: 2026}}, xg_shots: {$call: pwhl.load_pwhl_xg_pbp, args: {seasons: 2026}}}  # dict of frames -> hand_authored
   pwhl_schedule: {season: 2025}
   pwhl_pbp: {game_id: 2}

@@ -297,6 +297,7 @@ from sportsdataverse.wnba import wnba_injury_report_url as wnba_injury_report_ur
 from sportsdataverse.wnba import wnba_lineup_seasons as wnba_lineup_seasons  # noqa: F401
 from sportsdataverse.wnba import wnba_live_boxscore as wnba_live_boxscore  # noqa: F401
 from sportsdataverse.wnba import wnba_live_pbp as wnba_live_pbp  # noqa: F401
+from sportsdataverse.wnba import wnba_live_scoreboard as wnba_live_scoreboard  # noqa: F401
 from sportsdataverse.wnba import wnba_matchup_drapm as wnba_matchup_drapm  # noqa: F401
 from sportsdataverse.wnba import wnba_matchup_stints as wnba_matchup_stints  # noqa: F401
 from sportsdataverse.wnba import wnba_official_seasons as wnba_official_seasons  # noqa: F401
@@ -627,6 +628,7 @@ __all__ = [
     "wnba_lineup_seasons",
     "wnba_live_boxscore",
     "wnba_live_pbp",
+    "wnba_live_scoreboard",
     "wnba_matchup_drapm",
     "wnba_matchup_stints",
     "wnba_official_seasons",

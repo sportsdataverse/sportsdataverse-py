@@ -1,0 +1,522 @@
+[
+  {
+    "id": 51367127801,
+    "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+    "head_branch": "main",
+    "run_attempt": 1,
+    "created_at": "2026-12-23T15:19:45Z",
+    "status": "completed",
+    "conclusion": "failure",
+    "event": "schedule",
+    "path": ".github/workflows/quality.yml"
+  },
+  [
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "ruff + mypy",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:50Z",
+      "completed_at": "2026-12-23T15:22:46Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (5/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:51Z",
+      "completed_at": "2026-12-23T15:43:00Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "coverage delta (offline suite)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:51Z",
+      "completed_at": "2026-12-23T16:38:22Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": [
+        {
+          "name": "coverage delta (no metric may get worse than the base branch's baseline)",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 10,
+          "started_at": "2026-12-23T16:38:05Z",
+          "completed_at": "2026-12-23T16:38:11Z"
+        }
+      ]
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (12/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:48:55Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (2/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:50:46Z",
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (10/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:49:56Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (4/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:46:58Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (8/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:50Z",
+      "completed_at": "2026-12-23T15:39:42Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (6/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:50:00Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (9/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:51Z",
+      "completed_at": "2026-12-23T15:41:13Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (7/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:20:06Z",
+      "completed_at": "2026-12-23T15:40:05Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (11/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:51Z",
+      "completed_at": "2026-12-23T15:45:20Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (1/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:52Z",
+      "completed_at": "2026-12-23T15:45:28Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "mutation registry (3/12)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:19:51Z",
+      "completed_at": "2026-12-23T15:40:57Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "NCAA storage regressions on Windows",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T15:22:46Z",
+      "completed_at": "2026-12-23T15:22:46Z",
+      "status": "completed",
+      "conclusion": "skipped",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "nightly red -> tracking issue",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T16:38:41Z",
+      "completed_at": "2026-12-23T16:38:45Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    },
+    {
+      "head_sha": "9044de80cf1fbb3c287576e785b910441761054b",
+      "name": "publish coverage badge (main only)",
+      "run_id": 51367127801,
+      "run_attempt": 1,
+      "started_at": "2026-12-23T16:38:30Z",
+      "completed_at": "2026-12-23T16:38:38Z",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": []
+    }
+  ],
+  [
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-0-1"
+      },
+      [
+        {
+          "id": "ep-wp-lag-ep-end-over-game-id",
+          "definition": "1c2e9845857e89390f06d54ac7d9ae4510a5db4cebb9bfcbb8a7549f92afeabd",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-1-1"
+      },
+      [
+        {
+          "id": "cfb-fumble-teams-kicker",
+          "definition": "e8693272bf2915de4264d8b6552d51d5299ab672e8fb0d9c140baebe16a415d2",
+          "status": "survived"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-2-1"
+      },
+      [
+        {
+          "id": "ep-wp-scoring-play-shift-over-game-id",
+          "definition": "4d0be82e70f4bad0663662606788c930048e5292efcb037d7d35011a16868d19",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-3-1"
+      },
+      [
+        {
+          "id": "ep-wp-lead-wp-before-over-game-id",
+          "definition": "45363816544bc1cb11306d4c7b32afb586b9e0ff3d16a3bd6de0cd93ca2f0603",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-4-1"
+      },
+      [
+        {
+          "id": "ep-wp-lead-wp-before2-over-game-id",
+          "definition": "4e9bf0ecbc01758275a492235a072540b6ab85e72f915430b7fef4652a2bc082",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-5-1"
+      },
+      [
+        {
+          "id": "ep-wp-vegas-home-wpa-over-game-id",
+          "definition": "55a167f66f4ee163055f1da000e3bf88d775fa70e68d68b9f246f4a1960129de",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-6-1"
+      },
+      [
+        {
+          "id": "ep-wp-constant-cp",
+          "definition": "bd687a03b4f1b08f492f3dcc6c7c7c3bf1eb0e0acfde54d08c7f3ca76bcaa9a4",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-7-1"
+      },
+      [
+        {
+          "id": "nfl-prob-2pt-float64",
+          "definition": "2189c4ad8509567ee8a142df03e38493a381eb2b742ef842d85bf70ea0267665",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-8-1"
+      },
+      [
+        {
+          "id": "nfl-box-rerun-narrows-widened-floats",
+          "definition": "60ae097956b1799dfb6cc38d451d0ca2aae3c6e1652e53fd3fe97e60c376b03c",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-9-1"
+      },
+      [
+        {
+          "id": "cfb-documented-float64",
+          "definition": "8520756843d6960d4cb32ceafef695dedaaccc9208c06aaef6429c0f5901618b",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-10-1"
+      },
+      [
+        {
+          "id": "cfb-box-rerun-narrows-widened-floats",
+          "definition": "83e75d6ff193e750681aa9311f2cd7688770ac522fdbd0bce138f6b3e6e5f58e",
+          "status": "killed"
+        }
+      ]
+    ],
+    [
+      {
+        "id": 51367127801,
+        "run_attempt": 1,
+        "checkout": "9044de80cf1fbb3c287576e785b910441761054b",
+        "artifact": "mutation-nightly-11-1"
+      },
+      [
+        {
+          "id": "nfl-second-level-yards-port",
+          "definition": "5d051d68c921602bccd4fe00873badce6d6c8f170fc304e8e8abacf61f3178f4",
+          "status": "killed"
+        }
+      ]
+    ]
+  ],
+  [
+    {
+      "id": "ep-wp-lag-ep-end-over-game-id",
+      "group": "over-game-id",
+      "finding": "C-L12",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "lag_EP_end=pl.col(\"EP_end\").shift(1).over(\"game_id\"),",
+      "mutant": "lag_EP_end=pl.col(\"EP_end\").shift(1),",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_real_concat_equals_per_game_runs",
+      "expected": "kill",
+      "note": "rt-C-models-001; ledger gate real-concat-test (1.1). Moved off the synthetic test_ep_wp_epa.py::test_no_cross_game_leak, which 1.1 replaced with two real captures."
+    },
+    {
+      "id": "cfb-fumble-teams-kicker",
+      "group": "cfb-fumble-teams",
+      "finding": "lane-C-kick-fumbles",
+      "file": "sportsdataverse/football/attribution.py",
+      "snippet": "pl.when((pl.col(\"kickoff_play\") == True) | (pl.col(\"rush\") == True) | (pl.col(\"pass\") == True))",
+      "mutant": "pl.when((pl.col(\"_is_kick_return\") == True))",
+      "test": "tests/cfb/test_cfb_fumble_teams.py -k \"returner or kicking_team\"",
+      "expected": "kill",
+      "note": "An untyped kickoff has the kicker as pos_team; the returner fumbled."
+    },
+    {
+      "id": "ep-wp-scoring-play-shift-over-game-id",
+      "group": "over-game-id",
+      "finding": "C-L12",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "pl.col(\"scoring_play\").shift(1).over(\"game_id\") == True,",
+      "mutant": "pl.col(\"scoring_play\").shift(1) == True,",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_real_concat_reaches_the_post_score_clock_stoppage_guard",
+      "expected": "kill",
+      "note": "rt-C-models-002 (the post-score clock-stoppage branch). No capture opens on a clock-stoppage row, so the test reorders real rows: 401547449 truncated after its last scoring play, 401671740 with its own first official timeout moved to its head; the per-game run of the same rows is the oracle. The mutant moves EP_start, EP_end, ep, ep_start and ep_end."
+    },
+    {
+      "id": "ep-wp-lead-wp-before-over-game-id",
+      "group": "over-game-id",
+      "finding": "C-L12",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "lead_wp_before=pl.col(\"wp_before\").shift(-1).over(\"game_id\"),",
+      "mutant": "lead_wp_before=pl.col(\"wp_before\").shift(-1),",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_real_concat_equals_per_game_runs",
+      "expected": "kill",
+      "note": "C-L12 (calculate_wpa was never mutated by the audit); killed by 1.1's real two-game concat"
+    },
+    {
+      "id": "ep-wp-lead-wp-before2-over-game-id",
+      "group": "over-game-id",
+      "finding": "C-L12",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "lead_wp_before2=pl.col(\"wp_before\").shift(-2).over(\"game_id\"),",
+      "mutant": "lead_wp_before2=pl.col(\"wp_before\").shift(-2),",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_real_concat_equals_per_game_runs",
+      "expected": "kill",
+      "note": "C-L12 measured 7-14 helper rows moving on real two-game concats"
+    },
+    {
+      "id": "ep-wp-vegas-home-wpa-over-game-id",
+      "group": "over-game-id",
+      "finding": "C-L12",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "(pl.col(\"vegas_home_wp\").shift(-1).over(grp) - pl.col(\"vegas_home_wp\"))",
+      "mutant": "(pl.col(\"vegas_home_wp\").shift(-1) - pl.col(\"vegas_home_wp\"))",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_real_concat_equals_per_game_runs_nflverse_wpa",
+      "expected": "kill",
+      "note": "C-L12 measured vegas_home_wpa moving on 3 rows; the nflverse-path _derive_wpa on the two committed nflverse slices, stacked vs per game (1.1)"
+    },
+    {
+      "id": "ep-wp-constant-cp",
+      "finding": "C-L20",
+      "file": "sportsdataverse/nfl/ep_wp.py",
+      "snippet": "pl.Series(\"cp\", cp_preds.tolist(), dtype=pl.Float64)",
+      "mutant": "pl.Series(\"cp\", [0.5] * len(cp_preds), dtype=pl.Float64)",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_completion_probability_reproduces_nflverse",
+      "expected": "kill",
+      "note": "rt-C-models-004: eleven return-type / not-null tests passed a constant cp. Killed early (the row read survive_until 1.5) by 1.1's oracle: the CP booster on nflverse's own inputs must reproduce nflverse's cp (corr >= 0.994 / 0.993, MAE <= 0.016 on the two slices)."
+    },
+    {
+      "id": "nfl-prob-2pt-float64",
+      "finding": "C-M7",
+      "file": "sportsdataverse/nfl/nfl_pbp.py",
+      "snippet": "self.plays_json = self.plays_json.pipe(self.__documented_dtypes)",
+      "mutant": "self.plays_json = self.plays_json  # mutant: no documented-dtype step",
+      "test": "tests/nfl/test_nfl_schema_allowlist.py -k \"prob_2pt or float32 or identical\"",
+      "expected": "kill",
+      "note": "Without the output-boundary cast, prob_2pt / first_down_prob are Float32 where the nfl4th boosters scored (400791508) and Float64 where they did not (221013007), the WP family and drive_start are Float32 on every capture, and teamParticipants takes the payload's struct field order (3 dtypes over 31 games). test_processed_plays_carry_no_float32 and test_processed_schema_is_identical_across_captures are hermetic, so the row is killed even when the download-on-demand WP booster cannot load and the prob_2pt test skips (TH-11)."
+    },
+    {
+      "id": "nfl-box-rerun-narrows-widened-floats",
+      "finding": "C-M7",
+      "file": "sportsdataverse/nfl/nfl_pbp.py",
+      "snippet": "for c in getattr(self, \"_widened_float32\", ()) if c in play_df.columns",
+      "mutant": "for c in () if c in play_df.columns",
+      "test": "tests/nfl/test_nfl_schema_allowlist.py -k reproduces_adv_box_score",
+      "expected": "kill",
+      "note": "R797-2: Game on Paper's ?span= boxes re-run create_box_score on plays_frame. Without narrowing the widened scorer floats back, the box sums Float64 wpa and its Float32-only round(2) skips WPA, so the span boxes stop equalling advBoxScore (31/31 captures)."
+    },
+    {
+      "id": "cfb-documented-float64",
+      "finding": "C-M8",
+      "file": "sportsdataverse/cfb/cfb_pbp.py",
+      "snippet": "self.plays_json = self.plays_json.pipe(self.__documented_dtypes)",
+      "mutant": "self.plays_json = self.plays_json  # mutant: no documented-dtype step",
+      "test": "tests/cfb/test_cfb_whole_game_oracle.py -k shared_column_dtypes_match_nfl",
+      "expected": "kill",
+      "note": "The CFB twin of the NFL step (task 2.17): without it CFB's 44 EP/WP / probability columns stay Float32 while NFL's are Float64, and the CFB-vs-NFL shared-column dtype test (cap 49) fails."
+    },
+    {
+      "id": "cfb-box-rerun-narrows-widened-floats",
+      "finding": "C-M8",
+      "file": "sportsdataverse/cfb/cfb_pbp.py",
+      "snippet": "for c in getattr(self, \"_widened_float32\", ()) if c in play_df.columns",
+      "mutant": "for c in () if c in play_df.columns",
+      "test": "tests/cfb/test_cfb_whole_game_oracle.py -k reproduces_adv_box_score",
+      "expected": "kill",
+      "note": "R797-2's CFB twin: the CFB box reads EPA*, wpa and drive_start, all Float32 in the pipeline and Float64 on plays_frame; without the narrowing the span boxes publish unrounded EPA / WPA."
+    },
+    {
+      "id": "nfl-second-level-yards-port",
+      "group": "nfl-rush-yards",
+      "finding": "C-H1",
+      "file": "sportsdataverse/nfl/nfl_pbp.py",
+      "snippet": ".then(0.5 * (pl.col(\"adj_rush_yardage\") - 4))",
+      "mutant": ".then(0.5 * (pl.col(\"adj_rush_yardage\") - 3))",
+      "test": "tests/nfl/test_nfl_whole_game_oracle.py::test_rushing_decomposition_sums_to_the_carry[401872922]",
+      "expected": "kill",
+      "note": "Task 2.1 kept `- 4` and moved the line band to 0-4 / 5-10 / cap 7 (EXECUTION-FINDINGS ruling), so the old CFB `- 3` port is now the mutant: every 4+ carry sums to the carry plus 0.5."
+    }
+  ]
+]

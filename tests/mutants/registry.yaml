@@ -6030,8 +6030,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/pwhl/_impact_contract.py
-  snippet: '        work.join(goalies, on=["game_id", "player_id"], how="anti")'
-  mutant: '        work'
+  snippet: '.join(goalies, on=["game_id", "player_id"], how="anti")'
+  mutant: '.join(goalies.head(0), on=["game_id", "player_id"], how="anti")'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_rapm_fits_shift_chart_skaters
   expected: kill
   note: HockeyTech shift charts carry the goalies; without the anti-join they are fit as skaters.
@@ -18205,6 +18205,88 @@
   expected: kill
   note: 'The batter''s or base stealer''s own extra bases are missing from runners_advanced.'
 
+# --- NCAA college baseball pbp: one name per run (2026-12-23) --------------------------------------
+- id: bb-scorer-stuck-names-not-split
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'return out[:1] + [part for c in out[1:] for part in _split_stuck_names(c)]'
+  mutant: 'return out'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "Two runners before one 'scored' become one garbled scorer and lose a run."
+- id: bb-scorer-no-verb-always-counted
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if no_verb and short >= len(no_verb):'
+  mutant: 'if no_verb:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "A runner named without a verb scores even when the page credits one RBI."
+- id: bb-scorer-digit-glued-tag
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: "(?<![A-Za-z0-9'.\\-])"
+  mutant: "(?<![A-Za-z'.\\-])"
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'E9DF, McColl,Patrick advanced' names the runner 'DF, McColl,Patrick'."
+- id: bb-scorer-word-after-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'text = _NAME_WORD_RE.sub(r"\g<n>", text)'
+  mutant: 'pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k scorers_word"
+  expected: kill
+  note: "'GROGG interference, out at second' loses the out, and 'Hurwitz, M. interference' becomes the batter's name."
+- id: bb-scorer-sentence-period-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'ends_row = c is clauses[-1] and not nameless.group(2)'
+  mutant: 'ends_row = False'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI3a G. Smith.' names the scorer 'G. Smith.', which matches no box score name."
+- id: bb-scorer-two-surnames-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if surnames and len(no_verb) == 1 and'
+  mutant: 'if False and'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI (0-2 KS) SMALL MALLOY.' credits two runners as one and loses a run."
+- id: bb-scorer-fielder-read-as-runner
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if _BY_FIELDER_RE.search(clause[: tail.start("n")]):'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'an error by de la Cruz' credits the fielder with a run."
+- id: bb-scorer-closing-name-detached
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if clause.startswith(name) and _name_closes(name, clause) and not stole:'
+  mutant: 'if False:'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI ... R. Missiti advanced to second on an error by 3b, R. Missiti, unearned' loses his run, and another play counts one twice."
+- id: bb-scorer-tail-name-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'out = [part for c in out for part in _split_tail_name(c)]'
+  mutant: 'pass'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'RBI (0-0) CHRISTMAN.' loses its run."
 - id: nhl-stints-reads-line-change-rows
   group: nhl-stints-line-changes
   finding: nhl-stints-line-changes
@@ -18214,3 +18296,203 @@
   test: tests/nhl/test_nhl_rapm.py::test_build_stints_ignores_line_change_rows
   expected: kill
   note: 'The NHL play-by-play''s own line-change rows relabel a stint''s goalie and strength, so extra-attacker time counts as 5v5.'
+
+- id: nhl-shot-value-flurry-discount
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_value.py
+  snippet: 'unscored=(miss.cum_sum() - miss).over("flurry_id").exp()'
+  mutant: 'unscored=miss.cum_sum().over("flurry_id").exp()'
+  test: tests/nhl/test_nhl_shot_value.py::test_every_shot_matches_the_row_by_row_reference
+  expected: kill
+  note: 'A shot is discounted by the shots before it in the flurry, never by itself.'
+
+- id: nhl-shot-value-teammate-block
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_value.py
+  snippet: '(pl.col("reason") != "teammate-blocked").fill_null(True)'
+  mutant: 'pl.lit(True)'
+  test: tests/nhl/test_nhl_shot_value.py::test_blocked_shots_belong_to_the_shooters_team
+  expected: kill
+  note: 'A shot blocked by the shooter''s own teammate counts for the other team.'
+
+- id: nhl-shot-value-penalty-shot-is-a-whistle
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_value.py
+  snippet: 'pl.when("_ps").then(pl.lit("PENALTY")).otherwise(pl.col("event_type"))'
+  mutant: 'pl.col("event_type")'
+  test: tests/nhl/test_nhl_shot_value.py::test_a_scramble_that_ends_in_a_penalty_shot
+  expected: kill
+  note: 'The feed lists a penalty shot before the penalty that gave it, so it reads as one more rebound of the scramble.'
+
+- id: nhl-shot-value-score-before-the-goal
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_value.py
+  snippet: '_home_lead=(goal.cum_sum() - goal).over("game_id")'
+  mutant: '_home_lead=goal.cum_sum().over("game_id")'
+  test: tests/nhl/test_nhl_shot_value.py::test_the_score_is_the_one_before_the_shot
+  expected: kill
+  note: 'A goal weighted by the score it made.'
+
+- id: nhl-shot-value-rebound-credited-twice
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_value.py
+  snippet: 'created_xg=pl.when("is_rebound").then(0.0).otherwise(pl.col("xg"))'
+  mutant: 'created_xg=pl.col("xg")'
+  test: tests/nhl/test_nhl_shot_value.py::test_created_xg_moves_credit_to_the_shot_that_made_the_rebound
+  expected: kill
+  note: 'Created xG counts a rebound for the shooter who made it and again for the one who took it.'
+
+- id: nhl-shot-quality-previous-play-reads-line-changes
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_quality.py
+  snippet: '(pl.col("period_type") != "SHOOTOUT").fill_null(True) & pl.col("event_type").is_in(_PLAYS) & ~_penalty_shot()'
+  mutant: '(pl.col("period_type") != "SHOOTOUT").fill_null(True) & ~_penalty_shot()'
+  test: tests/nhl/test_nhl_shot_quality.py::test_line_changes_do_not_move_the_previous_play
+  expected: kill
+  note: 'Over half the rows of the NHL play-by-play are line changes, which are not the previous play.'
+
+- id: nhl-shot-quality-off-wing-sign
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_quality.py
+  snippet: 'pl.when(pl.col("_right") == 1).then(y).when(pl.col("_right") == 0).then(-y)'
+  mutant: 'pl.when(pl.col("_right") == 1).then(-y).when(pl.col("_right") == 0).then(y)'
+  test: tests/nhl/test_nhl_shot_quality.py::test_a_rebound_from_the_slot
+  expected: kill
+  note: 'The off wing of a right shot is the left side.'
+
+- id: nhl-shot-quality-outcomes-ignore-the-goal
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/nhl/nhl_shot_quality.py
+  snippet: 'rest *= ((1.0 - goal) / rest.sum(axis=1))[:, None]'
+  mutant: 'rest *= (1.0 / rest.sum(axis=1))[:, None]'
+  test: tests/nhl/test_nhl_shot_quality.py::test_every_shot_ends_somewhere
+  expected: kill
+  note: 'The chances of a goal and the five other endings add to more than 1.'
+
+- id: pwhl-block-team-is-the-blockers
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: '.then(pl.when(is_home).then(pl.col("away_team")).otherwise(pl.col("home_team")))'
+  mutant: '.then(side_abbr)'
+  test: tests/hockeytech/test_second_players.py::test_a_blocked_shot_belongs_to_the_team_that_blocked_it
+  expected: kill
+  note: 'HockeyTech files a block under the shooter''s team, so every PWHL shot attempt that was blocked counted for the defending side.'
+
+- id: pwhl-autumn-season
+  group: nhl-shot-value
+  finding: acc0322-nhl-shot-value
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: '(month >= 9)'
+  mutant: '(month >= 13)'
+  test: tests/hockeytech/test_second_players.py::test_autumn_games_carry_the_season_they_start
+  expected: kill
+  note: 'The feed''s game_season is a calendar year, so autumn games joined the season before.'
+
+- id: nhl-on-ice-delayed-penalty
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/nhl/nhl_on_ice.py
+  snippet: 'nets = nets | delayed["home"] | delayed["away"]'
+  mutant: 'nets = nets | pl.lit(False)'
+  test: tests/nhl/test_nhl_on_ice.py::test_a_delayed_penalty_is_filed_under_the_play_it_was_called_on
+  expected: kill
+  note: 'A penalty called while the other team''s goalie is off for the delay lands in "other" instead of 5v5.'
+
+- id: nhl-on-ice-uncharted-goalie
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/nhl/nhl_on_ice.py
+  snippet: 'if said and all(said):'
+  mutant: 'if said and not said:'
+  test: tests/nhl/test_nhl_on_ice.py::test_a_goalie_the_chart_forgot_is_not_an_empty_net
+  expected: kill
+  note: 'A goalie the shift chart lost turns 5v5 time into empty-net time.'
+
+- id: nhl-on-ice-uncharted-overtime
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/nhl/nhl_on_ice.py
+  snippet: 'self.count[False] == 0] = False'
+  mutant: 'self.count[False] == -1] = False'
+  test: tests/nhl/test_nhl_on_ice.py::test_a_missing_overtime_chart_is_unknown_not_bench_time
+  expected: kill
+  note: 'An overtime with no line changes counts as bench time for everyone.'
+
+- id: pwhl-open-shift-opening-group
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: '(r["_opens"] or r["_acts"])'
+  mutant: '(not r["_opens"] and r["_acts"])'
+  test: tests/pwhl/test_pwhl_on_ice_real.py::test_ice_time_is_the_box_score_plus_the_shifts_it_leaves_out
+  expected: kill
+  note: 'The group that opens a period loses its shift when the feed dates it the last second of the period before.'
+
+- id: pwhl-open-shift-phantoms-kept
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: '(r["_opens"] or r["_acts"])'
+  mutant: '(r["_opens"] or not r["_acts"])'
+  test: tests/pwhl/test_pwhl_on_ice_real.py::test_ice_time_is_the_box_score_plus_the_shifts_it_leaves_out
+  expected: kill
+  note: 'A shift the feed never closed is ice time only when the player did something in it.'
+
+- id: pwhl-open-shift-ends-at-the-act
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: 'if not row["_opens"]:'
+  mutant: 'if row["_opens"] is None:'
+  test: tests/pwhl/test_pwhl_on_ice_real.py::test_ice_time_is_the_box_score_plus_the_shifts_it_leaves_out
+  expected: kill
+  note: 'A shift proven by a play is counted past the play.'
+
+- id: pwhl-open-shift-overtime-winner
+  group: nhl-on-ice
+  finding: acc0322-nhl-on-ice
+  file: sportsdataverse/pwhl/_impact_contract.py
+  snippet: 'pl.coalesce(base + period_len - pl.col("end_s"), base + pl.col("_winner"))'
+  mutant: 'base + period_len - pl.col("end_s")'
+  test: tests/pwhl/test_pwhl_on_ice_real.py::test_ice_time_is_the_box_score_plus_the_shifts_it_leaves_out
+  expected: kill
+  note: 'The group on the ice for an overtime winner loses the shift the goal ended.'
+
+- id: nhl-goalie-games-shots-decide
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_team_goalie_games.py
+  snippet: 'if not there or (len(there) == 1 and {i for _, i in by} <= there):'
+  mutant: 'if True:'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
+  expected: kill
+  note: 'Ice time stays with the goalie the shift chart lists when the shots name somebody else.'
+
+- id: nhl-penalty-clock-two-at-a-time
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_team_goalie_games.py
+  snippet: 'if len(self.serving) < 2 and'
+  mutant: 'if len(self.serving) < 3 and'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_a_third_penalty_waits_for_a_place_in_the_box
+  expected: kill
+  note: 'A third penalty runs at once instead of waiting for a place in the box.'
+
+- id: nhl-gsax-named-goalie-first
+  group: nhl-goalie-games
+  finding: acc0322-nhl-goalie-games
+  file: sportsdataverse/nhl/nhl_xg.py
+  snippet: 'pl.coalesce(pl.when(faced & shot).then(named), pl.col(c).cast(pl.Int64)).alias(c)'
+  mutant: 'pl.coalesce(pl.col(c).cast(pl.Int64), pl.when(faced & shot).then(named)).alias(c)'
+  test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
+  expected: kill
+  note: 'A shot is charged to the goalie the chart lists, not the one the league names on it.'

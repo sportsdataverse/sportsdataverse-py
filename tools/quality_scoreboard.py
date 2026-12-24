@@ -110,12 +110,22 @@ def lint_family(code: str) -> str | None:
 
 
 def ruff_findings(root: Path, *args: str) -> list[tuple[str, str, str]]:
-    """(repo-relative path, rule code, message) per finding. --no-fix: the repo config sets fix = true."""
+    """Preserve the scoreboard's path, code and message interface."""
+    return [(path, code, message) for path, code, message, _ in ruff_diagnostics(root, *args)]
+
+
+def ruff_diagnostics(root: Path, *args: str) -> list[tuple[str, str, str, int]]:
+    """Keep the diagnostic row for matching C901 to a qualified function name."""
     # argv is a static list (no shell=True, nothing from the environment); *args are the literal ruff flags below.
     cmd = [sys.executable, "-m", "ruff", "check", PACKAGE, "--no-fix", "--exit-zero", "--output-format", "json", *args]
     out = subprocess.run(cmd, cwd=root, capture_output=True, text=True, encoding="utf-8", check=True).stdout
     return [
-        (Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(), item["code"] or "", item["message"])
+        (
+            Path(item["filename"]).resolve().relative_to(root.resolve()).as_posix(),
+            item["code"] or "",
+            item["message"],
+            item["location"]["row"],
+        )
         for item in json.loads(out or "[]")
     ]
 

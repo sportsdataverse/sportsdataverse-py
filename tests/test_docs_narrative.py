@@ -286,7 +286,7 @@ _COPILOT_STALE = [
 ]
 
 _COPILOT_CURRENT = [
-    "135 wrappers",
+    "136 wrappers",
     "113 wrappers",
     "[tool.mypy] files",
     "DO use `from __future__ import annotations`",
@@ -372,7 +372,7 @@ _README_STALE = [
 
 _README_CURRENT = [
     "about 9,300 public functions",
-    "135 NBA",
+    "136 NBA",
     "113 WNBA wrappers",
     "sportsdataverse[nflpro]",
     "sportsdataverse[pff]",
