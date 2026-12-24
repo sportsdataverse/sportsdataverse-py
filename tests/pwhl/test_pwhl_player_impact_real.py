@@ -142,7 +142,7 @@ def test_skater_war_faceoffs_and_penalties_match_the_feed(pbp, shifts):
 
     assert war.height > 0
     assert war["player_id"].is_null().sum() == 0
-    assert 0 not in war["player_id"].to_list()  # no phantom player from unnamed faceoff sides
+    assert 0 not in war["player_id"].to_list()
     assert war["ev_off"].abs().sum() > 0
 
     cfg = get_constants("pwhl")
