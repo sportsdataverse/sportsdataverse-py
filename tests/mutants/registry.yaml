@@ -12854,6 +12854,56 @@
   expected: kill
   note: The team's default category would be stored under another category's name.
 
+- id: ncaa-player-page-fetched-for-every-season
+  group: ncaa-tab-backfill
+  finding: ncaa-player-careers
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'known.update(_CAREER_RE.findall(table))'
+  mutant: 'pass'
+  test: 'tests/scrape/ncaa/test_pages.py -k "one_page_a_career"'
+  expected: kill
+  note: Every career is fetched once a season played, three times the pages and proxy credit.
+
+- id: ncaa-player-career-from-another-table
+  group: ncaa-tab-backfill
+  finding: ncaa-player-careers
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'known.update(_CAREER_RE.findall(table))'
+  mutant: 'known.update(_CAREER_RE.findall(page))'
+  test: 'tests/scrape/ncaa/test_pages.py -k "only_the_career_table"'
+  expected: kill
+  note: A player linked elsewhere on the page would count as stored, and never be captured.
+
+- id: ncaa-player-id-names-a-file-outside-the-store
+  group: ncaa-tab-backfill
+  finding: ncaa-player-careers
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: '_marker(path)  # an id with "../" in it would name a file outside *out*'
+  mutant: 'pass'
+  test: 'tests/scrape/ncaa/test_pages.py -k "bad_player_id"'
+  expected: kill
+  note: A damaged roster could have a file outside the store read, and deleted as damaged.
+
+- id: ncaa-player-pages-never-served
+  group: ncaa-tab-backfill
+  finding: ncaa-player-careers
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'if len(missing) >= max(_OUTAGE, len(seasons[year]) // 100):'
+  mutant: 'if missing:'
+  test: 'tests/scrape/ncaa/test_pages.py -k "never_serves"'
+  expected: kill
+  note: One page the site never serves would keep every older season from being captured.
+
+- id: ncaa-player-career-asked-for-again
+  group: ncaa-tab-backfill
+  finding: ncaa-player-careers
+  file: sportsdataverse/scrape/ncaa/pages.py
+  snippet: 'return [path for path in left if path not in known]'
+  mutant: 'return left'
+  test: 'tests/scrape/ncaa/test_pages.py -k "older_season_is_not"'
+  expected: kill
+  note: A career stored through an older season is fetched on every restart, and the job never reports it is done.
+
 - id: ncaa-rejected-tab-page-stays-cached
   group: ncaa-tab-backfill
   finding: ncaa-partial-tab-page
