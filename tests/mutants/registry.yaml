@@ -18196,11 +18196,20 @@
   group: bb-scorer-names
   finding: bb-scorer-names
   file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
-  snippet: '_SENTENCE_END_RE.sub("", nameless.group(1))'
-  mutant: 'nameless.group(1)'
+  snippet: 'ends_row = c is clauses[-1] and not nameless.group(2)'
+  mutant: 'ends_row = False'
   test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
   expected: kill
   note: "'RBI3a G. Smith.' names the scorer 'G. Smith.', which matches no box score name."
+- id: bb-scorer-two-surnames-kept
+  group: bb-scorer-names
+  finding: bb-scorer-names
+  file: sportsdataverse/baseball/college_baseball/college_baseball_ncaa_pbp.py
+  snippet: 'if short > len(no_verb) == 1 and'
+  mutant: 'if False and'
+  test: "tests/baseball/test_college_baseball_ncaa_pbp.py -k single_names"
+  expected: kill
+  note: "'2 RBI (0-2 KS) SMALL MALLOY.' credits two runners as one and loses a run."
 - id: bb-scorer-tail-name-kept
   group: bb-scorer-names
   finding: bb-scorer-names

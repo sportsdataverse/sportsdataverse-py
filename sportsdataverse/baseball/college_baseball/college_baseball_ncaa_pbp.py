@@ -101,7 +101,7 @@ _NAME_PART = rf"(?:[A-Z][a-z]?\.\s+(?!{_NOT_NAME}|{_PARTICLE}\b)[a-z]{{2,}}|{_WO
 _RUNNER = rf"{_NAME_PART}(?:[ ,]+{_NAME_PART})*"
 # A last lower-case word of a name, right before "scored": "Luis o scored" (2017), "N. Burns ll scored" (2024).
 # A scorer's comment is not one: "Two runs scored on the play.", "Wild Pitch that scored Fabian ..." (2022, 2026).
-_LOWER_END = rf"(?:\s+(?!{_NOT_NAME}|(?:unearned|interference|runs?|that)\b)[a-z]+)?"
+_LOWER_END = rf"(?:\s+(?!{_NOT_NAME}|(?:unearned|interference|runs?|runners|teams|that)\b)[a-z]+)?"
 # Also ". Bowden" (no first name), "31" (a uniform number for a name, 2017), "curry,c" and "Claxton ward" (one lower-case word, only right before the verb).
 _BY_VERB_RE = re.compile(
     rf"^((?:\.\s*)?(?:[a-z]+,[a-z]+|\d{{1,2}}|(?:\d{{1,2}}\s+)?{_RUNNER}(?:\s+(?!{_NOT_NAME})[a-z]+)?))\s*,?\s+((?:(?:infield )?singled|doubled|tripled|homered|walked|intentionally walked|struck out"
@@ -227,7 +227,7 @@ _RUNNER_START_RE = re.compile(
 # stats.ncaa.org sometimes prints the runner's name where "scored" belongs, with the RBI count confirming the run:
 # a bare doubled name ("Verlin, Nate Verlin, Nate.", 2019) or the name closing its own advance
 # ("Kamrin Markwardt advanced to third on an error by rf, Kamrin Markwardt, unearned.", 2019). The page's own
-# score column misses these runs too.
+# score column misses these runs too. In a play with an RBI, a closing name counts only as far as the RBI count goes.
 _DOUBLED_RE = re.compile(rf"^(?P<n>{_NAME}),?\s+(?P=n)(?:,\s*unearned)?\.?$")
 
 
@@ -241,14 +241,14 @@ _STUCK_NAME_RE = re.compile(
     rf"^(?:(?P<n>{_LAST_FIRST}|{_WORD}(?:\s+{_WORD})+),?\s+(?P=n)|{_LAST_FIRST}(?=\s+{_LAST_FIRST})"
     rf"|{_INITIAL}[A-Z][\w'\u2019\-]+(?:\s+[A-Z][\w'\u2019\-]+)*?(?=\s+{_INITIAL}[A-Z][\w'\u2019\-]))\s+(?=[A-Z])"
 )
-# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018), "3a Bianco, unearned" (2025). The period after an
-# initial ("Mallison, R.") is the name's own; after a full word, or doubled ("Fry, D.."), it ends the sentence.
-_NAME_ONLY_RE = re.compile(rf"^({_RUNNER})(?:,\s*unearned)?\.*$")
+# A clause that is only a name: "RBI (1-1 BF)3a G. Smith." (2018), "3a Bianco, unearned" (2025).
+_NAME_ONLY_RE = re.compile(rf"^({_RUNNER})(,\s*unearned)?\.*$")
+# Two surnames in one, which only the RBI count shows: "2 RBI (0-2 KS) SMALL MALLOY." (2016).
+_TWO_SURNAMES_RE = re.compile(r"^([A-Z]{3,}) ([A-Z]{3,}(?:, [A-Z]\.?)?)$")
 # The same name run on to the clause before it: "RBI (0-0) CHRISTMAN.", "2 RBI: KING: GARELLA scored" (2017).
 _TAIL_NAME_RE = re.compile(
     rf"(?:(?<!\S)(?!(?:by|for|to)\s)[a-z0-9][a-z0-9,]*|\)|:|\bRBI,?)\s+(?P<n>{_RUNNER}(?:,\s*unearned)?\.*)$"
 )
-_SENTENCE_END_RE = re.compile(r"(?<=\.)\.$|(?<=[^\W\d_]{3})\.$")
 # "Bender, D. interference, out at second", "SHERIDAN, C. unearned, scored": a scorer's word between a runner and his verb.
 _NAME_WORD_RE = re.compile(
     r"(?P<n>\b[A-Z][\w'\u2019\-]*\.?) (?:interference|unearned)(?=, (?:scored|advanced|out (?:at|on))\b)"
@@ -513,7 +513,9 @@ def _decompose(desc: str, present: bool = False) -> "dict":
             out["scoring_runners"].append(sc.group(1))
             continue
         if nameless := _NAME_ONLY_RE.match(c):
-            no_verb.append((len(out["scoring_runners"]), _SENTENCE_END_RE.sub("", nameless.group(1))))
+            # the row's own last period is not the name's: "McCabe, G.." ends in two (2013), "Schultz,A." in one (2016)
+            ends_row = c is clauses[-1] and not nameless.group(2)
+            no_verb.append((len(out["scoring_runners"]), nameless.group(1).removesuffix("." if ends_row else "")))
             continue
         ac = _ADVANCED_RE.match(c)
         if ac:
@@ -567,7 +569,10 @@ def _decompose(desc: str, present: bool = False) -> "dict":
         out["runs_scored"] += 1
         out["scoring_runners"].append(out["batter"])
     # "2 RBI CURTIS,Steph CRUZ,J scored": the RBI count says the runner without a verb scored too
-    if no_verb and out["rbi"] - out["runs_scored"] >= len(no_verb):
+    short = out["rbi"] - out["runs_scored"]
+    if short > len(no_verb) == 1 and (two := _TWO_SURNAMES_RE.match(no_verb[0][1])):
+        no_verb = [(no_verb[0][0], name) for name in two.groups()]
+    if no_verb and short >= len(no_verb):
         for at, name in reversed(no_verb):
             out["runs_scored"] += 1
             out["scoring_runners"].insert(at, name)

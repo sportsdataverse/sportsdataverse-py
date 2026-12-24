@@ -921,7 +921,7 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
         ("Rushing homered to left field, 2 RBI (2-1 KBB)3a J. Payton.", ["J. Payton", "Rushing"]),
         (
             "Moore,C singled through the right side, RBI (1-2 KFB)3a Schnurbusch advanced to second3a Chrisman,M.",
-            ["Chrisman,M."],
+            ["Chrisman,M"],
         ),
         (
             "Kunert, L. reached on a fielders choice, RBI (0-1 K)3a Smith, T. out at second 2b to ss3a Fry, D..",
@@ -937,11 +937,19 @@ def test_a_long_row_of_particles_is_read_in_linear_time():
         ("V.Haddox singled to right field, 2 RBI: Y.Hughes scored: Adams.", ["Y.Hughes", "Adams"]),
         ("LEIMKUEHLER doubled to right center, 2 RBI (3-2 FSBBBF): KING: GARELLA scored.", ["KING", "GARELLA"]),
         ("DIROMA homered to right field, 2 RBI, unearned (1-0 B) NELSON, unearned.", ["NELSON", "DIROMA"]),
-        ("Taylor,C homered to right field, 3 RBI Gruber,C Schultz,A.", ["Gruber,C", "Schultz,A.", "Taylor,C"]),  # 2016
+        ("Taylor,C homered to right field, 3 RBI Gruber,C Schultz,A.", ["Gruber,C", "Schultz,A", "Taylor,C"]),  # 2016
         (
             "MAHONEY singled up the middle, 2 RBI (1-1 FB): SNIATYNSKI, unearned: REESER.",
             ["SNIATYNSKI", "REESER"],
         ),  # 2017
+        # two surnames in one: the RBI count says two scored (2015, 2016)
+        ("MARANTO doubled down the rf line, 2 RBI (0-2 KS) SMALL MALLOY.", ["SMALL", "MALLOY"]),
+        ("MARTINEZ doubled to left center, 2 RBI (2-2 KKBB) HENSON PHILLIPS, unearned.", ["HENSON", "PHILLIPS"]),
+        (
+            "FERGUSON, C. doubled to center field, 2 RBI (1-0 B) LENNINGTON RIPPEE, R..",
+            ["LENNINGTON", "RIPPEE, R."],
+        ),
+        ("Dilley,J. lined out to rf, SF, RBI (2-1 BBS)3a Ogden,J., unearned.", ["Ogden,J."]),  # 2024
         # a name with a lower-case end (2017, 2018, 2024)
         (
             "Easton G singled to left field, out at second lf to 2b, 2 RBI (2-0 BB): Joseph C scored: Luis o scored.",
