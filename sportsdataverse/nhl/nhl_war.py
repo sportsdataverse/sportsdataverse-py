@@ -163,10 +163,10 @@ def nhl_skater_war(
 
     .. _EvolvingHockey: https://evolving-hockey.com
     """
+    cfg = get_constants(league, xg_model)  # first: an unknown league or model is an error on an empty frame too
     if pbp.height == 0 or shifts.height == 0:
         return pl.DataFrame(schema=_WAR_SCHEMA)
 
-    cfg = get_constants(league, xg_model)
     # both parts read the same stints, so the shots are scored and the stints built once
     if _stints is None:
         scored = score_shots(

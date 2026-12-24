@@ -38,3 +38,25 @@ def test_a_season_without_power_play_time_fails_the_fit(monkeypatch, capsys):
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: empty)
     assert fit.main(["--seasons", "2025"]) == 1
     assert "2025: no power-play stints" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("model", ["v1", "v2"])
+def test_the_fit_scores_with_the_model_it_is_asked_for(monkeypatch, capsys, model):
+    stints = pl.DataFrame({"strength_state": ["5v4"], "duration": [3600], "xgf_home": [5.0], "xgf_away": [1.0]})
+    asked, rosters = [], pl.DataFrame({"player_id": [1]})
+    monkeypatch.setattr(fit, "load_nhl_shifts", lambda seasons: pl.DataFrame())
+    monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame())
+    monkeypatch.setattr(fit, "load_nhl_rosters", lambda seasons: rosters)
+    monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: asked.append(kw) or pbp)
+    monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: stints)
+    assert fit.main(["--seasons", "2025", "--xg-model", model, "--model-dir", "here"]) == 0
+    assert asked == [
+        {
+            "xg_scored": False,
+            "xg_model": model,
+            "players": rosters if model == "v2" else None,
+            "model_dir": "here",
+            "league": "nhl",
+        }
+    ]
+    assert "mean = 5.000" in capsys.readouterr().out

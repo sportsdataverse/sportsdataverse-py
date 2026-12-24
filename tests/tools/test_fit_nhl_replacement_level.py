@@ -79,6 +79,27 @@ def test_a_season_without_5v5_xg_fails_the_fit(monkeypatch, capsys):
     assert "2025: no 5v5 xG" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("model", ["v1", "v2"])
+def test_the_fit_scores_with_the_model_it_is_asked_for(monkeypatch, capsys, model):
+    many = pl.DataFrame({"player_id": range(20), "xg_rapm_off": 0.1, "xg_rapm_def": 0.1, "toi_minutes": 60.0})
+    _fake_season(monkeypatch, _STINTS, many)
+    asked, rosters = [], pl.DataFrame({"player_id": [1]})
+    monkeypatch.setattr(fit, "load_nhl_rosters", lambda seasons: rosters)
+    monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: asked.append(kw) or pbp)
+    assert fit.main(["--seasons", "2025", "--xg-model", model, "--model-dir", "here"]) == 0
+    assert asked == [
+        {
+            "xg_scored": False,
+            "xg_model": model,
+            "players": rosters if model == "v2" else None,
+            "model_dir": "here",
+            "league": "nhl",
+        }
+    ]
+    off, dfn = fit.get_constants("nhl", model).replacement_rapm()
+    assert f"(current {off:+.4f} / {dfn:+.4f})" in capsys.readouterr().out
+
+
 def test_an_empty_replacement_pool_fails_the_fit(monkeypatch, capsys):
     _fake_season(monkeypatch, _STINTS, _RAPM)  # one skater, 18 regulars for the one team: no pool
     assert fit.main(["--seasons", "2025"]) == 1

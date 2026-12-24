@@ -112,7 +112,7 @@ class ImpactConfig:
             Quick start::
 
                 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-                off, dfn = get_constants("nhl").replacement_rapm()  # (-0.058, -0.072)
+                off, dfn = get_constants("nhl").replacement_rapm()  # (-0.034, -0.098)
         """
         return (
             (self.replacement_ev_off - self.league_xg_rate_ev) / 5.0,
@@ -133,26 +133,29 @@ class ImpactConfig:
 LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
     "nhl": ImpactConfig(
         goals_per_win=6.596,
-        # Fitted by `tools/fit_nhl_replacement_level.py` (2026-11-17) on the published xG and the
-        # stints that keep eventless intervals: league = pooled 5v5 xGF/60 per team, 2.698 / 2.510 /
-        # 2.430 / 2.564 (2022-23..2025-26), mean 2.551; the replacement pool (skaters below the top
-        # 18 * n_teams by 5v5 TOI, league-wide) has TOI-weighted RAPM off -0.029 / -0.025 / -0.084 / -0.095 and
-        # def -0.100 / -0.091 / -0.039 / -0.060, means -0.0582 / -0.0726, so rep_off = league +
-        # 5 * off = 2.26 and rep_def = league - 5 * def = 2.91 (replacement_rapm -0.058 / -0.072).
-        # Were 1.9 / 2.6 / 2.5 seeds (-0.12 / -0.02). Refit after every xG retrain.
-        replacement_ev_off=2.26,
-        replacement_ev_def=2.91,
+        # Fitted by `tools/fit_nhl_replacement_level.py` (2026-12-24) on the published xG: league =
+        # pooled 5v5 xGF/60 per team, 2.698 / 2.510 / 2.430 / 2.564 (2022-23..2025-26), mean 2.550;
+        # the replacement pool (skaters below the top 18 * n_teams by 5v5 TOI, league-wide) has
+        # TOI-weighted RAPM off -0.029 / -0.025 / -0.032 / -0.049 and def -0.100 / -0.091 / -0.103 /
+        # -0.095, means -0.0337 / -0.0973, so rep_off = league + 5 * off = 2.38 and rep_def =
+        # league - 5 * def = 3.04 (replacement_rapm -0.034 / -0.098). Were 2.26 / 2.91 (2026-11-17,
+        # -0.058 / -0.072): the RAPM's lambda moved to whole-game folds in #1653 and its solve became
+        # exact in #1654, which moved the 2024-25 and 2025-26 pools; the sum of the two levels, so
+        # total GAR, barely changed. Refit after every xG retrain and every change to the RAPM.
+        replacement_ev_off=2.38,
+        replacement_ev_def=3.04,
         league_xg_rate_ev=2.55,
-        # Fitted by `tools/fit_nhl_special_teams_rates.py` (2026-11-17) on the published xG and the
+        # Fitted by `tools/fit_nhl_special_teams_rates.py` (2026-12-24) on the published xG and the
         # stints that keep eventless intervals and drop a strength no event explains: pooled PP
-        # xGF/60 per season 4.911 / 5.198 / 4.771 / 5.074 (2022-23..2025-26), mean 4.99. One number
-        # for both: the PP's shots are the PK's shots against. Was 4.77 before the skater-count
-        # guard, 5.91 on stints that dropped eventless time, before that a 6.2 seed. Refit after
-        # every xG retrain. A pooled mean, so one season's league PP value need not sum to zero,
-        # and it is on the published boosters' scale: a caller passing its own xG
-        # (`xg_scored=True`) compares against a rate of another model.
-        league_xg_rate_pp=4.99,
-        league_xg_rate_pk=4.99,
+        # xGF/60 per season 4.911 / 5.190 / 4.760 / 5.068 (2022-23..2025-26), mean 4.982. One number
+        # for both: the PP's shots are the PK's shots against. Was 4.99 (2026-11-17) on the files
+        # before the December rebuild, 4.77 before the skater-count guard, 5.91 on stints that
+        # dropped eventless time, before that a 6.2 seed. Refit after every xG retrain. A pooled
+        # mean, so one season's league PP value need not sum to zero, and it is on the published
+        # boosters' scale: a caller passing its own xG (`xg_scored=True`) compares against a rate
+        # of another model.
+        league_xg_rate_pp=4.98,
+        league_xg_rate_pk=4.98,
         xg_booster_league="nhl",
     ),
     "pwhl": ImpactConfig(
@@ -170,9 +173,9 @@ LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
 
 # The NHL rates that sit on the xG scale, for shots scored by ``nhl_shot_quality`` (``xg_model="v2"``). It scores every
 # unblocked shot and rates some differently, so its league totals are not ``nhl_xg``'s. Fitted 2026-12-24 by the same two
-# tools with ``--xg-model v2`` on 2022-23..2025-26: league EV 2.656 / 2.610 / 2.542 / 2.607, mean 2.604; pool RAPM off
-# -0.056 / -0.058 / -0.058 / -0.074 and def -0.071 / -0.079 / -0.081 / -0.076, means -0.0616 / -0.0771;
-# PP 5.049 / 5.038 / 4.892 / 5.030, mean 5.002.
+# tools with ``--xg-model v2`` (model version 2026-12-24; refit if the released files differ) on 2022-23..2025-26: league
+# EV 2.656 / 2.610 / 2.542 / 2.607, mean 2.604; pool RAPM off -0.056 / -0.058 / -0.058 / -0.074 and def -0.071 /
+# -0.079 / -0.081 / -0.076, means -0.0616 / -0.0771; PP 5.049 / 5.038 / 4.892 / 5.030, mean 5.002.
 _NHL_V2 = replace(
     LEAGUE_CONSTANTS["nhl"],
     replacement_ev_off=2.30,

@@ -7,6 +7,7 @@ wiring on real games, not the model's quality.
 from __future__ import annotations
 
 from functools import lru_cache
+from importlib import import_module
 from pathlib import Path
 
 import polars as pl
@@ -24,6 +25,16 @@ from sportsdataverse.nhl.nhl_war import nhl_skater_war
 FIX = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact"
 V1, V2 = FIX / "xg_models", FIX / "xg_v2_models"
 FUNCTIONS = [nhl_skater_rapm, nhl_special_teams_value, nhl_unit_ratings, nhl_skater_war, nhl_goalie_gsax]
+
+
+@pytest.fixture(autouse=True)
+def _no_downloads(monkeypatch):
+    # a v2 call that scored with v1 would look for v1 boosters in the v2 folder, download them there and pass
+    def refuse(url, *a, **k):
+        raise AssertionError(f"tried to download {url}")
+
+    # by module: the package exports a function of the same name
+    monkeypatch.setattr(import_module("sportsdataverse.nhl.nhl_xg"), "download", refuse)
 
 
 @lru_cache
@@ -57,6 +68,8 @@ def test_a_model_the_league_lacks_is_an_error(fn, league, model):
     pbp, shifts = _games()
     with pytest.raises(ValueError, match="shot model"):
         fn(pbp, shifts, league=league, xg_model=model, xg_scored=True)
+    with pytest.raises(ValueError, match="shot model"):  # an empty season does not hide the mistake
+        fn(pbp.clear(), shifts.clear(), league=league, xg_model=model, xg_scored=True)
 
 
 def test_v2_changes_only_the_rates_on_the_xg_scale():
@@ -82,12 +95,32 @@ def test_special_teams_v2_is_measured_against_the_v2_rate():
         for m in ("v1", "v2")
     }
     gap = get_constants("nhl", "v2").league_xg_rate_pp - get_constants("nhl").league_xg_rate_pp
-    assert gap == pytest.approx(0.01)
+    assert gap == pytest.approx(0.02)
     lost = st["v1"]["pp_value"].sum() - st["v2"]["pp_value"].sum()
     assert lost > 0
     # 36 power-play seconds of 2024020003 have no penalty killers on the shift chart, so nobody is credited with them
     gained = st["v2"]["pk_value"].sum() - st["v1"]["pk_value"].sum()
     assert gained == pytest.approx(lost - 36 * gap / 3600, rel=1e-6)
+
+
+def test_war_v2_is_measured_against_the_v2_rates():
+    # the same stints: even strength moves by the difference of the two replacement levels, special teams by the rates
+    pbp, shifts = _games()
+    stints = build_stints(shifts, _scored_v2())
+    war = nhl_skater_war(pbp, shifts, xg_model="v1", _stints=stints).join(
+        nhl_skater_war(pbp, shifts, xg_model="v2", _stints=stints), on="player_id", suffix="_v2", validate="1:1"
+    )
+    ev = nhl_skater_rapm(pbp, shifts, strength_states=["5v5"], _stints=stints).select("player_id", "toi_minutes")
+    st = nhl_special_teams_value(pbp, shifts, xg_model="v2", _stints=stints).select("player_id", "pp_value", "pk_value")
+    both = war.join(ev, on="player_id", how="left").join(st, on="player_id", how="left").fill_null(0.0)
+    assert both["toi_minutes"].sum() > 0 and both["pp_value"].abs().sum() > 0
+    v1, v2 = get_constants("nhl").replacement_rapm(), get_constants("nhl", "v2").replacement_rapm()
+    for col, old, new in zip(("ev_off", "ev_def"), v1, v2, strict=True):
+        assert abs(old - new) > 1e-3
+        moved = both[f"{col}_v2"] - both[col]
+        assert moved.to_list() == pytest.approx((both["toi_minutes"] / 60 * (old - new)).to_list(), abs=1e-9)
+    assert both["pp_v2"].to_list() == pytest.approx(both["pp_value"].to_list(), abs=1e-12)
+    assert both["pk_v2"].to_list() == pytest.approx(both["pk_value"].to_list(), abs=1e-12)
 
 
 def test_war_scores_and_builds_stints_once(monkeypatch):

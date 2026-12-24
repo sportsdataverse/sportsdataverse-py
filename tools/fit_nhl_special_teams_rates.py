@@ -3,7 +3,8 @@
 
 ``nhl_special_teams_value`` measures every PP / PK unit against this rate. It is the same number
 for both sides (the PP's shots are the PK's shots against), so one fit sets both constants. It runs
-the production path -- ``nhl_xg`` with the published boosters, then ``build_stints`` -- over each
+the production path -- the shot model ``--xg-model`` names (``nhl_xg`` by default, with the published
+boosters), then ``build_stints`` -- over each
 season's ``load_nhl_pbp_full`` / ``load_nhl_shifts`` and pools every special-teams stint
 (``strength_state`` with unequal skater counts): rate = sum(PP-side xG) * 3600 / sum(seconds).
 

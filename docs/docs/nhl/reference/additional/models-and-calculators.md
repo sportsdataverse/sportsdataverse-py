@@ -55,7 +55,7 @@ a whole earns zero EV GAR; the PWHL rates are seeds.
 
 ```python
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-off, dfn = get_constants("nhl").replacement_rapm()  # (-0.058, -0.072)
+off, dfn = get_constants("nhl").replacement_rapm()  # (-0.034, -0.098)
 ```
 
 ### LeagueConstants {#LeagueConstants}
@@ -446,7 +446,8 @@ No returns table is published for this function: no capture: it runs longer than
 
 ```python
 import polars as pl
-            from sportsdataverse.nhl.nhl_rapm import build_stints
+from sportsdataverse.nhl.nhl_rapm import build_stints
+from sportsdataverse.nhl.nhl_xg import nhl_xg
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
 scored = nhl_xg(pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
@@ -925,7 +926,7 @@ whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
-Scores every unblocked shot via `nhl_xg`, attributes each shot to the defending
+Scores the unblocked shots with the model `xg_model` names, attributes each shot to the defending
 goalie (`_attribute_goalie`), and aggregates `xga = sum(xg)`, `ga =
 count(goals)`, `gsax = xga - ga`. `gsax_per_60` uses an on-ice-seconds proxy
 derived from the pbp event span each goalie is credited on (see
@@ -938,7 +939,7 @@ rest of the player-impact spine but is not currently required for TOI.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame (or an already `nhl_xg`-scored one -- re-scoring is idempotent since the prior `xg` column is dropped first). |
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame (currently unused; accepted for interface parity -- see the module docstring). |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg` (booster directory). |
+| `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (the PWHL adapter scores HockeyTech shots with its own model), so skip the `nhl_xg` re-score. |
 | `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |

@@ -542,7 +542,7 @@ Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`/`nhl_skater_rapm`. |
+| `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `unit_type` | `str` | `'forward_line'` | `"forward_line"` (3-skater combinations) or `"defense_pair"` (2-skater combinations) -- see the module's data-availability caveat. |
 | `min_toi` | `float` | `20.0` | minimum minutes-together for a unit to be reported. |

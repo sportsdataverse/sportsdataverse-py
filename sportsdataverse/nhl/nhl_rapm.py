@@ -186,7 +186,8 @@ def build_stints(shifts: pl.DataFrame, scored: pl.DataFrame, *, as_of: int | Non
         Quick start::
 
             import polars as pl
-                        from sportsdataverse.nhl.nhl_rapm import build_stints
+            from sportsdataverse.nhl.nhl_rapm import build_stints
+            from sportsdataverse.nhl.nhl_xg import nhl_xg
             pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
             shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
             scored = nhl_xg(pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
@@ -436,7 +437,7 @@ def nhl_skater_rapm(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"`` -- selects the ridge lambda-grid via
             ``LEAGUE_CONSTANTS`` when ``lam`` is not given.
         lam: an explicit ridge penalty; ``None`` selects via game-grouped k-fold CV over
@@ -478,6 +479,7 @@ def nhl_skater_rapm(
 
     .. _EvolvingHockey: https://evolving-hockey.com
     """
+    cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if _stints is not None:
         stints = _stints
     else:
@@ -498,7 +500,6 @@ def nhl_skater_rapm(
     if not player_index:
         return pl.DataFrame(schema=_RAPM_SCHEMA)
 
-    cfg = get_constants(league, xg_model)
     if lam is not None:
         best_lam = lam
     else:

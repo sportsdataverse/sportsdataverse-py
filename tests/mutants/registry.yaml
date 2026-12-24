@@ -18516,3 +18516,33 @@
   test: tests/nhl/test_nhl_impact_xg_model.py::test_special_teams_v2_is_measured_against_the_v2_rate
   expected: kill
   note: A power play is worth its xG above the league rate, so the rate must be on the same model's scale.
+
+- id: nhl-war-v2-keeps-v1-replacement
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    cfg = get_constants(league, xg_model)'
+  mutant: '    cfg = get_constants(league)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
+  expected: kill
+  note: WAR on v2 shots against the v1 replacement level would still look like a WAR table.
+
+- id: nhl-war-v2-special-teams-keep-v1-rate
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_war.py
+  snippet: '    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)'
+  mutant: '    st = nhl_special_teams_value(pbp, shifts, league=league, _stints=_stints)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_war_v2_is_measured_against_the_v2_rates
+  expected: kill
+  note: The special-teams half of WAR must use the same model as the even-strength half.
+
+- id: nhl-fit-replacement-ignores-xg-model
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: tools/fit_nhl_replacement_level.py
+  snippet: '            xg_model=args.xg_model,'
+  mutant: '            xg_model="v1",'
+  test: tests/tools/test_fit_nhl_replacement_level.py::test_the_fit_scores_with_the_model_it_is_asked_for
+  expected: kill
+  note: A refit for v2 that scored with v1 would print v1 rates under the v2 name.

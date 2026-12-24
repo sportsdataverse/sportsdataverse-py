@@ -25,6 +25,7 @@ from typing import TYPE_CHECKING
 import polars as pl
 
 from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 
 if TYPE_CHECKING:
@@ -82,7 +83,7 @@ def nhl_unit_ratings(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``/``nhl_skater_rapm``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"``.
         unit_type: ``"forward_line"`` (3-skater combinations) or ``"defense_pair"``
             (2-skater combinations) -- see the module's data-availability caveat.
@@ -113,6 +114,7 @@ def nhl_unit_ratings(
             units = nhl_unit_ratings(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
             print(units.sort("unit_value", descending=True).head(10))
     """
+    get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     size = 3 if unit_type == "forward_line" else 2
 
     if _stints is not None and _rapm is not None:
@@ -125,7 +127,7 @@ def nhl_unit_ratings(
             pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
         )
         stints = build_stints(shifts, scored)
-        rapm = nhl_skater_rapm(pbp, shifts, model_dir=model_dir, league=league, _stints=stints)
+        rapm = nhl_skater_rapm(pbp, shifts, league=league, xg_model=xg_model, _stints=stints)
         team_labels = _team_label_map(scored)
 
     if stints.height == 0 or rapm.height == 0:

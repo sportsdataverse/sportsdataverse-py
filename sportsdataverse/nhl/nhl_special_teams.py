@@ -95,7 +95,7 @@ def nhl_special_teams_value(
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"`` -- selects ``league_xg_rate_pp``/``_pk`` via
             ``LEAGUE_CONSTANTS``.
         return_as_pandas: return a pandas DataFrame instead of polars.
@@ -125,6 +125,7 @@ def nhl_special_teams_value(
             st = nhl_special_teams_value(pbp, shifts, model_dir="tests/fixtures/nhl_player_impact/xg_models")
             print(st.sort("pp_value", descending=True).head(10))
     """
+    cfg = get_constants(league, xg_model)  # an unknown league or model is an error on an empty frame too
     if _stints is not None:
         stints = _stints
     else:
@@ -138,7 +139,6 @@ def nhl_special_teams_value(
     if stints.height == 0:
         return pl.DataFrame(schema=_ST_SCHEMA)
 
-    cfg = get_constants(league, xg_model)
     pp_stats: dict[int, dict[str, float]] = {}
     pk_stats: dict[int, dict[str, float]] = {}
 

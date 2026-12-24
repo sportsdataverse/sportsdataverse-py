@@ -3,8 +3,9 @@
 
 ``nhl_skater_war`` charges each skater's 5v5 RAPM against ``ImpactConfig.replacement_rapm()`` =
 ``((replacement_ev_off - league_xg_rate_ev) / 5, (league_xg_rate_ev - replacement_ev_def) / 5)``.
-This fits all three numbers on the production path -- ``nhl_xg`` with the published boosters,
-``build_stints``, then ``nhl_skater_rapm(strength_states=["5v5"])`` exactly as the WAR runs it:
+This fits all three numbers on the production path -- the shot model ``--xg-model`` names
+(``nhl_xg`` by default, with the published boosters), ``build_stints``, then
+``nhl_skater_rapm(strength_states=["5v5"])`` exactly as the WAR runs it:
 
 * ``league_xg_rate_ev``: pooled 5v5 xGF per team per 60 = sum(xGF both sides) * 3600 / (2 * seconds).
 * the replacement pool: every skater outside the season's regular lineups, i.e. below the top

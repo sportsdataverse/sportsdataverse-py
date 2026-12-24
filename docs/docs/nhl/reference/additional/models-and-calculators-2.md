@@ -759,7 +759,7 @@ rating is the `off_<player>` coefficient; defensive rating is the **negated**
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`. |
+| `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"` -- selects the ridge lambda-grid via `LEAGUE_CONSTANTS` when `lam` is not given. |
 | `lam` | `float \| None` | `None` | an explicit ridge penalty; `None` selects via game-grouped k-fold CV over `LEAGUE_CONSTANTS[league].rapm_lambda_grid` (whole games held out; with a single game the stint is the unit, so its stints fall on both sides of a split). |
 | `as_of` | `int \| None` | `None` | forwarded to `build_stints` -- the leakage-boundary cutoff. |
