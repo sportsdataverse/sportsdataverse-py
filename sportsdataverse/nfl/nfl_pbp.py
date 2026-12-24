@@ -350,7 +350,8 @@ _NFL_FUMBLE_ROW_RUN_RE = (
     _NFL_ABORTED_SNAP_RE
     + r"|^(?:\([^)]*\)\s*)*"
     + _NFL_NAME
-    + r" (?:to [A-Z]{2,3} -?\d+ for|"
+    # Fox gives neither lane nor spot when the runner fumbles: "J.Brissett for -3 yards. J.Brissett FUMBLES"
+    + r" (?:to [A-Z]{2,3} -?\d+ for|for (?:-?\d+ yards?|no gain)\b|"
     + _NFL_RUSH_DIRECTION[3:-1]
     + r")"
 )

@@ -206,6 +206,19 @@ PLAYS = [
         ("52", "Punt"),
         {"yds_punted": 38},
     ),
+    # Fox's run with neither lane nor spot, fumbled. 401671618, 2024
+    (
+        "J.Brissett for -3 yards. J.Brissett FUMBLES, recovered by NE-J.Brissett at NYJ 5.",
+        ("9", "Fumble Recovery (Own)"),
+        {"rush": True, "rusher_player_name": "J.Brissett"},
+    ),
+    # ... but a fumble picked up and thrown is a pass. 401671850, 2024
+    (
+        "K.Murray for -9 yards. K.Murray FUMBLES (C.Campbell), recovered by ARI-K.Murray at ARI 17. K.Murray pass "
+        "incomplete short left.",
+        ("9", "Fumble Recovery (Own)"),
+        {"rush": False, "pass": True},
+    ),
 ]
 
 
