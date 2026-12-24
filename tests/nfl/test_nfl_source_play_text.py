@@ -161,6 +161,12 @@ PLAYS = [
         PASS_TD,
         {"passer_player_name": "Alex D. Smith", "receiver_player_name": "Antonio Bryant"},
     ),
+    # "Floyd" and "Boyd" end like a yard. 400791609, 2015
+    (
+        "Michael Floyd Pass From Carson Palmer for 60 Yrds C.Catanzaro extra point is GOOD.",
+        PASS_TD,
+        {"passer_player_name": "C.Palmer", "receiver_player_name": "M.Floyd"},
+    ),
 ]
 
 

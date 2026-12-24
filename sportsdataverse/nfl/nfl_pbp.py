@@ -259,8 +259,8 @@ _NFL_NAME = _ABBREVIATED_NAME
 _NFL_LONG_NAME = r"([A-Z]\.[A-Z]\.|[A-Z])[A-Za-z'\-]* ((?:St\. )?[A-Z][A-Za-z'\-]+)"
 # A generational suffix can sit between the surname and the yards ("Todd Gurley II 6 Yard Rush").
 _NFL_NAME_SUFFIX = r"(?: (?:Jr|Sr)\.?| I{2,3}| IV| V)?"
-# The yards are "Yd", "Yds", "Yrd", "Yrds", "Yards" or, on a gain of one, "Yard".
-_NFL_YARDS_WORD = r"(?i:yr?ds?|yards?)"
+# The yards are "Yd", "Yds", "Yrd", "Yrds", "Yards" or, on a gain of one, "Yard"; the boundary keeps "Floyd" out.
+_NFL_YARDS_WORD = r"\b(?i:yr?ds?|yards?)"
 _NFL_LEGACY_PASSER_RE = _NFL_YARDS_WORD + r" (?:TD )?[Pp]ass [Ff]rom " + _NFL_LONG_NAME
 _NFL_LEGACY_RECEIVER_RE = (
     r"^(?:\(.*?\) )?" + _NFL_LONG_NAME + _NFL_NAME_SUFFIX + r" \d{1,3} " + _NFL_YARDS_WORD + r" (?:TD )?[Pp]ass"
