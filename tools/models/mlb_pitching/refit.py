@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import polars as pl
@@ -69,7 +70,7 @@ def prepare(raw: pl.DataFrame, year: int) -> pl.DataFrame:
     if regular.drop_nulls(KEY + ["pitcher"]).height != regular.height or regular.n_unique(KEY) != regular.height:
         raise ValueError(f"Missing or duplicate pitch identity in {year}")
     enriched = _encode_categoricals(pitch_features(regular.sort(KEY)))
-    return enriched.select("pitcher", "run_value", *STUFF_FEATURES, *FEATURES["mlb_command_plus"])
+    return enriched.select("pitcher", "pitch_type", "run_value", *STUFF_FEATURES, *FEATURES["mlb_command_plus"])
 
 
 def complete(frame: pl.DataFrame, features: list[str]) -> pl.DataFrame:
@@ -99,7 +100,7 @@ def fit(name: str, frames: dict[int, pl.DataFrame], train: list[int], holdout: l
     dm = matrix(training, features)
     booster = xgb.train(PARAMS, dm, num_boost_round=ROUNDS)
     prediction = booster.predict(dm).astype(float)
-    baseline = float(training["run_value"].mean())
+    baseline = cast(float, training["run_value"].mean())
     booster.save_model(path)
     saved = xgb.Booster({"nthread": 2})
     saved.load_model(path)

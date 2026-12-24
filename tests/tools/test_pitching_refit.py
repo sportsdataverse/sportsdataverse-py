@@ -8,7 +8,7 @@ import polars as pl
 import pytest
 import xgboost as xgb
 
-from tools.models.mlb_pitching import refit
+from tools.models.mlb_pitching import evaluate, refit
 
 DATA = Path(__file__).resolve().parents[1] / "fixtures/mlb_pitching"
 
@@ -34,6 +34,26 @@ def test_season_split(seasons, model, tmp_path):
     predicted = booster.inplace_predict(sample.select(booster.feature_names).to_numpy())
     mae = np.mean(abs(predicted - sample["run_value"].to_numpy()))
     assert card["holdout_metrics"][2024]["mae"] == pytest.approx(mae)
+    # Replay a real fit through both scoring paths and verify the signed
+    # reference against the public packaged scorer on the captured season.
+    (tmp_path / f"{model}.card.json").write_text(json.dumps(card))
+    raw = pl.read_parquet(DATA / "pitcher_holdout_season_2024.parquet")
+    savant = pl.read_parquet(DATA / "savant_pitch_arsenal_stats_2024.parquet")
+    comparison = evaluate.oracle(raw, savant, model, tmp_path)
+    assert comparison["arsenals"] == 42
+    for side in evaluate.SIDES:
+        row = comparison[side]
+        assert row["pitcher_rho"] == -row["legacy_negated_rho"]
+        assert row["passes_signed_floor"] == (row["pitcher_rho"] >= evaluate.FLOORS[model])
+    scored = evaluate.score(sample, model, tmp_path)
+    np.testing.assert_array_equal(scored["candidate_rv"].to_numpy(), predicted)
+    np.testing.assert_allclose(
+        scored["candidate"].to_numpy(),
+        100 - 10 * (predicted.astype(float) - card["training_prediction_mean"]) / card["training_prediction_sd"],
+    )
+    summary = evaluate.pitchers(scored, model)
+    assert summary["n"].sum() == sample.height
+    assert evaluate.movement(summary)["pitchers"] == sample["pitcher"].n_unique()
     # Removing held-out games must not change the fitted model or centering.
     alt = tmp_path / "subset"
     alt.mkdir()
@@ -66,3 +86,12 @@ def test_candidate_record(model):
     assert set(card["holdout_metrics"]) == {"2025", "2026"}
     for metrics in card["holdout_metrics"].values():
         assert 0 < metrics["mae"] <= metrics["rmse"] < metrics["training_mean_rmse"]
+
+
+def test_savant_pitcher_value_opposes_batting_delta():
+    raw = pl.read_parquet(DATA / "pitcher_holdout_season_2024.parquet")
+    savant = pl.read_parquet(DATA / "savant_pitch_arsenal_stats_2024.parquet")
+    observed = evaluate.orientation(raw, savant)
+    assert observed["arsenals"] == 42
+    assert observed["batting_rho"] < -0.99
+    assert observed["event_means"]["strikeout"] < 0 < observed["event_means"]["home_run"]
