@@ -337,3 +337,14 @@ def test_a_missing_team_id_is_missing_not_the_text_none(nfl_final, nfl_row):
     row = {k: v for k, v in nfl_row.items() if k != "away_espn_team_id"}
     with pytest.raises(ValueError, match="states no ESPN team ids"):
         _fox_nfl_to_espn_summary(nfl_final, row)
+
+
+@pytest.mark.parametrize("play_id", [2, 3, 4, 5, 6])
+def test_live_down_and_distance_match_the_next_fox_title(cfb_final, play_id):
+    """Michigan at Oklahoma, 401856679. Include a conversion, incompletion and sack."""
+    live, _ = _fox_cfb_to_espn_summary(_live_through(cfb_final, play_id), CFB_ROW)
+    final, _ = _fox_cfb_to_espn_summary(cfb_final, CFB_ROW)
+    end = _plays(live)[-1]["end"]
+    following = _plays(final)[play_id]["start"]
+    for key in ("down", "distance", "yardsToEndzone"):
+        assert end[key] == following[key]

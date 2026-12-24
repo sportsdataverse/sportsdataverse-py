@@ -248,3 +248,11 @@ def test_runtime_imputation_ignores_the_scored_seasons_own_gp(monkeypatch: pytes
         return float(out.filter(pl.col("player_id") == str(rookie))["avail_pct"][0])
 
     assert _run(None) == pytest.approx(_run(0), abs=1e-12)
+
+
+def test_g_league_availability_fails_before_any_network_io(monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = importlib.import_module("sportsdataverse.nba.nba_availability")
+    monkeypatch.setattr(mod, "nba_stats_leaguedashplayerstats", lambda **kw: pytest.fail("unexpected request"))
+    with pytest.raises(ValueError, match="No G League availability model"):
+        mod.nba_availability(2025, league="gleague")
+    assert mod.nba_availability([], league="gleague").is_empty()

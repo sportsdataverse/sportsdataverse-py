@@ -306,6 +306,25 @@ def test_overtime_holdout_rows_beat_a_coin_flip_through_the_runtime():
     assert abs(p[level].mean() - y[level].mean()) < 0.040
 
 
+def test_second_team_level_first_snaps_are_scored_separately():
+    # #633 concerns the opening snap. Pooling every tied snap hides the
+    # residual because long possessions count many times. Select the
+    # opening snap before testing the margin, including in later periods.
+    f, p, y = _overtime_holdout()
+    starts = (
+        f.with_columns(predicted=pl.Series(p), actual=pl.Series(y))
+        .sort("game_id", "game_play_number")
+        .unique(["game_id", "period", "ot_second"], keep="first")
+        .filter(pl.col("ot_second") & (pl.col("pos_score_diff_start") == 0))
+    )
+    # The 2026-12-15 relabeled fixture has 41 such starts. Four are tied
+    # despite a first-possession score. Track both populations independently.
+    clean = starts.filter(~pl.col("first_scored"))
+    assert starts.height == 41 and clean.height == 37
+    assert abs(starts["predicted"].mean() - starts["actual"].mean()) < 0.105
+    assert abs(clean["predicted"].mean() - clean["actual"].mean()) < 0.111
+
+
 def test_overtime_states_the_rules_cannot_produce_are_worth_the_tie_value():
     # 2022-25 holdout: 211 live overtime snaps carry a margin their possession order can't have
     # (anyone ahead, the first team not level, the second team level after the first team scored):

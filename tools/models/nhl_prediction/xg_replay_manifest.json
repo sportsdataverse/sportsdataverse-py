@@ -1,0 +1,15 @@
+{
+  "files": {
+    "feats_5v5.txt": "3601018c4756386a52e7fccfda6ea4dfeaee30db0c50f032de46c8d6bf1ce1b1",
+    "feats_st.txt": "fcb93c872a715a2f100c68caf270f5bf04e39afcb3adc7a75063bb7ef7002755",
+    "xg_model_5v5.json": "aed0e0203807a97d22c77df69f5fe68e823209e53247816492dd3a5a2400ad38",
+    "xg_model_st.json": "cb6ee52ff6a84d015def0da974abb8eef1d95227409d3224c25303817bd97049"
+  },
+  "source": "sportsdataverse/fastRhockey-nhl-data@f21290bd5fbcec5d71254f3d31ea82c69a177bfb",
+  "trained_at": {
+    "5v5": "2026-11-13T17:57:34+00:00",
+    "st": "2026-11-13T15:32:11+00:00"
+  },
+  "version": "2026-11-13",
+  "xg_model_ps": 0.3183639
+}

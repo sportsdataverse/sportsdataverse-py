@@ -669,7 +669,9 @@ def _fold_target(emitted: List[Dict[str, Any]], last_touchdown: int) -> Dict[str
     return emitted[last_touchdown]
 
 
-def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: str) -> Dict[str, Any]:
+def _trailing_end(
+    play: Dict[str, Any], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
+) -> Dict[str, Any]:
     """The end state of the one play the feed states no next snap for, from its own yardage.
 
     Fires on the last row of every final and -- the case that matters -- on the **newest row of
@@ -724,6 +726,12 @@ def _trailing_end(play: Dict[str, Any], team_ids: Mapping[str, str], home_side: 
         down, distance = 1, 10
         if to_endzone is not None:
             to_endzone = 100 - to_endzone
+    elif live and keeps and down in (1, 2, 3, 4) and distance is not None and not play.get("_no_handover"):
+        # Only project a live snap. A final or half-ending play has no next series.
+        if short:
+            down, distance = down + 1, distance - gained if distance else 0
+        else:
+            down, distance = 1, 0 if to_endzone is not None and to_endzone <= 10 else 10
     is_home = side == home_side
     return {
         "down": down,
@@ -756,7 +764,9 @@ def _kick_end(play: Mapping[str, Any], team_ids: Mapping[str, str], home_side: s
     }
 
 
-def _fill_end_state(plays: List[Dict[str, Any]], team_ids: Mapping[str, str], home_side: str) -> None:
+def _fill_end_state(
+    plays: List[Dict[str, Any]], team_ids: Mapping[str, str], home_side: str, *, live: bool = False
+) -> None:
     """Fill every play's ``end`` from the **next** snap's start, across drive boundaries.
 
     Fox states no end state at all, so the next snap is it -- which is how ESPN builds its own,
@@ -808,7 +818,7 @@ def _fill_end_state(plays: List[Dict[str, Any]], team_ids: Mapping[str, str], ho
                 nxt = later["start"]
                 break
         if nxt is None:
-            play["end"] = _trailing_end(play, team_ids, home_side)
+            play["end"] = _trailing_end(play, team_ids, home_side, live=live and play is plays[-1])
             continue
         play["end"] = {
             "down": nxt["down"],
@@ -1164,7 +1174,7 @@ def _fox_to_espn_summary(
             "team": dict(source["start"]["team"]),
         }
 
-    _fill_end_state(emitted, espn_ids, "home")
+    _fill_end_state(emitted, espn_ids, "home", live=(header or {}).get("eventStatus") in (1, 2))
     for play in emitted:
         play["start"]["team"].pop("side", None)
         play.pop("_scoring_side", None)

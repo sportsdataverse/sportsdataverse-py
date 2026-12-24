@@ -95,6 +95,13 @@ def _is_record(rec: Any) -> bool:
     return isinstance(rec, dict) and bool(rec) and _error_envelope_code(rec) is None
 
 
+def _children(value: Any) -> List[Dict[str, Any]]:
+    """Ignore malformed nested records without dropping a valid parent or sibling."""
+    if not isinstance(value, list):
+        return []
+    return [record for record in value if _is_record(record)]
+
+
 def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Unroll a list of event dicts into long ``one row per outcome`` records.
 
@@ -115,7 +122,7 @@ def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             "home_team": ev.get("home_team"),
             "away_team": ev.get("away_team"),
         }
-        bookmakers = ev.get("bookmakers") or []
+        bookmakers = _children(ev.get("bookmakers"))
         if not bookmakers:
             rows.append(dict(base))
             continue
@@ -126,7 +133,7 @@ def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                 "bookmaker_title": bk.get("title"),
                 "bookmaker_last_update": bk.get("last_update"),
             }
-            markets = bk.get("markets") or []
+            markets = _children(bk.get("markets"))
             if not markets:
                 rows.append(dict(bk_base))
                 continue
@@ -136,7 +143,7 @@ def _flatten_odds(events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
                     "market_key": mk.get("key"),
                     "market_last_update": mk.get("last_update"),
                 }
-                outcomes = mk.get("outcomes") or []
+                outcomes = _children(mk.get("outcomes"))
                 if not outcomes:
                     rows.append(dict(mk_base))
                     continue
@@ -309,8 +316,8 @@ def parse_toa_event_markets(raw: Union[Dict, List], return_as_pandas: bool = Fal
             "home_team": ev.get("home_team"),
             "away_team": ev.get("away_team"),
         }
-        for bk in ev.get("bookmakers") or []:
-            for mk in bk.get("markets") or []:
+        for bk in _children(ev.get("bookmakers")):
+            for mk in _children(bk.get("markets")):
                 rows.append(
                     {
                         **base,

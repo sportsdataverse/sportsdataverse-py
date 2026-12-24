@@ -1,0 +1,127 @@
+{
+  "model_type": "mlb_command_plus",
+  "status": "candidate",
+  "sha256": "56efda03ae8790f29fa76e0836833ad46faad4d011403e5314b934680b0a72e3",
+  "features": [
+    "plate_x_abs",
+    "plate_z_norm",
+    "in_zone",
+    "dist_from_heart",
+    "balls",
+    "strikes",
+    "stand_code",
+    "p_throws_code",
+    "pitch_type_code"
+  ],
+  "num_boost_round": 400,
+  "params": {
+    "objective": "reg:squarederror",
+    "max_depth": 4,
+    "learning_rate": 0.05,
+    "subsample": 0.8,
+    "tree_method": "hist",
+    "nthread": 2,
+    "seed": 1093
+  },
+  "training_seasons": [
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024
+  ],
+  "holdout_seasons": [
+    2025,
+    2026
+  ],
+  "fitting_script": "tools/models/mlb_pitching/refit.py",
+  "source": "mlb_statcast regular season",
+  "partition_sha256": "a6b1f5b0acf1acbc9bada910329dfe67250a403bf2c020fcc62950410dda2545",
+  "xgboost": "3.3.0",
+  "polars": "2.2.0",
+  "target": "delta_run_exp",
+  "training_mean": 4.319317146872579e-05,
+  "training_prediction_mean": 3.921344152767285e-05,
+  "training_prediction_sd": 0.038827262886078684,
+  "coverage": {
+    "2015": {
+      "regular": 702306,
+      "usable": 698472,
+      "pitchers": 735
+    },
+    "2016": {
+      "regular": 715823,
+      "usable": 712564,
+      "pitchers": 742
+    },
+    "2017": {
+      "regular": 724627,
+      "usable": 718551,
+      "pitchers": 755
+    },
+    "2018": {
+      "regular": 724452,
+      "usable": 718254,
+      "pitchers": 798
+    },
+    "2019": {
+      "regular": 735090,
+      "usable": 727779,
+      "pitchers": 830
+    },
+    "2020": {
+      "regular": 264262,
+      "usable": 263556,
+      "pitchers": 735
+    },
+    "2021": {
+      "regular": 712320,
+      "usable": 709273,
+      "pitchers": 909
+    },
+    "2022": {
+      "regular": 710210,
+      "usable": 708149,
+      "pitchers": 871
+    },
+    "2023": {
+      "regular": 720684,
+      "usable": 717665,
+      "pitchers": 863
+    },
+    "2024": {
+      "regular": 711899,
+      "usable": 709224,
+      "pitchers": 855
+    },
+    "2025": {
+      "regular": 712528,
+      "usable": 709906,
+      "pitchers": 873
+    },
+    "2026": {
+      "regular": 716792,
+      "usable": 714107,
+      "pitchers": 868
+    }
+  },
+  "holdout_metrics": {
+    "2025": {
+      "rmse": 0.22166814197130738,
+      "mae": 0.10856319291297864,
+      "mean_error": -0.002249092505402962,
+      "training_mean_rmse": 0.22516944818843712
+    },
+    "2026": {
+      "rmse": 0.22052687506984753,
+      "mae": 0.10817089781041361,
+      "mean_error": 0.0008793087313130047,
+      "training_mean_rmse": 0.2244288420759324
+    }
+  }
+}

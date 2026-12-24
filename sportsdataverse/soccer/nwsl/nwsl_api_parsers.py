@@ -30,6 +30,7 @@ import pandas as pd
 import polars as pl
 
 from sportsdataverse.dl_utils import underscore
+from sportsdataverse.errors import _object_rows
 from sportsdataverse.soccer._frames import as_output, as_tables, rows_to_frame
 
 __all__ = [
@@ -67,11 +68,6 @@ def _envelope_rows(raw: Union[Dict[str, Any], List[Any], None]) -> List[Any]:
         if all(isinstance(v, dict) for v in value):
             return value
     return []
-
-
-def _stat_cells(row: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """The ``stats[]`` cells of one entity row."""
-    return [c for c in (row.get("stats") or []) if isinstance(c, dict)]
 
 
 def _scalar(value: Any) -> Any:
@@ -161,18 +157,17 @@ def parse_nwsl_standings(
 
     .. _NWSL: https://www.nwslsoccer.com/
     """
-    splits = raw.get("standings") if isinstance(raw, dict) else raw
+    splits = raw.get("standings") if isinstance(raw, dict) else raw if isinstance(raw, list) else None
     rows: List[Dict[str, Any]] = []
-    for split in splits or []:
-        if not isinstance(split, dict):
-            continue
+    for split in _object_rows(splits, "parse_nwsl_standings: standings") or []:
         split_type = split.get("type")
-        for club in split.get("teams") or []:
-            if not isinstance(club, dict):
+        for club in _object_rows(split.get("teams"), "parse_nwsl_standings: standings[].teams") or []:
+            cells = _object_rows(club.get("stats"), "parse_nwsl_standings: standings[].teams[].stats")
+            if cells is None:
                 continue
             row: Dict[str, Any] = {"split_type": split_type}
             row.update({k: v for k, v in club.items() if k not in _NESTED_STAT_KEYS})
-            for cell in _stat_cells(club):
+            for cell in cells:
                 stat_id = cell.get("statsId")
                 if stat_id:
                     row[underscore(str(stat_id))] = _scalar(cell.get("statsValue"))
@@ -226,11 +221,15 @@ def parse_nwsl_stats(
     .. _NWSL: https://www.nwslsoccer.com/
     """
     rows: List[Dict[str, Any]] = []
-    for entity in _envelope_rows(raw):
-        if not isinstance(entity, dict):
-            continue
+    entities = _envelope_rows(raw)
+    if isinstance(raw, dict) and not entities:
+        for key in ("players", "teams"):
+            if key in raw and raw[key] is not None and not isinstance(raw[key], list):
+                _object_rows(raw[key], f"parse_nwsl_stats: {key}")
+                break
+    for entity in _object_rows(entities, "parse_nwsl_stats: entities") or []:
         identity = {k: v for k, v in entity.items() if k not in _NESTED_STAT_KEYS}
-        for cell in _stat_cells(entity):
+        for cell in _object_rows(entity.get("stats"), "parse_nwsl_stats: entities[].stats") or []:
             value = cell.get("statsValue")
             rows.append(
                 {
@@ -303,15 +302,17 @@ def parse_nwsl_lineups(
         block = body.get(side)
         if not isinstance(block, dict):
             continue
-        scalars = {k: v for k, v in block.items() if not isinstance(v, (list, dict))}
+        scalars = {
+            k: v
+            for k, v in block.items()
+            if k not in ("fielded", "benched", "staff") and not isinstance(v, (list, dict))
+        }
         teams.append({"matchId": match_id, "side": side, **scalars})
         keys = {"matchId": match_id, "side": side, "teamId": block.get("teamId")}
         for selection in ("fielded", "benched"):
-            for person in block.get(selection) or []:
-                if isinstance(person, dict):
-                    players.append({**keys, "selection": selection, **person})
-        for person in block.get("staff") or []:
-            if isinstance(person, dict):
-                staff.append({**keys, **person})
+            for person in _object_rows(block.get(selection), f"parse_nwsl_lineups: {side}.{selection}") or []:
+                players.append({**keys, "selection": selection, **person})
+        for person in _object_rows(block.get("staff"), f"parse_nwsl_lineups: {side}.staff") or []:
+            staff.append({**keys, **person})
     out = {"teams": rows_to_frame(teams), "players": rows_to_frame(players), "staff": rows_to_frame(staff)}
     return as_tables(out, return_as_pandas=return_as_pandas)

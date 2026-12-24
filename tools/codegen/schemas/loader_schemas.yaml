@@ -854,7 +854,13 @@ load_cfb_betting:
   type: Float64
 - name: game_spread_available
   type: Boolean
+- name: over_under_available
+  type: Boolean
 - name: odds_source
+  type: String
+- name: odds_provider
+  type: String
+- name: odds_line_type
   type: String
 load_cfb_coach_careers:
 - name: coach

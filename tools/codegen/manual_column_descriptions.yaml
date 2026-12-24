@@ -9293,6 +9293,9 @@ load_cfb_adv_turnover:
   takeaways: Turnovers this team gained from the opponent in the game, i.e. the opponent's turnovers seen from this side (e.g.,
     2).
 load_cfb_betting:
+  over_under_available: True for a market total and false for a defaulted or missing total.
+  odds_provider: Pregame book selected from ESPN core odds. Older releases may omit this column.
+  odds_line_type: Selected core quote period (close, current or open). Older releases may omit this column.
   odds_source: 'Provenance of the spread and over/under used for the game: summary_pickcenter when ESPN''s own pickcenter
     carried them, core_odds_api when they came from the live odds endpoint, default when neither resolved, injected when supplied
     by an offline rebuild.'

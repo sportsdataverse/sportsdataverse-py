@@ -163,7 +163,7 @@ class _StatusFetcher:
         return (HTML_DIR / f"pbp_{gid}.html").read_text(encoding="utf-8")
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def _broken_page_breaks_the_parser(monkeypatch: pytest.MonkeyPatch) -> None:
     """The BROKEN page is fetched fine and then crashes the parser (a parse failure, not a fetch one)."""
     from sportsdataverse.mbb import mbb_ncaa_game_pbp as mod
@@ -185,16 +185,17 @@ def test_fetch_failure_raises_by_default() -> None:
     assert fetcher.calls == [GOOD, BANNED]  # no retry of a failed fetch
 
 
+@pytest.mark.usefixtures("_broken_page_breaks_the_parser")
 def test_fetch_failure_default_still_drops_a_missing_or_unreadable_game() -> None:
     df = ncaa_mbb_play_by_play([GOOD, MISSING, BROKEN, BLANK, REJECTED], fetcher=_StatusFetcher())
     assert df["game_id"].unique().to_list() == [GOOD]
     assert "scrape_status" not in df.columns
 
 
+@pytest.mark.usefixtures("_broken_page_breaks_the_parser")
 def test_fetch_failure_skip_records_a_status_row_per_dropped_game() -> None:
-    df = ncaa_mbb_play_by_play(
-        [GOOD, BANNED, MISSING, BROKEN, BLANK, REJECTED], fetcher=_StatusFetcher(), errors="skip"
-    )
+    fetcher = _StatusFetcher()
+    df = ncaa_mbb_play_by_play([GOOD, BANNED, MISSING, BROKEN, BLANK, REJECTED], fetcher=fetcher, errors="skip")
     played = df.filter(pl.col("game_id") == GOOD)
     assert played.height > 100 and played["scrape_status"].unique().to_list() == ["ok"]
     stubs = dict(df.filter(pl.col("game_id") != GOOD).select("game_id", "scrape_status").iter_rows())
@@ -204,6 +205,23 @@ def test_fetch_failure_skip_records_a_status_row_per_dropped_game() -> None:
     assert stubs[BLANK] == "empty"
     assert stubs[REJECTED].startswith("request_error: stats.ncaa.org rejected")  # a 400 is not a parser problem
     assert len(stubs) == 5
+    assert fetcher.calls.count(BANNED) == 2
+
+
+def test_fetch_failure_skip_uses_the_retry_result_and_status() -> None:
+    class TransientFetcher(_StatusFetcher):
+        def fetch_game_pbp(self, contest_id: object, *, force: bool = False) -> str:
+            if not force:
+                self.calls.append(str(contest_id))
+                raise AssetFetchError("pool exhausted")
+            return super().fetch_game_pbp(contest_id, force=force)
+
+    fetcher = TransientFetcher()
+    df = ncaa_mbb_play_by_play([GOOD, MISSING], fetcher=fetcher, errors="skip")
+    assert fetcher.calls == [GOOD, GOOD, MISSING, MISSING]
+    played = df.filter(pl.col("game_id") == GOOD)
+    assert played.height > 100 and played["scrape_status"].unique().to_list() == ["ok"]
+    assert df.filter(pl.col("game_id") == MISSING)["scrape_status"].item().startswith("no_data: ")
 
 
 def test_fetch_failure_wbb_shim_passes_errors_through() -> None:

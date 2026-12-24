@@ -4,7 +4,9 @@
 pandas 3. The provider flatteners check first (``errors._object_rows``): a null row is no row; a
 records value that is not a list, or any other row that is not an object, is zero rows and a
 ``SchemaDriftWarning`` naming the parser and pointing at its caller, whichever pandas is installed. The
-name matches the 3.10 (pandas 2) CI job's ``tests/test_*parsers.py`` (#941), so CI runs it on both.
+mixed-list rule applies at the affected collection, so valid sibling tables still parse. Generic
+value feeds (On3 RDB and Sports247 result sets) deliberately allow scalars and wrap them as values.
+The name matches the 3.10 (pandas 2) CI job's ``tests/test_*parsers.py`` (#941), so CI runs it on both.
 """
 
 from __future__ import annotations
@@ -158,3 +160,102 @@ def test_sports247_gaps_stay_null_on_real_captures():
     for frame in (coaches, pages):
         text = [c for c, t in frame.schema.items() if t == pl.String]
         assert [c for c in text if (frame[c] == "nan").any()] == []
+
+
+def test_on3_missing_text_and_boolean_cells_stay_null():
+    """One gap stringified on pandas 2, one on both pandas versions (R945-4)."""
+    from sportsdataverse.cfb.on3_parsers import parse_on3_rdb
+
+    raw = json.loads((_FIX / "on3/commits_latest.json").read_text("utf-8"))
+    df = parse_on3_rdb(raw)
+    assert df.height == len(raw["list"])
+    for column in ("high_school_default_asset_domain", "rating_five_star_plus"):
+        assert df[column].null_count() == 1
+        assert "nan" not in df[column].to_list()
+    assert parse_on3_rdb([None, pd.NA, *raw["list"]]).equals(df)
+
+
+def test_sports247_generic_keeps_scalar_values_but_drops_null_records():
+    from sportsdataverse.cfb.sports247_parsers import parse_sports247_result_set
+
+    rows = json.loads((_FIX / "sports247/sports247_coaches_fb_2026.json").read_text("utf-8"))["results"]
+    df = parse_sports247_result_set(rows)
+    assert parse_sports247_result_set([pd.NA, *rows, float("nan")]).equals(df)
+
+
+def test_nfl_rosters_empty_objects_carry_no_row():
+    from sportsdataverse.nfl.nfl_api_parsers import parse_nfl_rosters
+
+    raw = json.loads((_FIX / "nfl_api/rosters.json").read_text("utf-8"))
+    assert parse_nfl_rosters({"rosters": [{}, *raw["rosters"]]}).equals(parse_nfl_rosters(raw))
+    for pandas in (True, False):
+        assert parse_nfl_rosters({"rosters": [{}]}, return_as_pandas=pandas).shape == (0, 0)
+
+
+def test_mlb_generic_reports_a_scalar_list_but_prefers_a_valid_record_key():
+    from sportsdataverse.mlb.mlb_api_parsers import parse_mlb_api_list
+
+    teams = json.loads((_FIX / "mlb_api/teams_2024.json").read_text("utf-8"))["teams"]
+    names = [t["name"] for t in teams]
+    _drifts(parse_mlb_api_list, {"teams": names}, "parse_mlb_api_list: teams")
+    _drifts(parse_mlb_api_list, {"teams": [*teams, names[0]]}, "parse_mlb_api_list: teams")
+    assert _quiet(parse_mlb_api_list, {"teams": names, "items": teams}).equals(parse_mlb_api_list({"teams": teams}))
+
+
+@pytest.mark.parametrize("key", ["rows", "columns"])
+def test_pff_v2_non_lists_and_mixed_rows_are_drift(key):
+    from sportsdataverse.nfl.pff_parsers import parse_pff_v2_table
+
+    raw = json.loads((_FIX / "pff_api/team_stats.json").read_text("utf-8"))
+    for malformed in (1, [raw[key][0], 1]):
+        _drifts(parse_pff_v2_table, {**raw, key: malformed}, f"parse_pff_v2_table: {key}")
+    assert parse_pff_v2_table({**raw, key: [pd.NA, *raw[key]]}).equals(parse_pff_v2_table(raw))
+    if key == "columns":
+        raw[key][0]["key"] = 1
+        _drifts(parse_pff_v2_table, raw, r"parse_pff_v2_table: columns\[\].key")
+
+
+def test_nwsl_malformed_collections_warn_without_retaining_partial_records():
+    from sportsdataverse.soccer.nwsl.nwsl_api_parsers import parse_nwsl_standings, parse_nwsl_stats
+
+    raw = json.loads((_FIX / "nwsl_api/sdp_standings_overall.json").read_text("utf-8"))
+    split = raw["standings"][0]
+    _drifts(parse_nwsl_standings, {**raw, "standings": 1}, "parse_nwsl_standings: standings")
+    _drifts(parse_nwsl_standings, [{**split, "teams": 1}], "parse_nwsl_standings: standings")
+    club = split["teams"][0]
+    _drifts(parse_nwsl_standings, [{**split, "teams": [{**club, "stats": 1}]}], "parse_nwsl_standings: standings")
+    raw = json.loads((_FIX / "nwsl_api/sdp_stats_players.json").read_text("utf-8"))
+    player = raw["players"][0]
+    for malformed in (1, [player["stats"][0], 1]):
+        _drifts(parse_nwsl_stats, [{**player, "stats": malformed}], "parse_nwsl_stats: entities")
+    _drifts(parse_nwsl_stats, {**raw, "players": 1}, "parse_nwsl_stats: players")
+
+
+def test_mls_malformed_collections_warn_and_keep_independent_tables():
+    from sportsdataverse.soccer.mls.mls_api_parsers import parse_mls_match, parse_mls_standings
+
+    raw = json.loads((_FIX / "mls_api/statsapi_standings_conference.json").read_text("utf-8"))
+    with pytest.warns(SchemaDriftWarning, match="parse_mls_standings: tables"):
+        assert parse_mls_standings({**raw, "tables": 1})["tables"].height == 0
+    table = raw["tables"][0]
+    for malformed in (1, [*table["entries"], 1]):
+        with pytest.warns(SchemaDriftWarning, match="parse_mls_standings: tables"):
+            result = parse_mls_standings([{**table, "entries": malformed}])
+        assert result["tables"].height == 1 and result["entries"].height == 0
+    match = json.loads((_FIX / "mls_api/statsapi_match_single.json").read_text("utf-8"))
+    match["home"]["players"] = 1
+    with pytest.warns(SchemaDriftWarning, match="parse_mls_match: home.players"):
+        result = parse_mls_match(match)
+    assert result["players"].height == len(match["away"]["players"]) > 0
+    assert "players" not in result["teams"].columns
+
+
+def test_nwsl_malformed_lineup_does_not_drop_the_other_side():
+    from sportsdataverse.soccer.nwsl.nwsl_api_parsers import parse_nwsl_lineups
+
+    raw = json.loads((_FIX / "nwsl_api/sdp_match_lineups.json").read_text("utf-8"))
+    raw["home"]["fielded"] = 1
+    with pytest.warns(SchemaDriftWarning, match="parse_nwsl_lineups: home.fielded"):
+        tables = parse_nwsl_lineups(raw)
+    assert tables["players"].filter(pl.col("selection") == "fielded").height == len(raw["away"]["fielded"]) > 0
+    assert "fielded" not in tables["teams"].columns

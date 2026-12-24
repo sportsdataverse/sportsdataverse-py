@@ -2504,6 +2504,15 @@ def calculate_epa(df: pl.DataFrame) -> pl.DataFrame:
             .then(pl.col("EP_end") - pl.col("EP_start"))
             .when((pl.col("scoring_play") == False).and_(pl.col("end_of_half") == True))
             .then(-1 * pl.col("EP_start"))
+            # A dead-ball foul enforced after a good PAT belongs to the next
+            # kickoff. EP_between can still include the touchdown's six points
+            # (2510310230404), which the kicker must not lose a second time.
+            .when(
+                (pl.col("type.text") == "Extra Point Good")
+                & pl.col("penalty_in_text")
+                & _lower.str.contains("enforced between downs", literal=True)
+            )
+            .then(pl.col("EP_end") - pl.col("EP_start"))
             .when((pl.col("type.text").is_in(kickoff_vec)).and_(pl.col("penalty_in_text") == True))
             .then(pl.col("EP_end") - pl.col("EP_start"))
             .when(
@@ -5166,9 +5175,7 @@ def enrich_nfl_pbp(
             RuntimeWarning,
             stacklevel=2,
         )
-        raw = raw.with_columns(
-            [pl.lit(None, dtype=pl.Float64).alias(c) for c in ("xpass", "pass_oe") if c not in raw.columns]
-        )
+        raw = raw.with_columns([pl.lit(None, dtype=pl.Float64).alias(c) for c in ("xpass", "pass_oe")])
 
     # 6. xYAC — faithful nflfastR add_xyac (single multinomial xyac_model.ubj +
     # the EP-rescored derivation). When the model file is present this populates

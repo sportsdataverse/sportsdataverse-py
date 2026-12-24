@@ -59,7 +59,7 @@ PWHL single-game metadata from the `statviewfeed` `gameSummary` view.
 
 **Returns**
 
-One row: `game_id`, `game_number`, `game_date` / `game_date_iso`, `start_time` / `end_time` / `game_duration`, `game_venue`, `attendance`, `game_status`, `game_season_id`, `started` / `final` flags, `home_team_id` / `home_team` / `home_team_abbr` / `home_score`, the same `away_*` columns, `has_shootout` and the official report / text box score URLs (ids, scores and flags Int64): the published `load_pwhl_game_info` schema. A zero-row frame of that schema when the reply carries no game. A pandas DataFrame when `return_as_pandas` is True.
+One row: `game_id`, `game_number`, `game_date` / `game_date_iso`, `start_time` / `end_time` / `game_duration`, `game_venue`, `attendance`, `game_status`, `game_season_id`, `started` / `final` flags, `home_team_id` / `home_team` / `home_team_abbr` / `home_score`, the same `away_*` columns, `has_shootout` and the official report / text box score URLs (ids, scores and flags Int64). The published `load_pwhl_game_info` fields are followed by `game_season` (ending year) and `game_type` (preseason, regular or playoffs). Both are null for IDs outside the local PWHL season table. A zero-row frame of that schema when the reply carries no game. A pandas DataFrame when `return_as_pandas` is True.
 
 | col_name | type | description |
 |---|---|---|

@@ -6,7 +6,7 @@ against it:
 
 * nflfastR's R source (``nflverse-dev/nflfastR/R/helper_add_ep_wp.R:710-724``: a non-scoring play
   that ends a half, regulation or the game has ``epa == -ep``);
-* the team-summary producers' ``opportunity_run``
+* the ecosystem's own ``opportunity_run`` definition (a consistency check, not an independent oracle)
   (``cfbfastR-cfb-data/R/espn_cfb_15_team_summaries_creation.R:610``, ``nfl-data`` ``build.py:244``);
 * the standard adjusted-line-yards band (losses 120%, yards 0-4 at 100%, 5-10 at 50%, beyond 10 at
   0%: the program's ruling for task 2.1; the producers' own ``line_yards`` reading is not it);

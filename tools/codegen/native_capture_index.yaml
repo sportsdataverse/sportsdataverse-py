@@ -288,6 +288,7 @@ liiga:
   game_shootout: liiga/games__season__id.json
   game_stats: liiga/games__stats__season__id.json
   game_team_stats: liiga/games__stats__season__id.json
+  games: liiga/full/games__playoffs__2026__3games.json
   goals: liiga/games.json
   player: liiga/players__info__playerId.json
   player_career: liiga/players__info__playerId.json

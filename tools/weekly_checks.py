@@ -314,8 +314,122 @@ def queue(runs, commits, fetch_jobs=jobs):
     return result
 
 
+def validation_contract(sha):
+    """Read the dataset list and gated warning names at the validated revision."""
+    if not isinstance(sha, str) or not re.fullmatch("[0-9a-f]{40}", sha):
+        raise ValueError("invalid validation revision")
+
+    def read(name):
+        return subprocess.check_output(
+            ["git", "show", f"{sha}:{name}"], cwd=Path(__file__).resolve().parents[1], stderr=subprocess.PIPE
+        ).decode("utf-8")
+
+    workflow = read(".github/workflows/validation-cron.yml")
+    sources = json.loads(read("tools/validation/raw_sources.json"))["sources"]
+    return validation_names(workflow, sources)
+
+
+def validation_names(workflow, sources):
+    if not isinstance(sources, dict) or not sources:
+        raise ValueError("no raw sources configured")
+
+    def names(prefix):
+        # Both lists are simple string literals. Refuse a changed format rather
+        # than interpreting workflow code or silently dropping a dataset.
+        items = workflow.split(prefix, 1)[1].split("]", 1)[0]
+        if not re.fullmatch(r"\s*'[a-z0-9_]+'(?:\s*,\s*'[a-z0-9_]+')*\s*,?\s*", items):
+            raise ValueError("unknown validation contract")
+        return set(re.findall(r"'([a-z0-9_]+)'", items))
+
+    return names("const datasets = [").union(sources), names("const GATED_WARN = new Set([")
+
+
+def validation_findings(blob, datasets, gated_warn):
+    """Count gated findings per dataset, independent of the workflow conclusion."""
+    with zipfile.ZipFile(io.BytesIO(blob)) as archive:
+        expected = {f"findings_{ds}.json" for ds in datasets}
+        if set(archive.namelist()) != expected or len(archive.namelist()) != len(expected):
+            raise ValueError("unexpected or missing validation datasets")
+        counts = {}
+        for ds in sorted(datasets):
+            member = archive.getinfo(f"findings_{ds}.json")
+            if member.file_size > 16_000_000:
+                raise ValueError("oversized findings file")
+            rows = json.loads(archive.read(member))
+            if not isinstance(rows, list):
+                raise ValueError("expected an array of findings")
+            gates = Counter()
+            for row in rows:
+                if (
+                    not isinstance(row, dict)
+                    or row.get("severity") not in ("info", "warn", "error")
+                    or not isinstance(row.get("check"), str)
+                    or not row["check"]
+                ):
+                    raise ValueError("malformed validation finding")
+                if row["severity"] == "error" or (row["severity"] == "warn" and row["check"] in gated_warn):
+                    gates[row["check"]] += 1
+            counts[ds] = dict(gates)
+    return counts
+
+
+def latest_validation(audit):
+    """Fetch only the latest scheduled main run. Never replace missing evidence with an older green run."""
+    path = "workflows/validation-cron.yml/runs?branch=main&event=schedule&per_page=1"
+    report = {"status": "unknown"}
+    try:
+        data = audit.read(path)
+        if data is None:
+            return report
+        run = json.loads(data)["workflow_runs"][0]
+        if run["event"] != "schedule" or run["head_branch"] != "main" or type(run["id"]) is not int:
+            raise ValueError("unexpected validation run")
+        rid = run["id"]
+        report.update(
+            run=rid,
+            revision=run["head_sha"],
+            attempt=run["run_attempt"],
+            created=run["created_at"],
+            workflow=run["conclusion"] or run["status"],
+        )
+        if run["conclusion"] != "success" or run["run_attempt"] != 1:
+            # Artifact names omit attempt identity. A retry can leave the previous attempt's files.
+            raise ValueError("incomplete or retried validation run")
+        before = len(audit.errors)
+        files = list(pages(f"runs/{rid}/artifacts", "artifacts", audit))
+        if len(audit.errors) != before:
+            return report
+        matches = [a for a in files if isinstance(a, dict) and a.get("name") == f"validation-findings-{rid}"]
+        if len(matches) != 1 or matches[0]["expired"] or type(matches[0]["id"]) is not int:
+            raise ValueError("missing or ambiguous findings archive")
+        blob = audit.read(f"artifacts/{matches[0]['id']}/zip")
+        if blob is None:
+            return report
+        counts = validation_findings(blob, *validation_contract(run["head_sha"]))
+        total = sum(sum(row.values()) for row in counts.values())
+        report.update(status="drift" if total else "clean", gated_findings=total, by_dataset=counts)
+    except (
+        IndexError,
+        KeyError,
+        TypeError,
+        ValueError,
+        zipfile.BadZipFile,
+        RuntimeError,
+        OSError,
+        subprocess.CalledProcessError,
+        EOFError,
+    ) as exc:
+        audit.errors.append(f"validation: {type(exc).__name__} ({report.get('run', 'no run')})")
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--with-validation",
+        action="store_true",
+        help="include the latest scheduled validation findings alongside mutation evidence",
+    )
     parser.add_argument("--cache", type=Path, help="Reuse completed push job pages by run, attempt and revision")
     args = parser.parse_args()
     audit = Audit(args.cache)
@@ -335,9 +449,11 @@ def main():
     lag = next((n for n, sha in enumerate(commits) if sha in green), None)
     reported = {run["id"] for run, _ in reports}
     inventory = list(coverage(runs, reports, audit.jobs))
+    extra = {"validation": latest_validation(audit)} if args.with_validation else {}
     print(
         json.dumps(
             {
+                **extra,
                 "since": start,
                 "cache_warnings": audit.cache_warnings,
                 "collection": "partial" if audit.errors else "complete",

@@ -33,3 +33,21 @@ overtime correction is fitted on 2004-2021 only.
 `tests/cfb/test_cfb_wp_endgame.py` scores these rows through the shipped runtime
 (`cfb_wp_overtime.adjust_wp` / `ot_live_wp`). A change to the overtime algebra or its
 constants therefore shows up there, not only in the card.
+
+[Issue #633](https://github.com/sportsdataverse/sportsdataverse-py/issues/633) measured the first snap
+of a possession. The runtime test selects the first eligible row for each game, period and possession
+order before filtering for ties. This fixture stores order only, so the cohort differs from the older
+team-keyed report with 38 starts. All 1,391 rows use the drive formula here, including 12 shootout
+rows, as in the card evaluation. These are reused evaluation data, not a fresh holdout.
+
+| Second team level | Snaps | Predicted | Won | Gap |
+| --- | ---: | ---: | ---: | ---: |
+| All snaps | 193 | 0.76382 | 0.80311 | −0.03929 |
+| All snaps, first team did not score | 124 | 0.89119 | 0.88710 | +0.00410 |
+| Opening snaps | 41 | 0.86018 | 0.75610 | +0.10409 |
+| Opening snaps, first team did not score | 37 | 0.89452 | 0.78378 | +0.11073 |
+
+The opening-snap residual remains open. The separate all-snap test retains its tighter 0.040 band.
+The current runtime scores Brier 0.20841 and log loss 0.60022 on these rows. The card records the
+earlier labels. Its bounded fit chose 0.0603 inside (0, 0.49). Forced tries are exercised separately
+in `test_cfb_wp_overtime_forced_try.py`. No refit follows from this comparison.

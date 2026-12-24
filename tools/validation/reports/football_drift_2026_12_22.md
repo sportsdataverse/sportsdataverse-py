@@ -51,4 +51,17 @@ Of the 62 CFB passer rows, 28 start with numeric role markers. The remaining cas
 - 313350058237 names Geno Smith after a rush clause. The offense's passing box confirms the name.
 - 401279833101877708 already yields Will McElvain on a fresh parse.
 
+On December 23 the replay split the NFL name mismatches by source. The 2001 and 2002
+backfills have 13,453 role names with a space after the initial whose compact spelling
+occurs in the play. The 188 role findings from 2010 and 2011 have the literal placeholder
+`*** play under review ***`. The lone 2014 receiver mismatch is a spike in 2014_09_NO_CAR
+at play 1995. Preserve that discrepancy until the credited target can be verified.
+
+The reviewed 1999 ledger in [nfl-data #136](https://github.com/sportsdataverse/nfl-data/pull/136)
+reconciles all 444 role findings across 366 plays when applied to the published rows, including
+19 touchdowns and 13 placeholder rusher IDs. This verifies the repair locally. The release
+still needs a separate rebuild. A fresh check of all 25 annual `espn_nfl_adv_team` files
+(2002–26, 13,524 rows) found zero schema violations. The four first-down counts flagged
+by the cron are already Int64 in the contract.
+
 Do not suppress a rule based on this report. Recheck fresh assets after a producer rebuild.

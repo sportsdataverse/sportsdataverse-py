@@ -61,6 +61,23 @@ def test_killable_row_is_killed_and_the_source_is_restored(tree, capsys):
     assert (root / "mod.py").read_bytes() == SOURCE.encode("utf-8")
 
 
+@pytest.mark.parametrize("selector", ["test_mod.py::test_always", "test_mod.py -k always"])
+def test_survival_diagnosis_never_substitutes_the_full_file_verdict(tree, capsys, selector):
+    root, run = tree
+    (root / "test_mod.py").write_text(TESTS.split("def test_red")[0], encoding="utf-8")
+    assert run([row("narrow", selector)], "--diagnose-selectors") == 1
+    out = capsys.readouterr().out
+    assert "survives its filter but fails in test_mod.py" in out
+    assert "FAIL narrow" in out and "0 killed, 1 survived" in out
+    assert (root / "mod.py").read_bytes() == SOURCE.encode("utf-8")
+
+
+def test_selector_diagnosis_requires_a_clean_full_baseline(tree, capsys):
+    _, run = tree
+    assert run([row("narrow", "test_mod.py -k always")], "--diagnose-selectors") == 1
+    assert "full-file check inconclusive" in capsys.readouterr().out
+
+
 def test_a_test_that_cannot_fail_fails_the_run(tree, capsys):
     root, run = tree
     assert run([row("cannot-fail", "test_mod.py::test_always")]) == 1
@@ -424,3 +441,15 @@ def test_capped_order_interleaves_scoring_and_storage_without_losing_rows():
     assert "scor" in ordered[0]["id"] or ordered[0]["file"].endswith("/_scores.py")
     assert ordered[1]["file"].endswith(("/ncaa/pages.py", "/ncaa/capture.py"))
     assert rm.prioritize(ordered) == ordered
+
+
+def test_all_skipped_is_an_error_but_a_partial_skip_can_kill(tree, capsys):
+    root, run = tree
+    module = root / "test_mod.py"
+    module.write_text('import pytest\ndef test_skip():\n    pytest.skip("missing capture")\n', encoding="utf-8")
+    assert run([row("empty", "test_mod.py")]) == 1
+    output = capsys.readouterr().out
+    assert "ERROR" in output and "all selected tests skipped" in output
+    module.write_text(module.read_text(encoding="utf-8") + TESTS.split("def test_red")[0], encoding="utf-8")
+    assert run([row("mixed", "test_mod.py")]) == 0
+    assert "KILLED" in capsys.readouterr().out

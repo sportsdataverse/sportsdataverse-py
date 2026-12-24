@@ -36,8 +36,14 @@ and get separate approval before any deletion.
 Refresh origin/main, authenticate the GitHub CLI with Actions read access and run
 
 ```sh
-python tools/weekly_checks.py --cache ../ci-job-pages > weekly.json
+python tools/weekly_checks.py --cache ../ci-job-pages --with-validation > weekly.json
 ```
+
+The optional validation section counts gating findings in the latest scheduled
+main archive, which can predate the seven-day window. A successful reporting
+job can still show drift. Check its revision and date before diagnosing a
+regression. Missing datasets and reruns with ambiguous artifact identity stay
+unknown. Exit status describes collection completeness, not data quality.
 
 A partial collection exits 2 and lists unavailable requests. Re-run with the same
 private cache to resume. Only completed job pages for the same run, attempt and

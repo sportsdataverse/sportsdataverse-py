@@ -61,6 +61,7 @@ import logging
 import re
 import unicodedata
 from functools import lru_cache
+from numbers import Integral, Real
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -117,13 +118,18 @@ def _utf8_id(value: Any) -> Optional[str]:
     id goes through ``int`` first; a non-integral float is not an id at all and
     becomes ``None`` rather than a plausible-looking wrong string.
     """
-    if value is None or value == "":
+    if isinstance(value, str):
+        return value or None
+    if value is None or isinstance(value, bool):
         return None
-    if isinstance(value, bool):
-        return None
-    if isinstance(value, float):
-        return str(int(value)) if value.is_integer() else None
-    return str(value)
+    if isinstance(value, Integral):
+        return str(int(value))
+    if isinstance(value, Real):
+        number = float(value)
+        return str(int(number)) if number.is_integer() and number == value else None
+    from sportsdataverse.errors import _is_null
+
+    return None if _is_null(value) else str(value)
 
 
 # --- the enriched column plan ----------------------------------------------

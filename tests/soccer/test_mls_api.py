@@ -181,7 +181,9 @@ def test_parse_mls_match_person_ids_are_utf8() -> None:
 
 
 def test_parse_mls_match_staff_is_grouped() -> None:
-    staff = parse_mls_match(_load("statsapi_match_single"))["staff"]
+    tables = parse_mls_match(_load("statsapi_match_single"))
+    assert tables["teams"]["official_staff"].to_list() == [None, None]
+    staff = tables["staff"]
     assert "staff_group" in staff.columns
     assert set(staff["staff_group"]) <= {"trainer_staff", "official_staff"}
 

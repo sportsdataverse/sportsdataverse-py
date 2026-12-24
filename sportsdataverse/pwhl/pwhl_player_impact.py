@@ -57,14 +57,15 @@ _MIN_PWHL_SHIFTS_ROWS = 10
 pwhl_xg = functools.partial(nhl_xg, league="pwhl")
 pwhl_xg.__doc__ = """PWHL shim over :func:`sportsdataverse.nhl.nhl_xg.nhl_xg` with ``league='pwhl'``.
 
-Scores PWHL shots with the NHL's published ``nhl_xg_models`` boosters (the PWHL has no
-PWHL-trained xG model -- see the module docstring's borrowed-booster caveat).
+Scores NHL-shaped shots with the NHL's published ``nhl_xg_models`` boosters.
+Use ``pwhl_shot_xg`` for HockeyTech events and the PWHL coordinate model.
 
 Args:
     pbp: a PWHL play-by-play frame shaped like ``load_nhl_pbp_full`` (same column
         contract -- ``x``, ``x_fixed``, ``strength_state``, ``home_skaters``/
         ``away_skaters``, ``game_seconds``, ``event_id``, ``secondary_type``,
-        ``event_team_abbr``, ``home_abbr``/``away_abbr``, ``season``, ``empty_net``).
+        ``event_team_abbr``, ``home_abbr``/``away_abbr``, ``season``, ``empty_net``,
+        ``shot_distance``, ``shot_angle``). Missing booster features raise ValueError.
     model_dir: booster directory; ``None`` downloads-and-caches on first use.
     return_as_pandas: return a pandas DataFrame instead of polars.
 

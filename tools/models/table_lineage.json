@@ -1,0 +1,146 @@
+{
+  "cfb/models/cfb_field_position_ep.parquet": {
+    "sha256": "b793c8d2ab93004d683c0d2067e33f6919730ee241b355fbe8dbfb0ab41e0fd5",
+    "trainer": "tools/models/cfb_advanced/fit_field_position.py"
+  },
+  "cfb/models/cfb_third_down_conversion.parquet": {
+    "sha256": "bfc26279ddaddaed506eefdbb7ac61bf9ec90e8f6ffd1f75f2d056986a4a925e",
+    "trainer": "tools/fit_third_down_curves.py"
+  },
+  "cfb/models/punt_distribution.parquet": {
+    "sha256": "cc768a79587c85955f9deafbe47d63d6fdf25884e21e82534af51ce8ed7dd037",
+    "frozen_legacy": "External punt table without a retained local fit"
+  },
+  "cricket/models/cricket_resource_surface.parquet": {
+    "sha256": "4c4829068059ff38c55bb71e3cb555c78fd03c40a6258a0747d039ed1d739ad9",
+    "trainer": "tools/models/league_ports/fit_cricket_resource_surface.py"
+  },
+  "cricket/models/cricket_winprob_calibration.parquet": {
+    "sha256": "c7dc913e7188bfaefb4be7e6fbc7d5004034ad5d09dceeb706e0f0a4050f6561",
+    "trainer": "tools/models/league_ports/fit_cricket_resource_surface.py"
+  },
+  "mbb/models/mbb_archetypes.json": {
+    "sha256": "34f4707e785a6a98e6d92557d77b1bcc8699442a5d94db99af2eef40caf7deef",
+    "trainer": "tools/models/mbb_player_value/fit_archetypes.py"
+  },
+  "mbb/models/mbb_box_bpm.json": {
+    "sha256": "8ef294ac884ca5a1679fec97874fcde0495ba7108481f7f52f4e10d130318a80",
+    "trainer": "tools/models/mbb_player_value/fit_box_bpm.py"
+  },
+  "mbb/models/mbb_draft.json": {
+    "sha256": "f75265a4399a2c0fee83232420b3eac055aa5aa1812cc54ed5bbd5f22d9f8d61",
+    "trainer": "tools/models/mbb_player_value/fit_draft.py"
+  },
+  "mbb/models/mbb_play_style_player.json": {
+    "sha256": "5aebd5633ed88c45d2be1095fa0f5d1205f4b168a6dc7f4592cd433b233c1f1c",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "mbb/models/mbb_recruiting.json": {
+    "sha256": "eb2fc33f9aa49a9d5c90c8d95474926d86d4dd081b12fdfb9ac12592a18babe9",
+    "trainer": "tools/models/mbb_player_value/fit_recruiting.py"
+  },
+  "mbb/models/mbb_transfer.json": {
+    "sha256": "0051c4c3d45fb8e1108b744996824a341498a235703e4efe08b0d8f5b7bb71fd",
+    "trainer": "tools/models/mbb_player_value/fit_transfer.py"
+  },
+  "mbb/models/wbb_archetypes.json": {
+    "sha256": "8f0288b2f87aa40e732181801a2fcd9cf0db17403d0bb5b2c8fe3d6f5b661b45",
+    "trainer": "tools/models/mbb_player_value/fit_archetypes.py"
+  },
+  "mbb/models/wbb_box_bpm.json": {
+    "sha256": "34eaddc2598ae37db49a5e1d274e51a1fa29a7f05828836ca601c11af496c2d3",
+    "trainer": "tools/models/mbb_player_value/fit_box_bpm.py"
+  },
+  "mbb/models/wbb_draft.json": {
+    "sha256": "7ebc475dbb33a25f9d012817e733c791c3118516ea0ae29778879dc44563bc3c",
+    "trainer": "tools/models/mbb_player_value/fit_draft.py"
+  },
+  "mbb/models/wbb_play_style_player.json": {
+    "sha256": "bba386251b9114779f66d0f85ca34d67177e7953086ad707ed081daeaaa2b945",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "mbb/models/wbb_recruiting.json": {
+    "sha256": "0d3e42d0c4ab70e034461dbd64578cffaccf10ffc199f19ab120584a22439446",
+    "trainer": "tools/models/mbb_player_value/fit_recruiting.py"
+  },
+  "mbb/models/wbb_transfer.json": {
+    "sha256": "d72558fa15b77f9278e6f9b82ce216fdf47568e6c402e7930494c125e66a0e15",
+    "trainer": "tools/models/mbb_player_value/fit_transfer.py"
+  },
+  "nba/models/nba_aging_curve.json": {
+    "sha256": "27385a426212e71541f26bbecd7ff0e48fd36073b83f009c9cdcc3cee5fde40e",
+    "trainer": "tools/models/nba_draft/fit_aging_curve.py"
+  },
+  "nba/models/nba_availability.json": {
+    "sha256": "6bf05f8da113052eee6f773d56ec857241c4debad1b8017ee2a78ff17a1a639e",
+    "trainer": "tools/models/nba_draft/fit_availability.py"
+  },
+  "nba/models/nba_draft_value.json": {
+    "sha256": "4771ce3ce83e35a7c761785c95320e31d17049785c66d43b7ffcaad772cf77a2",
+    "trainer": "tools/models/nba_draft/fit_pick_curve.py"
+  },
+  "nba/models/nba_play_style_defense_player.json": {
+    "sha256": "b87473d8810327c278a930a57dd881d4a1a7159a9333e6df2ceb6c7a07a20126",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "nba/models/nba_play_style_defense_team.json": {
+    "sha256": "d17a62d5f7db1c0acd2db67596ef2c53f8a8a67e6a3bfc1d23025eaa5d89c23d",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "nba/models/nba_play_style_offense_player.json": {
+    "sha256": "465a2f561c42e6913b74d13017c14db1d84ee665ac7883c88f8c732d73f4858c",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "nba/models/nba_rookie_projection.json": {
+    "sha256": "f0216eac98702e9aeb66f854967886f9f3723a86295ae5eb370a89b7c86e4825",
+    "trainer": "tools/models/nba_draft/fit_pick_curve.py"
+  },
+  "nba/models/wnba_aging_curve.json": {
+    "sha256": "68bbe066c502e42a3c972721c7480d5a4ab4924c4f8b3d42a248735ad2e7e92e",
+    "trainer": "tools/models/wnba_draft/fit_aging_curve.py"
+  },
+  "nba/models/wnba_availability.json": {
+    "sha256": "ae11e4e166ff0c1fabf91f7bc059857fcd7b2ab6f614b945f4f0446ad0868efb",
+    "trainer": "tools/models/wnba_draft/fit_availability.py"
+  },
+  "nba/models/wnba_draft_value.json": {
+    "sha256": "4133dc4913151d4cf6c17f402906589d955a11433a52925d37eca76d4987a50b",
+    "trainer": "tools/models/wnba_draft/fit_draft_model.py"
+  },
+  "nba/models/wnba_play_style_player.json": {
+    "sha256": "d24654954b2d61b17fb2736e3eb4ad3fad4111113c16ca1f7cca56862936ff0b",
+    "trainer": "tools/models/play_style/fit_play_style.py"
+  },
+  "nba/models/wnba_rookie_projection.json": {
+    "sha256": "db8f41eb0f6ee5a7a91819c11369dcc7f95d412679dda25d6a4ad50e09c4531e",
+    "trainer": "tools/models/wnba_draft/fit_rookie_residual.py"
+  },
+  "nfl/models/nfl_field_position_ep.parquet": {
+    "sha256": "3062501f2f9707e11cc9a87983995cffa6f3540709f3c9fde85156b059659363",
+    "trainer": "sportsdataverse/nfl/nfl_field_position.py"
+  },
+  "nfl/models/nfl_third_down_conversion.parquet": {
+    "sha256": "c25a0b071808922fd048e84520e77aab782010d1f43d5a92c2c59158eb1f4915",
+    "trainer": "tools/fit_third_down_curves.py"
+  },
+  "nfl/models/nfl_third_down_conversion_2002_2014.parquet": {
+    "sha256": "3f199b27dec9bc6349d058738066e8b1c5ff3fb51f81bf7333a1f05577929122",
+    "trainer": "tools/fit_third_down_curves.py"
+  },
+  "nfl/models/ot_wp_tables.npz": {
+    "sha256": "c81905de36c8bfdb8dc2d8f4d314475dc0918acc978634ed290faf96a3f2fce0",
+    "trainer": "tools/models/nfl_ot_wp/build_ot_wp_tables.py"
+  },
+  "nfl/models/punt_data.parquet": {
+    "sha256": "1325157d400287936768171243565cbf4d00aa084511e5ad17f1c3248d75bb3c",
+    "frozen_legacy": "External punt table without a retained local fit"
+  },
+  "nhl/models/nhl_in_game_wp.json": {
+    "sha256": "637a864d50659f21bad715d5c926d545b908bb7656c88f9986fd9ebb99f46884",
+    "trainer": "tools/models/nhl_prediction/train_in_game_wp.py"
+  },
+  "soccer/models/xthreat_statsbomb_open.json": {
+    "sha256": "3e48f396021c5a7d65471736b538296b768ca404eecfad9f31a5b636fa6173c6",
+    "trainer": "tools/models/fit_soccer_xthreat.py"
+  }
+}

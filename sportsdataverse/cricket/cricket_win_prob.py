@@ -190,7 +190,8 @@ def cricket_match_state(summary: dict, *, fmt: str, return_as_pandas: bool = Fal
 
             from sportsdataverse.cricket import espn_cricket_summary
             from sportsdataverse.cricket.cricket_win_prob import cricket_match_state
-            state = cricket_match_state(espn_cricket_summary(event="1385691", return_parsed=False), fmt="t20")
+            summary = espn_cricket_summary(league="8048", event_id=1535465, return_parsed=False)
+            state = cricket_match_state(summary, fmt="t20")
             print(state.shape)
     """
     fc = get_format(fmt)

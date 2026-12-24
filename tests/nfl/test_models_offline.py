@@ -175,10 +175,15 @@ def _missing_xpass(*a, **k):
     raise FileNotFoundError("NFL model 'xpass_model.ubj' not found")
 
 
-def test_enrich_missing_xpass_strict_raises_else_warns_and_nulls(offline, monkeypatch):
+@pytest.mark.parametrize("keep_prior", [True, False])
+def test_enrich_missing_xpass_strict_raises_else_warns_and_nulls(offline, monkeypatch, keep_prior):
     """The bundled xpass booster cannot go missing in the wheel, so its absence is simulated at the call."""
     monkeypatch.setattr(ep_wp, "calculate_xpass", _missing_xpass)
-    game = _game().drop(["xpass", "pass_oe"])  # the release frame carries nflverse's own values
+    game = _game()
+    if keep_prior:
+        assert all(game[c].null_count() < game.height for c in ("xpass", "pass_oe"))
+    else:
+        game = game.drop(["xpass", "pass_oe"])
     with pytest.raises(FileNotFoundError, match="xpass_model.ubj"):
         ep_wp.enrich_nfl_pbp(game, strict=True, add_fourth_down=False)
     out, messages = _enrich_recording(game)

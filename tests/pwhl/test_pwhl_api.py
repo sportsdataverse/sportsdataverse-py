@@ -45,6 +45,12 @@ def test_pwhl_game_info_rows_on_statviewfeed_capture(calls):
     row = df.row(0, named=True)
     assert df.height == 1
     assert (row["game_id"], row["game_season_id"], row["game_status"]) == (164, 5, "Final")
+    seasons = P.parse_seasons(_load("pwhl_seasons.json"))
+    matched = seasons.filter(pl.col("season_id") == row["game_season_id"])
+    expected = matched.select("season_yr", "game_type_label").row(0)
+    assert (row["game_season"], row["game_type"]) == expected == (2025, "regular")
+    pdf = api.pwhl_game_info(164, return_as_pandas=True)
+    assert tuple(pdf.loc[0, ["game_season", "game_type"]]) == expected
     assert (row["home_team_id"], row["home_team"], row["home_score"]) == (6, "Toronto Sceptres", 2)
     assert (row["away_team_id"], row["away_team_abbr"], row["away_score"]) == (4, "NY", 1)
     assert (row["attendance"], row["started"], row["final"], row["has_shootout"]) == (8351, 1, 1, 0)

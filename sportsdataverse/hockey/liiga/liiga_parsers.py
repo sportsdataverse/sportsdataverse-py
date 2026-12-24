@@ -64,7 +64,6 @@ import polars as pl
 from sportsdataverse._codegen_runtime import _as_pandas, _cast_ids_int64
 from sportsdataverse.dl_utils import underscore
 from sportsdataverse.errors import _data_only
-from sportsdataverse.hockey.liiga.liiga_dtypes import DTYPES
 
 __all__ = [
     "parse_liiga",
@@ -253,13 +252,26 @@ def _frame(rows: Iterable[Mapping[str, Any]]) -> pl.DataFrame:
     return _typed(df)
 
 
+# gen_liiga sets this to {} while deriving the dtypes from the full captures.
+# A clean flat build imports the parsers before the generated module exists.
+DTYPES: Optional[Dict[str, Dict[str, str]]] = None
+
+
+def _parser_dtypes(parser: str) -> Dict[str, str]:
+    if DTYPES is not None:
+        return DTYPES.get(parser, {})
+    from sportsdataverse.hockey.liiga.liiga_dtypes import DTYPES as generated
+
+    return generated.get(parser, {})
+
+
 def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas: bool, parser: str = "") -> Frame:
     """Apply the parser's returns-schema dtypes and the documented columns.
 
     An all-null column (and a whole-number rate) takes the schema dtype, an empty frame keeps the
     documented columns and a missing one is added as nulls, all typed like a populated frame.
     """
-    schema = DTYPES.get(parser, {})
+    schema = _parser_dtypes(parser)
     if schema and df.width:
         casts = []
         for col, dtype in df.schema.items():
@@ -274,6 +286,8 @@ def _finish(df: pl.DataFrame, columns: Optional[Sequence[str]], return_as_pandas
             missing = [pl.lit(None, dtype=_dtype_for(c, schema)).alias(c) for c in columns if c not in df.columns]
             if missing:
                 df = df.with_columns(missing)
+            if parser == "parse_liiga_games":
+                df = df.select(*columns, pl.exclude(columns))
     return _as_pandas(df) if return_as_pandas else df
 
 
@@ -389,6 +403,10 @@ def parse_liiga_games(raw: Any, *, return_as_pandas: bool = False, columns: Opti
 
     .. _fastRhockey: https://fastRhockey.sportsdataverse.org
     """
+    # A regular-season schedule lacks the playoff fields and may have no completed game.
+    # The generator clears DTYPES when deriving the columns from the full playoff capture.
+    if columns is None:
+        columns = tuple(_parser_dtypes("parse_liiga_games"))
     return _finish(_frame(_game_row(g) for g in _list(raw)), columns, return_as_pandas, "parse_liiga_games")
 
 

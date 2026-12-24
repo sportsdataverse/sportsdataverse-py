@@ -766,6 +766,56 @@
   expected: kill
   note: the QBR one-hots and FD_ERA_BOUNDS read the constant; the bundled cards' era.cuts pin it
 
+- id: cfb-era-operator-low
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_lo"
+  mutant: "_qbr_season < _era_lo"
+  test: tests/cfb/test_cfb_era_operators.py -k "263150197"
+  expected: kill
+  note: 263150197 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-mid
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_mid"
+  mutant: "_qbr_season < _era_mid"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-high
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "_qbr_season <= _era_hi"
+  mutant: "_qbr_season < _era_hi"
+  test: tests/cfb/test_cfb_era_operators.py -k "401234597"
+  expected: kill
+  note: 401234597 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-defense
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "pl.col(\"pos_score_diff_end\") - 0.92"
+  mutant: "pl.col(\"pos_score_diff_end\") + 0.92"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
+- id: cfb-era-operator-offense
+  group: cfb-era-operators
+  finding: R842-6
+  file: sportsdataverse/cfb/cfb_pbp.py
+  snippet: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") + 0.92)"
+  mutant: "pl.col(\"type.text\").is_in(offense_score_vec))\n                    .and_(pl.col(\"season\") < CFB_ESPN_TRY_ON_TD_ROW_FROM),\n                )\n                .then(pl.col(\"pos_score_diff_end\") - 0.92)"
+  test: tests/cfb/test_cfb_era_operators.py -k "332852449"
+  expected: kill
+  note: 332852449 checks the QBR era inputs or the pending try from the original offense's perspective
+
 - id: cfb-try-on-td-row-from-2014
   group: cfb-era-literals
   finding: C-T3
@@ -1039,10 +1089,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    stale = _stale_vs_render("_check_live_", rendered, live)'
+  snippet: '    stale = _stale_vs_render("live", rendered, live)'
   mutant: |2-
         return []
-        stale = _stale_vs_render("_check_live_", rendered, live)
+        stale = _stale_vs_render("live", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and live"
   expected: kill
   note: the ledger gate's own mutation (making _live_stale return [] unconditionally)
@@ -1051,10 +1101,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_flat_", rendered, live)'
+  snippet: '    return _stale_vs_render("flat", rendered, live)'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_flat_", rendered, live)
+        return _stale_vs_render("flat", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and flat"
   expected: kill
 
@@ -1062,10 +1112,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_parsed_", rendered, {name: LIVE / "parsed" / name for name in rendered})'
+  snippet: '    return _stale_vs_render("parsed", rendered, {name: LIVE / "parsed" / name for name in rendered})'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_parsed_", rendered, {name: LIVE / "parsed" / name for name in rendered})
+        return _stale_vs_render("parsed", rendered, {name: LIVE / "parsed" / name for name in rendered})
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and parsed"
   expected: kill
 
@@ -1073,10 +1123,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_loaders_", rendered, live)'
+  snippet: '    return _stale_vs_render("loaders", rendered, live)'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_loaders_", rendered, live)
+        return _stale_vs_render("loaders", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and loaders"
   expected: kill
 
@@ -2626,7 +2676,7 @@
   group: nba-props-asof
   finding: C-L35
   file: sportsdataverse/nba/nba_availability.py
-  snippet: 'median_ref=_load_artifact(league).get("median_ref"))'
+  snippet: 'median_ref=artifact.get("median_ref"))'
   mutant: 'median_ref=None)'
   test: tests/nba/test_nba_availability.py -k scored_seasons_own_gp
   expected: kill
@@ -2849,6 +2899,24 @@
   test: tests/mbb/test_mbb_ncaa_game_pbp.py -k retried_once
   expected: kill
   note: A fetch that raises is dropped after one try instead of getting R's tryCatch -> NULL retry (:1870-1878) (R887-1).
+- id: ncaa-pbp-skip-drops-failed-fetch
+  group: ncaa-era
+  finding: B-M2
+  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  snippet: "        return _empty_pbp(), f\"fetch_failed: {exc}\", True\n"
+  mutant: "        return _empty_pbp(), f\"fetch_failed: {exc}\", False\n"
+  test: tests/mbb/test_mbb_ncaa_game_pbp.py -k fetch_failure_skip
+  expected: kill
+  note: A failed fetch under skip loses its single retry (R974-2).
+- id: ncaa-pbp-skip-stale-status
+  group: ncaa-era
+  finding: B-M2
+  file: sportsdataverse/mbb/mbb_ncaa_game_pbp.py
+  snippet: "                df, status, _ = _fetch_and_parse(f, gid, period_model, errors, force=True, mens=mens)\n"
+  mutant: "                df, _, _ = _fetch_and_parse(f, gid, period_model, errors, force=True, mens=mens)\n"
+  test: tests/mbb/test_mbb_ncaa_game_pbp.py -k fetch_failure_skip
+  expected: kill
+  note: The retry's final failure reason is replaced by the first failure (R974-2).
 
 # --- A-M21 / A-M22 / A-M23: the generator documents what runs (task 3.9 PR 1) ---------------------
 - id: codegen-sport-parser-override-before-view
@@ -3953,6 +4021,7 @@
   test: tests/nfl/test_nfl_cache.py -k skips_a_locked_key_named_entry
   expected: kill
   note: R899-16, clear_cache promises a fresh fetch; a locked entry breaks that, so it warns
+
 # --- R896-11: redaction linearity is a size ratio, not a wall-clock budget -----------------------------
 - id: redact-pair-separator-quadratic
   group: codegen-runtime
@@ -4459,11 +4528,11 @@
   finding: A-L60
   file: sportsdataverse/mlb/mlb_api_parsers.py
   snippet: |-
-    df = _json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(rows, sep="_")
         except _SHAPE_ERRORS as exc:
-            _warn_schema_drift(where, exc)
+            _warn_schema_drift(where, exc, stacklevel=4)
   mutant: |-
-    df = _json_normalize(_object_rows(items), sep="_")
+    df = _json_normalize(rows, sep="_")
         except _SHAPE_ERRORS as exc:
             pass
   test: tests/test_mlb_api_parsers.py -k schema_drift
@@ -17408,10 +17477,11 @@
   file: sportsdataverse/football/attribution.py
   snippet: 'pl.when((pl.col("kickoff_play") == True) | (pl.col("rush") == True) | (pl.col("pass") == True))'
   mutant: 'pl.when((pl.col("_is_kick_return") == True))'
-  test: tests/cfb/test_cfb_fumble_teams.py -k "returner or kicking_team"
+  test: tests/cfb/test_cfb_fumble_teams.py -k "returner or kicking_team or offside_muff"
   expected: kill
   note: >-
-    An untyped kickoff has the kicker as pos_team; the returner fumbled.
+    Treating every return as a kickoff charges the erased UAB muff to pos_team.
+    A kick wiped out by a penalty must leave fumbling_team null.
 - id: cfb-fumble-teams-glued-run
   group: cfb-fumble-teams
   finding: lane-C-kick-fumbles

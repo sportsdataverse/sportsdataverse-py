@@ -179,7 +179,7 @@ def test_nba_totals_track_the_published_release(season: int) -> None:
     # producer (hoopR-nba-stats-data) fits plain RAPM at the frozen league penalty, RAPM_PENALTY["00"]
     # (2,683), so plain RAPM at that penalty is compared. Red with a nonzero drift means the possessions
     # of a finished season were published again and player_impact was not refit on them (its nightly
-    # refits the current season only): rebuild it with that repo's nba_models.yml. It happened on
+    # refits the current season only): inspect that repo's nba_models.yml refit check. It happened on
     # 2026-12-11 and 2026-12-23. A 2026-12-23 test build of both seasons on that day's possessions gave
     # drift (0, 0), r 1.000000 and max |diff| 0.000. Observed 2026-11-24, with older on-floor lineups in
     # the ratings: r 0.999998 or more, max |diff| 0.043.
@@ -193,6 +193,10 @@ def test_nba_totals_track_the_published_release(season: int) -> None:
     assert both.height == out.height == pub.height  # every player on both sides
     drift = (out["off_poss"].sum() - pub["off_poss"].sum(), out["def_poss"].sum() - pub["def_poss"].sum())
     assert drift == (0, 0), drift  # the release was fit on the possessions this run reads
+    # Trades and lineup corrections can transfer credit without changing either league total.
+    for side in ("off_poss", "def_poss"):
+        assert both[side].null_count() == both[f"{side}_pub"].null_count() == 0
+        assert both[side].equals(both[f"{side}_pub"]), (season, side)
     worst = split.select((pl.sum_horizontal(_OFF) - pl.col("o_rapm")).abs().max()).item()
     assert worst < 1e-9  # observed 1.0e-11
     for c in ("o_rapm", "d_rapm"):

@@ -290,11 +290,17 @@ def _check_oracle(scored, col: str, floors: dict) -> None:
 
 @pytest.fixture(scope="module")
 def nfl4th_replay_scored():
+    import hashlib
     import xgboost
 
     import sportsdataverse.nfl.nfl_fourth_down as fd
     from tests.nfl._booster_replay import MODELS, REPLAY, KeyedDMatrix, ReplayBooster
 
+    # The two sample exceptions only apply to this punt fit. A new fit needs
+    # a fresh review even if the general model inventory was updated.
+    punt = fd._bundled_models_dir() / "punt_data.parquet"
+    approved = "1325157d400287936768171243565cbf4d00aa084511e5ad17f1c3248d75bb3c"
+    assert hashlib.sha256(punt.read_bytes()).hexdigest() == approved, "Review the 606-play punt limits"
     sub = pl.read_parquet(NFL4TH_SLICE).gather_every(NFL4TH_REPLAY_STRIDE)
     assert sub.height == 606 and (sub["down"] == 4).all()
     table = pl.read_parquet(REPLAY)

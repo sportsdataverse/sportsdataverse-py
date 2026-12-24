@@ -78,6 +78,22 @@ def test_period_matches_nflverse_qtr(game_id, play_id):
     assert row["period"] == _PERIODS[(game_id, play_id)], (row["type.text"], row["clock.displayValue"])
 
 
+def test_paired_q3_labels_do_not_split_detroit_punt_from_arizona_return():
+    # ESPN drives 09 and 10 both start and end in Q2. nflverse 2006_11_DET_ARI
+    # gives the same clocks and quarters on all four snaps and the next live play.
+    plays = _plays(_era(261119022), 261119022)
+    ids = [2611190221809, 2611190221838, 2611190221891, 2611190221913, 2611190221937]
+    rows = plays.filter(pl.col("id").is_in(ids))
+    assert rows["id"].to_list() == ids
+    assert rows["period"].to_list() == [2] * 5
+    assert rows["start.TimeSecsRem"].to_list() == [312, 306, 294, 251, 209]
+    assert rows["end_of_half"].to_list() == [False] * 5
+    punt = rows.row(1, named=True)
+    assert (punt["end.TimeSecsRem"], punt["end.yardsToEndzone"]) == (294, 86)
+    assert punt["EPA"] == pytest.approx(1.430044, abs=0.041)
+    assert _row(_era(261119022), 261119022, 2325)["period"] == 3
+
+
 # (fixture, game, play) -> (nflverse epa, ceiling). Ceilings are the measured error rounded up, re-measured on
 # the nflfastR-aligned EP refit (kicker-td 0.14 -> 0.20, short-kick 0.26 -> 0.32).
 _EPA = {

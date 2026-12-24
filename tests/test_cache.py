@@ -700,9 +700,13 @@ def test_filesystem_clear_cache_skips_a_locked_entry(reset_cache, monkeypatch, t
         return real_unlink(self, missing_ok=missing_ok)
 
     monkeypatch.setattr(Path, "unlink", unlink)
-    with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process"):
+    with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process") as exact:
         assert cache.clear_cache(url="https://x.example/1") == 0
-    with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process"):
-        assert cache.clear_cache() == 2
+    with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process") as pattern:
+        assert cache.clear_cache(pattern="*") == 2
+    with pytest.warns(RuntimeWarning, match=f"{locked.name} is in use by another process") as all_entries:
+        assert cache.clear_cache() == 0
+    for caught in (exact, pattern, all_entries):
+        assert Path(caught[0].filename).resolve() == Path(__file__).resolve()
     assert [p.name for p in tmp_path.glob("*.json")] == [locked.name]
     assert cache.clear_cache(url="https://x.example/0") == 0  # already gone
