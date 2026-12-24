@@ -34228,7 +34228,7 @@ lba_game_log:
   free_throws_realized: Free throws made, in that game.
   free_throws_total: Free throws attempted, in that game.
   home_match_result: '`w` / `l` for the home team when the player was on it, else null.'
-  home_score: Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).
+  home_score: Final points of the home team.
   home_team_id: Home team-season id of the game (the play-by-play ht_id).
   home_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large`
     (the site''s getApiImageUrl).'
@@ -34273,7 +34273,7 @@ lba_game_log:
   total_rebound: Total rebounds, in that game.
   updated_at: Timestamp, ISO-8601 with the Italian offset.
   visitor_match_result: '`w` / `l` for the away team when the player was on it, else null.'
-  visitor_score: Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null).
+  visitor_score: Final points of the visiting team.
   visitor_team_id: Visitor team-season id of the game (the play-by-play vt_id).
   visitor_team_logo_key: 'Image key: the image is `{cdn_url}/{key}`, resized copies `{cdn_url}/variants/{key}/thumb` or `/large`
     (the site''s getApiImageUrl).'

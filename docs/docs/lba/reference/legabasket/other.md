@@ -730,8 +730,8 @@ A player's game log for one season, one row per game.
 | `fouls_first_category` | Int64 | Category-1 technical fouls (null in old seasons; reading inferred). |
 | `fouls_flagrant` | Int64 | Unsportsmanlike / flagrant fouls. |
 | `championship_day_name` | String | Round code, number sent as a string. |
-| `home_score` | Int64 | Home points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
-| `visitor_score` | Int64 | Visitor points after the action, parsed from the score text (2020-21 on, scoring plays only until 2022-23; else null). |
+| `home_score` | Int64 | Final points of the home team. |
+| `visitor_score` | Int64 | Final points of the visiting team. |
 | `match_date` | String | Tip-off in UTC, ISO-8601 `Z` (local time in `match_hh` / `match_mm`). |
 | `match_hh` | Int64 | Tip-off hour, local time. |
 | `match_mm` | Int64 | Tip-off minute, local time. |

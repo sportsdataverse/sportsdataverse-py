@@ -469,6 +469,8 @@ ROUTE: Dict[str, Dict[str, str]] = {
         "avg_points": "The player's plus-minus in the game (the site's name is misleading).",
         "match_adp": "The player's plus-minus in the game (the site's name is misleading).",
         "championships_match_id": "Game id (global across seasons); joins lba_calendar and lba_game.",
+        "home_score": "Final points of the home team.",
+        "visitor_score": "Final points of the visiting team.",
         "number": "Jersey number the player wore in the game.",
         "player_team_name": "Short name of the player's team in the game (without the season sponsor).",
     },
