@@ -102,4 +102,29 @@ Four-factor RAPM, shooter talent and the on-court control did not move anywhere.
 ## Rebuild
 
 Inputs are the published `*_stats_possessions` release files, the raw stats stores, and the shot files of the sibling
-data repositories, as they were on 2026-12-22. See the tool's usage text. The player files are not committed.
+data repositories, as they were on 2026-12-22. See the tool's usage text. The full source files remain external.
+
+
+The impact gate sensitivity check uses the raw NBA and WNBA stores and six
+`{league}_stats_possessions` files pinned in `impact_sources.json`. Check out the
+listed raw revisions under the directories read by `check_refit_reliability._store`.
+Run `python -m tools.impact_intervals --data SDV_ROOT --releases DOWNLOADS --out OUTPUT`.
+The 2024 prior is refitted separately per half. The 2025 and 2026 regular-season
+games are split twice, first in alternating order and then by a fixed seeded shuffle.
+The splits reuse seasons. Neither is a new untouched holdout.
+
+`impact_pairs.parquet` contains 36,648 paired observations. A league-local cluster
+index links a player's two seasons without keeping source IDs. `impact_intervals.csv`
+reports each of the 24 league, metric and side combinations for both splits.
+Within each season and half, center on players with at least 25 possessions per
+half. The `all_` fields use that population. The last five fields describe players
+at or above the indicated minimum **in both halves**. These observed correlations
+include higher-volume players. They cannot replace the original fitted
+`holdout_r` at the exact proposed minimum.
+
+The 95% intervals use 1,000 percentile bootstrap draws over whole players with
+the fitted halves and centering held fixed. With fewer than 30 distinct players,
+report counts alone. Defensive WNBA RAPM and adjusted RAPM have only 16 and 14
+qualifying players in the two splits at the published minimum. The eight unsupported
+proposals have no fitted candidate and are shown only against the existing minimum.
+Keep all release gates unchanged until the original support and held-out checks pass.

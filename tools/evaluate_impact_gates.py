@@ -29,10 +29,12 @@ SIDES = {
 }
 
 
-def season(data: refit.ProData, previous: list[pl.DataFrame]) -> tuple[pl.DataFrame, list[pl.DataFrame]]:
+def season(
+    data: refit.ProData, previous: list[pl.DataFrame], *, seed: int | None = None
+) -> tuple[pl.DataFrame, list[pl.DataFrame]]:
     """Pair only players present in both halves, counting each side's own possessions."""
     league_id = refit.LEAGUE_ID[data.league]
-    assignment = refit.alternate(data.games)
+    assignment = refit.alternate(data.games, seed)
     halves = []
     priors = []
     for h in (0, 1):
@@ -67,8 +69,11 @@ def season(data: refit.ProData, previous: list[pl.DataFrame]) -> tuple[pl.DataFr
                     )
                 )
         halves.append(pl.concat(rows))
-    return halves[0].join(halves[1], on=["player_id", "metric", "part"], validate="1:1").drop("player_id").with_columns(
-        league=pl.lit(data.league), season=pl.lit(data.season), provider=pl.lit("NBA Stats"), split=pl.lit("alternate")
+    return halves[0].join(halves[1], on=["player_id", "metric", "part"], validate="1:1").with_columns(
+        league=pl.lit(data.league),
+        season=pl.lit(data.season),
+        provider=pl.lit("NBA Stats"),
+        split=pl.lit("alternate" if seed is None else "seeded"),
     ), priors
 
 
