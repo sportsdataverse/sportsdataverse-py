@@ -2,6 +2,9 @@
   yards. Tackled by H.Phillips at CHI 34."; the text is now put in the league's wording before it is parsed. (#1899)
 - **NFL (CBS):** games from weeks 1 to 5 of 2021 parse, two-point tries stay with their touchdown, and an interception,
   a kickoff or a snap filed under the wrong drive goes to the club that had the ball. (#1899)
+- **NFL (CBS):** a kickoff filed as a penalty or a fumble keeps its kicking club, an overturned two-point try takes its
+  last ruling, and timeout and period rows no longer share an id or take a touchdown's try's, which stopped
+  `split_pat_rows` with an error. (#1899)
 - **NFL (Yahoo):** the 2026 wording is read, "A.St. Brown" keeps his whole name, and a bad snap is a run from 2021.
   (#1899)
 - **NFL (ESPN and every source):** names with a space after the initial ("T. Collins"), "5 Yard Rush" and "Pass From"
