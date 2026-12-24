@@ -139,7 +139,7 @@ load_mlb_pbp(seasons=2024)
 Release: [mlb_pitches](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/mlb_pitches) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/mlb_pitches/mlb_pitches_{season}.parquet`
 
 :::caution[Coverage]
-Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 210 more (mostly 1999) have long stretches of it. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No game from 2000 on has any.
+Some games of 1988-1999 have made-up pitches from MLB's own feed: one for a ball in play, three swinging strikes for a strikeout, four balls for a walk. In about 1,090 games nearly every plate appearance is like that, and about 260 more (mostly 1999) have a long stretch of it or extra innings like that. is_placeholder marks them: leave those rows out of pitch counts. It is a SportsDataverse rule, not an MLB field, and False means the rule did not find the pitch, not that the pitch is real. No pitch from 2000 on is marked.
 :::
 
 ### Returns {#load_mlb_pitches-returns}

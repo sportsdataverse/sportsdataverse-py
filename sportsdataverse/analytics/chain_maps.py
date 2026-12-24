@@ -1058,7 +1058,8 @@ def mlb_count_chain_steps(pbp: pl.DataFrame, pitches: pl.DataFrame) -> pl.DataFr
 
     Args:
         pbp: ``load_mlb_pbp`` rows. Keep regular-season games (``game_type == "R"``).
-        pitches: the same games' ``load_mlb_pitches`` rows.
+        pitches: the same games' ``load_mlb_pitches`` rows. For 1988-1999, drop the rows where ``is_placeholder`` is
+            true first: those pitches look made up in MLB's own feed.
 
     Returns:
         polars.DataFrame: ``STEP_SCHEMA`` plus ``outs`` and ``runners``.
