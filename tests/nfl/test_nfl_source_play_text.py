@@ -284,10 +284,10 @@ PLAYS = [
     ),
     # A completion replay turned into an interception is the interception
     (
-        "Kyle Orton pass complete to Miles Austin for 15 yards. The play was REVERSED. Kyle Orton pass INTERCEPTED by "
-        "Von Miller at DAL 32.",
+        "Kyle Orton pass complete to Miles Austin for 15 yards. The play was REVERSED. Kyle Orton pass intercepted by "
+        "Von Miller at the DALLAS 32, returned for no gain",
         ("52", "Pass Interception"),
-        {"completion": False},
+        {"completion": False, "int": True, "interception_player_name": "V.Miller"},
     ),
     # A kick a flag wiped out is kicked again. Fox 401772883, 2025
     (

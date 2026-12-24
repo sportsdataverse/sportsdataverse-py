@@ -15545,10 +15545,11 @@
   file: sportsdataverse/nfl/ep_wp.py
   snippet: '        & pl.col("down").is_null()'
   mutant: '        & pl.lit(True)'
-  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_halfs_last_snap_and_a_touchdown_are_not_lead_ko
+  test: tests/nfl/test_nfl_espn_nflverse_view.py::test_a_snap_before_a_kickoff_in_the_same_quarter_is_not_lead_ko
   expected: kill
   note: >-
-    On ESPN pbp the half's last snap comes right before the third quarter's kickoff; it is not a kickoff.
+    A snap right before a kickoff is not a kickoff. The quarter guard covers the half's last snap, so this one
+    needs a snap in the kickoff's own quarter.
 - id: nfl-try-scenario-flips-receive-2h-ko
   group: nfl-try-kickoff-wp
   finding: nfl-try-kickoff-wp

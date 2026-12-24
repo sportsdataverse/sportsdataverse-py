@@ -1649,17 +1649,36 @@ def test_a_fumble_return_listed_first_keeps_the_yards_espn_books(snap, gained, r
 
 
 def test_a_kick_listed_with_only_its_return_belongs_to_the_kicker():
-    """Such a row sits in the receiving club's drive (401326325000673)."""
-    text = "L.Cooke kicks 64 yards from {offense} 35 to {defense} 1. J.Waddle to {defense} 19 for 18 yards."
-    (kick,), _ = _told((text, ["KickReturn"], ["defense"], {}))
-    (listed,), _ = _told((text, ["Kickoff", "KickReturn"], ["defense"], {}))
-    assert kick["type"]["text"] == "Kickoff"
-    assert kick["start"]["team"] == listed["start"]["team"]
-    assert kick["start"]["yardsToEndzone"] == 65
+    """Such a row sits in the receiving club's drive (401326325000673), also with a flag (4013263941715)."""
+    text = "L.Cooke kicks 64 yards from {defense} 35 to {offense} 1. J.Waddle to {offense} 19 for 18 yards."
+    flag = " PENALTY on {offense}-D.Deablo, Offensive Holding, 8 yards, enforced at {offense} 16."
+    (run,), _ = _told(("J.Conner up the middle to 50 for 2 yards.", ["Rush"], ["offense"], {}))
+    for told, types in ((text, ["KickReturn"]), (text + flag, ["KickReturn", "Penalty"])):
+        (kick,), _ = _told((told, types, ["offense"] * len(types), {}))
+        assert kick["type"]["text"] == "Kickoff"
+        assert kick["start"]["team"]["id"] != run["start"]["team"]["id"]
+        assert kick["start"]["yardsToEndzone"] == 65
+
+
+def test_a_flagged_punt_listed_with_only_its_return_is_a_punt():
+    text = "M.Haack punts 45 yards to {defense} 20. J.Waddle to {defense} 30 for 10 yards. "
+    text += "PENALTY on {defense}-D.Deablo, Offensive Holding, 10 yards, enforced at {defense} 30."
+    (punt,), _ = _told((text, ["PuntReturn", "Penalty"], ["defense", "defense"], {}))
+    assert punt["type"]["text"] == "Punt"
+    (wiped,), _ = _told((text[:-1] + " - No Play.", ["PuntReturn", "Penalty"], ["defense", "defense"], {}))
+    assert wiped["type"]["text"] == "Penalty"
+
+
+def test_a_named_foul_outranks_the_free_kick_after_a_safety():
+    text = "J.Dobbs pass incomplete. PENALTY on {offense}-D.Wright, Offensive Holding, 5 yards, enforced in End Zone SAFETY."
+    foul = (text, ["IncompletePass", "Penalty"], ["offense", "offense"], {"score_on_play": "Yes"})
+    kick = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
+    assert _told(foul, kick)[1][0] == (0, 2)
 
 
 def test_a_kickoff_past_another_snap_says_nothing_about_a_safety():
     sack = ("J.Dobbs sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
-    snap = ("T.Bigsby up the middle to 50 for 2 yards.", ["Rush"], ["defense"], {})
+    snap = "T.Bigsby up the middle to 50 for 2 yards."
     kick = ("J.Moody kicks 65 yards from {defense} 35 to end zone.", ["Kickoff"], ["defense"], {})
-    assert _told(sack, snap, kick)[1][0] == (0, 2)
+    for types in (["Rush"], [], ["Penalty"], ["Interception"], ["BlockedPunt"]):
+        assert _told(sack, (snap, types, ["defense"] * len(types), {}), kick)[1][0] == (0, 2), types

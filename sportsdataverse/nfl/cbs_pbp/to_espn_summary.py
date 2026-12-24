@@ -468,7 +468,9 @@ def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Option
 
 
 _SCRIMMAGE_SUBPLAYS = frozenset(
-    {"Rush", "CompletePass", "IncompletePass", "Sack", "Punt", "FieldGoal", "MissedFieldGoal"}
+    {"Rush", "CompletePass", "IncompletePass", "Sack", "Punt", "BlockedPunt", "BlockedPuntReturn"}
+    | {"FieldGoal", "MissedFieldGoal", "BlockedFieldGoal", "BlockedFieldGoalReturn"}
+    | _INTERCEPTION_SUBPLAYS
 )
 
 #: Rows that can sit between a touchdown and its try.
@@ -961,10 +963,11 @@ def _cbs_nfl_to_espn_summary(
         for later in ordered[at + 1 : at + 5]:
             if ((_int(later.get("quarter")) or 0) + 1) // 2 != half:
                 return None
-            kicker = kicker_of(_norm_text(later.get("description"), _TEXT_ABBR_FIXES))
+            text = _norm_text(later.get("description"), _TEXT_ABBR_FIXES)
+            kicker = kicker_of(text)
             if kicker:
                 return kicker
-            if {str(s.get("type")) for s in _subplays(later)} & _SCRIMMAGE_SUBPLAYS:
+            if set(_told_types([str(s.get("type")) for s in _subplays(later)], text)) & _SCRIMMAGE_SUBPLAYS:
                 return None  # a later score's kickoff says nothing about this one
         return None
 
@@ -1061,9 +1064,9 @@ def _cbs_nfl_to_espn_summary(
             continue
 
         stale_goal = False
-        snapped = next(iter(_told_types(types, text)), "")  # 2021 lists some kicks with only their return
-        kickoff = snapped == "Kickoff"
-        kick = snapped in ("Kickoff", "Punt")
+        told_type = next(iter(_told_types(types, text)), "")  # some kicks of 2021-23 list only their return
+        kickoff = told_type == "Kickoff"
+        kick = told_type in ("Kickoff", "Punt")
         # a kickoff that a flag wiped out is typed as the penalty alone
         kicked_off = kickoff or set(types) == {"Penalty"}
         kicker = kicker_of(text) if kicked_off else None

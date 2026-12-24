@@ -58,16 +58,17 @@ def _told_types(types: Sequence[str], text: str) -> Sequence[str]:
     """``types``, or the sentence's own when CBS lists no snap though the sentence tells one.
 
     CBS files some onside kicks, fakes and challenged plays with no subplay or only a ``Penalty`` one
-    (4010307383464, 4010307662472), in 2021 some kicks with only their return (40132641350), and in 2022-23 some
-    touchbacks as ``Undefined`` (401547353662). Every one of the 61
-    such rows in 605 games counted in the league's file, so a sentence that tells no foul isn't a wiped-out play.
+    (4010307383464, 4010307662472), in 2021-23 some kicks with only their return (40132641350) or that and a flag
+    (4013263941715), and in 2022-23 some touchbacks as ``Undefined`` (401547353662). Every one of the 61 such rows
+    without a flag in 605 games counted in the league's file, so a sentence that tells no foul isn't a wiped-out play.
     """
     unflagged = not re.search(r"(?i)\bpenalty\b|\bno play\b", text)
     # a return can come before its kick (401326413259), and a foul no sentence tells before the snap (401547353662)
     order = {"KickReturn": 1, "PuntReturn": 1, "Penalty": 2 if unflagged else 0}
     named = (t for t in types if t not in ("", "Undefined", "Touchback"))
     listed = sorted(named, key=lambda t: order.get(t, 0))
-    returned = bool(listed) and set(listed) <= {"KickReturn", "PuntReturn"}
+    returns = {"KickReturn", "PuntReturn"}
+    returned = bool(returns & set(listed)) and set(listed) <= returns | {"Penalty"}
     if returned or (unflagged and set(listed) <= {"Penalty"}):
         return next((told for pattern, told in _TOLD_TYPES if pattern.search(text)), listed)
     return listed
