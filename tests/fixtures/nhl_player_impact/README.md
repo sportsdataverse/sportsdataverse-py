@@ -21,6 +21,7 @@ script; run with `SDV_PY_LIVE_TESTS=1`).
 |---|---|---|---|
 | `pbp_sample.parquet` | `load_nhl_pbp_full(seasons=2025)` | 1052 | 3 games, 2024-25 season (`season=2025` key). `game_id`/`event_id`/`event_idx`/`season` cast to `Int64`. |
 | `shifts_sample.parquet` | `load_nhl_shifts(seasons=2025)` | 1469 | Same 3 games. `game_id`/`season` cast to `Int64`. `ids_on`/`ids_off` are comma-**space**-joined player-id strings (e.g. `"8477979, 8478043"`) -- split on `", "`, not `","`. |
+| `events_with_changes.parquet`, `shifts_with_changes.parquet` | `load_nhl_pbp_full(seasons=2026)`, `load_nhl_shifts(seasons=2026)`, captured 2026-12-24 | 766, 486 | One game (`2025020010`), only the columns `build_stints` reads. The rebuilt play-by-play carries `game_id` on its 486 `CHANGE` rows, which the 2025 sample above has none of. |
 | `goalie_box_sample.parquet` | `load_nhl_goalie_box(seasons=2025)` | 12 | Same 3 games. `game_id`/`player_id`/`season` cast to `Int64`. |
 | `xg_models/xg_model_5v5.json`, `xg_model_st.json`, `xg_model_meta.json` | `nhl_xg_models` GitHub release (`sportsdataverse/sportsdataverse-data`) | -- | Published, already-trained fastRhockey boosters (Apache-2.0 lineage; see `THIRD_PARTY_NOTICES`). Copied local so the offline test suite never downloads. |
 | `eh_skaters.parquet` | EvolvingHockey `stats/skater_rapm/` + `stats/skater_gar/` (2024-25 regular, Pro Subscriber login) | 72 | `player_id:Int64, player:Utf8, xg_rapm:Float64, war:Float64`. See "External concurrent-validity oracle fixtures" below. |
