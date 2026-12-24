@@ -29,7 +29,7 @@ from sportsdataverse.football.fox_common import (
     _has_pbp,
 )
 from sportsdataverse.nfl.fox_pbp.game_id import _resolve_fox_game_id
-from sportsdataverse.nfl.fox_pbp.wording import _reword_summary
+from sportsdataverse.nfl.vendor_wording import _reword_summary
 from sportsdataverse.nfl.shield_pbp.to_espn_summary import _ESPN_TEAMS
 
 #: ESPN NFL ``type.id`` -> ``(type.text, type.abbreviation)``; the same table the Shield and
@@ -80,7 +80,7 @@ def _fox_nfl_to_espn_summary(
 ) -> Tuple[Dict[str, Any], List[str]]:
     """Project one Fox NFL game onto an ESPN-summary-shaped dict (see ``fox_common``).
 
-    Fox's play sentences are rewritten in the league's wording last (:mod:`...fox_pbp.wording`), so
+    Fox's play sentences are rewritten in the league's wording last (:mod:`...nfl.vendor_wording`), so
     play types, spots and penalties are still read from Fox's own words.
     """
     summary, notes = _fox_to_espn_summary(

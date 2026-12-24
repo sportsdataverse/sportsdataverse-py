@@ -1,6 +1,7 @@
-"""Fox's NFL play sentences rewritten in the league's (GSIS) wording.
+"""Stats Perform's NFL play sentences rewritten in the league's (GSIS) wording.
 
-Fox writes "D.Swift rushed right guard for 4 yards. Tackled by H.Phillips at CHI 34." where the
+Fox serves this vendor's sentences, and so did CBS for weeks 1 to 5 of 2021, in an older form
+(:func:`_current_form`). Fox writes "D.Swift rushed right guard for 4 yards. Tackled by H.Phillips at CHI 34." where the
 league writes "D.Swift right guard to CHI 34 for 4 yards (H.Phillips).". ``NFLPlayProcess`` reads
 the league's wording, so without this step no Fox runner, receiver, sacker or returner is read.
 
@@ -43,7 +44,9 @@ _INCOMPLETE_RE = re.compile(
     rf"(?P<p>{_NAME}) steps back to pass\. Pass incomplete(?: (?P<lane>{_LANE}))? intended for"
     rf"(?: (?P<r>{_NAME})(?=[. ]|$)| [A-Z]{{2,3}}(?=[. ]|$))?(?P<def> \([^)]*\))?(?P<hit> \[[^\]]*\])?\.?"
 )
-_SACK_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. Sacked at (?P<spot>{_SPOT}) {_YARDS}(?P<by> \([^)]*\))?\.")
+_SACK_RE = re.compile(
+    rf"(?P<p>{_NAME}) steps back to pass\. Sacked at (?P<spot>{_SPOT}) {_YARDS}(?P<by> \([^)]*\))?\.?"
+)
 _PICK_RE = re.compile(
     rf"(?P<p>{_NAME}) pass(?: (?P<lane>{_LANE}))? INTERCEPTED at (?P<at>{_SPOT})(?P<hit> \[[^\]]*\])?\. "
     rf"Intercepted by (?P<d>{_NAME}) at (?P<start>{_SPOT})\.{_STOP}{_SCORE}"
@@ -61,7 +64,7 @@ _FAIR_CATCH_RE = re.compile(rf"\.? Fair catch by (?P<r>{_NAME})\.?")
 _DOWNED_RE = re.compile(rf"\.? Downed by (?:(?P<r>{_NAME})|(?P<club>[A-Z]{{2,3}})\b)\.?")
 _PUNT_OUT_RE = re.compile(r"\.? Out of bounds\.")
 _FUMBLE_RE = re.compile(
-    rf"(?P<p>{_NAME}) FUMBLES(?P<aborted> \(aborted\))?(?:, forced by (?P<forced>{_NAME}))?\."
+    rf"(?P<p>{_NAME}) FUMBLES(?P<aborted> \(aborted\))?(?:,? forced by (?P<forced>{_NAME}))?\."
     rf"(?: Fumble RECOVERED by (?P<club>[A-Z]{{2,3}})-(?P<r>{_NAME}) at (?P<start>{_SPOT})\.{_STOP}{_SCORE})?"
 )
 _MUFF_RE = re.compile(
@@ -72,6 +75,20 @@ _BLOCKED_RE = re.compile(
     rf"(?P<n>\d+) yard field goal attempt is blocked(?P<unit>[^.]*(?:\.[A-Z][^.]*)*)\. (?P<by>{_NAME}) blocked the kick\."
 )
 _TRY_RESULT_RE = re.compile(r"TWO-POINT ATTEMPT (SUCCEEDS|FAILS)\b")
+
+#: CBS's 2021 form of the same clauses (see ``_current_form``).
+_OLD_TD_RE = re.compile(rf"(?<=\.) {_NAME} for -?\d+ yards? TOUCHDOWN\.")
+_OLD_RUN_RE = re.compile(
+    rf"(?P<head>{_NAME} (?:rushed|scrambles)(?: {_GAP})?) to (?P<spot>{_SPOT}) for (?P<y>-?\d+ )?yards?\."
+    rf"(?=(?P<next> Tackled by| Pushed out| TOUCHDOWN| {_NAME} ran out)?)"
+)
+_OLD_CATCH_RE = re.compile(
+    rf"(?P<head>{_NAME} pass(?: {_LANE})? complete) to {_SPOT}\. "
+    rf"Catch made by (?P<r>{_NAME}) at {_SPOT}\. Gain of (?P<y>-?\d+ )?yards?\."
+)
+_OLD_THROW_RE = re.compile(rf"(?P<p>{_NAME}) steps back to pass\. (?P=p) (?P<what>pass incomplete|sacked at)\b")
+_OLD_TACKLERS_RE = re.compile(rf"(?P<how>Tackled by |Pushed out of bounds by )(?P<by>{_NAME}(?:[;,]? {_NAME})+) at ")
+_OLD_NAMES_RE = re.compile(r"(?<![;,.]) (?=[A-Z][\w'’-]*\.[A-Z])")
 
 
 def _yards(value: Optional[str]) -> str:
@@ -206,12 +223,35 @@ def _nfl_wording(text: str, offense: str, defense: str, stat_yardage: Any = None
     return _TRY_RESULT_RE.sub(r"ATTEMPT \1", text)
 
 
-def _reword_summary(summary: Dict[str, Any]) -> None:
-    """Rewrite every play sentence of an adapted Fox NFL summary, in place."""
+def _current_form(text: str) -> str:
+    """CBS's 2021 sentence as Fox writes it today; a clause it does not know is left alone.
+
+    The older form states the spot before the yards and a touchdown as a second run: "D.Jones rushed up the
+    middle to WSH End Zone for 6 yards. D.Jones for 6 yards TOUCHDOWN.", "D.Jones pass short left complete to
+    WSH 33. Catch made by S.Shepard at WSH 33. Gain of 13 yards.".
+    """
+    text = _OLD_TD_RE.sub(" TOUCHDOWN.", text)
+    text = _OLD_RUN_RE.sub(_old_run, text)
+    text = _OLD_CATCH_RE.sub(r"\g<head>. Catch made by \g<r> for \g<y>yards.", text)
+    text = _OLD_THROW_RE.sub(lambda m: f"{m.group('p')} steps back to pass. {m.group('what').capitalize()}", text)
+    return _OLD_TACKLERS_RE.sub(lambda m: m.group("how") + _OLD_NAMES_RE.sub("; ", m.group("by")) + " at ", text)
+
+
+def _old_run(m: Match[str]) -> str:
+    """The run without its spot, which the tackle that follows states again; with no tackle it is kept there."""
+    stop = "" if m.group("next") else f" Tackled by at {m.group('spot')}."
+    return f"{m.group('head')} for {m.group('y') or ''}yards.{stop}"
+
+
+def _reword_summary(summary: Dict[str, Any], *, older: bool = False) -> None:
+    """Rewrite every play sentence of an adapted NFL summary in place; ``older`` is CBS's 2021 form."""
     competitors = summary["header"]["competitions"][0]["competitors"]
     clubs: Mapping[str, str] = {str(c["team"]["id"]): str(c["team"].get("abbreviation") or "") for c in competitors}
     drives = summary["drives"]["previous"] + [d for d in (summary["drives"].get("current"),) if d]
     for play in (p for d in drives for p in d.get("plays") or []):
         offense = str(((play.get("start") or {}).get("team") or {}).get("id") or "")
         defense = next((abbr for team, abbr in clubs.items() if team != offense), "")
-        play["text"] = _nfl_wording(play.get("text") or "", clubs.get(offense, ""), defense, play.get("statYardage"))
+        text = play.get("text") or ""
+        play["text"] = _nfl_wording(
+            _current_form(text) if older else text, clubs.get(offense, ""), defense, play.get("statYardage")
+        )

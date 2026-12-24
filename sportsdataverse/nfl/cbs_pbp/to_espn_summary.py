@@ -61,6 +61,7 @@ from sportsdataverse.nfl.shield_pbp.to_espn_summary import (
     _drive_result,
     _quarter_end_type_id,
 )
+from sportsdataverse.nfl.vendor_wording import _reword_summary
 
 #: CBS team id -> ``(ESPN franchise id, ESPN abbreviation, location, mascot)``.
 #: From NAPI ``season/teams`` for league 59 (the 32 clubs; CBS also lists AFC / NFC / HOF /
@@ -877,7 +878,8 @@ def _cbs_nfl_to_espn_summary(
     }
 
     ordered = sorted((p for p in plays if p.get("id") is not None), key=lambda p: _int(p.get("id")) or 0)
-    if any(len(f"{event_id}{p['id']}") > _MAX_PLAY_ID_DIGITS for p in ordered):
+    renumbered = any(len(f"{event_id}{p['id']}") > _MAX_PLAY_ID_DIGITS for p in ordered)
+    if renumbered:
         # weeks 1-5 of 2021 carry 13-digit ids, not GSIS play ids: number those plays in order instead,
         # as far apart as GSIS does, so the timeout and period rows made below fit between them
         ordered = [{**p, "id": 20 * number} for number, p in enumerate(ordered, 1)]
@@ -1111,6 +1113,9 @@ def _cbs_nfl_to_espn_summary(
         "videos": [],
         "standings": {},
     }
+    if renumbered:
+        # the same five weeks tell their plays in Fox's vendor's sentences, not the league's
+        _reword_summary(summary, older=True)
     return summary, notes
 
 

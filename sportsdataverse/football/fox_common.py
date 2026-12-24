@@ -10,7 +10,7 @@ Fox is **last** in both failover orders (``...sources.dispatch.SOURCE_ORDER``). 
 that it shares an upstream with neither GSIS nor ESPN, plus a closing line; its cost is that
 its play text is a Stats-Perform grammar, not GSIS, so player-name columns can degrade
 (:data:`...contract.KNOWN_LOSSY`); the NFL adapter rewrites it in the league's wording
-(``nfl.fox_pbp.wording``). **Team-level fidelity is the bar** -- game state, EP, EPA, WP,
+(``nfl.vendor_wording``). **Team-level fidelity is the bar** -- game state, EP, EPA, WP,
 drives and the team box.
 
 What this module owns, and why each piece is not optional:

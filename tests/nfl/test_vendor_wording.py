@@ -1,8 +1,8 @@
-"""Fox's play sentences in the league's wording: real sentences, and what each becomes."""
+"""Stats Perform's play sentences (Fox, and CBS in early 2021) in the league's wording."""
 
 import pytest
 
-from sportsdataverse.nfl.fox_pbp.wording import _nfl_wording
+from sportsdataverse.nfl.vendor_wording import _current_form, _nfl_wording
 
 SENTENCES = [
     (
@@ -51,3 +51,43 @@ def test_rewriting_twice_changes_nothing():
     for fox, _ in SENTENCES:
         once = _nfl_wording(fox, "TB", "KC", None)
         assert _nfl_wording(once, "TB", "KC", None) == once
+
+
+OLDER = [
+    # CBS, weeks 1 to 5 of 2021 (401326127 and others)
+    (
+        "S.Barkley rushed right guard to NYG 26 for 5 yards. Tackled by L.Collins at NYG 26.",
+        "S.Barkley right guard to NYG 26 for 5 yards (L.Collins).",
+    ),
+    (
+        "A.Gibson rushed left guard to WSH 36 for 1 yards. Tackled by L.Carter J.Peppers at WSH 36.",
+        "A.Gibson left guard to WSH 36 for 1 yard (L.Carter; J.Peppers).",
+    ),
+    (
+        "D.Jones rushed up the middle to WSH End Zone for 6 yards. D.Jones for 6 yards TOUCHDOWN.",
+        "D.Jones up the middle for 6 yards, TOUCHDOWN.",
+    ),
+    (
+        "D.Jones pass short left complete to WSH 33. Catch made by S.Shepard at WSH 33. Gain of 13 yards. Tackled by "
+        "K.Fuller at WSH 33.",
+        "D.Jones pass short left to S.Shepard to WSH 33 for 13 yards (K.Fuller).",
+    ),
+    (
+        "T.Heinicke steps back to pass. T.Heinicke pass incomplete deep left intended for L.Thomas.",
+        "T.Heinicke pass incomplete deep left to L.Thomas.",
+    ),
+    (
+        "T.Heinicke steps back to pass. T.Heinicke sacked at WSH 14 for -16 yards (A.Ojulari)",
+        "T.Heinicke sacked at WSH 14 for -16 yards (A.Ojulari).",
+    ),
+]
+
+
+@pytest.mark.parametrize(("cbs", "league"), OLDER, ids=[s[0][:40] for s in OLDER])
+def test_the_2021_cbs_form_reads_as_the_league_writes_it(cbs, league):
+    assert _nfl_wording(_current_form(cbs), "WSH", "NYG", None) == league
+
+
+def test_todays_form_is_left_alone_by_the_older_forms_step():
+    for fox, _ in SENTENCES:
+        assert _current_form(fox) == fox

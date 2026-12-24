@@ -3443,7 +3443,14 @@ def _credit_offense(play_df: pl.DataFrame) -> pl.DataFrame:
         )
         .then(pl.col("text").str.extract(_NFL_INTENDED_RE, 1))
         .when(
-            (pl.col("pass") == True).and_(pl.col("receiver_player").is_not_null()),
+            (pl.col("pass") == True).and_(
+                pl.col("receiver_player").is_not_null()
+                # "... for 3 yards, TOUCHDOWN. TWO-POINT CONVERSION ATTEMPT. M.Ryan is sacked." is no sack
+                | (
+                    (pl.col("type.text") == "Passing Touchdown")
+                    & pl.col("text").str.contains(r"(?s)TWO-POINT CONVERSION ATTEMPT.*sacked")
+                )
+            ),
         )
         .then(
             pl.coalesce(
