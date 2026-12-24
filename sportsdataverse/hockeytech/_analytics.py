@@ -29,30 +29,25 @@ _PERIOD_OFFSET_S = {
 }
 
 
+def _period_number() -> pl.Expr:
+    """``period_of_game`` as a number: the feed writes ``"4"`` on an overtime play and ``"OT1"`` on its goal's row."""
+    raw = pl.col("period_of_game").cast(pl.Utf8)
+    overtime = raw.str.strip_prefix("OT").cast(pl.Int64, strict=False) + 3
+    return pl.when(raw.str.starts_with("OT")).then(overtime).otherwise(raw.cast(pl.Int64, strict=False))
+
+
 def add_clock_columns(pbp: pl.DataFrame) -> pl.DataFrame:
     """Add period-clock columns derived from ``time_of_period`` (elapsed MM:SS).
 
-    Ported from ``fastRhockey::pwhl_pbp`` (R/pwhl_pbp.R, lines 498-525).
-
-    ``time_of_period`` is ELAPSED seconds counting UP from ``"0:00"`` at the
+    ``time_of_period`` is ELAPSED time counting UP from ``"0:00"`` at the
     start of each period.  The four columns added are:
 
     - ``minute_start`` (Int64): elapsed minutes component of ``time_of_period``.
     - ``second_start`` (Int64): elapsed seconds component of ``time_of_period``.
-    - ``clock`` (Utf8): remaining time in the period formatted as ``"M:SS"``.
-      Computed as ``(19 - minute_start):(60 - second_start)`` with the R
-      special-cases:
-
-      * When ``minute_start == 0`` **and** ``second_start == 0`` (start of
-        period), ``clock = "20:00"``.
-      * When ``second_start == 0`` (but not both zero), ``second = 0``.
-      * Edge: ``minute_start = 20`` produces ``minute = -1`` (faithful to R).
-
-    - ``sec_from_start`` (Int64): cumulative game-seconds elapsed since the
-      very start of the game.  Within each period it equals
-      ``minute_start * 60 + second_start``; a per-period offset is then added:
-      period 1 → +0, period 2 → +1200, period 3 → +2400, period 4 → +3600,
-      period 5 → +4800.
+    - ``clock`` (Utf8): the 20-minute period's remaining time as ``"M:SS"``
+      (``"20:00"`` at its start; in a shorter overtime too).
+    - ``sec_from_start`` (Int64): game seconds elapsed, 1200 for each period
+      before this one.
 
     The function is idempotent: if the columns already exist they are
     overwritten.  Rows with a null ``time_of_period`` or un-parseable value
@@ -83,48 +78,14 @@ def add_clock_columns(pbp: pl.DataFrame) -> pl.DataFrame:
     minute_start = split.list.get(0).cast(pl.Int64, strict=False)
     second_start = split.list.get(1).cast(pl.Int64, strict=False)
 
-    # --- clock (remaining time) --------------------------------------------
-    # R logic (lines 502-512):
-    #   minute = if (19 - minute_start == 19 AND 60 - second_start == 60) 20
-    #            else 19 - minute_start
-    #   second = if (60 - second_start == 60) 0 else 60 - second_start
-    #   second formatted as zero-padded 2-digit string
-    #   clock  = paste0(minute, ":", second)
-    #
-    # Equivalent conditions:
-    #   19 - m == 19  ↔  m == 0
-    #   60 - s == 60  ↔  s == 0
-    m = minute_start
-    s = second_start
-
-    clock_minute = pl.when((m == 0) & (s == 0)).then(pl.lit(20)).otherwise(pl.lit(19) - m)
-    clock_second_raw = pl.when(s == 0).then(pl.lit(0)).otherwise(pl.lit(60) - s)
-    # Zero-pad seconds to two digits: "0" + str if < 10, else str
-    clock_second_str = (
-        pl.when(clock_second_raw < 10)
-        .then(pl.lit("0") + clock_second_raw.cast(pl.Utf8))
-        .otherwise(clock_second_raw.cast(pl.Utf8))
+    # The R original took 19 minutes less the minutes played, so 3:00 played read 16:00 and 20:00 played read -1:00.
+    elapsed = minute_start * 60 + second_start
+    left = 1200 - elapsed
+    clock_expr = pl.concat_str(
+        (left // 60).cast(pl.Utf8), pl.lit(":"), (left % 60).cast(pl.Utf8).str.zfill(2), ignore_nulls=False
     )
-    clock_expr = clock_minute.cast(pl.Utf8) + pl.lit(":") + clock_second_str
-
-    # --- sec_from_start ----------------------------------------------------
-    # Base: elapsed seconds within period
-    base_sfs = m * 60 + s
-
-    # Period offset via case_when (R lines 515-521):
-    #   period 2 → +1200, period 3 → +2400, period 4 → +3600, period 5 → +4800
-    period_int = pl.col("period_of_game").cast(pl.Int64, strict=False)
-    sfs = (
-        pl.when(period_int == 2)
-        .then(base_sfs + 1200)
-        .when(period_int == 3)
-        .then(base_sfs + 2400)
-        .when(period_int == 4)
-        .then(base_sfs + 3600)
-        .when(period_int == 5)
-        .then(base_sfs + 4800)
-        .otherwise(base_sfs)
-    )
+    # an overtime after the second (period 6 on) and a goal's own row ("OT1") count from their period's start too
+    sfs = (_period_number() - 1).fill_null(0) * 1200 + elapsed
 
     return pbp.with_columns(
         minute_start=minute_start.alias("minute_start"),
@@ -1050,7 +1011,7 @@ def enrich_pbp(
         }
 
         # Build a plen column on df, falling back to 1200 for unknown periods.
-        period_int_expr = pl.col("period_of_game").cast(pl.Int64, strict=False)
+        period_int_expr = _period_number()
         # Start with a default of 1200 then override per known period.
         plen_cases = pl.lit(1200, dtype=pl.Int64)
         for period_val, plen_val in period_len_map.items():
@@ -1063,7 +1024,7 @@ def enrich_pbp(
 
         df_copy = df.with_columns(
             _period_str=pl.col("period_of_game"),
-            period_of_game=pl.col("period_of_game").cast(pl.Int64, strict=False),
+            period_of_game=_period_number(),
             time_s=time_s,
         )
         result = build_on_ice(df_copy, shifts)

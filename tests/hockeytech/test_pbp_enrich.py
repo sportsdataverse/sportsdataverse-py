@@ -10,6 +10,7 @@ import pandas as pd
 import polars as pl
 import pytest
 
+from sportsdataverse.hockeytech._analytics import add_clock_columns
 from tests.conftest import load_fixture
 
 # ---------------------------------------------------------------------------
@@ -151,9 +152,16 @@ def test_add_clock_columns_synthetic_clock_boundary():
     out = add_clock_columns(df)
     assert out["minute_start"][0] == 20
     assert out["second_start"][0] == 0
-    # R produces "-1:00" for elapsed=20:00 (19 - 20 = -1); faithful port
-    assert out["clock"][0] == "-1:00"
+    assert out["clock"][0] == "0:00"  # the R original read "-1:00"
     assert out["sec_from_start"][0] == 1200
+
+
+def test_add_clock_columns_on_a_whole_minute_and_in_every_overtime():
+    """3:00 played leaves 17:00, and a goal's row ("OT1") and a third overtime count from their own period."""
+    plays = pl.DataFrame({"time_of_period": ["3:00", "1:30", "1:30", "0:05"], "period_of_game": ["1", "OT1", "4", "6"]})
+    out = add_clock_columns(plays)
+    assert out["clock"].to_list() == ["17:00", "18:30", "18:30", "19:55"]
+    assert out["sec_from_start"].to_list() == [180, 3690, 3690, 6005]
 
 
 def test_add_clock_columns_period3_offset():

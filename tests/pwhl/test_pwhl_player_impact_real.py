@@ -5,8 +5,8 @@ the shim tests only ever fed them NHL-shaped fixtures. The slices are five 2025 
 fastRhockey-pwhl-data (see ``tests/fixtures/pwhl_player_impact/README.md``): 296 on-net shots, so
 ``pwhl_shot_xg`` fits its coordinate logistic rather than the under-200-shot constant fallback.
 
-xG level gate (R846-1, measured 2026-10-12 on these five games): sum(xg) = 24.998 for 25 goals,
-xG / goals = 0.9999 (an in-sample fit; the full 2025 season gives 499.01 / 499 = 1.00). The NHL
+xG level gate (R846-1, measured 2026-12-24 on these five games): sum(xg) = 25.000 for 25 goals,
+xG / goals = 1.0000 (an in-sample fit without its second step by strength; see the test). The NHL
 boosters on the same PWHL shots read 0.66-0.74 of goals. The band below is derived from that
 measurement; never lower the gate.
 """
@@ -30,6 +30,7 @@ from sportsdataverse.pwhl.pwhl_player_impact import (
     pwhl_special_teams_value,
     pwhl_unit_ratings,
 )
+from sportsdataverse.pwhl.pwhl_xg_proxy import fit_pwhl_coord_xg
 
 FIX = Path(__file__).parent.parent / "fixtures" / "pwhl_player_impact"
 MODELS = Path(__file__).parent.parent / "fixtures" / "nhl_player_impact" / "xg_models"
@@ -82,22 +83,22 @@ def test_skater_rapm_fits_shift_chart_skaters(pbp, shifts):
 
 
 def test_unit_ratings_label_units_with_pwhl_teams(pbp, shifts):
-    units = pwhl_unit_ratings(pbp, shifts, model_dir=MODELS, min_toi=0.0)
+    units = pwhl_unit_ratings(pbp, shifts, model_dir=MODELS, min_toi=0.0, strength_states=None)
 
     assert units.height > 0
     teams = set(pbp["home_team"].to_list()) | set(pbp["away_team"].to_list())
     assert set(units["team"].to_list()) <= teams
     assert (units["on_ice_xgf"] + units["on_ice_xga"]).sum() > 0
-    # the engine keeps the adapter's (PWHL) xG: measured 24.725 on-ice xGF over all units vs 24.998
-    # adapter shot xG, ratio 0.989 (a stint shared by several unit combos splits its xG between
-    # them); the floor 0.95 is set from that observation, the ceiling 1.0 holds by construction
-    # (units only split the stints' xG). The NHL boosters re-scoring the adapted frame gave
+    # the engine keeps the adapter's (PWHL) xG: measured 22.825 on-ice xGF over all units vs 23.331
+    # adapter shot xG, ratio 0.978 (a stint shared by several unit combos splits its xG between
+    # them); the floor 0.95 dates from 24.725 vs 24.998, before the strength was replayed, and the ceiling
+    # 1.0 holds by construction (units only split the stints' xG). The NHL boosters re-scoring the adapted frame gave
     # 68.162 (review R846-9). Never lower the gate.
     events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
     shot_xg = events.filter(pl.col("event_type").is_in(["SHOT", "GOAL"]))["xg"].sum()
     assert 0.95 <= units["on_ice_xgf"].sum() / shot_xg <= 1.0 + 1e-9
     # nhl_unit_ratings is itself run-to-run unstable in row order and in unit_value at 1e-16
-    direct = nhl_unit_ratings(events, chart, league="pwhl", xg_scored=True, min_toi=0.0)
+    direct = nhl_unit_ratings(events, chart, league="pwhl", xg_scored=True, min_toi=0.0, strength_states=None)
 
     a, b = units.sort("team", "unit_ids"), direct.sort("team", "unit_ids")
     assert a.columns == b.columns and a.height == b.height
@@ -108,10 +109,20 @@ def test_unit_ratings_label_units_with_pwhl_teams(pbp, shifts):
             assert a[col].equals(b[col]), col
 
 
-def test_special_teams_value_reads_feed_strength_on_every_stint(pbp, shifts):
-    events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
+@pytest.mark.parametrize("table", [pwhl_unit_ratings, pwhl_skater_rapm, pwhl_skater_war, pwhl_goalie_gsax])
+def test_a_shot_models_name_is_refused(pbp, shifts, table):
+    """The PWHL functions take a fitted model. The NHL's "v2" is an error, not a silent fit on the frame."""
+    with pytest.raises(ValueError, match="xg_model='v2'"):
+        table(pbp, shifts, xg_model="v2")
+
+
+def test_special_teams_value_reads_a_strength_on_every_stint(pbp, shifts):
+    # five games are too few for the shot model's second fit by strength (one bucket of three has the 200 shots), and
+    # without it the total is the goals exactly
+    model = fit_pwhl_coord_xg(pbp, calibrate_strength=False)
+    events, chart = adapt_pwhl_impact_inputs(pbp, shifts, xg_model=model)
     stints = build_stints(chart, events)
-    # every second of the five games is in a stint and every stint carries the feed's strength. Game 106
+    # every second of the five games is in a stint and every stint carries a strength. Game 106
     # played a full 5-minute overtime; game 107 ended on a goal 19 seconds into one, scored with every
     # shift on the ice left open. build_stints closes each game one second past its last event
     assert stints["duration"].sum() == 3600 + 3900 + 3619 + 3600 + 3600 + 5
@@ -128,7 +139,7 @@ def test_special_teams_value_reads_feed_strength_on_every_stint(pbp, shifts):
     xg_mean = dict(zip(by_outcome["event_type"].to_list(), by_outcome["xg"].to_list()))
     assert xg_mean["GOAL"] > 1.3 * xg_mean["SHOT"]
 
-    st = pwhl_special_teams_value(pbp, shifts, model_dir=MODELS)
+    st = pwhl_special_teams_value(pbp, shifts, model_dir=MODELS, xg_model=model)
     assert st.height > 0
     assert st["pp_toi_minutes"].sum() > 0
     assert st["pk_toi_minutes"].sum() > 0
@@ -212,16 +223,16 @@ def test_borrowed_booster_refuses_missing_geometry_on_hockeytech_capture(pbp):
     from sportsdataverse.pwhl._impact_contract import adapt_pwhl_pbp
     from sportsdataverse.pwhl.pwhl_player_impact import pwhl_xg
 
-    events = adapt_pwhl_pbp(pbp)
+    events = adapt_pwhl_pbp(pbp, xg_model=fit_pwhl_coord_xg(pbp, calibrate_strength=False))
     # The adapter provides its own calibrated PWHL probabilities. Replacing
     # both absent NHL geometry fields with zero silently destroys those levels.
     # The model is fitted on the shots it scores, so its total stays near the 25 goals whatever the
-    # features are (24.9981 on Windows, 24.9920 on Linux CI). The NHL boosters on zeroed geometry read 69.
+    # features are (25.0002). The NHL boosters on zeroed geometry read 69.
     assert events["xg"].sum() == pytest.approx(25, rel=0.01)
-    # How far goals sit above saved shots does depend on the features: 2.026 to 2.029 across platforms
-    # and solver settings, 1.72 with shot distance and angle zeroed, 1.94 and 2.012 with only x_coord or
-    # y_coord zeroed (the slice carries its own distance and angle), 1.0 for a constant rate.
+    # How far goals sit above saved shots does depend on the features: 2.109, against 1.845 with shot
+    # distance and angle zeroed, 1.981 and 2.084 with only x_coord or y_coord zeroed (the slice carries its own
+    # distance and angle), 1.0 for a constant rate. It was 2.027 with the skater counts of the shift chart.
     mean_xg = dict(events.group_by("event_type").agg(pl.col("xg").mean()).iter_rows())
-    assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.027, abs=0.006)
+    assert mean_xg["GOAL"] / mean_xg["SHOT"] == pytest.approx(2.109, abs=0.006)
     with pytest.raises(ValueError, match="shot_angle, shot_distance"):
         pwhl_xg(events, model_dir=MODELS)
