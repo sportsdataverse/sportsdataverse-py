@@ -235,6 +235,43 @@ def _play_type_nfl(shield_play_type: Optional[str], row: Dict[str, Any], *, seas
     return shield_play_type
 
 
+# Three reviewed illegal forward passes after a credited run. The Shield
+# player boxes reconcile only after removing the second action. Losman
+# (2005 BUF-TB) and Harrington (ARI-DET) have the same wording but their
+# boxes count both actions. Never apply a blanket text rule.
+_ILLEGAL_FORWARD_PASS = {
+    ("2004_08_NYG_MIN", 3977): ("00-0003739", 11, (3, 6, 10, 14)),
+    ("2004_10_PHI_DAL", 3457): ("00-0011022", 2, (7, 10, 14, 93)),
+    ("2005_08_GB_CIN", 3633): ("00-0005106", 4, (3, 10, 15, 21, 79)),
+}
+
+
+def _credited_stats(game_id: str | None, play: dict) -> list[dict]:
+    """Remove only uncredited throws on the reviewed plays. Preserve the raw feed."""
+    stats: list[dict] = play.get("stats") or []
+    play_id = play.get("playId")
+    if game_id is None or not isinstance(play_id, int):
+        return stats
+    reviewed = _ILLEGAL_FORWARD_PASS.get((game_id, play_id))
+    if reviewed is None or "Illegal Forward Pass" not in (play.get("playDescription") or ""):
+        return stats
+    player, yards, codes = reviewed
+    if tuple(s.get("statType") for s in stats) != codes:
+        return stats
+    if any(s.get("gsisPlayerId") != player for s in stats if s["statType"] in (10, 14, 15)):
+        return stats
+    if any(s.get("yards") != yards for s in stats if s["statType"] == 10):
+        return stats
+    # Favre's 11-yard toss to Franks is excluded from both passing and receiving totals.
+    if 21 in codes and any(
+        s.get("yards") != 11 or (s["statType"] == 21 and s.get("gsisPlayerId") != "00-0019644")
+        for s in stats
+        if s["statType"] in (15, 21)
+    ):
+        return stats
+    return [s for s in stats if s["statType"] not in (14, 15, 21)]
+
+
 def _play_type(
     row: Dict[str, Any], shield_play_type: Optional[str], desc: Optional[str] = None, *, season: int | None = None
 ) -> Optional[str]:
@@ -774,7 +811,7 @@ def parse_game(game: Dict[str, Any], game_id: Optional[str] = None) -> pl.DataFr
         seq = p.get("playSequenceNumber")
         pos_team_id = _posteam_for(float(seq) if seq is not None else None, ranges)
         posteam = team_by_id.get(pos_team_id) if pos_team_id else None
-        stat_row = sum_play_stats(p.get("stats") or [])
+        stat_row = sum_play_stats(_credited_stats(game_id, p))
         posteam, pending_try = _try_possession(p, stat_row, posteam, last_td_team, pending_try, recover_penalties)
         if p.get("playScored") and p.get("scoringPlayType") == "TOUCHDOWN":
             last_td_team = team_by_id.get(p.get("scoringTeamId"))
