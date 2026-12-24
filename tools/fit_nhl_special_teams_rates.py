@@ -13,6 +13,7 @@ and their mean in the constants' comment.
 Usage::
 
     uv run python tools/fit_nhl_special_teams_rates.py --seasons 2023 2024 2025 2026
+    uv run python tools/fit_nhl_special_teams_rates.py --seasons 2023 2024 2025 2026 --xg-model v2
 """
 
 from __future__ import annotations
@@ -21,10 +22,10 @@ import argparse
 import sys
 import time
 
-from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_shifts
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
 from sportsdataverse.nhl.nhl_rapm import build_stints
 from sportsdataverse.nhl.nhl_special_teams import special_teams_split
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 
 def pp_rate(stints) -> tuple[float, float]:
@@ -41,11 +42,21 @@ def pp_rate(stints) -> tuple[float, float]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seasons", type=int, nargs="+", required=True, help="END years, e.g. 2025 = 2024-25")
+    ap.add_argument("--xg-model", choices=["v1", "v2"], default="v1", help="v1 = nhl_xg, v2 = nhl_shot_quality")
+    ap.add_argument("--model-dir", default=None, help="local models for that scorer (default: the published files)")
     args = ap.parse_args(argv)
     rates = []
     for season in args.seasons:
         t0 = time.time()
-        stints = build_stints(load_nhl_shifts([season]), nhl_xg(load_nhl_pbp_full([season])))
+        scored = score_shots(
+            load_nhl_pbp_full([season]),
+            xg_scored=False,
+            xg_model=args.xg_model,
+            players=load_nhl_rosters([season]) if args.xg_model == "v2" else None,
+            model_dir=args.model_dir,
+            league="nhl",
+        )
+        stints = build_stints(load_nhl_shifts([season]), scored)
         rate, secs = pp_rate(stints)
         if secs <= 0:  # a missing shifts/pbp asset loads empty: fail, never average a NaN in
             print(f"{season}: no power-play stints (missing release asset?)", file=sys.stderr)

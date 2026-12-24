@@ -23,9 +23,9 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -86,6 +86,8 @@ def nhl_special_teams_value(
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
     """Per-skater share of power-play/penalty-kill value (goals) above/below the league rate.
@@ -99,6 +101,10 @@ def nhl_special_teams_value(
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality`` and
+            measures against that model's league rates.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
         _stints: internal test hook -- inject a pre-built stints frame.
 
     Returns:
@@ -124,13 +130,15 @@ def nhl_special_teams_value(
     else:
         if pbp.height == 0 or shifts.height == 0:
             return pl.DataFrame(schema=_ST_SCHEMA)
-        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+        scored = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
         stints = build_stints(shifts, scored)
 
     if stints.height == 0:
         return pl.DataFrame(schema=_ST_SCHEMA)
 
-    cfg = get_constants(league)
+    cfg = get_constants(league, xg_model)
     pp_stats: dict[int, dict[str, float]] = {}
     pk_stats: dict[int, dict[str, float]] = {}
 

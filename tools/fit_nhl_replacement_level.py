@@ -20,6 +20,7 @@ and their means in the constants' comment.
 Usage::
 
     uv run python tools/fit_nhl_replacement_level.py --seasons 2023 2024 2025 2026
+    uv run python tools/fit_nhl_replacement_level.py --seasons 2023 2024 2025 2026 --xg-model v2
 """
 
 from __future__ import annotations
@@ -31,10 +32,10 @@ import time
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_shifts
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_loaders import load_nhl_pbp_full, load_nhl_rosters, load_nhl_shifts
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 REGULARS_PER_TEAM = 18  # 12 F + 6 D dress each game
 
@@ -61,19 +62,28 @@ def replacement_pool(rapm: pl.DataFrame, n_regulars: int) -> tuple[float, float,
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--seasons", type=int, nargs="+", required=True, help="END years, e.g. 2025 = 2024-25")
+    ap.add_argument("--xg-model", choices=["v1", "v2"], default="v1", help="v1 = nhl_xg, v2 = nhl_shot_quality")
+    ap.add_argument("--model-dir", default=None, help="local models for that scorer (default: the published files)")
     args = ap.parse_args(argv)
-    seed_off, seed_def = get_constants("nhl").replacement_rapm()
+    seed_off, seed_def = get_constants("nhl", args.xg_model).replacement_rapm()
     fits = []
     for season in args.seasons:
         t0 = time.time()
-        scored = nhl_xg(load_nhl_pbp_full([season]))
+        scored = score_shots(
+            load_nhl_pbp_full([season]),
+            xg_scored=False,
+            xg_model=args.xg_model,
+            players=load_nhl_rosters([season]) if args.xg_model == "v2" else None,
+            model_dir=args.model_dir,
+            league="nhl",
+        )
         stints = build_stints(load_nhl_shifts([season]), scored)
         league, secs = ev_rate(stints)
         if secs <= 0:  # a missing shifts/pbp asset loads empty: fail, never average a NaN in
             print(f"{season}: no 5v5 stints (missing release asset?)", file=sys.stderr)
             return 1
         if not league > 0:  # 5v5 time but no scored shot: a feature/schema break, not a zero-xG season
-            print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did nhl_xg score any shot?)", file=sys.stderr)
+            print(f"{season}: no 5v5 xG over {secs / 3600:.0f} h (did the shot model score any shot?)", file=sys.stderr)
             return 1
         rapm = nhl_skater_rapm(pl.DataFrame(), pl.DataFrame(), strength_states=["5v5"], _stints=stints)
         n_teams = scored["home_abbr"].drop_nulls().n_unique()

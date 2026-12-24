@@ -34,7 +34,7 @@ def test_a_season_without_power_play_time_fails_the_fit(monkeypatch, capsys):
     )
     monkeypatch.setattr(fit, "load_nhl_shifts", lambda seasons: pl.DataFrame())
     monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame())
-    monkeypatch.setattr(fit, "nhl_xg", lambda pbp: pbp)
+    monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: pbp)
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: empty)
     assert fit.main(["--seasons", "2025"]) == 1
     assert "2025: no power-play stints" in capsys.readouterr().err

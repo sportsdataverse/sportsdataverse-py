@@ -53,7 +53,7 @@ def test_a_season_without_5v5_time_fails_the_fit(monkeypatch, capsys):
     )
     monkeypatch.setattr(fit, "load_nhl_shifts", lambda seasons: pl.DataFrame())
     monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame())
-    monkeypatch.setattr(fit, "nhl_xg", lambda pbp: pbp)
+    monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: pbp)
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: empty)
     assert fit.main(["--seasons", "2025"]) == 1
     assert "2025: no 5v5 stints" in capsys.readouterr().err
@@ -62,7 +62,7 @@ def test_a_season_without_5v5_time_fails_the_fit(monkeypatch, capsys):
 def _fake_season(monkeypatch, stints, rapm):
     monkeypatch.setattr(fit, "load_nhl_shifts", lambda seasons: pl.DataFrame())
     monkeypatch.setattr(fit, "load_nhl_pbp_full", lambda seasons: pl.DataFrame({"home_abbr": ["BUF"]}))
-    monkeypatch.setattr(fit, "nhl_xg", lambda pbp: pbp)
+    monkeypatch.setattr(fit, "score_shots", lambda pbp, **kw: pbp)
     monkeypatch.setattr(fit, "build_stints", lambda shifts, scored: stints)
     monkeypatch.setattr(fit, "nhl_skater_rapm", lambda *a, **k: rapm)
 

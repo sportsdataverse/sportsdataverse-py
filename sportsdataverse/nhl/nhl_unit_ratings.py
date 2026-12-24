@@ -24,8 +24,8 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
-from sportsdataverse.nhl.nhl_xg import nhl_xg
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -72,6 +72,8 @@ def nhl_unit_ratings(
     min_toi: float = 20.0,
     return_as_pandas: bool = False,
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
     _stints: pl.DataFrame | None = None,
     _rapm: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
@@ -88,6 +90,9 @@ def nhl_unit_ratings(
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
         _stints: internal test hook -- inject a pre-built stints frame.
         _rapm: internal test hook -- inject a pre-built skater-RAPM frame (paired with
             ``_stints``; both must be given together to bypass real computation).
@@ -111,11 +116,14 @@ def nhl_unit_ratings(
     size = 3 if unit_type == "forward_line" else 2
 
     if _stints is not None and _rapm is not None:
-        stints, rapm, team_labels = _stints, _rapm, {}
+        stints, rapm = _stints, _rapm
+        team_labels = _team_label_map(pbp) if pbp.height else {}
     else:
         if pbp.height == 0 or shifts.height == 0:
             return pl.DataFrame(schema=_UNIT_SCHEMA)
-        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+        scored = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
         stints = build_stints(shifts, scored)
         rapm = nhl_skater_rapm(pbp, shifts, model_dir=model_dir, league=league, _stints=stints)
         team_labels = _team_label_map(scored)

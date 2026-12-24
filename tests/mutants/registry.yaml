@@ -6143,8 +6143,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_rapm.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_rapm_fits_shift_chart_skaters
   expected: kill
   note: R846-3 -- the RAPM engine must keep a given xG.
@@ -6153,8 +6153,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_special_teams.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_special_teams_value_reads_feed_strength_on_every_stint
   expected: kill
   note: R846-3 -- the special-teams engine must keep a given xG.
@@ -6183,11 +6183,11 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_war.py
-  snippet: '        pbp, shifts, model_dir=model_dir, league=league, strength_states=["5v5"], xg_scored=xg_scored'
-  mutant: '        pbp, shifts, model_dir=model_dir, league=league, strength_states=["5v5"]'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_skater_war_faceoffs_and_penalties_match_the_feed
   expected: kill
-  note: R846-3 -- WAR's even-strength RAPM must use the given xG.
+  note: R846-3 -- WAR's one set of stints must be built on the given xG.
 
 - id: pwhl-impact-rejects-raw-canvas
   group: pwhl-impact-routing
@@ -6213,8 +6213,8 @@
   group: pwhl-impact-routing
   finding: C-NF-5
   file: sportsdataverse/nhl/nhl_unit_ratings.py
-  snippet: '        scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)'
-  mutant: '        scored = nhl_xg(pbp, model_dir=model_dir, league=league)'
+  snippet: '            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
+  mutant: '            pbp, xg_scored=False, xg_model=xg_model, players=players, model_dir=model_dir, league=league'
   test: tests/pwhl/test_pwhl_player_impact_real.py::test_unit_ratings_label_units_with_pwhl_teams
   expected: kill
   note: >-
@@ -18496,3 +18496,23 @@
   test: tests/nhl/test_nhl_team_goalie_games.py::test_the_shots_decide_where_the_chart_has_the_wrong_goalie_or_none
   expected: kill
   note: 'A shot is charged to the goalie the chart lists, not the one the league names on it.'
+
+- id: nhl-impact-v2-scores-with-v1
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/_impact_xg.py
+  snippet: '    if xg_model == "v2":'
+  mutant: '    if xg_model == "v3":'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_v2_scores_with_the_v2_model
+  expected: kill
+  note: xg_model="v2" that quietly scored with v1 would still return a plausible table.
+
+- id: nhl-special-teams-v2-keeps-v1-rate
+  group: acc0322-nhl-impact-xg-model
+  finding: ACC-2026-0322
+  file: sportsdataverse/nhl/nhl_special_teams.py
+  snippet: 'get_constants(league, xg_model)'
+  mutant: 'get_constants(league)'
+  test: tests/nhl/test_nhl_impact_xg_model.py::test_special_teams_v2_is_measured_against_the_v2_rate
+  expected: kill
+  note: A power play is worth its xG above the league rate, so the rate must be on the same model's scale.

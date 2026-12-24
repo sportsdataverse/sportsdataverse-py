@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import os
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -168,18 +168,34 @@ LEAGUE_CONSTANTS: dict[str, ImpactConfig] = {
     ),
 }
 
+# The NHL rates that sit on the xG scale, for shots scored by ``nhl_shot_quality`` (``xg_model="v2"``). It scores every
+# unblocked shot and rates some differently, so its league totals are not ``nhl_xg``'s. Fitted 2026-12-24 by the same two
+# tools with ``--xg-model v2`` on 2022-23..2025-26: league EV 2.656 / 2.610 / 2.542 / 2.607, mean 2.604; pool RAPM off
+# -0.056 / -0.058 / -0.058 / -0.074 and def -0.071 / -0.079 / -0.081 / -0.076, means -0.0616 / -0.0771;
+# PP 5.049 / 5.038 / 4.892 / 5.030, mean 5.002.
+_NHL_V2 = replace(
+    LEAGUE_CONSTANTS["nhl"],
+    replacement_ev_off=2.30,
+    replacement_ev_def=2.99,
+    league_xg_rate_ev=2.60,
+    league_xg_rate_pp=5.00,
+    league_xg_rate_pk=5.00,
+)
 
-def get_constants(league: str) -> ImpactConfig:
+
+def get_constants(league: str, xg_model: str = "v1") -> ImpactConfig:
     """Return the ``ImpactConfig`` for ``league``.
 
     Args:
         league: ``"nhl"`` or ``"pwhl"``.
+        xg_model: the shot model the ``xg`` comes from: ``"v1"`` (``nhl_xg``) or ``"v2"`` (``nhl_shot_quality``, NHL
+            only). It moves the league and replacement rates, which are on the model's scale.
 
     Returns:
         The league's ``ImpactConfig``.
 
     Raises:
-        ValueError: if ``league`` is not a registered key of ``LEAGUE_CONSTANTS``.
+        ValueError: ``league`` is not a registered key of ``LEAGUE_CONSTANTS``, or it has no ``xg_model`` rates.
 
     Example:
         Quick start::
@@ -188,10 +204,13 @@ def get_constants(league: str) -> ImpactConfig:
             cfg = get_constants("pwhl")
             print(cfg.xg_booster_league)  # "nhl" -- the borrowed-booster caveat
     """
-    try:
+    if league not in LEAGUE_CONSTANTS:
+        raise ValueError(f"Unknown league {league!r}; expected one of {sorted(LEAGUE_CONSTANTS)}")
+    if xg_model == "v1":
         return LEAGUE_CONSTANTS[league]
-    except KeyError as exc:
-        raise ValueError(f"Unknown league {league!r}; expected one of {sorted(LEAGUE_CONSTANTS)}") from exc
+    if xg_model == "v2" and league == "nhl":
+        return _NHL_V2
+    raise ValueError(f"No {xg_model!r} shot model for {league!r}; expected 'v1', or 'v2' for the NHL")
 
 
 def booster_cache_dir(override: str | Path | None = None) -> Path:

@@ -446,8 +446,7 @@ No returns table is published for this function: no capture: it runs longer than
 
 ```python
 import polars as pl
-from sportsdataverse.nhl.nhl_xg import nhl_xg
-from sportsdataverse.nhl.nhl_rapm import build_stints
+            from sportsdataverse.nhl.nhl_rapm import build_stints
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 shifts = pl.read_parquet("tests/fixtures/nhl_player_impact/shifts_sample.parquet")
 scored = nhl_xg(pbp, model_dir="tests/fixtures/nhl_player_impact/xg_models")
@@ -922,7 +921,7 @@ whole.group_by("player_id").agg(pl.col("goals_saved_above_expected").sum()).sort
 
 ### nhl_goalie_gsax {#nhl_goalie_gsax}
 
-`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
+`nhl_goalie_gsax(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: 'str | None' = None, league: 'str' = 'nhl', xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, return_as_pandas: 'bool' = False) -> 'pl.DataFrame | pd.DataFrame'`
 
 Per-goalie goals-saved-above-expected (GSAx) for the games in `pbp`.
 
@@ -942,6 +941,8 @@ rest of the player-impact spine but is not currently required for TOI.
 | `model_dir` | `str \| None` | `None` | passed through to `nhl_xg` (booster directory). |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (the PWHL adapter scores HockeyTech shots with its own model), so skip the `nhl_xg` re-score. |
+| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 
 **Returns**

@@ -19,7 +19,8 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
-from sportsdataverse.nhl.nhl_xg import _named_goalies, nhl_xg
+from sportsdataverse.nhl._impact_xg import score_shots
+from sportsdataverse.nhl.nhl_xg import _named_goalies
 
 if TYPE_CHECKING:
     import pandas as pd
@@ -148,6 +149,8 @@ def nhl_goalie_gsax(
     model_dir: str | None = None,
     league: str = "nhl",
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
     return_as_pandas: bool = False,
 ) -> pl.DataFrame | pd.DataFrame:
     """Per-goalie goals-saved-above-expected (GSAx) for the games in ``pbp``.
@@ -168,6 +171,9 @@ def nhl_goalie_gsax(
         league: ``"nhl"`` or ``"pwhl"``.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (the PWHL adapter scores
             HockeyTech shots with its own model), so skip the ``nhl_xg`` re-score.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality``.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
         return_as_pandas: return a pandas DataFrame instead of polars.
 
     Returns:
@@ -199,7 +205,9 @@ def nhl_goalie_gsax(
     if pbp.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)
 
-    scored = pbp if xg_scored else nhl_xg(pbp, model_dir=model_dir, league=league)
+    scored = score_shots(
+        pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+    )
     agg = _aggregate_gsax(scored)
     if agg.height == 0:
         return pl.DataFrame(schema=_GSAX_SCHEMA)

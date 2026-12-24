@@ -13,8 +13,9 @@ from typing import TYPE_CHECKING
 
 import polars as pl
 
+from sportsdataverse.nhl._impact_xg import score_shots
 from sportsdataverse.nhl.nhl_player_impact_constants import get_constants
-from sportsdataverse.nhl.nhl_rapm import nhl_skater_rapm
+from sportsdataverse.nhl.nhl_rapm import build_stints, nhl_skater_rapm
 from sportsdataverse.nhl.nhl_special_teams import nhl_special_teams_value
 
 if TYPE_CHECKING:
@@ -117,18 +118,25 @@ def nhl_skater_war(
     league: str = "nhl",
     return_as_pandas: bool = False,
     xg_scored: bool = False,
+    xg_model: str = "v1",
+    players: pl.DataFrame | None = None,
+    _stints: pl.DataFrame | None = None,
 ) -> "pl.DataFrame | pd.DataFrame":
     """Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
     Args:
         pbp: a ``load_nhl_pbp_full``-shaped frame.
         shifts: a ``load_nhl_shifts``-shaped frame.
-        model_dir: passed through to ``nhl_xg``/``nhl_skater_rapm``/
-            ``nhl_special_teams_value``.
+        model_dir: local models for the scorer ``xg_model`` names.
         league: ``"nhl"`` or ``"pwhl"``.
         return_as_pandas: return a pandas DataFrame instead of polars.
         xg_scored: ``pbp`` already carries the shot ``xg`` to use (another league's own xG
             model); skip re-scoring with the NHL boosters, which would replace it.
+        xg_model: ``"v1"`` scores with ``nhl_xg``; ``"v2"`` (NHL only) with ``nhl_shot_quality`` and
+            measures against that model's league rates.
+            With ``xg_scored=True`` it names the model the ``xg`` came from.
+        players: ``load_nhl_rosters``-shaped, for ``xg_model="v2"``: shooters' positions and shooting sides.
+        _stints: ``build_stints`` output to reuse (not part of the public contract).
 
     Returns:
         polars.DataFrame: ``player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64,
@@ -158,11 +166,15 @@ def nhl_skater_war(
     if pbp.height == 0 or shifts.height == 0:
         return pl.DataFrame(schema=_WAR_SCHEMA)
 
-    cfg = get_constants(league)
-    ev_rapm = nhl_skater_rapm(
-        pbp, shifts, model_dir=model_dir, league=league, strength_states=["5v5"], xg_scored=xg_scored
-    )
-    st = nhl_special_teams_value(pbp, shifts, model_dir=model_dir, league=league, xg_scored=xg_scored)
+    cfg = get_constants(league, xg_model)
+    # both parts read the same stints, so the shots are scored and the stints built once
+    if _stints is None:
+        scored = score_shots(
+            pbp, xg_scored=xg_scored, xg_model=xg_model, players=players, model_dir=model_dir, league=league
+        )
+        _stints = build_stints(shifts, scored)
+    ev_rapm = nhl_skater_rapm(pbp, shifts, league=league, strength_states=["5v5"], xg_model=xg_model, _stints=_stints)
+    st = nhl_special_teams_value(pbp, shifts, league=league, xg_model=xg_model, _stints=_stints)
     fp = _faceoff_penalty_components(pbp, league=league)
 
     if ev_rapm.height == 0:

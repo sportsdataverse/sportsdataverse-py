@@ -1,10 +1,10 @@
 ---
-title: "NHL — additional Python functions — Models and calculators: nhl_skater–spearman_corr"
-sidebar_label: "Models and calculators: nhl_skater–spearman_corr"
+title: "NHL — additional Python functions — Models and calculators: nhl_skater–prepare_xg"
+sidebar_label: "Models and calculators: nhl_skater–prepare_xg"
 sidebar_position: 9
-description: "NHL — additional Python functions — Models and calculators: nhl_skater–spearman_corr — function reference in sdv-py, the SportsDataverse Python package."
+description: "NHL — additional Python functions — Models and calculators: nhl_skater–prepare_xg — function reference in sdv-py, the SportsDataverse Python package."
 ---
-# NHL — additional Python functions — Models and calculators: nhl_skater–spearman_corr
+# NHL — additional Python functions — Models and calculators: nhl_skater–prepare_xg
 
 ### nhl_skater_totals {#nhl_skater_totals}
 
@@ -210,7 +210,7 @@ nhl_skater_totals(nhl_skater_games(pbp, nhl_shot_value(pbp, xg_scored=True))).he
 
 ### nhl_skater_war {#nhl_skater_war}
 
-`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_skater_war(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 
@@ -220,10 +220,13 @@ Per-skater GAR/WAR composite -- EV + special-teams + faceoffs + penalties.
 |---|---|---|---|
 | `pbp` | `DataFrame` |  | a `load_nhl_pbp_full`-shaped frame. |
 | `shifts` | `DataFrame` |  | a `load_nhl_shifts`-shaped frame. |
-| `model_dir` | `str \| None` | `None` | passed through to `nhl_xg`/`nhl_skater_rapm`/ `nhl_special_teams_value`. |
+| `model_dir` | `str \| None` | `None` | local models for the scorer `xg_model` names. |
 | `league` | `str` | `'nhl'` | `"nhl"` or `"pwhl"`. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
+| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality` and measures against that model's league rates. With `xg_scored=True` it names the model the `xg` came from. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
+| `_stints` | `DataFrame \| None` | `None` | `build_stints` output to reuse (not part of the public contract). |
 
 **Returns**
 
@@ -529,7 +532,7 @@ print(history.filter(pl.col("team") == "TOR").tail())
 
 ### nhl_unit_ratings {#nhl_unit_ratings}
 
-`nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
+`nhl_unit_ratings(pbp: 'pl.DataFrame', shifts: 'pl.DataFrame', *, model_dir: "'str | None'" = None, league: 'str' = 'nhl', unit_type: 'str' = 'forward_line', min_toi: 'float' = 20.0, return_as_pandas: 'bool' = False, xg_scored: 'bool' = False, xg_model: 'str' = 'v1', players: 'pl.DataFrame | None' = None, _stints: 'pl.DataFrame | None' = None, _rapm: 'pl.DataFrame | None' = None) -> "'pl.DataFrame | pd.DataFrame'"`
 
 Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
 
@@ -545,6 +548,8 @@ Per on-ice skater combination: observed xGF/xGA + shrinkage-blended summed RAPM.
 | `min_toi` | `float` | `20.0` | minimum minutes-together for a unit to be reported. |
 | `return_as_pandas` | `bool` | `False` | return a pandas DataFrame instead of polars. |
 | `xg_scored` | `bool` | `False` | `pbp` already carries the shot `xg` to use (another league's own xG model); skip re-scoring with the NHL boosters, which would replace it. |
+| `xg_model` | `str` | `'v1'` | `"v1"` scores with `nhl_xg`; `"v2"` (NHL only) with `nhl_shot_quality`. With `xg_scored=True` it names the model the `xg` came from. |
+| `players` | `DataFrame \| None` | `None` | `load_nhl_rosters`-shaped, for `xg_model="v2"`: shooters' positions and shooting sides. |
 | `_stints` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built stints frame. |
 | `_rapm` | `DataFrame \| None` | `None` | internal test hook -- inject a pre-built skater-RAPM frame (paired with `_stints`; both must be given together to bypass real computation). |
 
@@ -896,29 +901,4 @@ from sportsdataverse.nhl.nhl_xg import prepare_xg_features
 pbp = pl.read_parquet("tests/fixtures/nhl_player_impact/pbp_sample.parquet")
 feat = prepare_xg_features(pbp)
 print(feat.shape)
-```
-
-### spearman_corr {#spearman_corr}
-
-`spearman_corr(a: 'np.ndarray', b: 'np.ndarray') -> 'float'`
-
-Spearman rank correlation between two arrays.
-
-**Parameters**
-
-| Parameter | Type | Default | Description |
-|---|---|---|---|
-| `a` | `ndarray` |  | First array of values. |
-| `b` | `ndarray` |  | Second array of values (same length as `a`). |
-
-**Returns**
-
-The Spearman rank correlation coefficient.
-
-**Example**
-
-```python
-import numpy as np
-from sportsdataverse._common.metrics import spearman_corr
-spearman_corr(np.array([1, 2, 3]), np.array([3, 1, 2]))
 ```

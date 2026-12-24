@@ -115,7 +115,7 @@ def test_nhl_skater_war_assembles_components_into_gar_and_war(monkeypatch):
     monkeypatch.setattr(nhl_war_mod, "nhl_special_teams_value", lambda *a, **k: st)
     monkeypatch.setattr(nhl_war_mod, "_faceoff_penalty_components", lambda *a, **k: fp)
 
-    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}))
+    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}))
     assert war.height == 2
     row1 = war.filter(pl.col("player_id") == 1)
     cfg = get_constants("nhl")
@@ -126,7 +126,9 @@ def test_nhl_skater_war_assembles_components_into_gar_and_war(monkeypatch):
     assert abs(row1["gar"][0] - gar1) < 1e-6
     assert abs(row1["war"][0] - gar1 / cfg.goals_per_win) < 1e-6
 
-    war_pd = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), return_as_pandas=True)
+    war_pd = nhl_skater_war(
+        pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}), return_as_pandas=True
+    )
     assert hasattr(war_pd, "to_dict")
 
 
@@ -151,7 +153,9 @@ def test_replacement_level_is_on_the_rapm_scale(monkeypatch, league, expected):
     monkeypatch.setattr(nhl_war_mod, "nhl_special_teams_value", lambda *a, **k: empty_st)
     monkeypatch.setattr(nhl_war_mod, "_faceoff_penalty_components", lambda *a, **k: empty_fp)
 
-    war = nhl_skater_war(pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), league=league)
+    war = nhl_skater_war(
+        pl.DataFrame({"a": [1]}), pl.DataFrame({"a": [1]}), _stints=pl.DataFrame({"a": [1]}), league=league
+    )
     avg = war.filter(pl.col("player_id") == 1)
     rep = war.filter(pl.col("player_id") == 2)
     assert 0 < avg["ev_off"][0] < 5 and 0 < avg["ev_def"][0] < 5
