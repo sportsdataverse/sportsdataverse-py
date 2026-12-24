@@ -1,0 +1,139 @@
+{
+ "search": [
+  {
+   "args": [
+    "Trout",
+    "Mike"
+   ],
+   "kwargs": {},
+   "key_mlbam": [
+    545361
+   ]
+  },
+  {
+   "args": [
+    "trout"
+   ],
+   "kwargs": {},
+   "key_mlbam": [
+    123479,
+    123480,
+    545361
+   ]
+  },
+  {
+   "args": [
+    "GRIFFEY",
+    "ken"
+   ],
+   "kwargs": {},
+   "key_mlbam": [
+    115136,
+    115135
+   ]
+  },
+  {
+   "args": [
+    "Yastremski",
+    "Carl"
+   ],
+   "kwargs": {
+    "fuzzy": true
+   },
+   "key_mlbam": [
+    124650,
+    573262,
+    592450,
+    682668,
+    545361
+   ]
+  },
+  {
+   "args": [
+    "Ohtanni",
+    "Shohei"
+   ],
+   "kwargs": {
+    "fuzzy": true
+   },
+   "key_mlbam": [
+    660271,
+    573262,
+    116786,
+    545361,
+    115136,
+    115135
+   ]
+  },
+  {
+   "args": [
+    "Acuna",
+    "Ronald"
+   ],
+   "kwargs": {},
+   "key_mlbam": []
+  },
+  {
+   "args": [
+    "Acuna",
+    "Ronald"
+   ],
+   "kwargs": {
+    "ignore_accents": true
+   },
+   "key_mlbam": [
+    660670
+   ]
+  },
+  {
+   "args": [
+    "Nobody",
+    "Atall"
+   ],
+   "kwargs": {},
+   "key_mlbam": []
+  }
+ ],
+ "reverse_lookup": [
+  {
+   "player_ids": [
+    545361,
+    592450
+   ],
+   "key_type": "mlbam",
+   "key_mlbam": [
+    592450,
+    545361
+   ]
+  },
+  {
+   "player_ids": [
+    "troum001"
+   ],
+   "key_type": "retro",
+   "key_mlbam": [
+    545361
+   ]
+  },
+  {
+   "player_ids": [
+    "ohtansh01",
+    "troutmi01"
+   ],
+   "key_type": "bbref",
+   "key_mlbam": [
+    660271,
+    545361
+   ]
+  },
+  {
+   "player_ids": [
+    10155
+   ],
+   "key_type": "fangraphs",
+   "key_mlbam": [
+    545361
+   ]
+  }
+ ]
+}
