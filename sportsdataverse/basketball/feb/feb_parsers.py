@@ -951,7 +951,7 @@ def parse_feb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         (origin top-left) on shoot lines; teams change ends at half-time. ``log_param1`` ...
         ``log_param10`` are the provider's per-action parameters, only partly decoded (kept as strings).
         Games up to 2023-24 are text only: ``action``, the ids, the parameters and the position are null
-        there (the log times up to 2024-25). ``player_id`` is the FEB person id; ``license_id`` is the per-season license.
+        there (the log times up to 2024-25, and in most games since). ``player_id`` is the FEB person id; ``license_id`` is the per-season license.
         A body without play-by-play gives a zero-row frame with the documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.

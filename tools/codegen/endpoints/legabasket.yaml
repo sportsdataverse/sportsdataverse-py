@@ -18,7 +18,7 @@ docstring:
     (join lba_teams for the stable club_id); a championship id is one season AND one
     phase (Regular Season and Play Off differ).
   - 'Running score: the plays carry none from 2017-18 to 2019-20, only scoring plays
-    carry it in 2020-21 and 2021-22, and every play does from 2022-23.'
+    carry it in 2020-21 and 2021-22, and nearly every play does from 2022-23.'
   - Play-by-play starts in 2017-18 and changes shape in 2019-20 (pixel frame to court
     percent) and 2021-22; see lba_pbp. Box scores reach back to 1995-96, where the
     period scores were not recorded (0 means missing).

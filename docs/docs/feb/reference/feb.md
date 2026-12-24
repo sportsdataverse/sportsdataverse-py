@@ -311,8 +311,8 @@ Play-by-play of a game (KeyFacts): every shot, rebound, foul, substitution and t
 | `log_param8` | String | Action parameter 8 (string): a small integer on shoot, foul and lose lines (by distribution a zone or sub-type code); unverified. |
 | `log_param9` | String | Action parameter 9 (string); blank or null in every sampled game. |
 | `log_param10` | String | Action parameter 10 (string): '1' on almost every foul; meaning unverified. |
-| `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25. |
-| `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null up to 2024-25. |
+| `log_time` | Datetime | Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most games since. |
+| `log_time_utc` | Datetime | The log time in UTC, naive datetime. Null up to 2024-25 and in most games since. |
 
 **`return_parsed=False`** — the raw body (`dict`): the LiveStats envelope (all ten blocks, only the route's filled) or the schedule page record, plus `_request` (the game id, or group and season asked for).
 

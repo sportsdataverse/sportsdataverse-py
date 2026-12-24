@@ -331,8 +331,8 @@ LOCAL_BY: Dict[str, Dict[str, str]] = {
         "origin top-left (the same scale as feb_shots). Null when the action has none and on every play up to 2023-24.",
         "y": "Court y position of a shoot line: percent (0-100) of the width from the top edge (the same scale as "
         "feb_shots). Null when the action has none and on every play up to 2023-24.",
-        "log_time": "Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25.",
-        "log_time_utc": "The log time in UTC, naive datetime. Null up to 2024-25.",
+        "log_time": "Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most games since.",
+        "log_time_utc": "The log time in UTC, naive datetime. Null up to 2024-25 and in most games since.",
         **{
             f"log_param{n}": text
             for n, text in {

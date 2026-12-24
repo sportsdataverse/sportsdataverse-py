@@ -285,9 +285,10 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
     """Seconds left in the period for each ``PlayByPlay`` row, or ``None`` where the feed does not settle it.
 
     The minute comes from ``MINUTE`` and only the seconds from ``MARKERTIME``: EuroCup up to 2014-15 prints every
-    clock of periods 2-4 as ``10:ss`` or ``11:00``, and both competitions up to 2015-16 print a play on the exact
-    minute one minute too high. ``MINUTE`` keeps counting through both. A play on the exact minute can close its
-    minute or open it, so the order of the rows decides; with no neighbor to decide, it stays null.
+    clock of periods 2-4 as ``10:ss`` or ``11:00``, and both competitions (always up to 2015-16, rarely since) print a
+    play on the exact minute one minute too high. ``MINUTE`` keeps counting through both. A play on the exact minute
+    can close its minute or open it, so it is timed only when the timed plays of that minute are all before it or all
+    after it. A game recorded without seconds has no timed play, so all of it stays null.
     """
     parsed: List[Optional[Tuple[int, int, int, int]]] = []  # quarter, minutes left (floor), raw minutes, seconds
     for row in rows:
@@ -295,32 +296,26 @@ def _pbp_clock_seconds(rows: List[Dict[str, Any]]) -> List[Optional[int]]:
         length = 10 if quarter <= 4 else 5
         end = 10 * quarter if quarter <= 4 else 40 + 5 * (quarter - 4)
         minute = row.get("MINUTE")
-        mark = re.fullmatch(r"(\d{1,2}):([0-5]\d)", str(row.get("MARKERTIME") or "").strip())
-        left = end - minute if isinstance(minute, int) else -1
+        mark = re.fullmatch(r"(\d{1,2}):([0-5]\d)", str(row.get("MARKERTIME")).strip())
+        left = end - minute if type(minute) is int else -1
         parsed.append((quarter, left, int(mark[1]), int(mark[2])) if mark and 0 <= left < length else None)
-    if not any(cell and cell[3] for cell in parsed):
-        return [None] * len(rows)  # up to 2010-11 (and in some later games) every clock ends in :00
     timed: Dict[Tuple[int, int], List[int]] = {}
     for i, cell in enumerate(parsed):
         if cell and cell[3]:
             timed.setdefault(cell[:2], []).append(i)
     out: List[Optional[int]] = []
     for i, cell in enumerate(parsed):
-        if cell is None:
-            out.append(None)
-            continue
-        quarter, left, raw_minute, seconds = cell
-        neighbors = timed.get((quarter, left), [])
-        if seconds or raw_minute == left:
-            out.append(60 * left + seconds)
-        elif str(rows[i].get("PLAYTYPE") or "").strip() == "BP":
-            out.append(600 if quarter <= 4 else 300)
-        elif neighbors and neighbors[0] < i:
-            out.append(60 * left)
-        elif neighbors:
-            out.append(60 * (left + 1))
-        else:
-            out.append(None)
+        seconds_left = None
+        if cell:
+            quarter, left, raw_minute, seconds = cell
+            neighbors = timed.get((quarter, left))
+            if seconds or raw_minute == left:
+                seconds_left = 60 * left + seconds
+            elif neighbors and neighbors[-1] < i:
+                seconds_left = 60 * left
+            elif neighbors and neighbors[0] > i:
+                seconds_left = 60 * (left + 1)
+        out.append(seconds_left)
     return out
 
 
@@ -341,10 +336,11 @@ def parse_euroleague_pbp(
 
     ``clock`` / ``clock_seconds`` are the time left in the period; ``markertime`` stays as the feed sends it. The two
     differ in older seasons. In EuroCup up to 2014-15 the minute of ``markertime`` does not move after the first
-    period (``10:ss``), and in both competitions up to 2015-16 a play on the exact minute prints one minute too high
-    (``01:00`` for the last second of a period), so the minute is read from ``minute``. Null where the feed does not
-    give a time: ``EP`` / ``EG`` rows (and ``BP`` from 2015-16), and every row of a game recorded without seconds (all
-    games sampled up to 2010-11, some later).
+    period (``10:ss``), and in both competitions a play on the exact minute prints one minute too high (``01:00`` for the
+    last second of a period) up to 2015-16, and on a few plays since, so the minute is read from ``minute``. Null where
+    the feed does not settle the time: rows without one (``BP``, ``EP``, ``EG``, ``ND``), a play on the exact minute that
+    the plays around it do not place (in a live game, until a later play does), and every row of a game recorded
+    without seconds (all games sampled up to 2010-11, some later).
 
     Args:
         raw: the ``PlayByPlay`` JSON body, or ``{}`` (the runtime's "no such game" answer).
@@ -389,6 +385,7 @@ def parse_euroleague_pbp(
                         quarter += 1
                     closed = key == "ExtraTime" and code == "EP"
                     rows.append({"Quarter": quarter, **head, **play})
+                    rows[-1]["Quarter"] = quarter  # ours, whatever the play itself carries
     for row, left in zip(rows, _pbp_clock_seconds(rows)):
         row["clock"] = None if left is None else f"{left // 60:02d}:{left % 60:02d}"
         row["clock_seconds"] = left

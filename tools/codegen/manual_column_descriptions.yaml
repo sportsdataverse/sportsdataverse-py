@@ -30178,8 +30178,8 @@ feb_pbp:
   log_param8: 'Action parameter 8 (string): a small integer on shoot, foul and lose lines (by distribution a zone or sub-type
     code); unverified.'
   log_param9: Action parameter 9 (string); blank or null in every sampled game.
-  log_time: Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25.
-  log_time_utc: The log time in UTC, naive datetime. Null up to 2024-25.
+  log_time: Wall-clock time the play was logged, Spanish local time, naive datetime. Null up to 2024-25 and in most games since.
+  log_time_utc: The log time in UTC, naive datetime. Null up to 2024-25 and in most games since.
   period: Period number of the play.
   play_num: Play sequence number, 1 = the first play of the game; unique per game. The parser sorts by it (the feed lists
     newest first).

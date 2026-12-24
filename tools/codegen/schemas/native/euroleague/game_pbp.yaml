@@ -47,8 +47,8 @@ columns:
   name: minute
   type: integer
 - description: Clock exactly as the feed prints it. EuroCup up to 2014-15 freezes
-    its minute after the first period (10:ss), and up to 2015-16 a play on the exact
-    minute reads one minute too high. Use clock.
+    its minute after the first period (10:ss), and a play on the exact minute reads
+    one minute too high up to 2015-16 and now and then since. Use clock.
   name: markertime
   type: character
 - description: Running score of team A (= the home side, measured on one game) after
@@ -66,8 +66,9 @@ columns:
   name: playinfo
   type: character
 - description: 'Time left in the period (mm:ss), with the minute read from minute.
-    Null where the feed gives no time: EP and EG rows, BP rows from 2015-16, and games
-    recorded without seconds (every game sampled up to 2010-11).'
+    Null where the feed does not settle it: rows without a time (BP, EP, EG, ND),
+    a play on the exact minute that its neighbors do not place, and games recorded
+    without seconds (every game sampled up to 2010-11).'
   name: clock
   type: character
 - description: clock in seconds.
