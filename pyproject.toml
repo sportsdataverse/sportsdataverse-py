@@ -73,7 +73,7 @@ dependencies = [
     "tqdm>=4.50.0",
     "scikit-learn>=1.0.0",
     "threadpoolctl>=2.0.0",
-    "xgboost>=2.0.0",
+    "xgboost>=3.1.0",
     "rapidfuzz>=3.13.0",
     # The `sdv` console script (sdv_cli/). cyclopts needs Python 3.11; on 3.10 (or any install
     # without it) `sdv` falls back to the frozen argparse CLI in sportsdataverse/cli.py.
