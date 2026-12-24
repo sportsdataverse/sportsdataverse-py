@@ -13,7 +13,7 @@ toc_max_heading_level: 2
 
 > **Note:** Match functions take `match_path` from `nrl_schedule`, not a number. `champion_data_*` has more NRL player statistics per match under other ids.
 
-> **Note:** Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names most players once per kind of event, so tries and goals come up short: count them from `nrl_match_player_stats`. In 1998-2006 the site's own scores and player statistics often disagree.
+> **Note:** Match events: from 2013 each event has its time. Before 2013 NRL.com gives no event times and names a player once per kind of event, so tries and goals come up short: count them from `nrl_match_player_stats`. In 1998-2006 the site's own scores and player statistics often disagree.
 
 **See also** (this API family):
 
@@ -201,15 +201,15 @@ A match's tries, kicks, penalties, errors and interchanges in order.
 |---|---|---|
 | `match_id` | Int64 | NRL id of the match. |
 | `event_number` | Int64 | Order of the event in the match, from 1. |
-| `game_seconds` | Int64 | Match clock in seconds; null before 2013, when NRL.com has no event times. |
+| `game_seconds` | Int64 | Match clock in seconds; before 2013 null for every event but kick-off and full time. |
 | `type` | String | Kind of event, such as Try, Penalty or Interchange. |
 | `title` | String | Headline of the event. |
 | `description` | String | Further detail, such as the outcome of a challenge. |
 | `team_id` | Int64 | NRL id of the club; null for clock events. |
 | `player_id` | Int64 | NRL id of the player. |
 | `off_player_id` | Int64 | Player leaving the field in an interchange. |
-| `home_score` | Int64 | Score of the home team after a scoring event; the final score before 2013. |
-| `away_score` | Int64 | Score of the away team after a scoring event; the final score before 2013. |
+| `home_score` | Int64 | Score of the home team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event. |
+| `away_score` | Int64 | Score of the away team after the event, given on scoring and video referee events; null while it has none. Before 2013 one score, often short of the final one, on every scoring event. |
 
 **`return_parsed=False`** — the raw JSON `Dict` payload, unparsed.
 

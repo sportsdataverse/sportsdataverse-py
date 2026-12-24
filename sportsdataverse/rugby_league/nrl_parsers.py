@@ -276,19 +276,19 @@ def parse_nrl_match_lineups(raw: Any, return_as_pandas: bool = False) -> pl.Data
 def _timeline_events(raw: Any) -> list[dict]:
     """The events of a match page, without the repeats and the clock times that are not real.
 
-    NRL.com lists some made field goals of 2013-2017 twice, at one second with one score, and a match before 2013
-    has 0 as the time of every event but the last.
+    NRL.com lists some made field goals twice (up to 2017), alike in time and score, and a match before 2013 has 0
+    as the time of every event between kick-off and full time.
     """
     events: list[dict] = []
     field_goals = set()
     for event in nodes(raw, "timeline"):
-        if not event.get("gameSeconds") and event.get("title") != "KICK OFF":
-            event = {**event, "gameSeconds": None}
-        elif event.get("type") in ("OnePointFieldGoal", "TwoPointFieldGoal"):
+        if event.get("type") in ("OnePointFieldGoal", "TwoPointFieldGoal"):
             goal = tuple(event.get(k) for k in ("gameSeconds", "teamId", "playerId", "homeScore", "awayScore"))
             if goal in field_goals:
                 continue
             field_goals.add(goal)
+        if not event.get("gameSeconds") and event.get("title") != "KICK OFF":
+            event = {**event, "gameSeconds": None}
         events.append(event)
     return events
 
@@ -296,9 +296,9 @@ def _timeline_events(raw: Any) -> list[dict]:
 def parse_nrl_match_timeline(raw: Any, return_as_pandas: bool = False) -> pl.DataFrame | pd.DataFrame:
     """One row per event of a match.
 
-    A made field goal that the page lists twice is one row. Before 2013 the page has no event times
-    (``game_seconds`` is null), names most players once per kind of event however often it happened, and gives
-    the final score on every scoring event, so those events do not add up to the score.
+    A made field goal that the page lists twice is one row. Before 2013 the page has event times only for
+    kick-off and full time (``game_seconds`` is null on the rest) and names a player once per kind of event
+    however often it happened. All scoring events of such a match carry one score, often below the final one.
 
     Args:
         raw: The match page data.

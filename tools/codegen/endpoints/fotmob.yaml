@@ -2,10 +2,10 @@ api: fotmob
 docstring:
   example_import: true
   notes:
-  - 'FotMob may refuse the call. The routes answered without a key on 2026-10-05, but on 2026-12-23
-    ``matchDetails`` answered HTTP 403 to its first request; the other routes were not tried again.
-    A 403 is not retried. sdv-py has no way around it: use ``espn_soccer_*`` for matches, events and
-    box scores.'
+  - 'FotMob may refuse the call. The routes answered without a key on 2026-10-05,
+    but on 2026-12-23 ``matchDetails`` answered HTTP 403 to its first request; the
+    other routes were not tried again. A 403 is not retried. sdv-py has no way around
+    it: use ``espn_soccer_*`` for matches, events and box scores.'
   raises:
   - 'sportsdataverse.errors.NoDataError: FotMob answered HTTP 404 (route withdrawn).'
   raw_doc: the decoded JSON body (a page object, a one-list envelope, an id-keyed

@@ -354,13 +354,15 @@ def test_nrl_field_goal_listed_twice_is_one_row():
     assert out["event_number"].to_list() == [1, 2, 3, 4, 5]
 
 
-def test_nrl_event_without_a_time_has_no_clock():
-    # 2005: every event but the kick-off and full time is at second 0
+def test_nrl_before_2013_has_no_event_times_and_no_repeated_field_goal():
+    # roosters-v-raiders, 2000 round 12: every event between kick-off and full time is at second 0
     kick_off = {"title": "KICK OFF", "type": "GameTime", "gameSeconds": 0, "teamId": 0}
     goal = {"title": "1 Point Field Goal-Made", "type": "OnePointFieldGoal", "gameSeconds": 0, "playerId": 855}
+    goal = {**goal, "teamId": 500001, "homeScore": 15, "awayScore": 12}
     full_time = {"title": "FULL TIME", "type": "GameTime", "gameSeconds": 4800, "teamId": 0}
-    out = _nrl_timeline(kick_off, goal, goal, full_time)
+    out = _nrl_timeline(kick_off, goal, goal, {**goal, "playerId": 856}, full_time)
     assert out["game_seconds"].to_list() == [0, None, None, 4800]
+    assert out["player_id"].to_list() == [None, 855, 856, None]
 
 
 def test_nrl_match_path_opens_the_match():
