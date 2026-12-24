@@ -1,9 +1,10 @@
-"""Capture of stats.ncaa.org's team, coach, ranking, report and NET/RPI pages (everything outside a contest).
+"""Capture of stats.ncaa.org's team, coach, player, ranking, report and NET/RPI pages (everything outside a contest).
 
 Each page is one gzipped HTML file whose place on disk follows from its site path, so the files are the
 resume state. The paths come from pages already stored: a school's ``org_id`` and its season-stats page from its
 schedule page, a season's reports and national lists from its rankings page, the team sheets from the NET/RPI
-report, the coaches from the school's history, and the other stat categories from the season-stats page.
+report, the coaches from the school's history, and the other stat categories from the season-stats page. Players
+come from the stored rosters: a player has another id every season, and one page shows the whole career.
 
 Left out, checked on real pages 2026-12-22: ``ranking_summary`` and the trend charts repeat the national lists,
 ``team_game_highs`` has headings but no values, and ``conf_game_highs`` follows from the box scores.
@@ -17,11 +18,13 @@ import os
 import random
 import re
 import zlib
-from collections.abc import Callable, Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from functools import partial
 from html import unescape
 from pathlib import Path
 from typing import Any
+
+import polars as pl
 
 from ._storage import page_lock, publish, staged_file
 from .capture import (
@@ -38,7 +41,15 @@ from .seasons import ncaa_season_divisions
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["capture_pages", "empty_pages", "page_file", "season_page_paths", "stored_page", "team_page_paths"]
+__all__ = [
+    "capture_pages",
+    "empty_pages",
+    "page_file",
+    "player_page_paths",
+    "season_page_paths",
+    "stored_page",
+    "team_page_paths",
+]
 
 #: What a whole page of each kind holds, checked on real pages 2026-12-21; ``|`` separates markers that must all be
 #: there, or with a ``!`` must not. A page must show what was asked for: the site answers a season
@@ -68,6 +79,9 @@ _MARKERS = tuple(
             r"teams/(\d+)/season_to_date_stats\?year_stat_category_id=(\d+)",
             r'id="stat_grid"|selected="selected" value="\1"|name="year_stat_category_id" value="\2"',
         ),
+        # The list of the team's players has the one shown selected. The career table is what the page is for, and its
+        # links keep the same career from being fetched again.
+        (r"players/(\d+)", r'id="player_id"|selected="selected" value="\1"|id="career_totals_\1_player"'),
         (r"reports/\w+\?id=\d+", 'align="center" id="stat_grid">'),
         # Games' scoreboards, see .games: a date outside the season gets the nearest day inside it instead.
         (r"season_divisions/(\d+)/scoreboards", r'selected="selected" value="\1"|minDate: '),
@@ -102,6 +116,8 @@ _TEAM_RE = re.compile(r"/teams/(\d+)[\"']")
 _NO_STATS_RE = re.compile(r"teams/\d+/season_to_date_stats")
 _SCOREBOARD = " application contests/livestream_scoreboards "
 _COACH_RE = re.compile(r"/people/(\d+)")
+#: A season of a player page's career table: the id the player had that year, at any school.
+_CAREER_RE = re.compile(r'<a href="/(players/\d+)">\d{4}-\d\d</a>')
 #: A schedule page's season list: the school's team id in each season it played.
 _SEASON_RE = re.compile(r'<option (?:selected="selected" )?value="(\d+)">(\d{4})-\d\d<')
 #: The categories a season-stats page links to; the one it shows itself is ``nav-link active``.
@@ -233,6 +249,62 @@ def team_page_paths(
     return list(dict.fromkeys([*schools, *coaches, *rankings, *lists, *stats, *_linked(out, stats, _CATEGORY_RE)]))
 
 
+def player_page_paths(out: str | Path, players: Mapping[str, int]) -> list[str]:
+    """The player pages to fetch next: one a career, the newest season first; call it again after a capture.
+
+    A player has another id every season, and any of them shows the whole career. So a season's players are named
+    only once the newer seasons are stored, without those whose career is on one of their pages. A few pages left of
+    a season (under ten, or 1%) do not hold up the older ones: they may be pages the site never serves. The careers
+    of those few can be fetched twice, by the id left over and by an older one.
+
+    A page is stored as it was on the day of its capture. An active player's has the season then in progress as well,
+    with the statistics up to that day.
+
+    ponytail: reads every stored page of the seasons done so far on each call, about 1 ms each.
+
+    Args:
+        out: The directory pages are stored under.
+        players: Each player page and its academic year, see :func:`_roster_players`.
+
+    Returns:
+        Site paths that are not stored yet; none once every career is.
+
+    Raises:
+        ValueError: A path is no player page's, e.g. from a damaged roster; nothing was read.
+
+    Example:
+        Quick start::
+
+            from sportsdataverse.scrape.ncaa.pages import player_page_paths
+            player_page_paths("mbb", {"players/9323683": 2026, "players/9040723": 2025})
+
+    See Also:
+        :func:`capture_pages`: Fetches and stores them.
+    """
+    seasons: dict[int, list[str]] = {}
+    for path, year in players.items():
+        _marker(path)  # an id with "../" in it would name a file outside *out*
+        seasons.setdefault(year, []).append(path)
+    left: list[str] = []
+    known: set[str] = set()  # the ids of every career stored so far
+    for year in sorted(seasons, reverse=True):
+        missing = []
+        for path in seasons[year]:
+            if path in known:
+                continue
+            page = stored_page(out, path)
+            if page is None:
+                missing.append(path)
+            else:  # one page at a time: a football season's are gigabytes together
+                table = page.partition('id="career_totals_')[2].partition("</table>")[0]
+                known.update(_CAREER_RE.findall(table))
+        missing = [path for path in missing if path not in known]
+        left += missing
+        if len(missing) >= max(_OUTAGE, len(seasons[year]) // 100):
+            break
+    return [path for path in left if path not in known]  # an older season's page may have brought the career since
+
+
 def _list_pages(rankings_html: str) -> list[str]:
     """The national lists a rankings page links to, as of the final statistics: some pages open on an earlier date."""
     paths = _LIST_RE.findall(unescape(rankings_html))
@@ -270,6 +342,27 @@ def _schedule_links(schedule_html: str | Path, sport: str) -> tuple[list[str], d
             orgs |= schools
             stats |= {f"teams/{team}/season_to_date_stats": int(year) + 1 for team, year in _SEASON_RE.findall(html)}
     return sorted(orgs, key=int), stats
+
+
+def _roster_players(rosters: str | Path, years: Iterable[int], teams: Iterable[str]) -> dict[str, int]:
+    """Each player page and its academic year, from the stored rosters ``{year}.parquet`` of *teams* (their ids).
+
+    Only players with a game that season: a career is reached through any season with one, and nobody has seen what
+    the site shows for the others (a quarter of the football rosters).
+    """
+    players: dict[str, int] = {}
+    for year in years:
+        file = Path(rosters) / f"{year}.parquet"
+        if not file.exists():  # skipping it would report the season as done
+            raise SystemExit(f"no roster file {file}")
+        roster = pl.read_parquet(file)
+        games = pl.col("games_played" if "games_played" in roster.columns else "gp").cast(pl.Float64)
+        ours = pl.col("team_id").cast(pl.Utf8).is_in(list(teams))
+        ids = roster.filter(ours & (games > 0))["player_id"].cast(pl.Utf8).drop_nulls().unique(maintain_order=True)
+        if ids.is_empty():
+            raise SystemExit(f"no players of the sport's teams in {file}")
+        players |= {f"players/{player}": year for player in ids}
+    return players
 
 
 def empty_pages(paths: Iterable[str], *, out: str | Path) -> Iterator[str]:
@@ -408,14 +501,16 @@ def _store(file: Path, html: str) -> bool:
 def _main(argv: list[str] | None = None) -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Capture team, coach, ranking, report and NET/RPI pages.")
+    parser = argparse.ArgumentParser(description="Capture team, coach, player, ranking, report and NET/RPI pages.")
     parser.add_argument("--sport", choices=sorted(_DIVISIONS), required=True)
     parser.add_argument(
         "--set",
-        choices=("reports", "teams"),
+        choices=("reports", "teams", "players"),
         default="reports",
-        help="reports: history, coaches summary, reports, NET/RPI. teams: season stats, national lists, coaches.",
+        help="reports: history, coaches summary, reports, NET/RPI. teams: season stats, national lists, coaches. "
+        "players: one page a career, for the players on --rosters with a game.",
     )
+    parser.add_argument("--rosters", help="With --set players: directory of the stored rosters, {year}.parquet.")
     parser.add_argument("--out", required=True, help="Directory to store under, e.g. <repo>/mbb.")
     parser.add_argument("--schedule-html", required=True, help="Stored team schedule pages, to read team links from.")
     parser.add_argument("--years", required=True, help="Finished academic years by ending year, e.g. 2010-2026.")
@@ -432,11 +527,18 @@ def _main(argv: list[str] | None = None) -> None:
     years = range(int(first), int(last or first) + 1)
     if _in_progress(years[-1]):
         parser.error(f"--years: {years[-1]} is not finished")
+    if args.set == "players" and not args.rosters:
+        parser.error("--set players needs --rosters")
     orgs, stats = _schedule_links(args.schedule_html, args.sport)
     if not orgs:
         raise SystemExit(f"no {args.sport} schools found under {args.schedule_html}")
 
+    if args.set == "players":
+        players = _roster_players(args.rosters, years, [path.split("/")[1] for path in stats])
+
     def todo() -> list[str]:
+        if args.set == "players":
+            return player_page_paths(args.out, players)
         if args.set == "teams":
             paths = team_page_paths(args.out, args.sport, years, orgs, stats)
         else:
