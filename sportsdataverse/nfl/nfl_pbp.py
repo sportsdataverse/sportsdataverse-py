@@ -1813,7 +1813,7 @@ def _aborted_snap_carrier() -> pl.Expr:
     J.Myers FUMBLES") the carry is Fields's.
     """
     return (
-        pl.when((pl.col("rush") == True) & pl.col("text").str.contains(_NFL_CENTER_FUMBLE_RE))  # noqa: E712
+        pl.when((pl.col("rush") == True) & pl.col("text").str.contains(_NFL_CENTER_FUMBLE_RE))
         .then(pl.col("text").str.extract(_NFL_CENTER_FUMBLE_RE, 1))
         .when(
             (pl.col("rush") == True)  # noqa: E712
@@ -5436,8 +5436,8 @@ class NFLPlayProcess(object):
                     "Fumble Return Touchdown",
                 ],
             )
-            & (pl.col("pass") == True)  # noqa: E712
-            & (ruling.str.contains("(?i)sacked") == False)  # noqa: E712
+            & (pl.col("pass") == True)
+            & (ruling.str.contains("(?i)sacked") == False)
         ).fill_null(False)
         play_df = (
             play_df.with_columns(
@@ -5482,7 +5482,7 @@ class NFLPlayProcess(object):
                 .then(True)
                 # The passer can fumble, pick the ball up and throw it away: "J.Love to CHI 33 for -5 yards. FUMBLES,
                 # and recovers at CHI 33. J.Love pass incomplete deep left." (4017729814853)
-                .when(fumble_typed_pass & (ruling.str.contains(r"\bINTERCEPTED\b|\bpass incomplete\b") == False))  # noqa: E712
+                .when(fumble_typed_pass & (ruling.str.contains(r"\bINTERCEPTED\b|\bpass incomplete\b") == False))
                 .then(True)
                 .when(
                     (pl.col("type.text") == "Pass")
@@ -6641,7 +6641,7 @@ class NFLPlayProcess(object):
         # that stands counts: an overturned fumble ("... ball out of bounds at BLT 44. ... REVERSED. W.McGahee right end
         # to IND 32 for 16 yards") moves nothing.
         ruling = _play_text(pl.col("text"))
-        ruling = pl.when(pl.col("completion") == True).then(_from_the_throw(ruling)).otherwise(ruling)  # noqa: E712
+        ruling = pl.when(pl.col("completion") == True).then(_from_the_throw(ruling)).otherwise(ruling)
         # The same yard number on the other half of the field is a slip of ESPN's, not a ball that went that far.
         down_abbr = ruling.str.extract(_NFL_TACKLE_SPOT_RE, 1)
         down_line = ruling.str.extract(_NFL_TACKLE_SPOT_RE, 2).cast(pl.Int32, strict=False)
@@ -6663,8 +6663,8 @@ class NFLPlayProcess(object):
         rec_y100 = _spot_y100(_NFL_RECOVERY_SPOT_RE)
         rec_credit = (pl.col("start.yardsToEndzone") - rec_y100).cast(pl.Int32)
         lost_or_teammate = (
-            (pl.col("fumble_vec") == True)  # noqa: E712
-            .and_(ruling.str.contains(r"(?s)and recovers|(?:Lateral|Pass back) to .*FUMBLES") == False)  # noqa: E712
+            (pl.col("fumble_vec") == True)
+            .and_(ruling.str.contains(r"(?s)and recovers|(?:Lateral|Pass back) to .*FUMBLES") == False)
             .and_(rec_y100.is_not_null())
         )
 
@@ -6675,16 +6675,16 @@ class NFLPlayProcess(object):
             return (pl.col("start.yardsToEndzone") - _spot_y100(pattern)).cast(pl.Int32)
 
         # a declined foul, or the defense's marked off after the play, leaves the gain as it was
-        flag_moves_nothing = (pl.col("penalty_flag") == False).or_(  # noqa: E712
-            ((pl.col("penalty_declined") == True) | (pl.col("penalty_side") == "def"))  # noqa: E712
+        flag_moves_nothing = (pl.col("penalty_flag") == False).or_(
+            ((pl.col("penalty_declined") == True) | (pl.col("penalty_side") == "def"))
             .and_(ruling.str.contains(r"(?i)\bno play\b") == False)
             .fill_null(False)
         )
         one_fumble = (
-            (pl.col("fumble_vec") == True)  # noqa: E712
+            (pl.col("fumble_vec") == True)
             .and_(ruling.str.count_matches("FUMBLES") == 1)
             .and_(flag_moves_nothing)
-            .and_(ruling.str.contains(r"Lateral to|Pass back to|Handoff to|Aborted") == False)  # noqa: E712
+            .and_(ruling.str.contains(r"Lateral to|Pass back to|Handoff to|Aborted") == False)
         )
         picked_up_his_snap = ruling.str.contains("and recovers") | (
             ruling.str.extract(_NFL_CENTER_FUMBLE_RE, 1)
@@ -6701,26 +6701,26 @@ class NFLPlayProcess(object):
             # up and runs past the line ("and recovers at MIA 14. T.Tagovailoa to MIA 22"): he keeps the net gain.
             # The box treats a snap the center is charged with the same way (277 of the 300 it can settle, 2008-26, and
             # many of the rest differ on another of his runs).
-            yds_rushed=pl.when((pl.col("rush") == True) & ruling.str.contains(_NFL_ABORTED_SNAP_RE))  # noqa: E712
+            yds_rushed=pl.when((pl.col("rush") == True) & ruling.str.contains(_NFL_ABORTED_SNAP_RE))
             .then(
-                pl.when(picked_up_his_snap & (snap_gain > 0) & (ruling.str.contains("SAFETY") == False))  # noqa: E712
+                pl.when(picked_up_his_snap & (snap_gain > 0) & (ruling.str.contains("SAFETY") == False))
                 .then(snap_gain)
                 .otherwise(pl.lit(0, pl.Int32))
             )
-            .when(lost_or_teammate.and_(pl.col("rush") == True).and_(pl.col("yds_rushed").is_not_null()))  # noqa: E712
+            .when(lost_or_teammate.and_(pl.col("rush") == True).and_(pl.col("yds_rushed").is_not_null()))
             .then(pl.min_horizontal(rec_credit, pl.col("yds_rushed").clip(lower_bound=0)))
-            .when((pl.col("rush") == True).and_(own_credit.is_not_null()))  # noqa: E712
+            .when((pl.col("rush") == True).and_(own_credit.is_not_null()))
             .then(own_credit)
-            .when((pl.col("rush") == True).and_(out_credit < pl.col("yds_rushed")))  # noqa: E712
+            .when((pl.col("rush") == True).and_(out_credit < pl.col("yds_rushed")))
             .then(out_credit)
             .otherwise(pl.col("yds_rushed")),
             yds_receiving=pl.when(
-                lost_or_teammate.and_(pl.col("completion") == True).and_(pl.col("yds_receiving").is_not_null()),  # noqa: E712
+                lost_or_teammate.and_(pl.col("completion") == True).and_(pl.col("yds_receiving").is_not_null()),
             )
             .then(pl.min_horizontal(rec_credit, pl.col("yds_receiving").clip(lower_bound=0)))
-            .when((pl.col("completion") == True).and_(own_credit.is_not_null()))  # noqa: E712
+            .when((pl.col("completion") == True).and_(own_credit.is_not_null()))
             .then(own_credit)
-            .when((pl.col("completion") == True).and_(out_credit < pl.col("yds_receiving")))  # noqa: E712
+            .when((pl.col("completion") == True).and_(out_credit < pl.col("yds_receiving")))
             .then(out_credit)
             .otherwise(pl.col("yds_receiving")),
             # lateral after a catch: the row's yds_receiving stays the passer's
