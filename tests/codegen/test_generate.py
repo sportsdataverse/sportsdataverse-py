@@ -512,7 +512,11 @@ def test_league_import_failure_raises_unless_the_package_is_absent(monkeypatch):
     monkeypatch.setattr(importlib, "import_module", _failing_import(absent))
     assert generate._import_league_package("nba") is None
     assert generate.reserved_names("nba") == set()
-    for exc in (SyntaxError("invalid syntax"), ModuleNotFoundError("No module named 'curl_cffi'", name="curl_cffi")):
+    for exc in (
+        SyntaxError("invalid syntax"),
+        ModuleNotFoundError("No module named 'curl_cffi'", name="curl_cffi"),
+        ModuleNotFoundError("No module named 'sportsdataverse.nba.nba_stats'", name="sportsdataverse.nba.nba_stats"),
+    ):
         monkeypatch.setattr(importlib, "import_module", _failing_import(exc))
         with pytest.raises(type(exc)):
             generate.reserved_names("nba")

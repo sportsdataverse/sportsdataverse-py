@@ -148,7 +148,7 @@ def espn_nfl_calendar(
 
             cal_pd = espn_nfl_calendar(season=2024, return_as_pandas=True)
     """
-    if ondays is not None:
+    if ondays:
         full_schedule = __ondays_nfl_calendar(season, **kwargs)
     else:
         url = "http://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"

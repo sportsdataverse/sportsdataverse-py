@@ -1089,10 +1089,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    stale = _stale_vs_render("_check_live_", rendered, live)'
+  snippet: '    stale = _stale_vs_render("live", rendered, live)'
   mutant: |2-
         return []
-        stale = _stale_vs_render("_check_live_", rendered, live)
+        stale = _stale_vs_render("live", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and live"
   expected: kill
   note: the ledger gate's own mutation (making _live_stale return [] unconditionally)
@@ -1101,10 +1101,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_flat_", rendered, live)'
+  snippet: '    return _stale_vs_render("flat", rendered, live)'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_flat_", rendered, live)
+        return _stale_vs_render("flat", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and flat"
   expected: kill
 
@@ -1112,10 +1112,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_parsed_", rendered, {name: LIVE / "parsed" / name for name in rendered})'
+  snippet: '    return _stale_vs_render("parsed", rendered, {name: LIVE / "parsed" / name for name in rendered})'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_parsed_", rendered, {name: LIVE / "parsed" / name for name in rendered})
+        return _stale_vs_render("parsed", rendered, {name: LIVE / "parsed" / name for name in rendered})
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and parsed"
   expected: kill
 
@@ -1123,10 +1123,10 @@
   group: codegen-gates
   finding: A-M1
   file: tools/codegen/generate.py
-  snippet: '    return _stale_vs_render("_check_loaders_", rendered, live)'
+  snippet: '    return _stale_vs_render("loaders", rendered, live)'
   mutant: |2-
         return []
-        return _stale_vs_render("_check_loaders_", rendered, live)
+        return _stale_vs_render("loaders", rendered, live)
   test: tests/codegen/test_check.py -k "red_path_stale_gate_lists and loaders"
   expected: kill
 
@@ -4003,6 +4003,7 @@
   test: tests/nfl/test_nfl_cache.py -k skips_a_locked_key_named_entry
   expected: kill
   note: R899-16, clear_cache promises a fresh fetch; a locked entry breaks that, so it warns
+
 # --- R896-11: redaction linearity is a size ratio, not a wall-clock budget -----------------------------
 - id: redact-pair-separator-quadratic
   group: codegen-runtime

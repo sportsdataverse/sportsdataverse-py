@@ -5167,9 +5167,7 @@ def enrich_nfl_pbp(
             RuntimeWarning,
             stacklevel=2,
         )
-        raw = raw.with_columns(
-            [pl.lit(None, dtype=pl.Float64).alias(c) for c in ("xpass", "pass_oe") if c not in raw.columns]
-        )
+        raw = raw.with_columns([pl.lit(None, dtype=pl.Float64).alias(c) for c in ("xpass", "pass_oe")])
 
     # 6. xYAC — faithful nflfastR add_xyac (single multinomial xyac_model.ubj +
     # the EP-rescored derivation). When the model file is present this populates

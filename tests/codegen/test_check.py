@@ -232,20 +232,17 @@ _ORPHANS = {
 }
 
 
-def _red(gate: str) -> bool:
-    return bool(_GATES[gate][0]())
-
-
 @pytest.mark.parametrize("gate", sorted(_ORPHANS))
-@pytest.mark.xfail(
-    strict=True, raises=AssertionError, reason="A-L3: only _docs_stale reports an orphaned generated module; task 3.9"
-)
 def test_red_path_stale_gate_reports_an_orphaned_generated_module(in_tree, gate):
     orphan, model = (in_tree / p for p in _ORPHANS[gate])
     try:
         orphan.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(model, orphan)
-        assert _red(gate)
+        assert _GATES[gate][0]() == [str(orphan.relative_to(in_tree))]
+        assert orphan.read_bytes() == model.read_bytes()
+        # A hand-written module at the retired path is the maintainer's to keep.
+        orphan.write_bytes((in_tree / "sportsdataverse" / "nba" / "nba_crosswalk.py").read_bytes())
+        assert str(orphan.relative_to(in_tree)) not in generate._orphaned_modules(gate, set())
     finally:
         orphan.unlink(missing_ok=True)
 

@@ -831,6 +831,19 @@ def _nba_team_crosswalk(monkeypatch: pytest.MonkeyPatch, transport: Any) -> pl.D
     return nba_crosswalk.nba_team_crosswalk(season=2024, fox=pl.DataFrame(), transport=transport)
 
 
+def test_nba_crosswalk_fetches_the_espn_directory_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """One captured ESPN response must supply both the ESPN rows and the Stats join."""
+    from sportsdataverse.nba import nba_crosswalk
+    from tests.test_espn_teams_family import _body, _serve
+
+    calls = _serve(monkeypatch, _body("nba"))
+    transport = _nba_stats_transport(_real("leaguestandingsv3_2023_24.json"), _real("leaguegamelog_team_2023_24.json"))
+    monkeypatch.setattr("sportsdataverse.nba.nba_stats_runtime._curl_transport", transport)
+    out = nba_crosswalk.nba_team_crosswalk(season=2024, fox=pl.DataFrame())
+    assert len(calls) == 1
+    assert out.filter(pl.col("espn_team_id") == 13)["nba_team_id"].item() == "1610612747"
+
+
 def test_nba_team_crosswalk_joins_the_real_stats_captures(monkeypatch: pytest.MonkeyPatch) -> None:
     """Healthy path; an ESPN team with no Stats match stays graceful (``unmatched``)."""
     out = _nba_team_crosswalk(

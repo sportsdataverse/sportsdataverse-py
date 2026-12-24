@@ -162,7 +162,7 @@ def espn_cfb_calendar(
             * `cfbfastR <https://cfbfastR.sportsdataverse.org>`_ -- R sister package for CFB schedules
     """
 
-    if ondays is not None:
+    if ondays:
         full_schedule = __ondays_cfb_calendar(season, **kwargs)
 
     else:
