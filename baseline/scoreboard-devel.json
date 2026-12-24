@@ -33,7 +33,7 @@
       "label": "Modules over 1,500 lines"
     },
     "mypy_checked_files": {
-      "value": 1242,
+      "value": 1243,
       "better": "higher",
       "label": "Entries in the mypy file list (all packages)"
     },
@@ -113,7 +113,7 @@
       "label": "Functions with over 50 statements (ruff PLR0915)"
     },
     "mypy_handwritten_files": {
-      "value": 1197,
+      "value": 1198,
       "better": "higher",
       "label": "Hand-written modules in the mypy list"
     }
@@ -648,6 +648,7 @@
       "sportsdataverse/cfb/_season_type.py",
       "sportsdataverse/cfb/_team_codes.py",
       "sportsdataverse/cfb/_wp_derivation.py",
+      "sportsdataverse/cfb/_yardage.py",
       "sportsdataverse/cfb/cbs_pbp/__init__.py",
       "sportsdataverse/cfb/cbs_pbp/game_id.py",
       "sportsdataverse/cfb/cbs_pbp/participants.py",

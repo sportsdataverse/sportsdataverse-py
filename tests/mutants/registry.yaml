@@ -6471,7 +6471,7 @@
 - id: cfb-rushed-for-one-yard-singular
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: '.then(_gain_text.str.extract(r"(?i)for (-?\d+) yards?\b").cast(pl.Int32))'
   mutant: '.then(_gain_text.str.extract(r"(?i)for (-?\d+) yards\b").cast(pl.Int32))'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and 242972641"
@@ -6481,7 +6481,7 @@
 - id: cfb-rush-for-loss-without-a
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: 'str.contains("(?i)rush for (?:a )?loss of")'
   mutant: 'str.contains("(?i)rush for a loss of")'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and 252532751"
@@ -6491,7 +6491,7 @@
 - id: cfb-yard-rush-needs-its-number
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: 'str.contains(r"(?i)\d+ Yard Rush")'
   mutant: 'str.contains(r"(?i)Yard Rush")'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and 303102638101"
@@ -6501,7 +6501,7 @@
 - id: cfb-run-for-needs-its-number
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: 'str.contains(r"(?i)run for -?\d")'
   mutant: 'str.contains(r"(?i)run for")'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and 400756970"
@@ -6511,7 +6511,7 @@
 - id: cfb-directional-rush-gain-on-flagged-or-fumbled
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: '_gain_text.str.contains(r"(?i)\b(?:rush|run)\b[^,]*? for -?\d+ yards?\b")'
   mutant: '_gain_text.str.contains(r"(?i)\bNEVER_A_RUSH\b")'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and (303102638009 or 313090025162)"
@@ -6521,7 +6521,7 @@
 - id: cfb-directional-rush-loss-on-flagged-or-fumbled
   group: cfb-rush-yardage-forms
   finding: EX-1.2-a
-  file: sportsdataverse/cfb/cfb_pbp.py
+  file: sportsdataverse/cfb/_yardage.py
   snippet: '_gain_text.str.contains(r"(?i)\b(?:rush|run)\b[^,]*? for (?:a )?loss of \d")'
   mutant: '_gain_text.str.contains(r"(?i)\bNEVER_A_RUSH_LOSS\b")'
   test: tests/cfb/test_cfb_whole_game_oracle.py -k "stated_rush and 282782655"
@@ -15774,9 +15774,9 @@
 - id: cfb-fumble-return-after-fumble
   group: cfb-0245
   finding: ACC-2026-0245
-  file: sportsdataverse/cfb/cfb_pbp.py
-  snippet: '                .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
-  mutant: '                .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
+  file: sportsdataverse/cfb/_yardage.py
+  snippet: '            .then(_signed_yards(pl.col("text").str.extract(r"(?is)fumbl.*?return(?:ed)?\s+for (.+)")))'
+  mutant: '            .then(_signed_yards(pl.col("text").str.extract(r"(?i)return(?:ed)?\s+for (.+)")))'
   test: tests/cfb/test_cfb_turnover_scorer.py
   expected: kill
   note: >-
