@@ -677,6 +677,11 @@ load_nba_stats_pbp_v3(seasons=2025)
 ## load_nba_stats_player_boxscores
 
 Release: [nba_stats_player_boxscores](https://github.com/sportsdataverse/sportsdataverse-data/releases/tag/nba_stats_player_boxscores) · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_stats_player_boxscores/player_boxscores_{season + 1}.parquet`
+
+:::caution[Coverage]
+Regular season, playoffs, play-in and NBA Cup final only: no preseason or All-Star games.
+:::
+
 ### Returns {#load_nba_stats_player_boxscores-returns}
 
 | col_name | type | description |

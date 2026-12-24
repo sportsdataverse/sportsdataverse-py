@@ -168,9 +168,9 @@ Pipeline: scrape / raw → enrich → release asset → `load_*()`
 | [load_nba_schedule_crosswalk](loaders/other.md#load_nba_schedule_crosswalk) | Release: nba_crosswalk · asset … |
 | [load_nba_current_impact](loaders/other.md#load_nba_current_impact) | Release: nba_current_impact · asset … |
 | [load_nba_shot_value](loaders/other.md#load_nba_shot_value) | Release: nba_shot_value · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_value_{season}.parquet` |
-| [load_nba_shot_xfg](loaders/other.md#load_nba_shot_xfg) | Release: nba_shot_value · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet` |
-| [load_nba_tracking_value](loaders/other.md#load_nba_tracking_value) | Release: nba_tracking_value · asset … |
-| [load_nba_playtype](loaders/other.md#load_nba_playtype) | Release: nba_playtype · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_playtype/nba_playtype_{season}.parquet` |
-| [load_nba_groups](loaders/other.md#load_nba_groups) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_groups.parquet` |
-| [load_nba_group_seasons](loaders/other.md#load_nba_group_seasons) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_seasons.parquet` |
-| [load_nba_group_aliases](loaders/other.md#load_nba_group_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_aliases.parquet` |
+| [load_nba_shot_xfg](loaders/other-2.md#load_nba_shot_xfg) | Release: nba_shot_value · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_shot_value/nba_shot_xfg_{season}.parquet` |
+| [load_nba_tracking_value](loaders/other-2.md#load_nba_tracking_value) | Release: nba_tracking_value · asset … |
+| [load_nba_playtype](loaders/other-2.md#load_nba_playtype) | Release: nba_playtype · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_playtype/nba_playtype_{season}.parquet` |
+| [load_nba_groups](loaders/other-2.md#load_nba_groups) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_groups.parquet` |
+| [load_nba_group_seasons](loaders/other-2.md#load_nba_group_seasons) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_seasons.parquet` |
+| [load_nba_group_aliases](loaders/other-2.md#load_nba_group_aliases) | Release: nba_groups · asset `https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nba_groups/nba_group_aliases.parquet` |

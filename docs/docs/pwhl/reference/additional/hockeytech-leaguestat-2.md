@@ -585,7 +585,7 @@ Guards on PWHL shift-chart coverage (see the module docstring).
 
 **Returns**
 
-Same schema as `nhl_skater_war`: `player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. A zero-row frame with this schema (+ a `cli_warn`) when PWHL shift coverage is insufficient.
+Same schema as `nhl_skater_war`: `player_id:Int64, ev_off:Float64, ev_def:Float64, pp:Float64, pk:Float64, pens:Float64, faceoffs:Float64, gar:Float64, war:Float64`. The feed never names who drew a penalty, so `pens` only takes away and the league's `war` adds up to less than zero (about -13 wins in 2024-25): compare players with one another, not with zero. A zero-row frame with this schema (+ a `cli_warn`) when PWHL shift coverage is insufficient.
 
 No returns table is published for this function: no capture: since #846 it runs on the published PWHL pbp and shift releases (tested on five real 2025 games) and returns the same schema as its NHL engine, which has no capture of its own.
 

@@ -18,7 +18,7 @@ import polars as pl
 TEAM_TIMEOUT_TYPES = ["RegularTimeOut", "ShortTimeOut", "Full Timeout", "Short Timeout", "No Timeout", "Reset Timeout"]
 
 # A free-throw play type: NBA / WNBA "Free Throw 1 of 2", MBB / WBB "MadeFreeThrow".
-FREE_THROW = r"(?i)free ?throw"
+FREE_THROW = r"(?i)free[ _]?throw"
 
 
 def pickcenter_odds(
@@ -134,7 +134,7 @@ def hoopr_coordinates(df: pl.DataFrame, home_team_id: int | None) -> pl.DataFram
     is not flipped (R's ``case_when`` reads ``NA == id`` as false).
 
     One deliberate divergence from R: a free throw is any ``type.text`` matching
-    ``(?i)free ?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
+    ``(?i)free[ _]?throw``. From 2014 through 2026 ESPN types every MBB / WBB free throw, made or
     missed, "MadeFreeThrow"; R's case-sensitive ``str_detect(., "Free Throw")`` never matches
     it, so those published free throws keep ESPN's coordinates (the earlier "Free Throw 1 of 1"
     types were pinned). Here they sit on the line like NBA / WNBA's (owner ruling R844-3) in the
@@ -331,10 +331,10 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
     Appends the release's added columns (:func:`enrich_release_pbp`: athlete names, labeled actor
     roles, ``shot_distance`` and the descriptor flags), adds ``play_id`` (an Int64 copy of
     the play ``id``, right after it, as ``load_<lg>_pbp`` derives it) and puts the columns in the
-    release's order, so the frame stacks with ``load_<lg>_pbp`` output. An empty ``pbp`` (no
+    release's order, so the frame stacks with ``load_<lg>_pbp`` output (``how="diagonal"``: a game
+    lacks the columns its season does not use). An empty ``pbp`` (no
     play-by-play, or 10 or fewer plays) is the release's zero-row frame, columns and dtypes included,
-    plus any columns the empty ``pbp`` carries (the ``order_repairs`` order columns, or the ``v3_placement``
-    order and v3 columns, after ``score_source``).
+    plus any columns the release does not have (``shot_value``, and what the empty ``pbp`` carries).
 
     Args:
         pbp: ``helper_<lg>_play_by_play`` output for one game.
@@ -353,16 +353,5 @@ def release_frame(pbp: pl.DataFrame, final: dict[str, Any], loader: str) -> pl.D
         out = empty.with_columns([pl.lit(None, dtype=pbp.schema[c]).alias(c) for c in pbp.columns])
     else:
         out = _with_play_id(enrich_release_pbp(pbp, final))
-        order = list(SCHEMAS[f"loader_schemas:{loader}"])
-        out = out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])
-    return out.select(_order_columns_after_score_source(out.columns))
-
-
-def _order_columns_after_score_source(columns: list[str]) -> list[str]:
-    """``columns`` with the order (and v3 placement) columns, if any, moved to just after ``score_source``."""
-    from sportsdataverse.basketball.espn_v3_placement import PLACEMENT_COLUMNS
-
-    moved = [c for c in PLACEMENT_COLUMNS if c in columns]
-    rest = [c for c in columns if c not in moved]
-    at = rest.index("score_source") + 1 if "score_source" in rest else len(rest)
-    return [*rest[:at], *moved, *rest[at:]]
+    order = list(SCHEMAS[f"loader_schemas:{loader}"])
+    return out.select([c for c in order if c in out.columns] + [c for c in out.columns if c not in order])

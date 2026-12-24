@@ -361,7 +361,7 @@ def _score_and_order(
     a repair would have moved a row, else ``"espn_array"``. The rebuild's outcome does not depend on row
     order (its check is the final), so it is read from the array-order pass.
     """
-    out = _repair_running_score(_null_unavailable_line(df), competitors)
+    out = _repair_running_score(_fill_free_throw_value(_null_unavailable_line(df)), competitors)
     if v3_league is not None:
         return _place_built_game(out, v3_league)
     if not order_repairs:
@@ -372,7 +372,7 @@ def _score_and_order(
         df = repair_espn_pbp_order(df, games=[])
         if repair_espn_pbp_order(df)["order_repair"].is_not_null().any():
             df = df.with_columns(pl.lit(SOURCE_SCORES_KEPT).alias("order_source"))
-    out = _repair_running_score(_null_unavailable_line(df), competitors)
+    out = _repair_running_score(_fill_free_throw_value(_null_unavailable_line(df)), competitors)
     return out.select(pl.exclude(*ORDER_COLUMNS), *ORDER_COLUMNS)
 
 
@@ -453,6 +453,23 @@ def _null_unavailable_line(df: pl.DataFrame) -> pl.DataFrame:
     return df.with_columns(
         [pl.when(no_line).then(None).otherwise(pl.col(c)).alias(c) for c in _LINE_COLS if c in df.columns]
     )
+
+
+def _fill_free_throw_value(df: pl.DataFrame) -> pl.DataFrame:
+    """``score_value`` 1 on a made free throw ESPN shipped with ``scoreValue`` 0.
+
+    NBA and WNBA 2013-2019 feeds, part of WNBA 2012 and part of NBA 2020 do that on every such row, so summing
+    ``score_value`` over scoring plays missed every free throw. Same rule as :func:`scoring_points`.
+    """
+    if not {"scoring_play", "score_value", "type_text"}.issubset(df.columns):
+        return df
+    unset = (
+        (pl.col("scoring_play") == True)  # noqa: E712
+        & (pl.col("score_value").fill_null(0) == 0)
+        & pl.col("type_text").str.contains(r"(?i)free[ _]?throw")
+    )
+    value = pl.when(unset).then(1).otherwise(pl.col("score_value"))
+    return df.with_columns(value.cast(df.schema["score_value"]).alias("score_value"))
 
 
 def _repair_running_score(df: pl.DataFrame, competitors: list[dict[str, Any]]) -> pl.DataFrame:

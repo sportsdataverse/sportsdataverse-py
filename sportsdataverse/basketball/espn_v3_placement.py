@@ -148,11 +148,13 @@ def _ft_class(text: pl.Expr) -> pl.Expr:
     (a clear-path trip included: WNBA 2016 ESPN does not label one), ``ft`` when the text names no n of m.
 
     ESPN writes ``Free Throw - 1 of 2`` (``Free Throw 1 of 2`` in WNBA 2016), ``Free Throw - Flagrant 1 of 2``,
-    ``Free Throw - Technical``; v3 ``Free Throw 1 of 2``, ``Free Throw Flagrant 1 of 2``, ``Free Throw Technical``
+    ``Free Throw - Technical``, ``Free_Throw_Clear_Path_1_of_2`` (WNBA 2013-2018); v3 ``Free Throw 1 of 2``, ``Free Throw Flagrant 1 of 2``, ``Free Throw Technical``
     (in NBA 2013, 2015 and 2026 and WNBA 2016, 2020 and 2025).
     """
     text = text.fill_null("")
-    n_of_m = pl.concat_str(text.str.extract(r"(\d+) of \d+", 1), text.str.extract(r"\d+ of (\d+)", 1), separator=":")
+    n_of_m = pl.concat_str(
+        text.str.extract(r"(\d+)[ _]of[ _]\d+", 1), text.str.extract(r"\d+[ _]of[ _](\d+)", 1), separator=":"
+    )
     trip = pl.when(text.str.contains(r"(?i)flagrant")).then(pl.lit("ft:flagrant:")).otherwise(pl.lit("ft:"))
     return (
         pl.when(text.str.contains(r"(?i)technical"))
@@ -172,7 +174,7 @@ def _espn_class(df: pl.DataFrame) -> pl.Expr:
     """Each ESPN row's event class (first match wins), on the vocabulary of :data:`_V3_CLASS` (a free throw's
     from :func:`_ft_class`)."""
     tt = _col(df, "type_text", pl.String()).fill_null("")
-    out = pl.when(tt.str.contains(r"(?i)free ?throw")).then(_ft_class(tt))
+    out = pl.when(tt.str.contains(r"(?i)free[ _]?throw")).then(_ft_class(tt))
     out = out.when(tt.str.contains(r"(?i)rebound")).then(pl.lit("reb"))
     out = out.when(_col(df, "scoring_play", pl.Boolean()) == True).then(pl.lit("fgm"))
     out = out.when(_col(df, "shooting_play", pl.Boolean()) == True).then(pl.lit("miss"))

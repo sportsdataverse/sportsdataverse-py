@@ -236,6 +236,13 @@ _RUNNER_CASES = [
         ["Verlin, Nate"],
         0,
     ),
+    # the same row without its RBI, which would give the run back by itself
+    (
+        "Ryan, Tyler doubled down the lf line Hayes, Carter advanced to third Verlin, Nate Verlin, Nate.",
+        1,
+        ["Verlin, Nate"],
+        0,
+    ),
     (
         "Williams doubled down the rf line, 2 RBI; Hanson advanced to third; Chatfield scored; Atkinson Atkinson, unearned.",
         2,
@@ -396,6 +403,11 @@ def test_runner_led_row_and_out_after_advance() -> None:
     ).to_dicts()
     assert (lead["play_type"], lead["runners_advanced"]) == ("wild_pitch", ["Fogel, A.->second", "Kaler, K.->third"])
     assert (thrown_out["play_type"], thrown_out["outs_on_play"]) == ("double", 1)
+    # the lead runner's own run counts too (contest 2396369's clause, as a row of its own)
+    home = decompose_college_baseball_plays(
+        [{"description": "KEETER, Nathan advanced to home on a fielder's choice."}]
+    ).row(0, named=True)
+    assert (home["runs_scored"], home["scoring_runners"]) == (1, ["KEETER, Nathan"])
 
 
 def test_repeated_given_name_inside_a_batter_name_does_not_split_the_clause() -> None:
