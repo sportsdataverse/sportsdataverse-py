@@ -270,8 +270,8 @@ def test_a_moved_clubs_old_code_is_that_club(code, home, away, side):
     assert _nfl_side_of_abbrev(code, home, away) == side
 
 
-def test_a_moved_clubs_spot_is_on_its_own_half():
-    """231214024 (2003): NFL.com files the Chargers as LAC and writes "SD 35", which read as the Packers' 35."""
+def _moved_club_play(text: str, type_id: str, kind: str) -> dict:
+    """One run by a club filed as LAC whose text says SD; ``{spot}`` is where the snap was, on its own side."""
     summary = json.loads(gzip.decompress(GAME.read_bytes()))
     row = next(
         p
@@ -283,13 +283,41 @@ def test_a_moved_clubs_spot_is_on_its_own_half():
     for team in summary["header"]["competitions"][0]["competitors"]:
         if str(team["team"]["id"]) == offense:
             team["team"]["abbreviation"] = "LAC"
-    row["type"], row["statYardage"] = {**row["type"], "id": "9", "text": "Fumble Recovery (Own)"}, 0
-    row["text"] = (
-        f"L. Tomlinson up the middle to SD {spot} for no gain. FUMBLES, and recovers at SD {spot}. "
-        f"L. Tomlinson to SD {spot} for no gain (K.Gbaja-Biamila, N.Diggs)."
-    )
+    row["type"], row["statYardage"] = {**row["type"], "id": type_id, "text": kind}, 0
+    row["text"] = text.format(spot=spot, foul=spot + 2, end=spot + 6)
     proc = NFLPlayProcess(gameId=401772921)
     proc.espn_nfl_pbp(summary=summary)
     proc.run_processing_pipeline()
-    play = next(p for p in proc.plays_json if p["text"] == row["text"])
+    return next(p for p in proc.plays_json if p["text"] == row["text"])
+
+
+def test_a_moved_clubs_spot_is_on_its_own_half():
+    """231214024 (2003): NFL.com files the Chargers as LAC and writes "SD 35", which read as the Packers' 35."""
+    play = _moved_club_play(
+        "L. Tomlinson up the middle to SD {spot} for no gain. FUMBLES, and recovers at SD {spot}. "
+        "L. Tomlinson to SD {spot} for no gain (K.Gbaja-Biamila, N.Diggs).",
+        "9",
+        "Fumble Recovery (Own)",
+    )
     assert (play["rush"], play["yds_rushed"]) == (True, 0)
+
+
+def test_a_moved_clubs_foul_is_marked_off_on_its_own_half():
+    play = _moved_club_play(
+        "L.Tomlinson left end to SD {end} for 6 yards (N.Diggs).PENALTY on SD-B.Leber, Offensive Holding, 10 yards, "
+        "enforced at SD {foul}.",
+        "5",
+        "Rush",
+    )
+    assert play["yds_rushed"] == 2
+
+
+def test_a_moved_club_is_credited_with_its_recovery():
+    """231102008 (2003): "RECOVERED by OAK-N.Asomugha" gave no club, so Detroit's lost fumble was no turnover."""
+    play = _moved_club_play(
+        "L.Tomlinson left end to SD {end} for 6 yards (N.Diggs). FUMBLES (N.Diggs), recovered by SD-B.Leber at SD {end}.",
+        "9",
+        "Fumble Recovery (Own)",
+    )
+    assert play["recovery_team"] is not None
+    assert play["recovery_team"] == play["start.pos_team.id"]

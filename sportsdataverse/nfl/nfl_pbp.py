@@ -601,6 +601,12 @@ def _nfl_parse_recovery_abbrevs(text: str | None) -> list[str]:
     return [_nfl_norm_abbr(m) for m in _NFL_RECOVERY_RE.findall(text or "")]
 
 
+def _nfl_parse_recovery_sides(row: _TextRow) -> list[_Side | None]:
+    """The side that recovered, per ``RECOVERED by`` clause, with a moved club's old code read as that club."""
+    codes = _nfl_parse_recovery_abbrevs(row["_clean_text"])
+    return [_nfl_side_of_abbrev(code, row["homeTeamAbbrev"], row["awayTeamAbbrev"]) for code in codes]
+
+
 def _appended_score_order(rows: list[dict]) -> dict[int, int]:
     """Restore a first-half score or defensive PAT with a postgame id to its drive.
 
@@ -6687,6 +6693,7 @@ class NFLPlayProcess(object):
         return _add_attribution_cols(
             play_df,
             parse_recovery_abbrevs=_nfl_parse_recovery_abbrevs,
+            parse_recovery_sides=_nfl_parse_recovery_sides,
             parse_penalty_team_side=_nfl_parse_penalty_team_side,
             parse_penalty_spot=_nfl_parse_penalty_spot,
             trust_text_side=True,
