@@ -36,8 +36,8 @@ constants therefore shows up there, not only in the card.
 
 [Issue #633](https://github.com/sportsdataverse/sportsdataverse-py/issues/633) measured the first snap
 of a possession. The runtime test selects the first eligible row for each game, period and possession
-order before filtering for ties. This fixture stores order only, so the cohort differs from the older
-team-keyed report with 38 starts. All 1,391 rows use the drive formula here, including 12 shootout
+order before filtering for ties. The older team-keyed report used a different vintage
+of the play data. All 1,391 rows use the drive formula here, including 12 shootout
 rows, as in the card evaluation. These are reused evaluation data, not a fresh holdout.
 
 | Second team level | Snaps | Predicted | Won | Gap |
@@ -51,3 +51,38 @@ The opening-snap residual remains open. The separate all-snap test retains its t
 The current runtime scores Brier 0.20841 and log loss 0.60022 on these rows. The card records the
 earlier labels. Its bounded fit chose 0.0603 inside (0, 0.49). Forced tries are exercised separately
 in `test_cfb_wp_overtime_forced_try.py`. No refit follows from this comparison.
+
+Reconcile the two vintages and evaluate a later season with
+`python -m tools.validation.cfb_overtime_cohorts`. The original #626 source,
+fixture and `wp_ot_reach.card.json` at `408a21e9cbb` produced
+`opening_626.csv`. To reproduce it, call that revision's `ot_live_wp(*ot_inputs(f))`
+on its `overtime_2022_2025.parquet`, sort by game and play number, keep the first
+eligible row per game, period and side, then keep tied second possessions.
+Within each decided game, grouping by `won` identifies the side and independently
+recovers the same starts as grouping by `ot_second`. No outcome enters a prediction.
+
+The original sample has 38 starts (29 wins, predicted 0.88292). It shares 37
+game-periods with the current 41, four with changed play numbers. On the earliest
+eligible second snap, game 401404065 now trails by seven. Games 401525831 and
+401525905 previously lacked possession order, 401634106 changed sides and
+401643724's opening margin changed from −7 to zero. All five changes occur in OT1.
+
+`overtime_2026.parquet` comes from `tools.fit_cfb_wp_overtime.load_states` on the
+[producer snapshot](https://github.com/sportsdataverse/cfbfastR-cfb-data/tree/124782b99736/cfb)
+with `range(2026, 2027)` and the fitter's period, field position and distance
+filters. Retain the same columns as the 2022–25 fixture except the unused booster
+output and add `start.pos_team.id` for a direct side check. There are 471 eligible
+snaps in 38 final games as of this snapshot. No new model was fit.
+
+| Tied second starts | Starts | Games | Wins | Predicted minus observed | 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original 2022–25 | 38 | 36 | 29 | +0.11976 | −0.00667 to +0.25640 |
+| Current 2022–25 | 41 | 39 | 31 | +0.10409 | −0.01724 to +0.23563 |
+| Separate 2026 snapshot | 6 | 6 | 5 | −0.01607 | −0.17220 to +0.26324 |
+
+Intervals use 10,000 game-cluster bootstrap draws with seed 633. The 2026 starts
+all begin at the 25 in OT1. They do not test the 17 inside-the-25 starts, three
+forced-try periods or two shootout-period starts from 2022–25. One 2026 start
+is level despite a prior score. Keep the weights and all regulation checks intact.
+A replacement needs independent support for an improvement and no regression
+on the fourth-quarter sample.
