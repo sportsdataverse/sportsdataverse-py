@@ -5763,7 +5763,7 @@ requires-dist = [
     { name = "tqdm", specifier = ">=4.50.0" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
     { name = "urllib3", specifier = ">=2.8.0" },
-    { name = "xgboost", specifier = ">=2.0.0" },
+    { name = "xgboost", specifier = ">=3.1.0" },
 ]
 provides-extras = ["tests", "pdf", "soccer", "nflpro", "models", "pff", "sdvplot", "sportypy", "mcp", "all"]
 

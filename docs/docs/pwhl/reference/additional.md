@@ -24,12 +24,15 @@ generated API-endpoint wrappers (those have their own reference pages).
 
 | Function | Summary |
 |---|---|
+| [pwhl_arena_adjusted_shots](additional/hockeytech-leaguestat.md#pwhl_arena_adjusted_shots) | PWHL shot locations with each arena's recording habit taken out -- shim over `nhl_arena_adjusted_shots`. |
 | [pwhl_game_corsi](additional/hockeytech-leaguestat.md#pwhl_game_corsi) | Player-level on-ice Corsi and Fenwick for a single PWHL game. |
 | [pwhl_game_info](additional/hockeytech-leaguestat.md#pwhl_game_info) | PWHL single-game metadata from the `statviewfeed` `gameSummary` view. |
 | [pwhl_game_shifts](additional/hockeytech-leaguestat.md#pwhl_game_shifts) | Parsed shift stints for a single PWHL game. |
 | [pwhl_game_summary](additional/hockeytech-leaguestat.md#pwhl_game_summary) | PWHL game summary — dict of frames (game/goals/penalties/shots_by_period/three_stars). |
+| [pwhl_goalie_games](additional/hockeytech-leaguestat.md#pwhl_goalie_games) | One row per PWHL goalie, game and situation -- shim over `nhl_goalie_games`. |
 | [pwhl_goalie_gsax](additional/hockeytech-leaguestat.md#pwhl_goalie_gsax) | ④ PWHL goalie GSAx -- shim over `nhl_goalie_gsax` with `league='pwhl'`. |
 | [pwhl_leaders](additional/hockeytech-leaguestat.md#pwhl_leaders) | PWHL statistical leaders for a given season. |
+| [pwhl_line_games](additional/hockeytech-leaguestat.md#pwhl_line_games) | PWHL forward trios and defence pairs at 5v5, per game -- shim over `nhl_line_games`. |
 | [pwhl_pbp](additional/hockeytech-leaguestat.md#pwhl_pbp) | PWHL play-by-play — one row per event, fully enriched. |
 | [pwhl_player_box](additional/hockeytech-leaguestat.md#pwhl_player_box) | PWHL player box score for a single game, skaters and goalies (fastRhockey `pwhl_player_box`). |
 | [pwhl_player_game_log](additional/hockeytech-leaguestat.md#pwhl_player_game_log) | PWHL player game-by-game log. |
@@ -39,17 +42,22 @@ generated API-endpoint wrappers (those have their own reference pages).
 | [pwhl_player_toi](additional/hockeytech-leaguestat.md#pwhl_player_toi) | Per-player time-on-ice totals for a single PWHL game. |
 | [pwhl_playoff_bracket](additional/hockeytech-leaguestat.md#pwhl_playoff_bracket) | PWHL playoff bracket for a given season. |
 | [pwhl_schedule](additional/hockeytech-leaguestat.md#pwhl_schedule) | PWHL schedule — one row per game of one season (matches fastRhockey `pwhl_schedule`). |
-| [pwhl_scorebar](additional/hockeytech-leaguestat.md#pwhl_scorebar) | PWHL live scorebar (today ± 3 days). |
-| [pwhl_skater_rapm](additional/hockeytech-leaguestat.md#pwhl_skater_rapm) | ② PWHL skater xG RAPM -- shim over `nhl_skater_rapm` with `league='pwhl'`. |
-| [pwhl_skater_war](additional/hockeytech-leaguestat.md#pwhl_skater_war) | ③ PWHL GAR/WAR composite -- shim over `nhl_skater_war` with `league='pwhl'`. |
-| [pwhl_special_teams_value](additional/hockeytech-leaguestat.md#pwhl_special_teams_value) | ⑥ PWHL special-teams value -- shim over `nhl_special_teams_value` with `league='pwhl'`. |
-| [pwhl_standings](additional/hockeytech-leaguestat.md#pwhl_standings) | PWHL standings — one row per team. |
+| [pwhl_scorebar](additional/hockeytech-leaguestat-2.md#pwhl_scorebar) | PWHL live scorebar (today ± 3 days). |
+| [pwhl_shooting_talent](additional/hockeytech-leaguestat-2.md#pwhl_shooting_talent) | the schema of `nhl_shooting_talent`, one row per shooter, best first. |
+| [pwhl_shot_shift_context](additional/hockeytech-leaguestat-2.md#pwhl_shot_shift_context) | How long both PWHL sides had been on the ice at each shot -- shim over `nhl_shot_shift_context`. |
+| [pwhl_shot_value](additional/hockeytech-leaguestat-2.md#pwhl_shot_value) | PWHL shot rows with danger, rebound, outcome, flurry and score-adjusted xG -- shim over `nhl_shot_value`. |
+| [pwhl_skater_games](additional/hockeytech-leaguestat-2.md#pwhl_skater_games) | One row per PWHL skater, game and situation -- shim over `nhl_skater_games`. |
+| [pwhl_skater_rapm](additional/hockeytech-leaguestat-2.md#pwhl_skater_rapm) | ② PWHL skater xG RAPM -- shim over `nhl_skater_rapm` with `league='pwhl'`. |
+| [pwhl_skater_war](additional/hockeytech-leaguestat-2.md#pwhl_skater_war) | ③ PWHL GAR/WAR composite -- shim over `nhl_skater_war` with `league='pwhl'`. |
+| [pwhl_special_teams_value](additional/hockeytech-leaguestat-2.md#pwhl_special_teams_value) | ⑥ PWHL special-teams value -- shim over `nhl_special_teams_value` with `league='pwhl'`. |
+| [pwhl_standings](additional/hockeytech-leaguestat-2.md#pwhl_standings) | PWHL standings — one row per team. |
 | [pwhl_stats](additional/hockeytech-leaguestat-2.md#pwhl_stats) | PWHL aggregate stats by season and position. |
 | [pwhl_streaks](additional/hockeytech-leaguestat-2.md#pwhl_streaks) | Current PWHL player/team streaks — **non-functional: no such upstream view**. |
-| [pwhl_team_roster](additional/hockeytech-leaguestat-2.md#pwhl_team_roster) | PWHL team roster for a given team + season. |
-| [pwhl_teams](additional/hockeytech-leaguestat-2.md#pwhl_teams) | PWHL teams for a given season. |
-| [pwhl_transactions](additional/hockeytech-leaguestat-2.md#pwhl_transactions) | PWHL roster transactions. |
-| [pwhl_unit_ratings](additional/hockeytech-leaguestat-2.md#pwhl_unit_ratings) | ⑤ PWHL line/pair ratings -- shim over `nhl_unit_ratings` with `league='pwhl'`. |
+| [pwhl_team_games](additional/hockeytech-leaguestat-3.md#pwhl_team_games) | One row per PWHL team, game and situation -- shim over `nhl_team_games`. |
+| [pwhl_team_roster](additional/hockeytech-leaguestat-3.md#pwhl_team_roster) | PWHL team roster for a given team + season. |
+| [pwhl_teams](additional/hockeytech-leaguestat-3.md#pwhl_teams) | PWHL teams for a given season. |
+| [pwhl_transactions](additional/hockeytech-leaguestat-3.md#pwhl_transactions) | PWHL roster transactions. |
+| [pwhl_unit_ratings](additional/hockeytech-leaguestat-3.md#pwhl_unit_ratings) | ⑤ PWHL line/pair ratings -- shim over `nhl_unit_ratings` with `league='pwhl'`. |
 
 ## Models and calculators
 
