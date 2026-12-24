@@ -1212,6 +1212,9 @@ categories:
       - sportsdataverse.cfb.cfb_player_war
       - sportsdataverse.nfl.nfl_line_grades
       - sportsdataverse.nhl.nhl_gsax
+      - sportsdataverse.nhl.nhl_on_ice
+      - sportsdataverse.nhl.nhl_shot_quality
+      - sportsdataverse.nhl.nhl_shot_value
       - sportsdataverse.mbb.mbb_shot_quality
       - sportsdataverse.mbb.mbb_shooter_talent
       - sportsdataverse.cfb.cfb_roster_talent

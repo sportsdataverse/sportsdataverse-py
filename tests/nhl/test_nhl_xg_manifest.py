@@ -166,3 +166,22 @@ def test_a_write_that_fails_mid_commit_keeps_the_previous_set(release, monkeypat
     assert {p.name: p.read_bytes() for p in release.dir.iterdir()} == before
     _offline(monkeypatch)
     assert ensure_xg_models() == release.dir
+
+
+def test_the_shot_quality_models_have_their_own_manifest(release):
+    """Both model generations share a release and a cache; loading one must never touch the other's files."""
+    from sportsdataverse.nhl import nhl_shot_quality as _  # noqa: F401  (loads the module)
+
+    shot_quality = sys.modules["sportsdataverse.nhl.nhl_shot_quality"]
+    with pytest.raises(NoDataError, match="xg_v2_meta.json"):
+        shot_quality.load_shot_quality_models()  # not on the release yet: absent, not a failed fetch
+    ensure_xg_models()
+    first = {p.name: p.read_bytes() for p in release.dir.iterdir()}
+    release.calls.clear()
+    files = {fn: b"v2 " + fn.encode() for fn in shot_quality._BOOSTERS}
+    manifest = {"xg_model_ps": 0.3, "version": "v2", "files": {fn: _sha(b) for fn, b in files.items()}}
+    release.served.update({**files, "xg_v2_meta.json": json.dumps(manifest).encode()})
+    nhl_xg._ensure_release_models(None, shot_quality._MANIFEST, shot_quality._BOOSTERS)
+    assert release.calls == ["xg_v2_meta.json", *shot_quality._BOOSTERS]
+    assert {p.name: p.read_bytes() for p in release.dir.iterdir() if p.name in first} == first
+    assert {p.name for p in release.dir.iterdir()} == {*first, *files, "xg_v2_meta.json"}

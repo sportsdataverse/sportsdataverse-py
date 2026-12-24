@@ -107,10 +107,10 @@ def test_unit_ratings_label_units_with_pwhl_teams(pbp, shifts):
 def test_special_teams_value_reads_feed_strength_on_every_stint(pbp, shifts):
     events, chart = adapt_pwhl_impact_inputs(pbp, shifts)
     stints = build_stints(chart, events)
-    # every second of the five games (3600 + 3900 + 3900 + 3600 + 3600; two went to 5-min OT) is in
-    # a stint -- build_stints closes each game one second past its last event -- and every stint
-    # carries the feed's strength
-    assert stints["duration"].sum() == 3600 + 3900 + 3900 + 3600 + 3600 + 5
+    # every second of the five games is in a stint and every stint carries the feed's strength. Game 106
+    # played a full 5-minute overtime; game 107 ended on a goal 19 seconds into one, scored with every
+    # shift on the ice left open. build_stints closes each game one second past its last event
+    assert stints["duration"].sum() == 3600 + 3900 + 3619 + 3600 + 3600 + 5
     assert stints.filter(pl.col("strength_state").is_null()).height == 0
 
     # xG level: pwhl_shot_xg on every on-net shot, all of it inside the stints (see module docstring)
@@ -152,8 +152,14 @@ def test_skater_war_faceoffs_and_penalties_match_the_feed(pbp, shifts):
     expected_ev_off = (pl.col("xg_rapm_off") - cfg.replacement_rapm()[0]) * pl.col("toi_minutes") / 60.0
     assert ev.filter((pl.col("ev_off") - expected_ev_off).abs() > 1e-9).is_empty()
 
+    # the home taker is player_id and the visiting one player_two_id; both are credited
+    draws = pbp.filter(pl.col("event") == "faceoff")
+    visiting = draws.with_columns(
+        player_id=pl.col("player_two_id"),
+        home_win=pl.when(pl.col("home_win") == "1").then(pl.lit("0")).otherwise(pl.lit("1")),
+    )
     fo = (
-        pbp.filter(pl.col("event") == "faceoff")
+        pl.concat([draws, visiting])
         .group_by("player_id")
         .agg(won=(pl.col("home_win") == "1").sum().cast(pl.Int64), total=pl.len().cast(pl.Int64))
     )

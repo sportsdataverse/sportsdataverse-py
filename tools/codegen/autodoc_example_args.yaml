@@ -748,6 +748,15 @@ nhl:
   nhl_goalie_gsax: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2025}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2025}}}  # 103 rows x 7 cols
   nhl_special_teams_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 572 rows x 5 cols
   nhl_unit_ratings: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2027}}, shifts: {$call: nhl.load_nhl_shifts, args: {seasons: 2027}}}  # 215 rows x 9 cols
+  nhl_shot_value: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}
+  nhl_shot_value_summary: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_shooting_talent: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_deserve_to_win: {shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_shot_features: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, players: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
+  nhl_shot_quality: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, players: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
+  nhl_skater_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}
+  nhl_skater_totals: {games: {$call: nhl.nhl_skater_games, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}}}}
+  nhl_line_games: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, shots: {$call: nhl.nhl_shot_value, args: {pbp: {$call: nhl.load_nhl_pbp_full, args: {seasons: 2026}}, xg_scored: true}}, positions: {$call: nhl.load_nhl_rosters, args: {seasons: 2026}}}
 
 # --- HockeyTech / PWHL (hand-written API wrappers) ---
 # game_id=2 is a completed 2025 PWHL regular-season game with shifts/TOI/Corsi/PBP data.
@@ -759,6 +768,10 @@ pwhl:
   load_pwhl_player_box: {seasons: 2025}
   load_pwhl_goalie_box: {seasons: 2025}
   pwhl_goalie_gsax: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_shot_value: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}
+  pwhl_shooting_talent: {shots: {$call: pwhl.pwhl_shot_value, args: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}}}}
+  pwhl_skater_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}}
+  pwhl_line_games: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2025}}, shifts: {$call: pwhl.load_pwhl_shifts, args: {seasons: 2025}}, positions: {$call: pwhl.load_pwhl_rosters, args: {seasons: 2025}}}
   pwhl_game_story: {pbp: {$call: pwhl.load_pwhl_pbp, args: {seasons: 2026}}, schedule: {$call: pwhl.load_pwhl_schedules, args: {seasons: 2026}}, skater_box: {$call: pwhl.load_pwhl_skater_boxscores, args: {seasons: 2026}}, xg_shots: {$call: pwhl.load_pwhl_xg_pbp, args: {seasons: 2026}}}  # dict of frames -> hand_authored
   pwhl_schedule: {season: 2025}
   pwhl_pbp: {game_id: 2}

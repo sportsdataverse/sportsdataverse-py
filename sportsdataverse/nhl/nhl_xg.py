@@ -103,18 +103,18 @@ def _sha256(path: Path) -> str | None:
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
 
 
-def _read_manifest(raw: bytes) -> dict:
-    """Parse a release manifest; raise ``ValueError`` unless it pins both boosters."""
+def _read_manifest(raw: bytes, name: str = _XG_MANIFEST, boosters: tuple[str, ...] = _XG_BOOSTERS) -> dict:
+    """Parse a release manifest; raise ``ValueError`` unless it pins every booster."""
     m = json.loads(raw)
     pins = m.get("files") if isinstance(m, dict) else None
     if not (
         isinstance(pins, dict)
         and "xg_model_ps" in m
-        and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in _XG_BOOSTERS)
+        and all(re.fullmatch(r"[0-9a-f]{64}", str(pins.get(fn, ""))) for fn in boosters)
     ):
         raise ValueError(
-            f"the nhl_xg_models release manifest {_XG_MANIFEST} is not in the expected format: "
-            f"it must carry xg_model_ps and a sha256 for each of {', '.join(_XG_BOOSTERS)}"
+            f"the nhl_xg_models release manifest {name} is not in the expected format: "
+            f"it must carry xg_model_ps and a sha256 for each of {', '.join(boosters)}"
         )
     return m
 
@@ -173,7 +173,8 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
         ValueError: neither the fetched nor the cached manifest pins both boosters.
         requests.RequestException: a booster that is missing or stale in the cache
             could not be downloaded (after the retries of ``download``).
-        NoDataError: a missing or stale booster is not on the release (404).
+        NoDataError: a missing or stale booster, or the manifest with no copy cached, is
+            not on the release (404).
 
     Example:
         Quick start::
@@ -181,11 +182,16 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
             from sportsdataverse.nhl.nhl_xg import ensure_xg_models
             d = ensure_xg_models()  # downloads on first use, re-checked every load
     """
+    return _ensure_release_models(model_dir, _XG_MANIFEST, _XG_BOOSTERS)
+
+
+def _ensure_release_models(model_dir: str | Path | None, manifest_name: str, boosters: tuple[str, ...]) -> Path:
+    """``ensure_xg_models`` for one manifest and the boosters it pins."""
     import requests
 
     if model_dir is not None:
         local = Path(model_dir)
-        if all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in _XG_BOOSTERS):
+        if all((local / fn).is_file() and (local / fn).stat().st_size > 0 for fn in boosters):
             return local
     d = booster_cache_dir(model_dir)
     d.mkdir(parents=True, exist_ok=True)
@@ -201,18 +207,20 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
         r.raise_for_status()  # download returns, rather than raises, a spent retryable status
         return r.content
 
-    cached = d / _XG_MANIFEST
+    cached = d / manifest_name
     raw: bytes | None
     try:
-        raw = get(_XG_MANIFEST)
-        manifest = _read_manifest(raw)
+        raw = get(manifest_name)
+        manifest = _read_manifest(raw, manifest_name, boosters)
     except (requests.RequestException, NoDataError, ValueError) as exc:
         if not cached.is_file():
+            if isinstance(exc, NoDataError):
+                raise NoDataError(f"the nhl_xg_models release has no {manifest_name}") from exc
             raise AssetFetchError(f"could not fetch the nhl_xg_models release manifest: {exc}") from exc
         raw = None
-        manifest = _read_manifest(cached.read_bytes())  # offline: the last manifest seen
+        manifest = _read_manifest(cached.read_bytes(), manifest_name, boosters)  # offline: the last manifest seen
     staged: dict[str, bytes] = {}
-    for fn in _XG_BOOSTERS:
+    for fn in boosters:
         pin = manifest["files"][fn]
         if _sha256(d / fn) == pin:
             continue
@@ -224,7 +232,7 @@ def ensure_xg_models(model_dir: str | Path | None = None) -> Path:
             )
         staged[fn] = data
     # Commit only a complete, verified set, the manifest last (see _commit_set).
-    _commit_set(d, staged | ({_XG_MANIFEST: raw} if raw is not None else {}))
+    _commit_set(d, staged | ({manifest_name: raw} if raw is not None else {}))
     return d
 
 

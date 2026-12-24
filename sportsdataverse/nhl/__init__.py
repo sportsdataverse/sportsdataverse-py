@@ -67,6 +67,9 @@ from sportsdataverse.nhl.nhl_player_impact_constants import (
     weighted_ridge,
 )
 from sportsdataverse.nhl.nhl_xg import *
+from sportsdataverse.nhl.nhl_shot_quality import *
+from sportsdataverse.nhl.nhl_shot_value import *
+from sportsdataverse.nhl.nhl_on_ice import *
 from sportsdataverse.nhl.nhl_gsax import *
 from sportsdataverse.nhl.nhl_rapm import *
 from sportsdataverse.nhl.nhl_unit_ratings import *

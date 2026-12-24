@@ -9,6 +9,10 @@ from sportsdataverse.pwhl.pwhl_loaders import *
 from sportsdataverse.pwhl.pwhl_loaders_extra import *
 from sportsdataverse.pwhl.pwhl_player_impact import (
     pwhl_goalie_gsax,
+    pwhl_line_games,
+    pwhl_shooting_talent,
+    pwhl_shot_value,
+    pwhl_skater_games,
     pwhl_skater_rapm,
     pwhl_skater_war,
     pwhl_special_teams_value,
@@ -68,6 +72,10 @@ __all__ = [
     "pwhl_unit_ratings",
     "pwhl_special_teams_value",
     "pwhl_skater_war",
+    "pwhl_shot_value",
+    "pwhl_shooting_talent",
+    "pwhl_skater_games",
+    "pwhl_line_games",
     "pwhl_prediction_constants",
     "LEAGUE_CONSTANTS",
     "LeagueConstants",

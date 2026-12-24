@@ -28,7 +28,7 @@ pip install sportsdataverse matplotlib
 | Box scores | [`load_pwhl_skater_box`](../pwhl/reference/loaders.md#load_pwhl_skater_boxscores), [`load_pwhl_goalie_box`](../pwhl/reference/loaders.md#load_pwhl_goalie_boxscores), [`load_pwhl_team_box`](../pwhl/reference/loaders.md#load_pwhl_team_boxscores) |
 | Every play | [`load_pwhl_pbp`](../pwhl/reference/loaders.md#load_pwhl_pbp), or [`load_pwhl_xg_pbp`](../pwhl/reference/loaders.md#load_pwhl_xg_pbp) with expected goals |
 | Goals and penalties, one row each | [`load_pwhl_scoring_summary`](../pwhl/reference/loaders.md#load_pwhl_scoring_summary), [`load_pwhl_penalty_summary`](../pwhl/reference/loaders.md#load_pwhl_penalty_summary) |
-| Today's standings and leaders | [`pwhl_standings`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_standings), [`pwhl_leaders`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_leaders) |
+| Today's standings and leaders | [`pwhl_standings`](../pwhl/reference/additional/hockeytech-leaguestat-2.md#pwhl_standings), [`pwhl_leaders`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_leaders) |
 | One player | [`pwhl_player_search`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_search), [`pwhl_player_stats`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_stats) |
 | Who was on the ice | [`load_pwhl_shifts`](../pwhl/reference/loaders.md#load_pwhl_shifts), [`pwhl_player_toi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_player_toi), [`pwhl_game_corsi`](../pwhl/reference/additional/hockeytech-leaguestat.md#pwhl_game_corsi) |
 

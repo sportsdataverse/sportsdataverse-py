@@ -375,10 +375,12 @@ from sportsdataverse.nhl import load_nhl_team_boxscore as load_nhl_team_boxscore
 from sportsdataverse.nhl import load_nhl_team_boxscores as load_nhl_team_boxscores  # noqa: F401
 from sportsdataverse.nhl import load_nhl_team_group_seasons as load_nhl_team_group_seasons  # noqa: F401
 from sportsdataverse.nhl import load_nhl_three_stars as load_nhl_three_stars  # noqa: F401
+from sportsdataverse.nhl import load_shot_quality_models as load_shot_quality_models  # noqa: F401
 from sportsdataverse.nhl import load_xg_models as load_xg_models  # noqa: F401
 from sportsdataverse.nhl import log_loss_score as log_loss_score  # noqa: F401
 from sportsdataverse.nhl import mae as mae  # noqa: F401
 from sportsdataverse.nhl import most_recent_nhl_season as most_recent_nhl_season  # noqa: F401
+from sportsdataverse.nhl import nhl_deserve_to_win as nhl_deserve_to_win  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_skating_value as nhl_edge_skating_value  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_team_skating_distance_detail as nhl_edge_team_skating_distance_detail  # noqa: F401
 from sportsdataverse.nhl import nhl_edge_team_skating_speed_detail as nhl_edge_team_skating_speed_detail  # noqa: F401
@@ -389,6 +391,7 @@ from sportsdataverse.nhl import nhl_game_total as nhl_game_total  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_gsax as nhl_goalie_gsax  # noqa: F401
 from sportsdataverse.nhl import nhl_goalie_saves as nhl_goalie_saves  # noqa: F401
 from sportsdataverse.nhl import nhl_in_game_win_prob as nhl_in_game_win_prob  # noqa: F401
+from sportsdataverse.nhl import nhl_line_games as nhl_line_games  # noqa: F401
 from sportsdataverse.nhl import nhl_microstat_pbp as nhl_microstat_pbp  # noqa: F401
 from sportsdataverse.nhl import nhl_pbp_disk as nhl_pbp_disk  # noqa: F401
 from sportsdataverse.nhl import nhl_penalty_value as nhl_penalty_value  # noqa: F401
@@ -401,7 +404,14 @@ from sportsdataverse.nhl import nhl_records_fastest_goals as nhl_records_fastest
 from sportsdataverse.nhl import nhl_records_fastest_goals_both_teams as nhl_records_fastest_goals_both_teams  # noqa: F401
 from sportsdataverse.nhl import nhl_records_games_played_streak_skaters as nhl_records_games_played_streak_skaters  # noqa: F401
 from sportsdataverse.nhl import nhl_score_distribution as nhl_score_distribution  # noqa: F401
+from sportsdataverse.nhl import nhl_shooting_talent as nhl_shooting_talent  # noqa: F401
+from sportsdataverse.nhl import nhl_shot_features as nhl_shot_features  # noqa: F401
+from sportsdataverse.nhl import nhl_shot_quality as nhl_shot_quality  # noqa: F401
+from sportsdataverse.nhl import nhl_shot_value as nhl_shot_value  # noqa: F401
+from sportsdataverse.nhl import nhl_shot_value_summary as nhl_shot_value_summary  # noqa: F401
+from sportsdataverse.nhl import nhl_skater_games as nhl_skater_games  # noqa: F401
 from sportsdataverse.nhl import nhl_skater_rapm as nhl_skater_rapm  # noqa: F401
+from sportsdataverse.nhl import nhl_skater_totals as nhl_skater_totals  # noqa: F401
 from sportsdataverse.nhl import nhl_skater_war as nhl_skater_war  # noqa: F401
 from sportsdataverse.nhl import nhl_special_teams_value as nhl_special_teams_value  # noqa: F401
 from sportsdataverse.nhl import nhl_stats_rest_component_season as nhl_stats_rest_component_season  # noqa: F401
@@ -674,6 +684,7 @@ __all__ = [
     "load_nhl_team_boxscores",
     "load_nhl_team_group_seasons",
     "load_nhl_three_stars",
+    "load_shot_quality_models",
     "load_xg_models",
     "log_loss_score",
     "mae",
@@ -684,6 +695,7 @@ __all__ = [
     "nhl_club_schedule_week",
     "nhl_club_stats",
     "nhl_club_stats_season",
+    "nhl_deserve_to_win",
     "nhl_draft_picks",
     "nhl_draft_picks_now",
     "nhl_draft_rankings",
@@ -734,6 +746,7 @@ __all__ = [
     "nhl_goalie_saves",
     "nhl_in_game_win_prob",
     "nhl_landing",
+    "nhl_line_games",
     "nhl_location",
     "nhl_microstat_pbp",
     "nhl_partner_game_odds",
@@ -807,8 +820,15 @@ __all__ = [
     "nhl_score",
     "nhl_score_distribution",
     "nhl_scoreboard",
+    "nhl_shooting_talent",
+    "nhl_shot_features",
+    "nhl_shot_quality",
+    "nhl_shot_value",
+    "nhl_shot_value_summary",
+    "nhl_skater_games",
     "nhl_skater_leaders",
     "nhl_skater_rapm",
+    "nhl_skater_totals",
     "nhl_skater_war",
     "nhl_smartlinks",
     "nhl_special_teams_value",
