@@ -46,7 +46,9 @@ columns:
 - description: Game minute of the event (1-based; 41+ in overtime).
   name: minute
   type: integer
-- description: Game clock at the play (mm:ss remaining in the period).
+- description: Clock exactly as the feed prints it. EuroCup up to 2014-15 freezes
+    its minute after the first period (10:ss), and up to 2015-16 a play on the exact
+    minute reads one minute too high. Use clock.
   name: markertime
   type: character
 - description: Running score of team A (= the home side, measured on one game) after
@@ -63,5 +65,13 @@ columns:
 - description: Play description.
   name: playinfo
   type: character
+- description: 'Time left in the period (mm:ss), with the minute read from minute.
+    Null where the feed gives no time: EP and EG rows, BP rows from 2015-16, and games
+    recorded without seconds (every game sampled up to 2010-11).'
+  name: clock
+  type: character
+- description: clock in seconds.
+  name: clock_seconds
+  type: integer
 kind: dataframe
 schema: game_pbp

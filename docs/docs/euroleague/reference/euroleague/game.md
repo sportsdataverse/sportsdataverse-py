@@ -200,11 +200,13 @@ Play-by-play of one game, one array per quarter (FirstQuarter ... ForthQuarter, 
 | `team` | String | Display name of the team on the play (null on administrative plays). |
 | `dorsal` | String | Jersey number as displayed. |
 | `minute` | Int64 | Game minute of the event (1-based; 41+ in overtime). |
-| `markertime` | String | Game clock at the play (mm:ss remaining in the period). |
+| `markertime` | String | Clock exactly as the feed prints it. EuroCup up to 2014-15 freezes its minute after the first period (10:ss), and up to 2015-16 a play on the exact minute reads one minute too high. Use clock. |
 | `points_a` | Int64 | Running score of team A (= the home side, measured on one game) after the event. |
 | `points_b` | Int64 | Running score of team B (= the away side, measured on one game) after the event. |
 | `comment` | String | Free-text annotation of the play. |
 | `playinfo` | String | Play description. |
+| `clock` | String | Time left in the period (mm:ss), with the minute read from minute. Null where the feed gives no time: EP and EG rows, BP rows from 2015-16, and games recorded without seconds (every game sampled up to 2010-11). |
+| `clock_seconds` | Int64 | clock in seconds. |
 
 **`return_parsed=False`** — the raw JSON `Dict` (`{}` when the live API answers its empty-body "no such game" sentinel, which the parser turns into a zero-row frame).
 

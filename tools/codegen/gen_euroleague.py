@@ -336,7 +336,11 @@ _LEAF: Dict[str, str] = {
     "numberofplay": "Sequence number of the play within the game.",
     "codeteam": "EuroLeague club code of the team on the play (Utf8 join key; blank on administrative plays).",
     "playtype": "Play type code (BP = begin period, 2FGM, 3FGA, FTM, AS = assist, TO, RV, CM, ...).",
-    "markertime": "Game clock at the play (mm:ss remaining in the period).",
+    "markertime": "Clock exactly as the feed prints it. EuroCup up to 2014-15 freezes its minute after the first period "
+    "(10:ss), and up to 2015-16 a play on the exact minute reads one minute too high. Use clock.",
+    "clock": "Time left in the period (mm:ss), with the minute read from minute. Null where the feed gives no time: "
+    "EP and EG rows, BP rows from 2015-16, and games recorded without seconds (every game sampled up to 2010-11).",
+    "clock_seconds": "clock in seconds.",
     "comment": "Free-text annotation of the play.",
     "playinfo": "Play description.",
     "row_type": "Row kind: player, team (team-only rebounds) or total (side totals).",
@@ -530,6 +534,16 @@ def _path_params(op: dict) -> List[Dict[str, Any]]:
     ]
 
 
+_CLOCK_NOTE = (
+    "Clock: use ``clock`` / ``clock_seconds``, not ``markertime``. EuroCup from 2007-08 to 2014-15 freezes the "
+    "minute of ``markertime`` after the first period, and both competitions from 2011-12 to 2015-16 print a play on "
+    "the exact minute one minute too high; both are repaired from ``minute`` and the order of the plays. Seconds were "
+    "never recorded in the games sampled from 2007-08 to 2010-11, nor in some later EuroCup games, so ``clock`` is "
+    "null there and only ``minute`` is known. The minutes in the 2011-12 to 2015-16 box scores carry the same error, "
+    "so time on court rebuilt from ``clock`` can differ from the box."
+)
+
+
 def _docstring(host: Optional[str]) -> Dict[str, Any]:
     """The family docstring block; the live-API routes also name their ``{}`` sentinel."""
     doc: Dict[str, Any] = {
@@ -605,6 +619,8 @@ def _endpoint_entry(spec: dict, path: str, op: dict) -> Dict[str, Any]:
         entry["host"] = host
         entry["docstring"] = _docstring(host)
         entry["docstring"]["see_also"] += _EXTRA_SEE_ALSO.get(short, [])
+        if short == "game_pbp":
+            entry["docstring"]["notes"] = [_CLOCK_NOTE]
     if pps:
         entry["path_params"] = pps
     if qps:

@@ -683,7 +683,7 @@ def parse_feb_game_info(raw: Any, *, return_as_pandas: bool = False, columns: Op
 
     Returns:
         One row. ``start_time`` is the tip-off in Spain local time (Europe/Madrid, no zone attached);
-        ``clock`` is ``FINAL`` once the game is over. ``status`` / ``status_text`` are null on 2020-21 games.
+        ``clock`` is ``FINAL`` once the game is over. ``status`` / ``status_text`` are null up to 2024-25.
         Scores are the final score when ``clock`` is ``FINAL``, else the live score. A body without a
         ``HEADER`` gives a zero-row frame with the documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
@@ -799,7 +799,7 @@ def parse_feb_player_box(raw: Any, *, return_as_pandas: bool = False, columns: O
         ``ro`` / ``rd`` / ``rt`` offensive, defensive and total rebounds, ``pllss`` plus/minus, ``val``
         the FEB efficiency rating. ``seconds_played`` is the provider's ``min`` (seconds, not minutes).
         ``player_id`` is the FEB person id (stable across seasons); ``shirt_number`` stays a string.
-        ``captain`` is null on 2020-21 games. A body without a box score gives a zero-row frame with the
+        ``captain`` is null up to 2024-25. A body without a box score gives a zero-row frame with the
         documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.
@@ -950,8 +950,8 @@ def parse_feb_pbp(raw: Any, *, return_as_pandas: bool = False, columns: Optional
         are filled on scoring plays only. ``x`` / ``y`` are percent of a horizontal full-court image
         (origin top-left) on shoot lines; teams change ends at half-time. ``log_param1`` ...
         ``log_param10`` are the provider's per-action parameters, only partly decoded (kept as strings).
-        2020-21 games are text only: ``action``, the ids, the parameters, the position and the log times
-        are null there. ``player_id`` is the FEB person id; ``license_id`` is the per-season license.
+        Games up to 2023-24 are text only: ``action``, the ids, the parameters and the position are null
+        there (the log times up to 2024-25). ``player_id`` is the FEB person id; ``license_id`` is the per-season license.
         A body without play-by-play gives a zero-row frame with the documented columns.
         Does not raise; an unusable body (not a dict, or without the block this parser reads) gives a
         zero-row frame with the documented columns.

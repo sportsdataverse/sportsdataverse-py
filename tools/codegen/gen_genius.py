@@ -53,6 +53,9 @@ NOTES = [
     "``genius_match_competition`` maps a game to its competition, and ``data.json`` itself names no date, "
     "competition or season. The hosted ORG can differ from the LiveStats ORG of ``/u/`` (NZNBL vs NZN). "
     "Match ids are one global sequence across every Genius customer.",
+    "Not every league can be listed. BSN (Puerto Rico), CBFFE (Czechia), LNBP (Mexico), NBL (Australia) and POL "
+    "(Poland) had no usable game list in October 2026, so a game needs a match id you already know. HKS (Croatia) "
+    "lists its games only when you pass a ``comp_id`` (49946 = 2026-27); ``genius_competitions`` fails for it.",
     "``data.json`` carries no global team or player id: ``tno`` (1 or 2) and ``pno`` are in-game numbers. Join "
     "players across games on name, team code and shirt number; global team ids come from the hosted schedule, the "
     "widget or ``genius_competition_games``. Only finished games are read.",
