@@ -109,7 +109,7 @@ Summary.
 | `team_id` | String | ESPN identifier of the team the row belongs to. |
 | `home_away` | String | Whether the team was the home or away side, as "home" or "away". |
 | `athlete` | String | Reference or identifier string for the athlete associated with this row in the box score. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
+| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `position` | String | Abbreviation of the athlete's playing position (e.g., "G" for a soccer goalkeeper, "WK" for a cricket wicketkeeper); "SUB" for soccer substitutes. |
 | `starter` | Boolean | True when the athlete was in the team's starting lineup for the match. |
 | `jersey` | String | Athlete's jersey number, stored as text. |
@@ -156,7 +156,7 @@ Summary.
 | `goal_position_y` | Float64 | Vertical position at which a shot crossed the goal frame; 0 when not recorded. |
 | `source_id` | String | ESPN identifier of the event's listed source, as text, paired with the label in `source_description`. |
 | `source_description` | String | ESPN's text label for the event's listed source, paired with `source_id`, such as SA.ENVOY. |
-| `athlete_id` | String | ESPN identifier of the athlete; null on soccer commentary rows, which carry only athlete_name. |
+| `athlete_id` | String | ESPN identifier of the athlete; null on a soccer commentary row that names no player or whose player's id ESPN does not give. |
 | `athlete_name` | String | Display name of the athlete. |
 | `athlete2_id` | String | ESPN id of the second player of the event. |
 | `athlete2_name` | String | Second player of the event. On a goal the player who assisted, on a substitution the player who went off. |
