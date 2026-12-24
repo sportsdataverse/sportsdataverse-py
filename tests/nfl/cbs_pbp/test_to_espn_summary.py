@@ -861,7 +861,9 @@ def test_a_two_point_try_rides_on_its_touchdown_and_is_no_play_of_its_own(text, 
 
 
 @pytest.mark.parametrize("drive", ["99", "0"], ids=["its own drive", "no drive"])
-def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive):
+@pytest.mark.parametrize("season", [2020, 2026])
+def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive, season):
+    """Row and subplay both name the catcher's club through 2021 and the passer's in 2026."""
     """401127863-style: CBS names the club that caught it, and no other play outvotes the row."""
     plays, _, scoreboard = _bodies(_load())
     ordered = sorted(plays, key=lambda p: int(p["id"]))
@@ -869,23 +871,27 @@ def test_a_drive_that_is_only_an_interception_belongs_to_the_passer(drive):
     snap = next(p for p in ordered if (p["subplays"]["subplay"] or [{}])[0].get("type") == "IncompletePass")
     passer = str(snap["team_in_possession"])
     other = next(c for c in clubs if c != passer)
+    named = other if season == 2020 else passer
+    row = {**CLE_JAX_ROW, "season": season}
     picked = json.loads(json.dumps(snap))
     picked.update(
         description="J.Flacco pass deep right INTERCEPTED by J.Bates at BLT 37. J.Bates to BLT 16 for 21 yards.",
         drive_id=drive,
-        team_in_possession=other,
+        team_in_possession=named,
     )
     picked["subplays"]["subplay"] = [
         {"type": "IncompletePass", "order": "1", "incomplete_pass": {"yards_to_endzone": "60", "yards_on_play": "0"}},
         {
             "type": "InterceptionReturn",
             "order": "2",
-            "interception_return": {"yards_to_endzone": "37", "yards_on_play": "21", "team_in_possession": other},
+            "interception_return": {"yards_to_endzone": "37", "yards_on_play": "21", "team_in_possession": named},
         },
     ]
-    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, CLE_JAX_ROW)
-    summary, _ = _cbs_nfl_to_espn_summary([picked if p is snap else p for p in ordered], None, scoreboard, CLE_JAX_ROW)
+    kept, _ = _cbs_nfl_to_espn_summary(ordered, None, scoreboard, row)
+    summary, _ = _cbs_nfl_to_espn_summary([picked if p is snap else p for p in ordered], None, scoreboard, row)
     assert _row(summary, snap["id"])["start"]["team"] == _row(kept, snap["id"])["start"]["team"]
+    end = _row(summary, snap["id"])["end"]["team"]
+    assert end != _row(kept, snap["id"])["start"]["team"]
 
 
 def test_a_snap_filed_in_the_drive_before_it_keeps_its_own_offense():

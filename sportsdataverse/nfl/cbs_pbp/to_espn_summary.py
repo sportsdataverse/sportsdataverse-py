@@ -369,21 +369,27 @@ def _other_team(cbs_team_id: str, home_cbs_id: str, away_cbs_id: str) -> str:
     return away_cbs_id if str(cbs_team_id) == str(home_cbs_id) else home_cbs_id
 
 
-def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str]) -> str:
+def _snapping_club(play: Mapping[str, Any], clubs: Sequence[str], season: Optional[int]) -> str:
     """The CBS team id that snapped the ball, from the row alone.
 
-    An interception's row names the club that caught the ball, so the snap belongs to the other one. Only an
-    interception that ended there counts: after a lateral or a fumble the passer's club can have the ball back.
+    Through 2021 an interception's row and its subplay both name the club that caught the ball, so the snap
+    belongs to the other one; in 2026 the two agree on the club that threw it (326 of 327 and 20 of 20 in the
+    sampled games). Only an interception that ended there counts: after a lateral or a fumble the passer's club
+    can have the ball back.
     """
     team = str(play.get("team_in_possession") or "")
     settled = [s for s in (play.get("subplays") or {}).get("subplay") or [] if s.get("type") != "Penalty"]
-    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
+    if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS and (season is None or season < 2022):
         if str(_subplay_body(settled[-1]).get("team_in_possession") or "") == team:
             return next((other for other in clubs if other != team), "")
     return team
 
 
-def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[Mapping[str, Any]]]) -> Dict[str, str]:
+def _drive_teams(
+    plays: Sequence[Mapping[str, Any]],
+    drives: Optional[Sequence[Mapping[str, Any]]],
+    season: Optional[int] = None,
+) -> Dict[str, str]:
     """CBS drive id -> the CBS team id that had the ball on that drive.
 
     The **drive** owns possession, not the play row: CBS's top-level ``team_in_possession`` is
@@ -404,7 +410,7 @@ def _drive_teams(plays: Sequence[Mapping[str, Any]], drives: Optional[Sequence[M
         if str(play.get("drive_id") or "0") == "0" or (types and types[0] in ("Kickoff", "Punt")):
             continue  # CBS numbers a row with no drive 0, and those rows are not one drive between them
         # A drive that is only an interception has no other play to outvote it.
-        team = _snapping_club(play, clubs)
+        team = _snapping_club(play, clubs, season)
         if team:
             votes.setdefault(str(play.get("drive_id") or ""), {}).setdefault(team, 0)
             votes[str(play.get("drive_id") or "")][team] += 1
@@ -899,7 +905,8 @@ def _cbs_nfl_to_espn_summary(
         ordered = [{**p, "id": 20 * number} for number, p in enumerate(ordered, 1)]
         notes.append("CBS play ids are too long to be GSIS play ids: plays numbered in order")
     receiver_framed = _receiver_framed(ordered)
-    drive_teams = _drive_teams(ordered, drives)
+    season = _int(idmap_row.get("season"), None)
+    drive_teams = _drive_teams(ordered, drives, season)
     #: Where the previous play of each drive left the ball, in the drive owner's frame --
     #: seeded with the drive's own stated start so its FIRST play has an expectation too.
     drive_spot: Dict[str, int] = {}
@@ -922,7 +929,7 @@ def _cbs_nfl_to_espn_summary(
         types = [str(s.get("type") or "") for s in subplays]
         text = _gsis_penalty_commas(_norm_text(play.get("description"), _TEXT_ABBR_FIXES))
         placeholders += 1 if _PLACEHOLDER_RE.search(text) else 0
-        offense = _snapping_club(play, (home_cbs_id, away_cbs_id))
+        offense = _snapping_club(play, (home_cbs_id, away_cbs_id), season)
         score_type = _score_type(play, types, text)
         if (types and types[0] in _PAT_SUBPLAYS) or _TWO_POINT_TRY_RE.search(text):
             # ESPN folds the try into its touchdown: one row, one text, one score step. The
@@ -971,6 +978,8 @@ def _cbs_nfl_to_espn_summary(
         # game and moved EP by up to 3.5 points on each.
         settled = [s for s, t in zip(subplays, types) if t != "Penalty"]
         final_team = str(_subplay_body(settled[-1]).get("team_in_possession") or offense) if settled else offense
+        if settled and settled[-1].get("type") in _INTERCEPTION_SUBPLAYS:
+            final_team = _other_team(offense, home_cbs_id, away_cbs_id)  # 2026 can still name the passer's club
         possession_changed = final_team != offense
         to_endzone = _int(_subplay_body(subplays[0]).get("yards_to_endzone"), None) if subplays else None
         own_abbrs = _text_abbrs(espn_team_of.get(offense, ""), abbrs.get(espn_team_of.get(offense, ""), ""))
@@ -1090,7 +1099,6 @@ def _cbs_nfl_to_espn_summary(
     drives_raw = [meta_by_id.get(key) or {"id": key} for key in grouped]
     if placeholders:
         notes.append(f"{placeholders} plays carry an unresolved jersey placeholder ([NN]); those name columns are null")
-    season = _int(idmap_row.get("season"), None)
     if season is not None and season < 2019:
         notes.append(
             f"season {season} < 2019: CBS play ids are sequential, not GSIS playIds; "
