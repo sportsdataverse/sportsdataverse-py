@@ -566,7 +566,7 @@ def _other_halves(items: list[dict], n: int) -> list[int]:
         if not 0 <= m < len(items):
             continue
         other_play, then = moment(m)
-        if not isinstance(then, (int, float)):
+        if other_play is None or not isinstance(then, (int, float)):
             continue
         if then != when and (other_play != play_id or abs(then - when) > 3):
             continue

@@ -560,6 +560,9 @@ def test_commentary_foul_takes_the_other_player_from_the_row_beside_it():
     assert _rows([(_FOUL, play), ("Ed Fo (Home) wins a free kick.", play)], _BOTH)[0][3] == "6"
     # no play joins these two rows
     assert [r[3] for r in _rows([(_FOUL, None), (_WON, None)], _BOTH)] == [None, None]
+    # a row without a play beside the pair does not make it unclear (mex.1 2013, event 366767)
+    rows = _rows([("Cy Di (Bodo/Glimt) wins a free kick.", None), (_FOUL, play), (_WON, play)], _BOTH)
+    assert [r[3] for r in rows] == [None, "7", "5"]
     # a foul play about two other people says nothing about who was fouled here
     assert _rows([(_FOUL, _play("foul", ("8", "Gu Ha"), ("6", "Cy Di")))], _BOTH) == [("foul", "1", "5", None)]
     twice = _play("foul", ("5", "Al Bo"), ("5", "Al Bo"))
