@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Fox Sports API"
 sidebar_label: "Fox Sports API"
-sidebar_position: 8
+sidebar_position: 9
 description: "NBA — additional Python functions — Fox Sports API — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Fox Sports API
@@ -419,6 +419,8 @@ df = fox_nba_odds("...")
 `fox_nba_pbp(game_id: 'Union[int, str]', *, return_parsed: 'bool' = True, return_as_pandas: 'bool' = False, **kwargs: 'Any') -> "Union[pl.DataFrame, 'pd.DataFrame', Dict[str, Any]]"`
 
 NBA play-by-play (one row per play; period-based).
+
+Fox has plays from 2017-18 on. In 2018-19 it files some fouls, blocks and steals under the other team.
 
 **Parameters**
 

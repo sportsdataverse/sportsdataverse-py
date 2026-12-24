@@ -1,7 +1,7 @@
 ---
 title: "NBA — additional Python functions — Models and calculators: second_chance–wp_variants"
 sidebar_label: "Models and calculators: second_chance–wp_variants"
-sidebar_position: 17
+sidebar_position: 18
 description: "NBA — additional Python functions — Models and calculators: second_chance–wp_variants — function reference in sdv-py, the SportsDataverse Python package."
 ---
 # NBA — additional Python functions — Models and calculators: second_chance–wp_variants

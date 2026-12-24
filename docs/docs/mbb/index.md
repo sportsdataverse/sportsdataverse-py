@@ -15,8 +15,9 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 | [stats.ncaa.org](#stats-ncaa-org) | `stats.ncaa.org` | 139 | none (Terms gate + rate rotation) |
 | [KenPom](#kenpom) | `kenpom.com` | 32 | subscription (KENPOM_EMAIL / KENPOM_PASSWORD) |
 | [Bart Torvik T-Rank](#bart-torvik-t-rank) | `barttorvik.com` | 6 | none |
+| [Yahoo Sports Shangrila](#yahoo-sports-shangrila) | `graphite-secure.sports.yahoo.com` | 1 | none |
 | [Fox Sports API](#fox-sports-api) | `api.foxsports.com` | 27 | none |
-| [Additional functions](reference/additional) | hand-written wrappers & helpers | 416 | — |
+| [Additional functions](reference/additional) | hand-written wrappers & helpers | 417 | — |
 
 ## ESPN {#espn}
 
@@ -54,6 +55,12 @@ description: "sdv-py Men's college basketball: endpoint references, dataset load
 |---|---:|
 | [Bart Torvik T-Rank (barttorvik.com)](reference/torvik) | 5 |
 | [Hand-written wrappers](reference/additional/bart-torvik-t-rank) | 1 |
+
+## Yahoo Sports Shangrila {#yahoo-sports-shangrila}
+
+| Reference | Functions |
+|---|---:|
+| [Hand-written wrappers](reference/additional/yahoo-sports-shangrila) | 1 |
 
 ## Fox Sports API {#fox-sports-api}
 

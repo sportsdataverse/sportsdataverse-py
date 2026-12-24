@@ -113,6 +113,7 @@ from sportsdataverse.mbb.mbb_lineup_stats import (
     lineup_to_team_report,
 )
 from sportsdataverse.mbb.mbb_loaders import *
+from sportsdataverse.mbb.mbb_yahoo_ext import *
 from sportsdataverse.mbb.mbb_loaders import (
     load_mbb_player_boxscore as load_mbb_player_boxscore,
     load_mbb_schedule as load_mbb_schedule,
@@ -814,6 +815,7 @@ from sportsdataverse.mbb import (
     mbb_teams,
     mbb_tournament_eligibility,
     mbb_win_prob,
+    mbb_yahoo_ext,
     torvik,
     torvik_parsers,
     torvik_runtime,
@@ -826,5 +828,6 @@ __all__ = [
     *mbb_espn_ext.__all__,
     *mbb_fox_ext.__all__,
     *mbb_loaders.__all__,
+    *mbb_yahoo_ext.__all__,
     *_HANDWRITTEN,
 ]
