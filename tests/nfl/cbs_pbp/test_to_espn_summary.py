@@ -1214,6 +1214,14 @@ def test_a_flag_listed_before_a_kick_return_leaves_the_return_yards():
     assert _stat_yardage([s["type"] for s in subplays], subplays, "406") == 27
 
 
+def test_a_ruling_restated_without_the_try_is_still_a_two_point_try():
+    from sportsdataverse.nfl.cbs_pbp.to_espn_summary import _OVERTURNED_TRY_RE, _point_after
+
+    text = "TWO-POINT CONVERSION ATTEMPT. A.Bell rushes left end. ATTEMPT FAILS. The play was overturned. ATTEMPT SUCCEEDS."
+    points, after = _point_after({}, _OVERTURNED_TRY_RE.split(text)[-1])
+    assert (points, after["text"]) == (2, "Two Point Conversion Good")
+
+
 def test_a_fumbled_kickoff_run_in_by_the_kicking_club_scores_for_it():
     """401547621, third quarter: CBS names Denver, who fumbled, on New England's recovery and touchdown."""
     plays, drives, scoreboard = _bodies(_load())

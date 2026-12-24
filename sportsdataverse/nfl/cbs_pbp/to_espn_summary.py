@@ -191,8 +191,10 @@ _PAT_SUBPLAYS = frozenset({"PointAfterTouchdown", "MissedPointAfterTouchdown"})
 #: A two-point try is a point-after row too, but CBS types it as the ``CompletePass`` or ``Rush``
 #: it was run as (even when the pass fell incomplete), so only the text says so.
 _TWO_POINT_TRY_RE = re.compile(r"(?i)^\s*(?:\([^)]*formation\)\s*)?TWO-POINT CONVERSION ATTEMPT\b")
-#: The first ruling on a try, up to the replay that overturned it, where a second ruling follows (401326383).
-_OVERTURNED_TRY_RE = re.compile(r"(?i)\bthe play was overturned\.\s*(?=.*\bATTEMPT (?:SUCCEEDS|FAILS))")
+#: The first ruling on a try, up to the replay that overturned it, where the whole try is stated again (401326383).
+_OVERTURNED_TRY_RE = re.compile(
+    r"(?i)\bthe play was overturned\.\s*(?=TWO-POINT CONVERSION ATTEMPT\b.*\bATTEMPT (?:SUCCEEDS|FAILS))"
+)
 _DEFENSIVE_TRY_RE = re.compile(r"(?i)\bDEFENSIVE TWO-POINT ATTEMPT\b")
 
 #: The processor reads ``{espn_event_id}{play id}`` as a 64-bit integer, so 18 digits always fit.
