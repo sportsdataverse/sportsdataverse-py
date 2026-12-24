@@ -1365,6 +1365,21 @@ def test_a_try_cbs_does_not_name_is_folded_into_its_touchdown(kind, text, made):
             0,
         ),
         (["IncompletePass"], [0], "J.Goff pass incomplete short right to A.St. Brown.", 0),
+        # a sack a replay took back
+        (
+            ["IncompletePass"],
+            [0],
+            "J.Goff sacked at DET 45 for -5 yards. The play was REVERSED. J.Goff pass incomplete short right.",
+            0,
+        ),
+        # the advance after a muff is no return (401030748003914)
+        (
+            ["Kickoff", "KickReturn", "FumbleReturn"],
+            [61, 0, -4],
+            "K.Fairbairn kicks 61 yards from HOU 35 to BUF 4. T.Jones MUFFS catch RECOVERED by HOU-L.Miller at BUF 9. "
+            "L.Miller to BUF 13 for -4 yards.",
+            0,
+        ),
         (
             ["Interception", "InterceptionReturn"],
             [0, 17],
@@ -1393,8 +1408,12 @@ def test_stat_yardage_is_what_espn_books(types, yards, text, expected):
     assert _stat_yardage(types, subplays, "1", text) == expected
 
 
-def _scored(description, types, clubs, **row):
-    """One made-up scoring row on the stored game's first run: its type, and the points (offense, defense)."""
+def _told(*rows):
+    """Made-up rows in place of the stored game from its first run on: the rows they give, and the points after each.
+
+    A row is ``(description, subplay types, their clubs, fields)``. ``{offense}`` and ``{defense}`` in a description
+    are the clubs' codes, and points are ``(offense, defense)``.
+    """
     plays, drives, scoreboard = _bodies(_load())
     ordered = sorted(plays, key=lambda p: int(p["id"]))
     at = next(i for i, p in enumerate(ordered) if p["subplays"]["subplay"][0]["type"] == "Rush")
@@ -1402,15 +1421,23 @@ def _scored(description, types, clubs, **row):
     offense = str(ordered[at]["team_in_possession"])
     club = {"offense": offense, "defense": away if offense == home else home}
     code = {"offense": "JAX" if offense == home else "CLE", "defense": "CLE" if offense == home else "JAX"}
-    body = {"yards_to_endzone": "42", "yards_on_play": "0"}
-    subplays = [{"type": t, "body": {**body, "team_in_possession": club[c]}} for t, c in zip(types, clubs)]
-    made = {**ordered[at], "description": description.format(**code), "score_on_play": "Yes"}
-    made = {**made, "subplays": {"subplay": subplays}, **row}
-    made.pop("score_type", None)
-    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], made], drives, scoreboard, CLE_JAX_ROW)
-    last = next(p for p in _rows(summary) if p["id"].endswith(str(made["id"])))
-    points = (last["homeScore"], last["awayScore"])
-    return last["type"]["text"], points if offense == home else points[::-1]
+    made = []
+    for n, (description, types, clubs, fields) in enumerate(rows):
+        body = {"yards_to_endzone": "42", "yards_on_play": "0"}
+        subplays = [{"type": t, "body": {**body, "team_in_possession": club[c]}} for t, c in zip(types, clubs)]
+        row = {**ordered[at], "id": str(int(ordered[at]["id"]) + 20 * n), "description": description.format(**code)}
+        made.append({**row, "score_on_play": "No", "subplays": {"subplay": subplays}, **fields})
+        made[-1].pop("score_type", None)
+    summary, _ = _cbs_nfl_to_espn_summary([*ordered[:at], *made], drives, scoreboard, CLE_JAX_ROW)
+    told = [r for r in _rows(summary) if any(r["id"].endswith(str(m["id"])) for m in made)]
+    points = [(r["homeScore"], r["awayScore"]) for r in told]
+    return told, points if offense == home else [p[::-1] for p in points]
+
+
+def _scored(description, types, clubs, **row):
+    """One scoring row: its type, and the points after it."""
+    told, points = _told((description, types, clubs, {"score_on_play": "Yes", **row}))
+    return told[-1]["type"]["text"], points[-1]
 
 
 def test_a_strip_sack_run_back_scores_for_the_club_that_recovered():
@@ -1443,6 +1470,8 @@ def test_grounding_in_the_end_zone_is_a_safety_cbs_does_not_mark():
         (["KickReturn"], "C.Santos kicks 64 yards from CHI 35 to GB 1. K.Hill to GB 24 for 23 yards.", "Kickoff"),
         (["PuntReturn", "Punt"], "C.Bojorquez punts 36 yards to CHI 9. J.Grant to CHI 20 for 11 yards.", "Punt"),
         (["Penalty", "Kickoff"], "J.Fox kicks 65 yards from DET 35 to end zone - Touchback.", "Kickoff"),
+        # 401547353662
+        (["Undefined", "Touchback"], "J.Fox kicks 65 yards from DET 35 to end zone - Touchback.", "Kickoff"),
         ([], "M.Prater 48 yard field goal is No Good Wide Left.", "Field Goal Missed"),
         # a told foul stays the penalty
         (["Penalty"], "PENALTY on NYG-J.Pugh, False Start, 5 yards, enforced at NYG 30 - No Play.", "Penalty"),
@@ -1454,3 +1483,99 @@ def test_a_row_listing_no_snap_reads_its_sentence(types, text, expected):
     from sportsdataverse.nfl.cbs_pbp.to_espn_summary import ESPN_PLAY_TYPES, _espn_type_id
 
     assert ESPN_PLAY_TYPES[_espn_type_id(types, None, False, text)][0] == expected
+
+
+TOUCHDOWN = ("T.Etienne left guard for 3 yards TOUCHDOWN.", ["Rush"], ["offense"], {"score_on_play": "Yes"})
+TRY = ("C.Little extra point is GOOD Center-R.Matiscik Holder-L.Cooke.", ["PointAfterTouchdown"], ["offense"], {})
+KICKOFF = ("C.Little kicks 65 yards from {offense} 35 to end zone Touchback.", ["Kickoff"], ["offense"], {})
+
+
+def test_a_foul_in_the_end_zone_is_the_fouling_clubs_safety():
+    """401873081002014: the defense fell on the ball, and the passer's club batted it."""
+    text = "C.Williams sacked at {offense} 2 for -9 yards. FUMBLES, RECOVERED by {defense}-B.Branch at {offense} 1. "
+    text += "PENALTY on {offense}-D.Wright, Illegal Bat, 0 yards, enforced in End Zone SAFETY."
+    assert _scored(text, ["Sack", "FumbleReturn"], ["offense", "defense"])[1] == (0, 2)
+
+
+@pytest.mark.parametrize("gave_up", ["offense", "defense"])
+def test_the_free_kick_says_whose_safety_it_was(gave_up):
+    """CBS can name the sacker's club on the sack (401772854004094)."""
+    sack = ("J.Browning sacked in End Zone for -7 yards SAFETY.", ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    kick = ("R.Rehkow kicks 60 yards from {%s} 20 to 50." % gave_up, ["Kickoff"], [gave_up], {})
+    assert _told(sack, kick)[1][0] == ((0, 2) if gave_up == "offense" else (2, 0))
+
+
+def test_a_safety_told_twice_counts_once():
+    """401547427: the ruling, then the play as the league corrected it."""
+    text = "G.Minshew sacked in End Zone for -7 yards SAFETY."
+    row = (text, ["Sack"], ["offense"], {"score_on_play": "Yes"})
+    told, points = _told(row, ("G.Minshew sacked ob in End Zone for -1 yards SAFETY.", *row[1:]))
+    assert [r["type"]["text"] for r in told] == ["Safety"]
+    assert points == [(0, 2)]
+    assert "sacked ob" in told[0]["text"]
+
+
+def test_a_try_told_as_a_kick_is_worth_one():
+    """401128037 files "J.Elliott extra point is good." as a snap on no down from the 2, like its two-point tries."""
+    kick = ("J.Elliott extra point is good.", ["CompletePass"], ["offense"], {"down": "0", "yardline": "2"})
+    told, points = _told(TOUCHDOWN, kick)
+    assert points == [(7, 0)]
+    assert "TWO-POINT" not in told[0]["text"]
+
+
+def test_a_try_the_defense_ran_back_is_its_two_points():
+    """401128067 files it as a penalty."""
+    text = "D.Carlson extra point is Blocked (T.Kpassagnon). DEFENSIVE TWO-POINT ATTEMPT. C.Ward recovered the blocked "
+    told, points = _told(TOUCHDOWN, (text + "kick. ATTEMPT SUCCEEDS.", ["Penalty"], ["offense"], {}))
+    assert points == [(6, 2)]
+
+
+def test_a_touchdown_takes_one_good_try():
+    """The second is of a touchdown CBS lost (401030787, 401220301)."""
+    assert _told(TOUCHDOWN, TRY, TRY)[1] == [(7, 0)]
+    assert _told(TOUCHDOWN, KICKOFF, TRY)[1][0] == (6, 0)
+
+
+def test_a_touchdown_a_flag_took_back_is_no_score():
+    """401326388101280 is marked one."""
+    text = "J.Hurts pass to D.Goedert for 6 yards, TOUCHDOWN. PENALTY on {defense}-D.Sorensen, Face Mask (15 Yards), 3 "
+    assert _scored(text + "yards, enforced. No Play.", ["CompletePass"], ["offense"]) == ("Penalty", (0, 0))
+
+
+def test_a_return_listed_before_the_pass_scores_for_the_picker():
+    """401671727001496, and one in each of five other games of 2021-24."""
+    text = "D.Carr pass short left intended for C.Olave INTERCEPTED by T.Andersen at {offense} 47. T.Andersen for 47 yards "
+    kind, points = _scored(text + "- TOUCHDOWN.", ["InterceptionReturn", "IncompletePass"], ["defense", "offense"])
+    assert (kind, points) == ("Interception Return Touchdown", (0, 6))
+
+
+def test_a_punt_return_filed_under_the_punter_scores_for_the_returner():
+    """401547412001062."""
+    text = "J.Stout punts 54 yards to {defense} 19 - Center-T.Ott. C.Jones for 81 yards - TOUCHDOWN."
+    assert _scored(text, ["Punt", "PuntReturn"], ["offense", "offense"])[1] == (0, 6)
+
+
+def test_a_blocked_kick_run_in_scores_for_the_club_that_recovered():
+    """401772840004634."""
+    text = (
+        "C.McLaughlin 43 yard field goal is BLOCKED (W.McDonald). RECOVERED by {defense}-W.McDonald at 50. W.McDonald "
+    )
+    row = (["MissedFieldGoal", "BlockedFieldGoalReturn"], ["offense", "offense"])
+    assert _scored(text + "for 50 yards TOUCHDOWN.", *row)[1] == (0, 6)
+
+
+def test_a_strip_sack_run_in_without_a_club_scores_for_the_defense():
+    """401128042100340."""
+    text = "8-D.Jones sacked at {offense} 19 for -10 yards FUMBLES (40-J.Davis). 42-D.Kennard runs 13 yards for a touchdown."
+    assert _scored(text, ["Sack", "FumbleReturn"], ["offense", "offense"])[1] == (0, 6)
+
+
+def test_a_game_numbered_1_2_3_keeps_the_leagues_wording():
+    """The older vendor's rewording took the returner off 12 touchdowns (401030716)."""
+    plays, drives, scoreboard = _bodies(_load())
+    counted = [{**p, "id": str(i)} for i, p in enumerate(sorted(plays, key=lambda p: int(p["id"])), 1)]
+    text = "R.Succop kicks 67 yards from CLE 35 to JAX -2. J.Grant for 102 yards TOUCHDOWN."
+    kick = next(p for p in counted if p["subplays"]["subplay"][0]["type"] == "Kickoff")
+    kick["description"] = text
+    summary, _ = _cbs_nfl_to_espn_summary(counted, drives, scoreboard, CLE_JAX_ROW)
+    assert any((p.get("text") or "").startswith(text.rstrip(".")) for p in _rows(summary))
