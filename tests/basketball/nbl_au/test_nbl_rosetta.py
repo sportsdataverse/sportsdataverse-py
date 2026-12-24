@@ -569,6 +569,39 @@ def test_a_body_for_another_scope_is_refused_not_emptied(transport, url, fixture
         R._get(f"{HOST}/{url}")
 
 
+def test_a_cross_league_exhibition_is_dropped_from_a_season(transport):
+    """NBL1 2026 holds one NBL preseason game (Brisbane against an NBL1 select side) among its own games."""
+    good = _load("org__matches__in__season__year__type--nbl_2025.json")
+    url = f"{HOST}/nbl/matches/in/season/2026/regular"
+    stray = copy.deepcopy(good["data"][0])
+    stray["season"]["competition"]["league"]["organisation"]["shortcode"] = "nbl1"
+    stray["match_type"] = "preseason"
+    _answer(transport, {**good, "data": [*good["data"], stray]})
+    body = R._get(url)
+    assert body["data"] == good["data"] and body[R.REQUEST_KEY]["dropped"] == [stray]
+    _answer(transport, good)
+    assert "dropped" not in R._get(url)[R.REQUEST_KEY]
+    _answer(transport, {**good, "data": [good["data"][0], stray]})  # a page of two
+    assert R._get(url)["data"] == good["data"][:1]
+    _answer(transport, {**good, "data": [stray, stray]})  # nothing of the league asked for
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+    _answer(transport, {**good, "data": [*good["data"], stray, stray, stray]})  # more than a stray game or two
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+    _answer(transport, {**good, "data": [*good["data"], {**stray, "match_type": "regular"}]})
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+    own = [copy.deepcopy(good["data"][0]) for _ in range(99)]
+    _answer(transport, {**good, "data": [*own, stray]})  # 100 rows sent is a cut page, whatever is dropped
+    with pytest.raises(AssetFetchError, match="page size"):
+        R._get(url)
+    stray["season"]["competition"]["league"]["organisation"]["shortcode"] = None  # unproven, not another league
+    _answer(transport, {**good, "data": [*good["data"], stray]})
+    with pytest.raises(AssetFetchError, match="out of scope"):
+        R._get(url)
+
+
 def test_a_row_missing_the_scope_field_is_refused(transport):
     body = _load("org__standings__year__regular--nbl_2025.json")
     del body["data"][0]["season"]["year"]
@@ -713,3 +746,57 @@ def test_an_unusable_body_without_columns_still_has_the_documented_schema(short)
         for path in gen_nbl_rosetta._variants(name):
             full = parser(_stamped(str(path.relative_to(FIXTURES))), columns=cols)
             assert pl.concat([none, full], how="diagonal").height == full.height
+
+
+def test_plays_sent_twice_are_kept_once():
+    """NBL 2016-17 and WNBL 2016-17 backfills list whole periods twice with every field alike."""
+    raw = _load("full/match__pbp_repeated--nbl_2016.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    distinct = {json.dumps(e, sort_keys=True) for e in sent}
+    assert len(sent) == 11 and len(distinct) == 7
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    assert df.height == 7 and df["action_id"].is_unique().all()
+
+
+def test_repeated_plays_that_differ_only_in_the_placeholder_id_are_kept_once():
+    """WNBL 2016-17: one copy of a play carries the placeholder player id, the other null."""
+    raw = _load("full/match__pbp_repeated--wnbl_2016.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    assert len({json.dumps(e, sort_keys=True) for e in sent}) == len(sent) == 6
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    assert df.height == 3 and df["action_id"].is_unique().all()
+
+
+def test_plays_are_in_period_order_when_action_id_is_not():
+    raw = _load("full/match__pbp_period_order--nbl_2011.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    by_action = [e["period"] for e in sorted(sent, key=lambda e: e["action_id"])]
+    assert by_action != sorted(by_action)
+    assert P.parse_nbl_rosetta_match_pbp(raw)["period"].to_list() == sorted(by_action)
+
+
+def test_a_rosetta_player_id_alone_goes_in_its_own_column():
+    raw = _load("full/match__pbp_bare_player--nbl1_2021.json")  # NBL1 2021: an id the box lacks, no name
+    want = sorted(e["player"] for e in P._match_of(raw)[0]["play_by_play"] if isinstance(e.get("player"), str))
+    df = P.parse_nbl_rosetta_match_pbp(raw)
+    assert want and sorted(df["rosetta_player_id"].drop_nulls().to_list()) == want
+    assert df["player_id"].null_count() == df.height
+
+
+def test_a_placeholder_is_not_a_player_but_an_unexpanded_player_is():
+    raw = _load("full/match__pbp_placeholder_player--nbl_2019.json")
+    sent = P._match_of(raw)[0]["play_by_play"]
+    bare = [e["player"] for e in sent if isinstance(e.get("player"), str)]
+    real = "6a91e4c9-410d-11f0-93e3-9dbbf7342624"
+    assert bare.count(real) == 4 and len(bare) == 7  # the other three carry the id of no player
+    ids = P.parse_nbl_rosetta_match_pbp(raw)["player_id"].drop_nulls().to_list()
+    assert ids.count(real) == 4 and len(ids) == 6 and not set(ids) & P._NO_PLAYER
+    assert P.parse_nbl_rosetta_match_pbp(raw)["rosetta_player_id"].null_count() == len(sent)
+
+
+def test_a_team_sent_as_a_bare_id_keeps_its_id():
+    raw = _load("full/match__box_bare_team--wnbl_2026.json")
+    sent = P._match_of(raw)[0]["team_match_statistics"]
+    assert all(isinstance(r["team"], str) for r in sent)
+    df = P.parse_nbl_rosetta_match_team_box(raw)
+    assert df["team_id"].null_count() == 0 and df.height == len(sent)

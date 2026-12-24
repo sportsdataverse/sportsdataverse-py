@@ -3,7 +3,7 @@
 Two keyless hosts sit behind the Winner League. ``ibba_*`` reads the Israel Basketball Association's ASMX
 web service (basket.co.il): seasons, boards, teams, rosters, coaches, schedules and results, box scores from
 2004-05, season stats and leaders. ``ibba_segev_*`` reads Segev Stats, the live-stats vendor behind the game
-pages: game header, rosters, box score, period scores and play-by-play with shot coordinates, from 2025-26.
+pages: game header, rosters, box score, period scores and play-by-play with shot coordinates, from 2020-21.
 ``season`` is the END year (2026 = 2025-26) and the ASMX host's own ``cYear``. The two sources join on
 ``ibba_games.segev_game_id`` = ``ibba_segev_*`` ``game_id``; IBBA team and player ids are per-season
 registrations, Segev ids are stable across seasons::

@@ -46,8 +46,9 @@ START-year ``seasonId`` (2025 for 2025-26). Bodies that do not name their season
 stat tables, the box score) take it from the request the runtime stamps under ``_request``.
 
 **Numbers.** Percentages are 0-100 and ``Float64`` even when whole (the API sends ``50`` for 50.0); box-score
-team-line counts that arrive as strings (``"12000"``) are integers here. The 2005-06 box-score totals
-disagree with their own 2-point plus 3-point parts, so the box-score frames recompute
+team-line counts that arrive as strings (``"12000"``) are integers here. The 2005-06 box-score totals,
+and the team totals up to 2016-17 (which split a team's 2-point shots over two fields), disagree with
+their own 2-point plus 3-point parts, so the box-score frames recompute
 ``field_goals_made`` / ``field_goals_attempted`` (and the percentage) from the parts and flag it in
 ``field_goals_recomputed``. Shot ``x`` / ``y`` of ``(0, 0)`` (no location) become null.
 """
@@ -303,7 +304,32 @@ def _row(row: Mapping[str, Any], rename: Mapping[str, str], drop: Iterable[str] 
 
 
 def _fix_field_goals(row: Dict[str, Any]) -> Dict[str, Any]:
-    """Recompute field goals from the 2- and 3-point parts when the totals disagree (2005-06 box scores)."""
+    """Make the 2-point, 3-point and field-goal totals agree.
+
+    BBL team lines up to 2016-17 split the 2-point shots: ``twoPointShots*`` holds only some of them and
+    ``fieldGoals*`` the rest (8 of 12 plus 10 of 23 for 18 of 35). The points say when that is so, and the two are
+    added up. Then field goals are recomputed from the 2- and 3-point parts when the totals disagree (also 2005-06).
+    """
+    keys = (
+        "two_point_shots_made",
+        "three_point_shots_made",
+        "field_goals_made",
+        "free_throws_made",
+        "points",
+        "two_point_shots_attempted",
+        "field_goals_attempted",
+    )
+    sent = [v for v in (_i(row.get(k)) for k in keys) if v is not None]
+    if len(sent) == len(keys):
+        two, three, fg, ft, pts, two_a, fg_a = sent
+        rest = pts - 3 * three - ft
+        if (two or fg) and rest == 2 * (two + fg):  # a true total holds the twos, so it never adds up this way
+            att = two_a + fg_a
+            row.update(
+                two_point_shots_made=two + fg,
+                two_point_shots_attempted=att,
+                two_point_shot_success_percent=round(100 * (two + fg) / att, 1) if att else 0.0,
+            )
     ints = [
         v
         for v in (
@@ -943,8 +969,9 @@ def parse_scb_game_teams(raw: Any, *, return_as_pandas: bool = False, columns: C
 
     The ``team_line_*`` columns are stats the API does not credit to a player (team rebounds, team
     turnovers, bench fouls); add them to the player lines to reach the team totals. ``seconds_played`` is
-    the team's total player-seconds (``12000`` for five players over 40 minutes). The 2005-06 totals are
-    recomputed from their parts as in :func:`parse_scb_game_players`.
+    the team's total player-seconds (``12000`` for five players over 40 minutes). Up to 2016-17 the BBL
+    body splits a team's 2-point shots over two fields; they are added up here (the points decide), and the
+    field-goal totals are recomputed from their parts as in :func:`parse_scb_game_players`.
 
     Args:
         raw: the ``/games/{gameId}/stats`` body.

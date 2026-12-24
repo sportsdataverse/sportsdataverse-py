@@ -15,6 +15,7 @@ mirrors Sportradar DataCore, organization `b1e0z`; keyless; it can change or van
 |---|---|---|---|
 | `captures/` | the maintainers' captures: every route, arrays cut to 3 rows at every depth; the bare name is the active season (2026-27), `@2025` / `@2024` / `@2023` the editions by START year (2025 = EASL 25-26, sdv 2026) | the maintainers' capture tool | 2026-10-12 |
 | `full/` | UNTRUNCATED bodies: `/metadata/seasons`, `/matches?seasonId=` (2025-26), the 2025-26 final's `/boxscore`, `/playbyplay`, `/teamstats` and `/teamstats/by/period`, `/standings` and `/leaders` (2025-26), `/players?seasonId=&teamId=` (Utsunomiya Brex roster) and `/teams`. The returns schemas take their numeric dtypes from these | live GET of `https://easl.joshricha.com/api/v1/<route>` by the easl implementer (10 requests, 1.3 s apart, re-serialized compact and UTF-8) | 2026-10-13 |
+| `full/matches__fixtureId__playbyplay@2025_clock.json` | `/playbyplay` of a 2025-26 game as answered on 2026-12-23, when every event has the game clock; events cut |
 | `spec_paths.json` | the spec's 18 routes and the route each wrapper reads (CI has no private reference checkout) | written by `tools/codegen/gen_easl.py` from `easl/easl.openapi.yaml` | |
 
 Games: 2025-26 fixture `10af8fd4-106e-11f1-960b-5798087c7aa3` (the EASL Championship: Taoyuan Pauian Pilots 81-90

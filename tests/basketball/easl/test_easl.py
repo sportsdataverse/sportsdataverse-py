@@ -762,3 +762,25 @@ def test_wrappers_end_to_end_over_a_mocked_transport(transport):
     assert easl.easl_team_box_by_period(fixture_id=G).height == 8
     raw = easl.easl_player_box(fixture_id=G, return_parsed=False)
     assert raw["_request"] == {"fixture_id": G}
+
+
+def test_pbp_clock_is_read_and_null_on_a_body_without_one():
+    new = json.loads((FIX / "full" / "matches__fixtureId__playbyplay@2025_clock.json").read_text(encoding="utf-8"))
+    df = P.parse_easl_pbp(new)
+    assert df["clock"].null_count() == 0 and df["clock_seconds"].null_count() == 0
+    assert dict(zip(df["clock"], df["clock_seconds"]))["PT8M58S"] == 538
+    assert df["clock_seconds"].is_between(0, 600).all()
+    assert P._clock_seconds("PT" + "9" * 5000 + "M") is None  # int() raises on that many digits
+    old = json.loads((FIX / "full" / "matches__fixtureId__playbyplay@2025.json").read_text(encoding="utf-8"))
+    before = P.parse_easl_pbp(old)
+    assert before.height and before["clock"].null_count() == before["clock_seconds"].null_count() == before.height
+    assert before.schema == df.schema
+    assert [P._clock_seconds(v) for v in ("PT10M", "PT0S", "PT1M2.5S", "PT", "", None, 5)] == [
+        600,
+        0,
+        62,
+        None,
+        None,
+        None,
+        None,
+    ]

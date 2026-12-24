@@ -45,6 +45,9 @@ columns:
   name: win_pct
   type: numeric
 - description: ''
+  name: league_points
+  type: integer
+- description: ''
   name: streak
   type: integer
 - description: ''

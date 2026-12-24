@@ -16,6 +16,7 @@ import polars as pl
 import pytest
 
 from sportsdataverse.basketball.dbl import sportality_runtime as rt
+from sportsdataverse.basketball.dbl.sportality_parsers import parse_sportality_schedule
 from sportsdataverse.errors import AssetFetchError, NoDataError
 
 FIXTURES = Path(__file__).parents[2] / "fixtures" / "sportality"
@@ -129,6 +130,16 @@ def test_schedule_with_games_outside_the_season_window_is_refused(served):
     routes["/sports-v2/game-schedule"] = _Resp(body)
     with pytest.raises(AssetFetchError, match="outside the season window"):
         rt._get(f"{B}/sports-v2/game-schedule", {"season": 2026})
+
+
+def test_a_fixture_without_a_date_does_not_refuse_the_season(served):
+    """Denmark 2019-20 lists 12 fixtures that were never played, with a null start."""
+    routes, _, _ = served
+    body = _full("sports-v2__game-schedule__undated_2019.json")
+    routes["/sports-v2/game-schedule"] = _Resp(body)
+    raw = rt._get(f"{B}/sports-v2/game-schedule", {"season": 2020})
+    assert [g["rawStartDateTime"] is None for g in raw["gameInfo"]] == [False, False, False, True, True]
+    assert parse_sportality_schedule(raw).height == 5
 
 
 def test_schedule_with_a_cut_team_list_is_refused(served):

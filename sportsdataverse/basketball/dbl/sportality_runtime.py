@@ -401,13 +401,19 @@ def _check_team_stats(where: str, raw: Any) -> None:
 
 
 def _check_schedule(where: str, raw: Any, ssgt: Optional[str]) -> None:
-    """Rows in the season window and a team list equal to layout-info's for the ssgt."""
+    """Dated rows in the season window and a team list equal to layout-info's for the ssgt.
+
+    A fixture that was never played has no date (Denmark 2019-20 lists 12); it says nothing about the window.
+    """
     entry = _by_ssgt(ssgt)
     if entry is None:
         return
     lo, hi = f"{entry['start_year']}-07-01", f"{entry['start_year'] + 1}-07-31"
     for g in _dict(raw).get("gameInfo") or []:
-        day = str(_dict(g).get("rawStartDateTime"))[:10]
+        start = _dict(g).get("rawStartDateTime")
+        if start is None:
+            continue
+        day = str(start)[:10]
         if not lo <= day <= hi:
             _refuse(where, f"game {_dict(g).get('uuid')!r} is on {day}, outside the season window {lo}..{hi}")
     teams = {str(t.get("uuid")) for t in _dict(raw).get("teamList") or [] if isinstance(t, dict)}

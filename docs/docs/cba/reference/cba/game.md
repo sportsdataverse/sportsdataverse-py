@@ -64,13 +64,13 @@ cba_game_info(schedule_id=100105799)
 
 Shot-zone profile of the two teams of a game. NOT game data: the teams' current season table.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/team-match-datas/schedule-shoot-list`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/team-match-datas/schedule-shoot-list`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/team-match-datas/schedule-shoot-list' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/team-match-datas/schedule-shoot-list?scheduleId=100105799](https://data-server.cbaleague.com/api/team-match-datas/schedule-shoot-list?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_game_team_shots-returns}
 
@@ -149,13 +149,13 @@ cba_game_team_shots(schedule_id=100105799)
 
 Four-factors table of the two teams of a game. NOT game data: the teams' previous season table.
 
-**Endpoint URL:** `POST https://data-server.cbaleague.com/api/teams/schedule-four-elements`
+**Endpoint URL:** `GET https://data-server.cbaleague.com/api/teams/schedule-four-elements`
 
-**Example request:** `curl -X POST 'https://data-server.cbaleague.com/api/teams/schedule-four-elements' -H 'Content-Type: application/json' -d '{"scheduleId": 100105799}'`
+**Valid URL:** [https://data-server.cbaleague.com/api/teams/schedule-four-elements?scheduleId=100105799](https://data-server.cbaleague.com/api/teams/schedule-four-elements?scheduleId=100105799)
 
-| API Parameter | Python | In | Pattern | Required | Nullable | Description |
-|---|---|:---:|:---:|:---:|:---:|---|
-| `scheduleId` | `schedule_id` | body |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
+| API Parameter | Python | Pattern | Required | Nullable | Description |
+|---|---|:---:|:---:|:---:|---|
+| `scheduleId` | `schedule_id` |  | `Y` |  | Required. CBA game id (integer), the global 9-digit sequence 100xxxxxx (100105799 = 2025-26 round 1). Only a finished game is served. |
 
 ### Returns {#cba_game_team_four-returns}
 

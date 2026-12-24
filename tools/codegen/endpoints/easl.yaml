@@ -30,7 +30,7 @@ docstring:
     fixture_number (YYSSNNN) is null on every 2023-24 fixture; *_row_id columns are
     the sync server''s own integers, not DataCore ids. The fixture''s competitors
     come in arbitrary order: read home_* / away_*, which the parsers take from isHome.'
-  - 'No shot x/y, no game clock and no lineups exist on this server. The play-by-play
+  - 'No shot x/y and no lineups exist on this server; the play-by-play carries the game clock since late 2026. The play-by-play
     text always says ''missed'' for field goals and ''Free throw K of M made'' for
     free throws, made or not: use points_scored (the change of the event team''s running
     score), which lags on a minority of events. 301 of 2,444 sampled box rows are

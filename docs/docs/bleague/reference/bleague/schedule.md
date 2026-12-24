@@ -51,7 +51,7 @@ Games of one day of one competition and division: schedule keys, clubs, scores, 
 | `prefecture` | String | Prefecture of the venue in Japanese (大阪府 = Osaka Prefecture); null when the page gives none. |
 | `venue` | String | Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena). |
 | `tip_time` | String | Tip-off time 'HH:MM' in JST (no offset on the page); null when absent. |
-| `state` | String | Score-state label on the page (FINAL for a finished game); null when absent. |
+| `state` | String | Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled one); null when absent. |
 
 **`return_parsed=False`** — the raw body (`dict`): the game context (`Game`, `PlayByPlays`, `HomeBoxscores`, `AwayBoxscores`, `Summaries` and on v1 `Leaders`, `Points`) stamped `_request` (`schedule_key`, `feed`), or the schedule / standings page record.
 

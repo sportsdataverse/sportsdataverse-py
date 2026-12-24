@@ -506,7 +506,7 @@ sportpress_game_team_box(competition_id=25, game_id=11295)
 
 ## sportpress_game_film
 
-Play-by-play ('film') of a finished game with court x/y (2021-22 and 2026-27 only).
+Play-by-play ('film') of a finished game with court x/y (every season from 2021-22).
 
 **Endpoint URL:** `GET https://bnxt.sportpress.info/api/v1/film/game/{competition_id}/{game_id}`
 

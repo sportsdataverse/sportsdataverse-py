@@ -76,10 +76,9 @@ SEASONS = (
     "``sportpress_phases(season)`` maps a season to its competition id."
 )
 COVERAGE = (
-    "Coverage: schedule and rosters from 2021-22 (2020-21 is empty); box scores for 2021-22, 2024-25, 2025-26 "
-    "and 2026-27 (2022-23 and 2023-24 answer empty); standings and averages for 2021-22 and 2024-25 on; "
-    "play-by-play ('film', with court x/y) for 2021-22 and 2026-27 only: for 2022-23 to 2025-26 use Genius "
-    "play-by-play through ``genius_id`` (``sportpress_game_slider``, organization BNXT). The game routes "
+    "Coverage: schedule, rosters, box scores and play-by-play ('film', with court x/y) from 2021-22 (2020-21 is "
+    "empty); standings and averages for 2021-22 and 2024-25 on. ``genius_id`` (``sportpress_game_slider``) joins a "
+    "game to the genius family (organization BNXT). The game routes "
     "(box score, film, overview) refuse a game that is not finished (AssetFetchError)."
 )
 DATA_NOTES = (
@@ -448,7 +447,7 @@ ENDPOINTS: Dict[str, Entry] = dict(
             "game_film",
             ("full", "film__game__competitionId__gameId", _GC),
             ("/film/game/{competitionId}/{gameId}", {}, "data.[]."),
-            "Play-by-play ('film') of a finished game with court x/y (2021-22 and 2026-27 only).",
+            "Play-by-play ('film') of a finished game with court x/y (every season from 2021-22).",
             _fx(path=[_p("competition_id", COMPETITION), _p("game_id", GAME)], example=_GC),
         ),
     ]

@@ -26694,7 +26694,7 @@ bleague_pbp:
     codes 18 / 19 follow the feed column; null for a code no sample contains.
   action_code: 'ActionCD1, the primary action code: 1 / 2 3PT made / missed, 3 / 5 2PT outside the paint made / missed, 4
     / 6 inside the paint, 7 / 8 free throw, 9 / 10 defensive / offensive rebound, 11 block, 12 assist, 13 turnover, 14 steal,
-    15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between feeds), 22-25 fouls, 80-85 game and
+    15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between feeds), 20-25 and 91-94 fouls, 80-85 game and
     clock events, 86 / 87 player in / out, 88 timeout, 89 substitution (v1).'
   area: English zone slug for area_code (restricted_area, paint, baseline_mid_range, wing_mid_range, top_of_key_mid_range,
     corner_3, wing_3, top_3, deep_3); mirrored codes share a slug.
@@ -26847,7 +26847,7 @@ bleague_schedule:
   schedule_key: 'B.LEAGUE ScheduleKey (key space: B.LEAGUE games, ONE global integer sequence across B1, B2, B3 and every
     season). The {schedule_key} every game wrapper takes and the schedule page''s list-item id.'
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus one.
-  state: Score-state label on the page (FINAL for a finished game); null when absent.
+  state: Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled one); null when absent.
   tab: 'Division tab: 1 = B1, 2 = B2, 3 = B3.'
   tip_time: Tip-off time 'HH:MM' in JST (no offset on the page); null when absent.
   venue: Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).
@@ -28865,6 +28865,9 @@ easl_leaders:
     script. Null on some rows.'
   value: 'The leader''s value in the category: a per-game average, a count (pointsThreeMade) or a percentage (0-100). Float64.'
 easl_pbp:
+  clock: 'Time left in the period as sent, an ISO 8601 duration (`PT8M58S`). Null on a body the server built before it
+    sent the clock (seen without it on 2026-10-12, with it on every event of 11 games from 2023-24 to 2026-27 on 2026-12-23).'
+  clock_seconds: Whole seconds left in the period, from `clock` (538 for `PT8M58S`); null when `clock` is null.
   description: 'Event text. Shots read ''<2pt|3pt> <shot type> missed[ (modifier)]'' for EVERY field-goal attempt, made or
     not: the word ''missed'' is always there and the result is the change of `scores` (see the divergence notes). Shot types:
     Jump shot, Layup, Driving layup, Pull-up jump shot, Floating jump shot, Tip-in, Fadeaway, Step-back jump shot, Turnaround
@@ -28882,8 +28885,8 @@ easl_pbp:
     Double dribble; Carrying; Offensive goaltending; 3 second violation; 5 second violation; 5 second violation (team); 8
     second violation (team); Shot clock violation (team); Other; Other (team). N FT = free throws awarded.'
   event_number: 1-based position of the event in the delivered array, which is the only usable order (sequence is not monotonic).
-  event_time: When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC with no zone marker. There is NO game
-    clock (time remaining) in this feed.
+  event_time: When the event was logged, wall-clock 'YYYY-MM-DDTHH:MM:SS.mmm' in UTC with no zone marker. The game
+    clock is in clock and clock_seconds.
   fixture_id: DataCore fixture (game) UUID v1 from the request.
   jersey_number: Jersey number as a string; null on one event. Absent on some rows.
   opponent_score: The other team's running score as of this event; null on events with no team.
@@ -30302,19 +30305,20 @@ feb_standings:
   comp_id: Competition id (CompID) read from the page; ties the site group to the API (group 1 -> 115, 2 -> 118, 4 -> 210).
   competition: Competition name on the page header ('PRIMERA FEB').
   group: The site's menu group (1 Primera FEB, 2 Segunda FEB, 4 Liga Femenina Endesa); not a competition id.
+  league_points: Classification points (PT), on the past seasons whose table prints them (2019-20, for one); null elsewhere.
   lost: Games lost (PP); null in the final classification.
   played: Games played (PJ); null in the final classification.
-  point_diff: Point difference (DIF), signed; null in the final classification.
+  point_diff: Point difference (DIF), signed; points_for minus points_against on a table that prints PT instead; null in the final classification.
   points_against: Points conceded (PC); null in the final classification.
   points_for: Points scored (PF); null in the final classification.
   position: Rank in the table (Po).
   season: Season END year (2027 = 2026-27), the site's START-year key plus one.
   streak: 'Current streak as a signed integer: +3 = three wins in a row, -2 = two losses.'
   streak_text: The streak cell verbatim ('+3').
-  table: live = the in-season league table; final = the final classification once the season is over.
+  table: live = the in-season table with statistics; final = the final classification (position and team only). A page can show both.
   team: Team name as printed in the table (sponsor name, uppercase).
   team_id: Team-season id (new every season; joins the schedule and game wrappers).
-  win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted).
+  win_pct: Win percentage, 0-100 (the page's '100,0%', decimal comma converted); null on a table that prints PT instead.
   won: Games won (PG); null in the final classification.
 feb_team_stats:
   assist: Assists (asistencias; integer as a string).
@@ -32165,8 +32169,8 @@ ibba_games:
     pre-season, 1008 EuroBasket, 1012 EuroCup, 1013 State Cup).'
   board_name: Competition name in English ('Winner League'); null for external boards.
   board_name_he: Competition name in Hebrew, HTML-unescaped.
-  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season
-    games, null before 2025-26.'
+  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games.
+    An id from before 2020-21 now belongs to another game at Segev.'
   game_date: Local Israel date of the game.
   game_id: 'IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL
     game id (the ig_ space, e.g. 8888 for a pre-season game).'
@@ -32183,7 +32187,7 @@ ibba_games:
   referees_he: Referees' names in Hebrew, comma-separated; ', , ' when unknown.
   round: Round (game number) within the board; null for external games.
   season: 'Season END year as an integer (2026 = 2025-26): the host''s own cYear, no mapping.'
-  segev_game_id: external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived
+  segev_game_id: external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived
     by the parser.
   tickets_url: Ticketing URL; null when none.
   tip_off: 'Tip-off ''HH:MM'', local Israel time, as text; null in 2004-05. It can disagree with Segev (game 26646: 20:15
@@ -32203,8 +32207,8 @@ ibba_games_by_team:
     pre-season, 1008 EuroBasket, 1012 EuroCup, 1013 State Cup).'
   board_name: Competition name in English ('Winner League'); null for external boards.
   board_name_he: Competition name in Hebrew, HTML-unescaped.
-  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games from 2025-26, a news URL for pre-season
-    games, null before 2025-26.'
+  external_id: 'The wire''s ExternalID: the Segev game id (a string) for league games, a news URL for pre-season games.
+    An id from before 2020-21 now belongs to another game at Segev.'
   game_date: Local Israel date of the game.
   game_id: 'IBBA game id (key space: basket.co.il games). Joins ibba_games to ibba_box_score; in ibba_games_ex it is an EXTERNAL
     game id (the ig_ space, e.g. 8888 for a pre-season game).'
@@ -32221,7 +32225,7 @@ ibba_games_by_team:
   referees_he: Referees' names in Hebrew, comma-separated; ', , ' when unknown.
   round: Round (game number) within the board; null for external games.
   season: 'Season END year as an integer (2026 = 2025-26): the host''s own cYear, no mapping.'
-  segev_game_id: external_id read as an integer Segev game id (digits only), else null; joins ibba_segev_* game_id. Derived
+  segev_game_id: external_id read as an integer Segev game id (digits only) for games from 2020-21 on, else null; joins ibba_segev_* game_id. Derived
     by the parser.
   tickets_url: Ticketing URL; null when none.
   tip_off: 'Tip-off ''HH:MM'', local Israel time, as text; null in 2004-05. It can disagree with Segev (game 26646: 20:15
@@ -35200,7 +35204,7 @@ nbl_rosetta_match_by_id:
   venue_suburb: Unobserved in samples (null in every capture); type and meaning unverified.
   venue_timezone: IANA time zone of the venue, e.g. Australia/Sydney.
 nbl_rosetta_match_pbp:
-  action_id: Event sequence number within the match (ascending in feed time)
+  action_id: Event number in the order the scorer entered it, within a period (a possession change can come just before the basket that caused it); some numbers repeat, NBL1 2020-21 and 2021-22 have none, and on backfilled seasons it does not follow the periods
   action_type: 'Event type: 2pt, 3pt, freeThrow, rebound, assist, steal, block, turnover, foul, substitution, timeOut, jumpBall,
     possession, possessionArrow, period, fixture, main (clock start/stop)'
   clock: Game clock at the event, MM:SS remaining in the period; null on some feed-control events.
@@ -35215,11 +35219,14 @@ nbl_rosetta_match_pbp:
     other status are partial.'
   period: Period number, an INTEGER here (1-4 = quarters)
   period_type: 'Period type: regular (overtime unobserved)'
-  player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes.
+  player_id: DataCore id (UUID v1, Sportradar) of the player; stable across seasons and the id to join on across routes. Null
+    on events no player owns, and on NBL1 2021 to 2024 plays, which carry only rosetta_player_id.
   player_name: Full name of the player the event belongs to; null for events no player owns (team rebounds, period starts).
   readable_action_type: Human-readable event label, e.g. "Game - Game completed".
   rosetta_match_id: Rosetta's match RECORD id (UUID v4) as carried by box-score and play-by-play rows; no route accepts it.
     Join on match_id.
+  rosetta_player_id: The only player id on NBL1 2021 to 2024 plays (UUID v4 or v5). It separates the players of one game but is
+    not in that game's box score; null on every other play.
   score_away: Away team's running score after the event (score_2 in the body).
   score_home: Home team's running score after the event (score_1 in the body).
   shot_clock: Shot clock at the event, MM:SS; in Genius-era matches it repeats the game clock (no shot-clock data)
@@ -36896,8 +36903,8 @@ scb_game:
 scb_game_actions:
   action_id: Action id, an integer unique across games of a league.
   action_identifier: Provider action key `<n>:<seq>` (opaque; the first part is not the period).
-  assisting_season_player_id: Season-player id of the assisting player; only on assisted made shots. Joins to box-score `seasonPlayer.id`
-    and action `seasonPlayerId`.
+  assisting_season_player_id: Season-player id of the assisting player on an assisted made shot. On a SUBSTITUTION row (2008-09 to 2016-17 and 2023-24 on; null between) it is the player coming in, and `season_player_id` the player going out. Joins to box-score `seasonPlayer.id` and
+    action `seasonPlayerId`.
   game_id: Game id, a string; unique within a league only (BBL and DBBL overlap), and not chronological.
   game_time: 'Game clock as HH:MM:SS: in an action, the time LEFT in the period (00:10:00 at the start of a 10-minute quarter);
     in a game header, 00:00:00 in every sample.'
@@ -36932,7 +36939,7 @@ scb_game_players:
   field_goals_attempted: The player's field goals attempted in the game.
   field_goals_made: The player's field goals made in the game.
   field_goals_recomputed: True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box
-    scores) and were recomputed from the parts.
+    scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The player's field-goal percentage in the game, 0-100 (one decimal); 0 when no attempts.
   first_name: Player's given name.
   fouls_committed: The player's fouls committed in the game.
@@ -36983,7 +36990,7 @@ scb_game_teams:
   field_goals_attempted: The team's field goals attempted in the game (players plus the team line).
   field_goals_made: The team's field goals made in the game (players plus the team line).
   field_goals_recomputed: True when the API's field-goal totals disagreed with its 2-point plus 3-point parts (2005-06 box
-    scores) and were recomputed from the parts.
+    scores, and team rows up to 2016-17) and were recomputed from the parts.
   field_goals_success_percent: The team's field-goal percentage in the game (players plus the team line), 0-100 (one decimal);
     0 when no attempts.
   fouls_committed: The team's fouls committed in the game (players plus the team line).

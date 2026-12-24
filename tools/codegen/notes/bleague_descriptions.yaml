@@ -208,8 +208,8 @@ bleague_pbp:
     2PT outside the paint made / missed, 4 / 6 inside the paint, 7 / 8 free throw,
     9 / 10 defensive / offensive rebound, 11 block, 12 assist, 13 turnover, 14 steal,
     15 foul drawn, 16 and-one, 17 team turnover, 18 / 19 team rebounds (SWAPPED between
-    feeds), 22-25 fouls, 80-85 game and clock events, 86 / 87 player in / out, 88
-    timeout, 89 substitution (v1).'
+    feeds), 20-25 and 91-94 fouls, 80-85 game and clock events, 86 / 87 player in
+    / out, 88 timeout, 89 substitution (v1).'
   area: English zone slug for area_code (restricted_area, paint, baseline_mid_range,
     wing_mid_range, top_of_key_mid_range, corner_3, wing_3, top_3, deep_3); mirrored
     codes share a slug.
@@ -418,7 +418,8 @@ bleague_schedule:
     takes and the schedule page''s list-item id.'
   season: Season END year (2026 = 2025-26), the feed's Year (the START year) plus
     one.
-  state: Score-state label on the page (FINAL for a finished game); null when absent.
+  state: Score-state label on the page (FINAL for a finished game, 試合中止 for a canceled
+    one); null when absent.
   tab: 'Division tab: 1 = B1, 2 = B2, 3 = B3.'
   tip_time: Tip-off time 'HH:MM' in JST (no offset on the page); null when absent.
   venue: Venue name in Japanese, abbreviated by the page (おおきに = Osaka Edion Arena).

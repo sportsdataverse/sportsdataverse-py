@@ -1,9 +1,9 @@
 """Code tables for the B.LEAGUE play-by-play (``ActionCD1`` / ``ActionCD2`` / ``ActionCD3`` / ``AreaCD``).
 
 The feed sends integer codes with no table. These were decoded from the Japanese ``PlayText`` of every sampled
-game (verified 2026-10-12). Codes the site's JavaScript knows
-but no sample contains (20, 21, 26, 44, 46, 90 as an action) are left out, so :func:`action_name` returns ``None``
-for them rather than guessing.
+game (verified 2026-10-12; 20, 21, 91, 93 and 94 on 2026-12-23). Codes the site's JavaScript knows
+but no sample contains (26, 44, 46, 90 as an action, and 92, the likely "category 2" technical) are
+left out, so :func:`action_name` returns ``None`` for them rather than guessing.
 
 **The two feeds disagree on team rebounds.** On the ``v2`` feed (B1/B2 from 2020-21) code 18 is the team
 DEFENSIVE rebound and 19 the OFFENSIVE one; on the ``v1`` feed (B3, B1/B2 2018-20) and the 2016-17 embed it is the
@@ -36,6 +36,8 @@ ACTIONS: Dict[int, str] = {
     15: "foul_drawn",
     16: "and_one",
     17: "team_turnover",
+    20: "foul_coach_technical",
+    21: "foul_bench_technical",
     22: "foul_personal",
     23: "foul_offensive",
     24: "foul_technical",
@@ -50,6 +52,9 @@ ACTIONS: Dict[int, str] = {
     87: "player_out",
     88: "timeout",
     89: "substitution",
+    91: "foul_technical_category_1",  # 91-94 are new with the 2026-27 foul rules
+    93: "foul_flagrant",
+    94: "foul_disruptive",
 }
 
 #: Field-goal attempts: code -> (shot type, made, inside the paint or None when the code does not say).
